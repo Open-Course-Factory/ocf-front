@@ -147,7 +147,7 @@
           :title="scenarioBriefing?.title"
           :close-label="t('sessionView.collapseBriefing')"
           data-testid="briefing-modal"
-          @close="toggleBriefing"
+          @close="closeBriefing"
         >
           <p v-if="scenarioBriefing?.estimated_time_minutes" class="briefing-duration">
             <Clock :size="16" aria-hidden="true" />
@@ -155,7 +155,7 @@
           </p>
           <div ref="briefingContentRef" data-testid="scenario-briefing" class="briefing-content markdown-content" v-html="renderedBriefingText" @click="handleBriefingExecClick"></div>
           <template #footer>
-            <button class="btn btn-primary" data-testid="briefing-close" @click="toggleBriefing">
+            <button class="btn btn-primary" data-testid="briefing-close" @click="closeBriefing">
               {{ briefingSeen ? t('sessionView.collapseBriefing') : t('sessionView.startBriefing') }}
             </button>
           </template>
@@ -663,16 +663,21 @@ const briefingSeen = ref(false)
 const briefingContentRef = ref<HTMLElement | null>(null)
 
 function toggleBriefing() {
-  showBriefing.value = !showBriefing.value
-  if (!showBriefing.value) briefingSeen.value = true
-  if (scenarioSessionId.value) {
-    const key = 'briefing-dismissed-' + scenarioSessionId.value
-    if (!showBriefing.value) {
-      localStorage.setItem(key, '1')
-    } else {
-      localStorage.removeItem(key)
-    }
-  }
+  if (showBriefing.value) closeBriefing()
+  else openBriefing()
+}
+
+function openBriefing() {
+  showBriefing.value = true
+  if (scenarioSessionId.value) localStorage.removeItem('briefing-dismissed-' + scenarioSessionId.value)
+}
+
+// The modal's own buttons only ever close it: a second click landing while it
+// fades out (a double click) must not open it again.
+function closeBriefing() {
+  showBriefing.value = false
+  briefingSeen.value = true
+  if (scenarioSessionId.value) localStorage.setItem('briefing-dismissed-' + scenarioSessionId.value, '1')
 }
 
 const scenarioBriefingText = computed(() =>
