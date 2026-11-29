@@ -297,7 +297,8 @@ function machineOf(terminal: string, opts: LocalMachineOptions): HeldMachine {
   return booting
 }
 
-function stopMachineOf(terminal: string | undefined) {
+/** Stops terminal's machine in this tab, if it holds one. */
+export function stopMachineOf(terminal: string | undefined) {
   if (!held || held.terminal !== terminal) return
   held.machine.then(m => m.stop()).catch(() => {})
   learnerTerminals.delete(held.terminal)

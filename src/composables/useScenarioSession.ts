@@ -104,8 +104,10 @@ export function useScenarioSession(
   async function loadScenarioInfo() {
     try {
       const session = await scenarioSessionService.getSessionInfo(scenarioSessionId())
-      if (session?.started_at) {
-        sessionStartedAt.value = session.started_at
+      // The time counts from the learner's first console (ready_at) when
+      // ocf-core has it: a run built while the learner waits is not their time.
+      if (session?.ready_at || session?.started_at) {
+        sessionStartedAt.value = session.ready_at || session.started_at
       }
       if (session?.scenario_id) {
         const scenario = await scenarioSessionService.getScenario(session.scenario_id)
