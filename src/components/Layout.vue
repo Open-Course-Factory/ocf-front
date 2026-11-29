@@ -395,6 +395,10 @@ onUnmounted(() => {
   overflow: hidden;
   justify-content: center;
   border-radius: var(--border-radius-lg);
+}
+
+/* An instance's own logo cannot be inverted: it keeps a light chip in dark. */
+.ocf-rail-brand :deep(.instance-brand--own) {
   background: var(--color-logo-chip);
 }
 

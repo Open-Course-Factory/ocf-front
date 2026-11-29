@@ -545,16 +545,14 @@
 /* === BRAND ===
    Documented in .claude/docs/DESIGN_SYSTEM.md. */
 :root {
-  /* The Labinux logo's chip: none in light mode; a light one in dark mode,
-     where the logo's dark letters would vanish (the boards' --lx-logo-chip). */
+  /* An instance's own logo in the rail: no chip in light mode, a light one in
+     dark mode, since only the Labinux logo has a dark version. */
   --color-logo-chip: transparent;
-  --logo-chip-padding: 0;
 }
 
 /* Dark mode adjustments for domain-specific colors */
 [data-theme="dark"] {
   --color-logo-chip: #f5f5f5;
-  --logo-chip-padding: 4px 8px;
 
   --course-node-course-bg: rgba(74, 144, 226, 0.2);
   --course-node-chapter-bg: rgba(123, 104, 238, 0.2);
