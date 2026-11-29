@@ -605,6 +605,11 @@ button.ocf-btn-outline:disabled {
   to { transform: rotate(360deg); }
 }
 
+/* A lucide icon that turns: Loader2 while something is on its way. */
+.ocf-spin {
+  animation: spin 1s linear infinite;
+}
+
 /* === EMPTY STATES === */
 /* Note: Core empty state styles are in cards-common.css */
 

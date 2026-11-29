@@ -24,7 +24,7 @@ describe('instance branding', () => {
   })
 
   it('injects nothing when the branding is the default', () => {
-    applyBrandingStyle({ ...defaultBranding, primary_color: '#007BFF' })
+    applyBrandingStyle({ ...defaultBranding, primary_color: '#2563EB' })
     expect(brandStyle()).toBeNull()
     expect(document.documentElement.getAttribute('style')).toBeNull()
   })
@@ -56,8 +56,8 @@ describe('instance branding', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
     expect(computedToken('--color-primary')).toBe('#123456')
     expect(computedToken('--color-text-primary')).toBe('#f5f5f5')
-    // The dark rule still decides the tint opacity; only the hue is the brand's.
-    expect(computedToken('--color-primary-bg').replace(/\s/g, '')).toMatch(/^rgba\((var\(--color-primary-rgb\)|18,52,86),0\.15\)$/)
+    // The dark rule still decides how much of the brand goes into the tint.
+    expect(computedToken('--color-primary-bg').replace(/\s/g, '')).toMatch(/^color-mix\(insrgb,(var\(--color-primary\)|#123456)18%,#1a1a1a\)$/)
   })
 
   it('versions the logo URL and has none without a logo', () => {

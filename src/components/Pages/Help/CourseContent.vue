@@ -768,7 +768,7 @@ const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/h
 .resource-card:hover:not(.disabled) {
   border-color: var(--color-primary);
   transform: translateY(-5px);
-  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
+  box-shadow: 0 4px 12px var(--color-primary-shadow);
 }
 
 .resource-card.disabled {

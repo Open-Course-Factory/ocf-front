@@ -20,6 +20,10 @@
  */ 
 
 import { createApp } from 'vue'
+// Self-hosted fonts: nothing is fetched from a font CDN (RGPD).
+import '@fontsource-variable/inter'
+import '@fontsource/jetbrains-mono/400.css'
+import '@fontsource/jetbrains-mono/600.css'
 import './style.css'
 import './assets/styles/main.css'
 import { createPinia } from 'pinia'

@@ -59,6 +59,20 @@ export function intlLocale(appLocale: string): string {
 }
 
 /**
+ * A day and a time in the reader's time zone, as a deadline reads:
+ * "4 déc. à 18:00", "4 Dec at 18:00". '' for a missing or bad date.
+ */
+export function formatDayAtTime(dateString: string | null | undefined, appLocale: string): string {
+  const ms = dateString ? Date.parse(dateString) : NaN
+  if (!Number.isFinite(ms)) return ''
+  const locale = intlLocale(appLocale)
+  const date = new Date(ms)
+  const day = date.toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+  const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+  return appLocale.startsWith('fr') ? `${day} à ${time}` : `${day} at ${time}`
+}
+
+/**
  * Format a monetary amount from cents to a currency string
  * @param amount - Amount in cents (e.g., 1999 for $19.99)
  * @param currency - Currency code (default: 'EUR')

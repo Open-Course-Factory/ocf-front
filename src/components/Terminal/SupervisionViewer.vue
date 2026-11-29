@@ -252,7 +252,7 @@ async function initTerminal() {
 
   terminal = new Terminal({
     cursorBlink: false,
-    fontFamily: '"Cascadia Code", "Fira Code", "SF Mono", Monaco, "Roboto Mono", monospace',
+    fontFamily: '"JetBrains Mono", "Cascadia Code", "Fira Code", "SF Mono", Monaco, monospace',
     fontSize: baseFontSize() * zoomFactor(),
     rows: props.compact ? 12 : 24,
     cols: 80,

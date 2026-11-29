@@ -62,6 +62,38 @@ import './assets/styles/main.css'
 
 ## 🎨 Design Tokens
 
+**Source of truth: the Labinux design boards (November 2026).** Every value in
+`variables.css` comes from the boards' `--lx-*` variables, light and dark:
+
+| Board variable | Token | Light | Dark |
+|---|---|---|---|
+| `--lx-page` | `--color-bg-secondary` | #f8fafc | #1a1a1a |
+| `--lx-sunken` | `--color-bg-sunken` | #f8fafc | #262626 |
+| `--lx-surface` | `--color-bg-primary` | #ffffff | #2d2d2d |
+| `--lx-subtle` | `--color-bg-tertiary` | #f1f5f9 | #3a3a3a |
+| `--lx-border` / `--lx-border-strong` | `--color-border-light` / `-medium` | #e2e8f0 / #cbd5e1 | #404040 / #555555 |
+| `--lx-strong` / `--lx-text` / `--lx-muted` | `--color-text-primary` / `-secondary` / `-muted` | #0f172a / #334155 / #475569 | #f5f5f5 / #d0d0d0 / #b0b0b0 |
+| button blue | `--color-primary` | #2563eb | #2563eb |
+| `--lx-link` | `--color-link` (text and links in blue) | #2563eb | #7aa7ff |
+| `--lx-primary-soft` | `--color-primary-bg` (mixed from the primary) | ≈ #eff6ff | ≈ #1f2a40 |
+| `--lx-success-soft` / `-border` / `-text` | `--color-success-bg` / `-border` / `-text` | #ecfdf5 / #a7f3d0 / #15803d | #183326 / #2f6b4f / #6ee7a8 |
+| `--lx-warn-soft` / `-border` / `-text` | `--color-warning-bg` / `-border` / `-text` | #fffbeb / #fde68a / #92400e | #3a3120 / #6b5a1e / #fcd34d |
+| `--lx-danger-border` / `-text` | `--color-danger-border` / `-text` | #fecaca / #b91c1c | #7f1d1d / #fca5a5 |
+| `--lx-step-soft` / `-text` | `--scenario-node-terminal-bg` / `--scenario-node-terminal` | #fbe9e7 / #e65100 | #3d2418 / #ffab7a |
+| `--lx-info-text` | `--color-info-text` | #0e7490 | #67e8f9 |
+| `--lx-code` | `--color-code` | #c2185b | #ff8fb8 |
+
+Greys are Tailwind's slate (`--color-gray-50` … `-900`). Fonts are Inter (text)
+and JetBrains Mono (code and terminal), **self-hosted** through `@fontsource`
+packages imported in `main.ts`: no font CDN, for RGPD. The type scale follows
+the boards: 12, 13, 14 (`--font-size-control`), 15 (base), 16, 17 (`lg`), 20,
+26, 30 and 40. Radii: 4, 6, 8, 12 and the 50 px
+pill (`--border-radius-pill`). Element Plus's `--el-*` variables are set from
+these tokens in `main.css`.
+
+The sections below predate the boards; where a value differs, `variables.css`
+wins.
+
 ### Colors
 
 #### Primary Colors
@@ -216,6 +248,20 @@ import './assets/styles/main.css'
 --shadow-focus-danger: 0 0 0 3px rgba(220, 53, 69, 0.25)
 ```
 
+#### Page, card and band (both themes)
+
+The page is the darkest layer and cards sit lighter on it, in dark mode as in
+light mode:
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--color-bg-secondary` | #f8f9fa | #1a1a1a | the page |
+| `--color-bg-sunken` | = `--color-bg-secondary` | #262626 | a band inside a card: a panel's header or footer, a status line |
+| `--color-bg-primary` | #ffffff | #2d2d2d | cards, modals, bars |
+| `--color-bg-tertiary` | #f1f3f5 | #3a3a3a | a subtle fill on a card: segmented controls, chips |
+
+Dark mode had page and card the other way round until November 2026.
+
 ### Transitions
 
 ```css
@@ -266,6 +312,57 @@ import './assets/styles/main.css'
 <!-- Disabled state -->
 <button class="btn btn-primary" disabled>Disabled</button>
 ```
+
+### Lab components (`src/components/UI/`, `src/components/Terminal/`)
+
+| Component | What it is | Notes |
+|---|---|---|
+| `SegmentedControl.vue` | Mutually exclusive choices side by side as pills. | `v-model`, `options: { value, label, icon?, text? }[]`, `label` for the group. Only the pressed option changes colour, so nothing moves. |
+| `Lab/LabCard.vue` | The card of a lab page: a header line (icon, title, then the card's own status and controls in the `header` slot), a 12 px padded body, an optional `footer` slot inside the card. | The terminal card (`TerminalViewer` with `use-settings-card`) and the desktop card are this card, in a class lab and in a challenge. |
+| `Terminal/ScenarioVerifyButton.vue` / `ScenarioVerifyOutcome.vue` | The step's Verify button (in the panel's actions), and what the check found (under the step's text: "Pas encore." and the script's output). | |
+| `Menus/AccountMenu.vue` | The one account menu, in the app bar (TopMenu, `with-name`: initials, name, chevron) and a lab page's top bar (initials alone): the user, the organisations to switch to (the user's own personal space reads "Mon espace personnel"), profile, billing pages, the admin view (with `AdminBadge`), sign-out, the versions. | Rows carry `data-org-name` / `data-org-type` for the E2E helpers. TopMenu no longer has its own list or admin toggle. |
+| `Terminal/CommandHistory.vue` / `ValidatedFlags.vue` | Under the console, the board's two cards side by side, 3:1 (`flex: 3 1 360px` / `1 1 200px`, 12 px gap): 8 px radius, 12px 16px padding, a 13/700 title that folds the card, a plain muted line when empty. | |
+| `Terminal/ScenarioQuizPanel.vue` | The quiz as one card: a sunken header (34 px tile, the step title, "Question 1 sur 3"), the question as a fieldset with a 20 px legend, 48 px answer rows (8 px radius, real radio or checkbox, soft primary fill when chosen), the buttons in a footer band (primary 48 px, up to 280 px). | On a lab page the panel draws it into the main area (`quiz-target`, a Teleport) and keeps a line pointing there; the console docks under it as a 48 px bar (name, connected dot, chevron) that opens it below. |
+| `ThemeToggle.vue` | Light, dark and automatic as a `SegmentedControl`. | Applies the choice with `useTheme`, and saves it to a signed-in user's settings (which `Layout` applies on every load). In the challenge header and the lab's top bar. |
+| `LanguageSelector.vue` `variant="segmented"` | FR / EN as a `SegmentedControl`. | The default `select` stays for the app's settings. |
+| `ScenarioElapsedTimer.vue` `variant="pill"` | The page header's clock. | The default `inline` stays in the scenario panel's footer. |
+
+**Lab pages** (route meta `labPage: true`, the run's page) follow ScenarioClass:
+no TopMenu; the collapsed nav becomes the 64 px rail (44 px items, the current
+one on `--color-primary-bg`, the brand on top), styled from `Layout.vue`; the
+lab's own top bar carries back, the class chip (`group_name`, with
+`parent_group_name`), the deadline (`due_at`), the theme and FR/EN toggles,
+briefing, abandon and `AccountMenu`. The feedback button is hidden there.
+The rail's popup list (a category opened while folded) is a surface card:
+12 px radius, `--shadow-xs`, 40 px text rows.
+
+**Icons** on redesigned surfaces are `lucide-vue-next` components, 16 px in
+buttons and chips, 18–20 px in tiles; `LabCard`'s and `SegmentedControl`'s
+`icon` take a component. A turning icon is `Loader2` with the global
+`ocf-spin` class. FontAwesome stays only on pages not yet redesigned.
+
+**The lab player** is one set of components for a class lab and a public
+challenge. `ScenarioPanel.vue` takes `audience: 'class' | 'public'` (default
+`'class'`, type in `Terminal/scenarioAudience.ts`) and passes it to
+`ScenarioHintPanel`, `ScenarioQuizPanel` and `ProvisioningPhaseList`. It changes
+the wording only, never the rules: `'public'` drops every line that assumes a
+trainer or an account (the hint-tracking notice, the link to "my scenarios",
+"signalez-la à votre formateur") and says "lab" and "étape" instead of
+"scénario". With `'public'` the panel's footer clock is left out, because the
+page header has the one clock. The `banner` slot puts a page's own block above
+the step.
+
+The panel follows the boards' structure: the page's banner, then the step
+(header and body) or the state that replaces it (validated, preparing, held at
+the gate, broken, done: a 64 px mark, a 22 px title), the step's actions
+(Verify and Reset, 48 px, always in place and greyed out while there is nothing
+to check), and the progress band. The look they share: the step header on the
+sunken band with the step type in a 34 px tile; the step text at `--font-size-base`; progressive hints in one warning box
+(the count, the hints shown, the button for the next one, and, in class, who
+sees the count), a legacy single hint as a warning pill; Verify (48 px, the largest button of the panel) beside an outlined
+"Reset step"; the footer band with the step count, the dots and, in class, the
+elapsed time. The terminal card is `TerminalViewer.vue` in settings-card mode
+(`.ocf-terminal-card`), the same in `TerminalSessionPanel`.
 
 ### Forms
 

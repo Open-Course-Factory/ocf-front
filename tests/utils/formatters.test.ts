@@ -458,3 +458,18 @@ describe('extractErrorMessage', () => {
     })
   })
 })
+
+describe('formatDayAtTime', () => {
+  it('reads a deadline as a day and a time, in the reader\'s language', async () => {
+    const { formatDayAtTime } = await import('../../src/utils/formatters')
+    const iso = new Date(2026, 11, 4, 18, 0).toISOString()
+    expect(formatDayAtTime(iso, 'fr')).toBe('4 déc. à 18:00')
+    expect(formatDayAtTime(iso, 'en')).toBe('4 Dec at 18:00')
+  })
+
+  it('says nothing for a missing or bad date', async () => {
+    const { formatDayAtTime } = await import('../../src/utils/formatters')
+    expect(formatDayAtTime(undefined, 'fr')).toBe('')
+    expect(formatDayAtTime('not a date', 'fr')).toBe('')
+  })
+})

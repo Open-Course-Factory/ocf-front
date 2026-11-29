@@ -20,6 +20,38 @@
 @import './supervision-buttons.css';
 @import './scroll-fade.css';
 
+/* === THIRD-PARTY THEMES ===
+ * Element Plus reads its palette from its own variables: they follow the
+ * design tokens, so its selects and poppers stop showing their default blue.
+ * html:root outranks the :root of element-plus/theme-chalk, which is imported
+ * after this file by the components that use it. */
+html:root {
+  --el-color-primary: var(--color-primary);
+  --el-color-primary-light-3: color-mix(in srgb, var(--color-primary) 70%, var(--color-bg-primary));
+  --el-color-primary-light-5: color-mix(in srgb, var(--color-primary) 50%, var(--color-bg-primary));
+  --el-color-primary-light-7: color-mix(in srgb, var(--color-primary) 30%, var(--color-bg-primary));
+  --el-color-primary-light-8: color-mix(in srgb, var(--color-primary) 20%, var(--color-bg-primary));
+  --el-color-primary-light-9: color-mix(in srgb, var(--color-primary) 10%, var(--color-bg-primary));
+  --el-color-primary-dark-2: var(--color-primary-hover);
+  --el-color-success: var(--color-success);
+  --el-color-warning: var(--color-warning);
+  --el-color-danger: var(--color-danger);
+  --el-color-error: var(--color-danger);
+  --el-color-info: var(--color-secondary);
+  --el-font-family: var(--font-family-primary);
+  --el-text-color-primary: var(--color-text-primary);
+  --el-text-color-regular: var(--color-text-secondary);
+  --el-text-color-secondary: var(--color-text-muted);
+  --el-text-color-placeholder: var(--color-text-disabled);
+  --el-border-color: var(--color-border-medium);
+  --el-border-color-light: var(--color-border-light);
+  --el-border-color-lighter: var(--color-border-light);
+  --el-bg-color: var(--color-bg-primary);
+  --el-bg-color-overlay: var(--color-bg-primary);
+  --el-fill-color-light: var(--color-bg-tertiary);
+  --el-border-radius-base: var(--border-radius-md);
+}
+
 /* === GLOBAL STYLES === */
 
 *,
@@ -76,13 +108,13 @@ p {
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--color-link);
   text-decoration: none;
   transition: color var(--transition-base);
 }
 
 a:hover {
-  color: var(--color-primary-hover);
+  color: var(--color-link);
   text-decoration: underline;
 }
 

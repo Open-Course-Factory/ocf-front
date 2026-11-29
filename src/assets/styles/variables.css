@@ -11,47 +11,52 @@
   /* === COLOR PALETTE === */
 
   /* Primary Colors */
-  --color-primary: #007bff;
-  --color-primary-hover: #0056b3;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
   /* Alias of -hover: components written against a "dark" step expect the same
      shade. Kept as a real value so both names stay greppable. */
-  --color-primary-dark: #0056b3;
+  --color-primary-dark: #1d4ed8;
   /* Channel triplet for rgba() focus rings, which cannot take a hex var. */
-  --color-primary-rgb: 0, 123, 255;
+  --color-primary-rgb: 37, 99, 235;
+  /* Text and links in the primary colour: the same blue in light mode, a
+     lighter one in dark mode, where #2563eb on a card is too dark to read. */
+  --color-link: #2563eb;
   --color-primary-light: rgba(var(--color-primary-rgb), 0.1);
   --color-primary-shadow: rgba(var(--color-primary-rgb), 0.2);
 
   /* Secondary Colors */
-  --color-secondary: #6c757d;
-  --color-secondary-hover: #5a6268;
+  --color-secondary: #64748b;
+  --color-secondary-hover: #475569;
 
   /* Status Colors */
-  --color-success: #28a745;
-  --color-success-hover: #1e7e34;
-  --color-success-bg: #f0fdf4;
-  --color-success-light: rgba(40, 167, 69, 0.1);
-  --color-success-text: #155724;
-  --color-success-border: #c3e6cb;
+  --color-success: #16a34a;
+  --color-success-hover: #15803d;
+  /* The "connected" dot and the passed-step dots. */
+  --color-success-dot: #22c55e;
+  --color-success-bg: #ecfdf5;
+  --color-success-light: rgba(34, 197, 94, 0.1);
+  --color-success-text: #15803d;
+  --color-success-border: #a7f3d0;
 
-  --color-danger: #dc3545;
-  --color-danger-hover: #c82333;
-  --color-danger-dark: #bd2130;
-  --color-danger-darker: #a71e2a;
-  --color-danger-bg: #fff5f5;
-  --color-danger-text: #721c24;
-  --color-danger-border: #f5c6cb;
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-danger-dark: #b91c1c;
+  --color-danger-darker: #991b1b;
+  --color-danger-bg: #fef2f2;
+  --color-danger-text: #b91c1c;
+  --color-danger-border: #fecaca;
 
-  --color-warning: #ffc107;
-  --color-warning-hover: #e0a800;
-  --color-warning-bg: #fff9e6;
-  --color-warning-text: #856404;
-  --color-warning-border: #ffeeba;
+  --color-warning: #f59e0b;
+  --color-warning-hover: #d97706;
+  --color-warning-bg: #fffbeb;
+  --color-warning-text: #92400e;
+  --color-warning-border: #fde68a;
 
-  --color-info: #17a2b8;
-  --color-info-hover: #117a8b;
-  --color-info-bg: #e6f7f9;
-  --color-info-text: #0c5460;
-  --color-info-border: #bee5eb;
+  --color-info: #0891b2;
+  --color-info-hover: #0e7490;
+  --color-info-bg: #ecfeff;
+  --color-info-text: #0e7490;
+  --color-info-border: #a5f3fc;
 
   /* Accent Colors */
   --color-accent-coral: #ff6b6b;
@@ -65,36 +70,43 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
-  --color-gray-50: #f8f9fa;
-  --color-gray-100: #f1f3f5;
-  --color-gray-200: #e9ecef;
-  --color-gray-300: #dee2e6;
-  --color-gray-400: #ced4da;
-  --color-gray-500: #adb5bd;
-  --color-gray-600: #6c757d;
-  --color-gray-700: #495057;
-  --color-gray-800: #343a40;
-  --color-gray-900: #212529;
+  /* Slate, as the design boards. */
+  --color-gray-50: #f8fafc;
+  --color-gray-100: #f1f5f9;
+  --color-gray-200: #e2e8f0;
+  --color-gray-300: #cbd5e1;
+  --color-gray-400: #94a3b8;
+  --color-gray-500: #64748b;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1e293b;
+  --color-gray-900: #0f172a;
 
   /* Text Colors */
-  --color-code: #d63384;
-  --color-text-primary: #333333;
-  --color-text-secondary: #555555;
-  --color-text-muted: #6c757d;
-  --color-text-disabled: #adb5bd;
+  --color-code: #c2185b;
+  /* Headings and strong text, body text, secondary text (--lx-strong, -text, -muted). */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+  --color-text-disabled: #94a3b8;
 
   /* Background Colors */
   --color-bg-primary: #ffffff;
-  --color-bg-secondary: #f8f9fa;
-  --color-bg-tertiary: #f1f3f5;
-  --color-bg-dark: #343a40;
+  --color-bg-secondary: #f8fafc;
+  /* A band inside a card (a panel's header or footer): the page's tone in
+     light mode, a step between page and card in dark mode. */
+  --color-bg-sunken: var(--color-bg-secondary);
+  --color-bg-tertiary: #f1f5f9;
+  --color-bg-dark: #1e293b;
 
   /* Surface Colors */
   --color-surface: #ffffff;
   --color-surface-hover: rgba(0, 0, 0, 0.05);
   --color-surface-active: rgba(0, 0, 0, 0.1);
   --color-surface-variant: rgba(0, 0, 0, 0.08);
-  --color-primary-bg: rgba(var(--color-primary-rgb), 0.1);
+  /* The boards' soft blue fill (#eff6ff light, #1f2a40 dark), mixed from the
+     primary so a branded instance gets its own hue. */
+  --color-primary-bg: color-mix(in srgb, var(--color-primary) 7%, #ffffff);
 
   /* Sidebar Colors (always dark background with light text) */
   --color-sidebar-bg: #3b3e47;
@@ -102,11 +114,11 @@
   --color-sidebar-text-muted: #c8d1d8;
 
   /* Border Colors */
-  --color-border-light: #e0e0e0;
-  --color-border-medium: #ddd;
-  --color-border-dark: #6c757d;
+  --color-border-light: #e2e8f0;
+  --color-border-medium: #cbd5e1;
+  --color-border-dark: #64748b;
   /* The border a form control gets when nothing else is specified. */
-  --color-border-default: #ddd;
+  --color-border-default: #cbd5e1;
 
   /* === SPACING === */
   --spacing-xs: 4px;
@@ -120,21 +132,24 @@
   /* === TYPOGRAPHY === */
 
   /* Font Families */
-  --font-family-primary: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-family-monospace: 'Courier New', monospace;
-  /* Code font, apart from --font-family-monospace until one stack is decided. */
-  --font-family-code: SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  /* Inter and JetBrains Mono are self-hosted (@fontsource, imported in
+     main.ts): no request leaves for a font CDN. */
+  --font-family-primary: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-family-code: var(--font-family-monospace);
 
   /* Font Sizes */
-  --font-size-xs: 0.75rem;    /* 12px */
-  --font-size-sm: 0.85rem;    /* 13.6px */
-  --font-size-base: 0.95rem;  /* 15.2px */
-  --font-size-md: 1rem;       /* 16px */
-  --font-size-lg: 1.125rem;   /* 18px */
-  --font-size-xl: 1.25rem;    /* 20px */
-  --font-size-2xl: 1.5rem;    /* 24px */
-  --font-size-3xl: 1.875rem;  /* 30px */
-  --font-size-4xl: 2.25rem;   /* 36px */
+  /* The design boards' scale. */
+  --font-size-xs: 0.75rem;      /* 12px */
+  --font-size-sm: 0.8125rem;    /* 13px */
+  --font-size-control: 0.875rem; /* 14px: buttons, links of a bar, notes */
+  --font-size-base: 0.9375rem;  /* 15px: body text */
+  --font-size-md: 1rem;         /* 16px */
+  --font-size-lg: 1.0625rem;    /* 17px: card and step titles */
+  --font-size-xl: 1.25rem;      /* 20px */
+  --font-size-2xl: 1.625rem;    /* 26px: section headings */
+  --font-size-3xl: 1.875rem;    /* 30px: the billboard in a panel */
+  --font-size-4xl: 2.5rem;      /* 40px */
 
   /* A .badge's natural height: 12px text at line-height 1 + 4px padding top and
      bottom. Also reserves a badge row before its badges arrive. */
@@ -161,11 +176,13 @@
   --border-radius-md: 6px;
   --border-radius-lg: 8px;
   --border-radius-xl: 12px;
+  /* The boards' pills (buttons, chips, kickers). */
+  --border-radius-pill: 50px;
   --border-radius-full: 9999px;
 
   /* === SHADOWS === */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.08);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.15);
   --shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.2);
@@ -281,10 +298,14 @@
 [data-theme="dark"] {
   /* Native controls (checkboxes, selects, date pickers, scrollbars) follow the theme. */
   color-scheme: dark;
-  --color-code: #e685b5;
+  --color-code: #ff8fb8;
+  --color-link: #7aa7ff;
 
-  --color-bg-primary: #1a1a1a;
-  --color-bg-secondary: #2d2d2d;
+  /* The page is the darkest layer and cards sit lighter on it, as in light
+     mode where white cards sit on a grey page. */
+  --color-bg-primary: #2d2d2d;
+  --color-bg-secondary: #1a1a1a;
+  --color-bg-sunken: #262626;
   --color-bg-tertiary: #3a3a3a;
   --color-bg-dark: #1a1a1a;
 
@@ -293,20 +314,20 @@
   --color-surface-hover: rgba(255, 255, 255, 0.05);
   --color-surface-active: rgba(255, 255, 255, 0.1);
   --color-surface-variant: rgba(255, 255, 255, 0.08);
-  --color-primary-bg: rgba(var(--color-primary-rgb), 0.15);
+  --color-primary-bg: color-mix(in srgb, var(--color-primary) 18%, #1a1a1a);
 
   /* Sidebar - darker background, text stays light */
   --color-sidebar-bg: #1a1a1a;
 
   --color-text-primary: #f5f5f5;
   --color-text-secondary: #d0d0d0;
-  --color-text-muted: #a0a0a0;
+  --color-text-muted: #b0b0b0;
   --color-text-disabled: #707070;
 
   --color-border-light: #404040;
-  --color-border-medium: #505050;
-  --color-border-dark: #606060;
-  --color-border-default: #505050;
+  --color-border-medium: #555555;
+  --color-border-dark: #6a6a6a;
+  --color-border-default: #555555;
 
   --color-gray-50: #2d2d2d;
   --color-gray-100: #3a3a3a;
@@ -320,26 +341,26 @@
 
   /* Status colors - dark mode */
   --color-success-hover: #2d8a4e;
-  --color-success-bg: #1a3a2a;
-  --color-success-light: rgba(125, 255, 179, 0.15);
-  --color-success-text: #7dffb3;
-  --color-success-border: #2d5a3d;
+  --color-success-bg: #183326;
+  --color-success-light: rgba(110, 231, 168, 0.15);
+  --color-success-text: #6ee7a8;
+  --color-success-border: #2f6b4f;
 
   --color-danger-hover: #d63a4a;
   --color-danger-dark: #c83040;
   --color-danger-darker: #b82838;
   --color-danger-bg: #3a1a1a;
-  --color-danger-text: #ffb3b3;
-  --color-danger-border: #5a2d2d;
+  --color-danger-text: #fca5a5;
+  --color-danger-border: #7f1d1d;
 
-  --color-warning-bg: #3a3a1a;
-  --color-warning-text: #ffe066;
-  --color-warning-border: #5a5a2d;
+  --color-warning-bg: #3a3120;
+  --color-warning-text: #fcd34d;
+  --color-warning-border: #6b5a1e;
 
   --color-info-hover: #1a8fa3;
-  --color-info-bg: #1a2a3a;
-  --color-info-text: #7dd3ff;
-  --color-info-border: #2d3d5a;
+  --color-info-bg: #16323a;
+  --color-info-text: #67e8f9;
+  --color-info-border: #1f5561;
 
   /* Accent colors - dark mode */
   --color-accent-coral: #ff8585;
@@ -355,6 +376,7 @@
 
   --color-shadow: rgba(0, 0, 0, 0.5);
 
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.5);
@@ -440,8 +462,8 @@
   --scenario-node-step-bg: #FBE9E7;
 
   /* Step Type Node Colors */
-  --scenario-node-terminal: #E65100;
-  --scenario-node-terminal-bg: #FBE9E7;
+  --scenario-node-terminal: #e65100;
+  --scenario-node-terminal-bg: #fbe9e7;
   --scenario-node-flag: #C62828;
   --scenario-node-flag-bg: #FFEBEE;
   --scenario-node-info: #1565C0;
@@ -517,8 +539,20 @@
   --shadow-quiz-step-node: 0 4px 16px rgba(106, 27, 154, 0.3);
 }
 
+/* === BRAND ===
+   Documented in .claude/docs/DESIGN_SYSTEM.md. */
+:root {
+  /* The Labinux logo's chip: none in light mode; a light one in dark mode,
+     where the logo's dark letters would vanish (the boards' --lx-logo-chip). */
+  --color-logo-chip: transparent;
+  --logo-chip-padding: 0;
+}
+
 /* Dark mode adjustments for domain-specific colors */
 [data-theme="dark"] {
+  --color-logo-chip: #f5f5f5;
+  --logo-chip-padding: 4px 8px;
+
   --course-node-course-bg: rgba(74, 144, 226, 0.2);
   --course-node-chapter-bg: rgba(123, 104, 238, 0.2);
   --course-node-section-bg: rgba(80, 200, 120, 0.2);
@@ -528,13 +562,14 @@
   --scenario-node-step-bg: rgba(230, 81, 0, 0.15);
 
   /* Step Type Node Colors - Dark Mode */
-  --scenario-node-terminal-bg: rgba(230, 81, 0, 0.15);
+  --scenario-node-terminal: #ffab7a;
+  --scenario-node-terminal-bg: #3d2418;
   --scenario-node-flag-bg: rgba(198, 40, 40, 0.15);
   --scenario-node-info-bg: rgba(21, 101, 192, 0.15);
   --scenario-node-quiz-bg: rgba(106, 27, 154, 0.15);
   --scenario-node-survey-bg: rgba(0, 105, 92, 0.15);
 
-  --terminal-bg: #1a1a1a;
+  /* The console stays #1e1e1e in both themes, as drawn. */
   --terminal-border: #404040;
 
   /* Organization type colors - increased opacity for dark backgrounds */
