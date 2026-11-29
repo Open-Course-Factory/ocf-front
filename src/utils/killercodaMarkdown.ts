@@ -77,6 +77,14 @@ export function renderKillercodaMarkdown(markdown: string): string {
   return DOMPurify.sanitize(processExecSyntax(html))
 }
 
+/**
+ * A line of author text, a quiz question or an answer, with the inline
+ * markdown the step text has: code spans, emphasis, links. No blocks.
+ */
+export function renderInlineMarkdown(text: string): string {
+  return text ? DOMPurify.sanitize(marked.parseInline(text) as string) : ''
+}
+
 // Track blob URLs created by loadScenarioImages for cleanup
 /**
  * A step's instructions as the learner's panel shows them: the panel prints the

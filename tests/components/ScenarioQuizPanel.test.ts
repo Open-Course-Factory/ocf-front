@@ -491,3 +491,31 @@ describe('ScenarioQuizPanel', () => {
     })
   })
 })
+
+describe('ScenarioQuizPanel — inline markdown, as in the step text', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('renders code spans in the question and the answers, live and in the correction', () => {
+    const question = { ...mcQuestion('q1', 0, ['le compte `root`', 'les membres de `adm`']), question_text: 'Avec `-rw-r-----`, qui lit ?' }
+    const live = mountQuiz({ step: makeStep([question]) })
+    expect(live.find('.quiz-question-text code').text()).toBe('-rw-r-----')
+    expect(live.findAll('.quiz-option code').map(c => c.text())).toEqual(['root', 'adm'])
+
+    const corrected = mountQuiz({
+      step: makeStep([question]),
+      result: { score: 0, total: 1, correct_count: 0, per_question_results: [{ question_id: 'q1', correct: false, correct_answer: '1' }] } as SubmitQuizResponse,
+    })
+    expect(corrected.find('.qb-text code').text()).toBe('-rw-r-----')
+    expect(corrected.find('.qb-correct code').text()).toBe('adm')
+  })
+
+  it('shows a learner\'s free text as typed, never as markup', () => {
+    const question: CurrentStepQuestion = { id: 'q1', order: 0, question_text: 'Why?', question_type: 'free_text' }
+    const wrapper = mountQuiz({
+      step: makeStep([question], { quiz_answers: { q1: '<b>rm *</b>' } } as Partial<CurrentStepResponse>),
+      result: { score: 0, total: 1, correct_count: 0, per_question_results: [{ question_id: 'q1', correct: false }] } as SubmitQuizResponse,
+    })
+    expect(wrapper.find('[data-testid="quiz-breakdown-yours"]').text()).toContain('<b>rm *</b>')
+    expect(wrapper.find('[data-testid="quiz-breakdown-yours"] b').exists()).toBe(false)
+  })
+})

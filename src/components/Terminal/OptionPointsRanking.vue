@@ -35,7 +35,7 @@
       :class="{ 'ocf-option-ranking__row--chosen': String(option.index) === chosen }"
     >
       <span class="ocf-option-ranking__medal" aria-hidden="true">{{ option.medal }}</span>
-      <span class="ocf-option-ranking__text">{{ option.text }}</span>
+      <span class="ocf-option-ranking__text" v-html="renderInlineMarkdown(option.text)"></span>
       <span v-if="String(option.index) === chosen" class="ocf-option-ranking__chosen">{{ chosenLabel }}</span>
       <span class="ocf-option-ranking__points">{{ t('optionRanking.points', { points: option.points }) }}</span>
     </li>
@@ -46,6 +46,7 @@
 import { computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { rankOptionsByPoints } from '../../utils/scenarioDisplay'
+import { renderInlineMarkdown } from '../../utils/killercodaMarkdown'
 
 const props = defineProps<{
   options: string[]
@@ -64,6 +65,14 @@ const { t } = useTranslations({
 </script>
 
 <style scoped>
+.ocf-option-ranking__text :deep(code) {
+  padding: 1px 5px;
+  border-radius: var(--border-radius-sm);
+  background: var(--color-bg-sunken);
+  font-family: var(--font-family-monospace);
+  font-size: 0.9em;
+}
+
 .ocf-option-ranking {
   list-style: none;
   margin: var(--spacing-xs) 0;

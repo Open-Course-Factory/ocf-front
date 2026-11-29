@@ -2,167 +2,180 @@
   <div class="quiz-step">
     <!-- Question entry view (shown until we have a result) -->
     <template v-if="!result && currentQuestion">
-      <p v-if="isPartialScoring && !isSurvey" class="ocf-quiz-rule" data-testid="quiz-scoring-rule">
-        <i class="fas fa-info-circle" aria-hidden="true"></i>
-        {{ scoringRule }}
-      </p>
-
-      <!-- Fixed set of fixed-size buttons that wrap: state changes restyle
-           them, never add or remove one, so nothing below moves. -->
-      <nav class="ocf-quiz-navigator" :aria-label="t('scenarioPanel.questionNavigator')">
-        <button
-          v-for="(q, idx) in quizQuestions"
-          :key="q.id"
-          type="button"
-          class="ocf-quiz-nav-item"
-          data-testid="quiz-nav-item"
-          :class="{
-            'ocf-quiz-nav-item--current': idx === quizCurrentIndex,
-            'ocf-quiz-nav-item--answered': isAnswered(q)
-          }"
-          :aria-current="idx === quizCurrentIndex ? 'step' : undefined"
-          :aria-label="t(isAnswered(q) ? 'scenarioPanel.goToAnswered' : 'scenarioPanel.goToUnanswered', { n: idx + 1 })"
-          @click="quizCurrentIndex = idx"
-        >
-          {{ idx + 1 }}
-        </button>
-      </nav>
-
-      <div class="quiz-position">
-        {{ t('scenarioPanel.quizPosition', { n: quizCurrentIndex + 1, total: quizQuestions.length }) }}
-      </div>
-
-      <div class="quiz-question">
-        <p :id="questionTextId" class="quiz-question-text">{{ currentQuestion.question_text }}</p>
-
-        <!-- Multiple choice -->
-        <div v-if="currentQuestion.question_type === 'multiple_choice'" class="quiz-options">
-          <label
-            v-for="(opt, idx) in parsedOptions"
-            :key="idx"
-            class="quiz-option"
-            data-testid="quiz-option"
-            :class="{ 'quiz-option--checked': quizAnswers[currentQuestion.id] === String(idx) }"
-          >
-            <input
-              type="radio"
-              :name="`q-${currentQuestion.id}`"
-              :value="String(idx)"
-              v-model="quizAnswers[currentQuestion.id]"
-            />
-            <span>{{ opt }}</span>
-          </label>
+      <!-- The board's quiz card: a sunken header, the question as a fieldset,
+           the buttons in a footer band. -->
+      <form class="ocf-quiz-card" data-testid="quiz-card" @submit.prevent>
+        <div class="ocf-quiz-card-header">
+          <span class="ocf-quiz-tile" aria-hidden="true"><CircleHelp :size="18" /></span>
+          <span class="ocf-quiz-card-title">{{ step.title }}</span>
+          <span class="quiz-position">
+            {{ t('scenarioPanel.quizPosition', { n: quizCurrentIndex + 1, total: quizQuestions.length }) }}
+          </span>
         </div>
 
-        <!-- Multi-answer -->
-        <div v-else-if="currentQuestion.question_type === 'multi_answer'" class="quiz-options">
-          <label
-            v-for="(opt, idx) in parsedOptions"
-            :key="idx"
-            class="quiz-option"
-            data-testid="quiz-option"
-            :class="{ 'quiz-option--checked': isMultiAnswerChecked(currentQuestion.id, idx) }"
-          >
-            <input
-              type="checkbox"
-              :checked="isMultiAnswerChecked(currentQuestion.id, idx)"
-              @change="toggleMultiAnswer(currentQuestion.id, idx)"
-            />
-            <span>{{ opt }}</span>
-          </label>
-        </div>
+        <div class="ocf-quiz-card-body">
+          <p v-if="isPartialScoring && !isSurvey" class="ocf-quiz-rule" data-testid="quiz-scoring-rule">
+            <Info :size="16" aria-hidden="true" />
+            {{ scoringRule }}
+          </p>
 
-        <!-- True/False -->
-        <div v-else-if="currentQuestion.question_type === 'true_false'" class="quiz-options quiz-tf">
-          <label
-            class="quiz-option"
-            data-testid="quiz-option"
-            :class="{ 'quiz-option--checked': quizAnswers[currentQuestion.id] === 'true' }"
-          >
-            <input
-              type="radio"
-              :name="`q-${currentQuestion.id}`"
-              value="true"
-              v-model="quizAnswers[currentQuestion.id]"
-            />
-            <span>{{ t('scenarioPanel.true') }}</span>
-          </label>
-          <label
-            class="quiz-option"
-            data-testid="quiz-option"
-            :class="{ 'quiz-option--checked': quizAnswers[currentQuestion.id] === 'false' }"
-          >
-            <input
-              type="radio"
-              :name="`q-${currentQuestion.id}`"
-              value="false"
-              v-model="quizAnswers[currentQuestion.id]"
-            />
-            <span>{{ t('scenarioPanel.false') }}</span>
-          </label>
-        </div>
+          <!-- Fixed set of fixed-size buttons that wrap: state changes restyle
+               them, never add or remove one, so nothing below moves. -->
+          <nav v-if="quizQuestions.length > 1" class="ocf-quiz-navigator" :aria-label="t('scenarioPanel.questionNavigator')">
+            <button
+              v-for="(q, idx) in quizQuestions"
+              :key="q.id"
+              type="button"
+              class="ocf-quiz-nav-item"
+              data-testid="quiz-nav-item"
+              :class="{
+                'ocf-quiz-nav-item--current': idx === quizCurrentIndex,
+                'ocf-quiz-nav-item--answered': isAnswered(q)
+              }"
+              :aria-current="idx === quizCurrentIndex ? 'step' : undefined"
+              :aria-label="t(isAnswered(q) ? 'scenarioPanel.goToAnswered' : 'scenarioPanel.goToUnanswered', { n: idx + 1 })"
+              @click="quizCurrentIndex = idx"
+            >
+              {{ idx + 1 }}
+            </button>
+          </nav>
 
-        <!-- Free text: a survey asks for an opinion, so room for a few lines. -->
-        <div v-else class="quiz-free">
-          <textarea
-            v-if="isSurvey"
-            rows="4"
-            class="quiz-free-input"
-            data-testid="survey-free-textarea"
-            :aria-labelledby="questionTextId"
-            v-model="quizAnswers[currentQuestion.id]"
-            :placeholder="t('scenarioPanel.freeAnswerPlaceholder')"
-          ></textarea>
-          <input
-            v-else
-            type="text"
-            class="quiz-free-input"
-            data-testid="quiz-free-input"
-            :aria-labelledby="questionTextId"
-            v-model="quizAnswers[currentQuestion.id]"
-            :placeholder="t('scenarioPanel.freeAnswerPlaceholder')"
-          />
+          <fieldset class="quiz-question">
+            <legend :id="questionTextId" class="quiz-question-text" v-html="renderInlineMarkdown(currentQuestion.question_text)"></legend>
+
+            <!-- Multiple choice -->
+            <div v-if="currentQuestion.question_type === 'multiple_choice'" class="quiz-options">
+              <label
+                v-for="(opt, idx) in parsedOptions"
+                :key="idx"
+                class="quiz-option"
+                data-testid="quiz-option"
+                :class="{ 'quiz-option--checked': quizAnswers[currentQuestion.id] === String(idx) }"
+              >
+                <input
+                  type="radio"
+                  :name="`q-${currentQuestion.id}`"
+                  :value="String(idx)"
+                  v-model="quizAnswers[currentQuestion.id]"
+                />
+                <span v-html="renderInlineMarkdown(opt)"></span>
+              </label>
+            </div>
+
+            <!-- Multi-answer -->
+            <div v-else-if="currentQuestion.question_type === 'multi_answer'" class="quiz-options">
+              <label
+                v-for="(opt, idx) in parsedOptions"
+                :key="idx"
+                class="quiz-option"
+                data-testid="quiz-option"
+                :class="{ 'quiz-option--checked': isMultiAnswerChecked(currentQuestion.id, idx) }"
+              >
+                <input
+                  type="checkbox"
+                  :checked="isMultiAnswerChecked(currentQuestion.id, idx)"
+                  @change="toggleMultiAnswer(currentQuestion.id, idx)"
+                />
+                <span v-html="renderInlineMarkdown(opt)"></span>
+              </label>
+            </div>
+
+            <!-- True/False -->
+            <div v-else-if="currentQuestion.question_type === 'true_false'" class="quiz-options quiz-tf">
+              <label
+                class="quiz-option"
+                data-testid="quiz-option"
+                :class="{ 'quiz-option--checked': quizAnswers[currentQuestion.id] === 'true' }"
+              >
+                <input
+                  type="radio"
+                  :name="`q-${currentQuestion.id}`"
+                  value="true"
+                  v-model="quizAnswers[currentQuestion.id]"
+                />
+                <span>{{ t('scenarioPanel.true') }}</span>
+              </label>
+              <label
+                class="quiz-option"
+                data-testid="quiz-option"
+                :class="{ 'quiz-option--checked': quizAnswers[currentQuestion.id] === 'false' }"
+              >
+                <input
+                  type="radio"
+                  :name="`q-${currentQuestion.id}`"
+                  value="false"
+                  v-model="quizAnswers[currentQuestion.id]"
+                />
+                <span>{{ t('scenarioPanel.false') }}</span>
+              </label>
+            </div>
+
+            <!-- Free text: a survey asks for an opinion, so room for a few lines. -->
+            <div v-else class="quiz-free">
+              <textarea
+                v-if="isSurvey"
+                rows="4"
+                class="quiz-free-input"
+                data-testid="survey-free-textarea"
+                :aria-labelledby="questionTextId"
+                v-model="quizAnswers[currentQuestion.id]"
+                :placeholder="t('scenarioPanel.freeAnswerPlaceholder')"
+              ></textarea>
+              <input
+                v-else
+                type="text"
+                class="quiz-free-input"
+                data-testid="quiz-free-input"
+                :aria-labelledby="questionTextId"
+                v-model="quizAnswers[currentQuestion.id]"
+                :placeholder="t('scenarioPanel.freeAnswerPlaceholder')"
+              />
+            </div>
+          </fieldset>
         </div>
 
         <!-- Every button always rendered (disabled at the bounds) so the
-             row never reflows while the learner moves around. -->
+             band never reflows while the learner moves around. A one-question
+             quiz has nowhere to move: Submit alone. -->
         <div class="quiz-nav">
+          <template v-if="quizQuestions.length > 1">
+            <button
+              type="button"
+              class="ocf-quiz-btn"
+              data-testid="quiz-previous"
+              :disabled="quizCurrentIndex === 0"
+              @click="quizCurrentIndex--"
+            >
+              <ArrowLeft :size="16" aria-hidden="true" />
+              {{ t('scenarioPanel.previous') }}
+            </button>
+            <!-- One blue button at a time: Next while questions are still
+                 unanswered, then Submit once every one has an answer. -->
+            <button
+              type="button"
+              class="ocf-quiz-btn quiz-next"
+              :class="{ 'ocf-quiz-btn--primary': !allAnswered }"
+              data-testid="quiz-next"
+              :disabled="quizCurrentIndex >= quizQuestions.length - 1"
+              @click="quizCurrentIndex++"
+            >
+              {{ t('scenarioPanel.next') }}
+              <ArrowRight :size="16" aria-hidden="true" />
+            </button>
+          </template>
           <button
             type="button"
-            class="btn-secondary"
-            data-testid="quiz-previous"
-            :disabled="quizCurrentIndex === 0"
-            @click="quizCurrentIndex--"
-          >
-            <i class="fas fa-arrow-left"></i>
-            {{ t('scenarioPanel.previous') }}
-          </button>
-          <!-- One blue button at a time: Next while questions are still
-               unanswered, then Submit once every one has an answer. -->
-          <button
-            type="button"
-            class="quiz-next"
-            :class="allAnswered ? 'btn-secondary' : 'verify-btn'"
-            data-testid="quiz-next"
-            :disabled="quizCurrentIndex >= quizQuestions.length - 1"
-            @click="quizCurrentIndex++"
-          >
-            {{ t('scenarioPanel.next') }}
-            <i class="fas fa-arrow-right"></i>
-          </button>
-          <button
-            type="button"
-            class="quiz-submit"
-            :class="allAnswered ? 'verify-btn' : 'btn-secondary'"
+            class="ocf-quiz-btn quiz-submit"
+            :class="{ 'ocf-quiz-btn--primary': allAnswered || quizQuestions.length === 1 }"
             data-testid="quiz-validate"
             :disabled="isSubmitting || !isActive"
             @click="isSurvey ? confirmSubmit() : (showConfirm = true)"
           >
-            <i :class="isSubmitting ? 'fas fa-spinner fa-spin' : (isSurvey ? 'fas fa-paper-plane' : 'fas fa-check')"></i>
+            <component :is="isSubmitting ? Loader2 : (isSurvey ? Send : CircleCheck)" :size="18" :class="{ 'ocf-spin': isSubmitting }" aria-hidden="true" />
             {{ isSubmitting ? t('scenarioPanel.submitting') : (isSurvey ? t('scenarioPanel.sendSurvey') : t('scenarioPanel.submitQuiz')) }}
           </button>
         </div>
-      </div>
+      </form>
 
       <!-- Teleported: the side panel is a containing block for position:fixed,
            which clipped the modal to the panel. -->
@@ -198,7 +211,7 @@
               :class="{ 'ocf-quiz-confirm-warning--exam': isExam }"
               data-testid="quiz-confirm-warning"
             >
-              <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+              <TriangleAlert :size="16" aria-hidden="true" />
               {{ isExam ? t('scenarioPanel.confirmFinalExam') : t('scenarioPanel.confirmFinal') }}
             </p>
           </div>
@@ -213,7 +226,7 @@
               :disabled="isSubmitting"
               @click="confirmSubmit"
             >
-              <i class="fas fa-check"></i>
+              <Check :size="16" aria-hidden="true" />
               {{ isExam ? t('scenarioPanel.confirmSubmitExam') : t('scenarioPanel.confirmSubmit') }}
             </button>
           </template>
@@ -225,7 +238,7 @@
     <div v-else-if="result" class="quiz-results">
       <!-- A survey is never graded: thanks, and the run moves on. -->
       <p v-if="isSurvey" class="ocf-quiz-recorded" data-testid="survey-recorded" role="status">
-        <i class="fas fa-check-circle" aria-hidden="true"></i>
+        <CircleCheck :size="16" aria-hidden="true" />
         {{ t('scenarioPanel.surveyRecorded') }}
       </p>
       <h4
@@ -251,7 +264,7 @@
         }) }}
       </h4>
       <p v-else class="ocf-quiz-recorded" data-testid="quiz-recorded" role="status">
-        <i class="fas fa-check-circle" aria-hidden="true"></i>
+        <CircleCheck :size="16" aria-hidden="true" />
         {{ t('scenarioPanel.answersRecorded') }}
       </p>
 
@@ -267,8 +280,8 @@
             <span v-if="r.option_points" class="qb-points" data-testid="quiz-breakdown-points">
               {{ t('scenarioPanel.pointsOf', { earned: r.earned_points ?? 0, max: r.max_points ?? 0 }) }}
             </span>
-            <i v-else :class="r.correct ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i>
-            <span class="qb-text">{{ findQuestionText(r.question_id) }}</span>
+            <component :is="r.correct ? CircleCheck : CircleX" v-else :size="16" aria-hidden="true" />
+            <span class="qb-text" v-html="renderInlineMarkdown(findQuestionText(r.question_id))"></span>
           </div>
           <OptionPointsRanking
             v-if="r.option_points"
@@ -280,11 +293,12 @@
           <template v-else>
             <div class="qb-yours" data-testid="quiz-breakdown-yours">
               <strong>{{ t('scenarioPanel.yourAnswerWas') }}</strong>
-              {{ formatAnswer(r.question_id, submittedAnswer(r.question_id)) || t('scenarioPanel.noAnswer') }}
+              <span v-if="submittedAnswer(r.question_id)" v-html="answerHtml(r.question_id, submittedAnswer(r.question_id))"></span>
+              <template v-else>{{ t('scenarioPanel.noAnswer') }}</template>
             </div>
             <div v-if="!r.correct && r.correct_answer" class="qb-correct">
               <strong>{{ t('scenarioPanel.correctAnswerWas') }}</strong>
-              {{ formatAnswer(r.question_id, r.correct_answer) }}
+              <span v-html="answerHtml(r.question_id, r.correct_answer)"></span>
             </div>
           </template>
           <div v-if="r.explanation" class="qb-explanation">{{ r.explanation }}</div>
@@ -300,7 +314,7 @@
       -->
       <div v-if="awaitsReview && !replay" class="quiz-results-actions">
         <button v-if="step.show_immediate_feedback" class="btn-secondary" @click="onTryAgain">
-          <i class="fas fa-redo"></i>
+          <RotateCw :size="16" aria-hidden="true" />
           {{ t('scenarioPanel.tryQuizAgain') }}
         </button>
         <button
@@ -310,7 +324,7 @@
           @click="$emit('advance')"
         >
           {{ t('scenarioPanel.nextStepBtn') }}
-          <i class="fas fa-arrow-right"></i>
+          <ArrowRight :size="16" aria-hidden="true" />
         </button>
         <button
           v-else
@@ -318,15 +332,15 @@
           data-testid="quiz-finish"
           @click="$emit('finish')"
         >
-          <i class="fas fa-flag-checkered"></i>
-          {{ t('scenarioPanel.finishScenario') }}
+          <Flag :size="16" aria-hidden="true" />
+          {{ audience === 'public' ? t('scenarioPanel.finishLab') : t('scenarioPanel.finishScenario') }}
         </button>
       </div>
     </div>
 
     <div v-if="submitError" class="verify-result failed" role="status" aria-live="polite">
       <div class="verify-result-header">
-        <i class="fas fa-times-circle"></i>
+        <CircleX :size="16" aria-hidden="true" />
         <span>{{ submitError }}</span>
       </div>
     </div>
@@ -337,9 +351,12 @@
 import { ref, computed, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import BaseModal from '../Modals/BaseModal.vue'
+import { ArrowLeft, ArrowRight, Check, CircleCheck, CircleHelp, CircleX, Flag, Info, Loader2, RotateCw, Send, TriangleAlert } from 'lucide-vue-next'
 import { quizResultAwaitsReview, isPartialScoringMode } from '../../services/domain/scenario'
 import { optionPointsTotal } from '../../utils/scenarioDisplay'
+import { renderInlineMarkdown } from '../../utils/killercodaMarkdown'
 import OptionPointsRanking from './OptionPointsRanking.vue'
+import type { ScenarioAudience } from './scenarioAudience'
 import type {
   CurrentStepResponse,
   CurrentStepQuestion,
@@ -356,10 +373,12 @@ const props = withDefaults(defineProps<{
   // A submitted quiz revisited: the correction alone, without the buttons
   // that move the run on.
   replay?: boolean
+  audience?: ScenarioAudience
 }>(), {
   result: null,
   submitError: '',
-  replay: false
+  replay: false,
+  audience: 'class'
 })
 
 const emit = defineEmits<{
@@ -394,6 +413,7 @@ const { t } = useTranslations({
       tryQuizAgain: 'Try the quiz again',
       nextStepBtn: 'Next step',
       finishScenario: 'Finish scenario',
+      finishLab: 'Finish the lab',
       quizScore: 'Score: {score}% ({correct}/{total} correct)',
       quizPointsScore: 'Score: {score}% ({earned}/{max} points)',
       pointsOf: '{earned}/{max} pts',
@@ -434,6 +454,7 @@ const { t } = useTranslations({
       tryQuizAgain: 'Refaire le quiz',
       nextStepBtn: 'Étape suivante',
       finishScenario: 'Terminer le scénario',
+      finishLab: 'Terminer le lab',
       quizScore: 'Score : {score} % ({correct}/{total} bonnes réponses)',
       quizPointsScore: 'Score : {score} % ({earned}/{max} points)',
       pointsOf: '{earned}/{max} pts',
@@ -567,6 +588,16 @@ function formatAnswer(questionId: string, raw: string): string {
     if (raw === 'false') return t('scenarioPanel.false')
   }
   return raw
+}
+
+// An answer as HTML: the author's options keep their inline markdown; a
+// learner's free text is shown as typed.
+const OPTION_ANSWER_TYPES = ['multiple_choice', 'multi_answer', 'true_false']
+function answerHtml(questionId: string, raw: string): string {
+  const text = formatAnswer(questionId, raw)
+  const q = quizQuestions.value.find(x => x.id === questionId)
+  if (q && OPTION_ANSWER_TYPES.includes(q.question_type)) return renderInlineMarkdown(text)
+  return text.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 }
 
 // What the learner answered: recorded by the backend when the quiz is
@@ -707,68 +738,131 @@ function onTryAgain() {
   gap: var(--spacing-md);
 }
 
+.ocf-quiz-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.ocf-quiz-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  background: var(--color-bg-sunken);
+  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+}
+
+.ocf-quiz-tile {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-lg);
+  background: var(--color-primary-bg);
+  color: var(--color-link);
+}
+
+.ocf-quiz-card-title {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
 .quiz-position {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+}
+
+.ocf-quiz-card-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
 }
 
 .quiz-question {
+  min-width: 0;
+  max-width: 720px;
+  margin: 0;
+  padding: 0;
+  border: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* Code spans in a question or an answer, as in the step text. */
+.quiz-step :deep(code) {
+  padding: 1px 5px;
+  border-radius: var(--border-radius-sm);
+  background: var(--color-bg-sunken);
+  font-family: var(--font-family-monospace);
+  font-size: 0.9em;
 }
 
 .quiz-question-text {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  padding: 0 0 10px;
+  font-size: 20px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
   color: var(--color-text-primary);
-  line-height: var(--line-height-relaxed);
 }
 
 .quiz-options {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 10px;
 }
 
 .quiz-option {
   display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm);
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
   background: var(--color-bg-primary);
   border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-lg);
   cursor: pointer;
-  transition: all var(--transition-fast);
-  font-size: var(--font-size-sm);
   color: var(--color-text-primary);
 }
 
 .quiz-option:hover {
-  border-color: var(--scenario-node-quiz);
-  background: var(--scenario-node-quiz-bg);
+  border-color: var(--color-border-medium);
 }
 
-.quiz-option--checked {
-  border-color: var(--scenario-node-quiz);
-  background: var(--scenario-node-quiz-bg);
+.quiz-option--checked,
+.quiz-option--checked:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg);
 }
 
 .quiz-option input[type="radio"],
 .quiz-option input[type="checkbox"] {
-  margin: 2px 0 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
   flex-shrink: 0;
-  accent-color: var(--scenario-node-quiz);
+  accent-color: var(--color-primary);
 }
 
 .quiz-option span {
   flex: 1;
-  line-height: var(--line-height-relaxed);
+  padding: 10px 0;
 }
 
 .quiz-tf {
@@ -781,32 +875,71 @@ function onTryAgain() {
 
 .quiz-free-input {
   width: 100%;
+  min-height: 48px;
   font-family: inherit;
   resize: vertical;
-  padding: var(--spacing-sm);
+  padding: 10px 14px;
   border: var(--border-width-thin) solid var(--color-border-medium);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
+  border-radius: var(--border-radius-lg);
+  font-size: 15px;
   background: var(--color-bg-primary);
   color: var(--color-text-primary);
-  transition: border-color var(--transition-fast);
 }
 
 .quiz-free-input:focus {
   outline: none;
-  border-color: var(--scenario-node-quiz);
-  box-shadow: 0 0 0 3px var(--scenario-node-quiz-bg);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-bg);
 }
 
 .quiz-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-sm);
-  margin-top: var(--spacing-sm);
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: var(--border-width-thin) solid var(--color-border-light);
 }
 
-.quiz-nav .quiz-submit {
-  margin-left: auto;
+.ocf-quiz-btn {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 var(--spacing-md);
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.ocf-quiz-btn:hover:not(:disabled) {
+  background: var(--color-bg-tertiary);
+}
+
+.ocf-quiz-btn--primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: var(--font-weight-bold);
+}
+
+.ocf-quiz-btn--primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.ocf-quiz-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quiz-submit {
+  flex: 0 1 280px;
 }
 
 .ocf-quiz-rule {
@@ -845,18 +978,18 @@ function onTryAgain() {
 }
 
 .ocf-quiz-nav-item:hover {
-  border-color: var(--scenario-node-quiz);
+  border-color: var(--color-primary);
 }
 
 .ocf-quiz-nav-item--answered {
   border-style: solid;
-  border-color: var(--scenario-node-quiz);
-  background: var(--scenario-node-quiz-bg);
-  color: var(--scenario-node-quiz);
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg);
+  color: var(--color-link);
 }
 
 .ocf-quiz-nav-item--current {
-  outline: 2px solid var(--scenario-node-quiz);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -901,7 +1034,7 @@ function onTryAgain() {
   font-weight: var(--font-weight-semibold);
 }
 
-.ocf-quiz-recorded i {
+.ocf-quiz-recorded svg {
   color: var(--color-success);
 }
 
@@ -973,11 +1106,11 @@ function onTryAgain() {
   white-space: nowrap;
 }
 
-.is-correct .qb-line i {
+.is-correct .qb-line svg {
   color: var(--color-success);
 }
 
-.is-incorrect .qb-line i {
+.is-incorrect .qb-line svg {
   color: var(--color-danger);
 }
 
