@@ -70,6 +70,8 @@ export async function loginFresh(page: Page, email: string, password: string): P
 }
 
 const ACCOUNT_MENU = '[data-testid="account-menu"]';
+const CURRENT_ORG = '[data-testid="account-org-current"]';
+const ORG_FLYOUT = '[data-testid="account-org-flyout"]';
 const ACCOUNT_ORG = '[data-testid="account-org"]';
 
 /**
@@ -97,13 +99,25 @@ export async function closeUserMenu(page: Page): Promise<void> {
 }
 
 /**
+ * Open the "switch organisation" list beside the account menu.
+ * Opens the menu first if needed. Only offered with more than one organisation.
+ */
+export async function openOrgSwitcher(page: Page): Promise<void> {
+  await openUserMenu(page);
+  if (await page.locator(ORG_FLYOUT).isVisible().catch(() => false)) return;
+  await page.getByTestId('account-org-switch').click();
+  await page.locator(ORG_FLYOUT).waitFor({ state: 'visible', timeout: 5_000 });
+}
+
+/**
  * Switch to a specific organization by its display name.
  * Waits for the org switch to complete (API calls settle).
  */
 export async function switchToOrg(page: Page, orgDisplayName: string): Promise<void> {
-  await openUserMenu(page);
-  // The menu closes on the switch.
-  await page.locator(`${ACCOUNT_ORG}[data-org-name="${orgDisplayName}"]`).click({ force: true });
+  await openOrgSwitcher(page);
+  await page.locator(`${ACCOUNT_ORG}[data-org-name="${orgDisplayName}"]`).click();
+
+  // Choosing closes the list and the menu.
   await page.locator(ACCOUNT_MENU).waitFor({ state: 'hidden', timeout: 5_000 });
 
   // Give time for the org switch side-effects (subscription refresh, permission refresh, etc.)
@@ -111,11 +125,11 @@ export async function switchToOrg(page: Page, orgDisplayName: string): Promise<v
 }
 
 /**
- * Get the current organization's name from the account menu.
+ * Get the current organization's name from the account menu's card.
  */
 export async function getCurrentOrgName(page: Page): Promise<string> {
   await openUserMenu(page);
-  return (await page.locator(`${ACCOUNT_ORG}[aria-checked="true"]`).getAttribute('data-org-name')) ?? '';
+  return (await page.locator(CURRENT_ORG).getAttribute('data-org-name')) ?? '';
 }
 
 /**
@@ -123,14 +137,14 @@ export async function getCurrentOrgName(page: Page): Promise<string> {
  */
 export async function getCurrentOrgType(page: Page): Promise<string> {
   await openUserMenu(page);
-  return (await page.locator(`${ACCOUNT_ORG}[aria-checked="true"]`).getAttribute('data-org-type')) ?? '';
+  return (await page.locator(CURRENT_ORG).getAttribute('data-org-type')) ?? '';
 }
 
 /**
- * Get the names of the organizations the account menu offers.
+ * Get the names of the organizations the switcher offers.
  */
 export async function getAvailableOrgNames(page: Page): Promise<string[]> {
-  await openUserMenu(page);
+  await openOrgSwitcher(page);
   const names = await page.locator(ACCOUNT_ORG).evaluateAll(items => items.map(item => item.getAttribute('data-org-name') ?? ''));
   await closeUserMenu(page);
   return names;

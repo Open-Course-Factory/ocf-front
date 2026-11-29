@@ -35,27 +35,7 @@
       </div>
 
       <template v-if="organizations.length">
-        <span class="ocf-account-label">{{ t('account.organization') }}</span>
-        <!-- An administrator belongs to many: the list scrolls. -->
-        <div class="ocf-account-orgs">
-          <button
-            v-for="org in orderedOrganizations"
-            :key="org.id"
-            type="button"
-            role="menuitemradio"
-            class="ocf-account-item ocf-account-org"
-            :class="{ 'ocf-account-org--current': org.id === currentOrganization?.id }"
-            :aria-checked="org.id === currentOrganization?.id"
-            :data-org-name="org.display_name || org.name"
-            :data-org-type="isPersonalOrg(org) ? 'personal' : 'team'"
-            data-testid="account-org"
-            @click="switchOrganization(org.id)"
-          >
-            <span class="ocf-account-icon"><Check v-if="org.id === currentOrganization?.id" :size="16" aria-hidden="true" /></span>
-            <span class="ocf-account-org-name" :title="orgLabel(org)">{{ orgLabel(org) }}</span>
-            <span v-if="!isMyPersonalSpace(org)" class="ocf-account-org-type">{{ isPersonalOrg(org) ? t('account.personalType') : t('account.teamType') }}</span>
-          </button>
-        </div>
+        <OrgSwitcher @switched="open = false" />
         <router-link to="/organizations" role="menuitem" class="ocf-account-item" @click="open = false">
           <span class="ocf-account-icon"><Building2 :size="16" aria-hidden="true" /></span>
           {{ hasTeamOrganizations ? t('account.manageOrganizations') : t('account.learnAboutOrganizations') }}
@@ -94,13 +74,14 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { Building2, Check, ChevronDown, CreditCard, FileText, LogOut, MapPin, ShieldCheck, UserRound } from 'lucide-vue-next'
+import { Building2, ChevronDown, CreditCard, FileText, LogOut, MapPin, ShieldCheck, UserRound } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useOrganizationsStore, isPersonalOrganizationRecord } from '../../stores/organizations'
 import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import { useVersionInfo } from '../../composables/useVersionInfo'
 import AdminBadge from '../Common/AdminBadge.vue'
+import OrgSwitcher from './OrgSwitcher.vue'
 
 defineProps<{
   /** The app bar shows the name and a chevron next to the initials. */
@@ -111,10 +92,6 @@ const { t } = useTranslations({
   en: {
     account: {
       account: 'Your account',
-      organization: 'Organisation',
-      personal: 'My personal space',
-      personalType: 'Personal',
-      teamType: 'Team',
       manageOrganizations: 'Manage organisations',
       learnAboutOrganizations: 'About organisations',
       profile: 'My profile',
@@ -130,10 +107,6 @@ const { t } = useTranslations({
   fr: {
     account: {
       account: 'Votre compte',
-      organization: 'Organisation',
-      personal: 'Mon espace personnel',
-      personalType: 'Personnel',
-      teamType: 'Équipe',
       manageOrganizations: 'Gérer les organisations',
       learnAboutOrganizations: 'En savoir plus sur les organisations',
       profile: 'Mon profil',
@@ -156,22 +129,9 @@ const { versions } = useVersionInfo()
 const open = ref(false)
 const rootRef = ref<HTMLElement | null>(null)
 const organizations = computed(() => organizationsStore.userOrganizations)
-const currentOrganization = computed(() => organizationsStore.currentOrganization)
-// The current organisation first: an administrator's list runs to dozens, and
-// the one in use must be readable without scrolling (the old menu's card).
-const orderedOrganizations = computed(() => {
-  const current = currentOrganization.value
-  return current ? [current, ...organizations.value.filter(org => org.id !== current.id)] : organizations.value
-})
 const displayName = computed(() => currentUser.userDisplayName || currentUser.userName)
 
-const isPersonalOrg = isPersonalOrganizationRecord
-// An administrator also sees other people's personal spaces: those keep their name.
-const isMyPersonalSpace = (org: { organization_type?: string; is_personal?: boolean; owner_user_id?: string }) =>
-  isPersonalOrg(org) && org.owner_user_id === currentUser.userId
-const orgLabel = (org: { display_name?: string; name: string; organization_type?: string; is_personal?: boolean; owner_user_id?: string }) =>
-  isMyPersonalSpace(org) ? t('account.personal') : (org.display_name || org.name)
-const hasTeamOrganizations = computed(() => organizations.value.some(org => !isPersonalOrg(org)))
+const hasTeamOrganizations = computed(() => organizations.value.some(org => !isPersonalOrganizationRecord(org)))
 
 // "Camille Martin" → "CM"; a one-word name gives its first two letters.
 const initials = computed(() => {
@@ -180,11 +140,6 @@ const initials = computed(() => {
   if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase()
   return name.slice(0, 2).toUpperCase() || '?'
 })
-
-function switchOrganization(id: string) {
-  organizationsStore.setCurrentOrganization(id)
-  open.value = false
-}
 
 function signOut() {
   open.value = false
@@ -301,14 +256,6 @@ onBeforeUnmount(() => document.removeEventListener('click', closeOnOutside))
   color: var(--color-text-muted);
 }
 
-.ocf-account-orgs {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 220px;
-  overflow-y: auto;
-}
-
 .ocf-account-label {
   padding: 10px 12px 4px;
   font-size: var(--font-size-xs);
@@ -348,32 +295,6 @@ onBeforeUnmount(() => document.removeEventListener('click', closeOnOutside))
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.ocf-account-org {
-  min-width: 0;
-}
-
-/* One line per organisation; the full name is in the tooltip. */
-.ocf-account-org-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ocf-account-org-type {
-  margin-left: auto;
-  flex: 0 0 auto;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-normal);
-  color: var(--color-text-muted);
-}
-
-.ocf-account-org--current {
-  background: var(--color-primary-bg);
-  color: var(--color-link);
-  font-weight: var(--font-weight-semibold);
 }
 
 .ocf-account-divider {
