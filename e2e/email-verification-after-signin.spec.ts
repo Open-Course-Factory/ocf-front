@@ -73,7 +73,7 @@ test('confirming the address after signing in still opens the billing pages', as
   await test.step('the billing pages let them in', async () => {
     await openUserMenu(page);
     await demoPause(page);
-    await page.locator('.dropdown-item[href="/payment-methods"]').click();
+    await page.locator('[data-testid="account-menu"] a[href="/payment-methods"]').click();
 
     // On the path, not on the whole URL: a bounce carries the destination back
     // as ?redirect=/payment-methods, so the raw URL still ends in the string we

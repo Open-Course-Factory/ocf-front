@@ -114,6 +114,9 @@ function mountView() {
         ScenarioPanel: true,
         CommandHistory: true,
         BaseModal: true,
+        // The lab bar's account menu reads the app's versions: its GET is
+        // not the session refresh these tests count.
+        AccountMenu: true,
         'router-link': {
           props: ['to'],
           template: '<a class="router-link-stub"><slot /></a>'

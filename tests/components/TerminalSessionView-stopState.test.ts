@@ -1323,7 +1323,7 @@ describe('TerminalSessionView — stop and delete copy by persistence', () => {
       expect(modal.attributes('data-title-icon')).toContain('fa-trash')
       const cta = wrapper.find('[data-testid="confirm-delete-cta"]')
       expect(cta.text()).toBe('Delete')
-      expect(cta.find('i.fa-trash').exists()).toBe(true)
+      expect(cta.find('svg.lucide-trash-2').exists()).toBe(true)
       wrapper.unmount()
     })
 
@@ -1412,8 +1412,8 @@ describe('TerminalSessionView — stop and delete copy by persistence', () => {
       expect(modal.attributes('data-title-icon')).toContain('fa-stop')
       const cta = wrapper.find('[data-testid="confirm-delete-cta"]')
       expect(cta.text()).toBe('Stop')
-      expect(cta.find('i.fa-stop').exists()).toBe(true)
-      expect(cta.find('i.fa-trash').exists()).toBe(false)
+      expect(cta.find('svg.lucide-square').exists()).toBe(true)
+      expect(cta.find('svg.lucide-trash-2').exists()).toBe(false)
       wrapper.unmount()
     })
 

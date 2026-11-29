@@ -7,7 +7,7 @@ import { type Page, expect } from '@playwright/test';
  *   1. Navigate to /login
  *   2. Fill email + password
  *   3. Submit (triggers window.location.href = landingPage -> full page reload)
- *   4. Wait for the authenticated app shell to appear (TopMenu user-info button)
+ *   4. Wait for the authenticated app shell to appear (the account menu's toggle)
  */
 export async function login(
   page: Page,
@@ -41,10 +41,10 @@ export async function login(
   // Click submit (the handler uses window.location.href which triggers a full page load)
   await page.locator('button[type="submit"]').click({ force: true });
 
-  // Wait for the authenticated app shell to load (TopMenu user-info button).
+  // Wait for the authenticated app shell to load (the account menu's toggle).
   // The window.location.href redirect causes a full page reload, so we wait
   // generously for the new page to appear.
-  await page.waitForSelector('.user-info', { state: 'visible', timeout: 30_000 });
+  await page.getByTestId('account-toggle').waitFor({ state: 'visible', timeout: 30_000 });
 
   // Wait for initial API calls to settle (organizations, features, permissions, etc.)
   await page.waitForTimeout(3_000);
@@ -69,49 +69,31 @@ export async function loginFresh(page: Page, email: string, password: string): P
   await login(page, email, password);
 }
 
+const ACCOUNT_MENU = '[data-testid="account-menu"]';
+const ACCOUNT_ORG = '[data-testid="account-org"]';
+
 /**
- * Open the user dropdown menu in TopMenu (if not already open).
+ * Open the account menu (if not already open).
  */
 export async function openUserMenu(page: Page): Promise<void> {
-  // Check if the dropdown is already open
-  const dropdown = page.locator('.user-dropdown');
+  const dropdown = page.locator(ACCOUNT_MENU);
   if (await dropdown.isVisible().catch(() => false)) {
     return;
   }
-  await page.locator('.user-info').click({ force: true });
+  await page.getByTestId('account-toggle').click({ force: true });
   await dropdown.waitFor({ state: 'visible', timeout: 5_000 });
 }
 
 /**
- * Close the user dropdown menu if it is open.
+ * Close the account menu if it is open.
  */
 export async function closeUserMenu(page: Page): Promise<void> {
-  const dropdown = page.locator('.user-dropdown');
+  const dropdown = page.locator(ACCOUNT_MENU);
   if (await dropdown.isVisible().catch(() => false)) {
-    // Click outside to close — use body at coordinates far from the dropdown
+    // A click outside closes it.
     await page.mouse.click(10, 10);
-    await dropdown.waitFor({ state: 'hidden', timeout: 3_000 }).catch(() => {
-      // If it doesn't close, try pressing Escape
-    });
-    // If still visible, press Escape
-    if (await dropdown.isVisible().catch(() => false)) {
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(500);
-    }
+    await dropdown.waitFor({ state: 'hidden', timeout: 3_000 });
   }
-}
-
-/**
- * Open the org switcher flyout inside the user dropdown.
- * Opens the user menu first if needed.
- */
-export async function openOrgSwitcher(page: Page): Promise<void> {
-  await openUserMenu(page);
-  // Click the switch button (only visible when multiple orgs)
-  const switchBtn = page.locator('.org-switch-btn');
-  await switchBtn.waitFor({ state: 'visible', timeout: 5_000 });
-  await switchBtn.click({ force: true });
-  await page.locator('.org-switcher-flyout').waitFor({ state: 'visible', timeout: 5_000 });
 }
 
 /**
@@ -119,48 +101,37 @@ export async function openOrgSwitcher(page: Page): Promise<void> {
  * Waits for the org switch to complete (API calls settle).
  */
 export async function switchToOrg(page: Page, orgDisplayName: string): Promise<void> {
-  await openOrgSwitcher(page);
-
-  // Find and click the org in the switcher list
-  const orgItem = page.locator('.org-switcher-item').filter({
-    has: page.locator('.org-name', { hasText: orgDisplayName }),
-  });
-  await orgItem.click({ force: true });
-
-  // Wait for the flyout to close
-  await page.locator('.org-switcher-flyout').waitFor({ state: 'hidden', timeout: 5_000 });
+  await openUserMenu(page);
+  // The menu closes on the switch.
+  await page.locator(`${ACCOUNT_ORG}[data-org-name="${orgDisplayName}"]`).click({ force: true });
+  await page.locator(ACCOUNT_MENU).waitFor({ state: 'hidden', timeout: 5_000 });
 
   // Give time for the org switch side-effects (subscription refresh, permission refresh, etc.)
   await page.waitForTimeout(2_000);
-
-  // Close the user menu
-  await closeUserMenu(page);
 }
 
 /**
- * Get the currently displayed organization name from the TopMenu user dropdown.
+ * Get the current organization's name from the account menu.
  */
 export async function getCurrentOrgName(page: Page): Promise<string> {
   await openUserMenu(page);
-  const orgName = await page.locator('.current-organization-info .org-name').innerText();
-  return orgName;
+  return (await page.locator(`${ACCOUNT_ORG}[aria-checked="true"]`).getAttribute('data-org-name')) ?? '';
 }
 
 /**
- * Get the currently displayed organization type badge text (e.g. "Personal" or "Team"/"Equipe").
+ * Get the current organization's type: "personal" or "team".
  */
 export async function getCurrentOrgType(page: Page): Promise<string> {
   await openUserMenu(page);
-  const orgType = await page.locator('.current-organization-info .org-type').innerText();
-  return orgType;
+  return (await page.locator(`${ACCOUNT_ORG}[aria-checked="true"]`).getAttribute('data-org-type')) ?? '';
 }
 
 /**
- * Get the list of organization names available in the org switcher.
+ * Get the names of the organizations the account menu offers.
  */
 export async function getAvailableOrgNames(page: Page): Promise<string[]> {
-  await openOrgSwitcher(page);
-  const names = await page.locator('.org-switcher-item .org-name').allInnerTexts();
+  await openUserMenu(page);
+  const names = await page.locator(ACCOUNT_ORG).evaluateAll(items => items.map(item => item.getAttribute('data-org-name') ?? ''));
   await closeUserMenu(page);
   return names;
 }

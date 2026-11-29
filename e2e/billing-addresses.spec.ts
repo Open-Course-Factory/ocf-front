@@ -89,7 +89,7 @@ test('a member sets the second of two new addresses as default', async ({ page }
   await dismissVerificationBanner(page);
 
   await openUserMenu(page);
-  await page.locator('.user-dropdown a[href="/billing-addresses"]').click();
+  await page.locator('[data-testid="account-menu"] a[href="/billing-addresses"]').click();
   await expect(page).toHaveURL(/\/billing-addresses/);
   await expect(page.locator('.billing-addresses-page')).toBeVisible();
 

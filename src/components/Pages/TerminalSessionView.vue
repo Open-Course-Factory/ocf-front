@@ -9,17 +9,17 @@
   <div class="terminal-session-view" :class="{ 'console-pinned': showsConsole }">
     <!-- Loading state -->
     <div v-if="isLoading" class="loading-section">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
       <span>{{ t('sessionView.loading') }}</span>
     </div>
 
     <!-- Error state -->
     <div v-else-if="error" class="error-section">
-      <i class="fas fa-exclamation-triangle"></i>
+      <TriangleAlert :size="16" aria-hidden="true" />
       <p>{{ error }}</p>
       <div class="error-actions">
         <router-link :to="backTarget" class="btn btn-secondary">
-          <i class="fas fa-arrow-left"></i>
+          <ArrowLeft :size="16" aria-hidden="true" />
           {{ backLabel }}
         </router-link>
       </div>
@@ -29,12 +29,17 @@
     <template v-else-if="supervisorGroup">
       <div class="session-view-nav">
         <router-link :to="backTarget" class="back-link">
-          <i class="fas fa-arrow-left"></i>
+          <ArrowLeft :size="16" aria-hidden="true" />
           {{ backLabel }}
         </router-link>
+        <div class="ocf-lab-bar-tools">
+          <ThemeToggle />
+          <LanguageSelector variant="segmented" />
+          <AccountMenu />
+        </div>
       </div>
       <h2 class="supervisor-learner-name" data-testid="supervisor-learner-name">
-        <i class="fas fa-user-graduate" aria-hidden="true"></i>
+        <GraduationCap :size="16" aria-hidden="true" />
         {{ supervisedLearnerName }}
       </h2>
       <div class="supervisor-layout">
@@ -45,7 +50,7 @@
           class="supervisor-viewer"
         />
         <div v-else class="session-expired-notice">
-          <i class="fas fa-pause-circle" aria-hidden="true"></i>
+          <CirclePause :size="16" aria-hidden="true" />
           <span>{{ t('sessionView.supervisedNotRunning') }}</span>
         </div>
         <section v-if="supervisedProgress" class="card supervisor-progress" data-testid="supervisor-progress">
@@ -58,7 +63,7 @@
               :key="step.step_order"
               :class="['supervisor-step', `supervisor-step-${step.status}`]"
             >
-              <i :class="stepStatusIcon(step.status)" aria-hidden="true"></i>
+              <component :is="stepStatusIcon(step.status)" :size="16" aria-hidden="true" />
               <span class="ocf-sr-only">{{ stepStatusWord(step.status) }}</span>
               {{ step.step_title }}
             </li>
@@ -69,40 +74,47 @@
 
     <!-- Session content -->
     <template v-else-if="sessionInfo">
-      <!-- Back link, and at the far right the page-level controls: the
-           briefing toggle and the way out of a running scenario. -->
+      <!-- The lab's top bar (the boards): the way back, the class and its
+           deadline when an assignment brought the run, then the page's tools
+           and the account, since a lab page has no app bar. -->
       <div class="session-view-nav">
         <router-link :to="backTarget" class="back-link">
-          <i class="fas fa-arrow-left"></i>
+          <ArrowLeft :size="16" aria-hidden="true" />
           {{ backLabel }}
         </router-link>
-        <button
-          v-if="scenarioBriefing && scenarioBriefingText"
-          class="nav-briefing-btn"
-          :class="{ active: showBriefing }"
-          data-testid="briefing-toggle"
-          :aria-expanded="showBriefing"
-          @click="toggleBriefing"
-        >
-          <i class="fas fa-book-open"></i>
-          {{ t('sessionView.scenarioBriefing') }}
-        </button>
-        <button
-          v-if="scenarioPanelRef?.canAbandon"
-          class="nav-abandon-btn"
-          data-testid="scenario-abandon-btn"
-          @click="scenarioPanelRef?.abandon()"
-        >
-          <i class="fas fa-sign-out-alt"></i>
-          {{ t('sessionView.abandonScenario') }}
-        </button>
+        <span v-if="runGroup" class="ocf-lab-group" data-testid="lab-group">{{ runGroup }}</span>
+        <span v-if="runDueAt" class="ocf-lab-deadline" data-testid="lab-deadline">{{ t('sessionView.dueAt', { date: runDueAt }) }}</span>
+        <div class="ocf-lab-bar-tools">
+          <ThemeToggle />
+          <LanguageSelector variant="segmented" />
+          <button
+            v-if="scenarioBriefing && scenarioBriefingText"
+            class="nav-briefing-btn"
+            :class="{ active: showBriefing }"
+            data-testid="briefing-toggle"
+            :aria-expanded="showBriefing"
+            @click="toggleBriefing"
+          >
+            <BookOpen :size="16" aria-hidden="true" />
+            {{ t('sessionView.scenarioBriefing') }}
+          </button>
+          <button
+            v-if="scenarioPanelRef?.canAbandon"
+            class="nav-abandon-btn"
+            data-testid="scenario-abandon-btn"
+            @click="scenarioPanelRef?.abandon()"
+          >
+            {{ t('sessionView.abandonScenario') }}
+          </button>
+          <AccountMenu />
+        </div>
       </div>
 
       <!-- Recording info notice -->
       <!-- tt-backend records a container's commands; nothing records a machine in the browser. -->
       <div v-if="isSessionActive && machine !== 'local' && !recordingNoticeDismissed" class="recording-info-notice">
         <div class="recording-notice-content">
-          <i class="fas fa-video"></i>
+          <Video :size="16" aria-hidden="true" />
           <span>{{ t('sessionView.recordingNotice') }}</span>
           <router-link to="/privacy" class="recording-notice-link">{{ t('sessionView.learnMore') }}</router-link>
         </div>
@@ -117,7 +129,7 @@
            quota sent here says so too, in the same place, for this page. -->
       <div v-if="isSessionActive && machine === 'local' && (!localMachineNoticeDismissed || showsQuotaNotice)" class="recording-info-notice local-machine-notice">
         <div class="recording-notice-content">
-          <i class="fas fa-laptop"></i>
+          <Laptop :size="16" aria-hidden="true" />
           <span v-if="showsQuotaNotice" data-testid="quota-fallback-notice">{{ t('sessionView.quotaFallbackNotice') }}</span>
           <span v-if="!localMachineNoticeDismissed">{{ t('sessionView.localMachineNotice') }}</span>
         </div>
@@ -138,7 +150,7 @@
           @close="toggleBriefing"
         >
           <p v-if="scenarioBriefing?.estimated_time_minutes" class="briefing-duration">
-            <i class="far fa-clock" aria-hidden="true"></i>
+            <Clock :size="16" aria-hidden="true" />
             {{ t('sessionView.briefingDuration', { n: scenarioBriefing.estimated_time_minutes }) }}
           </p>
           <div ref="briefingContentRef" data-testid="scenario-briefing" class="briefing-content markdown-content" v-html="renderedBriefingText" @click="handleBriefingExecClick"></div>
@@ -154,49 +166,33 @@
       <div
         v-if="scenarioSessionId"
         class="terminal-session-layout"
-        :class="[{ resizing: isPanelResizing, 'quiz-wide': quizWide }, quizWide && `quiz-terminal-${quizTerminalMode}`]"
+        :class="{ resizing: isPanelResizing, 'quiz-wide': quizWide, 'quiz-terminal-open': quizWide && quizTerminalOpen }"
       >
-        <!-- On a quiz step the console steps aside: closed to a strip, docked
-             beside the quiz, or floating over it. Only CSS moves it, so the
-             shell stays connected whichever the learner picks. -->
-        <div class="terminal-main-area" :style="quizWide && quizTerminalMode === 'popup' ? popupStyle : undefined">
-          <div v-if="quizWide" class="quiz-terminal-bar" data-testid="quiz-terminal-bar" @pointerdown="startPopupDrag">
-            <button
-              v-if="quizTerminalMode === 'closed'"
-              class="quiz-terminal-open"
-              data-testid="quiz-terminal-open"
-              :title="t('sessionView.openTerminal')"
-              @click="quizTerminal = 'docked'"
-            >
-              <i class="fas fa-terminal" aria-hidden="true"></i>
-              <span>{{ t('sessionView.openTerminal') }}</span>
-            </button>
-            <template v-else>
-              <span class="quiz-terminal-title"><i class="fas fa-terminal" aria-hidden="true"></i> Terminal</span>
-              <button
-                class="quiz-terminal-btn"
-                data-testid="quiz-terminal-mode"
-                :title="quizTerminal === 'docked' ? t('sessionView.floatTerminal') : t('sessionView.dockTerminal')"
-                :aria-label="quizTerminal === 'docked' ? t('sessionView.floatTerminal') : t('sessionView.dockTerminal')"
-                @click="quizTerminal === 'docked' ? floatTerminal() : (quizTerminal = 'docked')"
-              >
-                <i :class="quizTerminal === 'docked' ? 'far fa-window-restore' : 'fas fa-columns'" aria-hidden="true"></i>
-              </button>
-              <button
-                v-if="!showsBuild"
-                class="quiz-terminal-btn"
-                data-testid="quiz-terminal-close"
-                :title="t('sessionView.hideTerminal')"
-                :aria-label="t('sessionView.hideTerminal')"
-                @click="quizTerminal = 'closed'"
-              >
-                <i class="fas fa-times" aria-hidden="true"></i>
-              </button>
-            </template>
-          </div>
+        <!-- On a quiz step the quiz takes the main area (ScenarioPanel draws it
+             into #ocf-quiz-main) and the console docks under it, folded to a
+             bar. Only CSS folds it, so the shell stays connected. -->
+        <div class="terminal-main-area">
+          <div id="ocf-quiz-main" class="ocf-quiz-main"></div>
+          <button
+            v-if="quizWide"
+            type="button"
+            class="ocf-quiz-terminal-bar"
+            data-testid="quiz-terminal-bar"
+            :aria-expanded="quizTerminalOpen"
+            :title="quizTerminalOpen ? t('sessionView.hideTerminal') : t('sessionView.openTerminal')"
+            @click="quizTerminal = !quizTerminalOpen"
+          >
+            <span class="ocf-quiz-terminal-icon"><SquareTerminal :size="18" aria-hidden="true" /></span>
+            <span class="ocf-quiz-terminal-name">{{ runHostname ? `Terminal ${runHostname}` : 'Terminal' }}</span>
+            <span class="ocf-quiz-terminal-status" :class="{ 'ocf-quiz-terminal-status--on': quizConsoleConnected }">
+              <span class="ocf-quiz-terminal-dot"></span>{{ quizConsoleConnected ? t('sessionView.connected') : t('sessionView.notConnected') }}
+            </span>
+            <component :is="quizTerminalOpen ? ChevronDown : ChevronUp" :size="16" aria-hidden="true" />
+          </button>
           <TerminalSessionPanel
             ref="scenarioTerminalRef"
             :session-info="sessionInfo"
+            :title="scenarioBriefing?.title"
             :is-active="isSessionActive"
             :is-recording="isRecording"
             :end-reason="terminalEndReason"
@@ -265,7 +261,7 @@
             </template>
           </TerminalSessionPanel>
         </div>
-        <div v-show="!scenarioPanelCollapsed && !quizWide" class="panel-resize-handle" @mousedown.prevent="startPanelResize">
+        <div v-show="!scenarioPanelCollapsed" class="panel-resize-handle" @mousedown.prevent="startPanelResize">
           <div class="resize-handle-bar"></div>
         </div>
         <ScenarioPanel
@@ -273,7 +269,8 @@
           :scenario-session-id="scenarioSessionId"
           :is-active="isSessionActive"
           :session-status="scenarioSessionStatus"
-          :style="scenarioPanelCollapsed || quizWide ? undefined : scenarioPanelStyle"
+          :style="scenarioPanelCollapsed ? undefined : scenarioPanelStyle"
+          quiz-target="#ocf-quiz-main"
           @session-completed="handleScenarioCompleted"
           @session-abandoned="handleScenarioAbandoned"
           @session-abandon-failed="handleScenarioAbandonFailed"
@@ -340,7 +337,7 @@
           </div>
         </div>
         <div v-else class="session-expired-notice">
-          <i class="fas fa-clock"></i>
+          <Clock :size="16" aria-hidden="true" />
           <span>{{ t('sessionView.sessionEnded') }}</span>
         </div>
         <div class="command-history-panel">
@@ -366,7 +363,7 @@
           :disabled="isDeleting"
           @click="deleteSession"
         >
-          <i class="fas" :class="isDeleting ? 'fa-spinner fa-spin' : confirmingStop ? 'fa-stop' : 'fa-trash'"></i>
+          <component :is="isDeleting ? Loader2 : (confirmingStop ? Square : Trash2)" :size="16" :class="{ 'ocf-spin': isDeleting }" aria-hidden="true" />
           {{ t(confirmingStop ? 'sessionView.stopConfirmCta' : 'sessionView.deleteConfirmCta') }}
         </button>
         <button
@@ -375,7 +372,7 @@
           :disabled="isDeleting"
           @click="cancelDelete"
         >
-          <i class="fas fa-times"></i>
+          <X :size="16" aria-hidden="true" />
           {{ t('sessionView.cancelCta') }}
         </button>
       </template>
@@ -385,7 +382,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
 import { renderKillercodaMarkdown, loadScenarioImages } from '../../utils/killercodaMarkdown'
@@ -408,6 +405,11 @@ import CommandHistory from '../Terminal/CommandHistory.vue'
 import SupervisionViewer from '../Terminal/SupervisionViewer.vue'
 import { useSupervisorSession } from '../../composables/useSupervisorSession'
 import BaseModal from '../Modals/BaseModal.vue'
+import ThemeToggle from '../UI/ThemeToggle.vue'
+import LanguageSelector from '../UI/LanguageSelector.vue'
+import AccountMenu from '../Menus/AccountMenu.vue'
+import { ArrowLeft, BookOpen, ChevronDown, ChevronUp, Circle, CircleCheck, CirclePause, CirclePlay, Clock, GraduationCap, Laptop, Loader2, Square, SquareTerminal, Trash2, TriangleAlert, Video, X } from 'lucide-vue-next'
+import { formatDayAtTime } from '../../utils/formatters'
 import { getEffectiveSessionState } from '../../utils/sessionState'
 import { showsValidatedFlags } from '../../utils/scenarioDisplay'
 import { inAppPath } from '../../utils/inAppPath'
@@ -433,7 +435,7 @@ const backLabel = computed(() => {
 })
 const { showSuccess, showWarning, showError: showErrorNotification, showInfo } = useNotification()
 
-const { t } = useTranslations({
+const { t, locale } = useTranslations({
   en: {
     sessionView: {
       loading: 'Loading session...',
@@ -444,7 +446,8 @@ const { t } = useTranslations({
       stepLocked: 'Not started:',
       supervisedNotRunning: 'This terminal is not running.',
       back: 'Back',
-      abandonScenario: 'Abandon Scenario',
+      abandonScenario: 'Abandon lab',
+      dueAt: 'Due {date}',
       errorLoading: 'Unable to load session information.',
       errorNotFound: 'Session not found.',
       sessionExpired: 'Your terminal session has expired.',
@@ -463,13 +466,13 @@ const { t } = useTranslations({
       expiresIn5min: 'Your session expires in 5 minutes. Save your work.',
       expiresIn1min: 'Your session expires in less than 1 minute!',
       expiryWarningTitle: 'Session Expiring',
-      scenarioBriefing: 'Scenario Briefing',
+      scenarioBriefing: 'Lab briefing',
       collapseBriefing: 'Close',
       startBriefing: 'Start',
       openTerminal: 'Open the terminal',
       hideTerminal: 'Hide the terminal',
-      floatTerminal: 'Float the terminal over the quiz',
-      dockTerminal: 'Dock the terminal beside the quiz',
+      connected: 'Connected',
+      notConnected: 'Not connected',
       briefingDuration: 'About {n} min',
       collapseScenario: 'Collapse instructions',
       expandScenario: 'Expand instructions',
@@ -505,7 +508,8 @@ const { t } = useTranslations({
       stepLocked: 'Pas commencée :',
       supervisedNotRunning: 'Ce terminal n\'est pas démarré.',
       back: 'Retour',
-      abandonScenario: 'Abandonner le scénario',
+      abandonScenario: 'Abandonner le lab',
+      dueAt: 'À rendre le {date}',
       errorLoading: 'Impossible de charger les informations de la session.',
       errorNotFound: 'Session introuvable.',
       sessionExpired: 'Votre session terminal a expiré.',
@@ -524,13 +528,13 @@ const { t } = useTranslations({
       expiresIn5min: 'Votre session expire dans 5 minutes. Sauvegardez votre travail.',
       expiresIn1min: 'Votre session expire dans moins d\'une minute !',
       expiryWarningTitle: 'Expiration de la session',
-      scenarioBriefing: 'Briefing du scénario',
+      scenarioBriefing: 'Briefing du lab',
       collapseBriefing: 'Fermer',
       startBriefing: 'Commencer',
       openTerminal: 'Ouvrir le terminal',
       hideTerminal: 'Masquer le terminal',
-      floatTerminal: 'Détacher le terminal au-dessus du quiz',
-      dockTerminal: 'Ancrer le terminal à côté du quiz',
+      connected: 'Connecté',
+      notConnected: 'Non connecté',
       briefingDuration: 'Environ {n} min',
       collapseScenario: 'Réduire les instructions',
       expandScenario: 'Afficher les instructions',
@@ -645,10 +649,10 @@ function stepStatusWord(status: string): string {
   return t('sessionView.stepLocked')
 }
 
-function stepStatusIcon(status: string): string {
-  if (status === 'completed') return 'fas fa-check-circle'
-  if (status === 'active' || status === 'in_progress') return 'fas fa-play-circle'
-  return 'far fa-circle'
+function stepStatusIcon(status: string): Component {
+  if (status === 'completed') return CircleCheck
+  if (status === 'active' || status === 'in_progress') return CirclePlay
+  return Circle
 }
 
 // Scenario briefing (modal, opened once at the start of a run)
@@ -833,6 +837,20 @@ const scenarioResumeMode = ref<ScenarioSessionInfo['resume_mode']>()
 // A crash-trap run is its container, and a preview is never rebuilt: taking
 // the terminal away ends either run.
 const scenarioIsPreview = ref(false)
+
+// Who assigned the run, and its deadline, when an assignment brought it:
+// "BTS SIO 1 · Groupe B", the group alone, or the organisation for an
+// organisation-wide assignment; "4 déc. à 18:00".
+const runGroupName = ref('')
+const runParentGroupName = ref('')
+const runOrganizationName = ref('')
+const runHostname = ref('')
+const runDueAtIso = ref('')
+const runGroup = computed(() =>
+  runGroupName.value
+    ? [runParentGroupName.value, runGroupName.value].filter(Boolean).join(' · ')
+    : runOrganizationName.value)
+const runDueAt = computed(() => formatDayAtTime(runDueAtIso.value, locale.value))
 const runEndsHere = computed(() => !!scenarioBriefing.value?.crash_traps || scenarioIsPreview.value)
 const showsRebuildBanner = computed(() => effectiveState.value === 'deleted' && scenarioResumeMode.value === 'rebuild')
 const scenarioProvisioningPhase = ref('')
@@ -1074,6 +1092,11 @@ async function detectScenarioSession() {
       scenarioProvisioningPhase.value = panelReportsStatus ? '' : scenarioSession.provisioning_phase || ''
       scenarioResumeMode.value = scenarioSession.resume_mode
       scenarioIsPreview.value = !!scenarioSession.is_preview
+      runGroupName.value = scenarioSession.group_name ?? ''
+      runParentGroupName.value = scenarioSession.parent_group_name ?? ''
+      runOrganizationName.value = scenarioSession.organization_name ?? ''
+      runHostname.value = scenarioSession.hostname ?? ''
+      runDueAtIso.value = scenarioSession.due_at ?? ''
       terminalHadScenario.value = true
       // A machine in this tab opens its console itself, as the run's user.
       if (machine === 'local' && scenarioSession.terminal_session_id === sessionId) {
@@ -1371,48 +1394,18 @@ function startPanelResize(event: MouseEvent) {
   document.addEventListener('mouseup', onMouseUp)
 }
 
-// Quiz steps: the quiz takes the main area and the console steps aside.
-const quizWide = computed(() => !!scenarioPanelRef.value?.isQuizStep && !scenarioPanelCollapsed.value)
-const quizTerminal = ref<'closed' | 'docked' | 'popup'>('closed')
-// A step that asks for the console opens with it docked; the learner can still
-// close it, and nothing changes for a quiz that does not ask.
+// Quiz steps: the quiz takes the main area and the console docks under it.
+const quizWide = computed(() => !!scenarioPanelRef.value?.isQuizStep)
+const quizTerminal = ref(false)
+// A step that asks for the console opens with it; the learner can still fold
+// it, and nothing changes for a quiz that does not ask.
 watch(() => scenarioPanelRef.value?.dockTerminalBesideQuiz, (dock) => {
-  if (dock && quizTerminal.value === 'closed') quizTerminal.value = 'docked'
+  if (dock) quizTerminal.value = true
 })
 // The build's progress is laid over the console: while it runs, a quiz keeps
-// the console docked beside it, or the learner would watch an empty page.
-const quizTerminalMode = computed(() => showsBuild.value && quizTerminal.value === 'closed' ? 'docked' : quizTerminal.value)
-const popupPos = ref({ left: 0, top: 0 })
-const popupStyle = computed(() => ({ left: `${popupPos.value.left}px`, top: `${popupPos.value.top}px` }))
-
-function floatTerminal() {
-  // Opens at the bottom right, clear of the quiz's own navigation.
-  popupPos.value = {
-    left: Math.max(16, window.innerWidth - 680),
-    top: Math.max(16, window.innerHeight - 480)
-  }
-  quizTerminal.value = 'popup'
-}
-
-function startPopupDrag(event: PointerEvent) {
-  if (quizTerminal.value !== 'popup' || (event.target as HTMLElement).closest('button')) return
-  event.preventDefault()
-  const dx = event.clientX - popupPos.value.left
-  const dy = event.clientY - popupPos.value.top
-  function onMove(e: PointerEvent) {
-    // Kept on screen by its title bar, so it can always be grabbed again.
-    popupPos.value = {
-      left: Math.min(window.innerWidth - 120, Math.max(0, e.clientX - dx)),
-      top: Math.min(window.innerHeight - 40, Math.max(0, e.clientY - dy))
-    }
-  }
-  function onUp() {
-    document.removeEventListener('pointermove', onMove)
-    document.removeEventListener('pointerup', onUp)
-  }
-  document.addEventListener('pointermove', onMove)
-  document.addEventListener('pointerup', onUp)
-}
+// the console open under it, or the learner would watch an empty page.
+const quizTerminalOpen = computed(() => showsBuild.value || quizTerminal.value)
+const quizConsoleConnected = computed(() => !!scenarioTerminalRef.value?.terminalRef?.isConnected?.())
 
 onMounted(() => {
   if (supervisorGroup) loadSupervisorMode()
@@ -1487,7 +1480,7 @@ onBeforeUnmount(() => {
   font-size: var(--font-size-md);
 }
 
-.loading-section i {
+.loading-section svg {
   color: var(--color-primary);
   font-size: var(--font-size-lg);
 }
@@ -1498,7 +1491,7 @@ onBeforeUnmount(() => {
   color: var(--color-danger);
 }
 
-.error-section i {
+.error-section svg {
   font-size: var(--font-size-3xl);
   margin-bottom: var(--spacing-md);
 }
@@ -1520,12 +1513,13 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  margin: 0 0 var(--spacing-md);
+  margin: 16px 16px 0;
   color: var(--color-text-primary);
   font-size: var(--font-size-lg);
 }
 
 .supervisor-layout {
+  padding: 16px;
   display: flex;
   gap: var(--spacing-md);
   align-items: flex-start;
@@ -1557,11 +1551,11 @@ onBeforeUnmount(() => {
   color: var(--color-text-muted);
 }
 
-.supervisor-step-completed i { color: var(--color-success); }
+.supervisor-step-completed svg { color: var(--color-success); }
 .supervisor-step-active,
 .supervisor-step-in_progress { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
-.supervisor-step-active i,
-.supervisor-step-in_progress i { color: var(--color-primary); }
+.supervisor-step-active svg,
+.supervisor-step-in_progress svg { color: var(--color-primary); }
 
 @media (max-width: 768px) {
   .supervisor-layout { flex-direction: column; align-items: stretch; }
@@ -1573,55 +1567,85 @@ onBeforeUnmount(() => {
    in it — flush against the app bar they read as part of it. The padding is the
    whole band: a bottom margin on top of it put half again as much space under
    the controls as over them, which is what made the row look bottom-heavy. */
+/* The lab's top bar (the boards): a full-width band, the way back, the class
+   chip and the deadline, then the tools and the account at the far end. */
 .session-view-nav {
+  position: relative;
+  z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-sm) 0;
+  gap: 10px 18px;
+  padding: 10px 20px;
+  background: var(--color-bg-primary);
+  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.ocf-lab-group {
+  padding: 5px 12px;
+  border-radius: var(--border-radius-pill);
+  background: var(--color-primary-bg);
+  color: var(--color-link);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.ocf-lab-deadline {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.ocf-lab-bar-tools {
+  flex: 1 1 200px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
 }
 
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  color: var(--color-primary);
+  gap: 6px;
+  min-height: 44px;
+  color: var(--color-link);
   text-decoration: none;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  transition: color var(--transition-fast);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
 }
 
 .back-link:hover {
-  color: var(--color-primary-hover);
+  color: var(--color-link);
   text-decoration: underline;
 }
 
-/* The page-level controls group at the far end of the nav row, away from the
-   back link. */
-.nav-briefing-btn {
-  margin-left: auto;
+.nav-briefing-btn,
+.nav-abandon-btn {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-md);
-  background: transparent;
-  color: var(--color-text-secondary);
-  border: var(--border-width-thin) solid var(--color-border-light);
+  gap: var(--spacing-sm);
+  min-height: 40px;
+  padding: 0 14px;
   border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
+  background: var(--color-bg-primary);
+  font: inherit;
+  font-size: var(--font-size-control);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
-  transition: all var(--transition-fast);
+}
+
+.nav-briefing-btn {
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  color: var(--color-text-secondary);
 }
 
 .nav-briefing-btn:hover {
   color: var(--color-text-primary);
-  border-color: var(--color-border-medium);
-  background: var(--color-surface-hover);
 }
 
 .nav-briefing-btn.active {
-  color: var(--color-primary);
+  color: var(--color-link);
   border-color: var(--color-primary);
 }
 
@@ -1630,23 +1654,9 @@ onBeforeUnmount(() => {
   outline-offset: 2px;
 }
 
-/* An auto margin on each of the two buttons: flexbox splits the free space
-   between them, so the briefing toggle lands mid-row and the abandon button at
-   the far end — and either one still sits right when the other is absent. */
 .nav-abandon-btn {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-md);
-  background: transparent;
-  color: var(--color-danger);
-  border: var(--border-width-thin) solid var(--color-danger);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  transition: all var(--transition-fast);
+  border: var(--border-width-thin) solid var(--color-danger-border);
+  color: var(--color-danger-text);
 }
 
 .nav-abandon-btn:hover {
@@ -1698,7 +1708,7 @@ onBeforeUnmount(() => {
   font-size: var(--font-size-sm);
 }
 
-.session-expired-notice i {
+.session-expired-notice svg {
   color: var(--color-warning, var(--color-text-muted));
 }
 
@@ -1812,7 +1822,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: var(--spacing-sm);
   padding: var(--spacing-sm) var(--spacing-md);
-  margin-bottom: var(--spacing-md);
+  margin: 16px 16px 0;
   background-color: var(--color-info-bg, var(--color-bg-secondary));
   border: var(--border-width-thin) solid var(--color-info, var(--color-border));
   border-radius: var(--border-radius-md);
@@ -1826,7 +1836,7 @@ onBeforeUnmount(() => {
   color: var(--color-text-secondary);
 }
 
-.recording-notice-content i {
+.recording-notice-content svg {
   color: var(--color-info, var(--color-primary));
   flex-shrink: 0;
 }
@@ -1869,6 +1879,8 @@ onBeforeUnmount(() => {
   flex-direction: row;
   flex: 1;
   min-height: 0;
+  /* The board's 16 px around the console and the panel. */
+  padding: 16px;
 }
 
 .terminal-session-layout.resizing {
@@ -1937,6 +1949,7 @@ onBeforeUnmount(() => {
    declares the same pair below — it was inert until this view became a flex
    column. */
 .terminal-standalone-area {
+  padding: 16px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1958,135 +1971,99 @@ onBeforeUnmount(() => {
   overflow-y: auto;
 }
 
-/* Quiz step: the quiz takes the main area, the console steps aside. `order`
-   swaps the columns without moving the console in the DOM, which would
-   remount it and drop its connection. */
-.quiz-wide > .scenario-panel {
-  order: -1;
-  flex: 1;
-  width: auto;
-  min-width: 0;
-}
-
-.quiz-wide > .terminal-main-area {
-  flex: 0 0 auto;
-  margin-left: var(--spacing-md);
-  overflow: hidden;
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-primary);
-}
-
-/* The pane is the frame here: the console's own card border would double it. */
-.quiz-wide > .terminal-main-area :deep(.card) {
-  border: none;
-  border-radius: 0;
-}
-
-/* The panels below the console keep only a rule to separate them from it. */
-.quiz-wide > .terminal-main-area :deep(.command-history),
-.quiz-wide > .terminal-main-area :deep(.validated-flags) {
-  border-width: var(--border-width-thin) 0 0;
-  border-radius: 0;
-}
-
-.quiz-terminal-closed > .terminal-main-area {
-  width: 44px;
-}
-
-/* Hidden, not unmounted: the console keeps its shell for when it reopens. */
-.quiz-terminal-closed > .terminal-main-area > :not(.quiz-terminal-bar) {
+/* Quiz step (ClassStates board): the quiz card fills the main column, the
+   console docks under it as a 48px bar and opens below the bar. */
+.ocf-quiz-main {
   display: none;
 }
 
-.quiz-terminal-docked > .terminal-main-area {
-  width: 45%;
-}
-
-.quiz-terminal-popup > .terminal-main-area {
-  position: fixed;
-  z-index: var(--z-index-dropdown);
-  width: 640px;
-  height: 420px;
-  min-width: 320px;
-  min-height: 220px;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 32px);
-  margin: 0;
-  resize: both;
-  box-shadow: var(--shadow-xl);
-}
-
-.quiz-terminal-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-  background: var(--color-bg-secondary);
-  flex-shrink: 0;
-}
-
-.quiz-terminal-popup .quiz-terminal-bar {
-  cursor: move;
-  touch-action: none;
-}
-
-.quiz-terminal-closed .quiz-terminal-bar {
-  height: 100%;
-  padding: 0;
-  border-bottom: none;
-}
-
-.quiz-terminal-title {
-  flex: 1;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-}
-
-.quiz-terminal-btn,
-.quiz-terminal-open {
-  background: none;
-  border: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  border-radius: var(--border-radius-sm);
-}
-
-.quiz-terminal-btn {
-  width: 28px;
-  height: 28px;
-}
-
-.quiz-terminal-btn:hover,
-.quiz-terminal-open:hover {
-  color: var(--color-primary);
-  background: var(--color-surface-hover);
-}
-
-.quiz-terminal-btn:focus-visible,
-.quiz-terminal-open:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-/* Closed, the strip reads top to bottom: the icon, then the label on its side. */
-.quiz-terminal-open {
-  width: 100%;
-  height: 100%;
+.quiz-wide .ocf-quiz-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md) 0;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
 }
 
-.quiz-terminal-open span {
-  writing-mode: vertical-rl;
+.quiz-wide .ocf-quiz-main > :deep(.quiz-step) {
+  flex: 1 1 auto;
+}
+
+.quiz-wide .ocf-quiz-main :deep(.ocf-quiz-card) {
+  flex: 1 1 auto;
+}
+
+/* Folded, not unmounted: the console keeps its shell for when it reopens. */
+.quiz-wide:not(.quiz-terminal-open) > .terminal-main-area > .terminal-session-panel {
+  display: none;
+}
+
+.quiz-terminal-open > .terminal-main-area > .ocf-quiz-main {
+  flex-basis: 50%;
+}
+
+.quiz-terminal-open > .terminal-main-area > .terminal-session-panel {
+  flex: 1 1 50%;
+}
+
+.ocf-quiz-terminal-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 16px;
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ocf-quiz-terminal-bar:hover {
+  border-color: var(--color-border-medium);
+}
+
+.quiz-terminal-open .ocf-quiz-terminal-bar {
+  margin-bottom: 12px;
+}
+
+.ocf-quiz-terminal-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ocf-quiz-terminal-status {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-muted);
+}
+
+.ocf-quiz-terminal-status--on {
+  color: var(--color-success-text);
+}
+
+.ocf-quiz-terminal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-border-medium);
+}
+
+.ocf-quiz-terminal-status--on .ocf-quiz-terminal-dot {
+  background: var(--color-success);
 }
 
 /* Scenario briefing: a reading column, not a panel. The modal scrolls; the

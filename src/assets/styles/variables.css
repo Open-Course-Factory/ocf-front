@@ -186,6 +186,8 @@
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.15);
   --shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.2);
+  /* A menu that opens over the page (the account menu): the boards' value. */
+  --shadow-menu: 0 20px 40px rgba(15, 23, 42, 0.18);
 
   /* Focus Shadows */
   --shadow-focus-primary: 0 0 0 3px var(--color-primary-light);
@@ -380,6 +382,7 @@
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.5);
+  --shadow-menu: 0 20px 40px rgba(0, 0, 0, 0.5);
 }
 
 /* === COMPACT MODE === */
