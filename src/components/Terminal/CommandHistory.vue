@@ -17,8 +17,7 @@
         :aria-label="isCollapsed ? t('history.showHistory') : t('history.hideHistory')"
         :title="isCollapsed ? t('history.showHistory') : t('history.hideHistory')"
       >
-        <i class="fas fa-chevron-right collapse-chevron" :class="{ expanded: !isCollapsed }"></i>
-        <i class="fas fa-history"></i>
+        <ChevronRight :size="16" class="collapse-chevron" :class="{ expanded: !isCollapsed }" aria-hidden="true" />
         <span>{{ t('history.title') }}</span>
       </button>
       <div v-show="!isCollapsed && commands.length > 0" class="command-history-search">
@@ -31,23 +30,23 @@
       </div>
       <div v-show="!isCollapsed" class="command-history-actions">
         <button class="btn btn-sm btn-outline-primary" @click="toggleSort" :disabled="commands.length === 0" :aria-label="t('history.sortOrder')" :title="sortNewestFirst ? t('history.newestFirst') : t('history.oldestFirst')">
-          <i :class="sortNewestFirst ? 'fas fa-sort-amount-down' : 'fas fa-sort-amount-up'"></i>
+          <component :is="sortNewestFirst ? ArrowDownWideNarrow : ArrowUpNarrowWide" :size="16" aria-hidden="true" />
         </button>
         <button class="btn btn-sm btn-outline-primary" @click="exportCSV" :disabled="commands.length === 0" :aria-label="t('history.exportCSV')">
-          <i class="fas fa-file-csv"></i> CSV
+          <FileSpreadsheet :size="16" aria-hidden="true" /> CSV
         </button>
         <button class="btn btn-sm btn-outline-primary" @click="exportJSON" :disabled="commands.length === 0" :aria-label="t('history.exportJSON')">
-          <i class="fas fa-file-code"></i> JSON
+          <FileCode :size="16" aria-hidden="true" /> JSON
         </button>
         <button class="btn btn-sm btn-outline-danger" @click="confirmDelete" :disabled="commands.length === 0" :aria-label="t('history.deleteAll')">
-          <i class="fas fa-trash"></i> {{ t('history.delete') }}
+          <Trash2 :size="16" aria-hidden="true" /> {{ t('history.delete') }}
         </button>
       </div>
     </div>
     <!-- RGPD transparency notice -->
     <div v-if="!isCollapsed" class="recording-notice" data-testid="recording-notice">
       <div class="recording-notice-summary">
-        <i class="fas fa-shield-alt recording-notice-icon" aria-hidden="true"></i>
+        <ShieldCheck :size="16" class="recording-notice-icon" aria-hidden="true" />
         <span class="recording-notice-label">{{ t('notice.label') }}</span>
         <button
           type="button"
@@ -58,7 +57,7 @@
           @click="noticeExpanded = !noticeExpanded"
         >
           {{ t('notice.toggle') }}
-          <i :class="['fas', noticeExpanded ? 'fa-chevron-up' : 'fa-chevron-down']" aria-hidden="true"></i>
+          <component :is="noticeExpanded ? ChevronUp : ChevronDown" :size="16" aria-hidden="true" />
         </button>
       </div>
       <div
@@ -70,22 +69,19 @@
         <p>{{ t('notice.summary') }}</p>
         <p>{{ t('notice.details') }}</p>
         <router-link to="/privacy" class="recording-notice-privacy-link">
-          <i class="fas fa-external-link-alt"></i> {{ t('notice.privacyLink') }}
+          <ExternalLink :size="12" aria-hidden="true" /> {{ t('notice.privacyLink') }}
         </router-link>
       </div>
     </div>
 
     <div v-show="!isCollapsed" class="command-list" ref="commandListRef">
       <div v-if="filteredCommands.length === 0 && commands.length === 0 && !isLoading" class="empty-state">
-        <i class="fas fa-terminal"></i>
         <p>{{ t('history.empty') }}</p>
       </div>
       <div v-if="isLoading && commands.length === 0" class="empty-state">
-        <i class="fas fa-spinner fa-spin"></i>
         <p>{{ t('history.loading') }}</p>
       </div>
       <div v-if="filteredCommands.length === 0 && commands.length > 0 && !isLoading" class="empty-state">
-        <i class="fas fa-search"></i>
         <p>{{ t('history.noFilterResults') }}</p>
       </div>
       <div v-for="cmd in filteredCommands" :key="cmd.sequence_num" class="command-entry">
@@ -102,7 +98,8 @@
           :aria-label="t('history.copyToClipboard')"
           :title="t('history.copyToClipboard')"
         >
-          <i :class="copiedSequence === cmd.sequence_num ? 'fas fa-check' : 'fas fa-copy'"></i>
+          <Check v-if="copiedSequence === cmd.sequence_num" :size="16" class="copy-done" aria-hidden="true" />
+          <Copy v-else :size="16" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -119,7 +116,7 @@
       <p>{{ t('history.deleteConfirmMessage') }}</p>
       <template #footer>
         <button class="btn btn-danger" @click="deleteHistory">
-          <i class="fas fa-trash"></i> {{ t('history.deleteConfirm') }}
+          <Trash2 :size="16" aria-hidden="true" /> {{ t('history.deleteConfirm') }}
         </button>
         <button class="btn btn-secondary" @click="showDeleteConfirm = false">
           {{ t('history.cancel') }}
@@ -137,6 +134,7 @@ import axios from 'axios'
 import { useTranslations } from '../../composables/useTranslations'
 import { useNotification } from '../../composables/useNotification'
 import BaseModal from '../Modals/BaseModal.vue'
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, ChevronDown, ChevronRight, ChevronUp, Copy, ExternalLink, FileCode, FileSpreadsheet, ShieldCheck, Trash2 } from 'lucide-vue-next'
 
 interface CommandEntry {
   sequence_num: number
@@ -585,10 +583,12 @@ onBeforeUnmount(() => {
 .command-history {
   background-color: var(--color-bg-primary);
   border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-lg);
+  padding: 12px 16px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  gap: 6px;
   flex: 1;
   min-height: 0;
 }
@@ -597,48 +597,36 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-sm) var(--spacing-md);
-  min-height: var(--panel-header-min-height);
-  background-color: var(--color-bg-secondary);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+  gap: var(--spacing-sm);
 }
 
 .collapse-toggle {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 6px;
   background: none;
   border: none;
   cursor: pointer;
-  padding: var(--spacing-xs) var(--spacing-sm);
-  margin: calc(-1 * var(--spacing-xs)) calc(-1 * var(--spacing-sm));
-  border-radius: var(--border-radius-sm);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
   font-family: inherit;
   white-space: nowrap;
   user-select: none;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .collapse-toggle:hover {
-  background-color: var(--color-surface-hover);
-  color: var(--color-primary);
+  color: var(--color-link);
 }
 
 .collapse-chevron {
-  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   transition: transform var(--transition-base);
 }
 
 .collapse-chevron.expanded {
   transform: rotate(90deg);
-}
-
-.collapse-toggle:hover .collapse-chevron {
-  color: var(--color-primary);
 }
 
 .command-history-search {
@@ -672,9 +660,13 @@ onBeforeUnmount(() => {
 }
 
 .command-history-actions .btn {
-  padding: 6px 12px;
-  font-size: var(--font-size-sm);
-  border-radius: var(--border-radius-sm);
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  font-size: var(--font-size-xs);
+  border-radius: var(--border-radius-md);
 }
 
 /* A slot sized by the window, never by the content.
@@ -694,35 +686,27 @@ onBeforeUnmount(() => {
   flex: 1 1 300px;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--spacing-sm);
 }
 
+/* The board's empty line: plain muted text, not the global centred block. */
 .empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-xl);
+  display: block;
+  padding: 0;
+  text-align: left;
   color: var(--color-text-muted);
-  text-align: center;
-}
-
-.empty-state i {
-  font-size: var(--font-size-2xl);
-  margin-bottom: var(--spacing-sm);
-  opacity: 0.5;
 }
 
 .empty-state p {
   margin: 0;
   font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
 .command-entry {
   display: flex;
   align-items: baseline;
   gap: var(--spacing-sm);
-  padding: var(--spacing-xs) var(--spacing-sm);
+  padding: 2px 0;
   border-radius: var(--border-radius-sm);
   font-family: var(--font-family-monospace);
   font-size: var(--font-size-sm);
@@ -741,7 +725,7 @@ onBeforeUnmount(() => {
 }
 
 .command-text {
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
   word-break: break-all;
 }
 
@@ -752,8 +736,8 @@ onBeforeUnmount(() => {
 }
 
 .command-text.clickable:hover {
-  background-color: var(--color-primary-light, var(--color-bg-tertiary, rgba(0, 123, 255, 0.1)));
-  color: var(--color-primary);
+  background-color: var(--color-primary-bg);
+  color: var(--color-link);
 }
 
 .copy-btn {
@@ -783,15 +767,16 @@ onBeforeUnmount(() => {
   background-color: var(--color-surface-hover);
 }
 
-.copy-btn .fa-check {
-  color: var(--color-success, #28a745);
+.copy-done {
+  color: var(--color-success);
 }
 
 /* RGPD recording notice */
 .recording-notice {
-  padding: calc(var(--spacing-xs) / 2) var(--spacing-sm);
+  padding: 4px 8px;
   background-color: var(--color-info-bg);
-  border-bottom: var(--border-width-thin) solid var(--color-info-border);
+  border: var(--border-width-thin) solid var(--color-info-border);
+  border-radius: var(--border-radius-sm);
   font-size: var(--font-size-xs);
   color: var(--color-info-text);
 }
@@ -814,7 +799,6 @@ onBeforeUnmount(() => {
 
 .recording-notice-icon {
   flex-shrink: 0;
-  font-size: var(--font-size-xs);
   color: var(--color-info);
 }
 
@@ -867,9 +851,6 @@ onBeforeUnmount(() => {
   color: var(--color-info-hover);
 }
 
-.recording-notice-privacy-link i {
-  font-size: var(--font-size-xs);
-}
 
 @media (max-width: 768px) {
   .command-history-header {

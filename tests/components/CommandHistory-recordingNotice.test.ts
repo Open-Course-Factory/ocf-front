@@ -89,7 +89,7 @@ describe('CommandHistory — the recording notice is compact by default', () => 
 
     expect(notice.exists(), 'expected the notice to carry data-testid="recording-notice"').toBe(true)
     expect(notice.isVisible()).toBe(true)
-    expect(notice.find('.fa-shield-alt').exists(), 'the shield icon marks the notice').toBe(true)
+    expect(notice.find('.lucide-shield-check').exists(), 'the shield icon marks the notice').toBe(true)
     expect(notice.text()).toContain('Commands are recorded')
 
     const toggle = wrapper.find('[data-testid="recording-notice-toggle"]')

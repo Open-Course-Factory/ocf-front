@@ -17,17 +17,15 @@
         :aria-label="isCollapsed ? t('flags.showFlags') : t('flags.hideFlags')"
         :title="isCollapsed ? t('flags.showFlags') : t('flags.hideFlags')"
       >
-        <i class="fas fa-chevron-right collapse-chevron" :class="{ expanded: !isCollapsed }"></i>
-        <i class="fas fa-flag"></i>
+        <ChevronRight :size="16" class="collapse-chevron" :class="{ expanded: !isCollapsed }" aria-hidden="true" />
         <span>{{ t('flags.title') }}</span>
       </button>
     </div>
     <div v-show="!isCollapsed" class="flags-list">
       <div v-if="isLoading && flags.length === 0" class="empty-state">
-        <i class="fas fa-spinner fa-spin"></i>
+        <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
       </div>
       <div v-else-if="flags.length === 0" class="empty-state">
-        <i class="fas fa-flag"></i>
         <p>{{ t('flags.empty') }}</p>
       </div>
       <div v-for="flag in [...flags].reverse()" :key="flag.step_order" class="flag-entry">
@@ -39,7 +37,8 @@
           :aria-label="t('flags.copyFlag')"
           :title="t('flags.copyFlag')"
         >
-          <i :class="copiedFlag === flag.flag ? 'fas fa-check' : 'fas fa-copy'"></i>
+          <Check v-if="copiedFlag === flag.flag" :size="16" class="copy-done" aria-hidden="true" />
+          <Copy v-else :size="16" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -48,6 +47,7 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue'
+import { Check, ChevronRight, Copy, Loader2 } from 'lucide-vue-next'
 import { scenarioSessionService } from '../../services/domain/scenario'
 import type { ValidatedFlag } from '../../services/domain/scenario'
 import { useTranslations } from '../../composables/useTranslations'
@@ -175,10 +175,12 @@ defineExpose({ refresh })
 .validated-flags {
   background-color: var(--color-bg-primary);
   border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-lg);
+  padding: 12px 16px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  gap: 6px;
   flex: 1;
   min-height: 0;
 }
@@ -186,48 +188,35 @@ defineExpose({ refresh })
 .validated-flags-header {
   display: flex;
   align-items: center;
-  padding: var(--spacing-sm) var(--spacing-md);
-  min-height: var(--panel-header-min-height);
-  background-color: var(--color-bg-secondary);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
 }
 
 .collapse-toggle {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 6px;
   background: none;
   border: none;
   cursor: pointer;
-  padding: var(--spacing-xs) var(--spacing-sm);
-  margin: calc(-1 * var(--spacing-xs)) calc(-1 * var(--spacing-sm));
-  border-radius: var(--border-radius-sm);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
   font-family: inherit;
   white-space: nowrap;
   user-select: none;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .collapse-toggle:hover {
-  background-color: var(--color-surface-hover);
-  color: var(--color-primary);
+  color: var(--color-link);
 }
 
 .collapse-chevron {
-  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   transition: transform var(--transition-base);
 }
 
 .collapse-chevron.expanded {
   transform: rotate(90deg);
-}
-
-.collapse-toggle:hover .collapse-chevron {
-  color: var(--color-primary);
 }
 
 /* Sized by the window, same rule and same basis as CommandHistory's list: an
@@ -238,23 +227,14 @@ defineExpose({ refresh })
   flex: 1 1 300px;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--spacing-sm);
 }
 
+/* The board's empty line: plain muted text, not the global centred block. */
 .empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-xl);
+  display: block;
+  padding: 0;
+  text-align: left;
   color: var(--color-text-muted);
-  text-align: center;
-}
-
-.empty-state i {
-  font-size: var(--font-size-2xl);
-  margin-bottom: var(--spacing-sm);
-  opacity: 0.5;
 }
 
 .empty-state p {
@@ -266,7 +246,7 @@ defineExpose({ refresh })
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  padding: var(--spacing-xs) var(--spacing-sm);
+  padding: 2px 0;
   border-radius: var(--border-radius-sm);
   transition: background-color var(--transition-fast);
 }
@@ -287,10 +267,10 @@ defineExpose({ refresh })
 }
 
 .flag-value {
-  font-family: var(--font-family-monospace, monospace);
-  font-size: 0.65rem;
-  color: var(--color-text-primary);
-  background: var(--color-bg-tertiary, rgba(0, 0, 0, 0.1));
+  font-family: var(--font-family-monospace);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-sunken);
   padding: 2px 6px;
   border-radius: var(--border-radius-sm);
   white-space: nowrap;
@@ -321,7 +301,7 @@ defineExpose({ refresh })
   border-color: var(--color-primary);
 }
 
-.copy-btn .fa-check {
+.copy-done {
   color: var(--color-success);
 }
 </style>
