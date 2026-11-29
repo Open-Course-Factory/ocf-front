@@ -274,7 +274,7 @@ test('a reload rebuilds a desktop run at its step on a new desktop, and a second
   await page.getByTestId('scenario-verify-btn').click();
   const result = page.getByTestId('scenario-verify-result');
   await expect(result).toHaveClass(/failed/, { timeout: 60_000 });
-  await expect(result.locator('.output-text')).toContainText('/tmp/moi.txt manque');
+  await expect(result.getByTestId('scenario-verify-output')).toContainText('/tmp/moi.txt manque');
 
   await typeOnDesktop(page, 'echo moi > /tmp/moi.txt');
   await page.waitForTimeout(8_000); // the check limiter

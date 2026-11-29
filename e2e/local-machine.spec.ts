@@ -84,7 +84,7 @@ async function playTheLab(page: Page): Promise<void> {
   await page.getByTestId('scenario-verify-btn').click();
   const result = page.getByTestId('scenario-verify-result');
   await expect(result).toHaveClass(/failed/, { timeout: 60_000 });
-  await expect(result.locator('.output-text')).toContainText('/tmp/bonjour.txt');
+  await expect(result.getByTestId('scenario-verify-output')).toContainText('/tmp/bonjour.txt');
   await expect(stepTitle).toHaveText('Créer le fichier');
 
   await typeInTerminal(page, 'echo bonjour > /tmp/bonjour.txt');
@@ -272,7 +272,7 @@ test('a reload rebuilds the run at its step on a new machine, and a second tab s
   await page.getByTestId('scenario-verify-btn').click();
   const result = page.getByTestId('scenario-verify-result');
   await expect(result).toHaveClass(/failed/, { timeout: 60_000 });
-  await expect(result.locator('.output-text')).toContainText('/tmp/moi.txt manque');
+  await expect(result.getByTestId('scenario-verify-output')).toContainText('/tmp/moi.txt manque');
 
   await typeInTerminal(page, 'echo moi > /tmp/moi.txt');
   await page.getByTestId('scenario-verify-btn').click();

@@ -129,7 +129,7 @@ test('a failed verify keeps the learner on the step until the work is actually d
   await page.getByTestId('scenario-verify-btn').click();
   const verifyResult = page.getByTestId('scenario-verify-result');
   await expect(verifyResult).toHaveClass(/failed/, { timeout: 30_000 });
-  await expect(verifyResult.locator('.output-text')).toContainText('/tmp/e2e-ok is missing');
+  await expect(page.getByTestId('scenario-verify-output')).toContainText('/tmp/e2e-ok is missing');
   await expect(stepTitle).toHaveText(GATED_STEP);
 
   // Now do it in the real container, and the same check passes.

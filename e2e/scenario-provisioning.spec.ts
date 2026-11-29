@@ -55,7 +55,7 @@ test.describe('Scenario per-step provisioning', () => {
     await page.getByTestId('scenario-verify-btn').click();
 
     // Validated check first…
-    await expect(page.locator('.transition-validated')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('scenario-step-validated')).toBeVisible({ timeout: 10_000 });
     const panelValidated = await panel.boundingBox();
     const terminalValidated = await terminalArea.boundingBox();
 

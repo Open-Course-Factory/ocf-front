@@ -19,7 +19,7 @@
     <component :is="result.passed ? CircleCheck : CircleX" :size="16" aria-hidden="true" />
     <span class="ocf-verify-outcome-text">
       <strong>{{ result.passed ? t('verifyOutcome.passed') : t('verifyOutcome.failed') }}</strong>
-      <span v-if="result.output" class="ocf-verify-outcome-output">{{ result.output }}</span>
+      <span v-if="result.output" class="ocf-verify-outcome-output" data-testid="scenario-verify-output">{{ result.output }}</span>
     </span>
   </div>
 </template>

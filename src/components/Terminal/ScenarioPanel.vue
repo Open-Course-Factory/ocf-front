@@ -98,7 +98,7 @@
       <div v-else-if="panelState === 'transitioning'" class="ocf-lab-state panel-transitioning" role="status" aria-live="polite">
         <template v-if="transitionState === 'validated'">
           <span class="ocf-lab-state-mark ocf-lab-state-mark--success"><Check :size="16" aria-hidden="true" /></span>
-          <span class="ocf-lab-state-title validated-text">{{ currentStep?.step_type === 'survey' ? t('scenarioPanel.surveyRecorded') : t('scenarioPanel.stepValidatedTitle') }}</span>
+          <span class="ocf-lab-state-title validated-text" data-testid="scenario-step-validated">{{ currentStep?.step_type === 'survey' ? t('scenarioPanel.surveyRecorded') : t('scenarioPanel.stepValidatedTitle') }}</span>
           <span v-if="nextPosition" class="ocf-lab-state-chip">{{ t('scenarioPanel.stepLabel', { step: nextPosition }) }}</span>
         </template>
         <div v-else class="transition-provisioning" data-testid="scenario-step-preparing">

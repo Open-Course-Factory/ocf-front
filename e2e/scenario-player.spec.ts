@@ -282,12 +282,12 @@ test.describe('Scenario player (mocked backend)', () => {
     // q1 right ("ls"), q2 wrong ("false"). Next is the blue button until
     // every question has an answer; then Submit takes over.
     await page.getByTestId('quiz-option').filter({ hasText: 'ls' }).click();
-    await expect(page.getByTestId('quiz-next')).toHaveClass(/verify-btn/);
-    await expect(page.getByTestId('quiz-validate')).toHaveClass(/btn-secondary/);
+    await expect(page.getByTestId('quiz-next')).toHaveAttribute('data-primary', 'true');
+    await expect(page.getByTestId('quiz-validate')).toHaveAttribute('data-primary', 'false');
     await page.getByTestId('quiz-next').click();
     await page.getByTestId('quiz-option').filter({ hasText: /faux|false/i }).click();
-    await expect(page.getByTestId('quiz-validate')).toHaveClass(/verify-btn/);
-    await expect(page.getByTestId('quiz-next')).toHaveClass(/btn-secondary/);
+    await expect(page.getByTestId('quiz-validate')).toHaveAttribute('data-primary', 'true');
+    await expect(page.getByTestId('quiz-next')).toHaveAttribute('data-primary', 'false');
     await page.getByTestId('quiz-validate').click();
     await page.getByTestId('quiz-confirm-submit').click();
     await page.getByTestId('quiz-advance').click();
