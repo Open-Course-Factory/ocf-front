@@ -157,6 +157,12 @@ export async function getAvailableOrgNames(page: Page): Promise<string[]> {
  */
 export async function closeBriefingWhenInTheWay(page: Page): Promise<void> {
   await page.addLocatorHandler(page.getByTestId('briefing-modal'), async () => {
-    await page.getByTestId('briefing-close').click();
+    // Playwright runs this once per pending wait, so two runs can race: the
+    // first click closes the modal, and the second finds no button. A button
+    // that is gone means the briefing is closed, which is all this wants.
+    const close = page.getByTestId('briefing-close');
+    await close.click({ timeout: 5_000 }).catch(async (error) => {
+      if (await close.isVisible()) throw error;
+    });
   });
 }
