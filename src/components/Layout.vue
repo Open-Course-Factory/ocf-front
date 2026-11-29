@@ -5,22 +5,23 @@
     <!-- A lab page has no app bar: the rail carries the brand, the lab's own
          top bar carries the account (Menus/AccountMenu). -->
     <router-link v-if="isLabPage" to="/" class="ocf-rail-brand" :aria-label="t('layout.home')"><InstanceBrand variant="mark" /></router-link>
+    <!-- The three navs are one family: folded, each is the same rail. -->
     <AdminNavMenu
       v-if="isInAdmin"
       class="main-nav-menu"
-      :class="{ collapsed: isMenuCollapsed }"
+      :class="navClasses"
       :isMenuCollapsed="isMenuCollapsed"
     />
     <PreferencesNavMenu
       v-else-if="isInSettings"
       class="main-nav-menu"
-      :class="{ collapsed: isMenuCollapsed }"
+      :class="navClasses"
       :isMenuCollapsed="isMenuCollapsed"
     />
     <MainNavMenu
       v-else
       class="main-nav-menu"
-      :class="{ collapsed: isMenuCollapsed, 'ocf-rail': isLabPage || isMenuCollapsed }"
+      :class="navClasses"
       :isMenuCollapsed="isMenuCollapsed || isLabPage"
     />
     <div class="inner-wrapper" :class="{ 'menu-collapsed': isMenuCollapsed }">
@@ -70,6 +71,7 @@ const { t } = useTranslations({
 // A lab page (a run's terminal): the rail and the lab's own top bar, as the
 // design boards draw it, instead of the app bar and the full menu.
 const isLabPage = computed(() => route.meta.labPage === true)
+const navClasses = computed(() => ({ 'ocf-nav': true, collapsed: isMenuCollapsed.value, 'ocf-rail': isLabPage.value || isMenuCollapsed.value }))
 
 // Check if we're in a settings route
 const isInSettings = computed(() => route.meta.isSettings === true)
@@ -206,6 +208,170 @@ onUnmounted(() => {
   display: none;
 }
 
+/* === The nav, open: the boards' vocabulary on every nav (main, admin,
+   settings). A surface; 44 px rows (icon, label); the current section on the
+   soft primary fill; its pages as 40 px rows under the label. The rail rules
+   below fold the same rows into 44 px squares. */
+.wrapper > .main-nav-menu.ocf-nav {
+  padding: 12px;
+  background: var(--color-bg-primary);
+  border-right: var(--border-width-thin) solid var(--color-border-light);
+  color: var(--color-text-secondary);
+}
+
+.ocf-nav :deep(.main-menu),
+.ocf-nav :deep(.menu-nav) {
+  padding: 0;
+  background: transparent;
+}
+
+.ocf-nav :deep(.nav-category),
+.ocf-nav :deep(.my-classes-entry),
+.ocf-nav :deep(.admin-direct-link) {
+  margin: 0 0 4px;
+}
+
+.ocf-nav :deep(.category-header),
+.ocf-nav :deep(.my-classes-header),
+.ocf-nav :deep(.admin-link),
+.ocf-nav :deep(.menu-nav > ul > .nav-menu-item-wrapper > .nav-menu-item) {
+  min-height: 44px;
+  padding: 0 12px;
+  gap: 10px;
+  border: 0;
+  border-radius: var(--border-radius-lg);
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+  transform: none;
+}
+
+.ocf-nav :deep(.category-header:hover),
+.ocf-nav :deep(.my-classes-header:hover),
+.ocf-nav :deep(.admin-link:hover),
+.ocf-nav :deep(.menu-nav > ul > .nav-menu-item-wrapper > .nav-menu-item:hover) {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  transform: none;
+}
+
+.ocf-nav :deep(.category-header.has-active-item),
+.ocf-nav :deep(.category-header.active),
+.ocf-nav :deep(.my-classes-header.is-section-active) {
+  border: 0;
+  background: var(--color-primary-bg);
+  color: var(--color-link);
+}
+
+.ocf-nav :deep(.nav-lucide),
+.ocf-nav :deep(.nav-menu-item-icon) {
+  margin-right: 0;
+}
+
+.ocf-nav :deep(.category-title),
+.ocf-nav :deep(.menu-text) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* A category's pages, indented under it. */
+.ocf-nav :deep(.category-items) {
+  background: transparent;
+  border-radius: 0;
+}
+
+.ocf-nav :deep(.category-items .nav-menu-item-wrapper) {
+  margin: 2px 0 0;
+}
+
+.ocf-nav :deep(.category-items .nav-menu-item),
+.ocf-nav :deep(.menu-nav > ul > .nav-menu-item-wrapper > .nav-menu-item) {
+  min-height: 40px;
+  border-left: 0;
+  border-radius: var(--border-radius-lg);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  transform: none;
+}
+
+.ocf-nav :deep(.category-items .nav-menu-item) {
+  gap: 10px;
+  padding: 0 12px 0 24px;
+  font-weight: var(--font-weight-normal);
+}
+
+.ocf-nav :deep(.category-items .nav-menu-item:hover) {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  transform: none;
+}
+
+/* NavMenuItem marks its active link with !important (the old filled row). */
+.ocf-nav :deep(.nav-menu-item.router-link-active),
+.ocf-nav :deep(.nav-menu-item.router-link-exact-active) {
+  border-left: 0;
+  background: var(--color-primary-bg) !important;
+  color: var(--color-link) !important;
+  font-weight: var(--font-weight-semibold);
+  transform: none !important;
+}
+
+/* The back link at the top of the admin and settings navs. */
+.ocf-nav :deep(.menu-header) {
+  margin: 0 0 8px;
+}
+
+.ocf-nav :deep(.menu-header h1 a) {
+  min-height: 44px;
+  padding: 0 12px;
+  gap: 10px;
+  border-radius: var(--border-radius-lg);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+}
+
+.ocf-nav :deep(.menu-header h1 a:hover) {
+  background: var(--color-bg-tertiary);
+}
+
+.ocf-nav :deep(.menu-bottom) {
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.ocf-nav :deep(.menu-bottom-toggle) {
+  color: var(--color-text-muted);
+}
+
+.ocf-nav :deep(.menu-bottom-toggle:hover) {
+  color: var(--color-text-primary);
+}
+
+/* The administration entry: a quiet row, its admin nature said by the
+   AdminBadge's dashed mark on its corner (as in the rail). */
+.ocf-nav :deep(.admin-link) {
+  position: relative;
+}
+
+.ocf-nav:not(.ocf-rail) :deep(.admin-link::after) {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border: 1px dashed var(--color-secondary);
+  border-radius: var(--border-radius-sm);
+  opacity: 0.75;
+}
+
+.ocf-nav :deep(.category-lock-icon) {
+  color: var(--color-text-muted);
+}
+
 /* === The rail of the design boards (lab pages, and the folded nav) ===
    64 px wide; the Labinux mark first, in a 40 px chip; then every item exactly
    44 × 44, 8 px radius, centred, 6 px apart, its icon in a 20 px box. */
@@ -232,14 +398,14 @@ onUnmounted(() => {
   background: var(--color-logo-chip);
 }
 
-/* Folded on any page, the nav is the same rail: a surface, quiet items. */
-.main-nav-menu.ocf-rail {
+/* Folded on any page, every nav is the same rail: a surface, quiet items.
+   `.wrapper >` outranks each nav's own folded width, padding and colour. */
+.wrapper > .main-nav-menu.ocf-rail {
+  width: 60px;
   padding: 10px 0;
-  background: var(--color-bg-primary);
-  border-right: var(--border-width-thin) solid var(--color-border-light);
 }
 
-.layout-lab .main-nav-menu {
+.layout-lab .wrapper > .main-nav-menu {
   top: calc(64px + var(--impersonation-banner-height, 0px));
   height: calc(100vh - 64px - var(--impersonation-banner-height, 0px));
   width: 64px;
@@ -275,7 +441,9 @@ onUnmounted(() => {
 
 .ocf-rail :deep(.nav-category),
 .ocf-rail :deep(.my-classes-entry),
-.ocf-rail :deep(.admin-direct-link) {
+.ocf-rail :deep(.admin-direct-link),
+.ocf-rail :deep(.menu-nav > ul > .nav-menu-item-wrapper),
+.ocf-rail :deep(.menu-header h1) {
   margin: 0 0 6px;
   display: flex;
   justify-content: center;
@@ -284,7 +452,9 @@ onUnmounted(() => {
 .ocf-rail :deep(.category-header),
 .ocf-rail :deep(.my-classes-header),
 .ocf-rail :deep(.admin-link),
-.ocf-rail :deep(.menu-bottom-toggle) {
+.ocf-rail :deep(.menu-bottom-toggle),
+.ocf-rail :deep(.menu-nav > ul > .nav-menu-item-wrapper > .nav-menu-item),
+.ocf-rail :deep(.menu-header h1 a) {
   position: relative;
   box-sizing: border-box;
   width: 44px;
@@ -306,10 +476,20 @@ onUnmounted(() => {
 .ocf-rail :deep(.category-header:hover),
 .ocf-rail :deep(.my-classes-header:hover),
 .ocf-rail :deep(.admin-link:hover),
-.ocf-rail :deep(.menu-bottom-toggle:hover) {
+.ocf-rail :deep(.menu-bottom-toggle:hover),
+.ocf-rail :deep(.menu-nav > ul > .nav-menu-item-wrapper > .nav-menu-item:hover),
+.ocf-rail :deep(.menu-header h1 a:hover) {
   transform: none;
   background: var(--color-bg-tertiary);
   color: var(--color-text-primary);
+}
+
+/* NavMenuItem marks its active link with !important (the expanded nav's
+   filled row); the rail's soft fill has to say it as firmly. */
+.ocf-rail :deep(.menu-nav > ul > .nav-menu-item-wrapper > .nav-menu-item.router-link-active) {
+  border: 0;
+  background: var(--color-primary-bg) !important;
+  color: var(--color-link) !important;
 }
 
 .ocf-rail :deep(.category-header.has-active-item),
@@ -320,8 +500,8 @@ onUnmounted(() => {
 }
 
 /* Only the icon, in its 20 px box; the labels and chevrons have no room. */
-.ocf-rail :deep(.category-header > i:first-child),
-.ocf-rail :deep(.nav-lucide) {
+.ocf-rail :deep(.nav-lucide),
+.ocf-rail :deep(.menu-nav > ul > .nav-menu-item-wrapper > .nav-menu-item > .nav-menu-item-icon) {
   width: 20px;
   height: 20px;
   margin: 0;
@@ -334,6 +514,10 @@ onUnmounted(() => {
 .ocf-rail :deep(.chevron-icon),
 .ocf-rail :deep(.menu-bottom-toggle-label) {
   display: none;
+}
+
+.ocf-rail :deep(.menu-header) {
+  margin: 0;
 }
 
 .ocf-rail :deep(.menu-bottom) {
@@ -377,6 +561,7 @@ onUnmounted(() => {
 
 .ocf-rail.collapsed :deep(.nav-menu-item) {
   min-height: 40px;
+  gap: 10px;
   padding: 0 12px;
   justify-content: flex-start;
   border-left: 0;
@@ -397,8 +582,7 @@ onUnmounted(() => {
   color: var(--color-link) !important;
 }
 
-/* The row is its label: no icon font, no tooltip repeating it. */
-.ocf-rail.collapsed :deep(.nav-menu-item > i),
+/* No tooltip repeating the row's label. */
 .ocf-rail.collapsed :deep(.nav-menu-item:hover::after) {
   display: none;
 }

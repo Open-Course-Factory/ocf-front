@@ -10,7 +10,7 @@
     <header v-if="showHeader" class="menu-header">
       <h1>
         <a @click="$emit('back')" class="back-link" style="cursor: pointer;">
-          <i class="fas fa-arrow-left"></i>
+          <ArrowLeft :size="20" aria-hidden="true" />
           <span class="menu-text">{{ headerTitle }}</span>
         </a>
       </h1>
@@ -22,6 +22,8 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowLeft } from 'lucide-vue-next'
+
 withDefaults(defineProps<{
   isMenuCollapsed?: boolean
   headerTitle?: string
@@ -73,10 +75,6 @@ defineEmits<{
 
 .menu-header h1 a:hover {
   color: var(--color-white);
-}
-
-.menu-header h1 a i {
-  font-size: 1.2rem;
 }
 
 /* Header in collapsed mode */

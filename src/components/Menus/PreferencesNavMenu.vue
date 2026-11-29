@@ -26,6 +26,7 @@
 </template>
 
 <script setup lang="ts">
+import { Bell, Compass, Globe, Palette, Shield, Terminal } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import NavMenuShell from './NavMenuShell.vue'
@@ -51,32 +52,32 @@ const settingsMenuItems = computed(() => [
   {
     route: '/settings/navigation',
     label: t('userSettings.menu.navigation'),
-    icon: 'fas fa-compass'
+    icon: Compass
   },
   {
     route: '/settings/localization',
     label: t('userSettings.menu.localization'),
-    icon: 'fas fa-globe'
+    icon: Globe
   },
   {
     route: '/settings/ui',
     label: t('userSettings.menu.ui'),
-    icon: 'fas fa-palette'
+    icon: Palette
   },
   {
     route: '/settings/notifications',
     label: t('userSettings.menu.notifications'),
-    icon: 'fas fa-bell'
+    icon: Bell
   },
   {
     route: '/settings/security',
     label: t('userSettings.menu.security'),
-    icon: 'fas fa-shield-alt'
+    icon: Shield
   },
   {
     route: '/user-terminal-keys',
     label: t('userTerminalKeys.pageTitle'),
-    icon: 'fas fa-terminal'
+    icon: Terminal
   }
 ])
 </script>

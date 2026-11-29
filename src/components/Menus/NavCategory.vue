@@ -12,14 +12,12 @@
       :title="disabled ? (disabledTooltip || '') : (collapsed ? label : '')"
       :aria-disabled="disabled ? 'true' : undefined"
       role="button">
-      <component :is="lucide" v-if="lucide" class="nav-lucide" :size="20" :stroke-width="2" aria-hidden="true" />
-      <i v-else :class="icon"></i>
+      <component :is="icon" class="nav-lucide" :size="20" :stroke-width="2" aria-hidden="true" />
       <span class="menu-text category-title">{{ label }}</span>
       <!-- A badge on the item's corner when the rail is folded, so the lock
            never pushes the icon off its centre. -->
       <span v-if="disabled" class="category-lock-icon" aria-hidden="true"><Lock :size="10" :stroke-width="2.5" /></span>
-      <i v-else-if="!collapsed" class="fas fa-chevron-down chevron-icon"
-         :class="{ rotated: expanded }"></i>
+      <ChevronDown v-else-if="!collapsed" class="chevron-icon" :class="{ rotated: expanded }" :size="16" aria-hidden="true" />
     </div>
     <ul v-if="!disabled" class="category-items" :class="{ expanded }" :style="popupStyle">
       <slot></slot>
@@ -29,14 +27,13 @@
 
 <script setup lang="ts">
 import type { CSSProperties, Component } from 'vue'
-import { Lock } from 'lucide-vue-next'
+import { ChevronDown, Lock } from 'lucide-vue-next'
 
 withDefaults(defineProps<{
   categoryKey: string
   label: string
-  icon: string
-  /** The design boards' stroke icon, drawn instead of `icon`. */
-  lucide?: Component
+  /** A lucide icon: every nav entry has one (the rail shows nothing else). */
+  icon: Component
   expanded?: boolean
   hasActiveItem?: boolean
   collapsed: boolean
@@ -46,7 +43,6 @@ withDefaults(defineProps<{
 }>(), {
   expanded: false,
   hasActiveItem: false,
-  lucide: undefined,
 })
 
 defineEmits<{
@@ -136,13 +132,6 @@ defineEmits<{
   background-color: var(--color-gray-600);
 }
 
-.category-header i:first-child {
-  width: 20px;
-  text-align: center;
-  margin-right: var(--spacing-md);
-  flex-shrink: 0;
-}
-
 .category-title {
   flex-grow: 1;
   font-weight: var(--font-weight-semibold);
@@ -153,7 +142,6 @@ defineEmits<{
 .chevron-icon {
   margin-left: auto;
   transition: transform var(--transition-slow) ease;
-  font-size: var(--font-size-xs);
   flex-shrink: 0;
 }
 
@@ -199,11 +187,6 @@ defineEmits<{
 .collapsed .category-header:hover {
   transform: none;
   background-color: var(--color-gray-600);
-}
-
-.collapsed .category-header i:first-child {
-  margin: 0;
-  width: auto;
 }
 
 .collapsed .category-title {

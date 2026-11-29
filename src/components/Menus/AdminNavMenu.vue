@@ -43,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import { BookOpen, BrushCleaning, Bug, Building2, CirclePlay, Cpu, CreditCard, FileCode, FileInput, Flag, FlaskConical, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MessageSquareMore, Network, Palette, Receipt, Server, ShieldUser, SlidersHorizontal, Tags, UserCog } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
@@ -145,160 +146,160 @@ const adminCategories = computed<MenuCategory[]>(() => [
   {
     key: 'billing',
     label: t('admin.categories.billing'),
-    icon: 'fas fa-credit-card',
+    icon: CreditCard,
     items: [
       {
         route: '/admin/subscription-plans',
         label: t('admin.items.subscriptionPlans'),
-        icon: 'fas fa-tags'
+        icon: Tags
       },
       {
         route: '/admin/plan-health',
         label: t('admin.items.planHealth'),
-        icon: 'fas fa-heart-pulse'
+        icon: HeartPulse
       },
       {
         route: '/invoices',
         label: t('admin.items.allInvoices'),
-        icon: 'fas fa-file-invoice-dollar'
+        icon: Receipt
       },
       {
         route: '/admin/invoice-cleanup',
         label: t('admin.items.invoiceCleanup'),
-        icon: 'fas fa-broom'
+        icon: BrushCleaning
       }
     ]
   },
   {
     key: 'system',
     label: t('admin.categories.system'),
-    icon: 'fas fa-server',
+    icon: Server,
     items: [
       {
         route: '/admin/organizations',
         label: t('admin.items.organizations'),
-        icon: 'fas fa-building'
+        icon: Building2
       },
       {
         route: '/admin/users',
         label: t('admin.items.users'),
-        icon: 'fas fa-users-cog'
+        icon: UserCog
       },
       {
         route: '/admin/terminal-metrics',
         label: t('admin.items.terminalBackends'),
-        icon: 'fas fa-server'
+        icon: Server
       },
       {
         route: '/admin/infrastructure',
         label: t('admin.items.infrastructure'),
-        icon: 'fas fa-network-wired'
+        icon: Network
       },
       {
         route: '/admin/security',
         label: t('admin.items.security'),
-        icon: 'fas fa-user-shield'
+        icon: ShieldUser
       },
       {
         route: '/admin/feedback-settings',
         label: t('admin.items.feedbackSettings'),
-        icon: 'fas fa-comment-dots'
+        icon: MessageSquareMore
       },
       {
         route: '/admin/distribution-catalog',
         label: t('admin.items.distributionCatalog'),
-        icon: 'fas fa-layer-group'
+        icon: Layers
       },
       {
         route: '/admin/unkernel',
         label: t('admin.items.unkernel'),
-        icon: 'fas fa-microchip'
+        icon: Cpu
       },
       {
         route: '/admin/branding',
         label: t('admin.items.branding'),
-        icon: 'fas fa-palette'
+        icon: Palette
       },
       {
         route: '/admin/platform-settings',
         label: t('admin.items.platformSettings'),
-        icon: 'fas fa-sliders-h'
+        icon: SlidersHorizontal
       }
     ]
   },
   {
     key: 'content',
     label: t('admin.categories.content'),
-    icon: 'fas fa-book-open',
+    icon: BookOpen,
     items: [
       {
         route: '/admin/bulk-import',
         label: t('admin.items.bulkImport'),
-        icon: 'fas fa-file-import'
+        icon: FileInput
       },
       {
         route: '/admin/email-templates',
         label: t('admin.items.emailTemplates'),
-        icon: 'fas fa-envelope'
+        icon: Mail
       }
     ]
   },
   {
     key: 'scenarios',
     label: t('admin.categories.scenarios'),
-    icon: 'fas fa-flask',
+    icon: FlaskConical,
     items: [
       {
         route: '/admin/scenarios',
         label: t('admin.items.scenarios'),
-        icon: 'fas fa-flask'
+        icon: FlaskConical
       },
       {
         route: '/admin/scenario-health',
         label: t('admin.items.scenarioHealth'),
-        icon: 'fas fa-heart-pulse'
+        icon: HeartPulse
       },
       {
         route: '/admin/scenario-steps',
         label: t('admin.items.scenarioSteps'),
-        icon: 'fas fa-list-ol'
+        icon: ListOrdered
       },
       {
         route: '/admin/scenario-step-hints',
         label: t('admin.items.scenarioStepHints'),
-        icon: 'fas fa-lightbulb'
+        icon: Lightbulb
       },
       {
         route: '/admin/scenario-sessions',
         label: t('admin.items.scenarioSessions'),
-        icon: 'fas fa-play-circle'
+        icon: CirclePlay
       },
       {
         route: '/admin/project-files',
         label: t('admin.items.projectFiles'),
-        icon: 'fas fa-file-code'
+        icon: FileCode
       }
     ]
   },
   {
     key: 'debug',
     label: t('admin.categories.debug'),
-    icon: 'fas fa-bug',
+    icon: Bug,
     items: [
       {
         route: '/admin/observability',
         label: t('admin.items.observability'),
-        icon: 'fas fa-heart-pulse'
+        icon: HeartPulse
       },
       {
         route: '/debug/feature-flags',
         label: t('admin.items.featureFlags'),
-        icon: 'fas fa-flag'
+        icon: Flag
       },
       {
         route: '/debug/design-system',
         label: t('admin.items.designSystem'),
-        icon: 'fas fa-palette'
+        icon: Palette
       }
     ]
   }
@@ -322,55 +323,3 @@ function goBack() {
   router.push('/terminal-sessions')
 }
 </script>
-
-<style scoped>
-/* Admin theme — refined indigo accent on dark base */
-.nav-menu-shell {
-  --admin-accent: var(--color-purple);
-  --admin-accent-hover: #5558e6;
-  --admin-items-bg: rgba(99, 102, 241, 0.06);
-  --admin-items-border: rgba(99, 102, 241, 0.12);
-  --admin-items-hover: rgba(99, 102, 241, 0.15);
-}
-
-/* Category headers — dark gray with indigo left accent */
-:deep(.nav-category .category-header) {
-  background-color: var(--color-gray-700);
-  border: var(--border-width-thin) solid var(--color-gray-600);
-  border-left: 3px solid var(--admin-accent);
-  box-shadow: var(--shadow-sm);
-}
-
-:deep(.nav-category .category-header:hover) {
-  background-color: var(--color-gray-600);
-  transform: translateX(3px);
-}
-
-:deep(.nav-category .category-header.active) {
-  background-color: var(--color-gray-600);
-  border-left-color: var(--admin-accent-hover);
-}
-
-/* Submenu items — subtle indigo tint */
-:deep(.nav-category .category-items) {
-  background-color: var(--admin-items-bg);
-  border: var(--border-width-thin) solid var(--admin-items-border);
-}
-
-:deep(.nav-category .category-items li a) {
-  color: var(--color-gray-400);
-}
-
-:deep(.nav-category .category-items li a:hover) {
-  background-color: var(--admin-items-hover);
-  color: var(--color-white);
-}
-
-/* Collapsed popup — solid dark background with indigo hover */
-:deep(.collapsed .nav-category .category-items) {
-  background-color: var(--color-gray-900) !important;
-  border-color: var(--color-gray-600) !important;
-  --collapsed-popup-text: var(--color-white);
-  --collapsed-popup-hover-bg: var(--admin-items-hover);
-}
-</style>

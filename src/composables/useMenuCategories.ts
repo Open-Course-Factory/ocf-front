@@ -5,18 +5,19 @@
 
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import type { Component } from 'vue'
 
 export interface MenuCategoryItem {
   route: string
   label: string
-  icon: string
+  icon: Component
   title?: string
 }
 
 export interface MenuCategory {
   key: string
   label: string
-  icon: string
+  icon: Component
   items: MenuCategoryItem[]
   routePrefixes?: string[]
 }

@@ -15,17 +15,19 @@
       :title="tooltip"
       @click="!disabled && $emit('click')"
     >
-      <i :class="icon"></i>
+      <component :is="icon" class="nav-menu-item-icon" :size="18" :stroke-width="2" aria-hidden="true" />
       <span class="menu-text">{{ label }}</span>
     </component>
   </li>
 </template>
 
 <script setup lang="ts">
+import type { Component } from 'vue'
+
 defineProps<{
   to: string
   label: string
-  icon: string
+  icon: Component
   tooltip?: string
   disabled?: boolean
 }>()
@@ -66,12 +68,9 @@ defineEmits<{
   transform: translateX(5px);
 }
 
-.nav-menu-item i {
-  width: 18px;
-  text-align: center;
+.nav-menu-item-icon {
+  flex: 0 0 18px;
   margin-right: var(--spacing-md);
-  font-size: var(--font-size-sm);
-  flex-shrink: 0;
 }
 
 .nav-menu-item .menu-text {

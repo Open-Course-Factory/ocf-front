@@ -23,7 +23,6 @@
             :categoryKey="category.key"
             :label="category.label"
             :icon="category.icon"
-            :lucide="category.lucide"
             :expanded="expandedCategories[category.key]"
             :hasActiveItem="isCategoryActive[category.key]"
             :collapsed="isMenuCollapsed ?? false"
@@ -60,7 +59,6 @@
             :categoryKey="category.key"
             :label="category.label"
             :icon="category.icon"
-            :lucide="category.lucide"
             :expanded="expandedCategories[category.key]"
             :hasActiveItem="isCategoryActive[category.key]"
             :collapsed="isMenuCollapsed ?? false"
@@ -102,7 +100,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { BookOpen, Terminal, FlaskConical, UsersRound, Users, Building2, CreditCard, CircleHelp, Shield, ChevronUp } from 'lucide-vue-next'
+import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CirclePlus, CreditCard, FileText, Flag, FlaskConical, Gauge, IdCard, KeyRound, Layers, List, ListTree, Network, Shield, ShoppingCart, Tags, Terminal, Users, UsersRound } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -256,7 +254,7 @@ interface MenuItem {
   route: string
   label: string
   title: string
-  icon: string
+  icon: Component
   featureFlag?: string
   hideForAssignedOnly?: boolean
   requiresScenarioManager?: boolean
@@ -267,9 +265,7 @@ interface MenuItem {
 interface MenuCategory {
   key: string
   label: string
-  icon: string
-  // The design boards' stroke icon (lucide), drawn instead of `icon`.
-  lucide?: Component
+  icon: Component
   allowedRoles: string[]
   items: MenuItem[]
   featureFlag?: string
@@ -286,8 +282,7 @@ const menuCategories = computed((): MenuCategory[] => [
   {
     key: 'courses',
     label: t('navigation.courseDesign'),
-    icon: 'fas fa-graduation-cap',
-    lucide: BookOpen,
+    icon: BookOpen,
     allowedRoles: ['administrator', 'member'],
     featureFlag: 'course_conception',
     items: [
@@ -295,57 +290,57 @@ const menuCategories = computed((): MenuCategory[] => [
         route: '/courses',
         label: t('courses.pageTitle'),
         title: t('courses.pageTitle'),
-        icon: 'fas fa-book'
+        icon: Book
       },
       {
         route: '/course-editor',
         label: t('navigation.courseEditor'),
         title: t('navigation.courseEditorTitle'),
-        icon: 'fas fa-project-diagram'
+        icon: Network
       },
       {
         route: '/chapters',
         label: t('chapters.pageTitle'),
         title: t('chapters.pageTitle'),
-        icon: 'fas fa-book-open'
+        icon: BookOpen
       },
       {
         route: '/sections',
         label: t('sections.pageTitle'),
         title: t('sections.pageTitle'),
-        icon: 'fas fa-stream'
+        icon: ListTree
       },
       {
         route: '/pages',
         label: t('pages.pageTitle'),
         title: t('pages.pageTitle'),
-        icon: 'fas fa-file-alt'
+        icon: FileText
       },
       {
         route: '/schedules',
         label: t('schedules.pageTitle'),
         title: t('schedules.pageTitle'),
-        icon: 'fas fa-calendar-alt'
+        icon: CalendarDays
       },
       {
         route: '/themes',
         label: t('themes.pageTitle'),
         title: t('themes.pageTitle'),
-        icon: 'fas fa-id-card',
+        icon: IdCard,
         featureFlag: 'theme_customization'
       },
       {
         route: '/generations',
         label: t('generations.pageTitle'),
         title: t('generations.pageTitle'),
-        icon: 'fas fa-archive',
+        icon: Archive,
         featureFlag: 'archive_generations'
       },
       {
         route: '/settings/ssh-keys',
         label: t('navigation.sshKeys'),
         title: t('navigation.sshKeysTitle'),
-        icon: 'fas fa-key',
+        icon: KeyRound,
         featureFlag: 'ssh_key_management'
       }
     ]
@@ -353,8 +348,7 @@ const menuCategories = computed((): MenuCategory[] => [
   {
     key: 'terminals',
     label: t('navigation.terminals'),
-    icon: 'fas fa-laptop-code',
-    lucide: Terminal,
+    icon: Terminal,
     allowedRoles: ['administrator', 'member'],
     featureFlag: 'terminal_management',
     routePrefixes: ['/terminal-session'],
@@ -363,21 +357,20 @@ const menuCategories = computed((): MenuCategory[] => [
         route: '/terminal-creation',
         label: t('navigation.createSession'),
         title: t('navigation.createNewTerminalSession'),
-        icon: 'fas fa-plus-circle'
+        icon: CirclePlus
       },
       {
         route: '/terminal-sessions',
         label: t('navigation.mySessions'),
         title: t('navigation.manageAllTerminalSessions'),
-        icon: 'fas fa-terminal'
+        icon: Terminal
       }
     ]
   },
   {
     key: 'scenarios',
     label: t('navigation.scenarios'),
-    icon: 'fas fa-flask',
-    lucide: FlaskConical,
+    icon: FlaskConical,
     allowedRoles: ['administrator', 'member'],
     featureFlag: 'scenarios',
     items: [
@@ -385,19 +378,19 @@ const menuCategories = computed((): MenuCategory[] => [
         route: '/scenarios',
         label: t('navigation.scenarios'),
         title: t('navigation.scenariosTitle'),
-        icon: 'fas fa-list'
+        icon: List
       },
       {
         route: '/my-scenarios',
         label: t('navigation.scenarioHistory'),
         title: t('navigation.scenarioHistoryTitle'),
-        icon: 'fas fa-flag-checkered'
+        icon: Flag
       },
       {
         route: '/scenario-editor',
         label: t('navigation.scenarioEditor'),
         title: t('navigation.scenarioEditorTitle'),
-        icon: 'fas fa-project-diagram',
+        icon: Network,
         featureFlag: 'scenario_conception',
         requiresScenarioManager: true
       }
@@ -406,8 +399,7 @@ const menuCategories = computed((): MenuCategory[] => [
   {
     key: 'groups',
     label: t('navigation.groups'),
-    icon: 'fas fa-users',
-    lucide: UsersRound,
+    icon: UsersRound,
     allowedRoles: ['administrator', 'member'],
     featureFlag: 'class_groups',
     items: [
@@ -415,69 +407,67 @@ const menuCategories = computed((): MenuCategory[] => [
         route: '/class-groups',
         label: t('classGroups.pageTitle'),
         title: t('classGroups.groupInfo'),
-        icon: 'fas fa-users'
+        icon: Users
       },
       {
         route: '/class-groups-hierarchy',
         label: t('navigation.groupHierarchy'),
         title: t('navigation.groupHierarchyTitle'),
-        icon: 'fas fa-sitemap'
+        icon: Network
       }
     ]
   },
   {
     key: 'organizations',
     label: t('navigation.organizations'),
-    icon: 'fas fa-building',
-    lucide: Building2,
+    icon: Building2,
     allowedRoles: ['administrator', 'member'],
     items: [
       {
         route: '/organizations',
         label: t('navigation.myOrganizations'),
         title: t('navigation.myOrganizationsTitle'),
-        icon: 'fas fa-building'
+        icon: Building2
       },
       ...(hasInfrastructureAccess.value ? [{
         route: '/infrastructure',
         label: t('navigation.infrastructure'),
         title: t('navigation.infrastructureTitle'),
-        icon: 'fas fa-network-wired'
+        icon: Network
       }] : [])
     ]
   },
   {
     key: 'subscription',
     label: t('navigation.subscriptionLicenses'),
-    icon: 'fas fa-credit-card',
-    lucide: CreditCard,
+    icon: CreditCard,
     allowedRoles: ['administrator', 'member'],
     items: [
       {
         route: '/subscription-dashboard',
         label: t('navigation.mySubscription'),
         title: t('navigation.mySubscriptionTitle'),
-        icon: 'fas fa-tachometer-alt'
+        icon: Gauge
       },
       {
         route: '/subscription-plans',
         label: t('navigation.availablePlans'),
         title: t('navigation.availablePlansTitle'),
-        icon: 'fas fa-tags',
+        icon: Tags,
         hideForAssignedOnly: true
       },
       {
         route: '/bulk-license-purchase',
         label: t('navigation.purchaseLicenses'),
         title: t('navigation.purchaseLicensesTitle'),
-        icon: 'fas fa-shopping-cart',
+        icon: ShoppingCart,
         hideForAssignedOnly: true
       },
       {
         route: '/license-management',
         label: t('navigation.manageLicenses'),
         title: t('navigation.manageLicensesTitle'),
-        icon: 'fas fa-layer-group',
+        icon: Layers,
         hideForAssignedOnly: true
       }
     ]
@@ -485,30 +475,29 @@ const menuCategories = computed((): MenuCategory[] => [
   {
     key: 'help',
     label: loc({ en: 'Help & Documentation', fr: 'Aide & Documentation' }),
-    icon: 'fas fa-question-circle',
-    lucide: CircleHelp,
+    icon: CircleHelp,
     allowedRoles: ['administrator', 'member'],
     featureFlag: 'help_documentation',
     items: helpStore.navItems.map(item => ({
       route: item.route,
       label: loc(item.label),
       title: loc(item.title),
-      icon: item.icon,
+      // Help pages are documents: one icon for all of them.
+      icon: BookOpen,
       ...(item.featureFlag ? { featureFlag: item.featureFlag } : {})
     }))
   },
   {
     key: 'admin',
     label: t('navigation.administration'),
-    icon: 'fas fa-shield-alt',
-    lucide: Shield,
+    icon: Shield,
     allowedRoles: ['administrator'],
     items: [
       {
         route: '/admin',
         label: t('navigation.adminDashboard'),
         title: t('navigation.adminDashboardTitle'),
-        icon: 'fas fa-tachometer-alt'
+        icon: Gauge
       }
     ]
   }
