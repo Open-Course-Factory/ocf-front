@@ -12,9 +12,12 @@
       :title="disabled ? (disabledTooltip || '') : (collapsed ? label : '')"
       :aria-disabled="disabled ? 'true' : undefined"
       role="button">
-      <i :class="icon"></i>
+      <component :is="lucide" v-if="lucide" class="nav-lucide" :size="20" :stroke-width="2" aria-hidden="true" />
+      <i v-else :class="icon"></i>
       <span class="menu-text category-title">{{ label }}</span>
-      <i v-if="disabled" class="fas fa-lock category-lock-icon" aria-hidden="true"></i>
+      <!-- A badge on the item's corner when the rail is folded, so the lock
+           never pushes the icon off its centre. -->
+      <span v-if="disabled" class="category-lock-icon" aria-hidden="true"><Lock :size="10" :stroke-width="2.5" /></span>
       <i v-else-if="!collapsed" class="fas fa-chevron-down chevron-icon"
          :class="{ rotated: expanded }"></i>
     </div>
@@ -25,12 +28,15 @@
 </template>
 
 <script setup lang="ts">
-import type { CSSProperties } from 'vue'
+import type { CSSProperties, Component } from 'vue'
+import { Lock } from 'lucide-vue-next'
 
 withDefaults(defineProps<{
   categoryKey: string
   label: string
   icon: string
+  /** The design boards' stroke icon, drawn instead of `icon`. */
+  lucide?: Component
   expanded?: boolean
   hasActiveItem?: boolean
   collapsed: boolean
@@ -40,6 +46,7 @@ withDefaults(defineProps<{
 }>(), {
   expanded: false,
   hasActiveItem: false,
+  lucide: undefined,
 })
 
 defineEmits<{
@@ -74,6 +81,34 @@ defineEmits<{
   font-size: var(--font-size-xs);
   color: var(--color-gray-400);
   flex-shrink: 0;
+}
+
+/* The lucide icon in the 20 px box of the FontAwesome one. */
+.category-header .nav-lucide {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin-right: var(--spacing-md);
+}
+
+.collapsed .category-header .nav-lucide {
+  margin-right: 0;
+}
+
+/* Folded: the lock is a 14 px badge on the item's top-right corner. */
+.collapsed .category-lock-icon {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-full);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-muted);
 }
 
 /* Category header */

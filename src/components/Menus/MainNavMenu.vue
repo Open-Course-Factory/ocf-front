@@ -13,7 +13,7 @@
               :title="isMenuCollapsed ? t('navigation.myClassesTitle') : ''"
               @click="handleMenuItemClick()"
             >
-              <i class="fas fa-chalkboard-teacher"></i>
+              <Users class="nav-lucide" :size="20" :stroke-width="2" aria-hidden="true" />
               <span class="menu-text category-title">{{ t('navigation.myClasses') }}</span>
             </router-link>
           </li>
@@ -23,6 +23,7 @@
             :categoryKey="category.key"
             :label="category.label"
             :icon="category.icon"
+            :lucide="category.lucide"
             :expanded="expandedCategories[category.key]"
             :hasActiveItem="isCategoryActive[category.key]"
             :collapsed="isMenuCollapsed ?? false"
@@ -50,7 +51,7 @@
       <div class="menu-bottom" :class="{ 'bottom-collapsed': isBottomCollapsed }">
         <div class="menu-bottom-toggle" @click="isBottomCollapsed = !isBottomCollapsed">
           <span v-if="!isMenuCollapsed" class="menu-bottom-toggle-label">{{ t('navigation.more') }}</span>
-          <i class="fas fa-chevron-up menu-bottom-toggle-icon" :class="{ rotated: isBottomCollapsed }"></i>
+          <ChevronUp class="menu-bottom-toggle-icon" :class="{ rotated: isBottomCollapsed }" :size="20" :stroke-width="2" aria-hidden="true" />
         </div>
         <ul v-show="!isBottomCollapsed">
           <NavCategory
@@ -59,6 +60,7 @@
             :categoryKey="category.key"
             :label="category.label"
             :icon="category.icon"
+            :lucide="category.lucide"
             :expanded="expandedCategories[category.key]"
             :hasActiveItem="isCategoryActive[category.key]"
             :collapsed="isMenuCollapsed ?? false"
@@ -87,7 +89,7 @@
               class="admin-link"
               :title="isMenuCollapsed ? t('navigation.administration') : ''"
             >
-              <i class="fas fa-shield-alt"></i>
+              <Shield class="nav-lucide" :size="20" :stroke-width="2" aria-hidden="true" />
               <span class="menu-text">{{ t('navigation.administration') }}</span>
             </router-link>
           </li>
@@ -99,6 +101,8 @@
 
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
+import type { Component } from 'vue'
+import { BookOpen, Terminal, FlaskConical, UsersRound, Users, Building2, CreditCard, CircleHelp, Shield, ChevronUp } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -264,6 +268,8 @@ interface MenuCategory {
   key: string
   label: string
   icon: string
+  // The design boards' stroke icon (lucide), drawn instead of `icon`.
+  lucide?: Component
   allowedRoles: string[]
   items: MenuItem[]
   featureFlag?: string
@@ -281,6 +287,7 @@ const menuCategories = computed((): MenuCategory[] => [
     key: 'courses',
     label: t('navigation.courseDesign'),
     icon: 'fas fa-graduation-cap',
+    lucide: BookOpen,
     allowedRoles: ['administrator', 'member'],
     featureFlag: 'course_conception',
     items: [
@@ -347,6 +354,7 @@ const menuCategories = computed((): MenuCategory[] => [
     key: 'terminals',
     label: t('navigation.terminals'),
     icon: 'fas fa-laptop-code',
+    lucide: Terminal,
     allowedRoles: ['administrator', 'member'],
     featureFlag: 'terminal_management',
     routePrefixes: ['/terminal-session'],
@@ -369,6 +377,7 @@ const menuCategories = computed((): MenuCategory[] => [
     key: 'scenarios',
     label: t('navigation.scenarios'),
     icon: 'fas fa-flask',
+    lucide: FlaskConical,
     allowedRoles: ['administrator', 'member'],
     featureFlag: 'scenarios',
     items: [
@@ -398,6 +407,7 @@ const menuCategories = computed((): MenuCategory[] => [
     key: 'groups',
     label: t('navigation.groups'),
     icon: 'fas fa-users',
+    lucide: UsersRound,
     allowedRoles: ['administrator', 'member'],
     featureFlag: 'class_groups',
     items: [
@@ -419,6 +429,7 @@ const menuCategories = computed((): MenuCategory[] => [
     key: 'organizations',
     label: t('navigation.organizations'),
     icon: 'fas fa-building',
+    lucide: Building2,
     allowedRoles: ['administrator', 'member'],
     items: [
       {
@@ -439,6 +450,7 @@ const menuCategories = computed((): MenuCategory[] => [
     key: 'subscription',
     label: t('navigation.subscriptionLicenses'),
     icon: 'fas fa-credit-card',
+    lucide: CreditCard,
     allowedRoles: ['administrator', 'member'],
     items: [
       {
@@ -474,6 +486,7 @@ const menuCategories = computed((): MenuCategory[] => [
     key: 'help',
     label: loc({ en: 'Help & Documentation', fr: 'Aide & Documentation' }),
     icon: 'fas fa-question-circle',
+    lucide: CircleHelp,
     allowedRoles: ['administrator', 'member'],
     featureFlag: 'help_documentation',
     items: helpStore.navItems.map(item => ({
@@ -488,6 +501,7 @@ const menuCategories = computed((): MenuCategory[] => [
     key: 'admin',
     label: t('navigation.administration'),
     icon: 'fas fa-shield-alt',
+    lucide: Shield,
     allowedRoles: ['administrator'],
     items: [
       {
@@ -713,6 +727,18 @@ onMounted(async () => {
 
 .menu-bottom-toggle-icon.rotated {
   transform: rotate(180deg);
+}
+
+/* The lucide icons sit in the 20 px box of the FontAwesome ones. */
+.nav-lucide {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin-right: var(--spacing-md);
+}
+
+.main-menu.collapsed .nav-lucide {
+  margin-right: 0;
 }
 
 /* "Mes classes" — a direct link dressed exactly like a category header, so the
