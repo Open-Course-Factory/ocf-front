@@ -1,0 +1,128 @@
+/**
+ * ocf-core's public challenges (/public/..., no account): the weekly labs a
+ * visitor plays in their browser at /defi/N.
+ */
+import axios from 'axios'
+import { COMPANY } from '../../../config/company'
+
+/** Where the result's trainer call to action leads, for now the prices. */
+export const TRAINER_CTA_URL = `${COMPANY.website}/tarifs`
+
+/** The link a guest shares: the marketing site sends it on to the app. */
+export function challengeShareUrl(number: number): string {
+  return `${COMPANY.website}/defi/${number}`
+}
+
+/** A time kept for a subscriber: one finished run of a challenge. */
+export interface SubscriberResult {
+  number: number
+  title_fr: string
+  title_en: string
+  duration_seconds: number
+  hints_used: number
+  plausible: boolean
+  completed_at: string
+}
+
+/** A poster's colours: its ground, the motif drawn on it, its title. */
+export interface PosterPalette { bg: string; motif: string; fg: string }
+
+// The design boards' poster colours. A challenge always gets the same one.
+const POSTER_PALETTES: PosterPalette[] = [
+  { bg: '#e11d48', motif: '#fb7185', fg: '#ffffff' },
+  { bg: '#7c3aed', motif: '#a78bfa', fg: '#ffffff' },
+  { bg: '#2563eb', motif: '#60a5fa', fg: '#ffffff' },
+  { bg: '#047857', motif: '#10b981', fg: '#ffffff' },
+  { bg: '#fde68a', motif: '#f59e0b', fg: '#0f172a' },
+  { bg: '#0f766e', motif: '#14b8a6', fg: '#ffffff' },
+  { bg: '#9d174d', motif: '#ec4899', fg: '#ffffff' },
+  { bg: '#1e40af', motif: '#3b82f6', fg: '#ffffff' }
+]
+
+/** The poster colours of a challenge, chosen by its number. */
+export function posterPalette(number: number): PosterPalette {
+  const n = POSTER_PALETTES.length
+  return POSTER_PALETTES[((Math.trunc(number) % n) + n) % n]
+}
+
+/** The challenge of the week: published within the last seven days. */
+export function isThisWeeksChallenge(challenge: Pick<PublicChallenge, 'publish_at'>, now = Date.now()): boolean {
+  const published = Date.parse(challenge.publish_at)
+  return Number.isFinite(published) && published <= now && now - published < 7 * 24 * 3600 * 1000
+}
+
+/** A challenge's title or hook in the page's language, French when English is missing. */
+export function challengeText<F extends 'title' | 'hook'>(
+  challenge: Pick<PublicChallenge, `${F}_fr` | `${F}_en`>, field: F, locale: string
+): string {
+  const en = challenge[`${field}_en`]
+  return locale.startsWith('en') && en ? en : challenge[`${field}_fr`]
+}
+
+export interface PublicChallenge {
+  number: number
+  title_fr: string
+  title_en: string
+  hook_fr: string
+  hook_en: string
+  estimated_minutes: number
+  og_image_url: string
+  publish_at: string
+  step_count: number
+}
+
+export interface PublicChallengeList {
+  challenges: PublicChallenge[]
+  next_publish_at: string | null
+}
+
+export interface ChallengeAvailability {
+  state: 'open' | 'busy' | 'full' | 'closed'
+  free: number
+  cap: number
+  retry_after: number
+}
+
+export interface GuestStart {
+  session_id: string
+  token: string
+  expires_at: string
+}
+
+export const publicChallengeService = {
+  async list(): Promise<PublicChallengeList> {
+    return (await axios.get('/public/challenges')).data
+  },
+
+  async get(number: number): Promise<PublicChallenge> {
+    return (await axios.get(`/public/challenges/${number}`)).data
+  },
+
+  async availability(): Promise<ChallengeAvailability> {
+    return (await axios.get('/public/availability')).data
+  },
+  /**
+   * Signs an address up for the weekly challenge (202, pending its
+   * confirmation). With a finished run's guest token, its time is kept too:
+   * the token goes in the body, since public routes refuse a guest bearer.
+   */
+  async subscribe(email: string, lang: string, runToken?: string): Promise<void> {
+    await axios.post('/public/challenge-subscribers', { email, lang, ...(runToken ? { run_token: runToken } : {}) })
+  },
+  /** Confirms an address from its e-mail; says whether a run's time was kept. */
+  async confirmSubscription(token: string): Promise<{ email: string; result_kept: { number: number } | null }> {
+    return (await axios.post('/public/challenge-subscribers/confirm', { token })).data
+  },
+  async unsubscribe(token: string): Promise<void> {
+    await axios.post('/public/challenge-subscribers/unsubscribe', { token })
+  },
+  /** The times kept for the address the e-mail's link was sent to. */
+  async subscriberResults(token: string): Promise<SubscriberResult[]> {
+    // A POST: the token stays out of URLs, where ocf-core strips ?token= anyway.
+    return (await axios.post('/public/challenge-subscribers/results', { token })).data.results ?? []
+  },
+
+  async start(number: number): Promise<GuestStart> {
+    return (await axios.post(`/public/challenges/${number}/start`)).data
+  }
+}
