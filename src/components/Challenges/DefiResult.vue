@@ -370,6 +370,16 @@ function share() {
   font-weight: var(--font-weight-bold);
 }
 
+/* The card is the same picture in both themes, and always dark: the light
+   logo on its white chip, never the dark-theme one shown elsewhere. */
+.ocf-defi-result-card .ocf-defi-result-card-brand :deep(.instance-default--dark) {
+  display: none;
+}
+
+.ocf-defi-result-card .ocf-defi-result-card-brand :deep(.instance-default--light) {
+  display: block;
+}
+
 .ocf-defi-result-card-line {
   max-width: 85%;
   font-size: 38px;
