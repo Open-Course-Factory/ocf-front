@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { login, loginFresh, switchToOrg } from './helpers/auth';
+import { adminSession } from './helpers/freshUsers';
+import { ensureOrgSupervisionPlan } from './helpers/orgPlan';
 import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
 import {
   apiLogin,
@@ -56,6 +58,7 @@ let trainer: ApiSession;
 let learner: ApiSession;
 let secondLearner: ApiSession;
 let orgId: string | null = null;
+let restorePlan: () => Promise<void> = async () => {};
 let orgDisplayName = '';
 let groupId: string | null = null;
 let learnerCount = 0;
@@ -107,6 +110,9 @@ test.beforeAll(async () => {
   if (!org || !group) return;
   orgId = org.id;
   orgDisplayName = org.displayName;
+  // The live wall reads supervision, the org's paid feature (orgPlan.ts).
+  const admin = await adminSession();
+  if (admin) restorePlan = await ensureOrgSupervisionPlan(admin, orgId);
   groupId = group.group_id;
   learnerCount = group.learner_count;
 
@@ -136,6 +142,7 @@ test.afterAll(async () => {
   if (assignmentId) await deleteAssignment(trainer, assignmentId);
   if (orgId && scenarioId) await deleteScenario(trainer, orgId, scenarioId);
   for (const membershipId of grantedMemberships) await removeOrgMembership(trainer, membershipId);
+  await restorePlan();
   await trainer?.api.dispose();
   await learner?.api.dispose();
   await secondLearner?.api.dispose();

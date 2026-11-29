@@ -2,6 +2,10 @@ import { test, expect, type Page } from '@playwright/test'
 import { login, getCurrentOrgName, switchToOrg, closeUserMenu } from './helpers/auth'
 import { dismissVerificationBanner } from './helpers/ui'
 import { demoPause } from './helpers/demo'
+import { adminSession } from './helpers/freshUsers'
+import { apiLogin } from './helpers/paymentApi'
+import { getOrganizations, orgDisplayName } from './helpers/platformApi'
+import { ensureOrgSupervisionPlan } from './helpers/orgPlan'
 
 /**
  * The teacher path, end to end: Marc opens his console, creates a class, fills
@@ -125,6 +129,19 @@ async function deleteClassIfPresent(page: Page, name: string): Promise<void> {
 test.describe('Teacher creates a class', () => {
   // Nine steps against a live API: the default 60s covers barely more than login.
   test.setTimeout(240_000)
+
+  // The live count reads supervision, Marc Corp's paid feature (orgPlan.ts).
+  let restorePlan: () => Promise<void> = async () => {}
+  test.beforeAll(async () => {
+    const admin = await adminSession()
+    const teacher = await apiLogin(TEACHER_EMAIL, TEACHER_PASSWORD)
+    const org = (await getOrganizations(teacher)).find(o => orgDisplayName(o) === TEAM_ORG)
+    await teacher.api.dispose()
+    if (admin && org) restorePlan = await ensureOrgSupervisionPlan(admin, org.id)
+  })
+  test.afterAll(async () => {
+    await restorePlan()
+  })
 
   test.afterEach(async ({ page }) => {
     // The happy path deletes the class as its last step, so this only fires when
