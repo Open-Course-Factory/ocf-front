@@ -132,6 +132,32 @@ const basicRoutes = [
     component: () => import('../components/Pages/Help.vue'),
     meta: { requiresAuth: false }
   },
+  // The weekly public challenges: played without an account, in the browser.
+  {
+    path: '/defis',
+    name: 'PublicChallenges',
+    component: () => import('../components/Pages/PublicChallenges.vue'),
+    meta: { requiresAuth: false }
+  },
+  // The links of the challenge e-mails: confirm an address, leave the list,
+  // see the times kept. The token in ?t= is the link's own.
+  ...([
+    ['/defis/confirmer', 'PublicChallengeConfirm', 'confirm'],
+    ['/defis/desinscription', 'PublicChallengeUnsubscribe', 'unsubscribe'],
+    ['/defis/mes-temps', 'PublicChallengeTimes', 'results']
+  ] as const).map(([path, name, mode]) => ({
+    path,
+    name,
+    component: () => import('../components/Pages/PublicChallengeEmail.vue'),
+    props: { mode },
+    meta: { requiresAuth: false }
+  })),
+  {
+    path: '/defi/:number(\\d+)',
+    name: 'PublicChallenge',
+    component: () => import('../components/Pages/PublicChallenge.vue'),
+    meta: { requiresAuth: false }
+  },
   // Route spéciale pour l'affichage du terminal en iframe (sans layout)
   {
     path: '/terminal/:sessionId',
