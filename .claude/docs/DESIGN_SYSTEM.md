@@ -87,7 +87,7 @@ Greys are Tailwind's slate (`--color-gray-50` … `-900`). Fonts are Inter (text
 and JetBrains Mono (code and terminal), **self-hosted** through `@fontsource`
 packages imported in `main.ts`: no font CDN, for RGPD. The type scale follows
 the boards: 12, 13, 14 (`--font-size-control`), 15 (base), 16, 17 (`lg`), 20,
-26, 30 and 40. Radii: 4, 6, 8, 12 and the 50 px
+26, 30, 40 and the display sizes 52, 56, 64. Radii: 4, 6, 8, 12 and the 50 px
 pill (`--border-radius-pill`). Element Plus's `--el-*` variables are set from
 these tokens in `main.css`.
 
@@ -262,6 +262,26 @@ light mode:
 
 Dark mode had page and card the other way round until November 2026.
 
+#### Brand showcase
+
+For the blocks that must stand out from the app's neutral surfaces: the public
+challenge pages (`/defis`, `/defi/N`) and anything built in their image.
+
+```css
+--gradient-brand: linear-gradient(184.78deg, #fa709a 7.64%, #fee140 120.07%)
+--color-on-brand: #0f172a          /* text on --gradient-brand, both themes */
+--color-billboard-bg: #0f172a      /* both themes */
+--color-billboard-text: #ffffff
+--color-billboard-muted: #cbd5e1
+--color-billboard-accent: #fee140
+--shadow-billboard: 0 30px 80px rgba(15, 23, 42, 0.25)   /* dark: rgba(0, 0, 0, 0.5) */
+```
+
+Use them through `Billboard.vue`, `BrandPill.vue` and `ChallengeBillboard.vue`
+rather than directly, except for a one-off decoration on a showcase page.
+Posters take their colours from `posterPalette(number)` in
+`publicChallengeService.ts`, the boards' fixed palette.
+
 ### Transitions
 
 ```css
@@ -313,10 +333,13 @@ Dark mode had page and card the other way round until November 2026.
 <button class="btn btn-primary" disabled>Disabled</button>
 ```
 
-### Lab components (`src/components/UI/`, `src/components/Terminal/`)
+### Showcase and lab components (`src/components/UI/`, `src/components/Terminal/`)
 
 | Component | What it is | Notes |
 |---|---|---|
+| `Billboard.vue` | A dark block carrying a headline, with the brand gradient as a disc in its corner. | Prop `tag` (default `div`; `router-link` makes the whole block a link). The consumer sets the padding. Slot content takes `.ocf-billboard-title`, `.ocf-billboard-accent` (the yellow words) and `.ocf-billboard-text`. |
+| `BrandPill.vue` | The uppercase kicker on `--gradient-brand` ("DÉFI #6"). | |
+| `Challenges/ChallengeBillboard.vue` | A challenge at full size (the home and intro boards): kicker and week, title and time, hook, the page's slots (`meta`, `status`, `actions`, `below`), the availability chip, a terminal window on the right. | `tag="router-link"` makes the whole block its link (home). |
 | `SegmentedControl.vue` | Mutually exclusive choices side by side as pills. | `v-model`, `options: { value, label, icon?, text? }[]`, `label` for the group. Only the pressed option changes colour, so nothing moves. |
 | `Lab/LabCard.vue` | The card of a lab page: a header line (icon, title, then the card's own status and controls in the `header` slot), a 12 px padded body, an optional `footer` slot inside the card. | The terminal card (`TerminalViewer` with `use-settings-card`) and the desktop card are this card, in a class lab and in a challenge. |
 | `Terminal/ScenarioVerifyButton.vue` / `ScenarioVerifyOutcome.vue` | The step's Verify button (in the panel's actions), and what the check found (under the step's text: "Pas encore." and the script's output). | |
@@ -324,6 +347,9 @@ Dark mode had page and card the other way round until November 2026.
 | `Menus/OrgSwitcher.vue` | The account menu's organisation switcher, ported from the old user menu: the current organisation as a card (a 40 px tile by kind, Building2 for a team, User for a personal space; the name; the kind), a 28 px ArrowLeftRight button when there is more than one, and the "Changer d'organisation" list it opens beside the menu (32 px kind tiles, name and kind, the current one ticked). Choosing switches and closes the list and the menu, as the old menu did. | Test ids: `account-org-current`, `account-org-switch`, `account-org-flyout`, `account-org`. |
 | `Terminal/CommandHistory.vue` / `ValidatedFlags.vue` | Under the console, the board's two cards side by side, 3:1 (`flex: 3 1 360px` / `1 1 200px`, 12 px gap): 8 px radius, 12px 16px padding, a 13/700 title that folds the card, a plain muted line when empty. | |
 | `Terminal/ScenarioQuizPanel.vue` | The quiz as one card: a sunken header (34 px tile, the step title, "Question 1 sur 3"), the question as a fieldset with a 20 px legend, 48 px answer rows (8 px radius, real radio or checkbox, soft primary fill when chosen), the buttons in a footer band (primary 48 px, up to 280 px). | On a lab page the panel draws it into the main area (`quiz-target`, a Teleport) and keeps a line pointing there; the console docks under it as a 48 px bar (name, connected dot, chevron) that opens it below. |
+| `Challenges/ChallengeSubscribeForm.vue` | The weekly e-mail sign-up: `card` on the result ("Garder votre résultat", sends the finished run's guest token as `run_token`), `strip` on /defis ("Me prévenir"). | A reserved two-line status slot holds ocf-core's answer (202 pending, 400, 429, 503); the fine print links the privacy policy. |
+| `Pages/PublicChallengeEmail.vue` | The e-mail links' pages: /defis/confirmer, /defis/desinscription (asks before leaving the list), /defis/mes-temps. | A bad or used link reads the same on all three. |
+| `Challenges/DefiBootOverlay.vue` | Over a challenge's console while its machine boots: the phases from ocf-core's provisioning phase, the note that the clock starts with the terminal. | Absolute, so nothing moves when it lifts. |
 | `ThemeToggle.vue` | Light, dark and automatic as a `SegmentedControl`. | Applies the choice with `useTheme`, and saves it to a signed-in user's settings (which `Layout` applies on every load). In the challenge header and the lab's top bar. |
 | `LanguageSelector.vue` `variant="segmented"` | FR / EN as a `SegmentedControl`. | The default `select` stays for the app's settings. |
 | `ScenarioElapsedTimer.vue` `variant="pill"` | The page header's clock. | The default `inline` stays in the scenario panel's footer. |
@@ -351,7 +377,7 @@ trainer or an account (the hint-tracking notice, the link to "my scenarios",
 "signalez-la à votre formateur") and says "lab" and "étape" instead of
 "scénario". With `'public'` the panel's footer clock is left out, because the
 page header has the one clock. The `banner` slot puts a page's own block above
-the step.
+the step (a challenge's `Billboard`).
 
 The panel follows the boards' structure: the page's banner, then the step
 (header and body) or the state that replaces it (validated, preparing, held at
@@ -363,7 +389,7 @@ sunken band with the step type in a 34 px tile; the step text at `--font-size-ba
 sees the count), a legacy single hint as a warning pill; Verify (48 px, the largest button of the panel) beside an outlined
 "Reset step"; the footer band with the step count, the dots and, in class, the
 elapsed time. The terminal card is `TerminalViewer.vue` in settings-card mode
-(`.ocf-terminal-card`), the same in `TerminalSessionPanel`.
+(`.ocf-terminal-card`), the same in `TerminalSessionPanel` and `DefiPlayer`.
 
 ### Forms
 
