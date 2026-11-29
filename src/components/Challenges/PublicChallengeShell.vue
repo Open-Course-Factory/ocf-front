@@ -1,0 +1,175 @@
+<!--
+/*
+ * Open Course Factory - Front
+ * Copyright (C) 2023-2026 Labinux
+ *
+ * The frame of the public challenge pages (/defis, /defi/N): no account, so
+ * no app menu. The brand, what the page is about (the heading slot), its own
+ * tools (a running challenge's clock and way out), the theme and the language;
+ * then an optional notice band, then the page.
+ */
+-->
+
+<template>
+  <div class="ocf-defi-shell">
+    <!-- A running challenge: the player's header, full width. Elsewhere the
+         site's header, in the 1320 px column of the boards. -->
+    <header class="ocf-defi-shell-header" :class="{ 'ocf-defi-shell-header--site': !$slots.heading }">
+      <div class="ocf-defi-shell-bar">
+        <router-link to="/defis" class="ocf-defi-shell-brand"><InstanceBrand /></router-link>
+        <div v-if="$slots.heading" class="ocf-defi-shell-heading"><slot name="heading" /></div>
+        <nav v-else-if="nav !== 'none'" class="ocf-defi-shell-nav" :aria-label="t('defiShell.nav')">
+          <router-link to="/defis" class="ocf-defi-shell-link ocf-defi-shell-link--current">{{ t('defiShell.challenges') }}</router-link>
+          <a v-if="nav === 'full'" href="#how" class="ocf-defi-shell-link">{{ t('defiShell.how') }}</a>
+          <a :href="TRAINER_CTA_URL" class="ocf-defi-shell-link" target="_blank" rel="noopener">{{ t('defiShell.trainers') }}</a>
+        </nav>
+        <div class="ocf-defi-shell-tools">
+          <slot name="tools" />
+          <ThemeToggle class="ocf-defi-shell-theme" />
+          <LanguageSelector variant="segmented" />
+          <router-link v-if="nav === 'full'" to="/login" class="ocf-defi-shell-platform">{{ t('defiShell.platform') }}</router-link>
+          <slot name="exit" />
+        </div>
+      </div>
+    </header>
+    <div v-if="$slots.notice" class="ocf-defi-shell-notice" role="note"><slot name="notice" /></div>
+    <main class="ocf-defi-shell-main">
+      <slot />
+    </main>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useTranslations } from '../../composables/useTranslations'
+import InstanceBrand from '../Common/InstanceBrand.vue'
+import LanguageSelector from '../UI/LanguageSelector.vue'
+import ThemeToggle from '../UI/ThemeToggle.vue'
+import { TRAINER_CTA_URL } from '../../services/domain/challenges/publicChallengeService'
+
+// The site header's links: all of them on the home page, the challenges and
+// the trainers' page elsewhere, none on the result (the boards).
+withDefaults(defineProps<{ nav?: 'full' | 'short' | 'none' }>(), { nav: 'short' })
+
+const { t } = useTranslations({
+  en: { defiShell: { nav: 'Navigation', challenges: 'Challenges', how: 'How it works', trainers: 'Labinux for trainers', platform: 'Go to the platform' } },
+  fr: { defiShell: { nav: 'Navigation', challenges: 'Les défis', how: 'Comment ça marche', trainers: 'Labinux pour les formateurs', platform: 'Accéder à la plateforme' } }
+})
+</script>
+
+<style scoped>
+/* One screen high: the header stays in view and the page scrolls under it,
+   so a running challenge can fill exactly what is left. */
+.ocf-defi-shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.ocf-defi-shell-header {
+  background: var(--color-bg-primary);
+  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.ocf-defi-shell-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 10px 24px;
+}
+
+.ocf-defi-shell-header--site .ocf-defi-shell-bar {
+  max-width: 1320px;
+  margin: 0 auto;
+  gap: 12px 28px;
+  padding: 16px 32px;
+}
+
+.ocf-defi-shell-brand {
+  display: flex;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.ocf-defi-shell-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ocf-defi-shell-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+}
+
+.ocf-defi-shell-link {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.ocf-defi-shell-link--current {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.ocf-defi-shell-tools {
+  flex: 1 1 200px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+
+.ocf-defi-shell-platform {
+  padding: 11px 20px;
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  border-radius: var(--border-radius-pill);
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.ocf-defi-shell-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 9px 24px;
+  background: var(--color-success-bg);
+  border-bottom: var(--border-width-thin) solid var(--color-success-border);
+  color: var(--color-success-text);
+  font-size: var(--font-size-control);
+}
+
+.ocf-defi-shell-main {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-md);
+}
+/* A phone (the refusal board): the brand and the language, nothing else. */
+@media (max-width: 600px) {
+  .ocf-defi-shell-header--site .ocf-defi-shell-bar {
+    flex-wrap: nowrap;
+    padding: 8px 12px;
+  }
+
+  .ocf-defi-shell-header--site .ocf-defi-shell-nav,
+  .ocf-defi-shell-header--site .ocf-defi-shell-theme {
+    display: none;
+  }
+}
+</style>

@@ -106,6 +106,19 @@ const PG_USER = process.env.E2E_PG_USER || 'ocf';
 const PG_DATABASE = process.env.E2E_PG_DATABASE || 'ocf';
 
 /**
+ * One value read from ocf-core's database, the way a test reads a mailbox:
+ * for what only a mail would carry. The caller builds the SQL from values it
+ * minted itself, never from page content.
+ */
+export function readDatabaseValue(sql: string): string {
+  return execFileSync(
+    'docker',
+    ['exec', PG_CONTAINER, 'psql', '-U', PG_USER, '-d', PG_DATABASE, '-t', '-A', '-c', sql],
+    { encoding: 'utf-8' }
+  ).trim();
+}
+
+/**
  * Complete the email verification a real trainer would complete by clicking the
  * link in their inbox.
  *
