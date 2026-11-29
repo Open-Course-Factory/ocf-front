@@ -36,7 +36,7 @@
 
       <template v-if="organizations.length">
         <OrgSwitcher @switched="open = false" />
-        <router-link to="/organizations" role="menuitem" class="ocf-account-item" @click="open = false">
+        <router-link to="/organizations" role="menuitem" class="ocf-account-item ocf-account-item--highlighted" @click="open = false">
           <span class="ocf-account-icon"><Building2 :size="16" aria-hidden="true" /></span>
           {{ hasTeamOrganizations ? t('account.manageOrganizations') : t('account.learnAboutOrganizations') }}
         </router-link>
@@ -226,7 +226,7 @@ onBeforeUnmount(() => document.removeEventListener('click', closeOnOutside))
   right: 0;
   top: 48px;
   z-index: var(--z-index-dropdown);
-  width: 280px;
+  width: 300px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -295,6 +295,13 @@ onBeforeUnmount(() => document.removeEventListener('click', closeOnOutside))
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* "Gérer les organisations", marked as the old menu marked it. */
+.ocf-account-item--highlighted {
+  border-left: 3px solid var(--color-primary);
+  border-radius: 0 var(--border-radius-lg) var(--border-radius-lg) 0;
+  background: var(--color-primary-bg);
 }
 
 .ocf-account-divider {

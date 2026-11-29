@@ -124,8 +124,8 @@ function switchOrganization(id: string) {
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
-  margin: 0 4px 4px;
-  padding: 10px 12px;
+  margin: 0 12px 8px;
+  padding: 12px 16px;
   background: var(--color-bg-secondary);
   border-radius: var(--border-radius-lg);
 }
