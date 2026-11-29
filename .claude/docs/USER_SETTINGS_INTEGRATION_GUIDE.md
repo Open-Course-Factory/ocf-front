@@ -1098,7 +1098,7 @@ src/
 │   └── userSettings.ts              # Pinia store with API calls
 ├── components/
 │   ├── Menus/
-│   │   └── UserSettingsMenu.vue     # Slide-out settings menu
+│   │   └── PreferencesNavMenu.vue   # The settings nav
 │   ├── Settings/
 │   │   ├── NavigationSettings.vue   # Default landing page
 │   │   ├── LocalizationSettings.vue # Language & timezone
