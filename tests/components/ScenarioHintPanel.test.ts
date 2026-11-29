@@ -14,14 +14,15 @@
  *          isReviewing:boolean.
  *   Emits: reveal-next [], toggle-hint [].
  *   Markup:
- *     - `.hint-transparency-notice` when hasProgressiveHints && !isReviewing.
- *     - Progressive `.hint-section` when hasProgressiveHints:
- *         `.hint-header` (`.hint-icon` + `.hint-counter`);
- *         one `.hint-item` per revealedHints entry (`.hint-level-label` +
- *           `.hint-content.markdown-content` = renderKillercodaMarkdown(content));
- *         `.hint-toggle` reveal button (+`.hint-nudge` when hintNudgeActive),
- *           :disabled=isRevealingHint, shown when revealed < total, click → reveal-next;
- *         `.hints-exhausted` when revealed > 0 && revealed >= total.
+ *     - `.hint-transparency-notice` when hasProgressiveHints && !isReviewing,
+ *       in class only.
+ *     - Progressive hints, none revealed: a `.hint-section` with the
+ *         `.hint-toggle` pill (+`.hint-nudge` when hintNudgeActive).
+ *     - Progressive hints, some revealed: the `.ocf-hint-box` with the
+ *         `.hint-counter`, one `.hint-item` per revealed hint (`.hint-level-label` +
+ *           `.hint-content.markdown-content` = renderKillercodaMarkdown(content)),
+ *         and the `.hint-toggle` for the next one while revealed < total.
+ *       The toggle is :disabled=isRevealingHint and emits reveal-next.
  *     - Legacy `.hint-section` when !hasProgressiveHints && step.hint:
  *         `.hint-toggle` (click → toggle-hint, aria-expanded=showHint);
  *         `.hint-content.markdown-content` only when showHint.
@@ -72,6 +73,7 @@ interface MountProps {
   showHint?: boolean
   hintNudgeActive?: boolean
   isReviewing?: boolean
+  audience?: 'class' | 'public'
 }
 
 function mountPanel(props: MountProps = {}, locale: 'en' | 'fr' = 'en') {
@@ -93,7 +95,7 @@ function mountPanel(props: MountProps = {}, locale: 'en' | 'fr' = 'en') {
 }
 
 describe('ScenarioHintPanel', () => {
-  it('progressive hints, 0 revealed of 3: shows transparency notice + reveal button, no exhausted block', async () => {
+  it('progressive hints, 0 revealed of 3: the pill and the transparency notice, no count yet', async () => {
     const wrapper = mountPanel({
       hasProgressiveHints: true,
       revealedHints: [],
@@ -102,15 +104,31 @@ describe('ScenarioHintPanel', () => {
 
     expect(wrapper.find('.hint-transparency-notice').exists()).toBe(true)
     expect(wrapper.find('.hint-section').exists()).toBe(true)
-    expect(wrapper.find('.hint-counter').exists()).toBe(true)
+    expect(wrapper.find('.hint-counter').exists()).toBe(false)
 
     const revealBtn = wrapper.find('button.hint-toggle')
     expect(revealBtn.exists()).toBe(true)
-    expect(wrapper.find('.hints-exhausted').exists()).toBe(false)
 
     await revealBtn.trigger('click')
     expect(wrapper.emitted('reveal-next')).toBeTruthy()
     expect(wrapper.emitted('reveal-next')!.length).toBe(1)
+  })
+
+  it('keeps the count, the next-hint button and the notice together in one box', () => {
+    const wrapper = mountPanel({ hasProgressiveHints: true, revealedHints: [{ level: 1, content: 'First clue text' }] })
+    const box = wrapper.get('.ocf-hint-box')
+
+    expect(box.find('.hint-counter').exists()).toBe(true)
+    expect(box.findAll('.hint-item').length).toBe(1)
+    expect(box.find('button.hint-toggle').exists()).toBe(true)
+    expect(box.find('.hint-transparency-notice').exists()).toBe(true)
+  })
+
+  it('a challenge visitor has no trainer: no transparency notice, the hints still offered', () => {
+    const wrapper = mountPanel({ hasProgressiveHints: true, revealedHints: [], audience: 'public' })
+
+    expect(wrapper.find('.hint-transparency-notice').exists()).toBe(false)
+    expect(wrapper.find('button.hint-toggle').exists()).toBe(true)
   })
 
   it('isReviewing=true hides the transparency notice but still renders the hint section', () => {
@@ -139,12 +157,11 @@ describe('ScenarioHintPanel', () => {
     expect(items[0].find('.hint-content.markdown-content').text()).toContain('First clue text')
     expect(items[1].find('.hint-content.markdown-content').text()).toContain('Second clue text')
 
-    // 2 < 3 → reveal button still present, not exhausted.
+    // 2 < 3 → reveal button still present.
     expect(wrapper.find('button.hint-toggle').exists()).toBe(true)
-    expect(wrapper.find('.hints-exhausted').exists()).toBe(false)
   })
 
-  it('when all hints are revealed: reveal button is gone and .hints-exhausted is shown', () => {
+  it('when all hints are revealed: the count stays, the reveal button is gone', () => {
     const wrapper = mountPanel({
       hasProgressiveHints: true,
       step: makeStep({ hints_total_count: 2 }),
@@ -155,7 +172,7 @@ describe('ScenarioHintPanel', () => {
     })
 
     expect(wrapper.find('button.hint-toggle').exists()).toBe(false)
-    expect(wrapper.find('.hints-exhausted').exists()).toBe(true)
+    expect(wrapper.find('.hint-counter').exists()).toBe(true)
   })
 
   it('isRevealingHint=true disables the reveal button and shows the spinner', () => {
@@ -169,7 +186,7 @@ describe('ScenarioHintPanel', () => {
     const revealBtn = wrapper.find('button.hint-toggle')
     expect(revealBtn.exists()).toBe(true)
     expect(revealBtn.attributes('disabled')).toBeDefined()
-    expect(revealBtn.find('i.fas.fa-spinner.fa-spin').exists()).toBe(true)
+    expect(revealBtn.find('svg.lucide-loader-circle.ocf-spin').exists()).toBe(true)
   })
 
   it('hintNudgeActive=true adds the .hint-nudge class to the reveal button', () => {

@@ -43,7 +43,7 @@
       data-testid="exposed-ports-chip"
       @click.stop="toggle"
     >
-      <i class="fas fa-plug"></i>
+      <Plug :size="16" aria-hidden="true" />
       <span class="ports-chip-label">{{ t('exposedPorts.chip') }}</span>
       <span v-if="exposedPorts.length > 0" class="ports-chip-count">{{ exposedPorts.length }}</span>
     </button>
@@ -58,7 +58,7 @@
         </div>
 
         <p v-if="!hasNetwork" class="ports-locked">
-          <i class="fas fa-lock"></i> {{ noNetworkText }}
+          <Lock :size="16" aria-hidden="true" /> {{ noNetworkText }}
         </p>
 
         <form v-else class="ports-form" @submit.prevent="createExposure">
@@ -85,7 +85,7 @@
 
         <div class="ports-list">
           <p v-if="isLoading" class="ports-empty">
-            <i class="fas fa-spinner fa-spin"></i> {{ t('exposedPorts.loading') }}
+            <Loader2 :size="16" class="ocf-spin" aria-hidden="true" /> {{ t('exposedPorts.loading') }}
           </p>
           <p v-else-if="exposedPorts.length === 0 && hasNetwork" class="ports-empty">
             {{ t('exposedPorts.empty') }}
@@ -96,7 +96,7 @@
               {{ ep.url }}
             </a>
             <span class="exposed-port-expiry" :title="t('exposedPorts.expiresAt', { time: expiryClock(ep) })">
-              <i class="fas fa-hourglass-half"></i> {{ remaining(ep) }}
+              <Hourglass :size="16" aria-hidden="true" /> {{ remaining(ep) }}
             </span>
             <button
               type="button"
@@ -105,7 +105,7 @@
               :aria-label="t('exposedPorts.copy')"
               @click="copyUrl(ep)"
             >
-              <i :class="copiedId === ep.id ? 'fas fa-check' : 'fas fa-copy'"></i>
+              <component :is="copiedId === ep.id ? Check : Copy" :size="16" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -115,7 +115,7 @@
               :aria-label="t('exposedPorts.stop')"
               @click="deleteExposure(ep)"
             >
-              <i :class="deletingId === ep.id ? 'fas fa-spinner fa-spin' : 'fas fa-trash'"></i>
+              <component :is="deletingId === ep.id ? Loader2 : Trash2" :size="16" :class="{ 'ocf-spin': deletingId === ep.id }" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -125,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import { Check, Copy, Hourglass, Loader2, Lock, Plug, Trash2 } from 'lucide-vue-next'
 import { currentUserTimezone } from '../../composables/useFormatters'
 import { intlLocale } from '../../utils/formatters'
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'

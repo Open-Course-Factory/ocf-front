@@ -3,33 +3,30 @@
  * Copyright (C) 2023-2026 Labinux
  *
  * Shared scenario-panel styles used by ScenarioPanel.vue and its extracted
- * children (ScenarioVerifyResult.vue, ...). Unscoped on purpose: every
+ * children (ScenarioVerifyButton.vue, ...). Unscoped on purpose: every
  * selector is prefixed with `.scenario-panel ` so it stays contained to the
  * panel subtree and never leaks app-wide.
  */
 
-/* Step controls row: verify (or flag submit) and reset, each filling its half
-   of the footer. Unscoped on purpose — two of the three columns are child
-   component roots, and the row must not depend on scope-id inheritance to lay
-   them out. */
-.scenario-panel .step-actions-row {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
+/* The step's main action in the actions bar: the largest button of the
+   panel. Off (nothing to check yet) it greys out in place. */
+.scenario-panel .step-action-main,
+.scenario-panel .verify-btn.step-action-main {
+  flex: 1 1 200px;
+  min-height: 48px;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
 }
 
-.scenario-panel .step-action-col {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
+.scenario-panel .verify-btn.step-action-main:disabled {
+  opacity: 1;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-muted);
 }
 
-.scenario-panel .step-action-col > .verify-btn,
-.scenario-panel .step-action-col > .step-reset-btn,
-.scenario-panel .step-action-col > .flag-input-row {
-  width: 100%;
+.scenario-panel .step-action-flag {
+  flex: 1 1 100%;
 }
 
 .scenario-panel .verify-btn {
@@ -92,11 +89,11 @@
   font-weight: var(--font-weight-medium);
 }
 
-.scenario-panel .verify-result.passed .verify-result-header i {
+.scenario-panel .verify-result.passed .verify-result-header svg {
   color: var(--color-success);
 }
 
-.scenario-panel .verify-result.failed .verify-result-header i {
+.scenario-panel .verify-result.failed .verify-result-header svg {
   color: var(--color-danger);
 }
 

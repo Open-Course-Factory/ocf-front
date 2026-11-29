@@ -9,37 +9,28 @@
 -->
 
 <template>
+  <!-- The step waits in the shape it will have: its header band, then its
+       lines, as the design boards draw a booting challenge. -->
   <div class="ocf-step-skeleton" :class="`ocf-step-skeleton--${kind}`" data-testid="scenario-step-skeleton" :data-step-type="kind" aria-busy="true">
     <span class="ocf-sr-only" role="status">{{ label }}</span>
-    <LoadingSkeleton width="55%" height="18px" />
-    <LoadingSkeleton v-for="w in TEXT_LINES" :key="w" :width="w" height="12px" />
-
-    <template v-if="kind === 'questions'">
-      <div v-for="q in QUESTIONS" :key="q" class="ocf-step-skeleton__question">
-        <LoadingSkeleton :width="q" height="14px" />
-        <LoadingSkeleton v-for="o in OPTIONS" :key="o" :width="o" height="28px" variant="button" />
-      </div>
-      <LoadingSkeleton class="ocf-step-skeleton__action" width="140px" height="36px" variant="button" />
-    </template>
-
-    <template v-else-if="kind === 'info'">
-      <LoadingSkeleton v-for="w in MORE_LINES" :key="w" :width="w" height="12px" />
-      <LoadingSkeleton class="ocf-step-skeleton__action" width="160px" height="36px" variant="button" />
-    </template>
-
-    <template v-else-if="kind === 'terminal'">
-      <LoadingSkeleton width="100%" height="64px" variant="card" />
-      <LoadingSkeleton v-for="w in MORE_LINES" :key="w" :width="w" height="12px" />
-      <div class="ocf-step-skeleton__footer">
-        <LoadingSkeleton width="100%" height="36px" variant="button" />
-      </div>
-    </template>
+    <div class="ocf-step-skeleton__header" aria-hidden="true">
+      <span class="ocf-step-skeleton__tile"></span>
+      <span class="ocf-step-skeleton__bar" style="width: 220px; height: 16px"></span>
+    </div>
+    <div class="ocf-step-skeleton__body" aria-hidden="true">
+      <span class="ocf-step-skeleton__bar" style="width: 92%"></span>
+      <span class="ocf-step-skeleton__bar" style="width: 80%"></span>
+      <template v-if="kind === 'questions'">
+        <span v-for="w in OPTIONS" :key="w" class="ocf-step-skeleton__bar ocf-step-skeleton__block" :style="{ width: w, height: '48px' }"></span>
+      </template>
+      <span v-else-if="kind === 'terminal'" class="ocf-step-skeleton__bar ocf-step-skeleton__block" style="width: 86%; height: 34px"></span>
+      <span class="ocf-step-skeleton__bar" style="width: 64%"></span>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import LoadingSkeleton from '../Subscription/Dashboard/LoadingSkeleton.vue'
 import { useTranslations } from '../../composables/useTranslations'
 
 // The step's type as the backend sends it; empty or unknown is a terminal step,
@@ -53,11 +44,8 @@ const kind = computed(() => {
   return 'terminal'
 })
 
-// Widths are unique: they key the loops.
-const TEXT_LINES = ['92%', '84%', '64%']
-const MORE_LINES = ['88%', '72%']
-const QUESTIONS = ['70%', '62%']
-const OPTIONS = ['100%', '99%', '98%']
+// Widths are unique: they key the loop.
+const OPTIONS = ['100%', '99%', '98%', '97%']
 
 const { t } = useTranslations({
   en: { stepSkeleton: { loading: 'Loading the step...' } },
@@ -68,31 +56,52 @@ const label = computed(() => t('stepSkeleton.loading'))
 
 <style scoped>
 .ocf-step-skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-md);
   flex: 1;
   min-height: 0;
-}
-
-.ocf-step-skeleton__question {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
-  margin-top: var(--spacing-md);
-  padding: var(--spacing-md);
-  border: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.ocf-step-skeleton__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px;
+  background: var(--color-bg-sunken);
+  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.ocf-step-skeleton__tile {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--border-radius-lg);
+  background: var(--color-bg-tertiary);
+}
+
+.ocf-step-skeleton__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+}
+
+.ocf-step-skeleton__bar {
+  display: block;
+  height: 12px;
+  border-radius: var(--border-radius-sm);
+  background: var(--color-bg-tertiary);
+}
+
+.ocf-step-skeleton__block {
   border-radius: var(--border-radius-md);
 }
 
-.ocf-step-skeleton__action {
-  margin-top: var(--spacing-md);
-}
-
-/* Where the terminal step's verify bar sits: the bottom of the panel. */
-.ocf-step-skeleton__footer {
-  margin-top: auto;
-  padding-top: var(--spacing-md);
+.ocf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 </style>

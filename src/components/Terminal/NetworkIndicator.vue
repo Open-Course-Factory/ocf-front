@@ -8,11 +8,12 @@
     :class="on ? 'network-on' : 'network-off'"
     :title="on ? t('networkIndicator.on') : t('networkIndicator.off')"
   >
-    <i :class="on ? 'fas fa-globe' : 'fas fa-ban'"></i>
+    <component :is="on ? Globe : Ban" :size="16" aria-hidden="true" />
   </span>
 </template>
 
 <script setup lang="ts">
+import { Ban, Globe } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 
 defineProps<{ on: boolean }>()

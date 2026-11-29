@@ -22,9 +22,20 @@
 -->
 
 <template>
-  <!-- SettingsCard wrapper mode -->
-  <SettingsCard v-if="useSettingsCard" :title="title" :icon="icon" single-line-title>
-    <template #headerActions>
+  <!-- The lab's terminal card (class lab and challenge alike) -->
+  <LabCard v-if="useSettingsCard" class="ocf-terminal-card" :title="title" :icon="icon" label="Terminal">
+    <template #header>
+      <!-- The middle of the line: the RGPD-mandatory supervision chip, centred
+           as drawn. The line wraps rather than covering the controls. -->
+      <span class="ocf-terminal-card-middle">
+        <SupervisionChip
+          v-if="supervisionChip"
+          :icon="supervisionChip.icon"
+          :text="supervisionChip.text"
+          :controlled="supervisionChip.controlled"
+        />
+      </span>
+
       <Button
         variant="warning"
         size="sm"
@@ -35,14 +46,16 @@
         {{ t('terminal.reconnect') }}
       </Button>
 
-      <div class="connection-status">
-        <span v-if="isConnected" class="status-connected">
-          <i class="fas fa-circle"></i> {{ t('terminal.connected') }}
-        </span>
-        <span v-else-if="showDisconnectedIndicator" class="status-disconnected">
-          <i class="fas fa-circle"></i> {{ t('terminal.disconnected') }}
-        </span>
-      </div>
+      <span v-if="isConnected" class="ocf-terminal-status ocf-terminal-status--on">
+        <span class="ocf-terminal-dot" aria-hidden="true"></span>{{ t('terminal.connected') }}
+      </span>
+      <!-- Held (its machine is still being set up) or opening: starting, not lost. -->
+      <span v-else-if="showDisconnectedIndicator && autoConnect && !isConnecting" class="ocf-terminal-status ocf-terminal-status--off">
+        <span class="ocf-terminal-dot" aria-hidden="true"></span>{{ t('terminal.disconnected') }}
+      </span>
+      <span v-else-if="showDisconnectedIndicator" class="ocf-terminal-status ocf-terminal-status--starting">
+        <span class="ocf-terminal-dot" aria-hidden="true"></span>{{ t('terminal.starting') }}
+      </span>
 
       <NetworkIndicator :on="hasNetwork" />
 
@@ -66,7 +79,7 @@
         data-testid="terminal-pop"
         @click="emit('pop')"
       >
-        <i :class="popMode === 'out' ? 'fas fa-up-right-from-square' : 'fas fa-down-left-and-up-right-to-center'"></i>
+        <component :is="popMode === 'out' ? SquareArrowOutUpRight : Minimize2" :size="16" aria-hidden="true" />
       </button>
 
       <SessionCountdown
@@ -76,74 +89,64 @@
         @expired="handleSessionExpired"
       />
 
-      <Button
+      <button
         v-if="showStopButton && isConnected"
-        variant="danger"
-        size="sm"
-        :icon="isStopping ? 'fas fa-spinner fa-spin' : 'fas fa-stop'"
+        type="button"
+        class="ocf-terminal-danger"
         :disabled="isStopping || !canStop"
         :title="stopTitle"
         @click="emit('stop')"
       >
+        <Loader2 v-if="isStopping" :size="16" class="ocf-spin" aria-hidden="true" />
         {{ sessionControls.stop() }}
-      </Button>
-      <Button
+      </button>
+      <button
         v-if="showDestroyButton && isConnected"
-        variant="danger"
-        size="sm"
-        :icon="isDestroying ? 'fas fa-spinner fa-spin' : 'fas fa-trash'"
+        type="button"
+        class="ocf-terminal-danger"
         :disabled="isDestroying"
         :title="sessionControls.destroyTooltip()"
         @click="emit('destroy')"
       >
+        <Loader2 v-if="isDestroying" :size="16" class="ocf-spin" aria-hidden="true" />
         {{ sessionControls.destroy() }}
-      </Button>
+      </button>
     </template>
 
     <div class="terminal-wrapper">
-      <!-- Over the terminal, not in the crowded title bar where it covered the
-           header controls on narrow screens. -->
-      <SupervisionChip
-        v-if="supervisionChip"
-        overlay
-        :icon="supervisionChip.icon"
-        :text="supervisionChip.text"
-        :controlled="supervisionChip.controlled"
-      />
       <div ref="terminalRef" class="terminal-container" :class="{ 'terminal-full-height': fullHeight }"></div>
+      <!-- What a page lays over the console alone (a challenge's boot). -->
+      <slot name="overlay" />
       <TerminalEndStateOverlay v-if="activeEndState" :reason="(effectiveEndReason as EndStateReason)" :config="activeEndState" @action="handleEndStateAction" />
       <div v-else-if="error" class="terminal-error">
-        <i class="fas fa-exclamation-triangle fa-2x"></i>
+        <TriangleAlert :size="32" aria-hidden="true" />
         <h3>{{ t('terminal.connectionError') }}</h3>
         <p>{{ error }}</p>
         <div class="terminal-error-actions">
           <button v-if="showReconnectButton" class="btn btn-primary" @click="retry">
-            <i class="fas fa-redo"></i>
+            <RotateCw :size="16" aria-hidden="true" />
             {{ t('terminal.retry') }}
           </button>
           <button class="btn btn-secondary" @click="reloadPage">
-            <i class="fas fa-sync-alt"></i>
+            <RefreshCw :size="16" aria-hidden="true" />
             {{ t('terminal.reloadPage') }}
           </button>
         </div>
       </div>
       <div v-if="!terminal && !error && !activeEndState" class="terminal-loading">
-        <i class="fas fa-spinner fa-spin fa-2x"></i>
+        <Loader2 :size="32" class="ocf-spin" aria-hidden="true" />
         <p>{{ loadingMessage }}</p>
       </div>
     </div>
 
-    <div class="terminal-footer" v-if="sessionInfo">
-      <div class="terminal-info">
-        <small class="text-muted">
-          Session: {{ sessionInfo.session_id }} |
-          {{ t('terminal.status') }}: {{ sessionInfo.state }} |
-          <span v-if="isConnected" class="text-success">{{ t('terminal.websocketConnected') }}</span>
-          <span v-else class="text-danger">{{ t('terminal.websocketDisconnected') }}</span>
-        </small>
-      </div>
-    </div>
-  </SettingsCard>
+    <template #footer>
+      <p v-if="sessionInfo && showSessionLine" class="ocf-terminal-statusline">
+        {{ t('terminal.status') }}&nbsp;: {{ sessionInfo.state }} |
+        <span v-if="isConnected" class="ocf-terminal-statusline--on">{{ t('terminal.websocketConnected') }}</span>
+        <span v-else class="ocf-terminal-statusline--off">{{ t('terminal.websocketDisconnected') }}</span>
+      </p>
+    </template>
+  </LabCard>
 
   <!-- Standalone mode (iframe/viewer) -->
   <div v-else class="terminal-viewer" :class="{ 'terminal-full-height': fullHeight }">
@@ -151,15 +154,15 @@
     <div class="terminal-header" v-if="showHeader">
       <div class="session-info">
         <span class="session-id">
-          <i class="fas fa-terminal"></i>
+          <TerminalIcon :size="16" aria-hidden="true" />
           {{ displaySessionId }}
         </span>
         <div class="connection-status">
           <span v-if="isConnected" class="status-connected">
-            <i class="fas fa-circle"></i> {{ t('terminal.connected') }}
+            <Circle :size="8" fill="currentColor" aria-hidden="true" /> {{ t('terminal.connected') }}
           </span>
           <span v-else-if="showDisconnectedIndicator" class="status-disconnected">
-            <i class="fas fa-circle"></i>
+            <Circle :size="8" fill="currentColor" aria-hidden="true" />
             {{ isConnecting ? t('terminal.connecting') : t('terminal.disconnected') }}
           </span>
         </div>
@@ -182,7 +185,7 @@
           data-testid="terminal-pop"
           @click="emit('pop')"
         >
-          <i :class="popMode === 'out' ? 'fas fa-up-right-from-square' : 'fas fa-down-left-and-up-right-to-center'"></i>
+          <component :is="popMode === 'out' ? SquareArrowOutUpRight : Minimize2" :size="16" aria-hidden="true" />
         </button>
         <SessionCountdown
           v-if="sessionInfo?.expires_at"
@@ -198,7 +201,7 @@
           v-if="showReconnectButton && !isConnected && !isConnecting"
           :title="t('terminal.reconnect')"
         >
-          <i class="fas fa-sync"></i>
+          <RefreshCw :size="16" aria-hidden="true" />
         </button>
         <button
           v-if="showStopButton && isConnected"
@@ -207,7 +210,7 @@
           :title="stopTitle"
           @click="emit('stop')"
         >
-          <i :class="isStopping ? 'fas fa-spinner fa-spin' : 'fas fa-stop'"></i>
+          <component :is="isStopping ? Loader2 : Square" :size="16" :class="{ 'ocf-spin': isStopping }" aria-hidden="true" />
         </button>
         <button
           v-if="showDestroyButton && isConnected"
@@ -216,7 +219,7 @@
           :title="sessionControls.destroyTooltip()"
           @click="emit('destroy')"
         >
-          <i :class="isDestroying ? 'fas fa-spinner fa-spin' : 'fas fa-trash'"></i>
+          <component :is="isDestroying ? Loader2 : Trash2" :size="16" :class="{ 'ocf-spin': isDestroying }" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -234,22 +237,22 @@
       <div class="terminal-container" ref="terminalRef"></div>
       <TerminalEndStateOverlay v-if="activeEndState" :reason="(effectiveEndReason as EndStateReason)" :config="activeEndState" @action="handleEndStateAction" />
       <div v-else-if="error" class="terminal-error">
-        <i class="fas fa-exclamation-triangle fa-2x"></i>
+        <TriangleAlert :size="32" aria-hidden="true" />
         <h3>{{ t('terminal.connectionError') }}</h3>
         <p>{{ error }}</p>
         <div class="terminal-error-actions">
           <button v-if="showReconnectButton" class="btn btn-primary" @click="retry">
-            <i class="fas fa-redo"></i>
+            <RotateCw :size="16" aria-hidden="true" />
             {{ t('terminal.retry') }}
           </button>
           <button class="btn btn-secondary" @click="reloadPage">
-            <i class="fas fa-sync-alt"></i>
+            <RefreshCw :size="16" aria-hidden="true" />
             {{ t('terminal.reloadPage') }}
           </button>
         </div>
       </div>
       <div v-if="!terminal && !error && !activeEndState" class="terminal-loading">
-        <i class="fas fa-spinner fa-spin fa-2x"></i>
+        <Loader2 :size="32" class="ocf-spin" aria-hidden="true" />
         <p>{{ loadingMessage }}</p>
       </div>
     </div>
@@ -264,7 +267,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
+import { Circle, Loader2, Minimize2, RefreshCw, RotateCw, Square, SquareArrowOutUpRight, Terminal as TerminalIcon, Trash2, TriangleAlert } from 'lucide-vue-next'
+import { ref, shallowRef, computed, onMounted, onBeforeUnmount, nextTick, watch, type Component } from 'vue'
 import '@xterm/xterm/css/xterm.css'
 import { useRoute } from 'vue-router'
 import { useCurrentUserStore } from '../../stores/currentUser'
@@ -285,7 +289,7 @@ import {
   initialSupervisionState,
   type SupervisionState
 } from '../../services/domain/terminal/supervisionProtocol'
-import SettingsCard from '../UI/SettingsCard.vue'
+import LabCard from '../Lab/LabCard.vue'
 import Button from '../UI/Button.vue'
 import RecordingIndicator from './RecordingIndicator.vue'
 import NetworkIndicator from './NetworkIndicator.vue'
@@ -317,6 +321,9 @@ interface Props {
   showHeader?: boolean
   showFooter?: boolean
   hideControls?: boolean
+  // The card's last line: the session's id and state. Off where learners must
+  // not meet the word "session" (the public challenges).
+  showSessionLine?: boolean
   autoConnect?: boolean
   isRecording?: boolean
   showStopButton?: boolean
@@ -332,7 +339,7 @@ interface Props {
   // Layout options
   useSettingsCard?: boolean
   title?: string
-  icon?: string
+  icon?: Component
   fullHeight?: boolean
   // End-of-session state (when set, shows state-aware overlay instead of error)
   endReason?: 'completed' | 'abandoned' | 'expired' | 'stopped' | 'revoked' | 'setup_failed' | ''
@@ -377,6 +384,7 @@ const props = withDefaults(defineProps<Props>(), {
   showHeader: true,
   showFooter: false,
   hideControls: false,
+  showSessionLine: true,
   autoConnect: true,
   isRecording: false,
   showStopButton: false,
@@ -402,6 +410,7 @@ const { t } = useTranslations({
       reconnect: 'Reconnect',
       connected: 'Connected',
       disconnected: 'Disconnected',
+      starting: 'Starting…',
       connecting: 'Connecting...',
       status: 'Status',
       websocketConnected: 'Connected',
@@ -441,6 +450,7 @@ const { t } = useTranslations({
       reconnect: 'Reconnecter',
       connected: 'Connecté',
       disconnected: 'Déconnecté',
+      starting: 'Démarrage…',
       connecting: 'Connexion...',
       status: 'Statut',
       websocketConnected: 'Connecté',
@@ -617,7 +627,9 @@ async function initXterm(): Promise<boolean> {
   try {
     const [xtermModule, fitModule] = await Promise.all([
       import('@xterm/xterm'),
-      import('@xterm/addon-fit')
+      import('@xterm/addon-fit'),
+      // xterm measures a cell once, at open: the font must be there by then.
+      document.fonts?.load(`${BASE_FONT_SIZE}px "JetBrains Mono"`).catch(() => [])
     ])
 
     Terminal = xtermModule.Terminal
@@ -626,7 +638,7 @@ async function initXterm(): Promise<boolean> {
     // Create terminal instance
     terminal.value = new Terminal({
       cursorBlink: true,
-      fontFamily: '"Cascadia Code", "Fira Code", "SF Mono", Monaco, "Inconsolata", "Roboto Mono", "Source Code Pro", Menlo, "DejaVu Sans Mono", "Lucida Console", monospace',
+      fontFamily: '"JetBrains Mono", "Cascadia Code", "Fira Code", "SF Mono", Monaco, Menlo, "DejaVu Sans Mono", monospace',
       fontSize: BASE_FONT_SIZE * zoom.value,
       rows: 24,
       cols: 80,
@@ -1063,8 +1075,9 @@ async function reconnect() {
     socket.value.close()
   }
 
-  // Sync and re-fetch session info to get current backend status
-  if (displaySessionId.value) {
+  // Sync and re-fetch session info to get current backend status. tt-backend
+  // knows nothing of a machine in the browser: nothing to sync.
+  if (displaySessionId.value && props.machine !== 'local') {
     try {
       await terminalService.syncSession(displaySessionId.value)
     } catch (err: any) {
@@ -1343,16 +1356,87 @@ defineExpose({
 }
 
 /* ========================================
-   SettingsCard Mode Styles
+   Lab Card Mode Styles
    ======================================== */
+/* The terminal card of the design boards (LabCard): the console in a dark
+   rounded box inside the card's padding, its status line under it. */
+.ocf-terminal-card-middle {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+}
+
+.ocf-terminal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.ocf-terminal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--border-radius-full);
+  background: var(--color-border-medium);
+}
+
+.ocf-terminal-status--on { color: var(--color-success-text); }
+.ocf-terminal-status--on .ocf-terminal-dot { background: var(--color-success-dot); }
+.ocf-terminal-status--off { color: var(--color-danger-text); }
+.ocf-terminal-status--off .ocf-terminal-dot { background: var(--color-danger); }
+
+.ocf-terminal-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--border-radius-sm);
+  background: var(--color-danger);
+  color: var(--color-white);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.ocf-terminal-danger:hover:not(:disabled) {
+  background: var(--color-danger-hover);
+}
+
+.ocf-terminal-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ocf-terminal-statusline {
+  margin: 0 12px 12px;
+  padding: 8px 12px;
+  background: var(--color-bg-sunken);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-sm);
+  font-family: var(--font-family-monospace);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.ocf-terminal-statusline--on { color: var(--color-success-text); }
+.ocf-terminal-statusline--off { color: var(--color-danger-text); }
+
 .terminal-wrapper {
   flex: 1;
   min-height: 0;
   background-color: var(--terminal-bg);
   position: relative;
-  border: var(--border-width-thin) solid var(--terminal-border);
   border-radius: var(--border-radius-md);
   overflow: hidden;
+}
+
+.ocf-terminal-card .terminal-wrapper .terminal-container {
+  padding: 14px 16px;
 }
 
 .terminal-wrapper .terminal-container {
@@ -1373,23 +1457,9 @@ defineExpose({
   color: var(--color-text-muted);
 }
 
-.terminal-placeholder i {
+.terminal-placeholder svg {
   margin-bottom: var(--spacing-lg);
   opacity: 0.5;
-}
-
-.terminal-footer {
-  padding: var(--spacing-sm) var(--spacing-md);
-  background-color: var(--color-bg-secondary);
-  border-top: var(--border-width-thin) solid var(--color-border-medium);
-  margin-top: var(--spacing-md);
-  border-radius: 0 0 var(--border-radius-md) var(--border-radius-md);
-  flex-shrink: 0;
-}
-
-.terminal-info {
-  font-family: var(--font-family-monospace);
-  font-size: var(--font-size-sm);
 }
 
 /* ========================================

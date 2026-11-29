@@ -1,11 +1,11 @@
 /**
  * Learner-side supervision indicator placement.
  *
- * The chip is an absolute overlay at the terminal's top-right corner, in every
- * mode (SettingsCard, standalone with or without header). It used to be centered
- * in the title bar, where on narrow screens it covered the header controls
- * (Ports chip, countdown…). Pinned here: the chip lives inside `.terminal-wrapper`
- * as `.supervision-chip-overlay`, never in a title bar; idle renders nothing.
+ * The lab card (the learner's session page, a challenge) centres the chip in
+ * its header line, as the design boards draw it; that line wraps on a narrow
+ * card rather than letting the chip cover the controls. The standalone viewer
+ * keeps it as an absolute overlay at the terminal's top-right corner, inside
+ * `.terminal-wrapper`. Idle renders nothing in either.
  *
  * Supervision state is driven directly through the internal `supervisionState` ref
  * (its flip logic is covered by supervisionControlFrame / supervisionMessageHandler
@@ -79,10 +79,6 @@ function createTestI18n() {
   })
 }
 
-const SettingsCardStub = {
-  template: '<div class="settings-card-stub"><div class="card-header-stub"><slot name="headerActions" /></div><div class="card-body-stub"><slot /></div></div>'
-}
-
 function mountViewer(props: Record<string, unknown> = {}) {
   setActivePinia(createPinia())
   return mount(TerminalViewer, {
@@ -94,7 +90,6 @@ function mountViewer(props: Record<string, unknown> = {}) {
     global: {
       plugins: [createTestI18n()],
       stubs: {
-        SettingsCard: SettingsCardStub,
         Button: true,
         RecordingIndicator: true,
         SessionCountdown: true,
@@ -121,33 +116,31 @@ async function setSupervision(
   await nextTick()
 }
 
-const MODES: Array<[string, Record<string, unknown>, string | null]> = [
-  ['SettingsCard (student session page)', { useSettingsCard: true }, '.card-header-stub'],
-  ['standalone with header', {}, '.terminal-header'],
-  ['standalone without header', { showHeader: false }, null]
+const OVERLAY = '.terminal-wrapper > .supervision-chip.supervision-chip-overlay'
+const MODES: Array<[string, Record<string, unknown>, string]> = [
+  ['lab card (student session page)', { useSettingsCard: true }, '.ocf-lab-card-header .ocf-terminal-card-middle > .supervision-chip'],
+  ['standalone with header', {}, OVERLAY],
+  ['standalone without header', { showHeader: false }, OVERLAY]
 ]
 
-describe('TerminalViewer — supervision indicator overlays the terminal', () => {
+describe('TerminalViewer — supervision indicator placement', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
-  describe.each(MODES)('%s', (_name, props, headerSelector) => {
-    it('renders the watched chip as an overlay inside the terminal, not in the title bar', async () => {
+  describe.each(MODES)('%s', (_name, props, chipSelector) => {
+    it('renders the watched chip in its place: centred in the card header, or over the standalone terminal', async () => {
       const wrapper = mountViewer(props)
       await setSupervision(wrapper, { watched: true })
 
-      const chip = wrapper.find('.terminal-wrapper > .supervision-chip.supervision-chip-overlay')
+      expect(wrapper.findAll('.supervision-chip')).toHaveLength(1)
+      const chip = wrapper.find(chipSelector)
       expect(chip.exists()).toBe(true)
       expect(chip.text()).toContain(WATCHED_TEXT)
       expect(chip.text()).toContain('👁')
       expect(chip.classes()).not.toContain('supervision-chip-controlled')
       expect(chip.attributes('role')).toBe('status')
       expect(chip.attributes('aria-live')).toBe('polite')
-      if (headerSelector) {
-        expect(wrapper.find(headerSelector).exists()).toBe(true)
-        expect(wrapper.find(headerSelector).find('.supervision-chip').exists()).toBe(false)
-      }
     })
 
     it('flips the SAME chip from watched to controlled live (no remount)', async () => {

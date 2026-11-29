@@ -9,174 +9,134 @@
 -->
 
 <template>
+  <!-- The lab panel of the design boards, for a class lab and a challenge:
+       a page's banner, the step (header and body) or the state that replaces
+       it, the step's actions always in the same place, and the progress. -->
   <div class="scenario-panel" :class="{ collapsed: isCollapsed, 'quiz-step': isQuizStep }">
-    <!-- Collapse/Expand toggle button -->
     <button
+      v-if="collapsible"
       class="collapse-toggle"
       :aria-expanded="!isCollapsed"
       :aria-label="isCollapsed ? t('scenarioPanel.expandPanel') : t('scenarioPanel.collapsePanel')"
       :title="isCollapsed ? t('scenarioPanel.expandPanel') : t('scenarioPanel.collapsePanel')"
       @click="toggleCollapse"
     >
-      <i :class="isCollapsed ? 'fas fa-chevron-left' : 'fas fa-chevron-right'"></i>
+      <component :is="isCollapsed ? ChevronLeft : ChevronRight" :size="16" aria-hidden="true" />
     </button>
 
-    <!-- Panel content (hidden when collapsed) -->
     <div v-show="!isCollapsed" class="panel-content">
-      <!-- Panel header -->
-      <div class="panel-header">
-        <h3 class="panel-title">
-          <!-- The type of the step the learner is on, as an icon; the name is
-               the tooltip. The scenario's own name is already above the
-               terminal, so repeating it here said nothing twice. -->
-          <span
-            v-if="panelState === 'step' && stepTypeMeta"
-            class="step-type-chip"
-            data-testid="scenario-step-type-chip"
-            :class="`step-type-chip--${stepTypeMeta.key}`"
-            :style="{ '--step-type-color': stepTypeMeta.color, '--step-type-bg': stepTypeMeta.bg } as any"
-            :title="stepTypeMeta.label"
-          >
-            <i :class="stepTypeMeta.icon"></i>
-            <span class="ocf-sr-only">{{ stepTypeMeta.label }}</span>
-          </span>
-          <i v-else class="fas fa-flag-checkered"></i>
-          <span
-            v-if="panelState === 'step'"
-            class="panel-title-text"
-            data-testid="scenario-step-title"
-            :title="displayedStep!.title"
-          >{{ displayedStep!.title }}</span>
-          <span v-else class="panel-title-text" :title="scenarioName">{{ scenarioName || t('scenarioPanel.title') }}</span>
-        </h3>
-      </div>
+      <!-- What a page puts above the steps: a challenge's headline and situation. -->
+      <slot name="banner" />
 
-      <!-- Review mode banner -->
       <div v-if="isReviewMode" class="review-mode-banner">
-        <i :class="props.sessionStatus === 'completed' ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i>
+        <component :is="props.sessionStatus === 'completed' ? CircleCheck : CircleX" :size="16" :class="props.sessionStatus === 'completed' ? 'ocf-review-ok' : 'ocf-review-ko'" aria-hidden="true" />
         <span>{{ props.sessionStatus === 'completed' ? t('scenarioPanel.sessionCompleted') : t('scenarioPanel.sessionAbandoned') }}</span>
       </div>
 
-      <!-- Loading state -->
       <!-- A step loading, first or next: in the shape of the one coming. -->
       <ScenarioStepSkeleton
         v-if="panelState === 'loading' || (panelState === 'transitioning' && transitionState === 'loading')"
         :step-type="layoutStepType"
       />
 
-      <!-- Error state -->
-      <div v-else-if="panelState === 'load-error'" class="panel-error" data-testid="scenario-panel-error">
-        <i class="fas fa-exclamation-triangle"></i>
-        <span>{{ t('scenarioPanel.error') }}</span>
-        <button class="retry-btn" @click="loadCurrentStep">
-          <i class="fas fa-redo"></i>
+      <div v-else-if="panelState === 'load-error'" class="ocf-lab-state" role="alert" data-testid="scenario-panel-error">
+        <span class="ocf-lab-state-mark ocf-lab-state-mark--neutral"><TriangleAlert :size="16" aria-hidden="true" /></span>
+        <span class="ocf-lab-state-title">{{ say('error') }}</span>
+        <button class="ocf-lab-state-btn retry-btn" @click="loadCurrentStep">
+          <RotateCw :size="16" aria-hidden="true" />
           {{ t('scenarioPanel.retry') }}
         </button>
       </div>
 
-      <!-- Next-step preparation failed. Deliberately not styled like the generic
-           load error above: in a challenge scenario a broken-looking machine IS
-           the exercise, so this state has to read as infrastructure rather than
-           content, or learners keep hunting on a machine that cannot be solved.
-
-           The retry re-runs the setup that failed — reloading the step would
-           only re-fetch the description of a level whose environment was never
-           built. -->
-      <div v-else-if="panelState === 'provisioning-error'" class="panel-error panel-error--infra" data-testid="scenario-step-preparing-error">
-        <i class="fas fa-server"></i>
-        <p class="panel-error-title">{{ t('scenarioPanel.preparingFailedTitle') }}</p>
-        <p class="panel-error-body">{{ t('scenarioPanel.preparingFailedBody') }}</p>
+      <!-- Next-step preparation failed. Drawn as infrastructure, not content:
+           in a challenge a broken-looking machine IS the exercise, so this has
+           to read as "not a puzzle", or learners keep hunting on a machine
+           that cannot be solved. The retry re-runs the setup that failed. -->
+      <div v-else-if="panelState === 'provisioning-error'" class="ocf-lab-state" role="alert" data-testid="scenario-step-preparing-error">
+        <span class="ocf-lab-state-mark ocf-lab-state-mark--neutral"><Server :size="16" aria-hidden="true" /></span>
+        <span class="ocf-lab-state-title">{{ t('scenarioPanel.preparingFailedTitle') }}</span>
+        <span class="ocf-lab-state-text">{{ say('preparingFailedBody') }}</span>
         <button
-          class="retry-btn"
+          class="ocf-lab-state-btn retry-btn"
           data-testid="scenario-step-preparing-retry"
           :disabled="isRetryingProvisioning"
           @click="retryStepProvisioning"
         >
-          <i class="fas" :class="isRetryingProvisioning ? 'fa-circle-notch fa-spin' : 'fa-redo'"></i>
+          <component :is="isRetryingProvisioning ? Loader2 : RotateCw" :size="16" :class="{ 'ocf-spin': isRetryingProvisioning }" aria-hidden="true" />
           {{ isRetryingProvisioning ? t('scenarioPanel.preparingRetrying') : t('scenarioPanel.preparingRetry') }}
         </button>
       </div>
 
-      <!-- Completed state -->
-      <div v-else-if="panelState === 'completed'" class="panel-completed" data-testid="scenario-completed">
-        <div class="completed-icon">
-          <i class="fas fa-trophy"></i>
+      <!-- The end of the lab: what the learner did. -->
+      <div v-else-if="panelState === 'completed'" class="ocf-lab-done" data-testid="scenario-completed">
+        <div class="ocf-lab-done-head">
+          <span class="ocf-lab-state-mark ocf-lab-state-mark--warn"><Trophy :size="16" aria-hidden="true" /></span>
+          <span class="ocf-lab-done-title">{{ say('completed') }}</span>
         </div>
-        <h4>{{ t('scenarioPanel.completed') }}</h4>
-        <p>{{ t('scenarioPanel.completedMessage') }}</p>
+        <div class="ocf-lab-done-stats">
+          <div class="ocf-lab-done-stat">
+            <span class="ocf-lab-done-label">{{ t('scenarioPanel.stepsCompleted') }}</span>
+            <span class="ocf-lab-done-value">{{ totalSteps }} / {{ totalSteps }}</span>
+          </div>
+          <div v-if="formattedElapsedTime" class="ocf-lab-done-stat">
+            <span class="ocf-lab-done-label">{{ t('scenarioPanel.totalTime') }}</span>
+            <span class="ocf-lab-done-value ocf-lab-mono">{{ formattedElapsedTime }}</span>
+          </div>
+        </div>
         <div v-if="renderedFinishText" class="finish-text markdown-content" v-html="renderedFinishText" @click="handleExecClick"></div>
-        <div class="completion-summary">
-          <h5 class="completion-summary-title">{{ t('scenarioPanel.completionSummary') }}</h5>
-          <div class="completion-summary-items">
-            <div class="summary-item">
-              <i class="fas fa-check-double"></i>
-              <span class="summary-label">{{ t('scenarioPanel.stepsCompleted') }}</span>
-              <span class="summary-value">{{ totalSteps }}/{{ totalSteps }}</span>
-            </div>
-            <div v-if="formattedElapsedTime" class="summary-item">
-              <i class="fas fa-clock"></i>
-              <span class="summary-label">{{ t('scenarioPanel.totalTime') }}</span>
-              <span class="summary-value">{{ formattedElapsedTime }}</span>
-            </div>
-          </div>
-        </div>
-        <router-link to="/my-scenarios" class="btn btn-primary view-results-link">
-          <i class="fas fa-list"></i>
-          {{ t('scenarioPanel.viewMyScenarios') }}
-        </router-link>
       </div>
 
-      <!-- The step is passed but the teacher holds the class before the next
-           one. Same full-panel place as the transition, so nothing moves. -->
-      <div
-        v-else-if="panelState === 'waiting'"
-        class="panel-transitioning"
-        data-testid="scenario-waiting-at-gate"
-        role="status"
-        aria-live="polite"
-      >
-        <div class="transition-validated">
-          <i class="fas fa-check-circle validated-icon"></i>
-          <span class="validated-text">{{ t('scenarioPanel.waitingAtGate') }}</span>
-        </div>
+      <!-- The step is passed but the teacher holds the class before the next one. -->
+      <div v-else-if="panelState === 'waiting'" class="ocf-lab-state" role="status" aria-live="polite" data-testid="scenario-waiting-at-gate">
+        <span class="ocf-lab-state-mark ocf-lab-state-mark--success"><Check :size="16" aria-hidden="true" /></span>
+        <span class="ocf-lab-state-title">{{ t('scenarioPanel.stepValidatedTitle') }}</span>
+        <span class="ocf-lab-state-text">{{ t('scenarioPanel.waitingAtGate') }}</span>
+        <span class="ocf-lab-state-chip"><span class="ocf-lab-pulse" aria-hidden="true"></span>{{ t('scenarioPanel.waitingFor', { step: currentPosition + 1 }) }}</span>
       </div>
 
-      <!-- Step transition (full panel) -->
-      <div v-else-if="panelState === 'transitioning'" class="panel-transitioning">
-        <!-- Phase 1: Step validated. A survey is not validated, it is
-             answered: currentStep still holds it during the hold. -->
+      <!-- Step transition: validated, then (async) the next step's setup. -->
+      <div v-else-if="panelState === 'transitioning'" class="ocf-lab-state panel-transitioning" role="status" aria-live="polite">
         <template v-if="transitionState === 'validated'">
-          <div class="transition-validated">
-            <i class="fas fa-check-circle validated-icon"></i>
-            <span class="validated-text">{{ currentStep?.step_type === 'survey' ? t('scenarioPanel.surveyRecorded') : t('scenarioPanel.stepValidated') }}</span>
-          </div>
+          <span class="ocf-lab-state-mark ocf-lab-state-mark--success"><Check :size="16" aria-hidden="true" /></span>
+          <span class="ocf-lab-state-title validated-text">{{ currentStep?.step_type === 'survey' ? t('scenarioPanel.surveyRecorded') : t('scenarioPanel.stepValidatedTitle') }}</span>
+          <span v-if="nextPosition" class="ocf-lab-state-chip">{{ t('scenarioPanel.stepLabel', { step: nextPosition }) }}</span>
         </template>
-        <!-- Phase 2 (async next step): preparing the environment -->
-        <template v-else>
-          <div class="transition-provisioning" data-testid="scenario-step-preparing">
-            <i class="fas fa-check-circle validated-icon"></i>
-            <span class="transition-provisioning-title">{{ t('scenarioPanel.preparingNextStep') }}</span>
-            <p class="transition-provisioning-hint">{{ t('scenarioPanel.preparingHint') }}</p>
-            <ProvisioningPhaseList :phase="stepProvisioningPhase" :phases="['step_setup']" />
-          </div>
-        </template>
+        <div v-else class="transition-provisioning" data-testid="scenario-step-preparing">
+          <span class="ocf-lab-state-mark ocf-lab-state-mark--success"><Check :size="16" aria-hidden="true" /></span>
+          <span class="ocf-lab-state-title">{{ t('scenarioPanel.preparingNextStep') }}</span>
+          <span class="ocf-lab-state-text">{{ t('scenarioPanel.preparingHint') }}</span>
+          <ProvisioningPhaseList :phase="stepProvisioningPhase" :phases="['step_setup']" :audience="audience" />
+        </div>
       </div>
 
-      <!-- Active step content -->
+      <!-- The step -->
       <template v-else-if="panelState === 'step'">
-        <!-- Review mode indicator -->
+        <div class="ocf-lab-step-header" data-testid="scenario-step-header">
+          <span
+            v-if="stepTypeMeta"
+            class="ocf-lab-step-tile"
+            data-testid="scenario-step-type-chip"
+            :class="`step-type-chip--${stepTypeMeta.key}`"
+            :style="{ '--step-type-color': stepTypeMeta.color, '--step-type-bg': stepTypeMeta.bg } as any"
+            :title="stepTypeMeta.label"
+          >
+            <component :is="stepTypeMeta.icon" :size="18" aria-hidden="true" />
+            <span class="ocf-sr-only">{{ stepTypeMeta.label }}</span>
+          </span>
+          <h3 class="ocf-lab-step-title" data-testid="scenario-step-title" :title="displayedStep!.title">{{ displayedStep!.title }}</h3>
+        </div>
+
         <div v-if="reviewingStep" class="review-banner" data-testid="scenario-review-banner">
           <span class="review-label">
-            <i class="fas fa-eye"></i>
+            <Eye :size="16" aria-hidden="true" />
             {{ t('scenarioPanel.reviewingStep', { step: stepPosition(reviewingStep) }) }}
           </span>
           <button class="back-to-current-btn" data-testid="scenario-back-to-current" @click="backToCurrentStep">
-            <i class="fas fa-arrow-left"></i>
+            <ArrowLeft :size="16" aria-hidden="true" />
             {{ t('scenarioPanel.backToCurrent') }}
           </button>
         </div>
 
-        <!-- Step content area -->
         <div
           ref="stepContentRef"
           class="step-content ocf-scroll-fade"
@@ -184,8 +144,10 @@
           @click="handleExecClick"
           @scroll="checkStepFade"
         >
-          <!-- Step text (rendered as markdown) -->
           <div v-if="displayedStep!.text" class="step-text markdown-content" v-html="renderedDisplayedStepText"></div>
+
+          <!-- What the last check found, under the text it is about. -->
+          <ScenarioVerifyOutcome v-if="!reviewingStep && resolvedStepType === 'terminal' && verifyResult" :result="verifyResult" />
 
           <ScenarioHintPanel
             :step="displayedStep"
@@ -195,67 +157,57 @@
             :show-hint="showHint"
             :hint-nudge-active="hintNudgeActive"
             :is-reviewing="!!reviewingStep"
+            :audience="audience"
             @reveal-next="handleRevealNextHint"
             @toggle-hint="showHint = !showHint"
           />
 
-          <!-- Action area for the step types whose control belongs after the
-               text (hidden when reviewing previous steps or in review mode).
-               Terminal and flag controls live in the fixed footer instead. -->
+          <!-- The step types whose control belongs after the text. -->
           <template v-if="!reviewingStep && !isReviewMode">
-
-            <!-- Info step -->
             <div v-if="resolvedStepType === 'info'" class="info-step">
               <p class="info-subtitle">
-                <i class="fas fa-book-open"></i>
+                <BookOpen :size="16" aria-hidden="true" />
                 {{ t('scenarioPanel.infoSubtitle') }}
               </p>
               <div class="info-actions">
-                <button
-                  v-if="currentPosition > 1"
-                  class="btn-secondary"
-                  @click="goToPreviousStep"
-                >
-                  <i class="fas fa-arrow-left"></i>
+                <button v-if="currentPosition > 1" class="btn-secondary" @click="goToPreviousStep">
+                  <ArrowLeft :size="16" aria-hidden="true" />
                   {{ t('scenarioPanel.previous') }}
                 </button>
-                <button
-                  class="verify-btn"
-                  data-testid="scenario-info-ack"
-                  :disabled="isVerifying || !canAnswer"
-                  @click="ackInfoStep"
-                >
-                  <i :class="isVerifying ? 'fas fa-spinner fa-spin' : 'fas fa-check'"></i>
+                <button class="verify-btn" data-testid="scenario-info-ack" :disabled="isVerifying || !canAnswer" @click="ackInfoStep">
+                  <component :is="isVerifying ? Loader2 : Check" :size="16" :class="{ 'ocf-spin': isVerifying }" aria-hidden="true" />
                   {{ isVerifying ? t('scenarioPanel.verifying') : t('scenarioPanel.infoAck') }}
                 </button>
               </div>
               <div v-if="verifyResult && !verifyResult.passed" class="verify-result failed" role="status" aria-live="polite">
                 <div class="verify-result-header">
-                  <i class="fas fa-times-circle"></i>
+                  <CircleX :size="16" aria-hidden="true" />
                   <span>{{ verifyResult.output || t('scenarioPanel.failed') }}</span>
                 </div>
               </div>
             </div>
 
-            <!-- Quiz or survey step (the panel tells them apart) -->
-            <ScenarioQuizPanel
-              v-else-if="resolvedStepType === 'quiz' || resolvedStepType === 'survey'"
-              :step="currentStep!"
-              :scenario-session-id="scenarioSessionId"
-              :is-active="canAnswer"
-              :is-submitting="isSubmittingQuiz"
-              :result="quizResult"
-              :submit-error="quizSubmitError"
-              @submit="handleSubmitQuiz"
-              @advance="advanceFromQuiz"
-              @finish="finishFromQuiz"
-              @retry="onQuizRetry"
-            />
-
+            <template v-else-if="resolvedStepType === 'quiz' || resolvedStepType === 'survey'">
+              <p v-if="quizTarget" class="ocf-quiz-elsewhere" data-testid="quiz-elsewhere">{{ t('scenarioPanel.quizElsewhere') }}</p>
+              <Teleport defer :to="quizTarget || 'body'" :disabled="!quizTarget">
+                <ScenarioQuizPanel
+                  :step="currentStep!"
+                  :scenario-session-id="scenarioSessionId"
+                  :is-active="canAnswer"
+                  :is-submitting="isSubmittingQuiz"
+                  :result="quizResult"
+                  :submit-error="quizSubmitError"
+                  :audience="audience"
+                  @submit="handleSubmitQuiz"
+                  @advance="advanceFromQuiz"
+                  @finish="finishFromQuiz"
+                  @retry="onQuizRetry"
+                />
+              </Teleport>
+            </template>
           </template>
 
-          <!-- A submitted quiz, revisited: the learner's answers and the
-               correction, nothing left to submit. -->
+          <!-- A submitted quiz, revisited: the answers and the correction. -->
           <ScenarioQuizPanel
             v-else-if="displayedStep?.quiz_result"
             :step="displayedStep"
@@ -266,107 +218,105 @@
             replay
           />
         </div>
-
-        <!-- Fixed step controls. They are not instructions, and keeping them in
-             the scroll area pushed the step text down the panel and made the
-             learner scroll past them to read. Out here they hold one position
-             for the whole step, and the instructions start at the top. -->
-        <div
-          v-if="!reviewingStep && !isReviewMode && (resolvedStepType === 'terminal' || resolvedStepType === 'flag')"
-          class="step-actions-bar"
-        >
-          <div class="step-actions-row">
-            <ScenarioVerifyResult
-              v-if="resolvedStepType === 'terminal'"
-              class="step-action-col"
-              :is-active="canAnswer"
-              :is-verifying="isVerifying"
-              :result="verifyResult"
-              @verify="handleVerify"
-            />
-
-            <ScenarioFlagSubmit
-              v-else-if="resolvedStepType === 'flag'"
-              class="step-action-col"
-              v-model="flagValue"
-              :is-active="canAnswer"
-              :is-submitting="isSubmittingFlag"
-              :result="flagResult"
-              @submit="handleSubmitFlag"
-            />
-
-            <!-- The way out of a step the learner has made unwinnable: coins
-                 deleted instead of moved, a timed mission missed, a file
-                 mangled. Only the environment is rebuilt — earlier steps stand.
-                 Quiz and info steps have no world to rebuild, so no button. -->
-            <div class="step-reset step-action-col">
-              <button
-                class="step-reset-btn"
-                :class="{ armed: resetArmed }"
-                :disabled="!isActive || isResetting"
-                data-testid="scenario-reset-step"
-                :title="t('scenarioPanel.resetStepTitle')"
-                @click="handleResetStep"
-              >
-                <i :class="isResetting ? 'fas fa-spinner fa-spin' : 'fas fa-rotate-left'"></i>
-                <span>{{ isResetting ? t('scenarioPanel.resetting') : resetArmed ? t('scenarioPanel.resetConfirm') : t('scenarioPanel.resetStep') }}</span>
-              </button>
-              <!-- Reserved slot: the message must not push the controls around
-                   when it appears. -->
-              <p class="step-reset-note">{{ resetError || (resetArmed ? t('scenarioPanel.resetWarning') : '') }}</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Progress sits at the foot of the panel: it is a status line, not a
-             heading, and it costs the instructions nothing there. -->
-        <div class="progress-bar">
-          <div class="progress-bar-top">
-            <span class="progress-label">{{ stepCountLabel }}</span>
-            <ScenarioElapsedTimer :started-at="sessionStartedAt" />
-          </div>
-          <div class="progress-dots" data-testid="scenario-progress-dots" role="status" :aria-label="stepCountLabel">
-            <span
-              v-for="n in totalSteps"
-              :key="n"
-              class="progress-dot"
-              data-testid="scenario-progress-dot"
-              :class="{
-                completed: n < currentPosition,
-                active: n === currentPosition,
-                locked: n > currentPosition,
-                clickable: n <= currentPosition || canSkip,
-                reviewing: reviewingStep && n === stepPosition(reviewingStep)
-              }"
-              :title="canSkip && n > currentPosition ? t('scenarioPanel.skipToStepTitle', { step: n }) : undefined"
-              @click="onDotClick(n)"
-            ></span>
-          </div>
-        </div>
       </template>
 
-      <!-- No scenario state -->
-      <div v-else class="panel-empty">
-        <i class="fas fa-info-circle"></i>
-        <span>{{ t('scenarioPanel.noScenario') }}</span>
+      <div v-else class="ocf-lab-state panel-empty">
+        <span class="ocf-lab-state-mark ocf-lab-state-mark--neutral"><Info :size="16" aria-hidden="true" /></span>
+        <span class="ocf-lab-state-text">{{ say('noScenario') }}</span>
+      </div>
+
+      <!-- The step's actions: always in place on a console or flag step, and
+           disabled while there is nothing to check (loading, validated, held at
+           the gate, broken), so the panel never changes shape around them. -->
+      <div v-if="showsActionsBar" class="step-actions-bar">
+        <template v-if="actionStepType === 'flag'">
+          <ScenarioFlagSubmit
+            class="step-action-flag"
+            v-model="flagValue"
+            :is-active="actionsLive"
+            :is-submitting="isSubmittingFlag"
+            :result="flagResult"
+            @submit="handleSubmitFlag"
+          />
+        </template>
+        <ScenarioVerifyButton
+          v-else
+          class="step-action-main"
+          :is-active="actionsLive"
+          :is-verifying="isVerifying"
+          @verify="handleVerify"
+        />
+        <!-- The way out of a step the learner has made unwinnable: only the
+             environment is rebuilt, earlier steps stand. Arms first, acts on
+             the second click. -->
+        <button
+          class="step-reset-btn"
+          :class="{ armed: resetArmed }"
+          :disabled="!actionsLive || isResetting"
+          data-testid="scenario-reset-step"
+          :title="t('scenarioPanel.resetStepTitle')"
+          @click="handleResetStep"
+        >
+          <Loader2 v-if="isResetting" :size="16" class="ocf-spin" aria-hidden="true" />
+          {{ isResetting ? t('scenarioPanel.resetting') : resetArmed ? t('scenarioPanel.resetConfirm') : say('resetStep') }}
+        </button>
+        <!-- Reserved: the warning and the error share it, and it holds its
+             height when empty, so nothing moves. -->
+        <p class="step-reset-note">{{ resetError || (resetArmed ? t('scenarioPanel.resetWarning') : '') }}</p>
+      </div>
+      <div v-else-if="panelState === 'completed' && audience === 'class'" class="step-actions-bar">
+        <!-- A challenge's visitor has no account, so no list of runs: their page shows the result. -->
+        <router-link to="/my-scenarios" class="step-action-main verify-btn view-results-link">{{ t('scenarioPanel.viewMyScenarios') }}</router-link>
+      </div>
+
+      <!-- Progress: a status line at the foot of the panel. -->
+      <div v-if="totalSteps > 0" class="progress-bar">
+        <span class="progress-label">{{ stepCountLabel }}</span>
+        <div class="progress-dots" data-testid="scenario-progress-dots" role="status" :aria-label="stepCountLabel">
+          <span
+            v-for="n in totalSteps"
+            :key="n"
+            class="progress-dot"
+            data-testid="scenario-progress-dot"
+            :class="{
+              completed: n < currentPosition || panelState === 'completed',
+              active: n === currentPosition && panelState !== 'completed',
+              locked: n > currentPosition,
+              clickable: panelState === 'step' && (n <= currentPosition || canSkip),
+              reviewing: reviewingStep && n === stepPosition(reviewingStep)
+            }"
+            :title="canSkip && n > currentPosition ? t('scenarioPanel.skipToStepTitle', { step: n }) : undefined"
+            @click="panelState === 'step' && onDotClick(n)"
+          ></span>
+        </div>
+        <!-- A challenge has its one clock in its page header. -->
+        <ScenarioElapsedTimer v-if="audience === 'class'" :started-at="sessionStartedAt" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, watch, type Ref } from 'vue'
+import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheck, CircleHelp, CircleX, ClipboardList, Eye, Flag, Info, Loader2, RotateCw, Server, Terminal, TriangleAlert, Trophy } from 'lucide-vue-next'
+import { ref, computed, onMounted, onBeforeUnmount, watch, type Ref, type Component } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useNotification } from '../../composables/useNotification'
 import { useScenarioSession } from '../../composables/useScenarioSession'
 import { scenarioSessionService, quizResultAwaitsReview } from '../../services/domain/scenario'
 import ScenarioElapsedTimer from './ScenarioElapsedTimer.vue'
-import ScenarioVerifyResult from './ScenarioVerifyResult.vue'
+import ScenarioVerifyButton from './ScenarioVerifyButton.vue'
+// Shared panel styles, unscoped on purpose (children's roots, every selector
+// prefixed with `.scenario-panel `). Imported as a stylesheet rather than as
+// a <style src>: vite-plugin-vue lost the descriptor of that block.
+import './scenarioPanel.shared.css'
+import ScenarioVerifyOutcome from './ScenarioVerifyOutcome.vue'
 import ScenarioFlagSubmit from './ScenarioFlagSubmit.vue'
 import ScenarioQuizPanel from './ScenarioQuizPanel.vue'
 import ScenarioHintPanel from './ScenarioHintPanel.vue'
 import ProvisioningPhaseList from './ProvisioningPhaseList.vue'
 import ScenarioStepSkeleton from './ScenarioStepSkeleton.vue'
+import type { ScenarioAudience } from './scenarioAudience'
+import { formatClock } from '../../utils/formatClock'
 import type {
   VerifyStepResponse,
   SubmitFlagResponse,
@@ -379,10 +329,21 @@ interface Props {
   scenarioSessionId: string
   isActive: boolean
   sessionStatus?: string | null
+  // Who runs the lab: a class (an account, a trainer behind it) or the public
+  // (a challenge's visitor, with neither). It sets the wording, never the rules.
+  audience?: ScenarioAudience
+  // The class page lets the learner fold the panel away; a challenge's
+  // player has no room it would give back.
+  collapsible?: boolean
+  // Where the page wants a live quiz drawn: a selector for an element in its
+  // main area. The panel then keeps the step header and a line pointing there.
+  quizTarget?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  sessionStatus: null
+  sessionStatus: null,
+  audience: 'class',
+  collapsible: true
 })
 
 const emit = defineEmits<{
@@ -411,7 +372,6 @@ const { showConfirm, showError } = useNotification()
 const { t } = useTranslations({
   en: {
     scenarioPanel: {
-      title: 'Scenario',
       step: 'Step',
       verifying: 'Verifying...',
       failed: 'Not quite right. Check the output and try again.',
@@ -420,28 +380,29 @@ const { t } = useTranslations({
       confirmButtonText: 'Yes, abandon',
       abandonError: 'Failed to abandon scenario. The session is still active.',
       cancelButtonText: 'Cancel',
-      completed: 'Scenario Completed!',
-      completedMessage: 'Congratulations! You have completed all steps.',
+      completed: 'Lab completed',
       error: 'Failed to load scenario data.',
       retry: 'Retry',
       noScenario: 'No active scenario',
       collapsePanel: 'Collapse panel',
       expandPanel: 'Expand panel',
-      viewMyScenarios: 'View my scenarios',
+      viewMyScenarios: 'Back to my labs',
       stepValidated: 'Step validated!',
       surveyRecorded: 'Thank you, your answers have been sent.',
       preparingNextStep: 'Preparing the next step…',
       preparingHint: 'Installing what the next step needs. This usually takes a few seconds.',
       // Scenario-neutral on purpose: this panel serves every scenario, so the
       // copy says "step", never "level".
-      preparingFailedTitle: 'The machine could not be prepared for this step.',
-      preparingFailedBody: 'This is not a puzzle — setting up the step failed. Try again; if the error persists, report it to your trainer.',
-      preparingRetry: 'Restart preparation',
+      preparingFailedTitle: 'The step could not be prepared',
+      preparingFailedBody: 'This is not a puzzle: the machine could not be prepared. If it fails again, tell your trainer.',
+      preparingRetry: 'Try again',
       preparingRetrying: 'Preparing…',
-      completionSummary: 'Your Results',
-      stepsCompleted: 'Steps Completed',
-      totalTime: 'Time Spent',
+      stepsCompleted: 'Steps passed',
+      totalTime: 'Time spent',
       resetStep: 'Reset step',
+      stepValidatedTitle: 'Step validated',
+      stepLabel: 'Step {step}',
+      waitingFor: 'Waiting for step {step}',
       resetConfirm: 'Reset — are you sure?',
       resetting: 'Rebuilding...',
       resetWarning: 'This rebuilds this step only. Earlier steps are kept.',
@@ -459,6 +420,7 @@ const { t } = useTranslations({
       typeSurvey: 'Survey',
       // Info step
       infoSubtitle: 'Reading — no exercise',
+      quizElsewhere: 'Answer the quiz in the main area. The terminal stays available underneath.',
       infoAck: "I've read this, next",
       previous: 'Previous',
       // Quiz step
@@ -468,12 +430,18 @@ const { t } = useTranslations({
       skipConfirmTitle: 'Go to step {step}',
       skipConfirm: 'Your run moves straight to step {step}: the steps in between are marked skipped and only the setup of step {step} runs.',
       skipFailed: 'Could not move to that step.',
-      waitingAtGate: 'Well done, this step is finished. The next one will open soon.'
+      waitingAtGate: 'Your trainer opens the next step for the whole class at the same time.'
+    },
+    scenarioPanelPublic: {
+      error: 'The lab could not be loaded.',
+      preparingFailedBody: 'This is not a puzzle: the machine could not be prepared.',
+      completed: 'Lab completed',
+      resetStep: 'Restart the step',
+      noScenario: 'No lab running'
     }
   },
   fr: {
     scenarioPanel: {
-      title: 'Scénario',
       step: 'Étape',
       verifying: 'Vérification...',
       failed: 'Pas tout à fait. Vérifiez la sortie et réessayez.',
@@ -482,26 +450,27 @@ const { t } = useTranslations({
       confirmButtonText: 'Oui, abandonner',
       abandonError: 'Échec de l\'abandon du scénario. La session est toujours active.',
       cancelButtonText: 'Annuler',
-      completed: 'Scénario terminé !',
-      completedMessage: 'Félicitations ! Vous avez terminé toutes les étapes.',
+      completed: 'Lab terminé',
       error: 'Échec du chargement des données du scénario.',
       retry: 'Réessayer',
       noScenario: 'Aucun scénario actif',
       collapsePanel: 'Replier le panneau',
       expandPanel: 'Déplier le panneau',
-      viewMyScenarios: 'Voir mes scénarios',
+      viewMyScenarios: 'Retour à mes labs',
       stepValidated: 'Étape validée !',
       surveyRecorded: 'Merci, vos réponses ont été envoyées.',
       preparingNextStep: 'Préparation de l\'étape suivante…',
       preparingHint: 'Installation des éléments nécessaires à l\'étape suivante. Cela prend généralement quelques secondes.',
-      preparingFailedTitle: 'La machine n\'a pas pu être préparée pour cette étape.',
-      preparingFailedBody: 'Ce n\'est pas une énigme — l\'installation de l\'étape a échoué. Réessayez ; si l\'erreur persiste, signalez-la à votre formateur.',
-      preparingRetry: 'Relancer la préparation',
+      preparingFailedTitle: 'La préparation de l\'étape a échoué',
+      preparingFailedBody: 'Ce n\'est pas une énigme\u00a0: la machine n\'a pas pu être préparée. Si l\'erreur revient, prévenez votre formateur.',
+      preparingRetry: 'Réessayer',
       preparingRetrying: 'Préparation…',
-      completionSummary: 'Vos résultats',
-      stepsCompleted: 'Étapes complétées',
+      stepsCompleted: 'Étapes réussies',
       totalTime: 'Temps passé',
-      resetStep: 'Réinitialiser étape',
+      resetStep: 'Réinitialiser l\'étape',
+      stepValidatedTitle: 'Étape validée',
+      stepLabel: 'Étape {step}',
+      waitingFor: 'En attente de l\'étape {step}',
       resetConfirm: 'Réinitialiser — c\'est sûr ?',
       resetting: 'Reconstruction...',
       resetWarning: 'Seule cette étape est reconstruite. Les précédentes sont conservées.',
@@ -519,6 +488,7 @@ const { t } = useTranslations({
       typeSurvey: 'Questionnaire',
       // Info step
       infoSubtitle: 'Lecture — pas d\'exercice',
+      quizElsewhere: 'Répondez au quiz dans la zone principale. Le terminal reste disponible en dessous.',
       infoAck: 'J\'ai lu, suivant',
       previous: 'Précédent',
       // Quiz step
@@ -528,10 +498,24 @@ const { t } = useTranslations({
       skipConfirmTitle: 'Aller à l\'étape {step}',
       skipConfirm: 'Votre session passe directement à l\'étape {step} : les étapes intermédiaires sont marquées comme sautées et seule la préparation de l\'étape {step} s\'exécute.',
       skipFailed: 'Impossible de passer à cette étape.',
-      waitingAtGate: 'Bravo, cette étape est terminée. La suite s\'ouvrira bientôt.'
+      waitingAtGate: 'Votre formateur ouvre l\'étape suivante pour toute la classe en même temps.'
+    },
+    // A challenge's visitor: "lab", never "scénario", and no trainer to turn to.
+    scenarioPanelPublic: {
+      error: 'Le lab n\'a pas pu être chargé.',
+      preparingFailedBody: 'Ce n\'est pas une énigme\u00a0: la machine n\'a pas pu être préparée.',
+      completed: 'Lab terminé',
+      resetStep: 'Recommencer l\'étape',
+      noScenario: 'Aucun lab en cours'
     }
   }
 })
+
+// The lines a challenge's visitor reads differently: "lab" where a class reads
+// "scénario", and no trainer to report to.
+function say(key: 'error' | 'preparingFailedBody' | 'completed' | 'noScenario' | 'resetStep'): string {
+  return t(`${props.audience === 'public' ? 'scenarioPanelPublic' : 'scenarioPanel'}.${key}`)
+}
 
 // Session/step DATA, loading, review-navigation and DOM helpers live in the
 // composable; transient interaction state (verify/flag/quiz/hint) stays here.
@@ -935,26 +919,31 @@ const stepCountLabel = computed(() => {
   return `${t('scenarioPanel.step')} ${currentPosition.value} / ${totalSteps.value}`
 })
 
-// Scenario name for the panel header (falls back to generic title)
-const scenarioName = computed(() => scenarioInfo.value?.title || scenarioInfo.value?.name || '')
 // Formatted elapsed time for the completion summary
 const formattedElapsedTime = computed(() => {
   if (!sessionStartedAt.value) return null
-  const start = new Date(sessionStartedAt.value)
-  const now = new Date()
-  const diffMs = now.getTime() - start.getTime()
-  const totalMinutes = Math.floor(diffMs / 60000)
-  const hours = Math.floor(totalMinutes / 60)
-  const minutes = totalMinutes % 60
-  if (hours > 0) return `${hours}h ${minutes}m`
-  const seconds = Math.floor((diffMs % 60000) / 1000)
-  return `${totalMinutes}m ${seconds}s`
+  return formatClock(Date.now() - new Date(sessionStartedAt.value).getTime())
 })
+
+// The step a validated one leads to, for the "Step N" chip: the next in order.
+const nextPosition = computed(() => (currentPosition.value < totalSteps.value ? currentPosition.value + 1 : null))
+
+// The type of step the actions bar serves: the one on screen, or coming.
+// No type yet (the first load) is a console step, the common case.
+const actionStepType = computed(() => layoutStepType.value || currentStep.value?.step_type || 'terminal')
+
+const showsActionsBar = computed(() =>
+  !isReviewMode.value && !reviewingStep.value &&
+  (actionStepType.value === 'terminal' || actionStepType.value === 'flag') &&
+  !['completed', 'load-error', 'empty'].includes(panelState.value))
+
+// The actions answer only on a step that can be answered.
+const actionsLive = computed(() => panelState.value === 'step' && canAnswer.value)
 
 
 interface StepTypeMeta {
   key: 'terminal' | 'flag' | 'info' | 'quiz' | 'survey'
-  icon: string
+  icon: Component
   label: string
   color: string
   bg: string
@@ -983,35 +972,35 @@ const stepTypeMeta = computed<StepTypeMeta | null>(() => {
   const map: Record<StepTypeMeta['key'], StepTypeMeta> = {
     terminal: {
       key: 'terminal',
-      icon: 'fas fa-terminal',
+      icon: Terminal,
       label: t('scenarioPanel.typeTerminal'),
       color: 'var(--scenario-node-terminal)',
       bg: 'var(--scenario-node-terminal-bg)'
     },
     flag: {
       key: 'flag',
-      icon: 'fas fa-flag',
+      icon: Flag,
       label: t('scenarioPanel.typeFlag'),
       color: 'var(--scenario-node-flag)',
       bg: 'var(--scenario-node-flag-bg)'
     },
     info: {
       key: 'info',
-      icon: 'fas fa-book-open',
+      icon: BookOpen,
       label: t('scenarioPanel.typeInfo'),
       color: 'var(--scenario-node-info)',
       bg: 'var(--scenario-node-info-bg)'
     },
     quiz: {
       key: 'quiz',
-      icon: 'fas fa-question-circle',
+      icon: CircleHelp,
       label: t('scenarioPanel.typeQuiz'),
       color: 'var(--scenario-node-quiz)',
       bg: 'var(--scenario-node-quiz-bg)'
     },
     survey: {
       key: 'survey',
-      icon: 'fas fa-clipboard-list',
+      icon: ClipboardList,
       label: t('scenarioPanel.typeSurvey'),
       color: 'var(--scenario-node-survey)',
       bg: 'var(--scenario-node-survey-bg)'
@@ -1362,6 +1351,3 @@ defineExpose({
 <style scoped src="./scenarioPanel.css"></style>
 <style scoped src="./scenarioMarkdown.css"></style>
 
-<!-- Shared scenario-panel styles (unscoped; every selector is prefixed with
-     `.scenario-panel ` so it stays contained to the panel subtree). -->
-<style src="./scenarioPanel.shared.css"></style>

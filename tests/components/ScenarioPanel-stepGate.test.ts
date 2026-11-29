@@ -110,10 +110,11 @@ describe('ScenarioPanel — waiting at the teacher\'s gate', () => {
     const wrapper = await mountWaitingAfterVerify()
 
     expect(waiting(wrapper).exists()).toBe(true)
-    expect(waiting(wrapper).text()).toContain('Well done, this step is finished. The next one will open soon.')
+    expect(waiting(wrapper).text()).toContain('Your trainer opens the next step for the whole class at the same time.')
     expect(wrapper.find('[data-testid="scenario-step-title"]').exists()).toBe(false)
-    // The backend refuses verify, quiz and flag on a held step: none is offered.
-    expect(wrapper.find('.verify-btn').exists()).toBe(false)
+    // The backend refuses verify, quiz and flag on a held step: the actions
+    // stay in place, as the boards draw them, but none can be used.
+    expect(wrapper.findAll('.verify-btn').every(b => b.attributes('disabled') !== undefined)).toBe(true)
     expect(wrapper.find('input').exists()).toBe(false)
     expect(wrapper.find('[data-testid="scenario-info-ack"]').exists()).toBe(false)
   })
@@ -150,7 +151,7 @@ describe('ScenarioPanel — waiting at the teacher\'s gate', () => {
     await flushPromises()
 
     // The finished step is not offered again: the backend refuses its answer.
-    expect(wrapper.find('.verify-btn').exists()).toBe(false)
+    expect(wrapper.findAll('.verify-btn').every(b => b.attributes('disabled') !== undefined)).toBe(true)
 
     await vi.advanceTimersByTimeAsync(MAX_POLL_DELAY_MS)
     expect(mockContinue).toHaveBeenCalledTimes(1)

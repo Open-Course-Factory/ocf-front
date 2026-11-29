@@ -143,19 +143,19 @@ describe('TerminalViewer — disconnect-indicator suppression', () => {
     })
   })
 
-  describe('SettingsCard mode', () => {
-    // The SettingsCard branch renders the same status pill inside the card's
-    // header slot. The component slots the action area into the stub; checking
-    // for .status-disconnected confirms the gating applies symmetrically.
-    it('shows "disconnected" by default (no intentional stop, no end-state)', () => {
+  describe('lab card mode', () => {
+    // The card renders its own status in its header: the same gating applies,
+    // and a held console reads as starting rather than lost.
+    it('reads "starting" while its console is held (its machine is still being set up)', () => {
       const wrapper = mountViewer({
         sessionInfo: { session_id: 'sess-test', status: 'active' },
         useSettingsCard: true,
+        autoConnect: false,
         isStopping: false,
         endReason: ''
       })
-      // SettingsCard is stubbed; the slot content still renders inside the stub.
-      expect(wrapper.html()).toContain('status-disconnected')
+      expect(wrapper.find('.ocf-terminal-status--starting').exists()).toBe(true)
+      expect(wrapper.find('.ocf-terminal-status--off').exists()).toBe(false)
     })
 
     it('hides "disconnected" when isStopping=true', () => {
@@ -165,7 +165,7 @@ describe('TerminalViewer — disconnect-indicator suppression', () => {
         isStopping: true,
         endReason: ''
       })
-      expect(wrapper.html()).not.toContain('status-disconnected')
+      expect(wrapper.find('.ocf-terminal-status--off').exists()).toBe(false)
     })
 
     it('hides "disconnected" when an end-state overlay is active', () => {
@@ -175,7 +175,7 @@ describe('TerminalViewer — disconnect-indicator suppression', () => {
         isStopping: false,
         endReason: 'stopped'
       })
-      expect(wrapper.html()).not.toContain('status-disconnected')
+      expect(wrapper.find('.ocf-terminal-status--off').exists()).toBe(false)
     })
   })
 })

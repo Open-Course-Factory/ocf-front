@@ -86,17 +86,15 @@ describe('ScenarioElapsedTimer', () => {
 
     const chip = wrapper.find('.elapsed-timer')
     expect(chip.exists()).toBe(true)
-    // Clock icon must be present.
-    expect(chip.find('i.fas.fa-clock').exists()).toBe(true)
-    // Visible text reflects the m/s form.
-    expect(chip.text()).toContain('1m 5s')
+    // A clock, as the design boards draw it.
+    expect(chip.find('.elapsed-value').text()).toBe('01:05')
   })
 
   it('updates the label on each 1Hz tick', async () => {
     // Start exactly at NOW → 0m 0s initially.
     const wrapper = mountTimer(isoSecondsAgo(0))
 
-    expect(wrapper.find('.elapsed-timer').text()).toContain('0m 0s')
+    expect(wrapper.find('.elapsed-value').text()).toBe('00:00')
 
     // Advance a SINGLE time axis by 2 seconds. Under vitest fake timers,
     // advanceTimersByTime also moves the faked Date.now() forward, so a
@@ -107,19 +105,29 @@ describe('ScenarioElapsedTimer', () => {
     vi.advanceTimersByTime(2000)
     await flushPromises()
 
-    expect(wrapper.find('.elapsed-timer').text()).toContain('0m 2s')
+    expect(wrapper.find('.elapsed-value').text()).toBe('00:02')
   })
 
-  it('uses the Xh Ym Zs form when started more than an hour ago', () => {
+  it('adds the hours when started more than an hour ago', () => {
     // 1h 2m 3s ago = 3723 seconds.
     const wrapper = mountTimer(isoSecondsAgo(3723))
 
-    expect(wrapper.find('.elapsed-timer').text()).toContain('1h 2m 3s')
+    expect(wrapper.find('.elapsed-value').text()).toBe('1:02:03')
+  })
+
+  it('waits at 00:00, dimmed, as a header pill before the time starts', () => {
+    const wrapper = mount(ScenarioElapsedTimer, {
+      props: { startedAt: null, variant: 'pill' },
+      global: { plugins: [createTestI18n()] }
+    })
+    const pill = wrapper.get('.elapsed-timer')
+    expect(pill.classes()).toContain('ocf-elapsed-waiting')
+    expect(pill.find('.elapsed-value').text()).toBe('00:00')
   })
 
   it('stops updating after unmount (interval is cleared, no leaked ticks)', async () => {
     const wrapper = mountTimer(isoSecondsAgo(0))
-    expect(wrapper.find('.elapsed-timer').text()).toContain('0m 0s')
+    expect(wrapper.find('.elapsed-value').text()).toBe('00:00')
 
     wrapper.unmount()
 

@@ -200,6 +200,15 @@ export interface ScenarioSessionInfo {
   current_step: number
   status: string // 'active' | 'provisioning' | 'completed' | 'abandoned' | 'setup_failed'
   started_at: string
+  /** The class (group) that assigned the run, and its parent group, when an assignment brought it. */
+  group_name?: string
+  parent_group_name?: string
+  /** The organisation, for an organisation-wide assignment. */
+  organization_name?: string
+  /** The assignment's deadline (RFC 3339), when it has one. */
+  due_at?: string
+  /** The machine's hostname, as its prompt shows it. */
+  hostname?: string
   completed_at?: string
   terminal_session_id?: string
   grade?: number

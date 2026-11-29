@@ -38,7 +38,7 @@
           :class="{ 'step--done': step.done, 'step--active': step.active }"
         >
           <span class="ocf-progress-path__dot" aria-hidden="true">
-            <i v-if="step.done" class="fas fa-check"></i>
+            <Check v-if="step.done" :size="16" aria-hidden="true" />
             <template v-else>{{ i + 1 }}</template>
           </span>
           <span class="step-label">{{ step.label }}</span>
@@ -49,19 +49,24 @@
 </template>
 
 <script setup lang="ts">
+import { Check } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
+import type { ScenarioAudience } from './scenarioAudience'
 
 interface Props {
   /** Current backend phase key ('' = not started yet). */
   phase?: string
   /** Ordered phase keys to display. Defaults to the session-start sequence. */
   phases?: string[]
+  /** 'public': a challenge's visitor, who knows labs and steps, not scenarios. */
+  audience?: ScenarioAudience
 }
 
 const props = withDefaults(defineProps<Props>(), {
   phase: '',
-  phases: () => ['terminal_creation', 'setup_script', 'step_setup']
+  phases: () => ['terminal_creation', 'setup_script', 'step_setup'],
+  audience: 'class'
 })
 
 const { t } = useTranslations({
@@ -77,7 +82,9 @@ const { t } = useTranslations({
       setup_script: 'Environment',
       step_setup: 'Scenario',
       replay: 'Rebuild'
-    }
+    },
+    provisioningPhasesPublic: { step_setup: 'Preparing the step...' },
+    provisioningPhaseNamesPublic: { step_setup: 'Step' }
   },
   fr: {
     provisioningPhases: {
@@ -91,9 +98,16 @@ const { t } = useTranslations({
       setup_script: 'Environnement',
       step_setup: 'Scénario',
       replay: 'Reconstruction'
-    }
+    },
+    provisioningPhasesPublic: { step_setup: 'Préparation de l\'étape...' },
+    provisioningPhaseNamesPublic: { step_setup: 'Étape' }
   }
 })
+
+// Only the step's setup says "scénario"; a challenge's visitor reads "étape" there.
+function phaseKey(group: string, phase: string): string {
+  return props.audience === 'public' && phase === 'step_setup' ? `${group}Public.step_setup` : `${group}.${phase}`
+}
 
 // A phase the caller does not list — a backend phase this list was not scoped
 // to, or one added later — falls back to the first being active, so the path
@@ -103,8 +117,8 @@ const activeIndex = computed(() => Math.max(0, props.phases.indexOf(props.phase)
 const phaseSteps = computed(() =>
   props.phases.map((key, i) => ({
     key,
-    label: t(`provisioningPhaseNames.${key}`),
-    sentence: t(`provisioningPhases.${key}`),
+    label: t(phaseKey('provisioningPhaseNames', key)),
+    sentence: t(phaseKey('provisioningPhases', key)),
     done: activeIndex.value > i,
     active: activeIndex.value === i
   }))

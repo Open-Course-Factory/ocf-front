@@ -24,12 +24,12 @@
  *           @keyup.enter → emit('submit')
  *         `<button class="flag-submit-btn">`
  *           :disabled="!modelValue.trim() || isSubmitting || !isActive"
- *           submitting: `fas fa-spinner fa-spin` + t('scenarioPanel.submitting')
- *           else:       `fas fa-paper-plane`     + t('scenarioPanel.submitFlag')
+ *           submitting: a turning Loader2 + t('scenarioPanel.submitting')
+ *           else:       a Send icon             + t('scenarioPanel.submitFlag')
  *     - `<p class="flag-hint">{{ t('scenarioPanel.flagHint') }}</p>`
  *     - when result: `<div class="flag-result" :class="{correct, incorrect}"
- *         role="status" aria-live="polite">` with icon (`fa-check-circle` /
- *         `fa-times-circle`) + span t('scenarioPanel.flagCorrect') /
+ *         role="status" aria-live="polite">` with icon (CircleCheck /
+ *         CircleX) + span t('scenarioPanel.flagCorrect') /
  *         t('scenarioPanel.flagIncorrect').
  *
  * Tests assert on user-observable DOM/behavior only, with a real createI18n
@@ -85,7 +85,7 @@ describe('ScenarioFlagSubmit', () => {
 
     const btn = wrapper.find('button.flag-submit-btn')
     expect(btn.exists()).toBe(true)
-    expect(btn.find('i.fas.fa-paper-plane').exists()).toBe(true)
+    expect(btn.find('svg.lucide-send').exists()).toBe(true)
     expect(btn.text()).toContain('Submit')
 
     // The hint line is present.
@@ -151,7 +151,7 @@ describe('ScenarioFlagSubmit', () => {
 
     const btn = wrapper.find('button.flag-submit-btn')
     expect(btn.attributes('disabled')).toBeDefined()
-    expect(btn.find('i.fas.fa-spinner.fa-spin').exists()).toBe(true)
+    expect(btn.find('svg.lucide-loader-circle.ocf-spin').exists()).toBe(true)
     expect(btn.text()).toContain('Submitting')
 
     expect(wrapper.find('input.flag-input').attributes('disabled')).toBeDefined()
@@ -176,7 +176,7 @@ describe('ScenarioFlagSubmit', () => {
     expect(panel.exists()).toBe(true)
     expect(panel.classes()).toContain('correct')
     expect(panel.classes()).not.toContain('incorrect')
-    expect(panel.find('i.fas.fa-check-circle').exists()).toBe(true)
+    expect(panel.find('svg.lucide-circle-check').exists()).toBe(true)
     expect(panel.text()).toContain('Correct!')
   })
 
@@ -187,7 +187,7 @@ describe('ScenarioFlagSubmit', () => {
     expect(panel.exists()).toBe(true)
     expect(panel.classes()).toContain('incorrect')
     expect(panel.classes()).not.toContain('correct')
-    expect(panel.find('i.fas.fa-times-circle').exists()).toBe(true)
+    expect(panel.find('svg.lucide-circle-x').exists()).toBe(true)
     // A scenario can set its own answer now, so the box takes words as well as
     // generated tokens — the copy no longer calls everything a flag.
     expect(panel.text()).toContain('Not the right answer. Try again.')

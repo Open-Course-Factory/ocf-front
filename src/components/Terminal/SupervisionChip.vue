@@ -30,9 +30,10 @@
   therefore says "typing in your terminal", never "taken control" — a promise the
   mechanic does not keep.
 
-  TerminalViewer renders it as an `overlay` chip at the terminal's top-right corner:
-  absolute, so appearing/disappearing never shifts the terminal, and outside the
-  title bar, whose controls it used to cover on narrow screens.
+  TerminalViewer's lab card centres it in the card's header line, as the design
+  boards draw it; the line wraps on a narrow card rather than letting the chip
+  cover the controls. The standalone viewer, which has no such line to wrap,
+  renders it as an `overlay` at the terminal's top-right corner.
 
   Distinct from the trainer-side `.supervision-chip` in SupervisionViewer.vue: that
   one badges the observer/control status on a supervisor's tile. Both are scoped, so

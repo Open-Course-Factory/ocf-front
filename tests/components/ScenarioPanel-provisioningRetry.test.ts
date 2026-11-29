@@ -88,8 +88,8 @@ function mountPanel(options: { props?: Record<string, unknown>; realVerify?: boo
         },
         ScenarioHintPanel: true,
         ProvisioningPhaseList: true,
-        ScenarioVerifyResult: options.realVerify ? false : {
-          name: 'ScenarioVerifyResult',
+        ScenarioVerifyButton: options.realVerify ? false : {
+          name: 'ScenarioVerifyButton',
           emits: ['verify'],
           template: '<button class="verify-stub" @click="$emit(\'verify\')"></button>'
         }

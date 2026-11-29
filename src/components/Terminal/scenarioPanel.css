@@ -1,3 +1,5 @@
+/* The lab panel of the design boards. Values are the boards' own: 22 px side
+   padding, the sunken header and footer bands, 34 px step tile, 48 px actions. */
 .scenario-panel {
   position: relative;
   width: 350px;
@@ -6,7 +8,8 @@
   flex-direction: column;
   background: var(--color-bg-primary);
   border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-xs);
   transition: width var(--transition-slow), min-width var(--transition-slow);
 }
 
@@ -14,41 +17,34 @@
   width: 0 !important;
   min-width: 0 !important;
   border: none;
+  box-shadow: none;
 }
 
-/* Collapse toggle button */
+/* The fold button sits in the gutter left of the panel: a 24 px disc. */
 .collapse-toggle {
   position: absolute;
-  top: 28%;
+  top: 50%;
   left: 0;
   transform: translate(-50%, -50%);
   z-index: 10;
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-bg-primary);
+  background: var(--color-bg-primary);
   border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-full);
   color: var(--color-text-muted);
+  font-size: 10px;
   cursor: pointer;
-  font-size: var(--font-size-xs);
-  transition: all var(--transition-fast);
 }
 
 .collapse-toggle:hover {
-  background-color: var(--color-bg-secondary);
   color: var(--color-text-primary);
   border-color: var(--color-border-medium);
 }
 
-.collapsed .collapse-toggle {
-  left: 0;
-}
-
-
-/* Panel content */
 .panel-content {
   display: flex;
   flex-direction: column;
@@ -57,41 +53,6 @@
   border-radius: inherit;
 }
 
-/* Panel header */
-.panel-header {
-  padding: var(--spacing-sm) var(--spacing-md);
-  min-height: var(--panel-header-min-height);
-  display: flex;
-  align-items: center;
-  background: var(--color-bg-secondary);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-  flex-shrink: 0;
-}
-
-.panel-title {
-  margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.panel-title i {
-  color: var(--color-primary);
-  font-size: var(--font-size-sm);
-}
-
-/* One line, whatever the step is called — the full text is the tooltip. */
-.panel-title-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Same reader as the sighted one gets from the icon's colour and shape. */
 .ocf-sr-only {
   position: absolute;
   width: 1px;
@@ -101,121 +62,346 @@
   white-space: nowrap;
 }
 
-/* In the header the chip is the icon alone; its name is the tooltip. The base
-   rule below is written for a strip standing on its own line, so its margin and
-   fit-content width both have to go. */
-.panel-title .step-type-chip {
+.ocf-lab-mono {
+  font-family: var(--font-family-monospace);
+}
+
+/* The step header: the step's type in a tile, its title. */
+.ocf-lab-step-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px;
+  background: var(--color-bg-sunken);
+  border-bottom: var(--border-width-thin) solid var(--color-border-light);
   flex-shrink: 0;
-  margin: 0;
-  padding: 0;
-  width: 1.5rem;
-  height: 1.5rem;
+}
+
+.ocf-lab-step-tile {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  align-self: center;
+  border-radius: var(--border-radius-lg);
+  background: var(--step-type-bg, var(--color-bg-tertiary));
+  color: var(--step-type-color, var(--color-text-muted));
+  font-size: 16px;
 }
 
-.panel-title .step-type-chip i {
-  color: var(--step-type-color);
+.ocf-lab-step-title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+
+/* The step's body. */
+.step-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.step-text {
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* A state in place of the step: validated, held, broken, empty. */
+.ocf-lab-state {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 22px;
+  text-align: center;
+}
+
+.ocf-lab-state-mark {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-full);
+  font-size: 28px;
+}
+
+/* A lucide icon here takes its size from the box's font-size. */
+.ocf-lab-state-mark svg {
+  width: 1em;
+  height: 1em;
+}
+
+.ocf-lab-state-mark--success { background: var(--color-success-bg); color: var(--color-success-text); }
+.ocf-lab-state-mark--neutral { background: var(--color-bg-tertiary); color: var(--color-text-muted); }
+.ocf-lab-state-mark--warn { background: var(--color-warning-bg); color: var(--color-warning-text); }
+
+.ocf-lab-state-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.ocf-lab-state-text {
+  max-width: 380px;
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.ocf-lab-state-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 6px 12px;
+  border-radius: var(--border-radius-pill);
+  background: var(--color-primary-bg);
+  color: var(--color-link);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+}
+
+.ocf-lab-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--border-radius-full);
+  background: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.ocf-lab-state-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: 44px;
+  padding: 0 20px;
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.ocf-lab-state-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.transition-provisioning {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The end of the lab. */
+.ocf-lab-done {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 22px;
+}
+
+.ocf-lab-done-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.ocf-lab-done-title {
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.ocf-lab-done-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ocf-lab-done-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--color-bg-sunken);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+}
+
+.ocf-lab-done-label {
   font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
-/* Review mode banner */
+.ocf-lab-done-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.ocf-lab-done-value.ocf-lab-mono {
+  font-weight: var(--font-weight-semibold);
+}
+
+.finish-text {
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* The step's actions: Verify (or the flag form) beside Reset, the same
+   height, always in this place. */
+.step-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+  flex-shrink: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.step-reset-btn {
+  flex: 1 1 160px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  padding: 0 var(--spacing-md);
+  white-space: nowrap;
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+  cursor: pointer;
+}
+
+.step-reset-btn:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+}
+
+.step-reset-btn.armed {
+  color: var(--color-danger-text);
+  border-color: var(--color-danger-border);
+}
+
+.step-reset-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Reserved: it holds its line when empty, so nothing below moves. */
+.step-reset-note {
+  flex: 1 0 100%;
+  margin: 0;
+  min-height: 1.2em;
+  font-size: var(--font-size-xs);
+  line-height: 1.2;
+  color: var(--color-text-muted);
+}
+
+/* Progress: the foot of the panel. Bootstrap-like global .progress-bar rules
+   make it a centred column: both are set back here. */
+.progress-bar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 22px 16px;
+  background: var(--color-bg-sunken);
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+  text-align: start;
+  flex-shrink: 0;
+}
+
+.progress-label {
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.progress-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.progress-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--border-radius-full);
+  background: var(--color-border-medium);
+}
+
+.progress-dot.completed { background: var(--color-success-dot); }
+
+.progress-dot.active {
+  background: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.progress-dot.clickable { cursor: pointer; }
+
+.progress-dot.clickable:hover {
+  box-shadow: 0 0 0 4px rgba(var(--color-primary-rgb), 0.15);
+}
+
+.progress-dot.reviewing {
+  box-shadow: 0 0 0 4px var(--color-info-light);
+}
+
+/* Banners over the step. */
 .review-mode-banner {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background-color: var(--color-bg-secondary);
+  padding: var(--spacing-sm) 22px;
+  background: var(--color-bg-sunken);
   border-bottom: var(--border-width-thin) solid var(--color-border-light);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-control);
   font-weight: var(--font-weight-medium);
 }
 
-.review-mode-banner .fa-check-circle {
-  color: var(--color-success);
-}
+.review-mode-banner .ocf-review-ok { color: var(--color-success); }
+.review-mode-banner .ocf-review-ko { color: var(--color-danger); }
 
-.review-mode-banner .fa-times-circle {
-  color: var(--color-danger);
-}
-
-/* Progress bar wrapper — the last row of the panel, so it is separated from
-   what sits above it, not from what follows. */
-.progress-bar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-md);
-  border-top: var(--border-width-thin) solid var(--color-border-light);
-  flex-shrink: 0;
-}
-
-.progress-bar-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.progress-label {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-muted);
-}
-
-/* Progress dots */
-.progress-dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.progress-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--border-radius-full);
-  background: var(--color-gray-300);
-  transition: all var(--transition-fast);
-}
-
-.progress-dot.completed {
-  background: var(--color-success);
-}
-
-.progress-dot.active {
-  background: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-light);
-  animation: pulse-dot 2s ease-in-out infinite;
-}
-
-.progress-dot.locked {
-  background: var(--color-gray-300);
-}
-
-.progress-dot.clickable {
-  cursor: pointer;
-}
-
-.progress-dot.clickable:hover {
-  transform: scale(1.4);
-  box-shadow: 0 0 0 2px var(--color-primary-light);
-}
-
-.progress-dot.reviewing {
-  box-shadow: 0 0 0 3px var(--color-info);
-  animation: none;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 3px var(--color-primary-light); }
-  50% { box-shadow: 0 0 0 5px var(--color-primary-light); }
-}
-
-/* Review mode banner */
 .review-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--spacing-xs) var(--spacing-md);
+  padding: var(--spacing-xs) 22px;
   background: var(--color-info-bg);
   border-bottom: var(--border-width-thin) solid var(--color-info-border);
   flex-shrink: 0;
@@ -241,238 +427,6 @@
   color: var(--color-info-text);
   font-size: var(--font-size-xs);
   cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.back-to-current-btn:hover {
-  background: var(--color-info);
-  color: var(--color-white);
-}
-
-/* Step content */
-.step-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--spacing-md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-}
-
-.step-text {
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-relaxed);
-  color: var(--color-text-secondary);
-}
-
-/* Fixed step controls. Capped so a long verify output scrolls inside the
-   footer rather than eating the instructions above it.
-   Not `.session-actions`: that name is taken by a global rule in
-   cards-common.css which makes it `display: flex`, and the row inside then
-   shrank to its content instead of spanning the panel. */
-.step-actions-bar {
-  padding: var(--spacing-md);
-  border-top: var(--border-width-thin) solid var(--color-border-light);
-  flex-shrink: 0;
-  max-height: 40vh;
-  overflow-y: auto;
-}
-
-/* Loading, error, empty, completed states */
-.panel-error,
-.panel-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-2xl) var(--spacing-md);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  text-align: center;
-}
-
-.panel-error i {
-  color: var(--color-danger);
-  font-size: var(--font-size-lg);
-}
-
-/* Provisioning failure. Warning rather than danger, and a machine icon rather
-   than the generic alert triangle: the learner did nothing wrong and nothing
-   is lost, the environment simply did not come up. The icon carries that
-   faster than the sentence does. */
-.panel-error--infra i {
-  color: var(--color-warning);
-}
-
-/* The title has to out-rank the body, otherwise the assertion "this is not a
-   puzzle" reads as the same muted aside as everything else in the panel. */
-.panel-error-title {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
-.panel-error-body {
-  margin: 0;
-}
-
-.retry-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  margin-top: var(--spacing-sm);
-  padding: var(--spacing-xs) var(--spacing-md);
-  background: transparent;
-  color: var(--color-primary);
-  border: var(--border-width-thin) solid var(--color-primary);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.retry-btn:hover {
-  background: var(--color-primary);
-  color: var(--color-white);
-}
-
-.retry-btn i {
-  color: inherit;
-  font-size: var(--font-size-sm);
-}
-
-.panel-empty i {
-  font-size: var(--font-size-lg);
-}
-
-.panel-completed {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* safe: a recap taller than the panel starts at the top instead of
-     being centred past the scrollable area */
-  justify-content: safe center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-2xl) var(--spacing-md);
-  text-align: center;
-}
-
-.completed-icon {
-  width: 64px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-success-bg);
-  border-radius: var(--border-radius-full);
-}
-
-.completed-icon i {
-  font-size: var(--font-size-2xl);
-  color: var(--color-success);
-}
-
-.panel-completed h4 {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-success);
-}
-
-.panel-completed p {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  line-height: var(--line-height-relaxed);
-}
-
-.finish-text {
-  margin-top: var(--spacing-md);
-  padding: var(--spacing-md);
-  background: var(--color-bg-secondary);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  line-height: var(--line-height-relaxed);
-  text-align: left;
-  width: 100%;
-}
-
-.completion-summary {
-  width: 100%;
-  margin-top: var(--spacing-md);
-  padding: var(--spacing-md);
-  background: var(--color-bg-secondary);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  text-align: left;
-}
-
-.completion-summary-title {
-  margin: 0 0 var(--spacing-sm) 0;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.completion-summary-items {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.summary-item {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.summary-item i {
-  color: var(--color-success);
-  font-size: var(--font-size-sm);
-  width: 16px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.summary-label {
-  flex: 1;
-}
-
-.summary-value {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.view-results-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  margin-top: var(--spacing-sm);
-  padding: var(--spacing-xs) var(--spacing-md);
-  background: var(--color-primary);
-  color: var(--color-white);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-  transition: all var(--transition-fast);
-}
-
-.view-results-link:hover {
-  opacity: 0.9;
-}
-
-.intro-toggle:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
 }
 
 /* Copy-to-clipboard code block wrapper (injected via DOM after v-html render) */
@@ -542,85 +496,6 @@
   background: var(--color-primary-hover);
 }
 
-/* Step transition — validated phase */
-.transition-validated {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-md);
-}
-
-.validated-icon {
-  font-size: 2.5rem;
-  color: var(--color-success);
-  animation: validated-pop 0.4s ease-out;
-}
-
-@keyframes validated-pop {
-  0% { transform: scale(0); opacity: 0; }
-  60% { transform: scale(1.2); }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-.validated-text {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-success);
-}
-
-/* Step transition — async next-step provisioning phase. Rendered inside the
-   same full-panel .panel-transitioning block as the other phases, so it can
-   never shift the layout around it. */
-.transition-provisioning {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-sm);
-  text-align: center;
-}
-
-.transition-provisioning-title {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.transition-provisioning-hint {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-/* Step transition: validated, then preparing the environment */
-.panel-transitioning {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-2xl) var(--spacing-md);
-  flex: 1;
-}
-
-/* Step type chip */
-.step-type-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  margin: var(--spacing-sm) var(--spacing-md) 0;
-  padding: 2px var(--spacing-sm);
-  background: var(--step-type-bg, var(--color-bg-secondary));
-  color: var(--step-type-color, var(--color-text-muted));
-  border-radius: var(--border-radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  align-self: flex-start;
-  width: fit-content;
-}
-
-.step-type-chip i {
-  font-size: 0.85em;
-}
-
 /* Info step */
 .info-step {
   display: flex;
@@ -638,7 +513,7 @@
   color: var(--color-text-muted);
 }
 
-.info-subtitle i {
+.info-subtitle svg {
   color: var(--scenario-node-info);
 }
 
@@ -648,17 +523,12 @@
   align-items: stretch;
 }
 
-/* Responsive breakpoints */
-@media (max-width: 768px) {
-  .scenario-panel {
-    width: 250px;
-    min-width: 250px;
-  }
-
-  .collapse-toggle {
-    width: 28px;
-    height: 28px;
-  }
+/* The quiz itself is drawn in the page's main area. */
+.ocf-quiz-elsewhere {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
 }
 
 @media (max-width: 480px) {
@@ -674,84 +544,7 @@
   }
 
   .scenario-panel.collapsed {
-    /* When collapsed on mobile, fully hide the overlay */
     width: 0 !important;
     min-width: 0 !important;
   }
-
-  .collapse-toggle {
-    /* Make the toggle more prominent on mobile overlay */
-    width: 36px;
-    height: 36px;
-    font-size: var(--font-size-sm);
-    background-color: var(--color-primary);
-    color: var(--color-white);
-    border-color: var(--color-primary);
-    box-shadow: var(--shadow-md);
-  }
-
-  .collapse-toggle:hover {
-    background-color: var(--color-primary-hover);
-    color: var(--color-white);
-    border-color: var(--color-primary-hover);
-  }
-
-  .panel-header {
-    padding: var(--spacing-sm) var(--spacing-md);
-    padding-right: var(--spacing-xs);
-  }
-}
-/* Reset-this-step: the way out of a step the learner has made unwinnable.
-   Deliberately quiet — it is an escape hatch, not an action to invite. */
-.step-reset-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  text-align: center;
-  overflow-wrap: anywhere;
-  padding: var(--spacing-sm) var(--spacing-md);
-  /* Full width of its column, so arming the button — which lengthens the
-     label — never resizes it and never moves its neighbour. */
-  width: 100%;
-  justify-content: center;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  background: none;
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  cursor: pointer;
-  transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.step-reset-btn:hover:not(:disabled) {
-  color: var(--color-text-primary);
-  border-color: var(--color-border-medium);
-  background-color: var(--color-surface-hover);
-}
-
-.step-reset-btn.armed {
-  color: var(--color-danger);
-  border-color: var(--color-danger);
-}
-
-.step-reset-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* A reserved line, not a conditional one: the warning and the error share it,
-   and it holds its height when empty so nothing below moves. */
-.step-reset-note {
-  margin: 0;
-  min-height: 1.2em;
-  font-size: var(--font-size-xs);
-  line-height: 1.2;
-  color: var(--color-text-muted);
-}
-
-/* A quiz step has the main area to itself: keep its questions to a readable
-   column instead of stretching them across the screen. */
-.scenario-panel.quiz-step .step-content > * {
-  max-width: 760px;
-  margin-inline: auto;
 }

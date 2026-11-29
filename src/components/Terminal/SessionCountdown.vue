@@ -10,13 +10,14 @@
 
 <template>
   <span v-if="expiresAt" class="session-countdown" :class="urgencyClass" :title="t('countdown.tooltip')">
-    <i class="fas fa-clock countdown-icon" :class="{ 'countdown-pulse': urgency === 'danger' }"></i>
+    <Clock :size="14" class="countdown-icon" :class="{ 'countdown-pulse': urgency === 'danger' }" aria-hidden="true" />
     {{ formattedTime }}
   </span>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { Clock } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { formatCompactDuration } from '../../utils/quotaFormatters'
 

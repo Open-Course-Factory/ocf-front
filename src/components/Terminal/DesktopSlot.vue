@@ -8,8 +8,9 @@
   another window would reload it and lose the machine.
 -->
 <template>
-  <SettingsCard class="ocf-desktop-card" :title="title" icon="fas fa-desktop" single-line-title data-testid="desktop-slot">
-    <template #headerActions>
+  <LabCard class="ocf-desktop-card" :title="title" :icon="Monitor" data-testid="desktop-slot">
+    <template #header>
+      <span class="ocf-desktop-spacer"></span>
       <NetworkIndicator :on="hasNetwork" />
       <button
         type="button"
@@ -20,7 +21,7 @@
         data-testid="desktop-fullscreen"
         @click="fullScreen"
       >
-        <i class="fas fa-expand" aria-hidden="true"></i>
+        <Maximize2 :size="16" aria-hidden="true" />
       </button>
       <SessionCountdown
         v-if="sessionInfo?.expires_at"
@@ -54,20 +55,21 @@
 
     <div ref="areaEl" class="ocf-desktop-area">
       <div v-if="failed" class="ocf-desktop-waiting ocf-desktop-failed" role="alert" data-testid="desktop-failed">
-        <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+        <TriangleAlert :size="16" aria-hidden="true" />
         <p>{{ t('desktopSlot.failed') }}</p>
       </div>
       <div v-else-if="!frame" class="ocf-desktop-waiting" role="status">
-        <i class="fas fa-desktop" aria-hidden="true"></i>
+        <Monitor :size="16" aria-hidden="true" />
         <span class="visually-hidden">{{ t('desktopSlot.starting') }}</span>
       </div>
     </div>
-  </SettingsCard>
+  </LabCard>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
-import SettingsCard from '../UI/SettingsCard.vue'
+import { Maximize2, Monitor, TriangleAlert } from 'lucide-vue-next'
+import LabCard from '../Lab/LabCard.vue'
 import Button from '../UI/Button.vue'
 import SessionCountdown from './SessionCountdown.vue'
 import NetworkIndicator from './NetworkIndicator.vue'
@@ -193,7 +195,11 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
 }
-.ocf-desktop-card :deep(.card-body) {
+.ocf-desktop-spacer {
+  flex: 1 1 auto;
+}
+
+.ocf-desktop-card :deep(.ocf-lab-card-body) {
   flex: 1;
   display: flex;
   padding: 0;

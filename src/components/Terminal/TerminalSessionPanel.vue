@@ -30,7 +30,7 @@
         :terminal="sessionInfo.session_id"
         :covered="!!$slots['console-overlay']"
         :hold="holdConsole"
-        :title="sessionInfo?.name || ('Terminal ' + (sessionInfo?.session_id?.substring(0, 8) || ''))"
+        :title="cardTitle"
         :session-info="sessionInfo"
         :show-stop-button="showStopButton"
         :is-stopping="isStopping"
@@ -55,8 +55,8 @@
         :exposed-ports-enabled="showExposedPorts"
         :machine="machine"
         use-settings-card
-        :title="sessionInfo?.name || ('Terminal ' + (sessionInfo?.session_id?.substring(0, 8) || ''))"
-        icon="fas fa-terminal"
+        :title="cardTitle"
+        :icon="Terminal"
         :full-height="false"
         :show-stop-button="showStopButton"
         :is-stopping="isStopping"
@@ -77,7 +77,7 @@
     </div>
 
     <!-- Sub-panels: Command History + Validated Flags side by side -->
-    <div class="sub-panels" :class="{ 'has-flags': scenarioSessionId && scenarioFlagsEnabled }">
+    <div class="sub-panels">
       <div v-if="showHistory && machine !== 'local'" class="command-history-panel">
         <CommandHistory
           :session-id="sessionInfo?.session_id"
@@ -99,8 +99,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import TerminalViewer from './TerminalViewer.vue'
+import { Terminal } from 'lucide-vue-next'
 import DesktopSlot from './DesktopSlot.vue'
 import { useTerminalPopout } from '../../composables/useTerminalPopout'
 import { useTranslations } from '../../composables/useTranslations'
@@ -152,6 +153,8 @@ interface Props {
   machine?: 'incus' | 'local'
   // The run's machine is unkernel's desktop (localMachine.ts setMachineRun).
   desktop?: boolean
+  // The card's title: a lab's name. Without it, the terminal's own name.
+  title?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -199,6 +202,9 @@ const { t } = useTranslations({
 
 const { isPoppedOut, popOut, popIn } = useTerminalPopout()
 
+const cardTitle = computed(() =>
+  props.title || props.sessionInfo?.name || ('Terminal ' + (props.sessionInfo?.session_id?.substring(0, 8) || '')))
+
 function popOutConsole() {
   popOut(props.sessionInfo.session_id)
 }
@@ -226,21 +232,6 @@ defineExpose({
 </script>
 
 <style scoped>
-.terminal-session-panel :deep(.card-header) {
-  padding: var(--spacing-sm) var(--spacing-md);
-  min-height: var(--panel-header-min-height);
-  align-items: center;
-}
-
-.terminal-session-panel :deep(.header-actions) {
-  align-items: center;
-}
-
-.terminal-session-panel :deep(.card-header h2) {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-}
-
 .terminal-session-panel {
   display: flex;
   flex-direction: column;
@@ -281,19 +272,9 @@ defineExpose({
  *
  * `flex-basis: 0` is what makes the free space land here rather than being
  * split with the panels below. */
-.terminal-session-panel :deep(.card) {
+.terminal-session-panel :deep(.ocf-terminal-card) {
   flex: 1 1 0;
   min-height: 200px;
-  display: flex;
-  flex-direction: column;
-}
-
-.terminal-session-panel :deep(.card-body) {
-  padding: var(--spacing-sm);
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
 }
 
 /* The console's slot in the column, and the anchor for what is laid over it. */
@@ -323,15 +304,17 @@ defineExpose({
  * this height and scrolls its own list inside it. The overflow here is only a
  * valve for a column too short even for that. */
 .sub-panels {
-  margin-top: var(--spacing-md);
+  margin-top: 12px;
   flex: 0 1 auto;
   min-height: 0;
   max-height: 25%;
   display: flex;
-  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  gap: 12px;
   overflow-y: auto;
 }
 
+/* The board's 3:1 split; under 572px the two cards stack. */
 .sub-panels > .command-history-panel,
 .sub-panels > .validated-flags-panel {
   display: flex;
@@ -340,17 +323,10 @@ defineExpose({
 }
 
 .sub-panels > .command-history-panel {
-  flex: 3;
+  flex: 3 1 360px;
 }
 
-.sub-panels.has-flags > .validated-flags-panel {
-  flex: 1;
-}
-
-
-@media (max-width: 768px) {
-  .sub-panels.has-flags {
-    flex-direction: column;
-  }
+.sub-panels > .validated-flags-panel {
+  flex: 1 1 200px;
 }
 </style>

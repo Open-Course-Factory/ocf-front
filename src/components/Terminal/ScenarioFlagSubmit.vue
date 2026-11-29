@@ -17,19 +17,20 @@
         :disabled="!modelValue.trim() || isSubmitting || !isActive"
         @click="$emit('submit')"
       >
-        <i :class="isSubmitting ? 'fas fa-spinner fa-spin' : 'fas fa-paper-plane'"></i>
+        <component :is="isSubmitting ? Loader2 : Send" :size="16" :class="{ 'ocf-spin': isSubmitting }" aria-hidden="true" />
         {{ isSubmitting ? t('scenarioPanel.submitting') : t('scenarioPanel.submitFlag') }}
       </button>
     </div>
     <p class="flag-hint">{{ t('scenarioPanel.flagHint') }}</p>
     <div v-if="result" class="flag-result" data-testid="scenario-flag-result" role="status" aria-live="polite" :class="{ correct: result.correct, incorrect: !result.correct }">
-      <i :class="result.correct ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i>
+      <component :is="result.correct ? CircleCheck : CircleX" :size="16" aria-hidden="true" />
       <span>{{ result.correct ? t('scenarioPanel.flagCorrect') : t('scenarioPanel.flagIncorrect') }}</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { CircleCheck, CircleX, Loader2, Send } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import type { SubmitFlagResponse } from '../../services/domain/scenario'
 
@@ -167,7 +168,7 @@ const { t } = useTranslations({
   color: var(--color-success-text);
 }
 
-.flag-result.correct i {
+.flag-result.correct svg {
   color: var(--color-success);
 }
 
@@ -176,7 +177,7 @@ const { t } = useTranslations({
   color: var(--color-danger-text);
 }
 
-.flag-result.incorrect i {
+.flag-result.incorrect svg {
   color: var(--color-danger);
 }
 </style>

@@ -32,7 +32,7 @@
       data-testid="terminal-zoom-out"
       @click="zoomOut"
     >
-      <i class="fas fa-minus"></i>
+      <Minus :size="16" aria-hidden="true" />
     </button>
     <button
       type="button"
@@ -52,12 +52,13 @@
       data-testid="terminal-zoom-in"
       @click="zoomIn"
     >
-      <i class="fas fa-plus"></i>
+      <Plus :size="16" aria-hidden="true" />
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Minus, Plus } from 'lucide-vue-next'
 import { useTerminalZoom } from '../../composables/useTerminalZoom'
 import { useTranslations } from '../../composables/useTranslations'
 

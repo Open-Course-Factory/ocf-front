@@ -78,8 +78,8 @@ function mountPanel(locale: 'en' | 'fr' = 'en') {
         },
         ScenarioHintPanel: true,
         ProvisioningPhaseList: true,
-        ScenarioVerifyResult: {
-          name: 'ScenarioVerifyResult',
+        ScenarioVerifyButton: {
+          name: 'ScenarioVerifyButton',
           emits: ['verify'],
           template: '<button class="verify-stub" @click="$emit(\'verify\')"></button>'
         }

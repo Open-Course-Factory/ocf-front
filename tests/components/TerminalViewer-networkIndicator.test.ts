@@ -108,7 +108,7 @@ describe('TerminalViewer — internet-access indicator', () => {
       const badge = wrapper.find('.network-indicator')
       expect(badge.exists()).toBe(true)
       expect(badge.classes()).toContain('network-on')
-      expect(badge.find('i').classes()).toContain('fa-globe')
+      expect(badge.find('svg').classes()).toContain('lucide-globe')
     })
 
     it('renders the "off" badge when composed_features is absent', () => {
@@ -118,7 +118,7 @@ describe('TerminalViewer — internet-access indicator', () => {
       const badge = wrapper.find('.network-indicator')
       expect(badge.exists()).toBe(true)
       expect(badge.classes()).toContain('network-off')
-      expect(badge.find('i').classes()).toContain('fa-ban')
+      expect(badge.find('svg').classes()).toContain('lucide-ban')
     })
 
     it('renders the "off" badge when composed_features does not include network', () => {
