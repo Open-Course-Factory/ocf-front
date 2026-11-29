@@ -39,7 +39,7 @@
         <!-- An administrator belongs to many: the list scrolls. -->
         <div class="ocf-account-orgs">
           <button
-            v-for="org in organizations"
+            v-for="org in orderedOrganizations"
             :key="org.id"
             type="button"
             role="menuitemradio"
@@ -52,7 +52,8 @@
             @click="switchOrganization(org.id)"
           >
             <span class="ocf-account-icon"><Check v-if="org.id === currentOrganization?.id" :size="16" aria-hidden="true" /></span>
-            <span class="ocf-account-org-name">{{ isMyPersonalSpace(org) ? t('account.personal') : (org.display_name || org.name) }}</span>
+            <span class="ocf-account-org-name" :title="orgLabel(org)">{{ orgLabel(org) }}</span>
+            <span v-if="!isMyPersonalSpace(org)" class="ocf-account-org-type">{{ isPersonalOrg(org) ? t('account.personalType') : t('account.teamType') }}</span>
           </button>
         </div>
         <router-link to="/organizations" role="menuitem" class="ocf-account-item" @click="open = false">
@@ -112,6 +113,8 @@ const { t } = useTranslations({
       account: 'Your account',
       organization: 'Organisation',
       personal: 'My personal space',
+      personalType: 'Personal',
+      teamType: 'Team',
       manageOrganizations: 'Manage organisations',
       learnAboutOrganizations: 'About organisations',
       profile: 'My profile',
@@ -129,6 +132,8 @@ const { t } = useTranslations({
       account: 'Votre compte',
       organization: 'Organisation',
       personal: 'Mon espace personnel',
+      personalType: 'Personnel',
+      teamType: 'Équipe',
       manageOrganizations: 'Gérer les organisations',
       learnAboutOrganizations: 'En savoir plus sur les organisations',
       profile: 'Mon profil',
@@ -152,12 +157,20 @@ const open = ref(false)
 const rootRef = ref<HTMLElement | null>(null)
 const organizations = computed(() => organizationsStore.userOrganizations)
 const currentOrganization = computed(() => organizationsStore.currentOrganization)
+// The current organisation first: an administrator's list runs to dozens, and
+// the one in use must be readable without scrolling (the old menu's card).
+const orderedOrganizations = computed(() => {
+  const current = currentOrganization.value
+  return current ? [current, ...organizations.value.filter(org => org.id !== current.id)] : organizations.value
+})
 const displayName = computed(() => currentUser.userDisplayName || currentUser.userName)
 
 const isPersonalOrg = isPersonalOrganizationRecord
 // An administrator also sees other people's personal spaces: those keep their name.
 const isMyPersonalSpace = (org: { organization_type?: string; is_personal?: boolean; owner_user_id?: string }) =>
   isPersonalOrg(org) && org.owner_user_id === currentUser.userId
+const orgLabel = (org: { display_name?: string; name: string; organization_type?: string; is_personal?: boolean; owner_user_id?: string }) =>
+  isMyPersonalSpace(org) ? t('account.personal') : (org.display_name || org.name)
 const hasTeamOrganizations = computed(() => organizations.value.some(org => !isPersonalOrg(org)))
 
 // "Camille Martin" → "CM"; a one-word name gives its first two letters.
@@ -335,6 +348,26 @@ onBeforeUnmount(() => document.removeEventListener('click', closeOnOutside))
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.ocf-account-org {
+  min-width: 0;
+}
+
+/* One line per organisation; the full name is in the tooltip. */
+.ocf-account-org-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ocf-account-org-type {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-muted);
 }
 
 .ocf-account-org--current {
