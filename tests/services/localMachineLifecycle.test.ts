@@ -200,6 +200,7 @@ describe('the machine of a local run', () => {
     expect(file).toBe('sh')
     expect(args.join(' ')).toContain('NOPASSWD')
     expect(args.join(' ')).toContain('chmod u-s /usr/bin/sudo')
+    expect(args.join(' ')).toContain("s/alias apt='sudo apt' apt-get='sudo apt-get'/:/")
     expect(execOpts).toMatchObject({ user: 'root' })
     agent.stop()
   })

@@ -74,11 +74,15 @@ let held: HeldMachine | null = null
 // sudo loses its setuid bit, so it refuses at once (a refused sudo otherwise
 // hangs for good in this kernel, out of the learner's reach), and the
 // password-less rules go. A lab that teaches sudo sets the bit back in its
-// setup, with its own rules.
+// setup, with its own rules. The image also types `sudo` in front of `apt`
+// and `apt-get` for a user other than root (/etc/profile.d/kw-apt.sh): that
+// alias goes too, so such a learner meets apt's own "are you root?", as in a
+// container, not sudo's complaint about its missing bit.
 const LOCK_DOWN_SUDO = [
   'chmod u-s /usr/bin/sudo 2>/dev/null',
   "sed -i '/NOPASSWD/d' /etc/sudoers",
   'for f in /etc/sudoers.d/*; do grep -qs NOPASSWD "$f" && rm -f "$f"; done',
+  "sed -i \"s/alias apt='sudo apt' apt-get='sudo apt-get'/:/\" /etc/profile.d/kw-apt.sh 2>/dev/null",
   'true'
 ].join('; ')
 
