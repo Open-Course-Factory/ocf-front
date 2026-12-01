@@ -33,7 +33,7 @@
 
       <div class="ocf-defi-result-next">
         <router-link to="/defis" class="ocf-defi-result-another"><Play :size="16" aria-hidden="true" />{{ t('defiResult.another') }}</router-link>
-        <a class="ocf-defi-result-trainers" :href="TRAINER_CTA_URL" target="_blank" rel="noopener">{{ t('defiResult.forTrainers') }}</a>
+        <a class="ocf-defi-result-trainers" :href="TRAINER_CTA_URL" target="_blank" rel="noopener" data-testid="defi-result-trainers" @click="sendChallengeEvent(number, 'trainer_cta')">{{ t('defiResult.forTrainers') }}</a>
       </div>
 
       <ChallengeSubscribeForm :submit-label="t('defiResult.save')" :run-token="runToken" :next-publish-at="nextPublishAt" data-testid="defi-result-save">
@@ -59,12 +59,12 @@
         <figcaption class="ocf-sr-only" data-testid="defi-result-line">{{ resultLine }}</figcaption>
       </figure>
       <div class="ocf-defi-result-buttons">
-        <button type="button" class="ocf-defi-share ocf-defi-share--linkedin" data-testid="defi-share-linkedin" @click="openShare(linkedInUrl)">{{ t('defiResult.shareLinkedIn') }}</button>
-        <button type="button" class="ocf-defi-share ocf-defi-share--facebook" data-testid="defi-share-facebook" @click="openShare(facebookUrl)">Facebook</button>
-        <button type="button" class="ocf-defi-share ocf-defi-share--bluesky" data-testid="defi-share-bluesky" @click="openShare(blueskyUrl)">Bluesky</button>
+        <button type="button" class="ocf-defi-share ocf-defi-share--linkedin" data-testid="defi-share-linkedin" @click="openShare(linkedInUrl, 'linkedin')">{{ t('defiResult.shareLinkedIn') }}</button>
+        <button type="button" class="ocf-defi-share ocf-defi-share--facebook" data-testid="defi-share-facebook" @click="openShare(facebookUrl, 'facebook')">Facebook</button>
+        <button type="button" class="ocf-defi-share ocf-defi-share--bluesky" data-testid="defi-share-bluesky" @click="openShare(blueskyUrl, 'bluesky')">Bluesky</button>
         <button type="button" class="ocf-defi-share ocf-defi-share--instagram" data-testid="defi-share-instagram" @click="shareInstagram">Instagram</button>
         <button type="button" class="ocf-defi-share ocf-defi-share--copy" data-testid="defi-copy-link" @click="copyLink">{{ copied ? t('defiResult.copied') : t('defiResult.copyLink') }}</button>
-        <button v-if="canShare" type="button" class="ocf-defi-share ocf-defi-share--copy" @click="share">{{ t('defiResult.share') }}</button>
+        <button v-if="canShare" type="button" class="ocf-defi-share ocf-defi-share--copy" data-testid="defi-share-native" @click="shareNative">{{ t('defiResult.share') }}</button>
       </div>
       <!-- Reserved: Instagram takes no link, so its line is copied for the visitor to paste. -->
       <span class="ocf-defi-result-hint" role="status">{{ instagramCopied ? t('defiResult.instagramCopied') : '' }}</span>
@@ -79,6 +79,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { formatChallengeDuration } from '../../utils/challengeDuration'
 import { challengeShareUrl, TRAINER_CTA_URL } from '../../services/domain/challenges/publicChallengeService'
+import { sendChallengeEvent, type ShareChannel } from '../../services/domain/challenges/challengeEvents'
 import type { ScenarioSessionInfo } from '../../services/domain/scenario'
 import InstanceBrand from '../Common/InstanceBrand.vue'
 import ChallengeSubscribeForm from './ChallengeSubscribeForm.vue'
@@ -183,6 +184,7 @@ async function copyLink() {
   try {
     await navigator.clipboard.writeText(shareUrl.value)
     copied.value = true
+    sendChallengeEvent(props.number, 'share', 'copy')
   } catch {
     // No clipboard (an insecure origin): the share buttons stay.
   }
@@ -192,7 +194,8 @@ async function copyLink() {
 const rootRef = ref<HTMLElement | null>(null)
 onMounted(() => rootRef.value?.scrollIntoView?.({ block: 'start' }))
 
-function openShare(url: string) {
+function openShare(url: string, channel: ShareChannel) {
+  sendChallengeEvent(props.number, 'share', channel)
   window.open(url, '_blank', 'noopener,noreferrer')
 }
 
@@ -201,11 +204,17 @@ function openShare(url: string) {
 // while this page still has the focus.
 const instagramCopied = ref(false)
 function shareInstagram() {
+  sendChallengeEvent(props.number, 'share', 'instagram')
   if (canShare) return share()
   navigator.clipboard?.writeText(`${resultLine.value} ${shareUrl.value}`)
     .then(() => { instagramCopied.value = true })
     .catch(() => {})
-  openShare('https://www.instagram.com/')
+  window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer')
+}
+
+function shareNative() {
+  sendChallengeEvent(props.number, 'share', 'native')
+  share()
 }
 
 function share() {
