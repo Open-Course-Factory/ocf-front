@@ -39,9 +39,18 @@ export function computerTooSmall(
 export type LocalMachineUnavailable = 'browser' | 'memory' | 'device'
 
 // iPadOS Safari calls itself a Mac: a Mac with a touch screen is a tablet.
-function isPhoneOrTablet(): boolean {
-  return /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)
-    || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+export type DeviceClass = 'phone' | 'tablet' | 'desktop'
+
+/**
+ * What kind of device this browser runs on, from its user agent: an iPad that
+ * calls itself a Mac gives itself away by its touch screen, and an Android
+ * tablet by the "Mobile" its phones carry.
+ */
+export function deviceClass(): DeviceClass {
+  const ua = navigator.userAgent
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'tablet'
+  if (/Android/i.test(ua)) return /Mobile/i.test(ua) ? 'phone' : 'tablet'
+  return /iPhone|Mobi/i.test(ua) ? 'phone' : 'desktop'
 }
 
 // unkernel's own test, in each CPU's thread: JSPI (Chrome and Edge 137,
@@ -56,7 +65,7 @@ function hasJspi(): boolean {
  * can. Without memoryMiB, only the browser and the device are judged.
  */
 export function localMachineUnavailable(memoryMiB?: number): LocalMachineUnavailable | undefined {
-  if (isPhoneOrTablet()) return 'device'
+  if (deviceClass() !== 'desktop') return 'device'
   if (!hasJspi()) return 'browser'
   if (computerTooSmall(memoryMiB)) return 'memory'
   return undefined
