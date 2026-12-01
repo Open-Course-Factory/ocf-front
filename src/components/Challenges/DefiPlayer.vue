@@ -62,12 +62,21 @@
         </Billboard>
       </template>
     </ScenarioPanel>
+    <!-- The lab is solved: the panel says so, and counts down to the result,
+         so the jump to it does not look like a crash. -->
+    <section v-else-if="completing" ref="doneRef" class="ocf-defi-panel ocf-defi-done" role="status" data-testid="defi-done">
+      <span class="ocf-defi-done-confetti" aria-hidden="true"><i v-for="n in 14" :key="n"></i></span>
+      <span class="ocf-defi-done-mark" aria-hidden="true"><Check :size="44" :stroke-width="3" /></span>
+      <span class="ocf-defi-done-title">{{ t('defiPlayer.doneTitle') }}</span>
+      <span class="ocf-defi-done-text">{{ countdown > 0 ? t('defiPlayer.doneIn', { seconds: countdown }) : t('defiPlayer.doneReading') }}</span>
+      <button type="button" class="ocf-defi-done-go" :disabled="!solved" data-testid="defi-done-go" @click="showResult">{{ t('defiPlayer.doneGo') }}</button>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { Terminal } from 'lucide-vue-next'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { Check, Terminal } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { scenarioSessionService, type ScenarioSessionInfo } from '../../services/domain/scenario'
 import { setConsoleUser, setMachineRun, startLocalAgent, stopMachineOf, type AgentEnd } from '../../services/domain/terminal/localMachine'
@@ -96,14 +105,22 @@ const { t } = useTranslations({
     defiPlayer: {
       starting: 'Starting…',
       machine: 'Your machine',
-      minutes: '{minutes} minutes.'
+      minutes: '{minutes} minutes.',
+      doneTitle: 'Well done, challenge solved!',
+      doneIn: 'Your result in {seconds} s.',
+      doneReading: 'Your time is being counted…',
+      doneGo: 'See my result'
     }
   },
   fr: {
     defiPlayer: {
       starting: 'Démarrage…',
       machine: 'Votre machine',
-      minutes: '{minutes} minutes.'
+      minutes: '{minutes} minutes.',
+      doneTitle: 'Bravo, défi réussi\u00a0!',
+      doneIn: 'Votre résultat dans {seconds}\u00a0s.',
+      doneReading: 'Calcul de votre temps…',
+      doneGo: 'Voir mon résultat'
     }
   }
 })
@@ -142,7 +159,7 @@ async function readInfo() {
   }
   const run = info.value
   if (run?.ready_at) emit('ready', run.ready_at)
-  if (run?.status === 'completed') return finish(() => emit('completed', run))
+  if (run?.status === 'completed') return finish(() => celebrate(run))
   if (run?.status === 'setup_failed') return finish(() => emit('ended', 'setup_failed'))
   if (run?.terminal_session_id && !agent) {
     const unavailable = localMachineUnavailable(run.machine_memory_mib)
@@ -167,6 +184,33 @@ function onAgentEnd(why: AgentEnd) {
   else finish(() => emit('ended', why))
 }
 
+// The run as completed, once read: the result waits for the countdown.
+const solved = ref<ScenarioSessionInfo | null>(null)
+const DONE_SECONDS = 5
+const countdown = ref(0)
+let tick: ReturnType<typeof setInterval> | null = null
+const doneRef = ref<HTMLElement | null>(null)
+
+function celebrate(run: ScenarioSessionInfo) {
+  completing.value = true
+  solved.value = run
+  countdown.value = DONE_SECONDS
+  tick = setInterval(() => { if (--countdown.value <= 0) showResult() }, 1000)
+}
+
+function showResult() {
+  if (tick) clearInterval(tick)
+  tick = null
+  if (solved.value) emit('completed', solved.value)
+}
+
+// On a phone the panel is below the console: bring the news into view.
+watch(completing, async (done) => {
+  if (!done) return
+  await nextTick()
+  doneRef.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+})
+
 function finish(report: () => void) {
   over = true
   if (poll) clearTimeout(poll)
@@ -177,6 +221,7 @@ onMounted(readInfo)
 
 onBeforeUnmount(() => {
   over = true
+  if (tick) clearInterval(tick)
   if (poll) clearTimeout(poll)
   agent?.stop()
   // Whatever ended the player (result, early end, a page left), its machine
@@ -256,6 +301,128 @@ onBeforeUnmount(() => {
 .ocf-defi-billboard {
   padding: 22px 22px 20px;
   flex-shrink: 0;
+}
+
+/* The solved panel: a check that pops, confetti that falls, the countdown. */
+.ocf-defi-done {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 320px;
+  padding: 32px 24px;
+  border-radius: var(--border-radius-xl);
+  background: var(--color-billboard-bg);
+  color: var(--color-billboard-text);
+  text-align: center;
+}
+
+.ocf-defi-done-mark {
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-full);
+  background: var(--gradient-brand);
+  color: var(--color-on-brand);
+  animation: ocf-defi-done-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both, ocf-defi-done-ring 1.6s ease-out 0.4s 2;
+}
+
+.ocf-defi-done-title {
+  font-size: var(--font-size-2xl);
+  line-height: 1.15;
+  font-weight: 800;
+  animation: ocf-defi-done-rise 0.5s ease-out 0.25s both;
+}
+
+.ocf-defi-done-text {
+  font-size: var(--font-size-md);
+  color: var(--color-billboard-muted);
+  animation: ocf-defi-done-rise 0.5s ease-out 0.4s both;
+}
+
+.ocf-defi-done-go {
+  padding: 12px 24px;
+  border: 0;
+  border-radius: var(--border-radius-pill);
+  background: var(--gradient-brand);
+  color: var(--color-on-brand);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ocf-defi-done-go:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ocf-defi-done-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ocf-defi-done-confetti i {
+  position: absolute;
+  top: -16px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--color-billboard-accent);
+  animation: ocf-defi-done-fall 2.4s ease-in both;
+}
+
+.ocf-defi-done-confetti i:nth-child(3n + 1) { background: var(--color-primary); }
+.ocf-defi-done-confetti i:nth-child(3n + 2) { background: var(--color-success-dot); }
+.ocf-defi-done-confetti i:nth-child(1) { left: 6%; animation-delay: 0.1s; }
+.ocf-defi-done-confetti i:nth-child(2) { left: 13%; animation-delay: 0.5s; }
+.ocf-defi-done-confetti i:nth-child(3) { left: 20%; animation-delay: 0.2s; }
+.ocf-defi-done-confetti i:nth-child(4) { left: 27%; animation-delay: 0.7s; }
+.ocf-defi-done-confetti i:nth-child(5) { left: 34%; animation-delay: 0s; }
+.ocf-defi-done-confetti i:nth-child(6) { left: 41%; animation-delay: 0.4s; }
+.ocf-defi-done-confetti i:nth-child(7) { left: 48%; animation-delay: 0.15s; }
+.ocf-defi-done-confetti i:nth-child(8) { left: 55%; animation-delay: 0.6s; }
+.ocf-defi-done-confetti i:nth-child(9) { left: 62%; animation-delay: 0.3s; }
+.ocf-defi-done-confetti i:nth-child(10) { left: 69%; animation-delay: 0.05s; }
+.ocf-defi-done-confetti i:nth-child(11) { left: 76%; animation-delay: 0.55s; }
+.ocf-defi-done-confetti i:nth-child(12) { left: 83%; animation-delay: 0.25s; }
+.ocf-defi-done-confetti i:nth-child(13) { left: 90%; animation-delay: 0.45s; }
+.ocf-defi-done-confetti i:nth-child(14) { left: 96%; animation-delay: 0.35s; }
+
+@keyframes ocf-defi-done-pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+@keyframes ocf-defi-done-ring {
+  from { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.6); }
+  to { box-shadow: 0 0 0 28px rgba(250, 204, 21, 0); }
+}
+
+@keyframes ocf-defi-done-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ocf-defi-done-fall {
+  from { transform: translateY(0) rotate(0); opacity: 1; }
+  to { transform: translateY(420px) rotate(540deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocf-defi-done *,
+  .ocf-defi-done-confetti i {
+    animation: none;
+  }
+
+  .ocf-defi-done-confetti {
+    display: none;
+  }
 }
 
 /* A phone has no room for both side by side, and below 480 px the panel's
