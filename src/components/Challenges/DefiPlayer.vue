@@ -196,7 +196,7 @@ function onAgentEnd(why: AgentEnd) {
 
 // The run as completed, once read: the result waits for the countdown.
 const solved = ref<ScenarioSessionInfo | null>(null)
-const DONE_SECONDS = 15
+const DONE_SECONDS = 10
 const countdown = ref(0)
 const tick = ref<ReturnType<typeof setInterval> | null>(null)
 const doneRef = ref<HTMLElement | null>(null)
@@ -204,9 +204,14 @@ const doneRef = ref<HTMLElement | null>(null)
 function celebrate(run: ScenarioSessionInfo) {
   completing.value = true
   solved.value = run
-  if (run.completed_at) emit('solved', run.completed_at)
+  if (run.ready_at && run.duration_seconds !== undefined) emit('solved', solvedAt(run.ready_at, run.duration_seconds))
   countdown.value = DONE_SECONDS
   tick.value = setInterval(() => { if (--countdown.value <= 0) showResult() }, 1000)
+}
+
+// The time the result shows: ocf-core's duration, counted from the console's opening.
+function solvedAt(readyAt: string, durationSeconds: number): string {
+  return new Date(Date.parse(readyAt) + durationSeconds * 1000).toISOString()
 }
 
 function stopCountdown() {
