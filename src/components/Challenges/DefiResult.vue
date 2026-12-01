@@ -481,7 +481,8 @@ function share() {
   color: var(--color-text-muted);
 }
 
-/* A phone wraps the stats: one per line, without the bullets between them. */
+/* A phone: the stats one per line, without the bullets a wrap leaves, and
+   the share card's line at the card's size. */
 @media (max-width: 600px) {
   .ocf-defi-result-stats {
     flex-direction: column;
@@ -490,6 +491,15 @@ function share() {
 
   .ocf-defi-result-stats > [aria-hidden] {
     display: none;
+  }
+
+  /* The card keeps a link image's proportions: its line shrinks with it. */
+  .ocf-defi-result-card {
+    padding: 18px 20px;
+  }
+
+  .ocf-defi-result-card-line {
+    font-size: clamp(20px, 6.5vw, 38px);
   }
 }
 
