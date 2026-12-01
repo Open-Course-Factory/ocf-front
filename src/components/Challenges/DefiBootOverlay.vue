@@ -54,6 +54,8 @@ const phases = computed(() => {
   align-items: center;
   justify-content: center;
   gap: 22px;
+  padding: 20px;
+  text-align: center;
   border-radius: var(--border-radius-md);
   background: rgba(15, 23, 42, 0.92);
   color: #ffffff;
@@ -68,7 +70,7 @@ const phases = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-width: 340px;
+  min-width: min(340px, 100%);
   margin: 0;
   padding: 0;
   list-style: none;
