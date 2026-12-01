@@ -200,6 +200,8 @@ export interface ScenarioSessionInfo {
   current_step: number
   status: string // 'active' | 'provisioning' | 'completed' | 'abandoned' | 'setup_failed'
   started_at: string
+  /** When the learner's console first opened (server clock): the run's time counts from here. */
+  ready_at?: string
   /** The class (group) that assigned the run, and its parent group, when an assignment brought it. */
   group_name?: string
   parent_group_name?: string
@@ -210,6 +212,12 @@ export interface ScenarioSessionInfo {
   /** The machine's hostname, as its prompt shows it. */
   hostname?: string
   completed_at?: string
+  /** Once completed: completed_at − ready_at. */
+  duration_seconds?: number
+  /** Once completed: false when a step was done faster than its challenge allows. */
+  plausible?: boolean
+  /** Once completed: the hints revealed over the run. */
+  hints_used?: number
   terminal_session_id?: string
   grade?: number
   provisioning_phase?: string

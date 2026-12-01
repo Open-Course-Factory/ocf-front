@@ -3,6 +3,7 @@ import { tokenService } from '../../auth/tokenService';
 import { useCurrentUserStore } from '../../../stores/currentUser';
 import { useImpersonationStore } from '../../../stores/impersonation';
 import router from '../../../router';
+import { guestRunExpired, guestTokenFor } from '../../auth/guestRun';
 
 export const setupAxiosInterceptors = () => {
 
@@ -11,6 +12,14 @@ export const setupAxiosInterceptors = () => {
     (config: InternalAxiosRequestConfig) => {
       // Ne pas ajouter de token aux requêtes d'authentification
       if (config.url?.includes('/auth/login')) {
+        return config;
+      }
+
+      // A public challenge's run belongs to its guest, whoever is signed in:
+      // its routes take the guest token, and only its routes (guestRun.ts).
+      const guestToken = guestTokenFor(config.url);
+      if (guestToken) {
+        config.headers.Authorization = `Bearer ${guestToken}`;
         return config;
       }
 
@@ -65,6 +74,12 @@ export const setupAxiosInterceptors = () => {
         } catch (_e) {
           // ignore — best-effort cleanup
         }
+        return Promise.reject(error);
+      }
+
+      // A refused guest token ends the challenge's run, not anyone's login.
+      if (error.response?.status === 401 && guestTokenFor(error.config?.url)) {
+        guestRunExpired.value = true;
         return Promise.reject(error);
       }
 

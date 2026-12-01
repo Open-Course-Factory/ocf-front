@@ -1,0 +1,732 @@
+<!--
+/*
+ * Open Course Factory - Front
+ * Copyright (C) 2023-2026 Labinux
+ *
+ * One public challenge (/defi/N), for a visitor without an account: what it
+ * is, the start, the lab running in this browser, and the result.
+ */
+-->
+
+<template>
+  <PublicChallengeShell :nav="state === 'result' ? 'none' : 'short'">
+    <!-- A running challenge: its number and title, its clock and the way out. -->
+    <template v-if="state === 'playing' && challenge" #heading>
+      <BrandPill>{{ t('defi.kicker', { number: challenge.number }) }}</BrandPill>
+      <span class="ocf-defi-title">{{ title }}</span>
+    </template>
+    <template v-if="state === 'playing'" #tools>
+      <!-- Waits at 00:00, dimmed, until the terminal opens. -->
+      <ScenarioElapsedTimer :started-at="readyAt" variant="pill" />
+    </template>
+    <template v-if="state === 'playing'" #exit>
+      <router-link to="/defis" class="ocf-defi-quit" data-testid="defi-quit">{{ t('defi.quit') }}</router-link>
+    </template>
+    <template v-if="state === 'playing'" #notice>
+      <Check :size="16" aria-hidden="true" />
+      <strong>{{ t('defi.noAccountTitle') }}</strong>
+      <span>{{ t('defi.noAccountMore') }}</span>
+    </template>
+
+    <p v-if="state === 'loading'" class="ocf-defi-center"><Loader2 :size="16" class="ocf-spin" aria-hidden="true" /></p>
+
+    <!-- A challenge that does not exist, or is not out yet. -->
+    <div v-else-if="state === 'missing'" class="ocf-defi-page">
+      <router-link to="/defis" class="ocf-defi-back"><ArrowLeft :size="16" aria-hidden="true" />{{ t('defi.allChallenges') }}</router-link>
+      <section class="ocf-defi-missing" data-testid="defi-missing">
+        <span class="ocf-defi-missing-tile"><CalendarDays :size="16" aria-hidden="true" /></span>
+        <h1 class="ocf-defi-missing-title">{{ t('defi.missing') }}</h1>
+        <p class="ocf-defi-missing-text">{{ t('defi.missingText') }}</p>
+        <router-link to="/defis" class="ocf-defi-go">{{ t('defi.seeChallenges') }}</router-link>
+      </section>
+    </div>
+
+    <!-- Phones, tablets, Safari, a computer too small: the lab cannot run here.
+         The challenge, so the visitor knows what they will come back to, and
+         two ways to come back to it. -->
+    <div v-else-if="state === 'refused' && challenge" class="ocf-defi-refused" data-testid="defi-refused">
+      <section class="ocf-defi-refused-billboard">
+        <span class="ocf-defi-refused-disc" aria-hidden="true"></span>
+        <span class="ocf-defi-refused-kicker">{{ t('defi.kicker', { number: challenge.number }) }}</span>
+        <h1 class="ocf-defi-refused-title">{{ headline }}<br><span class="ocf-defi-refused-accent">{{ t('defi.minutes', { minutes: challenge.estimated_minutes }) }}</span></h1>
+        <p class="ocf-defi-refused-hook">{{ hook }}</p>
+      </section>
+      <section class="ocf-defi-refused-why">
+        <span class="ocf-defi-refused-tile"><component :is="refusal === 'memory' ? MemoryStick : refusal === 'browser' ? Globe : Monitor" :size="22" aria-hidden="true" /></span>
+        <span class="ocf-defi-refused-why-title">{{ t(`defi.refused.${refusal}.title`) }}</span>
+        <span class="ocf-defi-refused-why-text">{{ t(`defi.refused.${refusal}.text`) }}</span>
+        <div class="ocf-defi-refused-actions">
+          <button type="button" class="ocf-defi-refused-copy" @click="copyLink"><component :is="copied ? Check : Link" :size="16" aria-hidden="true" />{{ copied ? t('defi.copied') : t('defi.copyLink') }}</button>
+          <a class="ocf-defi-refused-mail" :href="mailtoUrl"><Mail :size="16" aria-hidden="true" />{{ t('defi.mailMe') }}</a>
+        </div>
+        <code class="ocf-defi-refused-url">{{ shareUrl.replace(/^https?:\/\//, '') }}</code>
+      </section>
+      <router-link to="/defis" class="ocf-defi-refused-others">{{ t('defi.others') }}</router-link>
+    </div>
+
+    <DefiPlayer
+      v-else-if="state === 'playing' && run"
+      :key="run.run"
+      :run="run"
+      :title="title"
+      :hook="hook"
+      :minutes="challenge!.estimated_minutes"
+      @ready="readyAt = $event"
+      @completed="onCompleted"
+      @ended="onEnded"
+      @refused="refuse"
+    />
+
+    <DefiResult v-else-if="state === 'result' && challenge && result" :number="challenge.number" :title="title" :step-count="challenge.step_count" :info="result" :run-token="resultRunToken" :next-publish-at="nextPublishAt" />
+
+    <!-- The intro, and what is left when a run ends early: the same page, so a relaunch starts from here. -->
+    <div v-else-if="challenge" class="ocf-defi-page" data-testid="defi-intro">
+      <router-link to="/defis" class="ocf-defi-back"><ArrowLeft :size="16" aria-hidden="true" />{{ t('defi.allChallenges') }}</router-link>
+      <ChallengeBillboard :challenge="challenge" :availability="availability" heading-tag="h1">
+        <template #meta>
+          <span class="ocf-defi-meta">{{ t('defi.meta', { steps: challenge.step_count, minutes: challenge.estimated_minutes }) }}</span>
+        </template>
+        <template #status>
+          <!-- Reserved: why the last run ended, or why a start was refused.
+               It holds its height, so the button never moves. -->
+          <div class="ocf-defi-status" role="status" data-testid="defi-start-status">
+            <span v-if="ended || startStatus" class="ocf-defi-status-note" :data-testid="ended && !startStatus ? 'defi-ended' : undefined">
+              <Info :size="16" aria-hidden="true" />{{ startStatus || t(`defi.ended.${ended}`) }}
+            </span>
+          </div>
+        </template>
+        <template #actions>
+          <button type="button" class="ocf-defi-go ocf-defi-go--lg" :disabled="blocked || starting" data-testid="defi-start" @click="startRun">
+            <component :is="starting ? Loader2 : Play" :size="16" :class="{ 'ocf-spin': starting }" aria-hidden="true" />{{ goLabel }}
+          </button>
+        </template>
+        <template #below>
+          <span class="ocf-defi-meta">{{ t('defi.noAccount') }}</span>
+        </template>
+      </ChallengeBillboard>
+      <!-- What the visitor needs to know before starting: three facts, no more. -->
+      <ul class="ocf-defi-facts">
+        <li v-for="fact in FACTS" :key="fact.key" class="ocf-defi-fact">
+          <span class="ocf-defi-fact-tile"><component :is="fact.icon" :size="20" aria-hidden="true" /></span>
+          <span class="ocf-defi-fact-text">
+            <span class="ocf-defi-fact-title">{{ t(`defi.facts.${fact.key}.title`) }}</span>
+            <span class="ocf-defi-fact-body">{{ t(`defi.facts.${fact.key}.text`) }}</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  </PublicChallengeShell>
+</template>
+
+<script setup lang="ts">
+import { ArrowLeft, CalendarDays, Check, CircleCheck, Globe, Info, Link, Loader2, Mail, MemoryStick, Monitor, Play, Terminal, Timer } from 'lucide-vue-next'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
+import { useTranslations } from '../../composables/useTranslations'
+import {
+  publicChallengeService, challengeText, challengeShareUrl,
+  type PublicChallenge, type ChallengeAvailability
+} from '../../services/domain/challenges/publicChallengeService'
+import { scenarioSessionService, type ScenarioSessionInfo } from '../../services/domain/scenario'
+import { saveGuestRun, clearGuestRun, loadGuestRun, guestRunExpired, type GuestRun } from '../../services/auth/guestRun'
+import { localMachineUnavailable, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
+import PublicChallengeShell from '../Challenges/PublicChallengeShell.vue'
+import DefiPlayer from '../Challenges/DefiPlayer.vue'
+import DefiResult from '../Challenges/DefiResult.vue'
+import BrandPill from '../UI/BrandPill.vue'
+import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
+import ScenarioElapsedTimer from '../Terminal/ScenarioElapsedTimer.vue'
+
+type State = 'loading' | 'missing' | 'refused' | 'intro' | 'playing' | 'result'
+type Ended = 'expired' | 'setup_failed' | 'other_tab' | 'lost' | 'machine'
+
+const { t, locale } = useTranslations({
+  en: {
+    defi: {
+      missing: 'This challenge doesn\'t exist, or isn\'t out yet.',
+      missingText: 'A new challenge comes out every Monday. Meanwhile, every previous challenge stays open.',
+      seeChallenges: 'See the challenges',
+      allChallenges: 'All challenges',
+      meta: '{steps} steps · about {minutes} min',
+      kicker: 'Challenge #{number}',
+      minutes: '{minutes} minutes.',
+      quit: 'Quit',
+      noAccountTitle: 'No account needed.',
+      noAccountMore: 'You can save your time at the end, if you want.',
+      start: 'Take the challenge',
+      restart: 'Start again',
+      fullIn: 'Full, retry in {seconds} s',
+      fullNow: 'Full right now',
+      closedGo: 'Come back a little later',
+      noAccount: 'No account needed. The lab runs in your browser, on a computer.',
+      closed: 'The challenges are closed for now.',
+      tooMany: 'You started many challenges in a short time. Try again in a few minutes.',
+      notInBrowser: 'This challenge cannot run in a browser.',
+      startFailed: 'The challenge could not start. Try again.',
+      ended: {
+        expired: 'Time is up for this challenge. You can start it again.',
+        setup_failed: 'The machine could not be prepared. You can start it again.',
+        other_tab: 'This challenge is open in another tab.',
+        lost: 'The page was reloaded, so the machine stopped. You can start it again.',
+        machine: 'The machine in your browser stopped. You can start it again.'
+      },
+      facts: {
+        machine: { title: 'A real Debian machine', text: 'It starts in your browser. Nothing to install.' },
+        check: { title: 'A check at every step', text: 'The Verify button tells you right away whether the fault is fixed.' },
+        clock: { title: 'A time measured by our servers', text: 'The clock starts when your terminal opens, not before.' }
+      },
+      refused: {
+        device: { title: 'This challenge is played on a computer', text: 'The Linux machine starts in your browser, and a phone has no room for it. Open this link on a computer, with Chrome or Firefox.' },
+        browser: { title: 'This browser can\'t start the machine', text: 'This browser can\'t run the Linux machine yet. Open this link with Chrome or Firefox.' },
+        memory: { title: 'This challenge needs more memory', text: 'The Linux machine needs more memory than this device has. Open this link on another computer.' }
+      },
+      others: 'See the other challenges',
+      copyLink: 'Copy the link',
+      copied: 'Link copied',
+      mailMe: 'Email me the link',
+      mailSubject: 'A Labinux challenge to try on a computer'
+    }
+  },
+  fr: {
+    defi: {
+      missing: 'Ce défi n\'existe pas, ou il n\'est pas encore sorti.',
+      missingText: 'Un nouveau défi sort chaque lundi. En attendant, tous les défis précédents restent ouverts.',
+      seeChallenges: 'Voir les défis',
+      allChallenges: 'Tous les défis',
+      meta: '{steps} étapes · environ {minutes} min',
+      kicker: 'Défi #{number}',
+      minutes: '{minutes} minutes.',
+      quit: 'Quitter',
+      noAccountTitle: 'Pas besoin de compte.',
+      noAccountMore: 'Vous pourrez sauvegarder votre temps à la fin, si vous le voulez.',
+      start: 'Relever le défi',
+      restart: 'Relancer le défi',
+      fullIn: 'Complet, réessayez dans {seconds} s',
+      fullNow: 'Complet pour le moment',
+      closedGo: 'Revenez un peu plus tard',
+      noAccount: 'Pas besoin de compte. Le lab tourne dans votre navigateur, sur ordinateur.',
+      closed: 'Les défis sont fermés pour le moment.',
+      tooMany: 'Vous avez lancé beaucoup de défis en peu de temps. Réessayez dans quelques minutes.',
+      notInBrowser: 'Ce défi ne peut pas tourner dans un navigateur.',
+      startFailed: 'Le défi n\'a pas pu démarrer. Réessayez.',
+      ended: {
+        expired: 'Le temps de ce défi est écoulé. Vous pouvez le relancer.',
+        setup_failed: 'La machine n\'a pas pu être préparée. Vous pouvez relancer le défi.',
+        other_tab: 'Ce défi est ouvert dans un autre onglet.',
+        lost: 'La page a été rechargée, alors la machine s\'est arrêtée. Vous pouvez relancer le défi.',
+        machine: 'La machine de votre navigateur s\'est arrêtée. Vous pouvez relancer le défi.'
+      },
+      facts: {
+        machine: { title: 'Une vraie machine Debian', text: 'Elle démarre dans votre navigateur. Rien à installer.' },
+        check: { title: 'Une vérification à chaque étape', text: 'Le bouton Vérifier vous dit tout de suite si la panne est réparée.' },
+        clock: { title: 'Un temps mesuré par nos serveurs', text: 'Le chrono part quand votre terminal s\'ouvre, pas avant.' }
+      },
+      refused: {
+        device: { title: 'Ce défi se joue sur ordinateur', text: 'La machine Linux démarre dans votre navigateur, et un téléphone n\'a pas la place pour elle. Ouvrez ce lien sur un ordinateur, avec Chrome ou Firefox.' },
+        browser: { title: 'Ce navigateur ne peut pas lancer la machine', text: 'Ce navigateur ne fait pas encore tourner la machine Linux. Ouvrez ce lien avec Chrome ou Firefox.' },
+        memory: { title: 'Il manque de la mémoire pour ce défi', text: 'La machine Linux a besoin de plus de mémoire que cet appareil n\'en offre. Ouvrez ce lien sur un autre ordinateur.' }
+      },
+      others: 'Voir les autres défis',
+      copyLink: 'Copier le lien',
+      copied: 'Lien copié',
+      mailMe: 'M\'envoyer le lien par e-mail',
+      mailSubject: 'Un défi Labinux à faire sur ordinateur'
+    }
+  }
+})
+
+// The three facts under the intro's billboard.
+const FACTS = [
+  { key: 'machine', icon: Terminal },
+  { key: 'check', icon: CircleCheck },
+  { key: 'clock', icon: Timer }
+]
+
+const route = useRoute()
+const number = Number(route.params.number)
+
+const state = ref<State>('loading')
+const challenge = ref<PublicChallenge | null>(null)
+const availability = ref<ChallengeAvailability | null>(null)
+const run = ref<GuestRun | null>(null)
+const result = ref<ScenarioSessionInfo | null>(null)
+const ended = ref<Ended | null>(null)
+const refusal = ref<LocalMachineUnavailable | null>(null)
+const starting = ref(false)
+const startStatus = ref('')
+const retryIn = ref(0)
+const copied = ref(false)
+const readyAt = ref<string | null>(null)
+
+const title = computed(() => challenge.value ? challengeText(challenge.value, 'title', locale.value) : '')
+const hook = computed(() => challenge.value ? challengeText(challenge.value, 'hook', locale.value) : '')
+// A headline is a sentence: the title, closed by a full stop.
+const headline = computed(() => /[.!?…]$/.test(title.value) ? title.value : `${title.value}.`)
+const shareUrl = challengeShareUrl(number)
+
+// No start while every machine is taken (until the wait the server gave runs
+// out) or while the challenges are closed.
+const blocked = computed(() => retryIn.value > 0 || availability.value?.state === 'closed')
+const goLabel = computed(() => {
+  if (retryIn.value > 0) return t('defi.fullIn', { seconds: retryIn.value })
+  if (availability.value?.state === 'closed') return t('defi.closedGo')
+  return ended.value ? t('defi.restart') : t('defi.start')
+})
+const mailtoUrl = computed(() => `mailto:?subject=${encodeURIComponent(t('defi.mailSubject'))}&body=${encodeURIComponent(shareUrl)}`)
+
+function refuse(why: LocalMachineUnavailable) {
+  endRun()
+  refusal.value = why
+  state.value = 'refused'
+}
+
+async function startRun() {
+  starting.value = true
+  await endRun()
+  startStatus.value = ''
+  try {
+    const started = await publicChallengeService.start(number)
+    run.value = { number, run: started.session_id, token: started.token, expiresAt: started.expires_at }
+    readyAt.value = null
+    saveGuestRun(run.value)
+    ended.value = null
+    state.value = 'playing'
+  } catch (err: any) {
+    startStatus.value = startRefusal(err)
+  } finally {
+    starting.value = false
+  }
+}
+
+function startRefusal(err: any): string {
+  const status = err.response?.status
+  if (status === 404) state.value = 'missing'
+  if (status === 409) return t('defi.notInBrowser')
+  if (status === 429) return t('defi.tooMany')
+  // Full: the button itself counts down ("Complet, réessayez dans 42 s").
+  if (status === 503 && err.response?.data?.state === 'full') {
+    countDown(Number(err.response.data.retry_after) || 60)
+    return ''
+  }
+  if (status === 503) return t('defi.closed')
+  return t('defi.startFailed')
+}
+
+let retryTimer: ReturnType<typeof setInterval> | null = null
+function countDown(seconds: number) {
+  retryIn.value = seconds
+  if (retryTimer) clearInterval(retryTimer)
+  retryTimer = setInterval(() => {
+    retryIn.value--
+    if (retryIn.value <= 0 && retryTimer) clearInterval(retryTimer)
+  }, 1000)
+}
+
+// The finished run's guest token, kept in memory for the result's form: it
+// lets ocf-core keep this run's time once the address is confirmed.
+const resultRunToken = ref<string | undefined>()
+const nextPublishAt = ref<string | null>(null)
+
+function onCompleted(info: ScenarioSessionInfo) {
+  resultRunToken.value = run.value?.token
+  publicChallengeService.list().then(list => { nextPublishAt.value = list.next_publish_at }).catch(() => {})
+  result.value = info
+  state.value = 'result'
+  clearGuestRun()
+  run.value = null
+}
+
+function onEnded(why: string) {
+  endRun()
+  ended.value = (['expired', 'setup_failed', 'other_tab', 'lost'].includes(why) ? why : 'machine') as Ended
+  state.value = 'intro'
+}
+
+// A run left unfinished gives its machine back at once rather than at its TTL.
+// Its token is forgotten once the abandon is sent: the interceptor reads it then.
+async function endRun() {
+  const left = run.value
+  run.value = null
+  if (!left) return
+  await scenarioSessionService.abandonSession(left.run).catch(() => {})
+  if (loadGuestRun()?.run === left.run) clearGuestRun()
+}
+
+watch(guestRunExpired, (expired) => { if (expired && state.value === 'playing') onEnded('expired') })
+
+async function copyLink() {
+  try {
+    await navigator.clipboard.writeText(shareUrl)
+    copied.value = true
+  } catch {
+    // No clipboard: the email link stays.
+  }
+}
+
+onMounted(async () => {
+  try {
+    challenge.value = await publicChallengeService.get(number)
+  } catch {
+    state.value = 'missing'
+    return
+  }
+  const unavailable = localMachineUnavailable()
+  if (unavailable) return refuse(unavailable)
+  state.value = 'intro'
+  availability.value = await publicChallengeService.availability().catch(() => null)
+  if (availability.value?.state === 'full') countDown(availability.value.retry_after || 60)
+})
+
+onBeforeUnmount(() => {
+  if (retryTimer) clearInterval(retryTimer)
+  if (state.value === 'playing') endRun()
+})
+</script>
+
+<style scoped>
+.ocf-defi-center {
+  text-align: center;
+  padding: var(--spacing-2xl);
+  color: var(--color-text-muted);
+}
+
+/* The intro and missing boards' column: 1320 px, 20 px between blocks. */
+.ocf-defi-page {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ocf-defi-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.ocf-defi-meta {
+  font-size: var(--font-size-control);
+  color: #94a3b8;
+}
+
+/* Reserved: holds its height whether it says anything or not. */
+.ocf-defi-status {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+}
+
+.ocf-defi-status-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: var(--border-width-thin) solid rgba(250, 204, 21, 0.35);
+  border-radius: var(--border-radius-lg);
+  background: rgba(250, 204, 21, 0.12);
+  color: #fde68a;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The gradient call to action, as a button or a link. */
+.ocf-defi-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 26px;
+  border: 0;
+  border-radius: var(--border-radius-pill);
+  background: var(--gradient-brand);
+  color: var(--color-on-brand);
+  font: inherit;
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ocf-defi-go:hover { text-decoration: none; color: var(--color-on-brand); }
+
+.ocf-defi-go--lg {
+  min-width: 260px;
+  padding: 15px 28px;
+  font-size: 18px;
+}
+
+.ocf-defi-go:disabled {
+  background: rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.ocf-defi-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ocf-defi-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.ocf-defi-fact-tile,
+.ocf-defi-missing-tile,
+.ocf-defi-refused-tile {
+  flex: 0 0 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-lg);
+  background: var(--color-primary-bg);
+  color: var(--color-link);
+}
+
+.ocf-defi-fact-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ocf-defi-fact-title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.ocf-defi-fact-body {
+  font-size: var(--font-size-control);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+/* Missing. */
+.ocf-defi-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 48px 40px;
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-xl);
+  box-shadow: var(--shadow-xs);
+}
+
+.ocf-defi-missing-tile {
+  flex-basis: 48px;
+  width: 48px;
+  height: 48px;
+}
+
+.ocf-defi-missing-title {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.ocf-defi-missing-text {
+  max-width: 620px;
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+/* Refused: the phone board's column, centred on a larger screen. */
+.ocf-defi-refused {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 18px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ocf-defi-refused-billboard {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 20px;
+  border-radius: 18px;
+  background: var(--color-billboard-bg);
+  color: var(--color-billboard-text);
+}
+
+.ocf-defi-refused-billboard > * { position: relative; }
+
+.ocf-defi-refused-billboard > .ocf-defi-refused-disc {
+  position: absolute;
+  right: -70px;
+  top: -80px;
+  width: 200px;
+  height: 200px;
+  border-radius: var(--border-radius-full);
+  background: var(--gradient-brand);
+  opacity: 0.35;
+}
+
+.ocf-defi-refused-kicker {
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: var(--border-radius-pill);
+  background: var(--gradient-brand);
+  color: var(--color-on-brand);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ocf-defi-refused-title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-billboard-text);
+}
+
+.ocf-defi-refused-accent { color: var(--color-billboard-accent); }
+
+.ocf-defi-refused-hook {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  color: var(--color-billboard-muted);
+}
+
+.ocf-defi-refused-why {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 18px;
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-xl);
+  box-shadow: var(--shadow-xs);
+}
+
+.ocf-defi-refused-tile {
+  flex-basis: 44px;
+  width: 44px;
+  height: 44px;
+}
+
+.ocf-defi-refused-why-title {
+  font-size: var(--font-size-xl);
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.ocf-defi-refused-why-text {
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.ocf-defi-refused-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.ocf-defi-refused-copy,
+.ocf-defi-refused-mail {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  border-radius: var(--border-radius-pill);
+  font: inherit;
+  font-size: var(--font-size-md);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ocf-defi-refused-copy {
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: var(--font-weight-bold);
+}
+
+.ocf-defi-refused-mail {
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.ocf-defi-refused-url {
+  font-family: var(--font-family-monospace);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.ocf-defi-refused-others {
+  align-self: center;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+/* The header of a running challenge. */
+.ocf-defi-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.ocf-defi-quit {
+  padding: 12px 6px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.ocf-defi-quit:hover {
+  color: var(--color-text-primary);
+}
+/* A lucide icon here takes its size from the box's font-size. */
+.ocf-defi-missing-tile svg,
+.ocf-defi-center svg {
+  width: 1em;
+  height: 1em;
+}
+
+</style>

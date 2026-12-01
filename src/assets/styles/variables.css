@@ -150,6 +150,9 @@
   --font-size-2xl: 1.625rem;    /* 26px: section headings */
   --font-size-3xl: 1.875rem;    /* 30px: the billboard in a panel */
   --font-size-4xl: 2.5rem;      /* 40px */
+  --font-size-display-sm: 3.25rem; /* 52px */
+  --font-size-display-md: 3.5rem;  /* 56px */
+  --font-size-display-lg: 4rem;    /* 64px */
 
   /* A .badge's natural height: 12px text at line-height 1 + 4px padding top and
      bottom. Also reserves a badge row before its badges arrive. */
@@ -542,17 +545,32 @@
   --shadow-quiz-step-node: 0 4px 16px rgba(106, 27, 154, 0.3);
 }
 
-/* === BRAND ===
-   Documented in .claude/docs/DESIGN_SYSTEM.md. */
+/* === BRAND SHOWCASE ===
+   The Labinux gradient and the dark "billboard" that carries a headline on
+   public pages (challenges) and wherever a block must stand out from the app's
+   neutral surfaces. Documented in .claude/docs/DESIGN_SYSTEM.md. */
 :root {
+  --gradient-brand: linear-gradient(184.78deg, #fa709a 7.64%, #fee140 120.07%);
+  /* Text set on --gradient-brand: the gradient is light in both themes. */
+  --color-on-brand: #0f172a;
+  --color-billboard-bg: #0f172a;
+  --color-billboard-text: #ffffff;
+  --color-billboard-muted: #cbd5e1;
+  --color-billboard-accent: #fee140;
+  --shadow-billboard: 0 30px 80px rgba(15, 23, 42, 0.25);
   /* An instance's own logo in the rail: no chip in light mode, a light one in
      dark mode, since only the Labinux logo has a dark version. */
   --color-logo-chip: transparent;
+  /* The networks' own colours, for their share buttons. */
+  --color-brand-linkedin: #0a66c2;
+  --color-brand-x: #0f172a;
 }
 
 /* Dark mode adjustments for domain-specific colors */
 [data-theme="dark"] {
   --color-logo-chip: #f5f5f5;
+  /* Brand showcase: the billboard keeps its slate; only its shadow deepens. */
+  --shadow-billboard: 0 30px 80px rgba(0, 0, 0, 0.5);
 
   --course-node-course-bg: rgba(74, 144, 226, 0.2);
   --course-node-chapter-bg: rgba(123, 104, 238, 0.2);
