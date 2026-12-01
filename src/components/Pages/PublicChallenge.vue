@@ -176,7 +176,7 @@ const { t, locale } = useTranslations({
         clock: { title: 'A time measured by our servers', text: 'The clock starts when your terminal opens, not before.' }
       },
       refused: {
-        device: { title: 'This challenge is played on a computer', text: 'The Linux machine starts in your browser, and a phone has no room for it. Open this link on a computer, with Chrome or Firefox.' },
+        device: { title: 'This challenge is played on a computer', text: 'The Linux machine starts in your browser, and the browser on this phone or tablet cannot run it. Open this link on a computer, with Chrome or Firefox.' },
         browser: { title: 'This browser can\'t start the machine', text: 'This browser can\'t run the Linux machine yet. Open this link with Chrome or Firefox.' },
         memory: { title: 'This challenge needs more memory', text: 'The Linux machine needs more memory than this device has. Open this link on another computer.' }
       },
@@ -222,7 +222,7 @@ const { t, locale } = useTranslations({
         clock: { title: 'Un temps mesuré par nos serveurs', text: 'Le chrono part quand votre terminal s\'ouvre, pas avant.' }
       },
       refused: {
-        device: { title: 'Ce défi se joue sur ordinateur', text: 'La machine Linux démarre dans votre navigateur, et un téléphone n\'a pas la place pour elle. Ouvrez ce lien sur un ordinateur, avec Chrome ou Firefox.' },
+        device: { title: 'Ce défi se joue sur ordinateur', text: 'La machine Linux démarre dans votre navigateur, et le navigateur de ce téléphone ou de cette tablette ne peut pas la lancer. Ouvrez ce lien sur un ordinateur, avec Chrome ou Firefox.' },
         browser: { title: 'Ce navigateur ne peut pas lancer la machine', text: 'Ce navigateur ne fait pas encore tourner la machine Linux. Ouvrez ce lien avec Chrome ou Firefox.' },
         memory: { title: 'Il manque de la mémoire pour ce défi', text: 'La machine Linux a besoin de plus de mémoire que cet appareil n\'en offre. Ouvrez ce lien sur un autre ordinateur.' }
       },
