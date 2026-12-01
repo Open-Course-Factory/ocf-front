@@ -68,8 +68,9 @@
       <span class="ocf-defi-done-confetti" aria-hidden="true"><i v-for="n in 14" :key="n"></i></span>
       <span class="ocf-defi-done-mark" aria-hidden="true"><Check :size="44" :stroke-width="3" /></span>
       <span class="ocf-defi-done-title">{{ t('defiPlayer.doneTitle') }}</span>
-      <span class="ocf-defi-done-text">{{ countdown > 0 ? t('defiPlayer.doneIn', { seconds: countdown }) : t('defiPlayer.doneReading') }}</span>
+      <span class="ocf-defi-done-text">{{ doneText }}</span>
       <button type="button" class="ocf-defi-done-go" :disabled="!solved" data-testid="defi-done-go" @click="showResult">{{ t('defiPlayer.doneGo') }}</button>
+      <button v-if="tick" type="button" class="ocf-defi-done-stay" data-testid="defi-done-stay" @click="stayHere">{{ t('defiPlayer.doneStay') }}</button>
     </section>
   </div>
 </template>
@@ -93,6 +94,8 @@ const props = defineProps<{ run: GuestRun; title: string; hook: string; minutes:
 const emit = defineEmits<{
   // The run's time starts (its console opened): the page's clock counts from here.
   ready: [readyAt: string]
+  // Solved: the page's clock stops at that time, before the result shows.
+  solved: [completedAt: string]
   completed: [info: ScenarioSessionInfo]
   // Why the run cannot go on: its time is up, its setup failed, or the
   // machine stopped (AgentEnd says how).
@@ -109,7 +112,9 @@ const { t } = useTranslations({
       doneTitle: 'Well done, challenge solved!',
       doneIn: 'Your result in {seconds} s.',
       doneReading: 'Your time is being counted…',
-      doneGo: 'See my result'
+      doneStayed: 'Your terminal stays open. Your result is waiting for you.',
+      doneGo: 'See my result',
+      doneStay: 'Stay here'
     }
   },
   fr: {
@@ -120,7 +125,9 @@ const { t } = useTranslations({
       doneTitle: 'Bravo, défi réussi\u00a0!',
       doneIn: 'Votre résultat dans {seconds}\u00a0s.',
       doneReading: 'Calcul de votre temps…',
-      doneGo: 'Voir mon résultat'
+      doneStayed: 'Votre terminal reste ouvert. Votre résultat vous attend.',
+      doneGo: 'Voir mon résultat',
+      doneStay: 'Rester ici'
     }
   }
 })
@@ -174,7 +181,9 @@ async function bootMachine(run: ScenarioSessionInfo) {
   setConsoleUser(term, run.session_user)
   // A challenge shows the console, whatever apps its lab offers.
   await setMachineRun(term, { apps: null, memoryMiB: run.machine_memory_mib, cpus: run.machine_cpus, boot: run.machine_boot })
-  agent = startLocalAgent(props.run.run, term, props.run.token, onAgentEnd)
+  // A solved run's console stays live while the panel cheers: the machine is
+  // stopped when the player goes (onBeforeUnmount).
+  agent = startLocalAgent(props.run.run, term, props.run.token, onAgentEnd, undefined, { keepEndedMachine: true })
 }
 
 // ocf-core ending the agent may be the run completing or expiring: read it.
@@ -186,23 +195,39 @@ function onAgentEnd(why: AgentEnd) {
 
 // The run as completed, once read: the result waits for the countdown.
 const solved = ref<ScenarioSessionInfo | null>(null)
-const DONE_SECONDS = 5
+const DONE_SECONDS = 15
 const countdown = ref(0)
-let tick: ReturnType<typeof setInterval> | null = null
+const tick = ref<ReturnType<typeof setInterval> | null>(null)
 const doneRef = ref<HTMLElement | null>(null)
 
 function celebrate(run: ScenarioSessionInfo) {
   completing.value = true
   solved.value = run
+  if (run.completed_at) emit('solved', run.completed_at)
   countdown.value = DONE_SECONDS
-  tick = setInterval(() => { if (--countdown.value <= 0) showResult() }, 1000)
+  tick.value = setInterval(() => { if (--countdown.value <= 0) showResult() }, 1000)
+}
+
+function stopCountdown() {
+  if (tick.value) clearInterval(tick.value)
+  tick.value = null
+}
+
+// The visitor stays with their console: no countdown, the result one click away.
+function stayHere() {
+  stopCountdown()
+  countdown.value = 0
 }
 
 function showResult() {
-  if (tick) clearInterval(tick)
-  tick = null
+  stopCountdown()
   if (solved.value) emit('completed', solved.value)
 }
+
+const doneText = computed(() => {
+  if (!solved.value) return t('defiPlayer.doneReading')
+  return tick.value ? t('defiPlayer.doneIn', { seconds: countdown.value }) : t('defiPlayer.doneStayed')
+})
 
 // On a phone the panel is below the console: bring the news into view.
 watch(completing, async (done) => {
@@ -221,7 +246,7 @@ onMounted(readInfo)
 
 onBeforeUnmount(() => {
   over = true
-  if (tick) clearInterval(tick)
+  stopCountdown()
   if (poll) clearTimeout(poll)
   agent?.stop()
   // Whatever ended the player (result, early end, a page left), its machine
@@ -353,6 +378,17 @@ onBeforeUnmount(() => {
   color: var(--color-on-brand);
   font: inherit;
   font-weight: 800;
+  cursor: pointer;
+}
+
+.ocf-defi-done-stay {
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--color-billboard-muted);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
   cursor: pointer;
 }
 
