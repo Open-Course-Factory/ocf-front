@@ -485,14 +485,17 @@ const AGENT_ENDS: Record<number, AgentEnd> = {
  * the run is built while the learner waits. A machine that cannot boot, or
  * that dies, is not retried: onEnd says so at once, with the browser's
  * reason (plan rule 7), rather than leave a build to time out or a console
- * to go quiet.
+ * to go quiet. With keepEndedMachine, a run ocf-core ended (solved, or out
+ * of time) leaves its machine to the page, which stops it when it moves on:
+ * a solved challenge's console stays live while its page cheers.
  */
 export function startLocalAgent(
   runId: string,
   terminal: string,
   token: string | null | undefined,
   onEnd: (why: AgentEnd, detail?: string) => void,
-  opts: LocalMachineOptions = defaultOptions()
+  opts: LocalMachineOptions = defaultOptions(),
+  { keepEndedMachine = false } = {}
 ): { stop(): void } {
   let stopped = false
   let socket: WebSocket | null = null
@@ -507,7 +510,7 @@ export function startLocalAgent(
     stopped = true
     if (retry) clearTimeout(retry)
     socket?.close()
-    stopMachineOf(terminal)
+    if (why[0] !== 'ended' || !keepEndedMachine) stopMachineOf(terminal)
     onEnd(...why)
   }
 

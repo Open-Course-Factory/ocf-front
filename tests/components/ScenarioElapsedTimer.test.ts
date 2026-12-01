@@ -137,4 +137,15 @@ describe('ScenarioElapsedTimer', () => {
     expect(() => vi.advanceTimersByTime(5000)).not.toThrow()
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it('stops at the time the run was solved', () => {
+    const wrapper = mount(ScenarioElapsedTimer, {
+      props: { startedAt: isoSecondsAgo(300), stoppedAt: isoSecondsAgo(215) },
+      global: { plugins: [createTestI18n()] }
+    })
+    vi.setSystemTime(NOW + 5000)
+    vi.advanceTimersByTime(5000)
+    expect(wrapper.find('.elapsed-value').text()).toBe('01:25')
+    expect(vi.getTimerCount()).toBe(0)
+  })
 })

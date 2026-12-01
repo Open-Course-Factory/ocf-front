@@ -190,6 +190,21 @@ describe('the machine of a local run', () => {
     })
   }
 
+  // A solved challenge's console stays live while its page cheers: the page
+  // stops the machine when it moves on.
+  it('keeps the machine of an ended run when its page says it will stop it', async () => {
+    const onEnd = vi.fn()
+    setMachineRun('local-k', { apps: null })
+    startLocalAgent('run-k', 'local-k', 'tok', onEnd, opts, { keepEndedMachine: true })
+    await settle()
+    FakeWebSocket.instances[0].closeWith(AGENT_CLOSE.ended)
+    await vi.advanceTimersByTimeAsync(10_000)
+
+    expect(onEnd).toHaveBeenCalledWith('ended')
+    expect(kernels.at(-1)!.stop).not.toHaveBeenCalled()
+    expect(FakeWebSocket.instances).toHaveLength(1)
+  })
+
   // The image's default user has sudo without a password: a learner who is
   // not root could read every root-only file of the lab, or skip its
   // permission missions. Taken away before any console opens.
