@@ -22,10 +22,11 @@
     <template v-if="state === 'playing'" #exit>
       <router-link to="/defis" class="ocf-defi-quit" data-testid="defi-quit">{{ t('defi.quit') }}</router-link>
     </template>
-    <template v-if="state === 'playing'" #notice>
+    <template v-if="state === 'playing' && !noticeDismissed" #notice>
       <Check :size="16" aria-hidden="true" />
       <strong>{{ t('defi.noAccountTitle') }}</strong>
       <span>{{ t('defi.noAccountMore') }}</span>
+      <button type="button" class="ocf-defi-notice-close" :aria-label="t('defi.dismiss')" data-testid="defi-notice-close" @click="dismissNotice"><X :size="16" aria-hidden="true" /></button>
     </template>
 
     <p v-if="state === 'loading'" class="ocf-defi-center"><Loader2 :size="16" class="ocf-spin" aria-hidden="true" /></p>
@@ -57,7 +58,7 @@
         <span class="ocf-defi-refused-why-text">{{ t(`defi.refused.${refusal}.text`) }}</span>
         <div class="ocf-defi-refused-actions">
           <button type="button" class="ocf-defi-refused-copy" @click="copyLink"><component :is="copied ? Check : Link" :size="16" aria-hidden="true" />{{ copied ? t('defi.copied') : t('defi.copyLink') }}</button>
-          <a class="ocf-defi-refused-mail" :href="mailtoUrl"><Mail :size="16" aria-hidden="true" />{{ t('defi.mailMe') }}</a>
+          <a class="ocf-defi-refused-mail" :href="mailtoUrl"><Mail :size="16" aria-hidden="true" />{{ t('defi.mailFriends') }}</a>
         </div>
         <code class="ocf-defi-refused-url">{{ shareUrl.replace(/^https?:\/\//, '') }}</code>
       </section>
@@ -119,9 +120,9 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeft, CalendarDays, Check, CircleCheck, Globe, Info, Link, Loader2, Mail, MemoryStick, Monitor, Play, Terminal, Timer } from 'lucide-vue-next'
+import { ArrowLeft, CalendarDays, Check, CircleCheck, Globe, Info, Link, Loader2, Mail, MemoryStick, Monitor, Play, Terminal, Timer, X } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
 import {
   publicChallengeService, challengeText, challengeShareUrl,
@@ -183,8 +184,10 @@ const { t, locale } = useTranslations({
       others: 'See the other challenges',
       copyLink: 'Copy the link',
       copied: 'Link copied',
-      mailMe: 'Email me the link',
-      mailSubject: 'A Labinux challenge to try on a computer'
+      dismiss: 'Close',
+      mailFriends: 'Share with friends',
+      mailSubject: 'A Linux challenge to take on a computer',
+      mailBody: 'Hi,\n\nHere is a Labinux challenge: {title}\n{hook}\n\nA real Linux machine starts in the browser, with no account and nothing to install. It takes about {minutes} minutes, on a computer.\n\n{url}\n'
     }
   },
   fr: {
@@ -229,8 +232,10 @@ const { t, locale } = useTranslations({
       others: 'Voir les autres défis',
       copyLink: 'Copier le lien',
       copied: 'Lien copié',
-      mailMe: 'M\'envoyer le lien par e-mail',
-      mailSubject: 'Un défi Labinux à faire sur ordinateur'
+      dismiss: 'Fermer',
+      mailFriends: 'Partager avec des amis',
+      mailSubject: 'Un défi Linux à relever sur ordinateur',
+      mailBody: 'Bonjour,\n\nVoici un défi Labinux : {title}\n{hook}\n\nUne vraie machine Linux démarre dans le navigateur, sans compte et sans rien installer. Il faut environ {minutes} minutes, sur un ordinateur.\n\n{url}\n'
     }
   }
 })
@@ -243,6 +248,7 @@ const FACTS = [
 ]
 
 const route = useRoute()
+const router = useRouter()
 const number = Number(route.params.number)
 
 const state = ref<State>('loading')
@@ -272,7 +278,19 @@ const goLabel = computed(() => {
   if (availability.value?.state === 'closed') return t('defi.closedGo')
   return ended.value ? t('defi.restart') : t('defi.start')
 })
-const mailtoUrl = computed(() => `mailto:?subject=${encodeURIComponent(t('defi.mailSubject'))}&body=${encodeURIComponent(shareUrl)}`)
+// A link alone looks like spam: the mail says what the challenge is.
+const mailtoUrl = computed(() => {
+  const body = t('defi.mailBody', { title: headline.value, hook: hook.value, minutes: challenge.value?.estimated_minutes ?? '', url: shareUrl })
+  return `mailto:?subject=${encodeURIComponent(t('defi.mailSubject'))}&body=${encodeURIComponent(body)}`
+})
+
+// The "no account" band, until the visitor closes it once.
+const NOTICE_KEY = 'ocf-defi-notice-dismissed'
+const noticeDismissed = ref(localStorage.getItem(NOTICE_KEY) === '1')
+function dismissNotice() {
+  noticeDismissed.value = true
+  localStorage.setItem(NOTICE_KEY, '1')
+}
 
 function refuse(why: LocalMachineUnavailable) {
   endRun()
@@ -375,6 +393,13 @@ onMounted(async () => {
   state.value = 'intro'
   availability.value = await publicChallengeService.availability().catch(() => null)
   if (availability.value?.state === 'full') countDown(availability.value.retry_after || 60)
+  // The visitor already clicked "Relever le défi" on the list or the site:
+  // start, rather than ask again. A refused start stays on the intro, which
+  // says why; the query is dropped so a reload shows the intro.
+  if (route.query.start !== undefined) {
+    router.replace({ query: {} })
+    if (!blocked.value) startRun()
+  }
 })
 
 onBeforeUnmount(() => {
@@ -721,6 +746,32 @@ onBeforeUnmount(() => {
 
 .ocf-defi-quit:hover {
   color: var(--color-text-primary);
+}
+
+.ocf-defi-notice-close {
+  margin-left: auto;
+  min-width: 32px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ocf-defi-notice-close:hover {
+  background: var(--color-success-border);
+}
+
+/* A phone: the header keeps the challenge's number, not its title. */
+@media (max-width: 600px) {
+  .ocf-defi-title {
+    display: none;
+  }
 }
 /* A lucide icon here takes its size from the box's font-size. */
 .ocf-defi-missing-tile svg,
