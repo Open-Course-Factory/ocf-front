@@ -11,7 +11,7 @@
 <template>
   <!-- The result board: what the visitor did on the left, with the form that
        keeps the time; what to share on the right. -->
-  <section class="ocf-defi-result" data-testid="defi-result">
+  <section ref="rootRef" class="ocf-defi-result" data-testid="defi-result">
     <div class="ocf-defi-result-main">
       <div class="ocf-defi-result-head">
         <span class="ocf-defi-result-kicker"><Check :size="16" aria-hidden="true" />{{ t('defiResult.kicker', { number, title }) }}</span>
@@ -75,7 +75,7 @@
 
 <script setup lang="ts">
 import { Check, Play, ShieldCheck } from 'lucide-vue-next'
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { formatChallengeDuration } from '../../utils/challengeDuration'
 import { challengeShareUrl, TRAINER_CTA_URL } from '../../services/domain/challenges/publicChallengeService'
@@ -187,6 +187,10 @@ async function copyLink() {
     // No clipboard (an insecure origin): the share buttons stay.
   }
 }
+
+// The page scrolled down to the lab's steps: the result starts at its top.
+const rootRef = ref<HTMLElement | null>(null)
+onMounted(() => rootRef.value?.scrollIntoView?.({ block: 'start' }))
 
 function openShare(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer')
@@ -475,6 +479,18 @@ function share() {
   font-family: var(--font-family-monospace);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+}
+
+/* A phone wraps the stats: one per line, without the bullets between them. */
+@media (max-width: 600px) {
+  .ocf-defi-result-stats {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ocf-defi-result-stats > [aria-hidden] {
+    display: none;
+  }
 }
 
 .ocf-sr-only {
