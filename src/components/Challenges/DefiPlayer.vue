@@ -146,8 +146,9 @@ const headline = computed(() => /[.!?…]$/.test(props.title) ? props.title : `$
 // The card says the machine's name, as its prompt does, once ocf-core gives it.
 const machineName = computed(() => info.value?.hostname || t('defiPlayer.machine'))
 
-// The machine boots until the run is active: its console is not the visitor's yet.
-const booting = computed(() => info.value?.status !== 'active')
+// The machine boots until the run is active: its console is not the visitor's
+// yet. A solved run is no longer active, and its console stays the visitor's.
+const booting = computed(() => !completing.value && info.value?.status !== 'active')
 
 const POLL_MS = 2000
 let poll: ReturnType<typeof setTimeout> | null = null
