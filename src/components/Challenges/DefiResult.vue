@@ -60,10 +60,14 @@
       </figure>
       <div class="ocf-defi-result-buttons">
         <button type="button" class="ocf-defi-share ocf-defi-share--linkedin" data-testid="defi-share-linkedin" @click="openShare(linkedInUrl)">{{ t('defiResult.shareLinkedIn') }}</button>
-        <button type="button" class="ocf-defi-share ocf-defi-share--x" data-testid="defi-share-x" @click="openShare(xUrl)">{{ t('defiResult.shareX') }}</button>
+        <button type="button" class="ocf-defi-share ocf-defi-share--facebook" data-testid="defi-share-facebook" @click="openShare(facebookUrl)">Facebook</button>
+        <button type="button" class="ocf-defi-share ocf-defi-share--bluesky" data-testid="defi-share-bluesky" @click="openShare(blueskyUrl)">Bluesky</button>
+        <button type="button" class="ocf-defi-share ocf-defi-share--instagram" data-testid="defi-share-instagram" @click="shareInstagram">Instagram</button>
         <button type="button" class="ocf-defi-share ocf-defi-share--copy" data-testid="defi-copy-link" @click="copyLink">{{ copied ? t('defiResult.copied') : t('defiResult.copyLink') }}</button>
         <button v-if="canShare" type="button" class="ocf-defi-share ocf-defi-share--copy" @click="share">{{ t('defiResult.share') }}</button>
       </div>
+      <!-- Reserved: Instagram takes no link, so its line is copied for the visitor to paste. -->
+      <span class="ocf-defi-result-hint" role="status">{{ instagramCopied ? t('defiResult.instagramCopied') : '' }}</span>
       <code class="ocf-defi-result-url">{{ shareUrl.replace(/^https?:\/\//, '') }}</code>
     </div>
   </section>
@@ -102,11 +106,11 @@ const { t, locale } = useTranslations({
       cardTimed: 'I solved the challenge in',
       cardUntimed: 'I solved the challenge.',
       cardCta: 'Challenge #{number} · no account, in your browser',
-      shareLinkedIn: 'Share on LinkedIn',
+      shareLinkedIn: 'LinkedIn',
+      instagramCopied: 'Your line and the link are copied: paste them into your Instagram post or story.',
       saveTitle: 'Keep your result',
       saveText: 'Free. Find your times again and get the next challenge every Monday.',
       save: 'Save',
-      shareX: 'Share on X',
       timed: 'Challenge {number} solved in {duration}',
       untimed: 'Challenge {number} solved',
       steps: '{done}/{total} steps',
@@ -132,11 +136,11 @@ const { t, locale } = useTranslations({
       cardTimed: 'J\'ai réussi le défi en',
       cardUntimed: 'J\'ai réussi le défi.',
       cardCta: 'Défi #{number} · sans compte, dans votre navigateur',
-      shareLinkedIn: 'Partager sur LinkedIn',
+      shareLinkedIn: 'LinkedIn',
+      instagramCopied: 'Votre phrase et le lien sont copiés : collez-les dans votre publication ou votre story Instagram.',
       saveTitle: 'Garder votre résultat',
       saveText: 'Gratuit. Retrouvez vos temps et recevez le prochain défi chaque lundi.',
       save: 'Sauvegarder',
-      shareX: 'Partager sur X',
       timed: 'Défi {number} réussi en {duration}',
       untimed: 'Défi {number} réussi',
       steps: '{done}/{total} étapes',
@@ -169,7 +173,9 @@ const resultLine = computed(() => {
 
 const shareUrl = computed(() => challengeShareUrl(props.number))
 const linkedInUrl = computed(() => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl.value)}`)
-const xUrl = computed(() => `https://twitter.com/intent/tweet?text=${encodeURIComponent(resultLine.value)}&url=${encodeURIComponent(shareUrl.value)}`)
+const facebookUrl = computed(() => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl.value)}`)
+// Bluesky takes one text: the line, then the link.
+const blueskyUrl = computed(() => `https://bsky.app/intent/compose?text=${encodeURIComponent(`${resultLine.value} ${shareUrl.value}`)}`)
 const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
 const copied = ref(false)
@@ -184,6 +190,18 @@ async function copyLink() {
 
 function openShare(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer')
+}
+
+// Instagram has no share link on the web. A phone's share sheet offers it;
+// elsewhere the line is copied before Instagram opens, so the write starts
+// while this page still has the focus.
+const instagramCopied = ref(false)
+function shareInstagram() {
+  if (canShare) return share()
+  navigator.clipboard?.writeText(`${resultLine.value} ${shareUrl.value}`)
+    .then(() => { instagramCopied.value = true })
+    .catch(() => {})
+  openShare('https://www.instagram.com/')
 }
 
 function share() {
@@ -426,9 +444,25 @@ function share() {
   color: #ffffff;
 }
 
-.ocf-defi-share--x {
-  background: var(--color-brand-x);
+.ocf-defi-share--facebook {
+  background: var(--color-brand-facebook);
   color: #ffffff;
+}
+
+.ocf-defi-share--bluesky {
+  background: var(--color-brand-bluesky);
+  color: #ffffff;
+}
+
+.ocf-defi-share--instagram {
+  background: var(--color-brand-instagram);
+  color: #ffffff;
+}
+
+.ocf-defi-result-hint {
+  min-height: 1.5em;
+  font-size: var(--font-size-control);
+  color: var(--color-text-muted);
 }
 
 .ocf-defi-share--copy {

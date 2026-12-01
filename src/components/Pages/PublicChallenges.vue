@@ -25,7 +25,7 @@
           :challenge="newest"
           :availability="availability"
           tag="router-link"
-          :to="`/defi/${newest.number}`"
+          :to="`/defi/${newest.number}?start=1`"
           data-testid="defis-card"
         >
           <template #actions>
@@ -56,7 +56,7 @@
           <span class="ocf-defis-row-sub">{{ t('defis.olderSub') }}</span>
         </div>
         <div class="ocf-defis-posters">
-          <router-link v-for="c in older" :key="c.number" :to="`/defi/${c.number}`" class="ocf-defis-poster" data-testid="defis-card">
+          <router-link v-for="c in older" :key="c.number" :to="`/defi/${c.number}?start=1`" class="ocf-defis-poster" data-testid="defis-card">
             <span class="ocf-defis-poster-art" :style="posterStyle(c.number)">
               <Terminal :size="16" class="ocf-defis-poster-motif" aria-hidden="true" />
               <span class="ocf-defis-poster-tag">#{{ c.number }}</span>

@@ -26,7 +26,7 @@
         <div class="ocf-defi-shell-tools">
           <slot name="tools" />
           <ThemeToggle class="ocf-defi-shell-theme" />
-          <LanguageSelector variant="segmented" />
+          <LanguageSelector variant="segmented" class="ocf-defi-shell-lang" />
           <router-link v-if="nav === 'full'" to="/login" class="ocf-defi-shell-platform">{{ t('defiShell.platform') }}</router-link>
           <slot name="exit" />
         </div>
@@ -160,16 +160,43 @@ const { t } = useTranslations({
   flex-direction: column;
   padding: var(--spacing-md);
 }
-/* A phone (the refusal board): the brand and the language, nothing else. */
+/* A phone: one row. The site's header keeps the brand and the language; a
+   running challenge's keeps the brand, its number, its clock and the way out,
+   so the console gets the screen. */
 @media (max-width: 600px) {
+  .ocf-defi-shell-bar,
   .ocf-defi-shell-header--site .ocf-defi-shell-bar {
     flex-wrap: nowrap;
+    gap: 8px;
     padding: 8px 12px;
   }
 
-  .ocf-defi-shell-header--site .ocf-defi-shell-nav,
-  .ocf-defi-shell-header--site .ocf-defi-shell-theme {
+  .ocf-defi-shell-tools {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .ocf-defi-shell-nav,
+  .ocf-defi-shell-theme,
+  .ocf-defi-shell-platform {
     display: none;
+  }
+
+  .ocf-defi-shell-header:not(.ocf-defi-shell-header--site) .ocf-defi-shell-lang {
+    display: none;
+  }
+
+  .ocf-defi-shell-header:not(.ocf-defi-shell-header--site) .ocf-defi-shell-brand :deep(img) {
+    height: 24px;
+  }
+
+  .ocf-defi-shell-notice {
+    padding: 6px 12px;
+  }
+
+  .ocf-defi-shell-main {
+    padding: var(--spacing-sm);
   }
 }
 </style>

@@ -287,4 +287,17 @@ const headline = computed(() => {
 .ocf-cb-user { color: #4ade80; }
 .ocf-cb-path { color: #60a5fa; }
 .ocf-cb-cursor { background: #d4d4d4; color: #1e1e1e; }
+
+/* A phone: the text and the window share the card's 20 px sides. */
+@media (max-width: 600px) {
+  .ocf-challenge-billboard-text {
+    flex-basis: 100%;
+    padding: 28px 20px 20px;
+  }
+
+  .ocf-challenge-billboard-window-wrap {
+    flex-basis: 100%;
+    padding: 0 20px 24px;
+  }
+}
 </style>
