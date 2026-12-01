@@ -563,7 +563,9 @@
   --color-logo-chip: transparent;
   /* The networks' own colours, for their share buttons. */
   --color-brand-linkedin: #0a66c2;
-  --color-brand-x: #0f172a;
+  --color-brand-facebook: #1877f2;
+  --color-brand-bluesky: #1185fe;
+  --color-brand-instagram: #d62976;
 }
 
 /* Dark mode adjustments for domain-specific colors */

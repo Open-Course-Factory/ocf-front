@@ -43,14 +43,34 @@ describe('DefiResult', () => {
       .toBe('Challenge 6 solved in 4 min 12 s · 3/3 steps · 1 hint — Your turn?')
   })
 
-  it('shares the challenge link with the line on X', async () => {
+  it('shares the challenge link with the line on Bluesky', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 })
-    await w.get('[data-testid="defi-share-x"]').trigger('click')
+    await w.get('[data-testid="defi-share-bluesky"]').trigger('click')
     const url = decodeURIComponent(String(open.mock.calls[0][0]))
-    expect(url).toMatch(/^https:\/\/twitter\.com\/intent\/tweet/)
+    expect(url).toMatch(/^https:\/\/bsky\.app\/intent\/compose\?text=/)
     expect(url).toContain('/defi/6')
     expect(url).toContain('Défi 6 réussi en 4 min 12')
+    open.mockRestore()
+  })
+
+  it('offers LinkedIn, Facebook, Bluesky and Instagram, and not X', () => {
+    const w = mountResult({ duration_seconds: 252, plausible: true })
+    for (const network of ['linkedin', 'facebook', 'bluesky', 'instagram']) {
+      expect(w.find(`[data-testid="defi-share-${network}"]`).exists()).toBe(true)
+    }
+    expect(w.find('[data-testid="defi-share-x"]').exists()).toBe(false)
+  })
+
+  it('copies the line for Instagram, which takes no link, and opens it', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const w = mountResult({ duration_seconds: 252, plausible: true })
+    await w.get('[data-testid="defi-share-instagram"]').trigger('click')
+    expect(writeText.mock.calls[0][0]).toContain('Défi 6 réussi en 4 min 12')
+    expect(writeText.mock.calls[0][0]).toContain('/defi/6')
+    expect(String(open.mock.calls[0][0])).toMatch(/^https:\/\/www\.instagram\.com/)
     open.mockRestore()
   })
 })
