@@ -57,7 +57,7 @@
         <span class="ocf-defi-refused-why-title">{{ t(`defi.refused.${refusal}.title`) }}</span>
         <span class="ocf-defi-refused-why-text">{{ t(`defi.refused.${refusal}.text`) }}</span>
         <div class="ocf-defi-refused-actions">
-          <button type="button" class="ocf-defi-refused-copy" @click="copyLink"><component :is="copied ? Check : Link" :size="16" aria-hidden="true" />{{ copied ? t('defi.copied') : t('defi.copyLink') }}</button>
+          <button type="button" class="ocf-defi-refused-copy" data-testid="defi-refused-copy" @click="copyLink"><component :is="copied ? Check : Link" :size="16" aria-hidden="true" />{{ copied ? t('defi.copied') : t('defi.copyLink') }}</button>
           <a class="ocf-defi-refused-mail" :href="mailtoUrl"><Mail :size="16" aria-hidden="true" />{{ t('defi.mailFriends') }}</a>
         </div>
         <code class="ocf-defi-refused-url">{{ shareUrl.replace(/^https?:\/\//, '') }}</code>
@@ -131,7 +131,8 @@ import {
 } from '../../services/domain/challenges/publicChallengeService'
 import { scenarioSessionService, type ScenarioSessionInfo } from '../../services/domain/scenario'
 import { saveGuestRun, clearGuestRun, loadGuestRun, guestRunExpired, type GuestRun } from '../../services/auth/guestRun'
-import { localMachineUnavailable, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
+import { deviceClass, localMachineUnavailable, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
+import { recordChallengeView, sendChallengeEvent } from '../../services/domain/challenges/challengeEvents'
 import PublicChallengeShell from '../Challenges/PublicChallengeShell.vue'
 import DefiPlayer from '../Challenges/DefiPlayer.vue'
 import DefiResult from '../Challenges/DefiResult.vue'
@@ -298,6 +299,7 @@ function refuse(why: LocalMachineUnavailable) {
   endRun()
   refusal.value = why
   state.value = 'refused'
+  sendChallengeEvent(number, 'refused', why)
 }
 
 async function startRun() {
@@ -305,7 +307,7 @@ async function startRun() {
   await endRun()
   startStatus.value = ''
   try {
-    const started = await publicChallengeService.start(number)
+    const started = await publicChallengeService.start(number, deviceClass())
     run.value = { number, run: started.session_id, token: started.token, expiresAt: started.expires_at }
     readyAt.value = null
     solvedAt.value = null
@@ -379,6 +381,7 @@ async function copyLink() {
   try {
     await navigator.clipboard.writeText(shareUrl)
     copied.value = true
+    sendChallengeEvent(number, 'share', 'copy')
   } catch {
     // No clipboard: the email link stays.
   }
@@ -391,6 +394,7 @@ onMounted(async () => {
     state.value = 'missing'
     return
   }
+  recordChallengeView(number)
   const unavailable = localMachineUnavailable()
   if (unavailable) return refuse(unavailable)
   state.value = 'intro'
