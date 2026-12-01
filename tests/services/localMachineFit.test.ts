@@ -3,7 +3,7 @@
  * it before launch, and the launch tells ocf-core.
  */
 import { describe, it, expect, afterEach } from 'vitest'
-import { computerTooSmall, localMachineUnavailable } from '../../src/services/domain/terminal/localMachineFit'
+import { computerTooSmall, deviceClass, localMachineUnavailable } from '../../src/services/domain/terminal/localMachineFit'
 
 const wasm = WebAssembly as unknown as Record<string, unknown>
 
@@ -70,5 +70,25 @@ describe('localMachineUnavailable', () => {
     Object.defineProperty(navigator, 'deviceMemory', { value: 4, configurable: true })
     expect(localMachineUnavailable(4096)).toBe('memory')
     Object.defineProperty(navigator, 'deviceMemory', { value: undefined, configurable: true })
+  })
+})
+
+describe('deviceClass', () => {
+  afterEach(() => withUserAgent(DESKTOP_CHROME))
+
+  it('tells a phone, a tablet and a computer apart', () => {
+    const cases: [string, number, string][] = [
+      ['Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148 Safari/604.1', 5, 'phone'],
+      ['Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile Safari/537.36', 5, 'phone'],
+      ['Mozilla/5.0 (Linux; Android 14; SM-X710) Safari/537.36', 5, 'tablet'],
+      ['Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) Mobile/15E148', 5, 'tablet'],
+      ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15', 5, 'tablet'],
+      ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15', 0, 'desktop'],
+      [DESKTOP_CHROME, 0, 'desktop']
+    ]
+    for (const [ua, touch, expected] of cases) {
+      withUserAgent(ua, touch)
+      expect(deviceClass(), ua).toBe(expected)
+    }
   })
 })
