@@ -122,11 +122,9 @@ test('a visitor without an account plays a challenge in the browser and gets the
 
   await page.goto('/defis');
   await expect(page.getByTestId('defis-trainers')).toContainText('Vous formez');
-  await page.getByTestId('defis-card').filter({ hasText: `Le défi E2E ${STAMP}` }).click();
-  await expect(page.getByTestId('defi-intro')).toContainText(`Le défi E2E ${STAMP}`);
   await expect(page.getByTestId('defi-availability')).toHaveText(/Serveurs disponibles|Forte affluence/, { timeout: 15_000 });
-
-  await page.getByTestId('defi-start').click();
+  // "Relever le défi" on the list starts the run: no second button on the challenge's page.
+  await page.getByTestId('defis-card').filter({ hasText: `Le défi E2E ${STAMP}` }).click();
 
   const stepTitle = page.getByTestId('scenario-step-title');
   await expect(stepTitle).toHaveText('Créer le fichier', { timeout: 180_000 });
@@ -143,6 +141,9 @@ test('a visitor without an account plays a challenge in the browser and gets the
 
   await typeInTerminal(page, 'cp /tmp/bonjour.txt /tmp/lu.txt');
   await page.getByTestId('scenario-verify-btn').click();
+
+  // The panel cheers and counts down before the result replaces the lab.
+  await expect(page.getByTestId('defi-done')).toContainText('Bravo', { timeout: 60_000 });
 
   const line = page.getByTestId('defi-result-line');
   await expect(line).toBeVisible({ timeout: 60_000 });
