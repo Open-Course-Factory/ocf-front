@@ -257,4 +257,31 @@ onBeforeUnmount(() => {
   padding: 22px 22px 20px;
   flex-shrink: 0;
 }
+
+/* A phone has no room for both side by side, and below 480 px the panel's
+   shared styles lay it over the console, which the lab page folds away but
+   this page cannot (collapsible=false). So the console sits on top and the
+   steps follow it in the page. */
+@media (max-width: 768px) {
+  .ocf-defi-player {
+    flex-direction: column;
+  }
+
+  .ocf-defi-console {
+    flex: 0 0 auto;
+    height: 60vh;
+    min-height: 320px;
+  }
+
+  .ocf-defi-grip {
+    display: none;
+  }
+
+  .ocf-defi-player > .ocf-defi-panel {
+    position: static;
+    flex: 0 0 auto;
+    max-width: none;
+    margin-top: 16px;
+  }
+}
 </style>
