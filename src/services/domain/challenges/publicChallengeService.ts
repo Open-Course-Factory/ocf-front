@@ -4,6 +4,7 @@
  */
 import axios from 'axios'
 import { COMPANY } from '../../../config/company'
+import type { DeviceClass } from '../terminal/localMachineFit'
 
 /** Where the result's trainer call to action leads, for now the prices. */
 export const TRAINER_CTA_URL = `${COMPANY.website}/tarifs`
@@ -122,7 +123,8 @@ export const publicChallengeService = {
     return (await axios.post('/public/challenge-subscribers/results', { token })).data.results ?? []
   },
 
-  async start(number: number): Promise<GuestStart> {
-    return (await axios.post(`/public/challenges/${number}/start`)).data
+  /** Starts a guest run; the device feeds the challenge measurement only. */
+  async start(number: number, device: DeviceClass): Promise<GuestStart> {
+    return (await axios.post(`/public/challenges/${number}/start`, { device })).data
   }
 }
