@@ -1,8 +1,8 @@
 /**
  * The line a guest reads and shares at the end of a public challenge.
  */
-import { describe, it, expect, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import DefiResult from '../../src/components/Challenges/DefiResult.vue'
 import type { ScenarioSessionInfo } from '../../src/services/domain/scenario'
@@ -16,6 +16,14 @@ function mountResult(info: Partial<ScenarioSessionInfo>, locale: 'en' | 'fr' = '
 }
 
 const line = (w: ReturnType<typeof mountResult>) => w.get('[data-testid="defi-result-line"]').text()
+
+// Shares and the trainer link send a beacon: keep them off the network.
+const beacon = vi.fn((_url: string, _body: Blob) => true)
+beforeEach(() => {
+  beacon.mockClear()
+  Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true })
+})
+afterEach(() => { delete (navigator as unknown as Record<string, unknown>).sendBeacon })
 
 describe('DefiResult', () => {
   it('says the time, the steps and the hints', () => {
@@ -71,6 +79,22 @@ describe('DefiResult', () => {
     expect(writeText.mock.calls[0][0]).toContain('Défi 6 réussi en 4 min 12')
     expect(writeText.mock.calls[0][0]).toContain('/defi/6')
     expect(String(open.mock.calls[0][0])).toMatch(/^https:\/\/www\.instagram\.com/)
+    open.mockRestore()
+  })
+
+  it('counts each share by its channel, and the trainer link', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true })
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const w = mountResult({ duration_seconds: 252, plausible: true })
+    for (const id of ['defi-share-linkedin', 'defi-share-facebook', 'defi-share-bluesky', 'defi-share-instagram', 'defi-copy-link', 'defi-result-trainers']) {
+      await w.get(`[data-testid="${id}"]`).trigger('click')
+    }
+    await flushPromises()
+    const events = await Promise.all(beacon.mock.calls.map(async ([url, body]) => ({ url, ...JSON.parse(await body.text()) })))
+    expect(events.map(e => [e.event, e.detail])).toEqual([
+      ['share', 'linkedin'], ['share', 'facebook'], ['share', 'bluesky'], ['share', 'instagram'], ['share', 'copy'], ['trainer_cta', '']
+    ])
+    expect(events[0].url).toMatch(/\/public\/challenges\/6\/events$/)
     open.mockRestore()
   })
 })
