@@ -34,8 +34,10 @@ const { t } = useTranslations({
   fr: { scenarioPanel: { elapsed: 'Temps écoulé' } }
 })
 
-const props = withDefaults(defineProps<{ startedAt?: string | null; variant?: 'inline' | 'pill' }>(), {
+// stoppedAt: the run was solved then, and the clock stays there.
+const props = withDefaults(defineProps<{ startedAt?: string | null; stoppedAt?: string | null; variant?: 'inline' | 'pill' }>(), {
   startedAt: null,
+  stoppedAt: null,
   variant: 'inline'
 })
 
@@ -43,7 +45,8 @@ const label = ref('00:00')
 let timer: ReturnType<typeof setInterval> | null = null
 
 function tick() {
-  label.value = props.startedAt ? formatClock(Date.now() - new Date(props.startedAt).getTime()) : '00:00'
+  const now = props.stoppedAt ? new Date(props.stoppedAt).getTime() : Date.now()
+  label.value = props.startedAt ? formatClock(now - new Date(props.startedAt).getTime()) : '00:00'
 }
 
 function stop() {
@@ -51,10 +54,10 @@ function stop() {
   timer = null
 }
 
-watch(() => props.startedAt, () => {
+watch(() => [props.startedAt, props.stoppedAt], () => {
   stop()
   tick()
-  if (props.startedAt) timer = setInterval(tick, 1000)
+  if (props.startedAt && !props.stoppedAt) timer = setInterval(tick, 1000)
 }, { immediate: true })
 
 onBeforeUnmount(stop)

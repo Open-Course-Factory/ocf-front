@@ -10,6 +10,7 @@
 
 <template>
   <div
+    ref="rootRef"
     class="ocf-verify-outcome"
     :class="result.passed ? 'passed' : 'failed'"
     data-testid="scenario-verify-result"
@@ -26,10 +27,18 @@
 
 <script setup lang="ts">
 import { CircleCheck, CircleX } from 'lucide-vue-next'
+import { ref, watch, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import type { VerifyStepResponse } from '../../services/domain/scenario'
 
-defineProps<{ result: VerifyStepResponse }>()
+const props = defineProps<{ result: VerifyStepResponse }>()
+
+// It sits under the step's text, often below where the learner scrolled:
+// each check's outcome comes into view, on a phone as in a long step.
+const rootRef = ref<HTMLElement | null>(null)
+const showOutcome = () => rootRef.value?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+onMounted(showOutcome)
+watch(() => props.result, showOutcome, { flush: 'post' })
 
 const { t } = useTranslations({
   en: { verifyOutcome: { passed: 'Step validated.', failed: 'Not yet.' } },

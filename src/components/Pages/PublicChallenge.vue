@@ -17,7 +17,7 @@
     </template>
     <template v-if="state === 'playing'" #tools>
       <!-- Waits at 00:00, dimmed, until the terminal opens. -->
-      <ScenarioElapsedTimer :started-at="readyAt" variant="pill" />
+      <ScenarioElapsedTimer :started-at="readyAt" :stopped-at="solvedAt" variant="pill" />
     </template>
     <template v-if="state === 'playing'" #exit>
       <router-link to="/defis" class="ocf-defi-quit" data-testid="defi-quit">{{ t('defi.quit') }}</router-link>
@@ -73,6 +73,7 @@
       :hook="hook"
       :minutes="challenge!.estimated_minutes"
       @ready="readyAt = $event"
+      @solved="solvedAt = $event"
       @completed="onCompleted"
       @ended="onEnded"
       @refused="refuse"
@@ -263,6 +264,7 @@ const startStatus = ref('')
 const retryIn = ref(0)
 const copied = ref(false)
 const readyAt = ref<string | null>(null)
+const solvedAt = ref<string | null>(null)
 
 const title = computed(() => challenge.value ? challengeText(challenge.value, 'title', locale.value) : '')
 const hook = computed(() => challenge.value ? challengeText(challenge.value, 'hook', locale.value) : '')
@@ -306,6 +308,7 @@ async function startRun() {
     const started = await publicChallengeService.start(number)
     run.value = { number, run: started.session_id, token: started.token, expiresAt: started.expires_at }
     readyAt.value = null
+    solvedAt.value = null
     saveGuestRun(run.value)
     ended.value = null
     state.value = 'playing'
