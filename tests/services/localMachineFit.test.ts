@@ -50,9 +50,15 @@ describe('localMachineUnavailable', () => {
     expect(localMachineUnavailable(1024)).toBe('browser')
   })
 
-  it('blames the device on a phone, and on an iPad that calls itself a Mac', () => {
+  it('lets a phone whose browser has JSPI run the machine', () => {
     withJspi(true)
     withUserAgent('Mozilla/5.0 (Linux; Android 14) Mobile Safari/537.36')
+    expect(localMachineUnavailable(1024)).toBeUndefined()
+  })
+
+  it('blames the device on a phone without JSPI, and on an iPad that calls itself a Mac', () => {
+    withJspi(false)
+    withUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Safari/604.1')
     expect(localMachineUnavailable(1024)).toBe('device')
     withUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15', 5)
     expect(localMachineUnavailable(1024)).toBe('device')
