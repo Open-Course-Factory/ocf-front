@@ -56,8 +56,9 @@ function hasJspi(): boolean {
  * can. Without memoryMiB, only the browser and the device are judged.
  */
 export function localMachineUnavailable(memoryMiB?: number): LocalMachineUnavailable | undefined {
-  if (isPhoneOrTablet()) return 'device'
-  if (!hasJspi()) return 'browser'
+  // A phone whose browser has JSPI runs the machine; one without (every iOS
+  // browser) is told to use a computer rather than another browser.
+  if (!hasJspi()) return isPhoneOrTablet() ? 'device' : 'browser'
   if (computerTooSmall(memoryMiB)) return 'memory'
   return undefined
 }
