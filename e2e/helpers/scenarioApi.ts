@@ -309,11 +309,13 @@ export async function deleteAssignment(session: ApiSession, assignmentId: string
 export async function launchScenarioSession(
   session: ApiSession,
   scenarioId: string,
-  orgId?: string
+  orgId?: string,
+  /** Fixed for the session's life; omitted, the scenario's default locale. */
+  locale?: string
 ): Promise<{ scenario_session_id: string; terminal_session_id: string } | null> {
   const response = await session.api.post(`${API_BASE}/scenario-sessions/launch`, {
     headers: authHeaders(session),
-    data: { scenario_id: scenarioId, ...(orgId ? { organization_id: orgId } : {}) },
+    data: { scenario_id: scenarioId, ...(orgId ? { organization_id: orgId } : {}), ...(locale ? { locale } : {}) },
     timeout: 240_000,
   });
   if (!response.ok()) return null;

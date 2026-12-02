@@ -45,14 +45,22 @@ export const LEARNERS = [
   { email: 'yanis.bouchard@universite-labinux.example', firstName: 'Yanis', lastName: 'Bouchard' },
   { email: 'emma.fontaine@universite-labinux.example', firstName: 'Emma', lastName: 'Fontaine' },
 ];
-/** Enough live sessions to fill the class wall; the last two learners stay "not started" on purpose. */
+/** Enough live sessions to fill the class wall; the last two learners stay "not started" on GameShell on purpose. */
 const LIVE_LEARNERS = 10;
 
 export const ORG = { name: 'universite-labinux', displayName: 'Université Labinux', description: 'Université — département informatique' };
 export const CLASS = { name: 'L3 Informatique — Groupe A', description: 'Licence 3 — groupe de TP A' };
 const TRAINER_PLAN = 'Formateur'; // personal plan: what lets her create a team organisation
 const ORG_PLAN = 'École / OF (sur devis)'; // a lycée is on the school offer; its budget carries ten live learners
-const ASSIGNED_SCENARIOS = ['gameshell-basics-unix-shell-adventure', 'linux-rogue-lite'];
+/**
+ * The quiz is the challenges repo's `git-ci-quiz`, seeded under the name its title gives it
+ * (`seed-scenario.sh ./git-ci-quiz`), then made public so the trainer and the learner see it:
+ * like the others, it is not this fixture's to create.
+ */
+export const QUIZ_SCENARIO = 'versionnage-et-intgration-continue-contrle-de-connaissances';
+/** Not one of the live GameShell learners, so the class wall keeps its ten tiles. */
+export const QUIZ_LEARNER = LEARNERS[LEARNERS.length - 1];
+const ASSIGNED_SCENARIOS = ['gameshell-basics-unix-shell-adventure', 'linux-rogue-lite', QUIZ_SCENARIO];
 
 function auth(session: ApiSession) {
   return { Authorization: `Bearer ${session.token}` };
@@ -193,24 +201,48 @@ async function ensureOwnScenarios(trainer: ApiSession, orgId: string): Promise<v
 async function ensureLearnerSessions(orgId: string): Promise<string[]> {
   const terminals: string[] = [];
   for (const learner of LEARNERS.slice(0, LIVE_LEARNERS)) {
-    const session = await apiLogin(learner.email, DOCS_PASSWORD);
-    const scenario = rows(await getJson(session, '/scenarios')).find((s) => s.name === LIVE_SCENARIO);
-    if (!scenario) return terminals;
-    const open = (await getMyScenarioSessions(session)).find(
-      (s) => s.scenario_id === scenario.id && OPEN_STATUSES.has(s.status)
-    );
-    const terminalId = open?.terminal_session_id ?? (await launchScenarioSession(session, scenario.id, orgId))?.terminal_session_id;
-    await session.api.dispose();
-    if (!terminalId) {
-      console.warn(`docs fixture: no live session for ${learner.email} — live screens will be skipped`);
-      return terminals;
-    }
+    const terminalId = await ensureScenarioTerminal(learner.email, LIVE_SCENARIO, orgId);
+    if (!terminalId) return terminals;
     terminals.push(terminalId);
   }
   return terminals;
 }
 
+/** The learner's open session on that scenario, or a new one; undefined when the scenario or the host is missing. */
+async function ensureScenarioTerminal(email: string, scenarioName: string, orgId: string): Promise<string | undefined> {
+  const session = await apiLogin(email, DOCS_PASSWORD);
+  try {
+    const scenario = rows(await getJson(session, '/scenarios')).find((s) => s.name === scenarioName);
+    if (!scenario) {
+      console.warn(`docs fixture: scenario ${scenarioName} is not in the catalogue — its screens will be skipped`);
+      return undefined;
+    }
+    const open = (await getMyScenarioSessions(session)).find(
+      (s) => s.scenario_id === scenario.id && OPEN_STATUSES.has(s.status)
+    );
+    // A session keeps the language it was launched in: one in another language is abandoned and relaunched.
+    // A scenario without SESSION_LOCALE (single-language, no `locales`) is launched as it is.
+    const locale = (JSON.parse(scenario.locales || '[]') as string[]).includes(SESSION_LOCALE) ? SESSION_LOCALE : undefined;
+    const reusable = open && (open.locale || undefined) === locale ? open : undefined;
+    if (open && !reusable) {
+      await session.api.post(`${API_BASE}/scenario-sessions/${open.id}/abandon`, { headers: auth(session) });
+    }
+    const terminalId =
+      reusable?.terminal_session_id ??
+      (await launchScenarioSession(session, scenario.id, orgId, locale))?.terminal_session_id;
+    if (!terminalId) console.warn(`docs fixture: no live session for ${email} on ${scenarioName} — its screens will be skipped`);
+    return terminalId;
+  } finally {
+    await session.api.dispose();
+  }
+}
+
 const LIVE_SCENARIO = 'gameshell-basics-unix-shell-adventure';
+/**
+ * Scenario sessions are launched in French, the app's default language: the locale is fixed at
+ * launch, so the English shots show the same French sessions in an English interface.
+ */
+const SESSION_LOCALE = 'fr';
 // Mirrors models.OpenSessionStatuses in ocf-core, minus setup_failed: a failed build is not something to photograph.
 const OPEN_STATUSES = new Set(['active', 'in_progress', 'provisioning']);
 
@@ -221,7 +253,7 @@ const OPEN_STATUSES = new Set(['active', 'in_progress', 'provisioning']);
  */
 async function ensureTrainerTerminal(trainer: ApiSession, orgId: string): Promise<string | undefined> {
   const running = rows(await getJson(trainer, '/terminals/user-sessions').catch(() => [])).find(
-    (t) => t.status === 'running' || t.status === 'active'
+    (t) => t.state === 'running' || t.state === 'active'
   );
   if (running) return running.session_id;
   // The composed-session path does not create the terminal-trainer key on demand.
@@ -254,6 +286,8 @@ export interface DocsFixture {
   learnerTerminalIds: string[];
   /** The trainer's own plain terminal, same caveat. */
   trainerTerminalId?: string;
+  /** QUIZ_LEARNER's session on the quiz scenario, same caveat. */
+  quizTerminalId?: string;
 }
 
 /** `withSessions` false: no terminal is launched, for runs that photograph nothing live. */
@@ -274,5 +308,6 @@ export async function ensureDocsFixture(withSessions = true): Promise<DocsFixtur
   await ensureOwnScenarios(trainer, orgId);
   const learnerTerminalIds = withSessions ? await ensureLearnerSessions(orgId) : [];
   const trainerTerminalId = withSessions ? await ensureTrainerTerminal(trainer, orgId) : undefined;
-  return { orgId, classId, learnerTerminalId: learnerTerminalIds[0], learnerTerminalIds, trainerTerminalId };
+  const quizTerminalId = withSessions ? await ensureScenarioTerminal(QUIZ_LEARNER.email, QUIZ_SCENARIO, orgId) : undefined;
+  return { orgId, classId, learnerTerminalId: learnerTerminalIds[0], learnerTerminalIds, trainerTerminalId, quizTerminalId };
 }
