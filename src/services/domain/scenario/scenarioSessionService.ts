@@ -221,8 +221,8 @@ export interface ScenarioSessionInfo {
   is_preview?: boolean
   // The uid the learner's console runs as; absent, root.
   session_user?: number
-  /** What a machine in the learner's browser shows: a terminal (the default) or a desktop. */
-  machine_display?: 'terminal' | 'desktop'
+  /** What the run's machine shows: a terminal (the default), a desktop, or nothing (a lab of quizzes only). */
+  machine_display?: 'terminal' | 'desktop' | 'none'
   /** The apps the desktop's launcher offers. */
   machine_apps?: string[]
   /** The memory of a machine in the learner's browser, from the scenario's size. */

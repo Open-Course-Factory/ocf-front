@@ -166,7 +166,7 @@
       <div
         v-if="scenarioSessionId"
         class="terminal-session-layout"
-        :class="{ resizing: isPanelResizing, 'quiz-wide': quizWide, 'quiz-terminal-open': quizWide && quizTerminalOpen }"
+        :class="{ resizing: isPanelResizing, 'quiz-wide': quizWide, 'quiz-terminal-open': quizWide && quizTerminalOpen, 'ocf-no-machine': consoleHidden }"
       >
         <!-- On a quiz step the quiz takes the main area (ScenarioPanel draws it
              into #ocf-quiz-main) and the console docks under it, folded to a
@@ -174,7 +174,7 @@
         <div class="terminal-main-area">
           <div id="ocf-quiz-main" class="ocf-quiz-main"></div>
           <button
-            v-if="quizWide"
+            v-if="quizWide && !machineHidden"
             type="button"
             class="ocf-quiz-terminal-bar"
             data-testid="quiz-terminal-bar"
@@ -619,6 +619,9 @@ const sessionId = route.params.sessionId as string
 const machine = isLocalSessionId(sessionId) ? 'local' : 'incus'
 // A run whose scenario offers apps shows unkernel's desktop, not the console.
 const desktopRun = ref(false)
+// A run whose scenario shows no machine (machine_display "none", a lab of
+// quizzes only): its console stays mounted for the run's lifecycle, hidden.
+const machineHidden = ref(false)
 let localAgent: { stop(): void } | null = null
 // What ended this tab's part in the run: another tab has its machine
 // (ocf-core serves it to one), or the machine could not boot or died.
@@ -1103,6 +1106,7 @@ async function detectScenarioSession() {
       runHostname.value = scenarioSession.hostname ?? ''
       runDueAtIso.value = scenarioSession.due_at ?? ''
       terminalHadScenario.value = true
+      machineHidden.value = scenarioSession.machine_display === 'none'
       // A machine in this tab opens its console itself, as the run's user.
       if (machine === 'local' && scenarioSession.terminal_session_id === sessionId) {
         setConsoleUser(sessionId, scenarioSession.session_user)
@@ -1409,7 +1413,11 @@ watch(() => scenarioPanelRef.value?.dockTerminalBesideQuiz, (dock) => {
 })
 // The build's progress is laid over the console: while it runs, a quiz keeps
 // the console open under it, or the learner would watch an empty page.
-const quizTerminalOpen = computed(() => showsBuild.value || quizTerminal.value)
+// A run that hides its machine still shows the console while something is
+// drawn over it: the build's progress, or the banners that carry Resume.
+const consoleOverlaid = computed(() => showsBuild.value || showsPausedBanner.value || showsRebuildBanner.value || !!localMachineBanner.value)
+const quizTerminalOpen = computed(() => showsBuild.value || (machineHidden.value ? consoleOverlaid.value : quizTerminal.value))
+const consoleHidden = computed(() => machineHidden.value && !consoleOverlaid.value)
 const quizConsoleConnected = computed(() => !!scenarioTerminalRef.value?.terminalRef?.isConnected?.())
 
 onMounted(() => {
@@ -1996,6 +2004,20 @@ onBeforeUnmount(() => {
 
 .quiz-wide .ocf-quiz-main :deep(.ocf-quiz-card) {
   flex: 1 1 auto;
+}
+
+/* A run that shows no machine: the console is hidden, never unmounted, and
+   outside a quiz step the step panel takes the whole width. */
+.ocf-no-machine > .terminal-main-area > .terminal-session-panel,
+.ocf-no-machine > .panel-resize-handle,
+.ocf-no-machine:not(.quiz-wide) > .terminal-main-area {
+  display: none;
+}
+
+.ocf-no-machine:not(.quiz-wide) > .scenario-panel {
+  flex: 1 1 auto;
+  width: auto !important;
+  max-width: none;
 }
 
 /* Folded, not unmounted: the console keeps its shell for when it reopens. */
