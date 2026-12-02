@@ -861,6 +861,14 @@ const keyboardInset = useKeyboardInset()
 const typingInTerminal = ref(false)
 const keyboardOverTerminal = computed(() => typingInTerminal.value && keyboardInset.value > 0)
 
+// xterm keeps its input box on the cursor's cell: bringing the box into view
+// brings the line being typed, above the docked keys (its scroll margin).
+function keepCursorLineInView() {
+  if (!keyboardOverTerminal.value) return
+  requestAnimationFrame(() => terminal.value?.textarea?.scrollIntoView({ block: 'nearest' }))
+}
+watch(keyboardOverTerminal, keepCursorLineInView)
+
 // Through xterm's input, so the key reaches the shell as a typed one does.
 function pressKey(key: PhoneKey) {
   const term = terminal.value
@@ -1469,6 +1477,10 @@ defineExpose({
 
 .ocf-terminal-keys-slot > .ocf-terminal-keys {
   height: inherit;
+}
+
+.terminal-container :deep(.xterm-helper-textarea) {
+  scroll-margin-bottom: 3.5rem;
 }
 
 .ocf-terminal-keys--docked {

@@ -26,7 +26,7 @@ vi.mock('../../src/services/domain/terminal/localMachineFit', async (importOrigi
 
 vi.mock('@xterm/xterm', () => ({
   Terminal: class {
-    static last: { input(data: string): void }
+    static last: { input(data: string): void, textarea: HTMLTextAreaElement }
     constructor() { (this.constructor as { last: unknown }).last = this }
     private dataListener: (data: string) => void = () => {}
     modes = { applicationCursorKeysMode: false }
@@ -44,7 +44,9 @@ vi.mock('@xterm/xterm', () => ({
     cols = 80
     rows = 24
     element = null
-    textarea = document.createElement('textarea')
+    // xterm keeps its input box on the cursor's cell.
+    textarea = Object.assign(document.createElement('textarea'), { scrollIntoView: vi.fn() })
+    onCursorMove() { return { dispose() {} } }
   }
 }))
 vi.mock('@xterm/addon-fit', () => ({ FitAddon: class { fit() {} dispose() {} } }))
@@ -52,9 +54,13 @@ vi.mock('@xterm/addon-fit', () => ({ FitAddon: class { fit() {} dispose() {} } }
 import TerminalViewer from '../../src/components/Terminal/TerminalViewer.vue'
 import { Terminal } from '@xterm/xterm'
 
+function lastTerminal() {
+  return (Terminal as unknown as { last: { input(data: string): void, textarea: HTMLTextAreaElement } }).last
+}
+
 // A key typed on the phone's own keyboard, as xterm hands it on.
 function type(data: string) {
-  (Terminal as unknown as { last: { input(data: string): void } }).last.input(data)
+  lastTerminal().input(data)
 }
 
 class FakeWebSocket {
@@ -149,5 +155,14 @@ describe('TerminalViewer — phone keys', () => {
     const bar = wrapper.find('[role="toolbar"]')
     expect(bar.classes()).toContain('ocf-terminal-keys--docked')
     expect(bar.attributes('style')).toContain('bottom: 300px')
+  })
+  it('brings the cursor line into view once the keyboard opens', async () => {
+    const { wrapper } = await openConsole()
+    await wrapper.find('.terminal-container').trigger('focusin')
+    const viewport = window.visualViewport as unknown as FakeVisualViewport
+    viewport.height = 500
+    viewport.dispatchEvent(new Event('resize'))
+
+    await vi.waitFor(() => expect(lastTerminal().textarea.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' }))
   })
 })
