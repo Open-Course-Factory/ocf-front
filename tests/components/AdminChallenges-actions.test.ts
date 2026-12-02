@@ -5,13 +5,17 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { defineComponent, h } from 'vue'
+import { computed, defineComponent, h, ref } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
 const push = vi.fn()
 vi.mock('vue-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('vue-router')>()),
   useRouter: () => ({ push, resolve: (to: any) => ({ href: `/defi/${to.params.number}` }) }),
+}))
+const conceptionEnabled = ref(true)
+vi.mock('../../src/composables/useFeatureFlags', () => ({
+  useFeatureFlags: () => ({ createReactiveFlag: (key: string) => computed(() => key === 'scenario_conception' && conceptionEnabled.value) }),
 }))
 vi.mock('../../src/stores/challenges', () => ({ useChallengesStore: () => ({}) }))
 
@@ -22,7 +26,10 @@ const challenge = { id: 'c-1', number: 3, scenario_id: 'sc-9' }
 const EntityStub = defineComponent({ setup: (_, { slots }) => () => h('div', slots.actions?.({ entity: challenge })) })
 
 describe('Admin challenges — row actions', () => {
-  beforeEach(() => push.mockClear())
+  beforeEach(() => {
+    push.mockClear()
+    conceptionEnabled.value = true
+  })
 
   const mountPage = () => mount(AdminChallenges, {
     global: { plugins: [createTestI18n()], stubs: { Entity: EntityStub } },
@@ -37,5 +44,12 @@ describe('Admin challenges — row actions', () => {
     const link = mountPage().get('[data-testid="challenge-public-page"]')
     expect(link.attributes('href')).toBe('/defi/3')
     expect(link.attributes('target')).toBe('_blank')
+  })
+
+  it('offers no editor while the lab editor feature is off', () => {
+    conceptionEnabled.value = false
+    const page = mountPage()
+    expect(page.find('[data-testid="challenge-edit-scenario"]').exists()).toBe(false)
+    expect(page.find('[data-testid="challenge-public-page"]').exists()).toBe(true)
   })
 })
