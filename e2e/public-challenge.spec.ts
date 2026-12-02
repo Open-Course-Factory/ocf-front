@@ -139,7 +139,9 @@ test('a visitor without an account plays a challenge in the browser and gets the
   await page.getByTestId('scenario-verify-btn').click();
   await expect(stepTitle).toHaveText('Lire le fichier', { timeout: 60_000 });
 
-  await typeInTerminal(page, 'cp /tmp/bonjour.txt /tmp/lu.txt');
+  // The shell prints « copied-2 » only once cp is done (the typed line shows « $((1+1)) »).
+  await typeInTerminal(page, 'cp /tmp/bonjour.txt /tmp/lu.txt && echo copied-$((1+1))');
+  await expect.poll(() => readTerminalText(page)).toContain('copied-2');
   await page.getByTestId('scenario-verify-btn').click();
 
   // The panel cheers and counts down before the result replaces the lab.
@@ -151,6 +153,15 @@ test('a visitor without an account plays a challenge in the browser and gets the
   await expect(line).toContainText('2/2 étapes');
   await expect(page.getByRole('link', { name: 'Un autre défi' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Créez ce type de lab pour votre classe' })).toBeVisible();
+
+  await test.step('the run shows in the challenge statistics, from view to finish', async () => {
+    await expect.poll(async () => {
+      const stats = await ok(await admin!.api.get(`${API}/challenge-stats`, { headers: asAdmin() }));
+      const mine = stats.challenges.find((c: { number: number }) => c.number === NUMBER);
+      const desktop = mine?.by_device.find((d: { device: string }) => d.device === 'desktop');
+      return desktop && { view: desktop.view, start: desktop.start, ready: desktop.ready, finish: desktop.finish };
+    }, { timeout: 15_000 }).toEqual({ view: 1, start: 1, ready: 1, finish: 1 });
+  });
 
   if (!LINK_KEY) {
     test.info().annotations.push({ type: 'skipped', description: 'the saved time: set E2E_CHALLENGE_LINK_KEY to ocf-core\'s CHALLENGE_LINK_KEY' });
