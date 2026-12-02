@@ -114,7 +114,13 @@
     </template>
 
     <div class="terminal-wrapper">
-      <div ref="terminalRef" class="terminal-container" :class="{ 'terminal-full-height': fullHeight }"></div>
+      <div
+        ref="terminalRef"
+        class="terminal-container"
+        :class="{ 'terminal-full-height': fullHeight }"
+        @focusin="typingInTerminal = true"
+        @focusout="typingInTerminal = false"
+      ></div>
       <!-- What a page lays over the console alone (a challenge's boot). -->
       <slot name="overlay" />
       <TerminalEndStateOverlay v-if="activeEndState" :reason="(effectiveEndReason as EndStateReason)" :config="activeEndState" @action="handleEndStateAction" />
@@ -139,7 +145,16 @@
       </div>
     </div>
     <!-- Phones and tablets: there from the start, so it never moves the terminal. -->
-    <TerminalKeysBar v-if="onTouchDevice" v-model:ctrl="ctrlHeld" @key="pressKey" />
+    <!-- While the terminal is typed in, the bar leaves its slot for just above
+         the keyboard; the empty slot keeps the card's height. -->
+    <div v-if="onTouchDevice" class="ocf-terminal-keys-slot">
+      <TerminalKeysBar
+        v-model:ctrl="ctrlHeld"
+        :class="{ 'ocf-terminal-keys--docked': keyboardOverTerminal }"
+        :style="keyboardOverTerminal ? { bottom: `${keyboardInset}px` } : undefined"
+        @key="pressKey"
+      />
+    </div>
 
     <template #footer>
       <p v-if="sessionInfo && showSessionLine" class="ocf-terminal-statusline">
@@ -300,6 +315,7 @@ import TerminalEndStateOverlay from './TerminalEndStateOverlay.vue'
 import SupervisionChip from './SupervisionChip.vue'
 import TerminalZoomControl from './TerminalZoomControl.vue'
 import { useTerminalZoom } from '../../composables/useTerminalZoom'
+import { useKeyboardInset } from '../../composables/useKeyboardInset'
 import { fontSizeToFit } from '../../utils/terminalFit'
 import ExposedPortsChip from './ExposedPortsChip.vue'
 import TerminalKeysBar from './TerminalKeysBar.vue'
@@ -841,6 +857,9 @@ function attachSocket() {
 // A phone keyboard has no Ctrl, Esc, Tab or arrows: the card gives them.
 const onTouchDevice = deviceClass() !== 'desktop'
 const ctrlHeld = ref(false)
+const keyboardInset = useKeyboardInset()
+const typingInTerminal = ref(false)
+const keyboardOverTerminal = computed(() => typingInTerminal.value && keyboardInset.value > 0)
 
 // Through xterm's input, so the key reaches the shell as a typed one does.
 function pressKey(key: PhoneKey) {
@@ -1442,6 +1461,22 @@ defineExpose({
 
 .ocf-terminal-statusline--on { color: var(--color-success-text); }
 .ocf-terminal-statusline--off { color: var(--color-danger-text); }
+
+/* The keys bar's height, kept by its slot while the bar is docked. */
+.ocf-terminal-keys-slot {
+  height: 2.75rem;
+}
+
+.ocf-terminal-keys-slot > .ocf-terminal-keys {
+  height: inherit;
+}
+
+.ocf-terminal-keys--docked {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: var(--z-index-fixed);
+}
 
 .terminal-wrapper {
   flex: 1;

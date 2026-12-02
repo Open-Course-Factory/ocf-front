@@ -64,6 +64,7 @@ const labels = computed<Record<PhoneKey, { glyph: string, name: string }>>(() =>
    a second row would push the terminal up. */
 .ocf-terminal-keys {
   display: flex;
+  align-items: center;
   gap: var(--spacing-xs);
   padding: var(--spacing-xs);
   overflow-x: auto;

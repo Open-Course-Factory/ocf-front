@@ -79,6 +79,11 @@ class FakeResizeObserver {
   disconnect() {}
 }
 
+class FakeVisualViewport extends EventTarget {
+  height = 800
+  offsetTop = 0
+}
+
 async function openConsole() {
   setActivePinia(createPinia())
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
@@ -107,6 +112,8 @@ describe('TerminalViewer — phone keys', () => {
   beforeEach(() => {
     FakeWebSocket.instances = []
     device.value = 'phone'
+    vi.stubGlobal('visualViewport', new FakeVisualViewport())
+    vi.stubGlobal('innerHeight', 800)
     vi.stubGlobal('WebSocket', FakeWebSocket)
     vi.stubGlobal('ResizeObserver', FakeResizeObserver)
   })
@@ -130,5 +137,17 @@ describe('TerminalViewer — phone keys', () => {
     type('c')
     type('c')
     expect(socket.sent).toEqual(['\x03', 'c'])
+  })
+  it('sits the keys just above the keyboard while the terminal is typed in', async () => {
+    const { wrapper } = await openConsole()
+    await wrapper.find('.terminal-container').trigger('focusin')
+    const viewport = window.visualViewport as unknown as FakeVisualViewport
+    viewport.height = 500
+    viewport.dispatchEvent(new Event('resize'))
+    await flushPromises()
+
+    const bar = wrapper.find('[role="toolbar"]')
+    expect(bar.classes()).toContain('ocf-terminal-keys--docked')
+    expect(bar.attributes('style')).toContain('bottom: 300px')
   })
 })
