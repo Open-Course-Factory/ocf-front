@@ -11,7 +11,7 @@ import { deviceClass } from '../terminal/localMachineFit'
 
 export const VIEW_SOURCES = ['linkedin', 'x', 'facebook', 'bluesky', 'instagram', 'labinux', 'email', 'direct', 'other'] as const
 export type ViewSource = typeof VIEW_SOURCES[number]
-export const SHARE_CHANNELS = ['linkedin', 'x', 'facebook', 'bluesky', 'instagram', 'copy', 'native'] as const
+export const SHARE_CHANNELS = ['linkedin', 'x', 'facebook', 'bluesky', 'instagram', 'copy', 'native', 'email'] as const
 export type ShareChannel = typeof SHARE_CHANNELS[number]
 export type ChallengeEvent = 'view' | 'refused' | 'share' | 'trainer_cta'
 

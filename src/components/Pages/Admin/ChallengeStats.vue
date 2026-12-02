@@ -39,7 +39,7 @@ const { t, locale } = useTranslations({
       refusals: 'Why visitors were turned away',
       reasons: { device: 'Phone or tablet', browser: 'Browser', memory: 'Memory' },
       shares: 'Shares',
-      channels: { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', bluesky: 'Bluesky', instagram: 'Instagram', copy: 'Copied link', native: 'Device share sheet' },
+      channels: { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', bluesky: 'Bluesky', instagram: 'Instagram', copy: 'Copied link', native: 'Device share sheet', email: 'Mail to friends' },
       count: 'Count',
       trainerCta: 'Clicks on the trainer link: {count}'
     }
@@ -63,7 +63,7 @@ const { t, locale } = useTranslations({
       refusals: 'Pourquoi des visiteurs ont été refusés',
       reasons: { device: 'Téléphone ou tablette', browser: 'Navigateur', memory: 'Mémoire' },
       shares: 'Partages',
-      channels: { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', bluesky: 'Bluesky', instagram: 'Instagram', copy: 'Lien copié', native: 'Partage de l\'appareil' },
+      channels: { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', bluesky: 'Bluesky', instagram: 'Instagram', copy: 'Lien copié', native: 'Partage de l\'appareil', email: 'Mail à des amis' },
       count: 'Nombre',
       trainerCta: 'Clics sur le lien formateur : {count}'
     }
