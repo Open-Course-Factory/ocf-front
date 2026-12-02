@@ -26,7 +26,7 @@ vi.mock('../../src/services/domain/terminal/localMachineFit', async (importOrigi
 
 vi.mock('@xterm/xterm', () => ({
   Terminal: class {
-    static last: { input(data: string): void, textarea: HTMLTextAreaElement }
+    static last: { input(data: string): void, textarea: HTMLTextAreaElement, cursorMoved(): void }
     constructor() { (this.constructor as { last: unknown }).last = this }
     private dataListener: (data: string) => void = () => {}
     modes = { applicationCursorKeysMode: false }
@@ -46,7 +46,8 @@ vi.mock('@xterm/xterm', () => ({
     element = null
     // xterm keeps its input box on the cursor's cell.
     textarea = Object.assign(document.createElement('textarea'), { scrollIntoView: vi.fn() })
-    onCursorMove() { return { dispose() {} } }
+    cursorMoved: () => void = () => {}
+    onCursorMove(listener: () => void) { this.cursorMoved = listener; return { dispose() {} } }
   }
 }))
 vi.mock('@xterm/addon-fit', () => ({ FitAddon: class { fit() {} dispose() {} } }))
@@ -55,7 +56,7 @@ import TerminalViewer from '../../src/components/Terminal/TerminalViewer.vue'
 import { Terminal } from '@xterm/xterm'
 
 function lastTerminal() {
-  return (Terminal as unknown as { last: { input(data: string): void, textarea: HTMLTextAreaElement } }).last
+  return (Terminal as unknown as { last: { input(data: string): void, textarea: HTMLTextAreaElement, cursorMoved(): void } }).last
 }
 
 // A key typed on the phone's own keyboard, as xterm hands it on.
@@ -164,5 +165,17 @@ describe('TerminalViewer — phone keys', () => {
     viewport.dispatchEvent(new Event('resize'))
 
     await vi.waitFor(() => expect(lastTerminal().textarea.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' }))
+  })
+  it('keeps the cursor line in view as the shell moves it down', async () => {
+    const { wrapper } = await openConsole()
+    await wrapper.find('.terminal-container').trigger('focusin')
+    const viewport = window.visualViewport as unknown as FakeVisualViewport
+    viewport.height = 500
+    viewport.dispatchEvent(new Event('resize'))
+    const scrolled = vi.mocked(lastTerminal().textarea.scrollIntoView)
+    await vi.waitFor(() => expect(scrolled).toHaveBeenCalledTimes(1))
+
+    lastTerminal().cursorMoved()
+    await vi.waitFor(() => expect(scrolled).toHaveBeenCalledTimes(2))
   })
 })
