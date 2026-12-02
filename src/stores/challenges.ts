@@ -5,16 +5,6 @@ import { useScenariosStore } from "./scenarios"
 import { useStoreTranslations } from '../composables/useTranslations'
 import { field, buildFieldList } from '../utils/fieldBuilder'
 
-// The generic date field emits a bare YYYY-MM-DD, while ocf-core decodes
-// publish_at as RFC3339: a picked day means the start of that day, local time.
-// An untouched field still holds the saved RFC3339 value and goes back as is.
-async function publishAtAsTime(data: any) {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(data.publish_at ?? '')) {
-        data.publish_at = new Date(`${data.publish_at}T00:00`).toISOString()
-    }
-    return data
-}
-
 export const useChallengesStore = defineStore('challenges', () => {
 
     const base = useBaseStore()
@@ -55,14 +45,12 @@ export const useChallengesStore = defineStore('challenges', () => {
     base.parentEntitiesStores = new Map<string, any>([
         ["scenario_id", useScenariosStore()],
     ])
-    base.setBeforeCreateHook(publishAtAsTime)
-    base.setBeforeUpdateHook(publishAtAsTime)
 
     const fieldList = computed(() => buildFieldList([
         field('id').hidden().readonly(),
         field('number', t('challenges.number')).number().visible().creatable().updatable().required(),
         field('scenario_id', t('challenges.scenario_id')).type('multi-select').visible().creatable().updatable().required(),
-        field('publish_at', t('challenges.publish_at')).date().visible().creatable().updatable().required().withDateFormat(),
+        field('publish_at', t('challenges.publish_at')).datetime().visible().creatable().updatable().required().withDateTimeFormat(),
         field('title_fr', t('challenges.title_fr')).input().visible().creatable().updatable().required(),
         field('title_en', t('challenges.title_en')).input().hidden().creatable().updatable(),
         field('hook_fr', t('challenges.hook_fr')).textarea().hidden().creatable().updatable(),

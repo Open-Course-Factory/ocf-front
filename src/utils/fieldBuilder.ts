@@ -125,6 +125,11 @@ export class FieldBuilder {
     return this.type('date')
   }
 
+  /** A date with its time: the API's RFC3339, picked on the visitor's clock. */
+  datetime(): this {
+    return this.type('datetime')
+  }
+
   number(): this {
     return this.type('number')
   }
