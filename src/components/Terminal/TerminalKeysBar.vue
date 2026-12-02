@@ -11,6 +11,14 @@
 
 <template>
   <div class="ocf-terminal-keys" role="toolbar" :aria-label="t('terminalKeys.bar')">
+    <!-- Sticky: held for the next key, typed on the bar or on the phone. -->
+    <Button
+      :variant="ctrl ? 'primary' : 'outline-secondary'"
+      size="sm"
+      class="ocf-terminal-key"
+      :aria-pressed="ctrl"
+      @pointerdown.prevent="emit('update:ctrl', !ctrl)"
+    >Ctrl</Button>
     <Button
       v-for="key in PHONE_KEYS"
       :key="key"
@@ -29,7 +37,8 @@ import Button from '../UI/Button.vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { PHONE_KEYS, type PhoneKey } from '../../utils/phoneKeys'
 
-const emit = defineEmits<{ key: [key: PhoneKey] }>()
+defineProps<{ ctrl: boolean }>()
+const emit = defineEmits<{ key: [key: PhoneKey], 'update:ctrl': [held: boolean] }>()
 
 const { t } = useTranslations({
   en: { terminalKeys: { bar: 'Terminal keys', up: 'Up arrow', down: 'Down arrow', left: 'Left arrow', right: 'Right arrow', pipe: 'Pipe', tilde: 'Tilde', slash: 'Slash', dash: 'Dash' } },
