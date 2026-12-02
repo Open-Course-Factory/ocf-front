@@ -75,6 +75,7 @@
           <div class="step-number"><i :class="icon"></i></div>
           <div class="step-content"><p>{{ t(`help.scenarios.gettingStarted.stepTypes.${key}`) }}</p></div>
         </div>
+        <HelpScreenshot name="learner-quiz" :caption="t('help.scenarios.gettingStarted.stepTypes.quizShot')" />
       </section>
 
       <section class="help-section">

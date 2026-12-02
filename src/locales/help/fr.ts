@@ -1289,7 +1289,8 @@ export const helpFr = {
           terminal: "Terminal — faites quelque chose dans la machine, puis cliquez sur Vérifier. Un script contrôle le résultat ; si ce n'est pas encore bon, le panneau le dit et vous réessayez.",
           info: "Lecture — du texte seulement, pas d'exercice. Cliquez sur J'ai lu, suivant pour avancer.",
           flag: "Flag — l'étape demande une réponse : un jeton caché quelque part dans la machine, ou un mot que vous devez trouver. Tapez-le dans le champ et Soumettre. Les flags validés apparaissent dans le panneau Flags trouvés sous le terminal.",
-          quiz: "Quiz — une ou plusieurs questions : choix multiple, réponses multiples, vrai/faux ou texte libre. Répondez à toutes, puis Soumettre les réponses. Selon le scénario vous voyez soit seulement votre score, soit les bonnes réponses avec une explication. Vous pouvez refaire le quiz, puis Étape suivante ou Terminer le scénario."
+          quiz: "Quiz — une ou plusieurs questions : choix multiple, réponses multiples, vrai/faux ou texte libre. Répondez à toutes, puis Valider mes réponses. Selon le scénario vous voyez soit seulement votre score, soit les bonnes réponses avec une explication. Vous pouvez refaire le quiz, puis Étape suivante ou Terminer le scénario.",
+          quizShot: "Une étape de quiz : la question en cours, avec une réponse choisie. Les numéros en haut permettent de passer d'une question à l'autre."
         },
         help: {
           title: "Quand vous êtes bloqué",
