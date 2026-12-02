@@ -89,6 +89,12 @@ async function openConsole() {
   return { wrapper, socket }
 }
 
+async function tap(wrapper: Awaited<ReturnType<typeof openConsole>>['wrapper'], label: string) {
+  const key = wrapper.findAll('[role="toolbar"] button').find(b => b.text() === label || b.attributes('aria-label') === label)
+  if (!key) throw new Error(`no key ${label}`)
+  await key.trigger('pointerdown')
+}
+
 describe('TerminalViewer — phone keys', () => {
   beforeEach(() => {
     FakeWebSocket.instances = []
@@ -104,5 +110,10 @@ describe('TerminalViewer — phone keys', () => {
     device.value = 'desktop'
     const { wrapper: desktop } = await openConsole()
     expect(desktop.find('[role="toolbar"]').exists()).toBe(false)
+  })
+  it('sends a tapped key to the shell', async () => {
+    const { wrapper, socket } = await openConsole()
+    await tap(wrapper, 'Up arrow')
+    expect(socket.sent).toEqual(['\x1b[A'])
   })
 })
