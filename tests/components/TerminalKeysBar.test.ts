@@ -8,9 +8,9 @@ import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import TerminalKeysBar from '../../src/components/Terminal/TerminalKeysBar.vue'
 
-function mountBar() {
+function mountBar(ctrl = false) {
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
-  return mount(TerminalKeysBar, { global: { plugins: [i18n] } })
+  return mount(TerminalKeysBar, { props: { ctrl }, global: { plugins: [i18n] } })
 }
 
 function press(wrapper: ReturnType<typeof mountBar>, label: string) {
@@ -27,5 +27,12 @@ describe('TerminalKeysBar', () => {
     const event = press(wrapper, 'Tab')
     expect(wrapper.emitted('key')).toEqual([['tab']])
     expect(event.defaultPrevented).toBe(true)
+  })
+  it('arms Ctrl on a tap and shows it held until the next key', () => {
+    const wrapper = mountBar()
+    press(wrapper, 'Ctrl')
+    expect(wrapper.emitted('update:ctrl')).toEqual([[true]])
+    const held = mountBar(true).findAll('button').find(b => b.text() === 'Ctrl')
+    expect(held?.attributes('aria-pressed')).toBe('true')
   })
 })
