@@ -111,8 +111,9 @@
       </div>
 
       <!-- Recording info notice -->
-      <!-- tt-backend records a container's commands; nothing records a machine in the browser. -->
-      <div v-if="isSessionActive && machine !== 'local' && !recordingNoticeDismissed" class="recording-info-notice">
+      <!-- tt-backend records a container's commands; nothing records a machine in the browser,
+           and a run that hides its machine has no commands to record. -->
+      <div v-if="isSessionActive && machine !== 'local' && !machineHidden && !recordingNoticeDismissed" class="recording-info-notice">
         <div class="recording-notice-content">
           <Video :size="16" aria-hidden="true" />
           <span>{{ t('sessionView.recordingNotice') }}</span>
@@ -271,6 +272,7 @@
           :session-status="scenarioSessionStatus"
           :style="scenarioPanelCollapsed ? undefined : scenarioPanelStyle"
           quiz-target="#ocf-quiz-main"
+          :machine-hidden="machineHidden"
           @session-completed="handleScenarioCompleted"
           @session-abandoned="handleScenarioAbandoned"
           @session-abandon-failed="handleScenarioAbandonFailed"

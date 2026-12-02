@@ -70,6 +70,7 @@ describe('TerminalSessionView — a scenario that shows no machine', () => {
     await flushPromises()
     expect(wrapper.get('.terminal-session-layout').classes()).toContain('ocf-no-machine')
     expect(wrapper.find('[data-testid="quiz-terminal-bar"]').exists()).toBe(false)
+    expect(wrapper.find('.recording-info-notice').exists()).toBe(false)
   })
 
   // Resume is drawn over the console: hiding it would leave the learner no way back.
@@ -87,5 +88,6 @@ describe('TerminalSessionView — a scenario that shows no machine', () => {
     await flushPromises()
     expect(wrapper.get('.terminal-session-layout').classes()).not.toContain('ocf-no-machine')
     expect(wrapper.find('[data-testid="quiz-terminal-bar"]').exists()).toBe(true)
+    expect(wrapper.find('.recording-info-notice').exists()).toBe(true)
   })
 })

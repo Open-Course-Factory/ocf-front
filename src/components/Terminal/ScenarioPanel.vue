@@ -188,7 +188,7 @@
             </div>
 
             <template v-else-if="resolvedStepType === 'quiz' || resolvedStepType === 'survey'">
-              <p v-if="quizTarget" class="ocf-quiz-elsewhere" data-testid="quiz-elsewhere">{{ t('scenarioPanel.quizElsewhere') }}</p>
+              <p v-if="quizTarget" class="ocf-quiz-elsewhere" data-testid="quiz-elsewhere">{{ t(machineHidden ? 'scenarioPanel.quizElsewhereNoMachine' : 'scenarioPanel.quizElsewhere') }}</p>
               <Teleport defer :to="quizTarget || 'body'" :disabled="!quizTarget">
                 <ScenarioQuizPanel
                   :step="currentStep!"
@@ -338,6 +338,8 @@ interface Props {
   // Where the page wants a live quiz drawn: a selector for an element in its
   // main area. The panel then keeps the step header and a line pointing there.
   quizTarget?: string
+  // The run shows no machine (a lab of quizzes only): never point at a terminal.
+  machineHidden?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -421,6 +423,7 @@ const { t } = useTranslations({
       // Info step
       infoSubtitle: 'Reading — no exercise',
       quizElsewhere: 'Answer the quiz in the main area. The terminal stays available underneath.',
+      quizElsewhereNoMachine: 'Answer the quiz in the main area.',
       infoAck: "I've read this, next",
       previous: 'Previous',
       // Quiz step
@@ -489,6 +492,7 @@ const { t } = useTranslations({
       // Info step
       infoSubtitle: 'Lecture — pas d\'exercice',
       quizElsewhere: 'Répondez au quiz dans la zone principale. Le terminal reste disponible en dessous.',
+      quizElsewhereNoMachine: 'Répondez au quiz dans la zone principale.',
       infoAck: 'J\'ai lu, suivant',
       previous: 'Précédent',
       // Quiz step
