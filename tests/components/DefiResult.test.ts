@@ -31,6 +31,12 @@ describe('DefiResult', () => {
       .toBe('Défi 6 réussi en 4 min 12 · 3/3 étapes · 1 indice — Et vous ?')
   })
 
+  it('says what the hints added to the time', () => {
+    const w = mountResult({ duration_seconds: 297, plausible: true, hints_used: 2, penalty_seconds: 45 })
+    expect(line(w)).toContain('Défi 6 réussi en 4 min 57 · 3/3 étapes · 2 indices (+45\u00a0s) —')
+    expect(w.get('.ocf-defi-result-stats').text()).toContain('2 indices utilisés (+45\u00a0s)')
+  })
+
   it('counts hints in the plural, and none as none', () => {
     expect(line(mountResult({ duration_seconds: 60, plausible: true, hints_used: 2 }))).toContain('· 2 indices —')
     expect(line(mountResult({ duration_seconds: 60, plausible: true, hints_used: 0 }))).toContain('· sans indice —')

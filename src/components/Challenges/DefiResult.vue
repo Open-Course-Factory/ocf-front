@@ -21,7 +21,7 @@
           <span>{{ t('defiResult.stepsOf', { done: stepCount, total: stepCount }) }}</span>
           <template v-if="info.hints_used !== undefined">
             <span aria-hidden="true">•</span>
-            <span>{{ t('defiResult.hintsUsed', info.hints_used) }}</span>
+            <span>{{ t('defiResult.hintsUsed', info.hints_used) }}{{ penaltyNote }}</span>
           </template>
           <template v-if="timed">
             <span aria-hidden="true">•</span>
@@ -102,6 +102,7 @@ const { t, locale } = useTranslations({
       solvedIn: 'Solved in',
       stepsOf: '{done} of {total} steps',
       hintsUsed: 'no hint used | 1 hint used | {n} hints used',
+      penalty: '(+{seconds} s)',
       verified: 'Time verified by our servers',
       shareTitle: 'Share your time',
       cardTimed: 'I solved the challenge in',
@@ -132,6 +133,7 @@ const { t, locale } = useTranslations({
       solvedIn: 'Réussi en',
       stepsOf: '{done} étapes sur {total}',
       hintsUsed: 'aucun indice utilisé | 1 indice utilisé | {n} indices utilisés',
+      penalty: '(+{seconds}\u00a0s)',
       verified: 'Temps vérifié par nos serveurs',
       shareTitle: 'Partagez votre temps',
       cardTimed: 'J\'ai réussi le défi en',
@@ -162,13 +164,16 @@ const { t, locale } = useTranslations({
 const timed = computed(() => props.info.duration_seconds !== undefined && props.info.plausible !== false)
 const duration = computed(() => formatChallengeDuration(props.info.duration_seconds ?? 0, locale.value))
 
+// What the hints added to the time, which already counts it: " (+45 s)".
+const penaltyNote = computed(() => props.info.penalty_seconds ? ` ${t('defiResult.penalty', { seconds: props.info.penalty_seconds })}` : '')
+
 const resultLine = computed(() => {
   const hints = props.info.hints_used
   const head = timed.value
     ? t('defiResult.timed', { number: props.number, duration: duration.value })
     : t('defiResult.untimed', { number: props.number })
   const parts = [head, t('defiResult.steps', { done: props.stepCount, total: props.stepCount })]
-  if (hints !== undefined) parts.push(t('defiResult.hints', hints))
+  if (hints !== undefined) parts.push(t('defiResult.hints', hints) + penaltyNote.value)
   return `${parts.join(' · ')} — ${t('defiResult.ask')}`
 })
 
