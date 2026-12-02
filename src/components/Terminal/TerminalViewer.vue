@@ -138,6 +138,8 @@
         <p>{{ loadingMessage }}</p>
       </div>
     </div>
+    <!-- Phones and tablets: there from the start, so it never moves the terminal. -->
+    <TerminalKeysBar v-if="onTouchDevice" v-model:ctrl="ctrlHeld" />
 
     <template #footer>
       <p v-if="sessionInfo && showSessionLine" class="ocf-terminal-statusline">
@@ -300,6 +302,8 @@ import TerminalZoomControl from './TerminalZoomControl.vue'
 import { useTerminalZoom } from '../../composables/useTerminalZoom'
 import { fontSizeToFit } from '../../utils/terminalFit'
 import ExposedPortsChip from './ExposedPortsChip.vue'
+import TerminalKeysBar from './TerminalKeysBar.vue'
+import { deviceClass } from '../../services/domain/terminal/localMachineFit'
 
 interface SessionInfo {
   session_id: string
@@ -830,6 +834,10 @@ function attachSocket() {
     }
   })
 }
+
+// A phone keyboard has no Ctrl, Esc, Tab or arrows: the card gives them.
+const onTouchDevice = deviceClass() !== 'desktop'
+const ctrlHeld = ref(false)
 
 // Resolves once xterm has parsed everything written so far.
 function xtermDrained(): Promise<void> {
