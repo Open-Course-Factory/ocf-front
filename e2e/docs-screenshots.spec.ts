@@ -184,7 +184,7 @@ const SCREENS: Screen[] = [
     path: (f) => `/organizations/${f.orgId}`,
     as: 'trainer',
     prepare: async (page) => {
-      await page.locator('.tabs-header .tab', { hasText: /sc[ée]narios/i }).click();
+      await page.locator('.tabs-header .tab', { hasText: /\blabs\b/i }).click();
       await page.waitForTimeout(1_500);
     },
   },
