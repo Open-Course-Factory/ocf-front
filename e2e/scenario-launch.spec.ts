@@ -28,7 +28,7 @@ test.describe('Scenario launch gating (mocked backend)', () => {
     await mock.install(page);
     await login(page, E2E_USER, E2E_PASS);
     await dismissVerificationBanner(page);
-    await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+    await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
     const card = page.getByTestId('scenario-card');
     await expect(card).toBeVisible({ timeout: 15_000 });
@@ -44,7 +44,7 @@ test.describe('Scenario launch gating (mocked backend)', () => {
     await mock.install(page);
     await login(page, E2E_USER, E2E_PASS);
     await dismissVerificationBanner(page);
-    await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+    await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
     await expect(page.getByTestId('scenario-card')).toBeVisible({ timeout: 15_000 });
     const notice = page.getByTestId('scenario-unavailable-notice');
@@ -64,7 +64,7 @@ test.describe('Scenario launch gating (mocked backend)', () => {
     await mock.install(page);
     await login(page, E2E_USER, E2E_PASS);
     await dismissVerificationBanner(page);
-    await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+    await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
     await page.getByTestId('scenario-launch-btn').click();
     const overlay = page.getByTestId('scenario-provisioning-overlay');
@@ -78,7 +78,7 @@ test.describe('Scenario launch gating (mocked backend)', () => {
     // mock flips to setup_failed and the launcher clears the overlay.
     await expect(page.getByTestId('scenario-provisioning-overlay')).toBeHidden({ timeout: 30_000 });
     // We stay on the launcher — no navigation to a broken session
-    await expect(page).toHaveURL(/\/scenarios/);
+    await expect(page).toHaveURL(/\/labs/);
     expect(mock.sessionStatus).toBe('setup_failed');
   });
 
@@ -91,7 +91,7 @@ test.describe('Scenario launch gating (mocked backend)', () => {
     await mock.install(page);
     await login(page, E2E_USER, E2E_PASS);
     await dismissVerificationBanner(page);
-    await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+    await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
     await page.getByTestId('scenario-launch-btn').click();
     await expect(page.getByTestId('scenario-provisioning-overlay')).toBeVisible({ timeout: 10_000 });

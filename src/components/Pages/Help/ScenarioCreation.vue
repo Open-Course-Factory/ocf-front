@@ -39,7 +39,7 @@
       <section class="help-section">
         <h2><i class="fas fa-user-lock"></i> {{ t('help.scenarios.creation.access.title') }}</h2>
         <p>{{ t('help.scenarios.creation.access.description') }}</p>
-        <router-link to="/scenario-editor" class="btn btn-primary">
+        <router-link to="/lab-editor" class="btn btn-primary">
           <i class="fas fa-project-diagram"></i>
           {{ t('help.scenarios.creation.title') }}
         </router-link>
@@ -141,7 +141,7 @@
       <section class="help-section">
         <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
         <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/scenarios/getting-started`" class="next-step-card">
+          <router-link :to="`${helpRoutePrefix}/labs/getting-started`" class="next-step-card">
             <i class="fas fa-play-circle"></i>
             <h4>{{ t('help.scenarios.gettingStarted.title') }}</h4>
             <p>{{ t('help.scenarios.creation.nextSteps.gettingStarted') }}</p>

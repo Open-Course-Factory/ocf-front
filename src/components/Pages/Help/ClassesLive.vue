@@ -123,7 +123,7 @@
             <h4>{{ t('helpClasses.live.next.results.title') }}</h4>
             <p>{{ t('helpClasses.live.next.results.description') }}</p>
           </router-link>
-          <router-link :to="`${helpRoutePrefix}/classes/scenarios`" class="next-step-card">
+          <router-link :to="`${helpRoutePrefix}/classes/labs`" class="next-step-card">
             <i class="fas fa-clipboard-list"></i>
             <h4>{{ t('helpClasses.live.next.scenarios.title') }}</h4>
             <p>{{ t('helpClasses.live.next.scenarios.description') }}</p>

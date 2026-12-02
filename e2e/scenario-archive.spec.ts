@@ -65,10 +65,10 @@ function scenarioCard(page: Page, title: string) {
  * list still shows an archived card.
  */
 async function revisitLauncher(page: Page): Promise<void> {
-  await navigateViaMenuCategory(page, 'scenarios', '/my-scenarios');
-  await expect(page).toHaveURL(/\/my-scenarios$/);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
-  await expect(page).toHaveURL(/\/scenarios$/);
+  await navigateViaMenuCategory(page, 'scenarios', '/my-labs');
+  await expect(page).toHaveURL(/\/my-labs$/);
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
+  await expect(page).toHaveURL(/\/labs$/);
   await expect(page.locator('.loading-section')).toHaveCount(0, { timeout: 15_000 });
 }
 
@@ -118,7 +118,7 @@ test('archiving takes a scenario out of the learner catalogue, restoring puts it
 
   await loginFresh(page, LEARNER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   await expect(
     scenarioCard(page, CATALOGUE_TITLE),

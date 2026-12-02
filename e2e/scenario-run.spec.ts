@@ -116,7 +116,7 @@ test('learner launches, follows and completes a real scenario', async ({ page })
 
   await login(page, LEARNER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   // Find our fixture card and launch it
   const card = page.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE });
@@ -194,7 +194,7 @@ test('learner launches, follows and completes a real scenario', async ({ page })
 
   // Aftermath — history: the run shows up on /my-scenarios via real navigation,
   // and Review leads back into that same live machine.
-  await navigateViaMenuCategory(page, 'scenarios', '/my-scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/my-labs');
   const historyCard = page.locator('.scenario-group').filter({ hasText: FIXTURE_TITLE });
   await expect(historyCard).toBeVisible({ timeout: 15_000 });
   await historyCard.getByTestId('scenario-review-btn').click();

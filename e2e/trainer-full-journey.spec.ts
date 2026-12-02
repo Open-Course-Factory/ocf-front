@@ -199,7 +199,7 @@ async function attachCsv(page: Page, index: number, name: string, content: strin
  * on without this learner.
  */
 async function launchScenario(page: Page, title: string): Promise<boolean> {
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   const card = page.getByTestId('scenario-card').filter({ hasText: title });
   await expect(card, 'the assigned scenario must reach the learner').toBeVisible({
@@ -555,7 +555,7 @@ test.describe('Trainer full journey', () => {
 
       await demoPause(page);
       await row.locator('[data-test="assign-scenario"]').click();
-      await expect(page).toHaveURL(/\/classes\/[^/]+\/scenarios$/);
+      await expect(page).toHaveURL(/\/classes\/[^/]+\/labs$/);
 
       await demoPause(page);
       await page.locator('.tab-header-actions button.btn-primary').first().click();

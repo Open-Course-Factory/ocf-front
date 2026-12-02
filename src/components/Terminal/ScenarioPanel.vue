@@ -265,7 +265,7 @@
       </div>
       <div v-else-if="panelState === 'completed' && audience === 'class'" class="step-actions-bar">
         <!-- A challenge's visitor has no account, so no list of runs: their page shows the result. -->
-        <router-link to="/my-scenarios" class="step-action-main verify-btn view-results-link">{{ t('scenarioPanel.viewMyScenarios') }}</router-link>
+        <router-link to="/my-labs" class="step-action-main verify-btn view-results-link">{{ t('scenarioPanel.viewMyScenarios') }}</router-link>
       </div>
 
       <!-- Progress: a status line at the foot of the panel. -->

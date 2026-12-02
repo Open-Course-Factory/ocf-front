@@ -153,7 +153,7 @@ test('the learner works through the whole scenario in the real container', async
   await login(page, LEARNER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
   await switchToOrg(page, orgDisplayName);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   const card = page.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE });
   await expect(card).toBeVisible({ timeout: 15_000 });
@@ -285,7 +285,7 @@ test('the learner session detail replays the commands typed in the container', a
   test.setTimeout(180_000);
 
   await openFixtureClass(page);
-  await page.locator('.class-nav a[href$="/scenarios"]').click();
+  await page.locator('.class-nav a[href$="/labs"]').click();
 
   const assignmentCard = page.locator('.assignment-card').filter({ hasText: FIXTURE_TITLE });
   await expect(assignmentCard).toBeVisible({ timeout: 20_000 });

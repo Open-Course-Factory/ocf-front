@@ -250,27 +250,27 @@ const adminCategories = computed<MenuCategory[]>(() => [
     icon: FlaskConical,
     items: [
       {
-        route: '/admin/scenarios',
+        route: '/admin/labs',
         label: t('admin.items.scenarios'),
         icon: FlaskConical
       },
       {
-        route: '/admin/scenario-health',
+        route: '/admin/lab-health',
         label: t('admin.items.scenarioHealth'),
         icon: HeartPulse
       },
       {
-        route: '/admin/scenario-steps',
+        route: '/admin/lab-steps',
         label: t('admin.items.scenarioSteps'),
         icon: ListOrdered
       },
       {
-        route: '/admin/scenario-step-hints',
+        route: '/admin/lab-step-hints',
         label: t('admin.items.scenarioStepHints'),
         icon: Lightbulb
       },
       {
-        route: '/admin/scenario-sessions',
+        route: '/admin/lab-sessions',
         label: t('admin.items.scenarioSessions'),
         icon: CirclePlay
       },

@@ -111,7 +111,7 @@
             <h4>{{ t('helpClasses.results.next.settings.title') }}</h4>
             <p>{{ t('helpClasses.results.next.settings.description') }}</p>
           </router-link>
-          <router-link :to="`${helpRoutePrefix}/scenarios/getting-started`" class="next-step-card">
+          <router-link :to="`${helpRoutePrefix}/labs/getting-started`" class="next-step-card">
             <i class="fas fa-play-circle"></i>
             <h4>{{ t('helpClasses.results.next.scenarios.title') }}</h4>
             <p>{{ t('helpClasses.results.next.scenarios.description') }}</p>

@@ -93,9 +93,9 @@ describe('TerminalSessionView — back link', () => {
   })
 
   it('goes back to the page named by returnTo, with a neutral label', async () => {
-    const wrapper = await mountWithQuery({ returnTo: '/scenario-editor?scenarioId=abc' })
+    const wrapper = await mountWithQuery({ returnTo: '/lab-editor?scenarioId=abc' })
     const link = wrapper.findComponent(RouterLinkStub)
-    expect(link.props('to')).toBe('/scenario-editor?scenarioId=abc')
+    expect(link.props('to')).toBe('/lab-editor?scenarioId=abc')
     expect(link.text()).toContain('Back')
     expect(link.text()).not.toContain('My Sessions')
   })

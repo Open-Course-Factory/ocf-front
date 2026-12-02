@@ -64,12 +64,12 @@
       <section class="help-section">
         <h2><i class="fas fa-question-circle"></i> {{ t('browserMachinesHelp.nextSteps') }}</h2>
         <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/scenarios/getting-started`" class="next-step-card">
+          <router-link :to="`${helpRoutePrefix}/labs/getting-started`" class="next-step-card">
             <i class="fas fa-play-circle"></i>
             <h4>{{ t('browserMachinesHelp.next.gettingStarted.title') }}</h4>
             <p>{{ t('browserMachinesHelp.next.gettingStarted.description') }}</p>
           </router-link>
-          <router-link :to="`${helpRoutePrefix}/scenarios/creation`" class="next-step-card">
+          <router-link :to="`${helpRoutePrefix}/labs/creation`" class="next-step-card">
             <i class="fas fa-plus-circle"></i>
             <h4>{{ t('browserMachinesHelp.next.creation.title') }}</h4>
             <p>{{ t('browserMachinesHelp.next.creation.description') }}</p>

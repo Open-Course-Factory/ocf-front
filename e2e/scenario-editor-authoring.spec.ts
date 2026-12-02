@@ -38,7 +38,7 @@ test.afterAll(async () => {
 async function openEditor(page: Page): Promise<void> {
   await loginFresh(page, AUTHOR_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenario-editor');
+  await navigateViaMenuCategory(page, 'scenarios', '/lab-editor');
   await page.waitForSelector('[data-testid="scenario-picker"]', { timeout: 20_000 });
 }
 

@@ -147,7 +147,7 @@
       <section class="help-section">
         <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
         <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/classes/scenarios`" class="next-step-card">
+          <router-link :to="`${helpRoutePrefix}/classes/labs`" class="next-step-card">
             <i class="fas fa-clipboard-list"></i>
             <h4>{{ t('helpClasses.members.next.scenarios.title') }}</h4>
             <p>{{ t('helpClasses.members.next.scenarios.description') }}</p>

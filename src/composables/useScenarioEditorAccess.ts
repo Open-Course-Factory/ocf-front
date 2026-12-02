@@ -23,7 +23,7 @@
  * useScenarioEditorAccess
  * ────────────────────────
  * Centralizes the access decision for the scenario editor surface (menu item,
- * `/scenario-editor` route, in-page edit controls).
+ * `/lab-editor` route, in-page edit controls).
  *
  * Returns `canAccessScenarioEditor` as a Vue computed ref that is true when
  * ANY of the following hold:

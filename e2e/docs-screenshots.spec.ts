@@ -64,7 +64,7 @@ const SCREENS: Screen[] = [
   { name: 'class-live', path: (f) => `/classes/${f.classId}/live`, as: 'trainer', fullPage: true, live: true },
   { name: 'class-wall', path: (f) => `/classes/${f.classId}/live?view=wall`, as: 'trainer', settle: 4_000, fullPage: true, live: true },
   { name: 'class-members', path: (f) => `/classes/${f.classId}/members`, as: 'trainer' },
-  { name: 'class-scenarios', path: (f) => `/classes/${f.classId}/scenarios`, as: 'trainer' },
+  { name: 'class-scenarios', path: (f) => `/classes/${f.classId}/labs`, as: 'trainer' },
   {
     name: 'class-analytics',
     path: (f) => `/classes/${f.classId}/analytics`,
@@ -134,10 +134,10 @@ const SCREENS: Screen[] = [
       await page.waitForTimeout(800);
     },
   },
-  { name: 'scenario-editor', path: '/scenario-editor', as: 'trainer', prepare: openOwnScenario },
+  { name: 'scenario-editor', path: '/lab-editor', as: 'trainer', prepare: openOwnScenario },
   {
     name: 'scenario-verify-checks',
-    path: '/scenario-editor',
+    path: '/lab-editor',
     as: 'trainer',
     prepare: async (page) => {
       await openOwnScenario(page);
@@ -148,7 +148,7 @@ const SCREENS: Screen[] = [
   },
   {
     name: 'scenario-step-library',
-    path: '/scenario-editor',
+    path: '/lab-editor',
     as: 'trainer',
     prepare: async (page) => {
       await openOwnScenario(page);
@@ -162,10 +162,10 @@ const SCREENS: Screen[] = [
       await page.waitForTimeout(800);
     },
   },
-  { name: 'scenario-ai-create', path: '/scenario-editor', as: 'trainer', prepare: (page) => openAiCreate(page) },
+  { name: 'scenario-ai-create', path: '/lab-editor', as: 'trainer', prepare: (page) => openAiCreate(page) },
   {
     name: 'scenario-ai-prompt',
-    path: '/scenario-editor',
+    path: '/lab-editor',
     as: 'trainer',
     prepare: async (page) => {
       await openAiCreate(page);
@@ -173,8 +173,8 @@ const SCREENS: Screen[] = [
       await page.getByTestId('scenario-ai-step-prompt').waitFor({ timeout: 10_000 });
     },
   },
-  { name: 'scenarios-catalogue', path: '/scenarios', as: 'trainer', fullPage: true },
-  { name: 'my-scenarios', path: '/my-scenarios', as: 'trainer' },
+  { name: 'scenarios-catalogue', path: '/labs', as: 'trainer', fullPage: true },
+  { name: 'my-scenarios', path: '/my-labs', as: 'trainer' },
   { name: 'organizations', path: '/organizations', as: 'trainer' },
   { name: 'organization-detail', path: (f) => `/organizations/${f.orgId}`, as: 'trainer', fullPage: true },
   { name: 'organization-members', path: (f) => `/organizations/${f.orgId}?tab=members`, as: 'trainer', fullPage: true },
@@ -208,8 +208,8 @@ const SCREENS: Screen[] = [
   { name: 'help', path: '/help', as: 'trainer', fullPage: true },
 
   // Learner
-  { name: 'learner-scenarios', path: '/scenarios', as: 'learner', fullPage: true },
-  { name: 'learner-my-scenarios', path: '/my-scenarios', as: 'learner' },
+  { name: 'learner-scenarios', path: '/labs', as: 'learner', fullPage: true },
+  { name: 'learner-my-scenarios', path: '/my-labs', as: 'learner' },
   { name: 'learner-terminal-sessions', path: '/terminal-sessions', as: 'learner' },
   { name: 'learner-terminal-creation', path: '/terminal-creation', as: 'learner', fullPage: true },
   {
@@ -246,8 +246,8 @@ const SCREENS: Screen[] = [
   { name: 'admin-dashboard', path: '/admin', as: 'admin', fullPage: true },
   { name: 'admin-users', path: '/admin/users', as: 'admin' },
   { name: 'admin-organizations', path: '/admin/organizations', as: 'admin' },
-  { name: 'admin-scenarios', path: '/admin/scenarios', as: 'admin' },
-  { name: 'admin-scenario-health', path: '/admin/scenario-health', as: 'admin' },
+  { name: 'admin-scenarios', path: '/admin/labs', as: 'admin' },
+  { name: 'admin-scenario-health', path: '/admin/lab-health', as: 'admin' },
   { name: 'admin-plan-health', path: '/admin/plan-health', as: 'admin' },
   { name: 'admin-subscription-plans', path: '/admin/subscription-plans', as: 'admin' },
   { name: 'admin-distribution-catalog', path: '/admin/distribution-catalog', as: 'admin', fullPage: true },

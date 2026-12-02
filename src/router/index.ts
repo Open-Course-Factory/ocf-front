@@ -52,10 +52,12 @@ import GroupHierarchyEditor from '../components/Pages/GroupHierarchyEditor.vue';
 import Organizations from '../components/Pages/Organizations.vue';
 import OrganizationDetail from '../components/Pages/OrganizationDetail.vue';
 import BulkImport from '../components/Pages/BulkImport.vue';
+import { labPathRedirects } from './labPathRedirects';
 
 const basicRoutes = [
   // Marketing lives on www.labinux.com. A signed-in user is sent on by the guard on Login.
   { path: '/', redirect: { name: 'Login' } },
+  ...labPathRedirects,
   { path: '/login', name: 'Login', component: () => import('../components/Pages/Login.vue'), meta: { requiresAuth: false } },
   {
     path: '/register',
@@ -161,7 +163,7 @@ const basicRoutes = [
       //{ path: 'dashboard', name: 'Dashboard', component: Dashboard, meta: { requiresAuth: true } },
       { path: 'courses', name: 'Courses', component: Courses, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'course-editor', name: 'CourseEditor', component: CourseEditor, meta: { requiresAuth: true, requiresFeature: 'course_conception', collapseNav: true } },
-      { path: 'scenario-editor', name: 'ScenarioEditor', component: () => import('../components/Pages/ScenarioEditor.vue'), meta: { requiresAuth: true, requiresFeature: 'scenario_conception', requiresScenarioManager: true, collapseNav: true } },
+      { path: 'lab-editor', name: 'ScenarioEditor', component: () => import('../components/Pages/ScenarioEditor.vue'), meta: { requiresAuth: true, requiresFeature: 'scenario_conception', requiresScenarioManager: true, collapseNav: true } },
       { path: 'chapters', name: 'Chapters', component: Chapters, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'sections', name: 'Sections', component: Sections, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'pages', name: 'Pages', component: Pages, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
@@ -170,8 +172,8 @@ const basicRoutes = [
       { path: 'generations', name: 'Generations', component: Generations, meta: { requiresAuth: true } },
       { path: 'terminal-creation', name: 'TerminalCreation', component: TerminalCreation, meta: { requiresAuth: true, requiresFeature: 'terminal_management' } },
       { path: 'terminal-sessions', name: 'TerminalSessions', component: TerminalMySessions, meta: { requiresAuth: true } },
-      { path: 'scenarios', name: 'ScenarioLauncher', component: () => import('../components/Pages/ScenarioLauncher.vue'), meta: { requiresAuth: true } },
-      { path: 'my-scenarios', name: 'MyScenarios', component: () => import('../components/Pages/MyScenarios.vue'), meta: { requiresAuth: true } },
+      { path: 'labs', name: 'ScenarioLauncher', component: () => import('../components/Pages/ScenarioLauncher.vue'), meta: { requiresAuth: true } },
+      { path: 'my-labs', name: 'MyScenarios', component: () => import('../components/Pages/MyScenarios.vue'), meta: { requiresAuth: true } },
       { path: 'terminal-session/:sessionId', name: 'TerminalSessionView', component: () => import('../components/Pages/TerminalSessionView.vue'), meta: { requiresAuth: true, collapseNav: true, labPage: true } },
       { path: 'user-terminal-keys', name: 'UserTerminalKeys', component: UserTerminalKeys, meta: { requiresAuth: true, isSettings: true } },
       // The teaching console lists the classes the caller owns or manages
@@ -205,7 +207,7 @@ const basicRoutes = [
           { path: '', redirect: to => ({ name: CLASS_PAGE_NAMES.live, params: { id: to.params.id } }) },
           { path: 'live', name: CLASS_PAGE_NAMES.live, component: () => import('../components/Class/ClassLivePage.vue') },
           { path: 'members', name: CLASS_PAGE_NAMES.members, component: () => import('../components/Class/ClassMembersPage.vue') },
-          { path: 'scenarios', name: CLASS_PAGE_NAMES.scenarios, component: () => import('../components/Class/ClassScenariosPage.vue') },
+          { path: 'labs', name: CLASS_PAGE_NAMES.scenarios, component: () => import('../components/Class/ClassScenariosPage.vue') },
           { path: 'analytics', name: CLASS_PAGE_NAMES.analytics, component: () => import('../components/Class/ClassAnalyticsPage.vue') },
           { path: 'participation', name: CLASS_PAGE_NAMES.participation, component: () => import('../components/Class/ClassParticipationPage.vue') },
           { path: 'settings', name: CLASS_PAGE_NAMES.settings, component: () => import('../components/Class/ClassSettingsPage.vue') }
@@ -401,31 +403,31 @@ const basicRoutes = [
         meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
-        path: 'admin/scenario-health',
+        path: 'admin/lab-health',
         name: 'AdminScenarioHealth',
         component: () => import('../components/Pages/Admin/ScenarioHealth.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
-        path: 'admin/scenarios',
+        path: 'admin/labs',
         name: 'AdminScenarios',
         component: () => import('../components/Pages/Admin/Scenarios.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
-        path: 'admin/scenario-steps',
+        path: 'admin/lab-steps',
         name: 'AdminScenarioSteps',
         component: () => import('../components/Pages/Admin/ScenarioSteps.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
-        path: 'admin/scenario-step-hints',
+        path: 'admin/lab-step-hints',
         name: 'AdminScenarioStepHints',
         component: () => import('../components/Pages/Admin/ScenarioStepHints.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
-        path: 'admin/scenario-sessions',
+        path: 'admin/lab-sessions',
         name: 'AdminScenarioSessions',
         component: () => import('../components/Pages/Admin/ScenarioSessions.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }

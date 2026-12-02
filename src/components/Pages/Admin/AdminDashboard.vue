@@ -322,19 +322,19 @@ const dashboardSections = computed(() => [
         icon: 'fas fa-envelope'
       },
       {
-        route: '/admin/scenarios',
+        route: '/admin/labs',
         title: t('adminDashboard.items.scenarios.title'),
         description: t('adminDashboard.items.scenarios.description'),
         icon: 'fas fa-flask'
       },
       {
-        route: '/admin/scenario-steps',
+        route: '/admin/lab-steps',
         title: t('adminDashboard.items.steps.title'),
         description: t('adminDashboard.items.steps.description'),
         icon: 'fas fa-list-ol'
       },
       {
-        route: '/admin/scenario-sessions',
+        route: '/admin/lab-sessions',
         title: t('adminDashboard.items.sessions.title'),
         description: t('adminDashboard.items.sessions.description'),
         icon: 'fas fa-play-circle'

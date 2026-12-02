@@ -63,7 +63,7 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
         icon: 'fas fa-user-plus'
       },
       {
-        route: 'classes/scenarios',
+        route: 'classes/labs',
         component: () => import('../components/Pages/Help/ClassesScenarios.vue'),
         title: {
           en: 'Assigning labs',

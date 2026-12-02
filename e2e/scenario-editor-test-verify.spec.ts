@@ -44,7 +44,7 @@ test.afterAll(async () => {
 async function authorScenario(page: Page): Promise<void> {
   await loginFresh(page, AUTHOR_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenario-editor');
+  await navigateViaMenuCategory(page, 'scenarios', '/lab-editor');
   await page.waitForSelector('[data-testid="scenario-picker"]', { timeout: 20_000 });
 
   await page.getByTestId('scenario-create-btn').click();
@@ -90,7 +90,7 @@ test('an author tests an unsaved check on a preview started from the editor', as
   if (!(await verdict.isVisible())) test.skip(true, 'preview refused by the backend (likely host capacity)');
 
   // Still in the editor, unsaved script included.
-  await expect(page).toHaveURL(/scenario-editor/);
+  await expect(page).toHaveURL(/lab-editor/);
   await expect(verdict).toHaveText(/passed|réussie/i);
   await expect(page.getByTestId('verify-test-result')).toContainText(/exit code 0|code de sortie 0/);
 

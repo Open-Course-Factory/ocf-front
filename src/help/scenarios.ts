@@ -36,7 +36,7 @@ export function registerScenariosHelp(store: ReturnType<typeof useHelpRegistrySt
     featureFlag: 'scenarios',
     items: [
       {
-        route: 'scenarios/getting-started',
+        route: 'labs/getting-started',
         component: () => import('../components/Pages/Help/ScenarioGettingStarted.vue'),
         title: {
           en: 'Getting Started with Labs',
@@ -49,7 +49,7 @@ export function registerScenariosHelp(store: ReturnType<typeof useHelpRegistrySt
         icon: 'fas fa-play-circle'
       },
       {
-        route: 'scenarios/creation',
+        route: 'labs/creation',
         component: () => import('../components/Pages/Help/ScenarioCreation.vue'),
         title: {
           en: 'Creating Labs',
@@ -62,7 +62,7 @@ export function registerScenariosHelp(store: ReturnType<typeof useHelpRegistrySt
         icon: 'fas fa-plus-circle'
       },
       {
-        route: 'scenarios/browser-machines',
+        route: 'labs/browser-machines',
         component: () => import('../components/Pages/Help/ScenarioBrowserMachines.vue'),
         title: {
           en: 'Machines in your browser',

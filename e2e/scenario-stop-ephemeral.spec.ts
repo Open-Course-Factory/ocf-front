@@ -119,7 +119,7 @@ async function launchNonPersistent(page: Page, title: string): Promise<string> {
   await login(page, LEARNER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
   await switchToOrg(page, orgDisplayName(personalOrg));
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   const card = page.getByTestId('scenario-card').filter({ hasText: title });
   await expect(card).toBeVisible({ timeout: 15_000 });
@@ -226,7 +226,7 @@ test('learner stops a non-persistent crash-trap run, which ends it for good', as
   await expect(page.getByTestId('resume-session-cta')).toHaveCount(0);
 
   // From the launcher, the scenario starts over: no resume of the ended run.
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
   const card = page.getByTestId('scenario-card').filter({ hasText: CRASH_TRAPS_TITLE });
   await expect(card.getByTestId('scenario-launch-btn').or(card.getByTestId('scenario-relaunch-btn'))).toBeVisible({
     timeout: 15_000,

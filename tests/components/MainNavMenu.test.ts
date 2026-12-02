@@ -82,7 +82,7 @@ describe('the scenario editor entry', () => {
   it('is offered to a user who may edit scenarios', async () => {
     const menu = await mountMenu()
 
-    expect(linkTo(menu, '/scenario-editor').exists()).toBe(true)
+    expect(linkTo(menu, '/lab-editor').exists()).toBe(true)
   })
 
   it('is absent for a user who may not, while the scenarios they can play stay', async () => {
@@ -90,8 +90,8 @@ describe('the scenario editor entry', () => {
 
     const menu = await mountMenu()
 
-    expect(linkTo(menu, '/scenario-editor').exists()).toBe(false)
-    expect(linkTo(menu, '/scenarios').exists()).toBe(true)
+    expect(linkTo(menu, '/lab-editor').exists()).toBe(false)
+    expect(linkTo(menu, '/labs').exists()).toBe(true)
   })
 
   it('is absent when scenario authoring is switched off, whoever asks', async () => {
@@ -99,8 +99,8 @@ describe('the scenario editor entry', () => {
 
     const menu = await mountMenu()
 
-    expect(linkTo(menu, '/scenario-editor').exists()).toBe(false)
-    expect(linkTo(menu, '/scenarios').exists()).toBe(true)
+    expect(linkTo(menu, '/lab-editor').exists()).toBe(false)
+    expect(linkTo(menu, '/labs').exists()).toBe(true)
   })
 })
 
@@ -173,7 +173,7 @@ describe('the classroom entries', () => {
 
   it('keep "My classes" lit on a page of a class, not only on the console', async () => {
     const onClassPage = await mountMenu({ at: '/classes/g-1/live' })
-    const elsewhere = await mountMenu({ at: '/scenarios' })
+    const elsewhere = await mountMenu({ at: '/labs' })
 
     expect(linkTo(onClassPage, '/my-classes').classes()).toContain('is-section-active')
     expect(linkTo(elsewhere, '/my-classes').classes()).not.toContain('is-section-active')

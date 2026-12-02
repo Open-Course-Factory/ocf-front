@@ -32,7 +32,7 @@ describe('the six class pages', () => {
   it.each([
     ['/classes/g-1/live', 'ClassLive'],
     ['/classes/g-1/members', 'ClassMembers'],
-    ['/classes/g-1/scenarios', 'ClassScenarios'],
+    ['/classes/g-1/labs', 'ClassScenarios'],
     ['/classes/g-1/analytics', 'ClassAnalytics'],
     ['/classes/g-1/participation', 'ClassParticipation'],
     ['/classes/g-1/settings', 'ClassSettings'],
@@ -47,7 +47,7 @@ describe('the six class pages', () => {
   })
 
   it('shares one layout across all six, so the banner is mounted once', () => {
-    const pages = ['live', 'members', 'scenarios', 'analytics', 'participation', 'settings']
+    const pages = ['live', 'members', 'labs', 'analytics', 'participation', 'settings']
       .map(page => router.resolve(`/classes/g-1/${page}`))
 
     const layouts = pages.map(page => page.matched.at(-2))
@@ -86,7 +86,7 @@ describe('the sidebar entry a class page belongs under', () => {
     '/my-classes',
     '/classes/g-1/live',
     '/classes/g-1/members',
-    '/classes/g-1/scenarios',
+    '/classes/g-1/labs',
     '/classes/g-1/analytics',
     '/classes/g-1/settings',
   ])('declares "Mes classes" as the parent entry of %s', path => {
@@ -102,7 +102,7 @@ describe('links to the class page that no longer exists', () => {
   it.each([
     ['/class-groups/g-1?tab=overview', '/classes/g-1/settings'],
     ['/class-groups/g-1?tab=members', '/classes/g-1/members'],
-    ['/class-groups/g-1?tab=scenarios', '/classes/g-1/scenarios'],
+    ['/class-groups/g-1?tab=scenarios', '/classes/g-1/labs'],
     ['/class-groups/g-1?tab=live', '/classes/g-1/live'],
     ['/class-groups/g-1?tab=activity', '/classes/g-1/live'],
     ['/class-groups/g-1?tab=analytics', '/classes/g-1/analytics'],
