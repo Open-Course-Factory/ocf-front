@@ -197,7 +197,7 @@ test('an administrator finds the challenge in the admin menu and edits its lab',
     await page.locator('.menu-bottom-toggle').click();
   }
   await adminLink.click();
-  const category = page.locator('.nav-menu-shell [data-category="content"]');
+  const category = page.locator('.nav-menu-shell [data-category="scenarios"]');
   const itemList = category.locator('.category-items');
   if (!(await itemList.evaluate((el) => el.classList.contains('expanded')))) {
     await category.locator('.category-header').click();
