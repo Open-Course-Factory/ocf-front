@@ -29,10 +29,10 @@ interface ScenarioHealth {
 const { t } = useTranslations({
   en: {
     health: {
-      title: 'Scenario health',
-      subtitle: 'What a scenario promises and cannot deliver. Nothing here reports itself: every one of these is silent until a learner walks into it.',
+      title: 'Lab health',
+      subtitle: 'What a lab promises and cannot deliver. Nothing here reports itself: every one of these is silent until a learner walks into it.',
       refresh: 'Check again',
-      allWell: 'Every scenario delivers what it claims.',
+      allWell: 'Every lab delivers what it claims.',
       allWellHint: 'No language declared without being offered, no step without a way past it.',
       loadError: 'Could not read the health report',
       public: 'Public',
@@ -46,10 +46,10 @@ const { t } = useTranslations({
   },
   fr: {
     health: {
-      title: 'Santé des scénarios',
-      subtitle: "Ce qu'un scénario promet et ne peut pas tenir. Rien de tout cela ne se signale : chacun reste invisible jusqu'à ce qu'un apprenant tombe dessus.",
+      title: 'Santé des labs',
+      subtitle: "Ce qu'un lab promet et ne peut pas tenir. Rien de tout cela ne se signale : chacun reste invisible jusqu'à ce qu'un apprenant tombe dessus.",
       refresh: 'Vérifier à nouveau',
-      allWell: 'Chaque scénario tient ce qu\'il annonce.',
+      allWell: 'Chaque lab tient ce qu\'il annonce.',
       allWellHint: "Aucune langue déclarée sans être proposée, aucune étape sans moyen de la franchir.",
       loadError: 'Impossible de lire le rapport de santé',
       public: 'Public',

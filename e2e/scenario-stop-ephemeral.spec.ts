@@ -221,7 +221,7 @@ test('learner stops a non-persistent crash-trap run, which ends it for good', as
   // The run is over — ended by the learner, not left for the cleanup cron —
   // and the page says so, with nothing to resume or rebuild.
   await expect.poll(async () => (await runOf(CRASH_TRAPS_TITLE))?.status, { timeout: 30_000 }).toBe('abandoned');
-  await expect(page.getByText(/Scenario Abandoned|Scénario abandonné/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/Lab Abandoned|Lab abandonné/)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('rebuild-session-cta')).toHaveCount(0);
   await expect(page.getByTestId('resume-session-cta')).toHaveCount(0);
 

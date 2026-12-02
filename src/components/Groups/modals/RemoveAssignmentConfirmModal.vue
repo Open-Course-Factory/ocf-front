@@ -32,7 +32,7 @@ const { t } = useTranslations({
   en: {
     groupScenarios: {
       confirmRemoveTitle: 'Remove Assignment',
-      confirmRemove: 'Are you sure you want to remove this scenario assignment?',
+      confirmRemove: 'Are you sure you want to remove this lab assignment?',
       remove: 'Remove',
       cancel: 'Cancel'
     }
@@ -40,7 +40,7 @@ const { t } = useTranslations({
   fr: {
     groupScenarios: {
       confirmRemoveTitle: 'Supprimer l\'assignation',
-      confirmRemove: 'Êtes-vous sûr de vouloir supprimer cette assignation de scénario ?',
+      confirmRemove: 'Êtes-vous sûr de vouloir supprimer cette assignation de lab ?',
       remove: 'Supprimer',
       cancel: 'Annuler'
     }

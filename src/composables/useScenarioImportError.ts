@@ -13,8 +13,8 @@ import { scenarioImportError } from '../utils/scenarioImportProblems'
  */
 export function useScenarioImportError() {
   const { t } = useTranslations({
-    en: { scenarioImportError: { tooLarge: 'The scenario is too large for the server to accept.' } },
-    fr: { scenarioImportError: { tooLarge: 'Le scénario est trop volumineux pour que le serveur l’accepte.' } }
+    en: { scenarioImportError: { tooLarge: 'The lab is too large for the server to accept.' } },
+    fr: { scenarioImportError: { tooLarge: 'Le lab est trop volumineux pour que le serveur l’accepte.' } }
   })
   return (err: unknown, fallback: string) =>
     scenarioImportError(err, { tooLarge: t('scenarioImportError.tooLarge'), fallback })

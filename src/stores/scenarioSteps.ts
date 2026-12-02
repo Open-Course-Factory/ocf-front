@@ -34,9 +34,9 @@ export const useScenarioStepsStore = defineStore('scenario-steps', () => {
     const { t } = useStoreTranslations({
         en: {
             scenarioSteps: {
-                pageTitle: 'Scenario Steps',
-                scenarioId: 'Scenario',
-                scenario_id: 'Scenario',
+                pageTitle: 'Lab Steps',
+                scenarioId: 'Lab',
+                scenario_id: 'Lab',
                 order: 'Order',
                 title: 'Title',
                 textContent: 'Text Content',
@@ -59,9 +59,9 @@ export const useScenarioStepsStore = defineStore('scenario-steps', () => {
         },
         fr: {
             scenarioSteps: {
-                pageTitle: 'Étapes de Scénario',
-                scenarioId: 'Scénario',
-                scenario_id: 'Scénario',
+                pageTitle: 'Étapes de lab',
+                scenarioId: 'Lab',
+                scenario_id: 'Lab',
                 order: 'Ordre',
                 title: 'Titre',
                 textContent: 'Contenu texte',

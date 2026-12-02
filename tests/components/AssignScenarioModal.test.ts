@@ -162,11 +162,11 @@ describe('AssignScenarioModal', () => {
       const labels = wrapper.findAll('select optgroup').map(g => g.attributes('label'))
       expect(labels).toEqual([
         'Organization Library',
-        'Group Scenarios',
-        'Public scenarios',
+        'Group Labs',
+        'Public labs',
       ])
 
-      const publicTitles = optgroupOptionTitles(wrapper, 'Public scenarios')
+      const publicTitles = optgroupOptionTitles(wrapper, 'Public labs')
       expect(publicTitles.some(t => t.includes('Docker Swarm'))).toBe(true)
       expect(publicTitles.some(t => t.includes('Bash 101'))).toBe(true)
       expect(publicTitles.some(t => t.includes('Docker Basics'))).toBe(false)
@@ -178,14 +178,14 @@ describe('AssignScenarioModal', () => {
     it('keeps the existing sections unchanged when no public scenario is listed', () => {
       const wrapper = mountModal()
       const labels = wrapper.findAll('select optgroup').map(g => g.attributes('label'))
-      expect(labels).toEqual(['Organization Library', 'Group Scenarios'])
+      expect(labels).toEqual(['Organization Library', 'Group Labs'])
     })
 
     it('filters the public section with the same search box', async () => {
       const wrapper = mountModal({ scenarios: [...scenarios, ...publicScenarios] })
       await wrapper.find('input[type="text"]').setValue('docker')
 
-      const publicTitles = optgroupOptionTitles(wrapper, 'Public scenarios')
+      const publicTitles = optgroupOptionTitles(wrapper, 'Public labs')
       expect(publicTitles.some(t => t.includes('Docker Swarm'))).toBe(true)
       expect(publicTitles.some(t => t.includes('Bash 101'))).toBe(false)
 

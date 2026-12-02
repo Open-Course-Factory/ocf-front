@@ -123,7 +123,7 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
                     willDeleteItems: {
                         terminalSessions: "Terminal sessions",
                         sshKeys: "SSH keys",
-                        scenarioHistory: "Scenario history and progress",
+                        scenarioHistory: "Lab history and progress",
                         memberships: "Group and organization memberships"
                     },
                     willAnonymize: "Will be anonymized (kept for accounting):",
@@ -226,7 +226,7 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
                     willDeleteItems: {
                         terminalSessions: "Sessions de terminal",
                         sshKeys: "Clés SSH",
-                        scenarioHistory: "Historique et progression des scénarios",
+                        scenarioHistory: "Historique et progression des labs",
                         memberships: "Appartenances aux groupes et organisations"
                     },
                     willAnonymize: "Seront anonymisés (conservés pour la comptabilité) :",

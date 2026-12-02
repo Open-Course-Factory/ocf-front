@@ -161,15 +161,15 @@ const { t } = useTranslations({
   en: {
     scenarioImportModal: {
       json: {
-        title: 'Import JSON Scenario',
-        description: 'Upload a scenario JSON file exported from Labinux. The file must contain a title and steps.',
+        title: 'Import JSON Lab',
+        description: 'Upload a lab JSON file exported from Labinux. The file must contain a title and steps.',
         acceptedFormats: 'Accepted format: .json (max 5 MB)',
         invalidFile: 'Invalid file type. Please select a .json file.',
         fileTooLarge: 'File exceeds the 5 MB size limit.'
       },
       archive: {
-        title: 'Import KillerCoda Scenario',
-        description: 'Upload a KillerCoda-compatible scenario archive (.zip or .tar.gz). The archive should contain the scenario structure with index.json, steps, and assets.',
+        title: 'Import KillerCoda Lab',
+        description: 'Upload a KillerCoda-compatible lab archive (.zip or .tar.gz). The archive should contain the lab structure with index.json, steps, and assets.',
         acceptedFormats: 'Accepted formats: .zip, .tar.gz, .tgz (max 10 MB)',
         invalidFile: 'Invalid file type. Please select a .zip, .tar.gz, or .tgz file.',
         fileTooLarge: 'File exceeds the 10 MB size limit.'
@@ -180,25 +180,25 @@ const { t } = useTranslations({
       cancel: 'Cancel',
       close: 'Close',
       importing: 'Importing...',
-      success: 'Scenario imported successfully!',
-      preview: 'Scenario: {title} — {steps} step(s)',
+      success: 'Lab imported successfully!',
+      preview: 'Lab: {title} — {steps} step(s)',
       invalidJson: 'Invalid JSON file. Could not parse the content.',
-      missingFields: 'Invalid scenario file. Missing required fields: title and steps.',
+      missingFields: 'Invalid lab file. Missing required fields: title and steps.',
       importError: 'An error occurred during import. Please try again.'
     }
   },
   fr: {
     scenarioImportModal: {
       json: {
-        title: 'Importer un scénario JSON',
-        description: 'Téléversez un fichier JSON de scénario exporté depuis Labinux. Le fichier doit contenir un titre et des étapes.',
+        title: 'Importer un lab JSON',
+        description: 'Téléversez un fichier JSON de lab exporté depuis Labinux. Le fichier doit contenir un titre et des étapes.',
         acceptedFormats: 'Format accepté : .json (max 5 Mo)',
         invalidFile: 'Type de fichier invalide. Veuillez sélectionner un fichier .json.',
         fileTooLarge: 'Le fichier dépasse la limite de 5 Mo.'
       },
       archive: {
-        title: 'Importer un scénario KillerCoda',
-        description: 'Téléversez une archive de scénario compatible KillerCoda (.zip ou .tar.gz). L\'archive doit contenir la structure du scénario avec index.json, les étapes et les ressources.',
+        title: 'Importer un lab KillerCoda',
+        description: 'Téléversez une archive de lab compatible KillerCoda (.zip ou .tar.gz). L\'archive doit contenir la structure du lab avec index.json, les étapes et les ressources.',
         acceptedFormats: 'Formats acceptés : .zip, .tar.gz, .tgz (max 10 Mo)',
         invalidFile: 'Type de fichier invalide. Veuillez sélectionner un fichier .zip, .tar.gz ou .tgz.',
         fileTooLarge: 'Le fichier dépasse la limite de 10 Mo.'
@@ -209,10 +209,10 @@ const { t } = useTranslations({
       cancel: 'Annuler',
       close: 'Fermer',
       importing: 'Import en cours…',
-      success: 'Scénario importé avec succès !',
-      preview: 'Scénario : {title} — {steps} étape(s)',
+      success: 'Lab importé avec succès !',
+      preview: 'Lab : {title} — {steps} étape(s)',
       invalidJson: 'Fichier JSON invalide. Impossible de lire le contenu.',
-      missingFields: 'Fichier de scénario invalide. Champs requis manquants : titre et étapes.',
+      missingFields: 'Fichier de lab invalide. Champs requis manquants : titre et étapes.',
       importError: 'Une erreur est survenue lors de l\'importation. Veuillez réessayer.'
     }
   }

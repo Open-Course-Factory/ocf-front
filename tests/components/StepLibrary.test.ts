@@ -46,7 +46,7 @@ describe('StepLibrary', () => {
   // Archived scenarios never reach the library: the editor loads its list without them.
   it('groups the scenarios, leaving out the one being edited', () => {
     const wrapper = mountLibrary()
-    expect(wrapper.findAll('.ocf-library-group-title').map(h => h.text())).toEqual(['My scenarios', 'Organization', 'Platform scenarios'])
+    expect(wrapper.findAll('.ocf-library-group-title').map(h => h.text())).toEqual(['My labs', 'Organization', 'Platform labs'])
     expect(wrapper.text()).not.toContain('Being edited')
   })
 

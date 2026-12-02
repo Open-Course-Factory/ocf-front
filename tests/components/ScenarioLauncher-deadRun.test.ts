@@ -277,7 +277,7 @@ describe('paused run', () => {
 
     expect(wrapper.find('[data-testid="scenario-paused-badge"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="scenario-resume-btn"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="scenario-card"]').text()).toContain('Scenario in progress')
+    expect(wrapper.find('[data-testid="scenario-card"]').text()).toContain('Lab in progress')
   })
 })
 

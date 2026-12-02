@@ -41,7 +41,7 @@
 
       <div v-else-if="panelState === 'load-error'" class="ocf-lab-state" role="alert" data-testid="scenario-panel-error">
         <span class="ocf-lab-state-mark ocf-lab-state-mark--neutral"><TriangleAlert :size="16" aria-hidden="true" /></span>
-        <span class="ocf-lab-state-title">{{ say('error') }}</span>
+        <span class="ocf-lab-state-title">{{ t('scenarioPanel.error') }}</span>
         <button class="ocf-lab-state-btn retry-btn" @click="loadCurrentStep">
           <RotateCw :size="16" aria-hidden="true" />
           {{ t('scenarioPanel.retry') }}
@@ -71,7 +71,7 @@
       <div v-else-if="panelState === 'completed'" class="ocf-lab-done" data-testid="scenario-completed">
         <div class="ocf-lab-done-head">
           <span class="ocf-lab-state-mark ocf-lab-state-mark--warn"><Trophy :size="16" aria-hidden="true" /></span>
-          <span class="ocf-lab-done-title">{{ say('completed') }}</span>
+          <span class="ocf-lab-done-title">{{ t('scenarioPanel.completed') }}</span>
         </div>
         <div class="ocf-lab-done-stats">
           <div class="ocf-lab-done-stat">
@@ -105,7 +105,7 @@
           <span class="ocf-lab-state-mark ocf-lab-state-mark--success"><Check :size="16" aria-hidden="true" /></span>
           <span class="ocf-lab-state-title">{{ t('scenarioPanel.preparingNextStep') }}</span>
           <span class="ocf-lab-state-text">{{ t('scenarioPanel.preparingHint') }}</span>
-          <ProvisioningPhaseList :phase="stepProvisioningPhase" :phases="['step_setup']" :audience="audience" />
+          <ProvisioningPhaseList :phase="stepProvisioningPhase" :phases="['step_setup']" />
         </div>
       </div>
 
@@ -197,7 +197,6 @@
                   :is-submitting="isSubmittingQuiz"
                   :result="quizResult"
                   :submit-error="quizSubmitError"
-                  :audience="audience"
                   @submit="handleSubmitQuiz"
                   @advance="advanceFromQuiz"
                   @finish="finishFromQuiz"
@@ -222,7 +221,7 @@
 
       <div v-else class="ocf-lab-state panel-empty">
         <span class="ocf-lab-state-mark ocf-lab-state-mark--neutral"><Info :size="16" aria-hidden="true" /></span>
-        <span class="ocf-lab-state-text">{{ say('noScenario') }}</span>
+        <span class="ocf-lab-state-text">{{ t('scenarioPanel.noScenario') }}</span>
       </div>
 
       <!-- The step's actions: always in place on a console or flag step, and
@@ -378,14 +377,14 @@ const { t } = useTranslations({
       verifying: 'Verifying...',
       failed: 'Not quite right. Check the output and try again.',
       abandonConfirm: 'This session will be marked as abandoned. You can start a new attempt later.',
-      abandonTitle: 'Abandon Scenario',
+      abandonTitle: 'Abandon Lab',
       confirmButtonText: 'Yes, abandon',
-      abandonError: 'Failed to abandon scenario. The session is still active.',
+      abandonError: 'Failed to abandon lab. The session is still active.',
       cancelButtonText: 'Cancel',
       completed: 'Lab completed',
-      error: 'Failed to load scenario data.',
+      error: 'The lab could not be loaded.',
       retry: 'Retry',
-      noScenario: 'No active scenario',
+      noScenario: 'No lab running',
       collapsePanel: 'Collapse panel',
       expandPanel: 'Expand panel',
       viewMyScenarios: 'Back to my labs',
@@ -412,8 +411,8 @@ const { t } = useTranslations({
       resetStepTitle: 'Rebuild this step if you have made it impossible to finish',
       reviewingStep: 'Reviewing step {step}',
       backToCurrent: 'Back to current step',
-      sessionCompleted: 'Scenario Completed',
-      sessionAbandoned: 'Scenario Abandoned',
+      sessionCompleted: 'Lab Completed',
+      sessionAbandoned: 'Lab Abandoned',
       // Step type chips
       typeTerminal: 'Terminal',
       typeFlag: 'Flag',
@@ -436,11 +435,8 @@ const { t } = useTranslations({
       waitingAtGate: 'Your trainer opens the next step for the whole class at the same time.'
     },
     scenarioPanelPublic: {
-      error: 'The lab could not be loaded.',
       preparingFailedBody: 'This is not a puzzle: the machine could not be prepared.',
-      completed: 'Lab completed',
-      resetStep: 'Restart the step',
-      noScenario: 'No lab running'
+      resetStep: 'Restart the step'
     }
   },
   fr: {
@@ -449,14 +445,14 @@ const { t } = useTranslations({
       verifying: 'Vérification...',
       failed: 'Pas tout à fait. Vérifiez la sortie et réessayez.',
       abandonConfirm: 'Cette session sera marquée comme abandonnée. Vous pourrez recommencer une nouvelle tentative plus tard.',
-      abandonTitle: 'Abandonner le scénario',
+      abandonTitle: 'Abandonner le lab',
       confirmButtonText: 'Oui, abandonner',
-      abandonError: 'Échec de l\'abandon du scénario. La session est toujours active.',
+      abandonError: 'Échec de l\'abandon du lab. La session est toujours active.',
       cancelButtonText: 'Annuler',
       completed: 'Lab terminé',
-      error: 'Échec du chargement des données du scénario.',
+      error: 'Le lab n\'a pas pu être chargé.',
       retry: 'Réessayer',
-      noScenario: 'Aucun scénario actif',
+      noScenario: 'Aucun lab en cours',
       collapsePanel: 'Replier le panneau',
       expandPanel: 'Déplier le panneau',
       viewMyScenarios: 'Retour à mes labs',
@@ -481,8 +477,8 @@ const { t } = useTranslations({
       resetStepTitle: 'Reconstruire cette étape si vous l\'avez rendue impossible à terminer',
       reviewingStep: 'Révision de l\'étape {step}',
       backToCurrent: 'Retour à l\'étape en cours',
-      sessionCompleted: 'Scénario terminé',
-      sessionAbandoned: 'Scénario abandonné',
+      sessionCompleted: 'Lab terminé',
+      sessionAbandoned: 'Lab abandonné',
       // Step type chips
       typeTerminal: 'Terminal',
       typeFlag: 'Drapeau',
@@ -506,18 +502,14 @@ const { t } = useTranslations({
     },
     // A challenge's visitor: "lab", never "scénario", and no trainer to turn to.
     scenarioPanelPublic: {
-      error: 'Le lab n\'a pas pu être chargé.',
       preparingFailedBody: 'Ce n\'est pas une énigme\u00a0: la machine n\'a pas pu être préparée.',
-      completed: 'Lab terminé',
-      resetStep: 'Recommencer l\'étape',
-      noScenario: 'Aucun lab en cours'
+      resetStep: 'Recommencer l\'étape'
     }
   }
 })
 
-// The lines a challenge's visitor reads differently: "lab" where a class reads
-// "scénario", and no trainer to report to.
-function say(key: 'error' | 'preparingFailedBody' | 'completed' | 'noScenario' | 'resetStep'): string {
+// The lines a challenge's visitor reads differently: no trainer to report to.
+function say(key: 'preparingFailedBody' | 'resetStep'): string {
   return t(`${props.audience === 'public' ? 'scenarioPanelPublic' : 'scenarioPanel'}.${key}`)
 }
 

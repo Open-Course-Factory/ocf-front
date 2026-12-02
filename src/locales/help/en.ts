@@ -1289,7 +1289,7 @@ export const helpEn = {
           terminal: "Terminal — do something in the machine, then click Verify. A script checks the result; if it is not right yet, the panel says so and you try again.",
           info: "Reading — text only, no exercise. Click I've read this, next to move on.",
           flag: "Flag — the step asks for an answer: a token hidden somewhere in the machine, or a word you work out. Type it in the field and Submit. Validated flags appear in the Flags found panel under the terminal.",
-          quiz: "Quiz — one or more questions: multiple choice, multi-answer, true/false or free text. Answer them all, then Submit my answers. Depending on the lab you see either just your score, or the correct answers with an explanation. You may retake the quiz, then Next step or Finish lab.",
+          quiz: "Quiz — one or more questions: multiple choice, multi-answer, true/false or free text. Answer them all, then Submit my answers. Depending on the lab you see either just your score, or the correct answers with an explanation. You may retake the quiz, then Next step or Finish the lab.",
           quizShot: "A quiz step: the current question, with one answer picked. The numbers at the top move from one question to another."
         },
         help: {

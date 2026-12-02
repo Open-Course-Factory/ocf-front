@@ -201,7 +201,7 @@ const { t } = useTranslations({
   en: {
     adminObservability: {
       title: 'Observability',
-      subtitle: 'Platform health metrics — Stripe sync, scenario sessions, and recent hook errors.',
+      subtitle: 'Platform health metrics — Stripe sync, lab sessions, and recent hook errors.',
       refresh: 'Refresh',
       loading: 'Loading metrics...',
       fetchError: 'Failed to load observability metrics',
@@ -221,7 +221,7 @@ const { t } = useTranslations({
         }
       },
       scenarios: {
-        title: 'Scenario sessions',
+        title: 'Lab sessions',
         setupPanics: 'Setup panics',
         setupFailedTransitions: 'Setup failed transitions',
         terminalStopFailures: 'Terminal stop failures'
@@ -242,7 +242,7 @@ const { t } = useTranslations({
   fr: {
     adminObservability: {
       title: 'Observabilité',
-      subtitle: 'Métriques de santé de la plateforme — synchronisation Stripe, sessions de scénarios et erreurs de hooks récentes.',
+      subtitle: 'Métriques de santé de la plateforme — synchronisation Stripe, sessions de labs et erreurs de hooks récentes.',
       refresh: 'Actualiser',
       loading: 'Chargement des métriques...',
       fetchError: 'Échec du chargement des métriques d\'observabilité',
@@ -262,7 +262,7 @@ const { t } = useTranslations({
         }
       },
       scenarios: {
-        title: 'Sessions de scénarios',
+        title: 'Sessions de labs',
         setupPanics: 'Paniques setup',
         setupFailedTransitions: 'Échecs setup',
         terminalStopFailures: 'Échecs arrêt terminal'

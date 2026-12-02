@@ -169,11 +169,11 @@ const { t } = useTranslations({
   en: {
     messages: {
       intro:
-        'What a check says when it refuses. A learner reads these in the language they chose, so each one has to exist in every language the scenario offers.',
+        'What a check says when it refuses. A learner reads these in the language they chose, so each one has to exist in every language the lab offers.',
       filter: 'Find a message',
       filterPlaceholder: 'Search a key or a sentence…',
       noMatch: 'No message matches.',
-      empty: 'This scenario has no messages yet. A check that prints its own text has it written into the script instead.',
+      empty: 'This lab has no messages yet. A check that prints its own text has it written into the script instead.',
       placeholders: '{count} value from the check',
       placeholderHelp:
         '%s is filled in by the check when it runs. Keep as many as the original has, in the order they are printed.',
@@ -187,11 +187,11 @@ const { t } = useTranslations({
   fr: {
     messages: {
       intro:
-        "Ce que dit une vérification lorsqu'elle refuse. Un apprenant les lit dans la langue qu'il a choisie : chacune doit donc exister dans toutes les langues proposées par le scénario.",
+        "Ce que dit une vérification lorsqu'elle refuse. Un apprenant les lit dans la langue qu'il a choisie : chacune doit donc exister dans toutes les langues proposées par le lab.",
       filter: 'Trouver un message',
       filterPlaceholder: 'Chercher une clé ou une phrase…',
       noMatch: 'Aucun message ne correspond.',
-      empty: "Ce scénario n'a pas encore de messages. Une vérification qui affiche son propre texte l'a écrit dans le script.",
+      empty: "Ce lab n'a pas encore de messages. Une vérification qui affiche son propre texte l'a écrit dans le script.",
       placeholders: '{count} valeur venant de la vérification',
       placeholderHelp:
         "%s est rempli par la vérification à l'exécution. Gardez-en autant que l'original, dans l'ordre où ils sont affichés.",

@@ -35,43 +35,43 @@ export function useScenarioRunRecovery() {
   const { t } = useTranslations({
     en: {
       runRecovery: {
-        runOver: 'This run is over and can no longer be resumed. Start over to play the scenario again.',
+        runOver: 'This run is over and can no longer be resumed. Start over to play the lab again.',
         retry: 'Your environment could not be rebuilt right now. Please try again in a moment.',
         notInPlan: 'Your plan no longer covers this machine. Ask your trainer.',
         cannotResume: 'This run can no longer be resumed. Abandon it to clear it from your list.',
-        cannotLaunch: 'This scenario can\'t be launched for you any more. Ask your trainer.',
+        cannotLaunch: 'This lab can\'t be launched for you any more. Ask your trainer.',
         budgetLaunch: 'Your plan\'s machines are all in use right now. Stop another terminal or try again in a moment.',
         progressKept: 'Your progress is kept.',
-        alreadyRunning: 'You are already running this scenario. Resume it from its card.',
+        alreadyRunning: 'You are already running this lab. Resume it from its card.',
         examAlreadySubmitted: 'Exam already submitted',
-        setupFailed: 'Scenario setup failed. The environment could not be prepared.',
-        setupTimeout: 'Scenario setup timed out. Please try again.',
-        launchError: 'The scenario could not be launched. Please try again.',
+        setupFailed: 'Lab setup failed. The environment could not be prepared.',
+        setupTimeout: 'Lab setup timed out. Please try again.',
+        launchError: 'The lab could not be launched. Please try again.',
         localMachineUnavailable: 'This lab runs in your browser, and this browser or device cannot start its machine. Use a computer with Chrome or Edge 137 or later, or Firefox 153 or later.',
         localMachineBusy: 'A lab is already running in your browser. Finish it before you launch another one.',
         startOverTitle: 'Start over',
-        startOverConfirm: 'Abandon this run and start the scenario again from the beginning? Your progress in this run will be lost.',
+        startOverConfirm: 'Abandon this run and start the lab again from the beginning? Your progress in this run will be lost.',
         abandonFailed: 'Failed to abandon the run.'
       }
     },
     fr: {
       runRecovery: {
-        runOver: 'Cette session est terminée et ne peut plus être reprise. Recommencez pour rejouer le scénario.',
+        runOver: 'Cette session est terminée et ne peut plus être reprise. Recommencez pour rejouer le lab.',
         retry: 'Votre environnement n\'a pas pu être reconstruit pour le moment. Réessayez dans un instant.',
         notInPlan: 'Votre offre ne couvre plus cette machine. Demandez à votre formateur.',
         cannotResume: 'Cette session ne peut plus être reprise. Abandonnez-la pour la retirer de votre liste.',
-        cannotLaunch: 'Ce scénario ne peut plus être lancé pour vous. Demandez à votre formateur.',
+        cannotLaunch: 'Ce lab ne peut plus être lancé pour vous. Demandez à votre formateur.',
         budgetLaunch: 'Les machines de votre offre sont toutes utilisées pour le moment. Arrêtez un autre terminal ou réessayez dans un instant.',
         progressKept: 'Votre progression est conservée.',
-        alreadyRunning: 'Vous avez déjà un scénario en cours. Reprenez-le depuis sa carte.',
+        alreadyRunning: 'Vous avez déjà un lab en cours. Reprenez-le depuis sa carte.',
         examAlreadySubmitted: 'Examen déjà rendu',
-        setupFailed: 'La préparation du scénario a échoué. L\'environnement n\'a pas pu être configuré.',
-        setupTimeout: 'La préparation du scénario a expiré. Veuillez réessayer.',
-        launchError: 'Le scénario n\'a pas pu être lancé. Veuillez réessayer.',
+        setupFailed: 'La préparation du lab a échoué. L\'environnement n\'a pas pu être configuré.',
+        setupTimeout: 'La préparation du lab a expiré. Veuillez réessayer.',
+        launchError: 'Le lab n\'a pas pu être lancé. Veuillez réessayer.',
         localMachineUnavailable: 'Ce lab tourne dans votre navigateur, et ce navigateur ou cet appareil ne peut pas lancer sa machine. Utilisez un ordinateur avec Chrome ou Edge 137 ou plus récent, ou Firefox 153 ou plus récent.',
         localMachineBusy: 'Un lab tourne déjà dans votre navigateur. Terminez-le avant d\'en lancer un autre.',
         startOverTitle: 'Recommencer',
-        startOverConfirm: 'Abandonner cette session et recommencer le scénario depuis le début ? Votre progression dans cette session sera perdue.',
+        startOverConfirm: 'Abandonner cette session et recommencer le lab depuis le début ? Votre progression dans cette session sera perdue.',
         abandonFailed: 'Impossible d\'abandonner la session.'
       }
     }

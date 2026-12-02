@@ -77,7 +77,7 @@ test('a teacher imports a KillerCoda archive into her class and exports it back'
     buffer: archive(),
   });
   await page.locator('.upload-footer .btn-primary').click();
-  await expect(page.getByText(/scenario imported successfully|scénario importé avec succès/i)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/lab imported successfully|lab importé avec succès/i)).toBeVisible({ timeout: 20_000 });
   await page.locator('.upload-success .btn-primary').click();
 
   // The editor opens what was just imported.

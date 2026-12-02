@@ -183,7 +183,7 @@ function reservedLinkLabels(wrapper: Wrapper) {
   return wrapper.findAll('.cnav-reserved').map(link => link.text().trim())
 }
 
-const ALL_PAGES = ['Live', 'Learners', 'Scenarios', 'Analytics', 'Participation', 'Settings']
+const ALL_PAGES = ['Live', 'Learners', 'Labs', 'Analytics', 'Participation', 'Settings']
 const MANAGER_PAGES = ALL_PAGES.filter(label => label !== 'Learners')
 
 describe('the class banner — what it says about the class', () => {
@@ -306,7 +306,7 @@ describe('the class banner — what it says about the class', () => {
     expect(wrapper.find('.crumb-link').text()).toBe('Mes classes')
     expect(wrapper.find('.banner-live').text()).toContain('connectés')
     expect(pageLinkLabels(wrapper)).toEqual([
-      'En direct', 'Apprenants', 'Scénarios', 'Analytiques', 'Participation', 'Réglages'
+      'En direct', 'Apprenants', 'Labs', 'Analytiques', 'Participation', 'Réglages'
     ])
   })
 })
@@ -401,7 +401,7 @@ describe('the class banner — moving between pages', () => {
     const wrapper = await mountAt(createTestRouter(), '/classes/g-1/scenarios')
 
     const current = wrapper.findAll('.cnav').filter(l => l.attributes('aria-current') === 'page')
-    expect(current.map(l => l.text().trim())).toEqual(['Scenarios'])
+    expect(current.map(l => l.text().trim())).toEqual(['Labs'])
   })
 
   it('offers each page as a real link, reachable and followable from the keyboard', async () => {

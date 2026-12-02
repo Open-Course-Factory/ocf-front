@@ -33,8 +33,8 @@ export const useScenarioSessionsStore = defineStore('scenarioSessions', () => {
     const { t } = useStoreTranslations({
         en: {
             scenarioSessions: {
-                pageTitle: 'Scenario Sessions',
-                scenarioId: 'Scenario',
+                pageTitle: 'Lab Sessions',
+                scenarioId: 'Lab',
                 userId: 'User ID',
                 terminalSessionId: 'Terminal Session ID',
                 currentStep: 'Current Step',
@@ -48,8 +48,8 @@ export const useScenarioSessionsStore = defineStore('scenarioSessions', () => {
         },
         fr: {
             scenarioSessions: {
-                pageTitle: 'Sessions de Scénario',
-                scenarioId: 'Scénario',
+                pageTitle: 'Sessions de lab',
+                scenarioId: 'Lab',
                 userId: 'ID Utilisateur',
                 terminalSessionId: 'ID Session Terminal',
                 currentStep: 'Étape actuelle',

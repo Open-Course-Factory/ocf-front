@@ -95,13 +95,13 @@ const emit = defineEmits<{
 const { t } = useTranslations({
   en: {
     groupScenarios: {
-      assignScenario: 'Assign Scenario',
-      selectScenario: 'Select a Scenario',
+      assignScenario: 'Assign Lab',
+      selectScenario: 'Select a Lab',
       selectClass: 'Select a class',
-      searchScenarios: 'Search scenarios...',
+      searchScenarios: 'Search labs...',
       orgLibrary: 'Organization Library',
-      groupScenarios: 'Group Scenarios',
-      publicScenarios: 'Public scenarios',
+      groupScenarios: 'Group Labs',
+      publicScenarios: 'Public labs',
       startDate: 'Start Date',
       deadline: 'Deadline',
       confirm: 'Assign',
@@ -113,13 +113,13 @@ const { t } = useTranslations({
   },
   fr: {
     groupScenarios: {
-      assignScenario: 'Assigner un scénario',
-      selectScenario: 'Sélectionner un scénario',
+      assignScenario: 'Assigner un lab',
+      selectScenario: 'Sélectionner un lab',
       selectClass: 'Sélectionner une classe',
-      searchScenarios: 'Rechercher des scénarios...',
+      searchScenarios: 'Rechercher des labs...',
       orgLibrary: 'Bibliothèque de l\'organisation',
-      groupScenarios: 'Scénarios du groupe',
-      publicScenarios: 'Scénarios publics',
+      groupScenarios: 'Labs du groupe',
+      publicScenarios: 'Labs publics',
       startDate: 'Date de début',
       deadline: 'Date limite',
       confirm: 'Assigner',

@@ -239,7 +239,7 @@ describe('TerminalViewer — SIGKILLed shell (close code 4137)', () => {
   it('offers relaunching rather than reconnecting — there is nothing left to reconnect to', async () => {
     const wrapper = await closeSocketWith(4137, { hasScenario: true, scenarioCrashTraps: true })
 
-    expect(wrapper.find('.end-state').text()).toContain('Relaunch the scenario')
+    expect(wrapper.find('.end-state').text()).toContain('Relaunch the lab')
     expect(wrapper.html()).not.toContain('Reconnect')
   })
 
@@ -250,7 +250,7 @@ describe('TerminalViewer — SIGKILLed shell (close code 4137)', () => {
     // error, so no end-state overlay is rendered at all — and certainly not
     // the run-over one.
     expect(wrapper.find('.end-state').exists()).toBe(false)
-    expect(wrapper.html()).not.toContain('Relaunch the scenario')
+    expect(wrapper.html()).not.toContain('Relaunch the lab')
   })
 
   it('does NOT end the run for a scenario without crash traps', async () => {
@@ -260,14 +260,14 @@ describe('TerminalViewer — SIGKILLed shell (close code 4137)', () => {
     const wrapper = await closeSocketWith(4137, { hasScenario: true, scenarioCrashTraps: false })
 
     expect(wrapper.find('.end-state').exists()).toBe(false)
-    expect(wrapper.html()).not.toContain('Relaunch the scenario')
+    expect(wrapper.html()).not.toContain('Relaunch the lab')
   })
 
   it('does NOT show scenario copy on a plain terminal, even on 4137', async () => {
     const wrapper = await closeSocketWith(4137, { hasScenario: false })
 
     expect(wrapper.find('.end-state').exists()).toBe(false)
-    expect(wrapper.html()).not.toContain('Relaunch the scenario')
+    expect(wrapper.html()).not.toContain('Relaunch the lab')
   })
 })
 

@@ -34,8 +34,8 @@ export const useScenarioStepHintsStore = defineStore('scenario-step-hints', () =
     const { t } = useStoreTranslations({
         en: {
             scenarioStepHints: {
-                pageTitle: 'Scenario Step Hints',
-                scenarioId: 'Scenario',
+                pageTitle: 'Lab Step Hints',
+                scenarioId: 'Lab',
                 stepId: 'Step',
                 level: 'Level',
                 content: 'Content'
@@ -44,7 +44,7 @@ export const useScenarioStepHintsStore = defineStore('scenario-step-hints', () =
         fr: {
             scenarioStepHints: {
                 pageTitle: 'Indices des Étapes',
-                scenarioId: 'Scénario',
+                scenarioId: 'Lab',
                 stepId: 'Étape',
                 level: 'Niveau',
                 content: 'Contenu'

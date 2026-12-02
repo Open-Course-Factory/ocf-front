@@ -52,21 +52,17 @@
 import { Check } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import type { ScenarioAudience } from './scenarioAudience'
 
 interface Props {
   /** Current backend phase key ('' = not started yet). */
   phase?: string
   /** Ordered phase keys to display. Defaults to the session-start sequence. */
   phases?: string[]
-  /** 'public': a challenge's visitor, who knows labs and steps, not scenarios. */
-  audience?: ScenarioAudience
 }
 
 const props = withDefaults(defineProps<Props>(), {
   phase: '',
-  phases: () => ['terminal_creation', 'setup_script', 'step_setup'],
-  audience: 'class'
+  phases: () => ['terminal_creation', 'setup_script', 'step_setup']
 })
 
 const { t } = useTranslations({
@@ -74,40 +70,31 @@ const { t } = useTranslations({
     provisioningPhases: {
       terminal_creation: 'Creating your terminal...',
       setup_script: 'Installing packages and configuring environment...',
-      step_setup: 'Running scenario setup scripts...',
+      step_setup: 'Preparing the step...',
       replay: 'Rebuilding your environment up to your step...'
     },
     provisioningPhaseNames: {
       terminal_creation: 'Terminal',
       setup_script: 'Environment',
-      step_setup: 'Scenario',
+      step_setup: 'Step',
       replay: 'Rebuild'
-    },
-    provisioningPhasesPublic: { step_setup: 'Preparing the step...' },
-    provisioningPhaseNamesPublic: { step_setup: 'Step' }
+    }
   },
   fr: {
     provisioningPhases: {
       terminal_creation: 'Création de votre terminal...',
       setup_script: 'Installation des paquets et configuration de l\'environnement...',
-      step_setup: 'Exécution des scripts de configuration du scénario...',
+      step_setup: 'Préparation de l\'étape...',
       replay: 'Reconstruction de votre environnement jusqu\'à votre étape...'
     },
     provisioningPhaseNames: {
       terminal_creation: 'Terminal',
       setup_script: 'Environnement',
-      step_setup: 'Scénario',
+      step_setup: 'Étape',
       replay: 'Reconstruction'
-    },
-    provisioningPhasesPublic: { step_setup: 'Préparation de l\'étape...' },
-    provisioningPhaseNamesPublic: { step_setup: 'Étape' }
+    }
   }
 })
-
-// Only the step's setup says "scénario"; a challenge's visitor reads "étape" there.
-function phaseKey(group: string, phase: string): string {
-  return props.audience === 'public' && phase === 'step_setup' ? `${group}Public.step_setup` : `${group}.${phase}`
-}
 
 // A phase the caller does not list — a backend phase this list was not scoped
 // to, or one added later — falls back to the first being active, so the path
@@ -117,8 +104,8 @@ const activeIndex = computed(() => Math.max(0, props.phases.indexOf(props.phase)
 const phaseSteps = computed(() =>
   props.phases.map((key, i) => ({
     key,
-    label: t(phaseKey('provisioningPhaseNames', key)),
-    sentence: t(phaseKey('provisioningPhases', key)),
+    label: t(`provisioningPhaseNames.${key}`),
+    sentence: t(`provisioningPhases.${key}`),
     done: activeIndex.value > i,
     active: activeIndex.value === i
   }))

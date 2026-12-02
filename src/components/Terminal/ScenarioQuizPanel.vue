@@ -335,7 +335,7 @@
           @click="$emit('finish')"
         >
           <Flag :size="16" aria-hidden="true" />
-          {{ audience === 'public' ? t('scenarioPanel.finishLab') : t('scenarioPanel.finishScenario') }}
+          {{ t('scenarioPanel.finishLab') }}
         </button>
       </div>
     </div>
@@ -358,7 +358,6 @@ import { quizResultAwaitsReview, isPartialScoringMode } from '../../services/dom
 import { optionPointsTotal } from '../../utils/scenarioDisplay'
 import { renderInlineMarkdown } from '../../utils/killercodaMarkdown'
 import OptionPointsRanking from './OptionPointsRanking.vue'
-import type { ScenarioAudience } from './scenarioAudience'
 import type {
   CurrentStepResponse,
   CurrentStepQuestion,
@@ -375,12 +374,10 @@ const props = withDefaults(defineProps<{
   // A submitted quiz revisited: the correction alone, without the buttons
   // that move the run on.
   replay?: boolean
-  audience?: ScenarioAudience
 }>(), {
   result: null,
   submitError: '',
-  replay: false,
-  audience: 'class'
+  replay: false
 })
 
 const emit = defineEmits<{
@@ -414,7 +411,6 @@ const { t } = useTranslations({
       answersRecorded: 'Your answers have been recorded.',
       tryQuizAgain: 'Try the quiz again',
       nextStepBtn: 'Next step',
-      finishScenario: 'Finish scenario',
       finishLab: 'Finish the lab',
       quizScore: 'Score: {score}% ({correct}/{total} correct)',
       quizPointsScore: 'Score: {score}% ({earned}/{max} points)',
@@ -455,7 +451,6 @@ const { t } = useTranslations({
       answersRecorded: 'Vos réponses ont été enregistrées.',
       tryQuizAgain: 'Refaire le quiz',
       nextStepBtn: 'Étape suivante',
-      finishScenario: 'Terminer le scénario',
       finishLab: 'Terminer le lab',
       quizScore: 'Score : {score} % ({correct}/{total} bonnes réponses)',
       quizPointsScore: 'Score : {score} % ({earned}/{max} points)',

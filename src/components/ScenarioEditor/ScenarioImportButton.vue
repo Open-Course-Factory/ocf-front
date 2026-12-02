@@ -98,8 +98,8 @@ const { t } = useTranslations({
   en: {
     scenarioImport: {
       button: 'Import',
-      buttonTitle: 'Import a scenario from a KillerCoda archive or a JSON file',
-      title: 'Import a scenario',
+      buttonTitle: 'Import a lab from a KillerCoda archive or a JSON file',
+      title: 'Import a lab',
       format: 'Format',
       killercoda: 'KillerCoda archive',
       killercodaHint: '.zip or .tar.gz with index.json, steps and assets',
@@ -114,8 +114,8 @@ const { t } = useTranslations({
   fr: {
     scenarioImport: {
       button: 'Importer',
-      buttonTitle: 'Importer un scénario depuis une archive KillerCoda ou un fichier JSON',
-      title: 'Importer un scénario',
+      buttonTitle: 'Importer un lab depuis une archive KillerCoda ou un fichier JSON',
+      title: 'Importer un lab',
       format: 'Format',
       killercoda: 'Archive KillerCoda',
       killercodaHint: '.zip ou .tar.gz avec index.json, étapes et ressources',

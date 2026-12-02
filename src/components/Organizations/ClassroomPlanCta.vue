@@ -73,7 +73,7 @@ const { t } = useTranslations({
   en: {
     classroomCta: {
       readyTitle: 'Run a classroom',
-      readyBody: 'Create an organization to group your learners, assign scenarios and follow their sessions. It uses your plan, so there is nothing extra to buy.',
+      readyBody: 'Create an organization to group your learners, assign labs and follow their sessions. It uses your plan, so there is nothing extra to buy.',
       createAction: 'Create an organization',
       lockedTitle: 'Classrooms need the Formateur plan',
       lockedBody: 'Your current plan covers your own machines. Formateur adds groups, learner seats and session supervision — your organizations then use it automatically.',
@@ -83,7 +83,7 @@ const { t } = useTranslations({
   fr: {
     classroomCta: {
       readyTitle: 'Animer une classe',
-      readyBody: "Créez une organisation pour regrouper vos apprenants, leur attribuer des scénarios et suivre leurs sessions. Elle utilise votre plan : rien de plus à acheter.",
+      readyBody: "Créez une organisation pour regrouper vos apprenants, leur attribuer des labs et suivre leurs sessions. Elle utilise votre plan : rien de plus à acheter.",
       createAction: 'Créer une organisation',
       lockedTitle: 'Les classes nécessitent le plan Formateur',
       lockedBody: "Votre plan actuel couvre vos propres machines. Le plan Formateur ajoute les groupes, les sièges apprenants et la supervision des sessions — vos organisations en bénéficient ensuite automatiquement.",

@@ -73,7 +73,7 @@ describe('ScenarioRail', () => {
     // A teacher assigns a colleague's lab, or a platform one, to their class.
     // A reader opens the same settings, to read them.
     const reader = mountRail({ canManage: false })
-    expect(reader.get('[data-testid="rail-edit-settings"]').attributes('aria-label')).toBe('See the scenario settings')
+    expect(reader.get('[data-testid="rail-edit-settings"]').attributes('aria-label')).toBe('See the lab settings')
     expect(reader.findComponent({ name: 'ScenarioClassesPanel' }).exists()).toBe(true)
   })
 

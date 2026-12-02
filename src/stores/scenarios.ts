@@ -36,7 +36,7 @@ export const useScenariosStore = defineStore('scenarios', () => {
     const { t } = useStoreTranslations({
         en: {
             scenarios: {
-                pageTitle: 'Scenarios',
+                pageTitle: 'Labs',
                 name: 'Name',
                 title: 'Title',
                 description: 'Description',
@@ -98,7 +98,7 @@ export const useScenariosStore = defineStore('scenarios', () => {
         },
         fr: {
             scenarios: {
-                pageTitle: 'Scénarios',
+                pageTitle: 'Labs',
                 name: 'Nom',
                 title: 'Titre',
                 description: 'Description',

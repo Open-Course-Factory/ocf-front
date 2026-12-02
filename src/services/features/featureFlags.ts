@@ -135,21 +135,21 @@ export class FeatureFlagService {
       // Scenario Features (start disabled to prevent flashing)
       scenarios: {
         enabled: false,
-        description: 'Enable scenario engine features',
+        description: 'Enable lab engine features',
         type: 'ops',
         allowedRoles: ['administrator', 'member'],
         controlledFeatures: ['scenario_management', 'scenario_execution']
       },
       scenario_conception: {
         enabled: false,
-        description: 'Enable visual scenario editor for teachers',
+        description: 'Enable visual lab editor for teachers',
         type: 'ops',
         allowedRoles: ['administrator', 'member'],
         controlledFeatures: ['scenario_editor']
       },
       scenario_step_effects: {
         enabled: false,
-        description: 'Show the Effects tab in the scenario step editor',
+        description: 'Show the Effects tab in the lab step editor',
         type: 'ops',
         allowedRoles: ['administrator', 'member'],
         controlledFeatures: ['scenario_step_effects']
