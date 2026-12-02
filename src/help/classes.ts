@@ -96,7 +96,7 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Résultats et analytiques'
         },
         description: {
-          en: 'Per-scenario figures, each learner\'s results step by step, the command replay, and CSV exports.',
+          en: 'Per-lab figures, each learner\'s results step by step, the command replay, and CSV exports.',
           fr: 'Les chiffres par lab, les résultats de chaque apprenant étape par étape, la relecture des commandes et les exports CSV.'
         },
         icon: 'fas fa-chart-bar'
