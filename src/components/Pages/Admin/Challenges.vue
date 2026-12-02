@@ -3,9 +3,12 @@ import Entity from '../Entity.vue'
 import { useRouter } from 'vue-router'
 import { useChallengesStore } from '../../../stores/challenges'
 import { useTranslations } from '../../../composables/useTranslations'
+import { useFeatureFlags } from '../../../composables/useFeatureFlags'
 
 const router = useRouter()
 const entityStore = useChallengesStore()
+// The editor's route needs this feature: without it, the button would only bounce.
+const scenarioConceptionEnabled = useFeatureFlags().createReactiveFlag('scenario_conception')
 
 const { t } = useTranslations({
   en: {
@@ -29,6 +32,7 @@ const publicPageHref = (number: number) => router.resolve({ name: 'PublicChallen
   <Entity :entity-name="'challenges'" :entity-store="entityStore">
     <template #actions="{ entity }">
       <button
+        v-if="scenarioConceptionEnabled"
         class="btn btn-secondary"
         data-testid="challenge-edit-scenario"
         @click="router.push({ name: 'ScenarioEditor', query: { scenarioId: entity.scenario_id } })"
