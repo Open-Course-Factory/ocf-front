@@ -304,88 +304,7 @@ export class FeatureFlagService {
 
   private async loadFromBackend(now: number): Promise<void> {
     try {
-      const response = await axios.get('/features')
-
-      // Handle paginated response (data is inside response.data.data)
-      const backendFeatures = Array.isArray(response.data)
-        ? response.data
-        : response.data.data || []
-
-      if (Array.isArray(backendFeatures)) {
-        if (backendFeatures.length > 0) {
-
-          // First pass: reset all flags that will be updated from backend,
-          // registering any the defaults never declared. The defaults only
-          // cover the gap before this response; they are not a whitelist.
-          const flagsToUpdate = new Set<string>()
-          backendFeatures.forEach((feature: any) => {
-            const backendKey = feature.key || feature.name
-            const flagKey = this.mapBackendFeatureToFlagKey(backendKey)
-            if (!this.flags[flagKey]) {
-              this.flags[flagKey] = { enabled: false, type: 'ops', description: feature.description || '' }
-            }
-            flagsToUpdate.add(flagKey)
-          })
-
-          // Reset flags that will be updated (especially important for OR logic)
-          flagsToUpdate.forEach(flagKey => {
-            if (this.flags[flagKey]) {
-              this.flags[flagKey].enabled = false
-            }
-          })
-
-          // Second pass: apply backend features using OR logic
-          backendFeatures.forEach((feature: any) => {
-            const backendKey = feature.key || feature.name
-            const flagKey = this.mapBackendFeatureToFlagKey(backendKey)
-
-            if (this.flags[flagKey]) {
-              // Apply feature state using OR logic for multi-mapped features
-              this.applyBackendFeatureToFlag(backendKey, feature.enabled)
-
-              // Merge other backend metadata (only once per flag)
-              if (!this.flags[flagKey].id) {
-                this.flags[flagKey] = {
-                  ...this.flags[flagKey],
-                  id: feature.id,
-                  description: feature.description || this.flags[flagKey].description,
-                  module: feature.module,
-                  name: feature.name,
-                  createdAt: feature.created_at || feature.createdAt,
-                  updatedAt: feature.updated_at || feature.updatedAt
-                }
-              }
-            }
-          })
-
-          this.lastFetch = now
-        } else {
-          // Backend returned empty array - no features configured in database
-          console.warn(`⚠️ Backend returned empty feature flags array`)
-          this.loadEnvironmentFlags()
-
-          // Warn when no flag is enabled from environment
-          const envEnabledFlags = Object.entries(this.flags)
-            .filter(([_, flag]) => flag.enabled)
-            .map(([key, _]) => key)
-
-          if (envEnabledFlags.length === 0) {
-            console.warn(`⚠️ No environment variables found. Using default flag states.`)
-          }
-
-          this.lastFetch = now
-        }
-
-        // Log final state summary (only in dev mode)
-        if (import.meta.env.DEV) {
-          const enabledFlags = Object.entries(this.flags)
-            .filter(([_, flag]) => flag.enabled)
-            .map(([key, _]) => key)
-          console.log(`🏴 Feature flags: ${enabledFlags.join(', ') || 'none enabled'}`)
-        }
-      } else {
-        console.error(`❌ Backend response is not an array!`)
-      }
+      this.applyBackendFeatures(await this.fetchFeatureList(), now)
     } catch (error: any) {
       console.error(`❌ Failed to fetch feature flags from backend:`, {
         message: error.message,
@@ -394,7 +313,89 @@ export class FeatureFlagService {
         data: error.response?.data,
         url: error.config?.url
       })
-      // Fallback to cached/local values - don't throw
+    }
+  }
+
+  /**
+   * Members read /features. A visitor without an account gets 401/403 there
+   * and reads /public-features instead, where the backend already sends
+   * enabled = enabled && public.
+   */
+  private async fetchFeatureList(): Promise<any> {
+    try {
+      const response = await axios.get('/features')
+      return Array.isArray(response.data) ? response.data : response.data.data || []
+    } catch (error: any) {
+      const status = error.response?.status
+      if (status !== 401 && status !== 403) throw error
+      const response = await axios.get('/public-features')
+      return response.data
+    }
+  }
+
+  private applyBackendFeatures(backendFeatures: any, now: number): void {
+    if (!Array.isArray(backendFeatures)) {
+      console.error(`❌ Backend response is not an array!`)
+      return
+    }
+
+    if (backendFeatures.length > 0) {
+      const flagsToUpdate = new Set<string>()
+      backendFeatures.forEach((feature: any) => {
+        const backendKey = feature.key || feature.name
+        const flagKey = this.mapBackendFeatureToFlagKey(backendKey)
+        if (!this.flags[flagKey]) {
+          this.flags[flagKey] = { enabled: false, type: 'ops', description: feature.description || '' }
+        }
+        flagsToUpdate.add(flagKey)
+      })
+
+      flagsToUpdate.forEach(flagKey => {
+        if (this.flags[flagKey]) {
+          this.flags[flagKey].enabled = false
+        }
+      })
+
+      backendFeatures.forEach((feature: any) => {
+        const backendKey = feature.key || feature.name
+        const flagKey = this.mapBackendFeatureToFlagKey(backendKey)
+
+        if (this.flags[flagKey]) {
+          this.applyBackendFeatureToFlag(backendKey, feature.enabled)
+
+          if (!this.flags[flagKey].id) {
+            this.flags[flagKey] = {
+              ...this.flags[flagKey],
+              id: feature.id,
+              description: feature.description || this.flags[flagKey].description,
+              module: feature.module,
+              name: feature.name,
+              createdAt: feature.created_at || feature.createdAt,
+              updatedAt: feature.updated_at || feature.updatedAt
+            }
+          }
+        }
+      })
+    } else {
+      console.warn(`⚠️ Backend returned empty feature flags array`)
+      this.loadEnvironmentFlags()
+
+      const envEnabledFlags = Object.entries(this.flags)
+        .filter(([_, flag]) => flag.enabled)
+        .map(([key, _]) => key)
+
+      if (envEnabledFlags.length === 0) {
+        console.warn(`⚠️ No environment variables found. Using default flag states.`)
+      }
+    }
+
+    this.lastFetch = now
+
+    if (import.meta.env.DEV) {
+      const enabledFlags = Object.entries(this.flags)
+        .filter(([_, flag]) => flag.enabled)
+        .map(([key, _]) => key)
+      console.log(`🏴 Feature flags: ${enabledFlags.join(', ') || 'none enabled'}`)
     }
   }
 
