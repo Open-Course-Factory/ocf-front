@@ -675,6 +675,7 @@ async function initXterm(): Promise<boolean> {
     terminal.value.loadAddon(fitAddon)
     const term = terminal.value
     term.attachCustomKeyEventHandler(terminalKeyHandler(() => term.getSelection()))
+    if (onTouchDevice) term.onCursorMove(keepCursorLineInView)
 
     error.value = ''
     return true
