@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, BrushCleaning, Bug, Building2, CirclePlay, Cpu, CreditCard, FileCode, FileInput, Flag, FlaskConical, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MessageSquareMore, Network, Palette, Receipt, Server, ShieldUser, SlidersHorizontal, Tags, UserCog } from 'lucide-vue-next'
+import { BookOpen, BrushCleaning, Bug, Building2, ChartColumn, CirclePlay, Cpu, CreditCard, FileCode, FileInput, Flag, FlaskConical, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MessageSquareMore, Network, Palette, Receipt, Server, ShieldUser, SlidersHorizontal, Tags, UserCog } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
@@ -88,6 +88,7 @@ const { t } = useTranslations({
         feedbackSettings: 'Feedback Settings',
         bulkImport: 'Bulk Import',
         emailTemplates: 'Email Templates',
+        challengeStats: 'Challenges — statistics',
         scenarios: 'Scenarios',
         planHealth: 'Plan Health',
         scenarioHealth: 'Scenario Health',
@@ -127,6 +128,7 @@ const { t } = useTranslations({
         feedbackSettings: 'Paramètres de Feedback',
         bulkImport: 'Importation Groupée',
         emailTemplates: 'Modèles d\'Email',
+        challengeStats: 'Défis — statistiques',
         scenarios: 'Scénarios',
         planHealth: 'Santé des forfaits',
         scenarioHealth: 'Santé des scénarios',
@@ -241,6 +243,11 @@ const adminCategories = computed<MenuCategory[]>(() => [
         route: '/admin/email-templates',
         label: t('admin.items.emailTemplates'),
         icon: Mail
+      },
+      {
+        route: '/admin/challenge-stats',
+        label: t('admin.items.challengeStats'),
+        icon: ChartColumn
       }
     ]
   },

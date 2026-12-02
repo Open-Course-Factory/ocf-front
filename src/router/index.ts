@@ -421,6 +421,12 @@ const basicRoutes = [
         meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
+        path: 'admin/challenge-stats',
+        name: 'AdminChallengeStats',
+        component: () => import('../components/Pages/Admin/ChallengeStats.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true }
+      },
+      {
         path: 'admin/plan-health',
         name: 'AdminPlanHealth',
         component: () => import('../components/Pages/Admin/PlanHealth.vue'),
