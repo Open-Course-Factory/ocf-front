@@ -33,6 +33,7 @@ import axios from 'axios'
 export interface FeatureFlagConfig {
   id?: string               // Backend feature ID
   enabled: boolean
+  public?: boolean          // Visitors without an account see it only when enabled too
   description?: string
   type?: 'development' | 'ops' | 'experiment'
   rolloutPercentage?: number
@@ -369,6 +370,7 @@ export class FeatureFlagService {
               id: feature.id,
               description: feature.description || this.flags[flagKey].description,
               module: feature.module,
+              public: feature.public,
               name: feature.name,
               createdAt: feature.created_at || feature.createdAt,
               updatedAt: feature.updated_at || feature.updatedAt
@@ -438,14 +440,12 @@ export class FeatureFlagService {
   /**
    * Sync feature flag changes to backend
    */
-  async syncToBackend(flagKey: string): Promise<void> {
+  async syncToBackend(flagKey: string, payload: Partial<Pick<FeatureFlagConfig, 'enabled' | 'public'>>): Promise<void> {
     const flag = this.flags[flagKey]
     if (!flag || !flag.id) {
       console.warn(`⚠️ Cannot sync flag "${flagKey}" - no backend ID`, flag)
       return
     }
-
-    const payload = { enabled: flag.enabled }
 
     try {
       await axios.patch(`/features/${flag.id}`, payload)
@@ -552,40 +552,40 @@ export class FeatureFlagService {
    * Syncs to backend if backend ID exists
    */
   async updateFlag(flagName: string, config: Partial<FeatureFlagConfig>): Promise<void> {
-    if (this.flags[flagName]) {
-      const oldEnabled = this.flags[flagName].enabled
-
-      this.flags[flagName] = { ...this.flags[flagName], ...config }
-
-      // Persist to localStorage (local override)
-      this.saveToLocalStorage()
-
-      // Sync to backend if we have a backend ID
-      if (this.flags[flagName].id && config.enabled !== undefined) {
-        try {
-          await this.syncToBackend(flagName)
-
-          // Auto-sync usage limits if toggling course/terminal features
-          if (oldEnabled !== config.enabled &&
-              (this.flags[flagName].controlledMetrics?.length || 0) > 0) {
-            await this.syncUsageLimits()
-          }
-        } catch (error) {
-          console.error(`❌ Failed to sync "${flagName}" to backend:`, error)
-          // Revert local change on backend failure
-          this.flags[flagName].enabled = oldEnabled
-          this.saveToLocalStorage()
-          throw error
-        }
-      } else {
-        console.warn(`⚠️ Flag "${flagName}" NOT synced to backend`, {
-          reason: !this.flags[flagName].id ? 'No backend ID' : 'enabled not in config',
-          hasId: !!this.flags[flagName].id,
-          configKeys: Object.keys(config)
-        })
-      }
-    } else {
+    const previous = this.flags[flagName]
+    if (!previous) {
       console.error(`❌ Flag "${flagName}" not found in flags`)
+      return
+    }
+
+    this.flags[flagName] = { ...previous, ...config }
+    this.saveToLocalStorage()
+
+    const changes: Partial<Pick<FeatureFlagConfig, 'enabled' | 'public'>> = {}
+    if (config.enabled !== undefined) changes.enabled = config.enabled
+    if (config.public !== undefined) changes.public = config.public
+
+    if (!previous.id || Object.keys(changes).length === 0) {
+      console.warn(`⚠️ Flag "${flagName}" NOT synced to backend`, {
+        reason: !previous.id ? 'No backend ID' : 'neither enabled nor public in config',
+        configKeys: Object.keys(config)
+      })
+      return
+    }
+
+    try {
+      await this.syncToBackend(flagName, changes)
+
+      if (changes.enabled !== undefined && previous.enabled !== changes.enabled &&
+          (previous.controlledMetrics?.length || 0) > 0) {
+        await this.syncUsageLimits()
+      }
+    } catch (error) {
+      console.error(`❌ Failed to sync "${flagName}" to backend:`, error)
+      this.flags[flagName].enabled = previous.enabled
+      this.flags[flagName].public = previous.public
+      this.saveToLocalStorage()
+      throw error
     }
   }
 
