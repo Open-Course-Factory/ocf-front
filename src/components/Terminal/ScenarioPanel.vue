@@ -357,6 +357,8 @@ const emit = defineEmits<{
   // The run went into, or came out of, a step's setup. The page gates Stop on
   // it: stopping the terminal mid-setup fails the setup.
   'session-status': [status: string]
+  // A hint was revealed: a challenge's page counts its penalty.
+  'hint-revealed': [level: number]
 }>()
 
 const isReviewMode = computed(() =>
@@ -1020,6 +1022,7 @@ async function handleRevealNextHint() {
       nextLevel
     )
     ;(reviewingStep.value ? reviewedHints : currentHints).value.push({ level: result.level, content: result.content })
+    emit('hint-revealed', result.level)
     // Dismiss the hint-nudge for the rest of the session once a hint has been revealed
     hintNudgeDismissed.value = true
     stopHintNudgeTimer()
