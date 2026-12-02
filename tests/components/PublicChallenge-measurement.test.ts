@@ -93,6 +93,13 @@ describe('PublicChallenge measurement', () => {
     ])
   })
 
+  it('counts the mail a phone sends to friends', async () => {
+    onDevice(IPHONE)
+    const w = await openPage()
+    await w.get('.ocf-defi-refused-mail').trigger('click')
+    expect((await events()).at(-1)).toEqual({ event: 'share', detail: 'email', device: 'phone' })
+  })
+
   it('tells ocf-core the device a run starts on', async () => {
     start.mockRejectedValue({ response: { status: 500 } })
     const w = await openPage()
