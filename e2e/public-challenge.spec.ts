@@ -3,6 +3,7 @@ import { test, expect, type APIResponse } from '@playwright/test';
 import { importScenario, deleteScenarioById, type ApiSession } from './helpers/scenarioApi';
 import { adminSession, readDatabaseValue } from './helpers/freshUsers';
 import { readTerminalText, typeInTerminal, waitForLiveTerminal } from './helpers/xterm';
+import { login } from './helpers/auth';
 
 /**
  * A public challenge played by a visitor without an account: /defi/N is the
@@ -184,4 +185,31 @@ test('a visitor without an account plays a challenge in the browser and gets the
     await page.goto(`/defis/mes-temps?t=${token}`);
     await expect(page.getByTestId('mail-times')).toContainText(`Le défi E2E ${STAMP}`);
   });
+});
+
+test('an administrator finds the challenge in the admin menu and edits its lab', async ({ page }) => {
+  test.skip(!admin, 'no platform admin to set the stage — set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
+
+  await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'test');
+  // Administration → Gestion du contenu → Défis, through the sidebar.
+  const adminLink = page.locator('.admin-link');
+  if (!(await adminLink.isVisible().catch(() => false))) {
+    await page.locator('.menu-bottom-toggle').click();
+  }
+  await adminLink.click();
+  const category = page.locator('.nav-menu-shell [data-category="content"]');
+  const itemList = category.locator('.category-items');
+  if (!(await itemList.evaluate((el) => el.classList.contains('expanded')))) {
+    await category.locator('.category-header').click();
+  }
+  await category.locator('a[href="/admin/challenges"]').click();
+
+  const row = page.locator('li.entity-item').filter({ hasText: `Le défi E2E ${STAMP}` });
+  await expect(row).toBeVisible({ timeout: 15_000 });
+  await expect(row.getByTestId('challenge-public-page')).toHaveAttribute('href', `/defi/${NUMBER}`);
+  await row.getByTestId('challenge-edit-scenario').click();
+
+  await expect(page.getByText('Créer le fichier').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('readonly-step')).toHaveCount(0);
+  await expect(page.getByTestId('readonly-state')).toHaveCount(0);
 });
