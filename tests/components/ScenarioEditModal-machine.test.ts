@@ -97,9 +97,16 @@ describe('ScenarioEditModal — terminal or desktop', () => {
     desktopFlag.value = true
   })
 
-  it('asks nothing for a lab in a container', () => {
+  it('offers a terminal or nothing for a lab in a container, never a desktop', () => {
     const { wrapper } = mountModal({ machine: 'incus' })
-    expect(wrapper.find('[data-testid="scenario-machine-display"]').exists()).toBe(false)
+    const select = wrapper.get('[data-testid="scenario-machine-display"]')
+    expect(select.findAll('option').map(o => o.attributes('value'))).toEqual(['terminal', 'none'])
+  })
+
+  it('hides the machine of a lab made only of quizzes', async () => {
+    const { wrapper, editingScenario } = mountModal({ machine: 'incus' })
+    await wrapper.get('[data-testid="scenario-machine-display"]').setValue('none')
+    expect(editingScenario.machine_display).toBe('none')
   })
 })
 
