@@ -241,3 +241,23 @@ describe('ScenarioHintPanel', () => {
     expect(wrapper.find('.hint-transparency-notice').exists()).toBe(false)
   })
 })
+
+// A challenge's hints cost time: a little help, a big help, then the solution.
+describe('ScenarioHintPanel — public challenge hints', () => {
+  it('names each hint by its help and says what it costs before the click', () => {
+    const labels = [0, 1, 2].map((revealed) => mountPanel({
+      audience: 'public',
+      revealedHints: Array.from({ length: revealed }, (_, i) => ({ level: i + 1, content: `hint ${i + 1}` })),
+    }, 'fr').get('[data-testid="hint-reveal-next"]').text())
+    expect(labels).toEqual(['Petit indice (+15\u00a0s)', 'Gros indice (+30\u00a0s)', 'Solution (+60\u00a0s)'])
+  })
+
+  it('names the hints already shown the same way', () => {
+    const shown = mountPanel({ audience: 'public', revealedHints: [{ level: 1, content: 'a' }, { level: 2, content: 'b' }] }, 'en')
+    expect(shown.findAll('.hint-level-label').map((l) => l.text())).toEqual(['Small hint.', 'Big hint.'])
+  })
+
+  it('keeps numbered hints with no cost in a class', () => {
+    expect(mountPanel({ audience: 'class' }, 'en').get('[data-testid="hint-reveal-next"]').text()).not.toContain('+15')
+  })
+})

@@ -10,7 +10,7 @@
         @click="$emit('reveal-next')"
       >
         <component :is="isRevealingHint ? Loader2 : Lightbulb" :size="16" :class="{ 'ocf-spin': isRevealingHint }" aria-hidden="true" />
-        {{ isRevealingHint ? t('scenarioPanel.revealingHint') : t('scenarioPanel.showAHint') }}
+        {{ isRevealingHint ? t('scenarioPanel.revealingHint') : revealLabel(1) }}
       </button>
       <!-- A class has a trainer who reads the count. A challenge's visitor
            has none; their result shows it. -->
@@ -23,7 +23,7 @@
       <span class="hint-counter">{{ t('scenarioPanel.hintsAvailable', { used: revealedHints.length, total: step.hints_total_count }) }}</span>
 
       <p v-for="hint in revealedHints" :key="hint.level" class="hint-item" data-testid="hint-item">
-        <strong class="hint-level-label">{{ t('scenarioPanel.hintLevel', { level: hint.level }) }}.</strong>&nbsp;<span class="hint-content markdown-content" v-html="renderHintMarkdown(hint.content)"></span>
+        <strong class="hint-level-label">{{ hintName(hint.level) }}.</strong>&nbsp;<span class="hint-content markdown-content" v-html="renderHintMarkdown(hint.content)"></span>
       </p>
 
       <button
@@ -35,10 +35,7 @@
         @click="$emit('reveal-next')"
       >
         <Loader2 v-if="isRevealingHint" :size="16" class="ocf-spin" aria-hidden="true" />
-        {{ isRevealingHint
-          ? t('scenarioPanel.revealingHint')
-          : t('scenarioPanel.revealNextHint', { level: revealedHints.length + 1 })
-        }}
+        {{ isRevealingHint ? t('scenarioPanel.revealingHint') : revealLabel(revealedHints.length + 1) }}
       </button>
 
       <p v-if="!isReviewing && audience === 'class'" class="hint-transparency-notice">{{ t('scenarioPanel.hintTransparency') }}</p>
@@ -62,7 +59,7 @@ import { renderKillercodaMarkdown } from '../../utils/killercodaMarkdown'
 import type { CurrentStepResponse } from '../../services/domain/scenario'
 import type { ScenarioAudience } from './scenarioAudience'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   step: CurrentStepResponse | null
   hasProgressiveHints: boolean
   revealedHints: Array<{ level: number; content: string }>
@@ -88,7 +85,11 @@ const { t } = useTranslations({
       revealNextHint: 'Show Hint {level}',
       revealingHint: 'Loading...',
       showHint: 'Show Hint',
-      hideHint: 'Hide Hint'
+      hideHint: 'Hide Hint',
+      smallHint: 'Small hint',
+      bigHint: 'Big hint',
+      solution: 'Solution',
+      withCost: '{name} (+{seconds} s)'
     }
   },
   fr: {
@@ -100,10 +101,34 @@ const { t } = useTranslations({
       revealNextHint: 'Révéler l\'indice {level}',
       revealingHint: 'Chargement...',
       showHint: 'Afficher l\'indice',
-      hideHint: 'Masquer l\'indice'
+      hideHint: 'Masquer l\'indice',
+      smallHint: 'Petit indice',
+      bigHint: 'Gros indice',
+      solution: 'Solution',
+      withCost: '{name} (+{seconds}\u00a0s)'
     }
   }
 })
+
+// A public challenge's hints go a little help, a big help, then the solution,
+// and each adds its seconds to the run's time (ocf-core:
+// services.HintPenaltySeconds counts them). A deeper level is a solution too.
+const CHALLENGE_HINTS = [
+  { name: 'smallHint', seconds: 15 },
+  { name: 'bigHint', seconds: 30 },
+  { name: 'solution', seconds: 60 }
+]
+const challengeHint = (level: number) => CHALLENGE_HINTS[Math.min(Math.max(level, 1), CHALLENGE_HINTS.length) - 1]
+
+function hintName(level: number): string {
+  if (props.audience !== 'public') return t('scenarioPanel.hintLevel', { level })
+  return t(`scenarioPanel.${challengeHint(level).name}`)
+}
+
+function revealLabel(level: number): string {
+  if (props.audience === 'public') return t('scenarioPanel.withCost', { name: hintName(level), seconds: challengeHint(level).seconds })
+  return level === 1 ? t('scenarioPanel.showAHint') : t('scenarioPanel.revealNextHint', { level })
+}
 
 function renderHintMarkdown(content: string): string {
   return renderKillercodaMarkdown(content)
