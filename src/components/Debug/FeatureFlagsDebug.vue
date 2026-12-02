@@ -61,7 +61,7 @@
               <input
                 type="checkbox"
                 :checked="flag.enabled"
-                @change="toggleFlag(flagName as string, $event)"
+                @change="toggleFlag(flagName as string, 'enabled', $event)"
               />
               <span class="slider"></span>
             </label>
@@ -78,6 +78,19 @@
               {{ flag.enabled ? 'Enabled' : 'Disabled' }}
             </span>
           </div>
+          <div class="flag-header flag-public">
+            <span>{{ t('featureFlagsDebug.public') }}</span>
+            <label class="switch">
+              <input
+                type="checkbox"
+                :checked="!!flag.public"
+                :aria-label="t('featureFlagsDebug.public')"
+                @change="toggleFlag(flagName as string, 'public', $event)"
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <p class="flag-description">{{ t('featureFlagsDebug.publicHelp') }}</p>
         </div>
 
         <div class="flag-test">
@@ -129,6 +142,22 @@ import { computed, nextTick, ref, onMounted } from 'vue'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useNotification } from '../../composables/useNotification'
+import { useTranslations } from '../../composables/useTranslations'
+
+const { t } = useTranslations({
+  en: {
+    featureFlagsDebug: {
+      public: 'Visible without an account',
+      publicHelp: 'Visitors (public help, no login) only see this feature when both it and this switch are on.'
+    }
+  },
+  fr: {
+    featureFlagsDebug: {
+      public: 'Visible sans compte',
+      publicHelp: 'Les visiteurs (aide publique, sans connexion) ne voient cette fonctionnalité que si elle et cet interrupteur sont tous les deux activés.'
+    }
+  }
+})
 
 const { flags, isEnabled, updateFlag, fetchFromBackend, syncUsageLimits } = useFeatureFlags()
 const currentUser = useCurrentUserStore()
@@ -176,7 +205,7 @@ const flagSummary = computed(() => {
   }))
 })
 
-async function toggleFlag(flagName: string, event: Event) {
+async function toggleFlag(flagName: string, field: 'enabled' | 'public', event: Event) {
   if (!isAdmin.value) {
     console.warn('🏴 Only administrators can modify feature flags')
     return
@@ -186,7 +215,7 @@ async function toggleFlag(flagName: string, event: Event) {
   error.value = null
 
   try {
-    await updateFlag(flagName, { enabled: target.checked })
+    await updateFlag(flagName, { [field]: target.checked })
     // Force a small delay to ensure reactivity propagates
     await nextTick()
   } catch (err: any) {
