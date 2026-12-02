@@ -245,16 +245,6 @@ const adminCategories = computed<MenuCategory[]>(() => [
         route: '/admin/email-templates',
         label: t('admin.items.emailTemplates'),
         icon: Mail
-      },
-      {
-        route: '/admin/challenges',
-        label: t('admin.items.challenges'),
-        icon: Trophy
-      },
-      {
-        route: '/admin/challenge-stats',
-        label: t('admin.items.challengeStats'),
-        icon: ChartColumn
       }
     ]
   },
@@ -292,6 +282,16 @@ const adminCategories = computed<MenuCategory[]>(() => [
         route: '/admin/project-files',
         label: t('admin.items.projectFiles'),
         icon: FileCode
+      },
+      {
+        route: '/admin/challenges',
+        label: t('admin.items.challenges'),
+        icon: Trophy
+      },
+      {
+        route: '/admin/challenge-stats',
+        label: t('admin.items.challengeStats'),
+        icon: ChartColumn
       }
     ]
   },

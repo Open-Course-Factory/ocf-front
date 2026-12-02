@@ -24,7 +24,7 @@ export const useChallengesStore = defineStore('challenges', () => {
             challenges: {
                 pageTitle: 'Challenges',
                 number: 'Number',
-                scenario_id: 'Scenario',
+                scenario_id: 'Lab',
                 publish_at: 'Published on',
                 title_fr: 'Title (French)',
                 title_en: 'Title (English)',
@@ -39,7 +39,7 @@ export const useChallengesStore = defineStore('challenges', () => {
             challenges: {
                 pageTitle: 'Défis',
                 number: 'Numéro',
-                scenario_id: 'Scénario',
+                scenario_id: 'Lab',
                 publish_at: 'Sortie le',
                 title_fr: 'Titre (français)',
                 title_en: 'Titre (anglais)',
