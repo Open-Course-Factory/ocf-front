@@ -111,7 +111,7 @@ function requireLaunchableFixture() {
 async function launchAndPauseAtFlagStep(page: Page): Promise<{ flagBefore: string; terminalId: string }> {
   await login(page, LEARNER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   const card = page.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE });
   await expect(card).toBeVisible({ timeout: 15_000 });
@@ -203,7 +203,7 @@ test('learner pauses a scenario run and resumes it at the same step', async ({ p
   // The run is still open, and says so: paused, from the launcher.
   await expectRunResumeMode('paused');
 
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
   const pausedCard = page.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE });
   await expect(pausedCard.getByTestId('scenario-paused-badge')).toBeVisible({ timeout: 15_000 });
 
@@ -247,7 +247,7 @@ test('learner deletes a paused run\'s terminal, rebuilds it and resumes at the s
   expect((await getTerminalSession(learner, terminalId))?.state).toBe('deleted');
   expect((await getScenarioSessionByTerminal(learner, terminalId))?.resume_mode).toBe('rebuild');
 
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
   const card = page.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE });
   await expect(card).toContainText(/Environment lost|Environnement perdu/, { timeout: 15_000 });
   await card.getByTestId('scenario-rebuild-btn').click();

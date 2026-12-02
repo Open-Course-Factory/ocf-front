@@ -340,7 +340,7 @@ describe('TerminalSessionView — paused scenario run', () => {
     const banner = scenario.find('.session-paused-banner')
 
     expect(banner.exists()).toBe(true)
-    expect(banner.text()).toMatch(/scenario/i)
+    expect(banner.text()).toMatch(/\blab\b/i)
     expect(banner.text()).not.toBe(plainText)
     scenario.unmount()
   })
@@ -856,7 +856,7 @@ describe('TerminalSessionView — a run being rebuilt', () => {
     const overlay = wrapper.find('.ocf-console-overlay')
     expect(overlay.find('h3').text()).toMatch(/rebuilding your environment/i)
     expect(overlay.find('.provisioning-detail').text()).toMatch(/fresh machine/i)
-    expect(overlay.text()).not.toMatch(/Setting up your environment|Creating terminal and preparing scenario/)
+    expect(overlay.text()).not.toMatch(/Setting up your environment|Creating terminal and preparing lab/)
     wrapper.unmount()
   })
 

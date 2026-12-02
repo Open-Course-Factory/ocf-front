@@ -14,7 +14,7 @@ import AdminBadge from '../../Common/AdminBadge.vue'
 const { t } = useTranslations({
   en: { unkernel: {
     title: 'unkernel integration',
-    description: 'How a machine that runs in the learner\'s browser boots, for every scenario that does not say otherwise. Its CPUs and memory come from the size of its scenario.',
+    description: 'How a machine that runs in the learner\'s browser boots, for every lab that does not say otherwise. Its CPUs and memory come from the size of its lab.',
     jitHint: 'Faster: the code the machine runs often is compiled to WebAssembly.',
     verboseHint: 'Every kernel message is shown in the console.',
     displayHint: 'A screen for graphical programs.',
@@ -29,7 +29,7 @@ const { t } = useTranslations({
   } },
   fr: { unkernel: {
     title: 'Intégration unkernel',
-    description: 'Comment démarre une machine qui tourne dans le navigateur de l\'apprenant, pour tout scénario qui ne dit pas autre chose. Ses processeurs et sa mémoire viennent de la taille de son scénario.',
+    description: 'Comment démarre une machine qui tourne dans le navigateur de l\'apprenant, pour tout lab qui ne dit pas autre chose. Ses processeurs et sa mémoire viennent de la taille de son lab.',
     jitHint: 'Plus rapide : le code que la machine exécute souvent est compilé en WebAssembly.',
     verboseHint: 'La console affiche chaque message du noyau.',
     displayHint: 'Un écran pour les programmes graphiques.',

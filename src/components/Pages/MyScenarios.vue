@@ -218,11 +218,11 @@ const { showConfirm, showError } = useNotification()
 const { t, locale } = useTranslations({
   en: {
     myScenarios: {
-      title: 'Scenario History',
-      loading: 'Loading scenarios...',
+      title: 'Lab History',
+      loading: 'Loading labs...',
       retry: 'Retry',
-      empty: 'You have not started any scenarios yet.',
-      emptyFiltered: 'No scenarios match this filter.',
+      empty: 'You have not started any labs yet.',
+      emptyFiltered: 'No labs match this filter.',
       progress: 'Progress',
       grade: 'Grade',
       duration: 'Duration',
@@ -235,23 +235,23 @@ const { t, locale } = useTranslations({
       startOver: 'Start over',
       abandon: 'Abandon',
       review: 'Review',
-      abandonConfirm: 'Abandon this scenario session? This cannot be undone.',
+      abandonConfirm: 'Abandon this lab session? This cannot be undone.',
       abandonSuccess: 'Session abandoned.',
       abandonError: 'Failed to abandon session.',
       all: 'All',
       active: 'Active',
       completed: 'Completed',
       abandoned: 'Abandoned',
-      loadError: 'Failed to load scenario sessions.'
+      loadError: 'Failed to load lab sessions.'
     }
   },
   fr: {
     myScenarios: {
-      title: 'Historique des scénarios',
-      loading: 'Chargement des scénarios...',
+      title: 'Historique des labs',
+      loading: 'Chargement des labs...',
       retry: 'Réessayer',
-      empty: 'Vous n\'avez pas encore commencé de scénario.',
-      emptyFiltered: 'Aucun scénario ne correspond à ce filtre.',
+      empty: 'Vous n\'avez pas encore commencé de lab.',
+      emptyFiltered: 'Aucun lab ne correspond à ce filtre.',
       progress: 'Progression',
       grade: 'Note',
       duration: 'Dur\u00e9e',
@@ -264,14 +264,14 @@ const { t, locale } = useTranslations({
       startOver: 'Recommencer',
       abandon: 'Abandonner',
       review: 'Revoir',
-      abandonConfirm: 'Abandonner cette session de scénario ? Cette action est irréversible.',
+      abandonConfirm: 'Abandonner cette session de lab ? Cette action est irréversible.',
       abandonSuccess: 'Session abandonnée.',
       abandonError: 'Impossible d\'abandonner la session.',
       all: 'Tous',
       active: 'Actifs',
       completed: 'Terminés',
       abandoned: 'Abandonnés',
-      loadError: 'Impossible de charger les sessions de scénarios.'
+      loadError: 'Impossible de charger les sessions de labs.'
     }
   }
 })

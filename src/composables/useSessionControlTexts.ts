@@ -8,13 +8,13 @@ export function useSessionControlTexts() {
   const { t } = useTranslations({
     en: { sessionControls: {
       stop: 'Stop',
-      stopDisabledProvisioning: 'The scenario is still being set up — Stop will be available once it is ready.',
+      stopDisabledProvisioning: 'The lab is still being set up — Stop will be available once it is ready.',
       destroy: 'Destroy',
       destroyTooltip: 'Destroy this session permanently (the machine and its data will be lost).'
     } },
     fr: { sessionControls: {
       stop: 'Arrêter',
-      stopDisabledProvisioning: 'Le scénario est encore en cours de préparation — vous pourrez l\'arrêter dès qu\'il sera prêt.',
+      stopDisabledProvisioning: 'Le lab est encore en cours de préparation — vous pourrez l\'arrêter dès qu\'il sera prêt.',
       destroy: 'Détruire',
       destroyTooltip: 'Détruire définitivement cette session (la machine et ses données seront perdues).'
     } }

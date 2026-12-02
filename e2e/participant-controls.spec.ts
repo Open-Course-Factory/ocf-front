@@ -92,7 +92,7 @@ async function learnerCatalogueListsFixture(browser: Browser): Promise<boolean> 
     await loginFresh(learnerPage, LEARNER_EMAIL, PASSWORD);
     await dismissVerificationBanner(learnerPage);
     await switchToOrg(learnerPage, orgDisplayName);
-    await navigateViaMenuCategory(learnerPage, 'scenarios', '/scenarios');
+    await navigateViaMenuCategory(learnerPage, 'scenarios', '/labs');
     await expect(learnerPage.locator('.loading-section')).toHaveCount(0, { timeout: 20_000 });
     await expect(learnerPage.locator('.error-section')).toHaveCount(0);
     await expect(learnerPage.locator('.scenario-grid, .empty-section').first()).toBeVisible({ timeout: 20_000 });

@@ -331,7 +331,7 @@ describe('ScenarioAiModal — organization AI assistant (auto-generate)', () => 
     expect(fr.text()).toContain("L'assistant IA a échoué ou n'a pas répondu à temps.")
 
     const en = await generateFailingWith({ error_code: 413, error_message: 'ai_request_too_large' })
-    expect(en.text()).toContain('This scenario is too large to send to the AI assistant.')
+    expect(en.text()).toContain('This lab is too large to send to the AI assistant.')
   })
 
   it('falls back to the generic message for any other failure, never the raw backend text', async () => {

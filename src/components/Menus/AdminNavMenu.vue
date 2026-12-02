@@ -69,7 +69,7 @@ const { t } = useTranslations({
         billing: 'Billing & Payments',
         system: 'System Management',
         content: 'Content Management',
-        scenarios: 'Scenarios',
+        scenarios: 'Labs',
         debug: 'Debug & Monitoring'
       },
       items: {
@@ -90,12 +90,12 @@ const { t } = useTranslations({
         emailTemplates: 'Email Templates',
         challenges: 'Challenges',
         challengeStats: 'Challenges — statistics',
-        scenarios: 'Scenarios',
+        scenarios: 'Labs',
         planHealth: 'Plan Health',
-        scenarioHealth: 'Scenario Health',
-        scenarioSteps: 'Scenario Steps',
-        scenarioStepHints: 'Scenario Step Hints',
-        scenarioSessions: 'Scenario Sessions',
+        scenarioHealth: 'Lab Health',
+        scenarioSteps: 'Lab Steps',
+        scenarioStepHints: 'Lab Step Hints',
+        scenarioSessions: 'Lab Sessions',
         projectFiles: 'Project Files',
         observability: 'Observability',
         featureFlags: 'Feature Flags',
@@ -110,7 +110,7 @@ const { t } = useTranslations({
         billing: 'Facturation & Paiements',
         system: 'Gestion du Système',
         content: 'Gestion du Contenu',
-        scenarios: 'Scénarios',
+        scenarios: 'Labs',
         debug: 'Débogage & Surveillance'
       },
       items: {
@@ -131,12 +131,12 @@ const { t } = useTranslations({
         emailTemplates: 'Modèles d\'Email',
         challenges: 'Défis',
         challengeStats: 'Défis — statistiques',
-        scenarios: 'Scénarios',
+        scenarios: 'Labs',
         planHealth: 'Santé des forfaits',
-        scenarioHealth: 'Santé des scénarios',
-        scenarioSteps: 'Étapes de Scénario',
+        scenarioHealth: 'Santé des labs',
+        scenarioSteps: 'Étapes de Lab',
         scenarioStepHints: 'Indices des Étapes',
-        scenarioSessions: 'Sessions de Scénario',
+        scenarioSessions: 'Sessions de Lab',
         projectFiles: 'Fichiers Projet',
         observability: 'Observabilité',
         featureFlags: 'Drapeaux de Fonctionnalités',
@@ -264,27 +264,27 @@ const adminCategories = computed<MenuCategory[]>(() => [
     icon: FlaskConical,
     items: [
       {
-        route: '/admin/scenarios',
+        route: '/admin/labs',
         label: t('admin.items.scenarios'),
         icon: FlaskConical
       },
       {
-        route: '/admin/scenario-health',
+        route: '/admin/lab-health',
         label: t('admin.items.scenarioHealth'),
         icon: HeartPulse
       },
       {
-        route: '/admin/scenario-steps',
+        route: '/admin/lab-steps',
         label: t('admin.items.scenarioSteps'),
         icon: ListOrdered
       },
       {
-        route: '/admin/scenario-step-hints',
+        route: '/admin/lab-step-hints',
         label: t('admin.items.scenarioStepHints'),
         icon: Lightbulb
       },
       {
-        route: '/admin/scenario-sessions',
+        route: '/admin/lab-sessions',
         label: t('admin.items.scenarioSessions'),
         icon: CirclePlay
       },

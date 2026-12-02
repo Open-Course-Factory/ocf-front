@@ -284,7 +284,7 @@ describe('MyClasses console', () => {
       ])
 
       const help = wrapper.find('[data-test="idle-count"]').attributes('title')
-      expect(help).toContain('no scenario progress')
+      expect(help).toContain('no lab progress')
       expect(help).toContain('10 min')
     })
 
@@ -296,7 +296,7 @@ describe('MyClasses console', () => {
 
       const idle = wrapper.find('[data-test="idle-count"]')
       expect(idle.text()).toBe('3 inactifs > 10 min')
-      expect(idle.attributes('title')).toContain('progression dans le scénario')
+      expect(idle.attributes('title')).toContain('progression dans le lab')
       expect(idle.attributes('title')).not.toContain('déconnect')
     })
 
@@ -504,7 +504,7 @@ describe('MyClasses console', () => {
       const progress = wrapper.find('[data-test="assignment-progress"]')
       expect(progress.text()).toBe('3/12 finished')
       expect(progress.text()).not.toContain('%')
-      expect(progress.attributes('title')).toBe('Learners of the class who finished this scenario')
+      expect(progress.attributes('title')).toBe('Learners of the class who finished this lab')
     })
 
     it('spells the same fraction out in French', async () => {
@@ -588,8 +588,8 @@ describe('MyClasses console', () => {
       const wrapper = await mountConsole([classRow({ assignments: [] })])
 
       const empty = wrapper.find('[data-test="no-assignment"]')
-      expect(empty.text()).toContain('No scenario assigned')
-      expect(empty.find('[data-test="assign-scenario"]').text()).toContain('Assign a scenario')
+      expect(empty.text()).toContain('No lab assigned')
+      expect(empty.find('[data-test="assign-scenario"]').text()).toContain('Assign a lab')
     })
 
     it('sends that call to action to the scenarios page of the class', async () => {

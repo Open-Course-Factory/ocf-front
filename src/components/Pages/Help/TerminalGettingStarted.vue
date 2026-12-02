@@ -129,7 +129,7 @@
             <h4>{{ t('help.terminals.troubleshooting.title') }}</h4>
             <p>{{ t('help.terminals.gettingStarted.nextSteps.troubleshooting') }}</p>
           </router-link>
-          <router-link :to="`${helpRoutePrefix}/scenarios/getting-started`" class="next-step-card">
+          <router-link :to="`${helpRoutePrefix}/labs/getting-started`" class="next-step-card">
             <i class="fas fa-flag-checkered"></i>
             <h4>{{ t('help.scenarios.gettingStarted.title') }}</h4>
             <p>{{ t('help.terminals.gettingStarted.nextSteps.scenarios') }}</p>

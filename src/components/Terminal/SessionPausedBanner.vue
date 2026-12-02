@@ -77,13 +77,13 @@ const { t } = useTranslations({
       title: 'Session paused',
       body: "The container's disk is preserved, and a paused machine uses none of your quota. Resume to pick up where you left off — resuming needs free quota.",
       resume: 'Resume session',
-      scenarioTitle: 'Scenario paused',
-      scenarioBody: 'Your progress and your machine are kept, and a paused machine uses none of your quota. Resume to continue the scenario at the step you were on — resuming needs free quota.',
-      resumeScenario: 'Resume the scenario',
+      scenarioTitle: 'Lab paused',
+      scenarioBody: 'Your progress and your machine are kept, and a paused machine uses none of your quota. Resume to continue the lab at the step you were on — resuming needs free quota.',
+      resumeScenario: 'Resume the lab',
       resuming: 'Resuming…',
       deleteButton: 'Delete permanently',
       rebuildTitle: 'Environment lost',
-      rebuildBody: 'This scenario\'s machine no longer exists, but your progress is kept. Rebuilding prepares a fresh machine at the step you were on; files you created yourself are not restored.',
+      rebuildBody: 'This lab\'s machine no longer exists, but your progress is kept. Rebuilding prepares a fresh machine at the step you were on; files you created yourself are not restored.',
       rebuild: 'Rebuild and resume'
     }
   },
@@ -92,13 +92,13 @@ const { t } = useTranslations({
       title: 'Session en pause',
       body: 'Le disque du conteneur est conservé, et une machine en pause n\'utilise rien de votre quota. Reprenez où vous en étiez — la reprise demande du quota libre.',
       resume: 'Reprendre la session',
-      scenarioTitle: 'Scénario en pause',
-      scenarioBody: 'Votre progression et votre machine sont conservées, et une machine en pause n\'utilise rien de votre quota. Reprenez pour continuer le scénario à l\'étape où vous en étiez — la reprise demande du quota libre.',
-      resumeScenario: 'Reprendre le scénario',
+      scenarioTitle: 'Lab en pause',
+      scenarioBody: 'Votre progression et votre machine sont conservées, et une machine en pause n\'utilise rien de votre quota. Reprenez pour continuer le lab à l\'étape où vous en étiez — la reprise demande du quota libre.',
+      resumeScenario: 'Reprendre le lab',
       resuming: 'Reprise…',
       deleteButton: 'Supprimer définitivement',
       rebuildTitle: 'Environnement perdu',
-      rebuildBody: 'La machine de ce scénario n\'existe plus, mais votre progression est conservée. La reconstruction prépare une nouvelle machine à l\'étape où vous en étiez ; les fichiers que vous aviez créés ne sont pas restaurés.',
+      rebuildBody: 'La machine de ce lab n\'existe plus, mais votre progression est conservée. La reconstruction prépare une nouvelle machine à l\'étape où vous en étiez ; les fichiers que vous aviez créés ne sont pas restaurés.',
       rebuild: 'Reconstruire et reprendre'
     }
   }

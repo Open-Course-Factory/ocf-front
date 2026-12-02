@@ -13,7 +13,7 @@ describe('inAppPath', () => {
     '/terminal-sessions',
     '/courses?x=1#h',
     '/a/b',
-    '/scenario-editor?scenarioId=abc',
+    '/lab-editor?scenarioId=abc',
     '/a/../courses',
     '/./courses'
   ])('keeps the in-app path %j unchanged', (path) => {

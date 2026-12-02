@@ -119,7 +119,7 @@ async function launchNonPersistent(page: Page, title: string): Promise<string> {
   await login(page, LEARNER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
   await switchToOrg(page, orgDisplayName(personalOrg));
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   const card = page.getByTestId('scenario-card').filter({ hasText: title });
   await expect(card).toBeVisible({ timeout: 15_000 });
@@ -221,12 +221,12 @@ test('learner stops a non-persistent crash-trap run, which ends it for good', as
   // The run is over — ended by the learner, not left for the cleanup cron —
   // and the page says so, with nothing to resume or rebuild.
   await expect.poll(async () => (await runOf(CRASH_TRAPS_TITLE))?.status, { timeout: 30_000 }).toBe('abandoned');
-  await expect(page.getByText(/Scenario Abandoned|Scénario abandonné/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/Lab Abandoned|Lab abandonné/)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('rebuild-session-cta')).toHaveCount(0);
   await expect(page.getByTestId('resume-session-cta')).toHaveCount(0);
 
   // From the launcher, the scenario starts over: no resume of the ended run.
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
   const card = page.getByTestId('scenario-card').filter({ hasText: CRASH_TRAPS_TITLE });
   await expect(card.getByTestId('scenario-launch-btn').or(card.getByTestId('scenario-relaunch-btn'))).toBeVisible({
     timeout: 15_000,

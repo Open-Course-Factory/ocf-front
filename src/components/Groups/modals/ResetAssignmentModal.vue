@@ -31,8 +31,8 @@ defineEmits<{
 const { t } = useTranslations({
   en: {
     groupScenarios: {
-      resetConfirmTitle: 'Reset Scenario Sessions',
-      resetConfirm: 'This will abandon all active sessions for this scenario. Learners will need to restart. Continue?',
+      resetConfirmTitle: 'Reset Lab Sessions',
+      resetConfirm: 'This will abandon all active sessions for this lab. Learners will need to restart. Continue?',
       resetSessions: 'Reset Sessions',
       cancel: 'Cancel'
     }
@@ -40,7 +40,7 @@ const { t } = useTranslations({
   fr: {
     groupScenarios: {
       resetConfirmTitle: 'Réinitialiser les sessions',
-      resetConfirm: 'Ceci va abandonner toutes les sessions actives pour ce scénario. Les apprenants devront recommencer. Continuer ?',
+      resetConfirm: 'Ceci va abandonner toutes les sessions actives pour ce lab. Les apprenants devront recommencer. Continuer ?',
       resetSessions: 'Réinitialiser',
       cancel: 'Annuler'
     }

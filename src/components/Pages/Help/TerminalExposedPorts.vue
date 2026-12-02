@@ -116,8 +116,8 @@ const { t } = useTranslations({
       requirements: {
         title: 'What you need',
         network: 'A running session started with Internet access on (Advanced options). Without a network interface the Ports chip is locked and says: start a session with internet access to expose a port.',
-        plan: 'A plan that includes port exposure. If yours does not, the chip answers "Your plan or this scenario does not allow exposing ports publicly".',
-        scenario: 'In a scenario, the chip only appears when the scenario allows public port exposure (an option the trainer sets in the Scenario Editor).'
+        plan: 'A plan that includes port exposure. If yours does not, the chip answers "Your plan or this lab does not allow exposing ports publicly".',
+        scenario: 'In a lab, the chip only appears when the lab allows public port exposure (an option the trainer sets in the Lab Editor).'
       },
       expose: {
         title: 'Expose a port',
@@ -154,8 +154,8 @@ const { t } = useTranslations({
       requirements: {
         title: 'Ce qu\'il vous faut',
         network: 'Une session en cours démarrée avec l\'accès internet activé (Options avancées). Sans interface réseau, la puce Ports est verrouillée et l\'indique : démarrez une session avec accès internet pour exposer un port.',
-        plan: 'Une offre qui inclut l\'exposition de ports. Sinon, la puce répond « Votre forfait ou ce scénario ne permet pas d\'exposer des ports publiquement ».',
-        scenario: 'Dans un scénario, la puce n\'apparaît que si le scénario autorise l\'exposition publique de ports (une option que le formateur règle dans l\'Éditeur de scénarios).'
+        plan: 'Une offre qui inclut l\'exposition de ports. Sinon, la puce répond « Votre forfait ou ce lab ne permet pas d\'exposer des ports publiquement ».',
+        scenario: 'Dans un lab, la puce n\'apparaît que si le lab autorise l\'exposition publique de ports (une option que le formateur règle dans l\'Éditeur de labs).'
       },
       expose: {
         title: 'Exposer un port',

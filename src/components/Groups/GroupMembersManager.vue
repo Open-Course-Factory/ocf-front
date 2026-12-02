@@ -106,8 +106,8 @@ const { t } = useTranslations({
       addMember: 'Add Member',
       addMemberArchived: 'This class is archived: it takes no new member. Restore it from its settings first.',
       removeMember: 'Remove',
-      startScenarioForClass: 'Start a scenario for the class',
-      startScenarioForClassHint: 'Open the Scenarios tab, where an assigned scenario can be started for every member at once',
+      startScenarioForClass: 'Start a lab for the class',
+      startScenarioForClassHint: 'Open the Labs tab, where an assigned lab can be started for every member at once',
 
       // Modal
       addMemberTitle: 'Add Member to {groupName}',
@@ -172,8 +172,8 @@ const { t } = useTranslations({
       addMember: 'Ajouter un membre',
       addMemberArchived: 'Cette classe est archivée : elle n’accepte plus de membre. Restaurez-la depuis ses réglages.',
       removeMember: 'Retirer',
-      startScenarioForClass: 'Lancer un scénario pour la classe',
-      startScenarioForClassHint: 'Ouvre l\'onglet Scénarios, d\'où un scénario assigné peut être lancé pour tous les membres en une fois',
+      startScenarioForClass: 'Lancer un lab pour la classe',
+      startScenarioForClassHint: 'Ouvre l\'onglet Labs, d\'où un lab assigné peut être lancé pour tous les membres en une fois',
 
       // Modal
       addMemberTitle: 'Ajouter un membre à {groupName}',

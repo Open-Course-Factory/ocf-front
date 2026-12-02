@@ -17,8 +17,8 @@ export type ScenarioExportFormat = 'killercoda' | 'json'
 export function useScenarioExport() {
   const notification = useNotification()
   const { t } = useTranslations({
-    en: { scenarioExport: { error: 'The scenario could not be exported.' } },
-    fr: { scenarioExport: { error: 'Le scénario n\'a pas pu être exporté.' } }
+    en: { scenarioExport: { error: 'The lab could not be exported.' } },
+    fr: { scenarioExport: { error: 'Le lab n\'a pas pu être exporté.' } }
   })
 
   async function exportScenario(

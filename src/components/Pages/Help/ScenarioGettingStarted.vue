@@ -39,7 +39,7 @@
       <section class="help-section">
         <h2><i class="fas fa-list"></i> {{ t('help.scenarios.gettingStarted.catalogue.title') }}</h2>
         <p>{{ t('help.scenarios.gettingStarted.catalogue.description') }}</p>
-        <router-link to="/scenarios" class="btn btn-primary">
+        <router-link to="/labs" class="btn btn-primary">
           <i class="fas fa-flask"></i>
           {{ t('help.scenarios.gettingStarted.catalogue.title') }}
         </router-link>
@@ -75,6 +75,7 @@
           <div class="step-number"><i :class="icon"></i></div>
           <div class="step-content"><p>{{ t(`help.scenarios.gettingStarted.stepTypes.${key}`) }}</p></div>
         </div>
+        <HelpScreenshot name="learner-quiz" :caption="t('help.scenarios.gettingStarted.stepTypes.quizShot')" />
       </section>
 
       <section class="help-section">
@@ -98,7 +99,7 @@
       <section class="help-section">
         <h2><i class="fas fa-history"></i> {{ t('help.scenarios.gettingStarted.history.title') }}</h2>
         <p>{{ t('help.scenarios.gettingStarted.history.description') }}</p>
-        <router-link to="/my-scenarios" class="btn btn-outline">
+        <router-link to="/my-labs" class="btn btn-outline">
           <i class="fas fa-history"></i>
           {{ t('help.scenarios.gettingStarted.history.title') }}
         </router-link>
@@ -123,7 +124,7 @@
             <h4>{{ t('help.terminals.managingSessions.title') }}</h4>
             <p>{{ t('help.scenarios.gettingStarted.nextSteps.managing') }}</p>
           </router-link>
-          <router-link :to="`${helpRoutePrefix}/scenarios/creation`" class="next-step-card">
+          <router-link :to="`${helpRoutePrefix}/labs/creation`" class="next-step-card">
             <i class="fas fa-plus-circle"></i>
             <h4>{{ t('help.scenarios.creation.title') }}</h4>
             <p>{{ t('help.scenarios.gettingStarted.nextSteps.creation') }}</p>

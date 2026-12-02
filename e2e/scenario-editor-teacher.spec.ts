@@ -118,7 +118,7 @@ test.afterAll(async () => {
 async function openEditorAsTeacher(page: Page): Promise<void> {
   await login(page, TEACHER.email, TEACHER.password);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenario-editor');
+  await navigateViaMenuCategory(page, 'scenarios', '/lab-editor');
   await expect(page.getByTestId('scenario-picker')).toBeVisible({ timeout: 20_000 });
 }
 
@@ -251,6 +251,6 @@ test("Play on a public scenario follows the catalogue's verdict", async ({ page 
   }
   await expect(play).toBeEnabled({ timeout: 10_000 });
   await play.click();
-  await expect(page).toHaveURL(new RegExp(`/scenarios\\?scenario=${publicLabId}`));
+  await expect(page).toHaveURL(new RegExp(`/labs\\?scenario=${publicLabId}`));
   await expect(page.locator(`[data-scenario-id="${publicLabId}"]`)).toHaveClass(/scenario-card--focused/);
 });

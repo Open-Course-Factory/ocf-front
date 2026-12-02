@@ -55,8 +55,8 @@ async function importFile(wrapper: VueWrapper, file: File) {
 
 describe('ScenarioImportModal — what each format accepts', () => {
   it.each([
-    { format: 'json' as const, title: 'Import JSON Scenario', accept: '.json' },
-    { format: 'archive' as const, title: 'Import KillerCoda Scenario', accept: '.zip,.tar.gz,.tgz' },
+    { format: 'json' as const, title: 'Import JSON Lab', accept: '.json' },
+    { format: 'archive' as const, title: 'Import KillerCoda Lab', accept: '.zip,.tar.gz,.tgz' },
   ])('$format: titles the dialog and filters the file picker', ({ format, title, accept }) => {
     const wrapper = mountModal(format)
     expect(wrapper.find('.base-modal-header').text()).toContain(title)
@@ -122,7 +122,7 @@ describe('ScenarioImportModal — the JSON file is read before it is sent', () =
   it('json: shows the title and step count of the file', async () => {
     const wrapper = mountModal('json')
     await pickFile(wrapper, validFile('json'))
-    expect(wrapper.find('.preview-info').text()).toContain('Scenario: Lab — 2 step(s)')
+    expect(wrapper.find('.preview-info').text()).toContain('Lab: Lab — 2 step(s)')
   })
 
   it.each([
@@ -171,7 +171,7 @@ describe('ScenarioImportModal — import', () => {
     const wrapper = mountModal(format, { organizationId: 'o1' })
     await importFile(wrapper, validFile(format))
 
-    expect(wrapper.text()).toContain('Scenario imported successfully!')
+    expect(wrapper.text()).toContain('Lab imported successfully!')
     expect(wrapper.emitted('imported')).toBeUndefined()
     await wrapper.find('.upload-success .btn-primary').trigger('click')
     expect(wrapper.emitted('imported')).toEqual([[{ id: 'new-scenario' }]])
@@ -257,10 +257,10 @@ describe('ScenarioImportModal — closing', () => {
 // of the dialog in each language, with no fallback to hide a gap.
 describe('ScenarioImportModal — both languages', () => {
   it.each([
-    { locale: 'en', format: 'json' as const, title: 'Import JSON Scenario' },
-    { locale: 'en', format: 'archive' as const, title: 'Import KillerCoda Scenario' },
-    { locale: 'fr', format: 'json' as const, title: 'Importer un scénario JSON' },
-    { locale: 'fr', format: 'archive' as const, title: 'Importer un scénario KillerCoda' },
+    { locale: 'en', format: 'json' as const, title: 'Import JSON Lab' },
+    { locale: 'en', format: 'archive' as const, title: 'Import KillerCoda Lab' },
+    { locale: 'fr', format: 'json' as const, title: 'Importer un lab JSON' },
+    { locale: 'fr', format: 'archive' as const, title: 'Importer un lab KillerCoda' },
   ])('$locale $format: every screen is translated', async ({ locale, format, title }) => {
     const i18n = createI18n({
       legacy: false, locale, fallbackLocale: false as any,

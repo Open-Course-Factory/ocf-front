@@ -95,7 +95,7 @@ async function openAdminScenarios(page: Page): Promise<void> {
     await category.locator('.category-header').click();
     await expect(itemList).toHaveClass(/expanded/);
   }
-  await category.locator('a[href="/admin/scenarios"]').click();
+  await category.locator('a[href="/admin/labs"]').click();
   await expect(page.locator('.toolbar h2')).toBeVisible();
   // The list follows the top-menu organization, and the spec's scenarios
   // belong to none: they are listed with every organization. An admin with no

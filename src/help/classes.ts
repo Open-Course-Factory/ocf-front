@@ -29,8 +29,8 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
       fr: 'Classes'
     },
     description: {
-      en: 'Create a class, bring your learners in, assign scenarios, follow them live and read their results',
-      fr: 'Créez une classe, ajoutez vos apprenants, assignez des scénarios, suivez-les en direct et lisez leurs résultats'
+      en: 'Create a class, bring your learners in, assign labs, follow them live and read their results',
+      fr: 'Créez une classe, ajoutez vos apprenants, assignez des labs, suivez-les en direct et lisez leurs résultats'
     },
     icon: 'fas fa-chalkboard-teacher',
     // Same gate as the "Mes classes" entry in the main menu.
@@ -44,8 +44,8 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Qu\'est-ce qu\'une classe ?'
         },
         description: {
-          en: 'A class gathers your learners, the scenarios you assign them and everything you see about their work. Where classes live, the "My classes" console and how to create one.',
-          fr: 'Une classe réunit vos apprenants, les scénarios que vous leur assignez et tout ce que vous voyez de leur travail. Où vivent les classes, la console « Mes classes » et comment en créer une.'
+          en: 'A class gathers your learners, the labs you assign them and everything you see about their work. Where classes live, the "My classes" console and how to create one.',
+          fr: 'Une classe réunit vos apprenants, les labs que vous leur assignez et tout ce que vous voyez de leur travail. Où vivent les classes, la console « Mes classes » et comment en créer une.'
         },
         icon: 'fas fa-chalkboard-teacher'
       },
@@ -63,15 +63,15 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
         icon: 'fas fa-user-plus'
       },
       {
-        route: 'classes/scenarios',
+        route: 'classes/labs',
         component: () => import('../components/Pages/Help/ClassesScenarios.vue'),
         title: {
-          en: 'Assigning scenarios',
-          fr: 'Assigner des scénarios'
+          en: 'Assigning labs',
+          fr: 'Assigner des labs'
         },
         description: {
-          en: 'Assign a scenario to the class with a start date and a deadline, start it for everyone at once, and what your learners see on their side.',
-          fr: 'Assignez un scénario à la classe avec une date de début et une date limite, lancez-le pour tout le monde d\'un coup, et ce que vos apprenants voient de leur côté.'
+          en: 'Assign a lab to the class with a start date and a deadline, start it for everyone at once, and what your learners see on their side.',
+          fr: 'Assignez un lab à la classe avec une date de début et une date limite, lancez-le pour tout le monde d\'un coup, et ce que vos apprenants voient de leur côté.'
         },
         icon: 'fas fa-clipboard-list'
       },
@@ -96,8 +96,8 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Résultats et analytiques'
         },
         description: {
-          en: 'Per-scenario figures, each learner\'s results step by step, the command replay, and CSV exports.',
-          fr: 'Les chiffres par scénario, les résultats de chaque apprenant étape par étape, la relecture des commandes et les exports CSV.'
+          en: 'Per-lab figures, each learner\'s results step by step, the command replay, and CSV exports.',
+          fr: 'Les chiffres par lab, les résultats de chaque apprenant étape par étape, la relecture des commandes et les exports CSV.'
         },
         icon: 'fas fa-chart-bar'
       },

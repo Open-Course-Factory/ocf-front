@@ -121,7 +121,7 @@ test('git-fondamentaux, every step: Verify refuses before the work, accepts afte
   test.setTimeout(30 * 60 * 1000);
   await loginFresh(page, LEARNER, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   const card = page.getByTestId('scenario-card').filter({ hasText: SCENARIO }).first();
   await expect(card).toBeVisible({ timeout: 20_000 });

@@ -152,7 +152,7 @@ function createTestRouter(settingsPage = pageStub('settings')) {
         children: [
           { path: 'live', name: 'ClassLive', component: pageStub('live') },
           { path: 'members', name: 'ClassMembers', component: pageStub('members') },
-          { path: 'scenarios', name: 'ClassScenarios', component: pageStub('scenarios') },
+          { path: 'labs', name: 'ClassScenarios', component: pageStub('scenarios') },
           { path: 'analytics', name: 'ClassAnalytics', component: pageStub('analytics') },
           { path: 'participation', name: 'ClassParticipation', component: pageStub('participation') },
           { path: 'settings', name: 'ClassSettings', component: settingsPage }
@@ -183,7 +183,7 @@ function reservedLinkLabels(wrapper: Wrapper) {
   return wrapper.findAll('.cnav-reserved').map(link => link.text().trim())
 }
 
-const ALL_PAGES = ['Live', 'Learners', 'Scenarios', 'Analytics', 'Participation', 'Settings']
+const ALL_PAGES = ['Live', 'Learners', 'Labs', 'Analytics', 'Participation', 'Settings']
 const MANAGER_PAGES = ALL_PAGES.filter(label => label !== 'Learners')
 
 describe('the class banner — what it says about the class', () => {
@@ -306,7 +306,7 @@ describe('the class banner — what it says about the class', () => {
     expect(wrapper.find('.crumb-link').text()).toBe('Mes classes')
     expect(wrapper.find('.banner-live').text()).toContain('connectés')
     expect(pageLinkLabels(wrapper)).toEqual([
-      'En direct', 'Apprenants', 'Scénarios', 'Analytiques', 'Participation', 'Réglages'
+      'En direct', 'Apprenants', 'Labs', 'Analytiques', 'Participation', 'Réglages'
     ])
   })
 })
@@ -398,10 +398,10 @@ describe('the class banner — moving between pages', () => {
   })
 
   it('says which page is open, and only that one', async () => {
-    const wrapper = await mountAt(createTestRouter(), '/classes/g-1/scenarios')
+    const wrapper = await mountAt(createTestRouter(), '/classes/g-1/labs')
 
     const current = wrapper.findAll('.cnav').filter(l => l.attributes('aria-current') === 'page')
-    expect(current.map(l => l.text().trim())).toEqual(['Scenarios'])
+    expect(current.map(l => l.text().trim())).toEqual(['Labs'])
   })
 
   it('offers each page as a real link, reachable and followable from the keyboard', async () => {

@@ -60,7 +60,7 @@ test('a teacher imports a KillerCoda archive into her class and exports it back'
 
   await loginFresh(page, TEACHER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenario-editor');
+  await navigateViaMenuCategory(page, 'scenarios', '/lab-editor');
   await page.waitForSelector('[data-testid="scenario-picker"]', { timeout: 20_000 });
 
   // Nothing selected yet: Export is there, but says there is nothing to export.
@@ -77,7 +77,7 @@ test('a teacher imports a KillerCoda archive into her class and exports it back'
     buffer: archive(),
   });
   await page.locator('.upload-footer .btn-primary').click();
-  await expect(page.getByText(/scenario imported successfully|scénario importé avec succès/i)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/lab imported successfully|lab importé avec succès/i)).toBeVisible({ timeout: 20_000 });
   await page.locator('.upload-success .btn-primary').click();
 
   // The editor opens what was just imported.
@@ -104,7 +104,7 @@ test('a teacher imports a KillerCoda archive into her class and exports it back'
 test('the scenario catalogue offers Import to a teacher', async ({ page }) => {
   await loginFresh(page, TEACHER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   await expect(page.locator('.scenario-launcher h2')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('scenario-import-btn')).toBeVisible();
@@ -113,7 +113,7 @@ test('the scenario catalogue offers Import to a teacher', async ({ page }) => {
 test('the scenario catalogue offers no Import to a learner', async ({ page }) => {
   await login(page, LEARNER_EMAIL, LEARNER_PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   await expect(page.locator('.scenario-launcher h2')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('scenario-import-btn')).toHaveCount(0);

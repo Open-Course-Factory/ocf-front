@@ -97,7 +97,7 @@ async function openFixtureClassScenarios(page: Page): Promise<void> {
   const classRow = fixtureClassRow(page);
   await expect(classRow).toBeVisible({ timeout: 20_000 });
   await classRow.click();
-  await page.locator('.class-nav a[href$="/scenarios"]').click();
+  await page.locator('.class-nav a[href$="/labs"]').click();
 }
 
 test.beforeAll(async () => {
@@ -156,7 +156,7 @@ test('the trainer rehearsal opens a session the class results do not count', asy
   // case a new tab used to lose (#322). The preview must survive it.
   await login(page, TRAINER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenario-editor');
+  await navigateViaMenuCategory(page, 'scenarios', '/lab-editor');
 
   const selector = page.getByTestId('scenario-picker');
   await expect(selector).toBeVisible({ timeout: 20_000 });
@@ -191,7 +191,7 @@ test('the trainer rehearsal opens a session the class results do not count', asy
 
   // The way back leads to the editor, on the scenario just previewed.
   await page.locator('.session-view-nav .back-link').click();
-  await expect(page).toHaveURL(new RegExp(`/scenario-editor\\?scenarioId=${scenarioId}`));
+  await expect(page).toHaveURL(new RegExp(`/lab-editor\\?scenarioId=${scenarioId}`));
 
   const trainerSessions = await getMyScenarioSessions(trainer);
   expect(

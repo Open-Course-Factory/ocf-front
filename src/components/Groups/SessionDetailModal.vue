@@ -419,7 +419,7 @@ const { t } = useTranslations({
   en: {
     groupScenarios: {
       sessionDetail: 'Session Detail',
-      loadError: 'Failed to load scenario assignments',
+      loadError: 'Failed to load lab assignments',
       commandsError: 'Failed to load commands',
       close: 'Close',
       student: 'Learner',

@@ -55,19 +55,19 @@ describe('Router guard — scenario editor manager check (#213)', () => {
     await router.replace('/organizations').catch(() => undefined)
   })
 
-  it('declares meta.requiresScenarioManager: true on the scenario-editor route', () => {
-    expect(router.resolve('/scenario-editor').meta.requiresScenarioManager).toBe(true)
+  it('declares meta.requiresScenarioManager: true on the lab-editor route', () => {
+    expect(router.resolve('/lab-editor').meta.requiresScenarioManager).toBe(true)
   })
 
   it('redirects to TerminalSessions with insufficient_permissions when canAccessScenarioEditor is false', async () => {
-    expect(await landOn('/scenario-editor')).toBe('TerminalSessions')
+    expect(await landOn('/lab-editor')).toBe('TerminalSessions')
     expect(router.currentRoute.value.query).toEqual({ error: 'insufficient_permissions' })
   })
 
   it('allows navigation when canAccessScenarioEditor is true', async () => {
     canAccess.value = true
 
-    expect(await landOn('/scenario-editor')).toBe('ScenarioEditor')
+    expect(await landOn('/lab-editor')).toBe('ScenarioEditor')
   })
 
   it('waits for the memberships before deciding, so a non-manager is not let in on a reload', async () => {
@@ -76,13 +76,13 @@ describe('Router guard — scenario editor manager check (#213)', () => {
       memberships.isLoaded = true
     })
 
-    expect(await landOn('/scenario-editor')).toBe('TerminalSessions')
+    expect(await landOn('/lab-editor')).toBe('TerminalSessions')
   })
 
   it('lets the page through when the memberships could not be loaded', async () => {
     memberships.isLoaded = false
 
-    expect(await landOn('/scenario-editor')).toBe('ScenarioEditor')
+    expect(await landOn('/lab-editor')).toBe('ScenarioEditor')
   })
 
   it('does NOT block routes that do not declare requiresScenarioManager', async () => {

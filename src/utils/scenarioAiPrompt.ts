@@ -103,18 +103,18 @@ const EN: PromptText = {
 
 Answer with ONE JSON object. Every field not marked required may be left out.
 
-Scenario fields:
-- "title" (required, string): the scenario's name. It also identifies the scenario: importing a file with the same title again updates that scenario instead of creating a new one.
+Lab fields:
+- "title" (required, string): the lab's name. It also identifies the lab: importing a file with the same title again updates that lab instead of creating a new one.
 - "description" (string): one or two sentences for the catalogue card.
 - "difficulty": "beginner", "intermediate" or "advanced".
 - "estimated_time_minutes" (integer).
 - "instance_type" (string): the machine SIZE key, e.g. "S" or "M" — not an operating system.
-- "compatible_instance_types" (array of strings): the distribution names this scenario is written for, most preferred first.
+- "compatible_instance_types" (array of strings): the distribution names this lab is written for, most preferred first.
 - "os_type" (string): "deb" for Debian/Ubuntu, "alpine" for Alpine. Must match the distribution.
 - "hostname" (string): the terminal's host name, lowercase letters, digits and hyphens only.
-- "required_features" (array of strings): session features the scenario cannot run without, e.g. ["network"] when a script installs packages or downloads anything. Without "network" the container has NO network at all.
+- "required_features" (array of strings): session features the lab cannot run without, e.g. ["network"] when a script installs packages or downloads anything. Without "network" the container has NO network at all.
 - "build_features" (array of strings): features held only while the container is being prepared, then removed — e.g. ["network"] to install packages in setup_script while the learner works offline.
-- "flags_enabled" (boolean): true when the scenario has flag steps.
+- "flags_enabled" (boolean): true when the lab has flag steps.
 - "crash_traps" (boolean): leave false.
 - "port_exposure_allowed" (boolean): true only if the learner must publish a web port.
 - "machine" (string): leave out — the lab runs in a container. "local" runs it in the learner's browser, with no network and only the packages of the image.
@@ -124,9 +124,9 @@ Scenario fields:
 - "setup_script" (bash): runs once as root when the container is created, before step 1.
 - "objectives" (markdown list), "prerequisites" (markdown list): shown on the catalogue card.
 - "default_locale" (string): the language every text field above is written in, e.g. "fr" or "en".
-- "locales" (array of strings): every language the scenario is offered in, default_locale included.
-- "translations" (array): the scenario's own text in other languages: [{"locale", "title", "description", "objectives", "prerequisites", "intro_text", "finish_text"}]. At most one entry per locale.
-- "lexicon": an advanced vocabulary table. Never add one; keep it unchanged when the scenario already has it.
+- "locales" (array of strings): every language the lab is offered in, default_locale included.
+- "translations" (array): the lab's own text in other languages: [{"locale", "title", "description", "objectives", "prerequisites", "intro_text", "finish_text"}]. At most one entry per locale.
+- "lexicon": an advanced vocabulary table. Never add one; keep it unchanged when the lab already has it.
 - "steps" (required, array, at least one): the steps, in the order the learner plays them. Do not number them.
 
 Step fields:
@@ -149,7 +149,7 @@ ${effects ? `- "intro_effect", "outro_effect": leave out unless asked; otherwise
 - "translations" (array): this step's text in other languages: [{"locale", "title", "text_content", "hint_content"${effects ? ', "intro_text", "outro_text"' : ''}}]. At most one entry per locale. Scripts are never translated.
 
 Never include ids, "order" on steps, an organization, "is_public" or any flag value.`,
-  rules: `## How the platform runs a scenario
+  rules: `## How the platform runs a lab
 
 The learner gets ONE Linux container (an LXC system container) and a root shell in it. There is no second machine: to teach something with several machines, run Docker inside the container (size "M" or larger, network required, and the setup script installs Docker).
 
@@ -167,7 +167,7 @@ The learner gets ONE Linux container (an LXC system container) and a root shell 
 - Either set "flag_path" to an absolute path under /tmp/, /home/, /var/ or /opt/: the platform writes the flag there (one line) when the step starts — the step's text then explains how to find or read it (e.g. it is in a file only a certain user can read).
 - Or leave flag_path out and place it yourself in the step's background_script, which receives the flag in the environment variable OCF_FLAG_CURRENT. Read it, unset it immediately, then hide it: \`FLAG="$OCF_FLAG_CURRENT"; unset OCF_FLAG_CURRENT; echo "$FLAG" > /var/lib/app/secret.txt\`. Never leave it in a running process's environment.
 - A background script may instead decide the answer itself by printing a line "OCF_ANSWER: <answer>" — use that when the answer is something the learner must compute (e.g. "how many lines contain ERROR?" after generating a random log).
-- Flag steps have no verify_script. Set "flags_enabled": true on the scenario.
+- Flag steps have no verify_script. Set "flags_enabled": true on the lab.
 
 ### Quiz steps (step_type "quiz")
 - Each question: {"order": 1, "question_text": "...", "question_type": "...", "options": "...", "correct_answer": "...", "explanation": "...", "points": 1}.
@@ -213,7 +213,7 @@ Learners often do these labs with no trainer in the room. Everything they need m
 - Level: ${level} (set "difficulty": "${level}").
 - About ${stepCount} steps, using these step types: ${types}.`,
   changeHeading: '## What to change',
-  changeRules: 'Keep everything the request does not ask you to change exactly as it is, including scripts and fields you do not understand. Do NOT change "title": it identifies the scenario, and a new title would create a separate copy. To translate, add a "translations" entry (and the locale to "locales") instead of rewriting the original text.',
+  changeRules: 'Keep everything the request does not ask you to change exactly as it is, including scripts and fields you do not understand. Do NOT change "title": it identifies the lab, and a new title would create a separate copy. To translate, add a "translations" entry (and the locale to "locales") instead of rewriting the original text.',
   catalogHeading: '## What this platform can run',
   distributions: 'Distributions (use these exact names in compatible_instance_types):',
   noDistributions: 'The distribution list is not available: leave compatible_instance_types out and use os_type "deb" (Debian).',
@@ -227,10 +227,10 @@ Learners often do these labs with no trainer in the room. Everything they need m
   ram: 'RAM',
   disk: 'disk',
   exampleHeading: '## A complete example of a valid answer',
-  currentHeading: '## The current scenario',
+  currentHeading: '## The current lab',
   answerHeading: '## Your answer',
   createAnswer: 'Before answering, check every verify script against the rules (exit 0 on success, checks results, idempotent) and every quiz answer against its options.',
-  improveAnswer: 'Return the FULL updated scenario — every step, not only the changed ones.',
+  improveAnswer: 'Return the FULL updated lab — every step, not only the changed ones.',
   answerFormat: 'Answer with the JSON object only, in a single ```json code block, with no text before or after it.',
   fixIntro: 'The platform refused your JSON with these problems:',
   fixOutro: 'Fix every one of them and change nothing else. Answer with the full corrected JSON.'
@@ -242,18 +242,18 @@ const FR: PromptText = {
 
 Répondez avec UN SEUL objet JSON. Tout champ qui n'est pas marqué obligatoire peut être omis.
 
-Champs du scénario :
-- "title" (obligatoire, chaîne) : le nom du scénario. Il sert aussi à l'identifier : importer à nouveau un fichier portant le même titre met ce scénario à jour au lieu d'en créer un nouveau.
+Champs du lab :
+- "title" (obligatoire, chaîne) : le nom du lab. Il sert aussi à l'identifier : importer à nouveau un fichier portant le même titre met ce lab à jour au lieu d'en créer un nouveau.
 - "description" (chaîne) : une ou deux phrases pour la fiche du catalogue.
 - "difficulty" : "beginner", "intermediate" ou "advanced".
 - "estimated_time_minutes" (entier).
 - "instance_type" (chaîne) : la clé de TAILLE de la machine, par exemple "S" ou "M" — pas un système d'exploitation.
-- "compatible_instance_types" (tableau de chaînes) : les noms des distributions pour lesquelles le scénario est écrit, de la préférée à la moins préférée.
+- "compatible_instance_types" (tableau de chaînes) : les noms des distributions pour lesquelles le lab est écrit, de la préférée à la moins préférée.
 - "os_type" (chaîne) : "deb" pour Debian/Ubuntu, "alpine" pour Alpine. Doit correspondre à la distribution.
 - "hostname" (chaîne) : le nom d'hôte du terminal, en minuscules, chiffres et tirets uniquement.
-- "required_features" (tableau de chaînes) : les fonctionnalités de session sans lesquelles le scénario ne peut pas fonctionner, par exemple ["network"] dès qu'un script installe des paquets ou télécharge quoi que ce soit. Sans "network", le conteneur n'a AUCUN accès réseau.
+- "required_features" (tableau de chaînes) : les fonctionnalités de session sans lesquelles le lab ne peut pas fonctionner, par exemple ["network"] dès qu'un script installe des paquets ou télécharge quoi que ce soit. Sans "network", le conteneur n'a AUCUN accès réseau.
 - "build_features" (tableau de chaînes) : des fonctionnalités accordées uniquement pendant la préparation du conteneur, puis retirées — par exemple ["network"] pour installer des paquets dans setup_script alors que l'apprenant travaille hors ligne.
-- "flags_enabled" (booléen) : true si le scénario comporte des étapes à drapeau.
+- "flags_enabled" (booléen) : true si le lab comporte des étapes à drapeau.
 - "crash_traps" (booléen) : laissez false.
 - "port_exposure_allowed" (booléen) : true uniquement si l'apprenant doit publier un port web.
 - "machine" (chaîne) : à omettre — le lab s'exécute alors dans un conteneur. "local" l'exécute dans le navigateur de l'apprenant, sans réseau et avec les seuls paquets de l'image.
@@ -263,9 +263,9 @@ Champs du scénario :
 - "setup_script" (bash) : s'exécute une seule fois en root à la création du conteneur, avant l'étape 1.
 - "objectives" (liste markdown), "prerequisites" (liste markdown) : affichés sur la fiche du catalogue.
 - "default_locale" (chaîne) : la langue dans laquelle sont rédigés tous les champs texte ci-dessus, par exemple "fr" ou "en".
-- "locales" (tableau de chaînes) : toutes les langues dans lesquelles le scénario est proposé, default_locale comprise.
-- "translations" (tableau) : les textes du scénario dans d'autres langues : [{"locale", "title", "description", "objectives", "prerequisites", "intro_text", "finish_text"}]. Une entrée au plus par langue.
-- "lexicon" : une table de vocabulaire avancée. N'en ajoutez jamais ; laissez-la telle quelle si le scénario en a déjà une.
+- "locales" (tableau de chaînes) : toutes les langues dans lesquelles le lab est proposé, default_locale comprise.
+- "translations" (tableau) : les textes du lab dans d'autres langues : [{"locale", "title", "description", "objectives", "prerequisites", "intro_text", "finish_text"}]. Une entrée au plus par langue.
+- "lexicon" : une table de vocabulaire avancée. N'en ajoutez jamais ; laissez-la telle quelle si le lab en a déjà une.
 - "steps" (obligatoire, tableau, au moins une) : les étapes, dans l'ordre où l'apprenant les joue. Ne les numérotez pas.
 
 Champs d'une étape :
@@ -288,7 +288,7 @@ ${effects ? `- "intro_effect", "outro_effect" : à omettre sauf demande ; sinon 
 - "translations" (tableau) : les textes de l'étape dans d'autres langues : [{"locale", "title", "text_content", "hint_content"${effects ? ', "intro_text", "outro_text"' : ''}}]. Une entrée au plus par langue. Les scripts ne se traduisent jamais.
 
 N'incluez jamais d'identifiants, d'"order" sur les étapes, d'organisation, d'"is_public" ni aucune valeur de drapeau.`,
-  rules: `## Comment la plateforme exécute un scénario
+  rules: `## Comment la plateforme exécute un lab
 
 L'apprenant dispose d'UN SEUL conteneur Linux (un conteneur système LXC) et d'un shell root dans celui-ci. Il n'y a pas de deuxième machine : pour enseigner quelque chose qui demande plusieurs machines, faites tourner Docker dans le conteneur (taille "M" ou plus, réseau requis, et Docker installé par le script de préparation).
 
@@ -306,7 +306,7 @@ L'apprenant dispose d'UN SEUL conteneur Linux (un conteneur système LXC) et d'u
 - Soit vous renseignez "flag_path" avec un chemin absolu sous /tmp/, /home/, /var/ ou /opt/ : la plateforme y écrit le drapeau (une ligne) au début de l'étape — le texte de l'étape explique alors comment le trouver ou le lire (par exemple, il se trouve dans un fichier que seul un certain utilisateur peut lire).
 - Soit vous omettez flag_path et le placez vous-même dans le background_script de l'étape, qui reçoit le drapeau dans la variable d'environnement OCF_FLAG_CURRENT. Lisez-la, supprimez-la aussitôt, puis cachez le drapeau : \`FLAG="$OCF_FLAG_CURRENT"; unset OCF_FLAG_CURRENT; echo "$FLAG" > /var/lib/app/secret.txt\`. Ne le laissez jamais dans l'environnement d'un processus en cours d'exécution.
 - Un script d'arrière-plan peut aussi fixer lui-même la réponse en affichant une ligne "OCF_ANSWER: <réponse>" — à utiliser quand la réponse est quelque chose que l'apprenant doit calculer (par exemple « combien de lignes contiennent ERROR ? » après avoir généré un journal aléatoire).
-- Les étapes à drapeau n'ont pas de verify_script. Mettez "flags_enabled": true sur le scénario.
+- Les étapes à drapeau n'ont pas de verify_script. Mettez "flags_enabled": true sur le lab.
 
 ### Étapes quiz (step_type "quiz")
 - Chaque question : {"order": 1, "question_text": "...", "question_type": "...", "options": "...", "correct_answer": "...", "explanation": "...", "points": 1}.
@@ -352,7 +352,7 @@ Les apprenants font souvent ces TP sans formateur dans la salle. Tout ce dont il
 - Niveau : ${level} (mettez "difficulty": "${level}").
 - Environ ${stepCount} étapes, avec ces types d'étapes : ${types}.`,
   changeHeading: '## Ce qu\'il faut modifier',
-  changeRules: 'Conservez à l\'identique tout ce que la demande ne vous demande pas de modifier, y compris les scripts et les champs que vous ne comprenez pas. Ne modifiez PAS "title" : il identifie le scénario, et un nouveau titre créerait une copie séparée. Pour traduire, ajoutez une entrée dans "translations" (et la langue dans "locales") au lieu de réécrire le texte d\'origine.',
+  changeRules: 'Conservez à l\'identique tout ce que la demande ne vous demande pas de modifier, y compris les scripts et les champs que vous ne comprenez pas. Ne modifiez PAS "title" : il identifie le lab, et un nouveau titre créerait une copie séparée. Pour traduire, ajoutez une entrée dans "translations" (et la langue dans "locales") au lieu de réécrire le texte d\'origine.',
   catalogHeading: '## Ce que cette plateforme peut exécuter',
   distributions: 'Distributions (utilisez exactement ces noms dans compatible_instance_types) :',
   noDistributions: 'La liste des distributions n\'est pas disponible : omettez compatible_instance_types et utilisez os_type "deb" (Debian).',
@@ -366,10 +366,10 @@ Les apprenants font souvent ces TP sans formateur dans la salle. Tout ce dont il
   ram: 'de RAM',
   disk: 'de disque',
   exampleHeading: '## Un exemple complet de réponse valide',
-  currentHeading: '## Le scénario actuel',
+  currentHeading: '## Le lab actuel',
   answerHeading: '## Votre réponse',
   createAnswer: 'Avant de répondre, vérifiez chaque script de vérification au regard des règles (exit 0 en cas de réussite, contrôle des résultats, idempotence) et chaque réponse de quiz au regard de ses options.',
-  improveAnswer: 'Renvoyez le scénario COMPLET mis à jour — toutes les étapes, pas seulement celles qui ont changé.',
+  improveAnswer: 'Renvoyez le lab COMPLET mis à jour — toutes les étapes, pas seulement celles qui ont changé.',
   answerFormat: 'Répondez uniquement avec l\'objet JSON, dans un seul bloc de code ```json, sans aucun texte avant ni après.',
   fixIntro: 'La plateforme a refusé votre JSON pour les raisons suivantes :',
   fixOutro: 'Corrigez chacun de ces problèmes sans rien modifier d\'autre. Répondez avec le JSON complet corrigé.'

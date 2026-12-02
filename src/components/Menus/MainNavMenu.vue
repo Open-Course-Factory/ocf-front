@@ -375,19 +375,19 @@ const menuCategories = computed((): MenuCategory[] => [
     featureFlag: 'scenarios',
     items: [
       {
-        route: '/scenarios',
+        route: '/labs',
         label: t('navigation.scenarios'),
         title: t('navigation.scenariosTitle'),
         icon: List
       },
       {
-        route: '/my-scenarios',
+        route: '/my-labs',
         label: t('navigation.scenarioHistory'),
         title: t('navigation.scenarioHistoryTitle'),
         icon: Flag
       },
       {
-        route: '/scenario-editor',
+        route: '/lab-editor',
         label: t('navigation.scenarioEditor'),
         title: t('navigation.scenarioEditorTitle'),
         icon: Network,

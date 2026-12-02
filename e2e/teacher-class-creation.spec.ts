@@ -203,7 +203,7 @@ test.describe('Teacher creates a class', () => {
         `/ ${LEARNERS_AT_CREATION} connectés`
       )
       await expect(row.locator('[data-test="no-assignment"]')).toContainText(
-        'Aucun scénario assigné'
+        'Aucun lab assigné'
       )
       await expect(row.locator('[data-test="assign-scenario"]')).toBeVisible()
     })
@@ -221,7 +221,7 @@ test.describe('Teacher creates a class', () => {
       await expect(page.locator('.class-nav a.cnav')).toHaveText([
         'En direct',
         'Apprenants',
-        'Scénarios',
+        'Labs',
         'Analytiques',
         'Participation',
         'Réglages'
@@ -282,7 +282,7 @@ test.describe('Teacher creates a class', () => {
 
       // No scenario assigned: the view says so and draws no step distribution
       // rather than a strip of empty columns.
-      await expect(page.locator('.ocf-clp-note')).toContainText('Aucun scénario assigné')
+      await expect(page.locator('.ocf-clp-note')).toContainText('Aucun lab assigné')
       await expect(page.locator('.ocf-dist')).toHaveCount(0)
       await expect(page.locator('.ocf-clp-state-error')).toHaveCount(0)
     })
@@ -301,10 +301,10 @@ test.describe('Teacher creates a class', () => {
     })
 
     await test.step('scenarios, analytics and settings each render their own state', async () => {
-      await openClassPage(page, 'Scénarios')
-      await expect(page).toHaveURL(/\/classes\/[^/]+\/scenarios$/)
+      await openClassPage(page, 'Labs')
+      await expect(page).toHaveURL(/\/classes\/[^/]+\/labs$/)
       await expect(page.locator('.scenarios-tab .empty-state')).toContainText(
-        'Aucun scénario assigné à ce groupe.'
+        'Aucun lab assigné à ce groupe.'
       )
 
       await openClassPage(page, 'Analytiques')

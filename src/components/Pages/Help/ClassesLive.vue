@@ -123,7 +123,7 @@
             <h4>{{ t('helpClasses.live.next.results.title') }}</h4>
             <p>{{ t('helpClasses.live.next.results.description') }}</p>
           </router-link>
-          <router-link :to="`${helpRoutePrefix}/classes/scenarios`" class="next-step-card">
+          <router-link :to="`${helpRoutePrefix}/classes/labs`" class="next-step-card">
             <i class="fas fa-clipboard-list"></i>
             <h4>{{ t('helpClasses.live.next.scenarios.title') }}</h4>
             <p>{{ t('helpClasses.live.next.scenarios.description') }}</p>
@@ -156,19 +156,19 @@ const { t } = useTranslations({
     helpClasses: {
       live: {
         title: 'Following the class live',
-        intro: 'The Live page answers, during the session, the two questions a trainer keeps asking: where is everyone in the scenario, and who needs me? It has two representations of the same class — the progress table and the wall of terminals — and lets you type in a learner\'s terminal alongside them.',
+        intro: 'The Live page answers, during the session, the two questions a trainer keeps asking: where is everyone in the lab, and who needs me? It has two representations of the same class — the progress table and the wall of terminals — and lets you type in a learner\'s terminal alongside them.',
         progress: {
           title: 'The progress table',
-          p1: 'The default view. One row per learner on the watched scenario — pick it in "Watched scenario" when several are assigned:',
+          p1: 'The default view. One row per learner on the watched lab — pick it in "Watched lab" when several are assigned:',
           caption: 'The Live page in progress view: who is connected, the distribution per step, and one row per learner with their position.',
-          header: '<strong>"x/y connected"</strong>, and for the watched scenario "ends in …" or "deadline passed" when it has a deadline.',
-          chart: '<strong>The distribution per step</strong> — a bar per step of the scenario, from "Not started" to "Finished", with the number of learners on each. One glance tells you where the class is.',
+          header: '<strong>"x/y connected"</strong>, and for the watched lab "ends in …" or "deadline passed" when it has a deadline.',
+          chart: '<strong>The distribution per step</strong> — a bar per step of the lab, from "Not started" to "Finished", with the number of learners on each. One glance tells you where the class is.',
           presence: '<strong>Presence</strong> — a green dot for a learner connected to a terminal right now, a red circle otherwise.',
-          position: '<strong>Position in the scenario</strong> — a dot per step, and the current one named ("S3 · The Adventure Begins"), or "Not started", or "Finished" with the grade.',
+          position: '<strong>Position in the lab</strong> — a dot per step, and the current one named ("S3 · The Adventure Begins"), or "Not started", or "Finished" with the grade.',
           onStep: '<strong>On the step</strong> — how long the learner has been on their current step.',
           hints: '<strong>Hints</strong> — how many hints they used; highlighted as soon as it is not zero.',
           eye: '<strong>The eye</strong> — opens the wall on that learner\'s terminal. Greyed out when they have no live terminal.',
-          noAssignment: 'With no scenario assigned, the table still lists the learners with their presence — enough to see who is there.'
+          noAssignment: 'With no lab assigned, the table still lists the learners with their presence — enough to see who is there.'
         },
         sort: {
           title: 'Sorting: who to look at first',
@@ -176,7 +176,7 @@ const { t } = useTranslations({
           step: '<strong>Step</strong> — least advanced first.',
           hints: '<strong>Hints</strong> — most hints used first.',
           inactivity: '<strong>Inactivity</strong> — learners with no progress for the longest time first. The rows to look at.',
-          idleNote: 'Inactivity is measured on scenario progress, not on typing: a learner who has been typing for ten minutes without validating a step is "inactive" here. That is precisely the one who may be stuck.'
+          idleNote: 'Inactivity is measured on lab progress, not on typing: a learner who has been typing for ten minutes without validating a step is "inactive" here. That is precisely the one who may be stuck.'
         },
         wall: {
           title: 'The wall of terminals',
@@ -212,7 +212,7 @@ const { t } = useTranslations({
         },
         next: {
           results: { title: 'Results and analytics', description: 'After the session: grades, steps, command replay.' },
-          scenarios: { title: 'Assigning scenarios', description: 'Start for all, reset, deadlines.' },
+          scenarios: { title: 'Assigning labs', description: 'Start for all, reset, deadlines.' },
           terminals: { title: 'Managing terminal sessions', description: 'Your own sessions: stop, share, expiry.' }
         }
       }
@@ -222,19 +222,19 @@ const { t } = useTranslations({
     helpClasses: {
       live: {
         title: 'Suivre la classe en direct',
-        intro: 'La page En direct répond, pendant la séance, aux deux questions que se pose sans cesse un formateur : où en est chacun dans le scénario, et qui a besoin de moi ? Elle a deux représentations de la même classe — le tableau de progression et le mur des terminaux — et vous permet d\'écrire dans le terminal d\'un apprenant à ses côtés.',
+        intro: 'La page En direct répond, pendant la séance, aux deux questions que se pose sans cesse un formateur : où en est chacun dans le lab, et qui a besoin de moi ? Elle a deux représentations de la même classe — le tableau de progression et le mur des terminaux — et vous permet d\'écrire dans le terminal d\'un apprenant à ses côtés.',
         progress: {
           title: 'Le tableau de progression',
-          p1: 'La vue par défaut. Une ligne par apprenant sur le scénario suivi — choisissez-le dans « Scénario suivi » quand plusieurs sont assignés :',
+          p1: 'La vue par défaut. Une ligne par apprenant sur le lab suivi — choisissez-le dans « Lab suivi » quand plusieurs sont assignés :',
           caption: 'La page En direct en vue Progression : qui est connecté, la répartition par étape, et une ligne par apprenant avec sa position.',
-          header: '<strong>« x/y connectés »</strong>, et pour le scénario suivi « fin dans … » ou « échéance dépassée » s\'il a une date limite.',
-          chart: '<strong>La répartition par étape</strong> — une barre par étape du scénario, de « Non commencé » à « Fini », avec le nombre d\'apprenants sur chacune. Un coup d\'œil suffit pour savoir où en est la classe.',
+          header: '<strong>« x/y connectés »</strong>, et pour le lab suivi « fin dans … » ou « échéance dépassée » s\'il a une date limite.',
+          chart: '<strong>La répartition par étape</strong> — une barre par étape du lab, de « Non commencé » à « Fini », avec le nombre d\'apprenants sur chacune. Un coup d\'œil suffit pour savoir où en est la classe.',
           presence: '<strong>Présence</strong> — un point vert pour un apprenant connecté à un terminal en ce moment, un cercle rouge sinon.',
-          position: '<strong>Position dans le scénario</strong> — un point par étape, et l\'étape en cours nommée (« É3 · The Adventure Begins »), ou « Non commencé », ou « Terminé » avec la note.',
+          position: '<strong>Position dans le lab</strong> — un point par étape, et l\'étape en cours nommée (« É3 · The Adventure Begins »), ou « Non commencé », ou « Terminé » avec la note.',
           onStep: '<strong>Sur l\'étape</strong> — depuis combien de temps l\'apprenant est sur son étape actuelle.',
           hints: '<strong>Indices</strong> — combien d\'indices il a utilisés ; mis en évidence dès que ce n\'est pas zéro.',
           eye: '<strong>L\'œil</strong> — ouvre le mur sur le terminal de cet apprenant. Grisé s\'il n\'a pas de terminal en cours.',
-          noAssignment: 'Sans scénario assigné, le tableau liste quand même les apprenants avec leur présence — de quoi voir qui est là.'
+          noAssignment: 'Sans lab assigné, le tableau liste quand même les apprenants avec leur présence — de quoi voir qui est là.'
         },
         sort: {
           title: 'Trier : qui regarder en premier',
@@ -242,7 +242,7 @@ const { t } = useTranslations({
           step: '<strong>Étape</strong> — les moins avancés d\'abord.',
           hints: '<strong>Indices</strong> — ceux qui ont utilisé le plus d\'indices d\'abord.',
           inactivity: '<strong>Inactivité</strong> — ceux qui n\'ont pas progressé depuis le plus longtemps d\'abord. Les lignes à regarder.',
-          idleNote: 'L\'inactivité se mesure sur la progression dans le scénario, pas sur la frappe : un apprenant qui tape depuis dix minutes sans valider d\'étape est « inactif » ici. C\'est précisément celui qui bloque peut-être.'
+          idleNote: 'L\'inactivité se mesure sur la progression dans le lab, pas sur la frappe : un apprenant qui tape depuis dix minutes sans valider d\'étape est « inactif » ici. C\'est précisément celui qui bloque peut-être.'
         },
         wall: {
           title: 'Le mur des terminaux',
@@ -278,7 +278,7 @@ const { t } = useTranslations({
         },
         next: {
           results: { title: 'Résultats et analytiques', description: 'Après la séance : notes, étapes, relecture des commandes.' },
-          scenarios: { title: 'Assigner des scénarios', description: 'Lancer pour tous, réinitialiser, dates limites.' },
+          scenarios: { title: 'Assigner des labs', description: 'Lancer pour tous, réinitialiser, dates limites.' },
           terminals: { title: 'Gérer les sessions terminal', description: 'Vos propres sessions : arrêt, partage, expiration.' }
         }
       }

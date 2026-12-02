@@ -155,7 +155,7 @@ test('a lab that offers apps shows the desktop, with only those apps to install'
 
   await login(page, LEARNER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
   const card = page.getByTestId('scenario-card').filter({ hasText: TITLE });
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('scenario-launch-btn').click();
@@ -242,7 +242,7 @@ test('a reload rebuilds a desktop run at its step on a new desktop, and a second
   test.setTimeout(10 * 60 * 1000);
   await login(page, LEARNER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
   const card = page.getByTestId('scenario-card').filter({ hasText: TITLE_RELOAD });
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('scenario-launch-btn').click();

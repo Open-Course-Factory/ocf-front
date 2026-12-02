@@ -65,10 +65,10 @@ function scenarioCard(page: Page, title: string) {
  * list still shows an archived card.
  */
 async function revisitLauncher(page: Page): Promise<void> {
-  await navigateViaMenuCategory(page, 'scenarios', '/my-scenarios');
-  await expect(page).toHaveURL(/\/my-scenarios$/);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
-  await expect(page).toHaveURL(/\/scenarios$/);
+  await navigateViaMenuCategory(page, 'scenarios', '/my-labs');
+  await expect(page).toHaveURL(/\/my-labs$/);
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
+  await expect(page).toHaveURL(/\/labs$/);
   await expect(page.locator('.loading-section')).toHaveCount(0, { timeout: 15_000 });
 }
 
@@ -118,7 +118,7 @@ test('archiving takes a scenario out of the learner catalogue, restoring puts it
 
   await loginFresh(page, LEARNER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   await expect(
     scenarioCard(page, CATALOGUE_TITLE),
@@ -150,15 +150,15 @@ test('a trainer archives from the library and can still find it there', async ({
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'organizations', '/organizations');
 
-  // Targeted by icon rather than label: the UI runs in French here, and
-  // "Gérer" / "Scénarios" do not match an unaccented pattern.
+  // The manage button is targeted by its icon, because its label changes
+  // with the UI language; the tab reads "Labs" in both languages.
   await page
     .locator('.organization-card')
     .filter({ hasText: orgName })
     .first()
     .locator('button:has(i.fa-cog)')
     .click();
-  await page.getByRole('tab').filter({ hasText: /sc.nario/i }).click();
+  await page.getByRole('tab').filter({ hasText: /\blabs\b/i }).click();
 
   const card = page.locator('.scenario-card').filter({ hasText: LIBRARY_TITLE });
   await expect(card, 'the library lists the scenario').toBeVisible({ timeout: 15_000 });

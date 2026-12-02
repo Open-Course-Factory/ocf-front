@@ -62,13 +62,13 @@ describe('ScenarioEditorHeader — import and export', () => {
   it('keeps Export in place but disabled, with the reason, when no scenario is selected', () => {
     const wrapper = mountHeader({ selectedScenarioId: null, currentScenario: null })
     expect(exportButton(wrapper).attributes('disabled')).toBeDefined()
-    expect(exportButton(wrapper).attributes('title')).toBe('Select a scenario to export it')
+    expect(exportButton(wrapper).attributes('title')).toBe('Select a lab to export it')
   })
 
   it('disables Export, with the reason, on a scenario the user cannot manage', async () => {
     const wrapper = mountHeader({ canEditScenario: false, canExport: false })
     expect(exportButton(wrapper).attributes('disabled')).toBeDefined()
-    expect(exportButton(wrapper).attributes('title')).toBe('Only someone who manages this scenario can export it')
+    expect(exportButton(wrapper).attributes('title')).toBe('Only someone who manages this lab can export it')
 
     await exportButton(wrapper).trigger('click')
     expect(wrapper.find('[data-testid="scenario-export-json"]').exists()).toBe(false)

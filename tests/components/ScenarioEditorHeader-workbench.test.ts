@@ -35,7 +35,7 @@ function mountHeader(overrides: Record<string, unknown> = {}): VueWrapper {
 describe('ScenarioEditorHeader — workbench row', () => {
   it('groups the picker into my scenarios and the platform ones', () => {
     const groups = mountHeader().findAll('#scenario-picker optgroup')
-    expect(groups.map(g => g.attributes('label'))).toEqual(['My scenarios', 'Platform scenarios'])
+    expect(groups.map(g => g.attributes('label'))).toEqual(['My labs', 'Platform labs'])
     expect(groups[0].text()).toContain('My lab')
     expect(groups[1].text()).toContain('GameShell')
   })

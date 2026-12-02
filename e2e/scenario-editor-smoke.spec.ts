@@ -33,10 +33,10 @@ async function dismissVerificationBanner(page: Page) {
 }
 
 // ---------------------------------------------------------------------------
-// Helper: navigate to /scenario-editor and wait for the editor shell
+// Helper: navigate to /lab-editor and wait for the editor shell
 // ---------------------------------------------------------------------------
 async function gotoScenarioEditor(page: Page) {
-  await page.goto('/scenario-editor');
+  await page.goto('/lab-editor');
   await dismissVerificationBanner(page);
   await page.waitForSelector('[data-testid="scenario-picker"]', { timeout: 15_000 });
 }

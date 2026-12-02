@@ -106,7 +106,7 @@ async function mountList(props: Record<string, unknown> = {}) {
     routes: [
       { path: '/', component: { template: '<div />' } },
       { path: '/classes/:id/live', name: 'ClassLive', component: { template: '<div />' } },
-      { path: '/classes/:id/scenarios', name: 'ClassScenarios', component: { template: '<div />' } },
+      { path: '/classes/:id/labs', name: 'ClassScenarios', component: { template: '<div />' } },
       { path: '/terminal-session/:sessionId', name: 'TerminalSessionView', component: { template: '<div />' } }
     ]
   })

@@ -46,7 +46,7 @@ const { t } = useTranslations({
   en: {
     groupScenarios: {
       bulkStartTitle: 'Start for all learners',
-      bulkStartDescription: 'A session is started for every learner in this group, on the distribution the scenario declares.',
+      bulkStartDescription: 'A session is started for every learner in this group, on the distribution the lab declares.',
       bulkStart: 'Start for All',
       cancel: 'Cancel'
     }
@@ -54,7 +54,7 @@ const { t } = useTranslations({
   fr: {
     groupScenarios: {
       bulkStartTitle: 'Démarrer pour tous les apprenants',
-      bulkStartDescription: 'Une session est démarrée pour chaque apprenant de ce groupe, sur la distribution déclarée par le scénario.',
+      bulkStartDescription: 'Une session est démarrée pour chaque apprenant de ce groupe, sur la distribution déclarée par le lab.',
       bulkStart: 'Démarrer pour tous',
       cancel: 'Annuler'
     }

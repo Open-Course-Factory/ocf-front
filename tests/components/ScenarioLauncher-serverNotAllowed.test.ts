@@ -105,7 +105,7 @@ describe('ScenarioLauncher — server not allowed', () => {
   it('says the chosen server is not available to the learner', async () => {
     const wrapper = mountLauncher()
     await flushPromises()
-    expect(wrapper.text()).toContain('The server chosen for this scenario is not available to you.')
+    expect(wrapper.text()).toContain('The server chosen for this lab is not available to you.')
     expect(wrapper.text()).toContain('Ask your trainer to choose another server, or Automatic.')
   })
 })

@@ -25,8 +25,8 @@ export function registerScenariosHelp(store: ReturnType<typeof useHelpRegistrySt
   store.registerSection({
     id: 'scenarios',
     title: {
-      en: 'Interactive Scenarios',
-      fr: 'Scénarios interactifs'
+      en: 'Interactive Labs',
+      fr: 'Labs interactifs'
     },
     description: {
       en: 'Learn how to use and create step-by-step interactive lab exercises',
@@ -36,41 +36,41 @@ export function registerScenariosHelp(store: ReturnType<typeof useHelpRegistrySt
     featureFlag: 'scenarios',
     items: [
       {
-        route: 'scenarios/getting-started',
+        route: 'labs/getting-started',
         component: () => import('../components/Pages/Help/ScenarioGettingStarted.vue'),
         title: {
-          en: 'Getting Started with Scenarios',
-          fr: 'Premiers pas avec les scénarios'
+          en: 'Getting Started with Labs',
+          fr: 'Premiers pas avec les labs'
         },
         description: {
-          en: 'From the catalogue to your history: launch a scenario, follow the steps in the player, verify your work, use hints, and see how a run ends.',
-          fr: 'Du catalogue à votre historique : lancer un scénario, suivre les étapes dans le lecteur, vérifier votre travail, utiliser les indices, et comment une exécution se termine.'
+          en: 'From the catalogue to your history: launch a lab, follow the steps in the player, verify your work, use hints, and see how a run ends.',
+          fr: 'Du catalogue à votre historique : lancer un lab, suivre les étapes dans le lecteur, vérifier votre travail, utiliser les indices, et comment une exécution se termine.'
         },
         icon: 'fas fa-play-circle'
       },
       {
-        route: 'scenarios/creation',
+        route: 'labs/creation',
         component: () => import('../components/Pages/Help/ScenarioCreation.vue'),
         title: {
-          en: 'Creating Scenarios',
-          fr: 'Création de scénarios'
+          en: 'Creating Labs',
+          fr: 'Création de labs'
         },
         description: {
-          en: 'For trainers: the Scenario Editor, the four step types and their scripts, translations, preview, KillerCoda and JSON import, archiving.',
-          fr: 'Pour les formateurs : l\'Éditeur de scénarios, les quatre types d\'étape et leurs scripts, les traductions, l\'aperçu, l\'import KillerCoda et JSON, l\'archivage.'
+          en: 'For trainers: the Lab Editor, the four step types and their scripts, translations, preview, KillerCoda and JSON import, archiving.',
+          fr: 'Pour les formateurs : l\'Éditeur de labs, les quatre types d\'étape et leurs scripts, les traductions, l\'aperçu, l\'import KillerCoda et JSON, l\'archivage.'
         },
         icon: 'fas fa-plus-circle'
       },
       {
-        route: 'scenarios/browser-machines',
+        route: 'labs/browser-machines',
         component: () => import('../components/Pages/Help/ScenarioBrowserMachines.vue'),
         title: {
           en: 'Machines in your browser',
           fr: 'Les machines dans votre navigateur'
         },
         description: {
-          en: 'Scenarios whose machine starts in your browser tab: reload, second tab, pop-out window, and what trainers should know.',
-          fr: 'Les scénarios dont la machine démarre dans l\'onglet de votre navigateur : rechargement, second onglet, fenêtre séparée, et ce que les formateurs doivent savoir.'
+          en: 'Labs whose machine starts in your browser tab: reload, second tab, pop-out window, and what trainers should know.',
+          fr: 'Les labs dont la machine démarre dans l\'onglet de votre navigateur : rechargement, second onglet, fenêtre séparée, et ce que les formateurs doivent savoir.'
         },
         icon: 'fas fa-laptop',
         featureFlag: 'local_machines'

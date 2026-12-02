@@ -13,14 +13,14 @@ const endStateTranslations = {
     endState: {
       completed: {
         title: 'Session Complete',
-        body: 'You have successfully completed this scenario. Well done!',
-        primary: 'View My Scenarios',
+        body: 'You have successfully completed this lab. Well done!',
+        primary: 'View My Labs',
         continue: 'Continue experimenting'
       },
       abandoned: {
-        title: 'Scenario Abandoned',
-        body: 'You left this scenario. You can retry it anytime from your scenario list.',
-        primary: 'View My Scenarios'
+        title: 'Lab Abandoned',
+        body: 'You left this lab. You can retry it anytime from your lab list.',
+        primary: 'View My Labs'
       },
       expired: {
         title: 'Session Expired',
@@ -39,8 +39,8 @@ const endStateTranslations = {
       },
       setup_failed: {
         title: 'Setup Failed',
-        body: 'The scenario environment could not be prepared. This is usually a temporary issue. Please try again.',
-        primary: 'Back to Scenarios'
+        body: 'The lab environment could not be prepared. This is usually a temporary issue. Please try again.',
+        primary: 'Back to Labs'
       },
       disconnected: {
         title: 'Terminal Disconnected',
@@ -50,12 +50,12 @@ const endStateTranslations = {
       },
       run_over: {
         title: 'Run Over',
-        body: 'A fatal mistake ended this run — that is part of the challenge, not a bug. This machine is closed and its progress is gone. Relaunch the scenario for a fresh attempt with new flags.',
-        primary: 'Relaunch the scenario'
+        body: 'A fatal mistake ended this run — that is part of the challenge, not a bug. This machine is closed and its progress is gone. Relaunch the lab for a fresh attempt with new flags.',
+        primary: 'Relaunch the lab'
       },
       open_elsewhere: {
         title: 'Open in another tab',
-        body: 'This scenario\'s machine is open in another tab of your browser. Continue in that tab.'
+        body: 'This lab\'s machine is open in another tab of your browser. Continue in that tab.'
       },
       machine_failed: {
         title: 'The machine could not start',
@@ -70,23 +70,23 @@ const endStateTranslations = {
         body: 'The machine was shut down. Reload the page: it is rebuilt at your current step.'
       },
       backToSessions: 'Back to Sessions',
-      backToScenarios: 'Back to Scenarios',
-      expiredScenario: 'Your terminal session has reached its time limit. You can relaunch the scenario from the scenario list.',
-      stoppedScenario: 'This terminal session has been stopped. You can relaunch the scenario from the scenario list.'
+      backToScenarios: 'Back to Labs',
+      expiredScenario: 'Your terminal session has reached its time limit. You can relaunch the lab from the lab list.',
+      stoppedScenario: 'This terminal session has been stopped. You can relaunch the lab from the lab list.'
     }
   },
   fr: {
     endState: {
       completed: {
         title: 'Session terminée',
-        body: 'Vous avez terminé ce scénario avec succès. Bravo !',
-        primary: 'Voir mes scénarios',
+        body: 'Vous avez terminé ce lab avec succès. Bravo !',
+        primary: 'Voir mes labs',
         continue: 'Continuer à expérimenter'
       },
       abandoned: {
-        title: 'Scénario abandonné',
-        body: 'Vous avez quitté ce scénario. Vous pouvez le retenter à tout moment depuis votre liste de scénarios.',
-        primary: 'Voir mes scénarios'
+        title: 'Lab abandonné',
+        body: 'Vous avez quitté ce lab. Vous pouvez le retenter à tout moment depuis votre liste de labs.',
+        primary: 'Voir mes labs'
       },
       expired: {
         title: 'Session expirée',
@@ -105,8 +105,8 @@ const endStateTranslations = {
       },
       setup_failed: {
         title: 'Échec de la préparation',
-        body: 'L\'environnement du scénario n\'a pas pu être préparé. Il s\'agit généralement d\'un problème temporaire. Veuillez réessayer.',
-        primary: 'Retour aux scénarios'
+        body: 'L\'environnement du lab n\'a pas pu être préparé. Il s\'agit généralement d\'un problème temporaire. Veuillez réessayer.',
+        primary: 'Retour aux labs'
       },
       disconnected: {
         title: 'Terminal déconnecté',
@@ -116,12 +116,12 @@ const endStateTranslations = {
       },
       run_over: {
         title: 'Partie terminée',
-        body: "Une erreur fatale a mis fin à cette partie — cela fait partie du défi, ce n'est pas un bug. Cette machine est fermée et sa progression est perdue. Relancez le scénario pour une nouvelle tentative avec de nouveaux flags.",
-        primary: 'Relancer le scénario'
+        body: "Une erreur fatale a mis fin à cette partie — cela fait partie du défi, ce n'est pas un bug. Cette machine est fermée et sa progression est perdue. Relancez le lab pour une nouvelle tentative avec de nouveaux flags.",
+        primary: 'Relancer le lab'
       },
       open_elsewhere: {
         title: 'Ouvert dans un autre onglet',
-        body: 'La machine de ce scénario est ouverte dans un autre onglet de votre navigateur. Continuez dans cet onglet.'
+        body: 'La machine de ce lab est ouverte dans un autre onglet de votre navigateur. Continuez dans cet onglet.'
       },
       machine_failed: {
         title: 'La machine n\'a pas pu démarrer',
@@ -136,9 +136,9 @@ const endStateTranslations = {
         body: 'La machine a été éteinte. Rechargez la page : elle est reconstruite à l\'étape en cours.'
       },
       backToSessions: 'Retour aux sessions',
-      backToScenarios: 'Retour aux scénarios',
-      expiredScenario: 'Votre session terminal a atteint sa limite de temps. Vous pouvez relancer le scénario depuis la liste des scénarios.',
-      stoppedScenario: 'Cette session terminal a été arrêtée. Vous pouvez relancer le scénario depuis la liste des scénarios.'
+      backToScenarios: 'Retour aux labs',
+      expiredScenario: 'Votre session terminal a atteint sa limite de temps. Vous pouvez relancer le lab depuis la liste des labs.',
+      stoppedScenario: 'Cette session terminal a été arrêtée. Vous pouvez relancer le lab depuis la liste des labs.'
     }
   }
 }

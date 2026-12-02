@@ -310,7 +310,7 @@ describe('buildImprovePrompt', () => {
     const prompt = buildImprovePrompt('Traduis-le en anglais', current, null, 'en')
     expect(prompt).toContain('Traduis-le en anglais')
     expect(prompt).toContain(JSON.stringify(current, null, 2))
-    expect(prompt).toContain('Return the FULL updated scenario')
+    expect(prompt).toContain('Return the FULL updated lab')
     expect(prompt).toContain('Do NOT change "title"')
   })
 })

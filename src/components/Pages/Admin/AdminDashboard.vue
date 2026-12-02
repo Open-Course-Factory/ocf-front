@@ -91,7 +91,7 @@ const { t } = useTranslations({
           title: 'System Management'
         },
         content: {
-          title: 'Content & Scenarios'
+          title: 'Content & Labs'
         },
         debug: {
           title: 'Debug & Monitoring'
@@ -135,20 +135,20 @@ const { t } = useTranslations({
           description: 'Manage email notification templates'
         },
         scenarios: {
-          title: 'Scenarios',
-          description: 'Manage interactive lab scenarios'
+          title: 'Labs',
+          description: 'Manage interactive labs'
         },
         steps: {
           title: 'Steps',
-          description: 'Manage scenario step content'
+          description: 'Manage lab step content'
         },
         sessions: {
           title: 'Sessions',
-          description: 'Monitor active scenario sessions'
+          description: 'Monitor active lab sessions'
         },
         observability: {
           title: 'Observability',
-          description: 'Stripe sync, scenario sessions and recent hook errors'
+          description: 'Stripe sync, lab sessions and recent hook errors'
         },
         featureFlags: {
           title: 'Feature Flags',
@@ -173,7 +173,7 @@ const { t } = useTranslations({
           title: 'Gestion du Système'
         },
         content: {
-          title: 'Contenu & Scénarios'
+          title: 'Contenu & Labs'
         },
         debug: {
           title: 'Débogage & Surveillance'
@@ -217,20 +217,20 @@ const { t } = useTranslations({
           description: 'Gérer les modèles de notifications email'
         },
         scenarios: {
-          title: 'Scénarios',
-          description: 'Gérer les scénarios de TP interactifs'
+          title: 'Labs',
+          description: 'Gérer les labs interactifs'
         },
         steps: {
           title: 'Étapes',
-          description: 'Gérer le contenu des étapes de scénario'
+          description: 'Gérer le contenu des étapes de lab'
         },
         sessions: {
           title: 'Sessions',
-          description: 'Suivre les sessions de scénario actives'
+          description: 'Suivre les sessions de lab actives'
         },
         observability: {
           title: 'Observabilité',
-          description: 'Synchronisation Stripe, sessions de scénarios et erreurs de hooks récentes'
+          description: 'Synchronisation Stripe, sessions de labs et erreurs de hooks récentes'
         },
         featureFlags: {
           title: 'Drapeaux',
@@ -322,19 +322,19 @@ const dashboardSections = computed(() => [
         icon: 'fas fa-envelope'
       },
       {
-        route: '/admin/scenarios',
+        route: '/admin/labs',
         title: t('adminDashboard.items.scenarios.title'),
         description: t('adminDashboard.items.scenarios.description'),
         icon: 'fas fa-flask'
       },
       {
-        route: '/admin/scenario-steps',
+        route: '/admin/lab-steps',
         title: t('adminDashboard.items.steps.title'),
         description: t('adminDashboard.items.steps.description'),
         icon: 'fas fa-list-ol'
       },
       {
-        route: '/admin/scenario-sessions',
+        route: '/admin/lab-sessions',
         title: t('adminDashboard.items.sessions.title'),
         description: t('adminDashboard.items.sessions.description'),
         icon: 'fas fa-play-circle'

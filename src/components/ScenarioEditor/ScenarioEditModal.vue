@@ -489,14 +489,16 @@
         <span v-if="!localMachinesEnabled" class="form-hint" data-testid="scenario-machine-off">{{ t('scenarioEditor.machineOff') }}</span>
       </div>
 
-      <div v-if="model.machine !== 'incus'" class="form-group">
+      <div class="form-group">
         <label for="scenario-machine-display">{{ t('scenarioEditor.machineDisplay') }}</label>
         <select id="scenario-machine-display" v-model="machineDisplay" class="form-control" data-testid="scenario-machine-display">
           <option value="terminal">{{ t('scenarioEditor.machineDisplayTerminal') }}</option>
           <!-- Switch off: a desktop scenario keeps its value; ocf-core, not this form, hides it from learners. -->
-          <option v-if="desktopEnabled || machineDisplay === 'desktop'" value="desktop" :disabled="!desktopEnabled">{{ t('scenarioEditor.machineDisplayDesktop') }}</option>
+          <!-- Only a machine in the browser can show a desktop. -->
+          <option v-if="model.machine !== 'incus' && (desktopEnabled || machineDisplay === 'desktop')" value="desktop" :disabled="!desktopEnabled">{{ t('scenarioEditor.machineDisplayDesktop') }}</option>
+          <option value="none">{{ t('scenarioEditor.machineDisplayNone') }}</option>
         </select>
-        <span class="form-hint">{{ t('scenarioEditor.machineDisplayHint') }}</span>
+        <span v-if="model.machine !== 'incus'" class="form-hint">{{ t('scenarioEditor.machineDisplayHint') }}</span>
         <span v-if="!desktopEnabled && machineDisplay === 'desktop'" class="form-hint" data-testid="scenario-machine-display-off">{{ t('scenarioEditor.machineDisplayDesktopOff') }}</span>
       </div>
 
@@ -728,9 +730,13 @@ const offeredLocales = computed<string[]>(() => {
 const localMachinesEnabled = useFeatureFlags().createReactiveFlag('local_machines')
 const desktopEnabled = useFeatureFlags().createReactiveFlag('local_machine_desktop')
 
-// Terminal or desktop, for a machine in the browser. Empty is the terminal.
-const machineDisplay = computed<'terminal' | 'desktop'>({
-  get: () => (model.value.machine_display === 'desktop' ? 'desktop' : 'terminal'),
+// Terminal, desktop (a machine in the browser only) or nothing (a lab of
+// quizzes only). Empty is the terminal.
+const machineDisplay = computed<'terminal' | 'desktop' | 'none'>({
+  get: () => {
+    const display = model.value.machine_display
+    return display === 'desktop' || display === 'none' ? display : 'terminal'
+  },
   set: v => { model.value.machine_display = v }
 })
 

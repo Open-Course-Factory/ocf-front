@@ -113,7 +113,7 @@ describe('ScenarioImportButton — destination decides the endpoint', () => {
     await clickImport(wrapper)
 
     expect(postMock.mock.calls[0][0]).toBe(`/organizations/${ORG.id}/scenarios/import-json`)
-    expect(wrapper.text()).toContain('Scenario imported successfully!')
+    expect(wrapper.text()).toContain('Lab imported successfully!')
     await wrapper.find('.upload-success .btn-primary').trigger('click')
 
     expect(wrapper.emitted('imported')).toEqual([[{ id: 'new-scenario' }]])

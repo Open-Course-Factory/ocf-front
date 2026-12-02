@@ -122,7 +122,7 @@
             <h4>{{ t('helpClasses.overview.next.members.title') }}</h4>
             <p>{{ t('helpClasses.overview.next.members.description') }}</p>
           </router-link>
-          <router-link :to="`${helpRoutePrefix}/classes/scenarios`" class="next-step-card">
+          <router-link :to="`${helpRoutePrefix}/classes/labs`" class="next-step-card">
             <i class="fas fa-clipboard-list"></i>
             <h4>{{ t('helpClasses.overview.next.scenarios.title') }}</h4>
             <p>{{ t('helpClasses.overview.next.scenarios.description') }}</p>
@@ -157,14 +157,14 @@ const { t } = useTranslations({
     helpClasses: {
       overview: {
         title: 'What a class is',
-        intro: 'A class is the place where you teach on Labinux: your learners, the scenarios you give them and everything you see of their work, on five pages that share one banner.',
+        intro: 'A class is the place where you teach on Labinux: your learners, the labs you give them and everything you see of their work, on five pages that share one banner.',
         what: {
-          title: 'A group of learners, a trainer, scenarios',
+          title: 'A group of learners, a trainer, labs',
           p1: 'A class is a group inside a team organization. It has:',
           owner: '<strong>an owner</strong> — the trainer who created it. Only the owner (or a platform administrator) can delete it or hand over the owner role;',
-          managers: '<strong>managers</strong>, optionally — colleagues or assistants who see the same five pages as the owner and can add learners, assign scenarios and supervise;',
-          members: '<strong>members</strong> — the learners. They are the ones a scenario is started for, the ones counted as "connected", the ones whose results you read.',
-          p2: 'Scenarios are assigned to the class as a whole. Each learner works in their own terminal; you follow all of them from one screen.'
+          managers: '<strong>managers</strong>, optionally — colleagues or assistants who see the same five pages as the owner and can add learners, assign labs and supervise;',
+          members: '<strong>members</strong> — the learners. They are the ones a lab is started for, the ones counted as "connected", the ones whose results you read.',
+          p2: 'Labs are assigned to the class as a whole. Each learner works in their own terminal; you follow all of them from one screen.'
         },
         where: {
           title: 'Classes live in a team organization',
@@ -174,10 +174,10 @@ const { t } = useTranslations({
         console: {
           title: 'The "My classes" console',
           p1: 'Everything you teach, one row per class, refreshed every 30 seconds while the page is open:',
-          caption: 'The "My classes" console: one row per class — learners connected, assigned scenarios and their completion, and the buttons to step in.',
+          caption: 'The "My classes" console: one row per class — learners connected, assigned labs and their completion, and the buttons to step in.',
           row1: '<strong>Who is there</strong> — how many learners are connected right now out of the class total, and how many have made no progress for a while (they may be stuck rather than away).',
-          row2: '<strong>What is assigned</strong> — one line per assigned scenario with how many learners have finished it.',
-          row3: '<strong>Where to step in</strong> — "Open the wall" opens the live terminals of the class; the icons next to it jump to Learners, Scenarios and Settings.',
+          row2: '<strong>What is assigned</strong> — one line per assigned lab with how many learners have finished it.',
+          row3: '<strong>Where to step in</strong> — "Open the wall" opens the live terminals of the class; the icons next to it jump to Learners, Labs and Settings.',
           row4: '<strong>Search and filters</strong> — "Active" hides archived classes in a fold at the bottom of the page; "All" lists them inline.',
           p2: 'Classes with someone connected are listed first, so the one that may need you is never below the fold.',
           button: 'Open My classes'
@@ -197,23 +197,23 @@ const { t } = useTranslations({
             expires: '<strong>Expiration date</strong> — optional; an expired class is flagged in the console.'
           },
           step3: {
-            title: 'Bring learners in and assign a scenario',
-            description: 'The new class appears in the console. It is empty: the next two guides cover adding learners and assigning scenarios.'
+            title: 'Bring learners in and assign a lab',
+            description: 'The new class appears in the console. It is empty: the next two guides cover adding learners and assigning labs.'
           }
         },
         pages: {
           title: 'The five pages of a class',
           p1: 'Opening a class shows a banner with its name, "x/y connected", and five pages:',
-          live: '<strong>Live</strong> — progress per learner on the watched scenario, and the wall of terminals.',
+          live: '<strong>Live</strong> — progress per learner on the watched lab, and the wall of terminals.',
           members: '<strong>Learners</strong> — the roster: add, remove, change roles, regenerate passwords.',
-          scenarios: '<strong>Scenarios</strong> — what is assigned, start for all, results.',
-          analytics: '<strong>Analytics</strong> — figures per scenario, CSV export, command replay.',
+          scenarios: '<strong>Labs</strong> — what is assigned, start for all, results.',
+          analytics: '<strong>Analytics</strong> — figures per lab, CSV export, command replay.',
           settings: '<strong>Settings</strong> — name, size, sub-groups, archiving.',
           p2: 'Learners who open the class only see the Learners page. The other four are for the owner and the managers.'
         },
         next: {
           members: { title: 'Adding learners', description: 'One by one, or by CSV import.' },
-          scenarios: { title: 'Assigning scenarios', description: 'Dates, start for all, what learners see.' },
+          scenarios: { title: 'Assigning labs', description: 'Dates, start for all, what learners see.' },
           organizations: { title: 'Organizations', description: 'Personal vs team, members and roles, plans.' }
         }
       }
@@ -223,14 +223,14 @@ const { t } = useTranslations({
     helpClasses: {
       overview: {
         title: 'Qu\'est-ce qu\'une classe ?',
-        intro: 'La classe est l\'endroit où vous enseignez sur Labinux : vos apprenants, les scénarios que vous leur donnez et tout ce que vous voyez de leur travail, sur cinq pages qui partagent un même bandeau.',
+        intro: 'La classe est l\'endroit où vous enseignez sur Labinux : vos apprenants, les labs que vous leur donnez et tout ce que vous voyez de leur travail, sur cinq pages qui partagent un même bandeau.',
         what: {
-          title: 'Des apprenants, un formateur, des scénarios',
+          title: 'Des apprenants, un formateur, des labs',
           p1: 'Une classe est un groupe au sein d\'une organisation d\'équipe. Elle a :',
           owner: '<strong>un propriétaire</strong> — le formateur qui l\'a créée. Lui seul (ou un administrateur de la plateforme) peut la supprimer ou céder le rôle de propriétaire ;',
-          managers: '<strong>des gestionnaires</strong>, éventuellement — collègues ou assistants qui voient les mêmes cinq pages que le propriétaire et peuvent ajouter des apprenants, assigner des scénarios et superviser ;',
-          members: '<strong>des membres</strong> — les apprenants. Ce sont eux pour qui un scénario est lancé, eux qui sont comptés comme « connectés », eux dont vous lisez les résultats.',
-          p2: 'Les scénarios sont assignés à la classe entière. Chaque apprenant travaille dans son propre terminal ; vous les suivez tous depuis un seul écran.'
+          managers: '<strong>des gestionnaires</strong>, éventuellement — collègues ou assistants qui voient les mêmes cinq pages que le propriétaire et peuvent ajouter des apprenants, assigner des labs et superviser ;',
+          members: '<strong>des membres</strong> — les apprenants. Ce sont eux pour qui un lab est lancé, eux qui sont comptés comme « connectés », eux dont vous lisez les résultats.',
+          p2: 'Les labs sont assignés à la classe entière. Chaque apprenant travaille dans son propre terminal ; vous les suivez tous depuis un seul écran.'
         },
         where: {
           title: 'Les classes vivent dans une organisation d\'équipe',
@@ -240,10 +240,10 @@ const { t } = useTranslations({
         console: {
           title: 'La console « Mes classes »',
           p1: 'Tout ce que vous enseignez, une ligne par classe, actualisée toutes les 30 secondes tant que la page est ouverte :',
-          caption: 'La console « Mes classes » : une ligne par classe — apprenants connectés, scénarios assignés et leur avancement, et les boutons pour intervenir.',
+          caption: 'La console « Mes classes » : une ligne par classe — apprenants connectés, labs assignés et leur avancement, et les boutons pour intervenir.',
           row1: '<strong>Qui est là</strong> — combien d\'apprenants sont connectés en ce moment sur le total de la classe, et combien n\'ont pas progressé depuis un moment (ils bloquent peut-être, plutôt qu\'ils ne sont partis).',
-          row2: '<strong>Ce qui est assigné</strong> — une ligne par scénario assigné, avec le nombre d\'apprenants qui l\'ont terminé.',
-          row3: '<strong>Où intervenir</strong> — « Ouvrir le mur » ouvre les terminaux en direct de la classe ; les icônes à côté mènent aux pages Apprenants, Scénarios et Réglages.',
+          row2: '<strong>Ce qui est assigné</strong> — une ligne par lab assigné, avec le nombre d\'apprenants qui l\'ont terminé.',
+          row3: '<strong>Où intervenir</strong> — « Ouvrir le mur » ouvre les terminaux en direct de la classe ; les icônes à côté mènent aux pages Apprenants, Labs et Réglages.',
           row4: '<strong>Recherche et filtres</strong> — « Actives » replie les classes archivées en bas de page ; « Toutes » les liste avec les autres.',
           p2: 'Les classes où quelqu\'un est connecté passent en tête : celle qui a peut-être besoin de vous n\'est jamais hors de vue.',
           button: 'Ouvrir Mes classes'
@@ -263,23 +263,23 @@ const { t } = useTranslations({
             expires: '<strong>Date d\'expiration</strong> — facultative ; une classe expirée est signalée dans la console.'
           },
           step3: {
-            title: 'Ajoutez des apprenants et assignez un scénario',
-            description: 'La nouvelle classe apparaît dans la console. Elle est vide : les deux guides suivants couvrent l\'ajout des apprenants et l\'assignation des scénarios.'
+            title: 'Ajoutez des apprenants et assignez un lab',
+            description: 'La nouvelle classe apparaît dans la console. Elle est vide : les deux guides suivants couvrent l\'ajout des apprenants et l\'assignation des labs.'
           }
         },
         pages: {
           title: 'Les cinq pages d\'une classe',
           p1: 'Ouvrir une classe affiche un bandeau avec son nom, « x/y connectés », et cinq pages :',
-          live: '<strong>En direct</strong> — la progression de chaque apprenant sur le scénario suivi, et le mur des terminaux.',
+          live: '<strong>En direct</strong> — la progression de chaque apprenant sur le lab suivi, et le mur des terminaux.',
           members: '<strong>Apprenants</strong> — l\'effectif : ajouter, retirer, changer les rôles, régénérer des mots de passe.',
-          scenarios: '<strong>Scénarios</strong> — ce qui est assigné, le lancement pour tous, les résultats.',
-          analytics: '<strong>Analytiques</strong> — les chiffres par scénario, l\'export CSV, la relecture des commandes.',
+          scenarios: '<strong>Labs</strong> — ce qui est assigné, le lancement pour tous, les résultats.',
+          analytics: '<strong>Analytiques</strong> — les chiffres par lab, l\'export CSV, la relecture des commandes.',
           settings: '<strong>Réglages</strong> — nom, taille, sous-groupes, archivage.',
           p2: 'Un apprenant qui ouvre la classe ne voit que la page Apprenants. Les quatre autres sont réservées au propriétaire et aux gestionnaires.'
         },
         next: {
           members: { title: 'Ajouter des apprenants', description: 'Un par un, ou par import CSV.' },
-          scenarios: { title: 'Assigner des scénarios', description: 'Dates, lancement pour tous, ce que voient les apprenants.' },
+          scenarios: { title: 'Assigner des labs', description: 'Dates, lancement pour tous, ce que voient les apprenants.' },
           organizations: { title: 'Organisations', description: 'Personnelle ou d\'équipe, membres et rôles, forfaits.' }
         }
       }

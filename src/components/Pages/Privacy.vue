@@ -155,7 +155,7 @@ const { t } = useTranslations({
         title: 'Data We Collect',
         account: 'Account data (email, username) for account creation and authentication',
         terminal: 'Terminal session data (session IDs, connection times, instance types) for service delivery',
-        commandHistory: 'Command history and scenario progress (steps, time, attempts) for pedagogical follow-up, self-review and platform security',
+        commandHistory: 'Command history and lab progress (steps, time, attempts) for pedagogical follow-up, self-review and platform security',
         usage: 'Usage metrics (anonymized) for service improvement',
         billing: 'Billing data (processed via Stripe) for subscription management'
       },
@@ -172,7 +172,7 @@ const { t } = useTranslations({
       legalBasis: {
         title: 'Legal Basis (RGPD Art. 6)',
         contract: 'Contract (Art. 6.1.b): account data and billing — necessary for providing the service',
-        legitimateInterest: 'Legitimate interest (Art. 6.1.f): command history, scenario progress and live supervision (pedagogical follow-up and platform security), anonymized usage metrics and security logs'
+        legitimateInterest: 'Legitimate interest (Art. 6.1.f): command history, lab progress and live supervision (pedagogical follow-up and platform security), anonymized usage metrics and security logs'
       },
 
       commandHistory: {
@@ -239,7 +239,7 @@ const { t } = useTranslations({
         title: 'Données que nous collectons',
         account: 'Données de compte (email, nom d\'utilisateur) pour la création de compte et l\'authentification',
         terminal: 'Données de sessions terminal (identifiants de session, horaires de connexion, types d\'instance) pour la fourniture du service',
-        commandHistory: 'Historique des commandes et progression dans les scénarios (étapes, temps, tentatives) pour le suivi pédagogique, l\'auto-évaluation et la sécurité de la plateforme',
+        commandHistory: 'Historique des commandes et progression dans les labs (étapes, temps, tentatives) pour le suivi pédagogique, l\'auto-évaluation et la sécurité de la plateforme',
         usage: 'Métriques d\'utilisation (anonymisées) pour l\'amélioration du service',
         billing: 'Données de facturation (traitées via Stripe) pour la gestion des abonnements'
       },
@@ -256,7 +256,7 @@ const { t } = useTranslations({
       legalBasis: {
         title: 'Base légale (RGPD Art. 6)',
         contract: 'Contrat (Art. 6.1.b) : données de compte et facturation — nécessaires à la fourniture du service',
-        legitimateInterest: 'Intérêt légitime (Art. 6.1.f) : historique des commandes, progression dans les scénarios et supervision en direct (suivi pédagogique et sécurité de la plateforme), métriques d\'utilisation anonymisées et journaux de sécurité'
+        legitimateInterest: 'Intérêt légitime (Art. 6.1.f) : historique des commandes, progression dans les labs et supervision en direct (suivi pédagogique et sécurité de la plateforme), métriques d\'utilisation anonymisées et journaux de sécurité'
       },
 
       commandHistory: {

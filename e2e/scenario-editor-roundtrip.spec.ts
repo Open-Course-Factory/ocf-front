@@ -110,7 +110,7 @@ test('an author writes a scenario in the editor and hands it to their class', as
 
   await loginFresh(page, AUTHOR_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenario-editor');
+  await navigateViaMenuCategory(page, 'scenarios', '/lab-editor');
   await page.waitForSelector('[data-testid="scenario-picker"]', { timeout: 20_000 });
 
   await page.getByTestId('scenario-create-btn').click();
@@ -160,7 +160,7 @@ test('the learner plays the authored scenario through to completion', async ({ p
   // The launcher lists what the CURRENT organization assigns, and a learner in
   // several team orgs lands in the first one — not necessarily the class's.
   await switchToOrg(page, orgName);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenarios');
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   const card = page.getByTestId('scenario-card').filter({ hasText: SCENARIO_TITLE });
   await expect(card).toBeVisible({ timeout: 15_000 });
@@ -219,7 +219,7 @@ test('the author tests the scenario from its second step and lands on it', async
 
   await login(page, AUTHOR_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenario-editor');
+  await navigateViaMenuCategory(page, 'scenarios', '/lab-editor');
   const select = page.getByTestId('scenario-picker');
   await expect(select.locator(`option[value="${scenarioId}"]`)).toBeAttached({ timeout: 20_000 });
   await select.selectOption(scenarioId!);

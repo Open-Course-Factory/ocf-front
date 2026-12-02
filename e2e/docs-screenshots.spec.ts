@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { login } from './helpers/auth';
 import { waitForLiveTerminal, typeInTerminal } from './helpers/xterm';
 import { apiLogin } from './helpers/paymentApi';
-import { DOCS_PASSWORD, LEARNERS, TRAINER, ensureDocsFixture, type DocsFixture } from './helpers/docsFixture';
+import { DOCS_PASSWORD, LEARNERS, QUIZ_LEARNER, TRAINER, ensureDocsFixture, type DocsFixture } from './helpers/docsFixture';
 import { EXAMPLE_SCENARIOS } from '../src/utils/scenarioAiPrompt';
 
 /**
@@ -26,7 +26,7 @@ const OUT_DIR = 'public/help/screenshots';
 const LOCALES = ['fr', 'en'] as const;
 type Locale = (typeof LOCALES)[number];
 
-type Persona = 'public' | 'trainer' | 'learner' | 'admin';
+type Persona = 'public' | 'trainer' | 'learner' | 'quiz-learner' | 'admin';
 
 interface Screen {
   name: string;
@@ -49,6 +49,7 @@ const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'test';
 const CREDENTIALS: Record<Exclude<Persona, 'public'>, { email: string; password: string }> = {
   trainer: { email: TRAINER.email, password: DOCS_PASSWORD },
   learner: { email: LEARNERS[0].email, password: DOCS_PASSWORD },
+  'quiz-learner': { email: QUIZ_LEARNER.email, password: DOCS_PASSWORD },
   admin: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
 };
 
@@ -63,7 +64,7 @@ const SCREENS: Screen[] = [
   { name: 'class-live', path: (f) => `/classes/${f.classId}/live`, as: 'trainer', fullPage: true, live: true },
   { name: 'class-wall', path: (f) => `/classes/${f.classId}/live?view=wall`, as: 'trainer', settle: 4_000, fullPage: true, live: true },
   { name: 'class-members', path: (f) => `/classes/${f.classId}/members`, as: 'trainer' },
-  { name: 'class-scenarios', path: (f) => `/classes/${f.classId}/scenarios`, as: 'trainer' },
+  { name: 'class-scenarios', path: (f) => `/classes/${f.classId}/labs`, as: 'trainer' },
   {
     name: 'class-analytics',
     path: (f) => `/classes/${f.classId}/analytics`,
@@ -133,10 +134,10 @@ const SCREENS: Screen[] = [
       await page.waitForTimeout(800);
     },
   },
-  { name: 'scenario-editor', path: '/scenario-editor', as: 'trainer', prepare: openOwnScenario },
+  { name: 'scenario-editor', path: '/lab-editor', as: 'trainer', prepare: openOwnScenario },
   {
     name: 'scenario-verify-checks',
-    path: '/scenario-editor',
+    path: '/lab-editor',
     as: 'trainer',
     prepare: async (page) => {
       await openOwnScenario(page);
@@ -147,7 +148,7 @@ const SCREENS: Screen[] = [
   },
   {
     name: 'scenario-step-library',
-    path: '/scenario-editor',
+    path: '/lab-editor',
     as: 'trainer',
     prepare: async (page) => {
       await openOwnScenario(page);
@@ -161,10 +162,10 @@ const SCREENS: Screen[] = [
       await page.waitForTimeout(800);
     },
   },
-  { name: 'scenario-ai-create', path: '/scenario-editor', as: 'trainer', prepare: (page) => openAiCreate(page) },
+  { name: 'scenario-ai-create', path: '/lab-editor', as: 'trainer', prepare: (page) => openAiCreate(page) },
   {
     name: 'scenario-ai-prompt',
-    path: '/scenario-editor',
+    path: '/lab-editor',
     as: 'trainer',
     prepare: async (page) => {
       await openAiCreate(page);
@@ -172,8 +173,8 @@ const SCREENS: Screen[] = [
       await page.getByTestId('scenario-ai-step-prompt').waitFor({ timeout: 10_000 });
     },
   },
-  { name: 'scenarios-catalogue', path: '/scenarios', as: 'trainer', fullPage: true },
-  { name: 'my-scenarios', path: '/my-scenarios', as: 'trainer' },
+  { name: 'scenarios-catalogue', path: '/labs', as: 'trainer', fullPage: true },
+  { name: 'my-scenarios', path: '/my-labs', as: 'trainer' },
   { name: 'organizations', path: '/organizations', as: 'trainer' },
   { name: 'organization-detail', path: (f) => `/organizations/${f.orgId}`, as: 'trainer', fullPage: true },
   { name: 'organization-members', path: (f) => `/organizations/${f.orgId}?tab=members`, as: 'trainer', fullPage: true },
@@ -183,7 +184,7 @@ const SCREENS: Screen[] = [
     path: (f) => `/organizations/${f.orgId}`,
     as: 'trainer',
     prepare: async (page) => {
-      await page.locator('.tabs-header .tab', { hasText: /sc[ée]narios/i }).click();
+      await page.locator('.tabs-header .tab', { hasText: /\blabs\b/i }).click();
       await page.waitForTimeout(1_500);
     },
   },
@@ -207,8 +208,8 @@ const SCREENS: Screen[] = [
   { name: 'help', path: '/help', as: 'trainer', fullPage: true },
 
   // Learner
-  { name: 'learner-scenarios', path: '/scenarios', as: 'learner', fullPage: true },
-  { name: 'learner-my-scenarios', path: '/my-scenarios', as: 'learner' },
+  { name: 'learner-scenarios', path: '/labs', as: 'learner', fullPage: true },
+  { name: 'learner-my-scenarios', path: '/my-labs', as: 'learner' },
   { name: 'learner-terminal-sessions', path: '/terminal-sessions', as: 'learner' },
   { name: 'learner-terminal-creation', path: '/terminal-creation', as: 'learner', fullPage: true },
   {
@@ -227,13 +228,26 @@ const SCREENS: Screen[] = [
       await page.waitForTimeout(800);
     },
   },
+  {
+    // A quiz step takes the whole player; one answer picked, the way a learner is mid-quiz.
+    name: 'learner-quiz',
+    live: true,
+    path: (f) => f.quizTerminalId && `/terminal-session/${f.quizTerminalId}`,
+    as: 'quiz-learner',
+    prepare: async (page) => {
+      await acknowledgeRecordingNotice(page);
+      await page.getByTestId('quiz-card').waitFor({ state: 'visible', timeout: 30_000 });
+      await page.getByTestId('quiz-option').nth(1).click();
+      await page.waitForTimeout(500);
+    },
+  },
 
   // Platform administration
   { name: 'admin-dashboard', path: '/admin', as: 'admin', fullPage: true },
   { name: 'admin-users', path: '/admin/users', as: 'admin' },
   { name: 'admin-organizations', path: '/admin/organizations', as: 'admin' },
-  { name: 'admin-scenarios', path: '/admin/scenarios', as: 'admin' },
-  { name: 'admin-scenario-health', path: '/admin/scenario-health', as: 'admin' },
+  { name: 'admin-scenarios', path: '/admin/labs', as: 'admin' },
+  { name: 'admin-scenario-health', path: '/admin/lab-health', as: 'admin' },
   { name: 'admin-plan-health', path: '/admin/plan-health', as: 'admin' },
   { name: 'admin-subscription-plans', path: '/admin/subscription-plans', as: 'admin' },
   { name: 'admin-distribution-catalog', path: '/admin/distribution-catalog', as: 'admin', fullPage: true },
@@ -399,14 +413,14 @@ async function warmUpLearners(browser: Browser): Promise<void> {
     await acknowledgeRecordingNotice(page);
     const stepTitle = () => page.getByTestId('scenario-step-title').innerText().catch(() => '');
     await waitForLiveTerminal(page, 60_000).catch(() => {});
-    if (/Adventure Begins/.test(await stepTitle())) {
+    if (/Adventure Begins|aventure commence/.test(await stepTitle())) {
       await typeInTerminal(page, 'ls');
       await typeInTerminal(page, 'pwd');
       await page.waitForTimeout(1_500); // let the shell finish and record its position before the check runs
       await page.getByTestId('scenario-verify-btn').click();
       await page.waitForTimeout(4_000);
     }
-    if (/Climb the Tower/.test(await stepTitle())) {
+    if (/Climb the Tower|Grimper la tour/.test(await stepTitle())) {
       await typeInTerminal(page, 'ls');
       if (index === 1) {
         await page.getByTestId('hint-reveal-next').first().click({ timeout: 5_000 }).catch(() => {});
@@ -419,7 +433,7 @@ async function warmUpLearners(browser: Browser): Promise<void> {
       await page.getByTestId('scenario-verify-btn').click();
       await page.waitForTimeout(4_000);
     }
-    if (/Cellar|Cave/.test(await stepTitle())) {
+    if (/Cellar|cave/i.test(await stepTitle())) {
       await typeInTerminal(page, 'cd ~/Castle/Cellar 2>/dev/null || cd ~/Chateau/Cave');
       await typeInTerminal(page, 'ls');
       await page.waitForTimeout(1_500); // let the shell finish and record its position before the check runs
@@ -438,7 +452,7 @@ async function warmUpLearners(browser: Browser): Promise<void> {
     await typeInTerminal(page, 'clear');
     await typeInTerminal(page, 'pwd');
     await typeInTerminal(page, 'ls');
-    await typeInTerminal(page, index === 0 ? 'ls -l Castle' : 'ls -a');
+    await typeInTerminal(page, index === 0 ? 'ls -l Chateau' : 'ls -a');
     await typeInTerminal(page, index === 0 ? 'cat .gsh_pwd' : 'whoami');
     await page.waitForTimeout(1_000);
     await context.close();

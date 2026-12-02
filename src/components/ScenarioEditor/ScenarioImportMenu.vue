@@ -66,7 +66,7 @@ const { t } = useTranslations({
   en: {
     scenarioImportMenu: {
       import: 'Import',
-      title: 'Bring in a scenario: from a file, or from your own AI',
+      title: 'Bring in a lab: from a file, or from your own AI',
       killercoda: 'KillerCoda archive',
       json: 'Labinux JSON',
       ai: 'Create with AI'
@@ -75,7 +75,7 @@ const { t } = useTranslations({
   fr: {
     scenarioImportMenu: {
       import: 'Importer',
-      title: "Faire entrer un scénario : depuis un fichier, ou depuis votre propre IA",
+      title: "Faire entrer un lab : depuis un fichier, ou depuis votre propre IA",
       killercoda: 'Archive KillerCoda',
       json: 'JSON Labinux',
       ai: "Créer avec l'IA"

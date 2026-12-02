@@ -60,7 +60,7 @@ test.afterAll(async () => {
 async function openEditorOn(page: Page, title: string): Promise<void> {
   await loginFresh(page, TRAINER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/scenario-editor');
+  await navigateViaMenuCategory(page, 'scenarios', '/lab-editor');
   const picker = page.getByTestId('scenario-picker');
   await expect(picker.locator('option', { hasText: title })).toHaveCount(1, { timeout: 20_000 });
   await picker.selectOption({ label: title });

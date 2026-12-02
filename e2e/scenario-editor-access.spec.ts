@@ -20,7 +20,7 @@ const LEARNER_PASSWORD = process.env.E2E_STUDENT_PASSWORD || 'test';
 const ORG_MANAGER_EMAIL = process.env.E2E_ORG_MANAGER_EMAIL || 'nadia@test.ocf';
 const ORG_MANAGER_PASSWORD = process.env.E2E_PASS || 'OcfTest2026!';
 
-const EDITOR_ROUTE = '/scenario-editor';
+const EDITOR_ROUTE = '/lab-editor';
 
 /** The scenario-editor links offered by the sidebar's scenarios category, expanded. */
 async function editorMenuLinks(page: Page) {
@@ -52,7 +52,7 @@ test.describe('Scenario editor access', () => {
     await login(page, ORG_MANAGER_EMAIL, ORG_MANAGER_PASSWORD, { redirect: EDITOR_ROUTE });
     await dismissVerificationBanner(page);
 
-    await expect(page).toHaveURL(/\/scenario-editor$/, { timeout: 20_000 });
+    await expect(page).toHaveURL(/\/lab-editor$/, { timeout: 20_000 });
     await expect(page.getByTestId('scenario-picker')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('editor-empty-state')).toBeVisible();
 
@@ -77,7 +77,7 @@ test.describe('Scenario editor access', () => {
       })));
       await page.reload();
       await expect(page.getByTestId('scenario-picker'), `reload ${i + 1}`).toBeVisible({ timeout: 15_000 });
-      await expect(page).toHaveURL(/\/scenario-editor/);
+      await expect(page).toHaveURL(/\/lab-editor/);
     }
   });
 });

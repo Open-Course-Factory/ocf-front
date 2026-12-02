@@ -335,7 +335,7 @@ const { t } = useTranslations({
       persistencePersistent: 'Keep my work',
       persistenceEphemeralHint: 'The container is removed shortly after stop. No saved state.',
       persistencePersistentHint: 'The container disk is preserved for resumption (subject to your plan limits).',
-      crashTrapsForcesEphemeral: 'This scenario forces ephemeral sessions — your work is reset between attempts.'
+      crashTrapsForcesEphemeral: 'This lab forces ephemeral sessions — your work is reset between attempts.'
     }
   },
   fr: {
@@ -368,7 +368,7 @@ const { t } = useTranslations({
       persistencePersistent: 'Conserver mon travail',
       persistenceEphemeralHint: 'Le conteneur est supprimé peu après l\'arrêt. Aucun état conservé.',
       persistencePersistentHint: 'Le disque du conteneur est conservé pour reprise (selon les limites de votre plan).',
-      crashTrapsForcesEphemeral: 'Ce scénario impose des sessions éphémères — votre travail est réinitialisé entre les tentatives.'
+      crashTrapsForcesEphemeral: 'Ce lab impose des sessions éphémères — votre travail est réinitialisé entre les tentatives.'
     }
   }
 })

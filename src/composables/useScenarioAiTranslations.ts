@@ -8,13 +8,13 @@ export function useScenarioAiTranslations() {
     en: {
       scenarioAi: {
         create: 'Create with AI',
-        createTitleAttr: 'Write a new scenario with your own AI assistant (ChatGPT, Claude, Le Chat…)',
+        createTitleAttr: 'Write a new lab with your own AI assistant (ChatGPT, Claude, Le Chat…)',
         improve: 'Improve with AI',
-        improveTitleAttr: 'Change this scenario with your own AI assistant: translate it, add a step…',
-        improveNeedsScenario: 'Select a scenario to improve',
-        improveNeedsManager: 'Only someone who manages this scenario can change it',
-        createTitle: 'Create a scenario with your AI',
-        improveTitle: 'Improve a scenario with your AI',
+        improveTitleAttr: 'Change this lab with your own AI assistant: translate it, add a step…',
+        improveNeedsScenario: 'Select a lab to improve',
+        improveNeedsManager: 'Only someone who manages this lab can change it',
+        createTitle: 'Create a lab with your AI',
+        improveTitle: 'Improve a lab with your AI',
         step1: 'Describe',
         step2: 'Copy the prompt',
         step3: 'Paste the answer',
@@ -33,8 +33,8 @@ export function useScenarioAiTranslations() {
           survey: 'Survey (feedback, not graded)'
         },
         destination: 'Create in',
-        noDestination: 'You manage no organization or class to create a scenario in.',
-        improving: 'Scenario: {title}',
+        noDestination: 'You manage no organization or class to create a lab in.',
+        improving: 'Lab: {title}',
         instruction: 'What should change?',
         instructionPlaceholder: 'e.g. Translate it into English. / Add a step about systemd services. / Make the hints more progressive.',
         writePrompt: 'Write the prompt',
@@ -58,25 +58,25 @@ export function useScenarioAiTranslations() {
         stepCountChange: 'Steps: {before} → {after}',
         keepTitle: 'The AI changed the title. Keep “{title}” (otherwise a separate copy is created)',
         import: 'Import',
-        update: 'Update the scenario',
+        update: 'Update the lab',
         back: 'Back',
         cancel: 'Cancel',
         copyFix: 'Copy these errors for your AI',
         refused: 'The platform refused this answer ({count} problem(s)). Fix them, or hand them back to your AI:',
-        importError: 'The scenario could not be imported.',
-        exportError: 'The scenario could not be read.'
+        importError: 'The lab could not be imported.',
+        exportError: 'The lab could not be read.'
       }
     },
     fr: {
       scenarioAi: {
         create: "Créer avec l'IA",
-        createTitleAttr: 'Écrire un nouveau scénario avec votre propre assistant IA (ChatGPT, Claude, Le Chat…)',
+        createTitleAttr: 'Écrire un nouveau lab avec votre propre assistant IA (ChatGPT, Claude, Le Chat…)',
         improve: "Améliorer avec l'IA",
-        improveTitleAttr: 'Modifier ce scénario avec votre propre assistant IA : le traduire, ajouter une étape…',
-        improveNeedsScenario: 'Sélectionnez un scénario à améliorer',
-        improveNeedsManager: 'Seule une personne qui gère ce scénario peut le modifier',
-        createTitle: 'Créer un scénario avec votre IA',
-        improveTitle: 'Améliorer un scénario avec votre IA',
+        improveTitleAttr: 'Modifier ce lab avec votre propre assistant IA : le traduire, ajouter une étape…',
+        improveNeedsScenario: 'Sélectionnez un lab à améliorer',
+        improveNeedsManager: 'Seule une personne qui gère ce lab peut le modifier',
+        createTitle: 'Créer un lab avec votre IA',
+        improveTitle: 'Améliorer un lab avec votre IA',
         step1: 'Décrire',
         step2: 'Copier le prompt',
         step3: 'Coller la réponse',
@@ -95,8 +95,8 @@ export function useScenarioAiTranslations() {
           survey: 'Questionnaire (avis, non noté)'
         },
         destination: 'Créer dans',
-        noDestination: 'Vous ne gérez aucune organisation ni classe dans laquelle créer un scénario.',
-        improving: 'Scénario : {title}',
+        noDestination: 'Vous ne gérez aucune organisation ni classe dans laquelle créer un lab.',
+        improving: 'Lab : {title}',
         instruction: 'Que faut-il changer ?',
         instructionPlaceholder: "ex. Traduis-le en anglais. / Ajoute une étape sur les services systemd. / Rends les indices plus progressifs.",
         writePrompt: 'Écrire le prompt',
@@ -120,13 +120,13 @@ export function useScenarioAiTranslations() {
         stepCountChange: 'Étapes : {before} → {after}',
         keepTitle: "L'IA a changé le titre. Garder « {title} » (sinon une copie séparée est créée)",
         import: 'Importer',
-        update: 'Mettre à jour le scénario',
+        update: 'Mettre à jour le lab',
         back: 'Retour',
         cancel: 'Annuler',
         copyFix: 'Copier ces erreurs pour votre IA',
         refused: 'La plateforme a refusé cette réponse ({count} problème(s)). Corrigez-les, ou rendez-les à votre IA :',
-        importError: "Le scénario n'a pas pu être importé.",
-        exportError: "Le scénario n'a pas pu être lu."
+        importError: "Le lab n'a pas pu être importé.",
+        exportError: "Le lab n'a pas pu être lu."
       }
     }
   })
