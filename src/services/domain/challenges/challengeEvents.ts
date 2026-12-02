@@ -9,8 +9,10 @@
 import axios from 'axios'
 import { deviceClass } from '../terminal/localMachineFit'
 
-export type ViewSource = 'linkedin' | 'x' | 'facebook' | 'bluesky' | 'instagram' | 'labinux' | 'email' | 'direct' | 'other'
-export type ShareChannel = 'linkedin' | 'x' | 'facebook' | 'bluesky' | 'instagram' | 'copy' | 'native'
+export const VIEW_SOURCES = ['linkedin', 'x', 'facebook', 'bluesky', 'instagram', 'labinux', 'email', 'direct', 'other'] as const
+export type ViewSource = typeof VIEW_SOURCES[number]
+export const SHARE_CHANNELS = ['linkedin', 'x', 'facebook', 'bluesky', 'instagram', 'copy', 'native'] as const
+export type ShareChannel = typeof SHARE_CHANNELS[number]
 export type ChallengeEvent = 'view' | 'refused' | 'share' | 'trainer_cta'
 
 const SOURCE_DOMAINS: [ViewSource, string[]][] = [
