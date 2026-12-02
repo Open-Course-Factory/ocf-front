@@ -304,7 +304,7 @@ import { fontSizeToFit } from '../../utils/terminalFit'
 import ExposedPortsChip from './ExposedPortsChip.vue'
 import TerminalKeysBar from './TerminalKeysBar.vue'
 import { deviceClass } from '../../services/domain/terminal/localMachineFit'
-import { keySequence, type PhoneKey } from '../../utils/phoneKeys'
+import { keySequence, withCtrl, type PhoneKey } from '../../utils/phoneKeys'
 
 interface SessionInfo {
   session_id: string
@@ -829,7 +829,9 @@ function attachSocket() {
     try { supervisedDataDisposable.dispose() } catch { /* not yet loaded */ }
     supervisedDataDisposable = null
   }
-  supervisedDataDisposable = terminal.value.onData((data: string) => {
+  supervisedDataDisposable = terminal.value.onData((typed: string) => {
+    const data = ctrlHeld.value ? withCtrl(typed) : typed
+    ctrlHeld.value = false
     if (socket.value && socket.value.readyState === WebSocket.OPEN) {
       socket.value.send(data)
     }

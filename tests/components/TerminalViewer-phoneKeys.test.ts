@@ -26,6 +26,8 @@ vi.mock('../../src/services/domain/terminal/localMachineFit', async (importOrigi
 
 vi.mock('@xterm/xterm', () => ({
   Terminal: class {
+    static last: { input(data: string): void }
+    constructor() { (this.constructor as { last: unknown }).last = this }
     private dataListener: (data: string) => void = () => {}
     modes = { applicationCursorKeysMode: false }
     open() {}
@@ -48,6 +50,12 @@ vi.mock('@xterm/xterm', () => ({
 vi.mock('@xterm/addon-fit', () => ({ FitAddon: class { fit() {} dispose() {} } }))
 
 import TerminalViewer from '../../src/components/Terminal/TerminalViewer.vue'
+import { Terminal } from '@xterm/xterm'
+
+// A key typed on the phone's own keyboard, as xterm hands it on.
+function type(data: string) {
+  (Terminal as unknown as { last: { input(data: string): void } }).last.input(data)
+}
 
 class FakeWebSocket {
   static instances: FakeWebSocket[] = []
@@ -115,5 +123,12 @@ describe('TerminalViewer — phone keys', () => {
     const { wrapper, socket } = await openConsole()
     await tap(wrapper, 'Up arrow')
     expect(socket.sent).toEqual(['\x1b[A'])
+  })
+  it('sends Ctrl and the next typed key as one control character, then lets Ctrl go', async () => {
+    const { wrapper, socket } = await openConsole()
+    await tap(wrapper, 'Ctrl')
+    type('c')
+    type('c')
+    expect(socket.sent).toEqual(['\x03', 'c'])
   })
 })
