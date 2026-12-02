@@ -108,4 +108,13 @@ describe('ScenarioPanel — revealed hints follow their step', () => {
     await flushPromises()
     expect(mockRevealHint).toHaveBeenCalledWith('scen-1', 1, 2)
   })
+
+  it('tells its page each hint it reveals, so a challenge can count the penalty', async () => {
+    const wrapper = mountPanel()
+    await flushPromises()
+    expect(wrapper.emitted('hint-revealed')).toBeUndefined()
+    await wrapper.get('[data-testid="hint-reveal-next"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.emitted('hint-revealed')).toEqual([[2]])
+  })
 })
