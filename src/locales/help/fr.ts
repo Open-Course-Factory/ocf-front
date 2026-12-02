@@ -57,10 +57,10 @@ export const helpFr = {
         themes: "Mode sombre & Thèmes"
       },
       scenarios: {
-        title: "🎯 Scénarios interactifs",
+        title: "🎯 Labs interactifs",
         description: "Apprenez à utiliser et créer des exercices pratiques interactifs étape par étape",
-        gettingStarted: "Premiers pas avec les scénarios",
-        creation: "Création de scénarios"
+        gettingStarted: "Premiers pas avec les labs",
+        creation: "Création de labs"
       },
       organizations: {
         title: "🏢 Organisations & Groupes",
@@ -178,7 +178,7 @@ export const helpFr = {
             open: "Icône écran — ouvrir la session dans la page, avec l'historique des commandes. Disponible pour les sessions en cours et arrêtées.",
             popup: "Icône lien externe — ouvrir le terminal seul dans un nouvel onglet. Sessions en cours uniquement.",
             resume: "Lecture — reprendre une session arrêtée, disque et historique intacts. La reprise demande du quota libre : si vos machines en cours l'utilisent déjà entièrement, arrêtez-en une d'abord.",
-            stop: "Stop — arrêter une session en cours en gardant son disque. Le bouton est grisé sur une session éphémère, avec une infobulle qui explique pourquoi : il n'y a pas de disque à garder, utilisez Détruire. Sur la page d'un scénario, Stop est proposé malgré tout : après confirmation, il supprime l'environnement, et l'exécution pourra être reconstruite plus tard à son étape, ou se termine pour un scénario à pièges ou un aperçu.",
+            stop: "Stop — arrêter une session en cours en gardant son disque. Le bouton est grisé sur une session éphémère, avec une infobulle qui explique pourquoi : il n'y a pas de disque à garder, utilisez Détruire. Sur la page d'un lab, Stop est proposé malgré tout : après confirmation, il supprime l'environnement, et l'exécution pourra être reconstruite plus tard à son étape, ou se termine pour un lab à pièges ou un aperçu.",
             destroy: "Corbeille — détruire la session après confirmation. Le disque et l'historique des commandes sont perdus.",
             more: "Le menu ⋮ d'une session en cours propose Copier le lien, Copier le code iframe (pour intégrer le terminal dans une page à vous) et Sync."
           }
@@ -259,7 +259,7 @@ export const helpFr = {
         },
         stopGreyed: {
           title: "Le bouton Stop est grisé",
-          description: "La session est éphémère : il n'y a pas de disque à garder, Arrêter n'a donc pas de sens. Utilisez Détruire (l'icône corbeille) pour la terminer. Pour pouvoir arrêter et reprendre, créez votre prochaine session avec Conserver mon travail dans Options avancées. Sur la page d'un scénario, Stop n'est pas grisé : il supprime l'environnement après confirmation, et l'exécution pourra être reconstruite plus tard à son étape, ou se termine pour un scénario à pièges ou un aperçu."
+          description: "La session est éphémère : il n'y a pas de disque à garder, Arrêter n'a donc pas de sens. Utilisez Détruire (l'icône corbeille) pour la terminer. Pour pouvoir arrêter et reprendre, créez votre prochaine session avec Conserver mon travail dans Options avancées. Sur la page d'un lab, Stop n'est pas grisé : il supprime l'environnement après confirmation, et l'exécution pourra être reconstruite plus tard à son étape, ou se termine pour un lab à pièges ou un aperçu."
         },
         packages: {
           title: "Les paquets de démarrage sont ignorés ou le champ est verrouillé",
@@ -289,7 +289,7 @@ export const helpFr = {
         intro: "Les sessions terminal ne vous demandent aucune clé : elles s'ouvrent dans le navigateur et votre clé d'accès est créée avec votre compte. Cette page explique les deux réglages liés aux clés que vous pouvez tout de même rencontrer.",
         terminalKey: {
           title: "Votre clé d'accès terminal",
-          description: "La plateforme vous identifie auprès du serveur de terminaux avec une clé d'accès. Elle est générée automatiquement à la création de votre compte (et de nouveau, si elle manque, quand un formateur lance un scénario pour votre classe). Vous n'avez jamais à la saisir.",
+          description: "La plateforme vous identifie auprès du serveur de terminaux avec une clé d'accès. Elle est générée automatiquement à la création de votre compte (et de nouveau, si elle manque, quand un formateur lance un lab pour votre classe). Vous n'avez jamais à la saisir.",
           page: "Paramètres › Clés d'accès Terminal affiche le nom de la clé, son état et sa date de création. Régénérer la clé la remplace après confirmation ; ne le faites que si un administrateur vous le demande, ou si la page indique Aucune clé terminal trouvée."
         },
         sshKeys: {
@@ -848,7 +848,7 @@ export const helpFr = {
         viewOrganization: "Voir l'organisation et ses membres",
         useOrgPlan: "Utiliser le plan de l'organisation dans ses terminaux",
         createClasses: "Créer des classes et animer les siennes",
-        authorScenarios: "Écrire des scénarios pour l'organisation",
+        authorScenarios: "Écrire des labs pour l'organisation",
         manageAllClasses: "Gérer toutes les classes de l'organisation",
         inviteMembers: "Ajouter ou importer des membres",
         removeMembers: "Retirer des membres",
@@ -868,8 +868,8 @@ export const helpFr = {
         groupManager: "Gestionnaire",
         groupMember: "Membre",
         groupViewClass: "Voir la classe et sa propre progression",
-        groupLaunchScenarios: "Lancer les scénarios assignés à la classe",
-        groupAssignScenarios: "Assigner des scénarios et lancer des sessions pour la classe",
+        groupLaunchScenarios: "Lancer les labs assignés à la classe",
+        groupAssignScenarios: "Assigner des labs et lancer des sessions pour la classe",
         groupFollowLearners: "Suivre les apprenants en direct, lire les résultats et les analyses",
         groupManageMembers: "Ajouter ou retirer des membres",
         groupChangeRoles: "Changer le rôle des membres",
@@ -954,7 +954,7 @@ export const helpFr = {
           },
           deleteAccount: {
             title: "Supprimer mon compte",
-            description: "En bas de la page, la zone de danger supprime définitivement votre compte : sessions de terminal, clés SSH, historique des scénarios et appartenances sont effacés ; les factures et paiements sont anonymisés et conservés pour la comptabilité. Vous devez d'abord transférer la propriété des organisations et classes que vous possédez. La suppression demande de recopier un texte de confirmation."
+            description: "En bas de la page, la zone de danger supprime définitivement votre compte : sessions de terminal, clés SSH, historique des labs et appartenances sont effacés ; les factures et paiements sont anonymisés et conservés pour la comptabilité. Vous devez d'abord transférer la propriété des organisations et classes que vous possédez. La suppression demande de recopier un texte de confirmation."
           }
         },
         sshKeys: {
@@ -1027,24 +1027,24 @@ export const helpFr = {
     organizations: {
       overview: {
         title: "Organisations",
-        intro: "Une organisation est l'endroit où un formateur, une école ou un organisme de formation réunit son monde : des membres et leurs rôles, des classes, une bibliothèque de scénarios, et un forfait sous lequel tout le monde travaille. Votre espace personnel en est une aussi — celle qui est venue avec votre compte.",
+        intro: "Une organisation est l'endroit où un formateur, une école ou un organisme de formation réunit son monde : des membres et leurs rôles, des classes, une bibliothèque de labs, et un forfait sous lequel tout le monde travaille. Votre espace personnel en est une aussi — celle qui est venue avec votre compte.",
         types: {
           title: "Personnelle ou d'équipe",
           description: "Chaque compte a une organisation personnelle ; enseigner demande une organisation d'équipe.",
           personal: {
             title: "Organisation personnelle",
-            description: "Créée avec votre compte, pour vous seul. Elle porte votre propre forfait (Découverte, Solo, Formateur), vos propres terminaux et scénarios. Elle n'accueille jamais de classe."
+            description: "Créée avec votre compte, pour vous seul. Elle porte votre propre forfait (Découverte, Solo, Formateur), vos propres terminaux et labs. Elle n'accueille jamais de classe."
           },
           team: {
             title: "Organisation d'équipe",
-            description: "Des membres avec des rôles, des classes, l'importation groupée, une bibliothèque de scénarios, et les sessions terminal de tous les membres au même endroit. Dimensionnée à la création : un nombre maximum de groupes et de membres."
+            description: "Des membres avec des rôles, des classes, l'importation groupée, une bibliothèque de labs, et les sessions terminal de tous les membres au même endroit. Dimensionnée à la création : un nombre maximum de groupes et de membres."
           },
           caption: "La page Organisations : l'organisation personnelle à gauche, une organisation d'équipe avec son forfait et ses boutons Importer / Gérer / Voir à droite.",
           compare: "« Afficher la comparaison » sur la page Organisations met les deux côte à côte."
         },
         switcher: {
           title: "Travailler dans une organisation à la fois",
-          description: "Toute l'application suit l'organisation dans laquelle vous êtes : « Mes classes » liste ses classes, le catalogue de scénarios montre ce qui y est assigné ou partagé, et les tailles de terminal proposées viennent de son forfait.",
+          description: "Toute l'application suit l'organisation dans laquelle vous êtes : « Mes classes » liste ses classes, le catalogue de labs montre ce qui y est assigné ou partagé, et les tailles de terminal proposées viennent de son forfait.",
           how: "Pour changer : ouvrez le menu sous votre nom, en haut à droite. La section Organisation montre l'organisation courante et, quand vous appartenez à plusieurs, « Changer d'organisation »."
         },
         creating: {
@@ -1071,7 +1071,7 @@ export const helpFr = {
           overview: "<strong>Aperçu</strong> — l'identité (nom, nom d'affichage, type, statut) et les limites : groupes et membres maximum et actuels.",
           members: "<strong>Membres</strong> — qui est dans l'organisation et avec quel rôle (ci-dessous).",
           groups: "<strong>Groupes</strong> — les classes de l'organisation.",
-          scenarios: "<strong>Scénarios</strong> — la bibliothèque de l'organisation : les scénarios créés ou importés ici, disponibles pour toutes les classes.",
+          scenarios: "<strong>Labs</strong> — la bibliothèque de l'organisation : les labs créés ou importés ici, disponibles pour toutes les classes.",
           sessions: "<strong>Sessions des apprenants</strong> — les sessions terminal de tous les membres : apprenant, nom, statut, dates de création et d'expiration. Avec recherche et filtre par statut.",
           subscription: "<strong>Abonnement</strong> — le forfait sous lequel l'organisation fonctionne (ci-dessous).",
           settings: "<strong>Paramètres</strong> — la conversion d'une organisation personnelle en organisation d'équipe, le délai de conservation des données, et la suppression (propriétaire seulement)."
@@ -1079,8 +1079,8 @@ export const helpFr = {
         members: {
           title: "Membres et rôles",
           description: "« Ajouter un membre » dans l'onglet Membres retrouve un compte existant par nom ou e-mail et lui donne un rôle. Les rôles, du moins au plus étendu :",
-          member: "<strong>Membre</strong> — un apprenant. Travaille dans l'organisation, suit les scénarios assignés, ne voit aucune administration.",
-          teacher: "<strong>Formateur</strong> — peut créer et animer des classes : assigner des scénarios, suivre les apprenants en direct, lire les résultats.",
+          member: "<strong>Membre</strong> — un apprenant. Travaille dans l'organisation, suit les labs assignés, ne voit aucune administration.",
+          teacher: "<strong>Formateur</strong> — peut créer et animer des classes : assigner des labs, suivre les apprenants en direct, lire les résultats.",
           manager: "<strong>Gestionnaire</strong> — un formateur qui administre aussi l'organisation : les membres et leurs rôles, les importations groupées, la régénération des mots de passe.",
           owner: "<strong>Propriétaire</strong> — tout, plus le délai de conservation et la suppression de l'organisation.",
           offboarding: "Un membre marqué parti lors de l'archivage d'une classe apparaît « Désinscrit » avec la date à laquelle son compte sera effacé. « Réintégrer » annule ; « Effacer maintenant » n'attend pas la date. L'ajouter de nouveau par e-mail le réintègre aussi."
@@ -1113,7 +1113,7 @@ export const helpFr = {
         intro: "Une classe est un groupe : même objet, mêmes pages. Le menu Groupes en est la vue à l'échelle de l'organisation, à côté de « Mes classes », qui est la console de celles que vous animez.",
         classes: {
           title: "Pour enseigner, passez par « Mes classes »",
-          description: "Créer une classe, ajouter des apprenants, assigner des scénarios, suivre la classe en direct, lire les résultats et archiver se font depuis « Mes classes » et les cinq pages d'une classe. Ces guides sont dans la section Classes.",
+          description: "Créer une classe, ajouter des apprenants, assigner des labs, suivre la classe en direct, lire les résultats et archiver se font depuis « Mes classes » et les cinq pages d'une classe. Ces guides sont dans la section Classes.",
           button: "La section Classes"
         },
         list: {
@@ -1215,7 +1215,7 @@ export const helpFr = {
         intro: "Des sièges apprenant achetés par lots, puis attribués un par un aux personnes qui en ont besoin. Pour les formateurs dont les apprenants ne sont pas couverts par un forfait d'organisation.",
         what: {
           title: "Ce qu'est un siège",
-          description: "Un siège donne à un apprenant un forfait à lui pour une période — un nombre de jours, ou un mois — afin qu'il lance des terminaux et des scénarios dans les limites de ce forfait. Les sièges s'achètent par lot ; un lot s'attribue, s'agrandit ou s'annule ensuite.",
+          description: "Un siège donne à un apprenant un forfait à lui pour une période — un nombre de jours, ou un mois — afin qu'il lance des terminaux et des labs dans les limites de ce forfait. Les sièges s'achètent par lot ; un lot s'attribue, s'agrandit ou s'annule ensuite.",
           eligibility: "Acheter des sièges demande un forfait qui le permet (Formateur). Avec un autre forfait, la page indique « Votre plan ne permet pas d'acheter des sièges pour des apprenants »."
         },
         purchase: {
@@ -1259,37 +1259,37 @@ export const helpFr = {
 
     scenarios: {
       gettingStarted: {
-        title: "Premiers pas avec les scénarios",
-        intro: "Un scénario est un exercice guidé : une vraie machine Linux d'un côté, les consignes de l'autre, et un bouton Vérifier qui contrôle votre travail étape après étape. Cette page suit un scénario du catalogue jusqu'à votre historique.",
+        title: "Premiers pas avec les labs",
+        intro: "Un lab est un exercice guidé : une vraie machine Linux d'un côté, les consignes de l'autre, et un bouton Vérifier qui contrôle votre travail étape après étape. Cette page suit un lab du catalogue jusqu'à votre historique.",
         catalogue: {
-          title: "Le catalogue Scénarios",
-          description: "Ouvrez Scénarios › Scénarios. Chaque carte est un scénario que vous pouvez lancer : ceux que votre classe ou votre organisation vous a attribués, et les scénarios publics. Le champ de recherche filtre par titre.",
-          shot: "Le catalogue : trois cartes de scénario avec leurs badges de difficulté, de durée, d'image et de taille, et un bouton Lancer sur chacune.",
+          title: "Le catalogue Labs",
+          description: "Ouvrez Labs › Labs. Chaque carte est un lab que vous pouvez lancer : ceux que votre classe ou votre organisation vous a attribués, et les labs publics. Le champ de recherche filtre par titre.",
+          shot: "Le catalogue : trois cartes de lab avec leurs badges de difficulté, de durée, d'image et de taille, et un bouton Lancer sur chacune.",
           card: "Une carte affiche la difficulté (Débutant, Intermédiaire, Avancé), la durée estimée, l'image sur laquelle il tourne et la taille de machine qu'il demande. Survolez un badge pour les détails.",
-          language: "Un scénario proposé en plusieurs langues affiche un sélecteur Langue au-dessus de son bouton. Choisissez avant de lancer : la machine est construite dans cette langue et ne peut pas être reconstruite ensuite.",
-          unavailable: "Une carte grisée avec l'encart Scénario indisponible ne peut pas être lancée pour l'instant, et dit pourquoi : la taille demandée n'est pas dans votre offre, vos sessions en cours consomment toute votre capacité, le serveur est hors ligne, ou aucune image compatible n'existe. La seconde ligne de l'encart dit ce qui débloquerait la situation."
+          language: "Un lab proposé en plusieurs langues affiche un sélecteur Langue au-dessus de son bouton. Choisissez avant de lancer : la machine est construite dans cette langue et ne peut pas être reconstruite ensuite.",
+          unavailable: "Une carte grisée avec l'encart Lab indisponible ne peut pas être lancée pour l'instant, et dit pourquoi : la taille demandée n'est pas dans votre offre, vos sessions en cours consomment toute votre capacité, le serveur est hors ligne, ou aucune image compatible n'existe. La seconde ligne de l'encart dit ce qui débloquerait la situation."
         },
         launch: {
           title: "Lancer",
-          description: "Cliquez sur Lancer. Un écran de préparation suit les trois phases : création de votre terminal, installation des paquets et configuration de l'environnement, exécution des scripts de mise en place du scénario. Cela prend en général moins d'une minute ; Annuler reste disponible si vous changez d'avis.",
-          budget: "Une session de scénario est une session terminal : elle compte sur le même budget CPU et RAM que les sessions que vous créez à la main, et apparaît dans Mes sessions comme les autres.",
-          existing: "Si vous avez déjà une exécution de ce scénario en cours, la carte indique Scénario en cours et son bouton devient Reprendre. Une exécution terminée transforme le bouton en Relancer, à côté de Revoir."
+          description: "Cliquez sur Lancer. Un écran de préparation suit les trois phases : création de votre terminal, installation des paquets et configuration de l'environnement, préparation de la première étape. Cela prend en général moins d'une minute ; Annuler reste disponible si vous changez d'avis.",
+          budget: "Une session de lab est une session terminal : elle compte sur le même budget CPU et RAM que les sessions que vous créez à la main, et apparaît dans Mes sessions comme les autres.",
+          existing: "Si vous avez déjà une exécution de ce lab en cours, la carte indique Lab en cours et son bouton devient Reprendre. Une exécution terminée transforme le bouton en Relancer, à côté de Revoir."
         },
         player: {
           title: "Le lecteur",
-          description: "Une fois prêt, vous arrivez sur la vue de session en mode scénario : le terminal à gauche, le panneau d'étape à droite, et une séparation redimensionnable entre les deux.",
+          description: "Une fois prêt, vous arrivez sur la vue de session en mode lab : le terminal à gauche, le panneau d'étape à droite, et une séparation redimensionnable entre les deux.",
           shot: "Le lecteur : le briefing en haut, le terminal à gauche avec ses boutons Arrêter et Détruire, le panneau d'étape à droite avec Vérifier et Réinitialiser étape, et les points de progression en bas.",
-          briefing: "La carte Briefing du scénario en haut est l'introduction du scénario. Fermez-la avec le bouton en dessous ; le bouton Briefing du scénario de la barre supérieure la ramène.",
-          terminal: "Le terminal se comporte exactement comme une session seule : bandeau d'enregistrement, état de connexion, temps restant, Arrêter (sessions persistantes seulement) et Détruire. En dessous, Historique des commandes, et Flags trouvés quand le scénario utilise des flags.",
+          briefing: "La carte Briefing du lab en haut est l'introduction du lab. Fermez-la avec le bouton en dessous ; le bouton Briefing du lab de la barre supérieure la ramène.",
+          terminal: "Le terminal se comporte exactement comme une session seule : bandeau d'enregistrement, état de connexion, temps restant, Arrêter (sessions persistantes seulement) et Détruire. En dessous, Historique des commandes, et Flags trouvés quand le lab utilise des flags.",
           panel: "Le panneau d'étape affiche le titre et les consignes de l'étape en cours. Certaines commandes des consignes sont cliquables : un clic colle la commande dans le terminal. En bas, Étape n / total et un point par étape montrent où vous en êtes ; les étapes précédentes peuvent être rouvertes pour relecture, puis Retour à l'étape en cours.",
-          abandon: "Abandonner le scénario, en haut à droite, met fin à l'exécution pour de bon après confirmation. La session reste dans votre historique comme Abandonnée ; vous pouvez relancer une nouvelle exécution depuis le catalogue."
+          abandon: "Abandonner le lab, en haut à droite, met fin à l'exécution pour de bon après confirmation. La session reste dans votre historique comme Abandonnée ; vous pouvez relancer une nouvelle exécution depuis le catalogue."
         },
         stepTypes: {
           title: "Les quatre types d'étape",
           terminal: "Terminal — faites quelque chose dans la machine, puis cliquez sur Vérifier. Un script contrôle le résultat ; si ce n'est pas encore bon, le panneau le dit et vous réessayez.",
           info: "Lecture — du texte seulement, pas d'exercice. Cliquez sur J'ai lu, suivant pour avancer.",
           flag: "Flag — l'étape demande une réponse : un jeton caché quelque part dans la machine, ou un mot que vous devez trouver. Tapez-le dans le champ et Soumettre. Les flags validés apparaissent dans le panneau Flags trouvés sous le terminal.",
-          quiz: "Quiz — une ou plusieurs questions : choix multiple, réponses multiples, vrai/faux ou texte libre. Répondez à toutes, puis Valider mes réponses. Selon le scénario vous voyez soit seulement votre score, soit les bonnes réponses avec une explication. Vous pouvez refaire le quiz, puis Étape suivante ou Terminer le scénario.",
+          quiz: "Quiz — une ou plusieurs questions : choix multiple, réponses multiples, vrai/faux ou texte libre. Répondez à toutes, puis Valider mes réponses. Selon le lab vous voyez soit seulement votre score, soit les bonnes réponses avec une explication. Vous pouvez refaire le quiz, puis Étape suivante ou Terminer le lab.",
           quizShot: "Une étape de quiz : la question en cours, avec une réponse choisie. Les numéros en haut permettent de passer d'une question à l'autre."
         },
         help: {
@@ -1297,67 +1297,67 @@ export const helpFr = {
           hints: "Les indices, quand l'étape en a, se révèlent un niveau à la fois avec Révéler l'indice 1, Révéler l'indice 2… Le compteur indique Indices : utilisés/total. Votre formateur voit combien d'indices vous avez utilisés.",
           reset: "Réinitialiser étape reconstruit la machine pour l'étape en cours seulement, en gardant ce que les étapes précédentes ont fait. Utilisez-le quand vous avez rendu l'étape impossible à finir (un fichier supprimé, un service cassé). Une confirmation est demandée.",
           preparing: "Entre deux étapes, le panneau peut afficher Préparation de l'étape suivante… pendant qu'il installe ce dont l'étape a besoin. Si cela échoue, le panneau le dit clairement : ce n'est pas une énigme. Cliquez sur Relancer la préparation ; si l'échec persiste, prévenez votre formateur.",
-          crashTraps: "Certains scénarios de type défi arment des pièges : un plantage du conteneur met fin à l'exécution et remet votre progression à zéro. Une vraie pause peut être reprise : Stop avec une offre qui conserve votre travail, ou un arrêt automatique pour inactivité. Avec une offre sans persistance, arrêter met fin à l'exécution. Le briefing du scénario le précise."
+          crashTraps: "Certains labs de type défi arment des pièges : un plantage du conteneur met fin à l'exécution et remet votre progression à zéro. Une vraie pause peut être reprise : Stop avec une offre qui conserve votre travail, ou un arrêt automatique pour inactivité. Avec une offre sans persistance, arrêter met fin à l'exécution. Le briefing du lab le précise."
         },
         endings: {
           title: "Comment une exécution se termine",
-          completed: "Terminée — après la dernière étape, le panneau affiche Scénario terminé avec vos résultats : étapes accomplies et temps passé. Le terminal reste ouvert jusqu'à son expiration ou jusqu'à ce que vous le détruisiez.",
-          abandoned: "Abandonnée — vous avez cliqué sur Abandonner le scénario, dans le lecteur ou dans votre historique.",
-          expired: "Expirée — le terminal a atteint sa durée limite avant la dernière étape. Relancez le scénario pour recommencer."
+          completed: "Terminée — après la dernière étape, le panneau affiche Lab terminé avec vos résultats : étapes accomplies et temps passé. Le terminal reste ouvert jusqu'à son expiration ou jusqu'à ce que vous le détruisiez.",
+          abandoned: "Abandonnée — vous avez cliqué sur Abandonner le lab, dans le lecteur ou dans votre historique.",
+          expired: "Expirée — le terminal a atteint sa durée limite avant la dernière étape. Relancez le lab pour recommencer."
         },
         history: {
-          title: "Votre historique de scénarios",
-          description: "Scénarios › Historique des scénarios liste toutes vos exécutions, regroupées par scénario, avec les onglets Tous, Actifs, Terminés et Abandonnés. Une carte affiche la progression (étapes validées / total), la date de début et, quand le scénario note, votre note.",
-          shot: "Historique des scénarios : deux exécutions du même scénario, une Active avec Reprendre et Abandonner, une Abandonnée avec Revoir.",
+          title: "Votre historique de labs",
+          description: "Labs › Historique des labs liste toutes vos exécutions, regroupées par lab, avec les onglets Tous, Actifs, Terminés et Abandonnés. Une carte affiche la progression (étapes validées / total), la date de début et, quand le lab note, votre note.",
+          shot: "Historique des labs : deux exécutions du même lab, une Active avec Reprendre et Abandonner, une Abandonnée avec Revoir.",
           resume: "Reprendre rouvre le lecteur d'une exécution active.",
           review: "Revoir ouvre une exécution terminée en lecture seule : le terminal n'est plus là, mais les étapes et votre historique de commandes y sont toujours.",
           abandon: "Abandonner met fin à une exécution active sans l'ouvrir. C'est irréversible."
         },
         nextSteps: {
-          terminals: "Comment fonctionne le terminal sous un scénario.",
-          managing: "Où une session de scénario apparaît parmi vos autres sessions.",
-          creation: "Pour les formateurs : concevoir vos propres scénarios."
+          terminals: "Comment fonctionne le terminal sous un lab.",
+          managing: "Où une session de lab apparaît parmi vos autres sessions.",
+          creation: "Pour les formateurs : concevoir vos propres labs."
         }
       },
 
       creation: {
-        title: "Créer des scénarios",
-        intro: "En tant que formateur, vous concevez vos scénarios dans l'Éditeur de scénarios : un nœud scénario, des étapes enchaînées l'une après l'autre, et pour chaque étape le texte que l'apprenant lit et les scripts qui la préparent et la vérifient. Cette page parcourt l'éditeur et les outils d'import, d'archivage et de santé autour de lui.",
+        title: "Créer des labs",
+        intro: "En tant que formateur, vous concevez vos labs dans l'Éditeur de labs : un nœud lab, des étapes enchaînées l'une après l'autre, et pour chaque étape le texte que l'apprenant lit et les scripts qui la préparent et la vérifient. Cette page parcourt l'éditeur et les outils d'import, d'archivage et de santé autour de lui.",
         access: {
           title: "Qui peut ouvrir l'éditeur",
-          description: "Scénarios › Éditeur de scénarios est accessible aux gestionnaires et propriétaires d'une organisation ou d'une classe, et aux administrateurs de la plateforme. Un apprenant qui suit le lien est renvoyé vers ses sessions.",
-          shot: "Le catalogue vu par un formateur : les scénarios de l'organisation, prêts à lancer, avec le sélecteur de langue sur celui qui est multilingue."
+          description: "Labs › Éditeur de labs est accessible aux gestionnaires et propriétaires d'une organisation ou d'une classe, et aux administrateurs de la plateforme. Un apprenant qui suit le lien est renvoyé vers ses sessions.",
+          shot: "Le catalogue vu par un formateur : les labs de l'organisation, prêts à lancer, avec le sélecteur de langue sur celui qui est multilingue."
         },
         layout: {
           title: "L'éditeur en un coup d'œil",
-          description: "La page a trois colonnes. À gauche, le plan : une carte qui résume le scénario (cliquez-la pour ouvrir ses réglages), puis les étapes en liste numérotée. Au centre, l'étape choisie, modifiée sur place : son titre, ses onglets, et à côté du Markdown, ce que lira l'apprenant. À droite, les contrôles, les réglages du scénario en clair et les classes auxquelles il est assigné ; sur un écran étroit, cette colonne se replie en icônes.",
-          header: "La barre du haut contient le sélecteur de scénario (vos scénarios d'abord, puis ceux de la plateforme), Créer un scénario, l'organisation, si le scénario est prêt à jouer, si l'étape ouverte est enregistrée, Importer (une archive KillerCoda, un fichier JSON, ou Créer avec l'IA), Exporter, Améliorer avec l'IA, un menu ⋯ avec copie, archivage et suppression, et Jouer comme apprenant.",
-          readOnly: "Un scénario que vous ne pouvez pas modifier (un scénario de la plateforme, ou celui d'une autre organisation) s'ouvre en lecture seule : ses étapes s'affichent telles que l'apprenant les lit, sans leurs scripts ni leurs réponses. Dupliquer dans mon organisation en crée une copie modifiable dans une de vos organisations ou classes, et l'ouvre.",
-          shot: "L'éditeur sur un scénario de l'organisation : le plan à gauche, l'étape ouverte au centre avec son Markdown et ce que lit l'apprenant, les contrôles repliés à droite."
+          description: "La page a trois colonnes. À gauche, le plan : une carte qui résume le lab (cliquez-la pour ouvrir ses réglages), puis les étapes en liste numérotée. Au centre, l'étape choisie, modifiée sur place : son titre, ses onglets, et à côté du Markdown, ce que lira l'apprenant. À droite, les contrôles, les réglages du lab en clair et les classes auxquelles il est assigné ; sur un écran étroit, cette colonne se replie en icônes.",
+          header: "La barre du haut contient le sélecteur de lab (vos labs d'abord, puis ceux de la plateforme), Créer un lab, l'organisation, si le lab est prêt à jouer, si l'étape ouverte est enregistrée, Importer (une archive KillerCoda, un fichier JSON, ou Créer avec l'IA), Exporter, Améliorer avec l'IA, un menu ⋯ avec copie, archivage et suppression, et Jouer comme apprenant.",
+          readOnly: "Un lab que vous ne pouvez pas modifier (un lab de la plateforme, ou celui d'une autre organisation) s'ouvre en lecture seule : ses étapes s'affichent telles que l'apprenant les lit, sans leurs scripts ni leurs réponses. Dupliquer dans mon organisation en crée une copie modifiable dans une de vos organisations ou classes, et l'ouvre.",
+          shot: "L'éditeur sur un lab de l'organisation : le plan à gauche, l'étape ouverte au centre avec son Markdown et ce que lit l'apprenant, les contrôles repliés à droite."
         },
         scenario: {
-          title: "Créer un scénario",
-          description: "Cliquez sur Créer un scénario. La fenêtre du scénario a des onglets :",
-          general: "Général — nom, titre, difficulté, durée estimée, description, et Emplacement de création : une organisation, une de vos classes (le scénario lui est alors attribué automatiquement), ou la plateforme pour les administrateurs.",
+          title: "Créer un lab",
+          description: "Cliquez sur Créer un lab. La fenêtre du lab a des onglets :",
+          general: "Général — nom, titre, difficulté, durée estimée, description, et Emplacement de création : une organisation, une de vos classes (le lab lui est alors attribué automatiquement), ou la plateforme pour les administrateurs.",
           content: "Contenu — des textes en Markdown : l'introduction affichée avant la première étape (le briefing), le texte de fin, les objectifs et les prérequis.",
           setup: "Installation — le script d'installation global, exécuté une fois à la création du terminal de l'apprenant, avant l'étape 1. Servez-vous-en pour installer des paquets et disposer des fichiers.",
-          options: "Options — la taille de machine sur laquelle le scénario tourne, le nom d'hôte du conteneur, le type d'OS, et trois interrupteurs : Activer les drapeaux CTF, Activer les pièges de crash (mode challenge : tous les flags sont déployés au départ et un plantage remet la progression à zéro), et Public, qui propose le scénario à tous les utilisateurs.",
-          languages: "Langues — la langue dans laquelle le scénario est écrit, et les autres langues dans lesquelles vous le proposez. Cocher une seconde langue active l'éditeur de traduction : un sélecteur de langue apparaît dans la barre du haut et dans chaque fenêtre, avec un indicateur de couverture, et vous traduisez titres et textes langue par langue. Les scripts sont communs à toutes les langues.",
-          vocabulary: "Vocabulaire — disponible une fois le scénario enregistré. Il nomme les objets auxquels un script fait référence (un fichier, un répertoire, un service) pour qu'un seul script fonctionne dans toutes les langues : traduisez les noms ici, pas les scripts."
+          options: "Options — la taille de machine sur laquelle le lab tourne, le nom d'hôte du conteneur, le type d'OS, et trois interrupteurs : Activer les drapeaux CTF, Activer les pièges de crash (mode challenge : tous les flags sont déployés au départ et un plantage remet la progression à zéro), et Public, qui propose le lab à tous les utilisateurs.",
+          languages: "Langues — la langue dans laquelle le lab est écrit, et les autres langues dans lesquelles vous le proposez. Cocher une seconde langue active l'éditeur de traduction : un sélecteur de langue apparaît dans la barre du haut et dans chaque fenêtre, avec un indicateur de couverture, et vous traduisez titres et textes langue par langue. Les scripts sont communs à toutes les langues.",
+          vocabulary: "Vocabulaire — disponible une fois le lab enregistré. Il nomme les objets auxquels un script fait référence (un fichier, un répertoire, un service) pour qu'un seul script fonctionne dans toutes les langues : traduisez les noms ici, pas les scripts."
         },
         ai: {
-          title: "Écrire un scénario avec votre IA",
+          title: "Écrire un lab avec votre IA",
           description: "Labinux n'appelle aucune IA : vous travaillez avec l'assistant de votre choix (ChatGPT, Claude, Le Chat…), par copier-coller. Importer › Créer avec l'IA ouvre une fenêtre en trois temps :",
-          describe: "Décrire — ce que l'apprenant doit pratiquer, la langue du contenu, le niveau, un nombre d'étapes approximatif, les types d'étapes voulus et l'endroit où créer le scénario. La langue des instructions données à votre IA se choisit à part.",
+          describe: "Décrire — ce que l'apprenant doit pratiquer, la langue du contenu, le niveau, un nombre d'étapes approximatif, les types d'étapes voulus et l'endroit où créer le lab. La langue des instructions données à votre IA se choisit à part.",
           prompt: "Copier le prompt — Labinux écrit un prompt complet : votre demande, le format JSON attendu, les règles des scripts, et les distributions, tailles et fonctionnalités réellement disponibles sur la plateforme. Copiez-le dans votre assistant.",
-          answer: "Coller la réponse — collez-la telle quelle, même entourée de texte. Labinux compte les étapes reconnues, puis importe le scénario par la même voie qu'un fichier JSON. Si l'import est refusé, chaque problème est listé, avec un prompt de correction prêt à copier pour votre assistant.",
-          improve: "Améliorer avec l'IA, dans la barre du haut, fait de même sur le scénario ouvert : décrivez le changement voulu, le prompt emporte l'export JSON du scénario, et la réponse le met à jour sur place, après vous avoir montré les étapes ajoutées et retirées.",
-          shotDescribe: "Créer avec l'IA, étape 1 : la demande, la langue, le niveau, les types d'étapes et l'organisation où créer le scénario.",
+          answer: "Coller la réponse — collez-la telle quelle, même entourée de texte. Labinux compte les étapes reconnues, puis importe le lab par la même voie qu'un fichier JSON. Si l'import est refusé, chaque problème est listé, avec un prompt de correction prêt à copier pour votre assistant.",
+          improve: "Améliorer avec l'IA, dans la barre du haut, fait de même sur le lab ouvert : décrivez le changement voulu, le prompt emporte l'export JSON du lab, et la réponse le met à jour sur place, après vous avoir montré les étapes ajoutées et retirées.",
+          shotDescribe: "Créer avec l'IA, étape 1 : la demande, la langue, le niveau, les types d'étapes et l'organisation où créer le lab.",
           shotPrompt: "Étape 2 : le prompt écrit par Labinux, à copier dans l'assistant de votre choix."
         },
         steps: {
           title: "Ajouter des étapes",
-          description: "Cliquez sur Ajouter une étape sous la liste et choisissez un type, ou survolez l'espace entre deux étapes et cliquez sur le + pour en insérer une. La nouvelle étape s'ouvre au centre ; elle est écrite quand vous l'enregistrez. Pour reprendre des étapes d'un autre scénario — le vôtre, celui de votre organisation ou de la plateforme —, ouvrez l'onglet Bibliothèque d'étapes à droite : prévisualisez une étape, cochez-en une ou plusieurs, puis insérez-les après l'étape sélectionnée ou glissez-les dans la liste ; la copie garde leurs scripts. Il existe quatre types ; le type décide des onglets que l'étape affiche.",
+          description: "Cliquez sur Ajouter une étape sous la liste et choisissez un type, ou survolez l'espace entre deux étapes et cliquez sur le + pour en insérer une. La nouvelle étape s'ouvre au centre ; elle est écrite quand vous l'enregistrez. Pour reprendre des étapes d'un autre lab — le vôtre, celui de votre organisation ou de la plateforme —, ouvrez l'onglet Bibliothèque d'étapes à droite : prévisualisez une étape, cochez-en une ou plusieurs, puis insérez-les après l'étape sélectionnée ou glissez-les dans la liste ; la copie garde leurs scripts. Il existe quatre types ; le type décide des onglets que l'étape affiche.",
           terminal: "Terminal — l'apprenant travaille dans la machine et clique sur Vérifier. Onglets : Consigne, Indices, Vérification, Préparation, Démonstration, Effets.",
           info: "Info — du texte à lire, rien à faire. Onglets : Consigne, Effets.",
           flag: "Flag — l'apprenant soumet une réponse. Onglets : Consigne, Indices, Préparation, Effets, plus le chemin et le niveau du flag.",
@@ -1368,7 +1368,7 @@ export const helpFr = {
           title: "Remplir une étape",
           content: "Consigne — les consignes, en Markdown, avec à côté leur rendu tel que l'apprenant le verra ; le titre se modifie en haut de l'étape. Une commande marquée avec le marqueur exec de KillerCoda — la commande entre accents graves, immédiatement suivie du mot exec entre doubles accolades — devient cliquable dans le lecteur.",
           hints: "Indices — les indices progressifs, révélés niveau par niveau. Séparez les niveaux par des titres ### Indice 1, ### Indice 2 (ou ### Hint 1 en anglais) ; un texte d'indice sans titre est un niveau unique.",
-          verify: "Vérification — un script shell exécuté dans le conteneur quand l'apprenant clique sur Vérifier. Le code de sortie 0 valide l'étape ; tout autre code le laisse dessus. Affichez ce que vous vérifiez : la sortie l'aide. Insérer un modèle ajoute une vérification toute faite (fichier présent, paquet installé, service démarré, port en écoute…), à adapter. Tester cette vérification exécute le script sur votre aperçu du scénario, sans quitter l'éditeur ni faire avancer l'aperçu.",
+          verify: "Vérification — un script shell exécuté dans le conteneur quand l'apprenant clique sur Vérifier. Le code de sortie 0 valide l'étape ; tout autre code le laisse dessus. Affichez ce que vous vérifiez : la sortie l'aide. Insérer un modèle ajoute une vérification toute faite (fichier présent, paquet installé, service démarré, port en écoute…), à adapter. Tester cette vérification exécute le script sur votre aperçu du lab, sans quitter l'éditeur ni faire avancer l'aperçu.",
           verifyShot: "L'onglet Vérification d'une étape terminal, avec le menu Insérer un modèle ouvert.",
           background: "Préparation — un script exécuté dans le conteneur quand l'apprenant arrive sur l'étape, en arrière-plan : démarrer un service, déposer un fichier, casser quelque chose exprès. Il est relancé si la machine de l'apprenant est reconstruite : voir Des scripts de préparation qui résistent à une reconstruction, plus bas.",
           foreground: "Démonstration — des commandes tapées dans le shell de l'apprenant quand il arrive sur l'étape, comme s'il les avait tapées. Restez court : il les voit défiler.",
@@ -1378,7 +1378,7 @@ export const helpFr = {
         },
         setupScripts: {
           title: "Des scripts de préparation qui résistent à une reconstruction",
-          description: "Le script d'arrière-plan d'une étape s'exécute avant qu'elle commence. Si la machine de l'apprenant doit être reconstruite — conteneur perdu, par exemple —, la préparation du scénario est relancée, puis le script d'arrière-plan de chaque étape, de 1 à N, dans l'ordre. Chaque script doit donc garantir que tout ce dont son étape a besoin est en place, y compris ce que l'apprenant a construit aux étapes précédentes : créez ce qui manque, n'écrasez jamais l'existant. Le lancer deux fois ne doit rien casser.",
+          description: "Le script d'arrière-plan d'une étape s'exécute avant qu'elle commence. Si la machine de l'apprenant doit être reconstruite — conteneur perdu, par exemple —, la préparation du lab est relancée, puis le script d'arrière-plan de chaque étape, de 1 à N, dans l'ordre. Chaque script doit donc garantir que tout ce dont son étape a besoin est en place, y compris ce que l'apprenant a construit aux étapes précédentes : créez ce qui manque, n'écrasez jamais l'existant. Le lancer deux fois ne doit rien casser.",
           earlierFile: {
             title: "Recréer ce qu'une étape précédente a produit",
             description: "À l'étape 1, l'apprenant a écrit /srv/app/app.conf. L'étape 2 en a besoin : ne le créez que s'il manque."
@@ -1407,22 +1407,22 @@ export const helpFr = {
         },
         importExport: {
           title: "Importer et exporter",
-          description: "Le menu Importer de l'éditeur, comme l'onglet Scénarios d'une organisation ou d'une classe, accepte deux formats :",
+          description: "Le menu Importer de l'éditeur, comme l'onglet Labs d'une organisation ou d'une classe, accepte deux formats :",
           killercoda: "Importer KillerCoda — une archive .zip ou .tar.gz (10 Mo max) organisée comme un scénario KillerCoda : un index.json, un répertoire par étape avec son texte et ses scripts, des ressources. Les indices écrits avec des titres ### Indice n deviennent des niveaux d'indice ; un extensions.json facultatif par étape déclare le type d'étape et les questions de quiz.",
-          json: "Importer JSON — un fichier .json (5 Mo max) exporté de Labinux avec Exporter en JSON. Il doit contenir un titre et des étapes. Importer un scénario qui existe déjà dans l'organisation le met à jour.",
-          export: "Exporter en JSON et Exporter Archive KillerCoda, dans le menu ⋮ de l'éditeur et sur l'onglet Scénarios de l'organisation, téléchargent le scénario dans l'un ou l'autre format : pour le sauvegarder, le déplacer vers une autre organisation, ou le modifier dans un éditeur de texte."
+          json: "Importer JSON — un fichier .json (5 Mo max) exporté de Labinux avec Exporter en JSON. Il doit contenir un titre et des étapes. Importer un lab qui existe déjà dans l'organisation le met à jour.",
+          export: "Exporter en JSON et Exporter Archive KillerCoda, dans le menu ⋮ de l'éditeur et sur l'onglet Labs de l'organisation, téléchargent le lab dans l'un ou l'autre format : pour le sauvegarder, le déplacer vers une autre organisation, ou le modifier dans un éditeur de texte."
         },
         archive: {
-          title: "Archiver un scénario",
-          description: "Archiver, dans le menu ⋮ de l'éditeur ou sur l'onglet Scénarios, retire un scénario sans le supprimer : il n'est plus proposé aux apprenants, ni attribuable, ni lançable, mais les résultats passés le gardent dans leur historique et les exécutions en cours se terminent normalement. Restaurer le ramène à tout moment. Supprimer, sur l'onglet Scénarios, l'efface définitivement."
+          title: "Archiver un lab",
+          description: "Archiver, dans le menu ⋮ de l'éditeur ou sur l'onglet Labs, retire un lab sans le supprimer : il n'est plus proposé aux apprenants, ni attribuable, ni lançable, mais les résultats passés le gardent dans leur historique et les exécutions en cours se terminent normalement. Restaurer le ramène à tout moment. Supprimer, sur l'onglet Labs, l'efface définitivement."
         },
         health: {
-          title: "Santé des scénarios",
-          description: "Les administrateurs de la plateforme disposent d'une page Administration › Santé des scénarios qui liste ce qu'un scénario promet et ne peut pas tenir : une langue déclarée mais non proposée, une étape sans moyen de la franchir. Rien de cela n'est signalé aux apprenants ; si un de vos scénarios se comporte bizarrement, demandez à votre administrateur de le vérifier."
+          title: "Santé des labs",
+          description: "Les administrateurs de la plateforme disposent d'une page Administration › Santé des labs qui liste ce qu'un lab promet et ne peut pas tenir : une langue déclarée mais non proposée, une étape sans moyen de la franchir. Rien de cela n'est signalé aux apprenants ; si un de vos labs se comporte bizarrement, demandez à votre administrateur de le vérifier."
         },
         nextSteps: {
           gettingStarted: "Ce que voit l'apprenant : catalogue, lecteur, historique.",
-          classes: "Attribuer des scénarios à une classe et suivre les apprenants en direct."
+          classes: "Attribuer des labs à une classe et suivre les apprenants en direct."
         }
       }
     }

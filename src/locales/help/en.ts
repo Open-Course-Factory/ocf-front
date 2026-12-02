@@ -57,10 +57,10 @@ export const helpEn = {
         themes: "Dark Mode & Themes"
       },
       scenarios: {
-        title: "🎯 Interactive Scenarios",
+        title: "🎯 Interactive Labs",
         description: "Learn how to use and create step-by-step interactive lab exercises",
-        gettingStarted: "Getting Started with Scenarios",
-        creation: "Creating Scenarios"
+        gettingStarted: "Getting Started with Labs",
+        creation: "Creating Labs"
       },
       organizations: {
         title: "🏢 Organizations & Groups",
@@ -178,7 +178,7 @@ export const helpEn = {
             open: "Screen icon — open the session in the page, with the command history. Available for running and stopped sessions.",
             popup: "External-link icon — open the terminal alone in a new tab. Running sessions only.",
             resume: "Play — resume a stopped session, disk and history intact. Resuming needs free quota: if your running machines already use it all, stop one first.",
-            stop: "Stop — stop a running session and keep its disk. The button is greyed on an ephemeral session, with a tooltip saying why: there is no disk to keep, use Destroy. On a scenario run's page Stop is offered even so: after a confirmation it deletes the environment, and the run can be rebuilt at its step later, or ends for a crash-trap or preview run.",
+            stop: "Stop — stop a running session and keep its disk. The button is greyed on an ephemeral session, with a tooltip saying why: there is no disk to keep, use Destroy. On a lab run's page Stop is offered even so: after a confirmation it deletes the environment, and the run can be rebuilt at its step later, or ends for a crash-trap or preview run.",
             destroy: "Trash — destroy the session after a confirmation. The disk and the command history are lost.",
             more: "The ⋮ menu of a running session offers Copy link, Copy iframe code (to embed the terminal in a page of yours) and Sync."
           }
@@ -259,7 +259,7 @@ export const helpEn = {
         },
         stopGreyed: {
           title: "The Stop button is greyed",
-          description: "The session is ephemeral: there is no disk to keep, so Stop makes no sense. Use Destroy (the trash icon) to end it. To be able to stop and resume, create your next session with Keep my work in Advanced options. On a scenario run's page Stop is not greyed: it deletes the environment after a confirmation, and the run can be rebuilt at its step later, or ends for a crash-trap or preview run."
+          description: "The session is ephemeral: there is no disk to keep, so Stop makes no sense. Use Destroy (the trash icon) to end it. To be able to stop and resume, create your next session with Keep my work in Advanced options. On a lab run's page Stop is not greyed: it deletes the environment after a confirmation, and the run can be rebuilt at its step later, or ends for a crash-trap or preview run."
         },
         packages: {
           title: "Startup packages are ignored or the field is locked",
@@ -289,7 +289,7 @@ export const helpEn = {
         intro: "Terminal sessions need no key from you: they open in the browser and your access key is created with your account. This page explains the two key-related settings you may still meet.",
         terminalKey: {
           title: "Your terminal access key",
-          description: "The platform identifies you to the terminal server with an access key. It is generated automatically when your account is created (and again, if it is missing, when a trainer launches a scenario for your class). You never have to type it.",
+          description: "The platform identifies you to the terminal server with an access key. It is generated automatically when your account is created (and again, if it is missing, when a trainer launches a lab for your class). You never have to type it.",
           page: "Settings › Terminal access keys shows the key's name, status and creation date. Regenerate key replaces it after a confirmation; only do it if an administrator asks you to, or if the page says No terminal key found."
         },
         sshKeys: {
@@ -848,7 +848,7 @@ export const helpEn = {
         viewOrganization: "View the organisation and its members",
         useOrgPlan: "Use the organisation plan in their terminals",
         createClasses: "Create classes and run their own",
-        authorScenarios: "Write scenarios for the organisation",
+        authorScenarios: "Write labs for the organisation",
         manageAllClasses: "Manage every class of the organisation",
         inviteMembers: "Add or import members",
         removeMembers: "Remove members",
@@ -868,8 +868,8 @@ export const helpEn = {
         groupManager: "Manager",
         groupMember: "Member",
         groupViewClass: "See the class and their own progress",
-        groupLaunchScenarios: "Launch the scenarios assigned to the class",
-        groupAssignScenarios: "Assign scenarios and launch sessions for the class",
+        groupLaunchScenarios: "Launch the labs assigned to the class",
+        groupAssignScenarios: "Assign labs and launch sessions for the class",
         groupFollowLearners: "Follow learners live, read results and analytics",
         groupManageMembers: "Add or remove members",
         groupChangeRoles: "Change members' roles",
@@ -954,7 +954,7 @@ export const helpEn = {
           },
           deleteAccount: {
             title: "Delete my account",
-            description: "At the bottom of the page, the danger zone permanently deletes your account: terminal sessions, SSH keys, scenario history and memberships are erased; invoices and payment records are anonymised and kept for accounting. You must first transfer ownership of the organisations and classes you own. Deletion asks you to type a confirmation text."
+            description: "At the bottom of the page, the danger zone permanently deletes your account: terminal sessions, SSH keys, lab history and memberships are erased; invoices and payment records are anonymised and kept for accounting. You must first transfer ownership of the organisations and classes you own. Deletion asks you to type a confirmation text."
           }
         },
         sshKeys: {
@@ -1027,24 +1027,24 @@ export const helpEn = {
     organizations: {
       overview: {
         title: "Organizations",
-        intro: "An organization is where a trainer, a school or a training organization gathers its people: members and their roles, classes, a scenario library, and one plan everyone works under. Your personal space is one too — the one you got with your account.",
+        intro: "An organization is where a trainer, a school or a training organization gathers its people: members and their roles, classes, a lab library, and one plan everyone works under. Your personal space is one too — the one you got with your account.",
         types: {
           title: "Personal or team",
           description: "Every account has a personal organization; teaching needs a team one.",
           personal: {
             title: "Personal organization",
-            description: "Created with your account, for you alone. It carries your own plan (Découverte, Solo, Formateur) and your own terminals and scenarios. It never holds a class."
+            description: "Created with your account, for you alone. It carries your own plan (Découverte, Solo, Formateur) and your own terminals and labs. It never holds a class."
           },
           team: {
             title: "Team organization",
-            description: "Members with roles, classes, bulk import, a scenario library, and every member's terminal sessions in one place. Sized at creation: a maximum number of groups and of members."
+            description: "Members with roles, classes, bulk import, a lab library, and every member's terminal sessions in one place. Sized at creation: a maximum number of groups and of members."
           },
           caption: "The Organizations page: the personal organization on the left, a team organization with its plan and its Import / Manage / View buttons on the right.",
           compare: "\"Show comparison\" on the Organizations page lays the two side by side."
         },
         switcher: {
           title: "Working in one organization at a time",
-          description: "The whole application follows the organization you are in: \"My classes\" lists its classes, the scenario catalogue shows what is assigned or shared there, and the terminal sizes offered come from its plan.",
+          description: "The whole application follows the organization you are in: \"My classes\" lists its classes, the lab catalogue shows what is assigned or shared there, and the terminal sizes offered come from its plan.",
           how: "To change: open the menu under your name, top right. The Organization section shows the current one and, when you belong to several, \"Switch organization\"."
         },
         creating: {
@@ -1071,7 +1071,7 @@ export const helpEn = {
           overview: "<strong>Overview</strong> — identity (name, display name, type, status) and the limits: maximum and current groups and members.",
           members: "<strong>Members</strong> — who is in the organization and with which role (below).",
           groups: "<strong>Groups</strong> — the classes of the organization.",
-          scenarios: "<strong>Scenarios</strong> — the organization's library: scenarios created or imported here, available to every class.",
+          scenarios: "<strong>Labs</strong> — the organization's library: labs created or imported here, available to every class.",
           sessions: "<strong>Learner sessions</strong> — every member's terminal sessions: learner, name, status, created and expiry dates. Searchable, filterable by status.",
           subscription: "<strong>Subscription</strong> — the plan the organization runs under (below).",
           settings: "<strong>Settings</strong> — converting a personal organization to a team one, the data retention delay, and deletion (owner only)."
@@ -1079,8 +1079,8 @@ export const helpEn = {
         members: {
           title: "Members and roles",
           description: "\"Add member\" on the Members tab finds an existing account by name or email and gives it a role. The roles, from least to most:",
-          member: "<strong>Member</strong> — a learner. Works in the organization, follows assigned scenarios, sees no administration.",
-          teacher: "<strong>Trainer</strong> — may create and run classes: assign scenarios, follow learners live, read results.",
+          member: "<strong>Member</strong> — a learner. Works in the organization, follows assigned labs, sees no administration.",
+          teacher: "<strong>Trainer</strong> — may create and run classes: assign labs, follow learners live, read results.",
           manager: "<strong>Manager</strong> — a trainer who also administers the organization: members and their roles, bulk imports, password regeneration.",
           owner: "<strong>Owner</strong> — everything, plus the retention delay and deleting the organization.",
           offboarding: "A member marked as left when a class was archived shows as \"Offboarded\" with the date their account will be erased. \"Reinstate\" cancels it; \"Erase now\" does not wait for the date. Adding them again by email reinstates them too."
@@ -1113,7 +1113,7 @@ export const helpEn = {
         intro: "A class is a group: same object, same pages. The Groups menu is the organization-wide view of them, next to \"My classes\", which is the console of the ones you teach.",
         classes: {
           title: "For teaching, use \"My classes\"",
-          description: "Creating a class, adding learners, assigning scenarios, following the class live, reading results and archiving are all done from \"My classes\" and the five pages of a class. Those guides are in the Classes section.",
+          description: "Creating a class, adding learners, assigning labs, following the class live, reading results and archiving are all done from \"My classes\" and the five pages of a class. Those guides are in the Classes section.",
           button: "The Classes section"
         },
         list: {
@@ -1215,7 +1215,7 @@ export const helpEn = {
         intro: "Learner seats bought in packs, then assigned one by one to the people who need them. For trainers whose learners are not covered by an organization plan.",
         what: {
           title: "What a seat is",
-          description: "A seat gives one learner a plan of their own for a period — a number of days, or a month — so they can run terminals and scenarios within that plan's limits. Seats are bought in a batch; a batch is then assigned, added to, or cancelled.",
+          description: "A seat gives one learner a plan of their own for a period — a number of days, or a month — so they can run terminals and labs within that plan's limits. Seats are bought in a batch; a batch is then assigned, added to, or cancelled.",
           eligibility: "Buying seats requires a plan that allows it (Formateur). On another plan the page says \"Your plan does not allow buying seats for learners\"."
         },
         purchase: {
@@ -1259,37 +1259,37 @@ export const helpEn = {
 
     scenarios: {
       gettingStarted: {
-        title: "Getting started with scenarios",
-        intro: "A scenario is a guided exercise: a real Linux machine on one side, instructions on the other, and a Verify button that checks your work step after step. This page follows a scenario from the catalogue to your history.",
+        title: "Getting started with labs",
+        intro: "A lab is a guided exercise: a real Linux machine on one side, instructions on the other, and a Verify button that checks your work step after step. This page follows a lab from the catalogue to your history.",
         catalogue: {
-          title: "The Scenarios catalogue",
-          description: "Open Scenarios › Scenarios. Each card is a scenario you can run: the ones assigned to you by your class or organisation, and public ones. The search box filters by title.",
-          shot: "The catalogue: three scenario cards with their difficulty, duration, image and size badges, and a Launch button on each.",
+          title: "The Labs catalogue",
+          description: "Open Labs › Labs. Each card is a lab you can run: the ones assigned to you by your class or organisation, and public ones. The search box filters by title.",
+          shot: "The catalogue: three lab cards with their difficulty, duration, image and size badges, and a Launch button on each.",
           card: "A card shows the difficulty (Beginner, Intermediate, Advanced), the estimated duration, the image it runs on and the machine size it needs. Hover a badge for details.",
-          language: "A scenario offered in several languages shows a Language selector above its button. Choose before launching: the machine is built in that language and cannot be rebuilt afterwards.",
+          language: "A lab offered in several languages shows a Language selector above its button. Choose before launching: the machine is built in that language and cannot be rebuilt afterwards.",
           unavailable: "A greyed card with an Unavailable notice cannot be launched right now, and says why: the size it needs is not in your plan, your running sessions use all your capacity, the server is offline, or no compatible image exists. The notice's second line tells you what would unblock it."
         },
         launch: {
           title: "Launching",
-          description: "Click Launch. A full-screen overlay follows the three preparation phases: creating your terminal, installing packages and configuring the environment, running the scenario's setup scripts. It usually takes under a minute; Cancel is available if you change your mind.",
-          budget: "A scenario session is a terminal session: it counts against the same CPU and RAM budget as the sessions you create by hand, and appears in My sessions like any other.",
-          existing: "If you already have a run of this scenario in progress, the card says Scenario in progress and its button becomes Resume. A finished run turns the button into Relaunch, next to Review."
+          description: "Click Launch. A full-screen overlay follows the three preparation phases: creating your terminal, installing packages and configuring the environment, preparing the first step. It usually takes under a minute; Cancel is available if you change your mind.",
+          budget: "A lab session is a terminal session: it counts against the same CPU and RAM budget as the sessions you create by hand, and appears in My sessions like any other.",
+          existing: "If you already have a run of this lab in progress, the card says Lab in progress and its button becomes Resume. A finished run turns the button into Relaunch, next to Review."
         },
         player: {
           title: "The player",
-          description: "Once ready, you land on the session view in scenario mode: the terminal on the left, the step panel on the right, and a resizable divider between them.",
+          description: "Once ready, you land on the session view in lab mode: the terminal on the left, the step panel on the right, and a resizable divider between them.",
           shot: "The player: the briefing at the top, the terminal on the left with its Stop and Destroy buttons, the step panel on the right with Verify and Reset step, and the progress dots at the bottom.",
-          briefing: "The Scenario briefing card at the top is the scenario's introduction. Close it with the button under it; the Scenario briefing toggle in the top bar brings it back.",
-          terminal: "The terminal behaves exactly like a standalone session: recording notice, connection status, remaining time, Stop (persistent sessions only) and Destroy. Under it, Command history, and Flags found when the scenario uses flags.",
+          briefing: "The Lab briefing card at the top is the lab's introduction. Close it with the button under it; the Lab briefing toggle in the top bar brings it back.",
+          terminal: "The terminal behaves exactly like a standalone session: recording notice, connection status, remaining time, Stop (persistent sessions only) and Destroy. Under it, Command history, and Flags found when the lab uses flags.",
           panel: "The step panel shows the current step's title and instructions. Some commands in the instructions are clickable: a click pastes the command into the terminal. At the bottom, Step n / total and one dot per step show where you are; earlier steps can be reopened to reread them, then Back to current step.",
-          abandon: "Abandon scenario, top right, ends the run for good after a confirmation. The session is kept in your history as Abandoned; you can start a fresh run from the catalogue."
+          abandon: "Abandon lab, top right, ends the run for good after a confirmation. The session is kept in your history as Abandoned; you can start a fresh run from the catalogue."
         },
         stepTypes: {
           title: "The four kinds of step",
           terminal: "Terminal — do something in the machine, then click Verify. A script checks the result; if it is not right yet, the panel says so and you try again.",
           info: "Reading — text only, no exercise. Click I've read this, next to move on.",
           flag: "Flag — the step asks for an answer: a token hidden somewhere in the machine, or a word you work out. Type it in the field and Submit. Validated flags appear in the Flags found panel under the terminal.",
-          quiz: "Quiz — one or more questions: multiple choice, multi-answer, true/false or free text. Answer them all, then Submit my answers. Depending on the scenario you see either just your score, or the correct answers with an explanation. You may retake the quiz, then Next step or Finish scenario.",
+          quiz: "Quiz — one or more questions: multiple choice, multi-answer, true/false or free text. Answer them all, then Submit my answers. Depending on the lab you see either just your score, or the correct answers with an explanation. You may retake the quiz, then Next step or Finish lab.",
           quizShot: "A quiz step: the current question, with one answer picked. The numbers at the top move from one question to another."
         },
         help: {
@@ -1297,67 +1297,67 @@ export const helpEn = {
           hints: "Hints, when the step has some, are revealed one level at a time with Show Hint 1, Show Hint 2… The counter reads Hints: used/total. Your trainer can see how many hints you used.",
           reset: "Reset step rebuilds the machine for the current step only, keeping what earlier steps did. Use it when you have made the step impossible to finish (a deleted file, a broken service). It asks for a confirmation.",
           preparing: "Between two steps the panel may show Preparing the next step… while it installs what the step needs. If it fails, the panel says so plainly: it is not part of the exercise. Click Restart preparation; if it keeps failing, tell your trainer.",
-          crashTraps: "Some challenge scenarios arm crash traps: a crashed container ends the run and resets your progress. A real pause can be resumed: Stop on a plan that keeps your work, or an automatic stop when idle. On a plan without persistence, stopping ends the run. The scenario's briefing says so."
+          crashTraps: "Some challenge labs arm crash traps: a crashed container ends the run and resets your progress. A real pause can be resumed: Stop on a plan that keeps your work, or an automatic stop when idle. On a plan without persistence, stopping ends the run. The lab's briefing says so."
         },
         endings: {
           title: "How a run ends",
-          completed: "Completed — after the last step, the panel shows Scenario completed with your results: steps done and time spent. The terminal stays open until it expires or you destroy it.",
-          abandoned: "Abandoned — you clicked Abandon scenario, in the player or in your history.",
-          expired: "Expired — the terminal reached its time limit before the last step. Launch the scenario again to start over."
+          completed: "Completed — after the last step, the panel shows Lab completed with your results: steps done and time spent. The terminal stays open until it expires or you destroy it.",
+          abandoned: "Abandoned — you clicked Abandon lab, in the player or in your history.",
+          expired: "Expired — the terminal reached its time limit before the last step. Launch the lab again to start over."
         },
         history: {
-          title: "Your scenario history",
-          description: "Scenarios › Scenario history lists every run, grouped by scenario, with tabs All, Active, Completed and Abandoned. A card shows the progress (steps validated / total), the start date and, when the scenario grades, your grade.",
-          shot: "Scenario history: two runs of the same scenario, one Active with Resume and Abandon, one Abandoned with Review.",
+          title: "Your lab history",
+          description: "Labs › Lab history lists every run, grouped by lab, with tabs All, Active, Completed and Abandoned. A card shows the progress (steps validated / total), the start date and, when the lab grades, your grade.",
+          shot: "Lab history: two runs of the same lab, one Active with Resume and Abandon, one Abandoned with Review.",
           resume: "Resume reopens the player of an active run.",
           review: "Review opens a finished run read-only: the terminal is gone, but the steps and your command history are still there.",
           abandon: "Abandon ends an active run without opening it. This cannot be undone."
         },
         nextSteps: {
-          terminals: "How the terminal under a scenario works.",
-          managing: "Where a scenario session appears among your other sessions.",
-          creation: "For trainers: build your own scenarios."
+          terminals: "How the terminal under a lab works.",
+          managing: "Where a lab session appears among your other sessions.",
+          creation: "For trainers: build your own labs."
         }
       },
 
       creation: {
-        title: "Creating scenarios",
-        intro: "As a trainer you build scenarios in the Scenario Editor: a scenario node, steps chained one after the other, and for each step the text the learner reads and the scripts that prepare and check it. This page walks the editor and the import, archive and health tools around it.",
+        title: "Creating labs",
+        intro: "As a trainer you build labs in the Lab Editor: a lab node, steps chained one after the other, and for each step the text the learner reads and the scripts that prepare and check it. This page walks the editor and the import, archive and health tools around it.",
         access: {
           title: "Who can open the editor",
-          description: "Scenarios › Scenario Editor is available to managers and owners of an organisation or a class, and to platform administrators. A learner who follows the link is sent back to their sessions.",
-          shot: "The catalogue as a trainer sees it: the scenarios of the organisation, ready to launch, with the language selector on the multilingual one."
+          description: "Labs › Lab Editor is available to managers and owners of an organisation or a class, and to platform administrators. A learner who follows the link is sent back to their sessions.",
+          shot: "The catalogue as a trainer sees it: the labs of the organisation, ready to launch, with the language selector on the multilingual one."
         },
         layout: {
           title: "The editor at a glance",
-          description: "The page has three columns. Left, the outline: a card summing up the scenario (click it to open its settings), then the steps as a numbered list. Centre, the step you selected, edited in place: its title, its tabs, and beside the Markdown, what the learner will read. Right, the checks, the scenario's settings in plain words, and the classes it is assigned to; on a narrow screen this column folds into icons.",
-          header: "The top bar holds the scenario selector (your scenarios first, then the platform's), Create a scenario, the organisation, whether the scenario is ready to play, whether the open step is saved, Import (a KillerCoda archive, a JSON file, or Create with AI), Export, Improve with AI, a ⋯ menu with copy, archive and delete, and Play as learner.",
-          readOnly: "A scenario you may not edit (a platform scenario, or one from another organisation) opens read-only: its steps show as the learner reads them, without their scripts or answers. Duplicate into my organization makes an editable copy in an organisation or class of yours, and opens it.",
-          shot: "The editor on one of the organisation's scenarios: the outline on the left, the open step in the centre with its Markdown and what the learner reads, the controls folded on the right."
+          description: "The page has three columns. Left, the outline: a card summing up the lab (click it to open its settings), then the steps as a numbered list. Centre, the step you selected, edited in place: its title, its tabs, and beside the Markdown, what the learner will read. Right, the checks, the lab's settings in plain words, and the classes it is assigned to; on a narrow screen this column folds into icons.",
+          header: "The top bar holds the lab selector (your labs first, then the platform's), Create a lab, the organisation, whether the lab is ready to play, whether the open step is saved, Import (a KillerCoda archive, a JSON file, or Create with AI), Export, Improve with AI, a ⋯ menu with copy, archive and delete, and Play as learner.",
+          readOnly: "A lab you may not edit (a platform lab, or one from another organisation) opens read-only: its steps show as the learner reads them, without their scripts or answers. Duplicate into my organization makes an editable copy in an organisation or class of yours, and opens it.",
+          shot: "The editor on one of the organisation's labs: the outline on the left, the open step in the centre with its Markdown and what the learner reads, the controls folded on the right."
         },
         scenario: {
-          title: "Create a scenario",
-          description: "Click Create a scenario. The scenario dialog has tabs:",
-          general: "General — name, title, difficulty, estimated time, description, and Where to create: an organisation, one of your classes (the scenario is then assigned to that class automatically), or the platform for administrators.",
+          title: "Create a lab",
+          description: "Click Create a lab. The lab dialog has tabs:",
+          general: "General — name, title, difficulty, estimated time, description, and Where to create: an organisation, one of your classes (the lab is then assigned to that class automatically), or the platform for administrators.",
           content: "Content — Markdown texts: the introduction shown before the first step (the briefing), the completion text, the objectives and the prerequisites.",
           setup: "Setup — the global setup script, run once when the learner's terminal is created, before step 1. Use it to install packages and lay out files.",
-          options: "Options — the machine size the scenario runs at, the container hostname, the OS type, and three switches: Enable CTF flags, Enable crash traps (challenge mode: every flag is deployed at start and a crash resets progress), and Public, which offers the scenario to every user.",
-          languages: "Languages — the language the scenario is written in, and the other languages you offer it in. Ticking a second language turns on the translation editor: a language selector appears in the top bar and in each dialog, with a coverage indicator, and you translate titles and texts language by language. Scripts are shared by all languages.",
-          vocabulary: "Vocabulary — available once the scenario is saved. It names the objects a script refers to (a file, a directory, a service) so that one script works in every language: translate the names here, not the scripts."
+          options: "Options — the machine size the lab runs at, the container hostname, the OS type, and three switches: Enable CTF flags, Enable crash traps (challenge mode: every flag is deployed at start and a crash resets progress), and Public, which offers the lab to every user.",
+          languages: "Languages — the language the lab is written in, and the other languages you offer it in. Ticking a second language turns on the translation editor: a language selector appears in the top bar and in each dialog, with a coverage indicator, and you translate titles and texts language by language. Scripts are shared by all languages.",
+          vocabulary: "Vocabulary — available once the lab is saved. It names the objects a script refers to (a file, a directory, a service) so that one script works in every language: translate the names here, not the scripts."
         },
         ai: {
-          title: "Write a scenario with your AI",
+          title: "Write a lab with your AI",
           description: "Labinux calls no AI itself: you work with the assistant of your choice (ChatGPT, Claude, Le Chat…), by copy and paste. Import › Create with AI opens a window in three steps:",
-          describe: "Describe — what the learner should practise, the content language, the level, a rough number of steps, the step types you want and where to create the scenario. The language of the instructions given to your AI is chosen separately.",
+          describe: "Describe — what the learner should practise, the content language, the level, a rough number of steps, the step types you want and where to create the lab. The language of the instructions given to your AI is chosen separately.",
           prompt: "Copy the prompt — Labinux writes a complete prompt: your request, the expected JSON format, the rules for scripts, and the distributions, sizes and features actually available on the platform. Copy it into your assistant.",
-          answer: "Paste the answer — paste it as is, even wrapped in prose. Labinux counts the steps it recognises, then imports the scenario the same way as a JSON file. If the import is refused, every problem is listed, with a ready-made fix-up prompt to copy back to your assistant.",
-          improve: "Improve with AI, in the top bar, does the same on the open scenario: describe the change you want, the prompt carries the scenario's JSON export, and the answer updates it in place, after showing you the steps added and removed.",
-          shotDescribe: "Create with AI, step 1: the request, the language, the level, the step types and the organisation to create the scenario in.",
+          answer: "Paste the answer — paste it as is, even wrapped in prose. Labinux counts the steps it recognises, then imports the lab the same way as a JSON file. If the import is refused, every problem is listed, with a ready-made fix-up prompt to copy back to your assistant.",
+          improve: "Improve with AI, in the top bar, does the same on the open lab: describe the change you want, the prompt carries the lab's JSON export, and the answer updates it in place, after showing you the steps added and removed.",
+          shotDescribe: "Create with AI, step 1: the request, the language, the level, the step types and the organisation to create the lab in.",
           shotPrompt: "Step 2: the prompt Labinux writes, to copy into the assistant of your choice."
         },
         steps: {
           title: "Add steps",
-          description: "Click Add a step under the list and pick a type, or hover between two steps and click the + to insert one there. The new step opens in the centre; it is written when you save it. To reuse steps from another scenario — yours, your organisation's or the platform's — open the Step library tab on the right: preview a step, tick one or several, and insert them after the selected step or drag them into the list; the copy keeps their scripts. Four types exist; the type decides which tabs the step shows.",
+          description: "Click Add a step under the list and pick a type, or hover between two steps and click the + to insert one there. The new step opens in the centre; it is written when you save it. To reuse steps from another lab — yours, your organisation's or the platform's — open the Step library tab on the right: preview a step, tick one or several, and insert them after the selected step or drag them into the list; the copy keeps their scripts. Four types exist; the type decides which tabs the step shows.",
           terminal: "Terminal — the learner works in the machine and clicks Verify. Tabs: Instructions, Hints, Verification, Setup, Demonstration, Effects.",
           info: "Info — text to read, nothing to do. Tabs: Instructions, Effects.",
           flag: "Flag — the learner submits an answer. Tabs: Instructions, Hints, Setup, Effects, plus the flag path and level.",
@@ -1368,7 +1368,7 @@ export const helpEn = {
           title: "Fill in a step",
           content: "Instructions — the instructions, in Markdown, with what the learner will see rendered beside them; the title is edited at the top of the step. A command tagged with the KillerCoda exec marker — the command in backticks, immediately followed by the word exec in double braces — becomes click-to-paste in the player.",
           hints: "Hints — the progressive hints, revealed level by level. Separate levels with ### Hint 1, ### Hint 2 headings (or ### Indice 1 in French); a hint text with no heading is a single level.",
-          verify: "Verify — a shell script run in the container when the learner clicks Verify. Exit code 0 validates the step; anything else keeps the learner on it. Print what you check: the output helps them. Insert a template adds a ready-made check (file present, package installed, service running, port listening…) to adapt. Test this check runs the script on your preview of the scenario, without leaving the editor or moving the preview forward.",
+          verify: "Verify — a shell script run in the container when the learner clicks Verify. Exit code 0 validates the step; anything else keeps the learner on it. Print what you check: the output helps them. Insert a template adds a ready-made check (file present, package installed, service running, port listening…) to adapt. Test this check runs the script on your preview of the lab, without leaving the editor or moving the preview forward.",
           verifyShot: "The Verification tab of a terminal step, with the Insert a template menu open.",
           background: "Setup — a script run in the container when the learner reaches the step, in the background: start a service, plant a file, break something on purpose. It runs again if the learner's machine is rebuilt: see Setup scripts that survive a rebuild, below.",
           foreground: "Demonstration — commands typed into the learner's live shell when they reach the step, as if they had typed them. Keep it short; they see it happen.",
@@ -1378,7 +1378,7 @@ export const helpEn = {
         },
         setupScripts: {
           title: "Setup scripts that survive a rebuild",
-          description: "A step's Background script runs before the step starts. If the learner's machine has to be rebuilt — the container was lost, for instance — the scenario setup runs again, then each step's Background script, steps 1 to N, in order. So each script must make sure everything its step needs is there, including what the learner built in earlier steps: create what's missing, never overwrite what exists. Running it twice must be harmless.",
+          description: "A step's Background script runs before the step starts. If the learner's machine has to be rebuilt — the container was lost, for instance — the lab setup runs again, then each step's Background script, steps 1 to N, in order. So each script must make sure everything its step needs is there, including what the learner built in earlier steps: create what's missing, never overwrite what exists. Running it twice must be harmless.",
           earlierFile: {
             title: "Recreate what an earlier step produced",
             description: "Step 1 had the learner write /srv/app/app.conf. Step 2 needs it: create it only if it is missing."
@@ -1407,22 +1407,22 @@ export const helpEn = {
         },
         importExport: {
           title: "Import and export",
-          description: "The editor's Import menu, like the Scenarios tab of an organisation or a class, accepts two formats:",
+          description: "The editor's Import menu, like the Labs tab of an organisation or a class, accepts two formats:",
           killercoda: "Import KillerCoda — a .zip or .tar.gz archive (10 MB max) laid out like a KillerCoda scenario: an index.json, one directory per step with its text and scripts, assets. Hints written with ### Hint n headings become hint levels; an optional extensions.json per step declares the step type and quiz questions.",
-          json: "Import JSON — a .json file (5 MB max) exported from Labinux with Export JSON. It must contain a title and steps. Importing a scenario that already exists in the organisation updates it.",
-          export: "Export as JSON and Export as KillerCoda archive, in the editor's ⋮ menu and on the organisation's Scenarios tab, download the scenario in either format: to back it up, move it to another organisation, or edit it in a text editor."
+          json: "Import JSON — a .json file (5 MB max) exported from Labinux with Export JSON. It must contain a title and steps. Importing a lab that already exists in the organisation updates it.",
+          export: "Export as JSON and Export as KillerCoda archive, in the editor's ⋮ menu and on the organisation's Labs tab, download the lab in either format: to back it up, move it to another organisation, or edit it in a text editor."
         },
         archive: {
-          title: "Archive a scenario",
-          description: "Archive, in the editor's ⋮ menu or on the Scenarios tab, withdraws a scenario without deleting it: it is no longer offered to learners, assignable or launchable, but past results keep it in their history and runs in progress finish normally. Restore brings it back at any time. Delete, on the Scenarios tab, removes it for good."
+          title: "Archive a lab",
+          description: "Archive, in the editor's ⋮ menu or on the Labs tab, withdraws a lab without deleting it: it is no longer offered to learners, assignable or launchable, but past results keep it in their history and runs in progress finish normally. Restore brings it back at any time. Delete, on the Labs tab, removes it for good."
         },
         health: {
-          title: "Scenario health",
-          description: "Platform administrators have an Administration › Scenario health page that lists what a scenario promises and cannot keep: a language declared but not offered, a step with no way to pass it. Nothing there is reported to learners; if a scenario of yours behaves oddly, ask your administrator to check it."
+          title: "Lab health",
+          description: "Platform administrators have an Administration › Lab health page that lists what a lab promises and cannot keep: a language declared but not offered, a step with no way to pass it. Nothing there is reported to learners; if a lab of yours behaves oddly, ask your administrator to check it."
         },
         nextSteps: {
           gettingStarted: "What the learner sees: catalogue, player, history.",
-          classes: "Assign scenarios to a class and follow learners live."
+          classes: "Assign labs to a class and follow learners live."
         }
       }
     }

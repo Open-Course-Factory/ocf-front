@@ -193,7 +193,7 @@ const { t } = useTranslations({
           card: '<strong>Each card</strong> shows the name, email, role badge, the group the member comes from ("Main group" or a sub-group) and the date they joined.',
           role: '<strong>The role selector</strong> changes a member to manager (or back). Only the owner can hand over the owner role.',
           remove: '<strong>Remove</strong> takes the learner out of the class. Their account and their organization membership are untouched.',
-          launch: '<strong>"Start a scenario for the class"</strong> is a shortcut to the Scenarios page, where an assigned scenario can be started for everyone at once.'
+          launch: '<strong>"Start a lab for the class"</strong> is a shortcut to the Labs page, where an assigned lab can be started for everyone at once.'
         },
         one: {
           title: 'Adding a learner one by one',
@@ -246,12 +246,12 @@ const { t } = useTranslations({
         roles: {
           title: 'Roles in a class',
           member: '<strong>Member</strong> — a learner. Sees the Learners page of the class, receives the sessions started for the class, appears in the live view and the results.',
-          manager: '<strong>Manager</strong> — a co-trainer. Sees all five pages, adds and removes learners, assigns and starts scenarios, supervises terminals. Not counted as a learner.',
+          manager: '<strong>Manager</strong> — a co-trainer. Sees all five pages, adds and removes learners, assigns and starts labs, supervises terminals. Not counted as a learner.',
           owner: '<strong>Owner</strong> — the creator. Everything a manager can do, plus deleting the class and handing over the owner role.',
           subgroups: 'Members of a sub-group are listed in the parent class too, with the sub-group\'s name as a badge.'
         },
         next: {
-          scenarios: { title: 'Assigning scenarios', description: 'Give the class something to do.' },
+          scenarios: { title: 'Assigning labs', description: 'Give the class something to do.' },
           import: { title: 'Bulk import', description: 'File formats, options and results in detail.' },
           settings: { title: 'Settings and archiving', description: 'Size limit, sub-groups, closing the class.' }
         }
@@ -270,7 +270,7 @@ const { t } = useTranslations({
           card: '<strong>Chaque carte</strong> montre le nom, l\'e-mail, le badge de rôle, le groupe d\'origine (« Groupe principal » ou un sous-groupe) et la date d\'arrivée.',
           role: '<strong>Le sélecteur de rôle</strong> passe un membre gestionnaire (ou l\'inverse). Seul le propriétaire peut céder le rôle de propriétaire.',
           remove: '<strong>Retirer</strong> sort l\'apprenant de la classe. Son compte et son appartenance à l\'organisation ne changent pas.',
-          launch: '<strong>« Lancer un scénario pour la classe »</strong> est un raccourci vers la page Scénarios, d\'où un scénario assigné se lance pour tout le monde en une fois.'
+          launch: '<strong>« Lancer un lab pour la classe »</strong> est un raccourci vers la page Labs, d\'où un lab assigné se lance pour tout le monde en une fois.'
         },
         one: {
           title: 'Ajouter un apprenant un par un',
@@ -323,12 +323,12 @@ const { t } = useTranslations({
         roles: {
           title: 'Les rôles dans une classe',
           member: '<strong>Membre</strong> — un apprenant. Voit la page Apprenants de la classe, reçoit les sessions lancées pour la classe, apparaît dans le direct et les résultats.',
-          manager: '<strong>Gestionnaire</strong> — un co-formateur. Voit les cinq pages, ajoute et retire des apprenants, assigne et lance des scénarios, supervise les terminaux. N\'est pas compté comme apprenant.',
+          manager: '<strong>Gestionnaire</strong> — un co-formateur. Voit les cinq pages, ajoute et retire des apprenants, assigne et lance des labs, supervise les terminaux. N\'est pas compté comme apprenant.',
           owner: '<strong>Propriétaire</strong> — le créateur. Tout ce que peut un gestionnaire, plus la suppression de la classe et la cession du rôle de propriétaire.',
           subgroups: 'Les membres d\'un sous-groupe apparaissent aussi dans la classe parente, avec le nom du sous-groupe en badge.'
         },
         next: {
-          scenarios: { title: 'Assigner des scénarios', description: 'Donnez du travail à la classe.' },
+          scenarios: { title: 'Assigner des labs', description: 'Donnez du travail à la classe.' },
           import: { title: 'Importation groupée', description: 'Formats de fichiers, options et résultats en détail.' },
           settings: { title: 'Réglages et archivage', description: 'Limite de taille, sous-groupes, clôture de la classe.' }
         }

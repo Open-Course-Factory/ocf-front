@@ -147,59 +147,59 @@ const { t } = useTranslations({
   en: {
     helpClasses: {
       scenarios: {
-        title: 'Assigning scenarios',
-        intro: 'A scenario becomes the class\'s work once it is assigned. From the Scenarios page of the class you choose it, frame it in time, start it for everyone and open its results.',
+        title: 'Assigning labs',
+        intro: 'A lab becomes the class\'s work once it is assigned. From the Labs page of the class you choose it, frame it in time, start it for everyone and open its results.',
         assign: {
-          title: 'Assigning a scenario',
-          p1: 'The Scenarios page lists what is assigned; the "Assign a scenario" button adds one.',
-          caption: 'The scenarios assigned to a class: difficulty, dates, active state, how many learners finished, and the results button.',
+          title: 'Assigning a lab',
+          p1: 'The Labs page lists what is assigned; the "Assign a lab" button adds one.',
+          caption: 'The labs assigned to a class: difficulty, dates, active state, how many learners finished, and the results button.',
           step1: {
-            title: 'Pick the scenario',
-            description: 'The list has three sections: the <strong>organization library</strong> (scenarios created in your organization), the <strong>group scenarios</strong> (imported directly into this class) and the <strong>public scenarios</strong> of the platform. A search box filters by title.'
+            title: 'Pick the lab',
+            description: 'The list has three sections: the <strong>organization library</strong> (labs created in your organization), the <strong>group labs</strong> (imported directly into this class) and the <strong>public labs</strong> of the platform. A search box filters by title.'
           },
           step2: {
             title: 'Frame it in time (optional)',
-            description: 'A start date and a deadline. Both are optional: without them the scenario is available as soon as it is assigned, for as long as it stays assigned.'
+            description: 'A start date and a deadline. Both are optional: without them the lab is available as soon as it is assigned, for as long as it stays assigned.'
           },
           step3: {
             title: 'Assign',
-            description: 'The scenario appears in the list with an "Active" badge and, from now on, in the catalogue of every learner of the class.'
+            description: 'The lab appears in the list with an "Active" badge and, from now on, in the catalogue of every learner of the class.'
           }
         },
         card: {
-          title: 'Each assigned scenario',
+          title: 'Each assigned lab',
           p1: 'A card shows the title, the difficulty, the dates, the state, and how far the class has got: "x/y done" with the average grade, or "No attempts yet". Its buttons:',
           results: '<strong>View results</strong> — one line per learner: status, grade, progress, hints used, started and completed dates, and the detail of every step (see Results and analytics).',
           bulkStart: '<strong>Start for all</strong> — opens a session for every learner at once (below).',
-          reset: '<strong>Reset sessions</strong> — abandons every active session on this scenario. Learners start over from the first step. Their earlier attempts stay in the results.',
-          export: '<strong>Export JSON / Export KillerCoda</strong> — the scenario itself, to reuse it elsewhere.',
-          remove: '<strong>Remove</strong> — unassigns the scenario. It leaves the learners\' catalogue and every session still open on it is abandoned; the results stay readable.'
+          reset: '<strong>Reset sessions</strong> — abandons every active session on this lab. Learners start over from the first step. Their earlier attempts stay in the results.',
+          export: '<strong>Export JSON / Export KillerCoda</strong> — the lab itself, to reuse it elsewhere.',
+          remove: '<strong>Remove</strong> — unassigns the lab. It leaves the learners\' catalogue and every session still open on it is abandoned; the results stay readable.'
         },
         bulk: {
-          title: 'Starting a scenario for the whole class',
+          title: 'Starting a lab for the whole class',
           p1: '"Start for all" saves each learner the launch step: every environment is built at once and the learner finds a session ready when they open Labinux. On a platform with several terminal backends you choose which one hosts the class.',
           learnersOnly: 'Sessions are started for the learners only — not for the owner nor the managers.',
-          replaces: 'A learner who still holds a session on this scenario gets a fresh one: the old session is closed first.',
+          replaces: 'A learner who still holds a session on this lab gets a fresh one: the old session is closed first.',
           duration: 'Each session lasts four hours by default.',
           result: 'The result lists how many sessions were started, and names any learner for whom it failed (no terminal key, quota, environment error).',
-          quota: 'Each session started counts against the organization\'s resources like any other terminal: a class of twenty needs room for twenty machines of the size the scenario declares. A learner that could not be started is reported, not silently dropped.'
+          quota: 'Each session started counts against the organization\'s resources like any other terminal: a class of twenty needs room for twenty machines of the size the lab declares. A learner that could not be started is reported, not silently dropped.'
         },
         learner: {
           title: 'What the learner sees',
-          p1: 'On their side, the learner opens Scenarios in the menu. Assigned scenarios sit in their catalogue among the public ones:',
-          caption: 'A learner\'s scenario catalogue: scenarios to launch, and one already started with a "Resume" button.',
-          window: 'An assigned scenario is visible from its start date to its deadline. Outside that window it leaves the catalogue.',
-          context: 'The learner has to be working in the class\'s organization: a scenario assigned in "Université Labinux" is not listed while they are in their personal space.',
-          resume: '"Launch" builds the environment; "Resume" reopens a session already started. A scenario started for the class by the trainer is already in "Resume" state.'
+          p1: 'On their side, the learner opens Labs in the menu. Assigned labs sit in their catalogue among the public ones:',
+          caption: 'A learner\'s lab catalogue: labs to launch, and one already started with a "Resume" button.',
+          window: 'An assigned lab is visible from its start date to its deadline. Outside that window it leaves the catalogue.',
+          context: 'The learner has to be working in the class\'s organization: a lab assigned in "Université Labinux" is not listed while they are in their personal space.',
+          resume: '"Launch" builds the environment; "Resume" reopens a session already started. A lab started for the class by the trainer is already in "Resume" state.'
         },
         import: {
-          title: 'Importing a scenario into the class',
-          p1: '"Import KillerCoda" and "Import JSON" create a scenario from a file and assign it to this class in one step. It then appears under "Group scenarios" when assigning to other classes. Writing scenarios has its own guide (below).'
+          title: 'Importing a lab into the class',
+          p1: '"Import KillerCoda" and "Import JSON" create a lab from a file and assign it to this class in one step. It then appears under "Group labs" when assigning to other classes. Writing labs has its own guide (below).'
         },
         next: {
           live: { title: 'Following the class live', description: 'Progress, connections, the wall of terminals.' },
-          results: { title: 'Results and analytics', description: 'Per learner, per scenario, CSV exports.' },
-          creation: { title: 'Creating scenarios', description: 'The scenario editor, step types, imports.' }
+          results: { title: 'Results and analytics', description: 'Per learner, per lab, CSV exports.' },
+          creation: { title: 'Creating labs', description: 'The lab editor, step types, imports.' }
         }
       }
     }
@@ -207,59 +207,59 @@ const { t } = useTranslations({
   fr: {
     helpClasses: {
       scenarios: {
-        title: 'Assigner des scénarios',
-        intro: 'Un scénario devient le travail de la classe une fois assigné. Depuis la page Scénarios de la classe, vous le choisissez, le cadrez dans le temps, le lancez pour tout le monde et ouvrez ses résultats.',
+        title: 'Assigner des labs',
+        intro: 'Un lab devient le travail de la classe une fois assigné. Depuis la page Labs de la classe, vous le choisissez, le cadrez dans le temps, le lancez pour tout le monde et ouvrez ses résultats.',
         assign: {
-          title: 'Assigner un scénario',
-          p1: 'La page Scénarios liste ce qui est assigné ; le bouton « Assigner un scénario » en ajoute un.',
-          caption: 'Les scénarios assignés à une classe : difficulté, dates, état actif, nombre d\'apprenants qui ont terminé, et le bouton des résultats.',
+          title: 'Assigner un lab',
+          p1: 'La page Labs liste ce qui est assigné ; le bouton « Assigner un lab » en ajoute un.',
+          caption: 'Les labs assignés à une classe : difficulté, dates, état actif, nombre d\'apprenants qui ont terminé, et le bouton des résultats.',
           step1: {
-            title: 'Choisissez le scénario',
-            description: 'La liste a trois sections : la <strong>bibliothèque de l\'organisation</strong> (scénarios créés dans votre organisation), les <strong>scénarios du groupe</strong> (importés directement dans cette classe) et les <strong>scénarios publics</strong> de la plateforme. Un champ de recherche filtre par titre.'
+            title: 'Choisissez le lab',
+            description: 'La liste a trois sections : la <strong>bibliothèque de l\'organisation</strong> (labs créés dans votre organisation), les <strong>labs du groupe</strong> (importés directement dans cette classe) et les <strong>labs publics</strong> de la plateforme. Un champ de recherche filtre par titre.'
           },
           step2: {
             title: 'Cadrez-le dans le temps (facultatif)',
-            description: 'Une date de début et une date limite. Les deux sont facultatives : sans elles, le scénario est disponible dès l\'assignation, tant qu\'elle reste en place.'
+            description: 'Une date de début et une date limite. Les deux sont facultatives : sans elles, le lab est disponible dès l\'assignation, tant qu\'elle reste en place.'
           },
           step3: {
             title: 'Assignez',
-            description: 'Le scénario apparaît dans la liste avec un badge « Actif » et, désormais, dans le catalogue de chaque apprenant de la classe.'
+            description: 'Le lab apparaît dans la liste avec un badge « Actif » et, désormais, dans le catalogue de chaque apprenant de la classe.'
           }
         },
         card: {
-          title: 'Chaque scénario assigné',
+          title: 'Chaque lab assigné',
           p1: 'Une carte montre le titre, la difficulté, les dates, l\'état, et où en est la classe : « x/y terminés » avec la note moyenne, ou « Aucune tentative ». Ses boutons :',
           results: '<strong>Voir les résultats</strong> — une ligne par apprenant : statut, note, progression, indices utilisés, dates de début et de fin, et le détail de chaque étape (voir Résultats et analytiques).',
           bulkStart: '<strong>Démarrer pour tous</strong> — ouvre une session pour chaque apprenant en une fois (ci-dessous).',
-          reset: '<strong>Réinitialiser les sessions</strong> — abandonne toutes les sessions actives sur ce scénario. Les apprenants repartent de la première étape. Leurs tentatives précédentes restent dans les résultats.',
-          export: '<strong>Exporter JSON / Exporter KillerCoda</strong> — le scénario lui-même, pour le réutiliser ailleurs.',
-          remove: '<strong>Retirer</strong> — désassigne le scénario. Il quitte le catalogue des apprenants et toute session encore ouverte dessus est abandonnée ; les résultats restent lisibles.'
+          reset: '<strong>Réinitialiser les sessions</strong> — abandonne toutes les sessions actives sur ce lab. Les apprenants repartent de la première étape. Leurs tentatives précédentes restent dans les résultats.',
+          export: '<strong>Exporter JSON / Exporter KillerCoda</strong> — le lab lui-même, pour le réutiliser ailleurs.',
+          remove: '<strong>Retirer</strong> — désassigne le lab. Il quitte le catalogue des apprenants et toute session encore ouverte dessus est abandonnée ; les résultats restent lisibles.'
         },
         bulk: {
-          title: 'Lancer un scénario pour toute la classe',
+          title: 'Lancer un lab pour toute la classe',
           p1: '« Démarrer pour tous » épargne à chaque apprenant l\'étape de lancement : tous les environnements sont construits d\'un coup et l\'apprenant trouve une session prête en ouvrant Labinux. Sur une plateforme à plusieurs serveurs de terminaux, vous choisissez lequel héberge la classe.',
           learnersOnly: 'Les sessions sont lancées pour les apprenants seulement — ni pour le propriétaire, ni pour les gestionnaires.',
-          replaces: 'Un apprenant qui a encore une session sur ce scénario en reçoit une neuve : l\'ancienne est fermée d\'abord.',
+          replaces: 'Un apprenant qui a encore une session sur ce lab en reçoit une neuve : l\'ancienne est fermée d\'abord.',
           duration: 'Chaque session dure quatre heures par défaut.',
           result: 'Le résultat indique combien de sessions ont été lancées, et nomme les apprenants pour qui cela a échoué (pas de clé de terminal, quota, erreur d\'environnement).',
-          quota: 'Chaque session lancée compte dans les ressources de l\'organisation comme n\'importe quel terminal : une classe de vingt a besoin de place pour vingt machines de la taille que déclare le scénario. Un apprenant qui n\'a pas pu être lancé est signalé, jamais ignoré en silence.'
+          quota: 'Chaque session lancée compte dans les ressources de l\'organisation comme n\'importe quel terminal : une classe de vingt a besoin de place pour vingt machines de la taille que déclare le lab. Un apprenant qui n\'a pas pu être lancé est signalé, jamais ignoré en silence.'
         },
         learner: {
           title: 'Ce que voit l\'apprenant',
-          p1: 'De son côté, l\'apprenant ouvre Scénarios dans le menu. Les scénarios assignés figurent dans son catalogue parmi les scénarios publics :',
-          caption: 'Le catalogue de scénarios d\'un apprenant : des scénarios à lancer, et un déjà commencé avec un bouton « Reprendre ».',
-          window: 'Un scénario assigné est visible de sa date de début à sa date limite. Hors de cette fenêtre, il quitte le catalogue.',
-          context: 'L\'apprenant doit travailler dans l\'organisation de la classe : un scénario assigné dans « Université Labinux » n\'est pas listé tant qu\'il est dans son espace personnel.',
-          resume: '« Lancer » construit l\'environnement ; « Reprendre » rouvre une session déjà commencée. Un scénario lancé pour la classe par le formateur est déjà en état « Reprendre ».'
+          p1: 'De son côté, l\'apprenant ouvre Labs dans le menu. Les labs assignés figurent dans son catalogue parmi les labs publics :',
+          caption: 'Le catalogue de labs d\'un apprenant : des labs à lancer, et un déjà commencé avec un bouton « Reprendre ».',
+          window: 'Un lab assigné est visible de sa date de début à sa date limite. Hors de cette fenêtre, il quitte le catalogue.',
+          context: 'L\'apprenant doit travailler dans l\'organisation de la classe : un lab assigné dans « Université Labinux » n\'est pas listé tant qu\'il est dans son espace personnel.',
+          resume: '« Lancer » construit l\'environnement ; « Reprendre » rouvre une session déjà commencée. Un lab lancé pour la classe par le formateur est déjà en état « Reprendre ».'
         },
         import: {
-          title: 'Importer un scénario dans la classe',
-          p1: '« Importer KillerCoda » et « Importer JSON » créent un scénario à partir d\'un fichier et l\'assignent à cette classe en une étape. Il apparaît ensuite sous « Scénarios du groupe » quand vous assignez à d\'autres classes. L\'écriture des scénarios a son propre guide (ci-dessous).'
+          title: 'Importer un lab dans la classe',
+          p1: '« Importer KillerCoda » et « Importer JSON » créent un lab à partir d\'un fichier et l\'assignent à cette classe en une étape. Il apparaît ensuite sous « Labs du groupe » quand vous assignez à d\'autres classes. L\'écriture des labs a son propre guide (ci-dessous).'
         },
         next: {
           live: { title: 'Suivre la classe en direct', description: 'Progression, connexions, le mur des terminaux.' },
-          results: { title: 'Résultats et analytiques', description: 'Par apprenant, par scénario, exports CSV.' },
-          creation: { title: 'Créer des scénarios', description: 'L\'éditeur de scénarios, les types d\'étapes, les imports.' }
+          results: { title: 'Résultats et analytiques', description: 'Par apprenant, par lab, exports CSV.' },
+          creation: { title: 'Créer des labs', description: 'L\'éditeur de labs, les types d\'étapes, les imports.' }
         }
       }
     }
