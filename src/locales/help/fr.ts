@@ -72,10 +72,6 @@ export const helpFr = {
       }
     },
 
-    navigation: {
-      backToHelp: "Retour au Centre d'Aide",
-      nextSteps: "Prochaines Étapes"
-    },
 
     terminals: {
       gettingStarted: {
@@ -1260,63 +1256,90 @@ export const helpFr = {
     scenarios: {
       gettingStarted: {
         title: "Premiers pas avec les labs",
-        intro: "Un lab est un exercice guidé : une vraie machine Linux d'un côté, les consignes de l'autre, et un bouton Vérifier qui contrôle votre travail étape après étape. Cette page suit un lab du catalogue jusqu'à votre historique.",
+        intro: "Un lab est un exercice guidé : une vraie machine Linux d'un côté, les consignes de l'autre, et un bouton [[Vérifier]] qui contrôle votre travail étape après étape. Cette page suit un lab du catalogue jusqu'à votre historique.",
+        open: "Ouvrir le catalogue",
         catalogue: {
           title: "Le catalogue Labs",
           description: "Ouvrez Labs › Labs. Chaque carte est un lab que vous pouvez lancer : ceux que votre classe ou votre organisation vous a attribués, et les labs publics. Le champ de recherche filtre par titre.",
           shot: "Le catalogue : trois cartes de lab avec leurs badges de difficulté, de durée, d'image et de taille, et un bouton Lancer sur chacune.",
           card: "Une carte affiche la difficulté (Débutant, Intermédiaire, Avancé), la durée estimée, l'image sur laquelle il tourne et la taille de machine qu'il demande. Survolez un badge pour les détails.",
-          language: "Un lab proposé en plusieurs langues affiche un sélecteur Langue au-dessus de son bouton. Choisissez avant de lancer : la machine est construite dans cette langue et ne peut pas être reconstruite ensuite.",
-          unavailable: "Une carte grisée avec l'encart Lab indisponible ne peut pas être lancée pour l'instant, et dit pourquoi : la taille demandée n'est pas dans votre offre, vos sessions en cours consomment toute votre capacité, le serveur est hors ligne, ou aucune image compatible n'existe. La seconde ligne de l'encart dit ce qui débloquerait la situation."
+          language: "Un lab proposé en plusieurs langues affiche un sélecteur [[Langue]] au-dessus de son bouton. Choisissez avant de lancer : la machine est construite dans cette langue et ne peut pas être reconstruite ensuite.",
+          unavailable: "Une carte grisée avec l'encart Lab indisponible ne peut pas être lancée pour l'instant, et dit pourquoi. La seconde ligne de l'encart dit ce qui débloquerait la situation."
         },
         launch: {
           title: "Lancer",
-          description: "Cliquez sur Lancer. Un écran de préparation suit les trois phases : création de votre terminal, installation des paquets et configuration de l'environnement, préparation de la première étape. Cela prend en général moins d'une minute ; Annuler reste disponible si vous changez d'avis.",
-          budget: "Une session de lab est une session terminal : elle compte sur le même budget CPU et RAM que les sessions que vous créez à la main, et apparaît dans Mes sessions comme les autres.",
-          existing: "Si vous avez déjà une exécution de ce lab en cours, la carte indique Lab en cours et son bouton devient Reprendre. Une exécution terminée transforme le bouton en Relancer, à côté de Revoir."
+          description: "Cliquez sur [[Lancer]]. Un écran de préparation suit les trois phases : création de votre terminal, installation et configuration de l'environnement, préparation de la première étape. Cela prend en général moins d'une minute ; [[Annuler]] reste disponible si vous changez d'avis.",
+          budget: "Une session de lab est une session terminal : elle compte sur le même budget CPU et RAM que les sessions que vous créez à la main, et apparaît dans Mes sessions.",
+          existing: "Si une exécution de ce lab est déjà en cours, la carte indique Lab en cours et son bouton devient [[Reprendre]]. Une exécution terminée transforme le bouton en [[Relancer]], à côté de [[Revoir]]."
         },
         player: {
           title: "Le lecteur",
-          description: "Une fois prêt, vous arrivez sur la vue de session en mode lab : le terminal à gauche, le panneau d'étape à droite, et une séparation redimensionnable entre les deux.",
+          description: "Une fois prêt, vous arrivez sur le lecteur : le terminal à gauche, le panneau d'étape à droite, et une séparation redimensionnable entre les deux.",
           shot: "Le lecteur : le terminal à gauche avec ses boutons Arrêter et Détruire, le panneau d'étape à droite avec Vérifier et Réinitialiser l'étape, les points de progression en bas, et le bouton Briefing du lab dans la barre du haut.",
-          briefing: "La carte Briefing du lab en haut est l'introduction du lab. Fermez-la avec le bouton en dessous ; le bouton Briefing du lab de la barre supérieure la ramène.",
-          terminal: "Le terminal se comporte exactement comme une session seule : bandeau d'enregistrement, état de connexion, temps restant, Arrêter (sessions persistantes seulement) et Détruire. En dessous, Historique des commandes, et Flags trouvés quand le lab utilise des flags.",
-          panel: "Le panneau d'étape affiche le titre et les consignes de l'étape en cours. Certaines commandes des consignes sont cliquables : un clic colle la commande dans le terminal. En bas, Étape n / total et un point par étape montrent où vous en êtes ; les étapes précédentes peuvent être rouvertes pour relecture, puis Retour à l'étape en cours.",
-          abandon: "Abandonner la tentative, en haut à droite, met fin à l'exécution pour de bon après confirmation. La session reste dans votre historique comme Abandonnée ; vous pouvez relancer une nouvelle exécution depuis le catalogue."
+          briefing: "[[Briefing du lab]], dans la barre du haut, rouvre l'introduction du lab.",
+          terminal: "Le terminal se comporte comme une session seule : état de connexion, temps restant, [[Arrêter]] (sessions persistantes seulement) et [[Détruire]]. En dessous, l'historique des commandes, et les flags trouvés quand le lab en utilise.",
+          panel: "Le panneau d'étape affiche les consignes de l'étape en cours. Un clic sur une commande des consignes la colle dans le terminal. En bas, un point par étape montre où vous en êtes.",
+          abandon: "[[Abandonner la tentative]], en haut à droite, met fin à l'exécution pour de bon, après confirmation. La session reste dans votre historique comme Abandonnée."
         },
         stepTypes: {
           title: "Les quatre types d'étape",
-          terminal: "Terminal — faites quelque chose dans la machine, puis cliquez sur Vérifier. Un script contrôle le résultat ; si ce n'est pas encore bon, le panneau le dit et vous réessayez.",
-          info: "Lecture — du texte seulement, pas d'exercice. Cliquez sur J'ai lu, suivant pour avancer.",
-          flag: "Flag — l'étape demande une réponse : un jeton caché quelque part dans la machine, ou un mot que vous devez trouver. Tapez-le dans le champ et Soumettre. Les flags validés apparaissent dans le panneau Flags trouvés sous le terminal.",
-          quiz: "Quiz — une ou plusieurs questions : choix multiple, réponses multiples, vrai/faux ou texte libre. Répondez à toutes, puis Valider mes réponses. Selon le lab, vous voyez soit seulement votre score, soit les bonnes réponses avec une explication. Dans le second cas, Refaire le quiz vous permet de recommencer ; dans le premier, vos réponses sont définitives. Ensuite, Étape suivante ou Terminer le lab.",
-          quizShot: "Une étape de quiz : la question en cours, avec une réponse choisie. Les numéros en haut permettent de passer d'une question à l'autre."
+          terminal: {
+            name: "Terminal",
+            text: "Faites quelque chose dans la machine, puis cliquez sur [[Vérifier]]. Un script contrôle le résultat ; si ce n’est pas encore bon, le panneau le dit et vous réessayez."
+          },
+          info: {
+            name: "Lecture",
+            text: "Du texte seulement, pas d'exercice. Cliquez sur [[J'ai lu, suivant]] pour avancer."
+          },
+          flag: {
+            name: "Flag",
+            text: "L’étape demande une réponse : un jeton caché dans la machine, ou un mot à trouver. Tapez-le, puis [[Soumettre]]."
+          },
+          quiz: {
+            name: "Quiz",
+            text: "Une ou plusieurs questions. Répondez à toutes, puis [[Valider mes réponses]]. Selon le lab, vous voyez soit seulement votre score, soit les bonnes réponses avec une explication. Dans le second cas, [[Refaire le quiz]] vous permet de recommencer ; dans le premier, vos réponses sont définitives."
+          }
         },
-        help: {
+        stuck: {
           title: "Quand vous êtes bloqué",
-          hints: "Les indices, quand l'étape en a, se révèlent un niveau à la fois avec Révéler l'indice 1, Révéler l'indice 2… Le compteur indique Indices : utilisés/total. Votre formateur voit combien d'indices vous avez utilisés.",
-          reset: "Réinitialiser étape reconstruit la machine pour l'étape en cours seulement, en gardant ce que les étapes précédentes ont fait. Utilisez-le quand vous avez rendu l'étape impossible à finir (un fichier supprimé, un service cassé). Une confirmation est demandée.",
-          preparing: "Entre deux étapes, le panneau peut afficher Préparation de l'étape suivante… pendant qu'il installe ce dont l'étape a besoin. Si cela échoue, le panneau le dit clairement : ce n'est pas une énigme. Cliquez sur Relancer la préparation ; si l'échec persiste, prévenez votre formateur.",
-          crashTraps: "Certains labs de type défi arment des pièges : un plantage du conteneur met fin à l'exécution et remet votre progression à zéro. Une vraie pause peut être reprise : Stop avec une offre qui conserve votre travail, ou un arrêt automatique pour inactivité. Avec une offre sans persistance, arrêter met fin à l'exécution. Le briefing du lab le précise."
+          hints: {
+            name: "Les indices",
+            text: "Ils se révèlent un niveau à la fois avec [[Afficher l'indice]]. Votre formateur voit combien d'indices vous avez utilisés."
+          },
+          reset: {
+            name: "Réinitialiser l'étape",
+            text: "[[Réinitialiser l'étape]] reconstruit la machine pour l'étape en cours seulement, en gardant ce que les étapes précédentes ont fait. Utile quand vous avez supprimé un fichier ou cassé un service."
+          },
+          preparing: {
+            name: "Une préparation qui échoue",
+            text: "Ce n'est pas une énigme : cliquez sur [[Relancer la préparation]]. Si l'échec persiste, prévenez votre formateur."
+          }
         },
         endings: {
           title: "Comment une exécution se termine",
-          completed: "Terminée — après la dernière étape, le panneau affiche Lab terminé avec vos résultats : étapes accomplies et temps passé. Le terminal reste ouvert jusqu'à son expiration ou jusqu'à ce que vous le détruisiez.",
-          abandoned: "Abandonnée — vous avez abandonné la tentative, dans le lecteur ou dans votre historique.",
-          expired: "Expirée — le terminal a atteint sa durée limite avant la dernière étape. Relancez le lab pour recommencer."
+          completed: {
+            name: "Terminée",
+            text: "Après la dernière étape, le panneau affiche vos résultats : étapes accomplies et temps passé."
+          },
+          abandoned: {
+            name: "Abandonnée",
+            text: "Vous avez cliqué sur [[Abandonner la tentative]], dans le lecteur ou dans votre historique."
+          },
+          expired: {
+            name: "Expirée",
+            text: "Le terminal a atteint sa durée limite avant la dernière étape. Relancez le lab pour recommencer."
+          }
         },
         history: {
           title: "Votre historique de labs",
-          description: "Labs › Historique des labs liste toutes vos exécutions, regroupées par lab, avec les onglets Tous, Actifs, Terminés et Abandonnés. Une carte affiche la progression (étapes validées / total), la date de début et, quand le lab note, votre note.",
-          shot: "Historique des labs : deux exécutions du même lab, une Active avec Reprendre et Abandonner, une Abandonnée avec Revoir.",
-          resume: "Reprendre rouvre le lecteur d'une exécution active.",
-          review: "Revoir ouvre une exécution terminée en lecture seule : le terminal n'est plus là, mais les étapes et votre historique de commandes y sont toujours.",
-          abandon: "Abandonner met fin à une exécution active sans l'ouvrir. C'est irréversible."
+          description: "Labs › Historique des labs liste toutes vos exécutions, regroupées par lab. Une carte affiche la progression, la date de début et, quand le lab note, votre note.",
+          resume: "[[Reprendre]] rouvre le lecteur d'une exécution active.",
+          review: "[[Revoir]] ouvre une exécution terminée en lecture seule : le terminal n'est plus là, mais les étapes et votre historique de commandes y sont toujours."
         },
         nextSteps: {
-          terminals: "Comment fonctionne le terminal sous un lab.",
-          managing: "Où une session de lab apparaît parmi vos autres sessions.",
-          creation: "Pour les formateurs : concevoir vos propres labs."
+          terminals: "comment fonctionne le terminal sous un lab",
+          managing: "où une session de lab apparaît parmi vos autres sessions",
+          creation: "pour les formateurs, concevoir vos propres labs"
         }
       },
 

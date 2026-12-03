@@ -118,8 +118,6 @@ import { Presentation } from 'lucide-vue-next'
 import HelpArticle from './HelpArticle.vue'
 import { useHelpAudience } from '../../../composables/useHelpAudience'
 
-// `help.navigation.*` lives in the shared help locale files; the article itself
-// is translated inline below.
 const { isPublic } = useHelpAudience()
 
 const { t } = useTranslations({

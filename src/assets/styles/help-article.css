@@ -361,6 +361,34 @@
   line-height: 1.65;
 }
 
+/* A row's icon chip takes the colour of what it stands for (the board's
+   step kinds: a terminal step in orange, a quiz in blue, a hint in amber). */
+.ocf-help-article .step-number.ocf-help-chip-step {
+  background: var(--scenario-node-terminal-bg);
+  color: var(--scenario-node-terminal);
+}
+
+.ocf-help-article .step-number.ocf-help-chip-neutral {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.ocf-help-article .step-number.ocf-help-chip-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.ocf-help-article .step-content h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.ocf-help-article .step-content .badge {
+  align-self: flex-start;
+}
+
 /* A section that warns (irreversible action) or informs: one callout. */
 .ocf-help-article .help-section.warning,
 .ocf-help-article .ocf-help-callout {

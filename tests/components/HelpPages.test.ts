@@ -15,6 +15,7 @@ import i18n from '../../src/i18n'
 import { helpFr } from '../../src/locales/help/fr'
 import { registerAllHelp } from '../../src/help'
 import AccountBilling from '../../src/components/Pages/Help/AccountBilling.vue'
+import ScenarioGettingStarted from '../../src/components/Pages/Help/ScenarioGettingStarted.vue'
 
 async function mountBilling(root: '/help' | '/help-public') {
   i18n.global.locale.value = 'fr'
@@ -45,5 +46,33 @@ describe('a help page', () => {
 
     expect(appLinks(page)).toEqual([])
     expect(page.text()).toContain('Factures')
+  })
+})
+
+describe('getting started with labs', () => {
+  async function mountGettingStarted() {
+    i18n.global.locale.value = 'fr'
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)*', component: { template: '<div />' } }] })
+    await router.push('/help/labs/getting-started')
+    const wrapper = mount(ScenarioGettingStarted, { global: { plugins: [router, i18n] } })
+    await flushPromises()
+    return wrapper
+  }
+
+  it('shows each button name as a label, not as plain words', async () => {
+    const page = await mountGettingStarted()
+
+    const labels = page.findAll('.ocf-ui-label').map(label => label.text())
+    expect(labels).toEqual(expect.arrayContaining(['Vérifier', 'Lancer', 'Annuler', "J'ai lu, suivant", 'Relancer la préparation']))
+    expect(page.text()).not.toContain('[[')
+  })
+
+  it('warns once, about abandoning a lab, and gives each ending its status badge', async () => {
+    const page = await mountGettingStarted()
+
+    expect(page.findAll('[role="note"]').map(note => note.text())).toEqual([
+      expect.stringContaining('Abandonner le lab, en haut à droite, met fin à l\'exécution pour de bon')
+    ])
+    expect(page.findAll('.step-card .badge').map(badge => badge.text())).toEqual(['Terminée', 'Abandonnée', 'Expirée'])
   })
 })
