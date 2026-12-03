@@ -37,6 +37,13 @@ describe('DefiResult', () => {
     expect(w.get('.ocf-defi-result-stats').text()).toContain('2 indices utilisés (+45\u00a0s)')
   })
 
+  it('tells a trainer what the offer costs, next to the link', () => {
+    expect(mountResult({ duration_seconds: 60, plausible: true }).get('[data-testid="defi-result-price"]').text())
+      .toBe('L\'offre Formateur coûte 19,90\u00a0€ TTC par mois.')
+    expect(mountResult({ duration_seconds: 60, plausible: true }, 'en').get('[data-testid="defi-result-price"]').text())
+      .toBe('The Trainer plan costs €19.90 a month, VAT included.')
+  })
+
   it('counts hints in the plural, and none as none', () => {
     expect(line(mountResult({ duration_seconds: 60, plausible: true, hints_used: 2 }))).toContain('· 2 indices —')
     expect(line(mountResult({ duration_seconds: 60, plausible: true, hints_used: 0 }))).toContain('· sans indice —')

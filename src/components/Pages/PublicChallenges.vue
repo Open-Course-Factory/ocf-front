@@ -86,6 +86,10 @@
         <span class="ocf-defis-trainers-kicker">{{ t('defis.trainersKicker') }}</span>
         <span class="ocf-defis-trainers-title">{{ t('defis.trainersTitle') }}</span>
         <span class="ocf-defis-trainers-text">{{ t('defis.trainersText') }}</span>
+        <span class="ocf-defis-trainers-text" data-testid="defis-trainers-price">{{ t('defis.trainersPrice', {
+          monthly: formatCurrency(TRAINER_OFFER.monthly, 'EUR', locale),
+          seat: formatCurrency(TRAINER_OFFER.seatPerLearnerDay, 'EUR', locale)
+        }) }}</span>
         <a class="ocf-defis-trainers-cta" :href="TRAINER_CTA_URL" target="_blank" rel="noopener">{{ t('defis.trainersCta') }}</a>
       </section>
     </div>
@@ -107,10 +111,11 @@ import { CalendarDays, Play, Terminal } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import {
-  publicChallengeService, challengeText, posterPalette, TRAINER_CTA_URL,
+  publicChallengeService, challengeText, posterPalette, TRAINER_CTA_URL, TRAINER_OFFER,
   type PublicChallenge, type ChallengeAvailability
 } from '../../services/domain/challenges/publicChallengeService'
 import { COMPANY } from '../../config/company'
+import { formatCurrency } from '../../utils/formatters'
 import { SUPPORT_EMAIL } from '../../config/contact'
 import PublicChallengeShell from '../Challenges/PublicChallengeShell.vue'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
@@ -145,6 +150,7 @@ const { t, locale } = useTranslations({
       trainersKicker: 'Do you teach Linux?',
       trainersTitle: 'This is what your learners will experience.',
       trainersText: 'Create this kind of lab for your class, follow each learner live, and reuse your existing exercises.',
+      trainersPrice: 'The Trainer plan costs {monthly} a month, VAT included. Your learners buy nothing: you give them seats, from {seat} per learner per day.',
       trainersCta: 'Discover Labinux for trainers',
       footerTrainers: 'Labinux for trainers',
       legal: 'Legal notice',
@@ -177,6 +183,7 @@ const { t, locale } = useTranslations({
       trainersKicker: 'Vous formez à Linux ?',
       trainersTitle: 'Voilà ce que vivront vos apprenants.',
       trainersText: 'Créez ce type de lab pour votre classe, suivez chaque apprenant en direct, et reprenez vos TP existants.',
+      trainersPrice: 'L\'offre Formateur coûte {monthly} TTC par mois. Vos apprenants n\'achètent rien\u00a0: vous leur attribuez des sièges, à partir de {seat} par apprenant et par jour.',
       trainersCta: 'Découvrir Labinux pour les formateurs',
       footerTrainers: 'Labinux pour les formateurs',
       legal: 'Mentions légales',
