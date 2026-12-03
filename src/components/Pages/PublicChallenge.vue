@@ -323,7 +323,7 @@ async function startRun() {
   await endRun()
   startStatus.value = ''
   try {
-    const started = await publicChallengeService.start(number, deviceClass())
+    const started = await publicChallengeService.start(number, deviceClass(), locale.value)
     run.value = { number, run: started.session_id, token: started.token, expiresAt: started.expires_at }
     readyAt.value = null
     solvedAt.value = null
