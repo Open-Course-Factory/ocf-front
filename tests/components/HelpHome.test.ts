@@ -62,3 +62,28 @@ describe('the help search', () => {
     expect((help.get('input[type="search"]').element as HTMLInputElement).value).toBe('')
   })
 })
+
+describe('where to start', () => {
+  it('offers three reading paths, one per role, each a numbered list of pages', async () => {
+    const help = await mountHelp({ locale: 'en' })
+
+    const paths = help.findAll('[data-testid="help-path"]').map(path => ({
+      who: path.get('h3').text(),
+      pages: path.findAll('a').map(a => a.attributes('href'))
+    }))
+
+    expect(paths).toEqual([
+      { who: 'You take labs', pages: ['/help/labs/getting-started', '/help/terminals/getting-started', '/help/terminals/troubleshooting'] },
+      { who: 'You teach a class', pages: ['/help/classes/overview', '/help/classes/members', '/help/classes/labs', '/help/classes/live'] },
+      { who: 'You run an organisation', pages: ['/help/organizations/overview', '/help/organizations/bulk-import', '/help/licenses/bulk-purchase', '/help/account/subscription'] }
+    ])
+  })
+
+  it('makes way for the results while searching', async () => {
+    const help = await mountHelp()
+
+    await search(help, 'classe')
+
+    expect(help.find('[data-testid="help-path"]').exists()).toBe(false)
+  })
+})

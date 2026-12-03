@@ -36,7 +36,27 @@
       <p v-if="searching && pageCount > 0" role="status" class="ocf-help-result-line">{{ resultLine }}</p>
     </section>
 
-    <section aria-labelledby="ocf-help-all-title" class="ocf-help-all">
+    <section v-if="!searching" aria-labelledby="ocf-help-start-title" class="ocf-help-block">
+      <h2 id="ocf-help-start-title" class="ocf-help-home-h2">{{ t('helpHome.startTitle') }}</h2>
+      <div class="ocf-help-paths">
+        <div v-for="path in paths" :key="path.id" class="ocf-help-path" data-testid="help-path">
+          <div class="ocf-help-path-head">
+            <span class="ocf-help-path-icon" aria-hidden="true"><component :is="path.icon" :size="20" /></span>
+            <h3>{{ path.who }}</h3>
+          </div>
+          <ol class="ocf-help-rows">
+            <li v-for="(page, index) in path.pages" :key="page.to">
+              <router-link :to="page.to" class="ocf-help-row ocf-help-path-row">
+                <span class="ocf-help-path-number" aria-hidden="true">{{ index + 1 }}</span>
+                <span class="ocf-help-row-title">{{ page.title }}</span>
+              </router-link>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="ocf-help-all-title" class="ocf-help-block">
       <h2 v-if="!searching" id="ocf-help-all-title" class="ocf-help-home-h2">{{ t('helpHome.allTitle') }}</h2>
       <div class="ocf-help-sections">
         <div v-for="section in shownSections" :key="section.id" class="ocf-help-section">
@@ -68,7 +88,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { ChevronRight, Search } from 'lucide-vue-next'
+import { Building2, ChevronRight, FlaskConical, GraduationCap, Search } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useLocale } from '../../composables/useLocale'
 import { useHelpRegistryStore } from '../../stores/helpRegistry'
@@ -81,6 +101,10 @@ const { t } = useTranslations({
       sub: 'How to use Labinux: terminals, labs, classes, organisations and your account.',
       searchLabel: 'Search the help',
       searchHint: 'For example: reset a step, add learners',
+      startTitle: 'Where to start',
+      learner: 'You take labs',
+      trainer: 'You teach a class',
+      manager: 'You run an organisation',
       allTitle: 'Every page',
       found: '1 page found | {count} pages found',
       emptyTitle: 'No page mentions "{query}"',
@@ -94,6 +118,10 @@ const { t } = useTranslations({
       sub: 'Comment utiliser Labinux : les terminaux, les labs, les classes, les organisations et votre compte.',
       searchLabel: "Chercher dans l'aide",
       searchHint: 'Par exemple : réinitialiser une étape, ajouter des apprenants',
+      startTitle: 'Par où commencer',
+      learner: 'Vous suivez des labs',
+      trainer: 'Vous formez une classe',
+      manager: 'Vous gérez une organisation',
       allTitle: 'Toutes les pages',
       found: '1 page trouvée | {count} pages trouvées',
       emptyTitle: 'Aucune page ne parle de "{query}"',
@@ -121,6 +149,26 @@ const sections = computed(() => helpStore.filteredSections.map(section => ({
     description: loc(item.description)
   }))
 })))
+
+// One reading order per role. A page switched off on this platform drops out
+// of its path, as it drops out of the list below.
+const READING_PATHS = [
+  { id: 'learner', icon: FlaskConical, routes: ['labs/getting-started', 'terminals/getting-started', 'terminals/troubleshooting'] },
+  { id: 'trainer', icon: GraduationCap, routes: ['classes/overview', 'classes/members', 'classes/labs', 'classes/live'] },
+  { id: 'manager', icon: Building2, routes: ['organizations/overview', 'organizations/bulk-import', 'licenses/bulk-purchase', 'account/subscription'] }
+]
+
+const paths = computed(() => {
+  const pageAt = new Map(sections.value.flatMap(section => section.items).map(page => [page.to, page]))
+  return READING_PATHS
+    .map(path => ({
+      id: path.id,
+      icon: path.icon,
+      who: t(`helpHome.${path.id}`),
+      pages: path.routes.flatMap(route => pageAt.get(`${helpRoot.value}/${route}`) ?? [])
+    }))
+    .filter(path => path.pages.length > 0)
+})
 
 // Accent-insensitive, as the board's search: "depannage" finds "Dépannage".
 const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -219,7 +267,7 @@ const resultLine = computed(() => t('helpHome.found', { count: pageCount.value }
   color: var(--color-text-muted);
 }
 
-.ocf-help-all {
+.ocf-help-block {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -230,6 +278,65 @@ const resultLine = computed(() => t('helpHome.found', { count: pageCount.value }
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
+}
+
+.ocf-help-paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.ocf-help-path {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 20px 12px;
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-xl);
+}
+
+.ocf-help-path-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ocf-help-path-head h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.ocf-help-path-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-lg);
+  background: var(--color-primary-bg);
+  color: var(--color-link);
+}
+
+.ocf-help-path-row {
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 8px;
+}
+
+.ocf-help-path-number {
+  flex: 0 0 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
 }
 
 .ocf-help-sections {
