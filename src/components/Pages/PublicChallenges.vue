@@ -3,7 +3,7 @@
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
  *
- * The public challenges (/defis), as the home board draws them: the promise,
+ * The public challenges (/challenges), as the home board draws them: the promise,
  * the newest challenge at full size, the earlier ones as posters, how it
  * works, the trainers' band and the footer, with the e-mail strip that
  * brings the next challenge ("Me prévenir").
@@ -12,11 +12,11 @@
 
 <template>
   <PublicChallengeShell nav="full">
-    <div class="ocf-defis">
-      <section class="ocf-defis-hero">
-        <div class="ocf-defis-promise">
-          <h1 class="ocf-defis-promise-title">{{ t('defis.promise') }} <span class="ocf-defis-accent">{{ t('defis.promiseAccent') }}</span></h1>
-          <p class="ocf-defis-promise-sub">{{ t('defis.promiseSub') }}</p>
+    <div class="ocf-challenges">
+      <section class="ocf-challenges-hero">
+        <div class="ocf-challenges-promise">
+          <h1 class="ocf-challenges-promise-title">{{ t('challengesPage.promise') }} <span class="ocf-challenges-accent">{{ t('challengesPage.promiseAccent') }}</span></h1>
+          <p class="ocf-challenges-promise-sub">{{ t('challengesPage.promiseSub') }}</p>
         </div>
 
         <!-- The newest challenge: the whole block is its link. -->
@@ -25,82 +25,82 @@
           :challenge="newest"
           :availability="availability"
           tag="router-link"
-          :to="`/defi/${newest.number}?start=1`"
-          data-testid="defis-card"
+          :to="`/challenges/${newest.number}?start=1`"
+          data-testid="challenges-card"
         >
           <template #actions>
-            <span class="ocf-defis-go"><Play :size="16" aria-hidden="true" />{{ t('defis.play') }}</span>
-            <span class="ocf-defis-chips">{{ t('defis.chips') }}</span>
+            <span class="ocf-challenges-go"><Play :size="16" aria-hidden="true" />{{ t('challengesPage.play') }}</span>
+            <span class="ocf-challenges-chips">{{ t('challengesPage.chips') }}</span>
           </template>
         </ChallengeBillboard>
 
         <!-- The next challenge, and the e-mail that brings it. -->
-        <ChallengeSubscribeForm v-if="loaded" variant="strip" :submit-label="t('defis.notify')" data-testid="defis-notify">
+        <ChallengeSubscribeForm v-if="loaded" variant="strip" :submit-label="t('challengesPage.notify')" data-testid="challenges-notify">
           <template #head>
-            <span class="ocf-defis-next">
-              <span class="ocf-defis-next-tile"><CalendarDays :size="16" aria-hidden="true" /></span>
-              <span v-if="nextPublishAt">{{ t('defis.nextTitle') }} <span class="ocf-defis-next-when">{{ nextDate }}</span></span>
-              <span v-else>{{ t('defis.nextUnknown') }}</span>
+            <span class="ocf-challenges-next">
+              <span class="ocf-challenges-next-tile"><CalendarDays :size="16" aria-hidden="true" /></span>
+              <span v-if="nextPublishAt">{{ t('challengesPage.nextTitle') }} <span class="ocf-challenges-next-when">{{ nextDate }}</span></span>
+              <span v-else>{{ t('challengesPage.nextUnknown') }}</span>
             </span>
           </template>
         </ChallengeSubscribeForm>
 
-        <p v-if="failed" class="ocf-defis-empty">{{ t('defis.failed') }}</p>
-        <p v-else-if="loaded && challenges.length === 0" class="ocf-defis-empty">{{ t('defis.none') }}</p>
+        <p v-if="failed" class="ocf-challenges-empty">{{ t('challengesPage.failed') }}</p>
+        <p v-else-if="loaded && challenges.length === 0" class="ocf-challenges-empty">{{ t('challengesPage.none') }}</p>
       </section>
 
       <!-- The earlier challenges, as posters. -->
-      <section v-if="older.length" class="ocf-defis-row">
-        <div class="ocf-defis-row-head">
-          <h2 class="ocf-defis-h2">{{ t('defis.older') }}</h2>
-          <span class="ocf-defis-row-sub">{{ t('defis.olderSub') }}</span>
+      <section v-if="older.length" class="ocf-challenges-row">
+        <div class="ocf-challenges-row-head">
+          <h2 class="ocf-challenges-h2">{{ t('challengesPage.older') }}</h2>
+          <span class="ocf-challenges-row-sub">{{ t('challengesPage.olderSub') }}</span>
         </div>
-        <div class="ocf-defis-posters">
-          <router-link v-for="c in older" :key="c.number" :to="`/defi/${c.number}?start=1`" class="ocf-defis-poster" data-testid="defis-card">
-            <span class="ocf-defis-poster-art" :style="posterStyle(c.number)">
-              <Terminal :size="16" class="ocf-defis-poster-motif" aria-hidden="true" />
-              <span class="ocf-defis-poster-tag">#{{ c.number }}</span>
-              <span class="ocf-defis-poster-title">{{ challengeText(c, 'title', locale) }}</span>
+        <div class="ocf-challenges-posters">
+          <router-link v-for="c in older" :key="c.number" :to="`/challenges/${c.number}?start=1`" class="ocf-challenges-poster" data-testid="challenges-card">
+            <span class="ocf-challenges-poster-art" :style="posterStyle(c.number)">
+              <Terminal :size="16" class="ocf-challenges-poster-motif" aria-hidden="true" />
+              <span class="ocf-challenges-poster-tag">#{{ c.number }}</span>
+              <span class="ocf-challenges-poster-title">{{ challengeText(c, 'title', locale) }}</span>
             </span>
-            <span class="ocf-defis-poster-foot">
-              <span class="ocf-defis-poster-meta">{{ t('defis.minutes', { minutes: c.estimated_minutes }) }}</span>
-              <span class="ocf-defis-poster-cta">{{ t('defis.posterCta') }} ›</span>
+            <span class="ocf-challenges-poster-foot">
+              <span class="ocf-challenges-poster-meta">{{ t('challengesPage.minutes', { minutes: c.estimated_minutes }) }}</span>
+              <span class="ocf-challenges-poster-cta">{{ t('challengesPage.posterCta') }} ›</span>
             </span>
           </router-link>
         </div>
       </section>
 
-      <section id="how" class="ocf-defis-how">
-        <h2 class="ocf-defis-h2">{{ t('defis.howTitle') }}</h2>
-        <ol class="ocf-defis-how-list">
-          <li v-for="n in 3" :key="n" class="ocf-defis-how-item">
-            <span class="ocf-defis-how-n">{{ n }}</span>
-            <span class="ocf-defis-how-title">{{ t(`defis.how${n}Title`) }}</span>
-            <span class="ocf-defis-how-text">{{ t(`defis.how${n}Text`) }}</span>
+      <section id="how" class="ocf-challenges-how">
+        <h2 class="ocf-challenges-h2">{{ t('challengesPage.howTitle') }}</h2>
+        <ol class="ocf-challenges-how-list">
+          <li v-for="n in 3" :key="n" class="ocf-challenges-how-item">
+            <span class="ocf-challenges-how-n">{{ n }}</span>
+            <span class="ocf-challenges-how-title">{{ t(`challengesPage.how${n}Title`) }}</span>
+            <span class="ocf-challenges-how-text">{{ t(`challengesPage.how${n}Text`) }}</span>
           </li>
         </ol>
       </section>
 
       <!-- After the list has loaded, so the list does not push it down. -->
-      <section v-if="loaded" id="formateurs" class="ocf-defis-trainers" data-testid="defis-trainers">
-        <span class="ocf-defis-trainers-kicker">{{ t('defis.trainersKicker') }}</span>
-        <span class="ocf-defis-trainers-title">{{ t('defis.trainersTitle') }}</span>
-        <span class="ocf-defis-trainers-text">{{ t('defis.trainersText') }}</span>
-        <span class="ocf-defis-trainers-text" data-testid="defis-trainers-price">{{ t('defis.trainersPrice', {
+      <section v-if="loaded" id="formateurs" class="ocf-challenges-trainers" data-testid="challenges-trainers">
+        <span class="ocf-challenges-trainers-kicker">{{ t('challengesPage.trainersKicker') }}</span>
+        <span class="ocf-challenges-trainers-title">{{ t('challengesPage.trainersTitle') }}</span>
+        <span class="ocf-challenges-trainers-text">{{ t('challengesPage.trainersText') }}</span>
+        <span class="ocf-challenges-trainers-text" data-testid="challenges-trainers-price">{{ t('challengesPage.trainersPrice', {
           monthly: formatCurrency(TRAINER_OFFER.monthly, 'EUR', locale),
           seat: formatCurrency(TRAINER_OFFER.seatPerLearnerDay, 'EUR', locale)
         }) }}</span>
-        <a class="ocf-defis-trainers-cta" :href="TRAINER_CTA_URL" target="_blank" rel="noopener">{{ t('defis.trainersCta') }}</a>
+        <a class="ocf-challenges-trainers-cta" :href="TRAINER_CTA_URL" target="_blank" rel="noopener">{{ t('challengesPage.trainersCta') }}</a>
       </section>
     </div>
 
-    <footer class="ocf-defis-footer">
-      <div class="ocf-defis-footer-inner">
+    <footer class="ocf-challenges-footer">
+      <div class="ocf-challenges-footer-inner">
         <InstanceBrand />
-        <a :href="TRAINER_CTA_URL" target="_blank" rel="noopener">{{ t('defis.footerTrainers') }}</a>
-        <router-link to="/legal">{{ t('defis.legal') }}</router-link>
-        <a :href="`mailto:${SUPPORT_EMAIL}`">{{ t('defis.contact') }}</a>
-        <span class="ocf-defis-footer-copy">Copyright © {{ year }} {{ COMPANY.name }}</span>
+        <a :href="TRAINER_CTA_URL" target="_blank" rel="noopener">{{ t('challengesPage.footerTrainers') }}</a>
+        <router-link to="/legal">{{ t('challengesPage.legal') }}</router-link>
+        <a :href="`mailto:${SUPPORT_EMAIL}`">{{ t('challengesPage.contact') }}</a>
+        <span class="ocf-challenges-footer-copy">Copyright © {{ year }} {{ COMPANY.name }}</span>
       </div>
     </footer>
   </PublicChallengeShell>
@@ -125,7 +125,7 @@ import { intlLocale } from '../../utils/formatters'
 
 const { t, locale } = useTranslations({
   en: {
-    defis: {
+    challengesPage: {
       promise: 'Learn Linux by doing it,',
       promiseAccent: 'in a real terminal.',
       promiseSub: 'A real bash, right in your browser. Nothing to install, no account to create.',
@@ -158,7 +158,7 @@ const { t, locale } = useTranslations({
     }
   },
   fr: {
-    defis: {
+    challengesPage: {
       promise: 'Apprendre Linux en le faisant,',
       promiseAccent: 'dans un vrai terminal.',
       promiseSub: 'Un vrai bash, directement dans votre navigateur. Rien à installer, pas de compte à créer.',
@@ -227,7 +227,7 @@ onMounted(async () => {
 
 <style scoped>
 /* The home board's column: 1320 px, 32 px sides. */
-.ocf-defis {
+.ocf-challenges {
   width: 100%;
   max-width: 1320px;
   margin: 0 auto;
@@ -237,20 +237,20 @@ onMounted(async () => {
   gap: 40px;
 }
 
-.ocf-defis-hero {
+.ocf-challenges-hero {
   display: flex;
   flex-direction: column;
   gap: 36px;
 }
 
-.ocf-defis-promise {
+.ocf-challenges-promise {
   display: flex;
   flex-direction: column;
   gap: 16px;
   max-width: 760px;
 }
 
-.ocf-defis-promise-title {
+.ocf-challenges-promise-title {
   margin: 0;
   font-size: var(--font-size-display-md);
   line-height: 1.05;
@@ -259,16 +259,16 @@ onMounted(async () => {
   color: var(--color-text-primary);
 }
 
-.ocf-defis-accent { color: var(--color-link); }
+.ocf-challenges-accent { color: var(--color-link); }
 
-.ocf-defis-promise-sub {
+.ocf-challenges-promise-sub {
   margin: 0;
   font-size: var(--font-size-xl);
   line-height: 1.55;
   color: var(--color-text-muted);
 }
 
-.ocf-defis-go {
+.ocf-challenges-go {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -280,12 +280,12 @@ onMounted(async () => {
   font-weight: 800;
 }
 
-.ocf-defis-chips {
+.ocf-challenges-chips {
   font-size: var(--font-size-control);
   color: #94a3b8;
 }
 
-.ocf-defis-next {
+.ocf-challenges-next {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -294,7 +294,7 @@ onMounted(async () => {
   color: var(--color-text-primary);
 }
 
-.ocf-defis-next-tile {
+.ocf-challenges-next-tile {
   flex: 0 0 40px;
   height: 40px;
   display: flex;
@@ -305,27 +305,27 @@ onMounted(async () => {
   color: var(--color-link);
 }
 
-.ocf-defis-next-when { color: var(--color-link); }
+.ocf-challenges-next-when { color: var(--color-link); }
 
-.ocf-defis-empty {
+.ocf-challenges-empty {
   margin: 0;
   color: var(--color-text-muted);
 }
 
-.ocf-defis-row {
+.ocf-challenges-row {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.ocf-defis-row-head {
+.ocf-challenges-row-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 14px;
 }
 
-.ocf-defis-h2 {
+.ocf-challenges-h2 {
   margin: 0;
   font-size: var(--font-size-2xl);
   font-weight: 800;
@@ -333,19 +333,19 @@ onMounted(async () => {
   color: var(--color-text-primary);
 }
 
-.ocf-defis-row-sub {
+.ocf-challenges-row-sub {
   font-size: var(--font-size-base);
   color: var(--color-text-muted);
 }
 
-.ocf-defis-posters {
+.ocf-challenges-posters {
   display: flex;
   gap: 16px;
   overflow-x: auto;
   padding: 6px 2px 14px;
 }
 
-.ocf-defis-poster {
+.ocf-challenges-poster {
   flex: 0 0 280px;
   display: flex;
   flex-direction: column;
@@ -357,16 +357,16 @@ onMounted(async () => {
   text-decoration: none;
 }
 
-.ocf-defis-poster:hover { text-decoration: none; border-color: var(--color-border-medium); }
+.ocf-challenges-poster:hover { text-decoration: none; border-color: var(--color-border-medium); }
 
-.ocf-defis-poster-art {
+.ocf-challenges-poster-art {
   position: relative;
   height: 170px;
   overflow: hidden;
   background: var(--poster-bg);
 }
 
-.ocf-defis-poster-motif {
+.ocf-challenges-poster-motif {
   position: absolute;
   right: -20px;
   top: -10px;
@@ -375,7 +375,7 @@ onMounted(async () => {
   opacity: 0.6;
 }
 
-.ocf-defis-poster-tag {
+.ocf-challenges-poster-tag {
   position: absolute;
   top: 12px;
   left: 12px;
@@ -387,7 +387,7 @@ onMounted(async () => {
   font-weight: var(--font-weight-bold);
 }
 
-.ocf-defis-poster-title {
+.ocf-challenges-poster-title {
   position: absolute;
   left: 16px;
   right: 16px;
@@ -399,7 +399,7 @@ onMounted(async () => {
   color: var(--poster-fg);
 }
 
-.ocf-defis-poster-foot {
+.ocf-challenges-poster-foot {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -407,16 +407,16 @@ onMounted(async () => {
   font-size: var(--font-size-control);
 }
 
-.ocf-defis-poster-meta { color: var(--color-text-muted); }
-.ocf-defis-poster-cta { font-weight: var(--font-weight-bold); color: var(--color-link); }
+.ocf-challenges-poster-meta { color: var(--color-text-muted); }
+.ocf-challenges-poster-cta { font-weight: var(--font-weight-bold); color: var(--color-link); }
 
-.ocf-defis-how {
+.ocf-challenges-how {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.ocf-defis-how-list {
+.ocf-challenges-how-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px;
@@ -425,7 +425,7 @@ onMounted(async () => {
   list-style: none;
 }
 
-.ocf-defis-how-item {
+.ocf-challenges-how-item {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -436,7 +436,7 @@ onMounted(async () => {
   box-shadow: var(--shadow-xs);
 }
 
-.ocf-defis-how-n {
+.ocf-challenges-how-n {
   width: 48px;
   height: 48px;
   display: flex;
@@ -449,20 +449,20 @@ onMounted(async () => {
   font-weight: 800;
 }
 
-.ocf-defis-how-title {
+.ocf-challenges-how-title {
   font-size: 19px;
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
 }
 
-.ocf-defis-how-text {
+.ocf-challenges-how-text {
   font-size: var(--font-size-base);
   line-height: 1.55;
   color: var(--color-text-muted);
 }
 
 /* The trainers' band: the landing's gradient. */
-.ocf-defis-trainers {
+.ocf-challenges-trainers {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -475,14 +475,14 @@ onMounted(async () => {
   text-align: center;
 }
 
-.ocf-defis-trainers-kicker {
+.ocf-challenges-trainers-kicker {
   font-size: var(--font-size-control);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.ocf-defis-trainers-title {
+.ocf-challenges-trainers-title {
   max-width: 760px;
   font-size: var(--font-size-4xl);
   line-height: 1.1;
@@ -490,14 +490,14 @@ onMounted(async () => {
   letter-spacing: -0.02em;
 }
 
-.ocf-defis-trainers-text {
+.ocf-challenges-trainers-text {
   max-width: 640px;
   font-size: var(--font-size-lg);
   line-height: 1.55;
   color: #1e293b;
 }
 
-.ocf-defis-trainers-cta {
+.ocf-challenges-trainers-cta {
   margin-top: 8px;
   padding: 15px 26px;
   border-radius: var(--border-radius-pill);
@@ -508,15 +508,15 @@ onMounted(async () => {
   text-decoration: none;
 }
 
-.ocf-defis-trainers-cta:hover { color: #ffffff; text-decoration: none; }
+.ocf-challenges-trainers-cta:hover { color: #ffffff; text-decoration: none; }
 
-.ocf-defis-footer {
+.ocf-challenges-footer {
   margin: 0 -16px -16px;
   background: var(--color-bg-tertiary);
   border-top: var(--border-width-thin) solid var(--color-border-light);
 }
 
-.ocf-defis-footer-inner {
+.ocf-challenges-footer-inner {
   max-width: 1320px;
   margin: 0 auto;
   padding: 32px;
@@ -528,12 +528,12 @@ onMounted(async () => {
   color: var(--color-text-muted);
 }
 
-.ocf-defis-footer-inner a { color: var(--color-text-muted); }
+.ocf-challenges-footer-inner a { color: var(--color-text-muted); }
 
-.ocf-defis-footer-copy { margin-left: auto; }
+.ocf-challenges-footer-copy { margin-left: auto; }
 /* A lucide icon here takes its size from the box's font-size. */
-.ocf-defis-next-tile svg,
-svg.ocf-defis-poster-motif {
+.ocf-challenges-next-tile svg,
+svg.ocf-challenges-poster-motif {
   width: 1em;
   height: 1em;
 }

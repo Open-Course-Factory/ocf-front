@@ -1,6 +1,6 @@
 /**
  * ocf-core's public challenges (/public/..., no account): the weekly labs a
- * visitor plays in their browser at /defi/N.
+ * visitor plays in their browser at /challenges/N.
  */
 import axios from 'axios'
 import { COMPANY } from '../../../config/company'
@@ -20,7 +20,7 @@ export const TRAINER_OFFER = { monthly: 1990, seatPerLearnerDay: 125 }
  * the run's signed result (result_share), its link preview shows that result.
  */
 export function challengeShareUrl(number: number, resultShare?: string): string {
-  const url = `${COMPANY.website}/defi/${number}`
+  const url = `${COMPANY.website}/challenges/${number}`
   return resultShare ? `${url}?r=${encodeURIComponent(resultShare)}` : url
 }
 

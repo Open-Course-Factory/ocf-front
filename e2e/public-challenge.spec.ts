@@ -6,7 +6,7 @@ import { readTerminalText, typeInTerminal, waitForLiveTerminal } from './helpers
 import { login } from './helpers/auth';
 
 /**
- * A public challenge played by a visitor without an account: /defi/N is the
+ * A public challenge played by a visitor without an account: /challenges/N is the
  * entry, the lab runs in the visitor's browser, « Vérifier » passes as they
  * type, and the result screen gives the time and the line to share.
  *
@@ -28,7 +28,7 @@ const NUMBER = 900_000 + Math.floor(Math.random() * 99_999);
 // The key ocf-core signs the mailed links with (its CHALLENGE_LINK_KEY). With
 // it, the spec makes the link the confirmation mail would carry.
 const LINK_KEY = process.env.E2E_CHALLENGE_LINK_KEY || '';
-const SUBSCRIBER = `e2e-defi-${STAMP}@example.org`;
+const SUBSCRIBER = `e2e-challenge-${STAMP}@example.org`;
 
 // A visitor has no saved language: the page speaks the browser's.
 test.use({ locale: 'fr-FR' });
@@ -121,15 +121,15 @@ test('a visitor without an account plays a challenge in the browser and gets the
   test.skip(!admin, 'no platform admin to set the stage — set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
   test.setTimeout(300_000);
 
-  await page.goto('/defis');
-  await expect(page.getByTestId('defis-trainers')).toContainText('Vous formez');
-  await expect(page.getByTestId('defi-availability')).toHaveText(/Serveurs disponibles|Forte affluence/, { timeout: 15_000 });
+  await page.goto('/challenges');
+  await expect(page.getByTestId('challenges-trainers')).toContainText('Vous formez');
+  await expect(page.getByTestId('challenge-availability')).toHaveText(/Serveurs disponibles|Forte affluence/, { timeout: 15_000 });
   // "Relever le défi" on the list starts the run: no second button on the challenge's page.
-  await page.getByTestId('defis-card').filter({ hasText: `Le défi E2E ${STAMP}` }).click();
+  await page.getByTestId('challenges-card').filter({ hasText: `Le défi E2E ${STAMP}` }).click();
 
   const stepTitle = page.getByTestId('scenario-step-title');
   await expect(stepTitle).toHaveText('Créer le fichier', { timeout: 180_000 });
-  await expect(page.getByTestId('defi-preparing')).toBeHidden();
+  await expect(page.getByTestId('challenge-preparing')).toBeHidden();
   await waitForLiveTerminal(page, 60_000);
 
   await page.getByTestId('scenario-verify-btn').click();
@@ -146,9 +146,9 @@ test('a visitor without an account plays a challenge in the browser and gets the
   await page.getByTestId('scenario-verify-btn').click();
 
   // The panel cheers and counts down before the result replaces the lab.
-  await expect(page.getByTestId('defi-done')).toContainText('Bravo', { timeout: 60_000 });
+  await expect(page.getByTestId('challenge-done')).toContainText('Bravo', { timeout: 60_000 });
 
-  const line = page.getByTestId('defi-result-line');
+  const line = page.getByTestId('challenge-result-line');
   await expect(line).toBeVisible({ timeout: 60_000 });
   await expect(line).toContainText(`Défi ${NUMBER} réussi`);
   await expect(line).toContainText('2/2 étapes');
@@ -178,11 +178,11 @@ test('a visitor without an account plays a challenge in the browser and gets the
     expect(seed, 'the subscription reached ocf-core').not.toBe('');
     const token = linkToken(seed);
 
-    await page.goto(`/defis/confirmer?t=${token}`);
+    await page.goto(`/challenges/confirm?t=${token}`);
     await expect(page.getByTestId('mail-confirmed')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('mail-kept')).toContainText(String(NUMBER));
 
-    await page.goto(`/defis/mes-temps?t=${token}`);
+    await page.goto(`/challenges/my-times?t=${token}`);
     await expect(page.getByTestId('mail-times')).toContainText(`Le défi E2E ${STAMP}`);
   });
 });
@@ -206,7 +206,7 @@ test('an administrator finds the challenge in the admin menu and edits its lab',
 
   const row = page.locator('li.entity-item').filter({ hasText: `Le défi E2E ${STAMP}` });
   await expect(row).toBeVisible({ timeout: 15_000 });
-  await expect(row.getByTestId('challenge-public-page')).toHaveAttribute('href', `/defi/${NUMBER}`);
+  await expect(row.getByTestId('challenge-public-page')).toHaveAttribute('href', `/challenges/${NUMBER}`);
   await row.getByTestId('challenge-edit-scenario').click();
 
   await expect(page.getByText('Créer le fichier').first()).toBeVisible({ timeout: 15_000 });
