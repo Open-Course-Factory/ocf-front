@@ -119,11 +119,11 @@ describe('PublicChallenge measurement', () => {
     expect(plain.get('[data-testid="defi-start"]').text()).not.toBe('Battre ce temps')
   })
 
-  it('tells ocf-core the device a run starts on', async () => {
+  it('tells ocf-core the device a run starts on, and the language the page is in', async () => {
     start.mockRejectedValue({ response: { status: 500 } })
     const w = await openPage()
     await w.get('[data-testid="defi-start"]').trigger('click')
     await flushPromises()
-    expect(start).toHaveBeenCalledWith(4, 'desktop')
+    expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr')
   })
 })
