@@ -29,6 +29,7 @@
 /* Without a colour of its own, a link-button (<a class="btn">) would take a:hover's link colour. */
 .btn:hover {
   color: var(--color-text-primary);
+  text-decoration: none;
 }
 
 .btn:focus-visible {
@@ -75,13 +76,13 @@
   background-color: var(--color-secondary-hover);
 }
 
-.btn-neutral {
+.btn.btn-neutral {
   background-color: var(--color-bg-primary);
   color: var(--color-text-secondary);
   border: var(--border-width-thin) solid var(--color-border-medium);
 }
 
-.btn-neutral:hover:not(:disabled) {
+.btn.btn-neutral:hover:not(:disabled) {
   background-color: var(--color-bg-tertiary);
 }
 

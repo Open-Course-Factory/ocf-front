@@ -73,6 +73,8 @@ describe('getting started with labs', () => {
     expect(page.findAll('[role="note"]').map(note => note.text())).toEqual([
       expect.stringContaining('Abandonner le lab, en haut à droite, met fin à l\'exécution pour de bon')
     ])
+    expect(page.get('[role="note"] strong').text()).toBe('Abandonner le lab')
+    expect(page.find('[role="note"] .ocf-ui-label').exists()).toBe(false)
     expect(page.findAll('.step-card .badge').map(badge => badge.text())).toEqual(['Terminée', 'Abandonnée', 'Expirée'])
   })
 })

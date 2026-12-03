@@ -127,6 +127,7 @@ const Marked: FunctionalComponent<{ text: string; strong?: boolean }> = ({ text,
     const name = part.slice(2, -2)
     return strong ? h('strong', name) : h(UiLabel, () => name)
   })
+Marked.props = { text: { type: String, required: true }, strong: Boolean }
 
 const stepTypes = [
   { key: 'terminal', icon: SquareTerminal, tone: 'step' },

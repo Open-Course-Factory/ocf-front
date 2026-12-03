@@ -422,6 +422,7 @@
 }
 
 .ocf-help-article .ocf-help-callout p {
+  margin: 0;
   font-size: var(--font-size-base);
   line-height: 1.6;
 }
