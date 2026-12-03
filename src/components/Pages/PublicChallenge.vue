@@ -85,14 +85,15 @@
     <!-- The intro, and what is left when a run ends early: the same page, so a relaunch starts from here. -->
     <div v-else-if="challenge" class="ocf-defi-page" data-testid="defi-intro">
       <router-link to="/defis" class="ocf-defi-back"><ArrowLeft :size="16" aria-hidden="true" />{{ t('defi.allChallenges') }}</router-link>
-      <ChallengeBillboard :challenge="challenge" :availability="availability" heading-tag="h1">
+      <!-- A shared result's link (?r=, checked by ocf-core): the page opens on
+           that result, as its preview card shows it, and the start beats its time. -->
+      <section v-if="sharedDuration" class="ocf-defi-shared" data-testid="defi-shared-result">
+        <ChallengeResultSummary :number="challenge.number" :title="title" :step-count="challenge.step_count" :duration="sharedDuration" :hints-used="challenge.shared_result?.hints" />
+        <ChallengeResultCard class="ocf-defi-shared-card" :number="challenge.number" :duration="sharedDuration" />
+      </section>
+      <ChallengeBillboard :challenge="challenge" :availability="availability" :heading-tag="sharedDuration ? 'h2' : 'h1'">
         <template #meta>
           <span class="ocf-defi-meta">{{ t('defi.meta', { steps: challenge.step_count, minutes: challenge.estimated_minutes }) }}</span>
-          <!-- A shared result's link: the time to beat, checked by ocf-core. -->
-          <span v-if="challenge.shared_result" class="ocf-defi-meta" data-testid="defi-shared-result">{{ t('defi.sharedResult', {
-            duration: formatChallengeDuration(challenge.shared_result.seconds, locale),
-            hints: t('defi.sharedHints', challenge.shared_result.hints)
-          }) }}</span>
         </template>
         <template #status>
           <!-- Reserved: why the last run ended, or why a start was refused.
@@ -145,6 +146,8 @@ import DefiPlayer from '../Challenges/DefiPlayer.vue'
 import DefiResult from '../Challenges/DefiResult.vue'
 import BrandPill from '../UI/BrandPill.vue'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
+import ChallengeResultCard from '../Challenges/ChallengeResultCard.vue'
+import ChallengeResultSummary from '../Challenges/ChallengeResultSummary.vue'
 import ScenarioElapsedTimer from '../Terminal/ScenarioElapsedTimer.vue'
 
 type State = 'loading' | 'missing' | 'refused' | 'intro' | 'playing' | 'result'
@@ -165,12 +168,11 @@ const { t, locale } = useTranslations({
       noAccountMore: 'You can save your time at the end, if you want.',
       start: 'Take the challenge',
       restart: 'Start again',
+      beatTime: 'Beat this time',
       fullIn: 'Full, retry in {seconds} s',
       fullNow: 'Full right now',
       closedGo: 'Come back a little later',
       noAccount: 'No account needed. The lab runs in your browser, on a computer.',
-      sharedResult: 'A player solved this challenge in {duration}, {hints}. Your turn!',
-      sharedHints: 'with no hint | with 1 hint | with {n} hints',
       closed: 'The challenges are closed for now.',
       tooMany: 'You started many challenges in a short time. Try again in a few minutes.',
       notInBrowser: 'This challenge cannot run in a browser.',
@@ -215,12 +217,11 @@ const { t, locale } = useTranslations({
       noAccountMore: 'Vous pourrez sauvegarder votre temps à la fin, si vous le voulez.',
       start: 'Relever le défi',
       restart: 'Relancer le défi',
+      beatTime: 'Battre ce temps',
       fullIn: 'Complet, réessayez dans {seconds} s',
       fullNow: 'Complet pour le moment',
       closedGo: 'Revenez un peu plus tard',
       noAccount: 'Pas besoin de compte. Le lab tourne dans votre navigateur, sur ordinateur.',
-      sharedResult: 'Un joueur a relevé ce défi en {duration}, {hints}. À vous\u00a0!',
-      sharedHints: 'sans indice | avec 1 indice | avec {n} indices',
       closed: 'Les défis sont fermés pour le moment.',
       tooMany: 'Vous avez lancé beaucoup de défis en peu de temps. Réessayez dans quelques minutes.',
       notInBrowser: 'Ce défi ne peut pas tourner dans un navigateur.',
@@ -280,6 +281,8 @@ const solvedAt = ref<string | null>(null)
 const penaltySeconds = ref(0)
 
 const title = computed(() => challenge.value ? challengeText(challenge.value, 'title', locale.value) : '')
+// A shared link's time, once ocf-core checked its signature: the time to beat.
+const sharedDuration = computed(() => challenge.value?.shared_result ? formatChallengeDuration(challenge.value.shared_result.seconds, locale.value) : undefined)
 const hook = computed(() => challenge.value ? challengeText(challenge.value, 'hook', locale.value) : '')
 // A headline is a sentence: the title, closed by a full stop.
 const headline = computed(() => /[.!?…]$/.test(title.value) ? title.value : `${title.value}.`)
@@ -291,7 +294,8 @@ const blocked = computed(() => retryIn.value > 0 || availability.value?.state ==
 const goLabel = computed(() => {
   if (retryIn.value > 0) return t('defi.fullIn', { seconds: retryIn.value })
   if (availability.value?.state === 'closed') return t('defi.closedGo')
-  return ended.value ? t('defi.restart') : t('defi.start')
+  if (ended.value) return t('defi.restart')
+  return sharedDuration.value ? t('defi.beatTime') : t('defi.start')
 })
 // A link alone looks like spam: the mail says what the challenge is.
 const mailtoUrl = computed(() => {
@@ -434,6 +438,19 @@ onBeforeUnmount(() => {
   padding: var(--spacing-2xl);
   color: var(--color-text-muted);
 }
+
+/* A shared result above the board: its words left, its card right, stacked on a narrow screen. */
+.ocf-defi-shared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px 48px;
+  padding: 8px 0 16px;
+}
+
+.ocf-defi-shared > :first-child { flex: 1 1 420px; }
+
+.ocf-defi-shared-card { flex: 1 1 380px; max-width: 520px; }
 
 /* The intro and missing boards' column: 1320 px, 20 px between blocks. */
 .ocf-defi-page {
