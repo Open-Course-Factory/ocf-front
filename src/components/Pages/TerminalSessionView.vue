@@ -34,7 +34,7 @@
         </router-link>
         <div class="ocf-lab-bar-tools">
           <ThemeToggle />
-          <LanguageSelector variant="segmented" />
+          <LanguageSelector />
           <AccountMenu />
         </div>
       </div>
@@ -86,7 +86,7 @@
         <span v-if="runDueAt" class="ocf-lab-deadline" data-testid="lab-deadline">{{ t('sessionView.dueAt', { date: runDueAt }) }}</span>
         <div class="ocf-lab-bar-tools">
           <ThemeToggle />
-          <LanguageSelector variant="segmented" />
+          <LanguageSelector />
           <button
             v-if="scenarioBriefing && scenarioBriefingText"
             class="nav-briefing-btn"

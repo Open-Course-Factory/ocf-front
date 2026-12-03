@@ -35,6 +35,7 @@
       </h1>
     </div>
     <div class="right-controls">
+      <ThemeToggle />
       <LanguageSelector />
       <AccountMenu with-name />
     </div>
@@ -48,6 +49,7 @@ import { resolveLandingPage } from '../../composables/useLandingPage';
 import InstanceBrand from '../Common/InstanceBrand.vue';
 import BetaBadge from '../Common/BetaBadge.vue';
 import LanguageSelector from '../UI/LanguageSelector.vue';
+import ThemeToggle from '../UI/ThemeToggle.vue';
 import AccountMenu from './AccountMenu.vue';
 
 const router = useRouter();
