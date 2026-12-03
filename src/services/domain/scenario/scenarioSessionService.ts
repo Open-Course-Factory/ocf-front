@@ -218,6 +218,8 @@ export interface ScenarioSessionInfo {
   plausible?: boolean
   /** Once completed: the hints revealed over the run. */
   hints_used?: number
+  /** What a challenge's hints add to its time so far; duration_seconds includes it. */
+  penalty_seconds?: number
   terminal_session_id?: string
   grade?: number
   provisioning_phase?: string

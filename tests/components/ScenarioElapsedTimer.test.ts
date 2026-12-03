@@ -149,3 +149,28 @@ describe('ScenarioElapsedTimer', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 })
+
+describe('ScenarioElapsedTimer — a challenge\'s hint penalty', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(NOW)
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const mountWith = (props: Record<string, unknown>) => mount(ScenarioElapsedTimer, {
+    props: { variant: 'pill', ...props },
+    global: { plugins: [createTestI18n()] },
+  })
+
+  it('adds the penalty to the running clock as soon as it grows', async () => {
+    const timer = mountWith({ startedAt: isoSecondsAgo(60), penaltySeconds: 15 })
+    expect(timer.get('.elapsed-value').text()).toBe('01:15')
+    await timer.setProps({ penaltySeconds: 45 })
+    expect(timer.get('.elapsed-value').text()).toBe('01:45')
+  })
+
+  it('leaves a solved run at its time: the stop already counts the penalty', () => {
+    const timer = mountWith({ startedAt: isoSecondsAgo(300), stoppedAt: isoSecondsAgo(100), penaltySeconds: 45 })
+    expect(timer.get('.elapsed-value').text()).toBe('03:20')
+  })
+})

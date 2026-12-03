@@ -54,6 +54,7 @@
       :collapsible="false"
       @session-completed="completing = true; readInfo()"
       @paste-command="viewerRef?.pasteText($event)"
+      @hint-revealed="readPenalty"
     >
       <template #banner>
         <Billboard class="ocf-defi-billboard">
@@ -96,6 +97,8 @@ const emit = defineEmits<{
   ready: [readyAt: string]
   // Solved: the page's clock stops at that time, before the result shows.
   solved: [completedAt: string]
+  // What the hints revealed add to the run's time so far, from ocf-core.
+  penalty: [seconds: number]
   completed: [info: ScenarioSessionInfo]
   // Why the run cannot go on: its time is up, its setup failed, or the
   // machine stopped (AgentEnd says how).
@@ -167,6 +170,7 @@ async function readInfo() {
   }
   const run = info.value
   if (run?.ready_at) emit('ready', run.ready_at)
+  emit('penalty', run?.penalty_seconds ?? 0)
   if (run?.status === 'completed') return finish(() => celebrate(run))
   if (run?.status === 'setup_failed') return finish(() => emit('ended', 'setup_failed'))
   if (run?.terminal_session_id && !agent) {
@@ -175,6 +179,15 @@ async function readInfo() {
     await bootMachine(run)
   }
   if (completing.value || run?.status !== 'active' || !run.ready_at) poll = setTimeout(readInfo, POLL_MS)
+}
+
+// ocf-core counts a revealed hint's penalty: the clock shows it at once.
+async function readPenalty() {
+  try {
+    emit('penalty', (await scenarioSessionService.getSessionInfo(props.run.run)).penalty_seconds ?? 0)
+  } catch {
+    // The clock catches up at the next read; the result's time is ocf-core's anyway.
+  }
 }
 
 async function bootMachine(run: ScenarioSessionInfo) {

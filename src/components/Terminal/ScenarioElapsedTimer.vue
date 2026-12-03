@@ -34,18 +34,21 @@ const { t } = useTranslations({
   fr: { scenarioPanel: { elapsed: 'Temps écoulé' } }
 })
 
-// stoppedAt: the run was solved then, and the clock stays there.
-const props = withDefaults(defineProps<{ startedAt?: string | null; stoppedAt?: string | null; variant?: 'inline' | 'pill' }>(), {
+// stoppedAt: the run was solved then, and the clock stays there; for a
+// challenge, ocf-core's time already counts the hints' penalty in it.
+// penaltySeconds: what a challenge's hints have added so far, while it runs.
+const props = withDefaults(defineProps<{ startedAt?: string | null; stoppedAt?: string | null; variant?: 'inline' | 'pill'; penaltySeconds?: number }>(), {
   startedAt: null,
   stoppedAt: null,
-  variant: 'inline'
+  variant: 'inline',
+  penaltySeconds: 0
 })
 
 const label = ref('00:00')
 let timer: ReturnType<typeof setInterval> | null = null
 
 function tick() {
-  const now = props.stoppedAt ? new Date(props.stoppedAt).getTime() : Date.now()
+  const now = props.stoppedAt ? new Date(props.stoppedAt).getTime() : Date.now() + props.penaltySeconds * 1000
   label.value = props.startedAt ? formatClock(now - new Date(props.startedAt).getTime()) : '00:00'
 }
 
@@ -54,7 +57,7 @@ function stop() {
   timer = null
 }
 
-watch(() => [props.startedAt, props.stoppedAt], () => {
+watch(() => [props.startedAt, props.stoppedAt, props.penaltySeconds], () => {
   stop()
   tick()
   if (props.startedAt && !props.stoppedAt) timer = setInterval(tick, 1000)

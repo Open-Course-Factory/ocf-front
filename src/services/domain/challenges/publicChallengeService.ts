@@ -9,6 +9,12 @@ import type { DeviceClass } from '../terminal/localMachineFit'
 /** Where the result's trainer call to action leads, for now the prices. */
 export const TRAINER_CTA_URL = `${COMPANY.website}/tarifs`
 
+/**
+ * The Trainer plan's prices in cents, VAT included, as the pricing page
+ * (TRAINER_CTA_URL) gives them: change both together.
+ */
+export const TRAINER_OFFER = { monthly: 1990, seatPerLearnerDay: 125 }
+
 /** The link a guest shares: the marketing site sends it on to the app. */
 export function challengeShareUrl(number: number): string {
   return `${COMPANY.website}/defi/${number}`

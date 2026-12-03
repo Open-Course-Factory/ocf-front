@@ -87,6 +87,15 @@
             :class="['form-control', { 'is-invalid': errors[name] }]"
           />
 
+          <!-- Date and time, on the visitor's clock -->
+          <input
+            v-else-if="field.type == 'datetime'"
+            type="datetime-local"
+            :id="name"
+            v-model="data[name]"
+            :class="['form-control', { 'is-invalid': errors[name] }]"
+          />
+
           <!-- Searchable Select -->
           <div v-else-if="field.type == 'searchable-select'" class="searchable-select-container">
             <input
@@ -374,10 +383,12 @@ function formatFields() {
       data[key] = data[key].split('\n');
     } else if (fieldType === 'checkbox-group') {
       data[key] = JSON.stringify(data[key] || []);
-    } else if (fieldType === 'date' && !data[key]) {
+    } else if ((fieldType === 'date' || fieldType === 'datetime') && !data[key]) {
       // An untouched date input holds "" — no backend parses that as a time,
       // so an absent optional date must leave the payload entirely.
       delete data[key];
+    } else if (fieldType === 'datetime') {
+      data[key] = new Date(data[key]).toISOString();
     }
   });
 }
@@ -422,6 +433,13 @@ watch(() => props.visible, (newVal) => {
   }
 });
 
+// A datetime-local input takes "YYYY-MM-DDTHH:mm" on the visitor's own clock.
+function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 function populateDataFromEntity() {
   props.entityStore.fieldList.forEach((value, key) => {
     if (value.toBeEdited) {
@@ -439,6 +457,8 @@ function populateDataFromEntity() {
           selectedItemText[key] = getItemDisplayText(key, value, entityValue);
           searchQueries[key] = selectedItemText[key];
         }
+      } else if (value.type === 'datetime') {
+        data[key] = props.entity[key] ? toLocalInput(props.entity[key]) : '';
       } else if (value.type === 'checkbox-group') {
         const raw = props.entity[key];
         if (Array.isArray(raw)) {
@@ -692,7 +712,8 @@ input[type="number"] {
 }
 
 /* Date input styles */
-input[type="date"] {
+input[type="date"],
+input[type="datetime-local"] {
   max-width: 250px;
 }
 
