@@ -75,6 +75,16 @@
   background-color: var(--color-secondary-hover);
 }
 
+.btn-neutral {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  border: var(--border-width-thin) solid var(--color-border-medium);
+}
+
+.btn-neutral:hover:not(:disabled) {
+  background-color: var(--color-bg-tertiary);
+}
+
 .btn-danger {
   background-color: var(--color-danger);
   color: var(--color-white);

@@ -21,493 +21,329 @@
  */
 -->
 
+<!-- The help home (the help board): its job is finding a page. A search over
+     the registry, then every page at once, grouped by section. -->
 <template>
-  <div class="help-page">
-    <div class="back-button">
-      <a v-if="isPublicHelp" :href="COMPANY.website" class="btn-back">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.backToHome') }}
-      </a>
-      <a v-else href="#" class="btn-back" @click.prevent="goBack">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.backToApp') }}
-      </a>
-    </div>
-    <div class="help-header">
-      <div class="header-content">
-        <div class="header-text">
-          <h1><i class="fas fa-question-circle"></i> {{ t('help.title') }}</h1>
-          <p class="help-description">
-            {{ t('help.subtitle') }}
-          </p>
-        </div>
-        <div v-if="isPublicHelp" class="header-controls">
-          <div class="language-selector">
-            <select :value="currentLocale" @change="handleLocaleChange" class="help-language-select">
-              <option v-for="localeCode in supportedLocales" :key="`help-locale-${localeCode}`" :value="localeCode">
-                {{ getLocaleInfo(localeCode).flag }} {{ getLocaleInfo(localeCode).name }}
-              </option>
-            </select>
+  <div class="ocf-help-home">
+    <section class="ocf-help-home-intro">
+      <h1 class="ocf-help-home-title">{{ t('helpHome.title') }}</h1>
+      <p class="ocf-help-home-sub">{{ t('helpHome.sub') }}</p>
+      <label for="ocf-help-search" class="ocf-help-search-label">{{ t('helpHome.searchLabel') }}</label>
+      <div class="ocf-help-search">
+        <Search :size="20" aria-hidden="true" class="ocf-help-search-icon" />
+        <input id="ocf-help-search" v-model="query" type="search" :placeholder="t('helpHome.searchHint')" />
+      </div>
+      <p v-if="searching && pageCount > 0" role="status" class="ocf-help-result-line">{{ resultLine }}</p>
+    </section>
+
+    <section aria-labelledby="ocf-help-all-title" class="ocf-help-all">
+      <h2 v-if="!searching" id="ocf-help-all-title" class="ocf-help-home-h2">{{ t('helpHome.allTitle') }}</h2>
+      <div class="ocf-help-sections">
+        <div v-for="section in shownSections" :key="section.id" class="ocf-help-section">
+          <div class="ocf-help-section-head">
+            <component :is="section.icon" :size="20" aria-hidden="true" />
+            <h3>{{ section.title }}</h3>
           </div>
+          <p class="ocf-help-section-desc">{{ section.description }}</p>
+          <ul class="ocf-help-rows">
+            <li v-for="page in section.items" :key="page.to">
+              <router-link :to="page.to" :title="page.description" class="ocf-help-row" data-testid="help-page-link">
+                <span class="ocf-help-row-title">{{ page.title }}</span>
+                <ChevronRight :size="16" aria-hidden="true" class="ocf-help-row-chevron" />
+              </router-link>
+              <p v-if="searching" class="ocf-help-row-desc">{{ page.description }}</p>
+            </li>
+          </ul>
         </div>
       </div>
-    </div>
-
-    <div class="help-sections">
-      <div class="help-section" v-for="section in helpSections" :key="section.id">
-        <div class="section-card" @click="toggleSection(section.id)">
-          <div class="section-header">
-            <div class="section-title">
-              <i :class="section.icon"></i>
-              <h3>{{ section.title }}</h3>
-            </div>
-            <div class="section-toggle">
-              <i class="fas fa-chevron-down" :class="{ rotated: expandedSections.has(section.id) }"></i>
-            </div>
-          </div>
-          <p class="section-description">{{ section.description }}</p>
-        </div>
-
-        <div v-if="expandedSections.has(section.id)" class="section-content">
-          <div class="help-items">
-            <router-link
-              v-for="item in section.items"
-              :key="item.route"
-              :to="item.route"
-              class="help-item"
-            >
-              <div class="item-icon">
-                <i :class="item.icon"></i>
-              </div>
-              <div class="item-content">
-                <h4>{{ item.title }}</h4>
-                <p>{{ item.description }}</p>
-              </div>
-              <div class="item-arrow">
-                <i class="fas fa-arrow-right"></i>
-              </div>
-            </router-link>
-          </div>
-        </div>
+      <div v-if="searching && pageCount === 0" class="ocf-help-empty">
+        <p class="ocf-help-empty-title">{{ t('helpHome.emptyTitle', { query: query.trim() }) }}</p>
+        <p class="ocf-help-empty-hint">{{ t('helpHome.emptyHint') }} <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a>.</p>
+        <button type="button" class="btn btn-neutral" @click="query = ''">{{ t('helpHome.clear') }}</button>
       </div>
-    </div>
-
-    <div class="help-footer">
-      <div class="contact-support">
-        <h3><i class="fas fa-headset"></i> {{ t('help.contact.title') }}</h3>
-        <p>{{ t('help.contact.text') }} <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a></p>
-        <a :href="`mailto:${SUPPORT_EMAIL}`" class="btn btn-primary">
-          <i class="fas fa-envelope"></i>
-          {{ t('help.contact.title') }}
-        </a>
-      </div>
-    </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { ChevronRight, Search } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
-import { SUPPORT_EMAIL } from '../../config/contact'
-import { COMPANY } from '../../config/company'
 import { useLocale } from '../../composables/useLocale'
 import { useHelpRegistryStore } from '../../stores/helpRegistry'
-import { resolveLandingPage } from '../../composables/useLandingPage'
-import { useUserSettingsStore } from '../../stores/userSettings'
+import { SUPPORT_EMAIL } from '../../config/contact'
 
 const { t } = useTranslations({
   en: {
-    help: {
-      title: 'Help & Documentation',
-      subtitle: 'Everything you need to get started and make the most of the platform',
-      backToHome: 'Back to home',
-      backToApp: 'Back to application',
-      contact: {
-        title: 'Need help?',
-        text: 'If you can\'t find what you\'re looking for, don\'t hesitate to contact us at'
-      }
+    helpHome: {
+      title: 'Help',
+      sub: 'How to use Labinux: terminals, labs, classes, organisations and your account.',
+      searchLabel: 'Search the help',
+      searchHint: 'For example: reset a step, add learners',
+      allTitle: 'Every page',
+      found: '1 page found | {count} pages found',
+      emptyTitle: 'No page mentions "{query}"',
+      emptyHint: 'Try another word. If the answer is nowhere, write to us at',
+      clear: 'Clear the search'
     }
   },
   fr: {
-    help: {
-      title: 'Aide & Documentation',
-      subtitle: 'Tout ce dont vous avez besoin pour commencer et tirer le meilleur parti de la plateforme',
-      backToHome: 'Retour à l\'accueil',
-      backToApp: 'Retour à l\'application',
-      contact: {
-        title: 'Besoin d\'aide ?',
-        text: 'Si vous ne trouvez pas ce que vous cherchez, n\'hésitez pas à nous contacter à'
-      }
+    helpHome: {
+      title: 'Aide',
+      sub: 'Comment utiliser Labinux : les terminaux, les labs, les classes, les organisations et votre compte.',
+      searchLabel: "Chercher dans l'aide",
+      searchHint: 'Par exemple : réinitialiser une étape, ajouter des apprenants',
+      allTitle: 'Toutes les pages',
+      found: '1 page trouvée | {count} pages trouvées',
+      emptyTitle: 'Aucune page ne parle de "{query}"',
+      emptyHint: "Essayez un autre mot. Si la réponse n'est nulle part, écrivez-nous à",
+      clear: 'Effacer la recherche'
     }
   }
 })
-const { currentLocale, supportedLocales, setLocale, getLocaleInfo } = useLocale()
+
+const { currentLocale } = useLocale()
 const route = useRoute()
-const router = useRouter()
 const helpStore = useHelpRegistryStore()
 
 const loc = (text: { en: string; fr: string }) => text[currentLocale.value as 'en' | 'fr'] || text.en
+const helpRoot = computed(() => (route.path.startsWith('/help-public') ? '/help-public' : '/help'))
 
-const expandedSections = ref(new Set<string>())
-
-// Determine if this is public help (non-authenticated) or authenticated help
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const routePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-
-// Back button: the public hub returns to the marketing site (`/` is the login
-// form, not a home page), the in-app hub to the user's own home page (same
-// resolution as the OCF logo, see useLandingPage).
-async function goBack() {
-  try {
-    await useUserSettingsStore().loadSettings()
-    router.push(await resolveLandingPage())
-  } catch {
-    router.push('/subscription-dashboard')
-  }
-}
-
-const helpSections = computed(() => helpStore.filteredSections.map(section => ({
+const sections = computed(() => helpStore.filteredSections.map(section => ({
   id: section.id,
   title: loc(section.title),
   description: loc(section.description),
   icon: section.icon,
   items: section.items.map(item => ({
-    route: `${routePrefix.value}/${item.route}`,
+    to: `${helpRoot.value}/${item.route}`,
     title: loc(item.title),
-    description: loc(item.description),
-    icon: item.icon
+    description: loc(item.description)
   }))
 })))
 
-function toggleSection(sectionId: string) {
-  if (expandedSections.value.has(sectionId)) {
-    expandedSections.value.delete(sectionId)
-  } else {
-    expandedSections.value.add(sectionId)
-  }
-}
+// Accent-insensitive, as the board's search: "depannage" finds "Dépannage".
+const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
-function handleLocaleChange(event: Event) {
-  const target = event.target as HTMLSelectElement
-  setLocale(target.value)
-}
+const query = ref('')
+const needle = computed(() => normalize(query.value.trim()))
+const searching = computed(() => needle.value !== '')
+
+const shownSections = computed(() => {
+  if (!searching.value) return sections.value
+  return sections.value
+    .map(section => ({
+      ...section,
+      items: section.items.filter(page => normalize(`${page.title} ${page.description}`).includes(needle.value))
+    }))
+    .filter(section => section.items.length > 0)
+})
+
+const pageCount = computed(() => shownSections.value.reduce((count, section) => count + section.items.length, 0))
+const resultLine = computed(() => t('helpHome.found', { count: pageCount.value }, pageCount.value))
 </script>
 
 <style scoped>
-.help-page {
-  max-width: 1200px;
+.ocf-help-home {
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 20px;
-}
-
-.back-button {
-  margin-bottom: 20px;
-}
-
-.btn-back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  color: var(--color-text-muted);
-  text-decoration: none;
-  font-size: var(--font-size-sm);
-  transition: color var(--transition-base);
-}
-
-.btn-back:hover {
-  color: var(--color-primary);
-}
-
-.btn-back i {
-  font-size: 0.8rem;
-}
-
-.help-header {
-  text-align: center;
-  margin-bottom: 40px;
-}
-
-.help-header h1 {
-  color: var(--color-text-primary);
-  font-size: 2.5rem;
-  margin: 0 0 15px 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-}
-
-.help-header h1 i {
-  color: var(--color-primary);
-}
-
-.help-description {
-  color: var(--color-text-muted);
-  font-size: 1.2rem;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.help-sections {
+  padding: 40px 32px 64px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  margin-bottom: 60px;
+  gap: 40px;
+  color: var(--color-text-secondary);
 }
 
-.help-section {
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--color-bg-primary);
-  box-shadow: var(--shadow-sm);
-}
-
-.section-card {
-  padding: 25px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.section-card:hover {
-  background-color: var(--color-bg-secondary);
-}
-
-.section-header {
+.ocf-help-home-intro {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 760px;
 }
 
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.section-title i {
-  font-size: 1.5rem;
-  color: var(--color-primary);
-}
-
-.section-title h3 {
+.ocf-help-home-title {
   margin: 0;
+  font-size: var(--font-size-4xl);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--color-text-primary);
-  font-size: 1.3rem;
 }
 
-.section-toggle i {
-  color: var(--color-text-muted);
-  transition: transform 0.3s ease;
-}
-
-.section-toggle i.rotated {
-  transform: rotate(180deg);
-}
-
-.section-description {
-  color: var(--color-text-muted);
+.ocf-help-home-sub {
   margin: 0;
-  font-size: 1rem;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--color-text-muted);
 }
 
-.section-content {
-  border-top: var(--border-width-thin) solid var(--color-border-light);
-  background-color: var(--color-bg-secondary);
+.ocf-help-search-label {
+  margin-top: 6px;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
 }
 
-.help-items {
+.ocf-help-search {
+  position: relative;
+}
+
+.ocf-help-search-icon {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  color: var(--color-text-muted);
+}
+
+.ocf-help-search input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  padding: 0 16px 0 48px;
+  border-radius: var(--border-radius-lg);
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-md);
+}
+
+.ocf-help-search input:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+.ocf-help-result-line {
+  margin: 0;
+  font-size: var(--font-size-control);
+  color: var(--color-text-muted);
+}
+
+.ocf-help-all {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ocf-help-home-h2 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.ocf-help-sections {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 32px 40px;
 }
 
-.help-item {
+.ocf-help-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 2px solid var(--color-text-primary);
+  padding-top: 16px;
+}
+
+.ocf-help-section-head {
   display: flex;
   align-items: center;
-  padding: 20px 25px;
-  text-decoration: none;
-  color: inherit;
-  background: var(--color-bg-primary);
-  transition: all 0.3s ease;
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-}
-
-.help-item:hover {
-  background-color: var(--color-primary-light);
-  transform: translateX(5px);
-}
-
-.item-icon {
-  margin-right: 20px;
-  flex-shrink: 0;
-}
-
-.item-icon i {
-  font-size: 1.3rem;
-  color: var(--color-primary);
-  width: 30px;
-  text-align: center;
-}
-
-.item-content {
-  flex-grow: 1;
-}
-
-.item-content h4 {
-  margin: 0 0 5px 0;
-  color: var(--color-text-primary);
-  font-size: 1.1rem;
-}
-
-.item-content p {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
-
-.item-arrow {
-  margin-left: 15px;
-  flex-shrink: 0;
-}
-
-.item-arrow i {
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
-
-.help-footer {
-  text-align: center;
-  padding: 40px 20px;
-  background: var(--color-bg-secondary);
-  border-radius: 8px;
-}
-
-.contact-support h3 {
-  color: var(--color-text-primary);
-  margin: 0 0 15px 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 10px;
+  color: var(--color-text-primary);
 }
 
-.contact-support h3 i {
-  color: var(--color-primary);
+.ocf-help-section-head h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
 }
 
-.contact-support p {
+.ocf-help-section-desc {
+  margin: 0 0 6px;
+  font-size: var(--font-size-control);
+  line-height: 1.5;
   color: var(--color-text-muted);
-  margin: 0 0 25px 0;
-  font-size: 1.1rem;
 }
 
-.btn {
-  display: inline-flex;
+.ocf-help-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.ocf-help-row {
+  display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 24px;
-  font-size: 1rem;
-  font-weight: 500;
-  text-decoration: none;
-  border-radius: 6px;
-  transition: all 0.3s ease;
-  border: none;
-  cursor: pointer;
-}
-
-.btn-primary {
-  background-color: var(--color-primary);
-  color: var(--color-white);
-}
-
-.btn-primary:hover {
-  background-color: var(--color-primary-hover);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.header-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-.language-selector {
-  display: flex;
-  align-items: center;
-}
-
-.help-language-select {
-  padding: 8px 12px;
-  border-radius: 6px;
-  border: var(--border-width-thin) solid var(--color-border-medium);
-  background-color: var(--color-bg-primary);
+  min-height: 40px;
+  padding: 2px 8px;
+  margin: 0 -8px;
+  border-radius: var(--border-radius-md);
   color: var(--color-text-primary);
-  font-size: 14px;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-  min-width: 140px;
+  text-decoration: none;
 }
 
-.help-language-select:hover {
-  border-color: var(--color-border-dark);
+.ocf-help-row:hover {
+  background: var(--color-bg-tertiary);
 }
 
-.help-language-select:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-focus-primary);
+.ocf-help-row:hover .ocf-help-row-title {
+  color: var(--color-link);
 }
 
-.help-language-select option {
-  padding: 8px;
-  font-size: 14px;
+.ocf-help-row:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .help-page {
-    padding: 10px;
-  }
+.ocf-help-row-title {
+  flex: 1 1 auto;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+}
 
-  .help-header h1 {
-    font-size: 2rem;
-    flex-direction: column;
-    gap: 10px;
-  }
+.ocf-help-row-chevron {
+  flex: 0 0 16px;
+  color: var(--color-text-muted);
+}
 
-  .help-description {
-    font-size: 1rem;
-  }
+.ocf-help-row-desc {
+  margin: 0 0 8px;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.ocf-help-empty {
+  max-width: 640px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-xl);
+}
 
-  .section-card {
-    padding: 20px;
-  }
+.ocf-help-empty p {
+  margin: 0;
+}
 
-  .help-items {
-    grid-template-columns: 1fr;
-  }
+.ocf-help-empty-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
 
-  .help-item {
-    padding: 15px 20px;
-  }
+.ocf-help-empty-hint {
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+}
 
-  .item-icon {
-    margin-right: 15px;
-  }
-
-  .header-controls {
-    margin-top: 15px;
-  }
-
-  .help-language-select {
-    padding: 6px 10px;
-    min-width: 120px;
-    font-size: 12px;
-  }
+.ocf-help-empty .btn {
+  margin-top: 6px;
 }
 </style>
