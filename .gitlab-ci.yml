@@ -423,6 +423,7 @@ build-docker:staging:
       docker buildx build --pull --push
       --build-arg VITE_API_URL=api.staging.labinux.com
       --build-arg VITE_LOCAL_MACHINE_MIRROR_URL=https://apt.staging.labinux.com
+      --build-arg VITE_COMPANY_WEBSITE=https://staging.labinux.com
       -t "$CI_REGISTRY_IMAGE:staging-$CI_COMMIT_SHA" .
   rules:
     - if: $CI_COMMIT_BRANCH == "staging" && $CI_PIPELINE_SOURCE == "push"

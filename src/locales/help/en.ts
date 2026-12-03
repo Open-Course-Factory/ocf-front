@@ -1278,7 +1278,7 @@ export const helpEn = {
         player: {
           title: "The player",
           description: "Once ready, you land on the session view in lab mode: the terminal on the left, the step panel on the right, and a resizable divider between them.",
-          shot: "The player: the briefing at the top, the terminal on the left with its Stop and Destroy buttons, the step panel on the right with Verify and Reset step, and the progress dots at the bottom.",
+          shot: "The player: the terminal on the left with its Stop and Destroy buttons, the step panel on the right with Verify and Reset step, the progress dots at the bottom, and the Lab briefing button in the top bar.",
           briefing: "The Lab briefing card at the top is the lab's introduction. Close it with the button under it; the Lab briefing toggle in the top bar brings it back.",
           terminal: "The terminal behaves exactly like a standalone session: recording notice, connection status, remaining time, Stop (persistent sessions only) and Destroy. Under it, Command history, and Flags found when the lab uses flags.",
           panel: "The step panel shows the current step's title and instructions. Some commands in the instructions are clickable: a click pastes the command into the terminal. At the bottom, Step n / total and one dot per step show where you are; earlier steps can be reopened to reread them, then Back to current step.",
@@ -1289,7 +1289,7 @@ export const helpEn = {
           terminal: "Terminal — do something in the machine, then click Verify. A script checks the result; if it is not right yet, the panel says so and you try again.",
           info: "Reading — text only, no exercise. Click I've read this, next to move on.",
           flag: "Flag — the step asks for an answer: a token hidden somewhere in the machine, or a word you work out. Type it in the field and Submit. Validated flags appear in the Flags found panel under the terminal.",
-          quiz: "Quiz — one or more questions: multiple choice, multi-answer, true/false or free text. Answer them all, then Submit my answers. Depending on the lab you see either just your score, or the correct answers with an explanation. You may retake the quiz, then Next step or Finish the lab.",
+          quiz: "Quiz — one or more questions: multiple choice, multi-answer, true/false or free text. Answer them all, then Submit my answers. Depending on the lab, you see either just your score, or the correct answers with an explanation. In the second case, Try the quiz again lets you start over; in the first, your answers are final. Then Next step or Finish the lab.",
           quizShot: "A quiz step: the current question, with one answer picked. The numbers at the top move from one question to another."
         },
         help: {

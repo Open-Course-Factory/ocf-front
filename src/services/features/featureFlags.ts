@@ -33,6 +33,7 @@ import axios from 'axios'
 export interface FeatureFlagConfig {
   id?: string               // Backend feature ID
   enabled: boolean
+  public?: boolean          // Visitors without an account see it only when enabled too
   description?: string
   type?: 'development' | 'ops' | 'experiment'
   rolloutPercentage?: number
@@ -304,88 +305,7 @@ export class FeatureFlagService {
 
   private async loadFromBackend(now: number): Promise<void> {
     try {
-      const response = await axios.get('/features')
-
-      // Handle paginated response (data is inside response.data.data)
-      const backendFeatures = Array.isArray(response.data)
-        ? response.data
-        : response.data.data || []
-
-      if (Array.isArray(backendFeatures)) {
-        if (backendFeatures.length > 0) {
-
-          // First pass: reset all flags that will be updated from backend,
-          // registering any the defaults never declared. The defaults only
-          // cover the gap before this response; they are not a whitelist.
-          const flagsToUpdate = new Set<string>()
-          backendFeatures.forEach((feature: any) => {
-            const backendKey = feature.key || feature.name
-            const flagKey = this.mapBackendFeatureToFlagKey(backendKey)
-            if (!this.flags[flagKey]) {
-              this.flags[flagKey] = { enabled: false, type: 'ops', description: feature.description || '' }
-            }
-            flagsToUpdate.add(flagKey)
-          })
-
-          // Reset flags that will be updated (especially important for OR logic)
-          flagsToUpdate.forEach(flagKey => {
-            if (this.flags[flagKey]) {
-              this.flags[flagKey].enabled = false
-            }
-          })
-
-          // Second pass: apply backend features using OR logic
-          backendFeatures.forEach((feature: any) => {
-            const backendKey = feature.key || feature.name
-            const flagKey = this.mapBackendFeatureToFlagKey(backendKey)
-
-            if (this.flags[flagKey]) {
-              // Apply feature state using OR logic for multi-mapped features
-              this.applyBackendFeatureToFlag(backendKey, feature.enabled)
-
-              // Merge other backend metadata (only once per flag)
-              if (!this.flags[flagKey].id) {
-                this.flags[flagKey] = {
-                  ...this.flags[flagKey],
-                  id: feature.id,
-                  description: feature.description || this.flags[flagKey].description,
-                  module: feature.module,
-                  name: feature.name,
-                  createdAt: feature.created_at || feature.createdAt,
-                  updatedAt: feature.updated_at || feature.updatedAt
-                }
-              }
-            }
-          })
-
-          this.lastFetch = now
-        } else {
-          // Backend returned empty array - no features configured in database
-          console.warn(`⚠️ Backend returned empty feature flags array`)
-          this.loadEnvironmentFlags()
-
-          // Warn when no flag is enabled from environment
-          const envEnabledFlags = Object.entries(this.flags)
-            .filter(([_, flag]) => flag.enabled)
-            .map(([key, _]) => key)
-
-          if (envEnabledFlags.length === 0) {
-            console.warn(`⚠️ No environment variables found. Using default flag states.`)
-          }
-
-          this.lastFetch = now
-        }
-
-        // Log final state summary (only in dev mode)
-        if (import.meta.env.DEV) {
-          const enabledFlags = Object.entries(this.flags)
-            .filter(([_, flag]) => flag.enabled)
-            .map(([key, _]) => key)
-          console.log(`🏴 Feature flags: ${enabledFlags.join(', ') || 'none enabled'}`)
-        }
-      } else {
-        console.error(`❌ Backend response is not an array!`)
-      }
+      this.applyBackendFeatures(await this.fetchFeatureList(), now)
     } catch (error: any) {
       console.error(`❌ Failed to fetch feature flags from backend:`, {
         message: error.message,
@@ -394,7 +314,90 @@ export class FeatureFlagService {
         data: error.response?.data,
         url: error.config?.url
       })
-      // Fallback to cached/local values - don't throw
+    }
+  }
+
+  /**
+   * Members read /features. A visitor without an account gets 401/403 there
+   * and reads /public-features instead, where the backend already sends
+   * enabled = enabled && public.
+   */
+  private async fetchFeatureList(): Promise<any> {
+    try {
+      const response = await axios.get('/features')
+      return Array.isArray(response.data) ? response.data : response.data.data || []
+    } catch (error: any) {
+      const status = error.response?.status
+      if (status !== 401 && status !== 403) throw error
+      const response = await axios.get('/public-features')
+      return response.data
+    }
+  }
+
+  private applyBackendFeatures(backendFeatures: any, now: number): void {
+    if (!Array.isArray(backendFeatures)) {
+      console.error(`❌ Backend response is not an array!`)
+      return
+    }
+
+    if (backendFeatures.length > 0) {
+      const flagsToUpdate = new Set<string>()
+      backendFeatures.forEach((feature: any) => {
+        const backendKey = feature.key || feature.name
+        const flagKey = this.mapBackendFeatureToFlagKey(backendKey)
+        if (!this.flags[flagKey]) {
+          this.flags[flagKey] = { enabled: false, type: 'ops', description: feature.description || '' }
+        }
+        flagsToUpdate.add(flagKey)
+      })
+
+      flagsToUpdate.forEach(flagKey => {
+        if (this.flags[flagKey]) {
+          this.flags[flagKey].enabled = false
+        }
+      })
+
+      backendFeatures.forEach((feature: any) => {
+        const backendKey = feature.key || feature.name
+        const flagKey = this.mapBackendFeatureToFlagKey(backendKey)
+
+        if (this.flags[flagKey]) {
+          this.applyBackendFeatureToFlag(backendKey, feature.enabled)
+
+          if (!this.flags[flagKey].id) {
+            this.flags[flagKey] = {
+              ...this.flags[flagKey],
+              id: feature.id,
+              description: feature.description || this.flags[flagKey].description,
+              module: feature.module,
+              public: feature.public,
+              name: feature.name,
+              createdAt: feature.created_at || feature.createdAt,
+              updatedAt: feature.updated_at || feature.updatedAt
+            }
+          }
+        }
+      })
+    } else {
+      console.warn(`⚠️ Backend returned empty feature flags array`)
+      this.loadEnvironmentFlags()
+
+      const envEnabledFlags = Object.entries(this.flags)
+        .filter(([_, flag]) => flag.enabled)
+        .map(([key, _]) => key)
+
+      if (envEnabledFlags.length === 0) {
+        console.warn(`⚠️ No environment variables found. Using default flag states.`)
+      }
+    }
+
+    this.lastFetch = now
+
+    if (import.meta.env.DEV) {
+      const enabledFlags = Object.entries(this.flags)
+        .filter(([_, flag]) => flag.enabled)
+        .map(([key, _]) => key)
+      console.log(`🏴 Feature flags: ${enabledFlags.join(', ') || 'none enabled'}`)
     }
   }
 
@@ -437,14 +440,12 @@ export class FeatureFlagService {
   /**
    * Sync feature flag changes to backend
    */
-  async syncToBackend(flagKey: string): Promise<void> {
+  async syncToBackend(flagKey: string, payload: Partial<Pick<FeatureFlagConfig, 'enabled' | 'public'>>): Promise<void> {
     const flag = this.flags[flagKey]
     if (!flag || !flag.id) {
       console.warn(`⚠️ Cannot sync flag "${flagKey}" - no backend ID`, flag)
       return
     }
-
-    const payload = { enabled: flag.enabled }
 
     try {
       await axios.patch(`/features/${flag.id}`, payload)
@@ -551,40 +552,40 @@ export class FeatureFlagService {
    * Syncs to backend if backend ID exists
    */
   async updateFlag(flagName: string, config: Partial<FeatureFlagConfig>): Promise<void> {
-    if (this.flags[flagName]) {
-      const oldEnabled = this.flags[flagName].enabled
-
-      this.flags[flagName] = { ...this.flags[flagName], ...config }
-
-      // Persist to localStorage (local override)
-      this.saveToLocalStorage()
-
-      // Sync to backend if we have a backend ID
-      if (this.flags[flagName].id && config.enabled !== undefined) {
-        try {
-          await this.syncToBackend(flagName)
-
-          // Auto-sync usage limits if toggling course/terminal features
-          if (oldEnabled !== config.enabled &&
-              (this.flags[flagName].controlledMetrics?.length || 0) > 0) {
-            await this.syncUsageLimits()
-          }
-        } catch (error) {
-          console.error(`❌ Failed to sync "${flagName}" to backend:`, error)
-          // Revert local change on backend failure
-          this.flags[flagName].enabled = oldEnabled
-          this.saveToLocalStorage()
-          throw error
-        }
-      } else {
-        console.warn(`⚠️ Flag "${flagName}" NOT synced to backend`, {
-          reason: !this.flags[flagName].id ? 'No backend ID' : 'enabled not in config',
-          hasId: !!this.flags[flagName].id,
-          configKeys: Object.keys(config)
-        })
-      }
-    } else {
+    const previous = this.flags[flagName]
+    if (!previous) {
       console.error(`❌ Flag "${flagName}" not found in flags`)
+      return
+    }
+
+    this.flags[flagName] = { ...previous, ...config }
+    this.saveToLocalStorage()
+
+    const changes: Partial<Pick<FeatureFlagConfig, 'enabled' | 'public'>> = {}
+    if (config.enabled !== undefined) changes.enabled = config.enabled
+    if (config.public !== undefined) changes.public = config.public
+
+    if (!previous.id || Object.keys(changes).length === 0) {
+      console.warn(`⚠️ Flag "${flagName}" NOT synced to backend`, {
+        reason: !previous.id ? 'No backend ID' : 'neither enabled nor public in config',
+        configKeys: Object.keys(config)
+      })
+      return
+    }
+
+    try {
+      await this.syncToBackend(flagName, changes)
+
+      if (changes.enabled !== undefined && previous.enabled !== changes.enabled &&
+          (previous.controlledMetrics?.length || 0) > 0) {
+        await this.syncUsageLimits()
+      }
+    } catch (error) {
+      console.error(`❌ Failed to sync "${flagName}" to backend:`, error)
+      this.flags[flagName].enabled = previous.enabled
+      this.flags[flagName].public = previous.public
+      this.saveToLocalStorage()
+      throw error
     }
   }
 

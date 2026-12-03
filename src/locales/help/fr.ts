@@ -1278,7 +1278,7 @@ export const helpFr = {
         player: {
           title: "Le lecteur",
           description: "Une fois prêt, vous arrivez sur la vue de session en mode lab : le terminal à gauche, le panneau d'étape à droite, et une séparation redimensionnable entre les deux.",
-          shot: "Le lecteur : le briefing en haut, le terminal à gauche avec ses boutons Arrêter et Détruire, le panneau d'étape à droite avec Vérifier et Réinitialiser étape, et les points de progression en bas.",
+          shot: "Le lecteur : le terminal à gauche avec ses boutons Arrêter et Détruire, le panneau d'étape à droite avec Vérifier et Réinitialiser l'étape, les points de progression en bas, et le bouton Briefing du lab dans la barre du haut.",
           briefing: "La carte Briefing du lab en haut est l'introduction du lab. Fermez-la avec le bouton en dessous ; le bouton Briefing du lab de la barre supérieure la ramène.",
           terminal: "Le terminal se comporte exactement comme une session seule : bandeau d'enregistrement, état de connexion, temps restant, Arrêter (sessions persistantes seulement) et Détruire. En dessous, Historique des commandes, et Flags trouvés quand le lab utilise des flags.",
           panel: "Le panneau d'étape affiche le titre et les consignes de l'étape en cours. Certaines commandes des consignes sont cliquables : un clic colle la commande dans le terminal. En bas, Étape n / total et un point par étape montrent où vous en êtes ; les étapes précédentes peuvent être rouvertes pour relecture, puis Retour à l'étape en cours.",
@@ -1289,7 +1289,7 @@ export const helpFr = {
           terminal: "Terminal — faites quelque chose dans la machine, puis cliquez sur Vérifier. Un script contrôle le résultat ; si ce n'est pas encore bon, le panneau le dit et vous réessayez.",
           info: "Lecture — du texte seulement, pas d'exercice. Cliquez sur J'ai lu, suivant pour avancer.",
           flag: "Flag — l'étape demande une réponse : un jeton caché quelque part dans la machine, ou un mot que vous devez trouver. Tapez-le dans le champ et Soumettre. Les flags validés apparaissent dans le panneau Flags trouvés sous le terminal.",
-          quiz: "Quiz — une ou plusieurs questions : choix multiple, réponses multiples, vrai/faux ou texte libre. Répondez à toutes, puis Valider mes réponses. Selon le lab vous voyez soit seulement votre score, soit les bonnes réponses avec une explication. Vous pouvez refaire le quiz, puis Étape suivante ou Terminer le lab.",
+          quiz: "Quiz — une ou plusieurs questions : choix multiple, réponses multiples, vrai/faux ou texte libre. Répondez à toutes, puis Valider mes réponses. Selon le lab, vous voyez soit seulement votre score, soit les bonnes réponses avec une explication. Dans le second cas, Refaire le quiz vous permet de recommencer ; dans le premier, vos réponses sont définitives. Ensuite, Étape suivante ou Terminer le lab.",
           quizShot: "Une étape de quiz : la question en cours, avec une réponse choisie. Les numéros en haut permettent de passer d'une question à l'autre."
         },
         help: {

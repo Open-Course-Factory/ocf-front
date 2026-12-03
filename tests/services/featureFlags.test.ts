@@ -201,4 +201,20 @@ describe('FeatureFlagService', () => {
       description: 'from backend'
     })
   })
+  /**
+   * BEHAVIOR PROTECTED: an administrator decides whether a visitor without an
+   * account may see a feature. The choice reaches the backend as `public`,
+   * on its own, without resending `enabled`.
+   */
+  it('sends the public choice to the backend', async () => {
+    const service = resetSingleton()
+    mockedAxios.get.mockResolvedValue(backendEnablesCourseConception())
+    mockedAxios.patch.mockResolvedValue({ data: {} } as any)
+    await service.fetchFromBackend(true)
+
+    await service.updateFlag('course_conception', { public: true })
+
+    expect(mockedAxios.patch).toHaveBeenCalledWith('/features/feat-1', { public: true })
+    expect(service.getAllFlags().course_conception.public).toBe(true)
+  })
 })
