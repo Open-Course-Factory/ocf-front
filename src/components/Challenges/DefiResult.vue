@@ -13,23 +13,10 @@
        keeps the time; what to share on the right. -->
   <section ref="rootRef" class="ocf-defi-result" data-testid="defi-result">
     <div class="ocf-defi-result-main">
-      <div class="ocf-defi-result-head">
-        <span class="ocf-defi-result-kicker"><Check :size="16" aria-hidden="true" />{{ t('defiResult.kicker', { number, title }) }}</span>
-        <h1 v-if="timed" class="ocf-defi-result-big">{{ t('defiResult.solvedIn') }} <span class="ocf-defi-result-time">{{ duration }}</span></h1>
-        <h1 v-else class="ocf-defi-result-big">{{ t('defiResult.title') }}</h1>
-        <p class="ocf-defi-result-stats">
-          <span>{{ t('defiResult.stepsOf', { done: stepCount, total: stepCount }) }}</span>
-          <template v-if="info.hints_used !== undefined">
-            <span aria-hidden="true">•</span>
-            <span>{{ t('defiResult.hintsUsed', info.hints_used) }}{{ penaltyNote }}</span>
-          </template>
-          <template v-if="timed">
-            <span aria-hidden="true">•</span>
-            <span class="ocf-defi-result-verified"><ShieldCheck :size="16" aria-hidden="true" />{{ t('defiResult.verified') }}</span>
-          </template>
-        </p>
-        <p v-if="info.plausible === false" class="ocf-defi-result-note">{{ t('defiResult.notTimed') }}</p>
-      </div>
+      <ChallengeResultSummary
+        :number="number" :title="title" :step-count="stepCount" :duration="timedDuration"
+        :hints-used="info.hints_used" :penalty-seconds="info.penalty_seconds" :not-timed="info.plausible === false"
+      />
 
       <div class="ocf-defi-result-next">
         <router-link to="/defis" class="ocf-defi-result-another"><Play :size="16" aria-hidden="true" />{{ t('defiResult.another') }}</router-link>
@@ -47,18 +34,7 @@
 
     <div class="ocf-defi-result-share">
       <span class="ocf-defi-result-share-title">{{ t('defiResult.shareTitle') }}</span>
-      <!-- What the shared link shows, drawn as the board's card. -->
-      <figure class="ocf-defi-result-card">
-        <span class="ocf-defi-result-card-disc" aria-hidden="true"></span>
-        <span class="ocf-defi-result-card-brand"><InstanceBrand /></span>
-        <span class="ocf-defi-result-card-line">
-          <template v-if="timed">{{ t('defiResult.cardTimed') }} <span class="ocf-defi-result-card-accent">{{ duration }}</span>. {{ t('defiResult.ask') }}</template>
-          <template v-else>{{ t('defiResult.cardUntimed') }} {{ t('defiResult.ask') }}</template>
-        </span>
-        <span class="ocf-defi-result-card-cta">{{ t('defiResult.cardCta', { number }) }}</span>
-        <!-- The line a share posts, read out with the card. -->
-        <figcaption class="ocf-sr-only" data-testid="defi-result-line">{{ resultLine }}</figcaption>
-      </figure>
+      <ChallengeResultCard :number="number" :duration="timedDuration" :caption="resultLine" />
       <div class="ocf-defi-result-buttons">
         <button type="button" class="ocf-defi-share ocf-defi-share--linkedin" data-testid="defi-share-linkedin" @click="openShare(linkedInUrl, 'linkedin')">{{ t('defiResult.shareLinkedIn') }}</button>
         <button type="button" class="ocf-defi-share ocf-defi-share--facebook" data-testid="defi-share-facebook" @click="openShare(facebookUrl, 'facebook')">Facebook</button>
@@ -75,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { Check, Play, ShieldCheck } from 'lucide-vue-next'
+import { Play } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { formatChallengeDuration } from '../../utils/challengeDuration'
@@ -83,7 +59,8 @@ import { challengeShareUrl, TRAINER_CTA_URL, TRAINER_OFFER } from '../../service
 import { formatCurrency } from '../../utils/formatters'
 import { sendChallengeEvent, type ShareChannel } from '../../services/domain/challenges/challengeEvents'
 import type { ScenarioSessionInfo } from '../../services/domain/scenario'
-import InstanceBrand from '../Common/InstanceBrand.vue'
+import ChallengeResultCard from './ChallengeResultCard.vue'
+import ChallengeResultSummary from './ChallengeResultSummary.vue'
 import ChallengeSubscribeForm from './ChallengeSubscribeForm.vue'
 
 const props = withDefaults(defineProps<{
@@ -99,17 +76,8 @@ const props = withDefaults(defineProps<{
 const { t, locale } = useTranslations({
   en: {
     defiResult: {
-      title: 'Challenge solved!',
-      kicker: 'Challenge #{number} done · {title}',
-      solvedIn: 'Solved in',
-      stepsOf: '{done} of {total} steps',
-      hintsUsed: 'no hint used | 1 hint used | {n} hints used',
       penalty: '(+{seconds} s)',
-      verified: 'Time verified by our servers',
       shareTitle: 'Share your time',
-      cardTimed: 'I solved the challenge in',
-      cardUntimed: 'I solved the challenge.',
-      cardCta: 'Challenge #{number} · no account, in your browser',
       shareLinkedIn: 'LinkedIn',
       instagramCopied: 'Your line and the link are copied: paste them into your Instagram post or story.',
       saveTitle: 'Keep your result',
@@ -120,7 +88,6 @@ const { t, locale } = useTranslations({
       steps: '{done}/{total} steps',
       hints: 'no hint | 1 hint | {n} hints',
       ask: 'Your turn?',
-      notTimed: 'One step was finished too fast to count the time.',
       copyLink: 'Copy the link',
       copied: 'Link copied',
       share: 'Share',
@@ -131,17 +98,8 @@ const { t, locale } = useTranslations({
   },
   fr: {
     defiResult: {
-      title: 'Défi réussi\u00a0!',
-      kicker: 'Défi #{number} réussi · {title}',
-      solvedIn: 'Réussi en',
-      stepsOf: '{done} étapes sur {total}',
-      hintsUsed: 'aucun indice utilisé | 1 indice utilisé | {n} indices utilisés',
       penalty: '(+{seconds}\u00a0s)',
-      verified: 'Temps vérifié par nos serveurs',
       shareTitle: 'Partagez votre temps',
-      cardTimed: 'J\'ai réussi le défi en',
-      cardUntimed: 'J\'ai réussi le défi.',
-      cardCta: 'Défi #{number} · sans compte, dans votre navigateur',
       shareLinkedIn: 'LinkedIn',
       instagramCopied: 'Votre phrase et le lien sont copiés : collez-les dans votre publication ou votre story Instagram.',
       saveTitle: 'Garder votre résultat',
@@ -152,7 +110,6 @@ const { t, locale } = useTranslations({
       steps: '{done}/{total} étapes',
       hints: 'sans indice | 1 indice | {n} indices',
       ask: 'Et vous ?',
-      notTimed: 'Une étape a été terminée trop vite : le temps ne compte pas.',
       copyLink: 'Copier le lien',
       copied: 'Lien copié',
       share: 'Partager',
@@ -167,6 +124,8 @@ const { t, locale } = useTranslations({
 // only when ocf-core found it plausible; the hints only when it counts them.
 const timed = computed(() => props.info.duration_seconds !== undefined && props.info.plausible !== false)
 const duration = computed(() => formatChallengeDuration(props.info.duration_seconds ?? 0, locale.value))
+// What the summary and the card show: no time when it does not count.
+const timedDuration = computed(() => timed.value ? duration.value : undefined)
 
 // What the hints added to the time, which already counts it: " (+45 s)".
 const penaltyNote = computed(() => props.info.penalty_seconds ? ` ${t('defiResult.penalty', { seconds: props.info.penalty_seconds })}` : '')
@@ -253,53 +212,6 @@ function share() {
   gap: 26px;
 }
 
-.ocf-defi-result-head {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ocf-defi-result-kicker {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: 6px 12px;
-  border-radius: var(--border-radius-pill);
-  background: var(--color-success-bg);
-  color: var(--color-success-text);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-bold);
-}
-
-.ocf-defi-result-big {
-  margin: 0;
-  font-size: var(--font-size-display-lg);
-  line-height: 1.02;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--color-text-primary);
-}
-
-.ocf-defi-result-time { color: var(--color-link); }
-
-.ocf-defi-result-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 0;
-  font-size: var(--font-size-md);
-  color: var(--color-text-muted);
-}
-
-.ocf-defi-result-verified {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-success-text);
-  font-weight: var(--font-weight-semibold);
-}
-
 .ocf-defi-result-note {
   margin: 0;
   font-size: var(--font-size-control);
@@ -371,77 +283,6 @@ function share() {
   color: var(--color-text-secondary);
 }
 
-/* The share card: a link image's proportions, the billboard's colours. */
-.ocf-defi-result-card {
-  position: relative;
-  margin: 0;
-  aspect-ratio: 1200 / 630;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 26px 28px;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--color-billboard-bg);
-  box-shadow: 0 25px 50px rgba(15, 23, 42, 0.25);
-}
-
-.ocf-defi-result-card > * { position: relative; }
-
-/* The disc stays in the corner, clear of the line: at this card's width
-   (about 530 px) the board's 340 px disc reached under the time. */
-.ocf-defi-result-card > .ocf-defi-result-card-disc {
-  position: absolute;
-  right: -90px;
-  top: -120px;
-  width: 240px;
-  height: 240px;
-  border-radius: var(--border-radius-full);
-  background: var(--gradient-brand);
-}
-
-.ocf-defi-result-card-brand {
-  align-self: flex-start;
-  display: flex;
-  padding: 6px 10px;
-  border-radius: var(--border-radius-lg);
-  background: #ffffff;
-  color: #0f172a;
-  font-weight: var(--font-weight-bold);
-}
-
-/* The card is the same picture in both themes, and always dark: the light
-   logo on its white chip, never the dark-theme one shown elsewhere. */
-.ocf-defi-result-card .ocf-defi-result-card-brand :deep(.instance-default--dark) {
-  display: none;
-}
-
-.ocf-defi-result-card .ocf-defi-result-card-brand :deep(.instance-default--light) {
-  display: block;
-}
-
-.ocf-defi-result-card-line {
-  max-width: 85%;
-  font-size: 38px;
-  line-height: 1.08;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--color-billboard-text);
-}
-
-.ocf-defi-result-card-accent {
-  color: var(--color-billboard-accent);
-  white-space: nowrap;
-}
-
-.ocf-defi-result-time { white-space: nowrap; }
-
-.ocf-defi-result-card-cta {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-billboard-muted);
-}
-
 .ocf-defi-result-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -497,36 +338,5 @@ function share() {
   font-family: var(--font-family-monospace);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
-}
-
-/* A phone: the stats one per line, without the bullets a wrap leaves, and
-   the share card's line at the card's size. */
-@media (max-width: 600px) {
-  .ocf-defi-result-stats {
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .ocf-defi-result-stats > [aria-hidden] {
-    display: none;
-  }
-
-  /* The card keeps a link image's proportions: its line shrinks with it. */
-  .ocf-defi-result-card {
-    padding: 18px 20px;
-  }
-
-  .ocf-defi-result-card-line {
-    font-size: clamp(20px, 6.5vw, 38px);
-  }
-}
-
-.ocf-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
 }
 </style>
