@@ -54,7 +54,7 @@ export function sendChallengeEvent(number: number, event: ChallengeEvent, detail
 
 /** Counts a visit to a challenge once per tab, so a reload is not a new visit. */
 export function recordChallengeView(number: number): void {
-  const key = `ocf-defi-viewed-${number}`
+  const key = `ocf-challenge-viewed-${number}`
   try {
     if (sessionStorage.getItem(key)) return
     sessionStorage.setItem(key, '1')

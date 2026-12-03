@@ -50,8 +50,8 @@ async function openPage() {
         'router-link': { template: '<a><slot /></a>' },
         PublicChallengeShell: { template: '<div><slot /></div>' },
         ChallengeBillboard: { template: '<div><slot name="meta" /><slot name="actions" /></div>' },
-        DefiPlayer: true,
-        DefiResult: true,
+        ChallengePlayer: true,
+        ChallengeResult: true,
         InstanceBrand: true
       }
     }
@@ -86,8 +86,8 @@ describe('PublicChallenge measurement', () => {
     onDevice(IPHONE)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(async () => {}) }, configurable: true })
     const w = await openPage()
-    expect(w.find('[data-testid="defi-refused"]').exists()).toBe(true)
-    await w.get('[data-testid="defi-refused-copy"]').trigger('click')
+    expect(w.find('[data-testid="challenge-refused"]').exists()).toBe(true)
+    await w.get('[data-testid="challenge-refused-copy"]').trigger('click')
     expect(await events()).toEqual([
       { event: 'view', detail: 'linkedin', device: 'phone' },
       { event: 'refused', detail: 'device', device: 'phone' },
@@ -98,31 +98,31 @@ describe('PublicChallenge measurement', () => {
   it('counts the mail a phone sends to friends', async () => {
     onDevice(IPHONE)
     const w = await openPage()
-    await w.get('.ocf-defi-refused-mail').trigger('click')
+    await w.get('.ocf-challenge-refused-mail').trigger('click')
     expect((await events()).at(-1)).toEqual({ event: 'share', detail: 'email', device: 'phone' })
   })
 
   it('opens on the result a shared link carries, once ocf-core checked it, with the time to beat', async () => {
     query.r = 'signed'
     const shared = await openPage()
-    const result = shared.get('[data-testid="defi-shared-result"]')
+    const result = shared.get('[data-testid="challenge-shared-result"]')
     expect(result.text()).toContain('Défi #4 réussi · Le disque est plein')
     expect(result.get('h1').text()).toBe('Réussi en 1 min 07')
     expect(result.text()).toContain('3 étapes sur 3')
     expect(result.text()).toContain('3 indices utilisés')
     expect(result.text()).toContain('Temps vérifié par nos serveurs')
     expect(result.get('figure').text()).toContain("J'ai réussi le défi en 1 min 07")
-    expect(shared.get('[data-testid="defi-start"]').text()).toBe('Battre ce temps')
+    expect(shared.get('[data-testid="challenge-start"]').text()).toBe('Battre ce temps')
     delete query.r
     const plain = await openPage()
-    expect(plain.find('[data-testid="defi-shared-result"]').exists()).toBe(false)
-    expect(plain.get('[data-testid="defi-start"]').text()).not.toBe('Battre ce temps')
+    expect(plain.find('[data-testid="challenge-shared-result"]').exists()).toBe(false)
+    expect(plain.get('[data-testid="challenge-start"]').text()).not.toBe('Battre ce temps')
   })
 
   it('tells ocf-core the device a run starts on, and the language the page is in', async () => {
     start.mockRejectedValue({ response: { status: 500 } })
     const w = await openPage()
-    await w.get('[data-testid="defi-start"]').trigger('click')
+    await w.get('[data-testid="challenge-start"]').trigger('click')
     await flushPromises()
     expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr')
   })

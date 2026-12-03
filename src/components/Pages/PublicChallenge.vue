@@ -3,7 +3,7 @@
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
  *
- * One public challenge (/defi/N), for a visitor without an account: what it
+ * One public challenge (/challenges/N), for a visitor without an account: what it
  * is, the start, the lab running in this browser, and the result.
  */
 -->
@@ -12,60 +12,60 @@
   <PublicChallengeShell :nav="state === 'result' ? 'none' : 'short'">
     <!-- A running challenge: its number and title, its clock and the way out. -->
     <template v-if="state === 'playing' && challenge" #heading>
-      <BrandPill>{{ t('defi.kicker', { number: challenge.number }) }}</BrandPill>
-      <span class="ocf-defi-title">{{ title }}</span>
+      <BrandPill>{{ t('challengePage.kicker', { number: challenge.number }) }}</BrandPill>
+      <span class="ocf-challenge-title">{{ title }}</span>
     </template>
     <template v-if="state === 'playing'" #tools>
       <!-- Waits at 00:00, dimmed, until the terminal opens. -->
       <ScenarioElapsedTimer :started-at="readyAt" :stopped-at="solvedAt" :penalty-seconds="penaltySeconds" variant="pill" />
     </template>
     <template v-if="state === 'playing'" #exit>
-      <router-link to="/defis" class="ocf-defi-quit" data-testid="defi-quit">{{ t('defi.quit') }}</router-link>
+      <router-link to="/challenges" class="ocf-challenge-quit" data-testid="challenge-quit">{{ t('challengePage.quit') }}</router-link>
     </template>
     <template v-if="state === 'playing' && !noticeDismissed" #notice>
       <Check :size="16" aria-hidden="true" />
-      <strong>{{ t('defi.noAccountTitle') }}</strong>
-      <span>{{ t('defi.noAccountMore') }}</span>
-      <button type="button" class="ocf-defi-notice-close" :aria-label="t('defi.dismiss')" data-testid="defi-notice-close" @click="dismissNotice"><X :size="16" aria-hidden="true" /></button>
+      <strong>{{ t('challengePage.noAccountTitle') }}</strong>
+      <span>{{ t('challengePage.noAccountMore') }}</span>
+      <button type="button" class="ocf-challenge-notice-close" :aria-label="t('challengePage.dismiss')" data-testid="challenge-notice-close" @click="dismissNotice"><X :size="16" aria-hidden="true" /></button>
     </template>
 
-    <p v-if="state === 'loading'" class="ocf-defi-center"><Loader2 :size="16" class="ocf-spin" aria-hidden="true" /></p>
+    <p v-if="state === 'loading'" class="ocf-challenge-center"><Loader2 :size="16" class="ocf-spin" aria-hidden="true" /></p>
 
     <!-- A challenge that does not exist, or is not out yet. -->
-    <div v-else-if="state === 'missing'" class="ocf-defi-page">
-      <router-link to="/defis" class="ocf-defi-back"><ArrowLeft :size="16" aria-hidden="true" />{{ t('defi.allChallenges') }}</router-link>
-      <section class="ocf-defi-missing" data-testid="defi-missing">
-        <span class="ocf-defi-missing-tile"><CalendarDays :size="16" aria-hidden="true" /></span>
-        <h1 class="ocf-defi-missing-title">{{ t('defi.missing') }}</h1>
-        <p class="ocf-defi-missing-text">{{ t('defi.missingText') }}</p>
-        <router-link to="/defis" class="ocf-defi-go">{{ t('defi.seeChallenges') }}</router-link>
+    <div v-else-if="state === 'missing'" class="ocf-challenge-page">
+      <router-link to="/challenges" class="ocf-challenge-back"><ArrowLeft :size="16" aria-hidden="true" />{{ t('challengePage.allChallenges') }}</router-link>
+      <section class="ocf-challenge-missing" data-testid="challenge-missing">
+        <span class="ocf-challenge-missing-tile"><CalendarDays :size="16" aria-hidden="true" /></span>
+        <h1 class="ocf-challenge-missing-title">{{ t('challengePage.missing') }}</h1>
+        <p class="ocf-challenge-missing-text">{{ t('challengePage.missingText') }}</p>
+        <router-link to="/challenges" class="ocf-challenge-go">{{ t('challengePage.seeChallenges') }}</router-link>
       </section>
     </div>
 
     <!-- Phones, tablets, Safari, a computer too small: the lab cannot run here.
          The challenge, so the visitor knows what they will come back to, and
          two ways to come back to it. -->
-    <div v-else-if="state === 'refused' && challenge" class="ocf-defi-refused" data-testid="defi-refused">
-      <section class="ocf-defi-refused-billboard">
-        <span class="ocf-defi-refused-disc" aria-hidden="true"></span>
-        <span class="ocf-defi-refused-kicker">{{ t('defi.kicker', { number: challenge.number }) }}</span>
-        <h1 class="ocf-defi-refused-title">{{ headline }}<br><span class="ocf-defi-refused-accent">{{ t('defi.minutes', { minutes: challenge.estimated_minutes }) }}</span></h1>
-        <p class="ocf-defi-refused-hook">{{ hook }}</p>
+    <div v-else-if="state === 'refused' && challenge" class="ocf-challenge-refused" data-testid="challenge-refused">
+      <section class="ocf-challenge-refused-billboard">
+        <span class="ocf-challenge-refused-disc" aria-hidden="true"></span>
+        <span class="ocf-challenge-refused-kicker">{{ t('challengePage.kicker', { number: challenge.number }) }}</span>
+        <h1 class="ocf-challenge-refused-title">{{ headline }}<br><span class="ocf-challenge-refused-accent">{{ t('challengePage.minutes', { minutes: challenge.estimated_minutes }) }}</span></h1>
+        <p class="ocf-challenge-refused-hook">{{ hook }}</p>
       </section>
-      <section class="ocf-defi-refused-why">
-        <span class="ocf-defi-refused-tile"><component :is="refusal === 'memory' ? MemoryStick : refusal === 'browser' ? Globe : Monitor" :size="22" aria-hidden="true" /></span>
-        <span class="ocf-defi-refused-why-title">{{ t(`defi.refused.${refusal}.title`) }}</span>
-        <span class="ocf-defi-refused-why-text">{{ t(`defi.refused.${refusal}.text`) }}</span>
-        <div class="ocf-defi-refused-actions">
-          <button type="button" class="ocf-defi-refused-copy" data-testid="defi-refused-copy" @click="copyLink"><component :is="copied ? Check : Link" :size="16" aria-hidden="true" />{{ copied ? t('defi.copied') : t('defi.copyLink') }}</button>
-          <a class="ocf-defi-refused-mail" :href="mailtoUrl" @click="sendChallengeEvent(number, 'share', 'email')"><Mail :size="16" aria-hidden="true" />{{ t('defi.mailFriends') }}</a>
+      <section class="ocf-challenge-refused-why">
+        <span class="ocf-challenge-refused-tile"><component :is="refusal === 'memory' ? MemoryStick : refusal === 'browser' ? Globe : Monitor" :size="22" aria-hidden="true" /></span>
+        <span class="ocf-challenge-refused-why-title">{{ t(`challengePage.refused.${refusal}.title`) }}</span>
+        <span class="ocf-challenge-refused-why-text">{{ t(`challengePage.refused.${refusal}.text`) }}</span>
+        <div class="ocf-challenge-refused-actions">
+          <button type="button" class="ocf-challenge-refused-copy" data-testid="challenge-refused-copy" @click="copyLink"><component :is="copied ? Check : Link" :size="16" aria-hidden="true" />{{ copied ? t('challengePage.copied') : t('challengePage.copyLink') }}</button>
+          <a class="ocf-challenge-refused-mail" :href="mailtoUrl" @click="sendChallengeEvent(number, 'share', 'email')"><Mail :size="16" aria-hidden="true" />{{ t('challengePage.mailFriends') }}</a>
         </div>
-        <code class="ocf-defi-refused-url">{{ shareUrl.replace(/^https?:\/\//, '') }}</code>
+        <code class="ocf-challenge-refused-url">{{ shareUrl.replace(/^https?:\/\//, '') }}</code>
       </section>
-      <router-link to="/defis" class="ocf-defi-refused-others">{{ t('defi.others') }}</router-link>
+      <router-link to="/challenges" class="ocf-challenge-refused-others">{{ t('challengePage.others') }}</router-link>
     </div>
 
-    <DefiPlayer
+    <ChallengePlayer
       v-else-if="state === 'playing' && run"
       :key="run.run"
       :run="run"
@@ -80,46 +80,46 @@
       @refused="refuse"
     />
 
-    <DefiResult v-else-if="state === 'result' && challenge && result" :number="challenge.number" :title="title" :step-count="challenge.step_count" :info="result" :run-token="resultRunToken" :next-publish-at="nextPublishAt" />
+    <ChallengeResult v-else-if="state === 'result' && challenge && result" :number="challenge.number" :title="title" :step-count="challenge.step_count" :info="result" :run-token="resultRunToken" :next-publish-at="nextPublishAt" />
 
     <!-- The intro, and what is left when a run ends early: the same page, so a relaunch starts from here. -->
-    <div v-else-if="challenge" class="ocf-defi-page" data-testid="defi-intro">
-      <router-link to="/defis" class="ocf-defi-back"><ArrowLeft :size="16" aria-hidden="true" />{{ t('defi.allChallenges') }}</router-link>
+    <div v-else-if="challenge" class="ocf-challenge-page" data-testid="challenge-intro">
+      <router-link to="/challenges" class="ocf-challenge-back"><ArrowLeft :size="16" aria-hidden="true" />{{ t('challengePage.allChallenges') }}</router-link>
       <!-- A shared result's link (?r=, checked by ocf-core): the page opens on
            that result, as its preview card shows it, and the start beats its time. -->
-      <section v-if="sharedDuration" class="ocf-defi-shared" data-testid="defi-shared-result">
+      <section v-if="sharedDuration" class="ocf-challenge-shared" data-testid="challenge-shared-result">
         <ChallengeResultSummary :number="challenge.number" :title="title" :step-count="challenge.step_count" :duration="sharedDuration" :hints-used="challenge.shared_result?.hints" />
-        <ChallengeResultCard class="ocf-defi-shared-card" :number="challenge.number" :duration="sharedDuration" />
+        <ChallengeResultCard class="ocf-challenge-shared-card" :number="challenge.number" :duration="sharedDuration" />
       </section>
       <ChallengeBillboard :challenge="challenge" :availability="availability" :heading-tag="sharedDuration ? 'h2' : 'h1'">
         <template #meta>
-          <span class="ocf-defi-meta">{{ t('defi.meta', { steps: challenge.step_count, minutes: challenge.estimated_minutes }) }}</span>
+          <span class="ocf-challenge-meta">{{ t('challengePage.meta', { steps: challenge.step_count, minutes: challenge.estimated_minutes }) }}</span>
         </template>
         <template #status>
           <!-- Reserved: why the last run ended, or why a start was refused.
                It holds its height, so the button never moves. -->
-          <div class="ocf-defi-status" role="status" data-testid="defi-start-status">
-            <span v-if="ended || startStatus" class="ocf-defi-status-note" :data-testid="ended && !startStatus ? 'defi-ended' : undefined">
-              <Info :size="16" aria-hidden="true" />{{ startStatus || t(`defi.ended.${ended}`) }}
+          <div class="ocf-challenge-status" role="status" data-testid="challenge-start-status">
+            <span v-if="ended || startStatus" class="ocf-challenge-status-note" :data-testid="ended && !startStatus ? 'challenge-ended' : undefined">
+              <Info :size="16" aria-hidden="true" />{{ startStatus || t(`challengePage.ended.${ended}`) }}
             </span>
           </div>
         </template>
         <template #actions>
-          <button type="button" class="ocf-defi-go ocf-defi-go--lg" :disabled="blocked || starting" data-testid="defi-start" @click="startRun">
+          <button type="button" class="ocf-challenge-go ocf-challenge-go--lg" :disabled="blocked || starting" data-testid="challenge-start" @click="startRun">
             <component :is="starting ? Loader2 : Play" :size="16" :class="{ 'ocf-spin': starting }" aria-hidden="true" />{{ goLabel }}
           </button>
         </template>
         <template #below>
-          <span class="ocf-defi-meta">{{ t('defi.noAccount') }}</span>
+          <span class="ocf-challenge-meta">{{ t('challengePage.noAccount') }}</span>
         </template>
       </ChallengeBillboard>
       <!-- What the visitor needs to know before starting: three facts, no more. -->
-      <ul class="ocf-defi-facts">
-        <li v-for="fact in FACTS" :key="fact.key" class="ocf-defi-fact">
-          <span class="ocf-defi-fact-tile"><component :is="fact.icon" :size="20" aria-hidden="true" /></span>
-          <span class="ocf-defi-fact-text">
-            <span class="ocf-defi-fact-title">{{ t(`defi.facts.${fact.key}.title`) }}</span>
-            <span class="ocf-defi-fact-body">{{ t(`defi.facts.${fact.key}.text`) }}</span>
+      <ul class="ocf-challenge-facts">
+        <li v-for="fact in FACTS" :key="fact.key" class="ocf-challenge-fact">
+          <span class="ocf-challenge-fact-tile"><component :is="fact.icon" :size="20" aria-hidden="true" /></span>
+          <span class="ocf-challenge-fact-text">
+            <span class="ocf-challenge-fact-title">{{ t(`challengePage.facts.${fact.key}.title`) }}</span>
+            <span class="ocf-challenge-fact-body">{{ t(`challengePage.facts.${fact.key}.text`) }}</span>
           </span>
         </li>
       </ul>
@@ -142,8 +142,8 @@ import { saveGuestRun, clearGuestRun, loadGuestRun, guestRunExpired, type GuestR
 import { deviceClass, localMachineUnavailable, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
 import { recordChallengeView, sendChallengeEvent } from '../../services/domain/challenges/challengeEvents'
 import PublicChallengeShell from '../Challenges/PublicChallengeShell.vue'
-import DefiPlayer from '../Challenges/DefiPlayer.vue'
-import DefiResult from '../Challenges/DefiResult.vue'
+import ChallengePlayer from '../Challenges/ChallengePlayer.vue'
+import ChallengeResult from '../Challenges/ChallengeResult.vue'
 import BrandPill from '../UI/BrandPill.vue'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
 import ChallengeResultCard from '../Challenges/ChallengeResultCard.vue'
@@ -155,7 +155,7 @@ type Ended = 'expired' | 'setup_failed' | 'other_tab' | 'lost' | 'machine'
 
 const { t, locale } = useTranslations({
   en: {
-    defi: {
+    challengePage: {
       missing: 'This challenge doesn\'t exist, or isn\'t out yet.',
       missingText: 'A new challenge comes out every Monday. Meanwhile, every previous challenge stays open.',
       seeChallenges: 'See the challenges',
@@ -204,7 +204,7 @@ const { t, locale } = useTranslations({
     }
   },
   fr: {
-    defi: {
+    challengePage: {
       missing: 'Ce défi n\'existe pas, ou il n\'est pas encore sorti.',
       missingText: 'Un nouveau défi sort chaque lundi. En attendant, tous les défis précédents restent ouverts.',
       seeChallenges: 'Voir les défis',
@@ -292,19 +292,19 @@ const shareUrl = challengeShareUrl(number)
 // out) or while the challenges are closed.
 const blocked = computed(() => retryIn.value > 0 || availability.value?.state === 'closed')
 const goLabel = computed(() => {
-  if (retryIn.value > 0) return t('defi.fullIn', { seconds: retryIn.value })
-  if (availability.value?.state === 'closed') return t('defi.closedGo')
-  if (ended.value) return t('defi.restart')
-  return sharedDuration.value ? t('defi.beatTime') : t('defi.start')
+  if (retryIn.value > 0) return t('challengePage.fullIn', { seconds: retryIn.value })
+  if (availability.value?.state === 'closed') return t('challengePage.closedGo')
+  if (ended.value) return t('challengePage.restart')
+  return sharedDuration.value ? t('challengePage.beatTime') : t('challengePage.start')
 })
 // A link alone looks like spam: the mail says what the challenge is.
 const mailtoUrl = computed(() => {
-  const body = t('defi.mailBody', { title: headline.value, hook: hook.value, minutes: challenge.value?.estimated_minutes ?? '', url: shareUrl })
-  return `mailto:?subject=${encodeURIComponent(t('defi.mailSubject'))}&body=${encodeURIComponent(body)}`
+  const body = t('challengePage.mailBody', { title: headline.value, hook: hook.value, minutes: challenge.value?.estimated_minutes ?? '', url: shareUrl })
+  return `mailto:?subject=${encodeURIComponent(t('challengePage.mailSubject'))}&body=${encodeURIComponent(body)}`
 })
 
 // The "no account" band, until the visitor closes it once.
-const NOTICE_KEY = 'ocf-defi-notice-dismissed'
+const NOTICE_KEY = 'ocf-challenge-notice-dismissed'
 const noticeDismissed = ref(localStorage.getItem(NOTICE_KEY) === '1')
 function dismissNotice() {
   noticeDismissed.value = true
@@ -341,15 +341,15 @@ async function startRun() {
 function startRefusal(err: any): string {
   const status = err.response?.status
   if (status === 404) state.value = 'missing'
-  if (status === 409) return t('defi.notInBrowser')
-  if (status === 429) return t('defi.tooMany')
+  if (status === 409) return t('challengePage.notInBrowser')
+  if (status === 429) return t('challengePage.tooMany')
   // Full: the button itself counts down ("Complet, réessayez dans 42 s").
   if (status === 503 && err.response?.data?.state === 'full') {
     countDown(Number(err.response.data.retry_after) || 60)
     return ''
   }
-  if (status === 503) return t('defi.closed')
-  return t('defi.startFailed')
+  if (status === 503) return t('challengePage.closed')
+  return t('challengePage.startFailed')
 }
 
 let retryTimer: ReturnType<typeof setInterval> | null = null
@@ -433,14 +433,14 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.ocf-defi-center {
+.ocf-challenge-center {
   text-align: center;
   padding: var(--spacing-2xl);
   color: var(--color-text-muted);
 }
 
 /* A shared result above the board: its words left, its card right, stacked on a narrow screen. */
-.ocf-defi-shared {
+.ocf-challenge-shared {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -448,12 +448,12 @@ onBeforeUnmount(() => {
   padding: 8px 0 16px;
 }
 
-.ocf-defi-shared > :first-child { flex: 1 1 420px; }
+.ocf-challenge-shared > :first-child { flex: 1 1 420px; }
 
-.ocf-defi-shared-card { flex: 1 1 380px; max-width: 520px; }
+.ocf-challenge-shared-card { flex: 1 1 380px; max-width: 520px; }
 
 /* The intro and missing boards' column: 1320 px, 20 px between blocks. */
-.ocf-defi-page {
+.ocf-challenge-page {
   width: 100%;
   max-width: 1320px;
   margin: 0 auto;
@@ -463,7 +463,7 @@ onBeforeUnmount(() => {
   gap: 20px;
 }
 
-.ocf-defi-back {
+.ocf-challenge-back {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
@@ -474,19 +474,19 @@ onBeforeUnmount(() => {
   text-decoration: none;
 }
 
-.ocf-defi-meta {
+.ocf-challenge-meta {
   font-size: var(--font-size-control);
   color: #94a3b8;
 }
 
 /* Reserved: holds its height whether it says anything or not. */
-.ocf-defi-status {
+.ocf-challenge-status {
   min-height: 46px;
   display: flex;
   align-items: center;
 }
 
-.ocf-defi-status-note {
+.ocf-challenge-status-note {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -500,7 +500,7 @@ onBeforeUnmount(() => {
 }
 
 /* The gradient call to action, as a button or a link. */
-.ocf-defi-go {
+.ocf-challenge-go {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -517,21 +517,21 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.ocf-defi-go:hover { text-decoration: none; color: var(--color-on-brand); }
+.ocf-challenge-go:hover { text-decoration: none; color: var(--color-on-brand); }
 
-.ocf-defi-go--lg {
+.ocf-challenge-go--lg {
   min-width: 260px;
   padding: 15px 28px;
   font-size: 18px;
 }
 
-.ocf-defi-go:disabled {
+.ocf-challenge-go:disabled {
   background: rgba(255, 255, 255, 0.12);
   color: #cbd5e1;
   cursor: not-allowed;
 }
 
-.ocf-defi-facts {
+.ocf-challenge-facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 16px;
@@ -540,7 +540,7 @@ onBeforeUnmount(() => {
   list-style: none;
 }
 
-.ocf-defi-fact {
+.ocf-challenge-fact {
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -551,9 +551,9 @@ onBeforeUnmount(() => {
   box-shadow: var(--shadow-xs);
 }
 
-.ocf-defi-fact-tile,
-.ocf-defi-missing-tile,
-.ocf-defi-refused-tile {
+.ocf-challenge-fact-tile,
+.ocf-challenge-missing-tile,
+.ocf-challenge-refused-tile {
   flex: 0 0 40px;
   height: 40px;
   display: flex;
@@ -564,26 +564,26 @@ onBeforeUnmount(() => {
   color: var(--color-link);
 }
 
-.ocf-defi-fact-text {
+.ocf-challenge-fact-text {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.ocf-defi-fact-title {
+.ocf-challenge-fact-title {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
 }
 
-.ocf-defi-fact-body {
+.ocf-challenge-fact-body {
   font-size: var(--font-size-control);
   line-height: 1.5;
   color: var(--color-text-muted);
 }
 
 /* Missing. */
-.ocf-defi-missing {
+.ocf-challenge-missing {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -595,13 +595,13 @@ onBeforeUnmount(() => {
   box-shadow: var(--shadow-xs);
 }
 
-.ocf-defi-missing-tile {
+.ocf-challenge-missing-tile {
   flex-basis: 48px;
   width: 48px;
   height: 48px;
 }
 
-.ocf-defi-missing-title {
+.ocf-challenge-missing-title {
   margin: 0;
   font-size: 32px;
   line-height: 1.15;
@@ -610,7 +610,7 @@ onBeforeUnmount(() => {
   color: var(--color-text-primary);
 }
 
-.ocf-defi-missing-text {
+.ocf-challenge-missing-text {
   max-width: 620px;
   margin: 0;
   font-size: var(--font-size-lg);
@@ -619,7 +619,7 @@ onBeforeUnmount(() => {
 }
 
 /* Refused: the phone board's column, centred on a larger screen. */
-.ocf-defi-refused {
+.ocf-challenge-refused {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
@@ -629,7 +629,7 @@ onBeforeUnmount(() => {
   gap: 18px;
 }
 
-.ocf-defi-refused-billboard {
+.ocf-challenge-refused-billboard {
   position: relative;
   overflow: hidden;
   display: flex;
@@ -641,9 +641,9 @@ onBeforeUnmount(() => {
   color: var(--color-billboard-text);
 }
 
-.ocf-defi-refused-billboard > * { position: relative; }
+.ocf-challenge-refused-billboard > * { position: relative; }
 
-.ocf-defi-refused-billboard > .ocf-defi-refused-disc {
+.ocf-challenge-refused-billboard > .ocf-challenge-refused-disc {
   position: absolute;
   right: -70px;
   top: -80px;
@@ -654,7 +654,7 @@ onBeforeUnmount(() => {
   opacity: 0.35;
 }
 
-.ocf-defi-refused-kicker {
+.ocf-challenge-refused-kicker {
   align-self: flex-start;
   padding: 5px 10px;
   border-radius: var(--border-radius-pill);
@@ -666,7 +666,7 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
 }
 
-.ocf-defi-refused-title {
+.ocf-challenge-refused-title {
   margin: 0;
   font-size: 28px;
   line-height: 1.08;
@@ -675,16 +675,16 @@ onBeforeUnmount(() => {
   color: var(--color-billboard-text);
 }
 
-.ocf-defi-refused-accent { color: var(--color-billboard-accent); }
+.ocf-challenge-refused-accent { color: var(--color-billboard-accent); }
 
-.ocf-defi-refused-hook {
+.ocf-challenge-refused-hook {
   margin: 0;
   font-size: var(--font-size-base);
   line-height: 1.5;
   color: var(--color-billboard-muted);
 }
 
-.ocf-defi-refused-why {
+.ocf-challenge-refused-why {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -695,34 +695,34 @@ onBeforeUnmount(() => {
   box-shadow: var(--shadow-xs);
 }
 
-.ocf-defi-refused-tile {
+.ocf-challenge-refused-tile {
   flex-basis: 44px;
   width: 44px;
   height: 44px;
 }
 
-.ocf-defi-refused-why-title {
+.ocf-challenge-refused-why-title {
   font-size: var(--font-size-xl);
   line-height: 1.25;
   font-weight: 800;
   color: var(--color-text-primary);
 }
 
-.ocf-defi-refused-why-text {
+.ocf-challenge-refused-why-text {
   font-size: var(--font-size-base);
   line-height: 1.55;
   color: var(--color-text-muted);
 }
 
-.ocf-defi-refused-actions {
+.ocf-challenge-refused-actions {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 4px;
 }
 
-.ocf-defi-refused-copy,
-.ocf-defi-refused-mail {
+.ocf-challenge-refused-copy,
+.ocf-challenge-refused-mail {
   min-height: 48px;
   display: inline-flex;
   align-items: center;
@@ -735,28 +735,28 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.ocf-defi-refused-copy {
+.ocf-challenge-refused-copy {
   border: 0;
   background: var(--color-primary);
   color: var(--color-white);
   font-weight: var(--font-weight-bold);
 }
 
-.ocf-defi-refused-mail {
+.ocf-challenge-refused-mail {
   border: var(--border-width-thin) solid var(--color-border-medium);
   background: var(--color-bg-primary);
   color: var(--color-text-primary);
   font-weight: var(--font-weight-semibold);
 }
 
-.ocf-defi-refused-url {
+.ocf-challenge-refused-url {
   font-family: var(--font-family-monospace);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   text-align: center;
 }
 
-.ocf-defi-refused-others {
+.ocf-challenge-refused-others {
   align-self: center;
   min-height: 44px;
   display: inline-flex;
@@ -767,13 +767,13 @@ onBeforeUnmount(() => {
 }
 
 /* The header of a running challenge. */
-.ocf-defi-title {
+.ocf-challenge-title {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
 }
 
-.ocf-defi-quit {
+.ocf-challenge-quit {
   padding: 12px 6px;
   color: var(--color-text-muted);
   font-size: var(--font-size-control);
@@ -781,11 +781,11 @@ onBeforeUnmount(() => {
   text-decoration: none;
 }
 
-.ocf-defi-quit:hover {
+.ocf-challenge-quit:hover {
   color: var(--color-text-primary);
 }
 
-.ocf-defi-notice-close {
+.ocf-challenge-notice-close {
   margin-left: auto;
   min-width: 32px;
   min-height: 32px;
@@ -800,19 +800,19 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.ocf-defi-notice-close:hover {
+.ocf-challenge-notice-close:hover {
   background: var(--color-success-border);
 }
 
 /* A phone: the header keeps the challenge's number, not its title. */
 @media (max-width: 600px) {
-  .ocf-defi-title {
+  .ocf-challenge-title {
     display: none;
   }
 }
 /* A lucide icon here takes its size from the box's font-size. */
-.ocf-defi-missing-tile svg,
-.ocf-defi-center svg {
+.ocf-challenge-missing-tile svg,
+.ocf-challenge-center svg {
   width: 1em;
   height: 1em;
 }

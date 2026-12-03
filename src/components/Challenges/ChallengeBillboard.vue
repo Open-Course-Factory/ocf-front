@@ -26,7 +26,7 @@
       <slot name="status" />
       <div class="ocf-challenge-billboard-actions">
         <slot name="actions" />
-        <span v-if="availability" class="ocf-challenge-billboard-avail" :class="`ocf-challenge-billboard-avail--${availability.state}`" data-testid="defi-availability">
+        <span v-if="availability" class="ocf-challenge-billboard-avail" :class="`ocf-challenge-billboard-avail--${availability.state}`" data-testid="challenge-availability">
           <span class="ocf-challenge-billboard-avail-dot" aria-hidden="true"></span>{{ t(`challengeBillboard.availability.${availability.state}`, { free: availability.free }) }}
         </span>
       </div>

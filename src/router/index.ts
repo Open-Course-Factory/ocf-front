@@ -134,7 +134,7 @@ const basicRoutes = [
   },
   // The weekly public challenges: played without an account, in the browser.
   {
-    path: '/defis',
+    path: '/challenges',
     name: 'PublicChallenges',
     component: () => import('../components/Pages/PublicChallenges.vue'),
     meta: { requiresAuth: false }
@@ -142,9 +142,9 @@ const basicRoutes = [
   // The links of the challenge e-mails: confirm an address, leave the list,
   // see the times kept. The token in ?t= is the link's own.
   ...([
-    ['/defis/confirmer', 'PublicChallengeConfirm', 'confirm'],
-    ['/defis/desinscription', 'PublicChallengeUnsubscribe', 'unsubscribe'],
-    ['/defis/mes-temps', 'PublicChallengeTimes', 'results']
+    ['/challenges/confirm', 'PublicChallengeConfirm', 'confirm'],
+    ['/challenges/unsubscribe', 'PublicChallengeUnsubscribe', 'unsubscribe'],
+    ['/challenges/my-times', 'PublicChallengeTimes', 'results']
   ] as const).map(([path, name, mode]) => ({
     path,
     name,
@@ -153,7 +153,7 @@ const basicRoutes = [
     meta: { requiresAuth: false }
   })),
   {
-    path: '/defi/:number(\\d+)',
+    path: '/challenges/:number(\\d+)',
     name: 'PublicChallenge',
     component: () => import('../components/Pages/PublicChallenge.vue'),
     meta: { requiresAuth: false }

@@ -1,5 +1,5 @@
 /**
- * The run a visitor without an account plays on a public challenge (/defi/N).
+ * The run a visitor without an account plays on a public challenge (/challenges/N).
  * ocf-core hands it a token that opens that run's routes only
  * (/scenario-sessions/<run>/..., src/auth: AllowGuest), so the axios
  * interceptor sends it on those URLs and nowhere else. Kept in sessionStorage:

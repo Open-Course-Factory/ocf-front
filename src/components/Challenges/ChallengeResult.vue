@@ -11,41 +11,41 @@
 <template>
   <!-- The result board: what the visitor did on the left, with the form that
        keeps the time; what to share on the right. -->
-  <section ref="rootRef" class="ocf-defi-result" data-testid="defi-result">
-    <div class="ocf-defi-result-main">
+  <section ref="rootRef" class="ocf-challenge-result" data-testid="challenge-result">
+    <div class="ocf-challenge-result-main">
       <ChallengeResultSummary
         :number="number" :title="title" :step-count="stepCount" :duration="timedDuration"
         :hints-used="info.hints_used" :penalty-seconds="info.penalty_seconds" :not-timed="info.plausible === false"
       />
 
-      <div class="ocf-defi-result-next">
-        <router-link to="/defis" class="ocf-defi-result-another"><Play :size="16" aria-hidden="true" />{{ t('defiResult.another') }}</router-link>
-        <a class="ocf-defi-result-trainers" :href="TRAINER_CTA_URL" target="_blank" rel="noopener" data-testid="defi-result-trainers" @click="sendChallengeEvent(number, 'trainer_cta')">{{ t('defiResult.forTrainers') }}</a>
+      <div class="ocf-challenge-result-next">
+        <router-link to="/challenges" class="ocf-challenge-result-another"><Play :size="16" aria-hidden="true" />{{ t('challengeResult.another') }}</router-link>
+        <a class="ocf-challenge-result-trainers" :href="TRAINER_CTA_URL" target="_blank" rel="noopener" data-testid="challenge-result-trainers" @click="sendChallengeEvent(number, 'trainer_cta')">{{ t('challengeResult.forTrainers') }}</a>
       </div>
-      <p class="ocf-defi-result-note" data-testid="defi-result-price">{{ t('defiResult.price', { price: formatCurrency(TRAINER_OFFER.monthly, 'EUR', locale) }) }}</p>
+      <p class="ocf-challenge-result-note" data-testid="challenge-result-price">{{ t('challengeResult.price', { price: formatCurrency(TRAINER_OFFER.monthly, 'EUR', locale) }) }}</p>
 
-      <ChallengeSubscribeForm :submit-label="t('defiResult.save')" :run-token="runToken" :next-publish-at="nextPublishAt" data-testid="defi-result-save">
+      <ChallengeSubscribeForm :submit-label="t('challengeResult.save')" :run-token="runToken" :next-publish-at="nextPublishAt" data-testid="challenge-result-save">
         <template #head>
-          <span class="ocf-defi-result-save-title">{{ t('defiResult.saveTitle') }}</span>
-          <span class="ocf-defi-result-save-text">{{ t('defiResult.saveText') }}</span>
+          <span class="ocf-challenge-result-save-title">{{ t('challengeResult.saveTitle') }}</span>
+          <span class="ocf-challenge-result-save-text">{{ t('challengeResult.saveText') }}</span>
         </template>
       </ChallengeSubscribeForm>
     </div>
 
-    <div class="ocf-defi-result-share">
-      <span class="ocf-defi-result-share-title">{{ t('defiResult.shareTitle') }}</span>
+    <div class="ocf-challenge-result-share">
+      <span class="ocf-challenge-result-share-title">{{ t('challengeResult.shareTitle') }}</span>
       <ChallengeResultCard :number="number" :duration="timedDuration" :caption="resultLine" />
-      <div class="ocf-defi-result-buttons">
-        <button type="button" class="ocf-defi-share ocf-defi-share--linkedin" data-testid="defi-share-linkedin" @click="openShare(linkedInUrl, 'linkedin')">{{ t('defiResult.shareLinkedIn') }}</button>
-        <button type="button" class="ocf-defi-share ocf-defi-share--facebook" data-testid="defi-share-facebook" @click="openShare(facebookUrl, 'facebook')">Facebook</button>
-        <button type="button" class="ocf-defi-share ocf-defi-share--bluesky" data-testid="defi-share-bluesky" @click="openShare(blueskyUrl, 'bluesky')">Bluesky</button>
-        <button type="button" class="ocf-defi-share ocf-defi-share--instagram" data-testid="defi-share-instagram" @click="shareInstagram">Instagram</button>
-        <button type="button" class="ocf-defi-share ocf-defi-share--copy" data-testid="defi-copy-link" @click="copyLink">{{ copied ? t('defiResult.copied') : t('defiResult.copyLink') }}</button>
-        <button v-if="canShare" type="button" class="ocf-defi-share ocf-defi-share--copy" data-testid="defi-share-native" @click="shareNative">{{ t('defiResult.share') }}</button>
+      <div class="ocf-challenge-result-buttons">
+        <button type="button" class="ocf-challenge-share ocf-challenge-share--linkedin" data-testid="challenge-share-linkedin" @click="openShare(linkedInUrl, 'linkedin')">{{ t('challengeResult.shareLinkedIn') }}</button>
+        <button type="button" class="ocf-challenge-share ocf-challenge-share--facebook" data-testid="challenge-share-facebook" @click="openShare(facebookUrl, 'facebook')">Facebook</button>
+        <button type="button" class="ocf-challenge-share ocf-challenge-share--bluesky" data-testid="challenge-share-bluesky" @click="openShare(blueskyUrl, 'bluesky')">Bluesky</button>
+        <button type="button" class="ocf-challenge-share ocf-challenge-share--instagram" data-testid="challenge-share-instagram" @click="shareInstagram">Instagram</button>
+        <button type="button" class="ocf-challenge-share ocf-challenge-share--copy" data-testid="challenge-copy-link" @click="copyLink">{{ copied ? t('challengeResult.copied') : t('challengeResult.copyLink') }}</button>
+        <button v-if="canShare" type="button" class="ocf-challenge-share ocf-challenge-share--copy" data-testid="challenge-share-native" @click="shareNative">{{ t('challengeResult.share') }}</button>
       </div>
       <!-- Reserved: Instagram takes no link, so its line is copied for the visitor to paste. -->
-      <span class="ocf-defi-result-hint" role="status">{{ instagramCopied ? t('defiResult.instagramCopied') : '' }}</span>
-      <code class="ocf-defi-result-url">{{ shareUrl.replace(/^https?:\/\//, '') }}</code>
+      <span class="ocf-challenge-result-hint" role="status">{{ instagramCopied ? t('challengeResult.instagramCopied') : '' }}</span>
+      <code class="ocf-challenge-result-url">{{ shareUrl.replace(/^https?:\/\//, '') }}</code>
     </div>
   </section>
 </template>
@@ -75,7 +75,7 @@ const props = withDefaults(defineProps<{
 
 const { t, locale } = useTranslations({
   en: {
-    defiResult: {
+    challengeResult: {
       penalty: '(+{seconds} s)',
       shareTitle: 'Share your time',
       shareLinkedIn: 'LinkedIn',
@@ -97,7 +97,7 @@ const { t, locale } = useTranslations({
     }
   },
   fr: {
-    defiResult: {
+    challengeResult: {
       penalty: '(+{seconds}\u00a0s)',
       shareTitle: 'Partagez votre temps',
       shareLinkedIn: 'LinkedIn',
@@ -128,16 +128,16 @@ const duration = computed(() => formatChallengeDuration(props.info.duration_seco
 const timedDuration = computed(() => timed.value ? duration.value : undefined)
 
 // What the hints added to the time, which already counts it: " (+45 s)".
-const penaltyNote = computed(() => props.info.penalty_seconds ? ` ${t('defiResult.penalty', { seconds: props.info.penalty_seconds })}` : '')
+const penaltyNote = computed(() => props.info.penalty_seconds ? ` ${t('challengeResult.penalty', { seconds: props.info.penalty_seconds })}` : '')
 
 const resultLine = computed(() => {
   const hints = props.info.hints_used
   const head = timed.value
-    ? t('defiResult.timed', { number: props.number, duration: duration.value })
-    : t('defiResult.untimed', { number: props.number })
-  const parts = [head, t('defiResult.steps', { done: props.stepCount, total: props.stepCount })]
-  if (hints !== undefined) parts.push(t('defiResult.hints', hints) + penaltyNote.value)
-  return `${parts.join(' · ')} — ${t('defiResult.ask')}`
+    ? t('challengeResult.timed', { number: props.number, duration: duration.value })
+    : t('challengeResult.untimed', { number: props.number })
+  const parts = [head, t('challengeResult.steps', { done: props.stepCount, total: props.stepCount })]
+  if (hints !== undefined) parts.push(t('challengeResult.hints', hints) + penaltyNote.value)
+  return `${parts.join(' · ')} — ${t('challengeResult.ask')}`
 })
 
 const shareUrl = computed(() => challengeShareUrl(props.number, props.info.result_share))
@@ -193,7 +193,7 @@ function share() {
 <style scoped>
 /* The result board: two columns (520 and 460 px bases, 48 px apart) in a
    1240 px page, stacked on a narrow screen. */
-.ocf-defi-result {
+.ocf-challenge-result {
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
@@ -204,7 +204,7 @@ function share() {
   gap: 48px;
 }
 
-.ocf-defi-result-main {
+.ocf-challenge-result-main {
   flex: 1 1 520px;
   min-width: 0;
   display: flex;
@@ -212,19 +212,19 @@ function share() {
   gap: 26px;
 }
 
-.ocf-defi-result-note {
+.ocf-challenge-result-note {
   margin: 0;
   font-size: var(--font-size-control);
   color: var(--color-text-muted);
 }
 
-.ocf-defi-result-next {
+.ocf-challenge-result-next {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.ocf-defi-result-another {
+.ocf-challenge-result-another {
   flex: 1 1 220px;
   display: inline-flex;
   align-items: center;
@@ -239,7 +239,7 @@ function share() {
   text-decoration: none;
 }
 
-.ocf-defi-result-trainers {
+.ocf-challenge-result-trainers {
   flex: 1 1 260px;
   display: inline-flex;
   align-items: center;
@@ -254,22 +254,22 @@ function share() {
   text-decoration: none;
 }
 
-.ocf-defi-result-another:hover,
-.ocf-defi-result-trainers:hover { text-decoration: none; }
+.ocf-challenge-result-another:hover,
+.ocf-challenge-result-trainers:hover { text-decoration: none; }
 
-.ocf-defi-result-save-title {
+.ocf-challenge-result-save-title {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
 }
 
-.ocf-defi-result-save-text {
+.ocf-challenge-result-save-text {
   font-size: var(--font-size-base);
   line-height: 1.55;
   color: var(--color-text-muted);
 }
 
-.ocf-defi-result-share {
+.ocf-challenge-result-share {
   flex: 1 1 460px;
   min-width: 0;
   display: flex;
@@ -277,19 +277,19 @@ function share() {
   gap: 14px;
 }
 
-.ocf-defi-result-share-title {
+.ocf-challenge-result-share-title {
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-secondary);
 }
 
-.ocf-defi-result-buttons {
+.ocf-challenge-result-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-.ocf-defi-share {
+.ocf-challenge-share {
   flex: 1 1 130px;
   min-height: 48px;
   padding: 14px 16px;
@@ -301,40 +301,40 @@ function share() {
   cursor: pointer;
 }
 
-.ocf-defi-share--linkedin {
+.ocf-challenge-share--linkedin {
   flex-basis: 150px;
   background: var(--color-brand-linkedin);
   color: #ffffff;
 }
 
-.ocf-defi-share--facebook {
+.ocf-challenge-share--facebook {
   background: var(--color-brand-facebook);
   color: #ffffff;
 }
 
-.ocf-defi-share--bluesky {
+.ocf-challenge-share--bluesky {
   background: var(--color-brand-bluesky);
   color: #ffffff;
 }
 
-.ocf-defi-share--instagram {
+.ocf-challenge-share--instagram {
   background: var(--color-brand-instagram);
   color: #ffffff;
 }
 
-.ocf-defi-result-hint {
+.ocf-challenge-result-hint {
   min-height: 1.5em;
   font-size: var(--font-size-control);
   color: var(--color-text-muted);
 }
 
-.ocf-defi-share--copy {
+.ocf-challenge-share--copy {
   border: var(--border-width-thin) solid var(--color-border-medium);
   background: var(--color-bg-primary);
   color: var(--color-text-primary);
 }
 
-.ocf-defi-result-url {
+.ocf-challenge-result-url {
   font-family: var(--font-family-monospace);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);

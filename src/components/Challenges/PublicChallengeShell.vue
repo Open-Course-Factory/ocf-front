@@ -3,7 +3,7 @@
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
  *
- * The frame of the public challenge pages (/defis, /defi/N): no account, so
+ * The frame of the public challenge pages (/challenges, /challenges/N): no account, so
  * no app menu. The brand, what the page is about (the heading slot), its own
  * tools (a running challenge's clock and way out), the theme and the language;
  * then an optional notice band, then the page.
@@ -11,29 +11,29 @@
 -->
 
 <template>
-  <div class="ocf-defi-shell">
+  <div class="ocf-challenge-shell">
     <!-- A running challenge: the player's header, full width. Elsewhere the
          site's header, in the 1320 px column of the boards. -->
-    <header class="ocf-defi-shell-header" :class="{ 'ocf-defi-shell-header--site': !$slots.heading }">
-      <div class="ocf-defi-shell-bar">
-        <router-link to="/defis" class="ocf-defi-shell-brand"><InstanceBrand /></router-link>
-        <div v-if="$slots.heading" class="ocf-defi-shell-heading"><slot name="heading" /></div>
-        <nav v-else-if="nav !== 'none'" class="ocf-defi-shell-nav" :aria-label="t('defiShell.nav')">
-          <router-link to="/defis" class="ocf-defi-shell-link ocf-defi-shell-link--current">{{ t('defiShell.challenges') }}</router-link>
-          <a v-if="nav === 'full'" href="#how" class="ocf-defi-shell-link">{{ t('defiShell.how') }}</a>
-          <a :href="TRAINER_CTA_URL" class="ocf-defi-shell-link" target="_blank" rel="noopener">{{ t('defiShell.trainers') }}</a>
+    <header class="ocf-challenge-shell-header" :class="{ 'ocf-challenge-shell-header--site': !$slots.heading }">
+      <div class="ocf-challenge-shell-bar">
+        <router-link to="/challenges" class="ocf-challenge-shell-brand"><InstanceBrand /></router-link>
+        <div v-if="$slots.heading" class="ocf-challenge-shell-heading"><slot name="heading" /></div>
+        <nav v-else-if="nav !== 'none'" class="ocf-challenge-shell-nav" :aria-label="t('challengeShell.nav')">
+          <router-link to="/challenges" class="ocf-challenge-shell-link ocf-challenge-shell-link--current">{{ t('challengeShell.challenges') }}</router-link>
+          <a v-if="nav === 'full'" href="#how" class="ocf-challenge-shell-link">{{ t('challengeShell.how') }}</a>
+          <a :href="TRAINER_CTA_URL" class="ocf-challenge-shell-link" target="_blank" rel="noopener">{{ t('challengeShell.trainers') }}</a>
         </nav>
-        <div class="ocf-defi-shell-tools">
+        <div class="ocf-challenge-shell-tools">
           <slot name="tools" />
-          <ThemeToggle class="ocf-defi-shell-theme" />
-          <LanguageSelector variant="segmented" class="ocf-defi-shell-lang" />
-          <router-link v-if="nav === 'full'" to="/login" class="ocf-defi-shell-platform">{{ t('defiShell.platform') }}</router-link>
+          <ThemeToggle class="ocf-challenge-shell-theme" />
+          <LanguageSelector variant="segmented" class="ocf-challenge-shell-lang" />
+          <router-link v-if="nav === 'full'" to="/login" class="ocf-challenge-shell-platform">{{ t('challengeShell.platform') }}</router-link>
           <slot name="exit" />
         </div>
       </div>
     </header>
-    <div v-if="$slots.notice" class="ocf-defi-shell-notice" role="note"><slot name="notice" /></div>
-    <main class="ocf-defi-shell-main">
+    <div v-if="$slots.notice" class="ocf-challenge-shell-notice" role="note"><slot name="notice" /></div>
+    <main class="ocf-challenge-shell-main">
       <slot />
     </main>
   </div>
@@ -51,15 +51,15 @@ import { TRAINER_CTA_URL } from '../../services/domain/challenges/publicChalleng
 withDefaults(defineProps<{ nav?: 'full' | 'short' | 'none' }>(), { nav: 'short' })
 
 const { t } = useTranslations({
-  en: { defiShell: { nav: 'Navigation', challenges: 'Challenges', how: 'How it works', trainers: 'Labinux for trainers', platform: 'Go to the platform' } },
-  fr: { defiShell: { nav: 'Navigation', challenges: 'Les défis', how: 'Comment ça marche', trainers: 'Labinux pour les formateurs', platform: 'Accéder à la plateforme' } }
+  en: { challengeShell: { nav: 'Navigation', challenges: 'Challenges', how: 'How it works', trainers: 'Labinux for trainers', platform: 'Go to the platform' } },
+  fr: { challengeShell: { nav: 'Navigation', challenges: 'Les défis', how: 'Comment ça marche', trainers: 'Labinux pour les formateurs', platform: 'Accéder à la plateforme' } }
 })
 </script>
 
 <style scoped>
 /* One screen high: the header stays in view and the page scrolls under it,
    so a running challenge can fill exactly what is left. */
-.ocf-defi-shell {
+.ocf-challenge-shell {
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -67,12 +67,12 @@ const { t } = useTranslations({
   color: var(--color-text-primary);
 }
 
-.ocf-defi-shell-header {
+.ocf-challenge-shell-header {
   background: var(--color-bg-primary);
   border-bottom: var(--border-width-thin) solid var(--color-border-light);
 }
 
-.ocf-defi-shell-bar {
+.ocf-challenge-shell-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -80,21 +80,21 @@ const { t } = useTranslations({
   padding: 10px 24px;
 }
 
-.ocf-defi-shell-header--site .ocf-defi-shell-bar {
+.ocf-challenge-shell-header--site .ocf-challenge-shell-bar {
   max-width: 1320px;
   margin: 0 auto;
   gap: 12px 28px;
   padding: 16px 32px;
 }
 
-.ocf-defi-shell-brand {
+.ocf-challenge-shell-brand {
   display: flex;
   color: var(--color-text-primary);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
 }
 
-.ocf-defi-shell-heading {
+.ocf-challenge-shell-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -102,7 +102,7 @@ const { t } = useTranslations({
   min-width: 0;
 }
 
-.ocf-defi-shell-nav {
+.ocf-challenge-shell-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
@@ -110,17 +110,17 @@ const { t } = useTranslations({
   font-weight: var(--font-weight-medium);
 }
 
-.ocf-defi-shell-link {
+.ocf-challenge-shell-link {
   color: var(--color-text-muted);
   text-decoration: none;
 }
 
-.ocf-defi-shell-link--current {
+.ocf-challenge-shell-link--current {
   color: var(--color-text-primary);
   font-weight: var(--font-weight-bold);
 }
 
-.ocf-defi-shell-tools {
+.ocf-challenge-shell-tools {
   flex: 1 1 200px;
   display: flex;
   flex-wrap: wrap;
@@ -129,7 +129,7 @@ const { t } = useTranslations({
   gap: 12px;
 }
 
-.ocf-defi-shell-platform {
+.ocf-challenge-shell-platform {
   padding: 11px 20px;
   border: var(--border-width-thin) solid var(--color-border-medium);
   border-radius: var(--border-radius-pill);
@@ -140,7 +140,7 @@ const { t } = useTranslations({
   text-decoration: none;
 }
 
-.ocf-defi-shell-notice {
+.ocf-challenge-shell-notice {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -152,7 +152,7 @@ const { t } = useTranslations({
   font-size: var(--font-size-control);
 }
 
-.ocf-defi-shell-main {
+.ocf-challenge-shell-main {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
@@ -164,38 +164,38 @@ const { t } = useTranslations({
    running challenge's keeps the brand, its number, its clock and the way out,
    so the console gets the screen. */
 @media (max-width: 600px) {
-  .ocf-defi-shell-bar,
-  .ocf-defi-shell-header--site .ocf-defi-shell-bar {
+  .ocf-challenge-shell-bar,
+  .ocf-challenge-shell-header--site .ocf-challenge-shell-bar {
     flex-wrap: nowrap;
     gap: 8px;
     padding: 8px 12px;
   }
 
-  .ocf-defi-shell-tools {
+  .ocf-challenge-shell-tools {
     flex: 1 1 auto;
     flex-wrap: nowrap;
     gap: 8px;
   }
 
-  .ocf-defi-shell-nav,
-  .ocf-defi-shell-theme,
-  .ocf-defi-shell-platform {
+  .ocf-challenge-shell-nav,
+  .ocf-challenge-shell-theme,
+  .ocf-challenge-shell-platform {
     display: none;
   }
 
-  .ocf-defi-shell-header:not(.ocf-defi-shell-header--site) .ocf-defi-shell-lang {
+  .ocf-challenge-shell-header:not(.ocf-challenge-shell-header--site) .ocf-challenge-shell-lang {
     display: none;
   }
 
-  .ocf-defi-shell-header:not(.ocf-defi-shell-header--site) .ocf-defi-shell-brand :deep(img) {
+  .ocf-challenge-shell-header:not(.ocf-challenge-shell-header--site) .ocf-challenge-shell-brand :deep(img) {
     height: 24px;
   }
 
-  .ocf-defi-shell-notice {
+  .ocf-challenge-shell-notice {
     padding: 6px 12px;
   }
 
-  .ocf-defi-shell-main {
+  .ocf-challenge-shell-main {
     padding: var(--spacing-sm);
   }
 }

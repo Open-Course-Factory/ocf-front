@@ -4,18 +4,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import DefiResult from '../../src/components/Challenges/DefiResult.vue'
+import ChallengeResult from '../../src/components/Challenges/ChallengeResult.vue'
 import type { ScenarioSessionInfo } from '../../src/services/domain/scenario'
 
 function mountResult(info: Partial<ScenarioSessionInfo>, locale: 'en' | 'fr' = 'fr') {
   const i18n = createI18n({ legacy: false, locale, fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
-  return mount(DefiResult, {
+  return mount(ChallengeResult, {
     props: { number: 6, title: 'Le serveur ne démarre plus', stepCount: 3, info: info as ScenarioSessionInfo },
     global: { plugins: [i18n], stubs: { 'router-link': { template: '<a><slot /></a>' }, InstanceBrand: true } }
   })
 }
 
-const line = (w: ReturnType<typeof mountResult>) => w.get('[data-testid="defi-result-line"]').text()
+const line = (w: ReturnType<typeof mountResult>) => w.get('[data-testid="challenge-result-line"]').text()
 
 // Shares and the trainer link send a beacon: keep them off the network.
 const beacon = vi.fn((_url: string, _body: Blob) => true)
@@ -25,7 +25,7 @@ beforeEach(() => {
 })
 afterEach(() => { delete (navigator as unknown as Record<string, unknown>).sendBeacon })
 
-describe('DefiResult', () => {
+describe('ChallengeResult', () => {
   it('says the time, the steps and the hints', () => {
     expect(line(mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 })))
       .toBe('Défi 6 réussi en 4 min 12 · 3/3 étapes · 1 indice — Et vous ?')
@@ -38,9 +38,9 @@ describe('DefiResult', () => {
   })
 
   it('tells a trainer what the offer costs, next to the link', () => {
-    expect(mountResult({ duration_seconds: 60, plausible: true }).get('[data-testid="defi-result-price"]').text())
+    expect(mountResult({ duration_seconds: 60, plausible: true }).get('[data-testid="challenge-result-price"]').text())
       .toBe('L\'offre Formateur coûte 19,90\u00a0€ TTC par mois.')
-    expect(mountResult({ duration_seconds: 60, plausible: true }, 'en').get('[data-testid="defi-result-price"]').text())
+    expect(mountResult({ duration_seconds: 60, plausible: true }, 'en').get('[data-testid="challenge-result-price"]').text())
       .toBe('The Trainer plan costs €19.90 a month, VAT included.')
   })
 
@@ -67,25 +67,25 @@ describe('DefiResult', () => {
   it('shares the signed result, so the link preview shows it', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1, result_share: '252.1.sig_-A' })
-    await w.get('[data-testid="defi-share-linkedin"]').trigger('click')
-    expect(decodeURIComponent(String(open.mock.calls[0][0]))).toMatch(/\/defi\/6\?r=252\.1\.sig_-A$/)
+    await w.get('[data-testid="challenge-share-linkedin"]').trigger('click')
+    expect(decodeURIComponent(String(open.mock.calls[0][0]))).toMatch(/\/challenges\/6\?r=252\.1\.sig_-A$/)
     open.mockRestore()
   })
 
   it('shares the plain challenge link without a signed result', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
-    await mountResult({ duration_seconds: 20, plausible: false, hints_used: 0 }).get('[data-testid="defi-share-facebook"]').trigger('click')
-    expect(decodeURIComponent(String(open.mock.calls[0][0]))).toMatch(/\/defi\/6$/)
+    await mountResult({ duration_seconds: 20, plausible: false, hints_used: 0 }).get('[data-testid="challenge-share-facebook"]').trigger('click')
+    expect(decodeURIComponent(String(open.mock.calls[0][0]))).toMatch(/\/challenges\/6$/)
     open.mockRestore()
   })
 
   it('shares the challenge link with the line on Bluesky', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 })
-    await w.get('[data-testid="defi-share-bluesky"]').trigger('click')
+    await w.get('[data-testid="challenge-share-bluesky"]').trigger('click')
     const url = decodeURIComponent(String(open.mock.calls[0][0]))
     expect(url).toMatch(/^https:\/\/bsky\.app\/intent\/compose\?text=/)
-    expect(url).toContain('/defi/6')
+    expect(url).toContain('/challenges/6')
     expect(url).toContain('Défi 6 réussi en 4 min 12')
     open.mockRestore()
   })
@@ -93,9 +93,9 @@ describe('DefiResult', () => {
   it('offers LinkedIn, Facebook, Bluesky and Instagram, and not X', () => {
     const w = mountResult({ duration_seconds: 252, plausible: true })
     for (const network of ['linkedin', 'facebook', 'bluesky', 'instagram']) {
-      expect(w.find(`[data-testid="defi-share-${network}"]`).exists()).toBe(true)
+      expect(w.find(`[data-testid="challenge-share-${network}"]`).exists()).toBe(true)
     }
-    expect(w.find('[data-testid="defi-share-x"]').exists()).toBe(false)
+    expect(w.find('[data-testid="challenge-share-x"]').exists()).toBe(false)
   })
 
   it('copies the line for Instagram, which takes no link, and opens it', async () => {
@@ -103,9 +103,9 @@ describe('DefiResult', () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const w = mountResult({ duration_seconds: 252, plausible: true })
-    await w.get('[data-testid="defi-share-instagram"]').trigger('click')
+    await w.get('[data-testid="challenge-share-instagram"]').trigger('click')
     expect(writeText.mock.calls[0][0]).toContain('Défi 6 réussi en 4 min 12')
-    expect(writeText.mock.calls[0][0]).toContain('/defi/6')
+    expect(writeText.mock.calls[0][0]).toContain('/challenges/6')
     expect(String(open.mock.calls[0][0])).toMatch(/^https:\/\/www\.instagram\.com/)
     open.mockRestore()
   })
@@ -114,7 +114,7 @@ describe('DefiResult', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true })
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     const w = mountResult({ duration_seconds: 252, plausible: true })
-    for (const id of ['defi-share-linkedin', 'defi-share-facebook', 'defi-share-bluesky', 'defi-share-instagram', 'defi-copy-link', 'defi-result-trainers']) {
+    for (const id of ['challenge-share-linkedin', 'challenge-share-facebook', 'challenge-share-bluesky', 'challenge-share-instagram', 'challenge-copy-link', 'challenge-result-trainers']) {
       await w.get(`[data-testid="${id}"]`).trigger('click')
     }
     await flushPromises()
