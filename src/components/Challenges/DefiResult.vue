@@ -35,6 +35,7 @@
         <router-link to="/defis" class="ocf-defi-result-another"><Play :size="16" aria-hidden="true" />{{ t('defiResult.another') }}</router-link>
         <a class="ocf-defi-result-trainers" :href="TRAINER_CTA_URL" target="_blank" rel="noopener" data-testid="defi-result-trainers" @click="sendChallengeEvent(number, 'trainer_cta')">{{ t('defiResult.forTrainers') }}</a>
       </div>
+      <p class="ocf-defi-result-note" data-testid="defi-result-price">{{ t('defiResult.price', { price: formatCurrency(TRAINER_OFFER.monthly, 'EUR', locale) }) }}</p>
 
       <ChallengeSubscribeForm :submit-label="t('defiResult.save')" :run-token="runToken" :next-publish-at="nextPublishAt" data-testid="defi-result-save">
         <template #head>
@@ -78,7 +79,8 @@ import { Check, Play, ShieldCheck } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { formatChallengeDuration } from '../../utils/challengeDuration'
-import { challengeShareUrl, TRAINER_CTA_URL } from '../../services/domain/challenges/publicChallengeService'
+import { challengeShareUrl, TRAINER_CTA_URL, TRAINER_OFFER } from '../../services/domain/challenges/publicChallengeService'
+import { formatCurrency } from '../../utils/formatters'
 import { sendChallengeEvent, type ShareChannel } from '../../services/domain/challenges/challengeEvents'
 import type { ScenarioSessionInfo } from '../../services/domain/scenario'
 import InstanceBrand from '../Common/InstanceBrand.vue'
@@ -123,7 +125,8 @@ const { t, locale } = useTranslations({
       copied: 'Link copied',
       share: 'Share',
       another: 'Another challenge',
-      forTrainers: 'Create this kind of lab for your class'
+      forTrainers: 'Create this kind of lab for your class',
+      price: 'The Trainer plan costs {price} a month, VAT included.'
     }
   },
   fr: {
@@ -154,7 +157,8 @@ const { t, locale } = useTranslations({
       copied: 'Lien copié',
       share: 'Partager',
       another: 'Un autre défi',
-      forTrainers: 'Créez ce type de lab pour votre classe'
+      forTrainers: 'Créez ce type de lab pour votre classe',
+      price: 'L\'offre Formateur coûte {price} TTC par mois.'
     }
   }
 })
