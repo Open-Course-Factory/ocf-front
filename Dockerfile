@@ -18,6 +18,9 @@ ARG VITE_LOCAL_MACHINE_DISTRO_URL="https://ocf-local-machine-prod.s3.fr-par.scw.
 # LOCAL_MACHINE_MIRROR_HOST below): an origin, no path. Empty means the
 # front's own origin.
 ARG VITE_LOCAL_MACHINE_MIRROR_URL="https://apt.labinux.com"
+# The marketing site (src/config/company.ts): links a visitor shares, such as
+# a challenge's, point there, and it sends them on to the app.
+ARG VITE_COMPANY_WEBSITE="https://labinux.com"
 
 WORKDIR /app
 COPY package.json package-lock.json ./
