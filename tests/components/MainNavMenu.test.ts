@@ -200,4 +200,12 @@ describe('the help entry', () => {
 
     expect(linkTo(menu, '/help').exists()).toBe(false)
   })
+
+  it('stays lit on every help page', async () => {
+    const onArticle = await mountMenu({ at: '/help/labs/getting-started' })
+    const elsewhere = await mountMenu({ at: '/labs' })
+
+    expect(linkTo(onArticle, '/help').classes()).toContain('is-section-active')
+    expect(linkTo(elsewhere, '/help').classes()).not.toContain('is-section-active')
+  })
 })

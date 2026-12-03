@@ -49,6 +49,7 @@
             <router-link
               to="/help"
               class="category-header ocf-nav-direct-link"
+              :class="{ 'is-section-active': isInHelp }"
               :title="isMenuCollapsed ? tNav('nav.help') : ''"
               @click="handleMenuItemClick()"
             >
@@ -617,6 +618,7 @@ const showMyClasses = computed(() => groupsCategory.value !== undefined)
 // meta rather than the menu matching URL prefixes, so moving or adding a class
 // page cannot silently unlight the entry.
 const isInMyClassesSection = computed(() => route.meta.navParent === 'my-classes')
+const isInHelp = computed(() => route.path.startsWith('/help'))
 
 const bottomCategoryKeys = new Set(['subscription', 'admin'])
 
