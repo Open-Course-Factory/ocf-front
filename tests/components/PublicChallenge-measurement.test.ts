@@ -7,10 +7,10 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import axios from 'axios'
 
-const { start } = vi.hoisted(() => ({ start: vi.fn() }))
+const { start, query } = vi.hoisted(() => ({ start: vi.fn(), query: {} as Record<string, string> }))
 vi.mock('vue-router', async (importOriginal) => ({
   ...await importOriginal<typeof import('vue-router')>(),
-  useRoute: () => ({ params: { number: '4' }, query: {} }),
+  useRoute: () => ({ params: { number: '4' }, query }),
   useRouter: () => ({ replace: vi.fn() })
 }))
 vi.mock('../../src/services/domain/challenges/publicChallengeService', async (importOriginal) => {
@@ -18,7 +18,8 @@ vi.mock('../../src/services/domain/challenges/publicChallengeService', async (im
   return {
     ...real,
     publicChallengeService: {
-      get: vi.fn(async () => ({ number: 4, title_fr: 'Le disque est plein', title_en: '', hook_fr: 'Trouvez le fichier.', hook_en: '', estimated_minutes: 10, og_image_url: '', publish_at: '2026-11-30T08:00:00Z', step_count: 3 })),
+      get: vi.fn(async (_n: number, r?: string) => ({ number: 4, title_fr: 'Le disque est plein', title_en: '', hook_fr: 'Trouvez le fichier.', hook_en: '', estimated_minutes: 10, og_image_url: '', publish_at: '2026-11-30T08:00:00Z', step_count: 3,
+        ...(r === 'signed' ? { shared_result: { seconds: 67, hints: 3 } } : {}) })),
       availability: vi.fn(async () => ({ state: 'open', free: 5, cap: 10, retry_after: 0 })),
       start
     }
@@ -54,7 +55,7 @@ async function openPage() {
       stubs: {
         'router-link': { template: '<a><slot /></a>' },
         PublicChallengeShell: { template: '<div><slot /></div>' },
-        ChallengeBillboard: { template: '<div><slot name="actions" /></div>' },
+        ChallengeBillboard: { template: '<div><slot name="meta" /><slot name="actions" /></div>' },
         DefiPlayer: true,
         DefiResult: true
       }
@@ -104,6 +105,14 @@ describe('PublicChallenge measurement', () => {
     const w = await openPage()
     await w.get('.ocf-defi-refused-mail').trigger('click')
     expect((await events()).at(-1)).toEqual({ event: 'share', detail: 'email', device: 'phone' })
+  })
+
+  it('shows the time to beat a shared result carries, once ocf-core checked it', async () => {
+    query.r = 'signed'
+    const shared = await openPage()
+    expect(shared.get('[data-testid="defi-shared-result"]').text()).toBe('Un joueur a relevé ce défi en 1 min 07, avec 3 indices. À vous\u00a0!')
+    delete query.r
+    expect((await openPage()).find('[data-testid="defi-shared-result"]').exists()).toBe(false)
   })
 
   it('tells ocf-core the device a run starts on', async () => {
