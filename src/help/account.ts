@@ -19,6 +19,7 @@
  * See the LICENSE file for more information.
  */
 
+import { UserCog } from 'lucide-vue-next'
 import type { useHelpRegistryStore } from '../stores/helpRegistry'
 
 export function registerAccountHelp(store: ReturnType<typeof useHelpRegistryStore>) {
@@ -29,10 +30,10 @@ export function registerAccountHelp(store: ReturnType<typeof useHelpRegistryStor
       fr: 'Compte'
     },
     description: {
-      en: 'Subscription, billing, roles, settings and appearance',
-      fr: 'Abonnement, facturation, rôles, paramètres et apparence'
+      en: 'Subscription, billing, roles, settings and appearance.',
+      fr: 'Abonnement, facturation, rôles, paramètres et apparence.'
     },
-    icon: 'fas fa-user-cog',
+    icon: UserCog,
     items: [
       {
         route: 'account/subscription',
@@ -42,10 +43,9 @@ export function registerAccountHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Abonnement et plans'
         },
         description: {
-          en: 'The plans, how to subscribe or change plan, and the subscription dashboard.',
-          fr: 'Les formules, comment souscrire ou changer de plan, et le tableau de bord d\'abonnement.'
-        },
-        icon: 'fas fa-calendar-check'
+          en: 'The plans, subscribing or changing plan.',
+          fr: 'Les formules, souscrire ou changer de plan.'
+        }
       },
       {
         route: 'account/billing',
@@ -55,10 +55,9 @@ export function registerAccountHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Facturation et paiements'
         },
         description: {
-          en: 'Invoices, billing addresses, payment methods and the Stripe portal.',
-          fr: 'Factures, adresses de facturation, moyens de paiement et portail Stripe.'
-        },
-        icon: 'fas fa-credit-card'
+          en: 'Invoices, billing addresses, payment methods.',
+          fr: 'Factures, adresses de facturation, moyens de paiement.'
+        }
       },
       {
         route: 'account/roles-and-permissions',
@@ -68,10 +67,9 @@ export function registerAccountHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Rôles et permissions'
         },
         description: {
-          en: 'Who can do what on the platform, in an organisation and in a class.',
-          fr: 'Qui peut faire quoi sur la plateforme, dans une organisation et dans une classe.'
-        },
-        icon: 'fas fa-user-shield'
+          en: 'Who can do what, on the platform, in an organisation and in a class.',
+          fr: 'Qui peut faire quoi, sur la plateforme, dans une organisation et dans une classe.'
+        }
       },
       {
         route: 'account/settings',
@@ -81,10 +79,9 @@ export function registerAccountHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Paramètres et préférences'
         },
         description: {
-          en: 'Landing page, language and timezone, notifications, password, account deletion.',
-          fr: 'Page d\'accueil, langue et fuseau horaire, notifications, mot de passe, suppression du compte.'
-        },
-        icon: 'fas fa-cog'
+          en: 'Landing page, language, notifications, password.',
+          fr: 'Page d’accueil, langue, notifications, mot de passe.'
+        }
       },
       {
         route: 'account/themes',
@@ -94,10 +91,9 @@ export function registerAccountHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Mode sombre et thèmes'
         },
         description: {
-          en: 'Light, dark or automatic theme, and where to switch.',
-          fr: 'Thème clair, sombre ou automatique, et où le changer.'
-        },
-        icon: 'fas fa-palette'
+          en: 'Light, dark or automatic theme.',
+          fr: 'Thème clair, sombre ou automatique.'
+        }
       },
       {
         route: 'account/permissions-reference',
@@ -107,10 +103,9 @@ export function registerAccountHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Référence des permissions API'
         },
         description: {
-          en: 'For integrators: every API endpoint with its platform role and access rule, generated from the running API.',
-          fr: 'Pour les intégrateurs : chaque endpoint de l\'API avec son rôle de plateforme et sa règle d\'accès, généré depuis l\'API en service.'
-        },
-        icon: 'fas fa-lock'
+          en: 'For integrators: every API endpoint and its access rule.',
+          fr: 'Pour les intégrateurs : chaque endpoint de l\'API et sa règle d\'accès.'
+        }
       },
       {
         route: 'account/third-party-notices',
@@ -122,8 +117,7 @@ export function registerAccountHelp(store: ReturnType<typeof useHelpRegistryStor
         description: {
           en: 'The free software Labinux uses, its licences, and where to find its source code.',
           fr: 'Les logiciels libres que Labinux utilise, leurs licences et l\'endroit où trouver leur code source.'
-        },
-        icon: 'fas fa-balance-scale'
+        }
       }
     ]
   })

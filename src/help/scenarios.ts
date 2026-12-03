@@ -19,47 +19,46 @@
  * See the LICENSE file for more information.
  */
 
+import { FlaskConical } from 'lucide-vue-next'
 import type { useHelpRegistryStore } from '../stores/helpRegistry'
 
 export function registerScenariosHelp(store: ReturnType<typeof useHelpRegistryStore>) {
   store.registerSection({
     id: 'scenarios',
     title: {
-      en: 'Interactive Labs',
-      fr: 'Labs interactifs'
+      en: 'Labs',
+      fr: 'Labs'
     },
     description: {
-      en: 'Learn how to use and create step-by-step interactive lab exercises',
-      fr: 'Apprenez à utiliser et créer des exercices pratiques interactifs étape par étape'
+      en: 'Follow a lab step by step, and build labs for your learners.',
+      fr: 'Suivre un lab pas à pas, et en créer pour vos apprenants.'
     },
-    icon: 'fas fa-flag-checkered',
+    icon: FlaskConical,
     featureFlag: 'scenarios',
     items: [
       {
         route: 'labs/getting-started',
         component: () => import('../components/Pages/Help/ScenarioGettingStarted.vue'),
         title: {
-          en: 'Getting Started with Labs',
+          en: 'Getting started with labs',
           fr: 'Premiers pas avec les labs'
         },
         description: {
-          en: 'From the catalogue to your history: launch a lab, follow the steps in the player, verify your work, use hints, and see how a run ends.',
-          fr: 'Du catalogue à votre historique : lancer un lab, suivre les étapes dans le lecteur, vérifier votre travail, utiliser les indices, et comment une exécution se termine.'
-        },
-        icon: 'fas fa-play-circle'
+          en: 'From the catalogue to your history: launch a lab, follow the steps, check your work.',
+          fr: 'Du catalogue à votre historique : lancer un lab, suivre les étapes, vérifier votre travail.'
+        }
       },
       {
         route: 'labs/creation',
         component: () => import('../components/Pages/Help/ScenarioCreation.vue'),
         title: {
-          en: 'Creating Labs',
+          en: 'Creating labs',
           fr: 'Création de labs'
         },
         description: {
-          en: 'For trainers: the Lab Editor, the four step types and their scripts, translations, preview, KillerCoda and JSON import, archiving.',
-          fr: 'Pour les formateurs : l\'Éditeur de labs, les quatre types d\'étape et leurs scripts, les traductions, l\'aperçu, l\'import KillerCoda et JSON, l\'archivage.'
-        },
-        icon: 'fas fa-plus-circle'
+          en: 'For trainers: the lab editor, the four step types and their scripts, translations.',
+          fr: 'Pour les formateurs : l\'éditeur de labs, les quatre types d\'étape et leurs scripts, les traductions.'
+        }
       },
       {
         route: 'labs/browser-machines',
@@ -69,10 +68,9 @@ export function registerScenariosHelp(store: ReturnType<typeof useHelpRegistrySt
           fr: 'Les machines dans votre navigateur'
         },
         description: {
-          en: 'Labs whose machine starts in your browser tab: reload, second tab, pop-out window, and what trainers should know.',
-          fr: 'Les labs dont la machine démarre dans l\'onglet de votre navigateur : rechargement, second onglet, fenêtre séparée, et ce que les formateurs doivent savoir.'
+          en: 'Labs whose machine starts in your browser tab.',
+          fr: 'Les labs dont la machine démarre dans l\'onglet de votre navigateur.'
         },
-        icon: 'fas fa-laptop',
         featureFlag: 'local_machines'
       }
     ]

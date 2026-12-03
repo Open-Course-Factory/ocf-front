@@ -19,6 +19,7 @@
  * See the LICENSE file for more information.
  */
 
+import { Users } from 'lucide-vue-next'
 import type { useHelpRegistryStore } from '../stores/helpRegistry'
 
 export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStore>) {
@@ -29,10 +30,10 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
       fr: 'Classes'
     },
     description: {
-      en: 'Create a class, bring your learners in, assign labs, follow them live and read their results',
-      fr: 'Créez une classe, ajoutez vos apprenants, assignez des labs, suivez-les en direct et lisez leurs résultats'
+      en: 'Create a class, bring your learners in, assign labs, follow them live and read their results.',
+      fr: 'Créez une classe, ajoutez vos apprenants, assignez des labs, suivez-les en direct et lisez leurs résultats.'
     },
-    icon: 'fas fa-chalkboard-teacher',
+    icon: Users,
     // Same gate as the "Mes classes" entry in the main menu.
     featureFlag: 'class_groups',
     items: [
@@ -44,10 +45,9 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Qu\'est-ce qu\'une classe ?'
         },
         description: {
-          en: 'A class gathers your learners, the labs you assign them and everything you see about their work. Where classes live, the "My classes" console and how to create one.',
-          fr: 'Une classe réunit vos apprenants, les labs que vous leur assignez et tout ce que vous voyez de leur travail. Où vivent les classes, la console « Mes classes » et comment en créer une.'
-        },
-        icon: 'fas fa-chalkboard-teacher'
+          en: 'Where classes live, the My classes console and how to create one.',
+          fr: 'Où vivent les classes, la console Mes classes et comment en créer une.'
+        }
       },
       {
         route: 'classes/members',
@@ -57,10 +57,9 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Ajouter des apprenants'
         },
         description: {
-          en: 'One by one from the Learners page, or by CSV import at organization level. Roles in a class, password regeneration.',
-          fr: 'Un par un depuis la page Apprenants, ou par import CSV au niveau de l\'organisation. Les rôles dans une classe, la régénération des mots de passe.'
-        },
-        icon: 'fas fa-user-plus'
+          en: 'One by one, or by CSV import at organisation level.',
+          fr: 'Un par un, ou par import CSV au niveau de l’organisation.'
+        }
       },
       {
         route: 'classes/labs',
@@ -70,10 +69,9 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Assigner des labs'
         },
         description: {
-          en: 'Assign a lab to the class with a start date and a deadline, start it for everyone at once, and what your learners see on their side.',
-          fr: 'Assignez un lab à la classe avec une date de début et une date limite, lancez-le pour tout le monde d\'un coup, et ce que vos apprenants voient de leur côté.'
-        },
-        icon: 'fas fa-clipboard-list'
+          en: 'A start date, a deadline, and starting it for the whole class.',
+          fr: 'Une date de début, une date limite, et le lancement pour toute la classe.'
+        }
       },
       {
         route: 'classes/live',
@@ -83,10 +81,9 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Suivre la classe en direct'
         },
         description: {
-          en: 'Progress step by step, who is connected, who is stuck, the wall of terminals, and typing in a learner\'s terminal alongside them.',
-          fr: 'La progression étape par étape, qui est connecté, qui bloque, le mur des terminaux, et écrire dans le terminal d\'un apprenant à ses côtés.'
-        },
-        icon: 'fas fa-play'
+          en: 'Who is connected, who is stuck, the wall of terminals.',
+          fr: 'Qui est connecté, qui bloque, le mur des terminaux.'
+        }
       },
       {
         route: 'classes/results',
@@ -96,10 +93,9 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Résultats et analytiques'
         },
         description: {
-          en: 'Per-lab figures, each learner\'s results step by step, the command replay, and CSV exports.',
-          fr: 'Les chiffres par lab, les résultats de chaque apprenant étape par étape, la relecture des commandes et les exports CSV.'
-        },
-        icon: 'fas fa-chart-bar'
+          en: 'Per-lab figures, results step by step, CSV exports.',
+          fr: 'Les chiffres par lab, les résultats étape par étape, les exports CSV.'
+        }
       },
       {
         route: 'classes/settings',
@@ -109,10 +105,9 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Réglages et archivage'
         },
         description: {
-          en: 'Rename a class, set its size and expiry, create sub-groups, and close it at the end of the year — what archiving does for learners.',
-          fr: 'Renommer une classe, fixer sa taille et son expiration, créer des sous-groupes, et la clôturer en fin d\'année — ce que l\'archivage change pour les apprenants.'
-        },
-        icon: 'fas fa-cog'
+          en: 'Rename, set size and expiry, close at the end of the year.',
+          fr: 'Renommer, fixer la taille et l\'expiration, clôturer en fin d\'année.'
+        }
       }
     ]
   })

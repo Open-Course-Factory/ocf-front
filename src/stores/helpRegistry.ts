@@ -20,7 +20,7 @@
  */
 
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, type Component } from 'vue'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 
 export interface BilingualText {
@@ -32,7 +32,6 @@ export interface HelpItem {
   route: string
   title: BilingualText
   description: BilingualText
-  icon: string
   component?: () => Promise<any>
   /** Listed only while this platform switch is on. */
   featureFlag?: string
@@ -42,7 +41,7 @@ export interface HelpSection {
   id: string
   title: BilingualText
   description: BilingualText
-  icon: string
+  icon: Component
   featureFlag?: string
   items: HelpItem[]
 }

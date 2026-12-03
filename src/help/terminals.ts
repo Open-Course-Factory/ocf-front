@@ -19,6 +19,7 @@
  * See the LICENSE file for more information.
  */
 
+import { SquareTerminal } from 'lucide-vue-next'
 import type { useHelpRegistryStore } from '../stores/helpRegistry'
 
 export function registerTerminalsHelp(store: ReturnType<typeof useHelpRegistryStore>) {
@@ -29,37 +30,35 @@ export function registerTerminalsHelp(store: ReturnType<typeof useHelpRegistrySt
       fr: 'Terminaux'
     },
     description: {
-      en: 'Real Linux machines in your browser: create, use and manage your sessions',
-      fr: 'De vraies machines Linux dans votre navigateur : créer, utiliser et gérer vos sessions'
+      en: 'Real Linux machines in your browser: create, use and manage your sessions.',
+      fr: 'De vraies machines Linux dans votre navigateur : créer, utiliser et gérer vos sessions.'
     },
-    icon: 'fas fa-terminal',
+    icon: SquareTerminal,
     featureFlag: 'terminal_management',
     items: [
       {
         route: 'terminals/getting-started',
         component: () => import('../components/Pages/Help/TerminalGettingStarted.vue'),
         title: {
-          en: 'Getting Started',
-          fr: 'Premiers Pas'
+          en: 'Getting started',
+          fr: 'Premiers pas'
         },
         description: {
-          en: 'Pick an environment, a size and a few options, click Create, and work in a real Linux machine from your browser.',
-          fr: 'Choisissez un environnement, une taille et quelques options, cliquez sur Créer, et travaillez dans une vraie machine Linux depuis votre navigateur.'
-        },
-        icon: 'fas fa-play-circle'
+          en: 'Pick an environment, a size and a few options, click Create, and work in a real Linux machine.',
+          fr: 'Choisissez un environnement, une taille et quelques options, cliquez sur Créer, et travaillez dans une vraie machine Linux.'
+        }
       },
       {
         route: 'terminals/managing-sessions',
         component: () => import('../components/Pages/Help/TerminalManagingSessions.vue'),
         title: {
-          en: 'Managing Sessions',
-          fr: 'Gestion des Sessions'
+          en: 'Managing sessions',
+          fr: 'Gestion des sessions'
         },
         description: {
-          en: 'The My sessions page, ephemeral and persistent sessions, the My usage panel and your command history.',
-          fr: 'La page Mes sessions, sessions éphémères et persistantes, le panneau Mon utilisation et votre historique de commandes.'
-        },
-        icon: 'fas fa-cogs'
+          en: 'The My sessions page, ephemeral and persistent sessions, the My usage panel and your history.',
+          fr: 'La page Mes sessions, sessions éphémères et persistantes, le panneau Mon utilisation et votre historique.'
+        }
       },
       {
         route: 'terminals/troubleshooting',
@@ -69,10 +68,9 @@ export function registerTerminalsHelp(store: ReturnType<typeof useHelpRegistrySt
           fr: 'Dépannage'
         },
         description: {
-          en: 'A session that will not start, a black terminal, a greyed button: what each message means and what to do',
-          fr: 'Une session qui ne démarre pas, un terminal noir, un bouton grisé : ce que chaque message veut dire et quoi faire'
-        },
-        icon: 'fas fa-wrench'
+          en: 'A session that will not start, a black terminal, a greyed button: what each message means.',
+          fr: 'Une session qui ne démarre pas, un terminal noir, un bouton grisé : ce que chaque message veut dire.'
+        }
       },
       {
         route: 'terminals/ssh-keys',
@@ -82,10 +80,9 @@ export function registerTerminalsHelp(store: ReturnType<typeof useHelpRegistrySt
           fr: 'Clés SSH et clé d\'accès'
         },
         description: {
-          en: 'Your terminal access key is created for you; this page explains it, and the SSH keys settings page.',
-          fr: 'Votre clé d\'accès terminal est créée pour vous ; cette page l\'explique, ainsi que la page Clés SSH des paramètres.'
-        },
-        icon: 'fas fa-key'
+          en: 'Your terminal access key is created for you; the SSH keys settings page.',
+          fr: 'Votre clé d\'accès terminal est créée pour vous ; la page Clés SSH des paramètres.'
+        }
       },
       {
         route: 'terminals/exposed-ports',
@@ -95,10 +92,9 @@ export function registerTerminalsHelp(store: ReturnType<typeof useHelpRegistrySt
           fr: 'URL publique pour un port'
         },
         description: {
-          en: 'Publish a web page, an API or a dashboard running in your session at a public URL for an hour.',
-          fr: 'Publier une page web, une API ou un tableau de bord qui tourne dans votre session sur une URL publique, pendant une heure.'
-        },
-        icon: 'fas fa-plug'
+          en: 'Publish a web page, an API or a dashboard running in your session.',
+          fr: 'Publier une page web, une API ou un tableau de bord qui tourne dans votre session.'
+        }
       }
     ]
   })
