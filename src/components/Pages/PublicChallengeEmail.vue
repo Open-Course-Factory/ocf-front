@@ -63,7 +63,7 @@
 
 <script setup lang="ts">
 import { Check, CircleAlert, Loader2, Mail, ShieldCheck } from 'lucide-vue-next'
-import { ref, onMounted, type Component } from 'vue'
+import { computed, ref, watch, type Component } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
 import { intlLocale } from '../../utils/formatters'
@@ -122,7 +122,7 @@ const { t, locale } = useTranslations({
 })
 
 const route = useRoute()
-const token = String(route.query.t ?? '')
+const token = computed(() => String(route.query.t ?? ''))
 const state = ref<State>('loading')
 const maskedEmail = ref('')
 const keptNumber = ref<number | null>(null)
@@ -137,15 +137,17 @@ function day(iso: string): string {
 // A 404 is a bad or used link; anything else is shown as one too, since the
 // visitor can do the same about it: start again from the challenges page.
 async function load() {
-  if (!token) return (state.value = 'invalid')
+  state.value = 'loading'
+  error.value = ''
+  if (!token.value) return (state.value = 'invalid')
   try {
     if (props.mode === 'confirm') {
-      const answer = await publicChallengeService.confirmSubscription(token)
+      const answer = await publicChallengeService.confirmSubscription(token.value)
       maskedEmail.value = answer.email
       keptNumber.value = answer.result_kept?.number ?? null
       state.value = 'confirmed'
     } else if (props.mode === 'results') {
-      const kept = await publicChallengeService.subscriberResults(token)
+      const kept = await publicChallengeService.subscriberResults(token.value)
       results.value = kept.sort((a, b) => b.completed_at.localeCompare(a.completed_at))
       state.value = 'results'
     } else {
@@ -160,7 +162,7 @@ async function unsubscribe() {
   busy.value = true
   error.value = ''
   try {
-    await publicChallengeService.unsubscribe(token)
+    await publicChallengeService.unsubscribe(token.value)
     state.value = 'unsubscribed'
   } catch (err: any) {
     if (err?.response?.status === 404) state.value = 'invalid'
@@ -170,7 +172,9 @@ async function unsubscribe() {
   }
 }
 
-onMounted(load)
+// The three pages are one component: a link from one to another keeps it
+// mounted, so each change of page or link loads again.
+watch(() => [props.mode, token.value], load, { immediate: true })
 </script>
 
 <style scoped>
