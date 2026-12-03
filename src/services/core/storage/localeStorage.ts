@@ -20,7 +20,7 @@
  */
 
 const LOCALE_STORAGE_KEY = 'ocf-user-locale';
-const SUPPORTED_LOCALES = ['en', 'fr'] as const;
+const SUPPORTED_LOCALES = ['fr', 'en'] as const;
 type SupportedLocale = typeof SUPPORTED_LOCALES[number];
 
 /**

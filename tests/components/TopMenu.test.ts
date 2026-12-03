@@ -49,4 +49,11 @@ describe('TopMenu', () => {
     expect(pill(wrapper, 'Thème sombre').attributes('aria-pressed')).toBe('true')
     expect(pill(wrapper, 'Thème clair').attributes('aria-pressed')).toBe('false')
   })
+
+  it('reads FR before EN, as the boards draw the pills', () => {
+    const wrapper = mountTopMenu()
+
+    const languages = wrapper.findAll('button').map(b => b.text()).filter(text => text === 'FR' || text === 'EN')
+    expect(languages).toEqual(['FR', 'EN'])
+  })
 })
