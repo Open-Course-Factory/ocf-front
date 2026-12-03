@@ -88,6 +88,11 @@
       <ChallengeBillboard :challenge="challenge" :availability="availability" heading-tag="h1">
         <template #meta>
           <span class="ocf-defi-meta">{{ t('defi.meta', { steps: challenge.step_count, minutes: challenge.estimated_minutes }) }}</span>
+          <!-- A shared result's link: the time to beat, checked by ocf-core. -->
+          <span v-if="challenge.shared_result" class="ocf-defi-meta" data-testid="defi-shared-result">{{ t('defi.sharedResult', {
+            duration: formatChallengeDuration(challenge.shared_result.seconds, locale),
+            hints: t('defi.sharedHints', challenge.shared_result.hints)
+          }) }}</span>
         </template>
         <template #status>
           <!-- Reserved: why the last run ended, or why a start was refused.
@@ -124,6 +129,7 @@
 <script setup lang="ts">
 import { ArrowLeft, CalendarDays, Check, CircleCheck, Globe, Info, Link, Loader2, Mail, MemoryStick, Monitor, Play, Terminal, Timer, X } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { formatChallengeDuration } from '../../utils/challengeDuration'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
 import {
@@ -163,6 +169,8 @@ const { t, locale } = useTranslations({
       fullNow: 'Full right now',
       closedGo: 'Come back a little later',
       noAccount: 'No account needed. The lab runs in your browser, on a computer.',
+      sharedResult: 'A player solved this challenge in {duration}, {hints}. Your turn!',
+      sharedHints: 'with no hint | with 1 hint | with {n} hints',
       closed: 'The challenges are closed for now.',
       tooMany: 'You started many challenges in a short time. Try again in a few minutes.',
       notInBrowser: 'This challenge cannot run in a browser.',
@@ -211,6 +219,8 @@ const { t, locale } = useTranslations({
       fullNow: 'Complet pour le moment',
       closedGo: 'Revenez un peu plus tard',
       noAccount: 'Pas besoin de compte. Le lab tourne dans votre navigateur, sur ordinateur.',
+      sharedResult: 'Un joueur a relevé ce défi en {duration}, {hints}. À vous\u00a0!',
+      sharedHints: 'sans indice | avec 1 indice | avec {n} indices',
       closed: 'Les défis sont fermés pour le moment.',
       tooMany: 'Vous avez lancé beaucoup de défis en peu de temps. Réessayez dans quelques minutes.',
       notInBrowser: 'Ce défi ne peut pas tourner dans un navigateur.',
@@ -392,7 +402,7 @@ async function copyLink() {
 
 onMounted(async () => {
   try {
-    challenge.value = await publicChallengeService.get(number)
+    challenge.value = await publicChallengeService.get(number, typeof route.query.r === 'string' ? route.query.r : undefined)
   } catch {
     state.value = 'missing'
     return

@@ -80,6 +80,8 @@ export interface PublicChallenge {
   og_image_url: string
   publish_at: string
   step_count: number
+  /** The result a shared link carries, once ocf-core checked its signature. */
+  shared_result?: { seconds: number; hints: number }
 }
 
 export interface PublicChallengeList {
@@ -105,8 +107,9 @@ export const publicChallengeService = {
     return (await axios.get('/public/challenges')).data
   },
 
-  async get(number: number): Promise<PublicChallenge> {
-    return (await axios.get(`/public/challenges/${number}`)).data
+  /** sharedResult: a shared link's ?r=, which ocf-core checks and returns as shared_result. */
+  async get(number: number, sharedResult?: string): Promise<PublicChallenge> {
+    return (await axios.get(`/public/challenges/${number}`, { params: sharedResult ? { r: sharedResult } : undefined })).data
   },
 
   async availability(): Promise<ChallengeAvailability> {
