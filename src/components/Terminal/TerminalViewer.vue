@@ -114,7 +114,13 @@
     </template>
 
     <div class="terminal-wrapper">
-      <div ref="terminalRef" class="terminal-container" :class="{ 'terminal-full-height': fullHeight }"></div>
+      <div
+        ref="terminalRef"
+        class="terminal-container"
+        :class="{ 'terminal-full-height': fullHeight }"
+        @focusin="typingInTerminal = true"
+        @focusout="typingInTerminal = false"
+      ></div>
       <!-- What a page lays over the console alone (a challenge's boot). -->
       <slot name="overlay" />
       <TerminalEndStateOverlay v-if="activeEndState" :reason="(effectiveEndReason as EndStateReason)" :config="activeEndState" @action="handleEndStateAction" />
@@ -137,6 +143,17 @@
         <Loader2 :size="32" class="ocf-spin" aria-hidden="true" />
         <p>{{ loadingMessage }}</p>
       </div>
+    </div>
+    <!-- Phones and tablets: there from the start, so it never moves the terminal. -->
+    <!-- While the terminal is typed in, the bar leaves its slot for just above
+         the keyboard; the empty slot keeps the card's height. -->
+    <div v-if="onTouchDevice" class="ocf-terminal-keys-slot">
+      <TerminalKeysBar
+        v-model:ctrl="ctrlHeld"
+        :class="{ 'ocf-terminal-keys--docked': keyboardOverTerminal }"
+        :style="keyboardOverTerminal ? { bottom: `${keyboardInset}px` } : undefined"
+        @key="pressKey"
+      />
     </div>
 
     <template #footer>
@@ -298,8 +315,12 @@ import TerminalEndStateOverlay from './TerminalEndStateOverlay.vue'
 import SupervisionChip from './SupervisionChip.vue'
 import TerminalZoomControl from './TerminalZoomControl.vue'
 import { useTerminalZoom } from '../../composables/useTerminalZoom'
+import { useKeyboardInset } from '../../composables/useKeyboardInset'
 import { fontSizeToFit } from '../../utils/terminalFit'
 import ExposedPortsChip from './ExposedPortsChip.vue'
+import TerminalKeysBar from './TerminalKeysBar.vue'
+import { deviceClass } from '../../services/domain/terminal/localMachineFit'
+import { keySequence, withCtrl, type PhoneKey } from '../../utils/phoneKeys'
 
 interface SessionInfo {
   session_id: string
@@ -654,6 +675,7 @@ async function initXterm(): Promise<boolean> {
     terminal.value.loadAddon(fitAddon)
     const term = terminal.value
     term.attachCustomKeyEventHandler(terminalKeyHandler(() => term.getSelection()))
+    if (onTouchDevice) term.onCursorMove(keepCursorLineInView)
 
     error.value = ''
     return true
@@ -824,11 +846,34 @@ function attachSocket() {
     try { supervisedDataDisposable.dispose() } catch { /* not yet loaded */ }
     supervisedDataDisposable = null
   }
-  supervisedDataDisposable = terminal.value.onData((data: string) => {
+  supervisedDataDisposable = terminal.value.onData((typed: string) => {
+    const data = ctrlHeld.value ? withCtrl(typed) : typed
+    ctrlHeld.value = false
     if (socket.value && socket.value.readyState === WebSocket.OPEN) {
       socket.value.send(data)
     }
   })
+}
+
+// A phone keyboard has no Ctrl, Esc, Tab or arrows: the card gives them.
+const onTouchDevice = deviceClass() !== 'desktop'
+const ctrlHeld = ref(false)
+const keyboardInset = useKeyboardInset()
+const typingInTerminal = ref(false)
+const keyboardOverTerminal = computed(() => typingInTerminal.value && keyboardInset.value > 0)
+
+// xterm keeps its input box on the cursor's cell: bringing the box into view
+// brings the line being typed, above the docked keys (its scroll margin).
+function keepCursorLineInView() {
+  if (!keyboardOverTerminal.value) return
+  requestAnimationFrame(() => terminal.value?.textarea?.scrollIntoView({ block: 'nearest' }))
+}
+watch(keyboardOverTerminal, keepCursorLineInView)
+
+// Through xterm's input, so the key reaches the shell as a typed one does.
+function pressKey(key: PhoneKey) {
+  const term = terminal.value
+  term?.input(keySequence(key, term.modes.applicationCursorKeysMode), true)
 }
 
 // Resolves once xterm has parsed everything written so far.
@@ -1425,6 +1470,26 @@ defineExpose({
 
 .ocf-terminal-statusline--on { color: var(--color-success-text); }
 .ocf-terminal-statusline--off { color: var(--color-danger-text); }
+
+/* The keys bar's height, kept by its slot while the bar is docked. */
+.ocf-terminal-keys-slot {
+  height: 2.75rem;
+}
+
+.ocf-terminal-keys-slot > .ocf-terminal-keys {
+  height: inherit;
+}
+
+.terminal-container :deep(.xterm-helper-textarea) {
+  scroll-margin-bottom: 3.5rem;
+}
+
+.ocf-terminal-keys--docked {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: var(--z-index-fixed);
+}
 
 .terminal-wrapper {
   flex: 1;
