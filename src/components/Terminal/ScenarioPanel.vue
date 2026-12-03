@@ -421,8 +421,8 @@ const { t } = useTranslations({
       typeSurvey: 'Survey',
       // Info step
       infoSubtitle: 'Reading — no exercise',
-      quizElsewhere: 'Answer the quiz in the main area. The terminal stays available underneath.',
-      quizElsewhereNoMachine: 'Answer the quiz in the main area.',
+      quizElsewhere: 'Answer the question in the main area. The terminal stays available underneath.',
+      quizElsewhereNoMachine: 'Answer the question in the main area.',
       infoAck: "I've read this, next",
       previous: 'Previous',
       // Quiz step
@@ -487,8 +487,8 @@ const { t } = useTranslations({
       typeSurvey: 'Questionnaire',
       // Info step
       infoSubtitle: 'Lecture — pas d\'exercice',
-      quizElsewhere: 'Répondez au quiz dans la zone principale. Le terminal reste disponible en dessous.',
-      quizElsewhereNoMachine: 'Répondez au quiz dans la zone principale.',
+      quizElsewhere: 'Répondez à la question dans la zone principale. Le terminal reste disponible en dessous.',
+      quizElsewhereNoMachine: 'Répondez à la question dans la zone principale.',
       infoAck: 'J\'ai lu, suivant',
       previous: 'Précédent',
       // Quiz step
