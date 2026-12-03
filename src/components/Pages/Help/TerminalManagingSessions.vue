@@ -22,125 +22,90 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
+  <HelpArticle
+    :title="t('help.terminals.managingSessions.title')"
+    :intro="t('help.terminals.managingSessions.intro')"
+    :next="[
+      { route: 'terminals/getting-started', title: t('help.terminals.gettingStarted.title'), why: t('help.terminals.managingSessions.nextSteps.gettingStarted') },
+      { route: 'terminals/troubleshooting', title: t('help.terminals.troubleshooting.title'), why: t('help.terminals.managingSessions.nextSteps.troubleshooting') },
+      { route: 'labs/getting-started', title: t('help.scenarios.gettingStarted.title'), why: t('help.terminals.managingSessions.nextSteps.scenarios') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('help.terminals.managingSessions.list.title') }}</h2>
+      <p>{{ t('help.terminals.managingSessions.list.description') }}</p>
+      <router-link v-if="!isPublic" to="/terminal-sessions" class="btn btn-primary">
+        <List :size="16" aria-hidden="true" />
+        {{ t('help.terminals.managingSessions.list.title') }}
       </router-link>
-    </div>
+      <HelpScreenshot name="terminal-sessions" :caption="t('help.terminals.managingSessions.list.shot')" />
+      <ul>
+        <li v-for="key in ['sync', 'newSession', 'hide', 'classView']" :key="key">
+          {{ t(`help.terminals.managingSessions.list.${key}`) }}
+        </li>
+      </ul>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-cogs"></i> {{ t('help.terminals.managingSessions.title') }}</h1>
-      <p class="article-description">{{ t('help.terminals.managingSessions.intro') }}</p>
-    </div>
+    <section class="help-section">
+      <h2>{{ t('help.terminals.managingSessions.card.title') }}</h2>
+      <p>{{ t('help.terminals.managingSessions.card.description') }}</p>
+      <ul>
+        <li v-for="key in ['name', 'meta', 'state']" :key="key">
+          {{ t(`help.terminals.managingSessions.card.${key}`) }}
+        </li>
+      </ul>
+      <h4>{{ t('help.terminals.managingSessions.card.actions.title') }}</h4>
+      <ul>
+        <li v-for="key in ['open', 'popup', 'resume', 'stop', 'destroy', 'more']" :key="key">
+          {{ t(`help.terminals.managingSessions.card.actions.${key}`) }}
+        </li>
+      </ul>
+    </section>
 
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-list"></i> {{ t('help.terminals.managingSessions.list.title') }}</h2>
-        <p>{{ t('help.terminals.managingSessions.list.description') }}</p>
-        <router-link to="/terminal-sessions" class="btn btn-primary">
-          <i class="fas fa-list"></i>
-          {{ t('help.terminals.managingSessions.list.title') }}
-        </router-link>
-        <HelpScreenshot name="terminal-sessions" :caption="t('help.terminals.managingSessions.list.shot')" />
-        <ul>
-          <li v-for="key in ['sync', 'newSession', 'hide', 'classView']" :key="key">
-            {{ t(`help.terminals.managingSessions.list.${key}`) }}
-          </li>
-        </ul>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('help.terminals.managingSessions.lifecycle.title') }}</h2>
+      <p>{{ t('help.terminals.managingSessions.lifecycle.description') }}</p>
+      <div class="step-card">
+        <div class="step-number"><Zap :size="20" aria-hidden="true" /></div>
+        <div class="step-content"><p>{{ t('help.terminals.managingSessions.lifecycle.ephemeral') }}</p></div>
+      </div>
+      <div class="step-card">
+        <div class="step-number"><Save :size="20" aria-hidden="true" /></div>
+        <div class="step-content"><p>{{ t('help.terminals.managingSessions.lifecycle.persistent') }}</p></div>
+      </div>
+      <p>{{ t('help.terminals.managingSessions.lifecycle.expired') }}</p>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-id-card"></i> {{ t('help.terminals.managingSessions.card.title') }}</h2>
-        <p>{{ t('help.terminals.managingSessions.card.description') }}</p>
-        <ul>
-          <li v-for="key in ['name', 'meta', 'state']" :key="key">
-            {{ t(`help.terminals.managingSessions.card.${key}`) }}
-          </li>
-        </ul>
-        <h4>{{ t('help.terminals.managingSessions.card.actions.title') }}</h4>
-        <ul>
-          <li v-for="key in ['open', 'popup', 'resume', 'stop', 'destroy', 'more']" :key="key">
-            {{ t(`help.terminals.managingSessions.card.actions.${key}`) }}
-          </li>
-        </ul>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('help.terminals.managingSessions.usage.title') }}</h2>
+      <p>{{ t('help.terminals.managingSessions.usage.description') }}</p>
+      <ul>
+        <li v-for="key in ['plan', 'capacity', 'remaining', 'bars']" :key="key">
+          {{ t(`help.terminals.managingSessions.usage.${key}`) }}
+        </li>
+      </ul>
+      <p>{{ t('help.terminals.managingSessions.usage.composer') }}</p>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-database"></i> {{ t('help.terminals.managingSessions.lifecycle.title') }}</h2>
-        <p>{{ t('help.terminals.managingSessions.lifecycle.description') }}</p>
-        <div class="step-card">
-          <div class="step-number"><i class="fas fa-bolt"></i></div>
-          <div class="step-content"><p>{{ t('help.terminals.managingSessions.lifecycle.ephemeral') }}</p></div>
-        </div>
-        <div class="step-card">
-          <div class="step-number"><i class="fas fa-save"></i></div>
-          <div class="step-content"><p>{{ t('help.terminals.managingSessions.lifecycle.persistent') }}</p></div>
-        </div>
-        <p>{{ t('help.terminals.managingSessions.lifecycle.expired') }}</p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-chart-pie"></i> {{ t('help.terminals.managingSessions.usage.title') }}</h2>
-        <p>{{ t('help.terminals.managingSessions.usage.description') }}</p>
-        <ul>
-          <li v-for="key in ['plan', 'capacity', 'remaining', 'bars']" :key="key">
-            {{ t(`help.terminals.managingSessions.usage.${key}`) }}
-          </li>
-        </ul>
-        <p>{{ t('help.terminals.managingSessions.usage.composer') }}</p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-history"></i> {{ t('help.terminals.managingSessions.history.title') }}</h2>
-        <p>{{ t('help.terminals.managingSessions.history.description') }}</p>
-        <ul>
-          <li v-for="key in ['filter', 'export', 'delete']" :key="key">
-            {{ t(`help.terminals.managingSessions.history.${key}`) }}
-          </li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/terminals/getting-started`" class="next-step-card">
-            <i class="fas fa-play-circle"></i>
-            <h4>{{ t('help.terminals.gettingStarted.title') }}</h4>
-            <p>{{ t('help.terminals.managingSessions.nextSteps.gettingStarted') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/terminals/troubleshooting`" class="next-step-card">
-            <i class="fas fa-wrench"></i>
-            <h4>{{ t('help.terminals.troubleshooting.title') }}</h4>
-            <p>{{ t('help.terminals.managingSessions.nextSteps.troubleshooting') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/labs/getting-started`" class="next-step-card">
-            <i class="fas fa-flag-checkered"></i>
-            <h4>{{ t('help.scenarios.gettingStarted.title') }}</h4>
-            <p>{{ t('help.terminals.managingSessions.nextSteps.scenarios') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section">
+      <h2>{{ t('help.terminals.managingSessions.history.title') }}</h2>
+      <p>{{ t('help.terminals.managingSessions.history.description') }}</p>
+      <ul>
+        <li v-for="key in ['filter', 'export', 'delete']" :key="key">
+          {{ t(`help.terminals.managingSessions.history.${key}`) }}
+        </li>
+      </ul>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
 import HelpScreenshot from './HelpScreenshot.vue'
+import { List, Save, Zap } from 'lucide-vue-next'
+import HelpArticle from './HelpArticle.vue'
+import { useHelpAudience } from '../../../composables/useHelpAudience'
 
 const { t } = useI18n()
-const route = useRoute()
-
-// Determine the correct help routes based on current path
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+const { isPublic } = useHelpAudience()
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-</style>

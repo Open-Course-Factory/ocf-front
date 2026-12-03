@@ -22,134 +22,100 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
-      </router-link>
-    </div>
+  <HelpArticle
+    :title="t('helpClasses.live.title')"
+    :intro="t('helpClasses.live.intro')"
+    :next="[
+      { route: 'classes/results', title: t('helpClasses.live.next.results.title'), why: t('helpClasses.live.next.results.description') },
+      { route: 'classes/labs', title: t('helpClasses.live.next.scenarios.title'), why: t('helpClasses.live.next.scenarios.description') },
+      { route: 'terminals/managing-sessions', title: t('helpClasses.live.next.terminals.title'), why: t('helpClasses.live.next.terminals.description') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('helpClasses.live.progress.title') }}</h2>
+      <p>{{ t('helpClasses.live.progress.p1') }}</p>
+      <HelpScreenshot name="class-live" :caption="t('helpClasses.live.progress.caption')" />
+      <ul>
+        <li v-html="t('helpClasses.live.progress.header')"></li>
+        <li v-html="t('helpClasses.live.progress.chart')"></li>
+        <li v-html="t('helpClasses.live.progress.presence')"></li>
+        <li v-html="t('helpClasses.live.progress.position')"></li>
+        <li v-html="t('helpClasses.live.progress.onStep')"></li>
+        <li v-html="t('helpClasses.live.progress.hints')"></li>
+        <li v-html="t('helpClasses.live.progress.eye')"></li>
+      </ul>
+      <p>{{ t('helpClasses.live.progress.noAssignment') }}</p>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-play"></i> {{ t('helpClasses.live.title') }}</h1>
-      <p class="article-description">{{ t('helpClasses.live.intro') }}</p>
-    </div>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.live.sort.title') }}</h2>
+      <p>{{ t('helpClasses.live.sort.p1') }}</p>
+      <ul>
+        <li v-html="t('helpClasses.live.sort.step')"></li>
+        <li v-html="t('helpClasses.live.sort.hints')"></li>
+        <li v-html="t('helpClasses.live.sort.inactivity')"></li>
+      </ul>
+      <div class="help-section info">
+        <p>{{ t('helpClasses.live.sort.idleNote') }}</p>
+      </div>
+    </section>
 
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-list-ul"></i> {{ t('helpClasses.live.progress.title') }}</h2>
-        <p>{{ t('helpClasses.live.progress.p1') }}</p>
-        <HelpScreenshot name="class-live" :caption="t('helpClasses.live.progress.caption')" />
-        <ul>
-          <li v-html="t('helpClasses.live.progress.header')"></li>
-          <li v-html="t('helpClasses.live.progress.chart')"></li>
-          <li v-html="t('helpClasses.live.progress.presence')"></li>
-          <li v-html="t('helpClasses.live.progress.position')"></li>
-          <li v-html="t('helpClasses.live.progress.onStep')"></li>
-          <li v-html="t('helpClasses.live.progress.hints')"></li>
-          <li v-html="t('helpClasses.live.progress.eye')"></li>
-        </ul>
-        <p>{{ t('helpClasses.live.progress.noAssignment') }}</p>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.live.wall.title') }}</h2>
+      <p>{{ t('helpClasses.live.wall.p1') }}</p>
+      <HelpScreenshot name="class-wall" :caption="t('helpClasses.live.wall.wallCaption')" />
+      <ul>
+        <li>{{ t('helpClasses.live.wall.tiles') }}</li>
+        <li>{{ t('helpClasses.live.wall.focus') }}</li>
+        <li>{{ t('helpClasses.live.wall.reorder') }}</li>
+        <li>{{ t('helpClasses.live.wall.remembered') }}</li>
+      </ul>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-sort-amount-down"></i> {{ t('helpClasses.live.sort.title') }}</h2>
-        <p>{{ t('helpClasses.live.sort.p1') }}</p>
-        <ul>
-          <li v-html="t('helpClasses.live.sort.step')"></li>
-          <li v-html="t('helpClasses.live.sort.hints')"></li>
-          <li v-html="t('helpClasses.live.sort.inactivity')"></li>
-        </ul>
-        <div class="help-section info ocf-help-inset">
-          <p>{{ t('helpClasses.live.sort.idleNote') }}</p>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.live.hand.title') }}</h2>
+      <p>{{ t('helpClasses.live.hand.p1') }}</p>
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.live.hand.step1.title') }}</h4>
+          <p>{{ t('helpClasses.live.hand.step1.description') }}</p>
         </div>
-      </section>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.live.hand.step2.title') }}</h4>
+          <p>{{ t('helpClasses.live.hand.step2.description') }}</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.live.hand.step3.title') }}</h4>
+          <p>{{ t('helpClasses.live.hand.step3.description') }}</p>
+        </div>
+      </div>
+      <div class="help-section warning">
+        <div class="warning-content">
+          <p v-html="t('helpClasses.live.hand.shared')"></p>
+        </div>
+      </div>
+      <p>{{ t('helpClasses.live.hand.learnerSide') }}</p>
+      <p>{{ t('helpClasses.live.hand.otherTrainer') }}</p>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-th-large"></i> {{ t('helpClasses.live.wall.title') }}</h2>
-        <p>{{ t('helpClasses.live.wall.p1') }}</p>
-        <HelpScreenshot name="class-wall" :caption="t('helpClasses.live.wall.wallCaption')" />
-        <ul>
-          <li>{{ t('helpClasses.live.wall.tiles') }}</li>
-          <li>{{ t('helpClasses.live.wall.focus') }}</li>
-          <li>{{ t('helpClasses.live.wall.reorder') }}</li>
-          <li>{{ t('helpClasses.live.wall.remembered') }}</li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-keyboard"></i> {{ t('helpClasses.live.hand.title') }}</h2>
-        <p>{{ t('helpClasses.live.hand.p1') }}</p>
-        <div class="step-card">
-          <div class="step-number">1</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.live.hand.step1.title') }}</h4>
-            <p>{{ t('helpClasses.live.hand.step1.description') }}</p>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-number">2</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.live.hand.step2.title') }}</h4>
-            <p>{{ t('helpClasses.live.hand.step2.description') }}</p>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-number">3</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.live.hand.step3.title') }}</h4>
-            <p>{{ t('helpClasses.live.hand.step3.description') }}</p>
-          </div>
-        </div>
-        <div class="help-section warning ocf-help-inset">
-          <div class="warning-content">
-            <p v-html="t('helpClasses.live.hand.shared')"></p>
-          </div>
-        </div>
-        <p>{{ t('helpClasses.live.hand.learnerSide') }}</p>
-        <p>{{ t('helpClasses.live.hand.otherTrainer') }}</p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-lock"></i> {{ t('helpClasses.live.access.title') }}</h2>
-        <p>{{ t('helpClasses.live.access.p1') }}</p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/classes/results`" class="next-step-card">
-            <i class="fas fa-chart-bar"></i>
-            <h4>{{ t('helpClasses.live.next.results.title') }}</h4>
-            <p>{{ t('helpClasses.live.next.results.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/classes/labs`" class="next-step-card">
-            <i class="fas fa-clipboard-list"></i>
-            <h4>{{ t('helpClasses.live.next.scenarios.title') }}</h4>
-            <p>{{ t('helpClasses.live.next.scenarios.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/terminals/managing-sessions`" class="next-step-card">
-            <i class="fas fa-terminal"></i>
-            <h4>{{ t('helpClasses.live.next.terminals.title') }}</h4>
-            <p>{{ t('helpClasses.live.next.terminals.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.live.access.title') }}</h2>
+      <p>{{ t('helpClasses.live.access.p1') }}</p>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import { useTranslations } from '../../../composables/useTranslations'
 import HelpScreenshot from './HelpScreenshot.vue'
-
-const route = useRoute()
-
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+import HelpArticle from './HelpArticle.vue'
 
 const { t } = useTranslations({
   en: {
@@ -286,15 +252,3 @@ const { t } = useTranslations({
   }
 })
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-.ocf-help-inset {
-  margin-top: 16px;
-  margin-bottom: 0;
-}
-
-.ocf-help-inset p {
-  margin: 0;
-}
-</style>

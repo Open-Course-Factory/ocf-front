@@ -417,7 +417,7 @@ const tokenGroups = [
 
 const buttonVariants = ['primary', 'secondary', 'danger', 'warning', 'info', 'outline-primary', 'outline-secondary'] as const
 const rawButtonClasses = ['btn-primary', 'btn-secondary', 'btn-danger', 'btn-success', 'btn-outline-primary', 'btn-outline-danger']
-const badgeClasses = ['badge-primary', 'badge-secondary', 'badge-success', 'badge-warning', 'badge-danger']
+const badgeClasses = ['badge-primary', 'badge-secondary', 'badge-success', 'badge-warning', 'badge-danger', 'badge-soft-success', 'badge-soft-warning', 'badge-soft-danger', 'badge-soft-info', 'badge-soft-neutral']
 
 const activeTab = ref('overview')
 const tabs = computed(() => [

@@ -22,114 +22,83 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
+  <HelpArticle
+    :title="t('help.account.billing.title')"
+    :intro="t('help.account.billing.intro')"
+    :next="[
+      { route: 'account/subscription', title: t('help.account.billing.nextSteps.subscription.title'), why: t('help.account.billing.nextSteps.subscription.description') },
+      { route: 'licenses/bulk-purchase', title: t('help.account.billing.nextSteps.licenses.title'), why: t('help.account.billing.nextSteps.licenses.description') },
+      { route: 'account/settings', title: t('help.account.billing.nextSteps.settings.title'), why: t('help.account.billing.nextSteps.settings.description') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('help.account.billing.whereToFind.title') }}</h2>
+      <p>{{ t('help.account.billing.whereToFind.description') }}</p>
+      <p>{{ t('help.account.billing.whereToFind.verified') }}</p>
+      <p>{{ t('help.account.billing.whereToFind.assigned') }}</p>
+    </section>
+
+    <section class="help-section">
+      <h2>{{ t('help.account.billing.invoices.title') }}</h2>
+      <p>{{ t('help.account.billing.invoices.description') }}</p>
+      <ul>
+        <li v-for="key in ['filter', 'refresh', 'details', 'download']" :key="key">
+          {{ t(`help.account.billing.invoices.${key}`) }}
+        </li>
+      </ul>
+      <HelpScreenshot name="invoices" :caption="t('help.account.billing.invoices.screenshot')" />
+      <router-link v-if="!isPublic" to="/invoices" class="btn btn-outline">
+        <Receipt :size="16" aria-hidden="true" />
+        {{ t('help.account.billing.invoices.title') }}
       </router-link>
-    </div>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-credit-card"></i> {{ t('help.account.billing.title') }}</h1>
-      <p class="article-description">{{ t('help.account.billing.intro') }}</p>
-    </div>
+    <section class="help-section">
+      <h2>{{ t('help.account.billing.addresses.title') }}</h2>
+      <p>{{ t('help.account.billing.addresses.description') }}</p>
+      <ul>
+        <li>{{ t('help.account.billing.addresses.fields') }}</li>
+        <li>{{ t('help.account.billing.addresses.default') }}</li>
+        <li>{{ t('help.account.billing.addresses.edit') }}</li>
+      </ul>
+      <router-link v-if="!isPublic" to="/billing-addresses" class="btn btn-outline">
+        <MapPin :size="16" aria-hidden="true" />
+        {{ t('help.account.billing.addresses.title') }}
+      </router-link>
+    </section>
 
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-compass"></i> {{ t('help.account.billing.whereToFind.title') }}</h2>
-        <p>{{ t('help.account.billing.whereToFind.description') }}</p>
-        <p>{{ t('help.account.billing.whereToFind.verified') }}</p>
-        <p>{{ t('help.account.billing.whereToFind.assigned') }}</p>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('help.account.billing.paymentMethods.title') }}</h2>
+      <p>{{ t('help.account.billing.paymentMethods.description') }}</p>
+      <ul>
+        <li>{{ t('help.account.billing.paymentMethods.add') }}</li>
+        <li>{{ t('help.account.billing.paymentMethods.default') }}</li>
+      </ul>
+      <router-link v-if="!isPublic" to="/payment-methods" class="btn btn-outline">
+        <CreditCard :size="16" aria-hidden="true" />
+        {{ t('help.account.billing.paymentMethods.title') }}
+      </router-link>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-file-invoice-dollar"></i> {{ t('help.account.billing.invoices.title') }}</h2>
-        <p>{{ t('help.account.billing.invoices.description') }}</p>
-        <ul>
-          <li v-for="key in ['filter', 'refresh', 'details', 'download']" :key="key">
-            {{ t(`help.account.billing.invoices.${key}`) }}
-          </li>
-        </ul>
-        <HelpScreenshot name="invoices" :caption="t('help.account.billing.invoices.screenshot')" />
-        <router-link to="/invoices" class="btn btn-outline">
-          <i class="fas fa-file-invoice-dollar"></i>
-          {{ t('help.account.billing.invoices.title') }}
-        </router-link>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-map-marker-alt"></i> {{ t('help.account.billing.addresses.title') }}</h2>
-        <p>{{ t('help.account.billing.addresses.description') }}</p>
-        <ul>
-          <li>{{ t('help.account.billing.addresses.fields') }}</li>
-          <li>{{ t('help.account.billing.addresses.default') }}</li>
-          <li>{{ t('help.account.billing.addresses.edit') }}</li>
-        </ul>
-        <router-link to="/billing-addresses" class="btn btn-outline">
-          <i class="fas fa-map-marker-alt"></i>
-          {{ t('help.account.billing.addresses.title') }}
-        </router-link>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-credit-card"></i> {{ t('help.account.billing.paymentMethods.title') }}</h2>
-        <p>{{ t('help.account.billing.paymentMethods.description') }}</p>
-        <ul>
-          <li>{{ t('help.account.billing.paymentMethods.add') }}</li>
-          <li>{{ t('help.account.billing.paymentMethods.default') }}</li>
-        </ul>
-        <router-link to="/payment-methods" class="btn btn-outline">
-          <i class="fas fa-credit-card"></i>
-          {{ t('help.account.billing.paymentMethods.title') }}
-        </router-link>
-      </section>
-
-      <section class="help-section info">
-        <h2><i class="fas fa-shield-alt"></i> {{ t('help.account.billing.portal.title') }}</h2>
-        <p>{{ t('help.account.billing.portal.description') }}</p>
-        <ul>
-          <li>{{ t('help.account.billing.portal.card') }}</li>
-          <li>{{ t('help.account.billing.portal.history') }}</li>
-          <li>{{ t('help.account.billing.portal.invoices') }}</li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-arrow-right"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/account/subscription`" class="next-step-card">
-            <i class="fas fa-calendar-check"></i>
-            <h4>{{ t('help.account.billing.nextSteps.subscription.title') }}</h4>
-            <p>{{ t('help.account.billing.nextSteps.subscription.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/licenses/bulk-purchase`" class="next-step-card">
-            <i class="fas fa-layer-group"></i>
-            <h4>{{ t('help.account.billing.nextSteps.licenses.title') }}</h4>
-            <p>{{ t('help.account.billing.nextSteps.licenses.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/account/settings`" class="next-step-card">
-            <i class="fas fa-cog"></i>
-            <h4>{{ t('help.account.billing.nextSteps.settings.title') }}</h4>
-            <p>{{ t('help.account.billing.nextSteps.settings.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section info">
+      <h2>{{ t('help.account.billing.portal.title') }}</h2>
+      <p>{{ t('help.account.billing.portal.description') }}</p>
+      <ul>
+        <li>{{ t('help.account.billing.portal.card') }}</li>
+        <li>{{ t('help.account.billing.portal.history') }}</li>
+        <li>{{ t('help.account.billing.portal.invoices') }}</li>
+      </ul>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
 import HelpScreenshot from './HelpScreenshot.vue'
+import { CreditCard, MapPin, Receipt } from 'lucide-vue-next'
+import HelpArticle from './HelpArticle.vue'
+import { useHelpAudience } from '../../../composables/useHelpAudience'
 
 const { t } = useI18n()
-const route = useRoute()
-
-// Determine the correct help routes based on current path
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+const { isPublic } = useHelpAudience()
 </script>

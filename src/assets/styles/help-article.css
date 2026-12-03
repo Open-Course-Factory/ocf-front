@@ -398,6 +398,106 @@
   line-height: 1.6;
 }
 
+/* A row of small cards: plans, organisation kinds, themes. */
+.ocf-help-article .ocf-help-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.ocf-help-article .ocf-help-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-xl);
+}
+
+.ocf-help-article .ocf-help-card > * {
+  margin: 0;
+}
+
+.ocf-help-article .ocf-help-card svg {
+  color: var(--color-link);
+}
+
+.ocf-help-article .ocf-help-card p {
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.ocf-help-article .ocf-help-card-meta {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-link);
+}
+
+/* A table (permission matrices): the shared data table in a bordered card. */
+.ocf-help-article .ocf-help-table {
+  overflow-x: auto;
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-xl);
+}
+
+.ocf-help-article .ocf-help-table td {
+  font-size: var(--font-size-control);
+}
+
+.ocf-help-article .ocf-help-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ocf-help-article .ocf-help-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: var(--font-size-control);
+}
+
+.ocf-help-article .ocf-help-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ocf-help-article .ocf-help-mark-check { color: var(--color-success-text); }
+.ocf-help-article .ocf-help-mark-partial { color: var(--color-warning-text); }
+.ocf-help-article .ocf-help-mark-cross { color: var(--color-text-muted); }
+
+.ocf-help-article .ocf-help-table .badge {
+  gap: 4px;
+}
+
+.ocf-help-article .ocf-help-count {
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-muted);
+}
+
+/* A few short labels side by side: examples, features. */
+.ocf-help-article .ocf-help-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* A loading or empty line in place of a page's data. */
+.ocf-help-article .ocf-help-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* A row about something that cannot be undone. */
+.ocf-help-article .step-card.ocf-help-danger .step-number {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
 .ocf-help-article .code-example {
   padding: var(--spacing-md);
   overflow-x: auto;

@@ -22,79 +22,45 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('browserMachinesHelp.back') }}
-      </router-link>
-    </div>
+  <HelpArticle
+    :title="t('browserMachinesHelp.title')"
+    :intro="t('browserMachinesHelp.intro')"
+    :next="[
+      { route: 'labs/getting-started', title: t('browserMachinesHelp.next.gettingStarted.title'), why: t('browserMachinesHelp.next.gettingStarted.description') },
+      { route: 'labs/creation', title: t('browserMachinesHelp.next.creation.title'), why: t('browserMachinesHelp.next.creation.description') },
+      { route: 'account/third-party-notices', title: t('browserMachinesHelp.next.notices.title'), why: t('browserMachinesHelp.next.notices.description') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('browserMachinesHelp.learner.title') }}</h2>
+      <ul>
+        <li v-for="key in ['reload', 'oneTab', 'popout', 'away', 'network', 'browser']" :key="key">
+          {{ t(`browserMachinesHelp.learner.${key}`) }}
+        </li>
+      </ul>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-laptop"></i> {{ t('browserMachinesHelp.title') }}</h1>
-      <p class="article-description">{{ t('browserMachinesHelp.intro') }}</p>
-    </div>
+    <section class="help-section">
+      <h2>{{ t('browserMachinesHelp.trainer.title') }}</h2>
+      <ul>
+        <li v-for="key in ['setting', 'plan', 'refused', 'network', 'noLiveView', 'testCheck']" :key="key">
+          {{ t(`browserMachinesHelp.trainer.${key}`) }}
+        </li>
+      </ul>
+    </section>
 
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-user-graduate"></i> {{ t('browserMachinesHelp.learner.title') }}</h2>
-        <ul>
-          <li v-for="key in ['reload', 'oneTab', 'popout', 'away', 'network', 'browser']" :key="key">
-            {{ t(`browserMachinesHelp.learner.${key}`) }}
-          </li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-chalkboard-teacher"></i> {{ t('browserMachinesHelp.trainer.title') }}</h2>
-        <ul>
-          <li v-for="key in ['setting', 'plan', 'refused', 'network', 'noLiveView', 'testCheck']" :key="key">
-            {{ t(`browserMachinesHelp.trainer.${key}`) }}
-          </li>
-        </ul>
-      </section>
-
-      <section class="help-section warning">
-        <h2><i class="fas fa-exclamation-triangle"></i> {{ t('browserMachinesHelp.caution.title') }}</h2>
-        <div class="warning-content">
-          <p>{{ t('browserMachinesHelp.caution.owner') }}</p>
-        </div>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('browserMachinesHelp.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/labs/getting-started`" class="next-step-card">
-            <i class="fas fa-play-circle"></i>
-            <h4>{{ t('browserMachinesHelp.next.gettingStarted.title') }}</h4>
-            <p>{{ t('browserMachinesHelp.next.gettingStarted.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/labs/creation`" class="next-step-card">
-            <i class="fas fa-plus-circle"></i>
-            <h4>{{ t('browserMachinesHelp.next.creation.title') }}</h4>
-            <p>{{ t('browserMachinesHelp.next.creation.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/account/third-party-notices`" class="next-step-card">
-            <i class="fas fa-balance-scale"></i>
-            <h4>{{ t('browserMachinesHelp.next.notices.title') }}</h4>
-            <p>{{ t('browserMachinesHelp.next.notices.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section warning">
+      <h2>{{ t('browserMachinesHelp.caution.title') }}</h2>
+      <div class="warning-content">
+        <p>{{ t('browserMachinesHelp.caution.owner') }}</p>
+      </div>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import HelpArticle from './HelpArticle.vue'
 import { useTranslations } from '../../../composables/useTranslations'
-
-const route = useRoute()
-
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
 
 const { t } = useTranslations({
   en: {
@@ -124,7 +90,6 @@ const { t } = useTranslations({
         title: 'Good to know',
         owner: 'In the browser, the learner has the machine in hand: they can read every file in it and fake its checks. Keep graded work in a container.'
       },
-      nextSteps: 'Next steps',
       next: {
         gettingStarted: { title: 'Getting started with labs', description: 'Launch a lab, follow its steps and verify your work.' },
         creation: { title: 'Creating labs', description: 'The lab editor, its steps and their scripts.' },
@@ -159,7 +124,6 @@ const { t } = useTranslations({
         title: 'À savoir',
         owner: 'Dans le navigateur, l\'apprenant a la machine en main : il peut lire tous ses fichiers et fausser ses vérifications. Gardez les travaux notés dans un conteneur.'
       },
-      nextSteps: 'Prochaines étapes',
       next: {
         gettingStarted: { title: 'Premiers pas avec les labs', description: 'Lancer un lab, suivre ses étapes et vérifier votre travail.' },
         creation: { title: 'Création de labs', description: 'L\'éditeur de labs, ses étapes et leurs scripts.' },

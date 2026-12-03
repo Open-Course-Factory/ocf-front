@@ -22,75 +22,44 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
+  <HelpArticle
+    :title="t('help.terminals.sshKeys.title')"
+    :intro="t('help.terminals.sshKeys.intro')"
+    :next="[
+      { route: 'terminals/getting-started', title: t('help.terminals.gettingStarted.title'), why: t('help.terminals.sshKeys.nextSteps.gettingStarted') },
+      { route: 'account/settings', title: t('help.account.settings.title'), why: t('help.terminals.sshKeys.nextSteps.settings') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('help.terminals.sshKeys.terminalKey.title') }}</h2>
+      <p>{{ t('help.terminals.sshKeys.terminalKey.description') }}</p>
+      <p>{{ t('help.terminals.sshKeys.terminalKey.page') }}</p>
+      <router-link v-if="!isPublic" to="/user-terminal-keys" class="btn btn-outline">
+        <KeyRound :size="16" aria-hidden="true" />
+        {{ t('help.terminals.sshKeys.terminalKey.title') }}
       </router-link>
-    </div>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-key"></i> {{ t('help.terminals.sshKeys.title') }}</h1>
-      <p class="article-description">{{ t('help.terminals.sshKeys.intro') }}</p>
-    </div>
-
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-terminal"></i> {{ t('help.terminals.sshKeys.terminalKey.title') }}</h2>
-        <p>{{ t('help.terminals.sshKeys.terminalKey.description') }}</p>
-        <p>{{ t('help.terminals.sshKeys.terminalKey.page') }}</p>
-        <router-link to="/user-terminal-keys" class="btn btn-outline">
-          <i class="fas fa-key"></i>
-          {{ t('help.terminals.sshKeys.terminalKey.title') }}
-        </router-link>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-lock"></i> {{ t('help.terminals.sshKeys.sshKeys.title') }}</h2>
-        <p>{{ t('help.terminals.sshKeys.sshKeys.description') }}</p>
-        <HelpScreenshot name="settings-ssh-keys" :caption="t('help.terminals.sshKeys.sshKeys.shot')" />
-        <ul>
-          <li v-for="key in ['add', 'edit', 'delete']" :key="key">
-            {{ t(`help.terminals.sshKeys.sshKeys.${key}`) }}
-          </li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/terminals/getting-started`" class="next-step-card">
-            <i class="fas fa-play-circle"></i>
-            <h4>{{ t('help.terminals.gettingStarted.title') }}</h4>
-            <p>{{ t('help.terminals.sshKeys.nextSteps.gettingStarted') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/account/settings`" class="next-step-card">
-            <i class="fas fa-cog"></i>
-            <h4>{{ t('help.account.settings.title') }}</h4>
-            <p>{{ t('help.terminals.sshKeys.nextSteps.settings') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section">
+      <h2>{{ t('help.terminals.sshKeys.sshKeys.title') }}</h2>
+      <p>{{ t('help.terminals.sshKeys.sshKeys.description') }}</p>
+      <HelpScreenshot name="settings-ssh-keys" :caption="t('help.terminals.sshKeys.sshKeys.shot')" />
+      <ul>
+        <li v-for="key in ['add', 'edit', 'delete']" :key="key">
+          {{ t(`help.terminals.sshKeys.sshKeys.${key}`) }}
+        </li>
+      </ul>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
 import HelpScreenshot from './HelpScreenshot.vue'
+import { KeyRound } from 'lucide-vue-next'
+import HelpArticle from './HelpArticle.vue'
+import { useHelpAudience } from '../../../composables/useHelpAudience'
 
 const { t } = useI18n()
-const route = useRoute()
-
-// Determine the correct help routes based on current path
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+const { isPublic } = useHelpAudience()
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-</style>

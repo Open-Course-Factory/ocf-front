@@ -22,135 +22,105 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
+  <HelpArticle
+    :title="t('helpClasses.overview.title')"
+    :intro="t('helpClasses.overview.intro')"
+    :next="[
+      { route: 'classes/members', title: t('helpClasses.overview.next.members.title'), why: t('helpClasses.overview.next.members.description') },
+      { route: 'classes/labs', title: t('helpClasses.overview.next.scenarios.title'), why: t('helpClasses.overview.next.scenarios.description') },
+      { route: 'organizations/overview', title: t('helpClasses.overview.next.organizations.title'), why: t('helpClasses.overview.next.organizations.description') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('helpClasses.overview.what.title') }}</h2>
+      <p>{{ t('helpClasses.overview.what.p1') }}</p>
+      <ul>
+        <li v-html="t('helpClasses.overview.what.owner')"></li>
+        <li v-html="t('helpClasses.overview.what.managers')"></li>
+        <li v-html="t('helpClasses.overview.what.members')"></li>
+      </ul>
+      <p>{{ t('helpClasses.overview.what.p2') }}</p>
+    </section>
+
+    <section class="help-section info">
+      <h2>{{ t('helpClasses.overview.where.title') }}</h2>
+      <p>{{ t('helpClasses.overview.where.p1') }}</p>
+      <p>{{ t('helpClasses.overview.where.p2') }}</p>
+    </section>
+
+    <section class="help-section">
+      <h2>{{ t('helpClasses.overview.console.title') }}</h2>
+      <p>{{ t('helpClasses.overview.console.p1') }}</p>
+      <HelpScreenshot name="my-classes" :caption="t('helpClasses.overview.console.caption')" />
+      <ul>
+        <li v-html="t('helpClasses.overview.console.row1')"></li>
+        <li v-html="t('helpClasses.overview.console.row2')"></li>
+        <li v-html="t('helpClasses.overview.console.row3')"></li>
+        <li v-html="t('helpClasses.overview.console.row4')"></li>
+      </ul>
+      <p>{{ t('helpClasses.overview.console.p2') }}</p>
+      <router-link v-if="!isPublic" to="/my-classes" class="btn btn-outline">
+        <Presentation :size="16" aria-hidden="true" />
+        {{ t('helpClasses.overview.console.button') }}
       </router-link>
-    </div>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-chalkboard-teacher"></i> {{ t('helpClasses.overview.title') }}</h1>
-      <p class="article-description">{{ t('helpClasses.overview.intro') }}</p>
-    </div>
-
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-info-circle"></i> {{ t('helpClasses.overview.what.title') }}</h2>
-        <p>{{ t('helpClasses.overview.what.p1') }}</p>
-        <ul>
-          <li v-html="t('helpClasses.overview.what.owner')"></li>
-          <li v-html="t('helpClasses.overview.what.managers')"></li>
-          <li v-html="t('helpClasses.overview.what.members')"></li>
-        </ul>
-        <p>{{ t('helpClasses.overview.what.p2') }}</p>
-      </section>
-
-      <section class="help-section info">
-        <h2><i class="fas fa-building"></i> {{ t('helpClasses.overview.where.title') }}</h2>
-        <p>{{ t('helpClasses.overview.where.p1') }}</p>
-        <p>{{ t('helpClasses.overview.where.p2') }}</p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-th-list"></i> {{ t('helpClasses.overview.console.title') }}</h2>
-        <p>{{ t('helpClasses.overview.console.p1') }}</p>
-        <HelpScreenshot name="my-classes" :caption="t('helpClasses.overview.console.caption')" />
-        <ul>
-          <li v-html="t('helpClasses.overview.console.row1')"></li>
-          <li v-html="t('helpClasses.overview.console.row2')"></li>
-          <li v-html="t('helpClasses.overview.console.row3')"></li>
-          <li v-html="t('helpClasses.overview.console.row4')"></li>
-        </ul>
-        <p>{{ t('helpClasses.overview.console.p2') }}</p>
-        <router-link v-if="!isPublicHelp" to="/my-classes" class="btn btn-outline">
-          <i class="fas fa-chalkboard-teacher"></i>
-          {{ t('helpClasses.overview.console.button') }}
-        </router-link>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-plus-circle"></i> {{ t('helpClasses.overview.create.title') }}</h2>
-        <div class="step-card">
-          <div class="step-number">1</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.overview.create.step1.title') }}</h4>
-            <p>{{ t('helpClasses.overview.create.step1.description') }}</p>
-          </div>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.overview.create.title') }}</h2>
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.overview.create.step1.title') }}</h4>
+          <p>{{ t('helpClasses.overview.create.step1.description') }}</p>
         </div>
-        <div class="step-card">
-          <div class="step-number">2</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.overview.create.step2.title') }}</h4>
-            <ul>
-              <li v-html="t('helpClasses.overview.create.step2.name')"></li>
-              <li v-html="t('helpClasses.overview.create.step2.organization')"></li>
-              <li v-html="t('helpClasses.overview.create.step2.parent')"></li>
-              <li v-html="t('helpClasses.overview.create.step2.max')"></li>
-              <li v-html="t('helpClasses.overview.create.step2.expires')"></li>
-            </ul>
-          </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.overview.create.step2.title') }}</h4>
+          <ul>
+            <li v-html="t('helpClasses.overview.create.step2.name')"></li>
+            <li v-html="t('helpClasses.overview.create.step2.organization')"></li>
+            <li v-html="t('helpClasses.overview.create.step2.parent')"></li>
+            <li v-html="t('helpClasses.overview.create.step2.max')"></li>
+            <li v-html="t('helpClasses.overview.create.step2.expires')"></li>
+          </ul>
         </div>
-        <div class="step-card">
-          <div class="step-number">3</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.overview.create.step3.title') }}</h4>
-            <p>{{ t('helpClasses.overview.create.step3.description') }}</p>
-          </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.overview.create.step3.title') }}</h4>
+          <p>{{ t('helpClasses.overview.create.step3.description') }}</p>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-columns"></i> {{ t('helpClasses.overview.pages.title') }}</h2>
-        <p>{{ t('helpClasses.overview.pages.p1') }}</p>
-        <ul>
-          <li v-html="t('helpClasses.overview.pages.live')"></li>
-          <li v-html="t('helpClasses.overview.pages.members')"></li>
-          <li v-html="t('helpClasses.overview.pages.scenarios')"></li>
-          <li v-html="t('helpClasses.overview.pages.analytics')"></li>
-          <li v-html="t('helpClasses.overview.pages.settings')"></li>
-        </ul>
-        <p>{{ t('helpClasses.overview.pages.p2') }}</p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/classes/members`" class="next-step-card">
-            <i class="fas fa-user-plus"></i>
-            <h4>{{ t('helpClasses.overview.next.members.title') }}</h4>
-            <p>{{ t('helpClasses.overview.next.members.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/classes/labs`" class="next-step-card">
-            <i class="fas fa-clipboard-list"></i>
-            <h4>{{ t('helpClasses.overview.next.scenarios.title') }}</h4>
-            <p>{{ t('helpClasses.overview.next.scenarios.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/organizations/overview`" class="next-step-card">
-            <i class="fas fa-building"></i>
-            <h4>{{ t('helpClasses.overview.next.organizations.title') }}</h4>
-            <p>{{ t('helpClasses.overview.next.organizations.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.overview.pages.title') }}</h2>
+      <p>{{ t('helpClasses.overview.pages.p1') }}</p>
+      <ul>
+        <li v-html="t('helpClasses.overview.pages.live')"></li>
+        <li v-html="t('helpClasses.overview.pages.members')"></li>
+        <li v-html="t('helpClasses.overview.pages.scenarios')"></li>
+        <li v-html="t('helpClasses.overview.pages.analytics')"></li>
+        <li v-html="t('helpClasses.overview.pages.settings')"></li>
+      </ul>
+      <p>{{ t('helpClasses.overview.pages.p2') }}</p>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import { useTranslations } from '../../../composables/useTranslations'
 import HelpScreenshot from './HelpScreenshot.vue'
+import { Presentation } from 'lucide-vue-next'
+import HelpArticle from './HelpArticle.vue'
+import { useHelpAudience } from '../../../composables/useHelpAudience'
 
 // `help.navigation.*` lives in the shared help locale files; the article itself
 // is translated inline below.
-const route = useRoute()
-
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+const { isPublic } = useHelpAudience()
 
 const { t } = useTranslations({
   en: {
@@ -287,7 +257,3 @@ const { t } = useTranslations({
   }
 })
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-</style>

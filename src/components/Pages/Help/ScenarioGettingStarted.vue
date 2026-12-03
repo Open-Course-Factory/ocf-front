@@ -156,7 +156,3 @@ const stepTypeIcons = {
   quiz: 'fas fa-question'
 }
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-</style>
