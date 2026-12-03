@@ -19,7 +19,7 @@
  * See the LICENSE file for more information.
  */
 
-import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
+import { createRouter, createWebHistory, RouteRecordRaw, type RouteLocation } from 'vue-router';
 import { useCurrentUserStore } from '../stores/currentUser';
 import { classroomRefusalRedirect } from './classroomGuard';
 import { featureFlagService } from '../services/features';
@@ -159,6 +159,17 @@ const basicRoutes = [
     name: 'PublicChallenge',
     component: () => import('../components/Pages/PublicChallenge.vue'),
     meta: { requiresAuth: false }
+  },
+  // The challenges' first, French URLs: links already shared or mailed keep working.
+  ...([
+    ['/defis', '/challenges'],
+    ['/defis/confirmer', '/challenges/confirm'],
+    ['/defis/desinscription', '/challenges/unsubscribe'],
+    ['/defis/mes-temps', '/challenges/my-times']
+  ] as const).map(([path, target]) => ({ path, redirect: (to: RouteLocation) => ({ path: target, query: to.query }) })),
+  {
+    path: '/defi/:number(\\d+)',
+    redirect: (to: RouteLocation) => ({ path: `/challenges/${to.params.number}`, query: to.query })
   },
   // Route spéciale pour l'affichage du terminal en iframe (sans layout)
   {
