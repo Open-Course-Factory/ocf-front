@@ -57,7 +57,8 @@ async function openPage() {
         PublicChallengeShell: { template: '<div><slot /></div>' },
         ChallengeBillboard: { template: '<div><slot name="meta" /><slot name="actions" /></div>' },
         DefiPlayer: true,
-        DefiResult: true
+        DefiResult: true,
+        InstanceBrand: true
       }
     }
   })
@@ -107,12 +108,21 @@ describe('PublicChallenge measurement', () => {
     expect((await events()).at(-1)).toEqual({ event: 'share', detail: 'email', device: 'phone' })
   })
 
-  it('shows the time to beat a shared result carries, once ocf-core checked it', async () => {
+  it('opens on the result a shared link carries, once ocf-core checked it, with the time to beat', async () => {
     query.r = 'signed'
     const shared = await openPage()
-    expect(shared.get('[data-testid="defi-shared-result"]').text()).toBe('Un joueur a relevé ce défi en 1 min 07, avec 3 indices. À vous\u00a0!')
+    const result = shared.get('[data-testid="defi-shared-result"]')
+    expect(result.text()).toContain('Défi #4 réussi · Le disque est plein')
+    expect(result.get('h1').text()).toBe('Réussi en 1 min 07')
+    expect(result.text()).toContain('3 étapes sur 3')
+    expect(result.text()).toContain('3 indices utilisés')
+    expect(result.text()).toContain('Temps vérifié par nos serveurs')
+    expect(result.get('figure').text()).toContain("J'ai réussi le défi en 1 min 07")
+    expect(shared.get('[data-testid="defi-start"]').text()).toBe('Battre ce temps')
     delete query.r
-    expect((await openPage()).find('[data-testid="defi-shared-result"]').exists()).toBe(false)
+    const plain = await openPage()
+    expect(plain.find('[data-testid="defi-shared-result"]').exists()).toBe(false)
+    expect(plain.get('[data-testid="defi-start"]').text()).not.toBe('Battre ce temps')
   })
 
   it('tells ocf-core the device a run starts on', async () => {
