@@ -34,7 +34,7 @@ describe('viewSource', () => {
       ['https://fb.me/abc', 'facebook'],
       ['https://bsky.app/profile/someone', 'bluesky'],
       ['https://l.instagram.com/', 'instagram'],
-      ['https://labinux.com/defi/3', 'labinux'],
+      ['https://labinux.com/challenges/3', 'labinux'],
       ['https://www.labinux.com/', 'labinux'],
       ['', 'direct'],
       ['https://www.google.com/', 'other'],

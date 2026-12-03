@@ -18,7 +18,7 @@
     </span>
     <span class="ocf-challenge-result-card-cta">{{ t('challengeResultCard.cta', { number }) }}</span>
     <!-- The words the card shows, read out with it. -->
-    <figcaption v-if="caption" class="ocf-sr-only" data-testid="defi-result-line">{{ caption }}</figcaption>
+    <figcaption v-if="caption" class="ocf-sr-only" data-testid="challenge-result-line">{{ caption }}</figcaption>
   </figure>
 </template>
 

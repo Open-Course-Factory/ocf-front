@@ -11,7 +11,7 @@ import { createTestI18n } from '../helpers/entityModalHelper'
 const push = vi.fn()
 vi.mock('vue-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('vue-router')>()),
-  useRouter: () => ({ push, resolve: (to: any) => ({ href: `/defi/${to.params.number}` }) }),
+  useRouter: () => ({ push, resolve: (to: any) => ({ href: `/challenges/${to.params.number}` }) }),
 }))
 const conceptionEnabled = ref(true)
 vi.mock('../../src/composables/useFeatureFlags', () => ({
@@ -42,7 +42,7 @@ describe('Admin challenges — row actions', () => {
 
   it('links to the public page of the challenge', () => {
     const link = mountPage().get('[data-testid="challenge-public-page"]')
-    expect(link.attributes('href')).toBe('/defi/3')
+    expect(link.attributes('href')).toBe('/challenges/3')
     expect(link.attributes('target')).toBe('_blank')
   })
 

@@ -10,15 +10,15 @@
 -->
 
 <template>
-  <div class="ocf-defi-boot" role="status" data-testid="defi-preparing">
-    <span class="ocf-defi-boot-title">{{ t('defiBoot.title') }}</span>
-    <ol class="ocf-defi-boot-phases">
-      <li v-for="p in phases" :key="p.key" class="ocf-defi-boot-phase" :class="`ocf-defi-boot-phase--${p.state}`">
-        <span class="ocf-defi-boot-mark" aria-hidden="true">{{ p.state === 'done' ? '✓' : p.state === 'now' ? '…' : '' }}</span>
-        {{ t(`defiBoot.${p.key}`) }}
+  <div class="ocf-challenge-boot" role="status" data-testid="challenge-preparing">
+    <span class="ocf-challenge-boot-title">{{ t('challengeBoot.title') }}</span>
+    <ol class="ocf-challenge-boot-phases">
+      <li v-for="p in phases" :key="p.key" class="ocf-challenge-boot-phase" :class="`ocf-challenge-boot-phase--${p.state}`">
+        <span class="ocf-challenge-boot-mark" aria-hidden="true">{{ p.state === 'done' ? '✓' : p.state === 'now' ? '…' : '' }}</span>
+        {{ t(`challengeBoot.${p.key}`) }}
       </li>
     </ol>
-    <span class="ocf-defi-boot-note">{{ t('defiBoot.note') }}</span>
+    <span class="ocf-challenge-boot-note">{{ t('challengeBoot.note') }}</span>
   </div>
 </template>
 
@@ -29,8 +29,8 @@ import { useTranslations } from '../../composables/useTranslations'
 const props = defineProps<{ phase?: string }>()
 
 const { t } = useTranslations({
-  en: { defiBoot: { title: 'Your machine is starting in your browser', system: 'Starting the system', lab: 'Preparing the lab', note: 'The clock starts when your terminal opens.' } },
-  fr: { defiBoot: { title: 'Votre machine démarre dans votre navigateur', system: 'Démarrage du système', lab: 'Préparation du lab', note: 'Le chrono part quand votre terminal s\'ouvre.' } }
+  en: { challengeBoot: { title: 'Your machine is starting in your browser', system: 'Starting the system', lab: 'Preparing the lab', note: 'The clock starts when your terminal opens.' } },
+  fr: { challengeBoot: { title: 'Votre machine démarre dans votre navigateur', system: 'Démarrage du système', lab: 'Préparation du lab', note: 'Le chrono part quand votre terminal s\'ouvre.' } }
 })
 
 const phases = computed(() => {
@@ -45,7 +45,7 @@ const phases = computed(() => {
 <style scoped>
 /* The board's boot overlay: dark slate over the console box. Its colours are
    the console's own, the same in both themes. */
-.ocf-defi-boot {
+.ocf-challenge-boot {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -61,12 +61,12 @@ const phases = computed(() => {
   color: #ffffff;
 }
 
-.ocf-defi-boot-title {
+.ocf-challenge-boot-title {
   font-size: 22px;
   font-weight: var(--font-weight-bold);
 }
 
-.ocf-defi-boot-phases {
+.ocf-challenge-boot-phases {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -76,7 +76,7 @@ const phases = computed(() => {
   list-style: none;
 }
 
-.ocf-defi-boot-phase {
+.ocf-challenge-boot-phase {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -84,7 +84,7 @@ const phases = computed(() => {
   color: #94a3b8;
 }
 
-.ocf-defi-boot-mark {
+.ocf-challenge-boot-mark {
   flex: 0 0 26px;
   height: 26px;
   display: flex;
@@ -96,12 +96,12 @@ const phases = computed(() => {
   font-weight: 800;
 }
 
-.ocf-defi-boot-phase--done { color: #e2e8f0; }
-.ocf-defi-boot-phase--done .ocf-defi-boot-mark { background: var(--color-success-dot); color: #0f172a; }
-.ocf-defi-boot-phase--now { color: #ffffff; }
-.ocf-defi-boot-phase--now .ocf-defi-boot-mark { background: var(--color-primary); color: #ffffff; }
+.ocf-challenge-boot-phase--done { color: #e2e8f0; }
+.ocf-challenge-boot-phase--done .ocf-challenge-boot-mark { background: var(--color-success-dot); color: #0f172a; }
+.ocf-challenge-boot-phase--now { color: #ffffff; }
+.ocf-challenge-boot-phase--now .ocf-challenge-boot-mark { background: var(--color-primary); color: #ffffff; }
 
-.ocf-defi-boot-note {
+.ocf-challenge-boot-note {
   font-size: var(--font-size-control);
   color: #94a3b8;
 }

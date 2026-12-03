@@ -3,10 +3,10 @@
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
  *
- * Where the challenge e-mails' links lead (the DefiEmail board): confirm an
- * address (/defis/confirmer), leave the list (/defis/desinscription, only
+ * Where the challenge e-mails' links lead (the ChallengeEmail board): confirm an
+ * address (/challenges/confirm), leave the list (/challenges/unsubscribe, only
  * after the visitor says so: a link opened by a mail scanner must not
- * unsubscribe anyone), and the times kept (/defis/mes-temps). A bad or used
+ * unsubscribe anyone), and the times kept (/challenges/my-times). A bad or used
  * link reads the same on all three.
  */
 -->
@@ -30,8 +30,8 @@
           <button v-if="state === 'ask'" type="button" class="ocf-mail-primary" :disabled="busy" data-testid="mail-unsubscribe" @click="unsubscribe">
             <Loader2 v-if="busy" :size="16" class="ocf-spin" aria-hidden="true" />{{ t('mail.ask.confirm') }}
           </button>
-          <router-link v-if="state === 'confirmed' && keptNumber" :to="`/defis/mes-temps?t=${encodeURIComponent(token)}`" class="ocf-mail-primary">{{ t('mail.seeTimes') }}</router-link>
-          <router-link to="/defis" class="ocf-mail-go">{{ t('mail.toDefis') }}</router-link>
+          <router-link v-if="state === 'confirmed' && keptNumber" :to="`/challenges/my-times?t=${encodeURIComponent(token)}`" class="ocf-mail-primary">{{ t('mail.seeTimes') }}</router-link>
+          <router-link to="/challenges" class="ocf-mail-go">{{ t('mail.toChallenges') }}</router-link>
         </div>
       </section>
 
@@ -45,7 +45,7 @@
           <li v-for="r in results" :key="`${r.number}-${r.completed_at}`" class="ocf-mail-time">
             <span class="ocf-mail-time-n">#{{ r.number }}</span>
             <span class="ocf-mail-time-what">
-              <router-link :to="`/defi/${r.number}`" class="ocf-mail-time-title">{{ challengeText(r, 'title', locale) }}</router-link>
+              <router-link :to="`/challenges/${r.number}`" class="ocf-mail-time-title">{{ challengeText(r, 'title', locale) }}</router-link>
               <span class="ocf-mail-time-meta">{{ t('mail.hints', r.hints_used) }} · {{ day(r.completed_at) }}</span>
             </span>
             <!-- Always the time: plausibility flags a run, it never rejects it. -->
@@ -55,7 +55,7 @@
             </span>
           </li>
         </ol>
-        <router-link :to="`/defis/desinscription?t=${encodeURIComponent(token)}`" class="ocf-mail-unsub">{{ t('mail.unsubLink') }}</router-link>
+        <router-link :to="`/challenges/unsubscribe?t=${encodeURIComponent(token)}`" class="ocf-mail-unsub">{{ t('mail.unsubLink') }}</router-link>
       </template>
     </div>
   </PublicChallengeShell>
@@ -91,7 +91,7 @@ const { t, locale } = useTranslations({
       invalid: { title: 'This link no longer works', text: 'It may have been used already, or this address was removed from the list. You can sign up again from the challenges page.' },
       kept: 'Your time on challenge #{number} is saved.',
       seeTimes: 'See my times',
-      toDefis: 'See the challenges',
+      toChallenges: 'See the challenges',
       timesTitle: 'Your times',
       timesSub: 'Every challenge you kept, newest first.',
       timesNone: 'No time kept yet. Finish a challenge and save your result.',
@@ -109,7 +109,7 @@ const { t, locale } = useTranslations({
       invalid: { title: 'Ce lien ne fonctionne plus', text: 'Il a peut-être déjà servi, ou cette adresse a été retirée de la liste. Vous pouvez vous inscrire de nouveau depuis la page des défis.' },
       kept: 'Votre temps sur le défi #{number} est enregistré.',
       seeTimes: 'Voir mes temps',
-      toDefis: 'Voir les défis',
+      toChallenges: 'Voir les défis',
       timesTitle: 'Vos temps',
       timesSub: 'Chaque défi que vous avez gardé, du plus récent au plus ancien.',
       timesNone: 'Aucun temps gardé pour l\'instant. Terminez un défi et sauvegardez votre résultat.',
