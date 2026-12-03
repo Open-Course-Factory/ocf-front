@@ -220,6 +220,8 @@ export interface ScenarioSessionInfo {
   hints_used?: number
   /** What a challenge's hints add to its time so far; duration_seconds includes it. */
   penalty_seconds?: number
+  /** Once completed with a plausible time: that time and the hints, signed for the share link. */
+  result_share?: string
   terminal_session_id?: string
   grade?: number
   provisioning_phase?: string

@@ -64,6 +64,21 @@ describe('DefiResult', () => {
       .toBe('Challenge 6 solved in 4 min 12 s · 3/3 steps · 1 hint — Your turn?')
   })
 
+  it('shares the signed result, so the link preview shows it', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1, result_share: '252.1.sig_-A' })
+    await w.get('[data-testid="defi-share-linkedin"]').trigger('click')
+    expect(decodeURIComponent(String(open.mock.calls[0][0]))).toMatch(/\/defi\/6\?r=252\.1\.sig_-A$/)
+    open.mockRestore()
+  })
+
+  it('shares the plain challenge link without a signed result', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    await mountResult({ duration_seconds: 20, plausible: false, hints_used: 0 }).get('[data-testid="defi-share-facebook"]').trigger('click')
+    expect(decodeURIComponent(String(open.mock.calls[0][0]))).toMatch(/\/defi\/6$/)
+    open.mockRestore()
+  })
+
   it('shares the challenge link with the line on Bluesky', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 })

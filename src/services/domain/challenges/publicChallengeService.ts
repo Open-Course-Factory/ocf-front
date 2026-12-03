@@ -15,9 +15,13 @@ export const TRAINER_CTA_URL = `${COMPANY.website}/tarifs`
  */
 export const TRAINER_OFFER = { monthly: 1990, seatPerLearnerDay: 125 }
 
-/** The link a guest shares: the marketing site sends it on to the app. */
-export function challengeShareUrl(number: number): string {
-  return `${COMPANY.website}/defi/${number}`
+/**
+ * The link a guest shares: the marketing site sends it on to the app. With
+ * the run's signed result (result_share), its link preview shows that result.
+ */
+export function challengeShareUrl(number: number, resultShare?: string): string {
+  const url = `${COMPANY.website}/defi/${number}`
+  return resultShare ? `${url}?r=${encodeURIComponent(resultShare)}` : url
 }
 
 /** A time kept for a subscriber: one finished run of a challenge. */
