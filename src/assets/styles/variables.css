@@ -191,6 +191,8 @@
   --shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.2);
   /* A menu that opens over the page (the account menu): the boards' value. */
   --shadow-menu: 0 20px 40px rgba(15, 23, 42, 0.18);
+  /* A screenshot framed in a help page: the help board's value. */
+  --shadow-figure: 0 12px 32px rgba(15, 23, 42, 0.1);
 
   /* Focus Shadows */
   --shadow-focus-primary: 0 0 0 3px var(--color-primary-light);
@@ -386,6 +388,7 @@
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.5);
   --shadow-menu: 0 20px 40px rgba(0, 0, 0, 0.5);
+  --shadow-figure: 0 12px 32px rgba(0, 0, 0, 0.4);
 }
 
 /* === COMPACT MODE === */

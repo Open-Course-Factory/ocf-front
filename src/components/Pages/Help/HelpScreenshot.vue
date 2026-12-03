@@ -32,7 +32,7 @@
 
 <template>
   <figure class="ocf-help-shot">
-    <a :href="src" target="_blank" rel="noopener">
+    <a :href="src" target="_blank" rel="noopener" :aria-label="t('helpShot.zoom')">
       <img :src="src" :alt="caption || name" loading="lazy" />
     </a>
     <figcaption v-if="caption">{{ caption }}</figcaption>
@@ -41,30 +41,58 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useTranslations } from '../../../composables/useTranslations'
 
 const props = defineProps<{ name: string; caption?: string }>()
-const { locale } = useI18n()
+const { t, locale } = useTranslations({
+  en: { helpShot: { zoom: 'Enlarge the screenshot' } },
+  fr: { helpShot: { zoom: "Agrandir la capture d'écran" } }
+})
 const src = computed(() => `/help/screenshots/${locale.value}/${props.name}.png`)
 </script>
 
 <style scoped>
 .ocf-help-shot {
-  margin: 1.25rem 0;
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ocf-help-shot a {
+  display: block;
 }
 
 .ocf-help-shot img {
   display: block;
   width: 100%;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius-md, 8px);
-  box-shadow: var(--shadow-sm);
+  height: auto;
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-figure);
 }
 
 .ocf-help-shot figcaption {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
-  color: var(--color-text-secondary);
-  text-align: center;
+  font-size: var(--font-size-control);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+/* On a phone the picture runs edge to edge (HelpMobile.dc.html). */
+@media (max-width: 768px) {
+  .ocf-help-shot {
+    margin: 0 -20px;
+    gap: 8px;
+  }
+
+  .ocf-help-shot img {
+    border-width: var(--border-width-thin) 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .ocf-help-shot figcaption {
+    padding: 0 20px;
+  }
 }
 </style>
