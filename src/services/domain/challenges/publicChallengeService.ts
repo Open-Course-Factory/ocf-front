@@ -137,7 +137,8 @@ export const publicChallengeService = {
   },
 
   /** Starts a guest run; the device feeds the challenge measurement only. */
-  async start(number: number, device: DeviceClass): Promise<GuestStart> {
-    return (await axios.post(`/public/challenges/${number}/start`, { device })).data
+  /** locale: the page's language, which ocf-core gives the run when the challenge offers it. */
+  async start(number: number, device: DeviceClass, locale: string): Promise<GuestStart> {
+    return (await axios.post(`/public/challenges/${number}/start`, { device, locale })).data
   }
 }
