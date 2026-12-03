@@ -28,6 +28,7 @@
     <section class="ocf-help-home-intro">
       <h1 class="ocf-help-home-title">{{ t('helpHome.title') }}</h1>
       <p class="ocf-help-home-sub">{{ t('helpHome.sub') }}</p>
+      <p v-if="isPublic" class="ocf-help-visitor-note">{{ t('helpHome.visitorNote') }}</p>
       <label for="ocf-help-search" class="ocf-help-search-label">{{ t('helpHome.searchLabel') }}</label>
       <div class="ocf-help-search">
         <Search :size="20" aria-hidden="true" class="ocf-help-search-icon" />
@@ -82,15 +83,20 @@
         <button type="button" class="btn btn-neutral" @click="query = ''">{{ t('helpHome.clear') }}</button>
       </div>
     </section>
+
+    <section class="ocf-help-contact">
+      <Mail :size="20" aria-hidden="true" class="ocf-help-contact-icon" />
+      <p>{{ t('helpHome.contact') }} <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a>{{ isPublic ? '.' : t('helpHome.contactEnd') }}</p>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
-import { Building2, ChevronRight, FlaskConical, GraduationCap, Search } from 'lucide-vue-next'
+import { Building2, ChevronRight, FlaskConical, GraduationCap, Mail, Search } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useLocale } from '../../composables/useLocale'
+import { useHelpAudience } from '../../composables/useHelpAudience'
 import { useHelpRegistryStore } from '../../stores/helpRegistry'
 import { SUPPORT_EMAIL } from '../../config/contact'
 
@@ -109,7 +115,10 @@ const { t } = useTranslations({
       found: '1 page found | {count} pages found',
       emptyTitle: 'No page mentions "{query}"',
       emptyHint: 'Try another word. If the answer is nowhere, write to us at',
-      clear: 'Clear the search'
+      clear: 'Clear the search',
+      visitorNote: 'You can read these pages without an account. To launch a lab yourself, you need one.',
+      contact: "Can't find the answer? Write to us at",
+      contactEnd: ', or use the Feedback button at the bottom right.'
     }
   },
   fr: {
@@ -126,17 +135,19 @@ const { t } = useTranslations({
       found: '1 page trouvée | {count} pages trouvées',
       emptyTitle: 'Aucune page ne parle de "{query}"',
       emptyHint: "Essayez un autre mot. Si la réponse n'est nulle part, écrivez-nous à",
-      clear: 'Effacer la recherche'
+      clear: 'Effacer la recherche',
+      visitorNote: 'Ces pages se lisent sans compte. Pour lancer un lab vous-même, il faut un compte.',
+      contact: 'Vous ne trouvez pas la réponse ? Écrivez-nous à',
+      contactEnd: ', ou utilisez le bouton Feedback en bas à droite.'
     }
   }
 })
 
 const { currentLocale } = useLocale()
-const route = useRoute()
+const { isPublic, helpRoot } = useHelpAudience()
 const helpStore = useHelpRegistryStore()
 
 const loc = (text: { en: string; fr: string }) => text[currentLocale.value as 'en' | 'fr'] || text.en
-const helpRoot = computed(() => (route.path.startsWith('/help-public') ? '/help-public' : '/help'))
 
 const sections = computed(() => helpStore.filteredSections.map(section => ({
   id: section.id,
@@ -223,6 +234,12 @@ const resultLine = computed(() => t('helpHome.found', { count: pageCount.value }
   font-size: 17px;
   line-height: 1.55;
   color: var(--color-text-muted);
+}
+
+.ocf-help-visitor-note {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: 1.55;
 }
 
 .ocf-help-search-label {
@@ -452,5 +469,22 @@ const resultLine = computed(() => t('helpHome.found', { count: pageCount.value }
 
 .ocf-help-empty .btn {
   margin-top: 6px;
+}
+.ocf-help-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding-top: 24px;
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.ocf-help-contact p {
+  margin: 0;
+  font-size: var(--font-size-base);
+}
+
+.ocf-help-contact-icon {
+  color: var(--color-text-muted);
 }
 </style>

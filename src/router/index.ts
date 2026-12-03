@@ -130,9 +130,13 @@ const basicRoutes = [
   // Public help route for non-authenticated users
   {
     path: '/help-public',
-    name: 'HelpPublic',
-    component: () => import('../components/Pages/Help.vue'),
-    meta: { requiresAuth: false }
+    name: 'HelpPublicLayout',
+    component: () => import('../components/Pages/HelpPublicLayout.vue'),
+    meta: { requiresAuth: false },
+    // The article routes are added under this one by registerHelpRoutes.
+    children: [
+      { path: '', name: 'HelpPublic', component: () => import('../components/Pages/Help.vue'), meta: { requiresAuth: false } }
+    ]
   },
   // The weekly public challenges: played without an account, in the browser.
   {

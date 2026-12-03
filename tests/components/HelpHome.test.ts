@@ -87,3 +87,29 @@ describe('where to start', () => {
     expect(help.find('[data-testid="help-path"]').exists()).toBe(false)
   })
 })
+
+describe('the help for a visitor without an account', () => {
+  it('says the pages need no account, and keeps every link inside the public help', async () => {
+    const help = await mountHelp({ at: '/help-public' })
+
+    expect(help.text()).toContain('Ces pages se lisent sans compte.')
+    const hrefs = help.findAll('a[href^="/"]').map(a => a.attributes('href'))
+    expect(hrefs.length).toBeGreaterThan(26)
+    expect(hrefs.every(href => href!.startsWith('/help-public/'))).toBe(true)
+  })
+
+  it('has no visitor note for a signed-in reader', async () => {
+    const help = await mountHelp()
+
+    expect(help.text()).not.toContain('Ces pages se lisent sans compte.')
+  })
+})
+
+describe('the contact line', () => {
+  it('gives the address to write to', async () => {
+    const help = await mountHelp()
+
+    expect(help.find('a[href^="mailto:"]').exists()).toBe(true)
+    expect(help.text()).toContain('Vous ne trouvez pas la réponse ? Écrivez-nous à')
+  })
+})

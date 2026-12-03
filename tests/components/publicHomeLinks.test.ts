@@ -35,7 +35,7 @@ import Legal from '../../src/components/Pages/Legal.vue'
 import Privacy from '../../src/components/Pages/Privacy.vue'
 import Register from '../../src/components/Pages/Register.vue'
 import PasswordReset from '../../src/components/Pages/PasswordReset.vue'
-import Help from '../../src/components/Pages/Help.vue'
+import HelpPublicLayout from '../../src/components/Pages/HelpPublicLayout.vue'
 
 async function mountPage(component: any, path = '/') {
   setActivePinia(createPinia())
@@ -78,9 +78,9 @@ describe('home links on public pages lead to the marketing site', () => {
     expect(wrapper.find('.auth-brand a').attributes('href')).toBe(COMPANY.website)
   })
 
-  it('public help: "Back to home" points at COMPANY.website', async () => {
-    const wrapper = await mountPage(Help, '/help-public')
+  it('public help: the logo points at COMPANY.website', async () => {
+    const wrapper = await mountPage(HelpPublicLayout, '/help-public')
 
-    expect(wrapper.find('.btn-back').attributes('href')).toBe(COMPANY.website)
+    expect(wrapper.find('.ocf-help-public-brand').attributes('href')).toBe(COMPANY.website)
   })
 })
