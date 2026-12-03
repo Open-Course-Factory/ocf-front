@@ -5,10 +5,10 @@
         <ul>
           <!-- Never disabled: in a personal context the console IS the path to
                creating a team org, so locking the door here would orphan it. -->
-          <li v-if="showMyClasses" class="my-classes-entry">
+          <li v-if="showMyClasses" class="ocf-nav-direct-entry my-classes-entry">
             <router-link
               to="/my-classes"
-              class="category-header my-classes-header"
+              class="category-header ocf-nav-direct-link my-classes-header"
               :class="{ 'is-section-active': isInMyClassesSection }"
               :title="isMenuCollapsed ? t('navigation.myClassesTitle') : ''"
               @click="handleMenuItemClick()"
@@ -45,6 +45,17 @@
               @click="handleMenuItemClick"
             />
           </NavCategory>
+          <li v-if="helpDocumentationEnabled" class="ocf-nav-direct-entry">
+            <router-link
+              to="/help"
+              class="category-header ocf-nav-direct-link"
+              :title="isMenuCollapsed ? tNav('nav.help') : ''"
+              @click="handleMenuItemClick()"
+            >
+              <CircleHelp class="nav-lucide" :size="20" :stroke-width="2" aria-hidden="true" />
+              <span class="menu-text category-title">{{ tNav('nav.help') }}</span>
+            </router-link>
+          </li>
         </ul>
       </div>
       <div class="menu-bottom" :class="{ 'bottom-collapsed': isBottomCollapsed }">
@@ -127,15 +138,9 @@ import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAcce
 import { usePermissions } from '../../composables/usePermissions';
 import { usePermissionsStore } from '../../stores/permissions';
 import { useMenuCategories } from '../../composables/useMenuCategories';
-import { useHelpRegistryStore } from '../../stores/helpRegistry';
-import { useLocale } from '../../composables/useLocale';
 import { useTranslations } from '../../composables/useTranslations';
 import { useClassroomEntitlement } from '../../composables/useClassroomEntitlement';
 import { isAssignedSubscription } from '../../utils/subscriptionHelpers';
-
-const helpStore = useHelpRegistryStore()
-const { currentLocale } = useLocale()
-const loc = (text: { en: string; fr: string }) => text[currentLocale.value as 'en' | 'fr'] || text.en
 
 // Translations for nav-specific messages (gray-out tooltips)
 const { t: tNav } = useTranslations({
@@ -144,6 +149,7 @@ const { t: tNav } = useTranslations({
       featureAvailableInOrg: "Disponible dans {orgName} — changez d'organisation pour y accéder",
       featureNotInCurrentOrg: "Non disponible dans cette organisation — changez d'organisation pour y accéder",
       classroomsNeedOrganization: "La gestion de classes s'applique aux organisations — créez-en une depuis Mes classes",
+      help: 'Aide',
     }
   },
   en: {
@@ -151,6 +157,7 @@ const { t: tNav } = useTranslations({
       featureAvailableInOrg: 'Available in {orgName} — switch organization to access',
       featureNotInCurrentOrg: 'Not available in current organization — switch organization to access',
       classroomsNeedOrganization: 'Classrooms live in organizations — create one from My classes',
+      help: 'Help',
     }
   }
 })
@@ -242,8 +249,6 @@ const isFeatureEnabled = (flagName: string): boolean => {
       return terminalManagementEnabled.value
     case 'class_groups':
       return classGroupsEnabled.value
-    case 'help_documentation':
-      return helpDocumentationEnabled.value
     default:
       return true // Default to enabled for unknown flags
   }
@@ -473,21 +478,6 @@ const menuCategories = computed((): MenuCategory[] => [
     ]
   },
   {
-    key: 'help',
-    label: loc({ en: 'Help & Documentation', fr: 'Aide & Documentation' }),
-    icon: CircleHelp,
-    allowedRoles: ['administrator', 'member'],
-    featureFlag: 'help_documentation',
-    items: helpStore.navItems.map(item => ({
-      route: item.route,
-      label: loc(item.label),
-      title: loc(item.title),
-      // Help pages are documents: one icon for all of them.
-      icon: BookOpen,
-      ...(item.featureFlag ? { featureFlag: item.featureFlag } : {})
-    }))
-  },
-  {
     key: 'admin',
     label: t('navigation.administration'),
     icon: Shield,
@@ -628,7 +618,7 @@ const showMyClasses = computed(() => groupsCategory.value !== undefined)
 // page cannot silently unlight the entry.
 const isInMyClassesSection = computed(() => route.meta.navParent === 'my-classes')
 
-const bottomCategoryKeys = new Set(['subscription', 'help', 'admin'])
+const bottomCategoryKeys = new Set(['subscription', 'admin'])
 
 const filteredTopCategories = computed(() =>
   filteredCategories.value.filter(c => !bottomCategoryKeys.has(c.key))
@@ -730,15 +720,15 @@ onMounted(async () => {
   margin-right: 0;
 }
 
-/* "Mes classes" — a direct link dressed exactly like a category header, so the
-   teacher's home reads as a peer of the categories below it, not a stray item.
+/* "Mes classes" and "Aide" — direct links dressed exactly like a category
+   header, so they read as peers of the categories, not stray items.
    Visual rules mirror NavCategory's .category-header (scoped there, so restated). */
-.my-classes-entry {
+.ocf-nav-direct-entry {
   margin-bottom: var(--spacing-sm);
   position: relative;
 }
 
-.my-classes-header {
+.ocf-nav-direct-link {
   display: flex;
   align-items: center;
   padding: var(--spacing-md);
@@ -753,18 +743,18 @@ onMounted(async () => {
   text-decoration: none;
 }
 
-.my-classes-header:hover {
+.ocf-nav-direct-link:hover {
   background-color: var(--color-gray-600);
   transform: translateX(3px);
 }
 
-/* Lit on the console itself, and on every page of a class reached from it. */
-.my-classes-header.router-link-active,
-.my-classes-header.is-section-active {
+/* Lit on the page itself, and for My classes on every page of a class reached from it. */
+.ocf-nav-direct-link.router-link-active,
+.ocf-nav-direct-link.is-section-active {
   background-color: var(--color-gray-600);
 }
 
-.my-classes-header i:first-child {
+.ocf-nav-direct-link i:first-child {
   width: 20px;
   text-align: center;
   margin-right: var(--spacing-md);

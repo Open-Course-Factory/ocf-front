@@ -179,3 +179,25 @@ describe('the classroom entries', () => {
     expect(linkTo(elsewhere, '/my-classes').classes()).not.toContain('is-section-active')
   })
 })
+
+describe('the help entry', () => {
+  it.each([
+    ['en', 'Help'],
+    ['fr', 'Aide'],
+  ])('is one link to the help home, last in the menu, named in %s', async (locale, name) => {
+    const menu = await mountMenu({ locale })
+
+    const help = linkTo(menu, '/help')
+    expect(help.text()).toBe(name)
+    expect(menu.find('.menu-top').findAll('a').at(-1)!.attributes('href')).toBe('/help')
+    expect(menu.find('a[href^="/help/"]').exists()).toBe(false)
+  })
+
+  it('is absent when the help is switched off', async () => {
+    disabledFlags.value = ['help_documentation']
+
+    const menu = await mountMenu()
+
+    expect(linkTo(menu, '/help').exists()).toBe(false)
+  })
+})
