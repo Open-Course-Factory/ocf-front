@@ -14,8 +14,8 @@
     <span class="ocf-challenge-boot-title">{{ t('challengeBoot.title') }}</span>
     <ol class="ocf-challenge-boot-phases">
       <li v-for="p in phases" :key="p.key" class="ocf-challenge-boot-phase" :class="`ocf-challenge-boot-phase--${p.state}`">
-        <span class="ocf-challenge-boot-mark" aria-hidden="true">{{ p.state === 'done' ? '✓' : p.state === 'now' ? '…' : '' }}</span>
-        {{ t(`challengeBoot.${p.key}`) }}
+        <span class="ocf-challenge-boot-mark" aria-hidden="true">{{ p.state === 'done' ? '✓' : '' }}</span>
+        {{ t(`challengeBoot.${p.key}`) }}<template v-if="p.state === 'now'"> · {{ t('challengeBoot.seconds', { seconds: elapsed }) }}</template>
       </li>
     </ol>
     <span class="ocf-challenge-boot-note">{{ t('challengeBoot.note') }}</span>
@@ -23,23 +23,31 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 
 const props = defineProps<{ phase?: string }>()
 
 const { t } = useTranslations({
-  en: { challengeBoot: { title: 'Your machine is starting in your browser', system: 'Starting the system', lab: 'Preparing the lab', note: 'The clock starts when your terminal opens.' } },
-  fr: { challengeBoot: { title: 'Votre machine démarre dans votre navigateur', system: 'Démarrage du système', lab: 'Préparation du lab', note: 'Le chrono part quand votre terminal s\'ouvre.' } }
+  en: { challengeBoot: { title: 'Your machine is starting in your browser', system: 'Starting the system', lab: 'Preparing the lab', seconds: '{seconds}\u00a0s', note: 'The clock starts when your terminal opens.' } },
+  fr: { challengeBoot: { title: 'Votre machine démarre dans votre navigateur', system: 'Démarrage du système', lab: 'Préparation du lab', seconds: '{seconds}\u00a0s', note: 'Le chrono part quand votre terminal s\'ouvre.' } }
 })
 
-const phases = computed(() => {
-  const onLab = !!props.phase && props.phase !== 'terminal_creation'
-  return [
-    { key: 'system', state: onLab ? 'done' : 'now' },
-    { key: 'lab', state: onLab ? 'now' : 'todo' }
-  ]
-})
+// How long the running phase has run: a long setup must not look stalled.
+const phaseStartedAt = ref(Date.now())
+const now = ref(Date.now())
+const ticker = setInterval(() => { now.value = Date.now() }, 1000)
+onBeforeUnmount(() => clearInterval(ticker))
+const elapsed = computed(() => Math.floor((now.value - phaseStartedAt.value) / 1000))
+
+// Every phase after the terminal's creation is the lab's setup.
+const onLab = computed(() => !!props.phase && props.phase !== 'terminal_creation')
+watch(onLab, () => { phaseStartedAt.value = now.value = Date.now() })
+
+const phases = computed(() => [
+  { key: 'system', state: onLab.value ? 'done' : 'now' },
+  { key: 'lab', state: onLab.value ? 'now' : 'todo' }
+])
 </script>
 
 <style scoped>
@@ -99,7 +107,15 @@ const phases = computed(() => {
 .ocf-challenge-boot-phase--done { color: #e2e8f0; }
 .ocf-challenge-boot-phase--done .ocf-challenge-boot-mark { background: var(--color-success-dot); color: #0f172a; }
 .ocf-challenge-boot-phase--now { color: #ffffff; }
-.ocf-challenge-boot-phase--now .ocf-challenge-boot-mark { background: var(--color-primary); color: #ffffff; }
+.ocf-challenge-boot-phase--now .ocf-challenge-boot-mark { background: var(--color-primary); color: #ffffff; animation: ocf-challenge-boot-pulse 1.4s ease-in-out infinite; }
+
+@keyframes ocf-challenge-boot-pulse {
+  50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocf-challenge-boot-phase--now .ocf-challenge-boot-mark { animation: none; }
+}
 
 .ocf-challenge-boot-note {
   font-size: var(--font-size-control);
