@@ -59,7 +59,7 @@ function inUseConflict() {
 
 let currentRouter: Router
 
-async function mountEditor(stored: object = template, options: { keepCatalog?: boolean } = {}) {
+async function mountEditor(stored: object = template, options: { keepCatalog?: boolean, path?: string } = {}) {
   if (!options.keepCatalog) get.mockImplementation((url: string) => catalog(url, stored))
   const router = createRouter({
     history: createMemoryHistory(),
@@ -69,7 +69,7 @@ async function mountEditor(stored: object = template, options: { keepCatalog?: b
     ]
   })
   currentRouter = router
-  await router.push('/machine-templates/t1')
+  await router.push(options.path ?? '/machine-templates/t1')
   // Mounted through a router view, as Layout does for keepMounted routes.
   const wrapper = mount({ render: () => h(RouterView) }, {
     global: {
@@ -251,5 +251,12 @@ describe('MachineTemplateEditor', () => {
     const summary = wrapper.get('[data-testid="template-summary"]').text()
     expect(summary).toContain('Distribution: Debian Trixie')
     expect(summary).toContain('Smallest size: S')
+  })
+  it('opens a copy with every step a tab and the save button at hand', async () => {
+    const wrapper = await mountEditor(template, { path: '/machine-templates/new?from=t1' })
+    expect(wrapper.findAll('[role="tab"]')).toHaveLength(6)
+    expect(wrapper.find('[data-testid="template-wizard-progress"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="template-save"]').exists()).toBe(true)
+    expect((wrapper.find('[data-testid="template-title"]').element as HTMLInputElement).value).toContain('Web server')
   })
 })
