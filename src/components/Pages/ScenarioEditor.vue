@@ -271,6 +271,7 @@
       @confirm="handleConfirmPreview"
     >
       <p>{{ previewFromStepOrder === null ? t('scenarioEditor.previewConfirmBody') : t('scenarioEditor.previewFromStepConfirmBody') }}</p>
+      <p v-if="labMachines.length > 1" data-testid="preview-lab-machines">{{ t('scenarioEditor.previewLabMachines', { n: labMachines.length }) }}</p>
       <p v-if="previewStaysInEditor">{{ t('scenarioEditor.previewForCheckBody') }}</p>
       <p v-if="blockingRunId" class="preview-blocked">{{ t('scenarioEditor.previewBlockedByRun') }}</p>
     </BaseModal>

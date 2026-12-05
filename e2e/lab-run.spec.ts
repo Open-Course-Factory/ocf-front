@@ -49,6 +49,8 @@ async function playAsLearner(page: Page): Promise<void> {
   await picker.selectOption(labId);
   await page.getByTestId('scenario-play-btn').click();
   const confirm = page.locator('.base-modal-container').filter({ has: page.locator('.base-modal-footer') }).last();
+  // The author is told the lab's machines are real, and counted.
+  await expect(confirm.getByTestId('preview-lab-machines')).toHaveText('2 machines réelles seront démarrées (elles comptent dans votre quota).');
   await confirm.locator('.base-modal-footer .btn.btn-primary').click();
   await page.waitForURL(/\/terminal-session\//, { timeout: 240_000 });
 }
@@ -90,7 +92,12 @@ test.beforeAll(async () => {
         { machine: 'web', port: 'eth0', switch: 'lan' }
       ]
     },
-    steps: [{ title: 'On the web machine', step_type: 'terminal', machine: 'web', text_content: 'Look around: `echo HOST=$(hostname)`{{exec}} then `uname -n`{{copy}}.', verify_script: 'true' }]
+    // A quiz on the web machine: a quiz must leave the machines their room.
+    steps: [{
+      title: 'On the web machine', step_type: 'quiz', machine: 'web', show_immediate_feedback: true,
+      text_content: 'Look around: `echo HOST=$(hostname)`{{exec}} then `uname -n`{{copy}}.',
+      questions: [{ order: 1, question_text: 'Is this the web machine?', question_type: 'true_false', correct_answer: 'true', points: 1 }]
+    }]
   } as any)).id;
 });
 
@@ -102,6 +109,8 @@ test.afterAll(async () => {
   if (planId) await admin.api.patch(`${API}/subscription-plans/${planId}`, { headers: as(admin), data: { max_machines_per_lab: capBefore } });
   for (const key of Object.keys(switchesBefore)) await setSwitch(key, switchesBefore[key]);
 });
+
+test.use({ viewport: { width: 1366, height: 768 } });
 
 test('a learner plays a lab of two machines: one terminal per machine, the step\'s opened, a cable cut and restored', async ({ page }) => {
   test.setTimeout(360_000);
@@ -121,6 +130,10 @@ test('a learner plays a lab of two machines: one terminal per machine, the step\
   // clicked in the step lands there, focused, and Enter runs it on web.
   const webConsole = workspace.locator('#panel-machine-web');
   await expect(webConsole).toContainText(/\|\s*Connecté/, { timeout: 120_000 });
+  // At 1366×768, on a quiz step, the web machine's terminal stays usable.
+  await expect.poll(() => webConsole.locator('.xterm-rows > div').count(), { timeout: 15_000 }).toBeGreaterThanOrEqual(10);
+  // One stop for the whole lab, in its header; no per-machine stop.
+  await expect(page.getByTestId('lab-stop-btn')).toHaveText('Arrêter le lab (2 machines)');
   const exec = page.locator('.exec-command').filter({ hasText: 'echo HOST' });
   await exec.click();
   await page.keyboard.press('Enter');
