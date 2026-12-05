@@ -22,6 +22,7 @@ export function scenarioSettingsFrom(scenario: Record<string, any>): Record<stri
     flags_enabled: !!scenario.flags_enabled,
     crash_traps: !!scenario.crash_traps,
     port_exposure_allowed: !!scenario.port_exposure_allowed,
+    allow_rewiring: !!scenario.allow_rewiring,
     machine: scenario.machine || 'incus',
     is_public: !!scenario.is_public,
     entityId: scenario.id,
@@ -45,7 +46,11 @@ export function scenarioPayload(
   original: Record<string, any> | null,
   mode: { templatesOn: boolean, canAuthorTemplates: boolean }
 ): Record<string, any> {
-  const all = Object.fromEntries(SCENARIO_FIELDS.map(field => [field, editing[field]]))
+  const all: Record<string, any> = Object.fromEntries(SCENARIO_FIELDS.map(field => [field, editing[field]]))
+  // Whether learners may cut and plug back a lab run's cables goes only when
+  // changed: the box shows only with multi-machine labs on, so a save without
+  // it never resets the lab's setting.
+  if (!!editing.allow_rewiring !== !!original?.allow_rewiring) all.allow_rewiring = !!editing.allow_rewiring
   if (!mode.templatesOn || editing.isNew || !original) return all
 
   const before = scenarioSettingsFrom(original)
