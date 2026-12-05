@@ -60,7 +60,7 @@ export function useMachineTemplateI18n() {
         backToList: 'All templates',
         steps: {
           base: 'Base', features: 'Features', storage: 'Storage',
-          network: 'Network', setup: 'Setup and test', review: 'Review'
+          network: 'Network', setup: 'Setup and test', review: 'Summary'
         },
         // Base
         instanceKind: 'Machine type',
@@ -121,6 +121,8 @@ export function useMachineTemplateI18n() {
         browserReady: 'Can also run in the learner\'s browser',
         browserReadyHint: 'The browser runs a Debian image: the setup script must work there too.',
         summary: 'Summary',
+        // One summary line: the label, then its value.
+        labelValue: '{label}: {value}',
         // Lab editor picker
         pickerLabel: 'Machine template',
         pickerHint: 'The machine every run of this lab starts on.',
@@ -181,7 +183,7 @@ export function useMachineTemplateI18n() {
         backToList: 'Tous les templates',
         steps: {
           base: 'Base', features: 'Fonctionnalités', storage: 'Stockage',
-          network: 'Réseau', setup: 'Préparation et test', review: 'Vérification'
+          network: 'Réseau', setup: 'Préparation et test', review: 'Récapitulatif'
         },
         instanceKind: 'Type de machine',
         instanceKindHint: 'Un conteneur partage le noyau de l\'hôte et démarre vite. Choisissez une VM quand la machine a besoin de son propre noyau : un service noyau, une appliance.',
@@ -234,7 +236,8 @@ export function useMachineTemplateI18n() {
         testBootNoSetup: 'Le test de démarrage n\'exécute pas encore le script de préparation : la machine démarre sur la distribution nue, avec les fonctionnalités du template. Collez le script dans le terminal pour l\'essayer, puis recopiez-y vos corrections.',
         browserReady: 'Peut aussi s\'exécuter dans le navigateur de l\'apprenant',
         browserReadyHint: 'Le navigateur exécute une image Debian : le script de préparation doit aussi y fonctionner.',
-        summary: 'Résumé',
+        summary: 'Récapitulatif',
+        labelValue: '{label} : {value}',
         pickerLabel: 'Template de machine',
         pickerHint: 'La machine sur laquelle démarre chaque session de ce lab.',
         unknownTemplate: 'Template inconnu (vous ne pouvez pas le voir, ou il n\'existe plus)',

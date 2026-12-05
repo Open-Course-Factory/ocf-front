@@ -18,9 +18,9 @@
     <ul class="ocf-mt-summary" data-testid="template-summary">
       <li>{{ draft.title || draft.name }} · {{ t(`machineTemplates.kind.${draft.kind}`) }}</li>
       <li>{{ runtimes }}</li>
-      <li>{{ t('machineTemplates.distribution') }}: {{ draft.compatible_instance_types?.[0]?.instance_type || '-' }}</li>
-      <li>{{ t('machineTemplates.smallestSize') }}: {{ draft.instance_type || '-' }}</li>
-      <li>{{ t('machineTemplates.disks') }}: {{ draft.disks.length }} · {{ t('machineTemplates.ports') }}: {{ Math.max(draft.ports.length, 1) }}</li>
+      <li>{{ line('distribution', distributionLabel(distributions, draft.compatible_instance_types?.[0]?.instance_type) || '-') }}</li>
+      <li>{{ line('smallestSize', draft.instance_type?.toUpperCase() || '-') }}</li>
+      <li>{{ line('disks', draft.disks.length) }} · {{ line('ports', Math.max(draft.ports.length, 1)) }}</li>
     </ul>
   </div>
 </template>
@@ -29,12 +29,16 @@
 import { computed } from 'vue'
 import MachineDisplayFields from '../ScenarioEditor/MachineDisplayFields.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
-import { templateRuntimes } from '../../utils/machineTemplateRules'
+import { distributionLabel, templateRuntimes } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
+import type { Distribution } from '../../types/terminal'
 
-const props = defineProps<{ draft: MachineTemplate }>()
+const props = defineProps<{ draft: MachineTemplate, distributions: Distribution[] }>()
 const { t } = useMachineTemplateI18n()
 const draft = computed(() => props.draft)
+
+const line = (label: string, value: string | number) =>
+  t('machineTemplates.labelValue', { label: t(`machineTemplates.${label}`), value })
 
 const runtimes = computed(() =>
   t('machineTemplates.runsIn', { where: templateRuntimes(draft.value).map(r => t(`machineTemplates.runtime.${r}`)).join(', ') })
