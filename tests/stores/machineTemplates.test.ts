@@ -50,13 +50,13 @@ describe('machine templates store', () => {
   it('returns the labs a save would change instead of saving', async () => {
     mockPatch.mockRejectedValueOnce({
       response: { status: 409, data: { error: { code: 'template_in_use', message: 'in use', details: {
-        labs: [{ id: 'l1', name: 'fw', title: 'Firewall basics' }], other_labs: 4
+        labs: [{ id: 'l1', name: 'fw', title: 'Firewall basics' }], other_count: 4
       } } } }
     })
 
     const result = await useMachineTemplatesStore().saveTemplate('t1', { title: 'Router' })
 
-    expect(result).toEqual({ status: 'in_use', inUse: { labs: [{ id: 'l1', name: 'fw', title: 'Firewall basics' }], other_labs: 4 } })
+    expect(result).toEqual({ status: 'in_use', inUse: { labs: [{ id: 'l1', name: 'fw', title: 'Firewall basics' }], other_count: 4 } })
   })
 
   it('rethrows the 409 of a frozen template, which names no labs', async () => {
@@ -98,11 +98,11 @@ describe('machine templates store', () => {
   })
 
   it('starts a test session of the template', async () => {
-    mockPost.mockResolvedValueOnce({ data: { session_id: 's1', status: 'running' } })
+    mockPost.mockResolvedValueOnce({ data: { terminal_session_id: 's1', status: 'running' } })
 
     const session = await useMachineTemplatesStore().testBoot('t1')
 
-    expect(session.session_id).toBe('s1')
+    expect(session.terminal_session_id).toBe('s1')
   })
 
   it('lets an author build templates only with the switch on and the backend saying yes', () => {

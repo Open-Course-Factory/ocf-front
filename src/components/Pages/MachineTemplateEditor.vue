@@ -241,7 +241,7 @@ function testBoot() {
     testError.value = ''
     try {
       const session = await store.testBoot(templateId.value)
-      testSessionId.value = session.session_id
+      testSessionId.value = session.terminal_session_id
     } catch (err: any) {
       testError.value = templateErrorMessage(err, 'machineTemplates.testBootError')
     } finally {

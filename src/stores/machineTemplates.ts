@@ -13,12 +13,10 @@ export type TemplateSaveResult =
   | { status: 'saved', template: MachineTemplate }
   | { status: 'in_use', inUse: TemplateInUse }
 
-/** A test boot's session, as every session start answers. */
+/** The terminal a test boot started (ocf-core MachineTemplateTestBootOutput). */
 export interface TestBootSession {
-  session_id: string
-  expires_at?: string
-  console_url?: string
-  status?: string
+  terminal_session_id: string
+  expires_at: string
   backend?: string
 }
 
@@ -75,7 +73,7 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     } catch (err: any) {
       const details = err?.response?.data?.error?.details
       if (err?.response?.status === 409 && Array.isArray(details?.labs)) {
-        return { status: 'in_use', inUse: { labs: details.labs, other_labs: details.other_labs ?? 0 } }
+        return { status: 'in_use', inUse: { labs: details.labs, other_count: details.other_count ?? 0 } }
       }
       throw err
     }
