@@ -318,7 +318,8 @@ textarea.form-control {
   gap: 1rem;
 }
 
-.ocf-language-option {
+/* label.: outranks .form-group label, which would stack the box over its text. */
+label.ocf-language-option {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
