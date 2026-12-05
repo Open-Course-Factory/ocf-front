@@ -24,10 +24,12 @@ export interface TestBootSession {
   terminal_session_id: string
   expires_at: string
   backend?: string
-  /** What the setup script printed. Absent from an ocf-core that does not run it at test boot. */
+  /** What the setup script printed ("" without a script). */
   setup_output?: string
-  /** null without a setup script, -1 when it could not be run. */
+  /** null without a setup script (or when copied from a build), -1 when it could not be run. */
   setup_exit_code?: number | null
+  /** The machine was copied from a ready build: setup_output is what the build's script printed. Absent before prebuilds. */
+  setup_from_build?: boolean
 }
 
 /**

@@ -1,8 +1,8 @@
 <!--
   The right half of the template editor: a live session of the template in the
   existing terminal component, and what the template's setup script printed.
-  An ocf-core that does not run the script at test boot yet sends no output:
-  the panel then says the script did not run.
+  ocf-core answers once the script is done (up to 5 minutes), or with what the
+  prepared build printed when the machine was copied from it.
 -->
 <template>
   <section class="ocf-mt-test" data-testid="template-test-panel">
@@ -29,13 +29,15 @@
 
     <div class="ocf-mt-test-terminal">
       <TerminalViewer v-if="sessionId" :key="sessionId" :session-id="sessionId" />
+      <p v-else-if="booting" class="ocf-mt-test-preparing" data-testid="template-test-preparing">
+        <i class="fas fa-spinner ocf-spin" aria-hidden="true"></i> {{ t('machineTemplates.testPreparing') }}
+      </p>
     </div>
 
     <div v-if="setup" class="ocf-mt-test-setup">
       <p class="form-label" :class="setupStatus.tone" data-testid="template-setup-status">{{ setupStatus.text }}</p>
-      <pre v-if="setup.output" class="ocf-mt-test-output" data-testid="template-setup-output">{{ setup.output }}</pre>
+      <pre v-if="setup.output" class="ocf-mt-test-output" :class="{ 'ocf-mt-test-output--failed': setupFailed }" data-testid="template-setup-output">{{ setup.output }}</pre>
     </div>
-    <p v-else class="form-text" data-testid="template-test-note">{{ t('machineTemplates.testBootNoSetup') }}</p>
   </section>
 </template>
 
@@ -55,9 +57,16 @@ const props = defineProps<{
 const emit = defineEmits<{ boot: [], stop: [] }>()
 const { t } = useMachineTemplateI18n()
 
-// ocf-core: null when the template has no setup script, -1 when it could not run.
+const setupFailed = computed(() => {
+  const code = props.setup?.exitCode
+  return code !== null && code !== undefined && code !== 0
+})
+
+// ocf-core: null when the template has no setup script or the machine came
+// from a prepared build, -1 when the script could not run.
 const setupStatus = computed(() => {
   const code = props.setup?.exitCode
+  if (props.setup?.fromBuild) return { tone: 'text-muted', text: t('machineTemplates.setupFromBuild') }
   if (code === null || code === undefined) return { tone: 'text-muted', text: t('machineTemplates.setupNone') }
   if (code === 0) return { tone: 'text-success', text: t('machineTemplates.setupSucceeded') }
   if (code === -1) return { tone: 'text-danger', text: t('machineTemplates.setupNotRun') }
@@ -86,6 +95,20 @@ const setupStatus = computed(() => {
 .ocf-mt-test-error {
   min-height: 1.5em;
   margin: 0;
+}
+
+.ocf-mt-test-preparing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  height: 100%;
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.ocf-mt-test-output--failed {
+  border-left: 3px solid var(--color-danger);
 }
 
 .ocf-mt-test-output {
