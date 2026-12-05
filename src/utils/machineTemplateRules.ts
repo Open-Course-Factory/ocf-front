@@ -83,3 +83,19 @@ export function templateSizeKey(
 export function canEditTemplate(template: { can_manage?: boolean, frozen_at?: string | null }): boolean {
   return !template.frozen_at && template.can_manage === true
 }
+
+/**
+ * The templates a lab may move to: its organization's or a public one, live
+ * (not frozen) and not another lab's own. ocf-core refuses the rest on save
+ * (its rule for where a lab moves to). The lab's current template stays
+ * listed whatever it is, so the picker always shows what the lab runs on.
+ */
+export function templatesForLab<T extends { id?: string, organization_id?: string | null, is_public?: boolean, frozen_at?: string | null, lab_owned?: boolean }>(
+  templates: T[],
+  labOrganizationId: string | null | undefined,
+  currentId: string
+): T[] {
+  return templates.filter(t => t.id === currentId || (
+    !t.frozen_at && !t.lab_owned && (t.is_public || (!!labOrganizationId && t.organization_id === labOrganizationId))
+  ))
+}

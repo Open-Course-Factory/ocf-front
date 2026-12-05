@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { blockDiskAllowed, diskProblem, canAddDisk, smallestSizeKey, distributionsForKind, templateRuntimes, templateSizeKey, canEditTemplate } from '../../src/utils/machineTemplateRules'
+import { blockDiskAllowed, diskProblem, canAddDisk, smallestSizeKey, distributionsForKind, templateRuntimes, templateSizeKey, canEditTemplate, templatesForLab } from '../../src/utils/machineTemplateRules'
 
 const sizes = [
   { key: 'XS', sort_order: 0 },
@@ -61,5 +61,17 @@ describe('machine template rules', () => {
     expect(canEditTemplate({ can_manage: true, frozen_at: '2026-12-01T00:00:00Z' })).toBe(false)
     expect(canEditTemplate({ can_manage: false })).toBe(false)
     expect(canEditTemplate({})).toBe(false)
+  })
+  it('offers a lab its organization\'s and the public templates, never frozen ones nor other labs\' own, and keeps its current one', () => {
+    const list = [
+      { id: 'own-org', organization_id: 'org-1' },
+      { id: 'public', organization_id: null, is_public: true },
+      { id: 'other-org', organization_id: 'org-2' },
+      { id: 'frozen', organization_id: 'org-1', frozen_at: '2026-12-01T00:00:00Z' },
+      { id: 'other-lab', organization_id: 'org-1', lab_owned: true },
+      { id: 'current', organization_id: 'org-1', lab_owned: true, frozen_at: '2026-12-01T00:00:00Z' }
+    ]
+    expect(templatesForLab(list, 'org-1', 'current').map(t => t.id)).toEqual(['own-org', 'public', 'current'])
+    expect(templatesForLab(list, null, '').map(t => t.id)).toEqual(['public'])
   })
 })

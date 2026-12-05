@@ -31,10 +31,11 @@
 import { computed, onMounted, watch } from 'vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
-import { canEditTemplate, templateRuntimes } from '../../utils/machineTemplateRules'
+import { canEditTemplate, templateRuntimes, templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
-const props = defineProps<{ modelValue: string }>()
+// labOrganizationId: the lab's organization, whose templates it may move to.
+const props = defineProps<{ modelValue: string, labOrganizationId?: string | null }>()
 const emit = defineEmits<{
   'update:modelValue': [id: string]
   // The chosen template, so the lab can follow what it allows.
@@ -44,7 +45,8 @@ const emit = defineEmits<{
 const { t } = useMachineTemplateI18n()
 const store = useMachineTemplatesStore()
 
-const templates = computed(() => store.entities as MachineTemplate[])
+const templates = computed(() =>
+  templatesForLab(store.entities as MachineTemplate[], props.labOrganizationId, props.modelValue))
 const chosen = computed(() => templates.value.find(tp => tp.id === props.modelValue) ?? null)
 const editable = computed(() => !!chosen.value && canEditTemplate(chosen.value))
 
