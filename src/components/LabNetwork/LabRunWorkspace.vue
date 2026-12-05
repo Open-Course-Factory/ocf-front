@@ -1,0 +1,159 @@
+<!--
+  A learner's run of a lab with several machines: its network drawn on the
+  left, one terminal tab per machine on the right, the main machine first.
+  The page's own console (its overlays, its stop button) comes in through the
+  slot, under the tab of the machine it belongs to; the other machines open
+  their consoles when their tab is first opened.
+-->
+<template>
+  <div class="ocf-lab-run" data-testid="lab-run-workspace">
+    <aside class="ocf-lab-run-map">
+      <LabNetworkCanvas
+        :nodes="flow.nodes"
+        :edges="flow.edges"
+        :readonly="true"
+        :hint="lab.allow_rewiring ? t('labRun.rewiringHint') : t('labRun.readOnlyHint')"
+        @select="onSelect"
+      />
+      <!-- Reserved: what the last cable click did, or why it did not. -->
+      <p class="ocf-lab-run-status" :class="status.tone" role="status" data-testid="lab-run-status">{{ status.text }}</p>
+    </aside>
+
+    <section class="ocf-lab-run-terminals">
+      <TabStrip :model-value="tabKey(active)" :tabs="tabs" :aria-label="t('labRun.terminals')" @update:model-value="key => open(nameOf(key))" />
+      <div v-show="active === pageMachine" :id="`panel-${tabKey(pageMachine)}`" role="tabpanel" class="ocf-lab-run-console">
+        <slot />
+      </div>
+      <template v-for="machine in otherMachines" :key="machine.name">
+        <div v-if="opened.has(machine.name)" v-show="active === machine.name" :id="`panel-${tabKey(machine.name)}`" role="tabpanel" class="ocf-lab-run-console">
+          <TerminalSessionPanel
+            :session-info="{ ...sessionInfo, session_id: machine.terminal_session_id }"
+            :title="machine.name"
+            :is-active="true"
+            :has-scenario="true"
+            :hold-console="consoleHeld"
+            :show-stop-button="false"
+          />
+        </div>
+      </template>
+    </section>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, reactive, ref, watch } from 'vue'
+import TabStrip from '../Common/TabStrip.vue'
+import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
+import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
+import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
+import { scenarioSessionService } from '../../services/domain/scenario/scenarioSessionService'
+import { orderedMachines, runLabFlow } from '../../utils/labRun'
+import type { RunLab } from '../../types/labRun'
+
+const props = defineProps<{
+  lab: RunLab
+  scenarioSessionId: string
+  // The terminal this page shows: its console is the slot.
+  pageTerminalId: string
+  // The page's terminal session info, which the other consoles are built from.
+  sessionInfo: Record<string, any>
+  // The current step's machine, '' for the main one.
+  stepMachine: string
+  // The run is being built: the other consoles wait, as the page's does.
+  consoleHeld: boolean
+}>()
+
+const { t } = useLabNetworkI18n()
+
+const machines = computed(() => orderedMachines(props.lab))
+const pageMachine = computed(() =>
+  machines.value.find(m => m.terminal_session_id === props.pageTerminalId)?.name ?? machines.value[0]?.name ?? '')
+const otherMachines = computed(() => machines.value.filter(m => m.name !== pageMachine.value))
+
+// TabStrip ids its tabs by key: a prefix keeps a machine named like a page tab apart.
+const tabKey = (name: string) => `machine-${name}`
+const nameOf = (key: string) => key.replace(/^machine-/, '')
+const tabs = computed(() => machines.value.map(m => ({ key: tabKey(m.name), label: m.name })))
+
+const active = ref(pageMachine.value)
+const opened = reactive(new Set<string>())
+function open(name: string) {
+  if (!machines.value.some(m => m.name === name)) return
+  opened.add(name)
+  active.value = name
+}
+
+// A step starts: the learner lands on the terminal its scripts run on.
+watch(() => props.stepMachine, name => open(name || machines.value[0]?.name || ''))
+
+// Cut cables, by "machine:port": tt-backend cannot report a cable's state,
+// so the drawing shows what this page did since it opened.
+const cut = reactive(new Set<string>())
+const flow = computed(() => runLabFlow(props.lab, { stepMachine: props.stepMachine, cut }))
+
+const status = ref({ tone: 'text-muted', text: '' })
+
+function onSelect(selection: NetworkSelection) {
+  if (selection?.type === 'machine') open(selection.id)
+  if (selection?.type === 'cable' && props.lab.allow_rewiring) toggleCable(selection.id)
+}
+
+async function toggleCable(key: string) {
+  const [machine, port] = key.split(':')
+  const connected = cut.has(key)
+  const cable = `${machine} ${port}`
+  try {
+    await scenarioSessionService.setLabPort(props.scenarioSessionId, machine, port, connected)
+    if (connected) cut.delete(key)
+    else cut.add(key)
+    status.value = { tone: 'text-muted', text: t(connected ? 'labRun.restored' : 'labRun.cut', { cable }) }
+  } catch (err: any) {
+    status.value = { tone: 'text-danger', text: t(`labRun.problem.${PROBLEMS[err?.response?.status] ?? 'failed'}`) }
+  }
+}
+
+const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404: 'notFound', 409: 'conflict', 502: 'unavailable' }
+</script>
+
+<style scoped>
+.ocf-lab-run {
+  display: grid;
+  grid-template-columns: minmax(220px, 30%) minmax(0, 1fr);
+  gap: var(--spacing-sm);
+  height: 100%;
+  min-height: 0;
+}
+
+.ocf-lab-run-map {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+}
+
+.ocf-lab-run-map > :first-child {
+  flex: 1;
+  min-height: 240px;
+}
+
+.ocf-lab-run-status {
+  min-height: 1.5em;
+  margin: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.ocf-lab-run-terminals {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ocf-lab-run-console {
+  flex: 1;
+  min-height: 0;
+}
+</style>

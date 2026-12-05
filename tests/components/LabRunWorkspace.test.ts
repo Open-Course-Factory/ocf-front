@@ -1,0 +1,112 @@
+/**
+ * A learner's lab run with several machines: the drawing, and one terminal
+ * tab per machine, the main machine first. The page's own console (the main
+ * machine's, with its overlays) comes in through the slot.
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { defineComponent, h } from 'vue'
+import { createTestI18n } from '../helpers/entityModalHelper'
+import type { RunLab } from '../../src/types/labRun'
+
+const setLabPort = vi.fn()
+vi.mock('../../src/services/domain/scenario/scenarioSessionService', () => ({
+  scenarioSessionService: { setLabPort: (...a: unknown[]) => setLabPort(...a) }
+}))
+
+import LabRunWorkspace from '../../src/components/LabNetwork/LabRunWorkspace.vue'
+
+const lab: RunLab = {
+  allow_rewiring: true,
+  machines: [
+    { name: 'router', order: 0, kind: 'router', x: 0, y: 0, terminal_session_id: 'term-router' },
+    { name: 'web', order: 1, kind: 'server', x: 300, y: 0, terminal_session_id: 'term-web' }
+  ],
+  switches: [{ name: 'lan', kind: 'lab', x: 150, y: 200 }],
+  cables: [{ machine: 'web', port: 'eth0', switch: 'lan' }]
+}
+
+const CanvasStub = defineComponent({
+  name: 'LabNetworkCanvas',
+  props: ['nodes', 'edges', 'readonly', 'hint'],
+  emits: ['select'],
+  setup: () => () => h('div')
+})
+const PanelStub = defineComponent({
+  name: 'TerminalSessionPanel',
+  props: ['sessionInfo', 'holdConsole', 'showStopButton'],
+  setup: props => () => h('div', { 'data-testid': `console-${props.sessionInfo.session_id}` })
+})
+
+function mountWorkspace(props: Partial<{ lab: RunLab, stepMachine: string }> = {}) {
+  return mount(LabRunWorkspace, {
+    props: {
+      lab, scenarioSessionId: 'run-1', pageTerminalId: 'term-router',
+      sessionInfo: { session_id: 'term-router', state: 'running' }, stepMachine: '', consoleHeld: false, ...props
+    },
+    slots: { default: '<div data-testid="page-console">main console</div>' },
+    attachTo: document.body,
+    global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub, TerminalSessionPanel: PanelStub } }
+  })
+}
+
+describe('LabRunWorkspace', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('opens one tab per machine, the main one first and selected, on the page\'s own console', () => {
+    const wrapper = mountWorkspace()
+    expect(wrapper.findAll('[role="tab"]').map(t => t.text())).toEqual(['router', 'web'])
+    expect(wrapper.get('[data-testid="page-console"]').isVisible()).toBe(true)
+    // Another machine's console waits until its tab is opened.
+    expect(wrapper.find('[data-testid="console-term-web"]').exists()).toBe(false)
+  })
+
+  it('opens a machine\'s terminal when the learner clicks it on the drawing', async () => {
+    const wrapper = mountWorkspace()
+    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'machine', id: 'web' })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="console-term-web"]').isVisible()).toBe(true)
+    expect(wrapper.get('[data-testid="page-console"]').isVisible()).toBe(false)
+  })
+
+  it('lands on the step\'s machine when a step starts, and marks it on the drawing', async () => {
+    const wrapper = mountWorkspace()
+    await wrapper.setProps({ stepMachine: 'web' })
+    expect(wrapper.get('[data-testid="console-term-web"]').isVisible()).toBe(true)
+    const nodes = wrapper.findComponent(CanvasStub).props('nodes')
+    expect(nodes.find((n: any) => n.data.name === 'web').data.highlighted).toBe(true)
+  })
+
+  it('cuts a cable the learner clicks, then plugs it back', async () => {
+    setLabPort.mockResolvedValue(undefined)
+    const wrapper = mountWorkspace()
+    const canvas = wrapper.findComponent(CanvasStub)
+
+    canvas.vm.$emit('select', { type: 'cable', id: 'web:eth0' })
+    await flushPromises()
+    expect(setLabPort).toHaveBeenLastCalledWith('run-1', 'web', 'eth0', false)
+    expect(canvas.props('edges')[0].class).toBe('is-cut')
+    expect(canvas.props('hint')).toContain('since this page opened')
+
+    canvas.vm.$emit('select', { type: 'cable', id: 'web:eth0' })
+    await flushPromises()
+    expect(setLabPort).toHaveBeenLastCalledWith('run-1', 'web', 'eth0', true)
+    expect(canvas.props('edges')[0].class).toBe('')
+  })
+
+  it('says why a cable could not change, and keeps it as it was', async () => {
+    setLabPort.mockRejectedValueOnce({ response: { status: 409 } })
+    const wrapper = mountWorkspace()
+    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'web:eth0' })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="lab-run-status"]').text()).toContain('Your run is not running')
+    expect(wrapper.findComponent(CanvasStub).props('edges')[0].class).toBe('')
+  })
+
+  it('leaves cables alone when the lab does not allow rewiring', async () => {
+    const wrapper = mountWorkspace({ lab: { ...lab, allow_rewiring: false } })
+    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'web:eth0' })
+    await flushPromises()
+    expect(setLabPort).not.toHaveBeenCalled()
+  })
+})
