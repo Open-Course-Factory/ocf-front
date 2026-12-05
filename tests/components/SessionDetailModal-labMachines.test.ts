@@ -75,4 +75,33 @@ describe('SessionDetailModal — the machines of a lab run', () => {
     await flushPromises()
     expect(wrapper.find('[data-testid="session-machine-link"]').exists()).toBe(false)
   })
+  it('reads the command history of the machine the teacher picks, the main one first', async () => {
+    mockGetSessionCommands.mockImplementation((_g: string, _s: string, _l: number, _o: number, machine?: string) =>
+      Promise.resolve({ commands: [{ session_uuid: 't', sequence_num: 1, command_text: machine === 'web' ? 'systemctl status nginx' : 'ip route', executed_at: '2026-05-10T10:01:00Z' }], total: 1 }))
+    const wrapper = mountModal({
+      terminal_session_id: 'term-router',
+      machines: [{ name: 'router', terminal_session_id: 'term-router' }, { name: 'web', terminal_session_id: 'term-web' }]
+    })
+    await flushPromises()
+    await wrapper.get('#detail-tab-commands').trigger('click')
+    await flushPromises()
+
+    const picker = wrapper.findAll('[data-testid="commands-machine"]')
+    expect(picker.map(b => [b.text(), b.attributes('aria-pressed')])).toEqual([['router', 'true'], ['web', 'false']])
+    expect(wrapper.get('.commands-table').text()).toContain('ip route')
+
+    await picker[1].trigger('click')
+    await flushPromises()
+    expect(mockGetSessionCommands).toHaveBeenLastCalledWith('g1', 'sess-1', 100, 0, 'web')
+    expect(wrapper.get('.commands-table').text()).toContain('systemctl status nginx')
+  })
+
+  it('shows no machine picker for a run of one machine', async () => {
+    mockGetSessionCommands.mockResolvedValue({ commands: [], total: 0 })
+    const wrapper = mountModal({ terminal_session_id: 'term-1' })
+    await flushPromises()
+    await wrapper.get('#detail-tab-commands').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="commands-machine"]').exists()).toBe(false)
+  })
 })

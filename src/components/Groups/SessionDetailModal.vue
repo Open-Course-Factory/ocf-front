@@ -184,6 +184,21 @@
         role="tabpanel"
         aria-labelledby="detail-tab-commands"
       >
+        <!-- A lab run of several machines: one history per machine, the main one first. -->
+        <div v-if="sessionDetail?.machines?.length" class="commands-mode-bar" role="group" :aria-label="t('groupScenarios.machines')">
+          <button
+            v-for="(machine, index) in sessionDetail.machines"
+            :key="machine.name"
+            type="button"
+            class="commands-mode-btn"
+            :class="{ active: commandsMachine === (index ? machine.name : '') }"
+            :aria-pressed="commandsMachine === (index ? machine.name : '')"
+            data-testid="commands-machine"
+            @click="selectCommandsMachine(index ? machine.name : '')"
+          >
+            {{ machine.name }}
+          </button>
+        </div>
         <!-- Commands view mode segmented control -->
         <div class="commands-mode-bar" role="group" :aria-label="t('groupScenarios.tabCommands')">
           <button
@@ -573,6 +588,8 @@ const { t } = useTranslations({
 const { showError: notifyError, showSuccess: notifySuccess, showConfirm } = useNotification()
 
 const {
+  commandsMachine,
+  selectCommandsMachine,
   sessionDetail,
   loadingDetail,
   detailResult,
