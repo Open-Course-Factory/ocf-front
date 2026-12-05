@@ -11,7 +11,7 @@ import { createTestI18n } from '../helpers/entityModalHelper'
 const machines = [{ id: 'm0', scenario_id: 'lab-1', name: 'router', machine_template_id: 't-router', order: 0, x: 0, y: 0 }]
 const switches = [{ id: 's1', scenario_id: 'lab-1', name: 'lan', kind: 'lab', x: 0, y: 200 }]
 const cables = [{ id: 'c1', scenario_id: 'lab-1', machine_id: 'm0', port: 'eth1', switch_id: 's1', vlan: 10, tagged_vlans: [] }]
-const templates = [{ id: 't-router', name: 'frr', title: 'Router', kind: 'router', organization_id: 'org-1', ports: [{ name: 'eth0' }, { name: 'eth1' }] }]
+const templates = [{ id: 't-router', name: 'frr', title: 'Router', kind: 'router', organization_id: 'org-1', instance_type: 'S', ports: [{ name: 'eth0' }, { name: 'eth1' }] }]
 
 function network(url: string) {
   if (url.startsWith('/scenario-machines')) return Promise.resolve({ data: { data: machines } })
@@ -159,5 +159,10 @@ describe('LabNetworkTab', () => {
     const wrapper = await mountTab()
     await wrapper.get('[data-testid="lab-add-machines"]').trigger('click')
     expect(wrapper.find('[data-testid="add-machines-replace"]').exists()).toBe(false)
+  })
+  it('shows what the lab already costs beside the slots left', async () => {
+    const wrapper = await mountTab()
+    await wrapper.get('[data-testid="lab-add-machines"]').trigger('click')
+    expect(wrapper.get('[data-testid="add-machines-total"]').text()).toBe('This lab has 1 machine: 1 S')
   })
 })

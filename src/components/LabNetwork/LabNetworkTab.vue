@@ -73,6 +73,7 @@
       :taken-names="network.machines.value.map(m => m.name)"
       :slots="slots"
       :default-main="untouchedMain?.name ?? ''"
+      :lab-total="labTotal"
       @add="addMachines"
       @cancel="adding = false"
     />
@@ -90,7 +91,7 @@ import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { usePermissionsStore } from '../../stores/permissions'
-import { MAX_SWITCHES, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
+import { MAX_SWITCHES, labSizeSummary, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 import type { SwitchKind } from '../../types/labNetwork'
@@ -160,6 +161,11 @@ const untouchedMain = computed(() => {
   if (!only || others.length || network.cables.value.length) return undefined
   const template = templatesById.value[only.machine_template_id]
   return template?.lab_owned && !template.setup_script ? only : undefined
+})
+
+const labTotal = computed(() => {
+  const count = network.machines.value.length
+  return count ? t('labNetwork.labTotal', { count, sizes: labSizeSummary(network.machines.value, templatesById.value) }, count) : ''
 })
 
 async function addMachines(templateId: string, names: string[], replaceMain: boolean) {
