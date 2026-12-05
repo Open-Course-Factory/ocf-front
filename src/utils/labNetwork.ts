@@ -116,9 +116,9 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
 }
 
 /** A cable's VLANs in a few words: "VLAN 10", "trunk 10, 20", or nothing when untagged. */
-export function vlanSummary(cable: LabCable): string {
+export function vlanSummary(cable: { vlan?: number, tagged_vlans?: number[] }): string {
   if (cable.vlan) return `VLAN ${cable.vlan}`
-  return cable.tagged_vlans.length ? `trunk ${formatVlanList(cable.tagged_vlans)}` : ''
+  return cable.tagged_vlans?.length ? `trunk ${formatVlanList(cable.tagged_vlans)}` : ''
 }
 
 export function toFlowEdges(cables: LabCable[]) {
