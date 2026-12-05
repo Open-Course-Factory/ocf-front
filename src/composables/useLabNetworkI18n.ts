@@ -10,7 +10,7 @@ export function useLabNetworkI18n() {
     en: {
       labRun: {
         terminals: 'The lab\'s machines',
-        rewiringHint: 'Click a cable to cut it or plug it back in. A cut cable shows dashed: the state shown is since this page opened.',
+        rewiringHint: 'Click a cable to cut it or plug it back in. A cut cable shows dashed.',
         readOnlyHint: 'Click a machine to open its terminal.',
         hideMap: 'Hide the drawing',
         showMap: 'Show the drawing',
@@ -107,7 +107,7 @@ export function useLabNetworkI18n() {
     fr: {
       labRun: {
         terminals: 'Les machines du lab',
-        rewiringHint: 'Cliquez sur un câble pour le couper ou le rebrancher. Un câble coupé s\'affiche en pointillés : l\'état affiché vaut depuis l\'ouverture de cette page.',
+        rewiringHint: 'Cliquez sur un câble pour le couper ou le rebrancher. Un câble coupé s\'affiche en pointillés.',
         readOnlyHint: 'Cliquez sur une machine pour ouvrir son terminal.',
         hideMap: 'Masquer le schéma',
         showMap: 'Afficher le schéma',
