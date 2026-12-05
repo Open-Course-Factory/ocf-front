@@ -12,6 +12,7 @@ vi.mock('axios', () => ({
     get: vi.fn(),
     post: vi.fn(),
     patch: vi.fn(),
+    delete: vi.fn(),
     defaults: { baseURL: '', timeout: 30000, headers: { common: {} } },
     interceptors: {
       request: { use: vi.fn(), eject: vi.fn() },
@@ -40,6 +41,7 @@ import { useMachineTemplatesStore } from '../../src/stores/machineTemplates'
 const mockPatch = vi.mocked(axios.patch)
 const mockPost = vi.mocked(axios.post)
 const mockGet = vi.mocked(axios.get)
+const mockDelete = vi.mocked(axios.delete)
 
 describe('machine templates store', () => {
   beforeEach(() => {
@@ -135,5 +137,16 @@ describe('machine templates store', () => {
   it('refuses with the platform switch off, whatever the backend says', () => {
     switchOn.value = false; verdict.value = true
     expect(useMachineTemplatesStore().canAuthorTemplates).toBe(false)
+  })
+  it('names the labs that keep a template from being deleted', async () => {
+    mockDelete.mockRejectedValueOnce({ response: { status: 409, data: { error: { code: 'ENT012', message: '1 labs run on this machine template' } } } })
+    mockGet.mockResolvedValueOnce({ data: { labs: [{ id: 'l1', name: 'routing', title: 'Static routing' }], other_count: 2 } })
+    const store = useMachineTemplatesStore()
+
+    const result = await store.deleteTemplate('t1')
+
+    expect(mockDelete).toHaveBeenCalledWith('/machine-templates/t1')
+    expect(mockGet).toHaveBeenCalledWith('/machine-templates/t1/usage')
+    expect(result).toEqual({ status: 'in_use', inUse: { labs: [{ id: 'l1', name: 'routing', title: 'Static routing' }], other_count: 2 } })
   })
 })

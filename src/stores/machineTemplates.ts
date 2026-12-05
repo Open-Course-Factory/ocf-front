@@ -16,6 +16,8 @@ export type TemplateSaveResult =
   | { status: 'saved', template: MachineTemplate }
   | { status: 'in_use', inUse: TemplateInUse }
 
+export type TemplateDeleteResult = { status: 'deleted' } | { status: 'in_use', inUse: TemplateInUse }
+
 /** The terminal a test boot started (ocf-core MachineTemplateTestBootOutput). */
 export interface TestBootSession {
   terminal_session_id: string
@@ -96,11 +98,34 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return { status: 'saved', template: await getTemplate(id) }
   }
 
+  /** The labs that run on a template: those the author sees, and how many others. */
+  async function getUsage(id: string): Promise<TemplateInUse> {
+    const { data } = await axios.get(`${ENDPOINT}/${id}/usage`)
+    return { labs: data?.labs ?? [], other_count: data?.other_count ?? 0 }
+  }
+
+  /**
+   * Deletes a template. ocf-core refuses one labs still run on (409): the
+   * answer then names them, read from the usage route when the refusal does
+   * not carry them.
+   */
+  async function deleteTemplate(id: string): Promise<TemplateDeleteResult> {
+    try {
+      await axios.delete(`${ENDPOINT}/${id}`)
+    } catch (err: any) {
+      if (err?.response?.status !== 409) throw err
+      const details = err.response.data?.error?.details
+      const inUse = details?.labs ? { labs: details.labs, other_count: details.other_count ?? 0 } : await getUsage(id)
+      return { status: 'in_use', inUse }
+    }
+    return { status: 'deleted' }
+  }
+
   async function testBoot(id: string): Promise<TestBootSession> {
     // ocf-core answers once the setup script is done, up to 5 minutes.
     const { data } = await axios.post(`${ENDPOINT}/${id}/test-boot`, {}, { timeout: 360000 })
     return data
   }
 
-  return { ...base, canAuthorTemplates, loadTemplates, getTemplate, createTemplate, saveTemplate, testBoot }
+  return { ...base, canAuthorTemplates, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot }
 })
