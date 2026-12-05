@@ -17,6 +17,17 @@ function editing(changes: Record<string, unknown> = {}) {
 }
 
 describe('scenarioPayload', () => {
+  it('sends whether learners may rewire the lab only when the author changed it', () => {
+    const modes = [{ templatesOn: true, canAuthorTemplates: true }, { templatesOn: false, canAuthorTemplates: false }]
+    for (const mode of modes) {
+      expect(scenarioPayload(editing({ title: 'New title' }), lab, mode)).not.toHaveProperty('allow_rewiring')
+      expect(scenarioPayload(editing({ allow_rewiring: true }), lab, mode).allow_rewiring).toBe(true)
+      const rewirable = { ...lab, allow_rewiring: true }
+      const off = { ...scenarioSettingsFrom(rewirable), allow_rewiring: false }
+      expect(scenarioPayload(off, rewirable, mode).allow_rewiring).toBe(false)
+    }
+  })
+
   it('sends every field with the template switch off, as before templates', () => {
     const payload = scenarioPayload(editing({ title: 'New title' }), lab, { templatesOn: false, canAuthorTemplates: false })
     expect(Object.keys(payload)).toEqual([...SCENARIO_FIELDS])
