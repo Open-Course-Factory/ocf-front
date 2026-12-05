@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   numberedHostnames, machineSlotsLeft, templatePorts, freePorts, parseVlanList, formatVlanList,
-  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary
+  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary
 } from '../../src/utils/labNetwork'
 
 const machines = [
@@ -94,5 +94,11 @@ describe('lab network', () => {
     expect(vlanSummary(cables[0])).toBe('')
     expect(vlanSummary({ ...cables[0], vlan: 10 })).toBe('VLAN 10')
     expect(vlanSummary({ ...cables[0], tagged_vlans: [10, 20] })).toBe('trunk 10, 20')
+  })
+  it('sums a lab\'s machines up by size, smallest first', () => {
+    const sized = { 't-s': { instance_type: 's' }, 't-xs': { instance_type: 'XS' } }
+    const lab = ['t-s', 't-xs', 't-s'].map((id, order) => ({ ...machines[0], id: `m${order}`, order, machine_template_id: id }))
+    expect(labSizeSummary(lab, sized)).toBe('1 XS + 2 S')
+    expect(labSizeSummary([], sized)).toBe('')
   })
 })
