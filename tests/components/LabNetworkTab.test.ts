@@ -10,12 +10,13 @@ import { createTestI18n } from '../helpers/entityModalHelper'
 
 const machines = [{ id: 'm0', scenario_id: 'lab-1', name: 'router', machine_template_id: 't-router', order: 0, x: 0, y: 0 }]
 const switches = [{ id: 's1', scenario_id: 'lab-1', name: 'lan', kind: 'lab', x: 0, y: 200 }]
+const cables = [{ id: 'c1', scenario_id: 'lab-1', machine_id: 'm0', port: 'eth1', switch_id: 's1', vlan: 10, tagged_vlans: [] }]
 const templates = [{ id: 't-router', name: 'frr', title: 'Router', kind: 'router', organization_id: 'org-1', ports: [{ name: 'eth0' }, { name: 'eth1' }] }]
 
 const get = vi.fn((url: string) => {
   if (url.startsWith('/scenario-machines')) return Promise.resolve({ data: { data: machines } })
   if (url.startsWith('/scenario-switches')) return Promise.resolve({ data: { data: switches } })
-  if (url.startsWith('/scenario-cables')) return Promise.resolve({ data: { data: [] } })
+  if (url.startsWith('/scenario-cables')) return Promise.resolve({ data: { data: cables } })
   if (url.startsWith('/machine-templates')) return Promise.resolve({ data: { data: templates, totalPages: 1 } })
   return Promise.resolve({ data: {} })
 })
@@ -119,5 +120,23 @@ describe('LabNetworkTab', () => {
     wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'machine', id: 'm0' })
     await flushPromises()
     expect(wrapper.find('[data-testid="lab-panel-machine"]').exists()).toBe(true)
+  })
+  it('opens a cable from its machine\'s panel, where the drawing may hide it', async () => {
+    const wrapper = await mountTab()
+    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'machine', id: 'm0' })
+    await flushPromises()
+
+    const cable = wrapper.get('[data-testid="lab-part-cable"]')
+    expect(cable.text()).toBe('eth1 → lan · VLAN 10')
+    await cable.trigger('click')
+
+    expect(wrapper.get('[data-testid="lab-panel-cable"]').text()).toContain('router eth1 → lan')
+  })
+
+  it('lists a switch\'s cables by machine and port', async () => {
+    const wrapper = await mountTab()
+    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'switch', id: 's1' })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="lab-part-cable"]').text()).toBe('router eth1 · VLAN 10')
   })
 })
