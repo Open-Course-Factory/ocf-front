@@ -1,0 +1,75 @@
+import { describe, it, expect } from 'vitest'
+import {
+  numberedHostnames, machineSlotsLeft, templatePorts, freePorts, parseVlanList, formatVlanList,
+  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder
+} from '../../src/utils/labNetwork'
+
+const machines = [
+  { id: 'm0', scenario_id: 'l', name: 'router', machine_template_id: 't-router', order: 0, x: 0, y: 0 },
+  { id: 'm1', scenario_id: 'l', name: 'web-1', machine_template_id: 't-web', order: 1, x: 200, y: 40 }
+]
+const switches = [{ id: 's1', scenario_id: 'l', name: 'lan', kind: 'lab' as const, x: 100, y: 200 }]
+const cables = [{ id: 'c1', scenario_id: 'l', machine_id: 'm0', port: 'eth1', switch_id: 's1', vlan: 0, tagged_vlans: [] }]
+const templates = {
+  't-router': { id: 't-router', kind: 'router', ports: [{ name: 'eth0', role: 'wan' }, { name: 'eth1', role: 'lan' }] },
+  't-web': { id: 't-web', kind: 'server', ports: [] }
+} as any
+
+describe('lab network', () => {
+  it('numbers hostnames when there are several, skipping names the lab has', () => {
+    expect(numberedHostnames('web', 1, [])).toEqual(['web'])
+    expect(numberedHostnames('web', 3, ['web-1'])).toEqual(['web-2', 'web-3', 'web-4'])
+    expect(numberedHostnames('router', 1, ['router'])).toEqual(['router-2'])
+    expect(numberedHostnames('', 2, [])).toEqual([])
+  })
+
+  it('counts the machine slots the plan leaves', () => {
+    expect(machineSlotsLeft(4, 2)).toBe(2)
+    expect(machineSlotsLeft(1, 1)).toBe(0)
+    expect(machineSlotsLeft(2, 5)).toBe(0)
+  })
+
+  it('gives a machine its template\'s ports, eth0 when it names none', () => {
+    expect(templatePorts(templates['t-router'])).toEqual(['eth0', 'eth1'])
+    expect(templatePorts(templates['t-web'])).toEqual(['eth0'])
+    expect(templatePorts(undefined)).toEqual(['eth0'])
+  })
+
+  it('lists the ports a cable may still take', () => {
+    expect(freePorts(machines[0], templates['t-router'], cables)).toEqual(['eth0'])
+    expect(freePorts(machines[1], templates['t-web'], cables)).toEqual(['eth0'])
+  })
+
+  it('reads and writes trunk VLAN lists, refusing what ocf-core refuses', () => {
+    expect(parseVlanList('10, 20,30-32')).toEqual([10, 20, 30, 31, 32])
+    expect(parseVlanList('')).toEqual([])
+    expect(parseVlanList('0')).toBeNull()
+    expect(parseVlanList('4095')).toBeNull()
+    expect(parseVlanList('abc')).toBeNull()
+    expect(parseVlanList('20-10')).toBeNull()
+    expect(formatVlanList([10, 20])).toBe('10, 20')
+    expect(vlanProblem(0, [])).toBe('')
+    expect(vlanProblem(10, [])).toBe('')
+    expect(vlanProblem(5000, [])).toBe('range')
+    expect(vlanProblem(10, [20])).toBe('both')
+  })
+
+  it('draws machines with their ports and the main badge, switches, and one edge per cable', () => {
+    const nodes = toFlowNodes(machines, switches, templates)
+    expect(nodes.map(n => [n.id, n.type, n.position])).toEqual([
+      ['machine:m0', 'machine', { x: 0, y: 0 }],
+      ['machine:m1', 'machine', { x: 200, y: 40 }],
+      ['switch:s1', 'switch', { x: 100, y: 200 }]
+    ])
+    expect(nodes[0].data).toMatchObject({ name: 'router', kind: 'router', main: true, ports: ['eth0', 'eth1'] })
+    expect(nodes[1].data).toMatchObject({ main: false, ports: ['eth0'] })
+    expect(toFlowEdges(cables)).toEqual([
+      expect.objectContaining({ id: 'cable:c1', source: 'machine:m0', sourceHandle: 'eth1', target: 'switch:s1' })
+    ])
+  })
+
+  it('puts a new machine after the last one', () => {
+    expect(nextMachineOrder(machines)).toBe(2)
+    expect(nextMachineOrder([])).toBe(0)
+  })
+})
