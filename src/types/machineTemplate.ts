@@ -47,6 +47,8 @@ export interface MachineTemplate {
   lab_owned?: boolean
   /** ocf-core's verdict on whether the caller may edit it. */
   can_manage?: boolean
+  /** Whether the caller may save with mode all; absent from an older ocf-core, read as yes. */
+  can_apply_to_all?: boolean
   // Moved from the lab, same names as on Scenario.
   instance_type: string
   compatible_instance_types?: TemplateDistribution[]
