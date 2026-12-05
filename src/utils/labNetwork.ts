@@ -1,0 +1,116 @@
+/**
+ * The rules of a lab's network drawing. ocf-core's lab topology hooks hold
+ * the same ones on save (one cable per port, VLAN range, names): change both.
+ */
+import type { LabCable, LabMachine, LabSwitch } from '../types/labNetwork'
+
+export const MIN_VLAN = 1
+export const MAX_VLAN = 4094
+export const MAX_SWITCHES = 8
+
+interface PortedTemplate {
+  kind?: string
+  ports?: { name: string }[] | null
+}
+
+/**
+ * Hostnames for `count` new machines: the base alone for one, numbered for
+ * several, skipping the names the lab already has.
+ */
+export function numberedHostnames(base: string, count: number, taken: string[]): string[] {
+  if (!base) return []
+  const used = new Set(taken)
+  if (count === 1 && !used.has(base)) return [base]
+  const names: string[] = []
+  // A lab that has "web" already holds the first of them: the next is web-2.
+  for (let i = used.has(base) ? 2 : 1; names.length < count; i++) {
+    const name = `${base}-${i}`
+    if (!used.has(name)) names.push(name)
+  }
+  return names
+}
+
+export function machineSlotsLeft(maxMachines: number, machineCount: number): number {
+  return Math.max(0, maxMachines - machineCount)
+}
+
+/** A machine's ports: its template's, or eth0 when the template names none. */
+export function templatePorts(template: PortedTemplate | undefined): string[] {
+  const ports = (template?.ports ?? []).map(p => p.name)
+  return ports.length ? ports : ['eth0']
+}
+
+/** The ports of a machine no cable uses yet: a port takes one cable. */
+export function freePorts(machine: LabMachine, template: PortedTemplate | undefined, cables: LabCable[]): string[] {
+  const cabled = new Set(cables.filter(c => c.machine_id === machine.id).map(c => c.port))
+  return templatePorts(template).filter(port => !cabled.has(port))
+}
+
+/** "10, 20, 30-32" as VLAN ids; null when any part is not a VLAN or a range of them. */
+export function parseVlanList(text: string): number[] | null {
+  const vlans: number[] = []
+  for (const part of text.split(',').map(p => p.trim()).filter(Boolean)) {
+    const range = /^(\d+)(?:-(\d+))?$/.exec(part)
+    if (!range) return null
+    const from = Number(range[1])
+    const to = range[2] ? Number(range[2]) : from
+    if (from < MIN_VLAN || to > MAX_VLAN || to < from) return null
+    for (let v = from; v <= to; v++) vlans.push(v)
+  }
+  return vlans
+}
+
+export function formatVlanList(vlans: number[]): string {
+  return vlans.join(', ')
+}
+
+export type VlanProblem = '' | 'range' | 'both'
+
+export function vlanProblem(vlan: number, tagged: number[]): VlanProblem {
+  if (vlan && tagged.length) return 'both'
+  if (vlan && (vlan < MIN_VLAN || vlan > MAX_VLAN)) return 'range'
+  return ''
+}
+
+export function nextMachineOrder(machines: LabMachine[]): number {
+  return machines.length ? Math.max(...machines.map(m => m.order)) + 1 : 0
+}
+
+export const machineNodeId = (id: string) => `machine:${id}`
+export const switchNodeId = (id: string) => `switch:${id}`
+export const cableEdgeId = (id: string) => `cable:${id}`
+
+export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templates: Record<string, PortedTemplate>) {
+  return [
+    ...machines.map(machine => ({
+      id: machineNodeId(machine.id),
+      type: 'machine',
+      position: { x: machine.x, y: machine.y },
+      data: {
+        id: machine.id,
+        name: machine.name,
+        kind: templates[machine.machine_template_id]?.kind ?? 'server',
+        main: machine.order === 0,
+        ports: templatePorts(templates[machine.machine_template_id])
+      }
+    })),
+    ...switches.map(sw => ({
+      id: switchNodeId(sw.id),
+      type: 'switch',
+      position: { x: sw.x, y: sw.y },
+      data: { id: sw.id, name: sw.name, kind: sw.kind }
+    }))
+  ]
+}
+
+export function toFlowEdges(cables: LabCable[]) {
+  return cables.map(cable => ({
+    id: cableEdgeId(cable.id),
+    source: machineNodeId(cable.machine_id),
+    sourceHandle: cable.port,
+    target: switchNodeId(cable.switch_id),
+    type: 'smoothstep',
+    label: cable.vlan ? `VLAN ${cable.vlan}` : cable.tagged_vlans.length ? `trunk ${formatVlanList(cable.tagged_vlans)}` : undefined,
+    data: { id: cable.id }
+  }))
+}
