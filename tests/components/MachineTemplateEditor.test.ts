@@ -232,6 +232,12 @@ describe('MachineTemplateEditor', () => {
     expect((wrapper.find('[data-testid="template-title"]').element as HTMLInputElement).value).toBe('Alpine client')
   })
 
+  it('says a public template is the platform\'s to edit, and offers a copy', async () => {
+    const wrapper = await mountEditor({ ...template, is_public: true, organization_id: null, can_manage: false })
+    expect(wrapper.get('[data-testid="template-readonly"]').text()).toContain('Public templates are edited by the platform')
+    expect(wrapper.find('[data-testid="template-copy-and-edit"]').exists()).toBe(true)
+  })
+
   it('offers only a copy of a frozen template', async () => {
     const wrapper = await mountEditor({ ...template, frozen_at: '2026-12-01T00:00:00Z' })
     expect(wrapper.find('[data-testid="template-readonly"]').exists()).toBe(true)
