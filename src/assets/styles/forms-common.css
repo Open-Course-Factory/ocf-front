@@ -275,14 +275,8 @@ textarea.form-control {
   cursor: pointer;
 }
 
-/* A hint under a field, and a wrapping list of checkboxes with its own hint
-   (a lab's languages, a desktop's apps). */
-.ocf-machine-boot > summary {
-  cursor: pointer;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
+/* A wrapping list of checkboxes with its own hint (a lab's languages, a
+   desktop's apps, a template's features). */
 .ocf-languages {
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--color-border);
@@ -308,10 +302,4 @@ label.ocf-language-option {
   gap: 0.4rem;
   font-weight: 400;
   color: var(--color-text-primary);
-}
-
-.form-hint {
-  font-size: 0.75rem;
-  color: var(--color-text-secondary);
-  font-style: italic;
 }

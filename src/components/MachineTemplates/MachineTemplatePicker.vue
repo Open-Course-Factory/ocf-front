@@ -13,7 +13,7 @@
         {{ template.title || template.name }}{{ template.frozen_at ? ` (${t('machineTemplates.frozen')})` : '' }}
       </option>
     </select>
-    <span class="form-hint">{{ t('machineTemplates.pickerHint') }}</span>
+    <span class="form-text">{{ t('machineTemplates.pickerHint') }}</span>
 
     <div v-if="chosen" class="ocf-mt-picker-links">
       <span class="text-muted">{{ t('machineTemplates.runsIn') }}: {{ templateRuntimes(chosen).map(r => t(`machineTemplates.runtime.${r}`)).join(', ') }}</span>

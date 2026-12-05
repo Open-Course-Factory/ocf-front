@@ -958,6 +958,12 @@ textarea.form-control {
   resize: vertical;
 }
 
+.form-hint {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
 .checkbox-group {
   flex-direction: row !important;
   align-items: center;

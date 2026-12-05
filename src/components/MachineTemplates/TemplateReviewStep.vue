@@ -9,7 +9,7 @@
         <input id="template-browser-ready" v-model="draft.browser_ready" type="checkbox" data-testid="template-browser-ready" />
         {{ t('machineTemplates.browserReady') }}
       </label>
-      <span class="form-hint">{{ t('machineTemplates.browserReadyHint') }}</span>
+      <span class="form-text">{{ t('machineTemplates.browserReadyHint') }}</span>
     </div>
 
     <MachineDisplayFields :model="draft" :in-browser="draft.browser_ready" />

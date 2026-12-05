@@ -4,7 +4,7 @@
 -->
 <template>
   <div>
-    <p class="form-hint">{{ t('machineTemplates.portsHint') }}</p>
+    <p class="form-text">{{ t('machineTemplates.portsHint') }}</p>
 
     <div v-for="(port, index) in draft.ports" :key="port.name" class="list-item-card" :data-testid="`template-port-${index}`">
       <div class="item-info">
