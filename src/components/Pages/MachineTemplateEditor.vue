@@ -43,7 +43,7 @@
           <TemplateStorageStep v-else-if="activeStep === 'storage'" :draft="draft" />
           <TemplateNetworkStep v-else-if="activeStep === 'network'" :draft="draft" />
           <TemplateSetupStep v-else-if="activeStep === 'setup'" :draft="draft" />
-          <TemplateReviewStep v-else :draft="draft" />
+          <TemplateReviewStep v-else :draft="draft" :distributions="distributions" />
         </fieldset>
 
         <!-- Reserved: the line is always there, so a message never moves the buttons. -->

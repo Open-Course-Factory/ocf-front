@@ -43,7 +43,7 @@ const other = { ...template, id: 't2', name: 'alpine-client', title: 'Alpine cli
 function catalog(url: string, stored: object) {
   if (url === '/machine-templates/t1') return Promise.resolve({ data: stored })
   if (url === '/machine-templates/t2') return Promise.resolve({ data: other })
-  if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', os_type: 'deb', min_size_key: 'M' }] })
+  if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', description: 'Debian Trixie', os_type: 'deb', min_size_key: 'M' }] })
   if (url === '/terminals/sizes') return Promise.resolve({ data: [{ key: 'S', sort_order: 1 }, { key: 'M', sort_order: 2 }] })
   // Admin only: a teacher reads the features from a distribution's session options.
   if (url === '/terminals/catalog-features') return Promise.reject({ response: { status: 403 } })
@@ -97,7 +97,7 @@ describe('MachineTemplateEditor', () => {
   it('shows an existing template\'s steps as tabs', async () => {
     const wrapper = await mountEditor()
     expect(wrapper.findAll('[role="tab"]').map(tab => tab.text())).toEqual(
-      ['Base', 'Features', 'Storage', 'Network', 'Setup and test', 'Review'])
+      ['Base', 'Features', 'Storage', 'Network', 'Setup and test', 'Summary'])
     expect((wrapper.find('[data-testid="template-title"]').element as HTMLInputElement).value).toBe('Web server')
   })
 
@@ -244,5 +244,12 @@ describe('MachineTemplateEditor', () => {
     expect(wrapper.find('[data-testid="template-copy-and-edit"]').attributes('href')).toBe('/machine-templates/new?from=t1')
     expect(wrapper.find('[data-testid="template-save"]').exists()).toBe(false)
     expect(wrapper.find('fieldset.ocf-mt-fields').attributes('disabled')).toBeDefined()
+  })
+  it('sums a template up under the catalog\'s names', async () => {
+    const wrapper = await mountEditor({ ...template, instance_type: 's' })
+    await wrapper.find('#tab-review').trigger('click')
+    const summary = wrapper.get('[data-testid="template-summary"]').text()
+    expect(summary).toContain('Distribution: Debian Trixie')
+    expect(summary).toContain('Smallest size: S')
   })
 })
