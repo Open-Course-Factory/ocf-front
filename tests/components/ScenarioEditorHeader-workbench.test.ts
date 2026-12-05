@@ -65,4 +65,14 @@ describe('ScenarioEditorHeader — workbench row', () => {
     expect(mountHeader({ canPreview: false }).get('[data-testid="scenario-play-btn"]').attributes('disabled')).toBeDefined()
     expect(mountHeader().get('[data-testid="scenario-play-btn"]').attributes('disabled')).toBeUndefined()
   })
+  it('lists the problems behind the count, each with a way to fix it', async () => {
+    const finding = { code: 'no_steps', severity: 'blocking' }
+    const wrapper = mountHeader({ healthAvailable: true, blockingCount: 1, findings: [finding] })
+    await wrapper.get('[data-testid="scenario-status"]').trigger('click')
+
+    const problems = wrapper.get('[data-testid="scenario-problems"]')
+    expect(problems.text()).toContain('The lab has no steps')
+    await problems.get('[data-testid="scenario-problem-fix"]').trigger('click')
+    expect(wrapper.emitted('fix-finding')).toEqual([[finding]])
+  })
 })
