@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { login } from './helpers/auth';
 import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
-import { apiLogin, importScenario, deleteScenario, type ApiSession } from './helpers/scenarioApi';
+import { apiLogin, importScenario, deleteScenario, getTerminalSession, type ApiSession } from './helpers/scenarioApi';
 import { adminSession } from './helpers/freshUsers';
 
 /**
@@ -218,5 +218,32 @@ test.describe('Machine templates', () => {
     await expect.poll(async () =>
       (await (await teacher.api.get(`${API}/scenarios/${labId}`, { headers: as(teacher) })).json()).machine_template_id
     ).toBe(target);
+  });
+
+  test('a test boot opens a terminal of the template, and leaving the editor stops it', async ({ page }) => {
+    test.setTimeout(300_000);
+    const created = await teacher.api.post(`${API}/organizations/${orgId}/machine-templates`, {
+      headers: as(teacher),
+      data: {
+        name: `e2e-boot-${STAMP}`, title: `E2E boot ${STAMP}`, kind: 'server', instance_kind: 'container',
+        instance_type: 's', os_type: 'deb', compatible_instance_types: [{ instance_type: distribution, priority: 0 }]
+      }
+    });
+    await expectOk(created);
+    templateIds.push((await created.json()).id);
+
+    await openTemplatesPage(page);
+    await page.getByTestId(`template-card-e2e-boot-${STAMP}`).click();
+    const booted = page.waitForResponse(r => r.url().endsWith('/test-boot') && r.request().method() === 'POST', { timeout: 240_000 });
+    await page.getByTestId('template-test-boot').click();
+    const response = await booted;
+    expect(response.status(), await response.text()).toBe(201);
+    const sessionId = (await response.json()).terminal_session_id;
+    await expect(page.getByTestId('template-test-panel').locator('.xterm')).toBeVisible({ timeout: 120_000 });
+    expect((await getTerminalSession(teacher, sessionId))?.state).toBe('running');
+
+    await page.getByRole('link', { name: 'Tous les templates' }).click();
+    await expect.poll(async () => (await getTerminalSession(teacher, sessionId))?.state ?? 'gone', { timeout: 60_000 })
+      .not.toBe('running');
   });
 });
