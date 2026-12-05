@@ -1,0 +1,59 @@
+/**
+ * The canvas turns what the author does on the drawing into the lab's terms:
+ * a cable from a machine's port to a switch, a node dropped somewhere, a part
+ * clicked. Vue Flow itself is stubbed: its events are the input here.
+ */
+import { describe, it, expect } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { defineComponent, h } from 'vue'
+import { createTestI18n } from '../helpers/entityModalHelper'
+import LabNetworkCanvas from '../../src/components/LabNetwork/LabNetworkCanvas.vue'
+
+const VueFlowStub = defineComponent({
+  name: 'VueFlow',
+  props: ['nodes', 'edges', 'nodesDraggable', 'nodesConnectable'],
+  emits: ['connect', 'node-drag-stop', 'node-click', 'edge-click', 'pane-click'],
+  setup: (_, { slots }) => () => h('div', slots.default?.())
+})
+
+function mountCanvas(readonly = false) {
+  return mount(LabNetworkCanvas, {
+    props: { nodes: [{ id: 'machine:m0' }], edges: [], readonly },
+    global: { plugins: [createTestI18n()], stubs: { VueFlow: VueFlowStub, Background: true, Controls: true, MiniMap: true } }
+  })
+}
+
+describe('LabNetworkCanvas', () => {
+  it('cables a machine\'s port to a switch', async () => {
+    const wrapper = mountCanvas()
+    wrapper.findComponent(VueFlowStub).vm.$emit('connect', { source: 'machine:m0', sourceHandle: 'eth1', target: 'switch:s1', targetHandle: null })
+    expect(wrapper.emitted('cable')![0]).toEqual(['m0', 'eth1', 's1'])
+  })
+
+  it('ignores a connection that is not from a port to a switch', async () => {
+    const wrapper = mountCanvas()
+    wrapper.findComponent(VueFlowStub).vm.$emit('connect', { source: 'switch:s1', sourceHandle: null, target: 'machine:m0', targetHandle: null })
+    expect(wrapper.emitted('cable')).toBeUndefined()
+  })
+
+  it('reports where a node was dropped, rounded', async () => {
+    const wrapper = mountCanvas()
+    wrapper.findComponent(VueFlowStub).vm.$emit('node-drag-stop', { node: { id: 'switch:s1', position: { x: 10.4, y: 99.6 } } })
+    expect(wrapper.emitted('move')![0]).toEqual(['switch', 's1', { x: 10, y: 100 }])
+  })
+
+  it('selects a clicked machine or cable, and nothing on the empty canvas', async () => {
+    const wrapper = mountCanvas()
+    const flow = wrapper.findComponent(VueFlowStub)
+    flow.vm.$emit('node-click', { node: { id: 'machine:m0' } })
+    flow.vm.$emit('edge-click', { edge: { data: { id: 'c1' } } })
+    flow.vm.$emit('pane-click')
+    expect(wrapper.emitted('select')).toEqual([[{ type: 'machine', id: 'm0' }], [{ type: 'cable', id: 'c1' }], [null]])
+  })
+
+  it('locks dragging and cabling when read only', () => {
+    const flow = mountCanvas(true).findComponent(VueFlowStub)
+    expect(flow.props('nodesDraggable')).toBe(false)
+    expect(flow.props('nodesConnectable')).toBe(false)
+  })
+})

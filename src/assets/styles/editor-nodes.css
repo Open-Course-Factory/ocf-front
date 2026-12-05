@@ -159,6 +159,52 @@
 }
 
 /* ========================================
+   LAB NETWORK NODE VARIANTS (machines and switches of a lab's network)
+   ======================================== */
+
+.editor-node.node-machine {
+  min-width: 140px;
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+.editor-node.node-switch {
+  border-color: var(--color-info);
+  background: var(--color-info-bg);
+}
+
+.editor-node.node-switch.is-internet {
+  border-color: var(--color-success);
+  background: var(--color-success-bg);
+}
+
+.editor-node.node-switch .node-head {
+  margin-bottom: 0;
+}
+
+.editor-node .node-main-badge {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.editor-node .node-ports {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A port's handle sits on the node's right edge, level with its name. */
+.editor-node .node-port {
+  position: relative;
+  /* Reaches the node's border, through its padding, so the handle sits on it. */
+  margin-right: -0.75rem;
+  padding: 0.1rem 0.75rem 0.1rem 0;
+  font-family: var(--font-family-code);
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+}
+
+/* ========================================
    SCENARIO STEP TYPE ICONS
    The coloured square that marks a step's type wherever steps are listed
    (editor outline, type picker, step header). Size is the caller's.
