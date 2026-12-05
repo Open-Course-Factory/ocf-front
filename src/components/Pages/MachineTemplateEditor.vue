@@ -78,7 +78,15 @@
         :disabled="!!readonlyReason || loadFailed || saving || !draftIsComplete(draft, distributions)"
         :error="testError"
         @boot="testBoot"
-      />
+      >
+        <!-- The saved template's builds: an unsaved Prebuild switch has none yet. -->
+        <TemplateBuildsPanel
+          v-if="stored?.prebuild && templateId"
+          :key="savedCount"
+          :template-id="templateId"
+          :setup-script="stored.setup_script ?? ''"
+        />
+      </TemplateTestPanel>
     </div>
 
     <MachineTemplateInUseDialog v-if="inUse" :in-use="inUse" @choose="saveWithMode" @cancel="inUse = null; afterSave = null" />
@@ -96,6 +104,7 @@ import TemplateNetworkStep from '../MachineTemplates/TemplateNetworkStep.vue'
 import TemplateSetupStep from '../MachineTemplates/TemplateSetupStep.vue'
 import TemplateReviewStep from '../MachineTemplates/TemplateReviewStep.vue'
 import TemplateTestPanel from '../MachineTemplates/TemplateTestPanel.vue'
+import TemplateBuildsPanel from '../MachineTemplates/TemplateBuildsPanel.vue'
 import MachineTemplateInUseDialog from '../MachineTemplates/MachineTemplateInUseDialog.vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
@@ -284,9 +293,13 @@ function sameRecipe(payload: Partial<MachineTemplate>, template: MachineTemplate
   return JSON.stringify(payload) === JSON.stringify(templatePayload(draftFrom(template)))
 }
 
+// Each save starts new builds: the builds panel is mounted anew (its key).
+const savedCount = ref(0)
+
 // A create, or a copy save, answers with another template: the page follows it.
 function showSaved(template: MachineTemplate) {
   stored.value = template
+  savedCount.value++
   if (template.id && template.id !== templateId.value) {
     templateId.value = template.id
     router.replace(`/machine-templates/${template.id}`)

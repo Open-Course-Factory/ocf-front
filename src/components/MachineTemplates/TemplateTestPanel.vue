@@ -20,6 +20,8 @@
     </div>
 
     <p class="form-text" data-testid="template-test-note">{{ t('machineTemplates.testBootNoSetup') }}</p>
+    <!-- What the editor shows under the test terminal: the template's builds. -->
+    <slot />
   </section>
 </template>
 
