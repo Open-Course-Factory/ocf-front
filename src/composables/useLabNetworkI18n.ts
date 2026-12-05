@@ -8,6 +8,21 @@ import { useTranslations } from './useTranslations'
 export function useLabNetworkI18n() {
   return useTranslations({
     en: {
+      labRun: {
+        terminals: 'The lab\'s machines',
+        rewiringHint: 'Click a cable to cut it or plug it back in. A cut cable shows dashed: the state shown is since this page opened.',
+        readOnlyHint: 'Click a machine to open its terminal.',
+        cut: 'Cable {cable} cut.',
+        restored: 'Cable {cable} plugged back in.',
+        problem: {
+          invalid: 'This cable cannot be changed.',
+          forbidden: 'This lab does not let you change its cables.',
+          notFound: 'This cable or machine no longer exists in your run.',
+          conflict: 'Your run is not running: start it again, then change the cable.',
+          unavailable: 'The machines did not answer. Try again in a moment.',
+          failed: 'The cable could not be changed.'
+        }
+      },
       labNetwork: {
         tabSteps: 'Steps',
         tabNetwork: 'Network',
@@ -86,6 +101,21 @@ export function useLabNetworkI18n() {
       }
     },
     fr: {
+      labRun: {
+        terminals: 'Les machines du lab',
+        rewiringHint: 'Cliquez sur un câble pour le couper ou le rebrancher. Un câble coupé s\'affiche en pointillés : l\'état affiché vaut depuis l\'ouverture de cette page.',
+        readOnlyHint: 'Cliquez sur une machine pour ouvrir son terminal.',
+        cut: 'Câble {cable} coupé.',
+        restored: 'Câble {cable} rebranché.',
+        problem: {
+          invalid: 'Ce câble ne peut pas être modifié.',
+          forbidden: 'Ce lab ne vous permet pas de modifier ses câbles.',
+          notFound: 'Ce câble ou cette machine n\'existe plus dans votre session.',
+          conflict: 'Votre session n\'est pas en cours : relancez-la, puis modifiez le câble.',
+          unavailable: 'Les machines n\'ont pas répondu. Réessayez dans un instant.',
+          failed: 'Le câble n\'a pas pu être modifié.'
+        }
+      },
       labNetwork: {
         tabSteps: 'Étapes',
         tabNetwork: 'Réseau',

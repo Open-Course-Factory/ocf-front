@@ -182,6 +182,17 @@
   margin-bottom: 0;
 }
 
+/* The machine the learner's current step runs on, on a run's drawing. */
+.editor-node.node-machine.is-step-machine {
+  box-shadow: 0 0 0 3px var(--color-primary-shadow), var(--shadow-md);
+}
+
+/* A cable the learner cut. */
+.ocf-flow-theme .vue-flow__edge.is-cut .vue-flow__edge-path {
+  stroke-dasharray: 6 4;
+  opacity: 0.45;
+}
+
 .editor-node .node-main-badge {
   background: var(--color-primary);
   color: var(--color-white);

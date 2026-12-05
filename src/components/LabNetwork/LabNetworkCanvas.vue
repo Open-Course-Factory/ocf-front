@@ -4,7 +4,7 @@
   drawn, a node dropped, something clicked); the tab saves it.
 -->
 <template>
-  <div class="ocf-lab-canvas ocf-flow-theme" role="application" :aria-label="t('labNetwork.canvasLabel')">
+  <div class="ocf-lab-canvas ocf-flow-theme" role="application" :aria-label="t('labNetwork.canvasLabel')" :title="hint || undefined">
     <VueFlow
       :nodes="nodes"
       :edges="edges"
@@ -52,6 +52,8 @@ const props = defineProps<{
   nodes: any[]
   edges: any[]
   readonly: boolean
+  // A tooltip over the whole drawing, for what clicking it does.
+  hint?: string
 }>()
 const emit = defineEmits<{
   cable: [machineId: string, port: string, switchId: string]
