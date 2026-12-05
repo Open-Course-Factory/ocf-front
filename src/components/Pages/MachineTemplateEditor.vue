@@ -135,7 +135,8 @@ const activeStep = computed<string>({
 // template the author does not manage is theirs to use, not to change.
 const readonlyReason = computed(() => {
   if (!stored.value || canEditTemplate(stored.value)) return ''
-  return stored.value.frozen_at ? t('machineTemplates.frozenNotice') : t('machineTemplates.readOnlyNotice')
+  if (stored.value.frozen_at) return t('machineTemplates.frozenNotice')
+  return stored.value.is_public ? t('machineTemplates.publicNotice') : t('machineTemplates.readOnlyNotice')
 })
 
 const distributions = ref<Distribution[]>([])
