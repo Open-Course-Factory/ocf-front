@@ -49,6 +49,7 @@
               <i :class="KIND_ICONS[template.kind] || 'fas fa-server'" aria-hidden="true"></i>
               <strong>{{ template.title || template.name }}</strong>
               <span v-if="template.frozen_at" class="badge badge-secondary">{{ t('machineTemplates.frozen') }}</span>
+              <span v-if="template.builds?.some(b => b.status === 'ready')" class="badge badge-success" data-testid="template-prebuilt">{{ t('machineTemplates.prebuilt') }}</span>
             </div>
             <p v-if="template.description" class="ocf-mt-card-desc">{{ template.description }}</p>
             <div class="ocf-mt-card-runtimes">
