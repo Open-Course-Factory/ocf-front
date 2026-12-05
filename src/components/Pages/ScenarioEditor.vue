@@ -17,6 +17,7 @@
       :health-available="health.available.value"
       :blocking-count="health.blockingCount.value"
       :warning-count="health.warningCount.value"
+      :findings="health.findings.value"
       :save-state="saveState"
       @select="requestScenario"
       @create-new="handleCreateNew"
@@ -26,6 +27,7 @@
       @archive="showArchiveModal = true"
       @delete="showDeleteScenarioModal = true"
       @preview="play"
+      @fix-finding="fixFinding"
     >
       <template #import>
         <ScenarioImportMenu @imported="(scenario, source) => openImported(scenario, source === 'ai' ? 'scenarioEditor.aiCreateSuccess' : 'scenarioEditor.importSuccess')" />
@@ -285,12 +287,14 @@ import { useScenarioCreateScopes } from '../../composables/useScenarioCreateScop
 import { useNotification } from '../../composables/useNotification'
 import { useScenarioExport } from '../../composables/useScenarioExport'
 import { useScenarioHealth } from '../../composables/useScenarioHealth'
+import type { ScenarioHealthFinding } from '../../composables/useScenarioHealthSentence'
 import { useUnsavedChangesGuard } from '../../composables/useUnsavedChangesGuard'
 import { withoutUnseenScripts } from '../../utils/scenarioStepPayload'
 import { previewOptions, previewRefusalKey } from '../../utils/scenarioPreview'
 import { runPageRoute } from '../../utils/runPageRoute'
 import {
   draftStep,
+  findingFix,
   insertStep,
   moveStep,
   renumberSteps,
@@ -644,6 +648,13 @@ async function moveOutlineStep(from: number, to: number) {
     if (moved) editingStep.value.order = moved.order
   }
   health.refresh()
+}
+
+function fixFinding(finding: ScenarioHealthFinding) {
+  const fix = findingFix(finding, outline.value)
+  if (fix.action === 'add-step') return insertDraft(outline.value.length, 'terminal')
+  if (fix.action === 'open-step') return requestStep(fix.key)
+  return openScenarioSettings()
 }
 
 async function insertDraft(index: number, type: StepType) {

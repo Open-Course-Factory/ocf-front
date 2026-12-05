@@ -86,3 +86,20 @@ export async function renumberSteps(steps: OutlineStep[]): Promise<RenumberResul
   steps.forEach((step, i) => { step.order = items[i].order })
   return result
 }
+
+export type FindingFix = { action: 'add-step' } | { action: 'open-step', key: string } | { action: 'settings' }
+
+/**
+ * Where the author fixes a health finding (ocf-core CheckScenarioHealth): a
+ * lab with no step gets one, a step finding opens its first step (the detail
+ * lists their orders), and a language finding opens the lab's settings.
+ */
+export function findingFix(finding: { code: string, detail?: string }, outline: OutlineStep[]): FindingFix {
+  if (finding.code === 'no_steps') return { action: 'add-step' }
+  if (finding.code === 'step_without_verification') {
+    const firstOrder = Number(finding.detail?.split(',')[0])
+    const step = outline.find(s => s.order === firstOrder)
+    if (step) return { action: 'open-step', key: step.key }
+  }
+  return { action: 'settings' }
+}

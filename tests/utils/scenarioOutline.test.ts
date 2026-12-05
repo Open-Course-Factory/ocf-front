@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 const patchMock = vi.fn()
 vi.mock('axios', () => ({ default: { patch: (...args: any[]) => patchMock(...args) } }))
 
-import { draftStep, insertStep, moveStep, renumberSteps, resolveStepType, savedPosition, STEP_TYPES, toOutlineSteps, TYPE_ICONS } from '../../src/utils/scenarioOutline'
+import { draftStep, findingFix, insertStep, moveStep, renumberSteps, resolveStepType, savedPosition, STEP_TYPES, toOutlineSteps, TYPE_ICONS } from '../../src/utils/scenarioOutline'
 
 const steps = () => toOutlineSteps([
   { id: 'c', order: 2, title: 'Third', step_type: 'quiz' },
@@ -108,5 +108,15 @@ describe('survey step type', () => {
   it('is a known step type with the clipboard icon', () => {
     expect(STEP_TYPES).toContain('survey')
     expect((TYPE_ICONS as Record<string, string>).survey).toBe('fas fa-clipboard-list')
+  })
+})
+
+describe('findingFix', () => {
+  it('leads each health finding to where the author fixes it', () => {
+    const outline = steps()
+    expect(findingFix({ code: 'no_steps', severity: 'blocking' }, outline)).toEqual({ action: 'add-step' })
+    expect(findingFix({ code: 'step_without_verification', severity: 'blocking', detail: '1, 2' }, outline))
+      .toEqual({ action: 'open-step', key: outline.find(step => step.order === 1)!.key })
+    expect(findingFix({ code: 'lexicon_incomplete', severity: 'blocking', locale: 'fr' }, outline)).toEqual({ action: 'settings' })
   })
 })
