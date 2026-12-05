@@ -13,9 +13,17 @@
     :cancel-text="t('labNetwork.cancel')"
     :confirm-disabled="!names.length"
     @close="emit('cancel')"
-    @confirm="emit('add', templateId, names)"
+    @confirm="emit('add', templateId, names, replaceMain)"
   >
-    <p class="form-text" data-testid="add-machines-slots">{{ t('labNetwork.slots', { count: slots }, slots) }}</p>
+    <p class="form-text" data-testid="add-machines-slots">{{ t('labNetwork.slots', { count: slotsLeft }, slotsLeft) }}</p>
+
+    <div v-if="defaultMain" class="form-group">
+      <label class="checkbox-label">
+        <input v-model="replaceMain" type="checkbox" data-testid="add-machines-replace" />
+        {{ t('labNetwork.replaceDefault', { name: defaultMain }) }}
+      </label>
+      <span class="form-text">{{ t('labNetwork.replaceDefaultHint') }}</span>
+    </div>
 
     <div class="form-group">
       <label for="add-machines-template">{{ t('labNetwork.template') }}</label>
@@ -27,7 +35,7 @@
     <div class="form-row">
       <div class="form-group">
         <label for="add-machines-count">{{ t('labNetwork.howMany') }}</label>
-        <input id="add-machines-count" v-model.number="count" type="number" min="1" :max="slots" class="form-control" data-testid="add-machines-count" />
+        <input id="add-machines-count" v-model.number="count" type="number" min="1" :max="slotsLeft" class="form-control" data-testid="add-machines-count" />
       </div>
       <div class="form-group">
         <label for="add-machines-hostname">{{ t('labNetwork.hostname') }}</label>
@@ -58,8 +66,15 @@ const props = defineProps<{
   takenNames: string[]
   // Machines the author's plan still allows in this lab.
   slots: number
+  // The lab's untouched default machine, offered for replacement; '' for none.
+  defaultMain?: string
 }>()
-const emit = defineEmits<{ add: [templateId: string, names: string[]], cancel: [] }>()
+const emit = defineEmits<{ add: [templateId: string, names: string[], replaceMain: boolean], cancel: [] }>()
+
+// Replacing the default machine takes its place instead of a new slot.
+const replaceMain = ref(!!props.defaultMain)
+const slotsLeft = computed(() => props.slots + (replaceMain.value ? 1 : 0))
+const taken = computed(() => (replaceMain.value ? props.takenNames.filter(n => n !== props.defaultMain) : props.takenNames))
 
 const { t } = useLabNetworkI18n()
 
@@ -73,12 +88,12 @@ watch(templateId, id => {
   hostname.value = (template?.hostname || template?.name || '').toLowerCase()
 }, { immediate: true })
 
-const candidates = computed(() => numberedHostnames(hostname.value, Math.max(1, count.value || 1), props.takenNames))
+const candidates = computed(() => numberedHostnames(hostname.value, Math.max(1, count.value || 1), taken.value))
 const hostnameOk = computed(() => !!hostname.value && candidates.value.every(name => hostnameAllowed(name)))
 
 /** The machines to add, or none while the choice is not valid. */
 const names = computed(() => {
-  const valid = templateId.value && hostnameOk.value && Number.isInteger(count.value) && count.value >= 1 && count.value <= props.slots
+  const valid = templateId.value && hostnameOk.value && Number.isInteger(count.value) && count.value >= 1 && count.value <= slotsLeft.value
   return valid ? candidates.value : []
 })
 </script>

@@ -13,13 +13,14 @@ const switches = [{ id: 's1', scenario_id: 'lab-1', name: 'lan', kind: 'lab', x:
 const cables = [{ id: 'c1', scenario_id: 'lab-1', machine_id: 'm0', port: 'eth1', switch_id: 's1', vlan: 10, tagged_vlans: [] }]
 const templates = [{ id: 't-router', name: 'frr', title: 'Router', kind: 'router', organization_id: 'org-1', ports: [{ name: 'eth0' }, { name: 'eth1' }] }]
 
-const get = vi.fn((url: string) => {
+function network(url: string) {
   if (url.startsWith('/scenario-machines')) return Promise.resolve({ data: { data: machines } })
   if (url.startsWith('/scenario-switches')) return Promise.resolve({ data: { data: switches } })
   if (url.startsWith('/scenario-cables')) return Promise.resolve({ data: { data: cables } })
   if (url.startsWith('/machine-templates')) return Promise.resolve({ data: { data: templates, totalPages: 1 } })
   return Promise.resolve({ data: {} })
-})
+}
+const get = vi.fn(network)
 const post = vi.fn()
 vi.mock('axios', () => ({
   default: {
@@ -68,6 +69,7 @@ describe('LabNetworkTab', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
+    get.mockImplementation(network)
     maxMachines.value = 4
   })
 
@@ -138,5 +140,24 @@ describe('LabNetworkTab', () => {
     wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'switch', id: 's1' })
     await flushPromises()
     expect(wrapper.get('[data-testid="lab-part-cable"]').text()).toBe('router eth1 · VLAN 10')
+  })
+  it('offers to replace a new lab\'s untouched default machine when adding machines', async () => {
+    const fresh = { ...machines[0], name: 'main', machine_template_id: 't-own' }
+    const own = { id: 't-own', name: 'lab', title: 'Lab', kind: 'server', organization_id: 'org-1', lab_owned: true, setup_script: '', ports: [] }
+    get.mockImplementation((url: string) => {
+      if (url.startsWith('/scenario-machines')) return Promise.resolve({ data: { data: [fresh] } })
+      if (url.startsWith('/scenario-switches') || url.startsWith('/scenario-cables')) return Promise.resolve({ data: { data: [] } })
+      if (url.startsWith('/machine-templates')) return Promise.resolve({ data: { data: [...templates, own], totalPages: 1 } })
+      return Promise.resolve({ data: {} })
+    })
+    const wrapper = await mountTab()
+    await wrapper.get('[data-testid="lab-add-machines"]').trigger('click')
+    expect(wrapper.find('[data-testid="add-machines-replace"]').exists()).toBe(true)
+  })
+
+  it('keeps a configured main machine out of the replace offer', async () => {
+    const wrapper = await mountTab()
+    await wrapper.get('[data-testid="lab-add-machines"]').trigger('click')
+    expect(wrapper.find('[data-testid="add-machines-replace"]').exists()).toBe(false)
   })
 })
