@@ -101,13 +101,20 @@ export function usePlanFormatters() {
     if (plan.port_exposure_enabled === true) {
       bullets.push(label(bulletLabels.portExposure, plan.port_exposure_ttl_minutes || 60))
     }
+    bullets.push(...labBullets(plan))
+
+    return bullets
+  }
+
+  /** What a plan gives lab authors: templates, and machines per lab. Also on "My subscription". */
+  function labBullets(plan: PlanBulletFields): string[] {
+    const bullets: string[] = []
     if (plan.machine_templates_enabled === true) {
       bullets.push(label(bulletLabels.machineTemplates))
     }
     const machinesPerLab = plan.max_machines_per_lab ?? 0
     if (machinesPerLab === 1) bullets.push(label(bulletLabels.oneMachinePerLab))
     else if (machinesPerLab > 1) bullets.push(label(bulletLabels.machinesPerLab, machinesPerLab))
-
     return bullets
   }
 
@@ -118,5 +125,5 @@ export function usePlanFormatters() {
     return interval === 'year' ? 'year' : 'month'
   }
 
-  return { formatBillingInterval, derivePlanBullets }
+  return { formatBillingInterval, derivePlanBullets, labBullets }
 }

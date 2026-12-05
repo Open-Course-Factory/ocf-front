@@ -71,6 +71,10 @@
             <i class="fas fa-network-wired"></i>
             <span>{{ t('subscriptions.networkAccess') }}</span>
           </div>
+          <div v-for="bullet in planLabBullets" :key="bullet" class="feature-item">
+            <i class="fas fa-server"></i>
+            <span>{{ bullet }}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -164,6 +168,7 @@ import { useTranslations } from '../../../composables/useTranslations'
 import { formatBudgetAsSizes, CANONICAL_SIZE_CATALOG } from '../../../utils/quotaFormatters'
 import { formatMinutes } from '../../../utils/formatters'
 import { isAssignedSubscription } from '../../../utils/subscriptionHelpers'
+import { usePlanFormatters } from '../../../composables/usePlanFormatters'
 
 interface Props {
   primarySubscription: any | null
@@ -275,9 +280,13 @@ const budgetCapacityText = computed(() => {
   return t('pricingPlanCard.budgetCapacity', { summary })
 })
 
+const { labBullets } = usePlanFormatters()
+const planLabBullets = computed(() => labBullets(props.primarySubscription?.subscription_plan ?? {}))
+
 const hasFeatures = computed(() => {
   return !!(
     budgetCapacityText.value ||
+    planLabBullets.value.length ||
     props.primarySubscription?.subscription_plan?.max_session_duration_minutes ||
     props.primarySubscription?.subscription_plan?.data_persistence_gb ||
     props.primarySubscription?.subscription_plan?.network_access_enabled
