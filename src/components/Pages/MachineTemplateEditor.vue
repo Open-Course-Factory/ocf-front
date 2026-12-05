@@ -75,7 +75,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import TabStrip from '../Common/TabStrip.vue'
 import TemplateBaseStep from '../MachineTemplates/TemplateBaseStep.vue'
 import TemplateFeaturesStep from '../MachineTemplates/TemplateFeaturesStep.vue'
@@ -98,9 +98,11 @@ const route = useRoute()
 const router = useRouter()
 const store = useMachineTemplatesStore()
 
-// /machine-templates/new and /machine-templates/:id are one route, so the page
-// stays mounted, test session included, when a first save gives it its id.
-const templateId = ref<string>(route.params.id === 'new' ? '' : String(route.params.id))
+// /machine-templates/new and /machine-templates/:id are one route that keeps
+// this page mounted (meta.keepMounted), test session included, when a first
+// save gives it its id. Opening another template reloads it.
+const idOf = (param: unknown) => (param === 'new' ? '' : String(param))
+const templateId = ref<string>(idOf(route.params.id))
 const isNew = computed(() => !templateId.value)
 const draft = ref<MachineTemplate>(newTemplateDraft())
 const stored = ref<MachineTemplate | null>(null)
@@ -131,13 +133,13 @@ const chosenDistribution = computed(() =>
 // then replaces would lose what was typed.
 const loaded = ref(false)
 
-async function loadDraft(): Promise<void> {
+async function loadDraft(copyOf?: string): Promise<void> {
   try {
     if (templateId.value) {
       stored.value = await store.getTemplate(templateId.value)
       draft.value = draftFrom(stored.value)
-    } else if (route.query.from) {
-      const source = await store.getTemplate(String(route.query.from))
+    } else if (copyOf) {
+      const source = await store.getTemplate(copyOf)
       draft.value = copyDraft(source, t('machineTemplates.copyOf', { title: source.title }))
     }
   } catch {
@@ -151,11 +153,26 @@ onMounted(async () => {
     terminalService.getDistributions().catch(() => []),
     terminalService.getCatalogFeatures().catch(() => []),
     terminalService.getSizes().catch(() => []),
-    loadDraft()
+    loadDraft(route.query.from as string | undefined)
   ])
   distributions.value = d
   features.value = f
   sizes.value = s
+  loaded.value = true
+})
+
+// Another template, or a new one, opened while this page is mounted. A first
+// save's own replace already set templateId, and reloads nothing.
+onBeforeRouteUpdate(async to => {
+  const nextId = idOf(to.params.id)
+  if (nextId && nextId === templateId.value) return
+  templateId.value = nextId
+  stored.value = null
+  draft.value = newTemplateDraft()
+  saveError.value = ''
+  stepIndex.value = 0
+  loaded.value = false
+  await loadDraft(to.query.from as string | undefined)
   loaded.value = true
 })
 
