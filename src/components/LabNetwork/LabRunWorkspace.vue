@@ -15,6 +15,22 @@
         :hint="lab.allow_rewiring ? t('labRun.rewiringHint') : t('labRun.readOnlyHint')"
         @select="onSelect"
       />
+      <!-- Every cable as a button too: none needs pointing at on the drawing,
+           where a node may cover it, and the keyboard reaches them all. -->
+      <ul v-if="lab.allow_rewiring" class="ocf-lab-panel-cables ocf-lab-run-cables">
+        <li v-for="c in lab.cables" :key="cableKey(c.machine, c.port)">
+          <button
+            type="button"
+            class="btn btn-sm btn-link"
+            :aria-pressed="cut.has(cableKey(c.machine, c.port))"
+            data-testid="lab-run-cable"
+            @click="toggleCable(cableKey(c.machine, c.port))"
+          >
+            <i :class="cut.has(cableKey(c.machine, c.port)) ? 'fas fa-unlink' : 'fas fa-link'" aria-hidden="true"></i>
+            {{ c.machine }} {{ c.port }} → {{ c.switch }}
+          </button>
+        </li>
+      </ul>
       <!-- Reserved: what the last cable click did, or why it did not. -->
       <p class="ocf-lab-run-status" :class="status.tone" role="status" data-testid="lab-run-status">{{ status.text }}</p>
     </aside>
@@ -47,7 +63,7 @@ import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
 import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { scenarioSessionService } from '../../services/domain/scenario/scenarioSessionService'
-import { orderedMachines, runLabFlow } from '../../utils/labRun'
+import { cableKey, orderedMachines, runLabFlow } from '../../utils/labRun'
 import type { RunLab } from '../../types/labRun'
 
 const props = defineProps<{
@@ -136,6 +152,10 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
 .ocf-lab-run-map > :first-child {
   flex: 1;
   min-height: 240px;
+}
+
+.ocf-lab-run-cables {
+  padding: 0 var(--spacing-sm);
 }
 
 .ocf-lab-run-status {

@@ -109,4 +109,22 @@ describe('LabRunWorkspace', () => {
     await flushPromises()
     expect(setLabPort).not.toHaveBeenCalled()
   })
+  it('lists the cables as buttons too, so none needs pointing at on the drawing', async () => {
+    setLabPort.mockResolvedValue(undefined)
+    const wrapper = mountWorkspace()
+    const button = wrapper.get('[data-testid="lab-run-cable"]')
+    expect(button.text()).toContain('web eth0 → lan')
+    expect(button.attributes('aria-pressed')).toBe('false')
+
+    await button.trigger('click')
+    await flushPromises()
+
+    expect(setLabPort).toHaveBeenCalledWith('run-1', 'web', 'eth0', false)
+    expect(wrapper.get('[data-testid="lab-run-cable"]').attributes('aria-pressed')).toBe('true')
+  })
+
+  it('lists no cable buttons when the lab does not allow rewiring', () => {
+    const wrapper = mountWorkspace({ lab: { ...lab, allow_rewiring: false } })
+    expect(wrapper.find('[data-testid="lab-run-cable"]').exists()).toBe(false)
+  })
 })
