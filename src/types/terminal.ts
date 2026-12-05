@@ -72,6 +72,9 @@ export interface Distribution {
   min_size_key?: string
   default_size_key?: string
   supported_features?: string[]
+  // Which runs the distribution supports, for the machine template builder.
+  // Absent from a catalog that does not say yet: offered for both.
+  instance_kinds?: ('container' | 'vm')[]
 }
 
 /**
