@@ -8,7 +8,9 @@ describe('labLaunchRefusalKey', () => {
     expect(labLaunchRefusalKey(refusal(403, { reason: 'multi_machine_labs_off' }))).toBe('runRecovery.multiMachineLabsOff')
     expect(labLaunchRefusalKey(refusal(403, { reason: 'too_many_machines' }))).toBe('runRecovery.tooManyMachines')
     expect(labLaunchRefusalKey(refusal(429))).toBe('runRecovery.labStarting')
-    expect(labLaunchRefusalKey(refusal(422, { error_message: 'needs containers' }))).toBe('runRecovery.cannotRunInBrowser')
+    // ocf-core names the problem itself (tt-backend's validation, a machine
+    // the browser cannot run): the message carries it as {why}.
+    expect(labLaunchRefusalKey(refusal(422, { error_message: 'needs containers' }))).toBe('runRecovery.cannotStart')
   })
 
   it('leaves every other refusal to the existing messages', () => {
