@@ -6,6 +6,7 @@
  */
 import type { ConsolePty } from './localConsoleSocket'
 import type { LocalMachineOptions, Machine, MachineRun } from './localMachine'
+import type { MachineBoot } from '../scenario/scenarioSessionService'
 
 /** The desktop's iframe of terminal's run, once it boots one. */
 export const desktopFrames = new Map<string, HTMLIFrameElement>()
@@ -52,6 +53,14 @@ export function desktopShell(terminals: Pick<DesktopTerminals, 'send'>, n: numbe
 // No guest GL or Vulkan: our build of the page has neither renderer.
 // Always Debian on the overlay root: an empty root= overrides a Safe mode
 // (root=initramfs) this browser once saved, which boots the plain image.
+// The host devices and outside services the platform opens to desktops
+// (ocf-core's LocalMachineBoot), by the page's parameter for each: the page
+// turns one on only when its parameter is 1, never from saved settings.
+const DESKTOP_ACCESS_PARAMS = {
+  tailscale: 'tailscale', serial: 'serial', bluetooth: 'bluetooth', usb: 'usb',
+  camera: 'cam', microphone: 'mic', data_disk: 'data'
+} as const satisfies Partial<Record<keyof MachineBoot, string>>
+
 export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: Omit<MachineRun, 'apps'> = {}): string {
   const { memoryMiB, cpus = 1, boot } = run
   const backend = opts.net?.backend as { servers?: string, routes?: Record<string, string> } | undefined
@@ -73,6 +82,9 @@ export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: O
     query.set('autohide', flag(boot.console_hidden))
     // Empty: the kernel's own command line, over any the page saved.
     query.set('append', boot.append)
+    for (const [key, param] of Object.entries(DESKTOP_ACCESS_PARAMS)) {
+      query.set(param, flag(boot[key as keyof typeof DESKTOP_ACCESS_PARAMS]))
+    }
   }
   if (memoryMiB) query.set('mem', String(memoryMiB))
   const mirror = backend?.routes?.['deb.debian.org']

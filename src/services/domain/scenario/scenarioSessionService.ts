@@ -191,6 +191,15 @@ export interface MachineBoot {
   append: string
   /** A desktop's console minimizes itself once the machine has booted. */
   console_hidden: boolean
+  /** What a desktop may reach beyond the lab's machine; only the platform turns these on. */
+  tailscale: boolean
+  serial: boolean
+  bluetooth: boolean
+  usb: boolean
+  camera: boolean
+  microphone: boolean
+  /** A data disk kept in the learner's browser. */
+  data_disk: boolean
 }
 
 export interface ScenarioSessionInfo {

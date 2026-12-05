@@ -42,6 +42,14 @@ describe('the desktop page URL', () => {
     expect(q.get('append')).toBe('console=hvc0 quiet')
   })
 
+  it('opens to the page only the host devices and outside services the platform turned on', () => {
+    const boot = { jit: true, verbose: false, display: true, sound: true, append: '', console_hidden: false,
+      tailscale: true, serial: false, bluetooth: true, usb: false, camera: true, microphone: false, data_disk: true }
+    const q = query(desktopPageUrl([], { distroUrl: '/d.erofs', worker: true }, { boot }))
+    expect(['tailscale', 'serial', 'bluetooth', 'usb', 'cam', 'mic', 'data'].map(k => q.get(k)))
+      .toEqual(['1', '0', '1', '0', '1', '0', '1'])
+  })
+
   it('gives an empty command line, so the page keeps the kernel\'s own over any it saved', () => {
     const boot = { jit: true, verbose: false, display: true, sound: true, append: '', console_hidden: false }
     const q = query(desktopPageUrl([], { distroUrl: '/d.erofs', worker: true }, { boot }))

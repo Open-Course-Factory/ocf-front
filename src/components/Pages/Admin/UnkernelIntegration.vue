@@ -5,7 +5,7 @@ import { useToast } from '../../../composables/useToast'
 import { extractErrorMessage } from '../../../utils/formatters'
 import { localMachineBootService } from '../../../services/domain/admin/localMachineBootService'
 import type { MachineBoot } from '../../../services/domain/scenario/scenarioSessionService'
-import { MACHINE_BOOT_FLAGS, useMachineBootFlagLabel, type MachineBootFlag } from '../../../composables/useMachineBootFlags'
+import { DESKTOP_ACCESS_FLAGS, MACHINE_BOOT_FLAGS, useMachineBootFlagLabel, type MachineBootFlag } from '../../../composables/useMachineBootFlags'
 import SettingsCard from '../../UI/SettingsCard.vue'
 import Button from '../../UI/Button.vue'
 import ErrorAlert from '../../UI/ErrorAlert.vue'
@@ -19,6 +19,10 @@ const { t } = useTranslations({
     verboseHint: 'Every kernel message is shown in the console.',
     displayHint: 'A screen for graphical programs.',
     consoleHiddenHint: 'On a desktop only. Learners get the desktop only when the local_machine_desktop feature flag is on.',
+    access: 'What a desktop can reach',
+    accessHint: 'Off, a desktop reaches nothing but its lab\'s machine. On, every desktop gets it, in every lab. Tailscale needs an account on a tailnet, and the devices ask the learner\'s permission in the browser.',
+    tailscaleHint: 'The machine joins a private network through Tailscale\'s servers, outside the platform.',
+    dataDiskHint: 'The learner\'s files stay in their browser from one run to the next.',
     append: 'Kernel command line',
     appendHint: 'Empty: the kernel\'s own command line.',
     appendWarning: 'A wrong command line can stop every machine from booting. Change it only if you know what each option does.',
@@ -34,6 +38,10 @@ const { t } = useTranslations({
     verboseHint: 'La console affiche chaque message du noyau.',
     displayHint: 'Un écran pour les programmes graphiques.',
     consoleHiddenHint: 'Sur un bureau seulement. Les apprenants n\'ont le bureau que si le feature flag local_machine_desktop est activé.',
+    access: 'Ce qu\'un bureau peut atteindre',
+    accessHint: 'Désactivé, un bureau n\'atteint que la machine de son lab. Activé, chaque bureau y a accès, dans tous les labs. Tailscale demande un compte sur un tailnet, et le navigateur demande l\'autorisation de l\'apprenant pour chaque appareil.',
+    tailscaleHint: 'La machine rejoint un réseau privé par les serveurs de Tailscale, en dehors de la plateforme.',
+    dataDiskHint: 'Les fichiers de l\'apprenant restent dans son navigateur d\'une session à l\'autre.',
     append: 'Ligne de commande du noyau',
     appendHint: 'Vide : la ligne de commande propre au noyau.',
     appendWarning: 'Une ligne de commande erronée peut empêcher toutes les machines de démarrer. Ne la modifiez que si vous savez ce que fait chaque option.',
@@ -50,7 +58,9 @@ const FLAG_HINTS: Partial<Record<MachineBootFlag, string>> = {
   jit: 'unkernel.jitHint',
   verbose: 'unkernel.verboseHint',
   display: 'unkernel.displayHint',
-  console_hidden: 'unkernel.consoleHiddenHint'
+  console_hidden: 'unkernel.consoleHiddenHint',
+  tailscale: 'unkernel.tailscaleHint',
+  data_disk: 'unkernel.dataDiskHint'
 }
 
 const draft = ref<MachineBoot | null>(null)
@@ -95,6 +105,17 @@ async function save() {
             </label>
             <small v-if="FLAG_HINTS[flag]" class="form-text">{{ t(FLAG_HINTS[flag]!) }}</small>
           </div>
+          <fieldset class="ocf-unkernel-fieldset form-group">
+            <legend class="ocf-unkernel-legend">{{ t('unkernel.access') }}</legend>
+            <small class="form-text">{{ t('unkernel.accessHint') }} {{ t('unkernel.consoleHiddenHint') }}</small>
+            <div v-for="flag in DESKTOP_ACCESS_FLAGS" :key="flag" class="form-group">
+              <label class="checkbox-label">
+                <input v-model="draft[flag]" type="checkbox" :data-testid="`unkernel-${flag}`" />
+                <span>{{ flagLabel(flag) }}</span>
+              </label>
+              <small v-if="FLAG_HINTS[flag]" class="form-text">{{ t(FLAG_HINTS[flag]!) }}</small>
+            </div>
+          </fieldset>
           <div class="form-group">
             <label for="unkernel-append">{{ t('unkernel.append') }}</label>
             <input id="unkernel-append" v-model.trim="draft.append" class="form-control" maxlength="512" data-testid="unkernel-append" aria-describedby="unkernel-append-warning" />
@@ -114,4 +135,5 @@ async function save() {
 <style scoped>
 .ocf-unkernel-settings { max-width: 48rem; padding: var(--spacing-lg); }
 .ocf-unkernel-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.ocf-unkernel-legend { font-size: 1rem; font-weight: 600; margin-bottom: var(--spacing-xs); }
 </style>

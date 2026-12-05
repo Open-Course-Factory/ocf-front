@@ -149,6 +149,13 @@ describe('ScenarioEditModal — how the desktop\'s machine boots', () => {
     expect(mountModal({ machine: 'incus', machine_display: 'desktop' }).wrapper.find('[data-testid="scenario-machine-boot"]').exists()).toBe(false)
   })
 
+  it('leaves host devices and outside services to the platform', () => {
+    const { wrapper } = mountModal({ machine: 'local', machine_display: 'desktop' })
+    for (const key of ['tailscale', 'serial', 'bluetooth', 'usb', 'camera', 'microphone', 'data_disk']) {
+      expect(wrapper.find(`[data-testid="scenario-machine-boot-${key}"]`).exists()).toBe(false)
+    }
+  })
+
   it('shows the scenario\'s overrides, and the platform\'s default elsewhere', () => {
     const { wrapper } = mountModal({ machine: 'local', machine_display: 'desktop', machine_boot: '{"jit":false,"sound":true}' })
     expect((choice(wrapper, 'jit').element as HTMLSelectElement).value).toBe('off')
