@@ -7,10 +7,11 @@
 import { ref } from 'vue'
 import type { TestBootSession } from '../stores/machineTemplates'
 
-/** What the last test boot's setup script did; null until an ocf-core that runs it answers. */
+/** What the last test boot's setup script did; null until a boot answers. */
 export interface SetupResult {
   output: string
   exitCode: number | null
+  fromBuild: boolean
 }
 
 export function useTemplateTestSession(
@@ -41,8 +42,10 @@ export function useTemplateTestSession(
         return
       }
       sessionId.value = answer.terminal_session_id
-      if (answer.setup_output !== undefined) {
-        setup.value = { output: answer.setup_output, exitCode: answer.setup_exit_code ?? null }
+      setup.value = {
+        output: answer.setup_output ?? '',
+        exitCode: answer.setup_exit_code ?? null,
+        fromBuild: answer.setup_from_build === true
       }
     } finally {
       if (mine === generation) booting.value = false

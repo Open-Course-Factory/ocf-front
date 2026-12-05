@@ -146,7 +146,7 @@ describe('MachineTemplateEditor', () => {
     expect(wrapper.get('[data-testid="template-save-error"]').text()).not.toContain('Machine template is frozen')
   })
 
-  it('saves, then opens a test session of the template, and says the setup script did not run', async () => {
+  it('saves, then opens a test session of the template', async () => {
     patch.mockResolvedValueOnce({ status: 204, data: '' })
     post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-1', expires_at: '2026-12-05T12:00:00Z' } })
     const wrapper = await mountEditor()
@@ -156,7 +156,7 @@ describe('MachineTemplateEditor', () => {
 
     expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
     expect(wrapper.findComponent({ name: 'TerminalViewer' }).props('sessionId')).toBe('sess-1')
-    expect(wrapper.get('[data-testid="template-test-note"]').text()).toContain('does not run the setup script')
+    expect(wrapper.find('[data-testid="template-test-note"]').exists()).toBe(false)
   })
 
   it('offers a teacher the session features, read from the session options', async () => {
@@ -334,5 +334,24 @@ describe('MachineTemplateEditor', () => {
 
     expect(del).toHaveBeenCalledWith('/machine-templates/t1')
     expect(currentRouter.currentRoute.value.path).toBe('/machine-templates')
+  })
+  it('says a test machine was copied from the prepared version, with what its build printed', async () => {
+    post.mockResolvedValueOnce({ status: 201, data: {
+      terminal_session_id: 'sess-7', expires_at: '2026-12-05T12:00:00Z', setup_output: 'frr installed', setup_exit_code: null, setup_from_build: true
+    } })
+    const wrapper = await mountEditor({ ...template, instance_type: 'M' })
+    await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="template-setup-status"]').text()).toBe('Copied from the prepared version.')
+    expect(wrapper.get('[data-testid="template-setup-output"]').text()).toBe('frr installed')
+  })
+
+  it('says the machine is being prepared while the setup script runs', async () => {
+    post.mockReturnValueOnce(new Promise(() => {}))
+    const wrapper = await mountEditor({ ...template, instance_type: 'M' })
+    await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="template-test-preparing"]').text()).toBe('Preparing the machine…')
   })
 })
