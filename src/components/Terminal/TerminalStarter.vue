@@ -98,30 +98,10 @@
       </div>
     </SettingsCard>
 
-    <!-- Recording Acknowledgement Modal -->
-    <BaseModal
+    <RecordingAcknowledgementModal
       :visible="showRecordingAcknowledgement"
-      :title="t('terminalStarter.recordingAcknowledgementTitle')"
-      title-icon="fas fa-circle-dot"
-      size="medium"
-      :show-close="true"
-      @close="handleRecordingAcknowledgement()"
-    >
-      <p class="recording-consent-message">
-        {{ t('terminalStarter.recordingAcknowledgementMessage') }}
-      </p>
-      <p class="recording-privacy-link">
-        <router-link to="/privacy" target="_blank">
-          <i class="fas fa-shield-alt"></i> {{ t('terminalStarter.privacyPolicyLink') }}
-        </router-link>
-      </p>
-      <template #footer>
-        <button class="btn btn-primary" @click="handleRecordingAcknowledgement()">
-          <i class="fas fa-check"></i>
-          {{ t('terminalStarter.recordingUnderstood') }}
-        </button>
-      </template>
-    </BaseModal>
+      @acknowledged="handleRecordingAcknowledgement()"
+    />
   </div>
 </template>
 
@@ -145,7 +125,7 @@ import Button from '../UI/Button.vue'
 import SessionComposer from './SessionComposer.vue'
 import TerminalAdvancedOptions from './TerminalAdvancedOptions.vue'
 import TerminalUsagePanel from './TerminalUsagePanel.vue'
-import BaseModal from '../Modals/BaseModal.vue'
+import RecordingAcknowledgementModal from './RecordingAcknowledgementModal.vue'
 import type { StartComposedSessionData } from '../../types/terminal'
 import { isAssignedSubscription } from '../../utils/subscriptionHelpers'
 
@@ -196,11 +176,7 @@ const { t } = useTranslations({
       errorServerCapacityMessage: 'The server does not have enough resources to create a new terminal session. Please try again in a few minutes or stop an existing terminal.',
       loadingInstanceTypes: 'Loading machine types...',
       noInstanceTypesForBackend: 'No machine types available for this server.',
-      recordingAcknowledgementTitle: 'Command Recording',
-      recordingAcknowledgementMessage: 'Your terminal commands are recorded for security and learning purposes. Administrators and instructors can view your command history. You can export or delete your history at any time.\n\nAvoid typing passwords or tokens directly in the terminal — they may be captured in your command history.',
-      recordingUnderstood: 'I understand',
       commandHistory: 'Command History',
-      privacyPolicyLink: 'Learn more about how your data is handled',
       termsAcceptance: "J'accepte les conditions d'utilisation du service terminal.",
     }
   },
@@ -230,11 +206,7 @@ const { t } = useTranslations({
       errorServerCapacityMessage: 'Le serveur n\'a pas suffisamment de ressources pour créer une nouvelle session terminal. Veuillez réessayer dans quelques minutes ou arrêter un terminal existant.',
       loadingInstanceTypes: 'Chargement des types de machines...',
       noInstanceTypesForBackend: 'Aucun type de machine disponible sur ce serveur.',
-      recordingAcknowledgementTitle: 'Enregistrement des commandes',
-      recordingAcknowledgementMessage: 'Vos commandes terminal sont enregistrées à des fins de sécurité et d\'apprentissage. Les administrateurs et encadrants peuvent consulter votre historique de commandes. Vous pouvez exporter ou supprimer votre historique à tout moment.\n\nÉvitez de saisir des mots de passe ou des jetons directement dans le terminal — ils pourraient être capturés dans votre historique de commandes.',
-      recordingUnderstood: 'J\'ai compris',
       commandHistory: 'Historique des commandes',
-      privacyPolicyLink: 'En savoir plus sur le traitement de vos données',
       termsAcceptance: "J'accepte les conditions d'utilisation du service terminal.",
     }
   }
@@ -532,15 +504,7 @@ function handleHostnameUpdate(value: string) {
   }
 }
 
-async function handleRecordingAcknowledgement() {
-  const now = new Date().toISOString()
-  try {
-    await userSettingsStore.updateSettings({ recording_acknowledged_at: now })
-  } catch (err) {
-    // Non-fatal: user can still proceed, but we log the failure. The ack dialog
-    // will reappear on next launch until the backend record succeeds.
-    console.warn('Failed to persist recording acknowledgement:', err)
-  }
+function handleRecordingAcknowledgement() {
   showRecordingAcknowledgement.value = false
   startNewSession()
 }
@@ -880,33 +844,6 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 400px;
   font-size: var(--font-size-lg);
-}
-
-.recording-consent-message {
-  color: var(--color-text-primary);
-  line-height: 1.6;
-  margin: 0;
-  white-space: pre-line;
-}
-
-.recording-privacy-link {
-  margin-top: var(--spacing-sm);
-  margin-bottom: 0;
-}
-
-.recording-privacy-link a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  color: var(--color-primary);
-  text-decoration: none;
-  font-size: var(--font-size-sm);
-  transition: opacity 0.3s ease;
-}
-
-.recording-privacy-link a:hover {
-  opacity: 0.8;
-  text-decoration: underline;
 }
 
 .command-history-panel {
