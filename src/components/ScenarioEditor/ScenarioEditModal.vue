@@ -491,11 +491,12 @@
         <label for="scenario-machine">{{ t('scenarioEditor.machine') }}</label>
         <select id="scenario-machine" v-model="model.machine" class="form-control">
           <option value="incus">{{ t('scenarioEditor.machineIncus') }}</option>
-          <option v-if="localMachinesEnabled || model.machine === 'local'" value="local" :disabled="!localMachinesEnabled || templateBlocksBrowser">{{ t('scenarioEditor.machineLocal') }}</option>
-          <option v-if="localMachinesEnabled || model.machine === 'by_account'" value="by_account" :disabled="!localMachinesEnabled || templateBlocksBrowser">{{ t('scenarioEditor.machineByAccount') }}</option>
+          <option v-if="localMachinesEnabled || model.machine === 'local'" value="local" :disabled="!localMachinesEnabled || templateBlocksBrowser || severalMachines">{{ t('scenarioEditor.machineLocal') }}</option>
+          <option v-if="localMachinesEnabled || model.machine === 'by_account'" value="by_account" :disabled="!localMachinesEnabled || templateBlocksBrowser || severalMachines">{{ t('scenarioEditor.machineByAccount') }}</option>
         </select>
         <span class="form-hint">{{ t('scenarioEditor.machineHint') }}</span>
         <span v-if="templateBlocksBrowser" class="form-hint" data-testid="scenario-machine-template-not-browser">{{ tTemplates('machineTemplates.pickerNotBrowserReady') }}</span>
+        <span v-if="severalMachines" class="form-hint" data-testid="scenario-machine-several">{{ t('scenarioEditor.machineSeveral') }}</span>
         <span v-if="!localMachinesEnabled" class="form-hint" data-testid="scenario-machine-off">{{ t('scenarioEditor.machineOff') }}</span>
       </div>
 
@@ -596,6 +597,8 @@ interface Props {
   readonly?: boolean
   /** The lab's machine is a machine template, picked rather than edited here. */
   machineTemplates?: boolean
+  /** The lab has several machines: ocf-core runs none of them in a browser. */
+  severalMachines?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -609,7 +612,8 @@ const props = withDefaults(defineProps<Props>(), {
   localeLabel: '',
   defaultLocaleLabel: '',
   readonly: false,
-  machineTemplates: false
+  machineTemplates: false,
+  severalMachines: false
 })
 
 const emit = defineEmits<{

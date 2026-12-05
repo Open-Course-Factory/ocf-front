@@ -177,6 +177,7 @@
       :aria-label="t('scenarioEditor.tabsLabel')"
       :readonly="!editingScenario?.isNew && !canEditScenario"
       :machine-templates="machineTemplatesStore.canAuthorTemplates"
+      :several-machines="labMachines.length > 1"
       :locale="editingLocale"
       :default-locale="scenarioDefaultLocale"
       :translation="editingScenarioTranslation"
@@ -909,6 +910,8 @@ async function openScenarioSettings() {
   }
   modalError.value = ''
   showScenarioEditModal.value = true
+  // The Network tab may have added machines since: where the lab runs depends on it.
+  refreshLabMachines()
 }
 
 const closeScenarioEditModal = () => {
