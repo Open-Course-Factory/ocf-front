@@ -204,6 +204,42 @@
   color: var(--color-text-secondary);
 }
 
+/* The side panel of a machine, switch or cable picked on a lab's network. */
+.ocf-lab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border-left: 1px solid var(--color-border-light);
+  background: var(--color-surface);
+}
+
+.ocf-lab-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  color: var(--color-text-primary);
+}
+
+.ocf-lab-panel-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.ocf-lab-panel-modes {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* Reserved: a problem appears without moving the buttons below. */
+.ocf-lab-panel-slot {
+  display: block;
+  min-height: 1.5em;
+}
+
 /* ========================================
    SCENARIO STEP TYPE ICONS
    The coloured square that marks a step's type wherever steps are listed
