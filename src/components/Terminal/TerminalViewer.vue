@@ -158,7 +158,7 @@
 
     <template #footer>
       <p v-if="sessionInfo && showSessionLine" class="ocf-terminal-statusline">
-        {{ t('terminal.status') }}&nbsp;: {{ sessionInfo.state }} |
+        {{ t('terminal.status') }}&nbsp;: {{ stateLabel(sessionInfo.state) }} |
         <span v-if="isConnected" class="ocf-terminal-statusline--on">{{ t('terminal.websocketConnected') }}</span>
         <span v-else class="ocf-terminal-statusline--off">{{ t('terminal.websocketDisconnected') }}</span>
       </p>
@@ -434,6 +434,7 @@ const { t } = useTranslations({
       starting: 'Starting…',
       connecting: 'Connecting...',
       status: 'Status',
+      state: { running: 'Running', starting: 'Starting', stopped: 'Stopped', deleted: 'Deleted' },
       websocketConnected: 'Connected',
       websocketDisconnected: 'Disconnected',
       initializingTerminal: 'Initializing terminal...',
@@ -474,6 +475,7 @@ const { t } = useTranslations({
       starting: 'Démarrage…',
       connecting: 'Connexion...',
       status: 'Statut',
+      state: { running: 'En cours', starting: 'Démarrage', stopped: 'Arrêté', deleted: 'Supprimé' },
       websocketConnected: 'Connecté',
       websocketDisconnected: 'Déconnecté',
       initializingTerminal: 'Initialisation du terminal...',
@@ -779,6 +781,12 @@ function fitTerminal() {
     // delivers the callback our own fit just generated.
     requestAnimationFrame(() => { isFitting = false })
   }
+}
+
+// The terminal's state in words; a state this list does not know shows as sent.
+const KNOWN_STATES = ['running', 'starting', 'stopped', 'deleted']
+function stateLabel(state?: string): string {
+  return state && KNOWN_STATES.includes(state) ? t(`terminal.state.${state}`) : state ?? ''
 }
 
 const BASE_FONT_SIZE = 14

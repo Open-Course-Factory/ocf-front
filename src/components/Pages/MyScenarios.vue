@@ -242,6 +242,7 @@ const { t, locale } = useTranslations({
       active: 'Active',
       completed: 'Completed',
       abandoned: 'Abandoned',
+      provisioning: 'Being prepared',
       loadError: 'Failed to load lab sessions.'
     }
   },
@@ -271,6 +272,7 @@ const { t, locale } = useTranslations({
       active: 'Actifs',
       completed: 'Terminés',
       abandoned: 'Abandonnés',
+      provisioning: 'En préparation',
       loadError: 'Impossible de charger les sessions de labs.'
     }
   }
@@ -322,6 +324,7 @@ function statusLabel(status: string): string {
     case 'active': return t('myScenarios.active')
     case 'completed': return t('myScenarios.completed')
     case 'abandoned': return t('myScenarios.abandoned')
+    case 'provisioning': return t('myScenarios.provisioning')
     default: return status
   }
 }
