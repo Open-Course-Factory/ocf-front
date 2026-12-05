@@ -23,7 +23,7 @@
     <div class="form-group">
       <label for="template-smallest-size">{{ t('machineTemplates.smallestSize') }}</label>
       <input id="template-smallest-size" :value="sizeKey.toUpperCase()" class="form-control" readonly data-testid="template-smallest-size" />
-      <span class="form-hint">{{ t('machineTemplates.smallestSizeHint') }}</span>
+      <span class="form-text">{{ t('machineTemplates.smallestSizeHint') }}</span>
     </div>
   </div>
 </template>

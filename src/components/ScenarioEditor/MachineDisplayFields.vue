@@ -156,4 +156,17 @@ function setMachineBootChoice(key: MachineBootFlag, choice: BootChoice) {
   flex-direction: column;
   gap: 1rem;
 }
+
+/* The lab modal's hint, which the template builder shows the same. */
+.form-hint {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.ocf-machine-boot > summary {
+  cursor: pointer;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
 </style>

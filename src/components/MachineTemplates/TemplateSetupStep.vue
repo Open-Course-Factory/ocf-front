@@ -12,7 +12,7 @@
       <div class="form-group">
         <label for="template-shell-prompt">{{ t('machineTemplates.shellPrompt') }}</label>
         <input id="template-shell-prompt" v-model="draft.shell_prompt" type="text" class="form-control" />
-        <span class="form-hint">{{ t('machineTemplates.shellPromptHint') }}</span>
+        <span class="form-text">{{ t('machineTemplates.shellPromptHint') }}</span>
       </div>
     </div>
 
@@ -26,7 +26,7 @@
         spellcheck="false"
         data-testid="template-setup-script"
       ></textarea>
-      <span class="form-hint">{{ t('machineTemplates.setupScriptHint') }}</span>
+      <span class="form-text">{{ t('machineTemplates.setupScriptHint') }}</span>
     </div>
   </div>
 </template>

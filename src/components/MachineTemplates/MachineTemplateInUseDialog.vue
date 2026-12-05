@@ -28,7 +28,7 @@
         <input v-model="mode" type="radio" name="template-in-use-mode" :value="choice" :data-testid="`template-in-use-${choice}`" />
         <span>
           <strong>{{ t(`templateInUse.${choice}`) }}</strong>
-          <span class="form-hint">{{ t(`templateInUse.${choice}Hint`) }}</span>
+          <span class="form-text">{{ t(`templateInUse.${choice}Hint`) }}</span>
         </span>
       </label>
     </fieldset>

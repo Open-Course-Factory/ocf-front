@@ -14,7 +14,7 @@
         data-testid="template-instance-kind"
         @update:model-value="draft.instance_kind = $event as InstanceKind"
       />
-      <span class="form-hint">{{ t('machineTemplates.instanceKindHint') }}</span>
+      <span class="form-text">{{ t('machineTemplates.instanceKindHint') }}</span>
     </div>
 
     <div class="form-group">
@@ -26,7 +26,7 @@
         </option>
         <option v-for="d in offered" :key="d.name" :value="d.name">{{ d.description || d.name }}</option>
       </select>
-      <span v-if="!offered.length" class="form-hint">{{ t('machineTemplates.distributionNone') }}</span>
+      <span v-if="!offered.length" class="form-text">{{ t('machineTemplates.distributionNone') }}</span>
     </div>
 
     <div class="form-row">
@@ -39,7 +39,7 @@
       <div class="form-group">
         <label for="template-name">{{ t('machineTemplates.name') }}</label>
         <input id="template-name" v-model="draft.name" type="text" class="form-control" data-testid="template-name" />
-        <span class="form-hint">{{ t('machineTemplates.nameHint') }}</span>
+        <span class="form-text">{{ t('machineTemplates.nameHint') }}</span>
       </div>
     </div>
 

@@ -10,7 +10,7 @@
         <i :class="booting ? 'fas fa-spinner ocf-spin' : 'fas fa-play'" aria-hidden="true"></i>
         {{ booting ? t('machineTemplates.testBooting') : t('machineTemplates.testBoot') }}
       </button>
-      <span class="form-hint">{{ t('machineTemplates.testBootHint') }}</span>
+      <span class="form-text">{{ t('machineTemplates.testBootHint') }}</span>
     </div>
     <p v-if="error" class="text-danger" role="alert">{{ error }}</p>
 
@@ -18,7 +18,7 @@
       <TerminalViewer v-if="sessionId" :key="sessionId" :session-id="sessionId" :show-footer="false" />
     </div>
 
-    <p class="form-hint" data-testid="template-test-note">{{ t('machineTemplates.testBootNoSetup') }}</p>
+    <p class="form-text" data-testid="template-test-note">{{ t('machineTemplates.testBootNoSetup') }}</p>
   </section>
 </template>
 

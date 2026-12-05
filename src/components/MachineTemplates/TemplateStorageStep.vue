@@ -4,7 +4,7 @@
 -->
 <template>
   <div>
-    <p class="form-hint">{{ t('machineTemplates.disksHint', { max: MAX_DISKS, maxGb: MAX_DISK_GB }) }}</p>
+    <p class="form-text">{{ t('machineTemplates.disksHint', { max: MAX_DISKS, maxGb: MAX_DISK_GB }) }}</p>
     <p v-if="!draft.disks.length" class="ocf-languages-hint">{{ t('machineTemplates.disksNone') }}</p>
 
     <div v-for="(disk, index) in draft.disks" :key="index" class="list-item-card" :data-testid="`template-disk-${index}`">
