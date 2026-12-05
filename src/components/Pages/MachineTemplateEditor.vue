@@ -38,7 +38,7 @@
           </button>
         </div>
         <fieldset v-else class="ocf-mt-fields" :disabled="!!readonlyReason" :id="`panel-${activeStep}`" role="tabpanel">
-          <TemplateBaseStep v-if="activeStep === 'base'" :draft="draft" :distributions="distributions" />
+          <TemplateBaseStep v-if="activeStep === 'base'" :draft="draft" :distributions="distributions" :catalog-failed="distributionsFailed" />
           <TemplateFeaturesStep v-else-if="activeStep === 'features'" :draft="draft" :features="features" :sizes="sizes" :distribution="chosenDistribution" />
           <TemplateStorageStep v-else-if="activeStep === 'storage'" :draft="draft" />
           <TemplateNetworkStep v-else-if="activeStep === 'network'" :draft="draft" />
@@ -139,6 +139,7 @@ const readonlyReason = computed(() => {
 })
 
 const distributions = ref<Distribution[]>([])
+const distributionsFailed = ref(false)
 const features = ref<TemplateFeature[]>([])
 const sizes = ref<Size[]>([])
 const chosenDistribution = computed(() =>
@@ -173,7 +174,10 @@ async function reload(copyOf?: string): Promise<void> {
 onMounted(async () => {
   // Best effort: without a catalog the lists are empty and ocf-core still validates the save.
   const [d, s] = await Promise.all([
-    terminalService.getDistributions().catch(() => []),
+    terminalService.getDistributions().catch(() => {
+      distributionsFailed.value = true
+      return []
+    }),
     terminalService.getSizes().catch(() => []),
     loadDraft(route.query.from as string | undefined)
   ])

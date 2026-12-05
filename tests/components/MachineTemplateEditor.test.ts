@@ -217,6 +217,14 @@ describe('MachineTemplateEditor', () => {
     expect(wrapper.get('[data-testid="template-status"]').text()).toContain('name')
   })
 
+  it('tells a distribution catalog that failed to load from one with nothing to offer', async () => {
+    get.mockImplementation((url: string) => (url === '/terminals/distributions'
+      ? Promise.reject({ response: { status: 500 } })
+      : catalog(url, template)))
+    const wrapper = await mountEditor(undefined, { keepCatalog: true })
+    expect(wrapper.find('[data-testid="template-distribution-error"]').exists()).toBe(true)
+  })
+
   it('opens another template while it stays mounted', async () => {
     const wrapper = await mountEditor()
     await currentRouter.push('/machine-templates/t2')

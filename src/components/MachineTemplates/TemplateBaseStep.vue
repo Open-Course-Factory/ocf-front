@@ -26,7 +26,8 @@
         </option>
         <option v-for="d in offered" :key="d.name" :value="d.name">{{ d.description || d.name }}</option>
       </select>
-      <span v-if="!offered.length" class="form-text">{{ t('machineTemplates.distributionNone') }}</span>
+      <span v-if="catalogFailed" class="form-text text-danger" data-testid="template-distribution-error">{{ t('machineTemplates.distributionCatalogError') }}</span>
+      <span v-else-if="!offered.length" class="form-text">{{ t('machineTemplates.distributionNone') }}</span>
     </div>
 
     <div class="form-row">
@@ -63,7 +64,8 @@ import { distributionsForKind } from '../../utils/machineTemplateRules'
 import { TEMPLATE_KINDS, type InstanceKind, type MachineTemplate } from '../../types/machineTemplate'
 import type { Distribution } from '../../types/terminal'
 
-const props = defineProps<{ draft: MachineTemplate, distributions: Distribution[] }>()
+// catalogFailed: the list could not be read, which is not the same as empty.
+const props = defineProps<{ draft: MachineTemplate, distributions: Distribution[], catalogFailed?: boolean }>()
 const { t } = useMachineTemplateI18n()
 const draft = computed(() => props.draft)
 
