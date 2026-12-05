@@ -28,7 +28,8 @@
         </ol>
         <TabStrip v-else v-model="activeStep" :tabs="steps" :aria-label="t('machineTemplates.editTitle')" />
 
-        <fieldset class="ocf-mt-fields" :disabled="!!readonlyReason" :id="`panel-${activeStep}`" role="tabpanel">
+        <div v-if="!loaded" class="loading" data-testid="template-loading"><i class="fas fa-spinner ocf-spin" aria-hidden="true"></i></div>
+        <fieldset v-else class="ocf-mt-fields" :disabled="!!readonlyReason" :id="`panel-${activeStep}`" role="tabpanel">
           <TemplateBaseStep v-if="activeStep === 'base'" :draft="draft" :distributions="distributions" />
           <TemplateFeaturesStep v-else-if="activeStep === 'features'" :draft="draft" :features="features" :sizes="sizes" :distribution="chosenDistribution" />
           <TemplateStorageStep v-else-if="activeStep === 'storage'" :draft="draft" />
@@ -127,16 +128,11 @@ const sizes = ref<Size[]>([])
 const chosenDistribution = computed(() =>
   distributions.value.find(d => d.name === draft.value.compatible_instance_types?.[0]?.instance_type))
 
-onMounted(async () => {
-  // Best effort: without a catalog the lists are empty and ocf-core still validates the save.
-  const [d, f, s] = await Promise.all([
-    terminalService.getDistributions().catch(() => []),
-    terminalService.getCatalogFeatures().catch(() => []),
-    terminalService.getSizes().catch(() => [])
-  ])
-  distributions.value = d
-  features.value = f
-  sizes.value = s
+// The fields appear once the template is there: typing into a draft the load
+// then replaces would lose what was typed.
+const loaded = ref(false)
+
+async function loadDraft(): Promise<void> {
   try {
     if (templateId.value) {
       stored.value = await store.getTemplate(templateId.value)
@@ -148,6 +144,20 @@ onMounted(async () => {
   } catch {
     saveError.value = t('machineTemplates.loadError')
   }
+}
+
+onMounted(async () => {
+  // Best effort: without a catalog the lists are empty and ocf-core still validates the save.
+  const [d, f, s] = await Promise.all([
+    terminalService.getDistributions().catch(() => []),
+    terminalService.getCatalogFeatures().catch(() => []),
+    terminalService.getSizes().catch(() => []),
+    loadDraft()
+  ])
+  distributions.value = d
+  features.value = f
+  sizes.value = s
+  loaded.value = true
 })
 
 // ---- Save ----
