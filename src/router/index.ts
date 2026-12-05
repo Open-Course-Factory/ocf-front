@@ -696,7 +696,11 @@ router.beforeEach(async (to, from) => {
       useUserMembershipsStore().ensureLoaded(),
       usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null)
     ]);
-    if (!useMachineTemplatesStore().canAuthorTemplates) {
+    const templates = useMachineTemplatesStore();
+    if (!templates.canAuthorTemplates) {
+      // The query alone is shown nowhere: say why, as the greyed menu entry does.
+      const { useToast } = await import('../composables/useToast');
+      useToast().show(templates.authoringDeniedReason, 'info', 8000);
       return { name: 'TerminalSessions', query: { error: 'insufficient_permissions' } };
     }
   }
