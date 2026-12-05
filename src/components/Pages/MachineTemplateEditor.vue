@@ -29,6 +29,14 @@
         <TabStrip v-else v-model="activeStep" :tabs="steps" :aria-label="t('machineTemplates.editTitle')" />
 
         <div v-if="!loaded" class="loading" data-testid="template-loading"><i class="fas fa-spinner ocf-spin" aria-hidden="true"></i></div>
+        <!-- A template that did not load gets no form: a save would write its
+             blank fields over the real one. -->
+        <div v-else-if="loadFailed" class="alert alert-danger ocf-mt-readonly" role="alert" data-testid="template-load-error">
+          <span>{{ t('machineTemplates.templateLoadError') }}</span>
+          <button type="button" class="btn btn-sm btn-outline-primary" data-testid="template-load-retry" @click="reload(route.query.from as string | undefined)">
+            {{ t('machineTemplates.retry') }}
+          </button>
+        </div>
         <fieldset v-else class="ocf-mt-fields" :disabled="!!readonlyReason" :id="`panel-${activeStep}`" role="tabpanel">
           <TemplateBaseStep v-if="activeStep === 'base'" :draft="draft" :distributions="distributions" />
           <TemplateFeaturesStep v-else-if="activeStep === 'features'" :draft="draft" :features="features" :sizes="sizes" :distribution="chosenDistribution" />
@@ -48,7 +56,7 @@
             {{ t('machineTemplates.next') }}
           </button>
           <button
-            v-if="!readonlyReason && (!isNew || stepIndex === steps.length - 1)"
+            v-if="!readonlyReason && !loadFailed && (!isNew || stepIndex === steps.length - 1)"
             type="button"
             class="btn btn-primary"
             :disabled="saving || !draftIsComplete(draft)"
@@ -63,7 +71,7 @@
       <TemplateTestPanel
         :session-id="testSessionId"
         :booting="booting"
-        :disabled="!!readonlyReason || saving || !draftIsComplete(draft)"
+        :disabled="!!readonlyReason || loadFailed || saving || !draftIsComplete(draft)"
         :error="testError"
         @boot="testBoot"
       />
@@ -135,8 +143,10 @@ const chosenDistribution = computed(() =>
 // The fields appear once the template is there: typing into a draft the load
 // then replaces would lose what was typed.
 const loaded = ref(false)
+const loadFailed = ref(false)
 
 async function loadDraft(copyOf?: string): Promise<void> {
+  loadFailed.value = false
   try {
     if (templateId.value) {
       stored.value = await store.getTemplate(templateId.value)
@@ -146,8 +156,14 @@ async function loadDraft(copyOf?: string): Promise<void> {
       draft.value = copyDraft(source, t('machineTemplates.copyOf', { title: source.title }))
     }
   } catch {
-    saveError.value = t('machineTemplates.loadError')
+    loadFailed.value = true
   }
+}
+
+async function reload(copyOf?: string): Promise<void> {
+  loaded.value = false
+  await loadDraft(copyOf)
+  loaded.value = true
 }
 
 onMounted(async () => {
@@ -173,9 +189,7 @@ onBeforeRouteUpdate(async to => {
   draft.value = newTemplateDraft()
   saveError.value = ''
   stepIndex.value = 0
-  loaded.value = false
-  await loadDraft(to.query.from as string | undefined)
-  loaded.value = true
+  await reload(to.query.from as string | undefined)
 })
 
 // ---- Save ----
