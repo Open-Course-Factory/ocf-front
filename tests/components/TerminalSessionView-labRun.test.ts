@@ -10,7 +10,7 @@ import axios from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent, h, ref } from 'vue'
 
-const run = vi.hoisted(() => ({ lab: undefined as any }))
+const run = vi.hoisted(() => ({ lab: undefined as any, status: 'active', preview: false }))
 
 vi.mock('axios', () => ({
   default: {
@@ -30,14 +30,15 @@ vi.mock('vue-router', () => ({
 }))
 vi.mock('../../src/services/domain/scenario', () => ({
   scenarioSessionService: {
-    getSessionByTerminal: vi.fn(async () => ({ id: 'run-1', status: 'active', terminal_session_id: 'term-router', machine_display: 'terminal', lab: run.lab })),
-    abandonSession: vi.fn().mockResolvedValue(undefined)
+    getSessionByTerminal: vi.fn(async () => ({ id: 'run-1', status: run.status, is_preview: run.preview, terminal_session_id: 'term-router', machine_display: 'terminal', lab: run.lab })),
+    abandonSession: (...a: unknown[]) => abandonSession(...a)
   }
 }))
 vi.mock('../../src/stores/currentUser', () => ({
   useCurrentUserStore: () => ({ userId: 'u-test', userName: 'test', userDisplayName: 'Test', userRoles: ['Member'], secretToken: 'tok' })
 }))
 
+const abandonSession = vi.fn()
 import TerminalSessionView from '../../src/components/Pages/TerminalSessionView.vue'
 
 const quizStep = ref(false)
@@ -61,6 +62,7 @@ const WorkspaceStub = defineComponent({
 })
 const ConsoleStub = defineComponent({
   name: 'TerminalSessionPanel',
+  props: ['title', 'showStopButton', 'showDestroyButton'],
   setup: (_, { expose }) => {
     expose({ pasteText: (text: string) => pastes.page.push(text) })
     return () => h('div', { 'data-testid': 'page-console' })
@@ -86,7 +88,7 @@ function mountView() {
       stubs: {
         Teleport: true, TerminalSessionPanel: ConsoleStub,
         ScenarioPanel: PanelStub, LabRunWorkspace: WorkspaceStub,
-        BaseModal: { props: ['visible', 'title'], template: '<div v-if="visible" data-testid="modal">{{ title }} <slot /></div>' }, AccountMenu: true, CommandHistory: true,
+        BaseModal: { props: ['visible', 'title', 'errorMessage'], template: '<div v-if="visible" data-testid="modal">{{ title }} {{ errorMessage }} <slot /><slot name="footer" /></div>' }, AccountMenu: true, CommandHistory: true,
         'router-link': { template: '<a><slot /></a>' }
       }
     }
@@ -97,7 +99,11 @@ describe('TerminalSessionView — a lab run of several machines', () => {
   beforeEach(() => {
     localStorage.clear()
     run.lab = undefined
+    run.status = 'active'
+    run.preview = false
     quizStep.value = false
+    abandonSession.mockReset().mockResolvedValue(undefined)
+    vi.mocked(axios.delete).mockClear()
   })
 
   it('stays the page it always was without a lab block', async () => {
@@ -133,7 +139,7 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     wrapper.getComponent({ name: 'TerminalSessionPanel' }).vm.$emit('stop')
     await flushPromises()
     expect(vi.mocked(axios.post).mock.calls.some(([url]) => String(url).endsWith('/stop'))).toBe(false)
-    expect(wrapper.get('[data-testid="modal"]').text()).toContain('every machine of the lab')
+    expect(wrapper.get('[data-testid="modal"]').text()).toContain('The 2 machines of the lab (router, web)')
   })
   it('pastes a clicked command into the machine tab the learner has open, else into its own console', async () => {
     run.lab = lab
@@ -165,5 +171,43 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     await flushPromises()
     expect(wrapper.getComponent(PanelStub).props('quizTarget')).toBe('#ocf-quiz-main')
     expect(wrapper.find('.quiz-wide').exists()).toBe(true)
+  })
+  it('stops the whole lab from the run\'s header, naming its machines, never one machine', async () => {
+    run.lab = lab
+    const wrapper = mountView()
+    await flushPromises()
+    const pageConsole = wrapper.getComponent(ConsoleStub)
+    expect(pageConsole.props('showStopButton')).toBe(false)
+    expect(pageConsole.props('showDestroyButton')).toBe(false)
+
+    const stop = wrapper.get('[data-testid="lab-stop-btn"]')
+    expect(stop.text()).toBe('Stop the lab (2 machines)')
+    await stop.trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="modal"]').text()).toContain('The 2 machines of the lab (router, web)')
+  })
+
+  it('names the console after its machine, not after the lab', async () => {
+    run.lab = lab
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.getComponent(ConsoleStub).props('title')).toBe('router')
+  })
+
+  it('stops a finished lab by deleting its machines, and says so when that fails', async () => {
+    run.lab = lab
+    run.preview = true
+    run.status = 'completed'
+    vi.mocked(axios.delete).mockRejectedValueOnce({ response: { status: 502, data: { error_message: 'tt-backend did not answer' } } })
+    const wrapper = mountView()
+    await flushPromises()
+    await wrapper.get('[data-testid="lab-stop-btn"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="confirm-delete-cta"]').trigger('click')
+    await flushPromises()
+
+    expect(abandonSession).not.toHaveBeenCalled()
+    expect(vi.mocked(axios.delete).mock.calls.some(([url]) => String(url).includes('term-router'))).toBe(true)
+    expect(wrapper.get('[data-testid="modal"]').text()).toContain('tt-backend did not answer')
   })
 })

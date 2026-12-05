@@ -98,6 +98,16 @@
             <BookOpen :size="16" aria-hidden="true" />
             {{ t('sessionView.scenarioBriefing') }}
           </button>
+          <!-- A lab run of several machines stops as one: stopping any machine deletes them all. -->
+          <button
+            v-if="runLab && isSessionActive"
+            class="nav-abandon-btn"
+            data-testid="lab-stop-btn"
+            :disabled="isScenarioProvisioning"
+            @click="askDelete(true)"
+          >
+            {{ t('sessionView.stopLab', { n: labMachineNames.length }) }}
+          </button>
           <button
             v-if="scenarioPanelRef?.canAbandon"
             class="nav-abandon-btn"
@@ -200,7 +210,7 @@
             <TerminalSessionPanel
               ref="scenarioTerminalRef"
               :session-info="sessionInfo"
-              :title="scenarioBriefing?.title"
+              :title="runLab ? labMachineNames[0] : scenarioBriefing?.title"
               :is-active="isSessionActive"
               :is-recording="isRecording"
               :end-reason="terminalEndReason"
@@ -211,11 +221,11 @@
               :show-exposed-ports="machine !== 'local' && (scenarioBriefing?.port_exposure_allowed ?? false)"
               :machine="machine"
               :desktop="desktopRun"
-              :show-stop-button="true"
+              :show-stop-button="!runLab"
               :is-stopping="isStopping"
               :can-stop="!isScenarioProvisioning"
               :hold-console="isScenarioProvisioning"
-              :show-destroy-button="isPersistent"
+              :show-destroy-button="isPersistent && !runLab"
               :is-destroying="isDeleting"
               @stop="stopSession"
               @destroy="askDelete"
@@ -360,8 +370,9 @@
     <!-- Trash confirmation modal -->
     <BaseModal
       :visible="showDeleteConfirm"
-      :title="t(confirmingStop ? 'sessionView.stopConfirmTitle' : 'sessionView.deleteConfirmTitle')"
+      :title="t(confirmingStop ? (runLab ? 'sessionView.stopLabTitle' : 'sessionView.stopConfirmTitle') : 'sessionView.deleteConfirmTitle')"
       :title-icon="confirmingStop ? 'fas fa-stop' : 'fas fa-trash'"
+      :error-message="deleteError"
       size="small"
       @close="cancelDelete"
     >
@@ -413,6 +424,7 @@ import { pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, start
 import { useCurrentUserStore } from '../../stores/currentUser'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
 import LabRunWorkspace from '../LabNetwork/LabRunWorkspace.vue'
+import { orderedMachines } from '../../utils/labRun'
 import type { RunLab } from '../../types/labRun'
 import CommandHistory from '../Terminal/CommandHistory.vue'
 import SupervisionViewer from '../Terminal/SupervisionViewer.vue'
@@ -506,8 +518,10 @@ const { t, locale } = useTranslations({
       stopConfirmTitle: 'Stop this session?',
       stopConfirmBodyRebuild: 'Your environment will be deleted. Your progress is kept, but files you created are not: when you resume, your environment will be rebuilt at this step.',
       stopConfirmBodyEnds: 'Stopping ends this run. It cannot be resumed.',
-      stopConfirmBodyLab: 'Stopping deletes every machine of the lab, and the changes you made on them are lost. When you resume, the lab is rebuilt from the start.',
-      deleteConfirmBodyLab: 'Deleting removes every machine of the lab, and the changes you made on them are lost. When you resume, the lab is rebuilt from the start.',
+      stopLab: 'Stop the lab ({n} machines)',
+      stopLabTitle: 'Stop the lab?',
+      stopLabBodyRebuild: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. When you resume, the lab is rebuilt from the start.',
+      stopLabBodyEnds: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. This run ends: it cannot be resumed.',
       stopConfirmCta: 'Stop',
       deleteConfirmCta: 'Delete',
       cancelCta: 'Cancel'
@@ -570,8 +584,10 @@ const { t, locale } = useTranslations({
       stopConfirmTitle: 'Arrêter cette session ?',
       stopConfirmBodyRebuild: 'Votre environnement sera supprimé. Votre progression est conservée, pas les fichiers que vous avez créés : quand vous reprendrez, votre environnement sera reconstruit à cette étape.',
       stopConfirmBodyEnds: 'L\'arrêt met fin à cette session. Elle ne pourra pas être reprise.',
-      stopConfirmBodyLab: 'L\'arrêt supprime toutes les machines du lab, et les modifications que vous y avez faites sont perdues. Quand vous reprendrez, le lab sera reconstruit depuis le début.',
-      deleteConfirmBodyLab: 'La suppression retire toutes les machines du lab, et les modifications que vous y avez faites sont perdues. Quand vous reprendrez, le lab sera reconstruit depuis le début.',
+      stopLab: 'Arrêter le lab ({n} machines)',
+      stopLabTitle: 'Arrêter le lab ?',
+      stopLabBodyRebuild: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Quand vous reprendrez, le lab sera reconstruit depuis le début.',
+      stopLabBodyEnds: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Cette session prend fin : elle ne pourra pas être reprise.',
       stopConfirmCta: 'Arrêter',
       deleteConfirmCta: 'Supprimer',
       cancelCta: 'Annuler'
@@ -681,6 +697,8 @@ const scenarioBriefing = ref<ScenarioInfo | null>(null)
 // A lab run of several machines (the session info's lab block), and the
 // machine its current step runs on: the workspace opens that terminal.
 const runLab = ref<RunLab | null>(null)
+// A lab run's machines by name, the main one first.
+const labMachineNames = computed(() => (runLab.value ? orderedMachines(runLab.value).map(m => m.name) : []))
 const stepMachine = ref('')
 // Renders its slot alone: a run without a lab keeps the page's DOM as it was.
 const PassThrough = (_: unknown, { slots }: { slots: Slots }) => slots.default?.()
@@ -966,6 +984,7 @@ async function stopSession() {
 // Resume + delete (shown in the "stopped" end-state UI)
 const isResuming = ref(false)
 const showDeleteConfirm = ref(false)
+const deleteError = ref('')
 const isDeleting = ref(false)
 
 async function resumeSession() {
@@ -998,8 +1017,9 @@ async function resumeSession() {
 // What deleting does to the run: none linked, rebuilt on resume, or ended.
 const deleteConfirmBody = computed(() => {
   if (!scenarioSessionId.value) return t('sessionView.deleteConfirmBody')
-  if (runLab.value && !runEndsHere.value) {
-    return t(confirmingStop.value ? 'sessionView.stopConfirmBodyLab' : 'sessionView.deleteConfirmBodyLab')
+  if (runLab.value) {
+    const machines = { n: labMachineNames.value.length, names: labMachineNames.value.join(', ') }
+    return t(runEndsHere.value ? 'sessionView.stopLabBodyEnds' : 'sessionView.stopLabBodyRebuild', machines)
   }
   if (confirmingStop.value) {
     return t(runEndsHere.value ? 'sessionView.stopConfirmBodyEnds' : 'sessionView.stopConfirmBodyRebuild')
@@ -1009,6 +1029,7 @@ const deleteConfirmBody = computed(() => {
 
 function askDelete(stop = false) {
   confirmingStop.value = stop
+  deleteError.value = ''
   showDeleteConfirm.value = true
 }
 
@@ -1021,8 +1042,9 @@ async function deleteSession() {
   if (!sessionInfo.value || isDeleting.value) return
   isDeleting.value = true
   try {
-    // The abandon endpoint deletes the run's terminal itself.
-    if (confirmingStop.value && runEndsHere.value) {
+    // The abandon endpoint deletes the run's terminal itself. A finished run
+    // cannot be abandoned: stopping it deletes its machines.
+    if (confirmingStop.value && runEndsHere.value && scenarioSessionStatus.value !== 'completed') {
       await scenarioSessionService.abandonSession(scenarioSessionId.value!)
     } else {
       await terminalService.deleteSession(sessionInfo.value.session_id)
@@ -1039,9 +1061,8 @@ async function deleteSession() {
     stopExpirationTimer()
   } catch (err: any) {
     console.error('Error deleting session:', err)
-    showErrorNotification(
-      err.response?.data?.error_message || err.message || t(confirmingStop.value ? 'sessionView.stopError' : 'sessionView.deleteFailed')
-    )
+    // Said in the dialog, which stays open over the page.
+    deleteError.value = err.response?.data?.error_message || err.message || t(confirmingStop.value ? 'sessionView.stopError' : 'sessionView.deleteFailed')
   } finally {
     isDeleting.value = false
   }
