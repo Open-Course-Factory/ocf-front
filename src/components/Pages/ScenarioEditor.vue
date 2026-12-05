@@ -296,6 +296,7 @@ import ScenarioRail from '../ScenarioEditor/ScenarioRail.vue'
 import ScenarioStepEditor from '../ScenarioEditor/ScenarioStepEditor.vue'
 import ScenarioEditModal from '../ScenarioEditor/ScenarioEditModal.vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
+import { scenarioSaveErrorKey } from '../../utils/scenarioSaveError'
 import ScenarioEditorHeader from '../ScenarioEditor/ScenarioEditorHeader.vue'
 import ScenarioImportButton from '../ScenarioEditor/ScenarioImportButton.vue'
 import ScenarioAiButtons from '../ScenarioEditor/ScenarioAiButtons.vue'
@@ -980,7 +981,9 @@ const handleSaveScenario = async () => {
       health.refresh()
     }
   } catch (err: any) {
-    modalError.value = err.response?.data?.error_message ||
+    const knownKey = scenarioSaveErrorKey(err)
+    modalError.value = (knownKey && t(knownKey)) ||
+                       err.response?.data?.error_message ||
                        err.response?.data?.message ||
                        err.message ||
                        t('scenarioEditor.saveError')
