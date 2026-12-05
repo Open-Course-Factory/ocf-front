@@ -43,6 +43,8 @@ export interface MachineTemplate {
   ports: TemplatePort[]
   disks: TemplateDisk[]
   frozen_at?: string | null
+  /** A lab's own implicit template, made for that lab alone. */
+  lab_owned?: boolean
   /** ocf-core's verdict on whether the caller may edit it. */
   can_manage?: boolean
   // Moved from the lab, same names as on Scenario.
