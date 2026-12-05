@@ -12,6 +12,12 @@ export const EDITABLE_TEMPLATE_FIELDS = [
   'required_features', 'setup_script', 'machine_display', 'machine_apps', 'machine_boot'
 ] as const
 
+// The lab fields a machine template took over, as the lab settings modal names
+// them: ocf-core's models.MachineTemplateColumns, minus those the modal never edits.
+export const LAB_MACHINE_FIELDS: readonly string[] = [
+  'setup_script', 'instance_type', 'hostname', 'os_type', 'machine_display', 'machine_apps', 'machine_boot'
+]
+
 export function newTemplateDraft(): MachineTemplate {
   return {
     name: '',
