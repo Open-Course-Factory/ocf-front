@@ -1,0 +1,72 @@
+/**
+ * The supervision wall groups each learner's terminals: one tile per learner,
+ * named after them, holding their terminals. A lab run's machines are one
+ * entry named after the lab, switched by tabs, so the teacher knows which
+ * machine belongs to which lab.
+ */
+
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { createI18n } from 'vue-i18n'
+
+const getGroupLiveSessions = vi.fn()
+
+vi.mock('../../src/services/domain/terminal/supervisionService', () => ({
+  supervisionService: {
+    getGroupLiveSessions: (...args: unknown[]) => getGroupLiveSessions(...args)
+  },
+  buildSuperviseWsUrl: () => 'ws://test/supervise'
+}))
+
+vi.mock('../../src/services/domain/scenario', () => ({
+  teacherService: { getGroupLiveProgress: vi.fn().mockResolvedValue([]) }
+}))
+
+import GroupLiveSessionsTab from '../../src/components/Groups/GroupLiveSessionsTab.vue'
+
+const SupervisionViewerStub = {
+  name: 'SupervisionViewer',
+  props: ['sessionId', 'learnerName', 'compact'],
+  emits: ['expand', 'activity'],
+  template: '<div class="viewer-stub" :data-session-id="sessionId" @click="$emit(\'expand\')">{{ learnerName }}</div>'
+}
+
+function mountWall() {
+  return mount(GroupLiveSessionsTab, {
+    props: { groupId: 'grp-1', canSupervise: true },
+    attachTo: document.body,
+    global: {
+      plugins: [createI18n({
+        legacy: false, locale: 'en', fallbackLocale: 'en',
+        messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false
+      })],
+      stubs: { SupervisionViewer: SupervisionViewerStub }
+    }
+  })
+}
+
+function learnerTiles(wrapper: ReturnType<typeof mountWall>) {
+  return wrapper.findAll('.live-sessions-tile')
+}
+
+describe('GroupLiveSessionsTab — one tile per learner', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    localStorage.clear()
+  })
+
+  it('puts all of a learner’s terminals in one tile named after the learner', async () => {
+    getGroupLiveSessions.mockResolvedValue([
+      { session_id: 's-k1', user_id: 'u-karim', user_name: 'Karim', name: 'Debian' },
+      { session_id: 's-lea', user_id: 'u-lea', user_name: 'Lea', name: 'Alpine' },
+      { session_id: 's-k2', user_id: 'u-karim', user_name: 'Karim', name: 'Ubuntu' }
+    ])
+
+    const wrapper = mountWall()
+    await flushPromises()
+
+    const tiles = learnerTiles(wrapper)
+    expect(tiles.map(t => t.find('.live-sessions-learner-name').text())).toEqual(['Karim', 'Lea'])
+    expect(tiles[0].findAll('.viewer-stub').map(v => v.text())).toEqual(['Debian', 'Ubuntu'])
+  })
+})

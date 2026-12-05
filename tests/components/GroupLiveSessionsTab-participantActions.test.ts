@@ -233,20 +233,6 @@ describe('GroupLiveSessionsTab — participant actions', () => {
   })
 
   describe('the tile header', () => {
-    it('reserves the header’s right end for the menu when there is a viewer', async () => {
-      const wrapper = await mountWall()
-
-      for (const id of ['s-karim', 's-lea', 's-marc']) {
-        expect(tile(wrapper, id).classes(), `${id} reserves the header padding`).toContain('live-sessions-tile--actions')
-      }
-    })
-
-    it('reserves nothing without a viewer', async () => {
-      const wrapper = await mountWall({ viewer: undefined })
-
-      expect(tile(wrapper, 's-karim').classes()).not.toContain('live-sessions-tile--actions')
-    })
-
     it('keeps only the menu trigger in the overlay', async () => {
       const wrapper = await mountWall()
 
@@ -256,12 +242,12 @@ describe('GroupLiveSessionsTab — participant actions', () => {
       expect(overlay.find('[data-testid^="participant-chip-"]').exists()).toBe(false)
     })
 
-    it('puts the chips in the viewer’s status area', async () => {
+    it('puts the chips in the learner’s header, next to their name', async () => {
       const wrapper = await mountWall()
 
-      const karimStatus = tile(wrapper, 's-karim').find('.viewer-stub-status')
+      const karimStatus = tile(wrapper, 's-karim').find('.live-sessions-learner')
       expect(karimStatus.find('[data-testid="participant-chip-internet-off"]').exists()).toBe(true)
-      const leaStatus = tile(wrapper, 's-lea').find('.viewer-stub-status')
+      const leaStatus = tile(wrapper, 's-lea').find('.live-sessions-learner')
       expect(leaStatus.find('[data-testid="participant-chip-blocked-class"]').exists()).toBe(true)
     })
   })
