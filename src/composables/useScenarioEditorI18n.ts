@@ -120,6 +120,7 @@ export function useScenarioEditorI18n() {
       selectScenario: 'Select a lab…',
       createNew: 'Create a lab',
       saveError: 'Failed to save changes',
+      machineTemplateShared: 'This lab runs on a machine template that other labs share, or that is public or frozen, so its machine cannot be changed from the lab. Change it from Machine templates, or copy the template.',
       loadError: 'Failed to load lab',
       // Modal
       saveEntity: 'Save',
@@ -370,6 +371,7 @@ export function useScenarioEditorI18n() {
       selectScenario: 'Choisir un lab…',
       createNew: 'Créer un lab',
       saveError: 'Échec de l\'enregistrement',
+      machineTemplateShared: 'Ce lab s\'exécute sur un template de machine partagé avec d\'autres labs, public ou figé : sa machine ne se modifie pas depuis le lab. Modifiez-la depuis Templates de machines, ou copiez le template.',
       loadError: 'Échec du chargement du lab',
       // Modal
       saveEntity: 'Enregistrer',
