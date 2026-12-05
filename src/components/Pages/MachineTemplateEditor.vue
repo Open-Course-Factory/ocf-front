@@ -83,6 +83,7 @@
         :disabled="!canTestBoot"
         :error="testError"
         @boot="testBoot"
+        @stop="stopTestSession"
       />
     </div>
 

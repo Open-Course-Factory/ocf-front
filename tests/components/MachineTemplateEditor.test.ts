@@ -279,4 +279,18 @@ describe('MachineTemplateEditor', () => {
     expect(patch).not.toHaveBeenCalled()
     expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
   })
+  it('stops the test session from a button beside the terminal', async () => {
+    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-4', expires_at: '2026-12-05T12:00:00Z' } })
+    post.mockResolvedValue({ data: {} })
+    const wrapper = await mountEditor({ ...template, instance_type: 'M' })
+    expect(wrapper.get('[data-testid="template-test-stop"]').attributes('disabled')).toBeDefined()
+
+    await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="template-test-stop"]').trigger('click')
+    await flushPromises()
+
+    expect(post).toHaveBeenCalledWith('/terminals/sess-4/stop')
+    expect(wrapper.findComponent({ name: 'TerminalViewer' }).exists()).toBe(false)
+  })
 })
