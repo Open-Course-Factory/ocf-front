@@ -128,11 +128,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useRouter } from 'vue-router'
 
 import axios from 'axios'
 import { terminalService } from '../../services/domain/terminal'
-import { summarizeRemaining } from '../../utils/quotaFormatters'
 import { useSubscriptionsStore } from '../../stores/subscriptions'
 
 import { useOrganizationsStore } from '../../stores/organizations'
@@ -140,10 +138,7 @@ import { useTerminalBackendsStore } from '../../stores/terminalBackends'
 import { useUserSettingsStore } from '../../stores/userSettings'
 import { useNotification } from '../../composables/useNotification'
 import { useTranslations } from '../../composables/useTranslations'
-import { useComposeErrorMessage } from '../../composables/useComposeErrorMessage'
-import { useDunningRejection } from '../../composables/useDunningRejection'
-import { isBudgetRejection } from '../../composables/useBudgetRejection'
-import { isSessionBlockRejection, useSessionBlockRejection } from '../../composables/useSessionBlockRejection'
+import { useComposedStartRejection } from '../../composables/useComposedStartRejection'
 
 import SettingsCard from '../UI/SettingsCard.vue'
 import Button from '../UI/Button.vue'
@@ -194,18 +189,11 @@ const { t } = useTranslations({
       errorInstanceNotAvailable: 'The selected machine is not available with your current plan. Please choose another machine or upgrade your plan.',
       errorInstanceNotAvailableOrg: 'The selected machine is not available with your organization\'s plan. You can upgrade to a personal plan, or contact your organization administrator.',
       errorInstanceNotAvailableTitle: 'Machine Not Available',
-      errorInstanceRestricted: 'Machine Not Allowed',
       errorInstanceRestrictedMessage: 'Machine "{name}" requires sizes: {required}\nYour plan allows: {allowed}\n\nPlease choose another machine or upgrade your plan.',
       errorInstanceRestrictedMessageOrg: 'Machine "{name}" requires sizes: {required}\nYour organization\'s plan allows: {allowed}\n\nYou can upgrade to a personal plan for more, or contact your organization administrator.',
-      errorUpgradePrompt: 'Would you like to view available plans to unlock this instance?',
       errorUpgradePromptTitle: 'Upgrade Plan',
-      errorViewPlans: 'View Plans',
-      errorDismiss: 'Dismiss',
       errorStarting: 'Startup Error',
-      errorServerCapacity: 'Server at Capacity',
       errorServerCapacityMessage: 'The server does not have enough resources to create a new terminal session. Please try again in a few minutes or stop an existing terminal.',
-      errorServerCapacityBody: 'The server has insufficient resources to start a new session. Try again later or pick a smaller distribution.',
-      backendOffline: 'Server "{name}" is offline. Please select another server or try again later.',
       loadingInstanceTypes: 'Loading machine types...',
       noInstanceTypesForBackend: 'No machine types available for this server.',
       recordingAcknowledgementTitle: 'Command Recording',
@@ -214,14 +202,6 @@ const { t } = useTranslations({
       commandHistory: 'Command History',
       privacyPolicyLink: 'Learn more about how your data is handled',
       termsAcceptance: "J'accepte les conditions d'utilisation du service terminal.",
-      errorStartingSession: 'Error starting session',
-      errorPersistencePlanDisabled: 'Persistent sessions are not available on your current plan. Choose ephemeral mode or upgrade.',
-      budgetExhausted: "You've reached your plan's session limit",
-      budgetExhaustedHint: 'You can still launch: {summary}. Stop a session to free capacity.',
-      budgetExhaustedHintAll: 'Stop a running session to free capacity.',
-      budgetExhaustedActionUsage: 'View my usage',
-      planRestriction: "This size isn't included in your plan",
-      planRestrictionTitle: 'Size not in plan',
     }
   },
   fr: {
@@ -243,18 +223,11 @@ const { t } = useTranslations({
       errorInstanceNotAvailable: 'La machine sélectionnée n\'est pas disponible avec votre plan actuel. Veuillez choisir une autre machine ou mettre à niveau votre plan.',
       errorInstanceNotAvailableOrg: 'La machine sélectionnée n\'est pas disponible avec le plan de votre organisation. Vous pouvez souscrire un plan personnel, ou contacter l\'administrateur de votre organisation.',
       errorInstanceNotAvailableTitle: 'Machine non disponible',
-      errorInstanceRestricted: 'Machine non autorisée',
       errorInstanceRestrictedMessage: 'La machine "{name}" nécessite les tailles: {required}\nVotre plan autorise: {allowed}\n\nVeuillez choisir une autre machine ou mettre à niveau votre plan.',
       errorInstanceRestrictedMessageOrg: 'La machine "{name}" nécessite les tailles: {required}\nLe plan de votre organisation autorise: {allowed}\n\nVous pouvez souscrire un plan personnel pour en avoir plus, ou contacter l\'administrateur de votre organisation.',
-      errorUpgradePrompt: 'Souhaitez-vous voir les plans disponibles pour débloquer cette instance ?',
       errorUpgradePromptTitle: 'Mettre à niveau le plan',
-      errorViewPlans: 'Voir les plans',
-      errorDismiss: 'Fermer',
       errorStarting: 'Erreur de démarrage',
-      errorServerCapacity: 'Serveur à Capacité Maximale',
       errorServerCapacityMessage: 'Le serveur n\'a pas suffisamment de ressources pour créer une nouvelle session terminal. Veuillez réessayer dans quelques minutes ou arrêter un terminal existant.',
-      errorServerCapacityBody: 'Le serveur n\'a pas assez de ressources pour démarrer une nouvelle session. Réessayez plus tard ou choisissez une distribution plus légère.',
-      backendOffline: 'Le serveur « {name} » est hors ligne. Veuillez sélectionner un autre serveur ou réessayer plus tard.',
       loadingInstanceTypes: 'Chargement des types de machines...',
       noInstanceTypesForBackend: 'Aucun type de machine disponible sur ce serveur.',
       recordingAcknowledgementTitle: 'Enregistrement des commandes',
@@ -263,22 +236,12 @@ const { t } = useTranslations({
       commandHistory: 'Historique des commandes',
       privacyPolicyLink: 'En savoir plus sur le traitement de vos données',
       termsAcceptance: "J'accepte les conditions d'utilisation du service terminal.",
-      errorStartingSession: 'Erreur lors du démarrage de la session',
-      errorPersistencePlanDisabled: 'Les sessions persistantes ne sont pas disponibles sur votre offre actuelle. Choisissez le mode éphémère ou améliorez votre offre.',
-      budgetExhausted: 'Vous avez atteint la limite de sessions de votre forfait',
-      budgetExhaustedHint: 'Vous pouvez encore lancer : {summary}. Arrêtez une session pour libérer de la capacité.',
-      budgetExhaustedHintAll: 'Arrêtez une session en cours pour libérer de la capacité.',
-      budgetExhaustedActionUsage: 'Voir mon utilisation',
-      planRestriction: 'Cette taille n\'est pas incluse dans votre forfait',
-      planRestrictionTitle: 'Taille non incluse',
     }
   }
 })
 
-const { showConfirm, showError: showErrorNotification } = useNotification()
-const router = useRouter()
-const { isDunningRejection, getDunningCopy } = useDunningRejection()
-const { getSessionBlockMessage } = useSessionBlockRejection()
+const { showError: showErrorNotification } = useNotification()
+const { handleComposedStartRejection } = useComposedStartRejection()
 
 // Panel state
 const showDebug = ref(false)
@@ -560,102 +523,6 @@ watch(() => composerRef.value?.selectedDistribution, (dist) => {
   }
 })
 
-// Localization for backend compose-session error wrapper — translates the
-// English `(status=N, name=X)` marker produced by ocf-core's FormatError.
-const { getComposeErrorMessage } = useComposeErrorMessage()
-
-/**
- * Detect a backend rejection caused by the plan not allowing persistent
- * sessions. ocf-core wraps the error like:
- *   "persistence_mode is not allowed: plan_disabled: persistence not available on your plan"
- * It returns 400/403 depending on the layer. We match on the structured
- * 'plan_disabled' marker plus a 'persistence' substring so this stays narrow
- * and doesn't swallow unrelated plan_disabled rejections (e.g. machine size).
- */
-function isPersistencePlanDisabledError(err: any): boolean {
-  const status = err?.response?.status
-  if (status !== 400 && status !== 403) return false
-  const data = err?.response?.data
-  const haystacks = [
-    typeof data === 'string' ? data : '',
-    data?.error_message,
-    data?.error,
-    data?.message,
-    err?.message
-  ].filter(Boolean).join(' ').toLowerCase()
-  return haystacks.includes('plan_disabled') && haystacks.includes('persistence')
-}
-
-/**
- * Handle a budget-mode 403 from the launcher. Shows a budget-specific
- * notification and refreshes the composer's session-options so the remaining
- * counts on the pills reflect the latest server state.
- */
-async function handleBudgetRejection(err: any): Promise<void> {
-  const data = err?.response?.data ?? {}
-  const reason: string | undefined = data.reason
-
-  // plan_restriction (D8): the size is gated by the plan, not by the live
-  // budget. Different copy: it's a permission issue, not a "stop a session"
-  // issue.
-  if (reason === 'plan_restriction') {
-    showErrorNotification(t('terminalStarter.planRestriction'), t('terminalStarter.planRestrictionTitle'))
-    return
-  }
-
-  // Refresh session-options so the composer's per-size badges reflect the
-  // current remaining counts (the user may now see "0 L" on the pill they
-  // tried to launch). We use the currently selected distribution if any.
-  const composer = composerRef.value
-  let summary = ''
-  try {
-    const distName = composer?.selectedDistribution?.name
-    if (distName) {
-      const freshOptions = await terminalService.getSessionOptions(
-        distName,
-        backendsStore.selectedBackendId || undefined,
-        selectedOrganizationId.value || undefined
-      )
-      summary = summarizeRemaining(freshOptions.allowed_sizes, t('sessionComposer.or'))
-    }
-  } catch {
-    // Non-critical: fall back to the empty-summary copy.
-  }
-
-  const hint = summary
-    ? t('terminalStarter.budgetExhaustedHint', { summary })
-    : t('terminalStarter.budgetExhaustedHintAll')
-
-  const confirmed = await showConfirm(
-    hint,
-    t('terminalStarter.budgetExhausted'),
-    {
-      confirmButtonText: t('terminalStarter.budgetExhaustedActionUsage'),
-      cancelButtonText: t('terminalStarter.errorDismiss')
-    }
-  )
-  if (confirmed) {
-    router.push('/subscription-dashboard').catch(() => {})
-  }
-}
-
-/**
- * Handle a dunning (past-due) 402 from the launcher. Offers the subscription
- * dashboard so the user can settle the overdue invoice; on confirm, navigate
- * there. Copy + detection live in useDunningRejection so the resume and
- * scenario-launch flows share the exact same treatment.
- */
-async function handleDunningRejection(): Promise<void> {
-  const copy = getDunningCopy()
-  const confirmed = await showConfirm(copy.message, copy.title, {
-    confirmButtonText: copy.action,
-    cancelButtonText: copy.dismiss
-  })
-  if (confirmed) {
-    Promise.resolve(router.push('/subscription-dashboard')).catch(() => {})
-  }
-}
-
 function handleHostnameUpdate(value: string) {
   hostnameInput.value = value
   if (value === '') {
@@ -776,73 +643,12 @@ async function startNewSession() {
 
   } catch (error: any) {
     console.error('Error starting session:', error)
-
-    const errorMsg = error.response?.data?.error_message || error.message || t('terminalStarter.errorStartingSession')
-
-    if (isDunningRejection(error)) {
-      // Dunning (past-due subscription out of grace): a 402 payment issue.
-      // Handled FIRST so the dedicated "settle your invoice" treatment wins
-      // over the generic budget/limit branches, routing to the dashboard.
-      await handleDunningRejection()
-    } else if (isSessionBlockRejection(error)) {
-      // Blocked by a trainer, the organisation or the platform (#384): say
-      // who, and why, instead of the raw code.
-      showErrorNotification(getSessionBlockMessage(error), t('terminalStarter.errorStarting'))
-    } else if (isBudgetRejection(error)) {
-      // Budget-mode rejection (CPU/RAM budget exhausted, or plan-restricted
-      // size in advanced mode). Handled here BEFORE the generic 403/limit
-      // branches so the more informative copy wins.
-      await handleBudgetRejection(error)
-    } else if (error.response?.status === 503) {
-      const backendName = error.response?.data?.backend_name || backendsStore.selectedBackend?.name
-      const backendMsg = error.response?.data?.error_message
-      // Only treat 503 as "offline" when the backend message actually indicates
-      // a connectivity problem. RAM exhaustion and quota also use 503 — those
-      // need a different message so the user understands the real cause.
-      const looksOffline = !backendMsg ||
-        /offline|unreachable|connection|n'est pas accessible/i.test(backendMsg)
-
-      if (looksOffline && backendName) {
-        showErrorNotification(
-          t('terminalStarter.backendOffline', { name: backendName }),
-          t('terminalStarter.errorServerCapacity')
-        )
-      } else {
-        // Real capacity issue — surface the backend's actual reason if present,
-        // fall back to a generic capacity message otherwise.
-        showErrorNotification(
-          backendMsg || t('terminalStarter.errorServerCapacityBody'),
-          t('terminalStarter.errorServerCapacity')
-        )
-      }
-    } else if (error.response?.status === 400 && errorMsg.includes('not allowed in your plan')) {
-      const confirmed = await showConfirm(
-        errorMsg + '\n\n' + t('terminalStarter.errorUpgradePrompt'),
-        t('terminalStarter.errorInstanceRestricted'),
-        {
-          confirmButtonText: t('terminalStarter.errorViewPlans'),
-          cancelButtonText: t('terminalStarter.errorDismiss')
-        }
-      )
-      if (confirmed) {
-        window.open('/subscription-plans', '_blank')
-      }
-    } else if (isPersistencePlanDisabledError(error)) {
-      // Defence-in-depth: the radio is only rendered when the plan allows
-      // persistence, but the backend may still reject if the plan changed
-      // mid-session. Translate the English BE message rather than leaking it.
-      showErrorNotification(
-        t('terminalStarter.errorPersistencePlanDisabled'),
-        t('terminalStarter.errorStarting')
-      )
-    } else {
-      // ocf-core wraps tt-backend failures via FormatError as:
-      //   "Failed to start composed session: <description> (status=N, name=X)"
-      // Translate the wrapper if the marker is present; otherwise fall back
-      // to the raw message (preserves any unwrapped backend text).
-      const composeMsg = getComposeErrorMessage(errorMsg)
-      showErrorNotification(composeMsg ?? errorMsg, t('terminalStarter.errorStarting'))
-    }
+    await handleComposedStartRejection(error, {
+      distribution: composer.selectedDistribution?.name,
+      backendId: backendsStore.selectedBackendId || undefined,
+      backendName: backendsStore.selectedBackend?.name,
+      organizationId: selectedOrganizationId.value || undefined
+    })
   } finally {
     isStarting.value = false
     startStatus.value = ''
