@@ -28,6 +28,7 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
   const base = useBaseStore()
 
   const templatesEnabled = useFeatureFlags().createReactiveFlag('machine_templates')
+  const { canAccessScenarioEditor } = useScenarioEditorAccess()
 
   /**
    * Whether the user may author templates: the platform switch, the teacher
@@ -36,7 +37,7 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
    */
   const canAuthorTemplates = computed(() => {
     if (!templatesEnabled.value) return false
-    if (!useScenarioEditorAccess().canAccessScenarioEditor.value) return false
+    if (!canAccessScenarioEditor.value) return false
     return usePermissionsStore().effectiveFeatures?.can_author_machine_templates === true
   })
 

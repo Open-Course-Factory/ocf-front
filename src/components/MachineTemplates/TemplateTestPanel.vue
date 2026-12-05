@@ -16,7 +16,7 @@
     <p class="text-danger ocf-mt-test-error" role="alert">{{ error }}</p>
 
     <div class="ocf-mt-test-terminal">
-      <TerminalViewer v-if="sessionId" :key="sessionId" :session-id="sessionId" :show-footer="false" />
+      <TerminalViewer v-if="sessionId" :key="sessionId" :session-id="sessionId" />
     </div>
 
     <p class="form-text" data-testid="template-test-note">{{ t('machineTemplates.testBootNoSetup') }}</p>

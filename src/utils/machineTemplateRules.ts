@@ -2,7 +2,7 @@
  * The rules the template builder applies while the author types. ocf-core
  * validates the same rules on save (machine template hooks): change both.
  */
-import type { DiskType, InstanceKind, TemplateDisk } from '../types/machineTemplate'
+import type { InstanceKind, TemplateDisk } from '../types/machineTemplate'
 import { featureList } from './featureList'
 
 // The limits unlab uses for its extra disks.
@@ -28,8 +28,6 @@ export function diskProblem(disk: TemplateDisk, kind: InstanceKind): DiskProblem
 export function canAddDisk(disks: unknown[]): boolean {
   return disks.length < MAX_DISKS
 }
-
-export const DISK_TYPES: DiskType[] = ['block', 'filesystem']
 
 /**
  * The smallest size a machine may run on: the largest of the minimums its
