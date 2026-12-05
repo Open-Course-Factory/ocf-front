@@ -124,7 +124,7 @@ const templatesFor = (currentId: string) =>
   templatesForLab(templatesStore.entities as MachineTemplate[], props.labOrganizationId, currentId)
 
 const nodes = computed(() => toFlowNodes(network.machines.value, network.switches.value, templatesById.value))
-const edges = computed(() => toFlowEdges(network.cables.value))
+const edges = computed(() => toFlowEdges(network.cables.value, network.machines.value, network.switches.value))
 
 const selection = ref<NetworkSelection>(null)
 const selectedMachine = computed(() => selection.value?.type === 'machine' ? network.machines.value.find(m => m.id === selection.value!.id) : undefined)
