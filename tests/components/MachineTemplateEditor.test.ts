@@ -200,6 +200,23 @@ describe('MachineTemplateEditor', () => {
     expect((wrapper.find('[data-testid="template-title"]').element as HTMLInputElement).value).toBe('Web server')
   })
 
+  it('says a save went through in a slot that is always there', async () => {
+    patch.mockResolvedValueOnce({ status: 204, data: '' })
+    const wrapper = await mountEditor()
+    const status = wrapper.get('[data-testid="template-status"]')
+    expect(status.text()).toBe('')
+
+    await wrapper.find('[data-testid="template-title"]').setValue('Web server, bigger')
+    await wrapper.find('[data-testid="template-save"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="template-status"]').text()).toBe('Template saved')
+  })
+
+  it('says what a template still needs before it can be saved', async () => {
+    const wrapper = await mountEditor({ ...template, name: '' })
+    expect(wrapper.get('[data-testid="template-status"]').text()).toContain('name')
+  })
+
   it('opens another template while it stays mounted', async () => {
     const wrapper = await mountEditor()
     await currentRouter.push('/machine-templates/t2')

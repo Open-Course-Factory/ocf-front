@@ -46,7 +46,11 @@
           <TemplateReviewStep v-else :draft="draft" />
         </fieldset>
 
-        <p v-if="saveError" class="text-danger" role="alert" data-testid="template-save-error">{{ saveError }}</p>
+        <!-- Reserved: the line is always there, so a message never moves the buttons. -->
+        <p class="ocf-mt-status" :class="status.tone" role="status" data-testid="template-status">
+          <span v-if="saveError" data-testid="template-save-error">{{ saveError }}</span>
+          <template v-else>{{ status.text }}</template>
+        </p>
 
         <div class="form-actions ocf-mt-actions">
           <button v-if="isNew && stepIndex > 0" type="button" class="btn btn-outline-secondary" @click="stepIndex--">
@@ -82,7 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import TabStrip from '../Common/TabStrip.vue'
 import TemplateBaseStep from '../MachineTemplates/TemplateBaseStep.vue'
@@ -99,7 +103,7 @@ import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import { loadCatalogFeatures } from '../../composables/useScenarioAiCatalog'
 import { useTemplateTestSession } from '../../composables/useTemplateTestSession'
-import { copyDraft, draftFrom, draftIsComplete, newTemplateDraft, templatePayload } from '../../utils/machineTemplateDraft'
+import { copyDraft, draftFrom, draftIsComplete, draftMissing, newTemplateDraft, templatePayload } from '../../utils/machineTemplateDraft'
 import { canEditTemplate, templateSizeKey } from '../../utils/machineTemplateRules'
 import type { InUseSaveMode, MachineTemplate, TemplateInUse } from '../../types/machineTemplate'
 import type { Distribution, Size } from '../../types/terminal'
@@ -197,6 +201,16 @@ onBeforeRouteUpdate(async to => {
 
 const saving = ref(false)
 const saveError = ref('')
+// "Saved" holds until the next edit.
+const justSaved = ref(false)
+watch(draft, () => { justSaved.value = false }, { deep: true })
+
+const status = computed(() => {
+  if (saveError.value) return { tone: 'text-danger', text: '' }
+  if (justSaved.value) return { tone: 'text-success', text: t('machineTemplates.saved') }
+  const missing = readonlyReason.value || loadFailed.value ? '' : draftMissing(draft.value, distributions.value)
+  return { tone: 'text-muted', text: missing ? t(`machineTemplates.missing.${missing}`) : '' }
+})
 const inUse = ref<TemplateInUse | null>(null)
 // What to do once a save the in-use dialog interrupted has gone through.
 const afterSave = ref<(() => void) | null>(null)
@@ -240,6 +254,7 @@ async function persist(mode?: InUseSaveMode): Promise<void> {
       }
       showSaved(result.template)
     }
+    justSaved.value = true
     afterSave.value?.()
   } catch (err: any) {
     saveError.value = templateErrorMessage(err, 'machineTemplates.saveError')
@@ -354,6 +369,11 @@ function testBoot() {
   margin: var(--spacing-md) 0 0;
   padding: 0;
   border: none;
+}
+
+.ocf-mt-status {
+  min-height: 1.5em;
+  margin: var(--spacing-sm) 0 0;
 }
 
 .ocf-mt-actions {

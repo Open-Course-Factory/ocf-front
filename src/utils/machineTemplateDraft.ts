@@ -64,12 +64,21 @@ export function templatePayload(draft: Partial<MachineTemplate>): Partial<Machin
   ) as Partial<MachineTemplate>
 }
 
-/** Whether a draft can be saved: a name, a title, a distribution, and disks without a problem. */
-export function draftIsComplete(draft: MachineTemplate, distributions: { name: string, instance_kinds?: InstanceKind[] }[] = []): boolean {
+export type DraftMissing = '' | 'name' | 'title' | 'distribution' | 'disk'
+
+/** What a draft still needs before it can be saved, the first thing first; '' when nothing. */
+export function draftMissing(draft: MachineTemplate, distributions: { name: string, instance_kinds?: InstanceKind[] }[] = []): DraftMissing {
   const distribution = draft.compatible_instance_types?.[0]?.instance_type
   // A switch from container to VM keeps the distribution, which a VM may not
   // run: the catalog, once known, has the last word.
   const offered = !distributions.length || distributionsForKind(distributions, draft.instance_kind).some(d => d.name === distribution)
-  return !!draft.name.trim() && !!draft.title.trim() && !!distribution && offered
-    && draft.disks.every(disk => !diskProblem(disk, draft.instance_kind))
+  if (!draft.name.trim()) return 'name'
+  if (!draft.title.trim()) return 'title'
+  if (!distribution || !offered) return 'distribution'
+  if (draft.disks.some(disk => diskProblem(disk, draft.instance_kind))) return 'disk'
+  return ''
+}
+
+export function draftIsComplete(draft: MachineTemplate, distributions: { name: string, instance_kinds?: InstanceKind[] }[] = []): boolean {
+  return !draftMissing(draft, distributions)
 }
