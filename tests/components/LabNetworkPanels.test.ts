@@ -35,6 +35,16 @@ describe('LabPartPanel', () => {
     expect(wrapper.text()).toContain('The main machine stays')
   })
 
+  it('lists the part\'s cables, each a button that opens it', async () => {
+    const cables = [{ id: 'c1', label: 'eth1 → lan · VLAN 10' }, { id: 'c2', label: 'eth2 → dmz' }]
+    const wrapper = mount(LabPartPanel, { props: { kind: 'machine', part: { name: 'router', order: 0, machine_template_id: 't1' }, templates, cables, readonly: true }, global: { plugins } })
+    const buttons = wrapper.findAll('[data-testid="lab-part-cable"]')
+    expect(buttons.map(b => b.text())).toEqual(['eth1 → lan · VLAN 10', 'eth2 → dmz'])
+    expect(buttons[0].element.tagName).toBe('BUTTON')
+    await buttons[1].trigger('click')
+    expect(wrapper.emitted('select-cable')![0]).toEqual(['c2'])
+  })
+
   it('deletes a switch', async () => {
     const wrapper = mount(LabPartPanel, { props: { kind: 'switch', part: { name: 'lan', kind: 'lab' }, readonly: false }, global: { plugins } })
     await wrapper.get('[data-testid="lab-part-delete"]').trigger('click')

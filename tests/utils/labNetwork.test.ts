@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   numberedHostnames, machineSlotsLeft, templatePorts, freePorts, parseVlanList, formatVlanList,
-  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, nextGridSpot
+  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, nextGridSpot, vlanSummary
 } from '../../src/utils/labNetwork'
 
 const machines = [
@@ -76,5 +76,10 @@ describe('lab network', () => {
     expect(nextGridSpot(0)).toEqual({ x: 40, y: 40 })
     expect(nextGridSpot(3)).toEqual({ x: 700, y: 40 })
     expect(nextGridSpot(4)).toEqual({ x: 40, y: 200 })
+  })
+  it('sums a cable\'s VLANs up in a few words', () => {
+    expect(vlanSummary(cables[0])).toBe('')
+    expect(vlanSummary({ ...cables[0], vlan: 10 })).toBe('VLAN 10')
+    expect(vlanSummary({ ...cables[0], tagged_vlans: [10, 20] })).toBe('trunk 10, 20')
   })
 })

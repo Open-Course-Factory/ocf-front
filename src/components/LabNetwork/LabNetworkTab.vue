@@ -36,7 +36,9 @@
         kind="machine"
         :part="selectedMachine"
         :templates="templatesFor(selectedMachine.machine_template_id)"
+        :cables="cablesOf('machine', selectedMachine.id)"
         :readonly="readonly"
+        @select-cable="id => selection = { type: 'cable', id }"
         @rename="name => network.updateMachine(selectedMachine!.id, { name }, 'rename')"
         @change-template="id => network.updateMachine(selectedMachine!.id, { machine_template_id: id }, 'template')"
         @delete="removeSelected(() => network.deleteMachine(selectedMachine!.id))"
@@ -46,7 +48,9 @@
         v-else-if="selectedSwitch"
         kind="switch"
         :part="selectedSwitch"
+        :cables="cablesOf('switch', selectedSwitch.id)"
         :readonly="readonly"
+        @select-cable="id => selection = { type: 'cable', id }"
         @rename="name => network.updateSwitch(selectedSwitch!.id, { name })"
         @delete="removeSelected(() => network.deleteSwitch(selectedSwitch!.id))"
         @close="selection = null"
@@ -85,7 +89,7 @@ import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { usePermissionsStore } from '../../stores/permissions'
-import { MAX_SWITCHES, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes } from '../../utils/labNetwork'
+import { MAX_SWITCHES, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 import type { SwitchKind } from '../../types/labNetwork'
@@ -128,6 +132,16 @@ const selectedSwitch = computed(() => selection.value?.type === 'switch' ? netwo
 const selectedCable = computed(() => selection.value?.type === 'cable' ? network.cables.value.find(c => c.id === selection.value!.id) : undefined)
 const nameOfMachine = (id: string) => network.machines.value.find(m => m.id === id)?.name ?? ''
 const nameOfSwitch = (id: string) => network.switches.value.find(s => s.id === id)?.name ?? ''
+
+/** A machine's or a switch's cables, named from that side: "eth1 → lan · VLAN 10", "router eth1 · VLAN 10". */
+function cablesOf(side: 'machine' | 'switch', id: string) {
+  return network.cables.value
+    .filter(c => (side === 'machine' ? c.machine_id : c.switch_id) === id)
+    .map(c => {
+      const ends = side === 'machine' ? `${c.port} → ${nameOfSwitch(c.switch_id)}` : `${nameOfMachine(c.machine_id)} ${c.port}`
+      return { id: c.id, label: [ends, vlanSummary(c)].filter(Boolean).join(' · ') }
+    })
+}
 
 async function removeSelected(remove: () => Promise<boolean>) {
   if (await remove()) selection.value = null
