@@ -286,8 +286,9 @@
                        that doesn't exist for ephemeral sessions, so the user should
                        use Destroy (trash) instead. We keep the affordance visible so
                        the user can see the tooltip and understand the difference. -->
+                  <!-- A lab run has no pause: stopping one machine deletes them all. -->
                   <button
-                    v-if="getEffectiveSessionState(session) === 'running'"
+                    v-if="getEffectiveSessionState(session) === 'running' && !session.lab_machines"
                     class="btn-icon btn-stop"
                     :data-testid="'btn-stop-' + session.session_id"
                     @click="handleStopSession(session.session_id)"
@@ -585,7 +586,9 @@
       size="small"
       @close="cancelDeleteSession"
     >
-      <p>{{ t('terminalMySessions.confirmDeleteBody') }}</p>
+      <p>{{ pendingLabMachines.length > 1
+        ? t('terminalMySessions.confirmDeleteLab', { n: pendingLabMachines.length, names: pendingLabMachines.join(', ') })
+        : t('terminalMySessions.confirmDeleteBody') }}</p>
       <div class="alert alert-danger delete-warning" data-testid="delete-warning">
         <i class="fas fa-exclamation-triangle"></i>
         <span>{{ t('terminalMySessions.confirmDeleteWarning') }}</span>
@@ -722,6 +725,7 @@ const { t } = useTranslations({
       durationSoon: 'less than a minute',
       confirmDeleteTitle: 'Delete this session?',
       confirmDeleteBody: 'This will permanently delete the terminal session.',
+      confirmDeleteLab: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted.',
       confirmDeleteWarning: 'The disk and command history will be lost and cannot be recovered.',
       confirmDeleteConfirmCta: 'Delete permanently',
       confirmDeleteCancelCta: 'Cancel',
@@ -849,6 +853,7 @@ const { t } = useTranslations({
       durationSoon: 'moins d\'une minute',
       confirmDeleteTitle: 'Supprimer cette session ?',
       confirmDeleteBody: 'Cette action supprimera définitivement la session terminal.',
+      confirmDeleteLab: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés.',
       confirmDeleteWarning: 'Le disque et l\'historique des commandes seront perdus et ne pourront pas être récupérés.',
       confirmDeleteConfirmCta: 'Supprimer définitivement',
       confirmDeleteCancelCta: 'Annuler',
@@ -1199,6 +1204,10 @@ async function handleStartSession(sessionId: string) {
     transitioning.value = next
   }
 }
+
+// A lab run's entry deletes every machine of the lab: the confirm names them.
+const pendingLabMachines = computed<string[]>(() =>
+  allSessions.value.find(s => s.session_id === sessionPendingDelete.value)?.lab_machines ?? [])
 
 function askDeleteSession(sessionId: string) {
   sessionPendingDelete.value = sessionId

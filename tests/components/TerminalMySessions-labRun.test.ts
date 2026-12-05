@@ -148,4 +148,16 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     await flushPromises()
     expect(wrapper.findAll('.session-name').map(n => n.text())).toEqual(['Routing lab', 'Firewall basics', 'FRR router'])
   })
+  it('offers no pause on a lab run, and names its machines before deleting it', async () => {
+    const wrapper = mountPage([
+      { id: 'r', session_id: 'term-router', state: 'running', persistence_mode: 'persistent', name: 'Routing lab', lab_run_id: 'lr-1', lab_machine: 'router' },
+      { id: 'w', session_id: 'term-web', state: 'running', persistence_mode: 'persistent', name: 'Routing lab', lab_run_id: 'lr-1', lab_machine: 'web' }
+    ])
+    await flushPromises()
+    expect(wrapper.find('[data-testid="btn-stop-term-router"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="btn-trash-term-router"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('The 2 machines of the lab (router, web)')
+  })
 })
