@@ -117,3 +117,13 @@ export function templatesForLab<T extends { id?: string, organization_id?: strin
     !t.frozen_at && !t.lab_owned && (t.is_public || (!!labOrganizationId && t.organization_id === labOrganizationId))
   ))
 }
+
+/** The icon of a template's kind, on its card and on a lab's network drawing. */
+export const TEMPLATE_KIND_ICONS: Record<string, string> = {
+  server: 'fas fa-server',
+  client: 'fas fa-desktop',
+  router: 'fas fa-route',
+  switch: 'fas fa-network-wired',
+  storage: 'fas fa-hdd',
+  firewall: 'fas fa-shield-alt'
+}
