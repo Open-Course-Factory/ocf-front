@@ -93,7 +93,6 @@ describe('LabRunWorkspace', () => {
     await flushPromises()
     expect(setLabPort).toHaveBeenLastCalledWith('run-1', 'web', 'eth0', false)
     expect(canvas.props('edges')[0].class).toBe('is-cut')
-    expect(canvas.props('hint')).toContain('since this page opened')
 
     canvas.vm.$emit('select', { type: 'cable', id: 'web:eth0' })
     await flushPromises()
@@ -177,5 +176,20 @@ describe('LabRunWorkspace', () => {
     await enlarge.trigger('click')
     expect(wrapper.get('[data-testid="lab-run-map-enlarge"]').attributes('aria-pressed')).toBe('true')
     expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).toContain('is-map-wide')
+  })
+  it('shows a cable cut before the page opened as cut, from the run\'s own state', async () => {
+    setLabPort.mockResolvedValue(undefined)
+    const wrapper = mountWorkspace({ lab: { ...lab, cables: [{ machine: 'web', port: 'eth0', switch: 'lan', connected: false }] } })
+    const button = wrapper.get('[data-testid="lab-run-cable"]')
+    expect(button.attributes('aria-pressed')).toBe('true')
+
+    await button.trigger('click')
+    await flushPromises()
+    expect(setLabPort).toHaveBeenCalledWith('run-1', 'web', 'eth0', true)
+  })
+
+  it('tells how to cut a cable, without hedging on what the drawing shows', () => {
+    const wrapper = mountWorkspace()
+    expect(wrapper.getComponent(CanvasStub).props('hint')).toBe('Click a cable to cut it or plug it back in. A cut cable shows dashed.')
   })
 })

@@ -131,9 +131,10 @@ function open(name: string) {
 // A step starts: the learner lands on the terminal its scripts run on.
 watch(() => props.stepMachine, name => open(name || machines.value[0]?.name || ''))
 
-// Cut cables, by "machine:port": tt-backend cannot report a cable's state,
-// so the drawing shows what this page did since it opened.
-const cut = reactive(new Set<string>())
+// Cut cables, by "machine:port": as the run reports them when the page opens
+// (a cable without `connected` counts as plugged in), then as the learner
+// cuts and plugs them back.
+const cut = reactive(new Set(props.lab.cables.filter(c => c.connected === false).map(c => cableKey(c.machine, c.port))))
 const flow = computed(() => runLabFlow(props.lab, { stepMachine: props.stepMachine, cut }))
 
 // The cables the learner may cut: none unless the lab allows it, and never one

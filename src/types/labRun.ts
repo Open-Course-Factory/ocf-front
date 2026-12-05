@@ -27,6 +27,8 @@ export interface RunLabCable {
   switch: string
   vlan?: number
   tagged_vlans?: number[]
+  /** Whether the cable is plugged in now; an older ocf-core leaves it out. */
+  connected?: boolean
 }
 
 export interface RunLab {
