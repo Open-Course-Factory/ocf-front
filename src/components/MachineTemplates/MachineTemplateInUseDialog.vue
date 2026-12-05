@@ -17,8 +17,8 @@
     <p>{{ t('templateInUse.intro') }}</p>
     <ul class="ocf-mt-inuse-labs" data-testid="template-in-use-labs">
       <li v-for="lab in inUse.labs" :key="lab.id">{{ lab.title }}</li>
-      <li v-if="inUse.other_count > 0" class="ocf-mt-inuse-others">
-        {{ t('templateInUse.others', { count: inUse.other_count }) }}
+      <li v-if="inUse.other_labs > 0" class="ocf-mt-inuse-others">
+        {{ t('templateInUse.others', { count: inUse.other_labs }) }}
       </li>
     </ul>
 

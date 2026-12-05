@@ -61,11 +61,17 @@ export interface MachineTemplate {
   machine_boot?: string
 }
 
-/** What the API names when a save would change labs that use the template. */
+/**
+ * The labs a save would change: those the author can see, and how many others
+ * (ocf-core's MachineTemplateUsage, also the details of an edit's 409).
+ */
 export interface TemplateInUse {
-  labs: { id: string, title: string }[]
-  other_count: number
+  labs: { id: string, name?: string, title: string }[]
+  other_labs: number
 }
 
-/** How a save treats the labs that use the template. */
-export type InUseSaveMode = 'freeze' | 'copy' | 'all'
+/** What an edit does to the labs that use the template (PATCH `mode`). */
+export type TemplateEditMode = 'freeze' | 'all'
+
+/** The author's answer to the in-use warning: an edit mode, or a new template. */
+export type InUseSaveMode = TemplateEditMode | 'copy'

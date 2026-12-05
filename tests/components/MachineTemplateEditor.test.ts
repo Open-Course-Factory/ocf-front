@@ -23,6 +23,9 @@ vi.mock('axios', () => ({
   }
 }))
 vi.mock('element-plus', () => ({ ElNotification: vi.fn() }))
+vi.mock('../../src/stores/organizations', () => ({
+  useOrganizationsStore: () => ({ currentOrganization: { id: 'org-1' }, userOrganizations: [] })
+}))
 vi.mock('../../src/composables/useFeatureFlags', () => ({
   useFeatureFlags: () => ({ createReactiveFlag: () => computed(() => true) })
 }))
@@ -39,6 +42,12 @@ function catalog(url: string, stored: object) {
   if (url === '/machine-templates/t1') return Promise.resolve({ data: stored })
   if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', os_type: 'deb' }] })
   return Promise.resolve({ data: [] })
+}
+
+function inUseConflict() {
+  return { response: { status: 409, data: { error: { code: 'template_in_use', message: 'in use', details: {
+    labs: [{ id: 'l1', name: 'fw', title: 'Firewall basics' }], other_labs: 4
+  } } } } }
 }
 
 async function mountEditor(stored: object = template) {
@@ -82,8 +91,8 @@ describe('MachineTemplateEditor', () => {
   })
 
   it('asks what happens to the labs a save changes, then saves with the choice', async () => {
-    patch.mockRejectedValueOnce({ response: { status: 409, data: { labs: [{ id: 'l1', title: 'Firewall basics' }], other_count: 4 } } })
-    patch.mockResolvedValueOnce({ data: template })
+    patch.mockRejectedValueOnce(inUseConflict())
+    patch.mockResolvedValueOnce({ status: 204, data: '' })
     const wrapper = await mountEditor()
 
     await wrapper.find('[data-testid="template-save"]').trigger('click')
@@ -95,6 +104,46 @@ describe('MachineTemplateEditor', () => {
     await flushPromises()
     expect(patch).toHaveBeenLastCalledWith('/machine-templates/t1', expect.objectContaining({ mode: 'freeze', title: 'Web server' }))
     expect(wrapper.text()).not.toContain('Firewall basics')
+  })
+
+  it('saves the edit as a new template when the author asks, and follows it', async () => {
+    patch.mockRejectedValueOnce(inUseConflict())
+    post.mockResolvedValueOnce({ data: { ...template, id: 't2', title: 'Web server' } })
+    const wrapper = await mountEditor()
+
+    await wrapper.find('[data-testid="template-save"]').trigger('click')
+    await flushPromises()
+    await wrapper.find('[data-testid="template-in-use-copy"]').setValue()
+    await wrapper.find('[data-test="confirm"]').trigger('click')
+    await flushPromises()
+
+    expect(patch).toHaveBeenCalledTimes(1)
+    expect(post).toHaveBeenCalledWith('/organizations/org-1/machine-templates', expect.objectContaining({ copy_of: 't1', title: 'Web server' }))
+    expect(wrapper.vm.$route.path).toBe('/machine-templates/t2')
+  })
+
+  it('says a frozen template cannot change, in the author\'s words', async () => {
+    patch.mockRejectedValueOnce({ response: { status: 409, data: { error: { code: 'template_frozen', message: 'Machine template is frozen' } } } })
+    const wrapper = await mountEditor()
+
+    await wrapper.find('[data-testid="template-save"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="template-save-error"]').text()).toContain('frozen')
+    expect(wrapper.get('[data-testid="template-save-error"]').text()).not.toContain('Machine template is frozen')
+  })
+
+  it('saves, then opens a test session of the template, and says the setup script did not run', async () => {
+    patch.mockResolvedValueOnce({ status: 204, data: '' })
+    post.mockResolvedValueOnce({ status: 201, data: { session_id: 'sess-1', status: 'running' } })
+    const wrapper = await mountEditor()
+
+    await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
+    await flushPromises()
+
+    expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
+    expect(wrapper.findComponent({ name: 'TerminalViewer' }).props('sessionId')).toBe('sess-1')
+    expect(wrapper.get('[data-testid="template-test-note"]').text()).toContain('does not run the setup script')
   })
 
   it('offers only a copy of a frozen template', async () => {

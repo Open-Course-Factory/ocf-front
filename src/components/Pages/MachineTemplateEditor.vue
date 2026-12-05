@@ -62,7 +62,6 @@
 
       <TemplateTestPanel
         :session-id="testSessionId"
-        :setup-output="setupOutput"
         :booting="booting"
         :disabled="!!readonlyReason || saving || !draftIsComplete(draft)"
         :error="testError"
@@ -178,18 +177,21 @@ function saveWithMode(mode: InUseSaveMode) {
   return persist(mode)
 }
 
+// A new template, or a copy: "Copy and edit" names its source in the URL,
+// "Save as a new template" copies the one open here.
 async function persist(mode?: InUseSaveMode): Promise<void> {
   saving.value = true
   saveError.value = ''
   try {
     const payload = templatePayload(draft.value)
-    if (isNew.value) {
+    if (isNew.value || mode === 'copy') {
       const organizationId = useOrganizationsStore().currentOrganization?.id
       if (!organizationId) {
         saveError.value = t('machineTemplates.noOrganization')
         return
       }
-      showSaved(await store.createTemplate(organizationId, payload))
+      const copyOf = mode === 'copy' ? templateId.value : (route.query.from as string | undefined)
+      showSaved(await store.createTemplate(organizationId, payload, copyOf))
     } else {
       const result = await store.saveTemplate(templateId.value, payload, mode)
       if (result.status === 'in_use') {
@@ -200,10 +202,22 @@ async function persist(mode?: InUseSaveMode): Promise<void> {
     }
     afterSave.value?.()
   } catch (err: any) {
-    saveError.value = err?.response?.data?.error_message || err?.response?.data?.message || t('machineTemplates.saveError')
+    saveError.value = templateErrorMessage(err, 'machineTemplates.saveError')
   } finally {
     saving.value = false
   }
+}
+
+// ocf-core's messages are English: the author reads one of ours, by status.
+function templateErrorMessage(err: any, fallbackKey: string): string {
+  const status: number | undefined = err?.response?.status
+  const byStatus: Record<number, string> = {
+    400: 'machineTemplates.errorInvalid',
+    403: 'machineTemplates.errorForbidden',
+    404: 'machineTemplates.errorNotFound',
+    409: 'machineTemplates.errorFrozen'
+  }
+  return t(status && byStatus[status] ? byStatus[status] : fallbackKey)
 }
 
 // A create, or a copy save, answers with another template: the page follows it.
@@ -219,7 +233,6 @@ function showSaved(template: MachineTemplate) {
 
 const booting = ref(false)
 const testSessionId = ref('')
-const setupOutput = ref('')
 const testError = ref('')
 
 function testBoot() {
@@ -228,10 +241,9 @@ function testBoot() {
     testError.value = ''
     try {
       const session = await store.testBoot(templateId.value)
-      testSessionId.value = session.terminal_session_id
-      setupOutput.value = session.setup_output ?? ''
+      testSessionId.value = session.session_id
     } catch (err: any) {
-      testError.value = err?.response?.data?.error_message || t('machineTemplates.testBootError')
+      testError.value = templateErrorMessage(err, 'machineTemplates.testBootError')
     } finally {
       booting.value = false
     }
