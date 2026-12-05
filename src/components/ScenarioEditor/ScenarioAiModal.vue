@@ -220,6 +220,7 @@
 import { ref, reactive, computed, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
+import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import ScenarioScopeSelect from './ScenarioScopeSelect.vue'
 import ScenarioImportProblems from './ScenarioImportProblems.vue'
 import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
@@ -254,6 +255,7 @@ const props = defineProps<{
 }>()
 
 const stepEffectsEnabled = useFeatureFlags().createReactiveFlag('scenario_step_effects')
+const { networkTabEnabled: multiMachineLabs } = useLabNetworkAccess()
 
 const emit = defineEmits<{
   close: []
@@ -345,8 +347,8 @@ watch(targetOrganizationId, refreshAiConfigAvailability)
 // Computed rather than written once, so that switching the prompt language —
 // or going back to change the brief — rewrites the prompt in place.
 const prompt = computed(() => {
-  // Step banners are only advertised while the editor offers them.
-  const options = { effects: stepEffectsEnabled.value }
+  // Step banners and lab networks are only advertised while the editor offers them.
+  const options = { effects: stepEffectsEnabled.value, multiMachine: multiMachineLabs.value }
   if (props.mode === 'create') return catalog.value ? buildCreatePrompt(brief, catalog.value, promptLanguage.value, options) : ''
   return original.value ? buildImprovePrompt(instruction.value, original.value, catalog.value, promptLanguage.value, options) : ''
 })

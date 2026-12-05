@@ -175,6 +175,25 @@ describe('the prompt in French and in English', () => {
     }
   })
 
+  // Multi-machine labs are behind the multi_machine_labs switch: off, the
+  // prompt describes the one container it always did.
+  it('documents the lab topology and the step machine only when multi-machine labs are on', () => {
+    for (const lang of ['en', 'fr'] as const) {
+      const off = buildCreatePrompt(brief, catalog, lang)
+      expect(off).not.toContain('"topology"')
+      const on = buildCreatePrompt(brief, catalog, lang, { multiMachine: true })
+      for (const token of ['"topology"', '"machines"', '"switches"', '"cables"', '"template"', '"ports"', '"tagged_vlans"', '"internet"', '"lab"']) {
+        expect(on).toContain(token)
+      }
+      expect(on).toContain(lang === 'en' ? 'the name of the lab machine the step\'s scripts run on' : 'le nom de la machine du lab sur laquelle s\'exécutent les scripts de l\'étape')
+    }
+  })
+
+  it('states the topology in the same terms in both languages', () => {
+    const create = (l: 'en' | 'fr') => buildCreatePrompt({ ...brief, language: 'en' }, catalog, l, { multiMachine: true })
+    expect(contractTokens(create('fr'))).toEqual(contractTokens(create('en')))
+  })
+
   it('names enough of the contract for the comparison to mean something', () => {
     const tokens = contractTokens(buildCreatePrompt(brief, catalog, 'en'))
     for (const token of ['"title"', '"step_type"', '"multi_answer"', '"true_false"', 'verify_script', 'flag_path', 'OCF_FLAG_CURRENT', 'OCF_ANSWER', '/opt/', '"[0,2]"', '"network"'])
