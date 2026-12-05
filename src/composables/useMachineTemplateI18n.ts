@@ -134,7 +134,7 @@ export function useMachineTemplateI18n() {
           unsupported: 'This terminal server does not build templates yet'
         },
         prebuildHint: 'Each terminal server builds this machine ahead, setup script included: a run then starts from the built machine, much sooner.',
-        prebuildWarning: 'The setup script must give the same machine on every run, and must not generate identity or secrets (SSH keys, passwords, machine ids): put those in a step\'s background script. Extra disks are empty on each run: a setup that writes to one must not rely on Prebuild.',
+        prebuildWarning: 'The setup script must give the same machine on every run, and must not generate identity or secrets (SSH keys, passwords, machine ids): put those in a step\'s background script. Extra disks are empty on each run: a setup that writes to one must not rely on Prebuild. A build keeps the machine\'s disk as it is when the setup script ends, not the programs it left running: start services in the setup only if they are enabled to start at boot.',
         summary: 'Summary',
         // Lab editor picker
         pickerLabel: 'Machine template',
@@ -263,7 +263,7 @@ export function useMachineTemplateI18n() {
           unsupported: 'Ce serveur de terminaux ne construit pas encore les templates'
         },
         prebuildHint: 'Chaque serveur de terminaux construit cette machine à l\'avance, script de préparation compris : une session part alors de la machine construite, bien plus vite.',
-        prebuildWarning: 'Le script de préparation doit donner la même machine à chaque session, et ne doit générer ni identité ni secret (clés SSH, mots de passe, identifiants de machine) : placez-les dans le script d\'arrière-plan d\'une étape. Les disques supplémentaires sont vides à chaque session : une préparation qui écrit sur l\'un d\'eux ne doit pas compter sur le Prebuild.',
+        prebuildWarning: 'Le script de préparation doit donner la même machine à chaque session, et ne doit générer ni identité ni secret (clés SSH, mots de passe, identifiants de machine) : placez-les dans le script d\'arrière-plan d\'une étape. Les disques supplémentaires sont vides à chaque session : une préparation qui écrit sur l\'un d\'eux ne doit pas compter sur le Prebuild. Une build garde le disque de la machine tel qu\'il est à la fin du script, pas les programmes qu\'il a laissés tourner : ne lancez dans le script que des services activés au démarrage.',
         summary: 'Résumé',
         pickerLabel: 'Template de machine',
         pickerHint: 'La machine sur laquelle démarre chaque session de ce lab.',
