@@ -1,7 +1,7 @@
 <!--
   Builds or edits one machine template: the recipe on the left, a live test
-  session on the right. A new template goes through six steps one after the
-  other; an existing one shows the same steps as tabs.
+  session on the right. A blank template goes through six steps one after the
+  other; an existing one, or a copy, shows the same steps as tabs.
 -->
 <template>
   <div class="ocf-mt-editor">
@@ -21,7 +21,7 @@
 
     <div class="ocf-mt-editor-body">
       <section class="ocf-mt-recipe">
-        <ol v-if="isNew" class="ocf-mt-progress" data-testid="template-wizard-progress">
+        <ol v-if="isWizard" class="ocf-mt-progress" data-testid="template-wizard-progress">
           <li v-for="(s, index) in steps" :key="s.key" :class="{ active: index === stepIndex, done: index < stepIndex }">
             {{ index + 1 }}. {{ s.label }}
           </li>
@@ -53,14 +53,14 @@
         </p>
 
         <div class="form-actions ocf-mt-actions">
-          <button v-if="isNew && stepIndex > 0" type="button" class="btn btn-outline-secondary" @click="stepIndex--">
+          <button v-if="isWizard && stepIndex > 0" type="button" class="btn btn-outline-secondary" @click="stepIndex--">
             {{ t('machineTemplates.back') }}
           </button>
-          <button v-if="isNew && stepIndex < steps.length - 1" type="button" class="btn btn-primary" data-testid="template-next" @click="stepIndex++">
+          <button v-if="isWizard && stepIndex < steps.length - 1" type="button" class="btn btn-primary" data-testid="template-next" @click="stepIndex++">
             {{ t('machineTemplates.next') }}
           </button>
           <button
-            v-if="!readonlyReason && !loadFailed && (!isNew || stepIndex === steps.length - 1)"
+            v-if="!readonlyReason && !loadFailed && (!isWizard || stepIndex === steps.length - 1)"
             type="button"
             class="btn btn-primary"
             :disabled="saving || !draftIsComplete(draft, distributions)"
@@ -120,6 +120,8 @@ const store = useMachineTemplatesStore()
 const idOf = (param: unknown) => (param === 'new' ? '' : String(param))
 const templateId = ref<string>(idOf(route.params.id))
 const isNew = computed(() => !templateId.value)
+// A copy starts filled in: its author changes one thing and saves.
+const isWizard = computed(() => isNew.value && !route.query.from)
 const draft = ref<MachineTemplate>(newTemplateDraft())
 const stored = ref<MachineTemplate | null>(null)
 
