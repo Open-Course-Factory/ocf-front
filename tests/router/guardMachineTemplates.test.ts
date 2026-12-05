@@ -17,7 +17,8 @@ const user = vi.hoisted(() => ({
   permissions: [] as string[],
   loadUserData: vi.fn(),
 }))
-const verdict = vi.hoisted(() => ({ canAuthorTemplates: false }))
+const verdict = vi.hoisted(() => ({ canAuthorTemplates: false, authoringDeniedReason: 'Included in some plans' }))
+const toast = vi.hoisted(() => ({ show: vi.fn() }))
 const memberships = vi.hoisted(() => ({ isLoaded: true, ensureLoaded: vi.fn() }))
 const permissions = vi.hoisted(() => ({ ensureEffectiveFeaturesLoaded: vi.fn() }))
 
@@ -34,6 +35,7 @@ vi.mock('../../src/composables/useSettingsNavigation', () => ({
 vi.mock('../../src/composables/useFeatureFlags', () => ({ getCurrentActorRoles: () => ref([]) }))
 vi.mock('../../src/stores/userMemberships', () => ({ useUserMembershipsStore: () => memberships }))
 vi.mock('../../src/stores/permissions', () => ({ usePermissionsStore: () => permissions }))
+vi.mock('../../src/composables/useToast', () => ({ useToast: () => toast }))
 vi.mock('../../src/stores/machineTemplates', () => ({ useMachineTemplatesStore: () => verdict }))
 vi.mock('../../src/components/Pages/MachineTemplates.vue', () => ({ default: {} }))
 vi.mock('../../src/components/Pages/MachineTemplateEditor.vue', () => ({ default: {} }))
@@ -62,5 +64,9 @@ describe('Router guard — machine templates', () => {
       verdict.canAuthorTemplates = true
     })
     expect(await landOn('/machine-templates')).toBe('MachineTemplates')
+  })
+  it('says why it refused the page', async () => {
+    await landOn('/machine-templates')
+    expect(toast.show).toHaveBeenCalledWith('Included in some plans', 'info', expect.any(Number))
   })
 })
