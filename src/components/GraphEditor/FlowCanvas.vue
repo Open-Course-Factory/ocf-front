@@ -1,7 +1,7 @@
 <template>
   <div
     ref="canvasRef"
-    class="flow-canvas"
+    class="flow-canvas ocf-flow-theme"
     role="application"
     :aria-label="t('flowCanvas.ariaLabel')"
   >
@@ -609,43 +609,7 @@ defineExpose({
   max-width: 300px;
 }
 
-/* Dark mode adjustments for Vue Flow */
-:deep(.vue-flow__background) {
-  background-color: var(--color-background);
-}
-
-:deep(.vue-flow__controls) {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-}
-
-:deep(.vue-flow__controls button) {
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-primary);
-}
-
-:deep(.vue-flow__controls button:hover) {
-  background: var(--color-surface-hover);
-}
-
-:deep(.vue-flow__minimap) {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-}
-
-/* Edge styling - always render behind nodes */
-:deep(.vue-flow__edge) {
-  z-index: 1 !important;
-}
-
-:deep(.vue-flow__edge-path) {
-  stroke: var(--color-text-secondary);
-}
-
-:deep(.vue-flow__edge.selected .vue-flow__edge-path) {
-  stroke: var(--color-primary);
-}
+/* The Vue Flow theme is shared: .ocf-flow-theme in editor-nodes.css. */
 
 /* Drop-target highlight: when dragging a node from the library over an edge,
    the edge that would be split lights up so the author has clear feedback. */
@@ -654,14 +618,5 @@ defineExpose({
   stroke-width: 3;
   stroke-dasharray: 8 4;
   filter: drop-shadow(0 0 4px var(--color-primary));
-}
-
-/* Nodes should render above edges */
-:deep(.vue-flow__node) {
-  z-index: 10 !important;
-}
-
-:deep(.vue-flow__node.selected) {
-  z-index: 11 !important;
 }
 </style>
