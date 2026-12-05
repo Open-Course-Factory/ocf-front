@@ -5,13 +5,21 @@
  * comes back after that (a boot can take minutes) is stopped on arrival.
  */
 import { ref } from 'vue'
+import type { TestBootSession } from '../stores/machineTemplates'
+
+/** What the last test boot's setup script did; null until an ocf-core that runs it answers. */
+export interface SetupResult {
+  output: string
+  exitCode: number | null
+}
 
 export function useTemplateTestSession(
-  start: (templateId: string) => Promise<{ terminal_session_id: string }>,
+  start: (templateId: string) => Promise<TestBootSession>,
   stop: (sessionId: string) => Promise<unknown>
 ) {
   const sessionId = ref('')
   const booting = ref(false)
+  const setup = ref<SetupResult | null>(null)
   // Bumped by every boot and by dispose: an answer from an older generation
   // belongs to nobody.
   let generation = 0
@@ -23,12 +31,19 @@ export function useTemplateTestSession(
 
   async function boot(templateId: string): Promise<void> {
     stopCurrent()
+    setup.value = null
     const mine = ++generation
     booting.value = true
     try {
-      const { terminal_session_id: started } = await start(templateId)
-      if (mine === generation) sessionId.value = started
-      else stop(started).catch(() => {})
+      const answer = await start(templateId)
+      if (mine !== generation) {
+        stop(answer.terminal_session_id).catch(() => {})
+        return
+      }
+      sessionId.value = answer.terminal_session_id
+      if (answer.setup_output !== undefined) {
+        setup.value = { output: answer.setup_output, exitCode: answer.setup_exit_code ?? null }
+      }
     } finally {
       if (mine === generation) booting.value = false
     }
@@ -40,5 +55,5 @@ export function useTemplateTestSession(
     stopCurrent()
   }
 
-  return { sessionId, booting, boot, dispose }
+  return { sessionId, booting, setup, boot, dispose }
 }

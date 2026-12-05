@@ -311,4 +311,16 @@ describe('MachineTemplateEditor', () => {
     expect(post).toHaveBeenCalledWith('/terminals/sess-5/stop')
     expect(currentRouter.currentRoute.value.path).toBe('/machine-templates')
   })
+  it('shows the setup script\'s output and exit status beside the test terminal', async () => {
+    post.mockResolvedValueOnce({ status: 201, data: {
+      terminal_session_id: 'sess-6', expires_at: '2026-12-05T12:00:00Z', setup_output: 'E: Unable to locate package frr', setup_exit_code: 100
+    } })
+    const wrapper = await mountEditor({ ...template, instance_type: 'M' })
+    await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="template-setup-output"]').text()).toContain('E: Unable to locate package frr')
+    expect(wrapper.get('[data-testid="template-setup-status"]').text()).toContain('failed (exit code 100)')
+    expect(wrapper.find('[data-testid="template-test-note"]').exists()).toBe(false)
+  })
 })

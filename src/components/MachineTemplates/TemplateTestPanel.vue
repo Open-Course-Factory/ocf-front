@@ -1,7 +1,8 @@
 <!--
   The right half of the template editor: a live session of the template in the
-  existing terminal component. A test boot starts the bare distribution with the
-  template's features; it does not run the setup script yet, and says so.
+  existing terminal component, and what the template's setup script printed.
+  An ocf-core that does not run the script at test boot yet sends no output:
+  the panel then says the script did not run.
 -->
 <template>
   <section class="ocf-mt-test" data-testid="template-test-panel">
@@ -30,22 +31,38 @@
       <TerminalViewer v-if="sessionId" :key="sessionId" :session-id="sessionId" />
     </div>
 
-    <p class="form-text" data-testid="template-test-note">{{ t('machineTemplates.testBootNoSetup') }}</p>
+    <div v-if="setup" class="ocf-mt-test-setup">
+      <p class="form-label" :class="setupStatus.tone" data-testid="template-setup-status">{{ setupStatus.text }}</p>
+      <pre v-if="setup.output" class="ocf-mt-test-output" data-testid="template-setup-output">{{ setup.output }}</pre>
+    </div>
+    <p v-else class="form-text" data-testid="template-test-note">{{ t('machineTemplates.testBootNoSetup') }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import TerminalViewer from '../Terminal/TerminalViewer.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
+import type { SetupResult } from '../../composables/useTemplateTestSession'
 
-defineProps<{
+const props = defineProps<{
   sessionId: string
+  setup: SetupResult | null
   booting: boolean
   disabled: boolean
   error: string
 }>()
 const emit = defineEmits<{ boot: [], stop: [] }>()
 const { t } = useMachineTemplateI18n()
+
+// ocf-core: null when the template has no setup script, -1 when it could not run.
+const setupStatus = computed(() => {
+  const code = props.setup?.exitCode
+  if (code === null || code === undefined) return { tone: 'text-muted', text: t('machineTemplates.setupNone') }
+  if (code === 0) return { tone: 'text-success', text: t('machineTemplates.setupSucceeded') }
+  if (code === -1) return { tone: 'text-danger', text: t('machineTemplates.setupNotRun') }
+  return { tone: 'text-danger', text: t('machineTemplates.setupFailed', { code }) }
+})
 </script>
 
 <style scoped>
@@ -69,6 +86,18 @@ const { t } = useMachineTemplateI18n()
 .ocf-mt-test-error {
   min-height: 1.5em;
   margin: 0;
+}
+
+.ocf-mt-test-output {
+  max-height: 240px;
+  margin: 0;
+  padding: var(--spacing-sm);
+  overflow: auto;
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
 }
 
 /* Reserved height: the terminal appears without moving the output below it. */
