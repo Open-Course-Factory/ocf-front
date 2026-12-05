@@ -73,6 +73,7 @@
           :scenario-id="currentScenario.id"
           :lab-organization-id="currentScenario.organization_id || null"
           :can-edit="canEditScenario"
+          :in-browser="(currentScenario.machine || 'incus') !== 'incus'"
           @steps-shown="refreshLabMachines"
         >
           <!-- A scenario the user only reads (a colleague's lab, a platform one):

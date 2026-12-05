@@ -1,7 +1,8 @@
 <!--
   A lab's Network tab: its machines, switches and cables on a canvas, the
   buttons that add them, and the panel of what is picked. Read only when the
-  author may not edit the lab, or when their plan allows one machine per lab.
+  author may not edit the lab, when their plan allows one machine per lab, or
+  when the lab runs in the learner's browser.
 -->
 <template>
   <section class="ocf-lab-network" data-testid="lab-network-tab">
@@ -100,6 +101,8 @@ const props = defineProps<{
   labOrganizationId: string | null
   // Whether the author may edit this lab at all.
   canEdit: boolean
+  // The lab runs in the learner's browser: one machine, no switch (ocf-core).
+  inBrowser: boolean
 }>()
 
 const { t } = useLabNetworkI18n()
@@ -114,7 +117,7 @@ onMounted(() => Promise.all([
 ]))
 
 const onePerLab = computed(() => maxMachines.value <= 1)
-const readonly = computed(() => !props.canEdit || onePerLab.value)
+const readonly = computed(() => !props.canEdit || onePerLab.value || props.inBrowser)
 const slots = computed(() => machineSlotsLeft(maxMachines.value, network.machines.value.length))
 const hasInternet = computed(() => network.switches.value.some(s => s.kind === 'internet'))
 
@@ -168,6 +171,7 @@ const message = computed(() => {
   if (network.loading.value) return { tone: 'text-muted', text: t('labNetwork.loading') }
   if (!props.canEdit) return { tone: 'text-muted', text: t('labNetwork.readOnly') }
   if (onePerLab.value) return { tone: 'text-muted', text: t('labNetwork.oneMachinePlan') }
+  if (props.inBrowser) return { tone: 'text-muted', text: t('labNetwork.browserLab') }
   return { tone: 'text-muted', text: '' }
 })
 </script>

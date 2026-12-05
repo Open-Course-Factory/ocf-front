@@ -10,7 +10,7 @@
       <slot />
     </div>
     <div v-if="networkTabEnabled && active === 'network'" id="panel-network" role="tabpanel" class="ocf-workbench-network">
-      <LabNetworkTab :scenario-id="scenarioId" :lab-organization-id="labOrganizationId" :can-edit="canEdit" />
+      <LabNetworkTab :scenario-id="scenarioId" :lab-organization-id="labOrganizationId" :can-edit="canEdit" :in-browser="inBrowser" />
     </div>
   </div>
 </template>
@@ -22,7 +22,7 @@ import LabNetworkTab from './LabNetworkTab.vue'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 
-defineProps<{ scenarioId: string, labOrganizationId: string | null, canEdit: boolean }>()
+defineProps<{ scenarioId: string, labOrganizationId: string | null, canEdit: boolean, inBrowser: boolean }>()
 // Back on the steps after the network may have changed: the page re-reads the machines a step can name.
 const emit = defineEmits<{ 'steps-shown': [] }>()
 
