@@ -59,8 +59,8 @@ function inUseConflict() {
 
 let currentRouter: Router
 
-async function mountEditor(stored: object = template) {
-  get.mockImplementation((url: string) => catalog(url, stored))
+async function mountEditor(stored: object = template, options: { keepCatalog?: boolean } = {}) {
+  if (!options.keepCatalog) get.mockImplementation((url: string) => catalog(url, stored))
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -181,6 +181,23 @@ describe('MachineTemplateEditor', () => {
 
     expect(patch).not.toHaveBeenCalled()
     expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
+  })
+
+  it('shows no form over a template that failed to load, and loads it again on retry', async () => {
+    let fail = true
+    get.mockImplementation((url: string) => (url === '/machine-templates/t1' && fail
+      ? Promise.reject({ response: { status: 500 } })
+      : catalog(url, template)))
+    const wrapper = await mountEditor(undefined, { keepCatalog: true })
+
+    expect(wrapper.find('fieldset.ocf-mt-fields').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="template-save"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="template-load-error"]').exists()).toBe(true)
+
+    fail = false
+    await wrapper.find('[data-testid="template-load-retry"]').trigger('click')
+    await flushPromises()
+    expect((wrapper.find('[data-testid="template-title"]').element as HTMLInputElement).value).toBe('Web server')
   })
 
   it('opens another template while it stays mounted', async () => {
