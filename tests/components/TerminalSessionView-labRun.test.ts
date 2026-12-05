@@ -42,13 +42,24 @@ import TerminalSessionView from '../../src/components/Pages/TerminalSessionView.
 
 const PanelStub = defineComponent({
   name: 'ScenarioPanel',
-  emits: ['step-machine'],
+  emits: ['step-machine', 'paste-command'],
   setup: () => () => h('div')
 })
+const pastes = vi.hoisted(() => ({ workspace: [] as string[], page: [] as string[], workspaceTakes: false }))
 const WorkspaceStub = defineComponent({
   name: 'LabRunWorkspace',
   props: ['lab', 'scenarioSessionId', 'pageTerminalId', 'stepMachine', 'consoleHeld', 'sessionInfo'],
-  setup: (_, { slots }) => () => h('div', { 'data-testid': 'workspace' }, slots.default?.())
+  setup: (_, { slots, expose }) => {
+    expose({ pasteText: (text: string) => { if (pastes.workspaceTakes) pastes.workspace.push(text); return pastes.workspaceTakes } })
+    return () => h('div', { 'data-testid': 'workspace' }, slots.default?.())
+  }
+})
+const ConsoleStub = defineComponent({
+  name: 'TerminalSessionPanel',
+  setup: (_, { expose }) => {
+    expose({ pasteText: (text: string) => pastes.page.push(text) })
+    return () => h('div', { 'data-testid': 'page-console' })
+  }
 })
 
 const lab = {
@@ -68,7 +79,7 @@ function mountView() {
     global: {
       plugins: [i18n],
       stubs: {
-        Teleport: true, TerminalSessionPanel: { name: 'TerminalSessionPanel', template: '<div data-testid="page-console" />' },
+        Teleport: true, TerminalSessionPanel: ConsoleStub,
         ScenarioPanel: PanelStub, LabRunWorkspace: WorkspaceStub,
         BaseModal: { props: ['visible', 'title'], template: '<div v-if="visible" data-testid="modal">{{ title }} <slot /></div>' }, AccountMenu: true, CommandHistory: true,
         'router-link': { template: '<a><slot /></a>' }
@@ -117,5 +128,20 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     await flushPromises()
     expect(vi.mocked(axios.post).mock.calls.some(([url]) => String(url).endsWith('/stop'))).toBe(false)
     expect(wrapper.get('[data-testid="modal"]').text()).toContain('every machine of the lab')
+  })
+  it('pastes a clicked command into the machine tab the learner has open, else into its own console', async () => {
+    run.lab = lab
+    pastes.workspace = []
+    pastes.page = []
+    const wrapper = mountView()
+    await flushPromises()
+
+    pastes.workspaceTakes = true
+    wrapper.getComponent(PanelStub).vm.$emit('paste-command', 'hostname')
+    expect(pastes).toMatchObject({ workspace: ['hostname'], page: [] })
+
+    pastes.workspaceTakes = false
+    wrapper.getComponent(PanelStub).vm.$emit('paste-command', 'ip a')
+    expect(pastes).toMatchObject({ workspace: ['hostname'], page: ['ip a'] })
   })
 })
