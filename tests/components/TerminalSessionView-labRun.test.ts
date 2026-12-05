@@ -194,22 +194,25 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     expect(wrapper.getComponent(ConsoleStub).props('title')).toBe('router')
   })
 
-  it('stops a finished lab by deleting its machines, and says so when that fails', async () => {
+  it('ends a finished lab through its run, keeping the result, and says so when that fails', async () => {
     run.lab = lab
-    run.preview = true
     run.status = 'completed'
-    vi.mocked(axios.delete).mockRejectedValueOnce({ response: { status: 502, data: { error_message: 'tt-backend did not answer' } } })
+    abandonSession.mockRejectedValueOnce({ response: { status: 502, data: { error_message: 'tt-backend did not answer' } } })
     const wrapper = mountView()
     await flushPromises()
-    await wrapper.get('[data-testid="lab-stop-btn"]').trigger('click')
+    const end = wrapper.get('[data-testid="lab-stop-btn"]')
+    expect(end.text()).toBe('End the lab')
+    await end.trigger('click')
     await flushPromises()
+    expect(wrapper.get('[data-testid="modal"]').text()).toContain('Your result is kept')
     await wrapper.get('[data-testid="confirm-delete-cta"]').trigger('click')
     await flushPromises()
 
-    expect(abandonSession).not.toHaveBeenCalled()
-    expect(vi.mocked(axios.delete).mock.calls.some(([url]) => String(url).includes('term-router'))).toBe(true)
+    expect(abandonSession).toHaveBeenCalledWith('run-1')
+    expect(vi.mocked(axios.delete)).not.toHaveBeenCalled()
     expect(wrapper.get('[data-testid="modal"]').text()).toContain('tt-backend did not answer')
   })
+
   it('starts the lab\'s clock when the learner closes the briefing, not while they read it', async () => {
     const wrapper = mountView()
     await flushPromises()

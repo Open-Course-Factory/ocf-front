@@ -106,7 +106,7 @@
             :disabled="isScenarioProvisioning"
             @click="askDelete(true)"
           >
-            {{ t('sessionView.stopLab', { n: labMachineNames.length }) }}
+            {{ labCompleted ? t('sessionView.endLab') : t('sessionView.stopLab', { n: labMachineNames.length }) }}
           </button>
           <button
             v-if="scenarioPanelRef?.canAbandon"
@@ -522,6 +522,8 @@ const { t, locale } = useTranslations({
       stopConfirmBodyEnds: 'Stopping ends this run. It cannot be resumed.',
       stopLab: 'Stop the lab ({n} machines)',
       stopLabTitle: 'Stop the lab?',
+      endLab: 'End the lab',
+      endLabBody: 'The {n} machines of the lab ({names}) will be deleted. Your result is kept.',
       stopLabBodyRebuild: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. When you resume, the lab is rebuilt from the start.',
       stopLabBodyEnds: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. This run ends: it cannot be resumed.',
       stopConfirmCta: 'Stop',
@@ -588,6 +590,8 @@ const { t, locale } = useTranslations({
       stopConfirmBodyEnds: 'L\'arrêt met fin à cette session. Elle ne pourra pas être reprise.',
       stopLab: 'Arrêter le lab ({n} machines)',
       stopLabTitle: 'Arrêter le lab ?',
+      endLab: 'Terminer le lab',
+      endLabBody: 'Les {n} machines du lab ({names}) seront supprimées. Votre résultat est conservé.',
       stopLabBodyRebuild: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Quand vous reprendrez, le lab sera reconstruit depuis le début.',
       stopLabBodyEnds: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Cette session prend fin : elle ne pourra pas être reprise.',
       stopConfirmCta: 'Arrêter',
@@ -699,6 +703,8 @@ const scenarioBriefing = ref<ScenarioInfo | null>(null)
 // A lab run of several machines (the session info's lab block), and the
 // machine its current step runs on: the workspace opens that terminal.
 const runLab = ref<RunLab | null>(null)
+// A finished lab run still has its machines until the learner ends it.
+const labCompleted = computed(() => !!runLab.value && scenarioSessionStatus.value === 'completed')
 // A lab run's machines by name, the main one first.
 const labMachineNames = computed(() => (runLab.value ? orderedMachines(runLab.value).map(m => m.name) : []))
 const stepMachine = ref('')
@@ -1044,6 +1050,7 @@ const deleteConfirmBody = computed(() => {
   if (!scenarioSessionId.value) return t('sessionView.deleteConfirmBody')
   if (runLab.value) {
     const machines = { n: labMachineNames.value.length, names: labMachineNames.value.join(', ') }
+    if (labCompleted.value) return t('sessionView.endLabBody', machines)
     return t(runEndsHere.value ? 'sessionView.stopLabBodyEnds' : 'sessionView.stopLabBodyRebuild', machines)
   }
   if (confirmingStop.value) {
@@ -1067,9 +1074,9 @@ async function deleteSession() {
   if (!sessionInfo.value || isDeleting.value) return
   isDeleting.value = true
   try {
-    // The abandon endpoint deletes the run's terminal itself. A finished run
-    // cannot be abandoned: stopping it deletes its machines.
-    if (confirmingStop.value && runEndsHere.value && scenarioSessionStatus.value !== 'completed') {
+    // The abandon endpoint deletes the run's terminal itself: every machine of
+    // a lab run, and a finished run's too, whose result it keeps.
+    if (confirmingStop.value && (runEndsHere.value || labCompleted.value)) {
       await scenarioSessionService.abandonSession(scenarioSessionId.value!)
     } else {
       await terminalService.deleteSession(sessionInfo.value.session_id)
