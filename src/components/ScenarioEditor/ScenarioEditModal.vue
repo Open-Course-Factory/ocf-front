@@ -529,6 +529,13 @@
         <span class="form-hint">{{ t('scenarioEditor.portExposureAllowedHint') }}</span>
       </div>
 
+      <div v-if="networkTabEnabled" class="form-group checkbox-group">
+        <label class="checkbox-label" for="scenario-allow-rewiring">
+          <input id="scenario-allow-rewiring" v-model="model.allow_rewiring" type="checkbox" data-testid="scenario-allow-rewiring" />
+          {{ t('scenarioEditor.allowRewiring') }}
+        </label>
+      </div>
+
       <!-- Public is a platform notion: an organisation's scenario never leaves
            the organisation, and the API refuses the flag on it. -->
       <div v-if="isPlatformScenario" class="form-group checkbox-group">
@@ -566,6 +573,7 @@ import MessageEditor from './MessageEditor.vue'
 import { useScenarioLexicon, languageName, type ScenarioLexicon } from '../../composables/useScenarioLexicon'
 import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
+import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import MachineDisplayFields from './MachineDisplayFields.vue'
 import MachineTemplatePicker from '../MachineTemplates/MachineTemplatePicker.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
@@ -712,6 +720,7 @@ const offeredLocales = computed<string[]>(() => {
 
 // The platform's switch for machines in the browser.
 const localMachinesEnabled = useFeatureFlags().createReactiveFlag('local_machines')
+const { networkTabEnabled } = useLabNetworkAccess()
 
 // Where runs go stays the lab's policy; a template that cannot run in the
 // browser greys those choices out (ocf-core checks the same pair on save).
