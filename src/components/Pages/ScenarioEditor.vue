@@ -76,6 +76,7 @@
           :scenario-id="currentScenario.id"
           :lab-organization-id="currentScenario.organization_id || null"
           :can-edit="canEditScenario"
+          :allow-rewiring="!!currentScenario.allow_rewiring"
           @steps-shown="refreshLabMachines"
         >
           <!-- A scenario the user only reads (a colleague's lab, a platform one):
