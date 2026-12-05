@@ -136,7 +136,8 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
   display: grid;
   grid-template-columns: minmax(220px, 30%) minmax(0, 1fr);
   gap: var(--spacing-sm);
-  height: 100%;
+  /* Fills the page's terminal column, as the console alone does. */
+  flex: 1;
   min-height: 0;
 }
 
@@ -173,6 +174,8 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
 }
 
 .ocf-lab-run-console {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
 }
