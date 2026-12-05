@@ -4,6 +4,7 @@
  */
 
 import axios from 'axios'
+import type { RunLab } from '../../../types/labRun'
 import { localMachineUnavailable, type LocalMachineUnavailable } from '../terminal/localMachineFit'
 
 export interface CurrentStepResponse {
@@ -18,6 +19,8 @@ export interface CurrentStepResponse {
   // Each step's type, paired with step_orders: the learner's copy of the
   // scenario has no steps, so this is how the page knows what comes next.
   step_types?: string[]
+  // The lab machine the step runs on, '' (or absent) for the main one.
+  machine?: string
   total_steps: number
   title: string
   text?: string
@@ -260,6 +263,8 @@ export interface ScenarioSessionInfo {
   machine_boot?: MachineBoot
   /** Its relays, when the lab gives the internet (machine_network) and the plan allows it. */
   relay?: MachineRelay
+  /** A lab run's network and each machine's terminal; absent for a run of one machine. */
+  lab?: RunLab
   /**
    * The scenario's prose in the language this session is being played in.
    *
@@ -494,6 +499,11 @@ export const scenarioSessionService = {
       // 404 means no scenario linked — not an error
       return null
     }
+  },
+
+  /** Cuts (false) or restores (true) the cable on a lab run's machine port. */
+  async setLabPort(sessionId: string, machine: string, port: string, connected: boolean): Promise<void> {
+    await axios.post(`/scenario-sessions/${sessionId}/machines/${encodeURIComponent(machine)}/ports/${encodeURIComponent(port)}`, { connected })
   },
 
   async getSessionInfo(sessionId: string): Promise<ScenarioSessionInfo> {
