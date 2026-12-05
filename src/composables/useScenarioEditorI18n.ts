@@ -255,6 +255,9 @@ export function useScenarioEditorI18n() {
       previewAbandonRunAction: 'Abandon that run and preview',
       previewErrorSessionExists: 'You already have a run of this lab in progress, outside preview. Finish or abandon it, then try again.',
       previewErrorLocalMachineBusy: 'A lab is already running in your browser. Finish it before you preview another one.',
+      previewErrorMultiMachineLabsOff: 'Labs with several machines are switched off on this platform: this lab cannot be previewed.',
+      previewErrorTooManyMachines: 'Your plan does not allow a lab with this many machines.',
+      previewErrorLabStarting: 'A lab is already starting for you. Wait a moment, then try again.',
       previewErrorLocalMachineUnavailable: 'This lab runs its machine in the browser, and this browser or device cannot start it. Use a computer with Chrome or Edge 137 or later, or Firefox 153 or later.',
     }
   },
@@ -500,6 +503,9 @@ export function useScenarioEditorI18n() {
       previewAbandonRunAction: 'Abandonner cette partie et prévisualiser',
       previewErrorSessionExists: 'Vous avez déjà une partie de ce lab en cours, hors prévisualisation. Terminez-la ou abandonnez-la, puis réessayez.',
       previewErrorLocalMachineBusy: 'Un lab tourne déjà dans votre navigateur. Terminez-le avant d\'en prévisualiser un autre.',
+      previewErrorMultiMachineLabsOff: 'Les labs à plusieurs machines sont désactivés sur cette plateforme : ce lab ne peut pas être prévisualisé.',
+      previewErrorTooManyMachines: 'Votre abonnement ne permet pas un lab avec autant de machines.',
+      previewErrorLabStarting: 'Un lab est déjà en train de démarrer pour vous. Patientez un instant, puis réessayez.',
       previewErrorLocalMachineUnavailable: 'Ce lab lance sa machine dans le navigateur, et ce navigateur ou cet appareil ne peut pas la démarrer. Utilisez un ordinateur avec Chrome ou Edge 137 ou plus récent, ou Firefox 153 ou plus récent.',
     }
   }
