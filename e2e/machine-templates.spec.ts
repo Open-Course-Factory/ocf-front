@@ -220,7 +220,7 @@ test.describe('Machine templates', () => {
     ).toBe(target);
   });
 
-  test('a test boot opens a terminal of the template, and leaving the editor stops it', async ({ page }) => {
+  test('a test boot opens a terminal of the template, and leaving the editor asks, then stops it', async ({ page }) => {
     test.setTimeout(300_000);
     const created = await teacher.api.post(`${API}/organizations/${orgId}/machine-templates`, {
       headers: as(teacher),
@@ -242,7 +242,10 @@ test.describe('Machine templates', () => {
     await expect(page.getByTestId('template-test-panel').locator('.xterm')).toBeVisible({ timeout: 120_000 });
     expect((await getTerminalSession(teacher, sessionId))?.state).toBe('running');
 
+    // Leaving asks first: the session runs on the author's budget.
     await page.getByRole('link', { name: 'Tous les templates' }).click();
+    await page.getByRole('button', { name: 'Arrêter et quitter' }).click();
+    await expect(page).toHaveURL(/\/machine-templates$/);
     await expect.poll(async () => (await getTerminalSession(teacher, sessionId))?.state ?? 'gone', { timeout: 60_000 })
       .not.toBe('running');
   });
