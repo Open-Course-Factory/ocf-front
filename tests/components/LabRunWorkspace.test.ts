@@ -32,10 +32,14 @@ const CanvasStub = defineComponent({
   emits: ['select'],
   setup: () => () => h('div')
 })
+const pasted: { terminal: string, text: string }[] = []
 const PanelStub = defineComponent({
   name: 'TerminalSessionPanel',
   props: ['sessionInfo', 'holdConsole', 'showStopButton'],
-  setup: props => () => h('div', { 'data-testid': `console-${props.sessionInfo.session_id}` })
+  setup: (props, { expose }) => {
+    expose({ pasteText: (text: string) => pasted.push({ terminal: props.sessionInfo.session_id, text }) })
+    return () => h('div', { 'data-testid': `console-${props.sessionInfo.session_id}` })
+  }
 })
 
 function mountWorkspace(props: Partial<{ lab: RunLab, stepMachine: string }> = {}) {
@@ -51,7 +55,10 @@ function mountWorkspace(props: Partial<{ lab: RunLab, stepMachine: string }> = {
 }
 
 describe('LabRunWorkspace', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    pasted.length = 0
+  })
 
   it('opens one tab per machine, the main one first and selected, on the page\'s own console', () => {
     const wrapper = mountWorkspace()
@@ -139,5 +146,15 @@ describe('LabRunWorkspace', () => {
     wrapper.getComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'router:eth1' })
     await flushPromises()
     expect(setLabPort).not.toHaveBeenCalled()
+  })
+  it('pastes a command into the open tab\'s console, and leaves the main machine\'s to the page', async () => {
+    const wrapper = mountWorkspace()
+    const workspace = wrapper.vm as unknown as { pasteText(text: string): boolean }
+    expect(workspace.pasteText('hostname')).toBe(false)
+    expect(pasted).toEqual([])
+
+    await wrapper.setProps({ stepMachine: 'web' })
+    expect(workspace.pasteText('hostname')).toBe(true)
+    expect(pasted).toEqual([{ terminal: 'term-web', text: 'hostname' }])
   })
 })
