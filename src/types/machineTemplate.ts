@@ -36,7 +36,6 @@ export interface MachineTemplate {
   title: string
   description?: string
   organization_id?: string | null
-  created_by_id?: string
   is_public?: boolean
   kind: TemplateKind
   instance_kind: InstanceKind
@@ -52,9 +51,7 @@ export interface MachineTemplate {
   os_type?: string
   hostname?: string
   shell_prompt?: string
-  session_user?: number | null
   required_features?: string
-  build_features?: string
   setup_script?: string
   machine_display?: MachineDisplay
   machine_apps?: string

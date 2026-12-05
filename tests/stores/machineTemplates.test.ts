@@ -117,13 +117,18 @@ describe('machine templates store', () => {
     expect(store.isLoading).toBe(false)
   })
 
-  it('lets an author build templates only with the switch on and the backend saying yes', () => {
-    const store = useMachineTemplatesStore()
+  it('lets an author build templates with the switch on and the backend saying yes', () => {
     switchOn.value = true; verdict.value = true
-    expect(store.canAuthorTemplates).toBe(true)
-    verdict.value = undefined
-    expect(store.canAuthorTemplates).toBe(false)
-    verdict.value = true; switchOn.value = false
-    expect(store.canAuthorTemplates).toBe(false)
+    expect(useMachineTemplatesStore().canAuthorTemplates).toBe(true)
+  })
+
+  it('refuses while the backend has not said yes', () => {
+    switchOn.value = true; verdict.value = undefined
+    expect(useMachineTemplatesStore().canAuthorTemplates).toBe(false)
+  })
+
+  it('refuses with the platform switch off, whatever the backend says', () => {
+    switchOn.value = false; verdict.value = true
+    expect(useMachineTemplatesStore().canAuthorTemplates).toBe(false)
   })
 })
