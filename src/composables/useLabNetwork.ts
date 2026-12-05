@@ -9,7 +9,7 @@
 import { ref } from 'vue'
 import axios from 'axios'
 import type { LabCable, LabMachine, LabSwitch, SwitchKind } from '../types/labNetwork'
-import { nextMachineOrder } from '../utils/labNetwork'
+import { nextGridSpot, nextMachineOrder } from '../utils/labNetwork'
 
 export interface NetworkProblem {
   key: string
@@ -50,6 +50,10 @@ export function useLabNetwork(scenarioId: string) {
     return data?.data ?? data ?? []
   }
 
+  // A new part lands on the next cell of the drawing's grid, so parts never
+  // cover each other; the author drags them where they belong.
+  const freeSpot = () => nextGridSpot(machines.value.length + switches.value.length)
+
   async function load(): Promise<void> {
     loading.value = true
     problem.value = null
@@ -70,7 +74,7 @@ export function useLabNetwork(scenarioId: string) {
    * next order, and the first refusal stops the rest. Returns how many were
    * added.
    */
-  async function addMachines(templateId: string, names: string[], at: Point): Promise<number> {
+  async function addMachines(templateId: string, names: string[]): Promise<number> {
     problem.value = null
     let added = 0
     // ponytail: one POST per machine, in sequence: at most 16 creates (the
@@ -84,8 +88,7 @@ export function useLabNetwork(scenarioId: string) {
           name,
           machine_template_id: templateId,
           order: nextMachineOrder(machines.value),
-          x: at.x + added * 40,
-          y: at.y + added * 40
+          ...freeSpot()
         })
         machines.value = [...machines.value, data]
         added++
@@ -111,10 +114,10 @@ export function useLabNetwork(scenarioId: string) {
     })
   }
 
-  async function addSwitch(kind: SwitchKind, name: string, at: Point): Promise<boolean> {
+  async function addSwitch(kind: SwitchKind, name: string): Promise<boolean> {
     problem.value = null
     try {
-      const { data } = await axios.post(SWITCHES, { scenario_id: scenarioId, name, kind, x: at.x, y: at.y })
+      const { data } = await axios.post(SWITCHES, { scenario_id: scenarioId, name, kind, ...freeSpot() })
       switches.value = [...switches.value, data]
       return true
     } catch (err) {

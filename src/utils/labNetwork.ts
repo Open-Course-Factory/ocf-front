@@ -72,6 +72,18 @@ export function vlanProblem(vlan: number, tagged: number[]): VlanProblem {
   return ''
 }
 
+const GRID_COLUMNS = 4
+const GRID_WIDTH = 220
+const GRID_HEIGHT = 160
+
+/** The grid cell of the `index`-th part of a lab's drawing, from `origin`. */
+export function nextGridSpot(index: number, origin = { x: 40, y: 40 }): { x: number, y: number } {
+  return {
+    x: origin.x + (index % GRID_COLUMNS) * GRID_WIDTH,
+    y: origin.y + Math.floor(index / GRID_COLUMNS) * GRID_HEIGHT
+  }
+}
+
 export function nextMachineOrder(machines: LabMachine[]): number {
   return machines.length ? Math.max(...machines.map(m => m.order)) + 1 : 0
 }

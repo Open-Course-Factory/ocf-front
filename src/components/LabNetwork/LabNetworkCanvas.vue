@@ -16,7 +16,7 @@
       :snap-to-grid="true"
       :snap-grid="[10, 10]"
       :min-zoom="0.3"
-      :max-zoom="3"
+      :max-zoom="1.5"
       fit-view-on-init
       @connect="onConnect"
       @node-drag-stop="onNodeDragStop"
