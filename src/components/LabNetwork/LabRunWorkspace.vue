@@ -17,8 +17,8 @@
       />
       <!-- Every cable as a button too: none needs pointing at on the drawing,
            where a node may cover it, and the keyboard reaches them all. -->
-      <ul v-if="lab.allow_rewiring" class="ocf-lab-panel-cables ocf-lab-run-cables">
-        <li v-for="c in lab.cables" :key="cableKey(c.machine, c.port)">
+      <ul v-if="rewirable.length" class="ocf-lab-panel-cables ocf-lab-run-cables">
+        <li v-for="c in rewirable" :key="cableKey(c.machine, c.port)">
           <button
             type="button"
             class="btn btn-sm btn-link"
@@ -107,11 +107,19 @@ watch(() => props.stepMachine, name => open(name || machines.value[0]?.name || '
 const cut = reactive(new Set<string>())
 const flow = computed(() => runLabFlow(props.lab, { stepMachine: props.stepMachine, cut }))
 
+// The cables the learner may cut: none unless the lab allows it, and never one
+// to an internet switch (ocf-core refuses those with 403).
+const rewirable = computed(() => {
+  if (!props.lab.allow_rewiring) return []
+  const internet = new Set(props.lab.switches.filter(sw => sw.kind === 'internet').map(sw => sw.name))
+  return props.lab.cables.filter(c => !internet.has(c.switch))
+})
+
 const status = ref({ tone: 'text-muted', text: '' })
 
 function onSelect(selection: NetworkSelection) {
   if (selection?.type === 'machine') open(selection.id)
-  if (selection?.type === 'cable' && props.lab.allow_rewiring) toggleCable(selection.id)
+  if (selection?.type === 'cable' && rewirable.value.some(c => cableKey(c.machine, c.port) === selection.id)) toggleCable(selection.id)
 }
 
 async function toggleCable(key: string) {

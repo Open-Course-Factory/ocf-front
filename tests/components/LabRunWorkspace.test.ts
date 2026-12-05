@@ -127,4 +127,17 @@ describe('LabRunWorkspace', () => {
     const wrapper = mountWorkspace({ lab: { ...lab, allow_rewiring: false } })
     expect(wrapper.find('[data-testid="lab-run-cable"]').exists()).toBe(false)
   })
+  it('never offers to cut a cable to the internet, which only the platform wires', async () => {
+    const wired: RunLab = {
+      ...lab,
+      switches: [...lab.switches, { name: 'wan', kind: 'internet', x: 0, y: 300 }],
+      cables: [...lab.cables, { machine: 'router', port: 'eth1', switch: 'wan' }]
+    }
+    const wrapper = mountWorkspace({ lab: wired })
+    expect(wrapper.findAll('[data-testid="lab-run-cable"]').map(b => b.text())).toEqual(['web eth0 → lan'])
+
+    wrapper.getComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'router:eth1' })
+    await flushPromises()
+    expect(setLabPort).not.toHaveBeenCalled()
+  })
 })
