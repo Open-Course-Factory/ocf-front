@@ -242,11 +242,11 @@ export function quizScoreClass(score: number): string {
 // from an arbitrary command list. step.started_at is inclusive; completed_at is
 // exclusive. For an active step (no completed_at) the open end is the injected
 // `now` (ms). Commands' executed_at is unix SECONDS.
-export function commandsForStepFromList(
+export function commandsForStepFromList<C extends SessionCommand>(
   step: SessionStepDetail,
-  list: SessionCommand[],
+  list: C[],
   now: number
-): SessionCommand[] {
+): C[] {
   if (!step.started_at) return []
   const startMs = new Date(step.started_at).getTime()
   if (Number.isNaN(startMs)) return []

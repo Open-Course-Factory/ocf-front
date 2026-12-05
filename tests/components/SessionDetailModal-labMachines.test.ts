@@ -27,6 +27,9 @@ vi.mock('../../src/composables/useNotification', () => ({
   useNotification: () => ({ showError: vi.fn(), showSuccess: vi.fn(), showConfirm: (...a: any[]) => mockShowConfirm(...a) }),
 }))
 
+const downloaded: { csv: string }[] = []
+vi.mock('../../src/utils/download', () => ({ downloadCsv: (csv: string) => downloaded.push({ csv }) }))
+
 import SessionDetailModal from '../../src/components/Groups/SessionDetailModal.vue'
 
 function createTestI18n() {
@@ -103,5 +106,29 @@ describe('SessionDetailModal — the machines of a lab run', () => {
     await wrapper.get('#detail-tab-commands').trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="commands-machine"]').exists()).toBe(false)
+  })
+  it('exports every machine\'s commands in one CSV, with a Machine column', async () => {
+    downloaded.length = 0
+    mockGetSessionCommands.mockImplementation((_g: string, _s: string, _l: number, _o: number, machine?: string) =>
+      Promise.resolve({
+        commands: [{ session_uuid: 't', sequence_num: 1, command_text: machine === 'web' ? 'systemctl status nginx' : 'ip route', executed_at: machine === 'web' ? 1_700_000_060 : 1_700_000_000 }],
+        total: 1
+      }))
+    const wrapper = mountModal({
+      terminal_session_id: 'term-router',
+      machines: [{ name: 'router', terminal_session_id: 'term-router' }, { name: 'web', terminal_session_id: 'term-web' }]
+    })
+    await flushPromises()
+    await wrapper.get('#detail-tab-commands').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="export-commands-csv"]').trigger('click')
+    await flushPromises()
+
+    const lines = downloaded[0].csv.split('\n')
+    expect(lines[0]).toContain('Machine')
+    expect(lines[1]).toContain('router')
+    expect(lines[1]).toContain('ip route')
+    expect(lines[2]).toContain('web')
+    expect(lines[2]).toContain('systemctl status nginx')
   })
 })
