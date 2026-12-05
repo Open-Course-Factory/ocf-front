@@ -105,6 +105,18 @@ describe('machine templates store', () => {
     expect(session.terminal_session_id).toBe('s1')
   })
 
+  it('says it is loading while the list is on its way', async () => {
+    let answer!: (value: unknown) => void
+    mockGet.mockReturnValueOnce(new Promise(resolve => { answer = resolve }))
+    const store = useMachineTemplatesStore()
+
+    const loading = store.loadTemplates()
+    expect(store.isLoading).toBe(true)
+    answer({ data: { data: [{ id: 't1' }], totalPages: 1 } })
+    await loading
+    expect(store.isLoading).toBe(false)
+  })
+
   it('lets an author build templates only with the switch on and the backend saying yes', () => {
     const store = useMachineTemplatesStore()
     switchOn.value = true; verdict.value = true

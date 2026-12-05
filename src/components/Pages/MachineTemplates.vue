@@ -60,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import EmptyState from '../Common/EmptyState.vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
@@ -100,12 +100,10 @@ const groups = computed(() => {
   ].filter(group => group.templates.length)
 })
 
-onMounted(async () => {
-  try {
-    await store.loadTemplates()
-  } catch {
-    loadError.value = t('machineTemplates.loadError')
-  }
+// Started in setup, not on mount: the store says it is loading before the
+// first render, so the empty state never flashes.
+store.loadTemplates().catch(() => {
+  loadError.value = t('machineTemplates.loadError')
 })
 </script>
 
