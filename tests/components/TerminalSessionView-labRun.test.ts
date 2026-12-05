@@ -44,8 +44,8 @@ import TerminalSessionView from '../../src/components/Pages/TerminalSessionView.
 const quizStep = ref(false)
 const PanelStub = defineComponent({
   name: 'ScenarioPanel',
-  props: ['quizTarget'],
-  emits: ['step-machine', 'paste-command'],
+  props: ['quizTarget', 'clockStartedAt'],
+  emits: ['step-machine', 'paste-command', 'scenario-info-loaded'],
   setup: (_, { expose }) => {
     expose({ isQuizStep: quizStep })
     return () => h('div')
@@ -209,5 +209,20 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     expect(abandonSession).not.toHaveBeenCalled()
     expect(vi.mocked(axios.delete).mock.calls.some(([url]) => String(url).includes('term-router'))).toBe(true)
     expect(wrapper.get('[data-testid="modal"]').text()).toContain('tt-backend did not answer')
+  })
+  it('starts the lab\'s clock when the learner closes the briefing, not while they read it', async () => {
+    const wrapper = mountView()
+    await flushPromises()
+    const panel = wrapper.getComponent(PanelStub)
+    panel.vm.$emit('scenario-info-loaded', { id: 'sc-1', title: 'Lab', intro_text: 'Two networks and a router.' })
+    await flushPromises()
+    expect(panel.props('clockStartedAt')).toBeNull()
+
+    const before = Date.now()
+    await wrapper.get('[data-testid="briefing-close"]').trigger('click')
+    expect(new Date(panel.props('clockStartedAt')).getTime()).toBeGreaterThanOrEqual(before)
+
+    // Read again on a reload: the same start.
+    expect(localStorage.getItem('lab-clock-start-run-1')).toBe(panel.props('clockStartedAt'))
   })
 })

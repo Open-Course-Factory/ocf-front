@@ -295,7 +295,7 @@
           ></span>
         </div>
         <!-- A challenge has its one clock in its page header. -->
-        <ScenarioElapsedTimer v-if="audience === 'class'" :started-at="sessionStartedAt" />
+        <ScenarioElapsedTimer v-if="audience === 'class'" :started-at="clockStartedAt === undefined ? sessionStartedAt : clockStartedAt" />
       </div>
     </div>
   </div>
@@ -347,6 +347,8 @@ interface Props {
   machineHidden?: boolean
   // A lab run of several machines: their names, which the abandon deletes.
   labMachines?: string[]
+  // When the clock starts, if not at the run's own start: null waits.
+  clockStartedAt?: string | null
 }
 
 const props = withDefaults(defineProps<Props>(), {

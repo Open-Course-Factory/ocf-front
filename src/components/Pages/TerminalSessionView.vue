@@ -292,6 +292,7 @@
           :quiz-target="runLab ? undefined : '#ocf-quiz-main'"
           :machine-hidden="machineHidden"
           :lab-machines="labMachineNames"
+          :clock-started-at="clockStartedAt"
           @session-completed="handleScenarioCompleted"
           @session-abandoned="handleScenarioAbandoned"
           @session-abandon-failed="handleScenarioAbandonFailed"
@@ -724,7 +725,29 @@ function closeBriefing() {
   showBriefing.value = false
   briefingSeen.value = true
   if (scenarioSessionId.value) localStorage.setItem('briefing-dismissed-' + scenarioSessionId.value, '1')
+  startLabClock()
 }
+
+// The lab's clock starts when the learner closes the briefing ("Start"), not
+// while the run is built or the briefing read. Kept per run in this browser,
+// so a reload shows the same time; without it the clock counts from the run's
+// own start, as before.
+const labClockStartedAt = ref<string | null>(null)
+const labClockKey = (id: string) => 'lab-clock-start-' + id
+
+function startLabClock() {
+  if (labClockStartedAt.value || !scenarioSessionId.value) return
+  labClockStartedAt.value = new Date().toISOString()
+  localStorage.setItem(labClockKey(scenarioSessionId.value), labClockStartedAt.value)
+}
+
+// For the panel's clock: a time, null to wait (the briefing is still open), or
+// undefined for the run's own start (a lab without a briefing).
+const clockStartedAt = computed(() => {
+  if (!scenarioBriefingText.value) return undefined
+  if (labClockStartedAt.value) return labClockStartedAt.value
+  return showBriefing.value ? null : undefined
+})
 
 const scenarioBriefingText = computed(() =>
   scenarioBriefing.value?.intro_text || scenarioBriefing.value?.description || ''
@@ -761,6 +784,7 @@ watch(scenarioSessionId, (id) => {
     showBriefing.value = false
     briefingSeen.value = true
   }
+  labClockStartedAt.value = id ? localStorage.getItem(labClockKey(id)) : null
 })
 
 // A lab run of several machines pastes into the console the learner has open.
