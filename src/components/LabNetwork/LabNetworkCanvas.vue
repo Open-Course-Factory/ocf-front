@@ -18,6 +18,8 @@
       :min-zoom="0.3"
       :max-zoom="1.5"
       fit-view-on-init
+      @pane-ready="flow = $event"
+      @nodes-change="onNodesChange"
       @connect-start="onConnectStart"
       @connect="onConnect"
       @connect-end="onConnectEnd"
@@ -35,8 +37,8 @@
 </template>
 
 <script setup lang="ts">
-import { markRaw, onMounted, ref } from 'vue'
-import { VueFlow, type Connection, type EdgeMouseEvent, type NodeDragEvent, type NodeMouseEvent } from '@vue-flow/core'
+import { markRaw, onMounted, ref, shallowRef, watch } from 'vue'
+import { VueFlow, type Connection, type NodeChange, type VueFlowStore, type EdgeMouseEvent, type NodeDragEvent, type NodeMouseEvent } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
 import { MiniMap } from '@vue-flow/minimap'
@@ -46,7 +48,7 @@ import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 
 export type NetworkSelection = { type: 'machine' | 'switch' | 'cable', id: string } | null
 
-defineProps<{
+const props = defineProps<{
   nodes: any[]
   edges: any[]
   readonly: boolean
@@ -59,6 +61,20 @@ const emit = defineEmits<{
 
 const { t } = useLabNetworkI18n()
 const nodeTypes = { machine: markRaw(LabMachineNode), switch: markRaw(LabSwitchNode) }
+
+// New parts land on free cells, maybe off screen: show them all. Vue Flow
+// fits only nodes it has measured, so the fit waits for their size.
+const flow = shallowRef<Pick<VueFlowStore, 'fitView'> | null>(null)
+let fitPending = false
+watch(() => props.nodes.length, (count, before) => {
+  if (count > before) fitPending = true
+})
+
+function onNodesChange(changes: NodeChange[]) {
+  if (!fitPending || !changes.some(change => change.type === 'dimensions')) return
+  fitPending = false
+  flow.value?.fitView({ padding: 0.2 })
+}
 
 // Node ids are "machine:<id>" and "switch:<id>" (utils/labNetwork).
 function partOf(nodeId: string): { type: 'machine' | 'switch', id: string } {
