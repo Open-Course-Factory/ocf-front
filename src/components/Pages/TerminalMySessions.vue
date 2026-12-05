@@ -634,7 +634,7 @@ import { useResumeRejection } from '../../composables/useResumeRejection'
 import { getEffectiveSessionState, sessionHasNetwork, type EffectiveSessionState, type SessionLifecycleFields } from '../../utils/sessionState'
 import { terminalWindowUrl, TERMINAL_WINDOW_FEATURES } from '../../composables/useTerminalPopout'
 import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
-import { groupLabRunTerminals } from '../../utils/labRun'
+import { groupLabRunTerminals, terminalTitle } from '../../utils/labRun'
 
 const { showConfirm, showError } = useNotification()
 const { handleResumeRejection } = useResumeRejection()
@@ -1505,13 +1505,9 @@ function getInstanceName(prefix: string) {
 }
 
 // Fonctions pour gérer les noms de terminaux
-// Names from an older ocf-core carry an internal prefix, and a lab run's
-// machines its name after the lab's: the learner reads neither.
-const INTERNAL_NAME_PREFIX = /^(scenario|preview|template-test)-/
 function getTerminalDisplayName(session: any): string {
   if (session.name && session.name.trim()) {
-    const name = session.name.replace(INTERNAL_NAME_PREFIX, '')
-    return session.lab_machines && session.lab_machine ? name.replace(` · ${session.lab_machine}`, '') : name
+    return terminalTitle(session)
   }
   // Fallback: show "Terminal {prefix}" using first 8 chars of session_id
   const prefix = session.session_id ? session.session_id.substring(0, 8) : 'unknown'
