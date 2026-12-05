@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import TabStrip from '../Common/TabStrip.vue'
 import TemplateBaseStep from '../MachineTemplates/TemplateBaseStep.vue'
@@ -98,6 +98,7 @@ import { useOrganizationsStore } from '../../stores/organizations'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import { loadCatalogFeatures } from '../../composables/useScenarioAiCatalog'
+import { useTemplateTestSession } from '../../composables/useTemplateTestSession'
 import { copyDraft, draftFrom, draftIsComplete, newTemplateDraft, templatePayload } from '../../utils/machineTemplateDraft'
 import { canEditTemplate, templateSizeKey } from '../../utils/machineTemplateRules'
 import type { InUseSaveMode, MachineTemplate, TemplateInUse } from '../../types/machineTemplate'
@@ -183,6 +184,7 @@ onMounted(async () => {
 onBeforeRouteUpdate(async to => {
   const nextId = idOf(to.params.id)
   if (nextId && nextId === templateId.value) return
+  stopTestSession()
   templateId.value = nextId
   stored.value = null
   draft.value = newTemplateDraft()
@@ -273,21 +275,18 @@ function showSaved(template: MachineTemplate) {
 
 // ---- Test boot ----
 
-const booting = ref(false)
-const testSessionId = ref('')
 const testError = ref('')
+const { sessionId: testSessionId, booting, boot, dispose: stopTestSession } =
+  useTemplateTestSession(id => store.testBoot(id), id => terminalService.stopSession(id))
+onBeforeUnmount(stopTestSession)
 
 function testBoot() {
   return save(async () => {
-    booting.value = true
     testError.value = ''
     try {
-      const session = await store.testBoot(templateId.value)
-      testSessionId.value = session.terminal_session_id
+      await boot(templateId.value)
     } catch (err: any) {
       testError.value = templateErrorMessage(err, 'machineTemplates.testBootError')
-    } finally {
-      booting.value = false
     }
   })
 }
