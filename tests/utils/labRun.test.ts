@@ -1,0 +1,45 @@
+import { describe, it, expect } from 'vitest'
+import { orderedMachines, runLabFlow, cableKey } from '../../src/utils/labRun'
+import type { RunLab } from '../../src/types/labRun'
+
+const lab: RunLab = {
+  allow_rewiring: true,
+  machines: [
+    { name: 'web', order: 1, kind: 'server', x: 300, y: 0, terminal_session_id: 'term-web' },
+    { name: 'router', order: 0, kind: 'router', x: 0, y: 0, terminal_session_id: 'term-router' }
+  ],
+  switches: [{ name: 'lan', kind: 'lab', x: 150, y: 200 }],
+  cables: [
+    { machine: 'router', port: 'eth1', switch: 'lan', vlan: 10 },
+    { machine: 'web', port: 'eth0', switch: 'lan' }
+  ]
+}
+
+describe('a lab run\'s drawing', () => {
+  it('lists the machines main first', () => {
+    expect(orderedMachines(lab).map(m => m.name)).toEqual(['router', 'web'])
+  })
+
+  it('draws each machine with its cabled ports, the main badge and the step\'s machine marked', () => {
+    const { nodes } = runLabFlow(lab, { stepMachine: 'web', cut: new Set() })
+    expect(nodes.map(n => n.id)).toEqual(['machine:router', 'machine:web', 'switch:lan'])
+    expect(nodes[0].data).toMatchObject({ name: 'router', kind: 'router', main: true, ports: ['eth1'], highlighted: false })
+    expect(nodes[1].data).toMatchObject({ name: 'web', main: false, ports: ['eth0'], highlighted: true })
+  })
+
+  it('marks the main machine when the step names none', () => {
+    const { nodes } = runLabFlow(lab, { stepMachine: '', cut: new Set() })
+    expect(nodes[0].data.highlighted).toBe(true)
+  })
+
+  it('draws a cut cable dashed, and the others as they are', () => {
+    const { edges } = runLabFlow(lab, { stepMachine: '', cut: new Set([cableKey('web', 'eth0')]) })
+    expect(edges.map(e => [e.id, e.source, e.sourceHandle, e.target])).toEqual([
+      ['cable:router:eth1', 'machine:router', 'eth1', 'switch:lan'],
+      ['cable:web:eth0', 'machine:web', 'eth0', 'switch:lan']
+    ])
+    expect(edges[0]).toMatchObject({ label: 'VLAN 10', class: '' })
+    expect(edges[1]).toMatchObject({ class: 'is-cut' })
+    expect(edges[1].data).toEqual({ id: 'web:eth0' })
+  })
+})
