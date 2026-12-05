@@ -190,77 +190,84 @@
             </span>
             <component :is="quizTerminalOpen ? ChevronDown : ChevronUp" :size="16" aria-hidden="true" />
           </button>
-          <TerminalSessionPanel
-            ref="scenarioTerminalRef"
-            :session-info="sessionInfo"
-            :title="scenarioBriefing?.title"
-            :is-active="isSessionActive"
-            :is-recording="isRecording"
-            :end-reason="terminalEndReason"
-            :has-scenario="terminalHadScenario"
-            :scenario-session-id="scenarioSessionId"
-            :scenario-flags-enabled="showsValidatedFlags(scenarioBriefing)"
-            :scenario-crash-traps="scenarioBriefing?.crash_traps ?? false"
-            :show-exposed-ports="machine !== 'local' && (scenarioBriefing?.port_exposure_allowed ?? false)"
-            :machine="machine"
-            :desktop="desktopRun"
-            :show-stop-button="true"
-            :is-stopping="isStopping"
-            :can-stop="!isScenarioProvisioning"
-            :hold-console="isScenarioProvisioning"
-            :show-destroy-button="isPersistent"
-            :is-destroying="isDeleting"
-            @stop="stopSession"
-            @destroy="askDelete"
-            @recording-detected="isRecording = true"
-            @session-warning="handleSessionWarning"
-            @session-expired="handleSessionExpired"
-            @session-stopped="handleSessionStopped"
+          <!-- A lab run of several machines: this console under its machine's tab,
+               beside the run's network. Any other run: the console alone, as ever. -->
+          <component
+            :is="runLab ? LabRunWorkspace : PassThrough"
+            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: isScenarioProvisioning } : {}"
           >
-            <!-- A paused run: laid over its dead console rather than inserted
-                 above it, so nothing on the page moves when the run pauses. The
-                 scenario panel stays beside it, on the step Resume goes back to. -->
-            <!-- What became of a machine in this browser: open in another tab,
-                 unable to boot, dead. First: nothing else can be done here. -->
-            <template v-if="localMachineBanner" #console-overlay>
-              <div :class="['session-end-banner', 'end-banner--' + localMachineBanner.tone]" role="status" data-testid="local-machine-banner">
-                <div class="end-banner-left">
-                  <i :class="localMachineBanner.icon" class="end-banner-icon" aria-hidden="true"></i>
-                  <div class="end-banner-text">
-                    <strong class="end-banner-title">{{ localMachineBanner.title }}</strong>
-                    <span class="end-banner-body">{{ localMachineBanner.body }}</span>
+            <TerminalSessionPanel
+              ref="scenarioTerminalRef"
+              :session-info="sessionInfo"
+              :title="scenarioBriefing?.title"
+              :is-active="isSessionActive"
+              :is-recording="isRecording"
+              :end-reason="terminalEndReason"
+              :has-scenario="terminalHadScenario"
+              :scenario-session-id="scenarioSessionId"
+              :scenario-flags-enabled="showsValidatedFlags(scenarioBriefing)"
+              :scenario-crash-traps="scenarioBriefing?.crash_traps ?? false"
+              :show-exposed-ports="machine !== 'local' && (scenarioBriefing?.port_exposure_allowed ?? false)"
+              :machine="machine"
+              :desktop="desktopRun"
+              :show-stop-button="true"
+              :is-stopping="isStopping"
+              :can-stop="!isScenarioProvisioning"
+              :hold-console="isScenarioProvisioning"
+              :show-destroy-button="isPersistent"
+              :is-destroying="isDeleting"
+              @stop="stopSession"
+              @destroy="askDelete"
+              @recording-detected="isRecording = true"
+              @session-warning="handleSessionWarning"
+              @session-expired="handleSessionExpired"
+              @session-stopped="handleSessionStopped"
+            >
+              <!-- A paused run: laid over its dead console rather than inserted
+                   above it, so nothing on the page moves when the run pauses. The
+                   scenario panel stays beside it, on the step Resume goes back to. -->
+              <!-- What became of a machine in this browser: open in another tab,
+                   unable to boot, dead. First: nothing else can be done here. -->
+              <template v-if="localMachineBanner" #console-overlay>
+                <div :class="['session-end-banner', 'end-banner--' + localMachineBanner.tone]" role="status" data-testid="local-machine-banner">
+                  <div class="end-banner-left">
+                    <i :class="localMachineBanner.icon" class="end-banner-icon" aria-hidden="true"></i>
+                    <div class="end-banner-text">
+                      <strong class="end-banner-title">{{ localMachineBanner.title }}</strong>
+                      <span class="end-banner-body">{{ localMachineBanner.body }}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </template>
-            <template v-else-if="showsPausedBanner" #console-overlay>
-              <SessionPausedBanner
-                ref="pausedOverlayBannerRef"
-                scenario
-                :is-resuming="isResuming"
-                :is-deleting="isDeleting"
-                @resume="resumeSession"
-                @delete="askDelete"
-              />
-            </template>
-            <!-- A run whose terminal is gone but which is not over: the same
-                 slot, and Resume builds it a new terminal at the step. -->
-            <template v-else-if="showsRebuildBanner" #console-overlay>
-              <SessionPausedBanner
-                ref="pausedOverlayBannerRef"
-                scenario
-                rebuild
-                :is-resuming="isResuming"
-                @resume="rebuildRun"
-              />
-            </template>
-            <!-- The run's environment is being built on this terminal (a launch's
-                 setup, a rebuild's replay): the console is not the learner's
-                 until it is over. -->
-            <template v-else-if="showsBuild" #console-overlay>
-              <ScenarioProvisioningOverlay :phase="scenarioProvisioningPhase" />
-            </template>
-          </TerminalSessionPanel>
+              </template>
+              <template v-else-if="showsPausedBanner" #console-overlay>
+                <SessionPausedBanner
+                  ref="pausedOverlayBannerRef"
+                  scenario
+                  :is-resuming="isResuming"
+                  :is-deleting="isDeleting"
+                  @resume="resumeSession"
+                  @delete="askDelete"
+                />
+              </template>
+              <!-- A run whose terminal is gone but which is not over: the same
+                   slot, and Resume builds it a new terminal at the step. -->
+              <template v-else-if="showsRebuildBanner" #console-overlay>
+                <SessionPausedBanner
+                  ref="pausedOverlayBannerRef"
+                  scenario
+                  rebuild
+                  :is-resuming="isResuming"
+                  @resume="rebuildRun"
+                />
+              </template>
+              <!-- The run's environment is being built on this terminal (a launch's
+                   setup, a rebuild's replay): the console is not the learner's
+                   until it is over. -->
+              <template v-else-if="showsBuild" #console-overlay>
+                <ScenarioProvisioningOverlay :phase="scenarioProvisioningPhase" />
+              </template>
+            </TerminalSessionPanel>
+          </component>
         </div>
         <div v-show="!scenarioPanelCollapsed" class="panel-resize-handle" @mousedown.prevent="startPanelResize">
           <div class="resize-handle-bar"></div>
@@ -279,6 +286,7 @@
           @paste-command="handlePasteCommand"
           @scenario-info-loaded="handleScenarioInfoLoaded"
           @session-status="onPanelStatus"
+          @step-machine="stepMachine = $event"
           @collapsed="scenarioPanelCollapsed = $event"
           @flag-validated="scenarioTerminalRef?.refreshFlags()"
         />
@@ -384,7 +392,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, type Component } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, type Component, type Slots } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
 import { renderKillercodaMarkdown, loadScenarioImages } from '../../utils/killercodaMarkdown'
@@ -403,6 +411,8 @@ import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
 import { pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, type AgentEnd } from '../../services/domain/terminal/localMachine'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
+import LabRunWorkspace from '../LabNetwork/LabRunWorkspace.vue'
+import type { RunLab } from '../../types/labRun'
 import CommandHistory from '../Terminal/CommandHistory.vue'
 import SupervisionViewer from '../Terminal/SupervisionViewer.vue'
 import { useSupervisorSession } from '../../composables/useSupervisorSession'
@@ -662,6 +672,13 @@ function stepStatusIcon(status: string): Component {
 
 // Scenario briefing (modal, opened once at the start of a run)
 const scenarioBriefing = ref<ScenarioInfo | null>(null)
+
+// A lab run of several machines (the session info's lab block), and the
+// machine its current step runs on: the workspace opens that terminal.
+const runLab = ref<RunLab | null>(null)
+const stepMachine = ref('')
+// Renders its slot alone: a run without a lab keeps the page's DOM as it was.
+const PassThrough = (_: unknown, { slots }: { slots: Slots }) => slots.default?.()
 const showBriefing = ref(true)
 // Once closed, the modal's button says "Close" rather than "Start".
 const briefingSeen = ref(false)
@@ -1109,6 +1126,7 @@ async function detectScenarioSession() {
       runDueAtIso.value = scenarioSession.due_at ?? ''
       terminalHadScenario.value = true
       machineHidden.value = scenarioSession.machine_display === 'none'
+      runLab.value = scenarioSession.lab ?? null
       // A machine in this tab opens its console itself, as the run's user.
       if (machine === 'local' && scenarioSession.terminal_session_id === sessionId) {
         setConsoleUser(sessionId, scenarioSession.session_user)
