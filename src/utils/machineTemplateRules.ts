@@ -3,6 +3,7 @@
  * validates the same rules on save (machine template hooks): change both.
  */
 import type { DiskType, InstanceKind, TemplateDisk } from '../types/machineTemplate'
+import { featureList } from './featureList'
 
 // The limits unlab uses for its extra disks.
 export const MAX_DISKS = 4
@@ -56,4 +57,22 @@ export function distributionsForKind<T extends { instance_kinds?: InstanceKind[]
 /** Where a template's runs can happen: its container or VM, and the browser when it is ready for it. */
 export function templateRuntimes(template: { instance_kind: InstanceKind, browser_ready: boolean }): (InstanceKind | 'browser')[] {
   return template.browser_ready ? [template.instance_kind, 'browser'] : [template.instance_kind]
+}
+
+/**
+ * The size a template's runs get: the smallest its distribution and required
+ * features allow. Unknown while the catalog is unreadable: '' then.
+ */
+export function templateSizeKey(
+  template: { required_features?: string },
+  sizes: { key: string, sort_order: number }[],
+  distribution: { min_size_key?: string } | undefined,
+  features: { key: string, min_size_key?: string }[]
+): string {
+  if (!sizes.length) return ''
+  const required = featureList(template.required_features)
+  return smallestSizeKey(sizes, [
+    distribution?.min_size_key,
+    ...features.filter(f => required.includes(f.key)).map(f => f.min_size_key)
+  ])
 }

@@ -91,6 +91,7 @@ import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import { loadCatalogFeatures } from '../../composables/useScenarioAiCatalog'
 import { copyDraft, draftFrom, draftIsComplete, newTemplateDraft, templatePayload } from '../../utils/machineTemplateDraft'
+import { templateSizeKey } from '../../utils/machineTemplateRules'
 import type { InUseSaveMode, MachineTemplate, TemplateInUse } from '../../types/machineTemplate'
 import type { Distribution, Size } from '../../types/terminal'
 import type { TemplateFeature } from '../MachineTemplates/TemplateFeaturesStep.vue'
@@ -201,7 +202,10 @@ async function persist(mode?: InUseSaveMode): Promise<void> {
   saving.value = true
   saveError.value = ''
   try {
-    const payload = templatePayload(draft.value)
+    const payload = templatePayload({
+      ...draft.value,
+      instance_type: templateSizeKey(draft.value, sizes.value, chosenDistribution.value, features.value) || draft.value.instance_type
+    })
     if (isNew.value || mode === 'copy') {
       const organizationId = useOrganizationsStore().currentOrganization?.id
       if (!organizationId) {

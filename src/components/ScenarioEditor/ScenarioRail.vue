@@ -93,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import { featureList } from '../../utils/featureList'
 import { computed, ref } from 'vue'
 import ScenarioClassesPanel from './ScenarioClassesPanel.vue'
 import TabStrip from '../Common/TabStrip.vue'
@@ -135,17 +136,6 @@ const OS_LABELS: Record<string, string> = {
   rpm: 'RPM (dnf/yum)',
   apk: 'Alpine (apk)',
   pacman: 'Arch (pacman)'
-}
-
-function featureList(raw: unknown): string[] {
-  if (Array.isArray(raw)) return raw
-  if (typeof raw !== 'string' || !raw) return []
-  try {
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return raw.split(',').map(f => f.trim()).filter(Boolean)
-  }
 }
 
 const settingRows = computed(() => {

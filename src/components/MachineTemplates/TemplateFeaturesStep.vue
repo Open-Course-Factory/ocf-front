@@ -38,9 +38,10 @@ export interface TemplateFeature {
 </script>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
-import { smallestSizeKey } from '../../utils/machineTemplateRules'
+import { templateSizeKey } from '../../utils/machineTemplateRules'
+import { featureList } from '../../utils/featureList'
 import type { MachineTemplate } from '../../types/machineTemplate'
 import type { Distribution, Size } from '../../types/terminal'
 
@@ -53,26 +54,14 @@ const props = defineProps<{
 const { t } = useMachineTemplateI18n()
 const draft = computed(() => props.draft)
 
-/** The stored required_features JSON array, as a list. Unparseable reads as none. */
-const chosen = computed<string[]>(() => {
-  try {
-    const parsed = JSON.parse(draft.value.required_features || '[]')
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-})
+const chosen = computed(() => featureList(draft.value.required_features))
 
 function toggle(key: string, checked: boolean) {
   const next = checked ? [...chosen.value, key] : chosen.value.filter(k => k !== key)
   draft.value.required_features = next.length ? JSON.stringify(next) : ''
 }
 
-const sizeKey = computed(() => smallestSizeKey(props.sizes, [
-  props.distribution?.min_size_key,
-  ...props.features.filter(f => chosen.value.includes(f.key)).map(f => f.min_size_key)
-]))
-
-// instance_type is the size a run asks for, so it follows what the author reads here.
-watch(sizeKey, key => { if (key) draft.value.instance_type = key }, { immediate: true })
+// Shown, not chosen: the save sets instance_type from the same rule.
+const sizeKey = computed(() =>
+  templateSizeKey(draft.value, props.sizes, props.distribution, props.features) || draft.value.instance_type)
 </script>
