@@ -87,6 +87,21 @@
       />
     </div>
 
+    <BaseModal
+      v-if="leaveGuard.isAsking.value"
+      :visible="true"
+      :title="t('machineTemplates.leaveTitle')"
+      size="small"
+      :show-default-footer="true"
+      :confirm-text="t('machineTemplates.leaveStop')"
+      :cancel-text="t('machineTemplates.leaveStay')"
+      data-testid="template-leave-dialog"
+      @close="leaveGuard.answer(false)"
+      @confirm="stopTestSession(); leaveGuard.answer(true)"
+    >
+      <p>{{ t('machineTemplates.leaveBody') }}</p>
+    </BaseModal>
+
     <MachineTemplateInUseDialog v-if="inUse" :in-use="inUse" @choose="saveWithMode" @cancel="inUse = null; afterSave = null" />
   </div>
 </template>
@@ -96,6 +111,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import TabStrip from '../Common/TabStrip.vue'
 import AdminBadge from '../Common/AdminBadge.vue'
+import BaseModal from '../Modals/BaseModal.vue'
 import TemplateBaseStep from '../MachineTemplates/TemplateBaseStep.vue'
 import TemplateFeaturesStep from '../MachineTemplates/TemplateFeaturesStep.vue'
 import TemplateStorageStep from '../MachineTemplates/TemplateStorageStep.vue'
@@ -110,6 +126,7 @@ import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import { loadCatalogFeatures } from '../../composables/useScenarioAiCatalog'
 import { useTemplateTestSession } from '../../composables/useTemplateTestSession'
+import { useUnsavedChangesGuard } from '../../composables/useUnsavedChangesGuard'
 import { copyDraft, draftFrom, draftIsComplete, draftMissing, newTemplateDraft, templatePayload } from '../../utils/machineTemplateDraft'
 import { canEditTemplate, templateSizeKey } from '../../utils/machineTemplateRules'
 import type { InUseSaveMode, MachineTemplate, TemplateInUse } from '../../types/machineTemplate'
@@ -317,6 +334,8 @@ const testError = ref('')
 const { sessionId: testSessionId, booting, boot, dispose: stopTestSession } =
   useTemplateTestSession(id => store.testBoot(id), id => terminalService.stopSession(id))
 onBeforeUnmount(stopTestSession)
+// A forgotten test session runs on the author's budget: leaving asks first.
+const leaveGuard = useUnsavedChangesGuard(computed(() => !!testSessionId.value))
 
 // A read-only template boots as it is saved; ocf-core says whether this
 // author may boot it (can_manage), as for an edit.
