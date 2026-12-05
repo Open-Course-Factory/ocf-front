@@ -10,6 +10,10 @@ import { createTestI18n } from '../helpers/entityModalHelper'
 
 const templates = [
   { id: 't1', name: 'debian-web', title: 'Web server', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false },
+  { id: 't3', name: 'alpine-cache', title: 'Cache', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false,
+    prebuild: true, builds: [{ backend: 'main', status: 'ready' }, { backend: 'old', status: 'unsupported' }] },
+  { id: 't4', name: 'alpine-build', title: 'Building', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false,
+    prebuild: true, builds: [{ backend: 'main', status: 'building' }] },
   { id: 't2', name: 'lab-routing', title: 'Static routing', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: true }
 ]
 vi.mock('axios', () => ({
@@ -50,5 +54,11 @@ describe('MachineTemplates page', () => {
     const wrapper = await mountPage()
     await wrapper.get('[data-testid="template-show-lab-owned"]').setValue(true)
     expect(wrapper.find('[data-testid="template-card-lab-routing"]').exists()).toBe(true)
+  })
+  it('marks a template prebuilt once one terminal server has it ready', async () => {
+    const wrapper = await mountPage()
+    expect(wrapper.get('[data-testid="template-card-alpine-cache"]').find('[data-testid="template-prebuilt"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="template-card-alpine-build"]').find('[data-testid="template-prebuilt"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="template-card-debian-web"]').find('[data-testid="template-prebuilt"]').exists()).toBe(false)
   })
 })
