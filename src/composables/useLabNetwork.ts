@@ -31,6 +31,12 @@ function statusOf(err: any): number | undefined {
   return err?.response?.status
 }
 
+/** A lab's machines alone, for the step editor's machine picker. */
+export async function loadLabMachines(scenarioId: string): Promise<LabMachine[]> {
+  const { data } = await axios.get(`${MACHINES}?scenario_id=${scenarioId}&size=${ONE_PAGE}`)
+  return data?.data ?? data ?? []
+}
+
 export function useLabNetwork(scenarioId: string) {
   const machines = ref<LabMachine[]>([])
   const switches = ref<LabSwitch[]>([])
@@ -39,6 +45,7 @@ export function useLabNetwork(scenarioId: string) {
   const problem = ref<NetworkProblem | null>(null)
 
   const listOf = async <T>(endpoint: string): Promise<T[]> => {
+    if (endpoint === MACHINES) return loadLabMachines(scenarioId) as Promise<T[]>
     const { data } = await axios.get(`${endpoint}?scenario_id=${scenarioId}&size=${ONE_PAGE}`)
     return data?.data ?? data ?? []
   }

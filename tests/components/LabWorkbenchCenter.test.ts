@@ -44,4 +44,10 @@ describe('LabWorkbenchCenter', () => {
     expect(wrapper.find('[data-testid="steps-view"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="steps-view"]').isVisible()).toBe(false)
   })
+  it('says when the steps show again, so the page re-reads the machines a step can name', async () => {
+    const wrapper = mountCenter()
+    await wrapper.get('#tab-network').trigger('click')
+    await wrapper.get('#tab-steps').trigger('click')
+    expect(wrapper.emitted('steps-shown')).toHaveLength(1)
+  })
 })
