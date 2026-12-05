@@ -279,7 +279,7 @@
           :is-active="isSessionActive"
           :session-status="scenarioSessionStatus"
           :style="scenarioPanelCollapsed ? undefined : scenarioPanelStyle"
-          quiz-target="#ocf-quiz-main"
+          :quiz-target="runLab ? undefined : '#ocf-quiz-main'"
           :machine-hidden="machineHidden"
           @session-completed="handleScenarioCompleted"
           @session-abandoned="handleScenarioAbandoned"
@@ -1439,7 +1439,9 @@ function startPanelResize(event: MouseEvent) {
 }
 
 // Quiz steps: the quiz takes the main area and the console docks under it.
-const quizWide = computed(() => !!scenarioPanelRef.value?.isQuizStep)
+// Not on a lab run of several machines: the quiz stays in the instructions
+// column, and the drawing and the machine tabs keep the main area.
+const quizWide = computed(() => !runLab.value && !!scenarioPanelRef.value?.isQuizStep)
 const quizTerminal = ref(false)
 // A step that asks for the console opens with it; the learner can still fold
 // it, and nothing changes for a quiz that does not ask.

@@ -8,7 +8,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import axios from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 
 const run = vi.hoisted(() => ({ lab: undefined as any }))
 
@@ -40,10 +40,15 @@ vi.mock('../../src/stores/currentUser', () => ({
 
 import TerminalSessionView from '../../src/components/Pages/TerminalSessionView.vue'
 
+const quizStep = ref(false)
 const PanelStub = defineComponent({
   name: 'ScenarioPanel',
+  props: ['quizTarget'],
   emits: ['step-machine', 'paste-command'],
-  setup: () => () => h('div')
+  setup: (_, { expose }) => {
+    expose({ isQuizStep: quizStep })
+    return () => h('div')
+  }
 })
 const pastes = vi.hoisted(() => ({ workspace: [] as string[], page: [] as string[], workspaceTakes: false }))
 const WorkspaceStub = defineComponent({
@@ -92,6 +97,7 @@ describe('TerminalSessionView — a lab run of several machines', () => {
   beforeEach(() => {
     localStorage.clear()
     run.lab = undefined
+    quizStep.value = false
   })
 
   it('stays the page it always was without a lab block', async () => {
@@ -143,5 +149,21 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     pastes.workspaceTakes = false
     wrapper.getComponent(PanelStub).vm.$emit('paste-command', 'ip a')
     expect(pastes).toMatchObject({ workspace: ['hostname'], page: ['ip a'] })
+  })
+  it('keeps a quiz in the instructions column, so the machines keep the main area', async () => {
+    run.lab = lab
+    quizStep.value = true
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.getComponent(PanelStub).props('quizTarget')).toBeFalsy()
+    expect(wrapper.find('.quiz-wide').exists()).toBe(false)
+  })
+
+  it('still gives a quiz the main area on a run of one machine', async () => {
+    quizStep.value = true
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.getComponent(PanelStub).props('quizTarget')).toBe('#ocf-quiz-main')
+    expect(wrapper.find('.quiz-wide').exists()).toBe(true)
   })
 })
