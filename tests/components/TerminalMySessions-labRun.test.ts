@@ -1,0 +1,141 @@
+/**
+ * A lab run of several machines is one entry on the learner's terminal list:
+ * stopping or deleting any of its machines ends the whole lab, so it gets one
+ * set of actions, named by the lab and its machines.
+ */
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { createI18n } from 'vue-i18n'
+import { createPinia, setActivePinia } from 'pinia'
+
+// ---- Mocks (must be before component imports) ----
+
+vi.mock('axios', () => ({
+  default: {
+    get: vi.fn(),
+    post: vi.fn(),
+    patch: vi.fn(),
+    delete: vi.fn(),
+    defaults: { baseURL: '', timeout: 30000, headers: { common: {} } },
+    interceptors: {
+      request: { use: vi.fn() },
+      response: { use: vi.fn() }
+    }
+  }
+}))
+
+// terminalService is the source of truth for action calls
+const mockStopSession = vi.fn()
+const mockStartSession = vi.fn()
+const mockDeleteSession = vi.fn()
+vi.mock('../../src/services/domain/terminal', () => ({
+  terminalService: {
+    stopSession: (...args: any[]) => mockStopSession(...args),
+    startSession: (...args: any[]) => mockStartSession(...args),
+    deleteSession: (...args: any[]) => mockDeleteSession(...args),
+    getDistributions: vi.fn().mockResolvedValue([])
+  }
+}))
+
+// Notification confirms are not used by the trash flow, but the page imports
+// useNotification for legacy paths (discardTerminal, hideAllInactiveSessions)
+// `showError` is spied so failure-path tests can assert a notification fired.
+const mockShowError = vi.fn()
+vi.mock('../../src/composables/useNotification', () => ({
+  useNotification: () => ({
+    showConfirm: vi.fn().mockResolvedValue(true),
+    showError: (...args: any[]) => mockShowError(...args),
+    showSuccess: vi.fn(),
+    showInfo: vi.fn(),
+    showWarning: vi.fn(),
+    showMessage: vi.fn(),
+    showAlert: vi.fn(),
+    showPrompt: vi.fn()
+  })
+}))
+
+vi.mock('../../src/composables/useFormatters', () => ({
+  useFormatters: () => ({
+    formatDateTime: (s: string) => s
+  })
+}))
+
+vi.mock('../../src/composables/useFeatureFlags', () => ({
+  useFeatureFlags: () => ({
+    isEnabled: () => false
+  })
+}))
+
+vi.mock('../../src/stores/classGroups', () => ({
+  useClassGroupsStore: () => ({
+    entities: [],
+    loadEntities: vi.fn()
+  })
+}))
+
+import axios from 'axios'
+import TerminalMySessions from '../../src/components/Pages/TerminalMySessions.vue'
+
+function createTestI18n() {
+  return createI18n({
+    legacy: false,
+    locale: 'en',
+    fallbackLocale: 'en',
+    messages: { en: {}, fr: {} },
+    missingWarn: false,
+    fallbackWarn: false
+  })
+}
+
+type SessionFixture = {
+  id: string
+  session_id: string
+  status?: string
+  state?: 'running' | 'stopped' | 'deleted'
+  idle_until?: string
+  expires_at?: string
+  name?: string
+  // persistence_mode='persistent' enables the Stop button; default
+  // (undefined) treats the session as ephemeral and disables Stop.
+  persistence_mode?: 'ephemeral' | 'persistent'
+  lab_run_id?: string
+  lab_machine?: string
+}
+
+function mountPage(sessions: SessionFixture[]) {
+  setActivePinia(createPinia())
+  ;(axios.get as any).mockResolvedValue({ data: sessions })
+  ;(axios.post as any).mockResolvedValue({ data: {} })
+  ;(axios.delete as any).mockResolvedValue({ data: {} })
+  return mount(TerminalMySessions, {
+    global: {
+      plugins: [createTestI18n()],
+      stubs: {
+        // Avoid pulling vue-router into the test setup
+        'router-link': {
+          props: ['to'],
+          template: '<a class="router-link-stub"><slot /></a>'
+        },
+        ErrorAlert: true
+      }
+    }
+  })
+}
+
+describe('TerminalMySessions — a lab run of several machines', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('shows one entry, with its machines and one Stop, for a lab run\'s terminals', async () => {
+    const wrapper = mountPage([
+      { id: 'r', session_id: 'term-router', state: 'running', name: 'Routing lab', lab_run_id: 'lr-1', lab_machine: 'router' },
+      { id: 'w', session_id: 'term-web', state: 'running', name: 'Routing lab', lab_run_id: 'lr-1', lab_machine: 'web' },
+      { id: 'o', session_id: 'term-other', state: 'running', name: 'Other' }
+    ])
+    await flushPromises()
+
+    expect(wrapper.findAll('.session-name').map(n => n.text())).toEqual(['Routing lab', 'Other'])
+    expect(wrapper.get('[data-testid="lab-run-machines"]').text()).toContain('router, web')
+    expect(wrapper.findAll('[data-testid^="btn-trash-term-"]').map(b => b.attributes('data-testid')))
+      .toEqual(['btn-trash-term-router', 'btn-trash-term-other'])
+  })
+})
