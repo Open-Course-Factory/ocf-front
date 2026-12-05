@@ -20,10 +20,11 @@ describe('a lab run\'s drawing', () => {
     expect(orderedMachines(lab).map(m => m.name)).toEqual(['router', 'web'])
   })
 
-  it('draws each machine with its cabled ports, the main badge and the step\'s machine marked', () => {
+  // "Main" is an author's word: a learner sees machines, none of them marked.
+  it('draws each machine with its cabled ports and the step\'s machine marked, no main badge', () => {
     const { nodes } = runLabFlow(lab, { stepMachine: 'web', cut: new Set() })
     expect(nodes.map(n => n.id)).toEqual(['machine:router', 'machine:web', 'switch:lan'])
-    expect(nodes[0].data).toMatchObject({ name: 'router', kind: 'router', main: true, ports: ['eth1'], highlighted: false })
+    expect(nodes[0].data).toMatchObject({ name: 'router', kind: 'router', main: false, ports: ['eth1'], highlighted: false })
     expect(nodes[1].data).toMatchObject({ name: 'web', main: false, ports: ['eth0'], highlighted: true })
   })
 
