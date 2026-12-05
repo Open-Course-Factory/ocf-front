@@ -16,6 +16,7 @@
     @confirm="emit('add', templateId, names, replaceMain)"
   >
     <p class="form-text" data-testid="add-machines-slots">{{ t('labNetwork.slots', { count: slotsLeft }, slotsLeft) }}</p>
+    <p v-if="labTotal" class="form-text" data-testid="add-machines-total">{{ labTotal }}</p>
 
     <div v-if="defaultMain" class="form-group">
       <label class="checkbox-label">
@@ -68,6 +69,8 @@ const props = defineProps<{
   slots: number
   // The lab's untouched default machine, offered for replacement; '' for none.
   defaultMain?: string
+  // What the lab's machines already cost, said in sizes; '' for none.
+  labTotal?: string
 }>()
 const emit = defineEmits<{ add: [templateId: string, names: string[], replaceMain: boolean], cancel: [] }>()
 
