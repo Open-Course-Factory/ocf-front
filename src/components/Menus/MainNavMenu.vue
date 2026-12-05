@@ -40,8 +40,8 @@
               :to="item.disabled ? '' : item.route"
               :label="item.label"
               :icon="item.icon"
-              :tooltip="isMenuCollapsed ? item.title : ''"
-              :disabled="category.disabled"
+              :tooltip="item.disabled ? item.disabledTooltip : (isMenuCollapsed ? item.title : '')"
+              :disabled="category.disabled || item.disabled"
               @click="handleMenuItemClick"
             />
           </NavCategory>
@@ -76,8 +76,8 @@
               :to="item.disabled ? '' : item.route"
               :label="item.label"
               :icon="item.icon"
-              :tooltip="isMenuCollapsed ? item.title : ''"
-              :disabled="category.disabled"
+              :tooltip="item.disabled ? item.disabledTooltip : (isMenuCollapsed ? item.title : '')"
+              :disabled="category.disabled || item.disabled"
               @click="handleMenuItemClick"
             />
           </NavCategory>
@@ -396,12 +396,16 @@ const menuCategories = computed((): MenuCategory[] => [
         featureFlag: 'scenario_conception',
         requiresScenarioManager: true
       },
-      // canAuthorTemplates already holds the switch, the role and the plan verdict.
-      ...(machineTemplatesStore.canAuthorTemplates ? [{
+      // Hidden only with the platform switch off; greyed, with the store's
+      // reason, wherever the user cannot build templates.
+      ...(machineTemplatesStore.templatesEnabled ? [{
         route: '/machine-templates',
         label: t('navigation.machineTemplates'),
         title: t('navigation.machineTemplatesTitle'),
-        icon: Server
+        icon: Server,
+        requiresScenarioManager: true,
+        disabled: !machineTemplatesStore.canAuthorTemplates,
+        disabledTooltip: machineTemplatesStore.authoringDeniedReason
       }] : [])
     ]
   },
