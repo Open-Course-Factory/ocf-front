@@ -28,7 +28,7 @@ const lab: RunLab = {
 
 const CanvasStub = defineComponent({
   name: 'LabNetworkCanvas',
-  props: ['nodes', 'edges', 'readonly', 'hint'],
+  props: ['nodes', 'edges', 'readonly', 'hint', 'forRun'],
   emits: ['select'],
   setup: () => () => h('div')
 })
@@ -156,5 +156,26 @@ describe('LabRunWorkspace', () => {
     await wrapper.setProps({ stepMachine: 'web' })
     expect(workspace.pasteText('hostname')).toBe(true)
     expect(pasted).toEqual([{ terminal: 'term-web', text: 'hostname' }])
+  })
+  it('draws the network for a run: no minimap, fitted to its column', () => {
+    const wrapper = mountWorkspace()
+    expect(wrapper.getComponent(CanvasStub).props('forRun')).toBe(true)
+  })
+
+  it('folds the drawing away for wider terminals, and enlarges it on request', async () => {
+    const wrapper = mountWorkspace()
+    const fold = wrapper.get('[data-testid="lab-run-map-fold"]')
+    expect(fold.attributes('aria-expanded')).toBe('true')
+
+    await fold.trigger('click')
+    expect(wrapper.get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('false')
+    expect(wrapper.findComponent(CanvasStub).exists()).toBe(false)
+    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).toContain('is-map-folded')
+
+    await wrapper.get('[data-testid="lab-run-map-fold"]').trigger('click')
+    const enlarge = wrapper.get('[data-testid="lab-run-map-enlarge"]')
+    await enlarge.trigger('click')
+    expect(wrapper.get('[data-testid="lab-run-map-enlarge"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).toContain('is-map-wide')
   })
 })

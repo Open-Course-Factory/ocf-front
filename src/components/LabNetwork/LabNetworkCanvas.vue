@@ -4,7 +4,7 @@
   drawn, a node dropped, something clicked); the tab saves it.
 -->
 <template>
-  <div class="ocf-lab-canvas ocf-flow-theme" role="application" :aria-label="t('labNetwork.canvasLabel')" :title="hint || undefined">
+  <div ref="box" class="ocf-lab-canvas ocf-flow-theme" :class="{ 'is-for-run': forRun }" role="application" :aria-label="t('labNetwork.canvasLabel')" :title="hint || undefined">
     <VueFlow
       :nodes="nodes"
       :edges="edges"
@@ -15,10 +15,10 @@
       :delete-key-code="null"
       :snap-to-grid="true"
       :snap-grid="[10, 10]"
-      :min-zoom="0.3"
+      :min-zoom="forRun ? 0.75 : 0.3"
       :max-zoom="1.5"
       fit-view-on-init
-      @pane-ready="flow = $event"
+      @pane-ready="onPaneReady"
       @nodes-change="onNodesChange"
       @connect-start="onConnectStart"
       @connect="onConnect"
@@ -30,14 +30,14 @@
     >
       <Background :pattern-color="patternColor" :gap="16" />
       <Controls :show-interactive="false" />
-      <MiniMap />
+      <MiniMap v-if="!forRun" />
     </VueFlow>
     <p v-if="!nodes.length" class="ocf-lab-canvas-empty">{{ t('labNetwork.empty') }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { markRaw, onMounted, ref, shallowRef, watch } from 'vue'
+import { markRaw, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { VueFlow, type Connection, type NodeChange, type VueFlowStore, type EdgeMouseEvent, type NodeDragEvent, type NodeMouseEvent } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
@@ -54,6 +54,9 @@ const props = defineProps<{
   readonly: boolean
   // A tooltip over the whole drawing, for what clicking it does.
   hint?: string
+  // A learner's run: no minimap, nodes kept readable, and the drawing fitted
+  // again whenever its column changes size.
+  forRun?: boolean
 }>()
 const emit = defineEmits<{
   cable: [machineId: string, port: string, switchId: string]
@@ -134,6 +137,19 @@ const patternColor = ref('')
 onMounted(() => {
   patternColor.value = getComputedStyle(document.documentElement).getPropertyValue('--color-border-light').trim()
 })
+
+// A run's drawing fits its column again whenever the column changes size.
+const box = ref<HTMLElement | null>(null)
+let resizes: ResizeObserver | undefined
+function onPaneReady(store: VueFlowStore) {
+  flow.value = store
+  if (!props.forRun || !box.value || !window.ResizeObserver) return
+  resizes = new ResizeObserver(() => {
+    if (box.value?.clientWidth) store.fitView({ padding: 0.15 })
+  })
+  resizes.observe(box.value)
+}
+onBeforeUnmount(() => resizes?.disconnect())
 </script>
 
 <style>
@@ -150,6 +166,10 @@ onMounted(() => {
   height: 100%;
   min-height: 420px;
   background: var(--color-background);
+}
+
+.ocf-lab-canvas.is-for-run {
+  min-height: 240px;
 }
 
 .ocf-lab-canvas-empty {

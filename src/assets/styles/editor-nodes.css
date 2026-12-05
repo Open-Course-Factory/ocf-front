@@ -187,10 +187,11 @@
   box-shadow: 0 0 0 3px var(--color-primary-shadow), var(--shadow-md);
 }
 
-/* A cable the learner cut. */
+/* A cable the learner cut: long dashes in the danger colour, plain to see. */
 .ocf-flow-theme .vue-flow__edge.is-cut .vue-flow__edge-path {
-  stroke-dasharray: 6 4;
-  opacity: 0.45;
+  stroke: var(--color-danger);
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
 }
 
 .editor-node .node-main-badge {
