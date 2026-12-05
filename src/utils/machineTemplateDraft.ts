@@ -2,7 +2,7 @@
  * The template the editor works on, and what a save sends of it.
  */
 import type { InstanceKind, MachineTemplate } from '../types/machineTemplate'
-import { diskProblem, distributionsForKind } from './machineTemplateRules'
+import { MAX_NAME_LENGTH, MAX_TITLE_LENGTH, diskProblem, distributionsForKind, hostnameAllowed } from './machineTemplateRules'
 
 // What the editor edits. A save sends this list rather than the whole object,
 // so ownership, freezing and ids stay ocf-core's.
@@ -64,7 +64,7 @@ export function templatePayload(draft: Partial<MachineTemplate>): Partial<Machin
   ) as Partial<MachineTemplate>
 }
 
-export type DraftMissing = '' | 'name' | 'title' | 'distribution' | 'disk'
+export type DraftMissing = '' | 'name' | 'title' | 'distribution' | 'hostname' | 'disk'
 
 /** What a draft still needs before it can be saved, the first thing first; '' when nothing. */
 export function draftMissing(draft: MachineTemplate, distributions: { name: string, instance_kinds?: InstanceKind[] }[] = []): DraftMissing {
@@ -72,9 +72,10 @@ export function draftMissing(draft: MachineTemplate, distributions: { name: stri
   // A switch from container to VM keeps the distribution, which a VM may not
   // run: the catalog, once known, has the last word.
   const offered = !distributions.length || distributionsForKind(distributions, draft.instance_kind).some(d => d.name === distribution)
-  if (!draft.name.trim()) return 'name'
-  if (!draft.title.trim()) return 'title'
+  if (!draft.name.trim() || draft.name.length > MAX_NAME_LENGTH) return 'name'
+  if (!draft.title.trim() || draft.title.length > MAX_TITLE_LENGTH) return 'title'
   if (!distribution || !offered) return 'distribution'
+  if (!hostnameAllowed(draft.hostname)) return 'hostname'
   if (draft.disks.some(disk => diskProblem(disk, draft.instance_kind))) return 'disk'
   return ''
 }

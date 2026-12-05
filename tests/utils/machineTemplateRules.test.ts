@@ -21,6 +21,7 @@ describe('machine template rules', () => {
     expect(diskProblem({ name: 'd', size_gb: 65, type: 'block' }, 'vm')).toBe('size')
     expect(diskProblem({ name: 'd', size_gb: 4, type: 'filesystem', path: '' }, 'vm')).toBe('path')
     expect(diskProblem({ name: 'd', size_gb: 4, type: 'block' }, 'container')).toBe('block_needs_vm')
+    expect(diskProblem({ name: 'Data Disk', size_gb: 4, type: 'block' }, 'vm')).toBe('name')
   })
 
   it('stops at four disks', () => {

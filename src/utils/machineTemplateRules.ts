@@ -5,6 +5,18 @@
 import type { InstanceKind, TemplateDisk } from '../types/machineTemplate'
 import { featureList } from './featureList'
 
+// ocf-core's column sizes and patterns (models/machineTemplateShape.go,
+// ValidateScenarioHostname).
+export const MAX_NAME_LENGTH = 255
+export const MAX_TITLE_LENGTH = 500
+const HOSTNAME_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
+const DISK_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,31}$/
+
+/** A hostname the template may set: a DNS label. None keeps the image's. */
+export function hostnameAllowed(hostname: string | undefined): boolean {
+  return !hostname || HOSTNAME_PATTERN.test(hostname)
+}
+
 // The limits unlab uses for its extra disks.
 export const MAX_DISKS = 4
 export const MIN_DISK_GB = 1
@@ -18,7 +30,7 @@ export function blockDiskAllowed(kind: InstanceKind): boolean {
 export type DiskProblem = '' | 'name' | 'size' | 'path' | 'block_needs_vm'
 
 export function diskProblem(disk: TemplateDisk, kind: InstanceKind): DiskProblem {
-  if (!disk.name.trim()) return 'name'
+  if (!DISK_NAME_PATTERN.test(disk.name)) return 'name'
   if (!Number.isInteger(disk.size_gb) || disk.size_gb < MIN_DISK_GB || disk.size_gb > MAX_DISK_GB) return 'size'
   if (disk.type === 'block' && !blockDiskAllowed(kind)) return 'block_needs_vm'
   if (disk.type === 'filesystem' && !disk.path?.trim()) return 'path'

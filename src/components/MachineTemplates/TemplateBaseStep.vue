@@ -39,14 +39,14 @@
       </div>
       <div class="form-group">
         <label for="template-name">{{ t('machineTemplates.name') }}</label>
-        <input id="template-name" v-model="draft.name" type="text" class="form-control" data-testid="template-name" />
+        <input id="template-name" v-model="draft.name" type="text" :maxlength="MAX_NAME_LENGTH" class="form-control" data-testid="template-name" />
         <span class="form-text">{{ t('machineTemplates.nameHint') }}</span>
       </div>
     </div>
 
     <div class="form-group">
       <label for="template-title">{{ t('machineTemplates.title') }}</label>
-      <input id="template-title" v-model="draft.title" type="text" class="form-control" data-testid="template-title" />
+      <input id="template-title" v-model="draft.title" type="text" :maxlength="MAX_TITLE_LENGTH" class="form-control" data-testid="template-title" />
     </div>
 
     <div class="form-group">
@@ -60,7 +60,7 @@
 import { computed } from 'vue'
 import SegmentedControl from '../UI/SegmentedControl.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
-import { distributionsForKind } from '../../utils/machineTemplateRules'
+import { MAX_NAME_LENGTH, MAX_TITLE_LENGTH, distributionsForKind } from '../../utils/machineTemplateRules'
 import { TEMPLATE_KINDS, type InstanceKind, type MachineTemplate } from '../../types/machineTemplate'
 import type { Distribution } from '../../types/terminal'
 

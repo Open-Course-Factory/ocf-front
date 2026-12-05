@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { copyDraft, draftFrom, draftIsComplete, newTemplateDraft, templatePayload } from '../../src/utils/machineTemplateDraft'
+import { copyDraft, draftFrom, draftIsComplete, draftMissing, newTemplateDraft, templatePayload } from '../../src/utils/machineTemplateDraft'
 
 const stored = {
   ...newTemplateDraft(),
@@ -47,5 +47,16 @@ describe('machine template drafts', () => {
     expect(draftIsComplete(vm, catalog)).toBe(false)
     expect(draftIsComplete({ ...vm, compatible_instance_types: [{ instance_type: 'opnsense' }] }, catalog)).toBe(true)
     expect(draftIsComplete(vm, [])).toBe(true)
+  })
+  it('holds the limits ocf-core holds: name and title lengths, a DNS hostname', () => {
+    const ok = draftFrom(stored)
+    expect(draftMissing(ok)).toBe('')
+    expect(draftMissing({ ...ok, name: 'n'.repeat(256) })).toBe('name')
+    expect(draftMissing({ ...ok, title: 't'.repeat(501) })).toBe('title')
+    expect(draftMissing({ ...ok, hostname: 'Web_Server' })).toBe('hostname')
+    expect(draftMissing({ ...ok, hostname: '-web' })).toBe('hostname')
+    expect(draftMissing({ ...ok, hostname: 'h'.repeat(64) })).toBe('hostname')
+    expect(draftMissing({ ...ok, hostname: 'web-1' })).toBe('')
+    expect(draftMissing({ ...ok, hostname: '' })).toBe('')
   })
 })

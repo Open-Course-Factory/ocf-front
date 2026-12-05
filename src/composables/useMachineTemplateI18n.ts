@@ -42,8 +42,9 @@ export function useMachineTemplateI18n() {
         save: 'Save',
         saved: 'Template saved',
         missing: {
-          name: 'Give the template a name (Base step).',
-          title: 'Give the template a title (Base step).',
+          name: 'Give the template a name of at most 255 characters (Base step).',
+          title: 'Give the template a title of at most 500 characters (Base step).',
+          hostname: 'Use a hostname of 1 to 63 lowercase letters, digits or hyphens, not starting or ending with a hyphen (Setup step).',
           distribution: 'Choose a distribution this type of machine runs (Base step).',
           disk: 'Fix the extra disks (Storage step).'
         },
@@ -91,7 +92,7 @@ export function useMachineTemplateI18n() {
         diskPath: 'Mount path',
         blockNeedsVm: 'Block disks need a VM',
         diskProblem: {
-          name: 'Give the disk a name.',
+          name: 'Name the disk with lowercase letters, digits and hyphens (32 at most).',
           size: 'Choose a size from {min} to {max} GB.',
           path: 'Give the disk a mount path.',
           block_needs_vm: 'Block disks need a VM.'
@@ -162,8 +163,9 @@ export function useMachineTemplateI18n() {
         save: 'Enregistrer',
         saved: 'Template enregistré',
         missing: {
-          name: 'Donnez un nom au template (étape Base).',
-          title: 'Donnez un titre au template (étape Base).',
+          name: 'Donnez au template un nom de 255 caractères au plus (étape Base).',
+          title: 'Donnez au template un titre de 500 caractères au plus (étape Base).',
+          hostname: 'Utilisez un nom d\'hôte de 1 à 63 minuscules, chiffres ou tirets, sans tiret au début ni à la fin (étape Préparation et test).',
           distribution: 'Choisissez une distribution que ce type de machine exécute (étape Base).',
           disk: 'Corrigez les disques supplémentaires (étape Stockage).'
         },
@@ -208,7 +210,7 @@ export function useMachineTemplateI18n() {
         diskPath: 'Point de montage',
         blockNeedsVm: 'Les disques bloc nécessitent une VM',
         diskProblem: {
-          name: 'Donnez un nom au disque.',
+          name: 'Nommez le disque avec des minuscules, des chiffres et des tirets (32 au plus).',
           size: 'Choisissez une taille de {min} à {max} Go.',
           path: 'Donnez un point de montage au disque.',
           block_needs_vm: 'Les disques bloc nécessitent une VM.'

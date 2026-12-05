@@ -7,7 +7,7 @@
     <div class="form-row">
       <div class="form-group">
         <label for="template-hostname">{{ t('machineTemplates.hostname') }}</label>
-        <input id="template-hostname" v-model="draft.hostname" type="text" class="form-control" placeholder="lab" />
+        <input id="template-hostname" v-model="draft.hostname" type="text" maxlength="63" class="form-control" placeholder="lab" />
       </div>
       <div class="form-group">
         <label for="template-shell-prompt">{{ t('machineTemplates.shellPrompt') }}</label>
