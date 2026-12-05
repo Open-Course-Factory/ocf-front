@@ -396,8 +396,9 @@
       </div>
 
       <!-- With machine templates on, the machine is the template's: one picker. -->
+      <!-- A new lab gets its own template from the defaults: nothing to pick yet. -->
       <MachineTemplatePicker
-        v-if="machineTemplates"
+        v-if="machineTemplates && !model.isNew"
         v-model="model.machine_template_id"
         @chosen="chosenTemplate = $event"
       />
