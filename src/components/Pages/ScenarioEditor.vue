@@ -296,6 +296,7 @@ import ScenarioRail from '../ScenarioEditor/ScenarioRail.vue'
 import ScenarioStepEditor from '../ScenarioEditor/ScenarioStepEditor.vue'
 import ScenarioEditModal from '../ScenarioEditor/ScenarioEditModal.vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
+import { scenarioPayload, scenarioSettingsFrom } from '../../utils/scenarioSettings'
 import { scenarioSaveErrorKey } from '../../utils/scenarioSaveError'
 import ScenarioEditorHeader from '../ScenarioEditor/ScenarioEditorHeader.vue'
 import ScenarioImportButton from '../ScenarioEditor/ScenarioImportButton.vue'
@@ -837,35 +838,8 @@ const scopeHint = computed(() => {
   return t('scenarioEditor.scopeHintGroup', { name: scope.name })
 })
 
-// The fields the scenario modal edits. The save sends this explicit list rather
-// than the whole object, so a field added to the modal and not here is edited,
-// looks saved, and is silently dropped.
-const SCENARIO_FIELDS = [
-  'name', 'title', 'difficulty', 'estimated_time_minutes', 'description', 'intro_text', 'finish_text',
-  'objectives', 'prerequisites', 'setup_script', 'instance_type', 'hostname', 'os_type', 'source_type',
-  'flags_enabled', 'crash_traps', 'port_exposure_allowed', 'machine', 'machine_display', 'machine_apps', 'machine_boot', 'machine_network', 'is_public', 'default_locale', 'locales', 'kind'
-] as const
-
-// With machine templates on, the lab points at a template and the machine
-// fields are the template's: saving them through the lab would write them
-// to whatever template the lab has. Same list as ocf-core's
-// models.MachineTemplateColumns, minus the fields this page never edits.
-const MACHINE_FIELDS: readonly string[] = [
-  'setup_script', 'instance_type', 'hostname', 'os_type', 'machine_display', 'machine_apps', 'machine_boot'
-]
 const machineTemplatesStore = useMachineTemplatesStore()
-
-// A new lab still sends its defaults (size S, apt): ocf-core builds the lab's
-// own template from them, which the author can then swap in the settings.
-function scenarioPayload(editing: Record<string, any>): Record<string, any> {
-  if (!machineTemplatesStore.canAuthorTemplates || editing.isNew) {
-    return Object.fromEntries(SCENARIO_FIELDS.map(field => [field, editing[field]]))
-  }
-  const fields = SCENARIO_FIELDS.filter(field => !MACHINE_FIELDS.includes(field))
-  const payload: Record<string, any> = Object.fromEntries(fields.map(field => [field, editing[field]]))
-  if (editing.machine_template_id) payload.machine_template_id = editing.machine_template_id
-  return payload
-}
+const machineTemplatesOn = useFeatureFlags().createReactiveFlag('machine_templates')
 
 const handleCreateNew = async () => {
   if (!(await unsavedGuard.confirmDiscard())) return
@@ -906,23 +880,7 @@ const handleCreateNew = async () => {
 async function openScenarioSettings() {
   const scenario = currentScenario.value
   if (!scenario) return
-  editingScenario.value = {
-    ...Object.fromEntries(SCENARIO_FIELDS.map(field => [field, scenario[field] ?? ''])),
-    difficulty: scenario.difficulty || 'beginner',
-    estimated_time_minutes: scenario.estimated_time_minutes || 0,
-    instance_type: scenario.instance_type || 'S',
-    flags_enabled: !!scenario.flags_enabled,
-    crash_traps: !!scenario.crash_traps,
-    port_exposure_allowed: !!scenario.port_exposure_allowed,
-    machine: scenario.machine || 'incus',
-    machine_network: !!scenario.machine_network,
-    kind: scenario.kind || 'course',
-    is_public: !!scenario.is_public,
-    entityId: scenario.id,
-    organization_id: scenario.organization_id || null,
-    machine_template_id: scenario.machine_template_id || '',
-    isNew: false
-  }
+  editingScenario.value = scenarioSettingsFrom(scenario)
   editingScenarioTranslation.value = null
   if (isTranslating.value && canEditScenario.value) {
     editingScenarioTranslation.value = await scenarioTranslationService
@@ -943,7 +901,10 @@ const handleSaveScenario = async () => {
   isSaving.value = true
   modalError.value = ''
   try {
-    const entityData = scenarioPayload(editingScenario.value)
+    const entityData = scenarioPayload(editingScenario.value, currentScenario.value, {
+      templatesOn: machineTemplatesOn.value,
+      canAuthorTemplates: machineTemplatesStore.canAuthorTemplates
+    })
     entityData.default_locale = entityData.default_locale || ''
     entityData.locales = entityData.locales || ''
 
