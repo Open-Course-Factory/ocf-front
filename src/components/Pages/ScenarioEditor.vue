@@ -69,66 +69,72 @@
       />
 
       <main class="ocf-workbench-center">
-        <!-- A scenario the user only reads (a colleague's lab, a platform one):
-             the same editor, read only, under a banner offering the copy. -->
-        <p v-if="editingStep && !canEditScenario" class="ocf-readonly-banner" data-testid="readonly-step">
-          <i class="fas fa-lock" aria-hidden="true"></i>
-          <span>{{ t(currentScenario.organization_id ? 'scenarioEditor.readOnlyStepBanner' : 'scenarioEditor.readOnlyPlatformBanner') }}</span>
-          <button v-if="canCopyToOrg" type="button" class="ocf-btn-primary" data-testid="duplicate-into-org" @click="showDuplicateModal = true">
-            <i class="fas fa-copy" aria-hidden="true"></i> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
-          </button>
-        </p>
-        <ScenarioStepEditor
-          v-if="editingStep"
-          :readonly="!canEditScenario"
-          :show-effects="stepEffectsEnabled"
-          :step-data="editingStep"
-          :is-new="!editingStep.id"
-          :is-first-step="selectedIndex === 0"
-          :is-saving="isSavingStep"
-          :error-message="stepSaveError"
-          :locale="editingLocale"
-          :default-locale="scenarioDefaultLocale"
-          :translation="editingStepTranslation"
-          :step-state="(editingStep.id && translationStates[editingStep.id]) || ''"
-          :locale-label="languageName(editingLocale)"
-          :default-locale-label="languageName(scenarioDefaultLocale)"
-          :locales="scenarioLocales"
-          :can-test-from-step="canPreviewScenario"
-          :scenario-id="selectedScenarioId || ''"
-          :started-check-preview-id="checkPreviewSessionId"
-          @update:dirty="stepDirty = $event"
-          @save="handleSaveStep"
-          @save-translation="handleSaveStepTranslation"
-          @update:locale="handleEditingLocaleChange"
-          @test-from-step="openPreviewConfirm"
-          @start-check-preview="order => openPreviewConfirm(order, true)"
-          @duplicate="duplicateSelectedStep"
-          @delete="requestDeleteStep"
-        />
+        <LabWorkbenchCenter
+          :scenario-id="currentScenario.id"
+          :lab-organization-id="currentScenario.organization_id || null"
+          :can-edit="canEditScenario"
+        >
+          <!-- A scenario the user only reads (a colleague's lab, a platform one):
+               the same editor, read only, under a banner offering the copy. -->
+          <p v-if="editingStep && !canEditScenario" class="ocf-readonly-banner" data-testid="readonly-step">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            <span>{{ t(currentScenario.organization_id ? 'scenarioEditor.readOnlyStepBanner' : 'scenarioEditor.readOnlyPlatformBanner') }}</span>
+            <button v-if="canCopyToOrg" type="button" class="ocf-btn-primary" data-testid="duplicate-into-org" @click="showDuplicateModal = true">
+              <i class="fas fa-copy" aria-hidden="true"></i> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
+            </button>
+          </p>
+          <ScenarioStepEditor
+            v-if="editingStep"
+            :readonly="!canEditScenario"
+            :show-effects="stepEffectsEnabled"
+            :step-data="editingStep"
+            :is-new="!editingStep.id"
+            :is-first-step="selectedIndex === 0"
+            :is-saving="isSavingStep"
+            :error-message="stepSaveError"
+            :locale="editingLocale"
+            :default-locale="scenarioDefaultLocale"
+            :translation="editingStepTranslation"
+            :step-state="(editingStep.id && translationStates[editingStep.id]) || ''"
+            :locale-label="languageName(editingLocale)"
+            :default-locale-label="languageName(scenarioDefaultLocale)"
+            :locales="scenarioLocales"
+            :can-test-from-step="canPreviewScenario"
+            :scenario-id="selectedScenarioId || ''"
+            :started-check-preview-id="checkPreviewSessionId"
+            @update:dirty="stepDirty = $event"
+            @save="handleSaveStep"
+            @save-translation="handleSaveStepTranslation"
+            @update:locale="handleEditingLocaleChange"
+            @test-from-step="openPreviewConfirm"
+            @start-check-preview="order => openPreviewConfirm(order, true)"
+            @duplicate="duplicateSelectedStep"
+            @delete="requestDeleteStep"
+          />
 
-        <!-- Its steps are not sent to this reader (a learner, say). -->
-        <div v-else-if="!canEditScenario" class="ocf-workbench-placeholder" data-testid="readonly-state">
-          <i class="fas fa-lock" aria-hidden="true"></i>
-          <h2>{{ t('scenarioEditor.readOnlyTitle') }}</h2>
-          <p>{{ t('scenarioEditor.readOnlyBody') }}</p>
-          <button
-            v-if="canCopyToOrg"
-            type="button"
-            class="ocf-btn-primary"
-            data-testid="duplicate-into-org"
-            @click="showDuplicateModal = true"
-          >
-            <i class="fas fa-copy" aria-hidden="true"></i> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
-          </button>
-          <p v-else class="ocf-workbench-hint">{{ t('scenarioEditor.duplicateNowhere') }}</p>
-        </div>
+          <!-- Its steps are not sent to this reader (a learner, say). -->
+          <div v-else-if="!canEditScenario" class="ocf-workbench-placeholder" data-testid="readonly-state">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            <h2>{{ t('scenarioEditor.readOnlyTitle') }}</h2>
+            <p>{{ t('scenarioEditor.readOnlyBody') }}</p>
+            <button
+              v-if="canCopyToOrg"
+              type="button"
+              class="ocf-btn-primary"
+              data-testid="duplicate-into-org"
+              @click="showDuplicateModal = true"
+            >
+              <i class="fas fa-copy" aria-hidden="true"></i> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
+            </button>
+            <p v-else class="ocf-workbench-hint">{{ t('scenarioEditor.duplicateNowhere') }}</p>
+          </div>
 
-        <div v-else-if="!outline.length" class="ocf-workbench-placeholder" data-testid="no-steps-state">
-          <i class="fas fa-list-ol" aria-hidden="true"></i>
-          <h2>{{ t('scenarioEditor.noStepsTitle') }}</h2>
-          <p>{{ t('scenarioEditor.noStepsBody') }}</p>
-        </div>
+          <div v-else-if="!outline.length" class="ocf-workbench-placeholder" data-testid="no-steps-state">
+            <i class="fas fa-list-ol" aria-hidden="true"></i>
+            <h2>{{ t('scenarioEditor.noStepsTitle') }}</h2>
+            <p>{{ t('scenarioEditor.noStepsBody') }}</p>
+          </div>
+        </LabWorkbenchCenter>
       </main>
 
       <ScenarioRail
@@ -295,6 +301,7 @@ import ScenarioOutline from '../ScenarioEditor/ScenarioOutline.vue'
 import ScenarioRail from '../ScenarioEditor/ScenarioRail.vue'
 import ScenarioStepEditor from '../ScenarioEditor/ScenarioStepEditor.vue'
 import ScenarioEditModal from '../ScenarioEditor/ScenarioEditModal.vue'
+import LabWorkbenchCenter from '../LabNetwork/LabWorkbenchCenter.vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { scenarioPayload, scenarioSettingsFrom } from '../../utils/scenarioSettings'
 import { scenarioSaveErrorKey } from '../../utils/scenarioSaveError'
