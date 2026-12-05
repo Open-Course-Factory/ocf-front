@@ -303,7 +303,7 @@
               <span v-html="answerHtml(r.question_id, r.correct_answer)"></span>
             </div>
           </template>
-          <div v-if="r.explanation" class="qb-explanation">{{ r.explanation }}</div>
+          <div v-if="r.explanation" class="qb-explanation" v-html="renderInlineMarkdown(r.explanation)"></div>
         </li>
       </ul>
 
