@@ -65,10 +65,14 @@ async function fakeTemplateApi(page: Page): Promise<Calls> {
       const body = route.request().postDataJSON();
       calls.patched.push(body);
       if (id === inUse.id && !body.mode) {
-        await route.fulfill({ status: 409, json: { labs: [{ id: 'lab-1', title: 'Static routing' }], other_count: 4 } });
+        await route.fulfill({ status: 409, json: { error: { code: 'conflict', message: 'in use', details: {
+          labs: [{ id: 'lab-1', name: 'static-routing', title: 'Static routing' }], other_count: 4
+        } } } });
         return;
       }
       stored.set(id, { ...stored.get(id), ...body });
+      await route.fulfill({ status: 204, body: '' });
+      return;
     }
     await route.fulfill({ json: stored.get(id) });
   });
