@@ -163,8 +163,8 @@ const basicRoutes = [
       //{ path: 'dashboard', name: 'Dashboard', component: Dashboard, meta: { requiresAuth: true } },
       { path: 'courses', name: 'Courses', component: Courses, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'course-editor', name: 'CourseEditor', component: CourseEditor, meta: { requiresAuth: true, requiresFeature: 'course_conception', collapseNav: true } },
-      { path: 'machine-templates', name: 'MachineTemplates', component: () => import('../components/Pages/MachineTemplates.vue'), meta: { requiresAuth: true, requiresFeature: 'machine_templates', requiresScenarioManager: true } },
-      { path: 'machine-templates/:id', name: 'MachineTemplateEditor', component: () => import('../components/Pages/MachineTemplateEditor.vue'), meta: { requiresAuth: true, requiresFeature: 'machine_templates', requiresScenarioManager: true, collapseNav: true, keepMounted: true } },
+      { path: 'machine-templates', name: 'MachineTemplates', component: () => import('../components/Pages/MachineTemplates.vue'), meta: { requiresAuth: true, requiresTemplateAuthoring: true } },
+      { path: 'machine-templates/:id', name: 'MachineTemplateEditor', component: () => import('../components/Pages/MachineTemplateEditor.vue'), meta: { requiresAuth: true, requiresTemplateAuthoring: true, collapseNav: true, keepMounted: true } },
       { path: 'lab-editor', name: 'ScenarioEditor', component: () => import('../components/Pages/ScenarioEditor.vue'), meta: { requiresAuth: true, requiresFeature: 'scenario_conception', requiresScenarioManager: true, collapseNav: true } },
       { path: 'chapters', name: 'Chapters', component: Chapters, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'sections', name: 'Sections', component: Sections, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
@@ -612,6 +612,21 @@ router.beforeEach(async (to, from) => {
         name: 'TerminalSessions',
         query: { error: 'insufficient_permissions' }
       };
+    }
+  }
+
+  // Machine template pages: the store's one rule (switch, teacher role, plan
+  // verdict for the current organization), decided once memberships and the
+  // verdict are in, as the menu decides whether to show the page.
+  if (to.meta.requiresTemplateAuthoring) {
+    const { usePermissionsStore } = await import('../stores/permissions');
+    const { useMachineTemplatesStore } = await import('../stores/machineTemplates');
+    await Promise.all([
+      useUserMembershipsStore().ensureLoaded(),
+      usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null)
+    ]);
+    if (!useMachineTemplatesStore().canAuthorTemplates) {
+      return { name: 'TerminalSessions', query: { error: 'insufficient_permissions' } };
     }
   }
 
