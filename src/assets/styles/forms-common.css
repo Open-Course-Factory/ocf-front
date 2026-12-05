@@ -277,26 +277,26 @@ textarea.form-control {
 
 /* A wrapping list of checkboxes with its own hint (a lab's languages, a
    desktop's apps, a template's features). */
-.ocf-languages {
+.ocf-checkbox-list {
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--color-border);
   margin-bottom: 1rem;
 }
 
-.ocf-languages-hint {
+.ocf-checkbox-list-hint {
   margin: 0.2rem 0 0.6rem;
   font-size: 0.85rem;
   color: var(--color-text-muted);
 }
 
-.ocf-language-options {
+.ocf-checkbox-list-options {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
 }
 
 /* label.: outranks .form-group label, which would stack the box over its text. */
-label.ocf-language-option {
+label.ocf-checkbox-list-option {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
