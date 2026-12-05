@@ -11,7 +11,7 @@ export function useMachineTemplateI18n() {
     en: {
       machineTemplates: {
         pageTitle: 'Machine templates',
-        pageIntro: 'A template is a machine your labs start from: a distribution, a setup script, features and how the learner sees it. Prepare it once and use it in any lab.',
+        pageIntro: 'A template is the machine your labs start on: a distribution, a setup script, features and what the learner sees. Prepare it once and use it in any lab.',
         newTemplate: 'New template',
         filterKind: 'Kind',
         allKinds: 'All kinds',
@@ -25,7 +25,8 @@ export function useMachineTemplateI18n() {
         frozen: 'Frozen',
         frozenNotice: 'This is a frozen version: the labs that use it keep exactly this machine. Copy it to change it.',
         readOnlyNotice: 'You can use this template in your labs but not change it. Copy it to change it.',
-        runsIn: 'Runs in',
+        runsIn: 'Runs in: {where}',
+        runsInLabel: 'Runs in:',
         runtime: { container: 'Container', vm: 'Virtual machine', browser: 'Browser' },
         kind: {
           server: 'Server', client: 'Client', router: 'Router',
@@ -59,7 +60,7 @@ export function useMachineTemplateI18n() {
           network: 'Network', setup: 'Setup and test', review: 'Review'
         },
         // Base
-        instanceKind: 'Run it as',
+        instanceKind: 'Machine type',
         instanceKindHint: 'A container shares the host\'s kernel and starts fast. Choose a VM when the machine needs its own kernel: a kernel service, an appliance.',
         distribution: 'Distribution',
         distributionNone: 'No distribution supports this choice.',
@@ -118,14 +119,16 @@ export function useMachineTemplateI18n() {
         summary: 'Summary',
         // Lab editor picker
         pickerLabel: 'Machine template',
-        pickerHint: 'The machine every run of this lab starts from.',
-        pickerNotBrowserReady: 'This template cannot run in the browser, so the lab runs in a container.'
+        pickerHint: 'The machine every run of this lab starts on.',
+        pickerNotBrowserReady: 'This template cannot run in the learner\'s browser: choose a container for where this lab runs, or pick a template that can.',
+        machineBootHint: 'Each setting takes the platform\'s value unless you choose one for this template.',
+        machineDisplayDesktopOff: 'The desktop is switched off on this platform. This template keeps it, but learners do not see its labs until the desktop is switched on.'
       }
     },
     fr: {
       machineTemplates: {
         pageTitle: 'Templates de machines',
-        pageIntro: 'Un template est une machine dont partent vos labs : une distribution, un script de préparation, des fonctionnalités et ce que voit l\'apprenant. Préparez-le une fois et utilisez-le dans n\'importe quel lab.',
+        pageIntro: 'Un template est la machine sur laquelle démarrent vos labs : une distribution, un script de préparation, des fonctionnalités et ce que voit l\'apprenant. Préparez-le une fois et utilisez-le dans n\'importe quel lab.',
         newTemplate: 'Nouveau template',
         filterKind: 'Type',
         allKinds: 'Tous les types',
@@ -139,7 +142,8 @@ export function useMachineTemplateI18n() {
         frozen: 'Figé',
         frozenNotice: 'Cette version est figée : les labs qui l\'utilisent gardent exactement cette machine. Copiez-la pour la modifier.',
         readOnlyNotice: 'Vous pouvez utiliser ce template dans vos labs, mais pas le modifier. Copiez-le pour le modifier.',
-        runsIn: 'S\'exécute en',
+        runsIn: 'Fonctionne dans : {where}',
+        runsInLabel: 'Fonctionne dans :',
         runtime: { container: 'Conteneur', vm: 'Machine virtuelle', browser: 'Navigateur' },
         kind: {
           server: 'Serveur', client: 'Client', router: 'Routeur',
@@ -171,7 +175,7 @@ export function useMachineTemplateI18n() {
           base: 'Base', features: 'Fonctionnalités', storage: 'Stockage',
           network: 'Réseau', setup: 'Préparation et test', review: 'Vérification'
         },
-        instanceKind: 'Exécuter comme',
+        instanceKind: 'Type de machine',
         instanceKindHint: 'Un conteneur partage le noyau de l\'hôte et démarre vite. Choisissez une VM quand la machine a besoin de son propre noyau : un service noyau, une appliance.',
         distribution: 'Distribution',
         distributionNone: 'Aucune distribution ne prend en charge ce choix.',
@@ -223,8 +227,10 @@ export function useMachineTemplateI18n() {
         browserReadyHint: 'Le navigateur exécute une image Debian : le script de préparation doit aussi y fonctionner.',
         summary: 'Résumé',
         pickerLabel: 'Template de machine',
-        pickerHint: 'La machine dont part chaque session de ce lab.',
-        pickerNotBrowserReady: 'Ce template ne peut pas s\'exécuter dans le navigateur : le lab s\'exécute donc dans un conteneur.'
+        pickerHint: 'La machine sur laquelle démarre chaque session de ce lab.',
+        pickerNotBrowserReady: 'Ce template ne fonctionne pas dans le navigateur de l\'apprenant : choisissez un conteneur pour l\'endroit où ce lab s\'exécute, ou prenez un template qui le permet.',
+        machineBootHint: 'Chaque réglage prend la valeur de la plateforme, sauf si vous en choisissez une pour ce template.',
+        machineDisplayDesktopOff: 'Le bureau est désactivé sur la plateforme. Ce template le garde, mais les apprenants ne voient pas ses labs tant que le bureau reste désactivé.'
       }
     }
   })

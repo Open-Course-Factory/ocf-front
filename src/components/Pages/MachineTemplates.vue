@@ -48,7 +48,7 @@
           </div>
           <p v-if="template.description" class="ocf-mt-card-desc">{{ template.description }}</p>
           <div class="ocf-mt-card-runtimes">
-            <span class="text-muted">{{ t(`machineTemplates.kind.${template.kind}`) }} · {{ t('machineTemplates.runsIn') }}:</span>
+            <span class="text-muted">{{ t(`machineTemplates.kind.${template.kind}`) }} · {{ t('machineTemplates.runsInLabel') }}</span>
             <span v-for="runtime in templateRuntimes(template)" :key="runtime" class="badge badge-primary">
               {{ t(`machineTemplates.runtime.${runtime}`) }}
             </span>

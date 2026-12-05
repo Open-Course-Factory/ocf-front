@@ -12,7 +12,7 @@
       <span class="form-text">{{ t('machineTemplates.browserReadyHint') }}</span>
     </div>
 
-    <MachineDisplayFields :model="draft" :in-browser="draft.browser_ready" />
+    <MachineDisplayFields :model="draft" :in-browser="draft.browser_ready" subject="template" />
 
     <h3 class="form-label">{{ t('machineTemplates.summary') }}</h3>
     <ul class="ocf-mt-summary" data-testid="template-summary">
@@ -37,7 +37,7 @@ const { t } = useMachineTemplateI18n()
 const draft = computed(() => props.draft)
 
 const runtimes = computed(() =>
-  `${t('machineTemplates.runsIn')}: ${templateRuntimes(draft.value).map(r => t(`machineTemplates.runtime.${r}`)).join(', ')}`
+  t('machineTemplates.runsIn', { where: templateRuntimes(draft.value).map(r => t(`machineTemplates.runtime.${r}`)).join(', ') })
 )
 </script>
 

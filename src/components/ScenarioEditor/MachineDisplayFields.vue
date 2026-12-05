@@ -16,7 +16,7 @@
         <option value="none">{{ t('scenarioEditor.machineDisplayNone') }}</option>
       </select>
       <span v-if="inBrowser" class="form-hint">{{ t('scenarioEditor.machineDisplayHint') }}</span>
-      <span v-if="!desktopEnabled && machineDisplay === 'desktop'" class="form-hint" data-testid="scenario-machine-display-off">{{ t('scenarioEditor.machineDisplayDesktopOff') }}</span>
+      <span v-if="!desktopEnabled && machineDisplay === 'desktop'" class="form-hint" data-testid="scenario-machine-display-off">{{ said('machineDisplayDesktopOff') }}</span>
     </div>
 
     <!-- What the desktop offers to install, from the platform's list: a
@@ -41,7 +41,7 @@
          platform's settings. -->
     <details v-if="inBrowser && machineDisplay === 'desktop'" class="form-group ocf-machine-boot" data-testid="scenario-machine-boot">
       <summary>{{ t('scenarioEditor.machineBoot') }}</summary>
-      <p class="form-hint">{{ t('scenarioEditor.machineBootHint') }}</p>
+      <p class="form-hint">{{ said('machineBootHint') }}</p>
       <div v-for="key in MACHINE_BOOT_FLAGS" :key="key" class="form-group">
         <label :for="`scenario-machine-boot-${key}`">{{ machineBootFlagLabel(key) }}</label>
         <select
@@ -64,6 +64,7 @@
 import { ref, computed, watch } from 'vue'
 import axios from 'axios'
 import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
+import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { MACHINE_BOOT_FLAGS, useMachineBootFlagLabel, type MachineBootFlag } from '../../composables/useMachineBootFlags'
 
@@ -72,9 +73,14 @@ const props = defineProps<{
   model: Record<string, any>
   // Whether runs may happen in the learner's browser: only there is a desktop possible.
   inBrowser: boolean
+  // Whose machine this is, for the sentences that name it.
+  subject?: 'lab' | 'template'
 }>()
 
 const { t } = useScenarioEditorI18n()
+const { t: tTemplate } = useMachineTemplateI18n()
+const said = (key: 'machineBootHint' | 'machineDisplayDesktopOff') =>
+  props.subject === 'template' ? tTemplate(`machineTemplates.${key}`) : t(`scenarioEditor.${key}`)
 // The parent's object, mutated in place as the lab editor's fields always were.
 const model = computed(() => props.model)
 const desktopEnabled = useFeatureFlags().createReactiveFlag('local_machine_desktop')

@@ -30,6 +30,10 @@ describe('MachineTemplateInUseDialog', () => {
     expect(text).toContain('4 labs in other organizations')
   })
 
+  it('counts one other lab in the singular', () => {
+    expect(mountDialog({ labs: [], other_count: 1 }).text()).toContain('and 1 lab in another organization')
+  })
+
   it('says nothing about other organizations when there are none', () => {
     expect(mountDialog({ labs: [{ id: 'l1', title: 'A' }], other_count: 0 }).text()).not.toContain('other organizations')
   })
