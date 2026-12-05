@@ -1,0 +1,103 @@
+/**
+ * Prebuild: an author asks each terminal server to build the template's
+ * recipe ahead of the runs, is warned what a setup script may not do then,
+ * and follows each server's build under the test terminal.
+ */
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createRouter, createMemoryHistory, RouterView, type Router } from 'vue-router'
+import { computed, h } from 'vue'
+import { createTestI18n } from '../helpers/entityModalHelper'
+
+const get = vi.fn()
+const patch = vi.fn()
+const post = vi.fn()
+vi.mock('axios', () => ({
+  default: {
+    get: (...a: unknown[]) => get(...a),
+    patch: (...a: unknown[]) => patch(...a),
+    post: (...a: unknown[]) => post(...a),
+    defaults: { headers: { common: {} } },
+    interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } }
+  }
+}))
+vi.mock('element-plus', () => ({ ElNotification: vi.fn() }))
+vi.mock('../../src/stores/organizations', () => ({
+  useOrganizationsStore: () => ({ currentOrganization: { id: 'org-1' }, userOrganizations: [] })
+}))
+vi.mock('../../src/composables/useFeatureFlags', () => ({
+  useFeatureFlags: () => ({ createReactiveFlag: () => computed(() => true) })
+}))
+
+import MachineTemplateEditor from '../../src/components/Pages/MachineTemplateEditor.vue'
+
+const template = {
+  id: 't1', name: 'debian-web', title: 'Web server', kind: 'server', instance_kind: 'container',
+  browser_ready: false, ports: [], disks: [], instance_type: 'S',
+  compatible_instance_types: [{ instance_type: 'debian', os_type: 'deb' }], can_manage: true
+}
+
+const other = { ...template, id: 't2', name: 'alpine-client', title: 'Alpine client' }
+
+function catalog(url: string, stored: object) {
+  if (url === '/machine-templates/t1') return Promise.resolve({ data: stored })
+  if (url === '/machine-templates/t2') return Promise.resolve({ data: other })
+  if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', os_type: 'deb', min_size_key: 'M' }] })
+  if (url === '/terminals/sizes') return Promise.resolve({ data: [{ key: 'S', sort_order: 1 }, { key: 'M', sort_order: 2 }] })
+  // Admin only: a teacher reads the features from a distribution's session options.
+  if (url === '/terminals/catalog-features') return Promise.reject({ response: { status: 403 } })
+  if (url === '/terminals/session-options') return Promise.resolve({ data: { allowed_features: [{ key: 'network', name: 'Internet access' }] } })
+  return Promise.resolve({ data: [] })
+}
+
+let currentRouter: Router
+
+async function mountEditor(stored: object = template, options: { keepCatalog?: boolean } = {}) {
+  if (!options.keepCatalog) get.mockImplementation((url: string) => catalog(url, stored))
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/machine-templates', component: { template: '<div />' } },
+      { path: '/machine-templates/:id', component: MachineTemplateEditor }
+    ]
+  })
+  currentRouter = router
+  await router.push('/machine-templates/t1')
+  // Mounted through a router view, as Layout does for keepMounted routes.
+  const wrapper = mount({ render: () => h(RouterView) }, {
+    global: {
+      plugins: [createTestI18n(), router],
+      stubs: {
+        TerminalViewer: true,
+        BaseModal: {
+          props: ['visible', 'confirmText'],
+          emits: ['confirm', 'close'],
+          template: '<div class="base-modal-stub"><slot /><button data-test="confirm" @click="$emit(\'confirm\')">{{ confirmText }}</button></div>'
+        }
+      }
+    }
+  })
+  await flushPromises()
+  return wrapper
+}
+
+describe('MachineTemplateEditor — Prebuild', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('switches Prebuild on from the Review tab, warns what the setup script may not do, and saves it', async () => {
+    patch.mockResolvedValueOnce({ status: 204, data: '' })
+    const wrapper = await mountEditor()
+    await wrapper.findAll('[role="tab"]').find(tab => tab.text() === 'Review')!.trigger('click')
+
+    expect(wrapper.get('[data-testid="template-prebuild-warning"]').text()).toContain('SSH keys')
+    await wrapper.get('[data-testid="template-prebuild"]').setValue(true)
+    await wrapper.get('[data-testid="template-save"]').trigger('click')
+    await flushPromises()
+
+    expect(patch).toHaveBeenLastCalledWith('/machine-templates/t1', expect.objectContaining({ prebuild: true }))
+  })
+})

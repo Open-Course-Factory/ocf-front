@@ -1,6 +1,7 @@
 <!--
   Step 6: whether the template can also run in the learner's browser, what a
-  browser run shows, and a summary before saving.
+  browser run shows, whether the terminal servers build it ahead (Prebuild),
+  and a summary before saving.
 -->
 <template>
   <div>
@@ -13,6 +14,15 @@
     </div>
 
     <MachineDisplayFields :model="draft" :in-browser="draft.browser_ready" subject="template" />
+
+    <div class="form-group">
+      <label class="checkbox-label" for="template-prebuild">
+        <input id="template-prebuild" v-model="draft.prebuild" type="checkbox" data-testid="template-prebuild" />
+        {{ t('machineTemplates.prebuild') }}
+      </label>
+      <span class="form-text">{{ t('machineTemplates.prebuildHint') }}</span>
+      <span class="form-text text-warning" data-testid="template-prebuild-warning">{{ t('machineTemplates.prebuildWarning') }}</span>
+    </div>
 
     <h3 class="form-label">{{ t('machineTemplates.summary') }}</h3>
     <ul class="ocf-mt-summary" data-testid="template-summary">

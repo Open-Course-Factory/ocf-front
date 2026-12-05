@@ -132,6 +132,9 @@ export function useMachineTemplateI18n() {
         // Review
         browserReady: 'Can also run in the learner\'s browser',
         browserReadyHint: 'The browser runs a Debian image: the setup script must work there too.',
+        prebuild: 'Prebuild',
+        prebuildHint: 'Each terminal server builds this machine ahead, setup script included: a run then starts from the built machine, much sooner.',
+        prebuildWarning: 'The setup script must give the same machine on every run, and must not generate identity or secrets (SSH keys, passwords, machine ids): put those in a step\'s background script. Extra disks are empty on each run: a setup that writes to one must not rely on Prebuild.',
         summary: 'Summary',
         // One summary line: the label, then its value.
         labelValue: '{label}: {value}',
@@ -260,6 +263,9 @@ export function useMachineTemplateI18n() {
         testBootError: 'La machine de test n\'a pas pu démarrer.',
         browserReady: 'Peut aussi s\'exécuter dans le navigateur de l\'apprenant',
         browserReadyHint: 'Le navigateur exécute une image Debian : le script de préparation doit aussi y fonctionner.',
+        prebuild: 'Prebuild',
+        prebuildHint: 'Chaque serveur de terminaux construit cette machine à l\'avance, script de préparation compris : une session part alors de la machine construite, bien plus vite.',
+        prebuildWarning: 'Le script de préparation doit donner la même machine à chaque session, et ne doit générer ni identité ni secret (clés SSH, mots de passe, identifiants de machine) : placez-les dans le script d\'arrière-plan d\'une étape. Les disques supplémentaires sont vides à chaque session : une préparation qui écrit sur l\'un d\'eux ne doit pas compter sur le Prebuild.',
         summary: 'Récapitulatif',
         labelValue: '{label} : {value}',
         pickerLabel: 'Template de machine',
