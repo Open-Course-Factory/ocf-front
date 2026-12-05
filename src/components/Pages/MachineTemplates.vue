@@ -39,40 +39,62 @@
     <section v-for="group in groups" :key="group.key" class="ocf-mt-group" :data-testid="`template-group-${group.key}`">
       <h2>{{ group.label }}</h2>
       <div class="ocf-mt-grid">
-        <router-link
-          v-for="template in group.templates"
-          :key="template.id"
-          :to="`/machine-templates/${template.id}`"
-          class="entity-card ocf-mt-card"
-          :data-testid="`template-card-${template.name}`"
-        >
-          <div class="ocf-mt-card-head">
-            <i :class="KIND_ICONS[template.kind] || 'fas fa-server'" aria-hidden="true"></i>
-            <strong>{{ template.title || template.name }}</strong>
-            <span v-if="template.frozen_at" class="badge badge-secondary">{{ t('machineTemplates.frozen') }}</span>
-          </div>
-          <p v-if="template.description" class="ocf-mt-card-desc">{{ template.description }}</p>
-          <div class="ocf-mt-card-runtimes">
-            <span class="text-muted">{{ t(`machineTemplates.kind.${template.kind}`) }}</span>
-            <span v-if="template.compatible_instance_types?.length" class="text-muted">· {{ distributionLabel(distributions, template.compatible_instance_types[0].instance_type) }}</span>
-            <span class="text-muted">· {{ t('machineTemplates.runsInLabel') }}</span>
-            <span v-for="runtime in templateRuntimes(template)" :key="runtime" class="badge badge-primary">
-              {{ t(`machineTemplates.runtime.${runtime}`) }}
-            </span>
-          </div>
-        </router-link>
+        <div v-for="template in group.templates" :key="template.id" class="ocf-mt-card-wrap">
+          <router-link
+            :to="`/machine-templates/${template.id}`"
+            class="entity-card ocf-mt-card"
+            :data-testid="`template-card-${template.name}`"
+          >
+            <div class="ocf-mt-card-head">
+              <i :class="KIND_ICONS[template.kind] || 'fas fa-server'" aria-hidden="true"></i>
+              <strong>{{ template.title || template.name }}</strong>
+              <span v-if="template.frozen_at" class="badge badge-secondary">{{ t('machineTemplates.frozen') }}</span>
+            </div>
+            <p v-if="template.description" class="ocf-mt-card-desc">{{ template.description }}</p>
+            <div class="ocf-mt-card-runtimes">
+              <span class="text-muted">{{ t(`machineTemplates.kind.${template.kind}`) }}</span>
+              <span v-if="template.compatible_instance_types?.length" class="text-muted">· {{ distributionLabel(distributions, template.compatible_instance_types[0].instance_type) }}</span>
+              <span class="text-muted">· {{ t('machineTemplates.runsInLabel') }}</span>
+              <span v-for="runtime in templateRuntimes(template)" :key="runtime" class="badge badge-primary">
+                {{ t(`machineTemplates.runtime.${runtime}`) }}
+              </span>
+            </div>
+          </router-link>
+          <!-- Over the card, not inside its link: a button may not sit in an <a>.
+               Public templates are deleted from the editor, after unlocking. -->
+          <button
+            v-if="canEditTemplate(template) && !template.is_public"
+            type="button"
+            class="btn btn-sm btn-link text-danger ocf-mt-card-delete"
+            :title="t('machineTemplates.delete')"
+            :aria-label="t('machineTemplates.delete')"
+            :data-testid="`template-delete-${template.name}`"
+            @click="deleting = template"
+          >
+            <i class="fas fa-trash" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
     </section>
+
+    <MachineTemplateDeleteDialog
+      v-if="deleting?.id"
+      :template-id="deleting.id"
+      :title="deleting.title || deleting.name"
+      @deleted="forget(deleting.id)"
+      @close="deleting = null"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import EmptyState from '../Common/EmptyState.vue'
+import MachineTemplateDeleteDialog from '../MachineTemplates/MachineTemplateDeleteDialog.vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
-import { distributionLabel, templateRuntimes } from '../../utils/machineTemplateRules'
+import { canEditTemplate, distributionLabel, templateRuntimes } from '../../utils/machineTemplateRules'
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import type { Distribution } from '../../types/terminal'
 import { TEMPLATE_KINDS, type MachineTemplate, type TemplateKind } from '../../types/machineTemplate'
@@ -93,6 +115,13 @@ const kindFilter = ref<TemplateKind | ''>('')
 const loadError = ref('')
 
 const showLabOwned = ref(false)
+
+const deleting = ref<MachineTemplate | null>(null)
+function forget(id: string) {
+  const index = store.entities.findIndex((tp: MachineTemplate) => tp.id === id)
+  if (index >= 0) store.entities.splice(index, 1)
+  deleting.value = null
+}
 
 const shown = computed(() => (store.entities as MachineTemplate[])
   .filter(template => showLabOwned.value || !template.lab_owned)
@@ -165,6 +194,21 @@ store.loadTemplates().catch(() => {
   gap: var(--spacing-md);
 }
 
+.ocf-mt-card-wrap {
+  position: relative;
+  display: flex;
+}
+
+.ocf-mt-card-wrap > .ocf-mt-card {
+  flex: 1;
+}
+
+.ocf-mt-card-delete {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+}
+
 .ocf-mt-card {
   display: flex;
   flex-direction: column;
@@ -178,6 +222,8 @@ store.loadTemplates().catch(() => {
 
 .ocf-mt-card-head {
   display: flex;
+  /* Room for the delete button laid over the corner. */
+  padding-right: var(--spacing-xl);
   align-items: center;
   gap: var(--spacing-sm);
 }

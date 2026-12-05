@@ -9,14 +9,15 @@ import { computed } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
 const templates = [
-  { id: 't1', name: 'debian-web', title: 'Web server', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false, compatible_instance_types: [{ instance_type: 'debian' }] },
+  { id: 't1', name: 'debian-web', title: 'Web server', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false, compatible_instance_types: [{ instance_type: 'debian' }], can_manage: true },
   { id: 't2', name: 'lab-routing', title: 'Static routing', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: true }
 ]
+const del = vi.fn()
+const get = vi.fn()
 vi.mock('axios', () => ({
   default: {
-    get: vi.fn((url: string) => Promise.resolve(url === '/terminals/distributions'
-      ? { data: [{ name: 'debian', description: 'Debian Trixie' }] }
-      : { data: { data: templates, totalPages: 1 } })),
+    delete: (...a: unknown[]) => del(...a),
+    get: (...a: unknown[]) => get(...a),
     defaults: { headers: { common: {} } },
     interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } }
   }
@@ -31,16 +32,36 @@ vi.mock('../../src/stores/organizations', () => ({
 
 import MachineTemplates from '../../src/components/Pages/MachineTemplates.vue'
 
+function catalog(url: string) {
+  if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', description: 'Debian Trixie' }] })
+  if (url === '/machine-templates/t1/usage') return Promise.resolve({ data: { labs: [{ id: 'l1', title: 'Static routing' }], other_count: 2 } })
+  return Promise.resolve({ data: { data: templates, totalPages: 1 } })
+}
+
 async function mountPage() {
   const wrapper = mount(MachineTemplates, {
-    global: { plugins: [createTestI18n()], stubs: { RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } } }
+    global: {
+      plugins: [createTestI18n()],
+      stubs: {
+        RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
+        BaseModal: {
+          props: ['visible', 'confirmText', 'showDefaultFooter'],
+          emits: ['confirm', 'close'],
+          template: '<div class="base-modal-stub"><slot /><button v-if="showDefaultFooter" data-test="confirm" @click="$emit(\'confirm\')">{{ confirmText }}</button></div>'
+        }
+      }
+    }
   })
   await flushPromises()
   return wrapper
 }
 
 describe('MachineTemplates page', () => {
-  beforeEach(() => setActivePinia(createPinia()))
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+    get.mockImplementation(catalog)
+  })
 
   it('hides the labs\' own machines by default', async () => {
     const wrapper = await mountPage()
@@ -60,5 +81,29 @@ describe('MachineTemplates page', () => {
   it('shows the distribution a template runs, under its catalog name', async () => {
     const wrapper = await mountPage()
     expect(wrapper.get('[data-testid="template-card-debian-web"]').text()).toContain('Debian Trixie')
+  })
+  it('deletes a template from its card once the author confirms', async () => {
+    del.mockResolvedValueOnce({ status: 204 })
+    const wrapper = await mountPage()
+    await wrapper.get('[data-testid="template-delete-debian-web"]').trigger('click')
+    await wrapper.get('[data-test="confirm"]').trigger('click')
+    await flushPromises()
+
+    expect(del).toHaveBeenCalledWith('/machine-templates/t1')
+    expect(wrapper.find('[data-testid="template-card-debian-web"]').exists()).toBe(false)
+  })
+
+  it('names the labs that keep a template, with a link to each', async () => {
+    del.mockRejectedValueOnce({ response: { status: 409, data: { error: { code: 'ENT012', message: 'in use' } } } })
+    const wrapper = await mountPage()
+    await wrapper.get('[data-testid="template-delete-debian-web"]').trigger('click')
+    await wrapper.get('[data-test="confirm"]').trigger('click')
+    await flushPromises()
+
+    const inUse = wrapper.get('[data-testid="template-delete-in-use"]')
+    expect(inUse.text()).toContain('Used by 3 labs')
+    expect(inUse.get('a').attributes('href')).toBe('/lab-editor?scenarioId=l1')
+    expect(inUse.text()).toContain('and 2 labs in other organizations')
+    expect(wrapper.find('[data-testid="template-card-debian-web"]').exists()).toBe(true)
   })
 })
