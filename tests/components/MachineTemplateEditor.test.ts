@@ -13,8 +13,10 @@ import { createTestI18n } from '../helpers/entityModalHelper'
 const get = vi.fn()
 const patch = vi.fn()
 const post = vi.fn()
+const del = vi.fn()
 vi.mock('axios', () => ({
   default: {
+    delete: (...a: unknown[]) => del(...a),
     get: (...a: unknown[]) => get(...a),
     patch: (...a: unknown[]) => patch(...a),
     post: (...a: unknown[]) => post(...a),
@@ -322,5 +324,15 @@ describe('MachineTemplateEditor', () => {
     expect(wrapper.get('[data-testid="template-setup-output"]').text()).toContain('E: Unable to locate package frr')
     expect(wrapper.get('[data-testid="template-setup-status"]').text()).toContain('failed (exit code 100)')
     expect(wrapper.find('[data-testid="template-test-note"]').exists()).toBe(false)
+  })
+  it('deletes the template from the editor and goes back to the list', async () => {
+    del.mockResolvedValueOnce({ status: 204 })
+    const wrapper = await mountEditor()
+    await wrapper.get('[data-testid="template-delete"]').trigger('click')
+    await wrapper.findAll('[data-test="confirm"]').at(-1)!.trigger('click')
+    await flushPromises()
+
+    expect(del).toHaveBeenCalledWith('/machine-templates/t1')
+    expect(currentRouter.currentRoute.value.path).toBe('/machine-templates')
   })
 })

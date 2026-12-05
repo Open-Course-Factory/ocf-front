@@ -58,6 +58,15 @@
         </p>
 
         <div class="form-actions ocf-mt-actions">
+          <button
+            v-if="!isNew && !readonlyReason && !loadFailed"
+            type="button"
+            class="btn btn-outline-danger ocf-mt-delete"
+            data-testid="template-delete"
+            @click="confirmingDelete = true"
+          >
+            <i class="fas fa-trash" aria-hidden="true"></i> {{ t('machineTemplates.delete') }}
+          </button>
           <button v-if="isWizard && stepIndex > 0" type="button" class="btn btn-outline-secondary" @click="stepIndex--">
             {{ t('machineTemplates.back') }}
           </button>
@@ -103,6 +112,14 @@
       <p>{{ t('machineTemplates.leaveBody') }}</p>
     </BaseModal>
 
+    <MachineTemplateDeleteDialog
+      v-if="confirmingDelete"
+      :template-id="templateId"
+      :title="stored?.title || stored?.name || ''"
+      @deleted="router.push('/machine-templates')"
+      @close="confirmingDelete = false"
+    />
+
     <MachineTemplateInUseDialog v-if="inUse" :in-use="inUse" :can-apply-to-all="stored?.can_apply_to_all !== false" @choose="saveWithMode" @cancel="inUse = null; afterSave = null" />
   </div>
 </template>
@@ -121,6 +138,7 @@ import TemplateSetupStep from '../MachineTemplates/TemplateSetupStep.vue'
 import TemplateReviewStep from '../MachineTemplates/TemplateReviewStep.vue'
 import TemplateTestPanel from '../MachineTemplates/TemplateTestPanel.vue'
 import MachineTemplateInUseDialog from '../MachineTemplates/MachineTemplateInUseDialog.vue'
+import MachineTemplateDeleteDialog from '../MachineTemplates/MachineTemplateDeleteDialog.vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
@@ -253,6 +271,7 @@ const status = computed(() => {
   return { tone: 'text-muted', text: missing ? t(`machineTemplates.missing.${missing}`) : '' }
 })
 const inUse = ref<TemplateInUse | null>(null)
+const confirmingDelete = ref(false)
 // What to do once a save the in-use dialog interrupted has gone through.
 const afterSave = ref<(() => void) | null>(null)
 
@@ -441,5 +460,10 @@ function testBoot() {
   display: flex;
   justify-content: flex-end;
   gap: var(--spacing-sm);
+}
+
+/* Away from Save, on the far left. */
+.ocf-mt-delete {
+  margin-right: auto;
 }
 </style>
