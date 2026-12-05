@@ -6,12 +6,39 @@
   their consoles when their tab is first opened.
 -->
 <template>
-  <div class="ocf-lab-run" data-testid="lab-run-workspace">
+  <div class="ocf-lab-run" :class="{ 'is-map-folded': mapView === 'folded', 'is-map-wide': mapView === 'wide' }" data-testid="lab-run-workspace">
     <aside class="ocf-lab-run-map">
+      <div class="ocf-lab-run-map-bar">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          :aria-expanded="mapView !== 'folded'"
+          :title="t(mapView === 'folded' ? 'labRun.showMap' : 'labRun.hideMap')"
+          :aria-label="t(mapView === 'folded' ? 'labRun.showMap' : 'labRun.hideMap')"
+          data-testid="lab-run-map-fold"
+          @click="mapView = mapView === 'folded' ? 'normal' : 'folded'"
+        >
+          <i :class="mapView === 'folded' ? 'fas fa-chevron-right' : 'fas fa-chevron-left'" aria-hidden="true"></i>
+        </button>
+        <button
+          v-if="mapView !== 'folded'"
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          :aria-pressed="mapView === 'wide'"
+          :title="t('labRun.enlargeMap')"
+          :aria-label="t('labRun.enlargeMap')"
+          data-testid="lab-run-map-enlarge"
+          @click="mapView = mapView === 'wide' ? 'normal' : 'wide'"
+        >
+          <i :class="mapView === 'wide' ? 'fas fa-compress' : 'fas fa-expand'" aria-hidden="true"></i>
+        </button>
+      </div>
+      <template v-if="mapView !== 'folded'">
       <LabNetworkCanvas
         :nodes="flow.nodes"
         :edges="flow.edges"
         :readonly="true"
+        :for-run="true"
         :hint="lab.allow_rewiring ? t('labRun.rewiringHint') : t('labRun.readOnlyHint')"
         @select="onSelect"
       />
@@ -33,6 +60,7 @@
       </ul>
       <!-- Reserved: what the last cable click did, or why it did not. -->
       <p class="ocf-lab-run-status" :class="status.tone" role="status" data-testid="lab-run-status">{{ status.text }}</p>
+      </template>
     </aside>
 
     <section class="ocf-lab-run-terminals">
@@ -118,6 +146,9 @@ const rewirable = computed(() => {
 
 const status = ref({ tone: 'text-muted', text: '' })
 
+// The drawing's column: folded away for wider terminals, or enlarged to read it.
+const mapView = ref<'normal' | 'folded' | 'wide'>('normal')
+
 function onSelect(selection: NetworkSelection) {
   if (selection?.type === 'machine') open(selection.id)
   if (selection?.type === 'cable' && rewirable.value.some(c => cableKey(c.machine, c.port) === selection.id)) toggleCable(selection.id)
@@ -155,11 +186,25 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
 <style scoped>
 .ocf-lab-run {
   display: grid;
-  grid-template-columns: minmax(220px, 30%) minmax(0, 1fr);
+  grid-template-columns: minmax(200px, 24%) minmax(0, 1fr);
   gap: var(--spacing-sm);
   /* Fills the page's terminal column, as the console alone does. */
   flex: 1;
   min-height: 0;
+}
+
+.ocf-lab-run.is-map-folded {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.ocf-lab-run.is-map-wide {
+  grid-template-columns: minmax(0, 55%) minmax(0, 1fr);
+}
+
+.ocf-lab-run-map-bar {
+  display: flex;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs);
 }
 
 .ocf-lab-run-map {
@@ -171,9 +216,8 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
   overflow: hidden;
 }
 
-.ocf-lab-run-map > :first-child {
+.ocf-lab-run-map > .ocf-lab-canvas {
   flex: 1;
-  min-height: 240px;
 }
 
 .ocf-lab-run-cables {
