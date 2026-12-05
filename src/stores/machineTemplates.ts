@@ -40,10 +40,17 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return usePermissionsStore().effectiveFeatures?.can_author_machine_templates === true
   })
 
+  // fetchAllEntities leaves isLoading alone: set it here, or the list page
+  // says "no template yet" while the first page is on its way.
   async function loadTemplates(): Promise<MachineTemplate[]> {
-    const all = await base.fetchAllEntities(ENDPOINT)
-    base.entities.splice(0, base.entities.length, ...all)
-    return all
+    base.isLoading.value = true
+    try {
+      const all = await base.fetchAllEntities(ENDPOINT)
+      base.entities.splice(0, base.entities.length, ...all)
+      return all
+    } finally {
+      base.isLoading.value = false
+    }
   }
 
   async function getTemplate(id: string): Promise<MachineTemplate> {
