@@ -1,0 +1,207 @@
+/*
+ * Shared i18n for the machine template builder: the list page, the editor,
+ * its steps and the lab editor's template picker all read machineTemplates.*,
+ * so none depends on another being mounted to register the keys.
+ */
+
+import { useTranslations } from './useTranslations'
+
+export function useMachineTemplateI18n() {
+  return useTranslations({
+    en: {
+      machineTemplates: {
+        pageTitle: 'Machine templates',
+        pageIntro: 'A template is a machine your labs start from: a distribution, a setup script, features and how the learner sees it. Prepare it once and use it in any lab.',
+        newTemplate: 'New template',
+        filterKind: 'Kind',
+        allKinds: 'All kinds',
+        publicGroup: 'Starter templates',
+        orgGroup: 'Templates of your organizations',
+        emptyTitle: 'No template yet',
+        emptyDescription: 'Create a template to prepare a machine once and reuse it in your labs.',
+        loadError: 'The templates could not be loaded.',
+        frozen: 'Frozen',
+        frozenNotice: 'This is a frozen version: the labs that use it keep exactly this machine. Copy it to change it.',
+        readOnlyNotice: 'You can use this template in your labs but not change it. Copy it to change it.',
+        runsIn: 'Runs in',
+        runtime: { container: 'Container', vm: 'Virtual machine', browser: 'Browser' },
+        kind: {
+          server: 'Server', client: 'Client', router: 'Router',
+          switch: 'Managed switch', storage: 'Storage', firewall: 'Firewall'
+        },
+        // Editor
+        createTitle: 'New machine template',
+        editTitle: 'Machine template',
+        back: 'Back',
+        next: 'Next',
+        save: 'Save',
+        saved: 'Template saved',
+        saveError: 'The template could not be saved.',
+        noOrganization: 'Choose an organization in the top menu first: the template belongs to it.',
+        copyAndEdit: 'Copy and edit',
+        copyOf: 'Copy of {title}',
+        editTemplate: 'Edit template',
+        backToList: 'All templates',
+        steps: {
+          base: 'Base', features: 'Features', storage: 'Storage',
+          network: 'Network', setup: 'Setup and test', review: 'Review'
+        },
+        // Base
+        instanceKind: 'Run it as',
+        instanceKindHint: 'A container shares the host\'s kernel and starts fast. Choose a VM when the machine needs its own kernel: a kernel service, an appliance.',
+        distribution: 'Distribution',
+        distributionNone: 'No distribution supports this choice.',
+        name: 'Name',
+        nameHint: 'A short identifier, for example debian-web.',
+        title: 'Title',
+        description: 'Description',
+        // Features
+        features: 'Session features',
+        featuresHint: 'Features the machine has during every run.',
+        smallestSize: 'Smallest size',
+        smallestSizeHint: 'Runs get this size: the smallest the distribution and these features allow.',
+        // Storage
+        disks: 'Extra disks',
+        disksHint: 'Up to {max} disks of {maxGb} GB each, created empty at each run.',
+        disksNone: 'No extra disk.',
+        addDisk: 'Add a disk',
+        removeDisk: 'Remove',
+        diskName: 'Name',
+        diskSize: 'Size (GB)',
+        diskType: 'Type',
+        diskBlock: 'Block device',
+        diskFilesystem: 'Filesystem',
+        diskPath: 'Mount path',
+        blockNeedsVm: 'Block disks need a VM',
+        diskProblem: {
+          name: 'Give the disk a name.',
+          size: 'Choose a size from {min} to {max} GB.',
+          path: 'Give the disk a mount path.',
+          block_needs_vm: 'Block disks need a VM.'
+        },
+        // Network
+        ports: 'Network ports',
+        portsHint: 'With no port, the machine gets one, eth0.',
+        addPort: 'Add a port',
+        removePort: 'Remove',
+        portRole: 'Role',
+        portRoleNone: 'No role',
+        role: { wan: 'WAN', lan: 'LAN', mgmt: 'Management' },
+        // Setup
+        hostname: 'Hostname',
+        shellPrompt: 'Shell prompt',
+        shellPromptHint: 'The PS1 of the learner\'s shell. Empty keeps the distribution\'s.',
+        setupScript: 'Setup script',
+        setupScriptHint: 'Runs as root when the machine starts, before the lab\'s first step.',
+        // Test
+        testBoot: 'Test boot',
+        testBootHint: 'Saves the template, then starts a session of it under your own plan. Fix things in the terminal, copy the fix into the script, and boot again.',
+        testBooting: 'Starting the machine…',
+        testBootError: 'The test machine could not start.',
+        setupOutput: 'Setup script output',
+        setupOutputEmpty: 'The setup script output appears here after a test boot.',
+        // Review
+        browserReady: 'Can also run in the learner\'s browser',
+        browserReadyHint: 'The browser runs a Debian image: the setup script must work there too.',
+        summary: 'Summary',
+        // Lab editor picker
+        pickerLabel: 'Machine template',
+        pickerHint: 'The machine every run of this lab starts from.',
+        pickerNotBrowserReady: 'This template cannot run in the browser, so the lab runs in a container.'
+      }
+    },
+    fr: {
+      machineTemplates: {
+        pageTitle: 'Templates de machines',
+        pageIntro: 'Un template est une machine dont partent vos labs : une distribution, un script de préparation, des fonctionnalités et ce que voit l\'apprenant. Préparez-le une fois et utilisez-le dans n\'importe quel lab.',
+        newTemplate: 'Nouveau template',
+        filterKind: 'Type',
+        allKinds: 'Tous les types',
+        publicGroup: 'Templates de départ',
+        orgGroup: 'Templates de vos organisations',
+        emptyTitle: 'Aucun template pour l\'instant',
+        emptyDescription: 'Créez un template pour préparer une machine une seule fois et la réutiliser dans vos labs.',
+        loadError: 'Impossible de charger les templates.',
+        frozen: 'Figé',
+        frozenNotice: 'Cette version est figée : les labs qui l\'utilisent gardent exactement cette machine. Copiez-la pour la modifier.',
+        readOnlyNotice: 'Vous pouvez utiliser ce template dans vos labs, mais pas le modifier. Copiez-le pour le modifier.',
+        runsIn: 'S\'exécute en',
+        runtime: { container: 'Conteneur', vm: 'Machine virtuelle', browser: 'Navigateur' },
+        kind: {
+          server: 'Serveur', client: 'Client', router: 'Routeur',
+          switch: 'Switch administrable', storage: 'Stockage', firewall: 'Pare-feu'
+        },
+        createTitle: 'Nouveau template de machine',
+        editTitle: 'Template de machine',
+        back: 'Retour',
+        next: 'Suivant',
+        save: 'Enregistrer',
+        saved: 'Template enregistré',
+        saveError: 'Impossible d\'enregistrer le template.',
+        noOrganization: 'Choisissez d\'abord une organisation dans le menu du haut : le template lui appartient.',
+        copyAndEdit: 'Copier et modifier',
+        copyOf: 'Copie de {title}',
+        editTemplate: 'Modifier le template',
+        backToList: 'Tous les templates',
+        steps: {
+          base: 'Base', features: 'Fonctionnalités', storage: 'Stockage',
+          network: 'Réseau', setup: 'Préparation et test', review: 'Vérification'
+        },
+        instanceKind: 'Exécuter comme',
+        instanceKindHint: 'Un conteneur partage le noyau de l\'hôte et démarre vite. Choisissez une VM quand la machine a besoin de son propre noyau : un service noyau, une appliance.',
+        distribution: 'Distribution',
+        distributionNone: 'Aucune distribution ne prend en charge ce choix.',
+        name: 'Nom',
+        nameHint: 'Un identifiant court, par exemple debian-web.',
+        title: 'Titre',
+        description: 'Description',
+        features: 'Fonctionnalités de session',
+        featuresHint: 'Les fonctionnalités dont dispose la machine pendant chaque session.',
+        smallestSize: 'Taille minimale',
+        smallestSizeHint: 'Les sessions reçoivent cette taille : la plus petite que permettent la distribution et ces fonctionnalités.',
+        disks: 'Disques supplémentaires',
+        disksHint: 'Jusqu\'à {max} disques de {maxGb} Go chacun, créés vides à chaque session.',
+        disksNone: 'Aucun disque supplémentaire.',
+        addDisk: 'Ajouter un disque',
+        removeDisk: 'Retirer',
+        diskName: 'Nom',
+        diskSize: 'Taille (Go)',
+        diskType: 'Type',
+        diskBlock: 'Périphérique bloc',
+        diskFilesystem: 'Système de fichiers',
+        diskPath: 'Point de montage',
+        blockNeedsVm: 'Les disques bloc nécessitent une VM',
+        diskProblem: {
+          name: 'Donnez un nom au disque.',
+          size: 'Choisissez une taille de {min} à {max} Go.',
+          path: 'Donnez un point de montage au disque.',
+          block_needs_vm: 'Les disques bloc nécessitent une VM.'
+        },
+        ports: 'Ports réseau',
+        portsHint: 'Sans port, la machine en reçoit un, eth0.',
+        addPort: 'Ajouter un port',
+        removePort: 'Retirer',
+        portRole: 'Rôle',
+        portRoleNone: 'Aucun rôle',
+        role: { wan: 'WAN', lan: 'LAN', mgmt: 'Administration' },
+        hostname: 'Nom d\'hôte',
+        shellPrompt: 'Invite du shell',
+        shellPromptHint: 'Le PS1 du shell de l\'apprenant. Vide, l\'invite de la distribution est conservée.',
+        setupScript: 'Script de préparation',
+        setupScriptHint: 'S\'exécute en root au démarrage de la machine, avant la première étape du lab.',
+        testBoot: 'Tester le démarrage',
+        testBootHint: 'Enregistre le template, puis démarre une session de celui-ci avec votre propre abonnement. Corrigez dans le terminal, recopiez la correction dans le script, puis redémarrez.',
+        testBooting: 'Démarrage de la machine…',
+        testBootError: 'La machine de test n\'a pas pu démarrer.',
+        setupOutput: 'Sortie du script de préparation',
+        setupOutputEmpty: 'La sortie du script de préparation s\'affiche ici après un test de démarrage.',
+        browserReady: 'Peut aussi s\'exécuter dans le navigateur de l\'apprenant',
+        browserReadyHint: 'Le navigateur exécute une image Debian : le script de préparation doit aussi y fonctionner.',
+        summary: 'Résumé',
+        pickerLabel: 'Template de machine',
+        pickerHint: 'La machine dont part chaque session de ce lab.',
+        pickerNotBrowserReady: 'Ce template ne peut pas s\'exécuter dans le navigateur : le lab s\'exécute donc dans un conteneur.'
+      }
+    }
+  })
+}

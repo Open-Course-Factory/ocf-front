@@ -52,3 +52,8 @@ export function smallestSizeKey(sizes: { key: string, sort_order: number }[], mi
 export function distributionsForKind<T extends { instance_kinds?: InstanceKind[] }>(list: T[], kind: InstanceKind): T[] {
   return list.filter(d => !d.instance_kinds || d.instance_kinds.includes(kind))
 }
+
+/** Where a template's runs can happen: its container or VM, and the browser when it is ready for it. */
+export function templateRuntimes(template: { instance_kind: InstanceKind, browser_ready: boolean }): (InstanceKind | 'browser')[] {
+  return template.browser_ready ? [template.instance_kind, 'browser'] : [template.instance_kind]
+}

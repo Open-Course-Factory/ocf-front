@@ -1,0 +1,65 @@
+/**
+ * The template the editor works on, and what a save sends of it.
+ */
+import type { MachineTemplate } from '../types/machineTemplate'
+import { diskProblem } from './machineTemplateRules'
+
+// What the editor edits. A save sends this list rather than the whole object,
+// so ownership, freezing and ids stay ocf-core's.
+export const EDITABLE_TEMPLATE_FIELDS = [
+  'name', 'title', 'description', 'kind', 'instance_kind', 'browser_ready', 'ports', 'disks',
+  'instance_type', 'compatible_instance_types', 'os_type', 'hostname', 'shell_prompt',
+  'required_features', 'setup_script', 'machine_display', 'machine_apps', 'machine_boot'
+] as const
+
+export function newTemplateDraft(): MachineTemplate {
+  return {
+    name: '',
+    title: '',
+    description: '',
+    kind: 'server',
+    instance_kind: 'container',
+    browser_ready: false,
+    ports: [],
+    disks: [],
+    instance_type: '',
+    compatible_instance_types: [],
+    os_type: 'deb',
+    hostname: '',
+    shell_prompt: '',
+    required_features: '',
+    setup_script: '',
+    machine_display: 'terminal',
+    machine_apps: '',
+    machine_boot: ''
+  }
+}
+
+/** A template as the editor holds it: every editable field set, lists copied. */
+export function draftFrom(template: MachineTemplate): MachineTemplate {
+  const draft: MachineTemplate = { ...newTemplateDraft(), ...template }
+  return {
+    ...draft,
+    ports: (draft.ports ?? []).map(p => ({ ...p })),
+    disks: (draft.disks ?? []).map(d => ({ ...d })),
+    compatible_instance_types: (draft.compatible_instance_types ?? []).map(c => ({ ...c }))
+  }
+}
+
+/** A new template with another one's recipe, for "Copy and edit". */
+export function copyDraft(source: MachineTemplate, title: string): MachineTemplate {
+  const copy = draftFrom(templatePayload(source) as MachineTemplate)
+  return { ...copy, title, name: source.name ? `${source.name}-copy` : '' }
+}
+
+export function templatePayload(draft: Partial<MachineTemplate>): Partial<MachineTemplate> {
+  return Object.fromEntries(
+    EDITABLE_TEMPLATE_FIELDS.filter(field => draft[field] !== undefined).map(field => [field, draft[field]])
+  ) as Partial<MachineTemplate>
+}
+
+/** Whether a draft can be saved: a name, a title, a distribution, and disks without a problem. */
+export function draftIsComplete(draft: MachineTemplate): boolean {
+  return !!draft.name.trim() && !!draft.title.trim() && !!draft.compatible_instance_types?.[0]?.instance_type
+    && draft.disks.every(disk => !diskProblem(disk, draft.instance_kind))
+}
