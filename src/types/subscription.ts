@@ -47,6 +47,8 @@ export interface SubscriptionPlan extends BaseEntity {
   local_machines?: LocalMachinesSetting
   /** Whether the plan's holders may build machine templates (with the teacher role or above). */
   machine_templates_enabled?: boolean
+  /** How many machines one run of a lab may have; 1 is single-machine labs. */
+  max_machines_per_lab?: number
   group_management_enabled?: boolean
   allowed_backends: string[]
   default_backend: string
