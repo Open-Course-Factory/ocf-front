@@ -103,7 +103,7 @@
       <p>{{ t('machineTemplates.leaveBody') }}</p>
     </BaseModal>
 
-    <MachineTemplateInUseDialog v-if="inUse" :in-use="inUse" @choose="saveWithMode" @cancel="inUse = null; afterSave = null" />
+    <MachineTemplateInUseDialog v-if="inUse" :in-use="inUse" :can-apply-to-all="stored?.can_apply_to_all !== false" @choose="saveWithMode" @cancel="inUse = null; afterSave = null" />
   </div>
 </template>
 

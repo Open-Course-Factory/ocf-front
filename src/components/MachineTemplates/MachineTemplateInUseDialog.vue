@@ -24,11 +24,23 @@
 
     <fieldset class="ocf-mt-inuse-choices">
       <legend class="form-label">{{ t('templateInUse.question') }}</legend>
-      <label v-for="choice in choices" :key="choice" class="radio-label ocf-mt-inuse-choice">
-        <input v-model="mode" type="radio" name="template-in-use-mode" :value="choice" :data-testid="`template-in-use-${choice}`" />
+      <label
+        v-for="choice in choices"
+        :key="choice"
+        class="radio-label ocf-mt-inuse-choice"
+        :class="{ 'ocf-mt-inuse-choice--disabled': choice === 'all' && !canApplyToAll }"
+      >
+        <input
+          v-model="mode"
+          type="radio"
+          name="template-in-use-mode"
+          :value="choice"
+          :disabled="choice === 'all' && !canApplyToAll"
+          :data-testid="`template-in-use-${choice}`"
+        />
         <span>
           <strong>{{ t(`templateInUse.${choice}`) }}</strong>
-          <span class="form-text">{{ t(`templateInUse.${choice}Hint`) }}</span>
+          <span class="form-text">{{ choice === 'all' && !canApplyToAll ? t('templateInUse.allDenied') : t(`templateInUse.${choice}Hint`) }}</span>
         </span>
       </label>
     </fieldset>
@@ -41,7 +53,9 @@ import BaseModal from '../Modals/BaseModal.vue'
 import { useTranslations } from '../../composables/useTranslations'
 import type { InUseSaveMode, TemplateInUse } from '../../types/machineTemplate'
 
-defineProps<{ inUse: TemplateInUse }>()
+// canApplyToAll: ocf-core's can_apply_to_all on the template (mode all takes a
+// manager or an owner); the caller reads an absent one as allowed.
+defineProps<{ inUse: TemplateInUse, canApplyToAll: boolean }>()
 const emit = defineEmits<{ choose: [mode: InUseSaveMode], cancel: [] }>()
 
 const choices: InUseSaveMode[] = ['freeze', 'copy', 'all']
@@ -60,6 +74,7 @@ const { t } = useTranslations({
       copyHint: 'Your changes go into a copy that belongs to you. This template and its labs do not change.',
       all: 'Change it for every lab',
       allHint: 'The next runs of every lab above get your changes. Runs already started keep their machine.',
+      allDenied: 'Only a manager or an owner of the organization can change the machine of every lab.',
       save: 'Save',
       cancel: 'Cancel'
     }
@@ -76,6 +91,7 @@ const { t } = useTranslations({
       copyHint: 'Vos modifications vont dans une copie qui vous appartient. Ce template et ses labs ne changent pas.',
       all: 'Modifier pour tous les labs',
       allHint: 'Les prochaines sessions de tous les labs ci-dessus reçoivent vos modifications. Les sessions déjà lancées gardent leur machine.',
+      allDenied: 'Seul un responsable ou un propriétaire de l\'organisation peut changer la machine de tous les labs.',
       save: 'Enregistrer',
       cancel: 'Annuler'
     }
@@ -109,6 +125,11 @@ const { t } = useTranslations({
   gap: var(--spacing-sm);
   align-items: flex-start;
   cursor: pointer;
+}
+
+.ocf-mt-inuse-choice--disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .ocf-mt-inuse-choice > span {

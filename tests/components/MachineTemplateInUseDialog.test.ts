@@ -6,9 +6,9 @@ import { mount } from '@vue/test-utils'
 import { createTestI18n } from '../helpers/entityModalHelper'
 import MachineTemplateInUseDialog from '../../src/components/MachineTemplates/MachineTemplateInUseDialog.vue'
 
-function mountDialog(inUse = { labs: [{ id: 'l1', title: 'Firewall basics' }, { id: 'l2', title: 'VLANs' }], other_count: 4 }) {
+function mountDialog(inUse = { labs: [{ id: 'l1', title: 'Firewall basics' }, { id: 'l2', title: 'VLANs' }], other_count: 4 }, canApplyToAll = true) {
   return mount(MachineTemplateInUseDialog, {
-    props: { inUse },
+    props: { inUse, canApplyToAll },
     global: {
       plugins: [createTestI18n()],
       stubs: {
@@ -49,5 +49,10 @@ describe('MachineTemplateInUseDialog', () => {
     await wrapper.find('input[value="all"]').setValue()
     await wrapper.find('[data-test="confirm"]').trigger('click')
     expect(wrapper.emitted('choose')![0]).toEqual(['all'])
+  })
+  it('greys out changing every lab, with the reason, when ocf-core says the author may not', () => {
+    const wrapper = mountDialog(undefined, false)
+    expect(wrapper.get('input[value="all"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).toContain('Only a manager or an owner of the organization')
   })
 })
