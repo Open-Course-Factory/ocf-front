@@ -194,6 +194,7 @@
                beside the run's network. Any other run: the console alone, as ever. -->
           <component
             :is="runLab ? LabRunWorkspace : PassThrough"
+            :ref="(el: unknown) => labWorkspaceRef = runLab ? el as LabWorkspaceConsoles : null"
             v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: isScenarioProvisioning } : {}"
           >
             <TerminalSessionPanel
@@ -743,9 +744,13 @@ watch(scenarioSessionId, (id) => {
   }
 })
 
+// A lab run of several machines pastes into the console the learner has open.
+type LabWorkspaceConsoles = { pasteText(text: string): boolean }
+const labWorkspaceRef = ref<LabWorkspaceConsoles | null>(null)
+
 function handlePasteCommand(command: string) {
   if (desktopRun.value) void pasteOnDesktop(sessionId, command)
-  else scenarioTerminalRef.value?.pasteText(command)
+  else if (!labWorkspaceRef.value?.pasteText(command)) scenarioTerminalRef.value?.pasteText(command)
 }
 
 function handleBriefingExecClick(event: MouseEvent) {

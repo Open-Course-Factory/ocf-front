@@ -43,6 +43,7 @@
       <template v-for="machine in otherMachines" :key="machine.name">
         <div v-if="opened.has(machine.name)" v-show="active === machine.name" :id="`panel-${tabKey(machine.name)}`" role="tabpanel" class="ocf-lab-run-console">
           <TerminalSessionPanel
+            :ref="panel => consoles[machine.name] = panel as unknown as Console | null"
             :session-info="{ ...sessionInfo, session_id: machine.terminal_session_id }"
             :title="machine.name"
             :is-active="true"
@@ -135,6 +136,18 @@ async function toggleCable(key: string) {
     status.value = { tone: 'text-danger', text: t(`labRun.problem.${PROBLEMS[err?.response?.status] ?? 'failed'}`) }
   }
 }
+
+// The other machines' consoles, by machine name. A command clicked in the
+// lab's text goes to the console the learner has open: the page pastes into
+// its own (the main machine's) when this answers false.
+type Console = { pasteText(text: string): void }
+const consoles: Record<string, Console | null> = {}
+function pasteText(text: string): boolean {
+  const target = active.value === pageMachine.value ? null : consoles[active.value]
+  target?.pasteText(text)
+  return !!target
+}
+defineExpose({ pasteText })
 
 const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404: 'notFound', 409: 'conflict', 502: 'unavailable' }
 </script>
