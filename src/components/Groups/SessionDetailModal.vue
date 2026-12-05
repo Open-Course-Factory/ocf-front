@@ -24,6 +24,16 @@
         </div>
         <div><strong>{{ t('groupScenarios.startedAt') }}:</strong> {{ formatDate(sessionDetail.started_at) }}</div>
         <div v-if="sessionDetail.completed_at"><strong>{{ t('groupScenarios.completedAt') }}:</strong> {{ formatDate(sessionDetail.completed_at) }}</div>
+        <!-- A lab run of several machines: each terminal's live view, the main one first. -->
+        <div v-if="sessionDetail.machines?.length">
+          <strong>{{ t('groupScenarios.machines') }}:</strong>
+          <template v-for="(machine, index) in sessionDetail.machines" :key="machine.terminal_session_id">
+            {{ index ? ', ' : ' ' }}<router-link
+              :to="{ path: `/terminal-session/${machine.terminal_session_id}`, query: { group: groupId } }"
+              data-testid="session-machine-link"
+            >{{ machine.name }}</router-link>
+          </template>
+        </div>
       </div>
 
       <!-- Tabs -->
@@ -428,6 +438,7 @@ const { t } = useTranslations({
       correctAnswers: 'Correct answers',
       startedAt: 'Started',
       completedAt: 'Completed',
+      machines: 'Machines',
       stepOrder: 'Step',
       stepTitle: 'Title',
       stepType: 'Type',
@@ -498,6 +509,7 @@ const { t } = useTranslations({
       correctAnswers: 'Réponses correctes',
       startedAt: 'Début',
       completedAt: 'Fin',
+      machines: 'Machines',
       stepOrder: 'Étape',
       stepTitle: 'Titre',
       stepType: 'Type',
