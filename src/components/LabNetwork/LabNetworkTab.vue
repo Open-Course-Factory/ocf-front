@@ -19,6 +19,10 @@
       </template>
       <!-- Reserved: the hint or the last problem, never a jump in the layout. -->
       <p class="ocf-lab-network-status" :class="message.tone" role="status" data-testid="lab-network-status">{{ message.text }}</p>
+      <p class="form-text ocf-lab-network-rewiring" data-testid="lab-network-rewiring">
+        <i class="fas fa-plug" aria-hidden="true"></i>
+        {{ allowRewiring ? t('labNetwork.rewiringOn') : t('labNetwork.rewiringOff') }}
+      </p>
     </div>
 
     <div class="ocf-lab-network-body">
@@ -102,6 +106,8 @@ const props = defineProps<{
   labOrganizationId: string | null
   // Whether the author may edit this lab at all.
   canEdit: boolean
+  // The lab's allow_rewiring setting: whether learners may cut cables in a run.
+  allowRewiring?: boolean
 }>()
 
 const { t } = useLabNetworkI18n()
@@ -210,6 +216,11 @@ const message = computed(() => {
 .ocf-lab-network-status {
   flex: 1 1 16rem;
   min-height: 1.5em;
+  margin: 0;
+}
+
+.ocf-lab-network-rewiring {
+  flex-basis: 100%;
   margin: 0;
 }
 

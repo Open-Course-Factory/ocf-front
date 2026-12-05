@@ -56,9 +56,9 @@ const CanvasStub = defineComponent({
   setup: () => () => h('div')
 })
 
-async function mountTab(canEdit = true) {
+async function mountTab(canEdit = true, allowRewiring = false) {
   const wrapper = mount(LabNetworkTab, {
-    props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit },
+    props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit, allowRewiring },
     global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub } }
   })
   await flushPromises()
@@ -164,5 +164,11 @@ describe('LabNetworkTab', () => {
     const wrapper = await mountTab()
     await wrapper.get('[data-testid="lab-add-machines"]').trigger('click')
     expect(wrapper.get('[data-testid="add-machines-total"]').text()).toBe('This lab has 1 machine: 1 S')
+  })
+  it('says whether learners may cut cables, and where that is decided', async () => {
+    expect((await mountTab(true, false)).get('[data-testid="lab-network-rewiring"]').text())
+      .toContain('turn on "Let learners cut and reconnect cables" in the lab settings')
+    expect((await mountTab(true, true)).get('[data-testid="lab-network-rewiring"]').text())
+      .toBe('Learners can cut and reconnect cables in this lab.')
   })
 })
