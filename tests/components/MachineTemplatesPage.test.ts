@@ -9,12 +9,14 @@ import { computed } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
 const templates = [
-  { id: 't1', name: 'debian-web', title: 'Web server', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false },
+  { id: 't1', name: 'debian-web', title: 'Web server', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false, compatible_instance_types: [{ instance_type: 'debian' }] },
   { id: 't2', name: 'lab-routing', title: 'Static routing', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: true }
 ]
 vi.mock('axios', () => ({
   default: {
-    get: vi.fn(() => Promise.resolve({ data: { data: templates, totalPages: 1 } })),
+    get: vi.fn((url: string) => Promise.resolve(url === '/terminals/distributions'
+      ? { data: [{ name: 'debian', description: 'Debian Trixie' }] }
+      : { data: { data: templates, totalPages: 1 } })),
     defaults: { headers: { common: {} } },
     interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } }
   }
@@ -54,5 +56,9 @@ describe('MachineTemplates page', () => {
   it('heads an organization\'s templates with its name, not its slug', async () => {
     const wrapper = await mountPage()
     expect(wrapper.get('[data-testid="template-group-org-1"] h2').text()).toBe('Shared Org')
+  })
+  it('shows the distribution a template runs, under its catalog name', async () => {
+    const wrapper = await mountPage()
+    expect(wrapper.get('[data-testid="template-card-debian-web"]').text()).toContain('Debian Trixie')
   })
 })
