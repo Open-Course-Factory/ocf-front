@@ -73,6 +73,10 @@ export function useLabNetwork(scenarioId: string) {
   async function addMachines(templateId: string, names: string[], at: Point): Promise<number> {
     problem.value = null
     let added = 0
+    // ponytail: one POST per machine, in sequence: at most 16 creates (the
+    // run's ceiling), each checked by the backend hooks (name, order, plan
+    // cap). An exception to "no API calls in a loop", agreed for this rare
+    // authoring action; a bulk route if counts ever grow.
     for (const name of names) {
       try {
         const { data } = await axios.post(MACHINES, {
