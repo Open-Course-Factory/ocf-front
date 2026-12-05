@@ -80,7 +80,7 @@
       <TemplateTestPanel
         :session-id="testSessionId"
         :booting="booting"
-        :disabled="!!readonlyReason || loadFailed || saving || !draftIsComplete(draft, distributions)"
+        :disabled="!canTestBoot"
         :error="testError"
         @boot="testBoot"
       />
@@ -317,15 +317,27 @@ const { sessionId: testSessionId, booting, boot, dispose: stopTestSession } =
   useTemplateTestSession(id => store.testBoot(id), id => terminalService.stopSession(id))
 onBeforeUnmount(stopTestSession)
 
+// A read-only template boots as it is saved; ocf-core says whether this
+// author may boot it (can_manage), as for an edit.
+const canTestBoot = computed(() => {
+  if (loadFailed.value || saving.value) return false
+  if (readonlyReason.value) return stored.value?.can_manage === true
+  return draftIsComplete(draft.value, distributions.value)
+})
+
+async function bootSaved() {
+  testError.value = ''
+  try {
+    await boot(templateId.value)
+  } catch (err: any) {
+    testError.value = templateErrorMessage(err, 'machineTemplates.testBootError')
+  }
+}
+
 function testBoot() {
-  return save(async () => {
-    testError.value = ''
-    try {
-      await boot(templateId.value)
-    } catch (err: any) {
-      testError.value = templateErrorMessage(err, 'machineTemplates.testBootError')
-    }
-  })
+  // Never through save: even an untouched read-only template could differ
+  // from its payload (a size the catalog now computes otherwise).
+  return readonlyReason.value ? bootSaved() : save(bootSaved)
 }
 </script>
 

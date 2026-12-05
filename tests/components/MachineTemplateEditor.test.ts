@@ -268,4 +268,15 @@ describe('MachineTemplateEditor', () => {
     expect(wrapper.find('[data-testid="template-readonly"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="template-save"]').exists()).toBe(true)
   })
+  it('boots a read-only template as saved, without writing to it', async () => {
+    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-3', expires_at: '2026-12-05T12:00:00Z' } })
+    // Stored at S while the catalog now asks M: a save would change it.
+    const wrapper = await mountEditor({ ...template, is_public: true, organization_id: null, can_manage: true })
+
+    await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
+    await flushPromises()
+
+    expect(patch).not.toHaveBeenCalled()
+    expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
+  })
 })
