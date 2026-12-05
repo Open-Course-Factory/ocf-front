@@ -63,6 +63,9 @@ export interface SessionDetailResponse {
   total_correct_possible?: number
   started_at: string
   completed_at?: string
+  // A lab run's machines and their terminals, the main one first; absent for
+  // a run of one machine.
+  machines?: { name: string, terminal_session_id: string }[]
   steps: SessionStepDetail[]
 }
 
