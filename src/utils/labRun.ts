@@ -8,6 +8,31 @@ import { machineNodeId, switchNodeId, vlanSummary } from './labNetwork'
 /** A cable's key on the run: a machine's port takes one cable. */
 export const cableKey = (machine: string, port: string) => `${machine}:${port}`
 
+/**
+ * A lab run's terminals as one entry, its machines named on it: stopping or
+ * deleting any machine of a lab run ends the whole lab (ocf-core), so the
+ * learner gets one set of actions for it. Other terminals pass through.
+ */
+export function groupLabRunTerminals<T extends { lab_run_id?: string, lab_machine?: string }>(terminals: T[]) {
+  const entries: (T & { lab_machines?: string[] })[] = []
+  const byRun = new Map<string, T & { lab_machines: string[] }>()
+  for (const terminal of terminals) {
+    if (!terminal.lab_run_id) {
+      entries.push(terminal)
+      continue
+    }
+    const entry = byRun.get(terminal.lab_run_id)
+    if (entry) {
+      entry.lab_machines.push(terminal.lab_machine ?? '')
+      continue
+    }
+    const first = { ...terminal, lab_machines: [terminal.lab_machine ?? ''] }
+    byRun.set(terminal.lab_run_id, first)
+    entries.push(first)
+  }
+  return entries
+}
+
 export function orderedMachines(lab: RunLab): RunLabMachine[] {
   return [...lab.machines].sort((a, b) => a.order - b.order)
 }
