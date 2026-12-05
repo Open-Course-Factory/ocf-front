@@ -73,14 +73,26 @@ export function vlanProblem(vlan: number, tagged: number[]): VlanProblem {
 }
 
 const GRID_COLUMNS = 4
+// A cell is wider and taller than a node, so parts on neighbouring cells keep a gap.
 const GRID_WIDTH = 220
 const GRID_HEIGHT = 160
+const GRID_ORIGIN = { x: 40, y: 40 }
 
-/** The grid cell of the `index`-th part of a lab's drawing, from `origin`. */
-export function nextGridSpot(index: number, origin = { x: 40, y: 40 }): { x: number, y: number } {
-  return {
-    x: origin.x + (index % GRID_COLUMNS) * GRID_WIDTH,
-    y: origin.y + Math.floor(index / GRID_COLUMNS) * GRID_HEIGHT
+type Point = { x: number, y: number }
+
+/**
+ * Where a new part of the drawing goes: the first grid cell no part sits
+ * near, so it never covers one, even after the author dragged parts around.
+ */
+export function freeGridSpot(taken: Point[]): Point {
+  const near = (cell: Point) => taken.some(p => Math.abs(p.x - cell.x) < GRID_WIDTH && Math.abs(p.y - cell.y) < GRID_HEIGHT)
+  // Terminates: n parts cover at most 4n cells.
+  for (let index = 0; ; index++) {
+    const cell = {
+      x: GRID_ORIGIN.x + (index % GRID_COLUMNS) * GRID_WIDTH,
+      y: GRID_ORIGIN.y + Math.floor(index / GRID_COLUMNS) * GRID_HEIGHT
+    }
+    if (!near(cell)) return cell
   }
 }
 
