@@ -60,6 +60,21 @@ export interface MachineTemplate {
   machine_display?: MachineDisplay
   machine_apps?: string
   machine_boot?: string
+  /** Each terminal server builds the recipe ahead of the runs. */
+  prebuild?: boolean
+  /** Each terminal server's build, with prebuild on. */
+  builds?: TemplateBuild[]
+}
+
+export type TemplateBuildStatus = 'building' | 'ready' | 'error' | 'unsupported'
+
+/** One terminal server's build of a template (ocf-core TemplateBuildOutput). */
+export interface TemplateBuild {
+  backend: string
+  status: TemplateBuildStatus
+  message?: string
+  /** The end of what the setup script printed: GET /machine-templates/:id/builds only. */
+  output?: string
 }
 
 /**

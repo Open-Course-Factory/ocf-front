@@ -9,7 +9,7 @@ import { MAX_NAME_LENGTH, MAX_TITLE_LENGTH, diskProblem, distributionsForKind, h
 export const EDITABLE_TEMPLATE_FIELDS = [
   'name', 'title', 'description', 'kind', 'instance_kind', 'browser_ready', 'ports', 'disks',
   'instance_type', 'compatible_instance_types', 'os_type', 'hostname', 'shell_prompt',
-  'required_features', 'setup_script', 'machine_display', 'machine_apps', 'machine_boot'
+  'required_features', 'setup_script', 'machine_display', 'machine_apps', 'machine_boot', 'prebuild'
 ] as const
 
 // The lab fields a machine template took over, as the lab settings modal names
@@ -37,7 +37,8 @@ export function newTemplateDraft(): MachineTemplate {
     setup_script: '',
     machine_display: 'terminal',
     machine_apps: '',
-    machine_boot: ''
+    machine_boot: '',
+    prebuild: false
   }
 }
 
