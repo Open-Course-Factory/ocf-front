@@ -73,6 +73,7 @@
           :scenario-id="currentScenario.id"
           :lab-organization-id="currentScenario.organization_id || null"
           :can-edit="canEditScenario"
+          @steps-shown="refreshLabMachines"
         >
           <!-- A scenario the user only reads (a colleague's lab, a platform one):
                the same editor, read only, under a banner offering the copy. -->
@@ -102,6 +103,7 @@
             :can-test-from-step="canPreviewScenario"
             :scenario-id="selectedScenarioId || ''"
             :started-check-preview-id="checkPreviewSessionId"
+          :machines="labMachines"
             @update:dirty="stepDirty = $event"
             @save="handleSaveStep"
             @save-translation="handleSaveStepTranslation"
@@ -302,6 +304,9 @@ import ScenarioRail from '../ScenarioEditor/ScenarioRail.vue'
 import ScenarioStepEditor from '../ScenarioEditor/ScenarioStepEditor.vue'
 import ScenarioEditModal from '../ScenarioEditor/ScenarioEditModal.vue'
 import LabWorkbenchCenter from '../LabNetwork/LabWorkbenchCenter.vue'
+import { loadLabMachines } from '../../composables/useLabNetwork'
+import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
+import type { LabMachine } from '../../types/labNetwork'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { scenarioPayload, scenarioSettingsFrom } from '../../utils/scenarioSettings'
 import { scenarioSaveErrorKey } from '../../utils/scenarioSaveError'
@@ -846,6 +851,16 @@ const scopeHint = computed(() => {
 })
 
 const machineTemplatesStore = useMachineTemplatesStore()
+
+// The machines a step may name, while the lab's network is edited (the
+// Network tab shows); none otherwise, and the step editor stays as it was.
+const { networkTabEnabled } = useLabNetworkAccess()
+const labMachines = ref<LabMachine[]>([])
+async function refreshLabMachines() {
+  const id = currentScenario.value?.id
+  labMachines.value = networkTabEnabled.value && id ? await loadLabMachines(id).catch(() => []) : []
+}
+watch(() => currentScenario.value?.id, refreshLabMachines)
 const machineTemplatesOn = useFeatureFlags().createReactiveFlag('machine_templates')
 
 const handleCreateNew = async () => {

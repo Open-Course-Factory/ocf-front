@@ -5,7 +5,7 @@
 -->
 <template>
   <div class="ocf-workbench-center-tabs">
-    <TabStrip v-if="networkTabEnabled" v-model="active" :tabs="tabs" :aria-label="t('labNetwork.canvasLabel')" />
+    <TabStrip v-if="networkTabEnabled" :model-value="active" :tabs="tabs" :aria-label="t('labNetwork.canvasLabel')" @update:model-value="show" />
     <div v-show="active === 'steps' || !networkTabEnabled" :id="networkTabEnabled ? 'panel-steps' : undefined" :role="networkTabEnabled ? 'tabpanel' : undefined" class="ocf-workbench-steps">
       <slot />
     </div>
@@ -23,11 +23,17 @@ import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 
 defineProps<{ scenarioId: string, labOrganizationId: string | null, canEdit: boolean }>()
+// Back on the steps after the network may have changed: the page re-reads the machines a step can name.
+const emit = defineEmits<{ 'steps-shown': [] }>()
 
 const { t } = useLabNetworkI18n()
 const { networkTabEnabled } = useLabNetworkAccess()
 
 const active = ref<'steps' | 'network'>('steps')
+function show(tab: string) {
+  active.value = tab === 'network' ? 'network' : 'steps'
+  if (active.value === 'steps') emit('steps-shown')
+}
 const tabs = computed(() => [
   { key: 'steps', label: t('labNetwork.tabSteps') },
   { key: 'network', label: t('labNetwork.tabNetwork') }

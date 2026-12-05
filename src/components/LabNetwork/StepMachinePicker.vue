@@ -1,0 +1,40 @@
+<!--
+  The machine a step's scripts run on, in a lab with several: the main one
+  (an empty value, as ocf-core reads it) or another by name.
+-->
+<template>
+  <div class="form-group ocf-step-machine">
+    <label for="step-machine">{{ t('labNetwork.stepMachine') }}</label>
+    <select
+      id="step-machine"
+      class="form-control"
+      :value="modelValue"
+      :disabled="disabled"
+      data-testid="step-machine"
+      @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value)"
+    >
+      <option value="">{{ t('labNetwork.stepMachineMain', { name: main?.name ?? '' }) }}</option>
+      <option v-for="machine in others" :key="machine.id" :value="machine.name">{{ machine.name }}</option>
+    </select>
+    <span class="form-text">{{ t('labNetwork.stepMachineHint') }}</span>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
+import type { LabMachine } from '../../types/labNetwork'
+
+const props = defineProps<{ modelValue?: string, machines: LabMachine[], disabled?: boolean }>()
+const emit = defineEmits<{ 'update:modelValue': [name: string] }>()
+const { t } = useLabNetworkI18n()
+
+const main = computed(() => props.machines.find(m => m.order === 0))
+const others = computed(() => [...props.machines].filter(m => m.order !== 0).sort((a, b) => a.order - b.order))
+</script>
+
+<style scoped>
+.ocf-step-machine {
+  max-width: 22rem;
+}
+</style>

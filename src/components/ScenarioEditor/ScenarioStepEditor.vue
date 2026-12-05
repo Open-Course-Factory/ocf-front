@@ -92,6 +92,13 @@
         </button>
       </p>
 
+      <StepMachinePicker
+        v-if="machineChoice && !isTranslating"
+        v-model="formData.machine"
+        :machines="machines"
+        :disabled="readonly"
+      />
+
       <!-- Tabs -->
       <div class="ocf-step-tabs">
         <TabStrip
@@ -788,6 +795,8 @@ import StepLearnerPreview from './StepLearnerPreview.vue'
 import { isPartialScoringMode, type QuizScoringMode } from '../../services/domain/scenario'
 import { TYPE_ICONS, resolveStepType, type StepType } from '../../utils/scenarioOutline'
 import { VERIFY_TEMPLATES, insertSnippet, templateLocale, type VerifyTemplate } from '../../utils/verifyTemplates'
+import StepMachinePicker from '../LabNetwork/StepMachinePicker.vue'
+import type { LabMachine } from '../../types/labNetwork'
 
 const { t, locale: i18nLocale } = useTranslations({
   en: {
@@ -1066,6 +1075,8 @@ interface Props {
   scenarioId?: string
   /** A preview the page started for "Test this check", without leaving the editor. */
   startedCheckPreviewId?: string | null
+  /** The lab's machines, when its network is edited: a step then names one. */
+  machines?: LabMachine[]
 }
 
 const SCORING_HINTS: Record<QuizScoringMode, string> = {
@@ -1091,8 +1102,11 @@ const props = withDefaults(defineProps<Props>(), {
   readonly: false,
   showEffects: false,
   scenarioId: '',
-  startedCheckPreviewId: null
+  startedCheckPreviewId: null,
+  machines: () => []
 })
+
+const machineChoice = computed(() => props.machines.length > 1)
 
 const emit = defineEmits<{
   (e: 'save', data: any): void
@@ -1284,6 +1298,8 @@ interface StepFormData {
   outro_effect: string
   outro_text: string
   questions: QuestionData[]
+  /** The lab machine the step's scripts run on; '' is the main machine. */
+  machine?: string
 }
 
 const formData = ref<StepFormData>({
@@ -1435,6 +1451,9 @@ function resetForm() {
       questions: []
     }
   }
+  // Only a lab with several machines asks where the step runs: elsewhere the
+  // form, and so the save, stay as they were.
+  if (machineChoice.value) formData.value.machine = props.stepData?.machine || ''
   savedFormSnapshot.value = JSON.stringify(formData.value)
 }
 
