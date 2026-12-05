@@ -38,6 +38,12 @@ export function useMachineTemplateI18n() {
         next: 'Next',
         save: 'Save',
         saved: 'Template saved',
+        missing: {
+          name: 'Give the template a name (Base step).',
+          title: 'Give the template a title (Base step).',
+          distribution: 'Choose a distribution this type of machine runs (Base step).',
+          disk: 'Fix the extra disks (Storage step).'
+        },
         saveError: 'The template could not be saved.',
         errorInvalid: 'The template is not valid: check its name, distribution, disks and ports.',
         errorForbidden: 'You may not change this template, or your plan does not include machine templates.',
@@ -145,6 +151,12 @@ export function useMachineTemplateI18n() {
         next: 'Suivant',
         save: 'Enregistrer',
         saved: 'Template enregistré',
+        missing: {
+          name: 'Donnez un nom au template (étape Base).',
+          title: 'Donnez un titre au template (étape Base).',
+          distribution: 'Choisissez une distribution que ce type de machine exécute (étape Base).',
+          disk: 'Corrigez les disques supplémentaires (étape Stockage).'
+        },
         saveError: 'Impossible d\'enregistrer le template.',
         errorInvalid: 'Le template n\'est pas valide : vérifiez son nom, sa distribution, ses disques et ses ports.',
         errorForbidden: 'Vous ne pouvez pas modifier ce template, ou votre abonnement n\'inclut pas les templates de machines.',

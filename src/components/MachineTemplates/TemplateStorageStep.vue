@@ -32,7 +32,7 @@
             <input :id="`template-disk-path-${index}`" v-model="disk.path" type="text" class="form-control" placeholder="/srv/data" />
           </div>
         </div>
-      <span class="text-danger" :data-testid="`template-disk-problem-${index}`">{{ problemText(disk) }}</span>
+      <span class="text-danger ocf-mt-disk-problem" :data-testid="`template-disk-problem-${index}`">{{ problemText(disk) }}</span>
       </div>
       <div class="item-actions">
         <button type="button" class="btn btn-sm btn-outline-danger" @click="draft.disks.splice(index, 1)">
@@ -68,3 +68,11 @@ function problemText(disk: TemplateDisk): string {
   return problem ? t(`machineTemplates.diskProblem.${problem}`, { min: MIN_DISK_GB, max: MAX_DISK_GB }) : ''
 }
 </script>
+
+<style scoped>
+/* Reserved: a disk's problem appears without moving the rows below. */
+.ocf-mt-disk-problem {
+  display: block;
+  min-height: 1.5em;
+}
+</style>

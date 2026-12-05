@@ -12,7 +12,8 @@
       </button>
       <span class="form-text">{{ t('machineTemplates.testBootHint') }}</span>
     </div>
-    <p v-if="error" class="text-danger" role="alert">{{ error }}</p>
+    <!-- Reserved: an error never moves the terminal below it. -->
+    <p class="text-danger ocf-mt-test-error" role="alert">{{ error }}</p>
 
     <div class="ocf-mt-test-terminal">
       <TerminalViewer v-if="sessionId" :key="sessionId" :session-id="sessionId" :show-footer="false" />
@@ -48,6 +49,11 @@ const { t } = useMachineTemplateI18n()
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
+}
+
+.ocf-mt-test-error {
+  min-height: 1.5em;
+  margin: 0;
 }
 
 /* Reserved height: the terminal appears without moving the output below it. */
