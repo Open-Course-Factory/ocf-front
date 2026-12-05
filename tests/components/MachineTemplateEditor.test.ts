@@ -6,8 +6,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { createRouter, createMemoryHistory } from 'vue-router'
-import { computed } from 'vue'
+import { createRouter, createMemoryHistory, RouterView, type Router } from 'vue-router'
+import { computed, h } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
 const get = vi.fn()
@@ -38,8 +38,11 @@ const template = {
   compatible_instance_types: [{ instance_type: 'debian', os_type: 'deb' }], can_manage: true
 }
 
+const other = { ...template, id: 't2', name: 'alpine-client', title: 'Alpine client' }
+
 function catalog(url: string, stored: object) {
   if (url === '/machine-templates/t1') return Promise.resolve({ data: stored })
+  if (url === '/machine-templates/t2') return Promise.resolve({ data: other })
   if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', os_type: 'deb' }] })
   return Promise.resolve({ data: [] })
 }
@@ -50,6 +53,8 @@ function inUseConflict() {
   } } } } }
 }
 
+let currentRouter: Router
+
 async function mountEditor(stored: object = template) {
   get.mockImplementation((url: string) => catalog(url, stored))
   const router = createRouter({
@@ -59,8 +64,10 @@ async function mountEditor(stored: object = template) {
       { path: '/machine-templates/:id', component: MachineTemplateEditor }
     ]
   })
+  currentRouter = router
   await router.push('/machine-templates/t1')
-  const wrapper = mount(MachineTemplateEditor, {
+  // Mounted through a router view, as Layout does for keepMounted routes.
+  const wrapper = mount({ render: () => h(RouterView) }, {
     global: {
       plugins: [createTestI18n(), router],
       stubs: {
@@ -119,7 +126,7 @@ describe('MachineTemplateEditor', () => {
 
     expect(patch).toHaveBeenCalledTimes(1)
     expect(post).toHaveBeenCalledWith('/organizations/org-1/machine-templates', expect.objectContaining({ copy_of: 't1', title: 'Web server' }))
-    expect(wrapper.vm.$route.path).toBe('/machine-templates/t2')
+    expect(currentRouter.currentRoute.value.path).toBe('/machine-templates/t2')
   })
 
   it('says a frozen template cannot change, in the author\'s words', async () => {
@@ -144,6 +151,13 @@ describe('MachineTemplateEditor', () => {
     expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
     expect(wrapper.findComponent({ name: 'TerminalViewer' }).props('sessionId')).toBe('sess-1')
     expect(wrapper.get('[data-testid="template-test-note"]').text()).toContain('does not run the setup script')
+  })
+
+  it('opens another template while it stays mounted', async () => {
+    const wrapper = await mountEditor()
+    await currentRouter.push('/machine-templates/t2')
+    await flushPromises()
+    expect((wrapper.find('[data-testid="template-title"]').element as HTMLInputElement).value).toBe('Alpine client')
   })
 
   it('offers only a copy of a frozen template', async () => {
