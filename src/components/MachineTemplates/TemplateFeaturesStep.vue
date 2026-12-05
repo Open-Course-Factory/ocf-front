@@ -6,9 +6,9 @@
   <div>
     <div class="form-group">
       <span class="form-label">{{ t('machineTemplates.features') }}</span>
-      <p class="ocf-languages-hint">{{ t('machineTemplates.featuresHint') }}</p>
-      <div class="ocf-language-options">
-        <label v-for="feature in features" :key="feature.key" class="ocf-language-option">
+      <p class="ocf-checkbox-list-hint">{{ t('machineTemplates.featuresHint') }}</p>
+      <div class="ocf-checkbox-list-options">
+        <label v-for="feature in features" :key="feature.key" class="ocf-checkbox-list-option">
           <input
             type="checkbox"
             :checked="chosen.includes(feature.key)"

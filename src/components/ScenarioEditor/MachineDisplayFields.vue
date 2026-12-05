@@ -21,11 +21,11 @@
 
     <!-- What the desktop offers to install, from the platform's list: a
          work machine shows only what the lab needs. -->
-    <div v-if="inBrowser && machineDisplay === 'desktop'" class="form-group ocf-languages">
+    <div v-if="inBrowser && machineDisplay === 'desktop'" class="form-group ocf-checkbox-list">
       <label>{{ t('scenarioEditor.machineApps') }}</label>
-      <p class="ocf-languages-hint">{{ t('scenarioEditor.machineAppsHint') }}</p>
-      <div class="ocf-language-options">
-        <label v-for="app in allowedMachineApps" :key="app" class="ocf-language-option">
+      <p class="ocf-checkbox-list-hint">{{ t('scenarioEditor.machineAppsHint') }}</p>
+      <div class="ocf-checkbox-list-options">
+        <label v-for="app in allowedMachineApps" :key="app" class="ocf-checkbox-list-option">
           <input
             type="checkbox"
             :checked="offeredMachineApps.includes(app)"

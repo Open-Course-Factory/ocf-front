@@ -362,11 +362,11 @@
       <!-- Which languages this scenario is offered in. Declaring one is what
            turns on the translation editor; a scenario that names only its own
            language behaves exactly as it always has. -->
-      <div class="form-group ocf-languages">
+      <div class="form-group ocf-checkbox-list">
         <label>{{ t('scenarioEditor.languages') }}</label>
-        <p class="ocf-languages-hint">{{ t('scenarioEditor.languagesHint') }}</p>
-        <div class="ocf-language-options">
-          <label v-for="code in SUPPORTED_LOCALES" :key="code" class="ocf-language-option">
+        <p class="ocf-checkbox-list-hint">{{ t('scenarioEditor.languagesHint') }}</p>
+        <div class="ocf-checkbox-list-options">
+          <label v-for="code in SUPPORTED_LOCALES" :key="code" class="ocf-checkbox-list-option">
             <input
               type="checkbox"
               :value="code"
@@ -391,7 +391,7 @@
               {{ languageName(code) }}
             </option>
           </select>
-          <p class="ocf-languages-hint">{{ t('scenarioEditor.defaultLocaleHint') }}</p>
+          <p class="ocf-checkbox-list-hint">{{ t('scenarioEditor.defaultLocaleHint') }}</p>
         </div>
       </div>
 
