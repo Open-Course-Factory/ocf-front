@@ -12,7 +12,7 @@ import LabNetworkCanvas from '../../src/components/LabNetwork/LabNetworkCanvas.v
 const VueFlowStub = defineComponent({
   name: 'VueFlow',
   props: ['nodes', 'edges', 'nodesDraggable', 'nodesConnectable'],
-  emits: ['connect', 'node-drag-stop', 'node-click', 'edge-click', 'pane-click'],
+  emits: ['connect', 'connect-start', 'connect-end', 'node-drag-stop', 'node-click', 'edge-click', 'pane-click'],
   setup: (_, { slots }) => () => h('div', slots.default?.())
 })
 
@@ -55,5 +55,31 @@ describe('LabNetworkCanvas', () => {
     const flow = mountCanvas(true).findComponent(VueFlowStub)
     expect(flow.props('nodesDraggable')).toBe(false)
     expect(flow.props('nodesConnectable')).toBe(false)
+  })
+  it('cables a port dropped anywhere on a switch, not only on its handle', async () => {
+    const wrapper = mountCanvas()
+    const switchBody = document.createElement('div')
+    switchBody.innerHTML = '<div class="vue-flow__node" data-id="switch:s1"><span class="title">lan</span></div>'
+    document.body.appendChild(switchBody)
+    document.elementFromPoint = () => switchBody.querySelector('.title')
+    const flow = wrapper.findComponent(VueFlowStub)
+
+    flow.vm.$emit('connect-start', { nodeId: 'machine:m0', handleId: 'eth0', handleType: 'source' })
+    flow.vm.$emit('connect-end', { clientX: 300, clientY: 120 })
+
+    expect(wrapper.emitted('cable')).toEqual([['m0', 'eth0', 's1']])
+    switchBody.remove()
+  })
+
+  it('cables once when the port is dropped on the switch\'s handle', async () => {
+    const wrapper = mountCanvas()
+    document.elementFromPoint = () => null
+    const flow = wrapper.findComponent(VueFlowStub)
+
+    flow.vm.$emit('connect-start', { nodeId: 'machine:m0', handleId: 'eth0', handleType: 'source' })
+    flow.vm.$emit('connect', { source: 'machine:m0', sourceHandle: 'eth0', target: 'switch:s1', targetHandle: null })
+    flow.vm.$emit('connect-end', { clientX: 300, clientY: 120 })
+
+    expect(wrapper.emitted('cable')).toHaveLength(1)
   })
 })

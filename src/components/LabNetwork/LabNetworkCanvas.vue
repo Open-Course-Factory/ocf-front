@@ -18,7 +18,9 @@
       :min-zoom="0.3"
       :max-zoom="1.5"
       fit-view-on-init
+      @connect-start="onConnectStart"
       @connect="onConnect"
+      @connect-end="onConnectEnd"
       @node-drag-stop="onNodeDragStop"
       @node-click="onNodeClick"
       @edge-click="onEdgeClick"
@@ -64,12 +66,35 @@ function partOf(nodeId: string): { type: 'machine' | 'switch', id: string } {
   return { type: type as 'machine' | 'switch', id }
 }
 
+// The port a cable is being drawn from, until it is dropped.
+let drawingFrom: { machineId: string, port: string } | null = null
+
+function onConnectStart({ nodeId, handleId }: { nodeId?: string, handleId?: string | null }) {
+  const from = partOf(nodeId ?? '')
+  drawingFrom = from.type === 'machine' && handleId ? { machineId: from.id, port: handleId } : null
+}
+
 function onConnect(connection: Connection) {
+  drawingFrom = null
   const from = partOf(connection.source)
   const to = partOf(connection.target)
   if (from.type === 'machine' && to.type === 'switch' && connection.sourceHandle) {
     emit('cable', from.id, connection.sourceHandle, to.id)
   }
+}
+
+// Vue Flow connects only on a drop onto a handle, and a switch has one small
+// handle: a port dropped anywhere on the switch is a cable too. A drop on the
+// handle connected already (connect comes before connect-end), so drawingFrom
+// is gone by then.
+function onConnectEnd(event?: MouseEvent | TouchEvent) {
+  const from = drawingFrom
+  drawingFrom = null
+  if (!from || !event) return
+  const point = 'changedTouches' in event ? event.changedTouches[0] : event
+  const nodeId = document.elementFromPoint(point.clientX, point.clientY)?.closest('.vue-flow__node')?.getAttribute('data-id')
+  const to = partOf(nodeId ?? '')
+  if (to.type === 'switch') emit('cable', from.machineId, from.port, to.id)
 }
 
 // One save per drop, not per pixel of the drag.
