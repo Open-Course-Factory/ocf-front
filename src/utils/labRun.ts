@@ -54,7 +54,8 @@ export function runLabFlow(lab: RunLab, { stepMachine, cut }: { stepMachine: str
         id: machine.name,
         name: machine.name,
         kind: machine.kind,
-        main: machine.order === 0,
+        // "Main" is the author's word, never shown to the learner.
+        main: false,
         // The run names only the ports that have a cable.
         ports: lab.cables.filter(c => c.machine === machine.name).map(c => c.port),
         highlighted: machine.name === stepName
