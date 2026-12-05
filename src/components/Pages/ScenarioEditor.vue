@@ -938,7 +938,10 @@ const handleSaveScenario = async () => {
     await scenariosStore.updateEntity('/scenarios', entityId, entityData)
     closeScenarioEditModal()
     if (currentScenario.value?.id === entityId) {
-      currentScenario.value = { ...currentScenario.value, ...entityData }
+      // Another template brings another machine, which only ocf-core can
+      // describe: read the lab again so the rail shows it.
+      if ('machine_template_id' in entityData) await openScenario(entityId, selectedKey.value)
+      else currentScenario.value = { ...currentScenario.value, ...entityData }
       if (!editingLocale.value || !scenarioLocales.value.includes(editingLocale.value)) {
         editingLocale.value = scenarioDefaultLocale.value
       }
