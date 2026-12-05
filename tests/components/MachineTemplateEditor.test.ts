@@ -293,4 +293,22 @@ describe('MachineTemplateEditor', () => {
     expect(post).toHaveBeenCalledWith('/terminals/sess-4/stop')
     expect(wrapper.findComponent({ name: 'TerminalViewer' }).exists()).toBe(false)
   })
+  it('asks to stop a running test session before leaving the editor', async () => {
+    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-5', expires_at: '2026-12-05T12:00:00Z' } })
+    post.mockResolvedValue({ data: {} })
+    const wrapper = await mountEditor({ ...template, instance_type: 'M' })
+    await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
+    await flushPromises()
+
+    const leaving = currentRouter.push('/machine-templates')
+    await flushPromises()
+    expect(wrapper.text()).toContain('A test session is running')
+    expect(currentRouter.currentRoute.value.path).toBe('/machine-templates/t1')
+
+    await wrapper.get('[data-testid="template-leave-dialog"] [data-test="confirm"]').trigger('click')
+    await leaving
+    await flushPromises()
+    expect(post).toHaveBeenCalledWith('/terminals/sess-5/stop')
+    expect(currentRouter.currentRoute.value.path).toBe('/machine-templates')
+  })
 })
