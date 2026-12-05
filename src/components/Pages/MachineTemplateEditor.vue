@@ -48,7 +48,7 @@
           <TemplateStorageStep v-else-if="activeStep === 'storage'" :draft="draft" />
           <TemplateNetworkStep v-else-if="activeStep === 'network'" :draft="draft" />
           <TemplateSetupStep v-else-if="activeStep === 'setup'" :draft="draft" />
-          <TemplateReviewStep v-else :draft="draft" :distributions="distributions" />
+          <TemplateReviewStep v-else :draft="draft" :distributions="distributions" :prebuild-refusal="prebuildRefusal" />
         </fieldset>
 
         <!-- Reserved: the line is always there, so a message never moves the buttons. -->
@@ -299,6 +299,7 @@ function saveWithMode(mode: InUseSaveMode) {
 async function persist(mode?: InUseSaveMode): Promise<void> {
   saving.value = true
   saveError.value = ''
+  prebuildRefusal.value = ''
   try {
     const payload = templatePayload({
       ...draft.value,
@@ -327,9 +328,20 @@ async function persist(mode?: InUseSaveMode): Promise<void> {
     afterSave.value?.()
   } catch (err: any) {
     saveError.value = templateErrorMessage(err, 'machineTemplates.saveError')
+    prebuildRefusal.value = prebuildRefusalOf(err)
   } finally {
     saving.value = false
   }
+}
+
+// ocf-core refuses a prebuild with a reason (400) when a run could never copy
+// the machine: extra disks, or a script that reads OCF_LANG, starts background
+// work or writes /data. Its own words say which, shown next to the switch.
+const prebuildRefusal = ref('')
+function prebuildRefusalOf(err: any): string {
+  const data = err?.response?.data
+  if (err?.response?.status !== 400 || !draft.value.prebuild || !data?.reason) return ''
+  return data.error_message || data.error || ''
 }
 
 // ocf-core's messages are English: the author reads one of ours, by status.

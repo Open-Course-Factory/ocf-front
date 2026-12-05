@@ -101,6 +101,19 @@ describe('MachineTemplateEditor — Prebuild', () => {
 
     expect(patch).toHaveBeenLastCalledWith('/machine-templates/t1', expect.objectContaining({ prebuild: true }))
   })
+  it('shows ocf-core\'s refusal of a prebuild next to the switch', async () => {
+    patch.mockRejectedValueOnce({ response: { status: 400, data: {
+      error_code: 400, reason: 'prebuild_not_copyable', error_message: 'the setup script writes /data, which a run cannot copy'
+    } } })
+    const wrapper = await mountEditor()
+    await wrapper.findAll('[role="tab"]').find(tab => tab.text() === 'Review')!.trigger('click')
+    await wrapper.get('[data-testid="template-prebuild"]').setValue(true)
+    await wrapper.get('[data-testid="template-save"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="template-prebuild-refusal"]').text()).toContain('writes /data')
+  })
+
   it('shows each terminal server\'s build under the test terminal, polling while one builds', async () => {
     vi.useFakeTimers()
     try {
