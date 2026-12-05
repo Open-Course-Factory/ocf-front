@@ -115,7 +115,10 @@ test('a teacher builds a lab network and points a step at one of its machines', 
 
   // Two machines from the template, numbered.
   await page.getByTestId('lab-add-machines').click();
-  await expect(page.getByTestId('add-machines-slots')).toContainText('3 emplacements de machine disponibles');
+  // The imported lab's main machine is still the default one: the first
+  // machine added replaces it, so its slot counts too.
+  await expect(page.getByTestId('add-machines-replace')).toBeChecked();
+  await expect(page.getByTestId('add-machines-slots')).toContainText('4 emplacements de machine disponibles');
   await page.getByTestId('add-machines-template').selectOption(templateId);
   await page.getByTestId('add-machines-count').fill('2');
   await expect(page.getByTestId('add-machines-names')).toContainText('web-1, web-2');
@@ -129,7 +132,8 @@ test('a teacher builds a lab network and points a step at one of its machines', 
   const lan = (await listOf('scenario-switches')).find(s => s.name === 'lan');
   // Fit the drawing to the view, as an author would, so every part is in reach.
   await page.locator('.vue-flow__controls-fitview').click();
-  await page.getByTestId('lab-port-web-1-eth0').dragTo(page.locator(`.vue-flow__node[data-id="switch:${lan.id}"] .vue-flow__handle`));
+  // Dropped on the switch's name, not its handle: the whole switch takes a cable.
+  await page.getByTestId('lab-port-web-1-eth0').dragTo(page.locator(`.vue-flow__node[data-id="switch:${lan.id}"] .title`));
   await expect.poll(async () => (await listOf('scenario-cables')).length).toBe(1);
 
   // An access VLAN on the cable.
