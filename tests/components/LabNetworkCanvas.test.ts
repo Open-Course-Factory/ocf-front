@@ -3,8 +3,8 @@
  * a cable from a machine's port to a switch, a node dropped somewhere, a part
  * clicked. Vue Flow itself is stubbed: its events are the input here.
  */
-import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
 import LabNetworkCanvas from '../../src/components/LabNetwork/LabNetworkCanvas.vue'
@@ -12,7 +12,7 @@ import LabNetworkCanvas from '../../src/components/LabNetwork/LabNetworkCanvas.v
 const VueFlowStub = defineComponent({
   name: 'VueFlow',
   props: ['nodes', 'edges', 'nodesDraggable', 'nodesConnectable'],
-  emits: ['connect', 'connect-start', 'connect-end', 'node-drag-stop', 'node-click', 'edge-click', 'pane-click'],
+  emits: ['pane-ready', 'nodes-change', 'connect', 'connect-start', 'connect-end', 'node-drag-stop', 'node-click', 'edge-click', 'pane-click'],
   setup: (_, { slots }) => () => h('div', slots.default?.())
 })
 
@@ -81,5 +81,18 @@ describe('LabNetworkCanvas', () => {
     flow.vm.$emit('connect-end', { clientX: 300, clientY: 120 })
 
     expect(wrapper.emitted('cable')).toHaveLength(1)
+  })
+  it('fits the drawing to the view when parts are added', async () => {
+    const wrapper = mountCanvas()
+    const fitView = vi.fn()
+    wrapper.findComponent(VueFlowStub).vm.$emit('pane-ready', { fitView })
+
+    await wrapper.setProps({ nodes: [{ id: 'machine:m0' }, { id: 'switch:s1' }] })
+    await flushPromises()
+    // Vue Flow fits only measured nodes: the fit waits for the new one's size.
+    expect(fitView).not.toHaveBeenCalled()
+    wrapper.findComponent(VueFlowStub).vm.$emit('nodes-change', [{ id: 'switch:s1', type: 'dimensions' }])
+
+    expect(fitView).toHaveBeenCalledTimes(1)
   })
 })
