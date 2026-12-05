@@ -134,4 +134,9 @@ describe('MachineTemplateEditor — Prebuild', () => {
       vi.useRealTimers()
     }
   })
+  it('says there is nothing to build for a template without a setup script, and asks no server', async () => {
+    const wrapper = await mountEditor({ ...template, prebuild: true, setup_script: '' })
+    expect(wrapper.get('[data-testid="template-builds-nothing"]').text()).toContain('Nothing to build')
+    expect(get.mock.calls.some(([url]) => url === '/machine-templates/t1/builds')).toBe(false)
+  })
 })
