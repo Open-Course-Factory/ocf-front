@@ -46,7 +46,7 @@
             :data-testid="`template-card-${template.name}`"
           >
             <div class="ocf-mt-card-head">
-              <i :class="KIND_ICONS[template.kind] || 'fas fa-server'" aria-hidden="true"></i>
+              <i :class="TEMPLATE_KIND_ICONS[template.kind] || 'fas fa-server'" aria-hidden="true"></i>
               <strong>{{ template.title || template.name }}</strong>
               <span v-if="template.frozen_at" class="badge badge-secondary">{{ t('machineTemplates.frozen') }}</span>
             </div>
@@ -94,22 +94,13 @@ import MachineTemplateDeleteDialog from '../MachineTemplates/MachineTemplateDele
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
-import { canEditTemplate, distributionLabel, templateRuntimes } from '../../utils/machineTemplateRules'
+import { TEMPLATE_KIND_ICONS, canEditTemplate, distributionLabel, templateRuntimes } from '../../utils/machineTemplateRules'
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import type { Distribution } from '../../types/terminal'
 import { TEMPLATE_KINDS, type MachineTemplate, type TemplateKind } from '../../types/machineTemplate'
 
 const { t } = useMachineTemplateI18n()
 const store = useMachineTemplatesStore()
-
-const KIND_ICONS: Record<TemplateKind, string> = {
-  server: 'fas fa-server',
-  client: 'fas fa-desktop',
-  router: 'fas fa-route',
-  switch: 'fas fa-network-wired',
-  storage: 'fas fa-hdd',
-  firewall: 'fas fa-shield-alt'
-}
 
 const kindFilter = ref<TemplateKind | ''>('')
 const loadError = ref('')
