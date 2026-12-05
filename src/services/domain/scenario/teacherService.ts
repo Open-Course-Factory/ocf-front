@@ -512,11 +512,13 @@ export const teacherService = {
     groupId: string,
     sessionId: string,
     limit = 100,
-    offset = 0
+    offset = 0,
+    // A lab run's machine, by name; '' is the main one.
+    machine = ''
   ): Promise<SessionCommandsResponse> {
     const response = await axios.get(
       `/teacher/groups/${groupId}/sessions/${sessionId}/commands`,
-      { params: { limit, offset } }
+      { params: machine ? { limit, offset, machine } : { limit, offset } }
     )
     return response.data
   },
