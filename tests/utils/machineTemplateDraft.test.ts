@@ -41,4 +41,11 @@ describe('machine template drafts', () => {
     expect(draftIsComplete(draftFrom(stored))).toBe(true)
     expect(draftIsComplete({ ...draftFrom(stored), name: '  ' })).toBe(false)
   })
+  it('refuses a distribution its kind does not offer, once the catalog is known', () => {
+    const catalog = [{ name: 'debian', instance_kinds: ['container' as const] }, { name: 'opnsense', instance_kinds: ['vm' as const] }]
+    const vm = { ...draftFrom(stored), instance_kind: 'vm' as const }
+    expect(draftIsComplete(vm, catalog)).toBe(false)
+    expect(draftIsComplete({ ...vm, compatible_instance_types: [{ instance_type: 'opnsense' }] }, catalog)).toBe(true)
+    expect(draftIsComplete(vm, [])).toBe(true)
+  })
 })

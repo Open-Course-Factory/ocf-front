@@ -59,7 +59,7 @@
             v-if="!readonlyReason && !loadFailed && (!isNew || stepIndex === steps.length - 1)"
             type="button"
             class="btn btn-primary"
-            :disabled="saving || !draftIsComplete(draft)"
+            :disabled="saving || !draftIsComplete(draft, distributions)"
             data-testid="template-save"
             @click="save()"
           >
@@ -71,7 +71,7 @@
       <TemplateTestPanel
         :session-id="testSessionId"
         :booting="booting"
-        :disabled="!!readonlyReason || loadFailed || saving || !draftIsComplete(draft)"
+        :disabled="!!readonlyReason || loadFailed || saving || !draftIsComplete(draft, distributions)"
         :error="testError"
         @boot="testBoot"
       />

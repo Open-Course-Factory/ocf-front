@@ -20,6 +20,10 @@
     <div class="form-group">
       <label for="template-distribution">{{ t('machineTemplates.distribution') }}</label>
       <select id="template-distribution" v-model="distribution" class="form-control" data-testid="template-distribution">
+        <!-- Kept from before a switch of kind, or unknown to this catalog: shown, never picked silently. -->
+        <option v-if="distribution && !offered.some(d => d.name === distribution)" :value="distribution" disabled>
+          {{ t('machineTemplates.distributionNotOffered', { name: distribution }) }}
+        </option>
         <option v-for="d in offered" :key="d.name" :value="d.name">{{ d.description || d.name }}</option>
       </select>
       <span v-if="!offered.length" class="form-hint">{{ t('machineTemplates.distributionNone') }}</span>

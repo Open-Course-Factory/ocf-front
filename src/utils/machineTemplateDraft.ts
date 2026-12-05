@@ -1,8 +1,8 @@
 /**
  * The template the editor works on, and what a save sends of it.
  */
-import type { MachineTemplate } from '../types/machineTemplate'
-import { diskProblem } from './machineTemplateRules'
+import type { InstanceKind, MachineTemplate } from '../types/machineTemplate'
+import { diskProblem, distributionsForKind } from './machineTemplateRules'
 
 // What the editor edits. A save sends this list rather than the whole object,
 // so ownership, freezing and ids stay ocf-core's.
@@ -65,7 +65,11 @@ export function templatePayload(draft: Partial<MachineTemplate>): Partial<Machin
 }
 
 /** Whether a draft can be saved: a name, a title, a distribution, and disks without a problem. */
-export function draftIsComplete(draft: MachineTemplate): boolean {
-  return !!draft.name.trim() && !!draft.title.trim() && !!draft.compatible_instance_types?.[0]?.instance_type
+export function draftIsComplete(draft: MachineTemplate, distributions: { name: string, instance_kinds?: InstanceKind[] }[] = []): boolean {
+  const distribution = draft.compatible_instance_types?.[0]?.instance_type
+  // A switch from container to VM keeps the distribution, which a VM may not
+  // run: the catalog, once known, has the last word.
+  const offered = !distributions.length || distributionsForKind(distributions, draft.instance_kind).some(d => d.name === distribution)
+  return !!draft.name.trim() && !!draft.title.trim() && !!distribution && offered
     && draft.disks.every(disk => !diskProblem(disk, draft.instance_kind))
 }
