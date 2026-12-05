@@ -71,12 +71,22 @@ export function useLabNetwork(scenarioId: string) {
 
   /**
    * Adds one machine per name, one request after the other: each takes the
-   * next order, and the first refusal stops the rest. Returns how many were
-   * added.
+   * next order, and the first refusal stops the rest. With replaceMain, the
+   * first name goes to the main machine instead (its name and template): a
+   * lab's untouched default machine is replaced, not kept beside them, since
+   * the main machine itself never goes (ocf-core's lab topology hooks).
+   * Returns how many were added or replaced.
    */
-  async function addMachines(templateId: string, names: string[]): Promise<number> {
+  async function addMachines(templateId: string, names: string[], options: { replaceMain?: boolean } = {}): Promise<number> {
     problem.value = null
     let added = 0
+    const main = options.replaceMain ? machines.value.find(m => m.order === 0) : undefined
+    if (main && names.length) {
+      const replaced = await updateMachine(main.id, { name: names[0], machine_template_id: templateId }, 'template')
+      if (!replaced) return 0
+      names = names.slice(1)
+      added++
+    }
     // ponytail: one POST per machine, in sequence: at most 16 creates (the
     // run's ceiling), each checked by the backend hooks (name, order, plan
     // cap). An exception to "no API calls in a loop", agreed for this rare
