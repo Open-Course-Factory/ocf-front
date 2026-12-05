@@ -133,8 +133,9 @@ test('a teacher builds a lab network and points a step at one of its machines', 
   await expect.poll(async () => (await listOf('scenario-cables')).length).toBe(1);
 
   // An access VLAN on the cable.
-  // The cable may run under a node: pick the cable itself, not a point on screen.
-  await page.locator('.vue-flow__edge').first().dispatchEvent('click');
+  // The cable may run under a node on the drawing: open it from its machine's panel.
+  await page.getByTestId('lab-machine-web-1').click();
+  await page.getByTestId('lab-part-cable').filter({ hasText: 'eth0 → lan' }).click();
   await page.getByTestId('lab-cable-access').check();
   await page.getByTestId('lab-cable-vlan').fill('10');
   await page.getByTestId('lab-cable-save').click();
