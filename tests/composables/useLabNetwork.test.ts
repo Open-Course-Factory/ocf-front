@@ -106,4 +106,18 @@ describe('useLabNetwork', () => {
     expect(patch).toHaveBeenCalledWith('/scenario-machines/m0', { x: 120, y: 80 })
     expect(network.machines.value[0]).toMatchObject({ x: 120, y: 80 })
   })
+  it('turns the default main machine into the first machine added, and adds the rest', async () => {
+    const network = useLabNetwork('lab-1')
+    network.machines.value = [{ ...machine, name: 'main' }]
+    patch.mockResolvedValueOnce({ status: 204 })
+    post.mockResolvedValueOnce({ data: { ...machine, id: 'm1', name: 'poste-2', order: 1, x: 260, y: 40 } })
+
+    const added = await network.addMachines('t2', ['poste-1', 'poste-2'], { replaceMain: true })
+
+    expect(added).toBe(2)
+    expect(patch).toHaveBeenCalledWith('/scenario-machines/m0', { name: 'poste-1', machine_template_id: 't2' })
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(post.mock.calls[0][1]).toMatchObject({ name: 'poste-2', order: 1 })
+    expect(network.machines.value.map(m => m.name)).toEqual(['poste-1', 'poste-2'])
+  })
 })
