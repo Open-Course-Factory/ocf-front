@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
+import axios from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent, h } from 'vue'
 
@@ -68,7 +69,8 @@ function mountView() {
       plugins: [i18n],
       stubs: {
         Teleport: true, TerminalSessionPanel: { name: 'TerminalSessionPanel', template: '<div data-testid="page-console" />' },
-        ScenarioPanel: PanelStub, LabRunWorkspace: WorkspaceStub, BaseModal: true, AccountMenu: true, CommandHistory: true,
+        ScenarioPanel: PanelStub, LabRunWorkspace: WorkspaceStub,
+        BaseModal: { props: ['visible', 'title'], template: '<div v-if="visible" data-testid="modal">{{ title }} <slot /></div>' }, AccountMenu: true, CommandHistory: true,
         'router-link': { template: '<a><slot /></a>' }
       }
     }
@@ -105,5 +107,15 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     wrapper.getComponent(PanelStub).vm.$emit('step-machine', 'web')
     await flushPromises()
     expect(wrapper.getComponent(WorkspaceStub).props('stepMachine')).toBe('web')
+  })
+  it('asks before Stop, which ends the whole lab, and never pauses it', async () => {
+    run.lab = lab
+    const wrapper = mountView()
+    await flushPromises()
+    vi.mocked(axios.post).mockClear()
+    wrapper.getComponent({ name: 'TerminalSessionPanel' }).vm.$emit('stop')
+    await flushPromises()
+    expect(vi.mocked(axios.post).mock.calls.some(([url]) => String(url).endsWith('/stop'))).toBe(false)
+    expect(wrapper.get('[data-testid="modal"]').text()).toContain('every machine of the lab')
   })
 })
