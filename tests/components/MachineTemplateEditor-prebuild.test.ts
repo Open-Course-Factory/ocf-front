@@ -101,17 +101,33 @@ describe('MachineTemplateEditor — Prebuild', () => {
 
     expect(patch).toHaveBeenLastCalledWith('/machine-templates/t1', expect.objectContaining({ prebuild: true }))
   })
-  it('shows ocf-core\'s refusal of a prebuild next to the switch', async () => {
-    patch.mockRejectedValueOnce({ response: { status: 400, data: {
-      error_code: 400, reason: 'prebuild_not_copyable', error_message: 'the setup script writes /data, which a run cannot copy'
-    } } })
+  // ocf-core's house validation error: ENT004, the refused field and why in details.
+  const refusal = (field: string, reason: string) => ({ response: { status: 400, data: {
+    error: { code: 'ENT004', message: 'Validation failed', details: { field, reason } }
+  } } })
+
+  async function savePrebuild(refused: object) {
+    patch.mockRejectedValueOnce(refused)
     const wrapper = await mountEditor()
     await wrapper.findAll('[role="tab"]').find(tab => tab.text() === 'Review')!.trigger('click')
     await wrapper.get('[data-testid="template-prebuild"]').setValue(true)
     await wrapper.get('[data-testid="template-save"]').trigger('click')
     await flushPromises()
+    return wrapper
+  }
 
-    expect(wrapper.get('[data-testid="template-prebuild-refusal"]').text()).toContain('writes /data')
+  it('says next to the switch why ocf-core refused the prebuild, in the author\'s words when it knows the case', async () => {
+    const known = await savePrebuild(refusal('prebuild', 'the setup script writes /data, which a run cannot copy'))
+    expect(known.get('[data-testid="template-prebuild-refusal"]').text()).toContain('writes to /data')
+
+    const unknown = await savePrebuild(refusal('prebuild', 'some new rule'))
+    expect(unknown.get('[data-testid="template-prebuild-refusal"]').text()).toBe('some new rule')
+  })
+
+  it('leaves a refusal of another field on the status line', async () => {
+    const wrapper = await savePrebuild(refusal('hostname', 'invalid hostname'))
+    expect(wrapper.find('[data-testid="template-prebuild-refusal"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="template-save-error"]').text()).not.toBe('')
   })
 
   it('shows each terminal server\'s build under the test terminal, polling while one builds', async () => {
