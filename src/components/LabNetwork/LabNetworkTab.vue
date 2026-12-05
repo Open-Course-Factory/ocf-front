@@ -72,6 +72,7 @@
       :templates="templatesFor('')"
       :taken-names="network.machines.value.map(m => m.name)"
       :slots="slots"
+      :default-main="untouchedMain?.name ?? ''"
       @add="addMachines"
       @cancel="adding = false"
     />
@@ -149,10 +150,22 @@ async function removeSelected(remove: () => Promise<boolean>) {
 
 const adding = ref(false)
 const partial = ref('')
-async function addMachines(templateId: string, names: string[]) {
+/**
+ * A new lab's main machine, before the author touched it: alone, uncabled,
+ * on the lab's own template with no setup script. Adding machines offers to
+ * replace it rather than keep it beside them, at the cost of a slot.
+ */
+const untouchedMain = computed(() => {
+  const [only, ...others] = network.machines.value
+  if (!only || others.length || network.cables.value.length) return undefined
+  const template = templatesById.value[only.machine_template_id]
+  return template?.lab_owned && !template.setup_script ? only : undefined
+})
+
+async function addMachines(templateId: string, names: string[], replaceMain: boolean) {
   adding.value = false
   partial.value = ''
-  const added = await network.addMachines(templateId, names)
+  const added = await network.addMachines(templateId, names, { replaceMain })
   if (added && added < names.length) partial.value = t('labNetwork.addedSome', { added, total: names.length })
 }
 
