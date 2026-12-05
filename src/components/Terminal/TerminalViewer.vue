@@ -734,6 +734,11 @@ let isFitting = false
 function fitTerminal() {
   // While a trainer holds the hand, the grid is theirs: see the watch below.
   if (!fitAddon || !terminal.value || isFitting || supervisionState.value.controlled) return
+  // A hidden or squeezed panel (another machine's tab, a folded console)
+  // measures 0 px: fitting it would send the shell a grid of a few columns.
+  // The panel's own resize, when it shows, fits it.
+  const box = terminalRef.value
+  if (!box || !box.clientWidth || !box.clientHeight) return
 
   // Skipping a fit that would change nothing is an optimisation, not the
   // contract: an addon without proposeDimensions still has to be able to fit,
