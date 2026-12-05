@@ -291,6 +291,7 @@
           :style="scenarioPanelCollapsed ? undefined : scenarioPanelStyle"
           :quiz-target="runLab ? undefined : '#ocf-quiz-main'"
           :machine-hidden="machineHidden"
+          :lab-machines="labMachineNames"
           @session-completed="handleScenarioCompleted"
           @session-abandoned="handleScenarioAbandoned"
           @session-abandon-failed="handleScenarioAbandonFailed"

@@ -339,6 +339,8 @@ interface Props {
   quizTarget?: string
   // The run shows no machine (a lab of quizzes only): never point at a terminal.
   machineHidden?: boolean
+  // A lab run of several machines: their names, which the abandon deletes.
+  labMachines?: string[]
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -380,6 +382,7 @@ const { t } = useTranslations({
       verifying: 'Verifying...',
       failed: 'Not quite right. Check the output and try again.',
       abandonConfirm: 'This session will be marked as abandoned. You can start a new attempt later.',
+      abandonConfirmLab: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. You can start a new attempt later.',
       abandonTitle: 'Abandon Lab',
       confirmButtonText: 'Yes, abandon',
       abandonError: 'Failed to abandon lab. The session is still active.',
@@ -448,6 +451,7 @@ const { t } = useTranslations({
       verifying: 'Vérification...',
       failed: 'Pas tout à fait. Vérifiez la sortie et réessayez.',
       abandonConfirm: 'Cette session sera marquée comme abandonnée. Vous pourrez recommencer une nouvelle tentative plus tard.',
+      abandonConfirmLab: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Vous pourrez recommencer une nouvelle tentative plus tard.',
       abandonTitle: 'Abandonner le lab',
       confirmButtonText: 'Oui, abandonner',
       abandonError: 'Échec de l\'abandon du lab. La session est toujours active.',
@@ -1199,8 +1203,11 @@ const canAbandon = computed(() =>
 async function handleAbandon() {
   if (!props.isActive) return
 
+  const machines = props.labMachines ?? []
   const confirmed = await showConfirm(
-    t('scenarioPanel.abandonConfirm'),
+    machines.length > 1
+      ? t('scenarioPanel.abandonConfirmLab', { n: machines.length, names: machines.join(', ') })
+      : t('scenarioPanel.abandonConfirm'),
     t('scenarioPanel.abandonTitle'),
     {
       type: 'warning',
