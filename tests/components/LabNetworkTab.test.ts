@@ -56,9 +56,9 @@ const CanvasStub = defineComponent({
   setup: () => () => h('div')
 })
 
-async function mountTab(canEdit = true, allowRewiring = false) {
+async function mountTab(canEdit = true, allowRewiring = false, inBrowser = false) {
   const wrapper = mount(LabNetworkTab, {
-    props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit, allowRewiring },
+    props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit, allowRewiring, inBrowser },
     global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub } }
   })
   await flushPromises()
@@ -86,6 +86,14 @@ describe('LabNetworkTab', () => {
     expect(wrapper.findComponent(CanvasStub).props('readonly')).toBe(true)
     expect(wrapper.find('[data-testid="lab-add-machines"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('Your plan allows one machine per lab')
+  })
+
+  it('adds nothing to a lab that runs in the learner\'s browser, and says why', async () => {
+    const wrapper = await mountTab(true, false, true)
+    expect(wrapper.findComponent(CanvasStub).props('readonly')).toBe(true)
+    expect(wrapper.find('[data-testid="lab-add-machines"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="lab-add-switch"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('several machines')
   })
 
   it('cables the port the author drags onto a switch, and says when the port has a cable', async () => {
