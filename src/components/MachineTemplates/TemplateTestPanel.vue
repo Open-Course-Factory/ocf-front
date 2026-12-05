@@ -10,6 +10,17 @@
         <i :class="booting ? 'fas fa-spinner ocf-spin' : 'fas fa-play'" aria-hidden="true"></i>
         {{ booting ? t('machineTemplates.testBooting') : t('machineTemplates.testBoot') }}
       </button>
+      <!-- Reserved: Stop appears beside Boot without moving the hint. -->
+      <button
+        type="button"
+        class="btn btn-outline-danger"
+        :class="{ 'ocf-mt-test-stop--hidden': !sessionId }"
+        :disabled="!sessionId"
+        data-testid="template-test-stop"
+        @click="emit('stop')"
+      >
+        <i class="fas fa-stop" aria-hidden="true"></i> {{ t('machineTemplates.testStop') }}
+      </button>
       <span class="form-text">{{ t('machineTemplates.testBootHint') }}</span>
     </div>
     <!-- Reserved: an error never moves the terminal below it. -->
@@ -33,7 +44,7 @@ defineProps<{
   disabled: boolean
   error: string
 }>()
-const emit = defineEmits<{ boot: [] }>()
+const emit = defineEmits<{ boot: [], stop: [] }>()
 const { t } = useMachineTemplateI18n()
 </script>
 
@@ -49,6 +60,10 @@ const { t } = useMachineTemplateI18n()
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
+}
+
+.ocf-mt-test-stop--hidden {
+  visibility: hidden;
 }
 
 .ocf-mt-test-error {
