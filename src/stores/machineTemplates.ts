@@ -6,7 +6,7 @@ import { usePermissionsStore } from './permissions'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useScenarioEditorAccess } from '../composables/useScenarioEditorAccess'
 import { useStoreTranslations } from '../composables/useTranslations'
-import type { MachineTemplate, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
+import type { MachineTemplate, TemplateBuild, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
 
 const ENDPOINT = '/machine-templates'
 // The 409 an edit without a mode gets while labs run on the template; a frozen
@@ -157,5 +157,11 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return data
   }
 
-  return { ...base, templatesEnabled, canAuthorTemplates, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot }
+  // Each terminal server's build, with what its setup script printed (prebuild on only: 409 otherwise).
+  async function getBuilds(id: string): Promise<TemplateBuild[]> {
+    const { data } = await axios.get(`${ENDPOINT}/${id}/builds`)
+    return data?.builds ?? []
+  }
+
+  return { ...base, templatesEnabled, canAuthorTemplates, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, getBuilds }
 })

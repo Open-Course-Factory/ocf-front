@@ -38,6 +38,8 @@
       <p class="form-label" :class="setupStatus.tone" data-testid="template-setup-status">{{ setupStatus.text }}</p>
       <pre v-if="setup.output" class="ocf-mt-test-output" :class="{ 'ocf-mt-test-output--failed': setupFailed }" data-testid="template-setup-output">{{ setup.output }}</pre>
     </div>
+    <!-- What the editor shows under the test terminal: the template's builds. -->
+    <slot />
   </section>
 </template>
 

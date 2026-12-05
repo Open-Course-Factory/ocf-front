@@ -100,4 +100,38 @@ describe('MachineTemplateEditor — Prebuild', () => {
 
     expect(patch).toHaveBeenLastCalledWith('/machine-templates/t1', expect.objectContaining({ prebuild: true }))
   })
+  it('shows each terminal server\'s build under the test terminal, polling while one builds', async () => {
+    vi.useFakeTimers()
+    try {
+      const prebuilt = { ...template, prebuild: true, setup_script: 'apt-get install -y nginx' }
+      let builds = [
+        { backend: 'main', status: 'building' },
+        { backend: 'old', status: 'unsupported' }
+      ]
+      get.mockImplementation((url: string) => url === '/machine-templates/t1/builds'
+        ? Promise.resolve({ data: { builds } })
+        : catalog(url, prebuilt))
+      const wrapper = await mountEditor(prebuilt, { keepCatalog: true })
+
+      const panel = wrapper.get('[data-testid="template-builds"]')
+      expect(panel.findAll('[data-testid="template-build"]').map(b => b.text())).toEqual([
+        expect.stringContaining('main'), expect.stringContaining('old')
+      ])
+      expect(panel.text()).toContain('Building')
+      expect(panel.text()).toContain('does not build templates yet')
+
+      builds = [{ backend: 'main', status: 'error', message: 'exit 1', output: 'E: Unable to locate package nginx' } as any, builds[1]]
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(panel.text()).toContain('exit 1')
+      await panel.get('[data-testid="template-build-output"] summary').trigger('click')
+      expect(panel.get('[data-testid="template-build-output"] pre').text()).toContain('Unable to locate package nginx')
+
+      // Nothing builds any more: no more asking.
+      const calls = get.mock.calls.filter(([url]) => url === '/machine-templates/t1/builds').length
+      await vi.advanceTimersByTimeAsync(15000)
+      expect(get.mock.calls.filter(([url]) => url === '/machine-templates/t1/builds').length).toBe(calls)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
