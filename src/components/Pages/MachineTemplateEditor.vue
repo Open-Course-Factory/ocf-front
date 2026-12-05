@@ -281,8 +281,10 @@ async function persist(mode?: InUseSaveMode): Promise<void> {
 
 // ocf-core refuses a prebuild (its validation error on the field `prebuild`)
 // when a run could never copy the machine: extra disks, or a setup script that
-// reads OCF_LANG, starts background work or writes /data. Shown next to the
-// switch, in the author's words for those cases, in ocf-core's for any other.
+// reads OCF_LANG or the hostname, starts background work or uses /data. The
+// reasons are ocf-core's WhyRunsCannotCopyABuild (models/machineTemplateRecipe.go).
+// Shown next to the switch, in the author's words for those cases, in
+// ocf-core's for any other.
 const prebuildRefusal = ref('')
 // ponytail: matched on ocf-core's English wording; a refusal code in details
 // would make this exact. The precise words come first, "disk" last.
@@ -290,6 +292,7 @@ const PREBUILD_REFUSALS: [RegExp, string][] = [
   [/\/data/, 'machineTemplates.prebuildRefusedData'],
   [/OCF_LANG/, 'machineTemplates.prebuildRefusedLang'],
   [/background/i, 'machineTemplates.prebuildRefusedBackground'],
+  [/hostname/i, 'machineTemplates.prebuildRefusedHostname'],
   [/disk/i, 'machineTemplates.prebuildRefusedDisks']
 ]
 function prebuildRefusalOf(err: any): string {

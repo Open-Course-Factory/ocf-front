@@ -117,8 +117,13 @@ describe('MachineTemplateEditor — Prebuild', () => {
   }
 
   it('says next to the switch why ocf-core refused the prebuild, in the author\'s words when it knows the case', async () => {
-    const known = await savePrebuild(refusal('prebuild', 'the setup script writes /data, which a run cannot copy'))
-    expect(known.get('[data-testid="template-prebuild-refusal"]').text()).toContain('writes to /data')
+    // ocf-core's words (WhyRunsCannotCopyABuild, models/machineTemplateRecipe.go).
+    const why = (reason: string) => `prebuild: no run of this machine can copy a build: ${reason}`
+    const data = await savePrebuild(refusal('prebuild', why('its setup script uses /data, which persistent runs mount fresh')))
+    expect(data.get('[data-testid="template-prebuild-refusal"]').text()).toContain('uses /data, which persistent runs mount fresh')
+
+    const hostname = await savePrebuild(refusal('prebuild', why('its setup script reads the hostname, which a build has as tpl-<hash>')))
+    expect(hostname.get('[data-testid="template-prebuild-refusal"]').text()).toContain('read it in a step\'s script')
 
     const unknown = await savePrebuild(refusal('prebuild', 'some new rule'))
     expect(unknown.get('[data-testid="template-prebuild-refusal"]').text()).toBe('some new rule')
