@@ -22,6 +22,7 @@
       </label>
       <span class="form-text">{{ t('machineTemplates.prebuildHint') }}</span>
       <span class="form-text text-warning" data-testid="template-prebuild-warning">{{ t('machineTemplates.prebuildWarning') }}</span>
+      <span v-if="prebuildRefusal" class="form-text text-danger" role="alert" data-testid="template-prebuild-refusal">{{ prebuildRefusal }}</span>
     </div>
 
     <h3 class="form-label">{{ t('machineTemplates.summary') }}</h3>
@@ -42,7 +43,11 @@ import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n
 import { templateRuntimes } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
-const props = defineProps<{ draft: MachineTemplate }>()
+const props = defineProps<{
+  draft: MachineTemplate
+  // Why ocf-core refused the last save's prebuild: a run could never copy this machine.
+  prebuildRefusal?: string
+}>()
 const { t } = useMachineTemplateI18n()
 const draft = computed(() => props.draft)
 
