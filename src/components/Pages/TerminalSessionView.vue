@@ -505,6 +505,8 @@ const { t, locale } = useTranslations({
       stopConfirmTitle: 'Stop this session?',
       stopConfirmBodyRebuild: 'Your environment will be deleted. Your progress is kept, but files you created are not: when you resume, your environment will be rebuilt at this step.',
       stopConfirmBodyEnds: 'Stopping ends this run. It cannot be resumed.',
+      stopConfirmBodyLab: 'Stopping deletes every machine of the lab, and the changes you made on them are lost. When you resume, the lab is rebuilt from the start.',
+      deleteConfirmBodyLab: 'Deleting removes every machine of the lab, and the changes you made on them are lost. When you resume, the lab is rebuilt from the start.',
       stopConfirmCta: 'Stop',
       deleteConfirmCta: 'Delete',
       cancelCta: 'Cancel'
@@ -567,6 +569,8 @@ const { t, locale } = useTranslations({
       stopConfirmTitle: 'Arrêter cette session ?',
       stopConfirmBodyRebuild: 'Votre environnement sera supprimé. Votre progression est conservée, pas les fichiers que vous avez créés : quand vous reprendrez, votre environnement sera reconstruit à cette étape.',
       stopConfirmBodyEnds: 'L\'arrêt met fin à cette session. Elle ne pourra pas être reprise.',
+      stopConfirmBodyLab: 'L\'arrêt supprime toutes les machines du lab, et les modifications que vous y avez faites sont perdues. Quand vous reprendrez, le lab sera reconstruit depuis le début.',
+      deleteConfirmBodyLab: 'La suppression retire toutes les machines du lab, et les modifications que vous y avez faites sont perdues. Quand vous reprendrez, le lab sera reconstruit depuis le début.',
       stopConfirmCta: 'Arrêter',
       deleteConfirmCta: 'Supprimer',
       cancelCta: 'Annuler'
@@ -928,7 +932,9 @@ const confirmingStop = ref(false)
 
 async function stopSession() {
   if (!sessionInfo.value || isStopping.value || isScenarioProvisioning.value) return
-  if (!isPersistent.value && scenarioSessionId.value) {
+  // A lab run of several machines has no pause either: stopping one machine
+  // deletes them all (ocf-core rebuilds the lab from the start on resume).
+  if ((!isPersistent.value || runLab.value) && scenarioSessionId.value) {
     askDelete(true)
     return
   }
@@ -987,6 +993,9 @@ async function resumeSession() {
 // What deleting does to the run: none linked, rebuilt on resume, or ended.
 const deleteConfirmBody = computed(() => {
   if (!scenarioSessionId.value) return t('sessionView.deleteConfirmBody')
+  if (runLab.value && !runEndsHere.value) {
+    return t(confirmingStop.value ? 'sessionView.stopConfirmBodyLab' : 'sessionView.deleteConfirmBodyLab')
+  }
   if (confirmingStop.value) {
     return t(runEndsHere.value ? 'sessionView.stopConfirmBodyEnds' : 'sessionView.stopConfirmBodyRebuild')
   }
