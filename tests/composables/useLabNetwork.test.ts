@@ -45,7 +45,7 @@ describe('useLabNetwork', () => {
   it('adds machines one after the other, after the last one, and stops at the first refusal', async () => {
     const network = useLabNetwork('lab-1')
     network.machines.value = [machine]
-    post.mockResolvedValueOnce({ data: { ...machine, id: 'm1', name: 'web-1', order: 1 } })
+    post.mockResolvedValueOnce({ data: { ...machine, id: 'm1', name: 'web-1', order: 1, x: 260, y: 40 } })
       .mockRejectedValueOnce({ response: { status: 403, data: { error: { code: 'forbidden', message: 'A lab may not have 3 machines on your plan' } } } })
 
     const added = await network.addMachines('t2', ['web-1', 'web-2', 'web-3'])

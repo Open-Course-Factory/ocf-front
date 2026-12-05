@@ -9,7 +9,7 @@
 import { ref } from 'vue'
 import axios from 'axios'
 import type { LabCable, LabMachine, LabSwitch, SwitchKind } from '../types/labNetwork'
-import { nextGridSpot, nextMachineOrder } from '../utils/labNetwork'
+import { freeGridSpot, nextMachineOrder } from '../utils/labNetwork'
 
 export interface NetworkProblem {
   key: string
@@ -50,9 +50,9 @@ export function useLabNetwork(scenarioId: string) {
     return data?.data ?? data ?? []
   }
 
-  // A new part lands on the next cell of the drawing's grid, so parts never
+  // A new part lands on a free cell of the drawing's grid, so parts never
   // cover each other; the author drags them where they belong.
-  const freeSpot = () => nextGridSpot(machines.value.length + switches.value.length)
+  const freeSpot = () => freeGridSpot([...machines.value, ...switches.value])
 
   async function load(): Promise<void> {
     loading.value = true

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   numberedHostnames, machineSlotsLeft, templatePorts, freePorts, parseVlanList, formatVlanList,
-  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, nextGridSpot, vlanSummary
+  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary
 } from '../../src/utils/labNetwork'
 
 const machines = [
@@ -72,10 +72,13 @@ describe('lab network', () => {
     expect(nextMachineOrder(machines)).toBe(2)
     expect(nextMachineOrder([])).toBe(0)
   })
-  it('lays new parts on a grid, four to a row', () => {
-    expect(nextGridSpot(0)).toEqual({ x: 40, y: 40 })
-    expect(nextGridSpot(3)).toEqual({ x: 700, y: 40 })
-    expect(nextGridSpot(4)).toEqual({ x: 40, y: 200 })
+  it('lays a new part on the first grid cell no part covers, wherever parts were dragged', () => {
+    expect(freeGridSpot([])).toEqual({ x: 40, y: 40 })
+    expect(freeGridSpot([{ x: 40, y: 40 }])).toEqual({ x: 260, y: 40 })
+    // Dragged between the first two cells: both are too close to it.
+    expect(freeGridSpot([{ x: 150, y: 60 }])).toEqual({ x: 480, y: 40 })
+    // A full first row: the second row starts.
+    expect(freeGridSpot([40, 260, 480, 700].map(x => ({ x, y: 40 })))).toEqual({ x: 40, y: 200 })
   })
   it('sums a cable\'s VLANs up in a few words', () => {
     expect(vlanSummary(cables[0])).toBe('')
