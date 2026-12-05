@@ -808,7 +808,8 @@ watch(() => props.visible, (vis) => {
 }
 
 /* Read only, the settings still read as content, not as a greyed-out form. */
-.ocf-scn-fields:disabled .form-control {
+.ocf-scn-fields:disabled .form-control,
+.ocf-scn-fields:disabled :deep(:where(.ocf-machine-display-fields) .form-control) {
   opacity: 1;
   color: var(--color-text-primary);
   background: var(--color-bg-secondary);
@@ -816,7 +817,8 @@ watch(() => props.visible, (vis) => {
 }
 
 /* An empty field read only is empty, not an invitation to type an example. */
-.ocf-scn-fields:disabled .form-control::placeholder {
+.ocf-scn-fields:disabled .form-control::placeholder,
+.ocf-scn-fields:disabled :deep(:where(.ocf-machine-display-fields) .form-control::placeholder) {
   color: transparent;
 }
 
@@ -899,19 +901,26 @@ watch(() => props.visible, (vis) => {
   flex: 1;
 }
 
-.form-group {
+/* The browser display fields are their own component (MachineDisplayFields):
+   this modal's field styles reach into it, as they did inline. :where() keeps
+   the inline rules' specificity, so the global select rule still sets the
+   chevron and its padding. */
+.form-group,
+:deep(:where(.ocf-machine-display-fields) .form-group) {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.form-group label {
+.form-group label,
+:deep(:where(.ocf-machine-display-fields) .form-group label) {
   font-weight: 600;
   font-size: 0.875rem;
   color: var(--color-text-primary);
 }
 
-.form-control {
+.form-control,
+:deep(:where(.ocf-machine-display-fields) .form-control) {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 4px;
@@ -922,13 +931,15 @@ watch(() => props.visible, (vis) => {
   transition: border-color 0.2s;
 }
 
-.form-control:focus {
+.form-control:focus,
+:deep(:where(.ocf-machine-display-fields) .form-control:focus) {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
 }
 
-.form-control::placeholder {
+.form-control::placeholder,
+:deep(:where(.ocf-machine-display-fields) .form-control::placeholder) {
   color: var(--color-text-secondary);
   opacity: 0.6;
 }
