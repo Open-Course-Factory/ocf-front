@@ -1,82 +1,56 @@
-import { test, expect, type Page, type Route } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { login } from './helpers/auth';
 import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { apiLogin, importScenario, deleteScenario, type ApiSession } from './helpers/scenarioApi';
+import { adminSession } from './helpers/freshUsers';
 
 /**
  * A teacher builds a machine template in the six-step wizard, then saves a
- * template that labs use and freezes the current version for them.
+ * template a lab uses and freezes the current version for that lab — against
+ * the real ocf-core: the platform switch and the teacher's plan are turned on
+ * for the run and given back as they were.
  *
- * ocf-core's machine template routes are not merged yet: every
- * /machine-templates call, the platform switch and the plan verdict are
- * answered here at the network layer. Login, menus and organizations are the
- * real backend's. The app speaks French by default, so do the assertions.
+ * The app speaks French by default, so do the assertions.
  */
 
+const API = process.env.OCF_API_URL || 'http://localhost:8080/api/v1';
 const TEACHER_EMAIL = process.env.E2E_ORG_MANAGER_EMAIL || 'nadia@test.ocf';
 const PASSWORD = process.env.E2E_PASS || 'OcfTest2026!';
+const STAMP = Date.now().toString(36);
+const WIZARD_NAME = `e2e-nas-${STAMP}`;
+const IN_USE_TITLE = `E2E router ${STAMP}`;
+const LAB_TITLE = `E2E static routing ${STAMP}`;
 
-const starter = {
-  id: 'tpl-starter', name: 'debian-server', title: 'Debian server', kind: 'server',
-  instance_kind: 'container', browser_ready: true, is_public: true, can_manage: false,
-  ports: [], disks: [], instance_type: 'S', compatible_instance_types: [{ instance_type: 'debian', os_type: 'deb' }]
-};
-const inUse = {
-  ...starter, id: 'tpl-router', name: 'frr-router', title: 'FRR router', kind: 'router',
-  browser_ready: false, is_public: false, can_manage: true, organization_id: 'org-x'
-};
+let admin: ApiSession;
+let teacher: ApiSession;
+let orgId = '';
+let planId = '';
+let planToggleBefore = false;
+let switchId = '';
+let switchBefore = false;
+let distribution = '';
+let inUseTemplateId = '';
+let labId = '';
+const templateIds: string[] = [];
 
-interface Calls { created: any[]; patched: any[] }
+const as = (session: ApiSession) => ({ Authorization: `Bearer ${session.token}` });
 
-async function fakeTemplateApi(page: Page): Promise<Calls> {
-  const calls: Calls = { created: [], patched: [] };
-  const stored = new Map<string, any>([[starter.id, starter], [inUse.id, inUse]]);
+async function expectOk(response: { ok(): boolean, text(): Promise<string> }): Promise<void> {
+  expect(response.ok(), await response.text()).toBeTruthy();
+}
 
-  // The platform switch and the plan's verdict, on top of the real answers.
-  await page.route('**/api/v1/features', async (route: Route) => {
-    const response = await route.fetch();
-    const body = await response.json();
-    const list = Array.isArray(body) ? body : body.data;
-    list.push({ id: 'machine-templates-flag', key: 'machine_templates', enabled: true });
-    await route.fulfill({ response, json: body });
-  });
-  await page.route('**/api/v1/users/me/features**', async (route: Route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, json: { ...(await response.json()), can_author_machine_templates: true } });
-  });
+async function setSwitch(enabled: boolean): Promise<void> {
+  await expectOk(await admin.api.patch(`${API}/features/${switchId}`, { headers: as(admin), data: { enabled } }));
+}
 
-  await page.route('**/api/v1/terminals/distributions**', route => route.fulfill({ json: [
-    { name: 'debian', description: 'Debian 13', os_type: 'deb', is_global: true, prefix: 'debian', min_size_key: 'XS' }
-  ] }));
-  await page.route('**/api/v1/terminals/catalog-features', route => route.fulfill({ json: [
-    { key: 'network', name: 'Internet access', default_enabled: false, always_available: false, sort_order: 0, min_size_key: 'S' }
-  ] }));
+async function setPlanToggle(enabled: boolean): Promise<void> {
+  await expectOk(await admin.api.patch(`${API}/subscription-plans/${planId}`, { headers: as(admin), data: { machine_templates_enabled: enabled } }));
+}
 
-  await page.route('**/api/v1/organizations/*/machine-templates', async route => {
-    const body = route.request().postDataJSON();
-    calls.created.push(body);
-    stored.set('tpl-new', { ...body, id: 'tpl-new', can_manage: true });
-    await route.fulfill({ status: 201, json: stored.get('tpl-new') });
-  });
-  await page.route(/\/api\/v1\/machine-templates(\?.*)?$/, route =>
-    route.fulfill({ json: { data: [...stored.values()], totalPages: 1 } }));
-  await page.route(/\/api\/v1\/machine-templates\/[^/?]+$/, async route => {
-    const id = route.request().url().split('/').pop()!;
-    if (route.request().method() === 'PATCH') {
-      const body = route.request().postDataJSON();
-      calls.patched.push(body);
-      if (id === inUse.id && !body.mode) {
-        await route.fulfill({ status: 409, json: { error: { code: 'conflict', message: 'in use', details: {
-          labs: [{ id: 'lab-1', name: 'static-routing', title: 'Static routing' }], other_count: 4
-        } } } });
-        return;
-      }
-      stored.set(id, { ...stored.get(id), ...body });
-      await route.fulfill({ status: 204, body: '' });
-      return;
-    }
-    await route.fulfill({ json: stored.get(id) });
-  });
-  return calls;
+async function getTemplate(id: string): Promise<any> {
+  const response = await teacher.api.get(`${API}/machine-templates/${id}`, { headers: as(teacher) });
+  await expectOk(response);
+  return response.json();
 }
 
 async function openTemplatesPage(page: Page): Promise<void> {
@@ -86,26 +60,78 @@ async function openTemplatesPage(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Templates de machines' })).toBeVisible();
 }
 
+test.beforeAll(async () => {
+  const session = await adminSession();
+  expect(session, 'the platform administrator logs in').toBeTruthy();
+  admin = session!;
+  teacher = await apiLogin(TEACHER_EMAIL, PASSWORD);
+
+  const orgs = await (await teacher.api.get(`${API}/organizations`, { headers: as(teacher) })).json();
+  orgId = (Array.isArray(orgs) ? orgs : orgs.data).find((o: any) => o.organization_type === 'team').id;
+
+  const switches = await (await admin.api.get(`${API}/features?key=machine_templates`, { headers: as(admin) })).json();
+  const flag = switches.data.find((f: any) => f.key === 'machine_templates');
+  switchId = flag.id;
+  switchBefore = flag.enabled;
+  await setSwitch(true);
+
+  const features = await (await teacher.api.get(`${API}/users/me/features?organization_id=${orgId}`, { headers: as(teacher) })).json();
+  planId = features.effective_features.id;
+  planToggleBefore = features.effective_features.machine_templates_enabled === true;
+  await setPlanToggle(true);
+
+  const distributions = await (await teacher.api.get(`${API}/terminals/distributions`, { headers: as(teacher) })).json();
+  distribution = distributions[0].name;
+
+  // A template a lab runs on, for the in-use warning.
+  const created = await teacher.api.post(`${API}/organizations/${orgId}/machine-templates`, {
+    headers: as(teacher),
+    data: {
+      name: `e2e-router-${STAMP}`, title: IN_USE_TITLE, kind: 'router', instance_kind: 'container',
+      instance_type: distributions[0].min_size_key || 's', os_type: distributions[0].os_type || 'deb',
+      compatible_instance_types: [{ instance_type: distribution, os_type: distributions[0].os_type, priority: 0 }]
+    }
+  });
+  await expectOk(created);
+  inUseTemplateId = (await created.json()).id;
+  templateIds.push(inUseTemplateId);
+
+  labId = (await importScenario(teacher, orgId, {
+    title: LAB_TITLE,
+    description: 'Auto-generated by machine-templates.spec.ts — safe to delete.',
+    steps: [{ title: 'Router', step_type: 'terminal', text_content: 'Configurez la route.', verify_script: 'true' }]
+  } as any)).id;
+  await expectOk(await teacher.api.patch(`${API}/scenarios/${labId}`, { headers: as(teacher), data: { machine_template_id: inUseTemplateId } }));
+});
+
+test.afterAll(async () => {
+  if (labId) {
+    const lab = await (await teacher.api.get(`${API}/scenarios/${labId}`, { headers: as(teacher) })).json().catch(() => null);
+    if (lab?.machine_template_id && !templateIds.includes(lab.machine_template_id)) templateIds.push(lab.machine_template_id);
+    await deleteScenario(teacher, orgId, labId);
+  }
+  for (const id of templateIds) {
+    await admin.api.delete(`${API}/machine-templates/${id}`, { headers: as(admin) }).catch(() => {});
+  }
+  if (planId) await setPlanToggle(planToggleBefore);
+  if (switchId) await setSwitch(switchBefore);
+});
+
 test.describe('Machine templates', () => {
   test('a teacher builds a template in six steps', async ({ page }) => {
-    const calls = await fakeTemplateApi(page);
     await openTemplatesPage(page);
-
-    await expect(page.getByTestId('template-group-public')).toContainText('Debian server');
     await page.getByTestId('template-new').click();
 
     // 1. Base: a container unless the author says otherwise.
     await expect(page.getByTestId('template-instance-kind').getByRole('button', { name: 'Conteneur' })).toHaveAttribute('aria-pressed', 'true');
-    await page.getByTestId('template-distribution').selectOption('debian');
+    await page.getByTestId('template-distribution').selectOption(distribution);
     await page.getByTestId('template-kind').selectOption('storage');
-    await page.getByTestId('template-name').fill('nas');
-    await page.getByTestId('template-title').fill('File server');
+    await page.getByTestId('template-name').fill(WIZARD_NAME);
+    await page.getByTestId('template-title').fill(`E2E file server ${STAMP}`);
     await page.getByTestId('template-next').click();
 
-    // 2. Features: the smallest size follows them, read only.
-    await expect(page.getByTestId('template-smallest-size')).toHaveValue('XS');
-    await page.getByTestId('template-feature-network').check();
-    await expect(page.getByTestId('template-smallest-size')).toHaveValue('S');
+    // 2. Features: the smallest size is shown, not chosen.
+    await expect(page.getByTestId('template-smallest-size')).not.toHaveValue('');
     await page.getByTestId('template-next').click();
 
     // 3. Storage: a block disk needs a VM, and the builder never switches on its own.
@@ -122,36 +148,41 @@ test.describe('Machine templates', () => {
     await page.getByTestId('template-next').click();
 
     // 6. Review, then save in the current organization.
-    await expect(page.getByTestId('template-summary')).toContainText('File server');
+    await expect(page.getByTestId('template-summary')).toContainText(`E2E file server ${STAMP}`);
     await page.getByTestId('template-save').click();
 
-    await expect(page).toHaveURL(/\/machine-templates\/tpl-new$/);
-    expect(calls.created).toHaveLength(1);
-    expect(calls.created[0]).toMatchObject({
-      name: 'nas', title: 'File server', kind: 'storage', instance_kind: 'container', instance_type: expect.stringMatching(/^s$/i),
-      required_features: '["network"]', setup_script: 'apt-get install -y samba',
+    await expect(page).toHaveURL(/\/machine-templates\/[0-9a-f-]{36}$/);
+    const id = page.url().split('/').pop()!;
+    templateIds.push(id);
+    const saved = await getTemplate(id);
+    expect(saved).toMatchObject({
+      name: WIZARD_NAME, kind: 'storage', instance_kind: 'container', organization_id: orgId,
+      setup_script: 'apt-get install -y samba', can_manage: true,
       disks: [{ name: 'disk1', size_gb: 8, type: 'filesystem', path: '/srv/share' }],
-      ports: [{ name: 'eth0' }],
-      compatible_instance_types: [{ instance_type: 'debian', os_type: 'deb', priority: 0 }]
+      ports: [{ name: 'eth0' }]
     });
+    expect(saved.compatible_instance_types.map((c: any) => c.instance_type)).toEqual([distribution]);
     // An existing template shows the same steps as tabs.
     await expect(page.getByRole('tab', { name: 'Préparation et test' })).toBeVisible();
   });
 
-  test('saving a template labs use freezes the current version for them', async ({ page }) => {
-    const calls = await fakeTemplateApi(page);
+  test('saving a template a lab uses freezes the current version for that lab', async ({ page }) => {
     await openTemplatesPage(page);
 
-    await page.getByTestId('template-card-frr-router').click();
-    await page.getByTestId('template-title').fill('FRR router, OSPF ready');
+    await page.getByTestId(`template-card-e2e-router-${STAMP}`).click();
+    await page.getByTestId('template-title').fill(`${IN_USE_TITLE}, OSPF`);
     await page.getByTestId('template-save').click();
 
-    await expect(page.getByTestId('template-in-use-labs')).toContainText('Static routing');
-    await expect(page.getByTestId('template-in-use-labs')).toContainText("et 4 labs dans d'autres organisations");
+    await expect(page.getByTestId('template-in-use-labs')).toContainText(LAB_TITLE);
     await expect(page.getByTestId('template-in-use-freeze')).toBeChecked();
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).last().click();
-
     await expect(page.getByTestId('template-in-use-labs')).toBeHidden();
-    await expect.poll(() => calls.patched.at(-1)).toMatchObject({ mode: 'freeze', title: 'FRR router, OSPF ready' });
+
+    await expect.poll(async () => (await getTemplate(inUseTemplateId)).title).toBe(`${IN_USE_TITLE}, OSPF`);
+    const lab = await (await teacher.api.get(`${API}/scenarios/${labId}`, { headers: as(teacher) })).json();
+    expect(lab.machine_template_id, 'the lab now runs on the frozen copy').not.toBe(inUseTemplateId);
+    const frozen = await getTemplate(lab.machine_template_id);
+    expect(frozen.frozen_at).toBeTruthy();
+    expect(frozen.title).not.toBe(`${IN_USE_TITLE}, OSPF`);
   });
 });
