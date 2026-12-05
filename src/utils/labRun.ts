@@ -3,7 +3,7 @@
  * editor's canvas, built from the run's names instead of the lab's ids.
  */
 import type { RunLab, RunLabMachine } from '../types/labRun'
-import { machineNodeId, switchNodeId, vlanSummary } from './labNetwork'
+import { labLayout, machineNodeId, switchNodeId, vlanSummary } from './labNetwork'
 
 /** A cable's key on the run: a machine's port takes one cable. */
 export const cableKey = (machine: string, port: string) => `${machine}:${port}`
@@ -43,7 +43,8 @@ export function orderedMachines(lab: RunLab): RunLabMachine[] {
  * learner cut since the page opened.
  */
 export function runLabFlow(lab: RunLab, { stepMachine, cut }: { stepMachine: string, cut: Set<string> }) {
-  const machines = orderedMachines(lab)
+  // Overlapping parts are laid out, as on the author's drawing.
+  const { machines, switches } = labLayout({ machines: orderedMachines(lab), switches: lab.switches })
   const stepName = stepMachine || machines[0]?.name
   const nodes = [
     ...machines.map(machine => ({
@@ -61,7 +62,7 @@ export function runLabFlow(lab: RunLab, { stepMachine, cut }: { stepMachine: str
         highlighted: machine.name === stepName
       }
     })),
-    ...lab.switches.map(sw => ({
+    ...switches.map(sw => ({
       id: switchNodeId(sw.name),
       type: 'switch',
       position: { x: sw.x, y: sw.y },

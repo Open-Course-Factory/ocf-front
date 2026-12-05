@@ -43,4 +43,9 @@ describe('a lab run\'s drawing', () => {
     expect(edges[1]).toMatchObject({ class: 'is-cut' })
     expect(edges[1].data).toEqual({ id: 'web:eth0' })
   })
+  it('lays out a run whose parts all sit at the same place', () => {
+    const stacked = { ...lab, machines: lab.machines.map(m => ({ ...m, x: 0, y: 0 })), switches: lab.switches.map(sw => ({ ...sw, x: 0, y: 0 })) }
+    const { nodes } = runLabFlow(stacked, { stepMachine: '', cut: new Set() })
+    expect(new Set(nodes.map(n => `${n.position.x},${n.position.y}`)).size).toBe(nodes.length)
+  })
 })

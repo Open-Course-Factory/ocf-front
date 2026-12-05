@@ -86,7 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import LabPartPanel from './LabPartPanel.vue'
 import LabCablePanel from './LabCablePanel.vue'
@@ -96,7 +96,7 @@ import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { usePermissionsStore } from '../../stores/permissions'
-import { MAX_SWITCHES, labSizeSummary, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
+import { MAX_SWITCHES, labLayout, labSizeSummary, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 import type { SwitchKind } from '../../types/labNetwork'
@@ -134,8 +134,16 @@ const templatesById = computed(() =>
 const templatesFor = (currentId: string) =>
   templatesForLab(templatesStore.entities as MachineTemplate[], props.labOrganizationId, currentId)
 
-const nodes = computed(() => toFlowNodes(network.machines.value, network.switches.value, templatesById.value))
-const edges = computed(() => toFlowEdges(network.cables.value, network.machines.value, network.switches.value))
+// Overlapping parts (a lab from a file, or made before the drawing) are laid
+// out; an author who may edit the lab keeps the new places.
+const laid = computed(() => labLayout({ machines: network.machines.value, switches: network.switches.value }))
+watch(laid, ({ machines, switches }) => {
+  if (readonly.value || machines === network.machines.value) return
+  machines.forEach(m => network.moveNode('machine', m.id, { x: m.x, y: m.y }))
+  switches.forEach(sw => network.moveNode('switch', sw.id, { x: sw.x, y: sw.y }))
+})
+const nodes = computed(() => toFlowNodes(laid.value.machines, laid.value.switches, templatesById.value))
+const edges = computed(() => toFlowEdges(network.cables.value, laid.value.machines, laid.value.switches))
 
 const selection = ref<NetworkSelection>(null)
 const selectedMachine = computed(() => selection.value?.type === 'machine' ? network.machines.value.find(m => m.id === selection.value!.id) : undefined)

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   numberedHostnames, machineSlotsLeft, templatePorts, freePorts, parseVlanList, formatVlanList,
-  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary
+  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary, machineColor, labLayout
 } from '../../src/utils/labNetwork'
 
 const machines = [
@@ -100,5 +100,30 @@ describe('lab network', () => {
     const lab = ['t-s', 't-xs', 't-s'].map((id, order) => ({ ...machines[0], id: `m${order}`, order, machine_template_id: id }))
     expect(labSizeSummary(lab, sized)).toBe('1 XS + 2 S')
     expect(labSizeSummary([], sized)).toBe('')
+  })
+})
+
+describe('lab network drawing: layout and colours', () => {
+  const at = (x: number, y: number) => ({ x, y })
+
+  it('gives each machine a colour of its own, the same on every page', () => {
+    const colours = [0, 1, 2, 3, 4, 5].map(machineColor)
+    expect(new Set(colours).size).toBe(6)
+    expect(colours.every(c => c.startsWith('var(--'))).toBe(true)
+    expect(machineColor(6)).toBe(machineColor(0))
+  })
+
+  it('keeps the author\'s places when no two parts overlap', () => {
+    const parts = { switches: [at(40, 40)], machines: [at(400, 40), at(400, 200)] }
+    expect(labLayout(parts)).toEqual(parts)
+  })
+
+  it('lays the parts out when they overlap: switches on the left, machines in a column on the right', () => {
+    const laid = labLayout({ switches: [at(0, 0)], machines: [at(0, 0), at(10, 5), at(0, 0)] })
+    expect(laid.switches[0].x).toBeLessThan(laid.machines[0].x)
+    expect(new Set(laid.machines.map(m => m.x)).size).toBe(1)
+    const ys = laid.machines.map(m => m.y)
+    expect(ys[1] - ys[0]).toBe(ys[2] - ys[1])
+    expect(ys[1] - ys[0]).toBeGreaterThan(80)
   })
 })

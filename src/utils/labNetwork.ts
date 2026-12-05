@@ -179,3 +179,36 @@ export function labSizeSummary(machines: LabMachine[], templates: Record<string,
   const rank = (size: string) => (SIZE_ORDER.includes(size) ? SIZE_ORDER.indexOf(size) : SIZE_ORDER.length)
   return [...counts].sort(([a], [b]) => rank(a) - rank(b)).map(([size, count]) => `${count} ${size}`).join(' + ')
 }
+
+// A machine's colour on the drawing and in the equipment list, by its order:
+// the same machine keeps it on every page. Theme colours, so light and dark
+// both hold.
+const MACHINE_COLORS = [
+  'var(--color-purple)', 'var(--color-info)', 'var(--color-orange)',
+  'var(--color-success)', 'var(--color-accent-coral)', 'var(--color-primary)'
+]
+
+export function machineColor(order: number): string {
+  return MACHINE_COLORS[((order % MACHINE_COLORS.length) + MACHINE_COLORS.length) % MACHINE_COLORS.length]
+}
+
+// A node's room on the drawing: two parts closer than this overlap.
+const NODE_ROOM = { x: 120, y: 90 }
+const LAYOUT = { switchX: 40, machineX: 340, top: 40, machineGap: 120, switchGap: 160 }
+
+/**
+ * The drawing's places: the author's, unless two parts overlap (labs made
+ * before the drawing, or from a file, all sit at 0,0). Then switches stack on
+ * the left and machines in an evenly spaced column on the right.
+ */
+export function labLayout<S extends Point, M extends Point>(parts: { switches: S[], machines: M[] }): { switches: S[], machines: M[] } {
+  const all: Point[] = [...parts.switches, ...parts.machines]
+  const overlap = all.some((a, i) => all.slice(i + 1).some(b => Math.abs(a.x - b.x) < NODE_ROOM.x && Math.abs(a.y - b.y) < NODE_ROOM.y))
+  if (!overlap) return parts
+  // The switches face the middle of the machines' column.
+  const middle = (parts.machines.length - 1) * LAYOUT.machineGap / 2 - (parts.switches.length - 1) * LAYOUT.switchGap / 2
+  return {
+    switches: parts.switches.map((p, i) => ({ ...p, x: LAYOUT.switchX, y: LAYOUT.top + Math.max(0, middle) + i * LAYOUT.switchGap })),
+    machines: parts.machines.map((p, i) => ({ ...p, x: LAYOUT.machineX, y: LAYOUT.top + i * LAYOUT.machineGap }))
+  }
+}

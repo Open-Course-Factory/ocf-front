@@ -22,11 +22,12 @@ function network(url: string) {
 }
 const get = vi.fn(network)
 const post = vi.fn()
+const patch = vi.fn()
 vi.mock('axios', () => ({
   default: {
     get: (url: string) => get(url),
     post: (...a: unknown[]) => post(...a),
-    patch: vi.fn(),
+    patch: (...a: unknown[]) => patch(...a),
     delete: vi.fn(),
     defaults: { headers: { common: {} } },
     interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } }
@@ -178,5 +179,21 @@ describe('LabNetworkTab', () => {
       .toContain('turn on "Let learners cut and reconnect cables" in the lab settings')
     expect((await mountTab(true, true)).get('[data-testid="lab-network-rewiring"]').text())
       .toBe('Learners can cut and reconnect cables in this lab.')
+  })
+  it('lays out a drawing whose parts overlap, and keeps the new places for the author', async () => {
+    patch.mockResolvedValue({ data: {} })
+    const stacked = [
+      { ...machines[0], x: 0, y: 0 },
+      { id: 'm1', scenario_id: 'lab-1', name: 'web', machine_template_id: 't-router', order: 1, x: 0, y: 0 }
+    ]
+    get.mockImplementation((url: string) => url.startsWith('/scenario-machines')
+      ? Promise.resolve({ data: { data: stacked } })
+      : url.startsWith('/scenario-switches') ? Promise.resolve({ data: { data: [{ ...switches[0], y: 0 }] } }) : network(url))
+    const wrapper = await mountTab()
+    await flushPromises()
+
+    const positions = wrapper.getComponent(CanvasStub).props('nodes').map((n: any) => n.position)
+    expect(new Set(positions.map((p: any) => `${p.x},${p.y}`)).size).toBe(3)
+    expect(patch.mock.calls.map(([url]) => url).sort()).toEqual(['/scenario-machines/m0', '/scenario-machines/m1', '/scenario-switches/s1'])
   })
 })
