@@ -59,6 +59,8 @@ export interface CommandsCsvLabels {
   stepOrder: string
   stepTitle: string
   stepType: string
+  /** The column of a lab run's machine, for commands that name one. */
+  machine?: string
 }
 
 export function formatQuizScoreCsv(score?: number): string {
@@ -145,17 +147,20 @@ export function buildSessionDetailCsv(
 // Session command log CSV. Flat mode = one row per command; per-step mode
 // prefixes step columns and buckets commands by step time window.
 export function buildCommandsCsv(
-  commands: SessionCommand[],
+  commands: (SessionCommand & { machine?: string })[],
   labels: CommandsCsvLabels,
   opts: { learner: string; perStep?: boolean; steps?: SessionStepDetail[]; now?: number }
 ): string {
   const { learner, perStep, steps } = opts
   const now = opts.now ?? Date.now()
+  // A lab run of several machines: which machine each command ran on.
+  const withMachine = !!labels.machine && commands.some(c => c.machine)
   const baseHeaders = [
     labels.commandSequence,
     labels.command,
     labels.commandExecutedAt,
-    labels.student
+    labels.student,
+    ...(withMachine ? [labels.machine] : [])
   ]
   const headers = perStep
     ? [
@@ -180,7 +185,8 @@ export function buildCommandsCsv(
           c.sequence_num,
           c.command_text,
           formatExecutedAt(c.executed_at),
-          learner
+          learner,
+          ...(withMachine ? [c.machine ?? ''] : [])
         ])
       }
     }
@@ -189,7 +195,8 @@ export function buildCommandsCsv(
       c.sequence_num,
       c.command_text,
       formatExecutedAt(c.executed_at),
-      learner
+      learner,
+      ...(withMachine ? [c.machine ?? ''] : [])
     ])
   }
   return [headers, ...rows].map(row => row.map(sanitizeCSVField).join(',')).join('\n')

@@ -252,6 +252,7 @@
             <div class="commands-toolbar">
               <button
                 class="btn btn-sm btn-outline"
+                data-testid="export-commands-csv"
                 @click="exportCommandsCsv"
                 :disabled="commandsTotal === 0"
               >
@@ -509,7 +510,8 @@ const { t } = useTranslations({
       commandsCount: '{count} commands',
       csvStepOrder: 'Step',
       csvStepTitle: 'Step title',
-      csvStepType: 'Step type'
+      csvStepType: 'Step type',
+      csvMachine: 'Machine'
     }
   },
   fr: {
@@ -580,7 +582,8 @@ const { t } = useTranslations({
       commandsCount: '{count} commandes',
       csvStepOrder: 'Étape',
       csvStepTitle: 'Titre de l\'étape',
-      csvStepType: 'Type d\'étape'
+      csvStepType: 'Type d\'étape',
+      csvMachine: 'Machine'
     }
   }
 })
@@ -749,25 +752,33 @@ function formatQuizScorePct(score: number): string {
   return t('groupScenarios.quizScorePct', { score: Math.round(score * 100) })
 }
 
+// Every page of one machine's command history.
+async function fetchAllCommands(sessionId: string, machine: string): Promise<SessionCommand[]> {
+  let commands: SessionCommand[] = []
+  let offset = 0
+  while (true) {
+    const data = await teacherService.getSessionCommands(props.groupId, sessionId, 100, offset, machine)
+    const batch = data.commands || []
+    commands = commands.concat(batch)
+    if (batch.length < 100 || commands.length >= (data.total || 0)) return commands
+    offset += 100
+  }
+}
+
 async function exportCommandsCsv() {
   if (!detailResult.value) return
   // For a small page (≤100), the visible page is enough; if more pages exist
   // and we want a full export, fetch all pages on demand. Keep KISS: one shot of all pages.
-  let allCommands: SessionCommand[] = []
+  // A lab run's machines each have their history; '' reads the main one's.
+  const machines = sessionDetail.value?.machines ?? []
+  const sources = machines.length > 1 ? machines.map((m, index) => ({ name: m.name, query: index ? m.name : '' })) : [{ name: '', query: '' }]
+  let allCommands: (SessionCommand & { machine?: string })[] = []
   try {
-    let offset = 0
-    while (true) {
-      const data = await teacherService.getSessionCommands(
-        props.groupId,
-        detailResult.value.session_id,
-        100,
-        offset
-      )
-      const batch = data.commands || []
-      allCommands = allCommands.concat(batch)
-      if (batch.length < 100 || allCommands.length >= (data.total || 0)) break
-      offset += 100
+    for (const source of sources) {
+      const commands = await fetchAllCommands(detailResult.value.session_id, source.query)
+      allCommands = allCommands.concat(commands.map(c => ({ ...c, machine: source.name || undefined })))
     }
+    allCommands.sort((a, b) => Number(a.executed_at) - Number(b.executed_at))
   } catch (err: any) {
     notifyError(err.response?.data?.error_message || t('groupScenarios.commandsError'))
     return
@@ -783,7 +794,8 @@ async function exportCommandsCsv() {
     student: t('groupScenarios.student'),
     stepOrder: t('groupScenarios.csvStepOrder'),
     stepTitle: t('groupScenarios.csvStepTitle'),
-    stepType: t('groupScenarios.csvStepType')
+    stepType: t('groupScenarios.csvStepType'),
+    machine: t('groupScenarios.csvMachine')
   }
   const csv = buildCommandsCsv(allCommands, commandsLabels, {
     learner,
