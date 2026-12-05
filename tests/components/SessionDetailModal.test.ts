@@ -137,7 +137,7 @@ describe('SessionDetailModal', () => {
     await tabs[1].trigger('click')
     await flushPromises()
 
-    expect(mockGetSessionCommands).toHaveBeenCalledWith('g1', 'sess-1', 100, 0)
+    expect(mockGetSessionCommands).toHaveBeenCalledWith('g1', 'sess-1', 100, 0, '')
     const cmdRows = wrapper.findAll('.commands-table tbody tr')
     expect(cmdRows.length).toBe(1)
     expect(cmdRows[0].text()).toContain('ls -la')
@@ -164,7 +164,7 @@ describe('SessionDetailModal', () => {
     // Advancing fetches the next page (offset 100).
     await pageButtons[1].trigger('click')
     await flushPromises()
-    expect(mockGetSessionCommands).toHaveBeenLastCalledWith('g1', 'sess-1', 100, 100)
+    expect(mockGetSessionCommands).toHaveBeenLastCalledWith('g1', 'sess-1', 100, 100, '')
   })
 
   describe('skip to a step', () => {
