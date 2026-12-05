@@ -67,7 +67,7 @@ export interface MachineTemplate {
  */
 export interface TemplateInUse {
   labs: { id: string, name?: string, title: string }[]
-  other_labs: number
+  other_count: number
 }
 
 /** What an edit does to the labs that use the template (PATCH `mode`). */

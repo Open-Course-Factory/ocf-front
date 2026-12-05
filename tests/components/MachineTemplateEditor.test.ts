@@ -46,7 +46,7 @@ function catalog(url: string, stored: object) {
 
 function inUseConflict() {
   return { response: { status: 409, data: { error: { code: 'template_in_use', message: 'in use', details: {
-    labs: [{ id: 'l1', name: 'fw', title: 'Firewall basics' }], other_labs: 4
+    labs: [{ id: 'l1', name: 'fw', title: 'Firewall basics' }], other_count: 4
   } } } } }
 }
 
@@ -135,7 +135,7 @@ describe('MachineTemplateEditor', () => {
 
   it('saves, then opens a test session of the template, and says the setup script did not run', async () => {
     patch.mockResolvedValueOnce({ status: 204, data: '' })
-    post.mockResolvedValueOnce({ status: 201, data: { session_id: 'sess-1', status: 'running' } })
+    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-1', expires_at: '2026-12-05T12:00:00Z' } })
     const wrapper = await mountEditor()
 
     await wrapper.find('[data-testid="template-test-boot"]').trigger('click')

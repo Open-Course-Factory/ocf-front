@@ -6,7 +6,7 @@ import { mount } from '@vue/test-utils'
 import { createTestI18n } from '../helpers/entityModalHelper'
 import MachineTemplateInUseDialog from '../../src/components/MachineTemplates/MachineTemplateInUseDialog.vue'
 
-function mountDialog(inUse = { labs: [{ id: 'l1', title: 'Firewall basics' }, { id: 'l2', title: 'VLANs' }], other_labs: 4 }) {
+function mountDialog(inUse = { labs: [{ id: 'l1', title: 'Firewall basics' }, { id: 'l2', title: 'VLANs' }], other_count: 4 }) {
   return mount(MachineTemplateInUseDialog, {
     props: { inUse },
     global: {
@@ -31,7 +31,7 @@ describe('MachineTemplateInUseDialog', () => {
   })
 
   it('says nothing about other organizations when there are none', () => {
-    expect(mountDialog({ labs: [{ id: 'l1', title: 'A' }], other_labs: 0 }).text()).not.toContain('other organizations')
+    expect(mountDialog({ labs: [{ id: 'l1', title: 'A' }], other_count: 0 }).text()).not.toContain('other organizations')
   })
 
   it('preselects freezing the current version', async () => {
