@@ -234,6 +234,18 @@
   border: none;
 }
 
+.ocf-lab-panel-cables {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ocf-lab-panel-cables .btn-link {
+  padding-left: 0;
+  font-family: var(--font-family-code);
+  text-align: left;
+}
+
 /* Reserved: a problem appears without moving the buttons below. */
 .ocf-lab-panel-slot {
   display: block;

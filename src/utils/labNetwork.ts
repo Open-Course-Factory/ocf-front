@@ -115,6 +115,12 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
   ]
 }
 
+/** A cable's VLANs in a few words: "VLAN 10", "trunk 10, 20", or nothing when untagged. */
+export function vlanSummary(cable: LabCable): string {
+  if (cable.vlan) return `VLAN ${cable.vlan}`
+  return cable.tagged_vlans.length ? `trunk ${formatVlanList(cable.tagged_vlans)}` : ''
+}
+
 export function toFlowEdges(cables: LabCable[]) {
   return cables.map(cable => ({
     id: cableEdgeId(cable.id),
@@ -122,7 +128,7 @@ export function toFlowEdges(cables: LabCable[]) {
     sourceHandle: cable.port,
     target: switchNodeId(cable.switch_id),
     type: 'smoothstep',
-    label: cable.vlan ? `VLAN ${cable.vlan}` : cable.tagged_vlans.length ? `trunk ${formatVlanList(cable.tagged_vlans)}` : undefined,
+    label: vlanSummary(cable) || undefined,
     data: { id: cable.id }
   }))
 }

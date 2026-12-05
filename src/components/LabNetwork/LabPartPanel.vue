@@ -35,6 +35,17 @@
       </div>
     </div>
 
+    <!-- Every cable, reachable without pointing at it on the drawing, where a
+         node may cover it. -->
+    <div v-if="cables?.length" class="form-group">
+      <span class="form-label">{{ t('labNetwork.cables') }}</span>
+      <ul class="ocf-lab-panel-cables">
+        <li v-for="cable in cables" :key="cable.id">
+          <button type="button" class="btn btn-sm btn-link" data-testid="lab-part-cable" @click="emit('select-cable', cable.id)">{{ cable.label }}</button>
+        </li>
+      </ul>
+    </div>
+
     <p v-if="main" class="form-text">{{ t('labNetwork.mainNotDeletable') }}</p>
     <p v-if="part.kind === 'internet'" class="form-text">{{ t('labNetwork.internetSwitch') }}</p>
     <button v-if="!readonly && !main" type="button" class="btn btn-sm btn-outline-danger" data-testid="lab-part-delete" @click="emit('delete')">
@@ -55,9 +66,17 @@ const props = defineProps<{
   part: { name: string, order?: number, machine_template_id?: string, kind?: string }
   // The templates the machine may move to (templatesForLab).
   templates?: MachineTemplate[]
+  // Its cables, each with the words that name it ("eth1 → lan · VLAN 10").
+  cables?: { id: string, label: string }[]
   readonly: boolean
 }>()
-const emit = defineEmits<{ rename: [name: string], 'change-template': [templateId: string], delete: [], close: [] }>()
+const emit = defineEmits<{
+  rename: [name: string]
+  'change-template': [templateId: string]
+  delete: []
+  'select-cable': [cableId: string]
+  close: []
+}>()
 
 const { t } = useLabNetworkI18n()
 
