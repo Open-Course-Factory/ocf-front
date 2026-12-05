@@ -114,4 +114,17 @@ describe('ScenarioLauncher — a lab of several machines', () => {
     expect(single.find('[data-testid="lab-machine-count"]').exists()).toBe(false)
     expect(single.text()).toContain('alpine')
   })
+  it('says, in machines, why the quota cannot start the lab', async () => {
+    listScenariosMock.mockResolvedValue([NETWORK_LAB])
+    launchScenarioMock.mockRejectedValue({ response: { status: 403, data: {
+      source: 'budget', reason: 'budget_exhausted', remaining: { cpu: 1, memory_mb: 1024 },
+      lab: { machines: 5, fits: 2, size: 'S' }
+    } } })
+    const wrapper = mountLauncher()
+    await flushPromises()
+    await wrapper.get('[data-testid="scenario-launch-btn"]').trigger('click')
+    await flushPromises()
+    expect(showErrorSpy).toHaveBeenCalledWith(expect.stringContaining('room for 2 S machines; this lab needs 5'))
+    expect(wrapper.find('scenario-provisioning-overlay-stub').exists()).toBe(false)
+  })
 })

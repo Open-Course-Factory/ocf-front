@@ -42,6 +42,7 @@ export function useScenarioRunRecovery() {
         cannotResume: 'This run can no longer be resumed. Abandon it to clear it from your list.',
         cannotLaunch: 'This lab can\'t be launched for you any more. Ask your trainer.',
         budgetLaunch: 'Your plan\'s machines are all in use right now. Stop another terminal or try again in a moment.',
+        budgetLab: 'Your quota has room for {fits} {size} machines; this lab needs {machines}. Stop one of your running machines, then launch it again.',
         progressKept: 'Your progress is kept.',
         alreadyRunning: 'You are already running this lab. Resume it from its card.',
         examAlreadySubmitted: 'Exam already submitted',
@@ -67,6 +68,7 @@ export function useScenarioRunRecovery() {
         cannotResume: 'Cette session ne peut plus être reprise. Abandonnez-la pour la retirer de votre liste.',
         cannotLaunch: 'Ce lab ne peut plus être lancé pour vous. Demandez à votre formateur.',
         budgetLaunch: 'Les machines de votre offre sont toutes utilisées pour le moment. Arrêtez un autre terminal ou réessayez dans un instant.',
+        budgetLab: 'Il vous reste de quoi lancer {fits} machines {size} ; ce lab en demande {machines}. Arrêtez une de vos machines en cours, puis relancez-le.',
         progressKept: 'Votre progression est conservée.',
         alreadyRunning: 'Vous avez déjà un lab en cours. Reprenez-le depuis sa carte.',
         examAlreadySubmitted: 'Examen déjà rendu',
@@ -92,6 +94,8 @@ export function useScenarioRunRecovery() {
     const status = err?.response?.status
     const data = err?.response?.data || {}
     // The org budget is shared by the class: a miss is transient.
+    // A lab of several machines: ocf-core counts them for the learner (`lab`).
+    if (isBudgetRejection(err) && data.lab) return t('runRecovery.budgetLab', data.lab)
     if (isBudgetRejection(err)) return t('runRecovery.budgetLaunch')
     if (data.reason === 'not_in_plan') return t('runRecovery.notInPlan')
     if (isExamAlreadySubmitted(err)) return t('runRecovery.examAlreadySubmitted')
