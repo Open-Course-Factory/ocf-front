@@ -76,3 +76,12 @@ export function templateSizeKey(
     ...features.filter(f => required.includes(f.key)).map(f => f.min_size_key)
   ])
 }
+
+/**
+ * Whether the author may edit a template: ocf-core says so (can_manage, its
+ * CanAuthorMachineTemplates in the template's organization), and it is not a
+ * frozen version. Absent reads as no.
+ */
+export function canEditTemplate(template: { can_manage?: boolean, frozen_at?: string | null }): boolean {
+  return !template.frozen_at && template.can_manage === true
+}

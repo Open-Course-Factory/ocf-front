@@ -31,7 +31,7 @@
 import { computed, onMounted, watch } from 'vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
-import { templateRuntimes } from '../../utils/machineTemplateRules'
+import { canEditTemplate, templateRuntimes } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
 const props = defineProps<{ modelValue: string }>()
@@ -46,7 +46,7 @@ const store = useMachineTemplatesStore()
 
 const templates = computed(() => store.entities as MachineTemplate[])
 const chosen = computed(() => templates.value.find(tp => tp.id === props.modelValue) ?? null)
-const editable = computed(() => !!chosen.value && !chosen.value.frozen_at && chosen.value.can_manage !== false)
+const editable = computed(() => !!chosen.value && canEditTemplate(chosen.value))
 
 onMounted(async () => {
   // Unreachable list: the lab keeps its template, shown by its id.

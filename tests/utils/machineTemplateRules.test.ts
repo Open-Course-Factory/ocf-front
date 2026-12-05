@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { blockDiskAllowed, diskProblem, canAddDisk, smallestSizeKey, distributionsForKind, templateRuntimes, templateSizeKey } from '../../src/utils/machineTemplateRules'
+import { blockDiskAllowed, diskProblem, canAddDisk, smallestSizeKey, distributionsForKind, templateRuntimes, templateSizeKey, canEditTemplate } from '../../src/utils/machineTemplateRules'
 
 const sizes = [
   { key: 'XS', sort_order: 0 },
@@ -55,5 +55,11 @@ describe('machine template rules', () => {
     expect(templateSizeKey({ required_features: '["network"]' }, sizes, { min_size_key: 'S' }, features)).toBe('M')
     expect(templateSizeKey({ required_features: '' }, sizes, undefined, features)).toBe('XS')
     expect(templateSizeKey({ required_features: '["docker"]' }, [], undefined, features)).toBe('')
+  })
+  it('lets an author edit a template only when ocf-core says so and it is not frozen', () => {
+    expect(canEditTemplate({ can_manage: true })).toBe(true)
+    expect(canEditTemplate({ can_manage: true, frozen_at: '2026-12-01T00:00:00Z' })).toBe(false)
+    expect(canEditTemplate({ can_manage: false })).toBe(false)
+    expect(canEditTemplate({})).toBe(false)
   })
 })

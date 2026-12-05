@@ -99,7 +99,7 @@ import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import { loadCatalogFeatures } from '../../composables/useScenarioAiCatalog'
 import { copyDraft, draftFrom, draftIsComplete, newTemplateDraft, templatePayload } from '../../utils/machineTemplateDraft'
-import { templateSizeKey } from '../../utils/machineTemplateRules'
+import { canEditTemplate, templateSizeKey } from '../../utils/machineTemplateRules'
 import type { InUseSaveMode, MachineTemplate, TemplateInUse } from '../../types/machineTemplate'
 import type { Distribution, Size } from '../../types/terminal'
 import type { TemplateFeature } from '../MachineTemplates/TemplateFeaturesStep.vue'
@@ -129,9 +129,8 @@ const activeStep = computed<string>({
 // A frozen version keeps labs on the machine they were written for, and a
 // template the author does not manage is theirs to use, not to change.
 const readonlyReason = computed(() => {
-  if (stored.value?.frozen_at) return t('machineTemplates.frozenNotice')
-  if (stored.value?.can_manage === false) return t('machineTemplates.readOnlyNotice')
-  return ''
+  if (!stored.value || canEditTemplate(stored.value)) return ''
+  return stored.value.frozen_at ? t('machineTemplates.frozenNotice') : t('machineTemplates.readOnlyNotice')
 })
 
 const distributions = ref<Distribution[]>([])
