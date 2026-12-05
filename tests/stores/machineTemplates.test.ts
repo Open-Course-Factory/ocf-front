@@ -31,8 +31,12 @@ vi.mock('../../src/composables/useScenarioEditorAccess', () => ({
   useScenarioEditorAccess: () => ({ canAccessScenarioEditor: computed(() => true) })
 }))
 const verdict = ref<boolean | undefined>(true)
+const orgWithTemplates = ref<string | null>(null)
 vi.mock('../../src/stores/permissions', () => ({
-  usePermissionsStore: () => ({ get effectiveFeatures() { return { can_author_machine_templates: verdict.value } } })
+  usePermissionsStore: () => ({
+    get effectiveFeatures() { return { can_author_machine_templates: verdict.value } },
+    getOrgWithFeature: (feature: string) => (feature === 'machine_templates' ? orgWithTemplates.value : null)
+  })
 }))
 
 import axios from 'axios'
@@ -148,5 +152,16 @@ describe('machine templates store', () => {
     expect(mockDelete).toHaveBeenCalledWith('/machine-templates/t1')
     expect(mockGet).toHaveBeenCalledWith('/machine-templates/t1/usage')
     expect(result).toEqual({ status: 'in_use', inUse: { labs: [{ id: 'l1', name: 'routing', title: 'Static routing' }], other_count: 2 } })
+  })
+  it('says where the user can build templates when it is another organization', () => {
+    verdict.value = false
+    orgWithTemplates.value = 'Shared Test Org'
+    expect(useMachineTemplatesStore().authoringDeniedReason).toContain('Shared Test Org')
+  })
+
+  it('says templates come with some plans when no organization of the user has them', () => {
+    verdict.value = false
+    orgWithTemplates.value = null
+    expect(useMachineTemplatesStore().authoringDeniedReason).toBe('Included in some plans')
   })
 })
