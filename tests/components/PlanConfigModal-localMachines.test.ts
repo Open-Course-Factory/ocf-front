@@ -150,3 +150,25 @@ describe('PlanConfigModal — machine templates', () => {
     expect((wrapper.emitted('save')![0][0] as any).machine_templates_enabled).toBe(false)
   })
 })
+
+describe('PlanConfigModal — machines per lab', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('allows one machine per lab on a new plan', async () => {
+    const wrapper = await mountModal()
+    expect((wrapper.find('[data-test="plan-max-machines-per-lab"]').element as HTMLInputElement).value).toBe('1')
+  })
+
+  it('reflects a loaded plan and carries the cap into the save payload', async () => {
+    const wrapper = await mountModal({ id: 'plan-1', name: 'Network', max_cpu: 1000, max_memory_mb: 512, features: [], max_machines_per_lab: 4 })
+    const input = wrapper.find('[data-test="plan-max-machines-per-lab"]')
+    expect((input.element as HTMLInputElement).value).toBe('4')
+
+    await input.setValue(6)
+    await wrapper.find('[data-test="plan-save-button"]').trigger('click')
+    expect((wrapper.emitted('save')![0][0] as any).max_machines_per_lab).toBe(6)
+  })
+})
