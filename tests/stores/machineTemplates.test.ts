@@ -59,6 +59,11 @@ describe('machine templates store', () => {
     expect(result).toEqual({ status: 'in_use', inUse: { labs: [{ id: 'l1', name: 'fw', title: 'Firewall basics' }], other_count: 4 } })
   })
 
+  it('opens the warning only for the in-use code, whatever another 409 carries', async () => {
+    mockPatch.mockRejectedValueOnce({ response: { status: 409, data: { error: { code: 'conflict', message: 'delete in use', details: { labs: [] } } } } })
+    await expect(useMachineTemplatesStore().saveTemplate('t1', {})).rejects.toBeTruthy()
+  })
+
   it('rethrows the 409 of a frozen template, which names no labs', async () => {
     mockPatch.mockRejectedValueOnce({ response: { status: 409, data: { error: { code: 'template_frozen', message: 'frozen' } } } })
     await expect(useMachineTemplatesStore().saveTemplate('t1', {})).rejects.toBeTruthy()

@@ -8,6 +8,9 @@ import { useScenarioEditorAccess } from '../composables/useScenarioEditorAccess'
 import type { MachineTemplate, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
 
 const ENDPOINT = '/machine-templates'
+// The 409 an edit without a mode gets while labs run on the template; a frozen
+// template and a delete in use answer 409 with other codes.
+const TEMPLATE_IN_USE = 'template_in_use'
 
 export type TemplateSaveResult =
   | { status: 'saved', template: MachineTemplate }
@@ -71,17 +74,18 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
 
   /**
    * Saves a template. Without a mode, ocf-core refuses to change a template
-   * labs use (409 naming them); the caller asks the author and saves again
-   * with their choice. A frozen template's 409 names no labs and is thrown.
+   * labs use (409 template_in_use, naming them); the caller asks the author
+   * and saves again with their choice. Any other refusal is thrown.
    * The PATCH answers no body, so the saved template is read back.
    */
   async function saveTemplate(id: string, changes: Partial<MachineTemplate>, mode?: TemplateEditMode): Promise<TemplateSaveResult> {
     try {
       await axios.patch(`${ENDPOINT}/${id}`, mode ? { ...changes, mode } : changes)
     } catch (err: any) {
-      const details = err?.response?.data?.error?.details
-      if (err?.response?.status === 409 && Array.isArray(details?.labs)) {
-        return { status: 'in_use', inUse: { labs: details.labs, other_count: details.other_count ?? 0 } }
+      const error = err?.response?.data?.error
+      if (err?.response?.status === 409 && error?.code === TEMPLATE_IN_USE) {
+        const details = error.details ?? {}
+        return { status: 'in_use', inUse: { labs: details.labs ?? [], other_count: details.other_count ?? 0 } }
       }
       throw err
     }
