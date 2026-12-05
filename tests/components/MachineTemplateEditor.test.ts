@@ -259,4 +259,13 @@ describe('MachineTemplateEditor', () => {
     expect(wrapper.find('[data-testid="template-save"]').exists()).toBe(true)
     expect((wrapper.find('[data-testid="template-title"]').element as HTMLInputElement).value).toContain('Web server')
   })
+  it('opens a public template read-only for an administrator too, until they unlock it', async () => {
+    const wrapper = await mountEditor({ ...template, is_public: true, organization_id: null, can_manage: true })
+    expect(wrapper.find('[data-testid="template-readonly"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="template-save"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="template-edit-public"]').trigger('click')
+    expect(wrapper.find('[data-testid="template-readonly"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="template-save"]').exists()).toBe(true)
+  })
 })

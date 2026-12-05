@@ -14,9 +14,14 @@
 
     <div v-if="readonlyReason" class="alert alert-info ocf-mt-readonly" data-testid="template-readonly">
       <span>{{ readonlyReason }}</span>
-      <router-link :to="{ path: '/machine-templates/new', query: { from: templateId } }" class="btn btn-sm btn-primary" data-testid="template-copy-and-edit">
-        {{ t('machineTemplates.copyAndEdit') }}
-      </router-link>
+      <div class="ocf-mt-readonly-actions">
+        <button v-if="canUnlockPublic" type="button" class="btn btn-sm btn-outline-secondary" data-testid="template-edit-public" @click="publicUnlocked = true">
+          {{ t('machineTemplates.editPublic') }} <AdminBadge icon-only />
+        </button>
+        <router-link :to="{ path: '/machine-templates/new', query: { from: templateId } }" class="btn btn-sm btn-primary" data-testid="template-copy-and-edit">
+          {{ t('machineTemplates.copyAndEdit') }}
+        </router-link>
+      </div>
     </div>
 
     <div class="ocf-mt-editor-body">
@@ -89,6 +94,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import TabStrip from '../Common/TabStrip.vue'
+import AdminBadge from '../Common/AdminBadge.vue'
 import TemplateBaseStep from '../MachineTemplates/TemplateBaseStep.vue'
 import TemplateFeaturesStep from '../MachineTemplates/TemplateFeaturesStep.vue'
 import TemplateStorageStep from '../MachineTemplates/TemplateStorageStep.vue'
@@ -135,9 +141,17 @@ const activeStep = computed<string>({
 
 // A frozen version keeps labs on the machine they were written for, and a
 // template the author does not manage is theirs to use, not to change.
+// Every organization runs a public template: even an administrator who may
+// edit it opens it read-only, and unlocks it on purpose.
+const publicUnlocked = ref(false)
+const canUnlockPublic = computed(() =>
+  !!stored.value?.is_public && canEditTemplate(stored.value) && !publicUnlocked.value)
+
 const readonlyReason = computed(() => {
-  if (!stored.value || canEditTemplate(stored.value)) return ''
+  if (!stored.value) return ''
   if (stored.value.frozen_at) return t('machineTemplates.frozenNotice')
+  if (canUnlockPublic.value) return t('machineTemplates.publicNotice')
+  if (canEditTemplate(stored.value)) return ''
   return stored.value.is_public ? t('machineTemplates.publicNotice') : t('machineTemplates.readOnlyNotice')
 })
 
@@ -198,6 +212,7 @@ onBeforeRouteUpdate(async to => {
   stopTestSession()
   templateId.value = nextId
   stored.value = null
+  publicUnlocked.value = false
   draft.value = newTemplateDraft()
   saveError.value = ''
   stepIndex.value = 0
@@ -330,6 +345,12 @@ function testBoot() {
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-md);
+}
+
+.ocf-mt-readonly-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--spacing-sm);
 }
 
 .ocf-mt-editor-body {
