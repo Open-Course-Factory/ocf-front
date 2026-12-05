@@ -15,7 +15,7 @@
             :data-testid="`template-feature-${feature.key}`"
             @change="toggle(feature.key, ($event.target as HTMLInputElement).checked)"
           />
-          <span>{{ feature.name }}</span>
+          <span>{{ feature.name || feature.key }}</span>
         </label>
       </div>
     </div>
@@ -28,16 +28,25 @@
   </div>
 </template>
 
+<script lang="ts">
+/** A session feature, from the admin catalog or a distribution's session options. */
+export interface TemplateFeature {
+  key: string
+  name?: string
+  min_size_key?: string
+}
+</script>
+
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { smallestSizeKey } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
-import type { CatalogFeature, Distribution, Size } from '../../types/terminal'
+import type { Distribution, Size } from '../../types/terminal'
 
 const props = defineProps<{
   draft: MachineTemplate
-  features: CatalogFeature[]
+  features: TemplateFeature[]
   sizes: Size[]
   distribution?: Distribution
 }>()

@@ -89,9 +89,11 @@ import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { terminalService } from '../../services/domain/terminal/terminalService'
+import { loadCatalogFeatures } from '../../composables/useScenarioAiCatalog'
 import { copyDraft, draftFrom, draftIsComplete, newTemplateDraft, templatePayload } from '../../utils/machineTemplateDraft'
 import type { InUseSaveMode, MachineTemplate, TemplateInUse } from '../../types/machineTemplate'
-import type { CatalogFeature, Distribution, Size } from '../../types/terminal'
+import type { Distribution, Size } from '../../types/terminal'
+import type { TemplateFeature } from '../MachineTemplates/TemplateFeaturesStep.vue'
 
 const { t } = useMachineTemplateI18n()
 const route = useRoute()
@@ -124,7 +126,7 @@ const readonlyReason = computed(() => {
 })
 
 const distributions = ref<Distribution[]>([])
-const features = ref<CatalogFeature[]>([])
+const features = ref<TemplateFeature[]>([])
 const sizes = ref<Size[]>([])
 const chosenDistribution = computed(() =>
   distributions.value.find(d => d.name === draft.value.compatible_instance_types?.[0]?.instance_type))
@@ -149,15 +151,14 @@ async function loadDraft(copyOf?: string): Promise<void> {
 
 onMounted(async () => {
   // Best effort: without a catalog the lists are empty and ocf-core still validates the save.
-  const [d, f, s] = await Promise.all([
+  const [d, s] = await Promise.all([
     terminalService.getDistributions().catch(() => []),
-    terminalService.getCatalogFeatures().catch(() => []),
     terminalService.getSizes().catch(() => []),
     loadDraft(route.query.from as string | undefined)
   ])
   distributions.value = d
-  features.value = f
   sizes.value = s
+  features.value = await loadCatalogFeatures(d)
   loaded.value = true
 })
 
