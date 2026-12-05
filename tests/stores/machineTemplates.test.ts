@@ -39,6 +39,7 @@ import { useMachineTemplatesStore } from '../../src/stores/machineTemplates'
 
 const mockPatch = vi.mocked(axios.patch)
 const mockPost = vi.mocked(axios.post)
+const mockGet = vi.mocked(axios.get)
 
 describe('machine templates store', () => {
   beforeEach(() => {
@@ -48,21 +49,30 @@ describe('machine templates store', () => {
 
   it('returns the labs a save would change instead of saving', async () => {
     mockPatch.mockRejectedValueOnce({
-      response: { status: 409, data: { labs: [{ id: 'l1', title: 'Firewall basics' }], other_count: 4 } }
+      response: { status: 409, data: { error: { code: 'template_in_use', message: 'in use', details: {
+        labs: [{ id: 'l1', name: 'fw', title: 'Firewall basics' }], other_labs: 4
+      } } } }
     })
 
     const result = await useMachineTemplatesStore().saveTemplate('t1', { title: 'Router' })
 
-    expect(result).toEqual({ status: 'in_use', inUse: { labs: [{ id: 'l1', title: 'Firewall basics' }], other_count: 4 } })
+    expect(result).toEqual({ status: 'in_use', inUse: { labs: [{ id: 'l1', name: 'fw', title: 'Firewall basics' }], other_labs: 4 } })
   })
 
-  it('sends the chosen mode, and names the copy a copy save made', async () => {
-    mockPatch.mockResolvedValueOnce({ data: { id: 't2', title: 'Router' } })
+  it('rethrows the 409 of a frozen template, which names no labs', async () => {
+    mockPatch.mockRejectedValueOnce({ response: { status: 409, data: { error: { code: 'template_frozen', message: 'frozen' } } } })
+    await expect(useMachineTemplatesStore().saveTemplate('t1', {})).rejects.toBeTruthy()
+  })
 
-    const result = await useMachineTemplatesStore().saveTemplate('t1', { title: 'Router' }, 'copy')
+  it('sends the chosen mode, then reads the saved template back', async () => {
+    mockPatch.mockResolvedValueOnce({ status: 204, data: '' })
+    mockGet.mockResolvedValueOnce({ data: { id: 't1', title: 'Router' } })
 
-    expect(mockPatch).toHaveBeenCalledWith('/machine-templates/t1', { title: 'Router', mode: 'copy' })
-    expect(result).toEqual({ status: 'saved', template: { id: 't2', title: 'Router' } })
+    const result = await useMachineTemplatesStore().saveTemplate('t1', { title: 'Router' }, 'freeze')
+
+    expect(mockPatch).toHaveBeenCalledWith('/machine-templates/t1', { title: 'Router', mode: 'freeze' })
+    expect(mockGet).toHaveBeenCalledWith('/machine-templates/t1')
+    expect(result).toEqual({ status: 'saved', template: { id: 't1', title: 'Router' } })
   })
 
   it('rethrows any other error', async () => {
@@ -78,6 +88,23 @@ describe('machine templates store', () => {
     expect(mockPost).toHaveBeenCalledWith('/organizations/org-1/machine-templates', { title: 'Server' })
     expect(created).toEqual({ id: 't9' })
   })
+
+  it('creates a copy by naming its source', async () => {
+    mockPost.mockResolvedValueOnce({ data: { id: 't10' } })
+
+    await useMachineTemplatesStore().createTemplate('org-1', { title: 'Server, mine' }, 't1')
+
+    expect(mockPost).toHaveBeenCalledWith('/organizations/org-1/machine-templates', { title: 'Server, mine', copy_of: 't1' })
+  })
+
+  it('starts a test session of the template', async () => {
+    mockPost.mockResolvedValueOnce({ data: { session_id: 's1', status: 'running' } })
+
+    const session = await useMachineTemplatesStore().testBoot('t1')
+
+    expect(session.session_id).toBe('s1')
+  })
+
   it('lets an author build templates only with the switch on and the backend saying yes', () => {
     const store = useMachineTemplatesStore()
     switchOn.value = true; verdict.value = true

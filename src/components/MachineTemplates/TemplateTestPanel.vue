@@ -1,6 +1,7 @@
 <!--
   The right half of the template editor: a live session of the template in the
-  existing terminal component, and the setup script's output beside it.
+  existing terminal component. A test boot starts the bare distribution with the
+  template's features; it does not run the setup script yet, and says so.
 -->
 <template>
   <section class="ocf-mt-test" data-testid="template-test-panel">
@@ -17,10 +18,7 @@
       <TerminalViewer v-if="sessionId" :key="sessionId" :session-id="sessionId" :show-footer="false" />
     </div>
 
-    <div class="form-group">
-      <span class="form-label">{{ t('machineTemplates.setupOutput') }}</span>
-      <pre class="ocf-mt-test-output" data-testid="template-setup-output">{{ setupOutput || t('machineTemplates.setupOutputEmpty') }}</pre>
-    </div>
+    <p class="form-hint" data-testid="template-test-note">{{ t('machineTemplates.testBootNoSetup') }}</p>
   </section>
 </template>
 
@@ -30,7 +28,6 @@ import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n
 
 defineProps<{
   sessionId: string
-  setupOutput: string
   booting: boolean
   disabled: boolean
   error: string
@@ -60,18 +57,5 @@ const { t } = useMachineTemplateI18n()
   border-radius: var(--border-radius-md);
   background: var(--color-bg-secondary);
   overflow: hidden;
-}
-
-.ocf-mt-test-output {
-  max-height: 200px;
-  margin: 0;
-  padding: var(--spacing-sm);
-  overflow: auto;
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
-  font-family: var(--font-family-code);
-  font-size: var(--font-size-sm);
-  white-space: pre-wrap;
 }
 </style>

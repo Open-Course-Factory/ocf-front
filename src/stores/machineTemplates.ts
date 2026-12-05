@@ -5,7 +5,7 @@ import { useBaseStore } from './baseStore'
 import { usePermissionsStore } from './permissions'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useScenarioEditorAccess } from '../composables/useScenarioEditorAccess'
-import type { InUseSaveMode, MachineTemplate, TemplateInUse } from '../types/machineTemplate'
+import type { MachineTemplate, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
 
 const ENDPOINT = '/machine-templates'
 
@@ -13,10 +13,13 @@ export type TemplateSaveResult =
   | { status: 'saved', template: MachineTemplate }
   | { status: 'in_use', inUse: TemplateInUse }
 
-/** What a test boot gives back: the session to open, and the setup output once known. */
+/** A test boot's session, as every session start answers. */
 export interface TestBootSession {
-  terminal_session_id: string
-  setup_output?: string
+  session_id: string
+  expires_at?: string
+  console_url?: string
+  status?: string
+  backend?: string
 }
 
 /**
@@ -50,27 +53,33 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return data
   }
 
-  async function createTemplate(organizationId: string, template: Partial<MachineTemplate>): Promise<MachineTemplate> {
-    const { data } = await axios.post(`/organizations/${organizationId}${ENDPOINT}`, template)
+  /**
+   * Creates a template in an organization. With `copyOf`, it is a copy of that
+   * template: the only way to change a frozen one, or one the author may not edit.
+   */
+  async function createTemplate(organizationId: string, template: Partial<MachineTemplate>, copyOf?: string): Promise<MachineTemplate> {
+    const body = copyOf ? { ...template, copy_of: copyOf } : template
+    const { data } = await axios.post(`/organizations/${organizationId}${ENDPOINT}`, body)
     return data
   }
 
   /**
    * Saves a template. Without a mode, ocf-core refuses to change a template
-   * labs use (409) and names them; the caller asks the author and saves again
-   * with their choice. A `copy` save answers with the new template.
+   * labs use (409 naming them); the caller asks the author and saves again
+   * with their choice. A frozen template's 409 names no labs and is thrown.
+   * The PATCH answers no body, so the saved template is read back.
    */
-  async function saveTemplate(id: string, changes: Partial<MachineTemplate>, mode?: InUseSaveMode): Promise<TemplateSaveResult> {
+  async function saveTemplate(id: string, changes: Partial<MachineTemplate>, mode?: TemplateEditMode): Promise<TemplateSaveResult> {
     try {
-      const { data } = await axios.patch(`${ENDPOINT}/${id}`, mode ? { ...changes, mode } : changes)
-      return { status: 'saved', template: data }
+      await axios.patch(`${ENDPOINT}/${id}`, mode ? { ...changes, mode } : changes)
     } catch (err: any) {
-      if (err?.response?.status === 409 && Array.isArray(err.response.data?.labs)) {
-        const { labs, other_count } = err.response.data
-        return { status: 'in_use', inUse: { labs, other_count: other_count ?? 0 } }
+      const details = err?.response?.data?.error?.details
+      if (err?.response?.status === 409 && Array.isArray(details?.labs)) {
+        return { status: 'in_use', inUse: { labs: details.labs, other_labs: details.other_labs ?? 0 } }
       }
       throw err
     }
+    return { status: 'saved', template: await getTemplate(id) }
   }
 
   async function testBoot(id: string): Promise<TestBootSession> {
