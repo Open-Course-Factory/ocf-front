@@ -358,6 +358,9 @@ const emit = defineEmits<{
   // The run went into, or came out of, a step's setup. The page gates Stop on
   // it: stopping the terminal mid-setup fails the setup.
   'session-status': [status: string]
+  // The machine the current step runs on ('' for the main one), in a lab of
+  // several: the page opens that machine's terminal.
+  'step-machine': [machine: string]
 }>()
 
 const isReviewMode = computed(() =>
@@ -555,6 +558,12 @@ type RevealedHint = { level: number; content: string }
 // returns to.
 const currentHints = ref<RevealedHint[]>([])
 const reviewedHints = ref<RevealedHint[]>([])
+// Each new step, not a review of a past one (that is reviewingStep).
+watch(
+  () => currentStep.value && `${currentStep.value.step_order}:${currentStep.value.machine ?? ''}`,
+  key => { if (key !== null) emit('step-machine', currentStep.value?.machine ?? '') }
+)
+
 const revealedHints = computed(() => (reviewingStep.value ? reviewedHints.value : currentHints.value))
 
 // A step's already-revealed hints, fetched level by level. The caller keeps them
