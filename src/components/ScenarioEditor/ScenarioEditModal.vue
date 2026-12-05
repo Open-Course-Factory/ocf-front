@@ -400,6 +400,7 @@
       <MachineTemplatePicker
         v-if="machineTemplates && !model.isNew"
         v-model="model.machine_template_id"
+        :lab-organization-id="model.organization_id"
         @chosen="chosenTemplate = $event"
       />
 

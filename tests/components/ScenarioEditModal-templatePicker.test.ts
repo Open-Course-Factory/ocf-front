@@ -11,7 +11,8 @@ import { createTestI18n } from '../helpers/entityModalHelper'
 
 const templates = [
   { id: 't-cont', name: 'debian', title: 'Debian server', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: true, can_manage: false },
-  { id: 't-web', name: 'web', title: 'Web in the browser', kind: 'server', instance_kind: 'container', browser_ready: true, can_manage: true }
+  { id: 't-web', name: 'web', title: 'Web in the browser', kind: 'server', instance_kind: 'container', browser_ready: true, can_manage: true, organization_id: 'org-1' },
+  { id: 't-elsewhere', name: 'elsewhere', title: 'Another organization', kind: 'server', instance_kind: 'container', browser_ready: false, organization_id: 'org-2' }
 ]
 const get = vi.fn((url: string) => Promise.resolve({ data: url.startsWith('/machine-templates') ? { data: templates, totalPages: 1 } : { apps: [] } }))
 vi.mock('axios', () => ({
@@ -29,7 +30,7 @@ vi.mock('../../src/composables/useFeatureFlags', () => ({
 import ScenarioEditModal from '../../src/components/ScenarioEditor/ScenarioEditModal.vue'
 
 async function mountModal(scenario: Record<string, unknown>) {
-  const editingScenario = { isNew: false, entityId: 'sc-1', title: 'Lab', machine: 'incus', ...scenario }
+  const editingScenario = { isNew: false, entityId: 'sc-1', title: 'Lab', machine: 'incus', organization_id: 'org-1', ...scenario }
   const wrapper = mount(ScenarioEditModal, {
     props: {
       visible: true, readonly: false, editingScenario, title: 'Lab settings',
@@ -78,6 +79,12 @@ describe('ScenarioEditModal — machine template picker', () => {
     const option = wrapper.get('[data-testid="lab-template-picker"] select').findAll('option').find(o => o.attributes('value') === 'tpl-gone')!
     expect(option.text()).not.toContain('tpl-gone')
     expect(option.text()).toContain('Unknown template')
+  })
+
+  it('offers only the templates the lab may move to', async () => {
+    const { wrapper } = await mountModal({ machine_template_id: 't-cont' })
+    const values = wrapper.get('[data-testid="lab-template-picker"] select').findAll('option').map(o => o.attributes('value'))
+    expect(values).toEqual(['t-cont', 't-web'])
   })
 
   it('greys out the browser when the template cannot run there', async () => {
