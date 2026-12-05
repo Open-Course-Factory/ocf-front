@@ -5,6 +5,7 @@ import { useBaseStore } from './baseStore'
 import { usePermissionsStore } from './permissions'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useScenarioEditorAccess } from '../composables/useScenarioEditorAccess'
+import { useStoreTranslations } from '../composables/useTranslations'
 import type { MachineTemplate, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
 
 const ENDPOINT = '/machine-templates'
@@ -48,6 +49,33 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     if (!templatesEnabled.value) return false
     if (!canAccessScenarioEditor.value) return false
     return usePermissionsStore().effectiveFeatures?.can_author_machine_templates === true
+  })
+
+  const { t } = useStoreTranslations({
+    en: {
+      machineTemplatesAccess: {
+        availableInOrg: 'Available in the organization {orgName}: switch organization to use it',
+        inSomePlans: 'Included in some plans'
+      }
+    },
+    fr: {
+      machineTemplatesAccess: {
+        availableInOrg: 'Disponible dans l\'organisation {orgName} : changez d\'organisation pour l\'utiliser',
+        inSomePlans: 'Inclus dans certaines offres'
+      }
+    }
+  })
+
+  /**
+   * Why the user may not author templates in the current organization, for
+   * the greyed menu entry and the refused deep link alike; '' when they may.
+   * The organization named is one whose plan allows templates (the plan
+   * entitlement ocf-core lists per organization), as for the Groups entry.
+   */
+  const authoringDeniedReason = computed(() => {
+    if (canAuthorTemplates.value) return ''
+    const orgName = usePermissionsStore().getOrgWithFeature('machine_templates')
+    return orgName ? t('machineTemplatesAccess.availableInOrg', { orgName }) : t('machineTemplatesAccess.inSomePlans')
   })
 
   // fetchAllEntities leaves isLoading alone: set it here, or the list page
@@ -127,5 +155,5 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return data
   }
 
-  return { ...base, canAuthorTemplates, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot }
+  return { ...base, templatesEnabled, canAuthorTemplates, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot }
 })
