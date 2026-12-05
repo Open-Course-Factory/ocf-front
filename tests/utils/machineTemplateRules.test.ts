@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { blockDiskAllowed, diskProblem, canAddDisk, smallestSizeKey, distributionsForKind, templateRuntimes } from '../../src/utils/machineTemplateRules'
+import { blockDiskAllowed, diskProblem, canAddDisk, smallestSizeKey, distributionsForKind, templateRuntimes, templateSizeKey } from '../../src/utils/machineTemplateRules'
 
 const sizes = [
   { key: 'XS', sort_order: 0 },
@@ -49,5 +49,11 @@ describe('machine template rules', () => {
   it('runs where its kind says, and in the browser when it is ready for it', () => {
     expect(templateRuntimes({ instance_kind: 'vm', browser_ready: false })).toEqual(['vm'])
     expect(templateRuntimes({ instance_kind: 'container', browser_ready: true })).toEqual(['container', 'browser'])
+  })
+  it('sizes a template by its distribution and required features, and says nothing without a catalog', () => {
+    const features = [{ key: 'network', min_size_key: 'M' }, { key: 'docker', min_size_key: 'L' }]
+    expect(templateSizeKey({ required_features: '["network"]' }, sizes, { min_size_key: 'S' }, features)).toBe('M')
+    expect(templateSizeKey({ required_features: '' }, sizes, undefined, features)).toBe('XS')
+    expect(templateSizeKey({ required_features: '["docker"]' }, [], undefined, features)).toBe('')
   })
 })

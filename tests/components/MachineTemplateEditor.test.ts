@@ -43,7 +43,8 @@ const other = { ...template, id: 't2', name: 'alpine-client', title: 'Alpine cli
 function catalog(url: string, stored: object) {
   if (url === '/machine-templates/t1') return Promise.resolve({ data: stored })
   if (url === '/machine-templates/t2') return Promise.resolve({ data: other })
-  if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', os_type: 'deb' }] })
+  if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', os_type: 'deb', min_size_key: 'M' }] })
+  if (url === '/terminals/sizes') return Promise.resolve({ data: [{ key: 'S', sort_order: 1 }, { key: 'M', sort_order: 2 }] })
   // Admin only: a teacher reads the features from a distribution's session options.
   if (url === '/terminals/catalog-features') return Promise.reject({ response: { status: 403 } })
   if (url === '/terminals/session-options') return Promise.resolve({ data: { allowed_features: [{ key: 'network', name: 'Internet access' }] } })
@@ -160,6 +161,15 @@ describe('MachineTemplateEditor', () => {
     const wrapper = await mountEditor()
     await wrapper.find('#tab-features').trigger('click')
     expect(wrapper.find('[data-testid="template-feature-network"]').exists()).toBe(true)
+  })
+
+  it('saves the smallest size the machine allows, without the Features tab opened', async () => {
+    patch.mockResolvedValueOnce({ status: 204, data: '' })
+    const wrapper = await mountEditor()
+    await wrapper.find('[data-testid="template-title"]').setValue('Web server, bigger')
+    await wrapper.find('[data-testid="template-save"]').trigger('click')
+    await flushPromises()
+    expect(patch).toHaveBeenCalledWith('/machine-templates/t1', expect.objectContaining({ instance_type: 'M' }))
   })
 
   it('opens another template while it stays mounted', async () => {
