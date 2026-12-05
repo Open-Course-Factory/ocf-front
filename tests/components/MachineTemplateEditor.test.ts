@@ -44,6 +44,9 @@ function catalog(url: string, stored: object) {
   if (url === '/machine-templates/t1') return Promise.resolve({ data: stored })
   if (url === '/machine-templates/t2') return Promise.resolve({ data: other })
   if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', os_type: 'deb' }] })
+  // Admin only: a teacher reads the features from a distribution's session options.
+  if (url === '/terminals/catalog-features') return Promise.reject({ response: { status: 403 } })
+  if (url === '/terminals/session-options') return Promise.resolve({ data: { allowed_features: [{ key: 'network', name: 'Internet access' }] } })
   return Promise.resolve({ data: [] })
 }
 
@@ -151,6 +154,12 @@ describe('MachineTemplateEditor', () => {
     expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
     expect(wrapper.findComponent({ name: 'TerminalViewer' }).props('sessionId')).toBe('sess-1')
     expect(wrapper.get('[data-testid="template-test-note"]').text()).toContain('does not run the setup script')
+  })
+
+  it('offers a teacher the session features, read from the session options', async () => {
+    const wrapper = await mountEditor()
+    await wrapper.find('#tab-features').trigger('click')
+    expect(wrapper.find('[data-testid="template-feature-network"]').exists()).toBe(true)
   })
 
   it('opens another template while it stays mounted', async () => {
