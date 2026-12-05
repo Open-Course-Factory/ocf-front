@@ -3,6 +3,7 @@
  * the same ones on save (one cable per port, VLAN range, names): change both.
  */
 import type { LabCable, LabMachine, LabSwitch } from '../types/labNetwork'
+import { CANONICAL_SIZE_CATALOG } from './quotaFormatters'
 
 export const MIN_VLAN = 1
 export const MAX_VLAN = 4094
@@ -160,4 +161,21 @@ export function toFlowEdges(cables: LabCable[], machines: LabMachine[], switches
       data: { id: cable.id }
     }
   })
+}
+
+const SIZE_ORDER = Object.keys(CANONICAL_SIZE_CATALOG).map(key => key.toUpperCase())
+
+/**
+ * What a lab's run costs, in sizes: "1 XS + 2 S", smallest first. Each
+ * machine runs at its template's size; one whose template is unread counts
+ * as "?".
+ */
+export function labSizeSummary(machines: LabMachine[], templates: Record<string, { instance_type?: string }>): string {
+  const counts = new Map<string, number>()
+  for (const machine of machines) {
+    const size = templates[machine.machine_template_id]?.instance_type?.toUpperCase() || '?'
+    counts.set(size, (counts.get(size) ?? 0) + 1)
+  }
+  const rank = (size: string) => (SIZE_ORDER.includes(size) ? SIZE_ORDER.indexOf(size) : SIZE_ORDER.length)
+  return [...counts].sort(([a], [b]) => rank(a) - rank(b)).map(([size, count]) => `${count} ${size}`).join(' + ')
 }
