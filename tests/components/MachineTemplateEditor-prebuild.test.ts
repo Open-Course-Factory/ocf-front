@@ -94,6 +94,7 @@ describe('MachineTemplateEditor — Prebuild', () => {
     await wrapper.findAll('[role="tab"]').find(tab => tab.text() === 'Review')!.trigger('click')
 
     expect(wrapper.get('[data-testid="template-prebuild-warning"]').text()).toContain('SSH keys')
+    expect(wrapper.get('[data-testid="template-prebuild-warning"]').text()).toContain('not the programs it left running')
     await wrapper.get('[data-testid="template-prebuild"]').setValue(true)
     await wrapper.get('[data-testid="template-save"]').trigger('click')
     await flushPromises()
