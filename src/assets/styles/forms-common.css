@@ -204,6 +204,12 @@ textarea.form-control {
   margin: 0;
 }
 
+/* Outranks .form-group label, which would stack the box over its text. */
+.form-group .checkbox-label,
+.form-group .radio-label {
+  display: flex;
+}
+
 .checkbox-label input[type="checkbox"],
 .radio-label input[type="radio"] {
   margin-right: var(--spacing-sm);
