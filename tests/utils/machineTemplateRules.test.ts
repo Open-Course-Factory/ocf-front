@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { blockDiskAllowed, diskProblem, canAddDisk, smallestSizeKey, distributionsForKind } from '../../src/utils/machineTemplateRules'
+import { blockDiskAllowed, diskProblem, canAddDisk, smallestSizeKey, distributionsForKind, templateRuntimes } from '../../src/utils/machineTemplateRules'
 
 const sizes = [
   { key: 'XS', sort_order: 0 },
@@ -45,5 +45,9 @@ describe('machine template rules', () => {
     ] as any[]
     expect(distributionsForKind(list, 'container').map(d => d.name)).toEqual(['debian', 'alpine'])
     expect(distributionsForKind(list, 'vm').map(d => d.name)).toEqual(['debian', 'opnsense', 'alpine'])
+  })
+  it('runs where its kind says, and in the browser when it is ready for it', () => {
+    expect(templateRuntimes({ instance_kind: 'vm', browser_ready: false })).toEqual(['vm'])
+    expect(templateRuntimes({ instance_kind: 'container', browser_ready: true })).toEqual(['container', 'browser'])
   })
 })

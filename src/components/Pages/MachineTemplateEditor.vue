@@ -1,0 +1,301 @@
+<!--
+  Builds or edits one machine template: the recipe on the left, a live test
+  session on the right. A new template goes through six steps one after the
+  other; an existing one shows the same steps as tabs.
+-->
+<template>
+  <div class="ocf-mt-editor">
+    <header class="ocf-mt-editor-header">
+      <router-link to="/machine-templates" class="btn btn-link">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ t('machineTemplates.backToList') }}
+      </router-link>
+      <h1>{{ isNew ? t('machineTemplates.createTitle') : (draft.title || t('machineTemplates.editTitle')) }}</h1>
+    </header>
+
+    <div v-if="readonlyReason" class="alert alert-info ocf-mt-readonly" data-testid="template-readonly">
+      <span>{{ readonlyReason }}</span>
+      <router-link :to="{ path: '/machine-templates/new', query: { from: templateId } }" class="btn btn-sm btn-primary" data-testid="template-copy-and-edit">
+        {{ t('machineTemplates.copyAndEdit') }}
+      </router-link>
+    </div>
+
+    <div class="ocf-mt-editor-body">
+      <section class="ocf-mt-recipe">
+        <ol v-if="isNew" class="ocf-mt-progress" data-testid="template-wizard-progress">
+          <li v-for="(s, index) in steps" :key="s.key" :class="{ active: index === stepIndex, done: index < stepIndex }">
+            {{ index + 1 }}. {{ s.label }}
+          </li>
+        </ol>
+        <TabStrip v-else v-model="activeStep" :tabs="steps" :aria-label="t('machineTemplates.editTitle')" />
+
+        <fieldset class="ocf-mt-fields" :disabled="!!readonlyReason" :id="`panel-${activeStep}`" role="tabpanel">
+          <TemplateBaseStep v-if="activeStep === 'base'" :draft="draft" :distributions="distributions" />
+          <TemplateFeaturesStep v-else-if="activeStep === 'features'" :draft="draft" :features="features" :sizes="sizes" :distribution="chosenDistribution" />
+          <TemplateStorageStep v-else-if="activeStep === 'storage'" :draft="draft" />
+          <TemplateNetworkStep v-else-if="activeStep === 'network'" :draft="draft" />
+          <TemplateSetupStep v-else-if="activeStep === 'setup'" :draft="draft" />
+          <TemplateReviewStep v-else :draft="draft" />
+        </fieldset>
+
+        <p v-if="saveError" class="text-danger" role="alert" data-testid="template-save-error">{{ saveError }}</p>
+
+        <div class="form-actions ocf-mt-actions">
+          <button v-if="isNew && stepIndex > 0" type="button" class="btn btn-outline-secondary" @click="stepIndex--">
+            {{ t('machineTemplates.back') }}
+          </button>
+          <button v-if="isNew && stepIndex < steps.length - 1" type="button" class="btn btn-primary" data-testid="template-next" @click="stepIndex++">
+            {{ t('machineTemplates.next') }}
+          </button>
+          <button
+            v-if="!readonlyReason && (!isNew || stepIndex === steps.length - 1)"
+            type="button"
+            class="btn btn-primary"
+            :disabled="saving || !draftIsComplete(draft)"
+            data-testid="template-save"
+            @click="save()"
+          >
+            {{ t('machineTemplates.save') }}
+          </button>
+        </div>
+      </section>
+
+      <TemplateTestPanel
+        :session-id="testSessionId"
+        :setup-output="setupOutput"
+        :booting="booting"
+        :disabled="!!readonlyReason || saving || !draftIsComplete(draft)"
+        :error="testError"
+        @boot="testBoot"
+      />
+    </div>
+
+    <MachineTemplateInUseDialog v-if="inUse" :in-use="inUse" @choose="saveWithMode" @cancel="inUse = null; afterSave = null" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import TabStrip from '../Common/TabStrip.vue'
+import TemplateBaseStep from '../MachineTemplates/TemplateBaseStep.vue'
+import TemplateFeaturesStep from '../MachineTemplates/TemplateFeaturesStep.vue'
+import TemplateStorageStep from '../MachineTemplates/TemplateStorageStep.vue'
+import TemplateNetworkStep from '../MachineTemplates/TemplateNetworkStep.vue'
+import TemplateSetupStep from '../MachineTemplates/TemplateSetupStep.vue'
+import TemplateReviewStep from '../MachineTemplates/TemplateReviewStep.vue'
+import TemplateTestPanel from '../MachineTemplates/TemplateTestPanel.vue'
+import MachineTemplateInUseDialog from '../MachineTemplates/MachineTemplateInUseDialog.vue'
+import { useMachineTemplatesStore } from '../../stores/machineTemplates'
+import { useOrganizationsStore } from '../../stores/organizations'
+import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
+import { terminalService } from '../../services/domain/terminal/terminalService'
+import { copyDraft, draftFrom, draftIsComplete, newTemplateDraft, templatePayload } from '../../utils/machineTemplateDraft'
+import type { InUseSaveMode, MachineTemplate, TemplateInUse } from '../../types/machineTemplate'
+import type { CatalogFeature, Distribution, Size } from '../../types/terminal'
+
+const { t } = useMachineTemplateI18n()
+const route = useRoute()
+const router = useRouter()
+const store = useMachineTemplatesStore()
+
+// /machine-templates/new and /machine-templates/:id are one route, so the page
+// stays mounted, test session included, when a first save gives it its id.
+const templateId = ref<string>(route.params.id === 'new' ? '' : String(route.params.id))
+const isNew = computed(() => !templateId.value)
+const draft = ref<MachineTemplate>(newTemplateDraft())
+const stored = ref<MachineTemplate | null>(null)
+
+const steps = computed(() => (['base', 'features', 'storage', 'network', 'setup', 'review'] as const)
+  .map(key => ({ key, label: t(`machineTemplates.steps.${key}`) })))
+const stepIndex = ref(0)
+const activeStep = computed<string>({
+  get: () => steps.value[stepIndex.value].key,
+  set: key => { stepIndex.value = steps.value.findIndex(s => s.key === key) }
+})
+
+// A frozen version keeps labs on the machine they were written for, and a
+// template the author does not manage is theirs to use, not to change.
+const readonlyReason = computed(() => {
+  if (stored.value?.frozen_at) return t('machineTemplates.frozenNotice')
+  if (stored.value?.can_manage === false) return t('machineTemplates.readOnlyNotice')
+  return ''
+})
+
+const distributions = ref<Distribution[]>([])
+const features = ref<CatalogFeature[]>([])
+const sizes = ref<Size[]>([])
+const chosenDistribution = computed(() =>
+  distributions.value.find(d => d.name === draft.value.compatible_instance_types?.[0]?.instance_type))
+
+onMounted(async () => {
+  // Best effort: without a catalog the lists are empty and ocf-core still validates the save.
+  const [d, f, s] = await Promise.all([
+    terminalService.getDistributions().catch(() => []),
+    terminalService.getCatalogFeatures().catch(() => []),
+    terminalService.getSizes().catch(() => [])
+  ])
+  distributions.value = d
+  features.value = f
+  sizes.value = s
+  try {
+    if (templateId.value) {
+      stored.value = await store.getTemplate(templateId.value)
+      draft.value = draftFrom(stored.value)
+    } else if (route.query.from) {
+      const source = await store.getTemplate(String(route.query.from))
+      draft.value = copyDraft(source, t('machineTemplates.copyOf', { title: source.title }))
+    }
+  } catch {
+    saveError.value = t('machineTemplates.loadError')
+  }
+})
+
+// ---- Save ----
+
+const saving = ref(false)
+const saveError = ref('')
+const inUse = ref<TemplateInUse | null>(null)
+// What to do once a save the in-use dialog interrupted has gone through.
+const afterSave = ref<(() => void) | null>(null)
+
+async function save(then?: () => void): Promise<void> {
+  afterSave.value = then ?? null
+  await persist()
+}
+
+function saveWithMode(mode: InUseSaveMode) {
+  inUse.value = null
+  return persist(mode)
+}
+
+async function persist(mode?: InUseSaveMode): Promise<void> {
+  saving.value = true
+  saveError.value = ''
+  try {
+    const payload = templatePayload(draft.value)
+    if (isNew.value) {
+      const organizationId = useOrganizationsStore().currentOrganization?.id
+      if (!organizationId) {
+        saveError.value = t('machineTemplates.noOrganization')
+        return
+      }
+      showSaved(await store.createTemplate(organizationId, payload))
+    } else {
+      const result = await store.saveTemplate(templateId.value, payload, mode)
+      if (result.status === 'in_use') {
+        inUse.value = result.inUse
+        return
+      }
+      showSaved(result.template)
+    }
+    afterSave.value?.()
+  } catch (err: any) {
+    saveError.value = err?.response?.data?.error_message || err?.response?.data?.message || t('machineTemplates.saveError')
+  } finally {
+    saving.value = false
+  }
+}
+
+// A create, or a copy save, answers with another template: the page follows it.
+function showSaved(template: MachineTemplate) {
+  stored.value = template
+  if (template.id && template.id !== templateId.value) {
+    templateId.value = template.id
+    router.replace(`/machine-templates/${template.id}`)
+  }
+}
+
+// ---- Test boot ----
+
+const booting = ref(false)
+const testSessionId = ref('')
+const setupOutput = ref('')
+const testError = ref('')
+
+function testBoot() {
+  return save(async () => {
+    booting.value = true
+    testError.value = ''
+    try {
+      const session = await store.testBoot(templateId.value)
+      testSessionId.value = session.terminal_session_id
+      setupOutput.value = session.setup_output ?? ''
+    } catch (err: any) {
+      testError.value = err?.response?.data?.error_message || t('machineTemplates.testBootError')
+    } finally {
+      booting.value = false
+    }
+  })
+}
+</script>
+
+<style scoped>
+.ocf-mt-editor {
+  padding: var(--spacing-lg);
+}
+
+.ocf-mt-editor-header h1 {
+  margin: var(--spacing-sm) 0 var(--spacing-lg);
+  font-size: var(--font-size-2xl);
+  color: var(--color-text-primary);
+}
+
+.ocf-mt-readonly {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.ocf-mt-editor-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--spacing-xl);
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .ocf-mt-editor-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ocf-mt-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin: 0 0 var(--spacing-lg);
+  padding: 0;
+  list-style: none;
+}
+
+.ocf-mt-progress li {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-full);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ocf-mt-progress li.active {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.ocf-mt-progress li.done {
+  color: var(--color-text-primary);
+}
+
+.ocf-mt-fields {
+  min-width: 0;
+  margin: var(--spacing-md) 0 0;
+  padding: 0;
+  border: none;
+}
+
+.ocf-mt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+</style>
