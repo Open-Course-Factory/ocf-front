@@ -90,7 +90,7 @@ test.beforeAll(async () => {
         { machine: 'web', port: 'eth0', switch: 'lan' }
       ]
     },
-    steps: [{ title: 'On the web machine', step_type: 'terminal', machine: 'web', text_content: 'Look around the web machine.', verify_script: 'true' }]
+    steps: [{ title: 'On the web machine', step_type: 'terminal', machine: 'web', text_content: 'Look around: `echo HOST=$(hostname)`{{exec}} then `uname -n`{{copy}}.', verify_script: 'true' }]
   } as any)).id;
 });
 
@@ -117,17 +117,31 @@ test('a learner plays a lab of two machines: one terminal per machine, the step\
   await expect(workspace.getByRole('tab', { name: 'web' })).toHaveAttribute('aria-selected', 'true', { timeout: 120_000 });
   await expect(workspace.getByTestId('lab-machine-web')).toHaveClass(/is-step-machine/);
   await expect(workspace.locator('#panel-machine-web .xterm')).toBeVisible({ timeout: 120_000 });
-  // The web machine's own console, connected to its own terminal.
-  await expect(workspace.locator('#panel-machine-web')).toContainText(/\|\s*Connecté/, { timeout: 120_000 });
+  // The web machine's own console, connected to its own terminal: a command
+  // clicked in the step lands there, focused, and Enter runs it on web.
   const webConsole = workspace.locator('#panel-machine-web');
-  await webConsole.locator('.xterm-helper-textarea').focus();
-  await page.keyboard.type('echo HOST=$(hostname)', { delay: 25 });
+  await expect(webConsole).toContainText(/\|\s*Connecté/, { timeout: 120_000 });
+  const exec = page.locator('.exec-command').filter({ hasText: 'echo HOST' });
+  await exec.click();
   await page.keyboard.press('Enter');
   await expect(webConsole.locator('.xterm-rows')).toContainText('HOST=web', { timeout: 30_000 });
 
-  // A machine clicked on the drawing opens its terminal.
+  // A machine clicked on the drawing opens its terminal, and the same click
+  // now runs there.
   await workspace.getByTestId('lab-machine-router').click();
   await expect(workspace.getByRole('tab', { name: 'router' })).toHaveAttribute('aria-selected', 'true');
+  const routerConsole = workspace.locator('#panel-machine-router');
+  await expect(routerConsole).toContainText(/\|\s*Connecté/, { timeout: 60_000 });
+  await exec.click();
+  await page.keyboard.press('Enter');
+  await expect(routerConsole.locator('.xterm-rows')).toContainText('HOST=router', { timeout: 30_000 });
+  await expect(webConsole.locator('.xterm-rows')).not.toContainText('HOST=router');
+
+  // A copy block copies, and types nowhere.
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('.copy-command').filter({ hasText: 'uname -n' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('uname -n');
+  await expect(routerConsole.locator('.xterm-rows')).not.toContainText('uname -n');
 
   // A cable cut, then plugged back in, from its button beside the drawing.
   const cable = workspace.getByTestId('lab-run-cable').filter({ hasText: 'web eth0 → lan' });
