@@ -334,14 +334,25 @@ async function persist(mode?: InUseSaveMode): Promise<void> {
   }
 }
 
-// ocf-core refuses a prebuild with a reason (400) when a run could never copy
-// the machine: extra disks, or a script that reads OCF_LANG, starts background
-// work or writes /data. Its own words say which, shown next to the switch.
+// ocf-core refuses a prebuild (its validation error on the field `prebuild`)
+// when a run could never copy the machine: extra disks, or a setup script that
+// reads OCF_LANG, starts background work or writes /data. Shown next to the
+// switch, in the author's words for those cases, in ocf-core's for any other.
 const prebuildRefusal = ref('')
+// ponytail: matched on ocf-core's English wording; a refusal code in details
+// would make this exact. The precise words come first, "disk" last.
+const PREBUILD_REFUSALS: [RegExp, string][] = [
+  [/\/data/, 'machineTemplates.prebuildRefusedData'],
+  [/OCF_LANG/, 'machineTemplates.prebuildRefusedLang'],
+  [/background/i, 'machineTemplates.prebuildRefusedBackground'],
+  [/disk/i, 'machineTemplates.prebuildRefusedDisks']
+]
 function prebuildRefusalOf(err: any): string {
-  const data = err?.response?.data
-  if (err?.response?.status !== 400 || !draft.value.prebuild || !data?.reason) return ''
-  return data.error_message || data.error || ''
+  const details = err?.response?.data?.error?.details
+  if (err?.response?.status !== 400 || details?.field !== 'prebuild') return ''
+  const reason = String(details.reason ?? '')
+  const known = PREBUILD_REFUSALS.find(([pattern]) => pattern.test(reason))
+  return known ? t(known[1]) : reason
 }
 
 // ocf-core's messages are English: the author reads one of ours, by status.
