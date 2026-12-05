@@ -66,6 +66,20 @@ describe('ScenarioEditModal — machine template picker', () => {
     expect(wrapper.get('[data-testid="lab-template-copy"]').attributes('href')).toBe('/machine-templates/new?from=t-cont')
   })
 
+  it('loads no template list for a new lab, which has no machine to pick yet', async () => {
+    get.mockClear()
+    const { wrapper } = await mountModal({ isNew: true })
+    expect(wrapper.find('[data-testid="lab-template-picker"]').exists()).toBe(false)
+    expect(get.mock.calls.some(([url]) => String(url).startsWith('/machine-templates'))).toBe(false)
+  })
+
+  it('names a template it cannot list as unknown, not by its id', async () => {
+    const { wrapper } = await mountModal({ machine_template_id: 'tpl-gone' })
+    const option = wrapper.get('[data-testid="lab-template-picker"] select').findAll('option').find(o => o.attributes('value') === 'tpl-gone')!
+    expect(option.text()).not.toContain('tpl-gone')
+    expect(option.text()).toContain('Unknown template')
+  })
+
   it('greys out the browser when the template cannot run there', async () => {
     const { wrapper } = await mountModal({ machine_template_id: 't-cont' })
     const options = wrapper.get('#scenario-machine').findAll('option')

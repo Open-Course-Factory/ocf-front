@@ -8,7 +8,7 @@
     <select id="lab-template" class="form-control" :value="modelValue" @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value)">
       <!-- An ocf-core that does not send the lab's template yet: nothing reads as chosen. -->
       <option v-if="!modelValue" value="" disabled>-</option>
-      <option v-if="modelValue && !chosen" :value="modelValue">{{ modelValue }}</option>
+      <option v-if="modelValue && !chosen" :value="modelValue">{{ store.isLoading ? '…' : t('machineTemplates.unknownTemplate') }}</option>
       <option v-for="template in templates" :key="template.id" :value="template.id">
         {{ template.title || template.name }}{{ template.frozen_at ? ` (${t('machineTemplates.frozen')})` : '' }}
       </option>
