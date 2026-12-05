@@ -1,0 +1,199 @@
+<!--
+  A lab's Network tab: its machines, switches and cables on a canvas, the
+  buttons that add them, and the panel of what is picked. Read only when the
+  author may not edit the lab, or when their plan allows one machine per lab.
+-->
+<template>
+  <section class="ocf-lab-network" data-testid="lab-network-tab">
+    <div class="ocf-lab-network-bar">
+      <template v-if="!readonly">
+        <button type="button" class="btn btn-sm btn-primary" :disabled="!slots" data-testid="lab-add-machines" @click="adding = true">
+          <i class="fas fa-plus" aria-hidden="true"></i> {{ t('labNetwork.addMachines') }}
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-primary" :disabled="network.switches.value.length >= MAX_SWITCHES" data-testid="lab-add-switch" @click="addSwitch('lab')">
+          <i class="fas fa-network-wired" aria-hidden="true"></i> {{ t('labNetwork.addSwitch') }}
+        </button>
+        <button v-if="!hasInternet" type="button" class="btn btn-sm btn-outline-primary" :disabled="network.switches.value.length >= MAX_SWITCHES" data-testid="lab-add-internet" @click="addSwitch('internet')">
+          <i class="fas fa-globe" aria-hidden="true"></i> {{ t('labNetwork.addInternet') }}
+        </button>
+      </template>
+      <!-- Reserved: the hint or the last problem, never a jump in the layout. -->
+      <p class="ocf-lab-network-status" :class="message.tone" role="status" data-testid="lab-network-status">{{ message.text }}</p>
+    </div>
+
+    <div class="ocf-lab-network-body">
+      <LabNetworkCanvas
+        :nodes="nodes"
+        :edges="edges"
+        :readonly="readonly"
+        @cable="(machineId, port, switchId) => network.addCable(machineId, port, switchId)"
+        @move="(type, id, at) => network.moveNode(type, id, at)"
+        @select="selection = $event"
+      />
+
+      <LabPartPanel
+        v-if="selectedMachine"
+        kind="machine"
+        :part="selectedMachine"
+        :templates="templatesFor(selectedMachine.machine_template_id)"
+        :readonly="readonly"
+        @rename="name => network.updateMachine(selectedMachine!.id, { name }, 'rename')"
+        @change-template="id => network.updateMachine(selectedMachine!.id, { machine_template_id: id }, 'template')"
+        @delete="removeSelected(() => network.deleteMachine(selectedMachine!.id))"
+        @close="selection = null"
+      />
+      <LabPartPanel
+        v-else-if="selectedSwitch"
+        kind="switch"
+        :part="selectedSwitch"
+        :readonly="readonly"
+        @rename="name => network.updateSwitch(selectedSwitch!.id, { name })"
+        @delete="removeSelected(() => network.deleteSwitch(selectedSwitch!.id))"
+        @close="selection = null"
+      />
+      <LabCablePanel
+        v-else-if="selectedCable"
+        :cable="selectedCable"
+        :machine-name="nameOfMachine(selectedCable.machine_id)"
+        :switch-name="nameOfSwitch(selectedCable.switch_id)"
+        :readonly="readonly"
+        @save="settings => network.updateCable(selectedCable!.id, settings)"
+        @delete="removeSelected(() => network.deleteCable(selectedCable!.id))"
+        @close="selection = null"
+      />
+    </div>
+
+    <AddMachinesDialog
+      v-if="adding"
+      :templates="templatesFor('')"
+      :taken-names="network.machines.value.map(m => m.name)"
+      :slots="slots"
+      @add="addMachines"
+      @cancel="adding = false"
+    />
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
+import LabPartPanel from './LabPartPanel.vue'
+import LabCablePanel from './LabCablePanel.vue'
+import AddMachinesDialog from './AddMachinesDialog.vue'
+import { useLabNetwork } from '../../composables/useLabNetwork'
+import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
+import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
+import { useMachineTemplatesStore } from '../../stores/machineTemplates'
+import { usePermissionsStore } from '../../stores/permissions'
+import { MAX_SWITCHES, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes } from '../../utils/labNetwork'
+import { templatesForLab } from '../../utils/machineTemplateRules'
+import type { MachineTemplate } from '../../types/machineTemplate'
+import type { SwitchKind } from '../../types/labNetwork'
+
+const props = defineProps<{
+  scenarioId: string
+  // The lab's organization: its templates, and the public ones, are offered.
+  labOrganizationId: string | null
+  // Whether the author may edit this lab at all.
+  canEdit: boolean
+}>()
+
+const { t } = useLabNetworkI18n()
+const network = useLabNetwork(props.scenarioId)
+const templatesStore = useMachineTemplatesStore()
+const { maxMachines } = useLabNetworkAccess()
+
+onMounted(() => Promise.all([
+  network.load(),
+  templatesStore.loadTemplates().catch(() => []),
+  usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null)
+]))
+
+const onePerLab = computed(() => maxMachines.value <= 1)
+const readonly = computed(() => !props.canEdit || onePerLab.value)
+const slots = computed(() => machineSlotsLeft(maxMachines.value, network.machines.value.length))
+const hasInternet = computed(() => network.switches.value.some(s => s.kind === 'internet'))
+
+const templatesById = computed(() =>
+  Object.fromEntries((templatesStore.entities as MachineTemplate[]).map(tp => [tp.id!, tp])))
+const templatesFor = (currentId: string) =>
+  templatesForLab(templatesStore.entities as MachineTemplate[], props.labOrganizationId, currentId)
+
+const nodes = computed(() => toFlowNodes(network.machines.value, network.switches.value, templatesById.value))
+const edges = computed(() => toFlowEdges(network.cables.value))
+
+const selection = ref<NetworkSelection>(null)
+const selectedMachine = computed(() => selection.value?.type === 'machine' ? network.machines.value.find(m => m.id === selection.value!.id) : undefined)
+const selectedSwitch = computed(() => selection.value?.type === 'switch' ? network.switches.value.find(s => s.id === selection.value!.id) : undefined)
+const selectedCable = computed(() => selection.value?.type === 'cable' ? network.cables.value.find(c => c.id === selection.value!.id) : undefined)
+const nameOfMachine = (id: string) => network.machines.value.find(m => m.id === id)?.name ?? ''
+const nameOfSwitch = (id: string) => network.switches.value.find(s => s.id === id)?.name ?? ''
+
+async function removeSelected(remove: () => Promise<boolean>) {
+  if (await remove()) selection.value = null
+}
+
+// New parts land in a free corner, offset by how many the lab has.
+const nextSpot = () => ({ x: 40 + nodes.value.length * 30, y: 40 + nodes.value.length * 30 })
+
+const adding = ref(false)
+const partial = ref('')
+async function addMachines(templateId: string, names: string[]) {
+  adding.value = false
+  partial.value = ''
+  const added = await network.addMachines(templateId, names, nextSpot())
+  if (added && added < names.length) partial.value = t('labNetwork.addedSome', { added, total: names.length })
+}
+
+function addSwitch(kind: SwitchKind) {
+  const base = kind === 'internet' ? t('labNetwork.internetName') : t('labNetwork.newSwitchName')
+  const [name] = numberedHostnames(base, 1, network.switches.value.map(s => s.name))
+  return network.addSwitch(kind, name, nextSpot())
+}
+
+const message = computed(() => {
+  const problem = network.problem.value
+  if (problem) return { tone: 'text-danger', text: [partial.value, t(problem.key, problem.params ?? {})].filter(Boolean).join(' ') }
+  if (network.loading.value) return { tone: 'text-muted', text: t('labNetwork.loading') }
+  if (!props.canEdit) return { tone: 'text-muted', text: t('labNetwork.readOnly') }
+  if (onePerLab.value) return { tone: 'text-muted', text: t('labNetwork.oneMachinePlan') }
+  return { tone: 'text-muted', text: '' }
+})
+</script>
+
+<style scoped>
+.ocf-lab-network {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  height: 100%;
+  min-height: 480px;
+}
+
+.ocf-lab-network-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.ocf-lab-network-status {
+  flex: 1 1 16rem;
+  min-height: 1.5em;
+  margin: 0;
+}
+
+.ocf-lab-network-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex: 1;
+  min-height: 0;
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+}
+
+.ocf-lab-network-body > .ocf-lab-panel {
+  width: 18rem;
+}
+</style>

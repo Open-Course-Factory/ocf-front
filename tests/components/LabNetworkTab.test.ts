@@ -1,0 +1,123 @@
+/**
+ * The Network tab: what it lets the author do, given their plan and the lab.
+ * The canvas is stubbed: its events are the author's gestures here.
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { computed, defineComponent, h, ref } from 'vue'
+import { createTestI18n } from '../helpers/entityModalHelper'
+
+const machines = [{ id: 'm0', scenario_id: 'lab-1', name: 'router', machine_template_id: 't-router', order: 0, x: 0, y: 0 }]
+const switches = [{ id: 's1', scenario_id: 'lab-1', name: 'lan', kind: 'lab', x: 0, y: 200 }]
+const templates = [{ id: 't-router', name: 'frr', title: 'Router', kind: 'router', organization_id: 'org-1', ports: [{ name: 'eth0' }, { name: 'eth1' }] }]
+
+const get = vi.fn((url: string) => {
+  if (url.startsWith('/scenario-machines')) return Promise.resolve({ data: { data: machines } })
+  if (url.startsWith('/scenario-switches')) return Promise.resolve({ data: { data: switches } })
+  if (url.startsWith('/scenario-cables')) return Promise.resolve({ data: { data: [] } })
+  if (url.startsWith('/machine-templates')) return Promise.resolve({ data: { data: templates, totalPages: 1 } })
+  return Promise.resolve({ data: {} })
+})
+const post = vi.fn()
+vi.mock('axios', () => ({
+  default: {
+    get: (url: string) => get(url),
+    post: (...a: unknown[]) => post(...a),
+    patch: vi.fn(),
+    delete: vi.fn(),
+    defaults: { headers: { common: {} } },
+    interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } }
+  }
+}))
+vi.mock('element-plus', () => ({ ElNotification: vi.fn() }))
+vi.mock('../../src/composables/useFeatureFlags', () => ({
+  useFeatureFlags: () => ({ createReactiveFlag: () => computed(() => true) })
+}))
+const maxMachines = ref(4)
+vi.mock('../../src/stores/permissions', () => ({
+  usePermissionsStore: () => ({
+    get effectiveFeatures() { return { effective_features: { max_machines_per_lab: maxMachines.value } } },
+    ensureEffectiveFeaturesLoaded: () => Promise.resolve(null)
+  })
+}))
+vi.mock('../../src/composables/useScenarioEditorAccess', () => ({
+  useScenarioEditorAccess: () => ({ canAccessScenarioEditor: computed(() => true) })
+}))
+
+import LabNetworkTab from '../../src/components/LabNetwork/LabNetworkTab.vue'
+
+const CanvasStub = defineComponent({
+  name: 'LabNetworkCanvas',
+  props: ['nodes', 'edges', 'readonly'],
+  emits: ['cable', 'move', 'select'],
+  setup: () => () => h('div')
+})
+
+async function mountTab(canEdit = true) {
+  const wrapper = mount(LabNetworkTab, {
+    props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit },
+    global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub } }
+  })
+  await flushPromises()
+  return wrapper
+}
+
+describe('LabNetworkTab', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+    maxMachines.value = 4
+  })
+
+  it('draws the lab\'s machines with their template\'s ports, and its switches', async () => {
+    const canvas = (await mountTab()).findComponent(CanvasStub)
+    expect(canvas.props('nodes').map((n: any) => n.data.name)).toEqual(['router', 'lan'])
+    expect(canvas.props('nodes')[0].data).toMatchObject({ kind: 'router', main: true, ports: ['eth0', 'eth1'] })
+    expect(canvas.props('readonly')).toBe(false)
+  })
+
+  it('shows the network read only, and says why, when the plan allows one machine per lab', async () => {
+    maxMachines.value = 1
+    const wrapper = await mountTab()
+    expect(wrapper.findComponent(CanvasStub).props('readonly')).toBe(true)
+    expect(wrapper.find('[data-testid="lab-add-machines"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('Your plan allows one machine per lab')
+  })
+
+  it('cables the port the author drags onto a switch, and says when the port has a cable', async () => {
+    post.mockRejectedValueOnce({ response: { status: 409, data: { error: { code: 'conflict', message: 'taken' } } } })
+    const wrapper = await mountTab()
+
+    wrapper.findComponent(CanvasStub).vm.$emit('cable', 'm0', 'eth1', 's1')
+    await flushPromises()
+
+    expect(post).toHaveBeenCalledWith('/scenario-cables', expect.objectContaining({ machine_id: 'm0', port: 'eth1', switch_id: 's1' }))
+    expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('This port already has a cable')
+  })
+
+  it('adds the Internet node once', async () => {
+    post.mockResolvedValueOnce({ data: { id: 's2', scenario_id: 'lab-1', name: 'internet', kind: 'internet', x: 0, y: 0 } })
+    const wrapper = await mountTab()
+
+    await wrapper.get('[data-testid="lab-add-internet"]').trigger('click')
+    await flushPromises()
+
+    expect(post).toHaveBeenCalledWith('/scenario-switches', expect.objectContaining({ kind: 'internet', name: 'internet' }))
+    expect(wrapper.find('[data-testid="lab-add-internet"]').exists()).toBe(false)
+  })
+
+  it('names a new lab switch after the ones the lab has', async () => {
+    post.mockResolvedValueOnce({ data: { id: 's3', scenario_id: 'lab-1', name: 'lan-2', kind: 'lab', x: 0, y: 0 } })
+    const wrapper = await mountTab()
+    await wrapper.get('[data-testid="lab-add-switch"]').trigger('click')
+    expect(post).toHaveBeenCalledWith('/scenario-switches', expect.objectContaining({ kind: 'lab', name: 'lan-2' }))
+  })
+
+  it('opens the panel of the machine the author picks', async () => {
+    const wrapper = await mountTab()
+    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'machine', id: 'm0' })
+    await flushPromises()
+    expect(wrapper.find('[data-testid="lab-panel-machine"]').exists()).toBe(true)
+  })
+})
