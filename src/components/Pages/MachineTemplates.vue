@@ -53,7 +53,9 @@
           </div>
           <p v-if="template.description" class="ocf-mt-card-desc">{{ template.description }}</p>
           <div class="ocf-mt-card-runtimes">
-            <span class="text-muted">{{ t(`machineTemplates.kind.${template.kind}`) }} · {{ t('machineTemplates.runsInLabel') }}</span>
+            <span class="text-muted">{{ t(`machineTemplates.kind.${template.kind}`) }}</span>
+            <span v-if="template.compatible_instance_types?.length" class="text-muted">· {{ distributionLabel(distributions, template.compatible_instance_types[0].instance_type) }}</span>
+            <span class="text-muted">· {{ t('machineTemplates.runsInLabel') }}</span>
             <span v-for="runtime in templateRuntimes(template)" :key="runtime" class="badge badge-primary">
               {{ t(`machineTemplates.runtime.${runtime}`) }}
             </span>
@@ -70,7 +72,9 @@ import EmptyState from '../Common/EmptyState.vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
-import { templateRuntimes } from '../../utils/machineTemplateRules'
+import { distributionLabel, templateRuntimes } from '../../utils/machineTemplateRules'
+import { terminalService } from '../../services/domain/terminal/terminalService'
+import type { Distribution } from '../../types/terminal'
 import { TEMPLATE_KINDS, type MachineTemplate, type TemplateKind } from '../../types/machineTemplate'
 
 const { t } = useMachineTemplateI18n()
@@ -110,6 +114,10 @@ const groups = computed(() => {
     })
   ].filter(group => group.templates.length)
 })
+
+// Names only: a card shows the template's key while this is missing.
+const distributions = ref<Distribution[]>([])
+terminalService.getDistributions().then(list => { distributions.value = list }, () => {})
 
 // Started in setup, not on mount: the store says it is loading before the
 // first render, so the empty state never flashes.

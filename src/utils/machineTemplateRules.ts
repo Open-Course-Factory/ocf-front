@@ -64,6 +64,12 @@ export function distributionsForKind<T extends { instance_kinds?: InstanceKind[]
   return list.filter(d => !d.instance_kinds || d.instance_kinds.includes(kind))
 }
 
+/** A distribution under its catalog name ("Debian Trixie"), its key while the catalog is unread. */
+export function distributionLabel(list: { name: string, description?: string }[], name: string | undefined): string {
+  if (!name) return ''
+  return list.find(d => d.name === name)?.description || name
+}
+
 /** Where a template's runs can happen: its container or VM, and the browser when it is ready for it. */
 export function templateRuntimes(template: { instance_kind: InstanceKind, browser_ready: boolean }): (InstanceKind | 'browser')[] {
   return template.browser_ready ? [template.instance_kind, 'browser'] : [template.instance_kind]
