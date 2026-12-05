@@ -53,7 +53,7 @@ export function useScenarioRunRecovery() {
         multiMachineLabsOff: 'Labs with several machines are not available on this platform. Ask your trainer.',
         tooManyMachines: 'Your plan does not allow a lab with this many machines. Ask your trainer.',
         labStarting: 'A lab is already starting for you. Wait a moment, then try again.',
-        cannotRunInBrowser: 'This lab cannot run in your browser. Ask your trainer.',
+        cannotStart: 'This lab cannot start: {why}. Ask your trainer.',
         startOverTitle: 'Start over',
         startOverConfirm: 'Abandon this run and start the lab again from the beginning? Your progress in this run will be lost.',
         abandonFailed: 'Failed to abandon the run.'
@@ -78,7 +78,7 @@ export function useScenarioRunRecovery() {
         multiMachineLabsOff: 'Les labs à plusieurs machines ne sont pas disponibles sur cette plateforme. Demandez à votre formateur.',
         tooManyMachines: 'Votre abonnement ne permet pas un lab avec autant de machines. Demandez à votre formateur.',
         labStarting: 'Un lab est déjà en train de démarrer pour vous. Patientez un instant, puis réessayez.',
-        cannotRunInBrowser: 'Ce lab ne peut pas s\'exécuter dans votre navigateur. Demandez à votre formateur.',
+        cannotStart: 'Ce lab ne peut pas démarrer : {why}. Demandez à votre formateur.',
         startOverTitle: 'Recommencer',
         startOverConfirm: 'Abandonner cette session et recommencer le lab depuis le début ? Votre progression dans cette session sera perdue.',
         abandonFailed: 'Impossible d\'abandonner la session.'
@@ -100,7 +100,7 @@ export function useScenarioRunRecovery() {
     // One machine in the browser at a time: ocf-core's 409.
     if (data.reason === 'local_machine_busy') return t('runRecovery.localMachineBusy')
     const labKey = labLaunchRefusalKey(err)
-    if (labKey) return t(labKey)
+    if (labKey) return t(labKey, { why: data.error_message ?? '' })
     if (action === 'launch') {
       if (data.reason === 'session_exists') return t('runRecovery.alreadyRunning')
       if (err?.message === 'SETUP_FAILED') return t('runRecovery.setupFailed')
