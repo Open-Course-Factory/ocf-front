@@ -45,6 +45,17 @@ export function runMachineDetail(machine: Pick<RunLabMachine, 'distribution' | '
   return [machine.distribution, ...resources].filter(Boolean).join(' · ')
 }
 
+// Names from an older ocf-core carry an internal prefix, and a lab run's
+// machines carry their name after the lab's (ocf-core labRun.go): nobody
+// reading the name wants either.
+const INTERNAL_NAME_PREFIX = /^(scenario|preview|template-test)-/
+
+/** A terminal's name as people read it: a lab run's machine gives its lab's title. */
+export function terminalTitle(terminal: { name?: string, lab_run_id?: string, lab_machine?: string }) {
+  const name = (terminal.name ?? '').replace(INTERNAL_NAME_PREFIX, '')
+  return terminal.lab_run_id && terminal.lab_machine ? name.replace(` · ${terminal.lab_machine}`, '') : name
+}
+
 export function orderedMachines(lab: RunLab): RunLabMachine[] {
   return [...lab.machines].sort((a, b) => a.order - b.order)
 }
