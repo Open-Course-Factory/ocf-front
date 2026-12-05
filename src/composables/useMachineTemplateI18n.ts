@@ -114,7 +114,7 @@ export function useMachineTemplateI18n() {
         setupScriptHint: 'Runs as root when the machine starts, before the lab\'s first step.',
         // Test
         testBoot: 'Test boot',
-        testBootHint: 'Saves the template, then starts a session of it under your own plan.',
+        testBootHint: 'Saves your changes, if any, then starts a session of the template under your own plan.',
         testBooting: 'Starting the machine…',
         testBootError: 'The test machine could not start.',
         testBootNoSetup: 'A test boot does not run the setup script yet: the machine starts from the bare distribution, with the template\'s features. Paste the script into the terminal to try it, then copy your fixes back into it.',
@@ -232,7 +232,7 @@ export function useMachineTemplateI18n() {
         setupScript: 'Script de préparation',
         setupScriptHint: 'S\'exécute en root au démarrage de la machine, avant la première étape du lab.',
         testBoot: 'Tester le démarrage',
-        testBootHint: 'Enregistre le template, puis démarre une session de celui-ci avec votre propre abonnement.',
+        testBootHint: 'Enregistre vos modifications s\'il y en a, puis démarre une session du template avec votre propre abonnement.',
         testBooting: 'Démarrage de la machine…',
         testBootError: 'La machine de test n\'a pas pu démarrer.',
         testBootNoSetup: 'Le test de démarrage n\'exécute pas encore le script de préparation : la machine démarre sur la distribution nue, avec les fonctionnalités du template. Collez le script dans le terminal pour l\'essayer, puis recopiez-y vos corrections.',
