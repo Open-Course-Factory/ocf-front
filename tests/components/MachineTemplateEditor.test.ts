@@ -172,6 +172,17 @@ describe('MachineTemplateEditor', () => {
     expect(patch).toHaveBeenCalledWith('/machine-templates/t1', expect.objectContaining({ instance_type: 'M' }))
   })
 
+  it('boots an unchanged template without saving it', async () => {
+    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-2', expires_at: '2026-12-05T12:00:00Z' } })
+    const wrapper = await mountEditor({ ...template, instance_type: 'M' })
+
+    await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
+    await flushPromises()
+
+    expect(patch).not.toHaveBeenCalled()
+    expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
+  })
+
   it('opens another template while it stays mounted', async () => {
     const wrapper = await mountEditor()
     await currentRouter.push('/machine-templates/t2')

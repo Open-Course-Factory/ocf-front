@@ -214,6 +214,9 @@ async function persist(mode?: InUseSaveMode): Promise<void> {
       }
       const copyOf = mode === 'copy' ? templateId.value : (route.query.from as string | undefined)
       showSaved(await store.createTemplate(organizationId, payload, copyOf))
+    } else if (stored.value && sameRecipe(payload, stored.value)) {
+      // Nothing changed: a test boot of an unchanged template saves nothing,
+      // and so asks nothing of the labs that use it.
     } else {
       const result = await store.saveTemplate(templateId.value, payload, mode)
       if (result.status === 'in_use') {
@@ -240,6 +243,10 @@ function templateErrorMessage(err: any, fallbackKey: string): string {
     409: 'machineTemplates.errorFrozen'
   }
   return t(status && byStatus[status] ? byStatus[status] : fallbackKey)
+}
+
+function sameRecipe(payload: Partial<MachineTemplate>, template: MachineTemplate): boolean {
+  return JSON.stringify(payload) === JSON.stringify(templatePayload(draftFrom(template)))
 }
 
 // A create, or a copy save, answers with another template: the page follows it.
