@@ -138,4 +138,14 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     expect(wrapper.findAll('[data-testid^="btn-trash-term-"]').map(b => b.attributes('data-testid')))
       .toEqual(['btn-trash-term-router', 'btn-trash-term-other'])
   })
+  it('shows no internal prefix, and names a lab run after its lab', async () => {
+    const wrapper = mountPage([
+      { id: 'r', session_id: 'term-router', state: 'running', name: 'scenario-Routing lab · router', lab_run_id: 'lr-1', lab_machine: 'router' },
+      { id: 'w', session_id: 'term-web', state: 'running', name: 'scenario-Routing lab · web', lab_run_id: 'lr-1', lab_machine: 'web' },
+      { id: 'p', session_id: 'term-p', state: 'running', name: 'preview-Firewall basics' },
+      { id: 't', session_id: 'term-t', state: 'stopped', name: 'template-test-FRR router' }
+    ])
+    await flushPromises()
+    expect(wrapper.findAll('.session-name').map(n => n.text())).toEqual(['Routing lab', 'Firewall basics', 'FRR router'])
+  })
 })
