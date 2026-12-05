@@ -79,38 +79,45 @@
           <span v-if="formatMinutes(scenario.estimated_time_minutes, uiLocale)" class="meta-item">
             <i class="fas fa-clock"></i> {{ formatMinutes(scenario.estimated_time_minutes, uiLocale) }}
           </span>
-          <span v-if="scenario.os_type" class="os-badge">
-            <i class="fas fa-linux os-badge-icon"></i>
-            {{ scenario.os_type }}
+          <!-- A lab of several machines: how many, not its main machine's image and size. -->
+          <span v-if="(scenario.machine_count ?? 1) > 1" class="os-badge" data-testid="lab-machine-count">
+            <i class="fas fa-network-wired os-badge-icon" aria-hidden="true"></i>
+            {{ t('launcher.machineCount', { n: scenario.machine_count }) }}
           </span>
-          <span
-            v-if="scenario.resolved_distribution"
-            :class="['os-badge', { 'os-badge--muted': isBlocked(scenario) }]"
-            :title="t('launcher.imageTitle')"
-          >
-            <i class="fas fa-compact-disc os-badge-icon" aria-hidden="true"></i>
-            {{ scenario.resolved_distribution }}
-          </span>
-          <span
-            v-if="scenario.resolved_size"
-            :class="['os-badge', { 'os-badge--warning': isSizeSubstituted(scenario), 'os-badge--muted': isBlocked(scenario) }]"
-            :title="isSizeSubstituted(scenario)
-              ? t('launcher.sizeSubstituted', { declared: scenario.instance_type, resolved: scenario.resolved_size })
-              : t('launcher.sizeTitle')"
-          >
-            <i
-              :class="isSizeSubstituted(scenario) ? 'fas fa-exclamation-triangle os-badge-icon' : 'fas fa-microchip os-badge-icon'"
-              aria-hidden="true"
-            ></i>
-            {{ scenario.resolved_size }}
-          </span>
-          <!-- Degraded mode: the backend could not resolve a launch (or predates
-               resolved_*). Show what the scenario asked for, with no verdict on
-               it — the unavailability notice below carries the explanation. -->
-          <span v-else-if="scenario.instance_type" :class="['os-badge', { 'os-badge--muted': isBlocked(scenario) }]">
-            <i class="fas fa-microchip os-badge-icon" aria-hidden="true"></i>
-            {{ scenario.instance_type }}
-          </span>
+          <template v-else>
+            <span v-if="scenario.os_type" class="os-badge">
+              <i class="fas fa-linux os-badge-icon"></i>
+              {{ scenario.os_type }}
+            </span>
+            <span
+              v-if="scenario.resolved_distribution"
+              :class="['os-badge', { 'os-badge--muted': isBlocked(scenario) }]"
+              :title="t('launcher.imageTitle')"
+            >
+              <i class="fas fa-compact-disc os-badge-icon" aria-hidden="true"></i>
+              {{ scenario.resolved_distribution }}
+            </span>
+            <span
+              v-if="scenario.resolved_size"
+              :class="['os-badge', { 'os-badge--warning': isSizeSubstituted(scenario), 'os-badge--muted': isBlocked(scenario) }]"
+              :title="isSizeSubstituted(scenario)
+                ? t('launcher.sizeSubstituted', { declared: scenario.instance_type, resolved: scenario.resolved_size })
+                : t('launcher.sizeTitle')"
+            >
+              <i
+                :class="isSizeSubstituted(scenario) ? 'fas fa-exclamation-triangle os-badge-icon' : 'fas fa-microchip os-badge-icon'"
+                aria-hidden="true"
+              ></i>
+              {{ scenario.resolved_size }}
+            </span>
+            <!-- Degraded mode: the backend could not resolve a launch (or predates
+                 resolved_*). Show what the scenario asked for, with no verdict on
+                 it — the unavailability notice below carries the explanation. -->
+            <span v-else-if="scenario.instance_type" :class="['os-badge', { 'os-badge--muted': isBlocked(scenario) }]">
+              <i class="fas fa-microchip os-badge-icon" aria-hidden="true"></i>
+              {{ scenario.instance_type }}
+            </span>
+          </template>
           <!-- A machine in the browser above 2 GiB: say how much RAM the
                computer needs, before the learner starts. -->
           <span
@@ -426,6 +433,7 @@ const { t } = useTranslations({
       imported: 'Lab imported',
       noMatchingScenarios: 'No matching labs',
       imageTitle: 'Image this lab will run on',
+      machineCount: '{n} machines',
       sizeTitle: 'Machine size this lab will run at',
       sizeSubstituted: 'This lab asks for size "{declared}", which is not a machine size the platform offers. It will start at size "{resolved}".'
     }
@@ -489,6 +497,7 @@ const { t } = useTranslations({
       imported: 'Lab importé',
       noMatchingScenarios: 'Aucun lab trouvé',
       imageTitle: 'Image sur laquelle ce lab va démarrer',
+      machineCount: '{n} machines',
       sizeTitle: 'Taille de machine sur laquelle ce lab va démarrer',
       sizeSubstituted: 'Ce lab demande la taille « {declared} », qui n\'est pas une taille de machine proposée par la plateforme. Il démarrera en taille « {resolved} ».'
     }
