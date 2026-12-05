@@ -191,6 +191,10 @@
                     <i class="fas fa-microchip"></i>
                     {{ getInstanceName(session.instance_type) }}
                   </span>
+                  <span v-if="session.lab_machines" class="metadata-item" data-testid="lab-run-machines" :title="t('terminalMySessions.labMachines')">
+                    <i class="fas fa-network-wired"></i>
+                    {{ session.lab_machines.join(', ') }}
+                  </span>
                   <span v-if="session.machine_size" class="metadata-item size-badge" :title="t('terminalMySessions.machineSizeLabel')">
                     <i class="fas fa-memory"></i>
                     {{ session.machine_size.toUpperCase() }}
@@ -627,6 +631,7 @@ import { useResumeRejection } from '../../composables/useResumeRejection'
 import { getEffectiveSessionState, sessionHasNetwork, type EffectiveSessionState, type SessionLifecycleFields } from '../../utils/sessionState'
 import { terminalWindowUrl, TERMINAL_WINDOW_FEATURES } from '../../composables/useTerminalPopout'
 import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
+import { groupLabRunTerminals } from '../../utils/labRun'
 
 const { showConfirm, showError } = useNotification()
 const { handleResumeRejection } = useResumeRejection()
@@ -672,6 +677,7 @@ const { t } = useTranslations({
       autoStopsAt: 'Auto-stops on',
       userId: 'User',
       instanceType: 'Instance type',
+      labMachines: 'The lab\'s machines: stopping or deleting ends the whole lab',
       machineSizeLabel: 'Size',
       networkOn: 'Internet access: on',
       networkOff: 'Internet access: off',
@@ -798,6 +804,7 @@ const { t } = useTranslations({
       autoStopsAt: 'Arrêt automatique le',
       userId: 'Utilisateur',
       instanceType: 'Type d\'instance',
+      labMachines: 'Les machines du lab : l\'arrêt ou la suppression met fin au lab entier',
       machineSizeLabel: 'Taille',
       networkOn: 'Accès internet : activé',
       networkOff: 'Accès internet : désactivé',
@@ -953,9 +960,7 @@ function isSessionPersistent(session: any): boolean {
 }
 
 // Computed property for all sessions
-const allSessions = computed(() => {
-  return sessions.value
-})
+const allSessions = computed(() => groupLabRunTerminals(sessions.value))
 
 // Computed property to count only active sessions
 const activeSessionsCount = computed(() => {
