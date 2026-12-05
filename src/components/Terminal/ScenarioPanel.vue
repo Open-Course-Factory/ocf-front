@@ -146,9 +146,6 @@
         >
           <div v-if="displayedStep!.text" class="step-text markdown-content" v-html="renderedDisplayedStepText"></div>
 
-          <!-- What the last check found, under the text it is about. -->
-          <ScenarioVerifyOutcome v-if="!reviewingStep && resolvedStepType === 'terminal' && verifyResult" :result="verifyResult" />
-
           <ScenarioHintPanel
             :step="displayedStep"
             :has-progressive-hints="hasProgressiveHints"
@@ -259,6 +256,11 @@
           <Loader2 v-if="isResetting" :size="16" class="ocf-spin" aria-hidden="true" />
           {{ isResetting ? t('scenarioPanel.resetting') : resetArmed ? t('scenarioPanel.resetConfirm') : say('resetStep') }}
         </button>
+        <!-- Reserved: what the last check found, by its button, where the
+             learner looks; it holds its height when empty, so nothing moves. -->
+        <div v-if="actionStepType !== 'flag'" class="step-verify-slot" data-testid="scenario-verify-slot">
+          <ScenarioVerifyOutcome v-if="!reviewingStep && verifyResult" :result="verifyResult" />
+        </div>
         <!-- Reserved: the warning and the error share it, and it holds its
              height when empty, so nothing moves. -->
         <p class="step-reset-note">{{ resetError || (resetArmed ? t('scenarioPanel.resetWarning') : '') }}</p>
@@ -646,6 +648,8 @@ const STEP_PROVISION_MARGIN_MS = 30_000
 const stepProvisioningPhase = ref('')
 let stepProvisioningTimer: ReturnType<typeof setInterval> | null = null
 let validatedHoldTimer: ReturnType<typeof setTimeout> | null = null
+// How long a passed check's message stays by its button before the next step.
+const PASSED_OUTPUT_HOLD_MS = 2000
 
 function stopStepProvisioningPoll() {
   if (stepProvisioningTimer) {
@@ -743,11 +747,11 @@ function enterStep(result: {
 
 // Shared outcome of a passed step (verify, flag, the gate's release): wait at
 // the teacher's gate, move to the next step, or finish the scenario.
-function proceedAfterPass(result: VerifyStepResponse | SubmitFlagResponse) {
+function proceedAfterPass(result: VerifyStepResponse | SubmitFlagResponse, validatedMs?: number) {
   if (result.waiting_at_gate) {
     waitingAtGate.value = true
   } else if (result.next_step !== undefined && result.next_step !== null) {
-    advanceAfterSuccess(result)
+    advanceAfterSuccess(result, validatedMs)
   } else {
     isSessionCompleted.value = true
     emit('session-completed')
@@ -1142,7 +1146,8 @@ async function handleResetStep() {
 }
 
 async function handleVerify() {
-  if (isVerifying.value || !canAnswer.value) return
+  // A passed check on hold before the next step has nothing left to check.
+  if (isVerifying.value || !canAnswer.value || validatedHoldTimer) return
 
   isVerifying.value = true
   verifyResult.value = null
@@ -1156,7 +1161,15 @@ async function handleVerify() {
     // takes the choice away and scores them as having asked. The hint button
     // still pulses after 90s of no progress — a nudge, not a reveal.
 
-    if (result.passed) proceedAfterPass(result)
+    // A passed check that says something keeps it on screen before moving on.
+    if (result.passed && result.output) {
+      validatedHoldTimer = setTimeout(() => {
+        validatedHoldTimer = null
+        proceedAfterPass(result, 0)
+      }, PASSED_OUTPUT_HOLD_MS)
+    } else if (result.passed) {
+      proceedAfterPass(result)
+    }
   } catch (err: any) {
     console.error('Verify step failed:', err)
     verifyResult.value = {
