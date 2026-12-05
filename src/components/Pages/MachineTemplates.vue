@@ -100,11 +100,14 @@ const groups = computed(() => {
   const ownerIds = [...new Set(shown.value.filter(tp => !tp.is_public).map(tp => tp.organization_id || ''))]
   return [
     { key: 'public', label: t('machineTemplates.publicGroup'), templates: shown.value.filter(tp => tp.is_public) },
-    ...ownerIds.map(id => ({
-      key: id || 'none',
-      label: organizations.find(o => o.id === id)?.name || t('machineTemplates.orgGroup'),
-      templates: shown.value.filter(tp => !tp.is_public && (tp.organization_id || '') === id)
-    }))
+    ...ownerIds.map(id => {
+      const organization = organizations.find(o => o.id === id)
+      return {
+        key: id || 'none',
+        label: organization?.display_name || organization?.name || t('machineTemplates.orgGroup'),
+        templates: shown.value.filter(tp => !tp.is_public && (tp.organization_id || '') === id)
+      }
+    })
   ].filter(group => group.templates.length)
 })
 

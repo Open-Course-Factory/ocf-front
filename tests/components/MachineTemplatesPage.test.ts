@@ -24,7 +24,7 @@ vi.mock('../../src/composables/useFeatureFlags', () => ({
   useFeatureFlags: () => ({ createReactiveFlag: () => computed(() => true) })
 }))
 vi.mock('../../src/stores/organizations', () => ({
-  useOrganizationsStore: () => ({ currentOrganization: { id: 'org-1' }, userOrganizations: [{ id: 'org-1', name: 'Shared org' }] })
+  useOrganizationsStore: () => ({ currentOrganization: { id: 'org-1' }, userOrganizations: [{ id: 'org-1', name: 'shared-org', display_name: 'Shared Org' }] })
 }))
 
 import MachineTemplates from '../../src/components/Pages/MachineTemplates.vue'
@@ -50,5 +50,9 @@ describe('MachineTemplates page', () => {
     const wrapper = await mountPage()
     await wrapper.get('[data-testid="template-show-lab-owned"]').setValue(true)
     expect(wrapper.find('[data-testid="template-card-lab-routing"]').exists()).toBe(true)
+  })
+  it('heads an organization\'s templates with its name, not its slug', async () => {
+    const wrapper = await mountPage()
+    expect(wrapper.get('[data-testid="template-group-org-1"] h2').text()).toBe('Shared Org')
   })
 })
