@@ -18,7 +18,7 @@
     <ul class="ocf-mt-inuse-labs" data-testid="template-in-use-labs">
       <li v-for="lab in inUse.labs" :key="lab.id">{{ lab.title }}</li>
       <li v-if="inUse.other_count > 0" class="ocf-mt-inuse-others">
-        {{ t('templateInUse.others', { count: inUse.other_count }) }}
+        {{ t('templateInUse.others', { count: inUse.other_count }, inUse.other_count) }}
       </li>
     </ul>
 
@@ -52,12 +52,12 @@ const { t } = useTranslations({
     templateInUse: {
       title: 'Labs use this template',
       intro: 'Saving changes the machine of these labs:',
-      others: 'and {count} labs in other organizations',
-      question: 'What should happen to them?',
+      others: 'and {count} lab in another organization | and {count} labs in other organizations',
+      question: 'What should happen to these labs?',
       freeze: 'Freeze the current version for these labs',
       freezeHint: 'These labs keep the machine they have now. New labs get your changes.',
       copy: 'Save as a new template',
-      copyHint: 'Your changes go into a copy of your own. This template and its labs do not change.',
+      copyHint: 'Your changes go into a copy that belongs to you. This template and its labs do not change.',
       all: 'Change it for every lab',
       allHint: 'The next runs of every lab above get your changes. Runs already started keep their machine.',
       save: 'Save',
@@ -67,13 +67,13 @@ const { t } = useTranslations({
   fr: {
     templateInUse: {
       title: 'Des labs utilisent ce template',
-      intro: 'Enregistrer change la machine de ces labs :',
-      others: 'et {count} labs dans d\'autres organisations',
-      question: 'Que faire pour eux ?',
+      intro: 'Si vous enregistrez, la machine de ces labs change :',
+      others: 'et {count} lab dans une autre organisation | et {count} labs dans d\'autres organisations',
+      question: 'Que faire pour ces labs ?',
       freeze: 'Figer la version actuelle pour ces labs',
       freezeHint: 'Ces labs gardent leur machine actuelle. Les nouveaux labs reçoivent vos modifications.',
       copy: 'Enregistrer comme nouveau template',
-      copyHint: 'Vos modifications vont dans une copie à vous. Ce template et ses labs ne changent pas.',
+      copyHint: 'Vos modifications vont dans une copie qui vous appartient. Ce template et ses labs ne changent pas.',
       all: 'Modifier pour tous les labs',
       allHint: 'Les prochaines sessions de tous les labs ci-dessus reçoivent vos modifications. Les sessions déjà lancées gardent leur machine.',
       save: 'Enregistrer',

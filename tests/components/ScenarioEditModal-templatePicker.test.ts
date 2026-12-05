@@ -70,7 +70,7 @@ describe('ScenarioEditModal — machine template picker', () => {
     const { wrapper } = await mountModal({ machine_template_id: 't-cont' })
     const options = wrapper.get('#scenario-machine').findAll('option')
     expect(options.filter(o => o.attributes('disabled') !== undefined).map(o => o.attributes('value'))).toEqual(['local', 'by_account'])
-    expect(wrapper.text()).toContain('cannot run in the browser')
+    expect(wrapper.text()).toContain('cannot run in the learner\'s browser')
   })
 
   it('lets a browser-ready template run in the browser', async () => {

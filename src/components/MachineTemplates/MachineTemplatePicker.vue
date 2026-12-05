@@ -16,7 +16,7 @@
     <span class="form-text">{{ t('machineTemplates.pickerHint') }}</span>
 
     <div v-if="chosen" class="ocf-mt-picker-links">
-      <span class="text-muted">{{ t('machineTemplates.runsIn') }}: {{ templateRuntimes(chosen).map(r => t(`machineTemplates.runtime.${r}`)).join(', ') }}</span>
+      <span class="text-muted">{{ t('machineTemplates.runsIn', { where: templateRuntimes(chosen).map(r => t(`machineTemplates.runtime.${r}`)).join(', ') }) }}</span>
       <router-link v-if="editable" :to="`/machine-templates/${chosen.id}`" target="_blank" data-testid="lab-template-edit">
         {{ t('machineTemplates.editTemplate') }}
       </router-link>
