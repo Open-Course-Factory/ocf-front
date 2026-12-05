@@ -1,0 +1,68 @@
+<!--
+  The lab editor's machine: one template, with links to edit it or to copy
+  it. Both open in a new tab, so the lab being edited stays as it is.
+-->
+<template>
+  <div class="form-group" data-testid="lab-template-picker">
+    <label for="lab-template">{{ t('machineTemplates.pickerLabel') }}</label>
+    <select id="lab-template" class="form-control" :value="modelValue" @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value)">
+      <!-- An ocf-core that does not send the lab's template yet: nothing reads as chosen. -->
+      <option v-if="!modelValue" value="" disabled>-</option>
+      <option v-if="modelValue && !chosen" :value="modelValue">{{ modelValue }}</option>
+      <option v-for="template in templates" :key="template.id" :value="template.id">
+        {{ template.title || template.name }}{{ template.frozen_at ? ` (${t('machineTemplates.frozen')})` : '' }}
+      </option>
+    </select>
+    <span class="form-hint">{{ t('machineTemplates.pickerHint') }}</span>
+
+    <div v-if="chosen" class="ocf-mt-picker-links">
+      <span class="text-muted">{{ t('machineTemplates.runsIn') }}: {{ templateRuntimes(chosen).map(r => t(`machineTemplates.runtime.${r}`)).join(', ') }}</span>
+      <router-link v-if="editable" :to="`/machine-templates/${chosen.id}`" target="_blank" data-testid="lab-template-edit">
+        {{ t('machineTemplates.editTemplate') }}
+      </router-link>
+      <router-link :to="{ path: '/machine-templates/new', query: { from: chosen.id } }" target="_blank" data-testid="lab-template-copy">
+        {{ t('machineTemplates.copyAndEdit') }}
+      </router-link>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, watch } from 'vue'
+import { useMachineTemplatesStore } from '../../stores/machineTemplates'
+import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
+import { templateRuntimes } from '../../utils/machineTemplateRules'
+import type { MachineTemplate } from '../../types/machineTemplate'
+
+const props = defineProps<{ modelValue: string }>()
+const emit = defineEmits<{
+  'update:modelValue': [id: string]
+  // The chosen template, so the lab can follow what it allows.
+  chosen: [template: MachineTemplate | null]
+}>()
+
+const { t } = useMachineTemplateI18n()
+const store = useMachineTemplatesStore()
+
+const templates = computed(() => store.entities as MachineTemplate[])
+const chosen = computed(() => templates.value.find(tp => tp.id === props.modelValue) ?? null)
+const editable = computed(() => !!chosen.value && !chosen.value.frozen_at && chosen.value.can_manage !== false)
+
+onMounted(async () => {
+  // Unreachable list: the lab keeps its template, shown by its id.
+  await store.loadTemplates().catch(() => [])
+})
+
+// Reported on every change, the first load included.
+watch(chosen, template => emit('chosen', template), { immediate: true })
+</script>
+
+<style scoped>
+.ocf-mt-picker-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md);
+  font-size: var(--font-size-sm);
+}
+</style>

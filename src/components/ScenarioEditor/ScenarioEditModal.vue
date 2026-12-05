@@ -395,7 +395,14 @@
         </div>
       </div>
 
-      <div class="form-row">
+      <!-- With machine templates on, the machine is the template's: one picker. -->
+      <MachineTemplatePicker
+        v-if="machineTemplates"
+        v-model="model.machine_template_id"
+        @chosen="chosenTemplate = $event"
+      />
+
+      <div v-if="!machineTemplates" class="form-row">
         <div class="form-group">
           <label for="scenario-instance-type">{{ t('scenarioEditor.instanceType') }}</label>
           <select
@@ -437,7 +444,7 @@
       </div>
 
       <div class="form-row">
-        <div class="form-group">
+        <div v-if="!machineTemplates" class="form-group">
           <label for="scenario-os-type">{{ t('scenarioEditor.osType') }}</label>
           <select id="scenario-os-type" v-model="model.os_type" class="form-control">
             <option value="">-</option>
@@ -492,14 +499,15 @@
         <label for="scenario-machine">{{ t('scenarioEditor.machine') }}</label>
         <select id="scenario-machine" v-model="model.machine" class="form-control">
           <option value="incus">{{ t('scenarioEditor.machineIncus') }}</option>
-          <option v-if="localMachinesEnabled || model.machine === 'local'" value="local" :disabled="!localMachinesEnabled">{{ t('scenarioEditor.machineLocal') }}</option>
-          <option v-if="localMachinesEnabled || model.machine === 'by_account'" value="by_account" :disabled="!localMachinesEnabled">{{ t('scenarioEditor.machineByAccount') }}</option>
+          <option v-if="localMachinesEnabled || model.machine === 'local'" value="local" :disabled="!localMachinesEnabled || templateBlocksBrowser">{{ t('scenarioEditor.machineLocal') }}</option>
+          <option v-if="localMachinesEnabled || model.machine === 'by_account'" value="by_account" :disabled="!localMachinesEnabled || templateBlocksBrowser">{{ t('scenarioEditor.machineByAccount') }}</option>
         </select>
         <span class="form-hint">{{ t('scenarioEditor.machineHint') }}</span>
+        <span v-if="templateBlocksBrowser" class="form-hint" data-testid="scenario-machine-template-not-browser">{{ tTemplates('machineTemplates.pickerNotBrowserReady') }}</span>
         <span v-if="!localMachinesEnabled" class="form-hint" data-testid="scenario-machine-off">{{ t('scenarioEditor.machineOff') }}</span>
       </div>
 
-      <MachineDisplayFields :model="model" :in-browser="model.machine !== 'incus'" />
+      <MachineDisplayFields v-if="!machineTemplates" :model="model" :in-browser="model.machine !== 'incus'" />
 
       <!-- ocf-core grants it only with the plan's network_access_enabled
            (LocalMachineRelayFor); a container's network is its size's. -->
@@ -557,6 +565,9 @@ import { useScenarioLexicon, languageName, type ScenarioLexicon } from '../../co
 import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import MachineDisplayFields from './MachineDisplayFields.vue'
+import MachineTemplatePicker from '../MachineTemplates/MachineTemplatePicker.vue'
+import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
+import type { MachineTemplate } from '../../types/machineTemplate'
 import type { Size } from '../../types/terminal'
 import { formatMcpuAsVcpu, effectiveCpuMcpu } from '../../utils/formatters'
 
@@ -593,6 +604,8 @@ interface Props {
   ariaLabel?: string
   /** Shown, not edited: the settings of a scenario the user may only read. */
   readonly?: boolean
+  /** The lab's machine is a machine template, picked rather than edited here. */
+  machineTemplates?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -605,7 +618,8 @@ const props = withDefaults(defineProps<Props>(), {
   translation: undefined,
   localeLabel: '',
   defaultLocaleLabel: '',
-  readonly: false
+  readonly: false,
+  machineTemplates: false
 })
 
 const emit = defineEmits<{
@@ -697,6 +711,13 @@ const offeredLocales = computed<string[]>(() => {
 // The platform's switch for machines in the browser.
 const localMachinesEnabled = useFeatureFlags().createReactiveFlag('local_machines')
 
+// Where runs go stays the lab's policy; a template that cannot run in the
+// browser greys those choices out (ocf-core checks the same pair on save).
+const { t: tTemplates } = useMachineTemplateI18n()
+const chosenTemplate = ref<MachineTemplate | null>(null)
+const templateBlocksBrowser = computed(() =>
+  props.machineTemplates && !!chosenTemplate.value && !chosenTemplate.value.browser_ready)
+
 /** The languages the vocabulary has a box for; the scenario's own if it offers none. */
 const lexiconLocales = computed<string[]>(() =>
   offeredLocales.value.length ? offeredLocales.value : [props.defaultLocale || 'en']
@@ -775,12 +796,16 @@ const allTabs = computed(() => [
 // before I have anything to save").
 // A new scenario has no vocabulary yet; a read-only one's (and the messages
 // written with it) is not the reader's to load or edit.
+// With machine templates on, the setup script is the template's: no Setup tab.
+const editableTabs = computed(() =>
+  props.machineTemplates ? allTabs.value.filter(tab => tab.key !== 'setup') : allTabs.value
+)
 const tabs = computed(() =>
   model.value.isNew
-    ? allTabs.value.filter(tab => tab.key === 'general' || tab.key === 'content')
+    ? editableTabs.value.filter(tab => tab.key === 'general' || tab.key === 'content')
     : props.readonly
-      ? allTabs.value.filter(tab => tab.key !== 'vocabulary' && tab.key !== 'messages')
-      : allTabs.value
+      ? editableTabs.value.filter(tab => tab.key !== 'vocabulary' && tab.key !== 'messages')
+      : editableTabs.value
 )
 
 const isPlatformScenario = computed(() =>
