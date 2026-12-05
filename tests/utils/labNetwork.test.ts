@@ -63,9 +63,19 @@ describe('lab network', () => {
     ])
     expect(nodes[0].data).toMatchObject({ name: 'router', kind: 'router', main: true, ports: ['eth0', 'eth1'] })
     expect(nodes[1].data).toMatchObject({ main: false, ports: ['eth0'] })
-    expect(toFlowEdges(cables)).toEqual([
+    expect(toFlowEdges(cables, machines, switches)).toEqual([
       expect.objectContaining({ id: 'cable:c1', source: 'machine:m0', sourceHandle: 'eth1', target: 'switch:s1' })
     ])
+  })
+
+  it('plugs a cable into the side of the switch that faces its machine', () => {
+    const sideFor = (at: { x: number, y: number }) =>
+      toFlowEdges(cables, [{ ...machines[0], ...at }], switches)[0].targetHandle
+    // The switch is at (100, 200).
+    expect(sideFor({ x: 100, y: 0 })).toBe('top')
+    expect(sideFor({ x: 100, y: 400 })).toBe('bottom')
+    expect(sideFor({ x: -200, y: 220 })).toBe('left')
+    expect(sideFor({ x: 400, y: 180 })).toBe('right')
   })
 
   it('puts a new machine after the last one', () => {

@@ -133,14 +133,31 @@ export function vlanSummary(cable: LabCable): string {
   return cable.tagged_vlans.length ? `trunk ${formatVlanList(cable.tagged_vlans)}` : ''
 }
 
-export function toFlowEdges(cables: LabCable[]) {
-  return cables.map(cable => ({
-    id: cableEdgeId(cable.id),
-    source: machineNodeId(cable.machine_id),
-    sourceHandle: cable.port,
-    target: switchNodeId(cable.switch_id),
-    type: 'smoothstep',
-    label: vlanSummary(cable) || undefined,
-    data: { id: cable.id }
-  }))
+export type SwitchSide = 'top' | 'right' | 'bottom' | 'left'
+
+/** The side of a switch that faces a machine: cables arrive from where they come. */
+export function sideFacing(machine: Point, sw: Point): SwitchSide {
+  const dx = machine.x - sw.x
+  const dy = machine.y - sw.y
+  if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? 'left' : 'right'
+  return dy < 0 ? 'top' : 'bottom'
+}
+
+export function toFlowEdges(cables: LabCable[], machines: LabMachine[], switches: LabSwitch[]) {
+  const machineById = new Map(machines.map(m => [m.id, m]))
+  const switchById = new Map(switches.map(s => [s.id, s]))
+  return cables.map(cable => {
+    const machine = machineById.get(cable.machine_id)
+    const sw = switchById.get(cable.switch_id)
+    return {
+      id: cableEdgeId(cable.id),
+      source: machineNodeId(cable.machine_id),
+      sourceHandle: cable.port,
+      target: switchNodeId(cable.switch_id),
+      targetHandle: machine && sw ? sideFacing(machine, sw) : 'left',
+      type: 'smoothstep',
+      label: vlanSummary(cable) || undefined,
+      data: { id: cable.id }
+    }
+  })
 }
