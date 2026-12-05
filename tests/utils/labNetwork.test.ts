@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   numberedHostnames, machineSlotsLeft, templatePorts, freePorts, parseVlanList, formatVlanList,
-  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder
+  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, nextGridSpot
 } from '../../src/utils/labNetwork'
 
 const machines = [
@@ -71,5 +71,10 @@ describe('lab network', () => {
   it('puts a new machine after the last one', () => {
     expect(nextMachineOrder(machines)).toBe(2)
     expect(nextMachineOrder([])).toBe(0)
+  })
+  it('lays new parts on a grid, four to a row', () => {
+    expect(nextGridSpot(0)).toEqual({ x: 40, y: 40 })
+    expect(nextGridSpot(3)).toEqual({ x: 700, y: 40 })
+    expect(nextGridSpot(4)).toEqual({ x: 40, y: 200 })
   })
 })

@@ -133,22 +133,19 @@ async function removeSelected(remove: () => Promise<boolean>) {
   if (await remove()) selection.value = null
 }
 
-// New parts land in a free corner, offset by how many the lab has.
-const nextSpot = () => ({ x: 40 + nodes.value.length * 30, y: 40 + nodes.value.length * 30 })
-
 const adding = ref(false)
 const partial = ref('')
 async function addMachines(templateId: string, names: string[]) {
   adding.value = false
   partial.value = ''
-  const added = await network.addMachines(templateId, names, nextSpot())
+  const added = await network.addMachines(templateId, names)
   if (added && added < names.length) partial.value = t('labNetwork.addedSome', { added, total: names.length })
 }
 
 function addSwitch(kind: SwitchKind) {
   const base = kind === 'internet' ? t('labNetwork.internetName') : t('labNetwork.newSwitchName')
   const [name] = numberedHostnames(base, 1, network.switches.value.map(s => s.name))
-  return network.addSwitch(kind, name, nextSpot())
+  return network.addSwitch(kind, name)
 }
 
 const message = computed(() => {

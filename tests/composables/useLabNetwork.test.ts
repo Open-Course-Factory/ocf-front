@@ -48,12 +48,15 @@ describe('useLabNetwork', () => {
     post.mockResolvedValueOnce({ data: { ...machine, id: 'm1', name: 'web-1', order: 1 } })
       .mockRejectedValueOnce({ response: { status: 403, data: { error: { code: 'forbidden', message: 'A lab may not have 3 machines on your plan' } } } })
 
-    const added = await network.addMachines('t2', ['web-1', 'web-2', 'web-3'], { x: 40, y: 40 })
+    const added = await network.addMachines('t2', ['web-1', 'web-2', 'web-3'])
 
     expect(added).toBe(1)
     expect(post).toHaveBeenCalledTimes(2)
     expect(post.mock.calls[0]).toEqual(['/scenario-machines', expect.objectContaining({ scenario_id: 'lab-1', name: 'web-1', machine_template_id: 't2', order: 1 })])
     expect(post.mock.calls[1][1]).toMatchObject({ name: 'web-2', order: 2 })
+    // Each on the next free cell of the drawing's grid.
+    expect(post.mock.calls[0][1]).toMatchObject({ x: 260, y: 40 })
+    expect(post.mock.calls[1][1]).toMatchObject({ x: 480, y: 40 })
     expect(network.machines.value.map(m => m.name)).toEqual(['router', 'web-1'])
     expect(network.problem.value).toEqual({ key: 'labNetwork.problem.planCap' })
   })
