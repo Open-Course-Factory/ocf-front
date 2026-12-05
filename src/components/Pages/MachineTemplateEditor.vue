@@ -79,6 +79,7 @@
 
       <TemplateTestPanel
         :session-id="testSessionId"
+        :setup="testSetup"
         :booting="booting"
         :disabled="!canTestBoot"
         :error="testError"
@@ -331,7 +332,7 @@ function showSaved(template: MachineTemplate) {
 // ---- Test boot ----
 
 const testError = ref('')
-const { sessionId: testSessionId, booting, boot, dispose: stopTestSession } =
+const { sessionId: testSessionId, booting, setup: testSetup, boot, dispose: stopTestSession } =
   useTemplateTestSession(id => store.testBoot(id), id => terminalService.stopSession(id))
 onBeforeUnmount(stopTestSession)
 // A forgotten test session runs on the author's budget: leaving asks first.

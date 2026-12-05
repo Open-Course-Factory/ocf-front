@@ -21,6 +21,10 @@ export interface TestBootSession {
   terminal_session_id: string
   expires_at: string
   backend?: string
+  /** What the setup script printed. Absent from an ocf-core that does not run it at test boot. */
+  setup_output?: string
+  /** null without a setup script, -1 when it could not be run. */
+  setup_exit_code?: number | null
 }
 
 /**
@@ -93,7 +97,8 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
   }
 
   async function testBoot(id: string): Promise<TestBootSession> {
-    const { data } = await axios.post(`${ENDPOINT}/${id}/test-boot`, {}, { timeout: 180000 })
+    // ocf-core answers once the setup script is done, up to 5 minutes.
+    const { data } = await axios.post(`${ENDPOINT}/${id}/test-boot`, {}, { timeout: 360000 })
     return data
   }
 
