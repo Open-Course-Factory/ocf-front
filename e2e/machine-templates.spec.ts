@@ -181,8 +181,42 @@ test.describe('Machine templates', () => {
     await expect.poll(async () => (await getTemplate(inUseTemplateId)).title).toBe(`${IN_USE_TITLE}, OSPF`);
     const lab = await (await teacher.api.get(`${API}/scenarios/${labId}`, { headers: as(teacher) })).json();
     expect(lab.machine_template_id, 'the lab now runs on the frozen copy').not.toBe(inUseTemplateId);
+    templateIds.push(lab.machine_template_id);
     const frozen = await getTemplate(lab.machine_template_id);
     expect(frozen.frozen_at).toBeTruthy();
     expect(frozen.title).not.toBe(`${IN_USE_TITLE}, OSPF`);
+  });
+
+  test('a lab moves to another template from the lab editor', async ({ page }) => {
+    // The template the lab moves to: the one the wizard test did not touch.
+    const created = await teacher.api.post(`${API}/organizations/${orgId}/machine-templates`, {
+      headers: as(teacher),
+      data: {
+        name: `e2e-client-${STAMP}`, title: `E2E client ${STAMP}`, kind: 'client', instance_kind: 'container',
+        instance_type: 's', os_type: 'deb',
+        compatible_instance_types: [{ instance_type: distribution, priority: 0 }]
+      }
+    });
+    await expectOk(created);
+    const target = (await created.json()).id;
+    templateIds.push(target);
+
+    await login(page, TEACHER_EMAIL, PASSWORD);
+    await dismissVerificationBanner(page);
+    await navigateViaMenuCategory(page, 'scenarios', '/lab-editor');
+    await page.getByTestId('scenario-picker').selectOption(labId);
+    await page.getByTestId('outline-scenario-card').click();
+    await page.locator('#tab-options').click();
+
+    // One picker instead of the machine fields.
+    await expect(page.locator('#scenario-instance-type')).toHaveCount(0);
+    const picker = page.getByTestId('lab-template-picker').locator('select');
+    await picker.selectOption(target);
+    await page.locator('.base-modal-footer .btn.btn-primary').first().click();
+    await expect(picker).toBeHidden({ timeout: 15_000 });
+
+    await expect.poll(async () =>
+      (await (await teacher.api.get(`${API}/scenarios/${labId}`, { headers: as(teacher) })).json()).machine_template_id
+    ).toBe(target);
   });
 });
