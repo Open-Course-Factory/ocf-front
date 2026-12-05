@@ -63,6 +63,7 @@
         :editable="canEditScenario"
         :can-edit-settings="canEditScenario"
         :translation-states="translationStates"
+        :machine-sizes="labMachineSizes"
         @select="requestStep"
         @move="moveOutlineStep"
         @insert="insertDraft"
@@ -311,6 +312,8 @@ import LabWorkbenchCenter from '../LabNetwork/LabWorkbenchCenter.vue'
 import { loadLabMachines } from '../../composables/useLabNetwork'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import type { LabMachine } from '../../types/labNetwork'
+import type { MachineTemplate } from '../../types/machineTemplate'
+import { labSizeSummary } from '../../utils/labNetwork'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { scenarioPayload, scenarioSettingsFrom } from '../../utils/scenarioSettings'
 import { scenarioSaveErrorKey } from '../../utils/scenarioSaveError'
@@ -870,7 +873,18 @@ const labMachines = ref<LabMachine[]>([])
 async function refreshLabMachines() {
   const id = currentScenario.value?.id
   labMachines.value = networkTabEnabled.value && id ? await loadLabMachines(id).catch(() => []) : []
+  // Sizes come from the machines' templates, read once for a multi-machine lab.
+  if (labMachines.value.length > 1 && !machineTemplatesStore.entities.length) {
+    await machineTemplatesStore.loadTemplates().catch(() => [])
+  }
 }
+
+const labMachineSizes = computed(() => {
+  const machines = labMachines.value
+  if (machines.length < 2) return null
+  const templates = Object.fromEntries((machineTemplatesStore.entities as MachineTemplate[]).map(tp => [tp.id!, tp]))
+  return { count: machines.length, sizes: labSizeSummary(machines, templates) }
+})
 watch(() => currentScenario.value?.id, refreshLabMachines)
 const machineTemplatesOn = useFeatureFlags().createReactiveFlag('machine_templates')
 

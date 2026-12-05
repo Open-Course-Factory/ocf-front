@@ -141,4 +141,11 @@ describe('ScenarioOutline', () => {
     expect(wrapper.emitted('insert-copies')).toBeUndefined()
     wrapper.unmount()
   })
+  it('says how many machines a multi-machine lab runs, by size, instead of one size', () => {
+    const wrapper = mountOutline({ scenario: { ...scenario, instance_type: 'XS' }, machineSizes: { count: 3, sizes: '1 XS + 2 S' } })
+    const card = wrapper.get('[data-testid="outline-scenario-card"]')
+    expect(card.text()).toContain('3 machines · 1 XS + 2 S')
+    expect(card.text()).not.toContain('Size XS')
+    wrapper.unmount()
+  })
 })

@@ -25,7 +25,10 @@
       <span class="ocf-outline-chips">
         <span v-if="scenario.difficulty" class="ocf-chip">{{ difficultyLabel }}</span>
         <span v-if="scenario.estimated_time_minutes" class="ocf-chip">{{ durationLabel }}</span>
-        <span v-if="scenario.instance_type" class="ocf-chip">{{ t('scenarioEditor.sizeChip', { size: scenario.instance_type }) }}</span>
+        <span v-if="machineSizes && machineSizes.count > 1" class="ocf-chip" data-testid="outline-machines-chip">
+          {{ t('scenarioEditor.machinesChip', { count: machineSizes.count, sizes: machineSizes.sizes }) }}
+        </span>
+        <span v-else-if="scenario.instance_type" class="ocf-chip">{{ t('scenarioEditor.sizeChip', { size: scenario.instance_type }) }}</span>
         <span v-if="localeCodes.length" class="ocf-chip">{{ localeCodes.join(' · ') }}</span>
       </span>
     </button>
@@ -144,6 +147,9 @@ const props = withDefaults(defineProps<{
   editable: boolean
   canEditSettings: boolean
   translationStates?: Record<string, string>
+  // A multi-machine lab's machines, by size (utils/labNetwork labSizeSummary):
+  // its main machine's size alone would understate what a run costs.
+  machineSizes?: { count: number, sizes: string } | null
 }>(), {
   translationStates: () => ({})
 })
