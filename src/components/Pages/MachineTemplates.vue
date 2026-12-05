@@ -20,6 +20,11 @@
         <option value="">{{ t('machineTemplates.allKinds') }}</option>
         <option v-for="k in TEMPLATE_KINDS" :key="k" :value="k">{{ t(`machineTemplates.kind.${k}`) }}</option>
       </select>
+      <!-- Each lab carries its own template: listed only on request. -->
+      <label class="checkbox-label ocf-mt-show-lab-owned">
+        <input v-model="showLabOwned" type="checkbox" data-testid="template-show-lab-owned" />
+        {{ t('machineTemplates.showLabOwned') }}
+      </label>
     </div>
 
     <p v-if="loadError" class="text-danger" role="alert">{{ loadError }}</p>
@@ -83,7 +88,10 @@ const KIND_ICONS: Record<TemplateKind, string> = {
 const kindFilter = ref<TemplateKind | ''>('')
 const loadError = ref('')
 
+const showLabOwned = ref(false)
+
 const shown = computed(() => (store.entities as MachineTemplate[])
+  .filter(template => showLabOwned.value || !template.lab_owned)
   .filter(template => !kindFilter.value || template.kind === kindFilter.value))
 
 // The public starter set first, then one group per owning organization.
@@ -128,6 +136,10 @@ store.loadTemplates().catch(() => {
 
 .ocf-mt-filter {
   max-width: 16rem;
+}
+
+.ocf-mt-show-lab-owned {
+  margin-top: var(--spacing-sm);
 }
 
 .ocf-mt-group h2 {
