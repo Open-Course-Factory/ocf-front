@@ -163,6 +163,7 @@ const basicRoutes = [
       //{ path: 'dashboard', name: 'Dashboard', component: Dashboard, meta: { requiresAuth: true } },
       { path: 'courses', name: 'Courses', component: Courses, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'course-editor', name: 'CourseEditor', component: CourseEditor, meta: { requiresAuth: true, requiresFeature: 'course_conception', collapseNav: true } },
+      { path: 'machine-catalogue', name: 'MachineCatalogue', component: () => import('../components/Pages/MachineCatalogue.vue'), meta: { requiresAuth: true, requiresFeature: 'machine_templates' } },
       { path: 'machine-templates', name: 'MachineTemplates', component: () => import('../components/Pages/MachineTemplates.vue'), meta: { requiresAuth: true, requiresTemplateAuthoring: true } },
       { path: 'machine-templates/:id', name: 'MachineTemplateEditor', component: () => import('../components/Pages/MachineTemplateEditor.vue'), meta: { requiresAuth: true, requiresTemplateAuthoring: true, collapseNav: true, keepMounted: true } },
       { path: 'lab-editor', name: 'ScenarioEditor', component: () => import('../components/Pages/ScenarioEditor.vue'), meta: { requiresAuth: true, requiresFeature: 'scenario_conception', requiresScenarioManager: true, collapseNav: true } },

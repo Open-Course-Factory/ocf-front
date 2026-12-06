@@ -201,3 +201,31 @@ describe('the machine templates entry', () => {
     expect(templatesEntry(menu)).toBeUndefined()
   })
 })
+
+describe('the machines section', () => {
+  const machinesCategory = (menu: Menu) => menu.find('[data-category="machines"]')
+
+  it('offers the machine catalogue to every member, and holds the templates entry instead of the labs', async () => {
+    canAccessScenarioEditor.value = false
+
+    const menu = await mountMenu()
+
+    expect(machinesCategory(menu).find('a[href="/machine-catalogue"]').exists()).toBe(true)
+    const labs = menu.find('[data-category="scenarios"]')
+    expect(labs.findAll('.nav-menu-item').some(item => item.text() === 'Machine Templates')).toBe(false)
+  })
+
+  it('holds the greyed templates entry for a teacher who cannot build templates here', async () => {
+    const menu = await mountMenu()
+
+    expect(machinesCategory(menu).findAll('.nav-menu-item').some(item => item.text() === 'Machine Templates')).toBe(true)
+  })
+
+  it('is absent while the platform switch for machine templates is off', async () => {
+    disabledFlags.value = ['machine_templates']
+
+    const menu = await mountMenu()
+
+    expect(machinesCategory(menu).exists()).toBe(false)
+  })
+})

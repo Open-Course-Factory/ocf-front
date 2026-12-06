@@ -100,7 +100,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CirclePlus, CreditCard, FileText, Flag, FlaskConical, Gauge, IdCard, KeyRound, Layers, List, ListTree, Network, Server, Shield, ShoppingCart, Tags, Terminal, Users, UsersRound } from 'lucide-vue-next'
+import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CirclePlus, CreditCard, FileText, Flag, FlaskConical, Gauge, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, ShoppingCart, Tags, Terminal, Users, UsersRound, Wrench } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -221,6 +221,7 @@ const sshKeyManagementEnabled = createReactiveFlag('ssh_key_management')
 const terminalManagementEnabled = createReactiveFlag('terminal_management')
 const classGroupsEnabled = createReactiveFlag('class_groups')
 const helpDocumentationEnabled = createReactiveFlag('help_documentation')
+const machineTemplatesEnabled = createReactiveFlag('machine_templates')
 
 // Track initialization state
 const featureFlagsReady = ref(false)
@@ -246,6 +247,8 @@ const isFeatureEnabled = (flagName: string): boolean => {
       return classGroupsEnabled.value
     case 'help_documentation':
       return helpDocumentationEnabled.value
+    case 'machine_templates':
+      return machineTemplatesEnabled.value
     default:
       return true // Default to enabled for unknown flags
   }
@@ -395,18 +398,32 @@ const menuCategories = computed((): MenuCategory[] => [
         icon: Network,
         featureFlag: 'scenario_conception',
         requiresScenarioManager: true
+      }
+    ]
+  },
+  {
+    key: 'machines',
+    label: t('navigation.machines'),
+    icon: Server,
+    allowedRoles: ['administrator', 'member'],
+    featureFlag: 'machine_templates',
+    items: [
+      {
+        route: '/machine-catalogue',
+        label: t('navigation.machineCatalogue'),
+        title: t('navigation.machineCatalogueTitle'),
+        icon: LayoutGrid
       },
-      // Hidden only with the platform switch off; greyed, with the store's
-      // reason, wherever the user cannot build templates.
-      ...(machineTemplatesStore.templatesEnabled ? [{
+      // Greyed, with the store's reason, wherever the user cannot build templates.
+      {
         route: '/machine-templates',
         label: t('navigation.machineTemplates'),
         title: t('navigation.machineTemplatesTitle'),
-        icon: Server,
+        icon: Wrench,
         requiresScenarioManager: true,
         disabled: !machineTemplatesStore.canAuthorTemplates,
         disabledTooltip: machineTemplatesStore.authoringDeniedReason
-      }] : [])
+      }
     ]
   },
   {
