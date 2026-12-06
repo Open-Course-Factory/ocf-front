@@ -1,7 +1,7 @@
 /**
  * "Check for a learner": the trainer picks a class, then a learner, and reads
- * whether the lab would start for them. ocf-core's answers are mocked: the
- * launch check (core !808) is not on the integration stack yet.
+ * whether the lab would start for them. ocf-core's answers are mocked here;
+ * e2e/lab-launch-check.spec.ts runs the same flow against the real one.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
