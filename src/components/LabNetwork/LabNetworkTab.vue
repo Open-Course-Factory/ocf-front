@@ -27,7 +27,7 @@
       <!-- The machines first, as a list: where the author sets each one up. -->
       <LabEquipmentList :machines="equipmentMachines" :switches="equipmentSwitches" :active-key="selection?.id">
         <template v-if="!readonly" #actions>
-          <button type="button" class="btn btn-sm btn-primary" :disabled="!slots" data-testid="lab-add-machines" @click="adding = true">
+          <button type="button" class="btn btn-sm btn-primary" :disabled="!slots || !ready" data-testid="lab-add-machines" @click="adding = true">
             <i class="fas fa-plus" aria-hidden="true"></i> {{ t('labNetwork.addMachines') }}
           </button>
         </template>
@@ -148,12 +148,16 @@ const network = useLabNetwork(props.scenarioId)
 const templatesStore = useMachineTemplatesStore()
 const { maxMachines } = useLabNetworkAccess()
 
+// The add dialog reads the templates and the lab's default machine when it
+// opens: it waits until both are read.
+const ready = ref(false)
 onMounted(async () => {
   await Promise.all([
     network.load(),
     templatesStore.loadTemplates().catch(() => []),
     usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null)
   ])
+  ready.value = true
   tidyOnLoad()
 })
 
