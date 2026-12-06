@@ -231,4 +231,16 @@ describe('LabNetworkTab', () => {
     const wrapper = await mountTab()
     expect(wrapper.find('[data-testid="lab-equipment"] [data-testid="lab-add-machines"]').exists()).toBe(true)
   })
+  it('offers to add machines only once the lab and the templates are read, so the dialog starts right', async () => {
+    let releaseTemplates: () => void = () => {}
+    get.mockImplementation((url: string) => url.startsWith('/machine-templates')
+      ? new Promise(resolve => { releaseTemplates = () => resolve({ data: { data: templates, totalPages: 1 } }) })
+      : network(url))
+    const wrapper = await mountTab()
+    expect(wrapper.get('[data-testid="lab-add-machines"]').attributes('disabled')).toBeDefined()
+
+    releaseTemplates()
+    await flushPromises()
+    expect(wrapper.get('[data-testid="lab-add-machines"]').attributes('disabled')).toBeUndefined()
+  })
 })
