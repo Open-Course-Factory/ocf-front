@@ -494,6 +494,12 @@ const basicRoutes = [
         meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
+        path: 'admin/machine-template-categories',
+        name: 'AdminMachineTemplateCategories',
+        component: () => import('../components/Pages/Admin/MachineTemplateCategories.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true }
+      },
+      {
         path: 'admin/lab-step-hints',
         name: 'AdminScenarioStepHints',
         component: () => import('../components/Pages/Admin/ScenarioStepHints.vue'),
