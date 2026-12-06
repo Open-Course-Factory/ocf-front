@@ -32,7 +32,7 @@
         <span class="badge" :class="row.badge">{{ row.label }}</span>
         <span v-if="row.why" class="ocf-prepare-class-why">{{ row.why }}</span>
       </li>
-      <li v-if="rows.length === 0 && !problem" class="ocf-prepare-class-row">{{ t('prepareClass.noLearners') }}</li>
+      <li v-if="rows.length === 0 && !problem && !loading" class="ocf-prepare-class-row">{{ t('prepareClass.noLearners') }}</li>
     </ul>
   </BaseModal>
 </template>
@@ -80,6 +80,10 @@ const { t } = useTranslations({
         start_failed: 'The machines could not be started.'
       },
       alreadyRunning: 'The learner already has a run of this lab.',
+      notAhead: {
+        session_needs_rebuild: 'The learner\'s run lost its machines: it is rebuilt when they open it. Reset it to prepare it again.',
+        local_machine: 'This lab runs in the learner\'s browser: it starts when they open it.'
+      },
       loadFailed: 'The class could not be checked. Try again in a moment.',
       prepareFailed: 'The preparation could not start. Try again in a moment.'
     }
@@ -113,6 +117,10 @@ const { t } = useTranslations({
         start_failed: 'Les machines n\'ont pas pu démarrer.'
       },
       alreadyRunning: 'L\'apprenant a déjà une session de ce lab.',
+      notAhead: {
+        session_needs_rebuild: 'La session de l\'apprenant a perdu ses machines : elle sera reconstruite quand il l\'ouvrira. Réinitialisez-la pour la préparer de nouveau.',
+        local_machine: 'Ce lab tourne dans le navigateur de l\'apprenant : il démarre quand l\'apprenant l\'ouvre.'
+      },
       loadFailed: 'La classe n\'a pas pu être vérifiée. Réessayez dans un instant.',
       prepareFailed: 'La préparation n\'a pas pu démarrer. Réessayez dans un instant.'
     }
@@ -121,6 +129,7 @@ const { t } = useTranslations({
 const { reasonSentence } = useLaunchCheckReason()
 
 const FAILURES = ['setup_failed', 'interrupted', 'run_gone', 'offline', 'start_failed']
+const NOT_AHEAD = ['session_needs_rebuild', 'local_machine']
 const BADGES: Record<LabPreparation['status'], string> = {
   waiting: 'badge-secondary',
   preparing: 'badge-info',
@@ -136,6 +145,7 @@ const checks = ref<LaunchCheckResult[]>([])
 const preparations = ref<LabPreparation[]>([])
 const problem = ref('')
 const busy = ref(false)
+const loading = ref(false)
 let poll: ReturnType<typeof setTimeout> | undefined
 
 const prepared = computed(() => preparations.value.length > 0)
@@ -165,6 +175,7 @@ function preparationWhy(p: LabPreparation): string {
   if (p.reason === 'session_exists') return t('prepareClass.alreadyRunning')
   if (p.status !== 'refused' && p.status !== 'failed') return ''
   if (p.reason && FAILURES.includes(p.reason)) return t(`prepareClass.failure.${p.reason}`)
+  if (p.reason && NOT_AHEAD.includes(p.reason)) return t(`prepareClass.notAhead.${p.reason}`)
   return reasonSentence(p.reason, p.message, { user_id: p.user_id, scenario_id: props.scenarioId, can_launch: false })
 }
 
@@ -192,6 +203,7 @@ async function load() {
   problem.value = ''
   checks.value = []
   preparations.value = []
+  loading.value = true
   try {
     const [roster, underWay] = await Promise.all([
       fetchGroupMembers(props.groupId),
@@ -202,6 +214,8 @@ async function load() {
     checks.value = await teacherService.getClassLaunchCheck(props.groupId, props.scenarioId)
   } catch {
     problem.value = t('prepareClass.loadFailed')
+  } finally {
+    loading.value = false
   }
 }
 
