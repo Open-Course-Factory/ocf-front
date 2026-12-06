@@ -127,12 +127,12 @@ test('a teacher builds a lab network and points a step at one of its machines', 
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
   // Each machine gets its window tab, as on a run.
   await expect(page.getByRole('tab', { name: 'web-2' })).toBeVisible();
+
+  // A switch, and a cable from web-1's eth0 to it, drawn on the equipment's second view.
+  await page.getByTestId('lab-add-switch').click();
   await page.locator('#tab-map-drawing').click();
   await expect(page.getByTestId('lab-machine-web-1')).toBeVisible();
   await expect(page.getByTestId('lab-machine-web-2')).toBeVisible();
-
-  // A switch, and a cable from web-1's eth0 to it.
-  await page.getByTestId('lab-add-switch').click();
   await expect(page.getByTestId('lab-switch-lan')).toBeVisible();
   const lan = (await listOf('scenario-switches')).find(s => s.name === 'lan');
   // Fit the drawing to the view, as an author would, so every part is in reach.
