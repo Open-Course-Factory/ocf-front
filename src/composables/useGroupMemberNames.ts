@@ -83,5 +83,6 @@ export function useGroupMemberNames() {
     return currentNames.value.get(userId) || userId
   }
 
-  return { loadRoster, nameFor }
+  // The roster itself (user id -> name), for a caller that lists the members.
+  return { loadRoster, nameFor, roster: currentNames }
 }

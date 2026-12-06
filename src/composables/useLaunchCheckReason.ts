@@ -12,23 +12,9 @@
 import { formatMcpuAsVcpu } from '../utils/formatters'
 import { formatMemoryMb } from '../utils/quotaFormatters'
 import { useTranslations } from './useTranslations'
+import type { LaunchCheckResult } from '../services/domain/scenario/scenarioSessionService'
 
-export interface LaunchCheckResult {
-  user_id: string
-  scenario_id: string
-  organization_id?: string | null
-  can_launch: boolean
-  /** Present only when can_launch is false. */
-  reason?: string
-  message?: string
-  fits_now?: boolean
-  now_reason?: string
-  now_message?: string
-  /** Absent when the check refused before sizing the machines, or for a lab in the browser. */
-  needs?: { machines: number, cpu: number, memory_mb: number }
-  /** Absent when the learner has no plan. */
-  plan?: { name: string, max_cpu: number, max_memory_mb: number }
-}
+export type { LaunchCheckResult }
 
 const REASONS = [
   'scenario_archived', 'no_access', 'session_blocked', 'no_plan', 'subscription_past_due',
