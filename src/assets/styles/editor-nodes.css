@@ -332,10 +332,21 @@
   color: var(--color-text-primary);
 }
 
+/* A field and its action: the action goes under the field, whole, when the
+   panel is narrow. */
 .ocf-lab-panel-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-sm);
+}
+
+.ocf-lab-panel-row > .form-control {
+  flex: 1 1 10rem;
+}
+
+.ocf-lab-panel-row > .btn {
+  white-space: nowrap;
 }
 
 .ocf-lab-panel-modes {
