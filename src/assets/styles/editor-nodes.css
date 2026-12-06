@@ -356,6 +356,14 @@
   text-align: left;
 }
 
+.ocf-lab-panel-script-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-xs) var(--spacing-md);
+}
+
 .ocf-lab-panel-links {
   display: flex;
   flex-wrap: wrap;
@@ -380,7 +388,7 @@
 
 /* A template's setup script, read here and changed in the template. */
 .ocf-lab-panel-script {
-  max-height: 16rem;
+  max-height: 24rem;
   margin: 0;
   padding: var(--spacing-sm);
   overflow: auto;
