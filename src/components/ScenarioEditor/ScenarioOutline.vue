@@ -33,6 +33,18 @@
       </span>
     </button>
 
+    <!-- Where an author sets up the lab's machines: the workbench's machines tab. -->
+    <button
+      v-if="canSetUpMachines"
+      type="button"
+      class="btn btn-sm btn-outline-primary ocf-outline-machines"
+      data-testid="outline-open-machines"
+      @click="emit('open-machines')"
+    >
+      <i class="fas fa-desktop" aria-hidden="true"></i>
+      {{ t('scenarioEditor.openMachines', { count: machineSizes?.count ?? 1 }) }}
+    </button>
+
     <div class="ocf-outline-meta">
       <span v-if="editable || steps.length">{{ t('scenarioEditor.stepCount', { count: String(steps.length) }) }}</span>
       <span v-else data-testid="outline-steps-hidden">{{ t('scenarioEditor.stepsAfterDuplicate') }}</span>
@@ -150,6 +162,8 @@ const props = withDefaults(defineProps<{
   // A multi-machine lab's machines, by size (utils/labNetwork labSizeSummary):
   // its main machine's size alone would understate what a run costs.
   machineSizes?: { count: number, sizes: string } | null
+  // Multi-machine labs are on: the outline offers to set up the lab's machines.
+  canSetUpMachines?: boolean
 }>(), {
   translationStates: () => ({})
 })
@@ -161,6 +175,7 @@ const emit = defineEmits<{
   // Steps dragged in from the step library, to copy at `index`.
   'insert-copies': [index: number, stepIds: string[]]
   'edit-settings': []
+  'open-machines': []
 }>()
 
 const { t } = useScenarioEditorI18n()
@@ -287,6 +302,11 @@ function resetDrag() {
   background: var(--color-bg-tertiary);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
+}
+
+.ocf-outline-machines {
+  align-self: stretch;
+  margin-bottom: var(--spacing-sm);
 }
 
 .ocf-outline-meta {
