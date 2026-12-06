@@ -30,11 +30,26 @@ export interface TemplateDistribution {
   priority?: number
 }
 
+/** A category of machine templates, managed by platform administrators (ocf-core MachineTemplateCategory). */
+export interface MachineTemplateCategory {
+  id: string
+  name: string
+  description?: string
+  /** Lower comes first. */
+  display_order: number
+}
+
+/** The category a template carries. */
+export type CategoryRef = Pick<MachineTemplateCategory, 'id' | 'name'>
+
 export interface MachineTemplate {
   id?: string
   name: string
   title: string
   description?: string
+  /** The category ocf-core answers with; a save sends category_id instead. */
+  category?: CategoryRef | null
+  category_id?: string | null
   organization_id?: string | null
   is_public?: boolean
   kind: TemplateKind
