@@ -33,9 +33,16 @@ describe('useLabNetworkAccess', () => {
     expect(useLabNetworkAccess().networkTabEnabled.value).toBe(false)
   })
 
-  it('reads the machines a lab may have from ocf-core\'s answer, one while it is unknown', () => {
-    expect(useLabNetworkAccess().maxMachines.value).toBe(16)
+  it('reads the machines a lab may have from ocf-core\'s answer', () => {
+    features.value = { max_machines_per_lab: 8, effective_features: {} }
+    expect(useLabNetworkAccess().maxMachines.value).toBe(8)
+  })
+  it('falls back to the platform limit while ocf-core reports none: not read yet, or no organization context', () => {
     features.value = null
+    expect(useLabNetworkAccess().maxMachines.value).toBe(16)
+    features.value = { max_machines_per_lab: 0, effective_features: {} }
+    expect(useLabNetworkAccess().maxMachines.value).toBe(16)
+    flags.value = { multi_machine_labs: false, machine_templates: true }
     expect(useLabNetworkAccess().maxMachines.value).toBe(1)
   })
 })
