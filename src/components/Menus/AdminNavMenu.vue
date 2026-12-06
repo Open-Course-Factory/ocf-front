@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, BrushCleaning, Bug, Building2, CirclePlay, Cpu, CreditCard, FileCode, FileInput, Flag, FlaskConical, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MessageSquareMore, Network, Palette, Receipt, Server, ShieldUser, SlidersHorizontal, Tags, UserCog } from 'lucide-vue-next'
+import { BookOpen, BrushCleaning, Bug, Building2, CirclePlay, Cpu, CreditCard, FileCode, FileInput, Flag, FlaskConical, FolderTree, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MessageSquareMore, Network, Palette, Receipt, Server, ShieldUser, SlidersHorizontal, Tags, UserCog } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
@@ -74,6 +74,7 @@ const { t } = useTranslations({
       },
       items: {
         distributionCatalog: 'Terminal Distributions',
+        machineTemplateCategories: 'Machine Template Categories',
         unkernel: 'unkernel integration',
         platformSettings: 'Platform Settings',
         branding: 'Platform identity',
@@ -113,6 +114,7 @@ const { t } = useTranslations({
       },
       items: {
         distributionCatalog: 'Distributions des terminaux',
+        machineTemplateCategories: 'Catégories de templates de machines',
         unkernel: 'Intégration unkernel',
         platformSettings: 'Paramètres de la plateforme',
         branding: 'Identité de la plateforme',
@@ -209,6 +211,11 @@ const adminCategories = computed<MenuCategory[]>(() => [
         route: '/admin/distribution-catalog',
         label: t('admin.items.distributionCatalog'),
         icon: Layers
+      },
+      {
+        route: '/admin/machine-template-categories',
+        label: t('admin.items.machineTemplateCategories'),
+        icon: FolderTree
       },
       {
         route: '/admin/unkernel',
