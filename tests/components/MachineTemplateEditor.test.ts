@@ -185,6 +185,16 @@ describe('MachineTemplateEditor', () => {
     expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
   })
 
+  it('boots an unchanged template filed under a category without saving it', async () => {
+    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-2', expires_at: '2026-12-05T12:00:00Z' } })
+    const wrapper = await mountEditor({ ...template, instance_type: 'M', category: { id: 'c-web', name: 'Web' } })
+
+    await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
+    await flushPromises()
+
+    expect(patch).not.toHaveBeenCalled()
+  })
+
   it('shows no form over a template that failed to load, and loads it again on retry', async () => {
     let fail = true
     get.mockImplementation((url: string) => (url === '/machine-templates/t1' && fail
