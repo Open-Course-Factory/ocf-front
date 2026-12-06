@@ -294,9 +294,10 @@ function resetDrag() {
   padding: var(--spacing-xs) var(--spacing-sm);
 }
 
+/* The title stays whole; the chips after it clip first. */
 .ocf-outline-card.is-one-line .ocf-outline-card-title {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: 0 0 auto;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
