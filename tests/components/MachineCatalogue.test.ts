@@ -66,6 +66,8 @@ describe('MachineCatalogue page', () => {
     mockGet.mockImplementation((url: string) => Promise.resolve({ data:
       url.startsWith('/machine-template-categories') ? { data: categories, totalPages: 1 }
         : url.startsWith('/terminals/distributions') ? [{ name: 'debian-12', description: 'Debian Bookworm' }]
+          : url.startsWith('/terminals/sizes') ? [{ key: 'm', name: 'Medium', cpu_mcpu: 2000, memory: '4GB', sort_order: 2 }]
+            : url.startsWith('/terminals/catalog-features') ? [{ key: 'docker', name: 'Docker engine' }]
           : { data: templates, totalPages: 1 } }))
   })
 
@@ -78,8 +80,8 @@ describe('MachineCatalogue page', () => {
     expect(wrapper.text()).not.toContain('Other org')
     const web = wrapper.get('[data-testid="catalogue-card-debian-web"]').text()
     expect(web).toContain('Debian Bookworm')
-    expect(web).toContain('M')
-    expect(web).toContain('docker')
+    expect(web).toContain('M · 2 vCPU, 4GB')
+    expect(web).toContain('Docker engine')
     expect(web).toContain('nginx ready')
   })
   it('opens the session a started machine gets, organization included', async () => {
@@ -108,7 +110,7 @@ describe('MachineCatalogue page', () => {
     let answerCategories!: (value: unknown) => void
     mockGet.mockImplementation((url: string) => url.startsWith('/machine-template-categories')
       ? new Promise(resolve => { answerCategories = resolve })
-      : Promise.resolve({ data: url.startsWith('/terminals/distributions') ? [] : { data: templates, totalPages: 1 } }))
+      : Promise.resolve({ data: url.startsWith('/terminals/') ? [] : { data: templates, totalPages: 1 } }))
     const wrapper = await mountPage()
 
     expect(wrapper.findAll('[data-testid="catalogue-group"]')).toHaveLength(0)

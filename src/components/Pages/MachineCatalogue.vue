@@ -58,11 +58,11 @@
             <dt>{{ t('machineCatalogue.distribution') }}</dt>
             <dd>{{ distributionLabel(distributions, distributionOf(template)) || '—' }}</dd>
             <dt>{{ t('machineCatalogue.size') }}</dt>
-            <dd>{{ template.instance_type }}</dd>
+            <dd>{{ sizeLabel(template.instance_type) }}</dd>
             <template v-if="featureList(template.required_features).length">
               <dt>{{ t('machineCatalogue.features') }}</dt>
               <dd class="ocf-template-card-badges">
-                <span v-for="feature in featureList(template.required_features)" :key="feature" class="badge badge-secondary">{{ feature }}</span>
+                <span v-for="feature in featureList(template.required_features)" :key="feature" class="badge badge-secondary">{{ featureName(feature) }}</span>
               </dd>
             </template>
           </dl>
@@ -103,7 +103,8 @@ import { featureList } from '../../utils/featureList'
 import { catalogueTemplates, groupByCategory } from '../../utils/machineTemplateCatalogue'
 import { distributionLabel } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
-import type { Distribution } from '../../types/terminal'
+import type { CatalogFeature, Distribution, Size } from '../../types/terminal'
+import { effectiveCpuMcpu, formatMcpuAsVcpu } from '../../utils/formatters'
 
 const { t } = useTranslations({
   en: {
@@ -163,6 +164,8 @@ const awaitingAcknowledgement = ref<MachineTemplate | null>(null)
 
 const organizationId = computed(() => organizationsStore.currentOrganization?.id || '')
 const distributions = ref<Distribution[]>([])
+const sizes = ref<Size[]>([])
+const features = ref<CatalogFeature[]>([])
 const groups = computed(() => groupByCategory(catalogueTemplates(store.entities as MachineTemplate[], {
   organizationId: organizationId.value,
   categoryId: categoryId.value,
@@ -170,6 +173,16 @@ const groups = computed(() => groupByCategory(catalogueTemplates(store.entities 
 }), categoriesStore.orderedCategories))
 
 const shownGroups = computed(() => (ready.value ? groups.value : []))
+
+// As the session composer names them: the size key with what it takes from
+// the budget, the feature's catalogue name.
+function sizeLabel(key: string): string {
+  const size = sizes.value.find(s => s.key.toUpperCase() === key?.toUpperCase())
+  if (!size) return key
+  const mcpu = effectiveCpuMcpu(size)
+  return `${size.key.toUpperCase()} · ${mcpu ? `${formatMcpuAsVcpu(mcpu)} vCPU, ` : ''}${size.memory}`
+}
+const featureName = (key: string) => features.value.find(f => f.key === key)?.name || key
 
 const distributionOf = (template: MachineTemplate) => template.compatible_instance_types?.[0]?.instance_type ?? ''
 
@@ -207,7 +220,9 @@ Promise.allSettled([
     loadError.value = t('machineCatalogue.loadError')
   }),
   categoriesStore.loadCategories(),
-  terminalService.getDistributions().then(list => { distributions.value = list })
+  terminalService.getDistributions().then(list => { distributions.value = list }),
+  terminalService.getSizes().then(list => { sizes.value = list }),
+  terminalService.getCatalogFeatures().then(list => { features.value = list })
 ]).then(() => { ready.value = true })
 </script>
 
