@@ -48,6 +48,18 @@
           />
         </template>
       </div>
+      <div v-if="focusedLabRun" class="live-sessions-focused-lab">
+        <h4 class="live-sessions-focused-title">
+          <i class="fas fa-network-wired" aria-hidden="true"></i>
+          {{ terminalTitle(focusedLabRun) }}
+        </h4>
+        <TabStrip
+          :model-value="focusedSession.session_id"
+          :tabs="machineTabs(focusedLabRun.lab_terminals!)"
+          :aria-label="t('liveSessions.labMachines')"
+          @update:model-value="showMachine(focusedLabRun, $event)"
+        />
+      </div>
       <SupervisionViewer
         :key="focusedSession.session_id"
         :session-id="focusedSession.session_id"
@@ -295,6 +307,18 @@ function shownTerminal(entry: WallEntry): LiveSession {
   if (!entry.lab_terminals) return entry
   const picked = shownMachine.get(entry.lab_run_id!)
   return entry.lab_terminals.find(terminal => terminal.session_id === picked) ?? entry.lab_terminals[0]
+}
+
+/** The lab run the focused terminal is a machine of, if any. */
+const focusedLabRun = computed(() =>
+  learners.value.flatMap(learner => learner.entries)
+    .find(entry => entry.lab_terminals?.some(terminal => terminal.session_id === focusedSessionId.value)) ?? null
+)
+
+// Switching in the focused viewer also switches the wall's tab, so going back shows the same machine.
+function showMachine(run: WallEntry, sessionId: string) {
+  shownMachine.set(run.lab_run_id!, sessionId)
+  focusedSessionId.value = sessionId
 }
 
 // Keyed by session id: unique on the page, where two learners' machines share names.
@@ -564,6 +588,15 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   cursor: default;
+}
+
+.live-sessions-focused-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: 0 0 var(--spacing-sm) 0;
+  font-size: var(--font-size-lg);
+  color: var(--color-text-primary);
 }
 
 .live-sessions-focused-viewer {
