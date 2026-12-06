@@ -29,6 +29,7 @@ export function useLabNetworkI18n() {
         hideMap: 'Hide the drawing',
         showMap: 'Show the drawing',
         enlargeMap: 'Enlarge the drawing',
+        machineState: { on: 'Running', starting: 'Being set up', cut: 'A cable is cut' },
         cut: 'Cable {cable} cut.',
         restored: 'Cable {cable} plugged back in.',
         problem: {
@@ -141,6 +142,7 @@ export function useLabNetworkI18n() {
         hideMap: 'Masquer le schéma',
         showMap: 'Afficher le schéma',
         enlargeMap: 'Agrandir le schéma',
+        machineState: { on: 'En marche', starting: 'En préparation', cut: 'Un câble est coupé' },
         cut: 'Câble {cable} coupé.',
         restored: 'Câble {cable} rebranché.',
         problem: {

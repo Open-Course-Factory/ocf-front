@@ -121,7 +121,12 @@ test('a learner plays a lab of two machines: one terminal per machine, the step\
   const workspace = page.getByTestId('lab-run-workspace');
   await expect(workspace).toBeVisible({ timeout: 120_000 });
   const machineTabs = workspace.locator('.ocf-lab-run-terminals');
-  await expect(machineTabs.getByRole('tab')).toHaveText(['router', 'web']);
+  await expect(machineTabs.getByRole('tab')).toHaveText([/router/, /web/]);
+  // At 1366 px the map starts folded, so the terminal keeps its width; the
+  // learner opens it.
+  const fold = workspace.getByTestId('lab-run-map-fold');
+  await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  await fold.click();
   // The equipment comes first; the drawing is its second view.
   await expect(workspace.getByTestId('lab-equipment-machine')).toHaveCount(2);
   const drawingTab = workspace.getByRole('tab', { name: 'Schéma' });

@@ -73,7 +73,18 @@
     </aside>
 
     <section class="ocf-lab-run-terminals">
-      <TabStrip :model-value="tabKey(active)" :tabs="tabs" :aria-label="t('labRun.terminals')" @update:model-value="key => open(nameOf(key))" />
+      <!-- One bar for the terminals: a tab per machine, joined to its console
+           like a window's, and the open console's tools on the right. -->
+      <div class="ocf-lab-run-bar">
+        <TabStrip variant="window" :model-value="tabKey(active)" :tabs="tabs" :aria-label="t('labRun.terminals')" @update:model-value="key => open(nameOf(key))" />
+        <div
+          v-for="machine in machines"
+          :id="toolsId(machine.terminal_session_id)"
+          :key="machine.name"
+          v-show="active === machine.name"
+          class="ocf-lab-run-tools"
+        ></div>
+      </div>
       <div v-show="active === pageMachine" :id="`panel-${tabKey(pageMachine)}`" role="tabpanel" class="ocf-lab-run-console">
         <slot />
       </div>
@@ -95,7 +106,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, provide, reactive, ref, watch } from 'vue'
+import { TERMINAL_TOOLS_TARGET } from '../Terminal/terminalToolsTarget'
 import TabStrip from '../Common/TabStrip.vue'
 import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
 import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
@@ -130,7 +142,21 @@ const otherMachines = computed(() => machines.value.filter(m => m.name !== pageM
 // TabStrip ids its tabs by key: a prefix keeps a machine named like a page tab apart.
 const tabKey = (name: string) => `machine-${name}`
 const nameOf = (key: string) => key.replace(/^machine-/, '')
-const tabs = computed(() => machines.value.map(m => ({ key: tabKey(m.name), label: m.name })))
+// Each machine's tab: its colour, and a dot for its state (being set up, a
+// cable cut, or on).
+const tabs = computed(() => machines.value.map(m => {
+  const status = props.consoleHeld ? 'starting' as const
+    : props.lab.cables.some(c => c.machine === m.name && cut.has(cableKey(c.machine, c.port))) ? 'cut' as const : 'on' as const
+  return {
+    key: tabKey(m.name), label: m.name, icon: 'fas fa-desktop', color: machineColor(m.order),
+    status, statusLabel: t(`labRun.machineState.${status}`)
+  }
+}))
+
+// Each console puts its tools in its place in the bar (TerminalViewer).
+const toolsId = (terminal: string) => `lab-tools-${terminal}`
+provide(TERMINAL_TOOLS_TARGET, terminal =>
+  machines.value.some(m => m.terminal_session_id === terminal) ? `#${toolsId(terminal)}` : null)
 
 const active = ref(pageMachine.value)
 const opened = reactive(new Set<string>())
@@ -179,6 +205,9 @@ const equipmentSwitches = computed(() => props.lab.switches.map(sw => ({
 })))
 
 const mapTab = ref('map-list')
+// The drawing keeps its parts at full size: it gets the wide column; the list
+// gives it back to the terminal.
+watch(mapTab, tab => { mapView.value = tab === 'map-drawing' ? 'wide' : 'normal' })
 const mapTabs = computed(() => [
   { key: 'map-list', label: t('labEquipment.list') },
   { key: 'map-drawing', label: t('labEquipment.drawing') }
@@ -270,6 +299,24 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
   min-height: 1.5em;
   margin: 0;
   padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.ocf-lab-run-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.ocf-lab-run-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) 0;
   font-size: var(--font-size-sm);
 }
 
