@@ -95,6 +95,7 @@ describe('ScenarioPanel for a public challenge', () => {
   })
 
   it('ends without the link to "my scenarios", which needs an account', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
     mockGetCurrentStep.mockResolvedValue(STEP)
     mockVerifyStep.mockResolvedValue({ passed: true })
     const pub = mountPanel('public')
@@ -102,6 +103,10 @@ describe('ScenarioPanel for a public challenge', () => {
     await flushPromises()
     await pub.get('.verify-stub').trigger('click')
     await cls.get('.verify-stub').trigger('click')
+    await flushPromises()
+    // The last step says it is validated first.
+    vi.advanceTimersByTime(2000)
+    vi.useRealTimers()
     await flushPromises()
 
     expect(pub.get('[data-testid="scenario-completed"]').text()).toContain('Lab terminé')

@@ -757,9 +757,21 @@ function proceedAfterPass(result: VerifyStepResponse | SubmitFlagResponse, valid
   } else if (result.next_step !== undefined && result.next_step !== null) {
     advanceAfterSuccess(result, validatedMs)
   } else {
+    finishAfterValidated(validatedMs)
+  }
+}
+
+// The last step passed: say so, as for any step, then show the end. The lab
+// ended at the pass, not after the pause.
+function finishAfterValidated(validatedMs = 2000) {
+  seenEndedAt.value = Date.now()
+  transitionState.value = 'validated'
+  validatedHoldTimer = setTimeout(() => {
+    validatedHoldTimer = null
+    transitionState.value = 'idle'
     isSessionCompleted.value = true
     emit('session-completed')
-  }
+  }, validatedMs)
 }
 
 // ---- Waiting at the teacher's gate ----
