@@ -30,13 +30,13 @@
     <p v-if="loadError" class="text-danger" role="alert">{{ loadError }}</p>
 
     <EmptyState
-      v-if="!store.isLoading && !loadError && !shown.length"
+      v-if="ready && !loadError && !shown.length"
       icon-class="fas fa-server"
       :title="t('machineTemplates.emptyTitle')"
       :description="t('machineTemplates.emptyDescription')"
     />
 
-    <section v-for="group in groups" :key="group.key" class="ocf-template-group" :data-testid="`template-group-${group.key}`">
+    <section v-for="group in ready ? groups : []" :key="group.key" class="ocf-template-group" :data-testid="`template-group-${group.key}`">
       <h2>{{ group.label }}</h2>
       <div v-for="category in groupByCategory(group.templates, categoriesStore.orderedCategories)" :key="category.id" class="ocf-mt-category" data-testid="template-category">
         <h3>{{ category.name || t('machineTemplates.uncategorised') }}</h3>
@@ -151,17 +151,21 @@ const groups = computed(() => {
   ].filter(group => group.templates.length)
 })
 
-// Names only: a card shows the template's key while this is missing.
 const distributions = ref<Distribution[]>([])
-terminalService.getDistributions().then(list => { distributions.value = list }, () => {})
-// Without the list, categories keep their names in alphabetical order.
-categoriesStore.loadCategories().catch(() => {})
+// The templates, categories and distributions have all answered.
+const ready = ref(false)
 
-// Started in setup, not on mount: the store says it is loading before the
-// first render, so the empty state never flashes.
-store.loadTemplates().catch(() => {
-  loadError.value = t('machineTemplates.loadError')
-})
+// Nothing shows until all three answer, so groups never reorder and labels
+// never change under the reader. Without the categories, they keep their
+// names in alphabetical order; without the distributions, a card shows the
+// template's image name.
+Promise.allSettled([
+  store.loadTemplates().catch(() => {
+    loadError.value = t('machineTemplates.loadError')
+  }),
+  categoriesStore.loadCategories(),
+  terminalService.getDistributions().then(list => { distributions.value = list })
+]).then(() => { ready.value = true })
 </script>
 
 <style scoped>
