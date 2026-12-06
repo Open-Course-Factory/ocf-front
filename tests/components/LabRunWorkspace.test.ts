@@ -142,6 +142,26 @@ describe('LabRunWorkspace', () => {
     expect(wrapper.get('[data-testid="lab-equipment-cable"]').attributes('aria-pressed')).toBe('true')
   })
 
+  it('greys the cable buttons on a server too old to cut a cable, and says why without asking it', async () => {
+    const wrapper = mountWorkspace({ lab: { ...lab, rewiring_supported: false } })
+    const button = wrapper.get('[data-testid="lab-equipment-cable"]')
+    expect(button.attributes('aria-disabled')).toBe('true')
+    expect(button.attributes('title')).toBe('Cutting a cable needs Incus 6.21 or later on this server')
+
+    await button.trigger('click')
+    await flushPromises()
+    expect(setLabPort).not.toHaveBeenCalled()
+    expect(wrapper.get('[data-testid="lab-run-status"]').text()).toBe('Cutting a cable needs Incus 6.21 or later on this server')
+    await showDrawing(wrapper)
+    expect(wrapper.getComponent(CanvasStub).props('hint')).toBe('Cutting a cable needs Incus 6.21 or later on this server')
+  })
+  it('names the server\'s refusal of a cut it cannot make', async () => {
+    setLabPort.mockRejectedValueOnce({ response: { status: 409, data: { reason: 'cable_cut_unsupported' } } })
+    const wrapper = mountWorkspace()
+    await wrapper.get('[data-testid="lab-equipment-cable"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="lab-run-status"]').text()).toBe('Cutting a cable needs Incus 6.21 or later on this server')
+  })
   it('lists no cable buttons when the lab does not allow rewiring', () => {
     const wrapper = mountWorkspace({ lab: { ...lab, allow_rewiring: false } })
     expect(wrapper.find('[data-testid="lab-equipment-cable"]').exists()).toBe(false)
