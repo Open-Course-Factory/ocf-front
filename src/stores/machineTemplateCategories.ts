@@ -20,7 +20,8 @@ export const useMachineTemplateCategoriesStore = defineStore('machine-template-c
         pageTitle: 'Machine template categories',
         name: 'Name',
         description: 'Description',
-        displayOrder: 'Display order'
+        // Entity.vue labels a card's values by field key.
+        display_order: 'Display order'
       }
     },
     fr: {
@@ -28,7 +29,7 @@ export const useMachineTemplateCategoriesStore = defineStore('machine-template-c
         pageTitle: 'Catégories de templates de machines',
         name: 'Nom',
         description: 'Description',
-        displayOrder: 'Ordre d\'affichage'
+        display_order: 'Ordre d\'affichage'
       }
     }
   })
@@ -37,7 +38,7 @@ export const useMachineTemplateCategoriesStore = defineStore('machine-template-c
     field('id').hidden().readonly(),
     field('name', t('machineTemplateCategories.name')).input().visible().creatable().updatable().required(),
     field('description', t('machineTemplateCategories.description')).textarea().visible().creatable().updatable(),
-    field('display_order', t('machineTemplateCategories.displayOrder')).number().visible().creatable().updatable()
+    field('display_order', t('machineTemplateCategories.display_order')).number().visible().creatable().updatable()
   ]))
 
   const orderedCategories = computed(() => [...(base.entities as MachineTemplateCategory[])]
