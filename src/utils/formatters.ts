@@ -58,6 +58,24 @@ export function intlLocale(appLocale: string): string {
   return ({ en: 'en-GB', fr: 'fr-FR' } as Record<string, string>)[appLocale] ?? appLocale
 }
 
+const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['year', 365 * 86400], ['month', 30 * 86400], ['week', 7 * 86400],
+  ['day', 86400], ['hour', 3600], ['minute', 60]
+]
+
+/**
+ * How long ago a date was, in the largest whole unit: "il y a 6 mois",
+ * "3 days ago", "now" under a minute. '' for a missing or bad date.
+ */
+export function formatRelativeDate(dateString: string | null | undefined, appLocale: string, now: Date = new Date()): string {
+  const time = dateString ? new Date(dateString).getTime() : NaN
+  if (Number.isNaN(time)) return ''
+  const seconds = Math.round((time - now.getTime()) / 1000)
+  const format = new Intl.RelativeTimeFormat(intlLocale(appLocale), { numeric: 'auto' })
+  const unit = RELATIVE_UNITS.find(([, size]) => Math.abs(seconds) >= size)
+  return unit ? format.format(Math.trunc(seconds / unit[1]), unit[0]) : format.format(0, 'second')
+}
+
 /**
  * A day and a time in the reader's time zone, as a deadline reads:
  * "4 déc. à 18:00", "4 Dec at 18:00". '' for a missing or bad date.

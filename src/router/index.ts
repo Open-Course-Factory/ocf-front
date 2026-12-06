@@ -163,6 +163,7 @@ const basicRoutes = [
       //{ path: 'dashboard', name: 'Dashboard', component: Dashboard, meta: { requiresAuth: true } },
       { path: 'courses', name: 'Courses', component: Courses, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'course-editor', name: 'CourseEditor', component: CourseEditor, meta: { requiresAuth: true, requiresFeature: 'course_conception', collapseNav: true } },
+      { path: 'machine-catalogue', name: 'MachineCatalogue', component: () => import('../components/Pages/MachineCatalogue.vue'), meta: { requiresAuth: true, requiresFeature: ['machine_templates', 'terminal_management'] } },
       { path: 'machine-templates', name: 'MachineTemplates', component: () => import('../components/Pages/MachineTemplates.vue'), meta: { requiresAuth: true, requiresTemplateAuthoring: true } },
       { path: 'machine-templates/:id', name: 'MachineTemplateEditor', component: () => import('../components/Pages/MachineTemplateEditor.vue'), meta: { requiresAuth: true, requiresTemplateAuthoring: true, collapseNav: true, keepMounted: true } },
       { path: 'lab-editor', name: 'ScenarioEditor', component: () => import('../components/Pages/ScenarioEditor.vue'), meta: { requiresAuth: true, requiresFeature: 'scenario_conception', requiresScenarioManager: true, collapseNav: true } },
@@ -423,6 +424,12 @@ const basicRoutes = [
         meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
+        path: 'admin/machine-template-categories',
+        name: 'AdminMachineTemplateCategories',
+        component: () => import('../components/Pages/Admin/MachineTemplateCategories.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true }
+      },
+      {
         path: 'admin/lab-step-hints',
         name: 'AdminScenarioStepHints',
         component: () => import('../components/Pages/Admin/ScenarioStepHints.vue'),
@@ -541,16 +548,12 @@ router.beforeEach(async (to, from) => {
   await featureFlagService.waitForInitialization();
 
   // Check feature flags (deep link protection) with per-route caching
-  const requiredFeature = to.meta.requiresFeature as string | undefined;
-  if (requiredFeature) {
-    // Use centralized helper for consistent role handling
-    const actor = currentUserStore.userId ? getCurrentActorRoles().value : undefined;
-
-    // Check cache first
-    let isFeatureEnabled: boolean;
-    isFeatureEnabled = featureFlagService.isEnabled(requiredFeature, actor);
-
-    if (!isFeatureEnabled) {
+  // One feature, or several that must all be on.
+  const requiredFeatures = [to.meta.requiresFeature ?? []].flat() as string[];
+  // Use centralized helper for consistent role handling
+  const actor = currentUserStore.userId ? getCurrentActorRoles().value : undefined;
+  for (const requiredFeature of requiredFeatures) {
+    if (!featureFlagService.isEnabled(requiredFeature, actor)) {
       console.warn(`🏴 Access denied: Feature "${requiredFeature}" is disabled`);
       // Like the sibling guards (requiresAdmin, requiredPermissions). Login would
       // bounce a signed-in user on by path and drop the query.

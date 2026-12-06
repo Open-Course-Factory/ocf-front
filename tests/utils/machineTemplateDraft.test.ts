@@ -18,6 +18,13 @@ describe('machine template drafts', () => {
     expect(payload.title).toBe('Web server')
   })
 
+  it('sends the category a template is filed under by its id, none for a new template', () => {
+    const payload = templatePayload(draftFrom({ ...stored, category: { id: 'c-web', name: 'Web' } }))
+    expect(payload.category_id).toBe('c-web')
+    expect(payload).not.toHaveProperty('category')
+    expect(templatePayload(newTemplateDraft()).category_id).toBeNull()
+  })
+
   it('fills the fields a stored template leaves out, and does not share its lists', () => {
     const draft = draftFrom({ ...stored, ports: undefined } as any)
     expect(draft.ports).toEqual([])

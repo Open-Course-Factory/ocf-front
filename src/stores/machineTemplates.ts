@@ -6,12 +6,15 @@ import { usePermissionsStore } from './permissions'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useScenarioEditorAccess } from '../composables/useScenarioEditorAccess'
 import { useStoreTranslations } from '../composables/useTranslations'
-import type { MachineTemplate, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
+import type { TemplateSessionStarted } from '../types/terminal'
+import type { MachineTemplateStartOption, MachineTemplate, TemplateBuild, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
 
 const ENDPOINT = '/machine-templates'
 // The 409 an edit without a mode gets while labs run on the template; a frozen
 // template and a delete in use answer 409 with other codes.
 const TEMPLATE_IN_USE = 'template_in_use'
+// A template session runs its setup script before ocf-core answers.
+const TEMPLATE_SESSION_TIMEOUT_MS = 300_000
 
 export type TemplateSaveResult =
   | { status: 'saved', template: MachineTemplate }
@@ -53,6 +56,14 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return usePermissionsStore().effectiveFeatures?.can_author_machine_templates === true
   })
 
+  /**
+   * Whether the user builds templates in some organization: ocf-core's
+   * verdict over all their organizations. A learner gets no templates entry
+   * at all; a teacher blocked in the current organization gets it greyed.
+   */
+  const canAuthorTemplatesSomewhere = computed(() =>
+    usePermissionsStore().effectiveFeatures?.authors_machine_templates_somewhere === true)
+
   const { t } = useStoreTranslations({
     en: {
       machineTemplatesAccess: {
@@ -93,6 +104,17 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     } finally {
       base.isLoading.value = false
     }
+  }
+
+  // The templates no live lab runs on, for their managers to keep, move into
+  // the library or delete. Leaves the library list alone.
+  async function loadUnusedTemplates(): Promise<MachineTemplate[]> {
+    return base.fetchAllEntities(ENDPOINT, { unused: true })
+  }
+
+  // Moves a lab's own template into its organization's library (204).
+  async function promoteTemplate(id: string): Promise<void> {
+    await axios.post(`${ENDPOINT}/${id}/promote`)
   }
 
   async function getTemplate(id: string): Promise<MachineTemplate> {
@@ -159,5 +181,28 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return data
   }
 
-  return { ...base, templatesEnabled, canAuthorTemplates, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot }
+  // Each terminal server's build, with what its setup script printed (prebuild on only: 409 otherwise).
+  async function getBuilds(id: string): Promise<TemplateBuild[]> {
+    const { data } = await axios.get(`${ENDPOINT}/${id}/builds`)
+    return data?.builds ?? []
+  }
+
+  // What a start of each template the caller may start would be, judged by
+  // ocf-core in one call for the organization the session would start in.
+  async function loadStartOptions(organizationId?: string): Promise<MachineTemplateStartOption[]> {
+    const { data } = await axios.get(`${ENDPOINT}/start-options`, { params: { organization_id: organizationId } })
+    return data ?? []
+  }
+
+  /**
+   * Starts the template as a terminal session. ocf-core answers as
+   * POST /terminals/start-composed-session does, refusals included, but runs
+   * the setup script inside the request: up to about five minutes.
+   */
+  async function startSession(id: string, body: { name?: string, organization_id?: string }): Promise<TemplateSessionStarted> {
+    const { data } = await axios.post(`${ENDPOINT}/${id}/start-session`, body, { timeout: TEMPLATE_SESSION_TIMEOUT_MS })
+    return data
+  }
+
+  return { ...base, templatesEnabled, canAuthorTemplates, canAuthorTemplatesSomewhere, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, getBuilds, startSession, loadStartOptions, loadUnusedTemplates, promoteTemplate }
 })

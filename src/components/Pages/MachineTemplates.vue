@@ -14,68 +14,88 @@
       </router-link>
     </header>
 
-    <div class="form-group ocf-mt-filter">
-      <label for="template-kind-filter">{{ t('machineTemplates.filterKind') }}</label>
-      <select id="template-kind-filter" v-model="kindFilter" class="form-control" data-testid="template-kind-filter">
-        <option value="">{{ t('machineTemplates.allKinds') }}</option>
-        <option v-for="k in TEMPLATE_KINDS" :key="k" :value="k">{{ t(`machineTemplates.kind.${k}`) }}</option>
-      </select>
-      <!-- Each lab carries its own template: listed only on request. -->
-      <label class="checkbox-label ocf-mt-show-lab-owned">
-        <input v-model="showLabOwned" type="checkbox" data-testid="template-show-lab-owned" />
-        {{ t('machineTemplates.showLabOwned') }}
-      </label>
-    </div>
+    <TabStrip v-model="activeTab" :tabs="tabs" :aria-label="t('machineTemplates.pageTitle')" />
 
-    <p v-if="loadError" class="text-danger" role="alert">{{ loadError }}</p>
-
-    <EmptyState
-      v-if="!store.isLoading && !loadError && !shown.length"
-      icon-class="fas fa-server"
-      :title="t('machineTemplates.emptyTitle')"
-      :description="t('machineTemplates.emptyDescription')"
-    />
-
-    <section v-for="group in groups" :key="group.key" class="ocf-mt-group" :data-testid="`template-group-${group.key}`">
-      <h2>{{ group.label }}</h2>
-      <div class="ocf-mt-grid">
-        <div v-for="template in group.templates" :key="template.id" class="ocf-mt-card-wrap">
-          <router-link
-            :to="`/machine-templates/${template.id}`"
-            class="entity-card ocf-mt-card"
-            :data-testid="`template-card-${template.name}`"
-          >
-            <div class="ocf-mt-card-head">
-              <i :class="TEMPLATE_KIND_ICONS[template.kind] || 'fas fa-server'" aria-hidden="true"></i>
-              <strong>{{ template.title || template.name }}</strong>
-              <span v-if="template.frozen_at" class="badge badge-secondary">{{ t('machineTemplates.frozen') }}</span>
-            </div>
-            <p v-if="template.description" class="ocf-mt-card-desc">{{ template.description }}</p>
-            <div class="ocf-mt-card-runtimes">
-              <span class="text-muted">{{ t(`machineTemplates.kind.${template.kind}`) }}</span>
-              <span v-if="template.compatible_instance_types?.length" class="text-muted">· {{ distributionLabel(distributions, template.compatible_instance_types[0].instance_type) }}</span>
-              <span class="text-muted">· {{ t('machineTemplates.runsInLabel') }}</span>
-              <span v-for="runtime in templateRuntimes(template)" :key="runtime" class="badge badge-primary">
-                {{ t(`machineTemplates.runtime.${runtime}`) }}
-              </span>
-            </div>
-          </router-link>
-          <!-- Over the card, not inside its link: a button may not sit in an <a>.
-               Public templates are deleted from the editor, after unlocking. -->
-          <button
-            v-if="canEditTemplate(template) && !template.is_public"
-            type="button"
-            class="btn btn-sm btn-link text-danger ocf-mt-card-delete"
-            :title="t('machineTemplates.delete')"
-            :aria-label="t('machineTemplates.delete')"
-            :data-testid="`template-delete-${template.name}`"
-            @click="deleting = template"
-          >
-            <i class="fas fa-trash" aria-hidden="true"></i>
-          </button>
-        </div>
+    <div v-if="activeTab === 'library'" id="panel-library" class="ocf-mt-panel" role="tabpanel" aria-labelledby="tab-library">
+      <div class="form-group ocf-mt-filter">
+        <label for="template-kind-filter">{{ t('machineTemplates.filterKind') }}</label>
+        <select id="template-kind-filter" v-model="kindFilter" class="form-control" data-testid="template-kind-filter">
+          <option value="">{{ t('machineTemplates.allKinds') }}</option>
+          <option v-for="k in TEMPLATE_KINDS" :key="k" :value="k">{{ t(`machineTemplates.kind.${k}`) }}</option>
+        </select>
+        <!-- Each lab carries its own template: listed only on request. -->
+        <label class="checkbox-label ocf-mt-show-lab-owned">
+          <input v-model="showLabOwned" type="checkbox" data-testid="template-show-lab-owned" />
+          {{ t('machineTemplates.showLabOwned') }}
+        </label>
       </div>
-    </section>
+
+      <p v-if="loadError" class="text-danger" role="alert">{{ loadError }}</p>
+
+      <EmptyState
+        v-if="ready && !loadError && !shown.length"
+        icon-class="fas fa-server"
+        :title="t('machineTemplates.emptyTitle')"
+        :description="t('machineTemplates.emptyDescription')"
+      />
+
+      <section v-for="group in ready ? groups : []" :key="group.key" class="ocf-template-group" :data-testid="`template-group-${group.key}`">
+        <h2>{{ group.label }}</h2>
+        <div v-for="category in groupByCategory(group.templates, categoriesStore.orderedCategories)" :key="category.id" class="ocf-mt-category" data-testid="template-category">
+          <h3>{{ categoryLabel(category, locale) || t('machineTemplates.uncategorised') }}</h3>
+          <div class="ocf-template-grid">
+            <div v-for="template in category.templates" :key="template.id" class="ocf-mt-card-wrap">
+              <router-link
+                :to="`/machine-templates/${template.id}`"
+                class="entity-card ocf-template-card"
+                :data-testid="`template-card-${template.name}`"
+              >
+                <div class="ocf-template-card-head">
+                  <i :class="TEMPLATE_KIND_ICONS[template.kind] || 'fas fa-server'" aria-hidden="true"></i>
+                  <strong>{{ template.title || template.name }}</strong>
+                  <span v-if="template.frozen_at" class="badge badge-secondary">{{ t('machineTemplates.frozen') }}</span>
+                  <span v-if="template.builds?.some(b => b.status === 'ready')" class="badge badge-success" data-testid="template-prebuilt">{{ t('machineTemplates.prebuilt') }}</span>
+                </div>
+                <p v-if="template.description" class="ocf-template-card-desc">{{ template.description }}</p>
+                <div class="ocf-template-card-badges">
+                  <span class="text-muted">{{ t(`machineTemplates.kind.${template.kind}`) }}</span>
+                  <span v-if="template.compatible_instance_types?.length" class="text-muted">· {{ distributionLabel(distributions, template.compatible_instance_types[0].instance_type) }}</span>
+                  <span class="text-muted">· {{ t('machineTemplates.runsInLabel') }}</span>
+                  <span v-for="runtime in templateRuntimes(template)" :key="runtime" class="badge badge-primary">
+                    {{ t(`machineTemplates.runtime.${runtime}`) }}
+                  </span>
+                </div>
+                <span v-if="template.used_by_labs != null" class="ocf-template-card-desc" data-testid="template-used-by">
+                  {{ t('machineTemplates.usedBy', { count: template.used_by_labs }, template.used_by_labs) }}
+                </span>
+              </router-link>
+              <!-- Over the card, not inside its link: a button may not sit in an <a>.
+                   Public templates are deleted from the editor, after unlocking. -->
+              <button
+                v-if="canEditTemplate(template) && !template.is_public"
+                type="button"
+                class="btn btn-sm btn-link text-danger ocf-mt-card-delete"
+                :title="t('machineTemplates.delete')"
+                :aria-label="t('machineTemplates.delete')"
+                :data-testid="`template-delete-${template.name}`"
+                @click="deleting = template"
+              >
+                <i class="fas fa-trash" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <MachineTemplateUnusedList
+      v-else
+      id="panel-unused"
+      class="ocf-mt-panel"
+      role="tabpanel"
+      aria-labelledby="tab-unused"
+      :distributions="distributions"
+      @promoted="reloadLibrary"
+    />
 
     <MachineTemplateDeleteDialog
       v-if="deleting?.id"
@@ -90,19 +110,30 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import EmptyState from '../Common/EmptyState.vue'
+import TabStrip from '../Common/TabStrip.vue'
+import MachineTemplateUnusedList from '../MachineTemplates/MachineTemplateUnusedList.vue'
 import MachineTemplateDeleteDialog from '../MachineTemplates/MachineTemplateDeleteDialog.vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { TEMPLATE_KIND_ICONS, canEditTemplate, distributionLabel, templateRuntimes } from '../../utils/machineTemplateRules'
+import { categoryLabel, groupByCategory } from '../../utils/machineTemplateCatalogue'
+import { useMachineTemplateCategoriesStore } from '../../stores/machineTemplateCategories'
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import type { Distribution } from '../../types/terminal'
 import { TEMPLATE_KINDS, type MachineTemplate, type TemplateKind } from '../../types/machineTemplate'
 
-const { t } = useMachineTemplateI18n()
+const { t, locale } = useMachineTemplateI18n()
 const store = useMachineTemplatesStore()
+const categoriesStore = useMachineTemplateCategoriesStore()
 
 const kindFilter = ref<TemplateKind | ''>('')
+// The library, or the templates no lab runs on any more (the managers' view).
+const activeTab = ref<'library' | 'unused'>('library')
+const tabs = computed(() => [
+  { key: 'library', label: t('machineTemplates.libraryTab') },
+  { key: 'unused', label: t('machineTemplates.unusedTab') }
+])
 const loadError = ref('')
 
 const showLabOwned = ref(false)
@@ -135,15 +166,25 @@ const groups = computed(() => {
   ].filter(group => group.templates.length)
 })
 
-// Names only: a card shows the template's key while this is missing.
 const distributions = ref<Distribution[]>([])
-terminalService.getDistributions().then(list => { distributions.value = list }, () => {})
+// The templates, categories and distributions have all answered.
+const ready = ref(false)
 
-// Started in setup, not on mount: the store says it is loading before the
-// first render, so the empty state never flashes.
-store.loadTemplates().catch(() => {
-  loadError.value = t('machineTemplates.loadError')
-})
+// Nothing shows until all three answer, so groups never reorder and labels
+// never change under the reader. Without the categories, they keep their
+// names in alphabetical order; without the distributions, a card shows the
+// template's image name.
+function reloadLibrary() {
+  return store.loadTemplates().catch(() => {
+    loadError.value = t('machineTemplates.loadError')
+  })
+}
+
+Promise.allSettled([
+  reloadLibrary(),
+  categoriesStore.loadCategories(),
+  terminalService.getDistributions().then(list => { distributions.value = list })
+]).then(() => { ready.value = true })
 </script>
 
 <style scoped>
@@ -165,6 +206,10 @@ store.loadTemplates().catch(() => {
   color: var(--color-text-primary);
 }
 
+.ocf-mt-panel {
+  margin-top: var(--spacing-md);
+}
+
 .ocf-mt-filter {
   max-width: 16rem;
 }
@@ -173,16 +218,10 @@ store.loadTemplates().catch(() => {
   margin-top: var(--spacing-sm);
 }
 
-.ocf-mt-group h2 {
-  font-size: var(--font-size-lg);
-  color: var(--color-text-primary);
-  margin: var(--spacing-lg) 0 var(--spacing-md);
-}
-
-.ocf-mt-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: var(--spacing-md);
+.ocf-mt-category h3 {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  margin: var(--spacing-md) 0 var(--spacing-sm);
 }
 
 .ocf-mt-card-wrap {
@@ -190,50 +229,18 @@ store.loadTemplates().catch(() => {
   display: flex;
 }
 
-.ocf-mt-card-wrap > .ocf-mt-card {
+.ocf-mt-card-wrap > .ocf-template-card {
   flex: 1;
+}
+
+/* Room for the delete button laid over the corner. */
+.ocf-mt-card-wrap .ocf-template-card-head {
+  padding-right: var(--spacing-xl);
 }
 
 .ocf-mt-card-delete {
   position: absolute;
   top: var(--spacing-sm);
   right: var(--spacing-sm);
-}
-
-.ocf-mt-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  text-decoration: none;
-}
-
-.ocf-mt-card:hover {
-  border-color: var(--color-primary);
-}
-
-.ocf-mt-card-head {
-  display: flex;
-  /* Room for the delete button laid over the corner. */
-  padding-right: var(--spacing-xl);
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.ocf-mt-card-head i {
-  color: var(--color-primary);
-}
-
-.ocf-mt-card-desc {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-.ocf-mt-card-runtimes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-xs);
-  font-size: var(--font-size-sm);
 }
 </style>

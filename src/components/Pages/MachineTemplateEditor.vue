@@ -48,7 +48,7 @@
           <TemplateStorageStep v-else-if="activeStep === 'storage'" :draft="draft" />
           <TemplateNetworkStep v-else-if="activeStep === 'network'" :draft="draft" />
           <TemplateSetupStep v-else-if="activeStep === 'setup'" :draft="draft" />
-          <TemplateReviewStep v-else :draft="draft" :distributions="distributions" />
+          <TemplateReviewStep v-else :draft="draft" :distributions="distributions" :prebuild-refusal="prebuildRefusal" />
         </fieldset>
 
         <!-- Reserved: the line is always there, so a message never moves the buttons. -->
@@ -94,7 +94,15 @@
         :error="testError"
         @boot="testBoot"
         @stop="stopTestSession"
-      />
+      >
+        <!-- The saved template's builds: an unsaved Prebuild switch has none yet. -->
+        <TemplateBuildsPanel
+          v-if="stored?.prebuild && templateId"
+          :key="savedCount"
+          :template-id="templateId"
+          :setup-script="stored.setup_script ?? ''"
+        />
+      </TemplateTestPanel>
     </div>
 
     <BaseModal
@@ -137,6 +145,7 @@ import TemplateNetworkStep from '../MachineTemplates/TemplateNetworkStep.vue'
 import TemplateSetupStep from '../MachineTemplates/TemplateSetupStep.vue'
 import TemplateReviewStep from '../MachineTemplates/TemplateReviewStep.vue'
 import TemplateTestPanel from '../MachineTemplates/TemplateTestPanel.vue'
+import TemplateBuildsPanel from '../MachineTemplates/TemplateBuildsPanel.vue'
 import MachineTemplateInUseDialog from '../MachineTemplates/MachineTemplateInUseDialog.vue'
 import MachineTemplateDeleteDialog from '../MachineTemplates/MachineTemplateDeleteDialog.vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
@@ -290,6 +299,7 @@ function saveWithMode(mode: InUseSaveMode) {
 async function persist(mode?: InUseSaveMode): Promise<void> {
   saving.value = true
   saveError.value = ''
+  prebuildRefusal.value = ''
   try {
     const payload = templatePayload({
       ...draft.value,
@@ -318,9 +328,34 @@ async function persist(mode?: InUseSaveMode): Promise<void> {
     afterSave.value?.()
   } catch (err: any) {
     saveError.value = templateErrorMessage(err, 'machineTemplates.saveError')
+    prebuildRefusal.value = prebuildRefusalOf(err)
   } finally {
     saving.value = false
   }
+}
+
+// ocf-core refuses a prebuild (its validation error on the field `prebuild`)
+// when a run could never copy the machine: extra disks, or a setup script that
+// reads OCF_LANG or the hostname, starts background work or uses /data. The
+// reasons are ocf-core's WhyRunsCannotCopyABuild (models/machineTemplateRecipe.go).
+// Shown next to the switch, in the author's words for those cases, in
+// ocf-core's for any other.
+const prebuildRefusal = ref('')
+// ponytail: matched on ocf-core's English wording; a refusal code in details
+// would make this exact. The precise words come first, "disk" last.
+const PREBUILD_REFUSALS: [RegExp, string][] = [
+  [/\/data/, 'machineTemplates.prebuildRefusedData'],
+  [/OCF_LANG/, 'machineTemplates.prebuildRefusedLang'],
+  [/background/i, 'machineTemplates.prebuildRefusedBackground'],
+  [/hostname/i, 'machineTemplates.prebuildRefusedHostname'],
+  [/disk/i, 'machineTemplates.prebuildRefusedDisks']
+]
+function prebuildRefusalOf(err: any): string {
+  const details = err?.response?.data?.error?.details
+  if (err?.response?.status !== 400 || details?.field !== 'prebuild') return ''
+  const reason = String(details.reason ?? '')
+  const known = PREBUILD_REFUSALS.find(([pattern]) => pattern.test(reason))
+  return known ? t(known[1]) : reason
 }
 
 // ocf-core's messages are English: the author reads one of ours, by status.
@@ -339,9 +374,13 @@ function sameRecipe(payload: Partial<MachineTemplate>, template: MachineTemplate
   return JSON.stringify(payload) === JSON.stringify(templatePayload(draftFrom(template)))
 }
 
+// Each save starts new builds: the builds panel is mounted anew (its key).
+const savedCount = ref(0)
+
 // A create, or a copy save, answers with another template: the page follows it.
 function showSaved(template: MachineTemplate) {
   stored.value = template
+  savedCount.value++
   if (template.id && template.id !== templateId.value) {
     templateId.value = template.id
     router.replace(`/machine-templates/${template.id}`)

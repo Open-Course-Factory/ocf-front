@@ -7,9 +7,9 @@ import { MAX_NAME_LENGTH, MAX_TITLE_LENGTH, diskProblem, distributionsForKind, h
 // What the editor edits. A save sends this list rather than the whole object,
 // so ownership, freezing and ids stay ocf-core's.
 export const EDITABLE_TEMPLATE_FIELDS = [
-  'name', 'title', 'description', 'kind', 'instance_kind', 'browser_ready', 'ports', 'disks',
+  'name', 'title', 'description', 'category_id', 'kind', 'instance_kind', 'browser_ready', 'ports', 'disks',
   'instance_type', 'compatible_instance_types', 'os_type', 'hostname', 'shell_prompt',
-  'required_features', 'setup_script', 'machine_display', 'machine_apps', 'machine_boot'
+  'required_features', 'setup_script', 'machine_display', 'machine_apps', 'machine_boot', 'prebuild'
 ] as const
 
 // The lab fields a machine template took over, as the lab settings modal names
@@ -23,6 +23,7 @@ export function newTemplateDraft(): MachineTemplate {
     name: '',
     title: '',
     description: '',
+    category_id: null,
     kind: 'server',
     instance_kind: 'container',
     browser_ready: false,
@@ -37,13 +38,15 @@ export function newTemplateDraft(): MachineTemplate {
     setup_script: '',
     machine_display: 'terminal',
     machine_apps: '',
-    machine_boot: ''
+    machine_boot: '',
+    prebuild: false
   }
 }
 
 /** A template as the editor holds it: every editable field set, lists copied. */
 export function draftFrom(template: MachineTemplate): MachineTemplate {
-  const draft: MachineTemplate = { ...newTemplateDraft(), ...template }
+  // ocf-core answers with the category, and takes its id.
+  const draft: MachineTemplate = { ...newTemplateDraft(), ...template, category_id: template.category?.id ?? template.category_id ?? null }
   return {
     ...draft,
     ports: (draft.ports ?? []).map(p => ({ ...p })),

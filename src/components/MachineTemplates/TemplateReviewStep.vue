@@ -1,6 +1,7 @@
 <!--
   Step 6: whether the template can also run in the learner's browser, what a
-  browser run shows, and a summary before saving.
+  browser run shows, whether the terminal servers build it ahead (Prebuild),
+  and a summary before saving.
 -->
 <template>
   <div>
@@ -13,6 +14,16 @@
     </div>
 
     <MachineDisplayFields :model="draft" :in-browser="draft.browser_ready" subject="template" />
+
+    <div class="form-group">
+      <label class="checkbox-label" for="template-prebuild">
+        <input id="template-prebuild" v-model="draft.prebuild" type="checkbox" data-testid="template-prebuild" />
+        {{ t('machineTemplates.prebuild') }}
+      </label>
+      <span class="form-text">{{ t('machineTemplates.prebuildHint') }}</span>
+      <span class="form-text text-warning" data-testid="template-prebuild-warning">{{ t('machineTemplates.prebuildWarning') }}</span>
+      <span v-if="prebuildRefusal" class="form-text text-danger" role="alert" data-testid="template-prebuild-refusal">{{ prebuildRefusal }}</span>
+    </div>
 
     <h3 class="form-label">{{ t('machineTemplates.summary') }}</h3>
     <ul class="ocf-mt-summary" data-testid="template-summary">
@@ -33,7 +44,12 @@ import { distributionLabel, templateRuntimes } from '../../utils/machineTemplate
 import type { MachineTemplate } from '../../types/machineTemplate'
 import type { Distribution } from '../../types/terminal'
 
-const props = defineProps<{ draft: MachineTemplate, distributions: Distribution[] }>()
+const props = defineProps<{
+  draft: MachineTemplate
+  distributions: Distribution[]
+  // Why ocf-core refused the last save's prebuild: a run could never copy this machine.
+  prebuildRefusal?: string
+}>()
 const { t } = useMachineTemplateI18n()
 const draft = computed(() => props.draft)
 
