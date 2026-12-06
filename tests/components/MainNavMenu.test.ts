@@ -41,6 +41,7 @@ vi.mock('../../src/composables/useClassroomEntitlement', () => ({
 import i18n from '../../src/i18n'
 import MainNavMenu from '../../src/components/Menus/MainNavMenu.vue'
 import { usePermissionsStore } from '../../src/stores/permissions'
+import { useUserMembershipsStore } from '../../src/stores/userMemberships'
 
 let pinia: Pinia
 
@@ -185,6 +186,10 @@ describe('the machine templates entry', () => {
     menu.findAll('.nav-menu-item').find(item => item.text() === 'Machine Templates')
 
   it('is greyed with the reason when the user cannot build templates here', async () => {
+    usePermissionsStore().allOrgFeatures = {
+      source_organizations: [{ organization_id: 'org-team', contributing_features: ['machine_templates'] }],
+    } as never
+    useUserMembershipsStore().orgMemberships = [{ organization_id: 'org-team', role: 'teacher' }] as never
     const menu = await mountMenu()
 
     const entry = templatesEntry(menu)!
@@ -215,7 +220,23 @@ describe('the machines section', () => {
     expect(labs.findAll('.nav-menu-item').some(item => item.text() === 'Machine Templates')).toBe(false)
   })
 
+  it('leaves the templates entry out for a learner, who builds templates nowhere', async () => {
+    // Owner of a personal organization, learner of the team whose plan has templates.
+    usePermissionsStore().allOrgFeatures = {
+      source_organizations: [{ organization_id: 'org-team', contributing_features: ['machine_templates'] }],
+    } as never
+
+    const menu = await mountMenu()
+
+    expect(menu.findAll('.nav-menu-item').some(item => item.text() === 'Machine Templates')).toBe(false)
+    expect(linkTo(menu, '/machine-catalogue').exists()).toBe(true)
+  })
+
   it('holds the greyed templates entry for a teacher who cannot build templates here', async () => {
+    usePermissionsStore().allOrgFeatures = {
+      source_organizations: [{ organization_id: 'org-team', contributing_features: ['machine_templates'] }],
+    } as never
+    useUserMembershipsStore().orgMemberships = [{ organization_id: 'org-team', role: 'teacher' }] as never
     const menu = await mountMenu()
 
     expect(machinesCategory(menu).findAll('.nav-menu-item').some(item => item.text() === 'Machine Templates')).toBe(true)
