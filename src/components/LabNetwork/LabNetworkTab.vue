@@ -126,7 +126,7 @@ import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { usePermissionsStore } from '../../stores/permissions'
-import { MAX_SWITCHES, labLayout, labSizeSummary, machineColor, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
+import { MAX_SWITCHES, labLayout, labSizeSummary, machineColor, templateDistribution, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 import type { LabMachine, LabSwitch, SwitchKind } from '../../types/labNetwork'
@@ -192,7 +192,7 @@ const equipmentMachines = computed(() => [...network.machines.value].sort((a, b)
   const template = templatesById.value[m.machine_template_id]
   // A lab's own template is named after the lab: its name says nothing new.
   const name = template?.lab_owned ? '' : template?.title
-  const detail = [name, template?.compatible_instance_types?.[0]?.instance_type, template?.instance_type?.toUpperCase()]
+  const detail = [name, templateDistribution(template), template?.instance_type?.toUpperCase()]
   return { key: m.id, name: m.name, color: machineColor(m.order), detail: detail.filter(Boolean).join(' · ') }
 }))
 const equipmentSwitches = computed(() => network.switches.value.map(sw => ({
