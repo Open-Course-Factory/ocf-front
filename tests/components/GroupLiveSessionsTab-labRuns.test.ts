@@ -90,4 +90,21 @@ describe('GroupLiveSessionsTab — one tile per learner', () => {
     expect(lab.find('.viewer-stub').attributes('data-session-id')).toBe('s-client')
     expect(wrapper.findAll('.viewer-stub').map(v => v.text())).toEqual(['Routing lab', 'Debian'])
   })
+
+  it('names the lab on the focused viewer and switches between its machines there', async () => {
+    getGroupLiveSessions.mockResolvedValue([
+      { session_id: 's-router', user_id: 'u-karim', user_name: 'Karim', name: 'Routing lab · router', lab_run_id: 'run-1', lab_machine: 'router' },
+      { session_id: 's-client', user_id: 'u-karim', user_name: 'Karim', name: 'Routing lab · client', lab_run_id: 'run-1', lab_machine: 'client' }
+    ])
+    const wrapper = mountWall()
+    await flushPromises()
+
+    await wrapper.find('.viewer-stub').trigger('click')
+
+    const focused = wrapper.find('.live-sessions-focused')
+    expect(focused.find('.live-sessions-focused-lab').text()).toContain('Routing lab')
+    await focused.findAll('[role="tab"]')[1].trigger('click')
+    expect(focused.find('.viewer-stub').attributes('data-session-id')).toBe('s-client')
+    expect(focused.find('.viewer-stub').text()).toBe('Karim')
+  })
 })
