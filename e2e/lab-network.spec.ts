@@ -158,6 +158,9 @@ test('a teacher builds a lab network and points a step at one of its machines', 
     const steps = await (await teacher.api.get(`${API}/scenario-steps?scenario_id=${labId}`, { headers: as(teacher) })).json();
     return (steps.data ?? steps)[0]?.machine;
   }).toBe('web-2');
+  // As on a run, the step's machine has its tab open, and the steps say where this one sits.
+  await expect(page.getByRole('tab', { name: 'web-2' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('editor-step-nav')).toContainText('Étape 1 / 1');
 });
 
 test('a plan of one machine per lab shows the network read only', async ({ page }) => {
