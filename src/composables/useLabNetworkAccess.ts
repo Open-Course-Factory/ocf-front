@@ -9,6 +9,9 @@ import { computed } from 'vue'
 import { useFeatureFlags } from './useFeatureFlags'
 import { usePermissionsStore } from '../stores/permissions'
 
+/** ocf-core's LabMachinesCeiling: the most machines tt-backend runs for one lab. */
+export const LAB_MACHINES_CEILING = 16
+
 export function useLabNetworkAccess() {
   const flags = useFeatureFlags()
   const multiMachineLabs = flags.createReactiveFlag('multi_machine_labs')
@@ -16,8 +19,12 @@ export function useLabNetworkAccess() {
 
   const networkTabEnabled = computed(() => multiMachineLabs.value && machineTemplates.value)
 
-  // Unknown (features not loaded, an older ocf-core) reads as one machine.
-  const maxMachines = computed(() => usePermissionsStore().effectiveFeatures?.max_machines_per_lab ?? 1)
+  // ocf-core's figure when it gives one. It sends 0 without an organization
+  // context, and nothing before the features are read: the platform's own
+  // rule then, as ocf-core applies it on save (LabMachinesCap: the switch on,
+  // LabMachinesCeiling; off, one machine). Keep the two in step.
+  const maxMachines = computed(() =>
+    usePermissionsStore().effectiveFeatures?.max_machines_per_lab || (multiMachineLabs.value ? LAB_MACHINES_CEILING : 1))
 
   return { networkTabEnabled, maxMachines }
 }
