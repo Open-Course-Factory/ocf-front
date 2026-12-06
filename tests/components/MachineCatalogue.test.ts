@@ -129,4 +129,18 @@ describe('MachineCatalogue page', () => {
     await flushPromises()
     expect(mockPush).toHaveBeenCalled()
   })
+  it('shows a failed setup script on the card, and still offers its session', async () => {
+    mockPost.mockResolvedValue({ data: { session_id: 'sess-7', setup_exit_code: 2, setup_output: 'apt: package nginx-extras not found' } })
+    const wrapper = await mountPage()
+
+    await wrapper.get('[data-testid="catalogue-start-debian-web"]').trigger('click')
+    await flushPromises()
+
+    expect(mockPush).not.toHaveBeenCalled()
+    const failure = wrapper.get('[data-testid="catalogue-setup-failed"]')
+    expect(failure.text()).toContain('exit code 2')
+    expect(failure.text()).toContain('nginx-extras not found')
+    await failure.get('button').trigger('click')
+    expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-7' } })
+  })
 })

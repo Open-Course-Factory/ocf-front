@@ -7,7 +7,7 @@ import { useUserMembershipsStore } from './userMemberships'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useScenarioEditorAccess } from '../composables/useScenarioEditorAccess'
 import { useStoreTranslations } from '../composables/useTranslations'
-import type { ComposedSessionStarted } from '../types/terminal'
+import type { TemplateSessionStarted } from '../types/terminal'
 import type { MachineTemplate, TemplateBuild, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
 
 const ENDPOINT = '/machine-templates'
@@ -187,7 +187,7 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
    * POST /terminals/start-composed-session does, refusals included, but runs
    * the setup script inside the request: up to about five minutes.
    */
-  async function startSession(id: string, body: { name?: string, organization_id?: string }): Promise<ComposedSessionStarted> {
+  async function startSession(id: string, body: { name?: string, organization_id?: string }): Promise<TemplateSessionStarted> {
     const { data } = await axios.post(`${ENDPOINT}/${id}/start-session`, body, { timeout: TEMPLATE_SESSION_TIMEOUT_MS })
     return data
   }
