@@ -71,7 +71,7 @@ const T0 = new Date('2026-12-06T10:00:00Z').getTime()
 describe('ScenarioPanel — the clock at the end of a lab', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout'] })
     vi.setSystemTime(T0)
     mockGetCurrentStep.mockResolvedValue(STEP)
     mockGetSessionInfo.mockResolvedValue({ id: 'scen-1', started_at: new Date(T0).toISOString() })
@@ -86,6 +86,8 @@ describe('ScenarioPanel — the clock at the end of a lab', () => {
     vi.setSystemTime(T0 + 600_000)
     await wrapper.get('.verify-stub').trigger('click')
     await flushPromises()
+    vi.advanceTimersByTime(2000)
+    await flushPromises()
     vi.setSystemTime(T0 + 900_000)
     await wrapper.setProps({ isActive: false })
     await flushPromises()
@@ -99,5 +101,19 @@ describe('ScenarioPanel — the clock at the end of a lab', () => {
     await flushPromises()
 
     expect(wrapper.findAll('[role="timer"]')).toHaveLength(0)
+  })
+
+  it('says the last step is validated before the end screen', async () => {
+    const wrapper = mountPanel()
+    await flushPromises()
+
+    await wrapper.get('.verify-stub').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="scenario-step-validated"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="scenario-completed"]').exists()).toBe(false)
+
+    vi.advanceTimersByTime(2000)
+    await flushPromises()
+    expect(wrapper.find('[data-testid="scenario-completed"]').exists()).toBe(true)
   })
 })
