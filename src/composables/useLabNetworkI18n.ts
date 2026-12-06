@@ -43,7 +43,6 @@ export function useLabNetworkI18n() {
       },
       labNetwork: {
         canvasLabel: 'The lab\'s network',
-        add: 'Add',
         addMachines: 'Add machines',
         addSwitch: 'Add switch',
         addInternet: 'Add Internet',
@@ -155,7 +154,6 @@ export function useLabNetworkI18n() {
       },
       labNetwork: {
         canvasLabel: 'Le réseau du lab',
-        add: 'Ajouter',
         addMachines: 'Ajouter des machines',
         addSwitch: 'Ajouter un switch',
         addInternet: 'Ajouter Internet',
