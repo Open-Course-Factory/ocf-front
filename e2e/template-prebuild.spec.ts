@@ -127,8 +127,8 @@ test('a teacher follows each terminal server\'s build of a prebuilt template', a
   await panel.getByTestId('template-build-output').getByText('Afficher la sortie').click();
   await expect(panel.getByTestId('template-build-output').locator('pre')).toContainText('Unable to locate package redis-server');
 
-  // The Review tab carries the switch and its warning.
-  await page.getByRole('tab', { name: 'Vérification' }).click();
+  // The Summary tab carries the switch and its warning.
+  await page.getByRole('tab', { name: 'Récapitulatif' }).click();
   await expect(page.getByTestId('template-prebuild')).toBeChecked();
   await expect(page.getByTestId('template-prebuild-warning')).toContainText('clés SSH');
 });
