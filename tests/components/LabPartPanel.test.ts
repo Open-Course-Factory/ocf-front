@@ -31,6 +31,8 @@ describe('LabPartPanel', () => {
     expect(wrapper.get('[data-testid="lab-part-setup-script"]').text()).toBe('apt-get install -y nginx')
     const links = wrapper.findAllComponents(RouterLinkStub).map(l => l.props('to'))
     expect(links).toEqual(['/machine-templates/t-web', { path: '/machine-templates/new', query: { from: 't-web' } }])
+    // Where the author reads the script, they find how to change it.
+    expect(wrapper.get('.ocf-lab-panel-script-head').text()).toContain('Edit template')
   })
 
   it('says a template has no setup script, and offers only the copy of a template the author may not edit', () => {
