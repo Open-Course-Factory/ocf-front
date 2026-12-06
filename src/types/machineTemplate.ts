@@ -49,6 +49,7 @@ export interface MachineTemplate {
   description?: string
   /** The category ocf-core answers with; a save sends category_id instead. */
   category?: CategoryRef | null
+  /** null: none. A save sends "" for it, which is what ocf-core's edit takes. */
   category_id?: string | null
   organization_id?: string | null
   is_public?: boolean
