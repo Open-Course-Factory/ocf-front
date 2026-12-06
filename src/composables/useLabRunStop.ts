@@ -25,20 +25,22 @@ export function useLabRunStop(run: MaybeRefOrGetter<LabRunToStop | null>) {
     en: {
       labRunStop: {
         stopLab: 'Stop the lab ({n} machines)',
+        stopKeepingProgress: 'Stop the machines ({n}), keep my progress',
         stopLabTitle: 'Stop the lab?',
         endLab: 'End the lab',
         endLabBody: 'The {n} machines of the lab ({names}) will be deleted. Your result is kept.',
-        stopLabBodyRebuild: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. When you resume, the lab is rebuilt from the start.',
+        stopLabBodyRebuild: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. Your progress is kept: when you resume, the machines are rebuilt at the step you reached.',
         stopLabBodyEnds: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. This run ends: it cannot be resumed.'
       }
     },
     fr: {
       labRunStop: {
         stopLab: 'Arrêter le lab ({n} machines)',
+        stopKeepingProgress: 'Arrêter les machines ({n}), garder ma progression',
         stopLabTitle: 'Arrêter le lab ?',
         endLab: 'Terminer le lab',
         endLabBody: 'Les {n} machines du lab ({names}) seront supprimées. Votre résultat est conservé.',
-        stopLabBodyRebuild: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Quand vous reprendrez, le lab sera reconstruit depuis le début.',
+        stopLabBodyRebuild: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Votre progression est conservée : quand vous reprendrez, les machines seront recréées à l\'étape où vous en êtes.',
         stopLabBodyEnds: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Cette session prend fin : elle ne pourra pas être reprise.'
       }
     }
@@ -49,8 +51,13 @@ export function useLabRunStop(run: MaybeRefOrGetter<LabRunToStop | null>) {
     return { n: names.length, names: names.join(', ') }
   })
 
-  const actionLabel = computed(() =>
-    toValue(run)?.completed ? t('labRunStop.endLab') : t('labRunStop.stopLab', { n: machines.value.n }))
+  /** Stopping ends the attempt: the one case the page marks as dangerous. */
+  const endsAttempt = computed(() => !!toValue(run)?.endsHere && !toValue(run)?.completed)
+
+  const actionLabel = computed(() => {
+    if (toValue(run)?.completed) return t('labRunStop.endLab')
+    return t(endsAttempt.value ? 'labRunStop.stopLab' : 'labRunStop.stopKeepingProgress', { n: machines.value.n })
+  })
 
   const title = computed(() => t('labRunStop.stopLabTitle'))
 
@@ -74,5 +81,5 @@ export function useLabRunStop(run: MaybeRefOrGetter<LabRunToStop | null>) {
     }
   }
 
-  return { actionLabel, title, body, stop }
+  return { actionLabel, endsAttempt, title, body, stop }
 }

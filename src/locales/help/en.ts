@@ -1282,7 +1282,7 @@ export const helpEn = {
           briefing: "The Lab briefing card at the top is the lab's introduction. Close it with the button under it; the Lab briefing toggle in the top bar brings it back.",
           terminal: "The terminal behaves exactly like a standalone session: recording notice, connection status, remaining time, Stop (persistent sessions only) and Destroy. Under it, Command history, and Flags found when the lab uses flags.",
           panel: "The step panel shows the current step's title and instructions. Some commands in the instructions are clickable: a click pastes the command into the terminal. At the bottom, Step n / total and one dot per step show where you are; earlier steps can be reopened to reread them, then Back to current step.",
-          abandon: "Abandon lab, top right, ends the run for good after a confirmation. The session is kept in your history as Abandoned; you can start a fresh run from the catalogue."
+          abandon: "Abandon the attempt, top right, ends the run for good after a confirmation. The session is kept in your history as Abandoned; you can start a fresh run from the catalogue."
         },
         stepTypes: {
           title: "The four kinds of step",
@@ -1302,7 +1302,7 @@ export const helpEn = {
         endings: {
           title: "How a run ends",
           completed: "Completed — after the last step, the panel shows Lab completed with your results: steps done and time spent. The terminal stays open until it expires or you destroy it.",
-          abandoned: "Abandoned — you clicked Abandon lab, in the player or in your history.",
+          abandoned: "Abandoned — you abandoned the attempt, in the player or in your history.",
           expired: "Expired — the terminal reached its time limit before the last step. Launch the lab again to start over."
         },
         history: {

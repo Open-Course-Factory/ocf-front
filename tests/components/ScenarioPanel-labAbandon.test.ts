@@ -77,13 +77,13 @@ describe('ScenarioPanel — abandoning a lab run of several machines', () => {
     const wrapper = mountPanel({ labMachines: ['router', 'web', 'files'] })
     await flushPromises()
     await (wrapper.vm as unknown as { abandon(): Promise<void> }).abandon()
-    expect(showConfirm.mock.calls[0][0]).toContain('The 3 machines of the lab (router, web, files)')
+    expect(showConfirm.mock.calls[0][0]).toContain('the 3 machines of the lab (router, web, files)')
   })
 
   it('keeps its usual words for a run of one machine', async () => {
     const wrapper = mountPanel()
     await flushPromises()
     await (wrapper.vm as unknown as { abandon(): Promise<void> }).abandon()
-    expect(showConfirm.mock.calls[0][0]).toContain('marked as abandoned')
+    expect(showConfirm.mock.calls[0][0]).toContain('This attempt ends and cannot be resumed.')
   })
 })

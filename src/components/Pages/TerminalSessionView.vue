@@ -101,7 +101,7 @@
           <!-- A lab run of several machines stops as one: stopping any machine deletes them all. -->
           <button
             v-if="runLab && isSessionActive"
-            class="nav-abandon-btn"
+            :class="labRunStop.endsAttempt.value ? 'nav-abandon-btn' : 'nav-briefing-btn'"
             data-testid="lab-stop-btn"
             :disabled="isScenarioProvisioning"
             @click="askDelete(true)"
@@ -474,7 +474,7 @@ const { t, locale } = useTranslations({
       stepLocked: 'Not started:',
       supervisedNotRunning: 'This terminal is not running.',
       back: 'Back',
-      abandonScenario: 'Abandon lab',
+      abandonScenario: 'Abandon the attempt',
       dueAt: 'Due {date}',
       errorLoading: 'Unable to load session information.',
       errorNotFound: 'Session not found.',
@@ -536,7 +536,7 @@ const { t, locale } = useTranslations({
       stepLocked: 'Pas commencée :',
       supervisedNotRunning: 'Ce terminal n\'est pas démarré.',
       back: 'Retour',
-      abandonScenario: 'Abandonner le lab',
+      abandonScenario: 'Abandonner la tentative',
       dueAt: 'À rendre le {date}',
       errorLoading: 'Impossible de charger les informations de la session.',
       errorNotFound: 'Session introuvable.',
