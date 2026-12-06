@@ -315,6 +315,8 @@ export interface MyScenarioSession {
   resume_mode?: 'live' | 'paused' | 'rebuild'
   // An author's "Play as learner" run rather than a learner's.
   is_preview?: boolean
+  // Stopping the run ends it (abandon) rather than leaving it to be rebuilt.
+  ends_on_stop?: boolean
 }
 
 // A card of GET /scenario-sessions/available. When the learner already has a

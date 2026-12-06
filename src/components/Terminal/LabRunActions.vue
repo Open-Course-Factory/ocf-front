@@ -80,9 +80,8 @@ const labRunStop = useLabRunStop(() => ({
   terminalSessionId: mainTerminalId.value,
   machines: machineNames.value,
   completed: props.run?.status === 'completed',
-  // ponytail: is_preview only; the run page also ends a crash-traps lab here,
-  // which /scenario-sessions/my does not say yet (a list stop then rebuilds it).
-  endsHere: !!props.run?.is_preview
+  // ocf-core says whether stopping ends the run; before it did, only a preview was known to.
+  endsHere: props.run?.ends_on_stop ?? !!props.run?.is_preview
 }))
 
 const confirming = ref(false)
