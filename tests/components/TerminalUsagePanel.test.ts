@@ -114,6 +114,18 @@ describe('TerminalUsagePanel — live usage view', () => {
     expect(text).toContain('4.0 GiB')
   })
 
+  it('keeps the refresh button beside the fold button, never inside it, and refreshing does not fold', async () => {
+    mockGetMyUsage.mockResolvedValue(makeUsage())
+    const wrapper = mountPanel()
+    await flushPromises()
+    expect(wrapper.find('.collapsible-header .refresh-icon-btn').exists()).toBe(false)
+
+    await wrapper.get('.refresh-icon-btn').trigger('click')
+    await flushPromises()
+    expect(mockGetMyUsage).toHaveBeenCalledTimes(2)
+    expect(wrapper.get('.collapsible-header').attributes('aria-expanded')).toBe('false')
+  })
+
   it('renders the CPU and RAM bars at the correct fill percentages', async () => {
     mockGetMyUsage.mockResolvedValue(makeUsage({
       max_cpu: 8000,
