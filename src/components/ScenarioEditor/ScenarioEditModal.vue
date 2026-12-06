@@ -516,6 +516,7 @@
           <input id="scenario-allow-rewiring" v-model="model.allow_rewiring" type="checkbox" data-testid="scenario-allow-rewiring" />
           {{ t('scenarioEditor.allowRewiring') }}
         </label>
+        <span class="form-hint">{{ t('scenarioEditor.allowRewiringNeedsIncus') }}</span>
       </div>
 
       <!-- Public is a platform notion: an organisation's scenario never leaves
