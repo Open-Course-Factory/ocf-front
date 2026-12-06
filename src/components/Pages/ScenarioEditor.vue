@@ -881,9 +881,9 @@ const workbenchRef = ref<{ show(tab: string): void } | null>(null)
 async function refreshLabMachines() {
   const id = currentScenario.value?.id
   labMachines.value = networkTabEnabled.value && id ? await loadLabMachines(id).catch(() => []) : []
-  // Sizes come from the machines' templates, read once for a multi-machine lab.
-  if (labMachines.value.length > 1 && !machineTemplatesStore.entities.length) {
-    await machineTemplatesStore.loadTemplates().catch(() => [])
+  // Sizes come from the machines' templates: this lab's, for a multi-machine lab.
+  if (id && labMachines.value.length > 1) {
+    await machineTemplatesStore.loadTemplates(id).catch(() => [])
   }
 }
 

@@ -154,7 +154,7 @@ const ready = ref(false)
 onMounted(async () => {
   await Promise.all([
     network.load(),
-    templatesStore.loadTemplates().catch(() => []),
+    templatesStore.loadTemplates(props.scenarioId).catch(() => []),
     usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null)
   ])
   ready.value = true
