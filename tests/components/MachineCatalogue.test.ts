@@ -118,4 +118,15 @@ describe('MachineCatalogue page', () => {
     await flushPromises()
     expect(wrapper.findAll('[data-testid="catalogue-group"] h2').map(h => h.text())).toEqual(['Web', 'Database', 'Uncategorised'])
   })
+  it('says the machine is being prepared while its start runs', async () => {
+    let answer!: (value: unknown) => void
+    mockPost.mockReturnValue(new Promise(resolve => { answer = resolve }))
+    const wrapper = await mountPage()
+
+    await wrapper.get('[data-testid="catalogue-start-debian-web"]').trigger('click')
+    expect(wrapper.get('[data-testid="catalogue-card-debian-web"] [role="status"]').text()).toContain('few minutes')
+    answer({ data: { session_id: 'sess-1', setup_exit_code: null } })
+    await flushPromises()
+    expect(mockPush).toHaveBeenCalled()
+  })
 })
