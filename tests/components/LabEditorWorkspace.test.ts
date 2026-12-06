@@ -34,15 +34,9 @@ vi.mock('axios', () => ({
   }
 }))
 vi.mock('element-plus', () => ({ ElNotification: vi.fn() }))
+const multiMachineLabs = ref(true)
 vi.mock('../../src/composables/useFeatureFlags', () => ({
-  useFeatureFlags: () => ({ createReactiveFlag: () => computed(() => true) })
-}))
-const maxMachines = ref(4)
-vi.mock('../../src/stores/permissions', () => ({
-  usePermissionsStore: () => ({
-    get effectiveFeatures() { return { max_machines_per_lab: maxMachines.value } },
-    ensureEffectiveFeaturesLoaded: () => Promise.resolve(null)
-  })
+  useFeatureFlags: () => ({ createReactiveFlag: (name: string) => computed(() => name !== 'multi_machine_labs' || multiMachineLabs.value) })
 }))
 vi.mock('../../src/composables/useScenarioEditorAccess', () => ({
   useScenarioEditorAccess: () => ({ canAccessScenarioEditor: computed(() => true) })
@@ -81,7 +75,7 @@ describe('LabEditorWorkspace', () => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
     get.mockImplementation(network)
-    maxMachines.value = 4
+    multiMachineLabs.value = true
   })
 
   it('draws the lab\'s machines with their template\'s ports, and its switches', async () => {
@@ -91,8 +85,8 @@ describe('LabEditorWorkspace', () => {
     expect(canvas.props('readonly')).toBe(false)
   })
 
-  it('shows the network read only, and says why, when ocf-core allows one machine per lab', async () => {
-    maxMachines.value = 1
+  it('shows the network read only, and says why, when the platform allows one machine per lab', async () => {
+    multiMachineLabs.value = false
     const wrapper = await mountTab()
     expect((await showDrawing(wrapper)).props('readonly')).toBe(true)
     expect(wrapper.find('[data-testid="lab-add-machines"]').exists()).toBe(false)
