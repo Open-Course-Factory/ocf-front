@@ -59,4 +59,35 @@ describe('MachineTemplateUnusedList', () => {
     expect(rows[1].text()).toContain('Debian 12 Bookworm')
     expect(rows[1].text()).toContain('Used by no lab')
   })
+  it('offers the library move and the delete only on what the user manages', async () => {
+    const wrapper = await mountList()
+
+    expect(wrapper.find('[data-testid="template-promote-lab-dns"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="template-promote-old-web"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="template-unused-delete-old-web"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="template-promote-never-run"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="template-unused-delete-never-run"]').exists()).toBe(false)
+  })
+
+  it('moves a lab\'s own machine into the library, where it leaves this list', async () => {
+    mockPost.mockResolvedValueOnce({ status: 204 })
+    const wrapper = await mountList()
+
+    await wrapper.get('[data-testid="template-promote-lab-dns"]').trigger('click')
+    await flushPromises()
+
+    expect(mockPost).toHaveBeenCalledWith('/machine-templates/u1/promote')
+    expect(wrapper.text()).not.toContain('DNS lab machine')
+  })
+
+  it('says a frozen copy cannot join the library, and keeps it listed', async () => {
+    mockPost.mockRejectedValueOnce({ response: { status: 409 } })
+    const wrapper = await mountList()
+
+    await wrapper.get('[data-testid="template-promote-lab-dns"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('frozen copy')
+    expect(wrapper.text()).toContain('DNS lab machine')
+  })
 })
