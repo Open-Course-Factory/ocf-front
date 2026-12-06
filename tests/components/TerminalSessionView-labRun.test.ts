@@ -232,6 +232,8 @@ describe('TerminalSessionView — a lab run of several machines', () => {
   })
 
   it('starts the lab\'s clock when the learner closes the briefing, not while they read it', async () => {
+    // The page the launch opened (runPageRoute's history state).
+    history.replaceState({ ...history.state, launched: true }, '')
     const wrapper = mountView()
     await flushPromises()
     const panel = wrapper.getComponent(PanelStub)
@@ -265,5 +267,20 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     const wrapper = mountView()
     await flushPromises()
     expect(wrapper.getComponent(PanelStub).attributes('style')).toContain('width: 520px')
+  })
+
+  it('counts from the run\'s start when reopened where the clock never started, never from now', async () => {
+    history.replaceState({ ...history.state, launched: undefined }, '')
+    const wrapper = mountView()
+    await flushPromises()
+    const panel = wrapper.getComponent(PanelStub)
+    panel.vm.$emit('scenario-info-loaded', { id: 'sc-1', title: 'Lab', intro_text: 'Two networks and a router.' })
+    await flushPromises()
+    // undefined: the panel counts from the run's own start, as the server has it.
+    expect(panel.props('clockStartedAt')).toBeUndefined()
+
+    await wrapper.get('[data-testid="briefing-close"]').trigger('click')
+    expect(panel.props('clockStartedAt')).toBeUndefined()
+    expect(localStorage.getItem('lab-clock-start-run-1')).toBeNull()
   })
 })

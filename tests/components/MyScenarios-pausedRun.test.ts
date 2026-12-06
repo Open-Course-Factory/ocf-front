@@ -407,7 +407,7 @@ describe('MyScenarios — a run to rebuild', () => {
     expect(launchScenarioMock).toHaveBeenCalledWith('sc1', { organization_id: 'org-class', locale: 'fr' })
     expect(abandonSessionMock.mock.invocationCallOrder[0])
       .toBeLessThan(launchScenarioMock.mock.invocationCallOrder[0])
-    expect(routerPushMock).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'term-fresh' } })
+    expect(routerPushMock).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'term-fresh' }, state: { launched: true } })
   })
 
   it('explains a budget refusal of the rebuild without sending the learner to destroy their progress', async () => {

@@ -724,14 +724,17 @@ function closeBriefing() {
 }
 
 // The lab's clock starts when the learner closes the briefing ("Start"), not
-// while the run is built or the briefing read. Kept per run in this browser,
-// so a reload shows the same time; without it the clock counts from the run's
-// own start, as before.
+// while the run is built or the briefing read — on the page the launch opened
+// (runPageRoute marks it). Kept per run in this browser, so a reload shows the
+// same time. Anywhere else (another browser, a later visit) the clock counts
+// from the run's own start on the server: closing the briefing again must not
+// restart it.
+const openedByLaunch = !!window.history.state?.launched
 const labClockStartedAt = ref<string | null>(null)
 const labClockKey = (id: string) => 'lab-clock-start-' + id
 
 function startLabClock() {
-  if (labClockStartedAt.value || !scenarioSessionId.value) return
+  if (!openedByLaunch || labClockStartedAt.value || !scenarioSessionId.value) return
   labClockStartedAt.value = new Date().toISOString()
   localStorage.setItem(labClockKey(scenarioSessionId.value), labClockStartedAt.value)
 }
@@ -741,7 +744,7 @@ function startLabClock() {
 const clockStartedAt = computed(() => {
   if (!scenarioBriefingText.value) return undefined
   if (labClockStartedAt.value) return labClockStartedAt.value
-  return showBriefing.value ? null : undefined
+  return openedByLaunch && showBriefing.value ? null : undefined
 })
 
 const scenarioBriefingText = computed(() =>
