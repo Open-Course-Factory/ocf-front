@@ -9,6 +9,8 @@ export function runPageRoute(result: Pick<LaunchScenarioResponse, 'terminal_sess
   return {
     name: 'TerminalSessionView',
     params: { sessionId: result.terminal_session_id },
+    // The run page this launch opens starts the lab's clock; a later visit does not.
+    state: { launched: true },
     ...(result.machine_reason || Object.keys(query).length
       ? { query: { ...query, ...(result.machine_reason ? { machine_reason: result.machine_reason } : {}) } }
       : {})
