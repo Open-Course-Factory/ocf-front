@@ -53,9 +53,12 @@ export function runMachineDetail(machine: Pick<RunLabMachine, 'distribution' | '
 const INTERNAL_NAME_PREFIX = /^(scenario|preview|template-test)-/
 
 /** A terminal's name as people read it: a lab run's machine gives its lab's title. */
-export function terminalTitle(terminal: { name?: string, lab_run_id?: string, lab_machine?: string }) {
+export function terminalTitle(terminal: { name?: string, lab_machine?: string }) {
   const name = (terminal.name ?? '').replace(INTERNAL_NAME_PREFIX, '')
-  return terminal.lab_run_id && terminal.lab_machine ? name.replace(` · ${terminal.lab_machine}`, '') : name
+  const machineSuffix = ` · ${terminal.lab_machine}`
+  return terminal.lab_machine && name.endsWith(machineSuffix)
+    ? name.slice(0, -machineSuffix.length)
+    : name
 }
 
 export function orderedMachines(lab: RunLab): RunLabMachine[] {
