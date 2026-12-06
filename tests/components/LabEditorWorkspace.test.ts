@@ -1,9 +1,9 @@
 /**
- * The Network tab: what it lets the author do, given their plan and the lab.
- * The canvas is stubbed: its events are the author's gestures here.
+ * The lab editor's workspace: what it lets the author do, given their plan and
+ * the lab. The canvas is stubbed: its events are the author's gestures here.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
+import { mount, flushPromises, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { computed, defineComponent, h, ref } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
@@ -48,7 +48,7 @@ vi.mock('../../src/composables/useScenarioEditorAccess', () => ({
   useScenarioEditorAccess: () => ({ canAccessScenarioEditor: computed(() => true) })
 }))
 
-import LabNetworkTab from '../../src/components/LabNetwork/LabNetworkTab.vue'
+import LabEditorWorkspace from '../../src/components/LabNetwork/LabEditorWorkspace.vue'
 
 const CanvasStub = defineComponent({
   name: 'LabNetworkCanvas',
@@ -57,16 +57,26 @@ const CanvasStub = defineComponent({
   setup: () => () => h('div')
 })
 
-async function mountTab(canEdit = true, allowRewiring = false, inBrowser = false) {
-  const wrapper = mount(LabNetworkTab, {
-    props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit, allowRewiring, inBrowser },
-    global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub } }
+async function mountTab(canEdit = true, allowRewiring = false, inBrowser = false, extra: Record<string, unknown> = {}) {
+  const wrapper = mount(LabEditorWorkspace, {
+    props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit, allowRewiring, inBrowser, ...extra },
+    slots: { default: '<div data-testid="steps-view">steps</div>' },
+    global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub, RouterLink: RouterLinkStub } }
   })
   await flushPromises()
+  // A lab of one machine opens with its equipment folded away: unfold it.
+  const fold = wrapper.get('[data-testid="lab-run-map-fold"]')
+  if (fold.attributes('aria-expanded') === 'false') await fold.trigger('click')
   return wrapper
 }
 
-describe('LabNetworkTab', () => {
+/** The equipment's second view, the drawing. */
+async function showDrawing(wrapper: VueWrapper) {
+  await wrapper.get('#tab-map-drawing').trigger('click')
+  return wrapper.getComponent(CanvasStub)
+}
+
+describe('LabEditorWorkspace', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
@@ -75,7 +85,7 @@ describe('LabNetworkTab', () => {
   })
 
   it('draws the lab\'s machines with their template\'s ports, and its switches', async () => {
-    const canvas = (await mountTab()).findComponent(CanvasStub)
+    const canvas = await showDrawing(await mountTab())
     expect(canvas.props('nodes').map((n: any) => n.data.name)).toEqual(['router', 'lan'])
     expect(canvas.props('nodes')[0].data).toMatchObject({ kind: 'router', main: true, ports: ['eth0', 'eth1'] })
     expect(canvas.props('readonly')).toBe(false)
@@ -84,14 +94,14 @@ describe('LabNetworkTab', () => {
   it('shows the network read only, and says why, when the plan allows one machine per lab', async () => {
     maxMachines.value = 1
     const wrapper = await mountTab()
-    expect(wrapper.findComponent(CanvasStub).props('readonly')).toBe(true)
+    expect((await showDrawing(wrapper)).props('readonly')).toBe(true)
     expect(wrapper.find('[data-testid="lab-add-machines"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('Your plan allows one machine per lab')
   })
 
   it('adds nothing to a lab that runs in the learner\'s browser, and says why', async () => {
     const wrapper = await mountTab(true, false, true)
-    expect(wrapper.findComponent(CanvasStub).props('readonly')).toBe(true)
+    expect((await showDrawing(wrapper)).props('readonly')).toBe(true)
     expect(wrapper.find('[data-testid="lab-add-machines"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="lab-add-switch"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('several machines')
@@ -101,7 +111,7 @@ describe('LabNetworkTab', () => {
     post.mockRejectedValueOnce({ response: { status: 409, data: { error: { code: 'conflict', message: 'taken' } } } })
     const wrapper = await mountTab()
 
-    wrapper.findComponent(CanvasStub).vm.$emit('cable', 'm0', 'eth1', 's1')
+    ;(await showDrawing(wrapper)).vm.$emit('cable', 'm0', 'eth1', 's1')
     await flushPromises()
 
     expect(post).toHaveBeenCalledWith('/scenario-cables', expect.objectContaining({ machine_id: 'm0', port: 'eth1', switch_id: 's1' }))
@@ -128,13 +138,13 @@ describe('LabNetworkTab', () => {
 
   it('opens the panel of the machine the author picks', async () => {
     const wrapper = await mountTab()
-    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'machine', id: 'm0' })
+    ;(await showDrawing(wrapper)).vm.$emit('select', { type: 'machine', id: 'm0' })
     await flushPromises()
     expect(wrapper.find('[data-testid="lab-panel-machine"]').exists()).toBe(true)
   })
   it('opens a cable from its machine\'s panel, where the drawing may hide it', async () => {
     const wrapper = await mountTab()
-    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'machine', id: 'm0' })
+    ;(await showDrawing(wrapper)).vm.$emit('select', { type: 'machine', id: 'm0' })
     await flushPromises()
 
     const cable = wrapper.get('[data-testid="lab-part-cable"]')
@@ -146,7 +156,7 @@ describe('LabNetworkTab', () => {
 
   it('lists a switch\'s cables by machine and port', async () => {
     const wrapper = await mountTab()
-    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'switch', id: 's1' })
+    ;(await showDrawing(wrapper)).vm.$emit('select', { type: 'switch', id: 's1' })
     await flushPromises()
     expect(wrapper.get('[data-testid="lab-part-cable"]').text()).toBe('router eth1 · VLAN 10')
   })
@@ -192,7 +202,7 @@ describe('LabNetworkTab', () => {
     const wrapper = await mountTab()
     await flushPromises()
 
-    const positions = wrapper.getComponent(CanvasStub).props('nodes').map((n: any) => n.position)
+    const positions = (await showDrawing(wrapper)).props('nodes').map((n: any) => n.position)
     expect(new Set(positions.map((p: any) => `${p.x},${p.y}`)).size).toBe(3)
     expect(patch.mock.calls.map(([url]) => url).sort()).toEqual(['/scenario-machines/m0', '/scenario-machines/m1', '/scenario-switches/s1'])
   })
@@ -214,7 +224,7 @@ describe('LabNetworkTab', () => {
       ? Promise.resolve({ data: { data: apart } })
       : url.startsWith('/scenario-switches') ? Promise.resolve({ data: { data: [{ ...switches[0], x: 0, y: 0 }] } }) : network(url))
     const wrapper = await mountTab()
-    const canvas = wrapper.getComponent(CanvasStub)
+    const canvas = await showDrawing(wrapper)
 
     canvas.vm.$emit('move', 'machine', 'm0', { x: 10, y: 10 })
     await flushPromises()
@@ -247,7 +257,7 @@ describe('LabNetworkTab', () => {
     templates[0] = { ...templates[0], lab_owned: true, compatible_instance_types: [], distribution: 'alpine' } as any
     const named = await mountTab()
     expect(named.get('[data-testid="lab-equipment-machine"]').text()).toContain('alpine · S')
-    expect(named.getComponent(CanvasStub).props('nodes')[0].data.subtitle).toBe('alpine')
+    expect((await showDrawing(named)).props('nodes')[0].data.subtitle).toBe('alpine')
 
     templates[0] = { ...templates[0], distribution: undefined } as any
     const unnamed = await mountTab()
@@ -259,5 +269,82 @@ describe('LabNetworkTab', () => {
     const reads = get.mock.calls.map(([url]) => String(url)).filter(url => url.startsWith('/machine-templates'))
     expect(reads.length).toBeGreaterThan(0)
     expect(reads.every(url => url.includes('for_lab=lab-1'))).toBe(true)
+  })
+
+  describe('laid out as a run', () => {
+    const two = [machines[0], { id: 'm1', scenario_id: 'lab-1', name: 'web', machine_template_id: 't-router', order: 1, x: 300, y: 0 }]
+    beforeEach(() => {
+      get.mockImplementation((url: string) => url.startsWith('/scenario-machines') ? Promise.resolve({ data: { data: two } }) : network(url))
+    })
+    const tabNames = (wrapper: VueWrapper) => wrapper.findAll('.ocf-lab-editor-machines [role="tab"]').map(tab => tab.text())
+    const openTab = (wrapper: VueWrapper) => wrapper.get('.ocf-lab-editor-machines [aria-selected="true"]').text()
+
+    it('opens one window tab per machine, the main one first and open on its setup', async () => {
+      const wrapper = await mountTab()
+      expect(tabNames(wrapper)).toEqual(['router', 'web'])
+      expect(openTab(wrapper)).toBe('router')
+      expect((wrapper.get('[data-testid="lab-part-name"]').element as HTMLInputElement).value).toBe('router')
+      expect(wrapper.get('[data-testid="steps-view"]').isVisible()).toBe(true)
+    })
+
+    it('opens a machine\'s tab from its row in the list, and from the drawing', async () => {
+      const wrapper = await mountTab()
+      await wrapper.get('[data-testid="lab-equipment-edit-web"]').trigger('click')
+      expect(openTab(wrapper)).toBe('web')
+
+      ;(await showDrawing(wrapper)).vm.$emit('select', { type: 'machine', id: 'm0' })
+      await flushPromises()
+      expect(openTab(wrapper)).toBe('router')
+    })
+
+    it('opens the selected step\'s machine, and the main one for a step that names none', async () => {
+      const wrapper = await mountTab(true, false, false, { stepKey: 'a', stepMachine: 'web' })
+      expect(openTab(wrapper)).toBe('web')
+
+      await wrapper.setProps({ stepKey: 'b', stepMachine: '' })
+      expect(openTab(wrapper)).toBe('router')
+    })
+
+    it('opens the step\'s machine again when the author picks another step on it', async () => {
+      const wrapper = await mountTab(true, false, false, { stepKey: 'a', stepMachine: 'web' })
+      await wrapper.get('#tab-machine-m0').trigger('click')
+
+      await wrapper.setProps({ stepKey: 'b' })
+      expect(openTab(wrapper)).toBe('web')
+    })
+
+    it('shows the list beside the tabs for several machines, and folds it away for one', async () => {
+      const several = mount(LabEditorWorkspace, {
+        props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit: true, inBrowser: false },
+        global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub, RouterLink: RouterLinkStub } }
+      })
+      await flushPromises()
+      expect(several.get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('true')
+
+      get.mockImplementation(network)
+      const one = mount(LabEditorWorkspace, {
+        props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit: true, inBrowser: false },
+        global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub, RouterLink: RouterLinkStub } }
+      })
+      await flushPromises()
+      expect(one.get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('false')
+      expect(one.findAll('.ocf-lab-editor-machines [role="tab"]').map(tab => tab.text())).toEqual(['router'])
+    })
+
+    it('gives the page the lab\'s machines, for the steps that name one', async () => {
+      const wrapper = await mountTab()
+      const sent = wrapper.emitted('machines')!
+      expect((sent[sent.length - 1][0] as { name: string }[]).map(m => m.name)).toEqual(['router', 'web'])
+    })
+
+    it('shows a switch picked in the list where the machines are set up, and goes back to the machine on close', async () => {
+      const wrapper = await mountTab()
+      await wrapper.get('[data-testid="lab-equipment-switch"] button').trigger('click')
+      expect(wrapper.find('[data-testid="lab-panel-switch"]').exists()).toBe(true)
+      expect(wrapper.find('.ocf-lab-editor-machines [aria-selected="true"]').exists()).toBe(false)
+
+      await wrapper.get('[data-testid="lab-panel-switch"] .btn-link').trigger('click')
+      expect(openTab(wrapper)).toBe('router')
+    })
   })
 })

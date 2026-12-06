@@ -5,7 +5,7 @@ import { apiLogin, importScenario, deleteScenario, type ApiSession } from './hel
 import { adminSession } from './helpers/freshUsers';
 
 /**
- * A teacher builds a lab's network in the lab editor's Network tab, against
+ * A teacher builds a lab's network in the lab editor's workspace, against
  * the real ocf-core: two machines from a template, a switch, a cable dragged
  * from a port to the switch, an access VLAN on it, and a step pointed at one
  * of the machines. The platform switches and the teacher's plan are turned on
@@ -46,13 +46,12 @@ async function listOf(endpoint: string): Promise<any[]> {
   return body.data ?? body;
 }
 
-async function openNetworkTab(page: Page): Promise<void> {
+async function openWorkspace(page: Page): Promise<void> {
   await login(page, TEACHER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'scenarios', '/lab-editor');
   await page.getByTestId('scenario-picker').selectOption(labId);
-  await page.locator('#tab-network').click();
-  await expect(page.getByTestId('lab-network-tab')).toBeVisible();
+  await expect(page.getByTestId('lab-editor-workspace')).toBeVisible();
 }
 
 test.beforeAll(async () => {
@@ -110,8 +109,11 @@ test.afterAll(async () => {
 });
 
 test('a teacher builds a lab network and points a step at one of its machines', async ({ page }) => {
-  await openNetworkTab(page);
+  await openWorkspace(page);
   await expect(page.getByTestId('lab-network-status')).not.toContainText('Votre abonnement permet une machine');
+
+  // A lab of one machine opens with its equipment folded away.
+  await page.getByTestId('lab-run-map-fold').click();
 
   // Two machines from the template, numbered.
   await page.getByTestId('lab-add-machines').click();
@@ -123,6 +125,9 @@ test('a teacher builds a lab network and points a step at one of its machines', 
   await page.getByTestId('add-machines-count').fill('2');
   await expect(page.getByTestId('add-machines-names')).toContainText('web-1, web-2');
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  // Each machine gets its window tab, as on a run.
+  await expect(page.getByRole('tab', { name: 'web-2' })).toBeVisible();
+  await page.locator('#tab-map-drawing').click();
   await expect(page.getByTestId('lab-machine-web-1')).toBeVisible();
   await expect(page.getByTestId('lab-machine-web-2')).toBeVisible();
 
@@ -137,16 +142,16 @@ test('a teacher builds a lab network and points a step at one of its machines', 
   await expect.poll(async () => (await listOf('scenario-cables')).length).toBe(1);
 
   // An access VLAN on the cable.
-  // The cable may run under a node on the drawing: open it from its machine's panel.
+  // The cable may run under a node on the drawing: open it from its machine's tab.
   await page.getByTestId('lab-machine-web-1').click();
+  await expect(page.getByRole('tab', { name: 'web-1' })).toHaveAttribute('aria-selected', 'true');
   await page.getByTestId('lab-part-cable').filter({ hasText: 'eth0 → lan' }).click();
   await page.getByTestId('lab-cable-access').check();
   await page.getByTestId('lab-cable-vlan').fill('10');
   await page.getByTestId('lab-cable-save').click();
   await expect.poll(async () => (await listOf('scenario-cables'))[0].vlan).toBe(10);
 
-  // The step runs on web-2.
-  await page.locator('#tab-steps').click();
+  // The step runs on web-2, a machine added in this same visit.
   await page.getByTestId('step-machine').selectOption('web-2');
   await page.getByTestId('step-edit-save').click();
   await expect.poll(async () => {
@@ -157,7 +162,7 @@ test('a teacher builds a lab network and points a step at one of its machines', 
 
 test('a plan of one machine per lab shows the network read only', async ({ page }) => {
   await expectOk(await admin.api.patch(`${API}/subscription-plans/${planId}`, { headers: as(admin), data: { max_machines_per_lab: 1 } }));
-  await openNetworkTab(page);
+  await openWorkspace(page);
 
   await expect(page.getByTestId('lab-network-status')).toContainText('Votre abonnement permet une machine par lab');
   await expect(page.getByTestId('lab-add-machines')).toHaveCount(0);

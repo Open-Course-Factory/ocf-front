@@ -42,8 +42,6 @@ export function useLabNetworkI18n() {
         }
       },
       labNetwork: {
-        tabSteps: 'Steps',
-        tabNetwork: 'Machines and network',
         canvasLabel: 'The lab\'s network',
         addMachines: 'Add machines',
         addSwitch: 'Add switch',
@@ -155,8 +153,6 @@ export function useLabNetworkI18n() {
         }
       },
       labNetwork: {
-        tabSteps: 'Étapes',
-        tabNetwork: 'Machines et réseau',
         canvasLabel: 'Le réseau du lab',
         addMachines: 'Ajouter des machines',
         addSwitch: 'Ajouter un switch',

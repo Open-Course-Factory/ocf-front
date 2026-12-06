@@ -54,35 +54,35 @@
       </div>
     </section>
 
-    <div v-else class="ocf-workbench">
-      <ScenarioOutline
-        class="ocf-workbench-outline"
-        :scenario="currentScenario"
-        :steps="outline"
-        :selected-key="selectedKey"
-        :editable="canEditScenario"
-        :can-edit-settings="canEditScenario"
-        :translation-states="translationStates"
-        :machine-sizes="labMachineSizes"
-        :can-set-up-machines="networkTabEnabled"
-        @open-machines="workbenchRef?.show('network')"
-        @select="requestStep"
-        @move="moveOutlineStep"
-        @insert="insertDraft"
-        @insert-copies="(index, ids) => copyLibrarySteps(ids, index)"
-        @edit-settings="openScenarioSettings"
-      />
+    <div v-else class="ocf-workbench" :class="{ 'is-lab': networkTabEnabled }">
+      <LabWorkbenchCenter
+        :key="currentScenario.id"
+        :scenario-id="currentScenario.id"
+        :lab-organization-id="currentScenario.organization_id || null"
+        :can-edit="canEditScenario"
+        :allow-rewiring="!!currentScenario.allow_rewiring"
+        :in-browser="(currentScenario.machine || 'incus') !== 'incus'"
+        :step-key="selectedKey"
+        :step-machine="editingStep?.machine || ''"
+        @machines="machines => labMachines = machines"
+      >
+        <ScenarioOutline
+          class="ocf-workbench-outline"
+          :scenario="currentScenario"
+          :steps="outline"
+          :selected-key="selectedKey"
+          :editable="canEditScenario"
+          :can-edit-settings="canEditScenario"
+          :translation-states="translationStates"
+          :machine-sizes="labMachineSizes"
+          @select="requestStep"
+          @move="moveOutlineStep"
+          @insert="insertDraft"
+          @insert-copies="(index, ids) => copyLibrarySteps(ids, index)"
+          @edit-settings="openScenarioSettings"
+        />
 
-      <main class="ocf-workbench-center">
-        <LabWorkbenchCenter
-          ref="workbenchRef"
-          :scenario-id="currentScenario.id"
-          :lab-organization-id="currentScenario.organization_id || null"
-          :can-edit="canEditScenario"
-          :allow-rewiring="!!currentScenario.allow_rewiring"
-          :in-browser="(currentScenario.machine || 'incus') !== 'incus'"
-          @steps-shown="refreshLabMachines"
-        >
+        <main class="ocf-workbench-center">
           <!-- A scenario the user only reads (a colleague's lab, a platform one):
                the same editor, read only, under a banner offering the copy. -->
           <p v-if="editingStep && !canEditScenario" class="ocf-readonly-banner" data-testid="readonly-step">
@@ -111,7 +111,7 @@
             :can-test-from-step="canPreviewScenario"
             :scenario-id="selectedScenarioId || ''"
             :started-check-preview-id="checkPreviewSessionId"
-          :machines="labMachines"
+            :machines="labMachines"
             @update:dirty="stepDirty = $event"
             @save="handleSaveStep"
             @save-translation="handleSaveStepTranslation"
@@ -144,8 +144,19 @@
             <h2>{{ t('scenarioEditor.noStepsTitle') }}</h2>
             <p>{{ t('scenarioEditor.noStepsBody') }}</p>
           </div>
-        </LabWorkbenchCenter>
-      </main>
+        </main>
+
+        <!-- As on a run: where the selected step sits, and the steps either side. -->
+        <nav v-if="networkTabEnabled && outline.length" class="ocf-workbench-step-nav" :aria-label="t('scenarioEditor.stepNavLabel')" data-testid="editor-step-nav">
+          <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="selectedIndex <= 0" :aria-label="t('scenarioEditor.previousStep')" @click="requestStep(outline[selectedIndex - 1].key)">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <strong>{{ t('scenarioEditor.stepPosition', { n: selectedIndex + 1, total: outline.length }) }}</strong>
+          <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="selectedIndex < 0 || selectedIndex >= outline.length - 1" :aria-label="t('scenarioEditor.nextStep')" @click="requestStep(outline[selectedIndex + 1].key)">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </nav>
+      </LabWorkbenchCenter>
 
       <ScenarioRail
         class="ocf-workbench-rail"
@@ -317,7 +328,6 @@ import ScenarioRail from '../ScenarioEditor/ScenarioRail.vue'
 import ScenarioStepEditor from '../ScenarioEditor/ScenarioStepEditor.vue'
 import ScenarioEditModal from '../ScenarioEditor/ScenarioEditModal.vue'
 import LabWorkbenchCenter from '../LabNetwork/LabWorkbenchCenter.vue'
-import { loadLabMachines } from '../../composables/useLabNetwork'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import type { LabMachine } from '../../types/labNetwork'
 import type { MachineTemplate } from '../../types/machineTemplate'
@@ -875,19 +885,10 @@ const scopeHint = computed(() => {
 
 const machineTemplatesStore = useMachineTemplatesStore()
 
-// The machines a step may name, while the lab's network is edited (the
-// Network tab shows); none otherwise, and the step editor stays as it was.
+// The machines a step may name, as the lab's workspace reads and edits them;
+// none with the multi-machine switches off, and the step editor stays as it was.
 const { networkTabEnabled } = useLabNetworkAccess()
 const labMachines = ref<LabMachine[]>([])
-const workbenchRef = ref<{ show(tab: string): void } | null>(null)
-async function refreshLabMachines() {
-  const id = currentScenario.value?.id
-  labMachines.value = networkTabEnabled.value && id ? await loadLabMachines(id).catch(() => []) : []
-  // Sizes come from the machines' templates: this lab's, for a multi-machine lab.
-  if (id && labMachines.value.length > 1) {
-    await machineTemplatesStore.loadTemplates(id).catch(() => [])
-  }
-}
 
 const labMachineSizes = computed(() => {
   const machines = labMachines.value
@@ -895,7 +896,6 @@ const labMachineSizes = computed(() => {
   const templates = Object.fromEntries((machineTemplatesStore.entities as MachineTemplate[]).map(tp => [tp.id!, tp]))
   return { count: machines.length, sizes: labSizeSummary(machines, templates) }
 })
-watch(() => currentScenario.value?.id, refreshLabMachines)
 const machineTemplatesOn = useFeatureFlags().createReactiveFlag('machine_templates')
 
 const handleCreateNew = async () => {
@@ -944,8 +944,6 @@ async function openScenarioSettings() {
   }
   modalError.value = ''
   showScenarioEditModal.value = true
-  // The Network tab may have added machines since: where the lab runs depends on it.
-  refreshLabMachines()
 }
 
 const closeScenarioEditModal = () => {
@@ -1218,6 +1216,11 @@ const handleConfirmPreview = async () => {
   grid-template-columns: 300px minmax(0, 1fr) auto;
 }
 
+/* A lab with the multi-machine switches on: its workspace, then the rail. */
+.ocf-workbench.is-lab {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .ocf-workbench-outline {
   overflow-y: auto;
   border-right: 1px solid var(--color-border-light);
@@ -1230,6 +1233,28 @@ const handleConfirmPreview = async () => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+/* In a lab's step column: the outline over the selected step, as a run's panel. */
+.ocf-workbench.is-lab .ocf-workbench-outline {
+  flex: 0 0 auto;
+  max-height: 35%;
+  border-right: none;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.ocf-workbench.is-lab .ocf-workbench-center {
+  flex: 1;
+  container: step-column / inline-size;
+}
+
+.ocf-workbench-step-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-top: 1px solid var(--color-border-light);
 }
 
 .ocf-workbench-rail {
