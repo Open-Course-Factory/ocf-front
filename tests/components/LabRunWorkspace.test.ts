@@ -35,7 +35,7 @@ const CanvasStub = defineComponent({
 const pasted: { terminal: string, text: string }[] = []
 const PanelStub = defineComponent({
   name: 'TerminalSessionPanel',
-  props: ['sessionInfo', 'holdConsole', 'showStopButton', 'title', 'labTitle'],
+  props: ['sessionInfo', 'holdConsole', 'showStopButton', 'windowLabel'],
   setup: (props, { expose }) => {
     expose({ pasteText: (text: string) => pasted.push({ terminal: props.sessionInfo.session_id, text }) })
     return () => h('div', { 'data-testid': `console-${props.sessionInfo.session_id}` })
@@ -85,13 +85,16 @@ describe('LabRunWorkspace', () => {
     expect(wrapper.get('[data-testid="page-console"]').isVisible()).toBe(false)
   })
 
-  it('gives each machine\'s console the lab\'s title, so its popped-out window names the machine and the lab', async () => {
+  it('names each machine\'s popped-out window after the machine and the lab', async () => {
     const wrapper = mountWorkspace({ labTitle: 'Two networks' })
     await wrapper.setProps({ stepMachine: 'web' })
+    expect(wrapper.getComponent(PanelStub).props('windowLabel')).toBe('web · Two networks')
+  })
 
-    const panel = wrapper.getComponent(PanelStub)
-    expect(panel.props('title')).toBe('web')
-    expect(panel.props('labTitle')).toBe('Two networks')
+  it('names a machine\'s popped-out window after the machine before the lab\'s title is known', async () => {
+    const wrapper = mountWorkspace()
+    await wrapper.setProps({ stepMachine: 'web' })
+    expect(wrapper.getComponent(PanelStub).props('windowLabel')).toBe('web')
   })
 
   it('lands on the step\'s machine when a step starts, and marks it on the drawing', async () => {

@@ -103,7 +103,7 @@ import { ref, computed } from 'vue'
 import TerminalViewer from './TerminalViewer.vue'
 import { Terminal } from 'lucide-vue-next'
 import DesktopSlot from './DesktopSlot.vue'
-import { labMachineWindowLabel, useTerminalPopout } from '../../composables/useTerminalPopout'
+import { useTerminalPopout } from '../../composables/useTerminalPopout'
 import { useTranslations } from '../../composables/useTranslations'
 import CommandHistory from './CommandHistory.vue'
 import ValidatedFlags from './ValidatedFlags.vue'
@@ -155,9 +155,9 @@ interface Props {
   desktop?: boolean
   // The card's title: a lab's name. Without it, the terminal's own name.
   title?: string
-  // A lab run's machine: the lab's title, so its popped-out window names the
-  // machine (the title) and its lab.
-  labTitle?: string
+  // Names the popped-out window (labMachineWindowLabel). Without it the
+  // window shows the session id.
+  windowLabel?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -209,7 +209,7 @@ const cardTitle = computed(() =>
   props.title || props.sessionInfo?.name || ('Terminal ' + (props.sessionInfo?.session_id?.substring(0, 8) || '')))
 
 function popOutConsole() {
-  popOut(props.sessionInfo.session_id, props.labTitle ? labMachineWindowLabel(cardTitle.value, props.labTitle) : '')
+  popOut(props.sessionInfo.session_id, props.windowLabel)
 }
 
 const terminalRef = ref<InstanceType<typeof TerminalViewer> | null>(null)
