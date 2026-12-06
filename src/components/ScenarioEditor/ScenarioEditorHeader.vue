@@ -147,11 +147,13 @@
         v-if="canEditScenario && currentScenario"
         type="button"
         class="btn btn-sm btn-outline-primary ocf-btn-launch-check"
+        :title="t('scenarioEditor.launchCheckOpen')"
+        :aria-label="t('scenarioEditor.launchCheckOpen')"
         data-testid="launch-check-open"
         @click="emit('launch-check')"
       >
         <i class="fas fa-user-check" aria-hidden="true"></i>
-        {{ t('scenarioEditor.launchCheckOpen') }}
+        {{ t('scenarioEditor.launchCheckShort') }}
       </button>
       <button
         type="button"
