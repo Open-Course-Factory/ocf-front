@@ -1915,7 +1915,23 @@ const handleSaveTranslation = () => {
   font-size: var(--font-size-sm);
 }
 
+/* Stacked on a narrow screen, or in a lab's narrow step column (the page's
+   size container): the Markdown over the learner's view of it. */
 @media (max-width: 1100px) {
+  .tab-panel.ocf-content-panel {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .ocf-content-preview {
+    padding-left: 0;
+    padding-top: var(--spacing-md);
+    border-left: none;
+    border-top: 1px solid var(--color-border-light);
+  }
+}
+
+@container step-column (max-width: 720px) {
   .tab-panel.ocf-content-panel {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
