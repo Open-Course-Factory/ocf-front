@@ -16,7 +16,7 @@
 
     <TabStrip v-model="activeTab" :tabs="tabs" :aria-label="t('machineTemplates.pageTitle')" />
 
-    <div v-if="activeTab === 'library'" id="panel-library" role="tabpanel" aria-labelledby="tab-library">
+    <div v-if="activeTab === 'library'" id="panel-library" class="ocf-mt-panel" role="tabpanel" aria-labelledby="tab-library">
       <div class="form-group ocf-mt-filter">
         <label for="template-kind-filter">{{ t('machineTemplates.filterKind') }}</label>
         <select id="template-kind-filter" v-model="kindFilter" class="form-control" data-testid="template-kind-filter">
@@ -90,6 +90,7 @@
     <MachineTemplateUnusedList
       v-else
       id="panel-unused"
+      class="ocf-mt-panel"
       role="tabpanel"
       aria-labelledby="tab-unused"
       :distributions="distributions"
@@ -212,6 +213,10 @@ Promise.allSettled([
   margin: 0 0 var(--spacing-xs);
   font-size: var(--font-size-2xl);
   color: var(--color-text-primary);
+}
+
+.ocf-mt-panel {
+  margin-top: var(--spacing-md);
 }
 
 .ocf-mt-filter {
