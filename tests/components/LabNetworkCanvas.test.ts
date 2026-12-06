@@ -16,9 +16,9 @@ const VueFlowStub = defineComponent({
   setup: (_, { slots }) => () => h('div', slots.default?.())
 })
 
-function mountCanvas(readonly = false) {
+function mountCanvas(readonly = false, extra: Record<string, unknown> = {}) {
   return mount(LabNetworkCanvas, {
-    props: { nodes: [{ id: 'machine:m0' }], edges: [], readonly },
+    props: { nodes: [{ id: 'machine:m0' }], edges: [], readonly, ...extra },
     global: { plugins: [createTestI18n()], stubs: { VueFlow: VueFlowStub, Background: true, Controls: true, MiniMap: true } }
   })
 }
@@ -94,5 +94,13 @@ describe('LabNetworkCanvas', () => {
     wrapper.findComponent(VueFlowStub).vm.$emit('nodes-change', [{ id: 'switch:s1', type: 'dimensions' }])
 
     expect(fitView).toHaveBeenCalledTimes(1)
+  })
+  it('marks the cables of the active part, as the drawing\'s selection', () => {
+    const edges = [
+      { id: 'cable:c1', source: 'machine:m0', target: 'switch:s1', class: 'is-cut' },
+      { id: 'cable:c2', source: 'machine:m1', target: 'switch:s1' }
+    ]
+    const flow = mountCanvas(true, { edges, activeNode: 'machine:m0' }).findComponent(VueFlowStub)
+    expect(flow.props('edges').map((e: any) => e.class)).toEqual(['is-cut is-active', ''])
   })
 })

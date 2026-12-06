@@ -7,7 +7,7 @@
   <div ref="box" class="ocf-lab-canvas ocf-flow-theme" :class="{ 'is-for-run': forRun }" role="application" :aria-label="t('labNetwork.canvasLabel')" :title="hint || undefined">
     <VueFlow
       :nodes="nodes"
-      :edges="edges"
+      :edges="shownEdges"
       :node-types="nodeTypes"
       :nodes-draggable="!readonly"
       :nodes-connectable="!readonly"
@@ -15,7 +15,7 @@
       :delete-key-code="null"
       :snap-to-grid="true"
       :snap-grid="[10, 10]"
-      :min-zoom="forRun ? 0.75 : 0.3"
+      :min-zoom="forRun ? 0.5 : 0.3"
       :max-zoom="1.5"
       fit-view-on-init
       @pane-ready="onPaneReady"
@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { markRaw, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, markRaw, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { VueFlow, type Connection, type NodeChange, type VueFlowStore, type EdgeMouseEvent, type NodeDragEvent, type NodeMouseEvent } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
@@ -45,6 +45,7 @@ import { MiniMap } from '@vue-flow/minimap'
 import LabMachineNode from './LabMachineNode.vue'
 import LabSwitchNode from './LabSwitchNode.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
+import { withActiveCables } from '../../utils/labNetwork'
 
 export type NetworkSelection = { type: 'machine' | 'switch' | 'cable', id: string } | null
 
@@ -57,6 +58,8 @@ const props = defineProps<{
   // A learner's run: no minimap, nodes kept readable, and the drawing fitted
   // again whenever its column changes size.
   forRun?: boolean
+  // The node picked or open (its "machine:" or "switch:" id): its cables stand out.
+  activeNode?: string
 }>()
 const emit = defineEmits<{
   cable: [machineId: string, port: string, switchId: string]
@@ -66,6 +69,7 @@ const emit = defineEmits<{
 
 const { t } = useLabNetworkI18n()
 const nodeTypes = { machine: markRaw(LabMachineNode), switch: markRaw(LabSwitchNode) }
+const shownEdges = computed(() => withActiveCables(props.edges, props.activeNode))
 
 // New parts land on free cells, maybe off screen: show them all. Vue Flow
 // fits only nodes it has measured, so the fit waits for their size.

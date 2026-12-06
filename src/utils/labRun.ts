@@ -3,7 +3,7 @@
  * editor's canvas, built from the run's names instead of the lab's ids.
  */
 import type { RunLab, RunLabMachine } from '../types/labRun'
-import { labLayout, machineNodeId, switchNodeId, vlanSummary } from './labNetwork'
+import { labLayout, machineColor, machineNodeId, sideFacing, switchNodeId, vlanSummary } from './labNetwork'
 
 /** A cable's key on the run: a machine's port takes one cable. */
 export const cableKey = (machine: string, port: string) => `${machine}:${port}`
@@ -38,14 +38,17 @@ export function orderedMachines(lab: RunLab): RunLabMachine[] {
 }
 
 /**
- * The drawing's nodes and edges. `stepMachine` is the current step's machine
- * ('' for the main one), marked on the drawing; `cut` holds the cables the
- * learner cut since the page opened.
+ * The drawing's nodes and edges. `openMachine` is the machine whose terminal
+ * is open ('' for the main one), marked on the drawing; `cut` holds the cut
+ * cables.
  */
-export function runLabFlow(lab: RunLab, { stepMachine, cut }: { stepMachine: string, cut: Set<string> }) {
-  // Overlapping parts are laid out, as on the author's drawing.
-  const { machines, switches } = labLayout({ machines: orderedMachines(lab), switches: lab.switches })
-  const stepName = stepMachine || machines[0]?.name
+export function runLabFlow(lab: RunLab, { openMachine, cut }: { openMachine: string, cut: Set<string> }) {
+  // The tidy layout, whatever the author's places: it fits the learner's
+  // narrow column (switches left, machines in a column).
+  const { machines, switches } = labLayout({ machines: orderedMachines(lab), switches: lab.switches }, true)
+  const openName = openMachine || machines[0]?.name
+  const machineAt = new Map(machines.map(m => [m.name, m]))
+  const switchAt = new Map(switches.map(sw => [sw.name, sw]))
   const nodes = [
     ...machines.map(machine => ({
       id: machineNodeId(machine.name),
@@ -59,24 +62,28 @@ export function runLabFlow(lab: RunLab, { stepMachine, cut }: { stepMachine: str
         main: false,
         // The run names only the ports that have a cable.
         ports: lab.cables.filter(c => c.machine === machine.name).map(c => c.port),
-        highlighted: machine.name === stepName
+        highlighted: machine.name === openName,
+        color: machineColor(machine.order)
       }
     })),
     ...switches.map(sw => ({
       id: switchNodeId(sw.name),
       type: 'switch',
       position: { x: sw.x, y: sw.y },
-      data: { id: sw.name, name: sw.name, kind: sw.kind }
+      data: { id: sw.name, name: sw.name, kind: sw.kind, portsInUse: lab.cables.filter(c => c.switch === sw.name).length }
     }))
   ]
   const edges = lab.cables.map(cable => {
     const key = cableKey(cable.machine, cable.port)
+    const machine = machineAt.get(cable.machine)
+    const sw = switchAt.get(cable.switch)
     return {
       id: `cable:${key}`,
       source: machineNodeId(cable.machine),
       sourceHandle: cable.port,
       target: switchNodeId(cable.switch),
-      type: 'smoothstep',
+      targetHandle: machine && sw ? sideFacing(machine, sw) : 'left',
+      type: 'default',
       label: vlanSummary(cable) || undefined,
       class: cut.has(key) ? 'is-cut' : '',
       data: { id: key }

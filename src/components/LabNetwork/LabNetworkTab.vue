@@ -31,6 +31,7 @@
         :nodes="nodes"
         :edges="edges"
         :readonly="readonly"
+        :active-node="activeNode"
         @cable="(machineId, port, switchId) => network.addCable(machineId, port, switchId)"
         @move="(type, id, at) => network.moveNode(type, id, at)"
         @select="selection = $event"
@@ -96,7 +97,7 @@ import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { usePermissionsStore } from '../../stores/permissions'
-import { MAX_SWITCHES, labLayout, labSizeSummary, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
+import { MAX_SWITCHES, labLayout, labSizeSummary, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 import type { SwitchKind } from '../../types/labNetwork'
@@ -142,10 +143,16 @@ watch(laid, ({ machines, switches }) => {
   machines.forEach(m => network.moveNode('machine', m.id, { x: m.x, y: m.y }))
   switches.forEach(sw => network.moveNode('switch', sw.id, { x: sw.x, y: sw.y }))
 })
-const nodes = computed(() => toFlowNodes(laid.value.machines, laid.value.switches, templatesById.value))
+const nodes = computed(() => toFlowNodes(laid.value.machines, laid.value.switches, templatesById.value, network.cables.value))
 const edges = computed(() => toFlowEdges(network.cables.value, laid.value.machines, laid.value.switches))
 
 const selection = ref<NetworkSelection>(null)
+// The picked machine or switch: its cables stand out on the drawing.
+const activeNode = computed(() => {
+  const picked = selection.value
+  if (picked?.type === 'machine') return machineNodeId(picked.id)
+  return picked?.type === 'switch' ? switchNodeId(picked.id) : undefined
+})
 const selectedMachine = computed(() => selection.value?.type === 'machine' ? network.machines.value.find(m => m.id === selection.value!.id) : undefined)
 const selectedSwitch = computed(() => selection.value?.type === 'switch' ? network.switches.value.find(s => s.id === selection.value!.id) : undefined)
 const selectedCable = computed(() => selection.value?.type === 'cable' ? network.cables.value.find(c => c.id === selection.value!.id) : undefined)
