@@ -75,6 +75,7 @@
           :can-edit-settings="canEditScenario"
           :translation-states="translationStates"
           :machine-sizes="labMachineSizes"
+          :compact="networkTabEnabled"
           @select="requestStep"
           @move="moveOutlineStep"
           @insert="insertDraft"

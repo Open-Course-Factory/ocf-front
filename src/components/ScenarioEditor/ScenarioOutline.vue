@@ -17,6 +17,7 @@
     <button
       type="button"
       class="ocf-outline-card"
+      :class="{ 'is-one-line': compact }"
       data-testid="outline-scenario-card"
       :title="canEditSettings ? t('scenarioEditor.editSettings') : t('scenarioEditor.viewSettings')"
       @click="emit('edit-settings')"
@@ -150,6 +151,8 @@ const props = withDefaults(defineProps<{
   // A multi-machine lab's machines, by size (utils/labNetwork labSizeSummary):
   // its main machine's size alone would understate what a run costs.
   machineSizes?: { count: number, sizes: string } | null
+  // Beside a lab's machines, where the step needs the height: the lab card on one line.
+  compact?: boolean
 }>(), {
   translationStates: () => ({})
 })
@@ -266,6 +269,32 @@ function resetDrag() {
   cursor: pointer;
 }
 
+
+.ocf-outline-card.is-one-line {
+  flex-direction: row;
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+.ocf-outline-card.is-one-line .ocf-outline-card-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ocf-outline-card.is-one-line .ocf-outline-chips {
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ocf-outline-card.is-one-line .ocf-chip {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 
 .ocf-outline-card:hover {
   border-color: var(--color-primary);

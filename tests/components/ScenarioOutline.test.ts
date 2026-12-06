@@ -148,4 +148,12 @@ describe('ScenarioOutline', () => {
     expect(card.text()).not.toContain('Size XS')
     wrapper.unmount()
   })
+  it('folds the lab card to one line beside a lab\'s machines, still opening the settings', async () => {
+    const wrapper = mountOutline({ compact: true })
+    const card = wrapper.get('[data-testid="outline-scenario-card"]')
+    expect(card.classes()).toContain('is-one-line')
+    await card.trigger('click')
+    expect(wrapper.emitted('edit-settings')).toHaveLength(1)
+    expect(mountOutline({}).get('[data-testid="outline-scenario-card"]').classes()).not.toContain('is-one-line')
+  })
 })
