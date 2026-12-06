@@ -35,12 +35,25 @@
     </button>
 
     <div class="ocf-outline-meta">
-      <span v-if="editable || steps.length">{{ t('scenarioEditor.stepCount', { count: String(steps.length) }) }}</span>
+      <!-- Beside a lab's machines the steps fold to their count; the page's
+           "Step n / N" bar still moves between them. -->
+      <button
+        v-if="compact && (editable || steps.length)"
+        type="button"
+        class="ocf-outline-fold"
+        :aria-expanded="!folded"
+        data-testid="outline-fold"
+        @click="folded = !folded"
+      >
+        <i :class="folded ? 'fas fa-chevron-right' : 'fas fa-chevron-down'" aria-hidden="true"></i>
+        {{ t('scenarioEditor.stepCount', { count: String(steps.length) }) }}
+      </button>
+      <span v-else-if="editable || steps.length">{{ t('scenarioEditor.stepCount', { count: String(steps.length) }) }}</span>
       <span v-else data-testid="outline-steps-hidden">{{ t('scenarioEditor.stepsAfterDuplicate') }}</span>
-      <span v-if="editable && steps.length > 1"><i class="fas fa-grip-lines" aria-hidden="true"></i> {{ t('scenarioEditor.dragToReorder') }}</span>
+      <span v-if="editable && steps.length > 1 && !folded"><i class="fas fa-grip-lines" aria-hidden="true"></i> {{ t('scenarioEditor.dragToReorder') }}</span>
     </div>
 
-    <ol class="ocf-outline-list" data-testid="outline-list" @dragleave.self="dropIndex = null">
+    <ol v-show="!folded" class="ocf-outline-list" data-testid="outline-list" @dragleave.self="dropIndex = null">
       <li
         v-for="(step, index) in steps"
         :key="step.key"
@@ -121,6 +134,7 @@
 
     <div
       v-if="editable"
+      v-show="!folded"
       class="ocf-outline-add"
       :class="{ 'is-drop-target': dropIndex === steps.length }"
       @dragover.prevent="onDragOver($event, steps.length)"
@@ -167,6 +181,10 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useScenarioEditorI18n()
+
+// Short screens leave the step itself too little height under an open list.
+const SHORT_SCREEN_PX = 860
+const folded = ref(props.compact && window.innerHeight < SHORT_SCREEN_PX)
 
 const difficultyLabel = computed(() => t(`scenarioEditor.${props.scenario.difficulty}`))
 
@@ -324,6 +342,24 @@ function resetDrag() {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   padding: 0 var(--spacing-xs);
+}
+
+.ocf-outline-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.ocf-outline-fold:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .ocf-outline-list {
