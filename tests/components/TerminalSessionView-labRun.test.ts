@@ -62,7 +62,7 @@ const WorkspaceStub = defineComponent({
 })
 const ConsoleStub = defineComponent({
   name: 'TerminalSessionPanel',
-  props: ['title', 'labTitle', 'showStopButton', 'showDestroyButton'],
+  props: ['title', 'windowLabel', 'showStopButton', 'showDestroyButton'],
   setup: (_, { expose }) => {
     expose({ pasteText: (text: string) => pastes.page.push(text) })
     return () => h('div', { 'data-testid': 'page-console' })
@@ -212,13 +212,15 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     expect(wrapper.getComponent(ConsoleStub).props('title')).toBe('router')
   })
 
-  it('gives every machine\'s console the lab\'s title, which names its popped-out window', async () => {
+  it('names the main machine\'s popped-out window after it, then after its lab once the lab is known', async () => {
     run.lab = lab
     const wrapper = mountView()
     await flushPromises()
+    expect(wrapper.getComponent(ConsoleStub).props('windowLabel')).toBe('router')
+
     wrapper.getComponent(PanelStub).vm.$emit('scenario-info-loaded', { id: 'sc-1', title: 'Lab', intro_text: 'Two networks and a router.' })
     await flushPromises()
-    expect(wrapper.getComponent(ConsoleStub).props('labTitle')).toBe('Lab')
+    expect(wrapper.getComponent(ConsoleStub).props('windowLabel')).toBe('router · Lab')
     expect(wrapper.getComponent(WorkspaceStub).props('labTitle')).toBe('Lab')
   })
 

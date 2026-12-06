@@ -94,7 +94,7 @@
             :ref="panel => consoles[machine.name] = panel as unknown as Console | null"
             :session-info="{ ...sessionInfo, session_id: machine.terminal_session_id }"
             :title="machine.name"
-            :lab-title="labTitle"
+            :window-label="labMachineWindowLabel(machine.name, labTitle ?? '')"
             :is-active="true"
             :has-scenario="true"
             :hold-console="consoleHeld"
@@ -111,6 +111,7 @@ import { computed, provide, reactive, ref, watch } from 'vue'
 import { TERMINAL_TOOLS_TARGET } from '../Terminal/terminalToolsTarget'
 import TabStrip from '../Common/TabStrip.vue'
 import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
+import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
 import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { scenarioSessionService } from '../../services/domain/scenario/scenarioSessionService'

@@ -211,7 +211,7 @@
               ref="scenarioTerminalRef"
               :session-info="sessionInfo"
               :title="runLab ? labMachineNames[0] : scenarioBriefing?.title"
-              :lab-title="runLab ? scenarioBriefing?.title : undefined"
+              :window-label="runLab ? labMachineWindowLabel(labMachineNames[0], scenarioBriefing?.title ?? '') : undefined"
               :is-active="isSessionActive"
               :is-recording="isRecording"
               :end-reason="terminalEndReason"
@@ -428,6 +428,7 @@ import { pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, start
 import { useCurrentUserStore } from '../../stores/currentUser'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
 import LabRunWorkspace from '../LabNetwork/LabRunWorkspace.vue'
+import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
 import { orderedMachines } from '../../utils/labRun'
 import type { RunLab } from '../../types/labRun'
 import CommandHistory from '../Terminal/CommandHistory.vue'

@@ -65,7 +65,7 @@ export function useTerminalPopout() {
   }
 
   // Returns false when the browser blocked the window: the console stays here.
-  function popOut(sessionId: string, label = ''): boolean {
+  function popOut(sessionId: string, label?: string): boolean {
     const win = window.open(terminalWindowUrl(sessionId, true, label), `ocf-terminal-${sessionId}`, TERMINAL_WINDOW_FEATURES)
     if (!win) return false
     popup.value = win

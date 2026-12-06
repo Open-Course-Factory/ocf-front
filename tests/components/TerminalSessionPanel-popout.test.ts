@@ -62,8 +62,8 @@ describe('TerminalSessionPanel pop-out', () => {
     expect(wrapper.find('[data-testid="terminal-popped-out"]').exists()).toBe(true)
   })
 
-  it('names a lab machine\'s popup after the machine and its lab', async () => {
-    const wrapper = mountPanel({ title: 'routeur', labTitle: 'Two networks' })
+  it('names the popup after the label its page gives it', async () => {
+    const wrapper = mountPanel({ windowLabel: 'routeur · Two networks' })
     await wrapper.find('.viewer-stub').trigger('click')
 
     const url = new URL(vi.mocked(window.open).mock.calls[0][0] as string)
