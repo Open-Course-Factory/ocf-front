@@ -1,0 +1,62 @@
+/**
+ * The managers' view of the templates no lab runs on: the oldest use first,
+ * so a manager clears what nobody has run for months.
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { computed } from 'vue'
+import { createTestI18n } from '../helpers/entityModalHelper'
+
+const unused = [
+  { id: 'u1', name: 'lab-dns', title: 'DNS lab machine', lab_owned: true, can_manage: true, used_by_labs: 0, last_used_at: '2026-11-29T12:00:00Z',
+    compatible_instance_types: [{ instance_type: 'debian-12' }] },
+  { id: 'u2', name: 'old-web', title: 'Old web server', lab_owned: false, can_manage: true, used_by_labs: 0, last_used_at: '2026-05-01T12:00:00Z',
+    compatible_instance_types: [{ instance_type: 'debian-12' }] },
+  { id: 'u3', name: 'never-run', title: 'Never run', lab_owned: true, can_manage: false, used_by_labs: 0, last_used_at: null,
+    compatible_instance_types: [{ instance_type: 'alpine-3' }] }
+]
+
+const { mockGet, mockPost } = vi.hoisted(() => ({ mockGet: vi.fn(), mockPost: vi.fn() }))
+vi.mock('axios', () => ({
+  default: {
+    get: mockGet,
+    post: mockPost,
+    defaults: { headers: { common: {} } },
+    interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } }
+  }
+}))
+vi.mock('element-plus', () => ({ ElNotification: vi.fn() }))
+vi.mock('../../src/composables/useFeatureFlags', () => ({
+  useFeatureFlags: () => ({ createReactiveFlag: () => computed(() => true) })
+}))
+
+import MachineTemplateUnusedList from '../../src/components/MachineTemplates/MachineTemplateUnusedList.vue'
+
+async function mountList() {
+  const wrapper = mount(MachineTemplateUnusedList, {
+    props: { distributions: [{ name: 'debian-12', description: 'Debian 12 Bookworm' }] },
+    global: { plugins: [createTestI18n()], stubs: { RouterLink: true, MachineTemplateDeleteDialog: true } }
+  })
+  await flushPromises()
+  return wrapper
+}
+
+describe('MachineTemplateUnusedList', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    setActivePinia(createPinia())
+    mockGet.mockResolvedValue({ data: { data: unused, totalPages: 1 } })
+  })
+
+  it('lists the templates no lab runs on, the longest unused first', async () => {
+    const wrapper = await mountList()
+
+    expect(mockGet.mock.calls[0][0]).toContain('unused=true')
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows.map(r => r.find('td').text())).toEqual(['Never run', 'Old web server', 'DNS lab machine'])
+    expect(rows[0].text()).toContain('never')
+    expect(rows[1].text()).toContain('Debian 12 Bookworm')
+    expect(rows[1].text()).toContain('Used by no lab')
+  })
+})

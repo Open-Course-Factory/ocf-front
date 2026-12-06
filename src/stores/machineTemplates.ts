@@ -104,6 +104,17 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     }
   }
 
+  // The templates no live lab runs on, for their managers to keep, move into
+  // the library or delete. Leaves the library list alone.
+  async function loadUnusedTemplates(): Promise<MachineTemplate[]> {
+    return base.fetchAllEntities(ENDPOINT, { unused: true })
+  }
+
+  // Moves a lab's own template into its organization's library (204).
+  async function promoteTemplate(id: string): Promise<void> {
+    await axios.post(`${ENDPOINT}/${id}/promote`)
+  }
+
   async function getTemplate(id: string): Promise<MachineTemplate> {
     const { data } = await axios.get(`${ENDPOINT}/${id}`)
     return data
@@ -191,5 +202,5 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return data
   }
 
-  return { ...base, templatesEnabled, canAuthorTemplates, canAuthorTemplatesSomewhere, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, getBuilds, startSession, loadStartOptions }
+  return { ...base, templatesEnabled, canAuthorTemplates, canAuthorTemplatesSomewhere, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, getBuilds, startSession, loadStartOptions, loadUnusedTemplates, promoteTemplate }
 })
