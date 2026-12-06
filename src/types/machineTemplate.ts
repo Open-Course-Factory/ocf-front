@@ -52,6 +52,8 @@ export interface MachineTemplate {
   // Moved from the lab, same names as on Scenario.
   instance_type: string
   compatible_instance_types?: TemplateDistribution[]
+  /** The image the template runs, as ocf-core reads it; absent when it cannot tell. */
+  distribution?: string
   os_type?: string
   hostname?: string
   shell_prompt?: string

@@ -243,4 +243,15 @@ describe('LabNetworkTab', () => {
     await flushPromises()
     expect(wrapper.get('[data-testid="lab-add-machines"]').attributes('disabled')).toBeUndefined()
   })
+  it('names the distribution ocf-core reports for a machine\'s template, and none when it reports none', async () => {
+    templates[0] = { ...templates[0], lab_owned: true, compatible_instance_types: [], distribution: 'alpine' } as any
+    const named = await mountTab()
+    expect(named.get('[data-testid="lab-equipment-machine"]').text()).toContain('alpine · S')
+    expect(named.getComponent(CanvasStub).props('nodes')[0].data.subtitle).toBe('alpine')
+
+    templates[0] = { ...templates[0], distribution: undefined } as any
+    const unnamed = await mountTab()
+    expect(unnamed.get('[data-testid="lab-equipment-machine"]').text()).not.toContain('alpine')
+    templates[0] = { ...templates[0], lab_owned: false } as any
+  })
 })

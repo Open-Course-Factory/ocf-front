@@ -13,6 +13,12 @@ interface PortedTemplate {
   kind?: string
   ports?: { name: string }[] | null
   compatible_instance_types?: { instance_type: string }[] | null
+  distribution?: string
+}
+
+/** The image a template runs: ocf-core's word for it, else its first distribution; '' when neither. */
+export function templateDistribution(template: PortedTemplate | undefined): string {
+  return template?.distribution || template?.compatible_instance_types?.[0]?.instance_type || ''
 }
 
 /**
@@ -126,7 +132,7 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
           ports,
           portSides: sides,
           color: machineColor(machine.order),
-          subtitle: template?.compatible_instance_types?.[0]?.instance_type ?? ''
+          subtitle: templateDistribution(template)
         }
       }
     }),
