@@ -42,13 +42,21 @@
           <span class="ocf-equipment-text">
             <span class="ocf-equipment-name">{{ sw.name }}</span>
             <span class="ocf-equipment-ports" :aria-label="t('labEquipment.cables', { up: upCount(sw), total: sw.cables.length })">
-              <span
-                v-for="cable in sw.cables"
-                :key="cable.label"
-                class="ocf-equipment-port"
-                :class="{ 'is-up': cable.up }"
-                :title="cable.label"
-              ></span>
+              <template v-for="cable in sw.cables" :key="cable.label">
+                <!-- A cable the learner may cut or plug back: pressed while cut. -->
+                <button
+                  v-if="cable.toggleable"
+                  type="button"
+                  class="ocf-equipment-port"
+                  :class="{ 'is-up': cable.up }"
+                  :title="cable.label"
+                  :aria-label="t(cable.up ? 'labEquipment.cutCable' : 'labEquipment.plugCable', { cable: cable.label })"
+                  :aria-pressed="!cable.up"
+                  data-testid="lab-equipment-cable"
+                  @click="emit('toggle-cable', cable.key!)"
+                ></button>
+                <span v-else class="ocf-equipment-port" :class="{ 'is-up': cable.up }" :title="cable.label"></span>
+              </template>
             </span>
           </span>
           <slot name="switch" :switch="sw" />
@@ -68,7 +76,8 @@ import { computed } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 
 export interface EquipmentMachine { key: string, name: string, color: string, detail?: string }
-export interface EquipmentSwitch { key: string, name: string, cables: { label: string, up: boolean }[] }
+// A cable on a switch: `toggleable` ones the learner may cut, by `key`.
+export interface EquipmentSwitch { key: string, name: string, cables: { label: string, up: boolean, key?: string, toggleable?: boolean }[] }
 
 const props = defineProps<{
   machines: EquipmentMachine[]
@@ -76,6 +85,8 @@ const props = defineProps<{
   // The machine picked or open: its row stands out.
   activeKey?: string
 }>()
+
+const emit = defineEmits<{ 'toggle-cable': [key: string] }>()
 
 const { t } = useLabNetworkI18n()
 const upCount = (sw: EquipmentSwitch) => sw.cables.filter(c => c.up).length
@@ -190,6 +201,19 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
   height: 10px;
   border-radius: 2px;
   background: var(--color-border-medium);
+}
+
+button.ocf-equipment-port {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+
+button.ocf-equipment-port:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
 }
 
 .ocf-equipment-port.is-up {

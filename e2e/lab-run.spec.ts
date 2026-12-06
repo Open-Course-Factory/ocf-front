@@ -120,10 +120,16 @@ test('a learner plays a lab of two machines: one terminal per machine, the step\
 
   const workspace = page.getByTestId('lab-run-workspace');
   await expect(workspace).toBeVisible({ timeout: 120_000 });
-  await expect(workspace.getByRole('tab')).toHaveText(['router', 'web']);
+  const machineTabs = workspace.locator('.ocf-lab-run-terminals');
+  await expect(machineTabs.getByRole('tab')).toHaveText(['router', 'web']);
+  // The equipment comes first; the drawing is its second view.
+  await expect(workspace.getByTestId('lab-equipment-machine')).toHaveCount(2);
+  const drawingTab = workspace.getByRole('tab', { name: 'Schéma' });
+  const listTab = workspace.getByRole('tab', { name: 'Équipements' });
 
   // The step runs on web: its terminal is the one open, and the drawing marks it.
-  await expect(workspace.getByRole('tab', { name: 'web' })).toHaveAttribute('aria-selected', 'true', { timeout: 120_000 });
+  await expect(machineTabs.getByRole('tab', { name: 'web' })).toHaveAttribute('aria-selected', 'true', { timeout: 120_000 });
+  await drawingTab.click();
   await expect(workspace.getByTestId('lab-machine-web')).toHaveClass(/is-step-machine/);
   await expect(workspace.locator('#panel-machine-web .xterm')).toBeVisible({ timeout: 120_000 });
   // The web machine's own console, connected to its own terminal: a command
@@ -142,7 +148,7 @@ test('a learner plays a lab of two machines: one terminal per machine, the step\
   // A machine clicked on the drawing opens its terminal, and the same click
   // now runs there.
   await workspace.getByTestId('lab-machine-router').click();
-  await expect(workspace.getByRole('tab', { name: 'router' })).toHaveAttribute('aria-selected', 'true');
+  await expect(machineTabs.getByRole('tab', { name: 'router' })).toHaveAttribute('aria-selected', 'true');
   const routerConsole = workspace.locator('#panel-machine-router');
   await expect(routerConsole).toContainText(/\|\s*Connecté/, { timeout: 60_000 });
   await exec.click();
@@ -156,12 +162,16 @@ test('a learner plays a lab of two machines: one terminal per machine, the step\
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('uname -n');
   await expect(routerConsole.locator('.xterm-rows')).not.toContainText('uname -n');
 
-  // A cable cut, then plugged back in, from its button beside the drawing.
-  const cable = workspace.getByTestId('lab-run-cable').filter({ hasText: 'web eth0 → lan' });
+  // A cable cut from its switch's row in the equipment list, drawn dashed,
+  // then plugged back in.
+  await listTab.click();
+  const cable = workspace.locator('[data-testid="lab-equipment-cable"][title="web eth0"]');
   await cable.click();
   await expect(workspace.getByTestId('lab-run-status')).toContainText('Câble web eth0 coupé', { timeout: 30_000 });
   await expect(cable).toHaveAttribute('aria-pressed', 'true');
+  await drawingTab.click();
   await expect(workspace.locator('.vue-flow__edge.is-cut')).toHaveCount(1);
+  await listTab.click();
   await cable.click();
   await expect(workspace.getByTestId('lab-run-status')).toContainText('Câble web eth0 rebranché', { timeout: 30_000 });
 });
