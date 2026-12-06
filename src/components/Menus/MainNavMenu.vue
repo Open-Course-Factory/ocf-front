@@ -416,8 +416,9 @@ const menuCategories = computed((): MenuCategory[] => [
         // It starts terminal sessions, as session creation does.
         featureFlag: 'terminal_management'
       },
-      // Greyed, with the store's reason, wherever the user cannot build templates.
-      {
+      // Only for those who build templates somewhere; greyed, with the store's
+      // reason, where the current organization does not let them.
+      ...(machineTemplatesStore.canAuthorTemplatesSomewhere ? [{
         route: '/machine-templates',
         label: t('navigation.machineTemplates'),
         title: t('navigation.machineTemplatesTitle'),
@@ -425,7 +426,7 @@ const menuCategories = computed((): MenuCategory[] => [
         requiresScenarioManager: true,
         disabled: !machineTemplatesStore.canAuthorTemplates,
         disabledTooltip: machineTemplatesStore.authoringDeniedReason
-      }
+      }] : [])
     ]
   },
   {

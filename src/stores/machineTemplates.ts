@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import axios from 'axios'
 import { useBaseStore } from './baseStore'
 import { usePermissionsStore } from './permissions'
+import { useUserMembershipsStore } from './userMemberships'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useScenarioEditorAccess } from '../composables/useScenarioEditorAccess'
 import { useStoreTranslations } from '../composables/useTranslations'
@@ -54,6 +55,19 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     if (!templatesEnabled.value) return false
     if (!canAccessScenarioEditor.value) return false
     return usePermissionsStore().effectiveFeatures?.can_author_machine_templates === true
+  })
+
+  /**
+   * Whether the user builds templates in some organization: here, or as a
+   * teacher (or above) of an organization whose plan has templates. A learner
+   * gets no templates entry at all; a teacher blocked here gets it greyed.
+   */
+  const canAuthorTemplatesSomewhere = computed(() => {
+    if (canAuthorTemplates.value) return true
+    if (!templatesEnabled.value) return false
+    const memberships = useUserMembershipsStore()
+    return (usePermissionsStore().allOrgFeatures?.source_organizations ?? []).some(org =>
+      org.contributing_features?.includes('machine_templates') && memberships.canAuthorInOrg(org.organization_id))
   })
 
   const { t } = useStoreTranslations({
@@ -178,5 +192,5 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return data
   }
 
-  return { ...base, templatesEnabled, canAuthorTemplates, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, getBuilds, startSession }
+  return { ...base, templatesEnabled, canAuthorTemplates, canAuthorTemplatesSomewhere, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, getBuilds, startSession }
 })
