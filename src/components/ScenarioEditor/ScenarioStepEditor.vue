@@ -1930,8 +1930,17 @@ const handleSaveTranslation = () => {
   }
 }
 
-/* In a lab's step column the learner's view comes first, as a run shows it. */
+/* In a lab's step column the learner's view comes first, as a run shows it,
+   and the title gets its own row, its type and actions on the row under it. */
 @container step-column (max-width: 720px) {
+  .ocf-step-header {
+    flex-wrap: wrap;
+  }
+
+  .ocf-step-title-input {
+    flex-basis: calc(100% - 2rem - var(--spacing-sm));
+  }
+
   .tab-panel.ocf-content-panel {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
