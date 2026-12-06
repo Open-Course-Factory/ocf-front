@@ -32,15 +32,10 @@ vi.mock('../../src/composables/useScenarioEditorAccess', () => ({
 }))
 const verdict = ref<boolean | undefined>(true)
 const orgWithTemplates = ref<string | null>(null)
-const sources = ref<{ organization_id: string, contributing_features: string[] }[]>([])
-const authoredOrgs = ref<string[]>([])
-vi.mock('../../src/stores/userMemberships', () => ({
-  useUserMembershipsStore: () => ({ canAuthorInOrg: (id: string) => authoredOrgs.value.includes(id) })
-}))
+const somewhere = ref(false)
 vi.mock('../../src/stores/permissions', () => ({
   usePermissionsStore: () => ({
-    get effectiveFeatures() { return { can_author_machine_templates: verdict.value } },
-    get allOrgFeatures() { return { source_organizations: sources.value } },
+    get effectiveFeatures() { return { can_author_machine_templates: verdict.value, authors_machine_templates_somewhere: somewhere.value } },
     getOrgWithFeature: (feature: string) => (feature === 'machine_templates' ? orgWithTemplates.value : null)
   })
 }))
@@ -183,17 +178,12 @@ describe('machine templates store', () => {
     beforeEach(() => {
       switchOn.value = true
       verdict.value = false
-      sources.value = [{ organization_id: 'org-team', contributing_features: ['machine_templates'] }]
-      authoredOrgs.value = []
     })
 
-    it('is no for a learner of the only organization whose plan has templates', () => {
-      authoredOrgs.value = ['org-personal']
+    it('follows ocf-core\'s verdict over all the user\'s organizations', () => {
+      somewhere.value = false
       expect(useMachineTemplatesStore().canAuthorTemplatesSomewhere).toBe(false)
-    })
-
-    it('is yes for a teacher of that organization, while another one is current', () => {
-      authoredOrgs.value = ['org-team']
+      somewhere.value = true
       expect(useMachineTemplatesStore().canAuthorTemplatesSomewhere).toBe(true)
     })
   })
