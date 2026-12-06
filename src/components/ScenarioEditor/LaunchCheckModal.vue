@@ -31,7 +31,7 @@
       <label for="launch-check-learner">{{ t('launchCheckModal.learner') }}</label>
       <select id="launch-check-learner" v-model="userId" class="form-control" :disabled="!groupId" data-testid="launch-check-learner">
         <option value="" disabled>{{ t('launchCheckModal.pickLearner') }}</option>
-        <option v-for="[id, name] in learners" :key="id" :value="id">{{ name }}</option>
+        <option v-for="learner in learners" :key="learner.user_id" :value="learner.user_id">{{ groupMemberName(learner) }}</option>
       </select>
     </div>
 
@@ -40,7 +40,7 @@
       <template v-if="result">
         <p class="ocf-launch-check-verdict" :class="result.can_launch ? 'is-yes' : 'is-no'">
           <i :class="result.can_launch ? 'fas fa-circle-check' : 'fas fa-circle-xmark'" aria-hidden="true"></i>
-          {{ t(result.can_launch ? 'launchCheckModal.yes' : 'launchCheckModal.no', { name: nameFor(result.user_id) }) }}
+          {{ t(result.can_launch ? 'launchCheckModal.yes' : 'launchCheckModal.no', { name: learnerName(result.user_id) }) }}
         </p>
         <p v-if="!result.can_launch">{{ reasonSentence(result.reason, result.message, result) }}</p>
         <p v-else-if="result.fits_now === false">
@@ -55,11 +55,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useLaunchCheckReason } from '../../composables/useLaunchCheckReason'
-import { useGroupMemberNames } from '../../composables/useGroupMemberNames'
+import { groupMemberName } from '../../composables/useGroupMemberNames'
+import { fetchGroupMembers, type GroupMember } from '../../composables/useGroupMembers'
 import { isInactiveClass, teacherService, type TeacherGroupSummary } from '../../services/domain/scenario/teacherService'
 import { scenarioSessionService, type LaunchCheckResult } from '../../services/domain/scenario/scenarioSessionService'
 
@@ -84,7 +85,8 @@ const { t } = useTranslations({
       notManaging: 'You do not manage this lab, so you cannot check it for a learner.',
       unavailable: 'The terminal service does not answer, so the check cannot tell yet. Try again in a moment.',
       failed: 'The check did not answer. Try again in a moment.',
-      classesFailed: 'Your classes could not be loaded.'
+      classesFailed: 'Your classes could not be loaded.',
+      learnersFailed: 'The learners of this class could not be loaded.'
     }
   },
   fr: {
@@ -104,17 +106,21 @@ const { t } = useTranslations({
       notManaging: 'Vous ne gérez pas ce lab : vous ne pouvez pas le vérifier pour un apprenant.',
       unavailable: 'Le service des terminaux ne répond pas : la vérification ne peut pas conclure. Réessayez dans un instant.',
       failed: 'La vérification n\'a pas répondu. Réessayez dans un instant.',
-      classesFailed: 'Vos classes n\'ont pas pu être chargées.'
+      classesFailed: 'Vos classes n\'ont pas pu être chargées.',
+      learnersFailed: 'Les apprenants de cette classe n\'ont pas pu être chargés.'
     }
   }
 })
 const { reasonSentence, needsLine, planLine } = useLaunchCheckReason()
-const { loadRoster, nameFor, roster } = useGroupMemberNames()
 
 const classes = ref<TeacherGroupSummary[]>([])
 const groupId = ref('')
 const userId = ref('')
-const learners = computed(() => [...roster.value.entries()])
+const learners = ref<GroupMember[]>([])
+const learnerName = (id: string) => {
+  const learner = learners.value.find(m => m.user_id === id)
+  return learner ? groupMemberName(learner) : id
+}
 const result = ref<LaunchCheckResult | null>(null)
 const problem = ref('')
 const checking = ref(false)
@@ -124,16 +130,32 @@ watch(() => props.visible, async open => {
   result.value = null
   problem.value = ''
   try {
-    classes.value = (await teacherService.getManagedGroups()).filter(group => !isInactiveClass(group))
+    const [groups, assignments] = await Promise.all([
+      teacherService.getManagedGroups(),
+      // Without them the classes are still listed, only not in that order.
+      teacherService.getScenarioAssignments(props.scenarioId).catch(() => [])
+    ])
+    const assigned = new Set(assignments.map(a => a.group_id).filter(Boolean))
+    const open = groups.filter(group => !isInactiveClass(group))
+    // The classes the lab is assigned to first: the learners it is meant for.
+    classes.value = [...open.filter(g => assigned.has(g.group_id)), ...open.filter(g => !assigned.has(g.group_id))]
   } catch {
     problem.value = t('launchCheckModal.classesFailed')
   }
 }, { immediate: true })
 
+// The class's learners only: its owner and managers do not run its labs.
 watch(groupId, async id => {
   userId.value = ''
   result.value = null
-  await loadRoster(id || null)
+  learners.value = []
+  if (!id) return
+  try {
+    const roster = await fetchGroupMembers(id)
+    if (groupId.value === id) learners.value = roster.filter(m => m.role === 'member')
+  } catch {
+    problem.value = t('launchCheckModal.learnersFailed')
+  }
 })
 
 async function check() {

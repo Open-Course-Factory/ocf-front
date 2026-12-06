@@ -30,6 +30,11 @@ import { fetchGroupMembers, type GroupMember } from './useGroupMembers'
  * That read is the group roster, fetched ONCE per group and kept for the
  * lifetime of the page: never one call per row.
  */
+/** A member's name as the roster shows it: display name, then username, email, id. */
+export function groupMemberName(member: GroupMember): string {
+  return member.user?.display_name || member.user?.username || member.user?.email || member.user_id
+}
+
 export function useGroupMemberNames() {
   // groupId -> (userId -> display name). Populated on first look at a group.
   const rosters = new Map<string, Map<string, string>>()
@@ -40,9 +45,6 @@ export function useGroupMemberNames() {
   // of labelling the sessions of another class.
   let awaitedGroupId: string | null = null
 
-  function memberName(member: GroupMember): string {
-    return member.user?.display_name || member.user?.username || member.user?.email || member.user_id
-  }
 
   /**
    * Makes `nameFor` answer for `groupId`. Passing null clears the mapping, which
@@ -65,7 +67,7 @@ export function useGroupMemberNames() {
     let roster = new Map<string, string>()
     try {
       const members = await fetchGroupMembers(groupId)
-      roster = new Map(members.map(member => [member.user_id, memberName(member)]))
+      roster = new Map(members.map(member => [member.user_id, groupMemberName(member)]))
       rosters.set(groupId, roster)
     } catch (err) {
       // A roster we cannot read costs the names, not the listing: sessions still
@@ -83,6 +85,5 @@ export function useGroupMemberNames() {
     return currentNames.value.get(userId) || userId
   }
 
-  // The roster itself (user id -> name), for a caller that lists the members.
-  return { loadRoster, nameFor, roster: currentNames }
+  return { loadRoster, nameFor }
 }
