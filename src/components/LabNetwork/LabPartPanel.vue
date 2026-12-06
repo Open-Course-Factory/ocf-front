@@ -38,25 +38,27 @@
     <!-- What the template gives the machine: changed in the template itself,
          in a new browser tab, so the lab being edited stays as it is. -->
     <template v-if="kind === 'machine' && template">
-      <div v-if="!readonly" class="ocf-lab-panel-links">
-        <router-link v-if="canEditTemplate(template)" :to="`/machine-templates/${template.id}`" target="_blank" data-testid="lab-part-edit-template">
-          {{ tm('machineTemplates.editTemplate') }}
-        </router-link>
-        <router-link :to="{ path: '/machine-templates/new', query: { from: template.id } }" target="_blank" data-testid="lab-part-copy-template">
-          {{ tm('machineTemplates.copyAndEdit') }}
-        </router-link>
-      </div>
       <dl class="ocf-lab-panel-facts">
         <dt>{{ tm('machineTemplates.smallestSize') }}</dt>
         <dd data-testid="lab-part-size">{{ template.instance_type?.toUpperCase() }}</dd>
         <dt>{{ tm('machineTemplates.ports') }}</dt>
         <dd data-testid="lab-part-ports">{{ template.ports?.length ? template.ports.map(p => p.name).join(', ') : tm('machineTemplates.portsHint') }}</dd>
       </dl>
-      <div class="form-group">
+      <!-- The script is what sets the machine up: read here, changed in the
+           template, in a new browser tab so the lab being edited stays as it is. -->
+      <div class="ocf-lab-panel-script-head">
         <span class="form-label">{{ tm('machineTemplates.setupScript') }}</span>
-        <pre v-if="template.setup_script" class="ocf-lab-panel-script" data-testid="lab-part-setup-script">{{ template.setup_script }}</pre>
-        <p v-else class="form-text" data-testid="lab-part-setup-script">{{ tm('machineTemplates.setupNone') }}</p>
+        <span v-if="!readonly" class="ocf-lab-panel-links">
+          <router-link v-if="canEditTemplate(template)" :to="`/machine-templates/${template.id}`" target="_blank" data-testid="lab-part-edit-template">
+            {{ tm('machineTemplates.editTemplate') }}
+          </router-link>
+          <router-link :to="{ path: '/machine-templates/new', query: { from: template.id } }" target="_blank" data-testid="lab-part-copy-template">
+            {{ tm('machineTemplates.copyAndEdit') }}
+          </router-link>
+        </span>
       </div>
+      <pre v-if="template.setup_script" class="ocf-lab-panel-script" data-testid="lab-part-setup-script">{{ template.setup_script }}</pre>
+      <p v-else class="form-text" data-testid="lab-part-setup-script">{{ tm('machineTemplates.setupNone') }}</p>
     </template>
 
     <!-- Every cable, reachable without pointing at it on the drawing, where a
