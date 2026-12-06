@@ -1203,7 +1203,7 @@ const handleConfirmPreview = async () => {
     }
     const refusal = previewRefusalKey(err?.response?.status, data, previewFromStepOrder.value)
     notification.showError(refusal
-      ? t(refusal)
+      ? t(refusal, { requested: data?.disk_requested_gb, used: data?.disk_used_gb, quota: data?.disk_quota_gb })
       : data?.error_message || data?.message || err?.message || t('scenarioEditor.previewError'))
   } finally {
     isPreviewLoading.value = false

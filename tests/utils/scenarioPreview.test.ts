@@ -63,7 +63,7 @@ describe('scenario preview — the request carries the chosen step', () => {
 })
 
 describe('scenario preview — a refused preview says why', () => {
-  const REFUSALS = ['previewErrorUnknownStep', 'previewErrorForbidden', 'previewErrorSessionExists', 'previewErrorLocalMachineUnavailable', 'previewErrorLocalMachineBusy', 'previewErrorMultiMachineLabsOff', 'previewErrorTooManyMachines', 'previewErrorLabStarting'] as const
+  const REFUSALS = ['previewErrorUnknownStep', 'previewErrorForbidden', 'previewErrorSessionExists', 'previewErrorLocalMachineUnavailable', 'previewErrorLocalMachineBusy', 'previewErrorMultiMachineLabsOff', 'previewErrorTooManyMachines', 'previewErrorLabStarting', 'previewErrorDiskQuota'] as const
 
   it('maps each refusal the author can act on to its message', () => {
     expect(previewRefusalKey(400, {}, 2)).toBe('scenarioEditor.previewErrorUnknownStep')
@@ -74,6 +74,8 @@ describe('scenario preview — a refused preview says why', () => {
     expect(previewRefusalKey(403, { reason: 'multi_machine_labs_off' }, null)).toBe('scenarioEditor.previewErrorMultiMachineLabsOff')
     expect(previewRefusalKey(403, { reason: 'too_many_machines' }, null)).toBe('scenarioEditor.previewErrorTooManyMachines')
     expect(previewRefusalKey(429, {}, null)).toBe('scenarioEditor.previewErrorLabStarting')
+    expect(previewRefusalKey(403, { reason: 'disk_quota_exceeded', disk_quota_gb: 10, disk_used_gb: 4, disk_requested_gb: 8 }, null))
+      .toBe('scenarioEditor.previewErrorDiskQuota')
   })
 
   // A budget refusal is not "you are not allowed": useBudgetRejection words it.
