@@ -220,6 +220,18 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     expect(card.findAll('.card-actions-compact > button').map(b => b.attributes('data-testid'))).toEqual(['lab-run-stop'])
     open.mockRestore()
   })
+  it('names a machine\'s console window after the machine and its lab', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const wrapper = mountPage([
+      { id: 'r', session_id: 'term-router', state: 'running', name: 'scenario-Routing lab · router', lab_run_id: 'lr-1', lab_machine: 'router' },
+      { id: 'w', session_id: 'term-web', state: 'running', name: 'scenario-Routing lab · web', lab_run_id: 'lr-1', lab_machine: 'web' }
+    ])
+    await flushPromises()
+
+    await wrapper.get('[data-testid="lab-machine-console-term-web"]').trigger('click')
+    expect(new URL(open.mock.calls[0][0] as string).searchParams.get('label')).toBe('web · Routing lab')
+    open.mockRestore()
+  })
   it('ends the run through abandon when ocf-core says stopping it ends it', async () => {
     const wrapper = mountPage([
       { id: 'r', session_id: 'term-router', state: 'running', name: 'Routing lab · router', lab_run_id: 'lr-1', lab_machine: 'router' },

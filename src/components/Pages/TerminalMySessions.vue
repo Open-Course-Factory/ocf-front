@@ -203,7 +203,7 @@
                       :data-testid="'lab-machine-console-' + machine.session_id"
                       :disabled="getEffectiveSessionState(machine) !== 'running' || isLocalSessionId(machine.session_id)"
                       :title="t('terminalMySessions.openMachineConsole', { name: machine.lab_machine })"
-                      @click="openTerminalInNewTab(machine.session_id)"
+                      @click="openLabMachineConsole(machine)"
                     >{{ machine.lab_machine }}</button>
                   </span>
                   <span v-if="session.lab_terminals" class="metadata-item size-badge" data-testid="lab-run-sizes" :title="t('terminalMySessions.machineSizeLabel')">
@@ -646,7 +646,7 @@ import { useGroupMemberNames } from '../../composables/useGroupMemberNames'
 import { extractErrorMessage } from '../../utils/formatters'
 import { useResumeRejection } from '../../composables/useResumeRejection'
 import { getEffectiveSessionState, sessionHasNetwork, type EffectiveSessionState, type SessionLifecycleFields } from '../../utils/sessionState'
-import { terminalWindowUrl, TERMINAL_WINDOW_FEATURES } from '../../composables/useTerminalPopout'
+import { labMachineWindowLabel, terminalWindowUrl, TERMINAL_WINDOW_FEATURES } from '../../composables/useTerminalPopout'
 import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
 import { groupLabRunTerminals, terminalTitle } from '../../utils/labRun'
 import { sizeSummary } from '../../utils/labNetwork'
@@ -1375,6 +1375,12 @@ function getTerminalUrl(sessionId: string) {
 
 function openTerminalInNewTab(sessionId: string) {
   window.open(getTerminalUrl(sessionId), '_blank', TERMINAL_WINDOW_FEATURES)
+}
+
+// The window is named after the machine: every machine of the lab would otherwise look the same.
+function openLabMachineConsole(machine: { session_id: string, lab_machine: string, name?: string }) {
+  const label = labMachineWindowLabel(machine.lab_machine, terminalTitle(machine))
+  window.open(terminalWindowUrl(machine.session_id, false, label), '_blank', TERMINAL_WINDOW_FEATURES)
 }
 
 async function copyUrlToClipboard(sessionId: string) {
