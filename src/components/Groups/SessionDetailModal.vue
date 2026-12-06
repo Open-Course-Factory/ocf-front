@@ -511,7 +511,8 @@ const { t } = useTranslations({
       csvStepOrder: 'Step',
       csvStepTitle: 'Step title',
       csvStepType: 'Step type',
-      csvMachine: 'Machine'
+      csvMachine: 'Machine',
+      csvMachineSequence: '# on the machine'
     }
   },
   fr: {
@@ -583,7 +584,8 @@ const { t } = useTranslations({
       csvStepOrder: 'Étape',
       csvStepTitle: 'Titre de l\'étape',
       csvStepType: 'Type d\'étape',
-      csvMachine: 'Machine'
+      csvMachine: 'Machine',
+      csvMachineSequence: 'N° sur la machine'
     }
   }
 })
@@ -795,7 +797,8 @@ async function exportCommandsCsv() {
     stepOrder: t('groupScenarios.csvStepOrder'),
     stepTitle: t('groupScenarios.csvStepTitle'),
     stepType: t('groupScenarios.csvStepType'),
-    machine: t('groupScenarios.csvMachine')
+    machine: t('groupScenarios.csvMachine'),
+    machineSequence: t('groupScenarios.csvMachineSequence')
   }
   const csv = buildCommandsCsv(allCommands, commandsLabels, {
     learner,
