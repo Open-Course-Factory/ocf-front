@@ -40,6 +40,9 @@ function catalog(url: string) {
   if (url.startsWith('/machine-template-categories')) return Promise.resolve({ data: { data: [
     { id: 'c-db', name: 'Database', display_order: 2 }, { id: 'c-web', name: 'Web', display_order: 1 }
   ], totalPages: 1 } })
+  if (url.includes('unused=true')) return Promise.resolve({ data: { data: [
+    { id: 'u1', name: 'lab-dns', title: 'DNS lab machine', lab_owned: true, can_manage: true, used_by_labs: 0, last_used_at: null }
+  ], totalPages: 1 } })
   if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', description: 'Debian Trixie' }] })
   if (url === '/machine-templates/t1/usage') return Promise.resolve({ data: { labs: [{ id: 'l1', title: 'Static routing' }], other_count: 2 } })
   return Promise.resolve({ data: { data: templates, totalPages: 1 } })
@@ -144,5 +147,15 @@ describe('MachineTemplates page', () => {
 
     expect(wrapper.get('[data-testid="template-card-debian-web"]').text()).toContain('Used by 3 labs')
     expect(wrapper.get('[data-testid="template-card-alpine-cache"]').text()).toContain('Used by no lab')
+  })
+  it('shows the templates no lab runs on in their own tab, beside the library', async () => {
+    const wrapper = await mountPage()
+    expect(wrapper.text()).not.toContain('DNS lab machine')
+
+    await wrapper.get('#tab-unused').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('DNS lab machine')
+    expect(wrapper.find('[data-testid="template-card-debian-web"]').exists()).toBe(false)
   })
 })
