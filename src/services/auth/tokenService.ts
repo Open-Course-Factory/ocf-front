@@ -16,14 +16,28 @@ export class TokenService {
     ? null
     : new BroadcastChannel('ocf-session');
 
+  private signedOutElsewhere: (() => void) | null = null;
+
   constructor() {
-    // A "remember me" session is in localStorage, which every tab reads
-    // already; only this tab's own sessionStorage one needs handing over.
     this.otherTabs?.addEventListener('message', (event: MessageEvent) => {
-      if (event.data?.type !== 'session-request') return;
-      const token = sessionStorage.getItem(TokenService.ACCESS_TOKEN_KEY);
-      if (token) this.otherTabs?.postMessage({ type: 'session', token });
+      if (event.data?.type === 'session-request') this.handOverSession();
+      if (event.data?.type === 'signed-out') {
+        this.removeStoredTokens();
+        this.signedOutElsewhere?.();
+      }
     });
+  }
+
+  /** What this tab does when another one signs out. */
+  onSignedOutElsewhere(handler: () => void): void {
+    this.signedOutElsewhere = handler;
+  }
+
+  // A "remember me" session is in localStorage, which every tab reads
+  // already; only this tab's own sessionStorage one needs handing over.
+  private handOverSession(): void {
+    const token = sessionStorage.getItem(TokenService.ACCESS_TOKEN_KEY);
+    if (token) this.otherTabs?.postMessage({ type: 'session', token });
   }
 
   /**
@@ -86,6 +100,10 @@ export class TokenService {
     // Only a tab that had a session tells the others, so a tab signing out
     // because another one did does not echo it back.
     if (this.getAccessToken()) this.otherTabs?.postMessage({ type: 'signed-out' });
+    this.removeStoredTokens();
+  }
+
+  private removeStoredTokens(): void {
     localStorage.removeItem(TokenService.ACCESS_TOKEN_KEY);
     localStorage.removeItem(TokenService.EXPIRES_AT_KEY);
     localStorage.removeItem(TokenService.REMEMBER_ME_KEY);

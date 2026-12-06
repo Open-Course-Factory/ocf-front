@@ -67,4 +67,14 @@ describe('TokenService across tabs', () => {
 
     expect(await message).toEqual({ type: 'signed-out' })
   })
+
+  it('signs out when another tab does', async () => {
+    service.setAccessToken(makeJwt(Math.floor(Date.now() / 1000) + 3600), false)
+    const signedOut = new Promise<void>(resolve => service.onSignedOutElsewhere(resolve))
+
+    otherTab.postMessage({ type: 'signed-out' })
+    await signedOut
+
+    expect(service.getAccessToken()).toBeNull()
+  })
 })
