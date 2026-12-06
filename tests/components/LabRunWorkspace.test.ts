@@ -69,7 +69,8 @@ describe('LabRunWorkspace', () => {
 
   it('opens one tab per machine, the main one first and selected, on the page\'s own console', () => {
     const wrapper = mountWorkspace()
-    expect(wrapper.findAll('.ocf-lab-run-terminals [role="tab"]').map(t => t.text())).toEqual(['router', 'web'])
+    // Each tab says its machine, then its state for screen readers.
+    expect(wrapper.findAll('.ocf-lab-run-terminals [role="tab"]').map(t => t.text().split(' ')[0])).toEqual(['router', 'web'])
     expect(wrapper.get('[data-testid="page-console"]').isVisible()).toBe(true)
     // Another machine's console waits until its tab is opened.
     expect(wrapper.find('[data-testid="console-term-web"]').exists()).toBe(false)
@@ -235,5 +236,20 @@ describe('LabRunWorkspace', () => {
     } finally {
       window.innerWidth = width
     }
+  })
+  it('names each machine\'s tab in its colour with a status dot, the open console\'s tools in the same bar', async () => {
+    const wrapper = mountWorkspace({ lab: { ...lab, cables: [{ machine: 'web', port: 'eth0', switch: 'lan', connected: false }] } })
+    const tabs = wrapper.findAll('.ocf-lab-run-terminals [role="tab"]')
+    expect(tabs[0].attributes('style')).toContain('--tab-color')
+    expect(tabs.map(t => t.find('.tab-strip__dot').classes().find(c => c.startsWith('is-')))).toEqual(['is-on', 'is-cut'])
+    const tools = wrapper.findAll('.ocf-lab-run-bar .ocf-lab-run-tools')
+    expect(tools.map(d => [d.attributes('id'), d.isVisible()])).toEqual([['lab-tools-term-router', true], ['lab-tools-term-web', false]])
+  })
+  it('widens the map column for the drawing, drawn at full size, and back for the list', async () => {
+    const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
+    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).toContain('is-map-wide')
+    await wrapper.get('#tab-map-list').trigger('click')
+    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).not.toContain('is-map-wide')
   })
 })

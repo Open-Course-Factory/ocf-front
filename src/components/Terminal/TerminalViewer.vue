@@ -23,8 +23,10 @@
 
 <template>
   <!-- The lab's terminal card (class lab and challenge alike) -->
-  <LabCard v-if="useSettingsCard" class="ocf-terminal-card" :title="title" :icon="icon" label="Terminal">
+  <LabCard v-if="useSettingsCard" class="ocf-terminal-card" :title="title" :icon="icon" label="Terminal" :bare="!!toolsTarget">
     <template #header>
+      <!-- A lab run's bar takes the tools, beside its machine tabs. -->
+      <Teleport :to="toolsTarget || 'body'" :disabled="!toolsTarget" defer>
       <!-- The middle of the line: the RGPD-mandatory supervision chip, centred
            as drawn. The line wraps rather than covering the controls. -->
       <span class="ocf-terminal-card-middle">
@@ -111,6 +113,7 @@
         <Loader2 v-if="isDestroying" :size="16" class="ocf-spin" aria-hidden="true" />
         {{ sessionControls.destroy() }}
       </button>
+      </Teleport>
     </template>
 
     <div class="terminal-wrapper">
@@ -285,7 +288,7 @@
 
 <script setup lang="ts">
 import { Circle, Loader2, Minimize2, RefreshCw, RotateCw, Square, SquareArrowOutUpRight, Terminal as TerminalIcon, Trash2, TriangleAlert } from 'lucide-vue-next'
-import { ref, shallowRef, computed, onMounted, onBeforeUnmount, nextTick, watch, type Component } from 'vue'
+import { ref, shallowRef, computed, inject, onMounted, onBeforeUnmount, nextTick, watch, type Component } from 'vue'
 import '@xterm/xterm/css/xterm.css'
 import { useRoute } from 'vue-router'
 import { useCurrentUserStore } from '../../stores/currentUser'
@@ -307,6 +310,7 @@ import {
   type SupervisionState
 } from '../../services/domain/terminal/supervisionProtocol'
 import LabCard from '../Lab/LabCard.vue'
+import { TERMINAL_TOOLS_TARGET } from './terminalToolsTarget'
 import Button from '../UI/Button.vue'
 import RecordingIndicator from './RecordingIndicator.vue'
 import NetworkIndicator from './NetworkIndicator.vue'
@@ -788,6 +792,10 @@ const KNOWN_STATES = ['running', 'starting', 'stopped', 'deleted']
 function stateLabel(state?: string): string {
   return state && KNOWN_STATES.includes(state) ? t(`terminal.state.${state}`) : state ?? ''
 }
+
+// In a lab run of several machines, the run's bar holds this console's tools.
+const toolsTargetOf = inject(TERMINAL_TOOLS_TARGET, null)
+const toolsTarget = computed(() => toolsTargetOf?.(props.sessionInfo?.session_id ?? '') ?? null)
 
 const BASE_FONT_SIZE = 14
 const { zoom } = useTerminalZoom()

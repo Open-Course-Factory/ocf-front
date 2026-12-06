@@ -25,6 +25,7 @@
 <template>
   <div
     class="tab-strip"
+    :class="{ 'tab-strip--window': variant === 'window' }"
     role="tablist"
     :aria-label="ariaLabel"
     @keydown="onKeydown"
@@ -40,10 +41,13 @@
       :aria-selected="modelValue === tab.key"
       :aria-controls="`panel-${tab.key}`"
       :tabindex="modelValue === tab.key ? 0 : -1"
+      :style="tab.color ? { '--tab-color': tab.color } : undefined"
       @click="emit('update:modelValue', tab.key)"
     >
       <i v-if="tab.icon" :class="tab.icon" aria-hidden="true"></i>
       {{ tab.label }}
+      <span v-if="tab.status" class="tab-strip__dot" :class="`is-${tab.status}`" :title="tab.statusLabel" aria-hidden="true"></span>
+      <span v-if="tab.statusLabel" class="ocf-sr-only">{{ tab.statusLabel }}</span>
     </button>
   </div>
 </template>
@@ -53,12 +57,18 @@ export interface TabDefinition {
   key: string
   label: string
   icon?: string
+  // The window variant: the tab's own colour (icon and label), and a status dot.
+  color?: string
+  status?: 'on' | 'starting' | 'cut'
+  statusLabel?: string
 }
 
 interface Props {
   tabs: TabDefinition[]
   modelValue: string
   ariaLabel?: string
+  // 'window': tabs that join the panel under them, like a window's tabs.
+  variant?: 'default' | 'window'
 }
 
 const props = defineProps<Props>()
@@ -119,6 +129,50 @@ function onKeydown(e: KeyboardEvent) {
   color: var(--color-primary);
   border-bottom-color: var(--color-primary);
   font-weight: 600;
+}
+
+/* Window tabs: the active one joins the panel under it, like a window's tab. */
+.tab-strip--window {
+  border-bottom: none;
+  gap: 2px;
+}
+
+.tab-strip--window .tab-strip__btn {
+  margin-bottom: 0;
+  border: var(--border-width-thin) solid transparent;
+  border-bottom: none;
+  border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
+  color: var(--tab-color, var(--color-text-secondary));
+  font-weight: 600;
+}
+
+.tab-strip--window .tab-strip__btn i {
+  color: var(--tab-color, inherit);
+}
+
+.tab-strip--window .tab-strip__btn.active {
+  border-color: var(--color-border-light);
+  background: var(--color-bg-primary);
+  color: var(--tab-color, var(--color-text-primary));
+  position: relative;
+  z-index: 1;
+  /* Covers the panel's top border under it: tab and panel are one shape. */
+  margin-bottom: calc(-1 * var(--border-width-thin));
+}
+
+.tab-strip__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
+.tab-strip__dot.is-starting {
+  background: var(--color-warning);
+}
+
+.tab-strip__dot.is-cut {
+  background: var(--color-danger);
 }
 
 .tab-strip__btn:focus-visible {
