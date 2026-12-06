@@ -9,13 +9,14 @@
       :nodes="nodes"
       :edges="shownEdges"
       :node-types="nodeTypes"
+      :edge-types="edgeTypes"
       :nodes-draggable="!readonly"
       :nodes-connectable="!readonly"
       :edges-updatable="false"
       :delete-key-code="null"
       :snap-to-grid="true"
       :snap-grid="[10, 10]"
-      :min-zoom="forRun ? 0.5 : 0.3"
+      :min-zoom="1"
       :max-zoom="1.2"
       fit-view-on-init
       @pane-ready="onPaneReady"
@@ -42,6 +43,7 @@ import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
 import LabMachineNode from './LabMachineNode.vue'
 import LabSwitchNode from './LabSwitchNode.vue'
+import LabCableEdge from './LabCableEdge.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { withActiveCables } from '../../utils/labNetwork'
 
@@ -67,6 +69,7 @@ const emit = defineEmits<{
 
 const { t } = useLabNetworkI18n()
 const nodeTypes = { machine: markRaw(LabMachineNode), switch: markRaw(LabSwitchNode) }
+const edgeTypes = { cable: markRaw(LabCableEdge) }
 const shownEdges = computed(() => withActiveCables(props.edges, props.activeNode))
 
 // New parts land on free cells, maybe off screen: show them all. Vue Flow

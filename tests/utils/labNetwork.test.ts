@@ -131,7 +131,7 @@ describe('lab network drawing: layout and colours', () => {
     expect(nodes[0].data).toMatchObject({ color: machineColor(0), subtitle: 'debian' })
     expect(nodes[1].data).toMatchObject({ color: machineColor(1), subtitle: '' })
     expect(nodes[2].data).toMatchObject({ portsInUse: 1 })
-    expect(toFlowEdges(cables, machines, switches)[0].type).toBe('default')
+    expect(toFlowEdges(cables, machines, switches)[0]).toMatchObject({ type: 'cable', data: { port: 'eth1' } })
   })
   it('puts a cabled port on the side of its machine that faces the switch, a free one on the left', () => {
     // router (0,0) is cabled on eth1 to lan (100,200), below it.

@@ -87,10 +87,10 @@ export function runLabFlow(lab: RunLab, { openMachine, cut }: { openMachine: str
       sourceHandle: cable.port,
       target: switchNodeId(cable.switch),
       targetHandle: machine && sw ? sideFacing(machine, sw) : 'left',
-      type: 'default',
+      type: 'cable',
       label: vlanSummary(cable) || undefined,
       class: cut.has(key) ? 'is-cut' : '',
-      data: { id: key }
+      data: { id: key, port: cable.port }
     }
   })
   return { nodes, edges }

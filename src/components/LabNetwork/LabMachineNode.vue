@@ -10,8 +10,12 @@
     :style="{ '--machine-color': data.color }"
     :data-testid="`lab-machine-${data.name}`"
   >
-    <div class="node-card" :class="{ 'has-port-labels': data.portLabels }">
+    <div class="node-card">
       <i class="node-card-icon" :class="MACHINE_PICTURES[data.kind] || 'fas fa-desktop'" aria-hidden="true"></i>
+      <!-- The main machine: a small star in the card's corner, named on hover. -->
+      <span v-if="data.main" class="node-main-badge" :title="t('labNetwork.mainHint')" :aria-label="t('labNetwork.main')">
+        <i class="fas fa-star" aria-hidden="true"></i>
+      </span>
       <Handle
         v-for="handle in handles"
         :id="handle.port"
@@ -22,13 +26,9 @@
         :style="handle.style"
         :data-testid="`lab-port-${data.name}-${handle.port}`"
       />
-      <template v-if="data.portLabels">
-        <span v-for="handle in handles" :key="`label-${handle.port}`" class="node-port-label" :class="`is-${handle.side}`" :style="handle.style">{{ handle.port }}</span>
-      </template>
     </div>
     <span class="title node-name">{{ data.name }}</span>
     <span v-if="data.subtitle" class="node-subtitle">{{ data.subtitle }}</span>
-    <span v-if="data.main" class="meta-badge node-main-badge" :title="t('labNetwork.mainHint')">{{ t('labNetwork.main') }}</span>
   </div>
 </template>
 
@@ -47,8 +47,6 @@ const props = defineProps<{
   data: {
     id: string, name: string, kind: string, main: boolean, ports: string[]
     portSides?: Record<string, `${Position}`>, color?: string, subtitle?: string, highlighted?: boolean
-    // The author's drawing names each port by its handle.
-    portLabels?: boolean
   }
   selected?: boolean
 }>()

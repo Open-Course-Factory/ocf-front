@@ -42,7 +42,7 @@ describe('a lab run\'s drawing', () => {
     ])
     expect(edges[0]).toMatchObject({ label: 'VLAN 10', class: '' })
     expect(edges[1]).toMatchObject({ class: 'is-cut' })
-    expect(edges[1].data).toEqual({ id: 'web:eth0' })
+    expect(edges[1].data).toEqual({ id: 'web:eth0', port: 'eth0' })
   })
   it('lays a run out tidily, switches left and machines in a column, whatever the author\'s places', () => {
     const { nodes } = runLabFlow(lab, { openMachine: '', cut: new Set() })
@@ -61,6 +61,6 @@ describe('a lab run\'s drawing', () => {
     expect(nodes[0].data).toMatchObject({ color: machineColor(0) })
     expect(nodes[1].data).toMatchObject({ color: machineColor(1) })
     expect(nodes[2].data).toMatchObject({ portsInUse: lab.cables.filter(c => c.switch === 'lan').length })
-    expect(edges[0]).toMatchObject({ type: 'default', targetHandle: expect.stringMatching(/^(top|right|bottom|left)$/) })
+    expect(edges[0]).toMatchObject({ type: 'cable', data: { port: 'eth1' }, targetHandle: expect.stringMatching(/^(top|right|bottom|left)$/) })
   })
 })
