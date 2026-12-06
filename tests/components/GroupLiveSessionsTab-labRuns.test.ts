@@ -69,4 +69,25 @@ describe('GroupLiveSessionsTab — one tile per learner', () => {
     expect(tiles.map(t => t.find('.live-sessions-learner-name').text())).toEqual(['Karim', 'Lea'])
     expect(tiles[0].findAll('.viewer-stub').map(v => v.text())).toEqual(['Debian', 'Ubuntu'])
   })
+
+  it('shows a lab run as one entry named after the lab, its machines switched by tabs', async () => {
+    getGroupLiveSessions.mockResolvedValue([
+      { session_id: 's-router', user_id: 'u-karim', user_name: 'Karim', name: 'scenario-Routing lab · router', lab_run_id: 'run-1', lab_machine: 'router' },
+      { session_id: 's-client', user_id: 'u-karim', user_name: 'Karim', name: 'scenario-Routing lab · client', lab_run_id: 'run-1', lab_machine: 'client' },
+      { session_id: 's-shell', user_id: 'u-karim', user_name: 'Karim', name: 'Debian' }
+    ])
+
+    const wrapper = mountWall()
+    await flushPromises()
+
+    const lab = wrapper.find('.live-sessions-entry')
+    expect(lab.findAll('[role="tab"]').map(tab => tab.text())).toEqual(['router', 'client'])
+    expect(lab.findAll('.viewer-stub').map(v => [v.attributes('data-session-id'), v.text()]))
+      .toEqual([['s-router', 'Routing lab']])
+
+    await lab.findAll('[role="tab"]')[1].trigger('click')
+
+    expect(lab.find('.viewer-stub').attributes('data-session-id')).toBe('s-client')
+    expect(wrapper.findAll('.viewer-stub').map(v => v.text())).toEqual(['Routing lab', 'Debian'])
+  })
 })

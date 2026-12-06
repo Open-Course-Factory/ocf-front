@@ -145,11 +145,19 @@
               class="live-sessions-entry"
               :class="{ 'live-sessions-tile-active': activeTiles.has(entry.session_id) }"
             >
+              <TabStrip
+                v-if="entry.lab_terminals"
+                :model-value="shownTerminal(entry).session_id"
+                :tabs="machineTabs(entry.lab_terminals)"
+                :aria-label="t('liveSessions.labMachines')"
+                @update:model-value="sessionId => shownMachine.set(entry.lab_run_id!, sessionId)"
+              />
               <SupervisionViewer
+                :key="shownTerminal(entry).session_id"
                 compact
-                :session-id="entry.session_id"
+                :session-id="shownTerminal(entry).session_id"
                 :learner-name="terminalTitle(entry) || learner.name"
-                @expand="focusedSessionId = entry.session_id"
+                @expand="focusedSessionId = shownTerminal(entry).session_id"
                 @activity="markActivity(entry.session_id)"
               />
             </div>
@@ -170,7 +178,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch, toRef } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, watch, toRef } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useVisiblePolling } from '../../composables/useVisiblePolling'
 import { supervisionService, type LiveSession } from '../../services/domain/terminal/supervisionService'
@@ -180,7 +188,8 @@ import { useActivityHighlight } from '../../composables/useActivityHighlight'
 import { useParticipantControls } from '../../composables/useParticipantControls'
 import type { BlockChange } from '../../services/domain/terminal/participantControlsService'
 import SupervisionViewer from '../Terminal/SupervisionViewer.vue'
-import { terminalTitle } from '../../utils/labRun'
+import TabStrip from '../Common/TabStrip.vue'
+import { groupLabRunTerminals, terminalTitle } from '../../utils/labRun'
 import ParticipantActionsMenu, { type ParticipantActionsViewer } from './ParticipantActionsMenu.vue'
 import ParticipantStatusChips from './ParticipantStatusChips.vue'
 
@@ -217,6 +226,7 @@ const { t } = useTranslations({
       backToWall: 'Back to the wall',
       openSessionPage: 'Open session page',
       unknownLearner: 'Learner',
+      labMachines: 'Machines of the lab',
       reorderHint: 'Drag, or press Ctrl + Left / Right, to rearrange the wall',
       tileLabel: '{name} — tile {position} of {total}. Ctrl + Left or Right moves it.',
       reorderSubtitle: 'Drag a tile to rearrange the wall, or focus one and press Ctrl + Left / Right.',
@@ -237,6 +247,7 @@ const { t } = useTranslations({
       backToWall: 'Retour au mur',
       openSessionPage: 'Ouvrir la page de la session',
       unknownLearner: 'Apprenant',
+      labMachines: 'Machines du lab',
       reorderHint: 'Glisser, ou appuyer sur Ctrl + Gauche / Droite, pour réorganiser le mur',
       tileLabel: '{name} — vignette {position} sur {total}. Ctrl + Gauche ou Droite la déplace.',
       reorderSubtitle: 'Glissez une vignette pour réorganiser le mur, ou sélectionnez-en une et appuyez sur Ctrl + Gauche / Droite.',
@@ -258,22 +269,38 @@ const focusedSessionId = ref<string | null>(props.initialFocusSessionId ?? null)
  * session's id, so an order stored when every tile was one session still holds.
  */
 const learners = computed(() => {
-  const byUser = new Map<string, { session_id: string, user_id: string, name: string, entries: LiveSession[] }>()
+  const byUser = new Map<string, { session_id: string, user_id: string, name: string, sessions: LiveSession[] }>()
   for (const session of sessions.value) {
     const learner = byUser.get(session.user_id)
     if (learner) {
-      learner.entries.push(session)
+      learner.sessions.push(session)
     } else {
       byUser.set(session.user_id, {
         session_id: session.session_id,
         user_id: session.user_id,
         name: learnerLabel(session),
-        entries: [session]
+        sessions: [session]
       })
     }
   }
-  return [...byUser.values()]
+  return [...byUser.values()].map(learner => ({ ...learner, entries: groupLabRunTerminals(learner.sessions) }))
 })
+
+type WallEntry = ReturnType<typeof groupLabRunTerminals<LiveSession>>[number]
+
+/** The machine each lab run shows, by run: its first machine until the teacher picks another. */
+const shownMachine = reactive(new Map<string, string>())
+
+function shownTerminal(entry: WallEntry): LiveSession {
+  if (!entry.lab_terminals) return entry
+  const picked = shownMachine.get(entry.lab_run_id!)
+  return entry.lab_terminals.find(terminal => terminal.session_id === picked) ?? entry.lab_terminals[0]
+}
+
+// Keyed by session id: unique on the page, where two learners' machines share names.
+function machineTabs(terminals: LiveSession[]) {
+  return terminals.map(terminal => ({ key: terminal.session_id, label: terminal.lab_machine ?? '' }))
+}
 
 const { orderedSessions: orderedLearners, draggingId, loadStoredOrder, moveBy, onDragStart, onDrop } =
   useWallOrder(toRef(props, 'groupId'), learners)
