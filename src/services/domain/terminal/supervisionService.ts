@@ -34,6 +34,7 @@ export interface LiveSession {
   name?: string
   lab_run_id?: string
   lab_machine?: string
+  lab_title?: string
 }
 
 export const supervisionService = {

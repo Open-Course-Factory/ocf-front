@@ -51,8 +51,13 @@ export function runMachineDetail(machine: Pick<RunLabMachine, 'distribution' | '
 // reading the name wants either.
 const INTERNAL_NAME_PREFIX = /^(scenario|preview|template-test)-/
 
-/** A terminal's name as people read it: a lab run's machine gives its lab's title. */
-export function terminalTitle(terminal: { name?: string, lab_machine?: string }) {
+/**
+ * A terminal's name as people read it: a lab run's machine gives its lab's
+ * title, from ocf-core's `lab_title` (a learner may rename the terminal), else
+ * from the name older ocf-core builds.
+ */
+export function terminalTitle(terminal: { name?: string, lab_machine?: string, lab_title?: string }) {
+  if (terminal.lab_title) return terminal.lab_title
   const name = (terminal.name ?? '').replace(INTERNAL_NAME_PREFIX, '')
   const machineSuffix = ` · ${terminal.lab_machine}`
   return terminal.lab_machine && name.endsWith(machineSuffix)

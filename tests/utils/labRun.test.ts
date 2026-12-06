@@ -79,4 +79,7 @@ describe('terminalTitle', () => {
     expect(terminalTitle({ name: 'scenario-Routing · client side · client', lab_run_id: 'r1', lab_machine: 'client' }))
       .toBe('Routing · client side')
   })
+  it('reads the lab title ocf-core gives, whatever the learner renamed the terminal to', () => {
+    expect(terminalTitle({ name: 'my router', lab_title: 'Routing lab', lab_machine: 'router' })).toBe('Routing lab')
+  })
 })
