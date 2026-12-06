@@ -33,6 +33,10 @@ const categories = [
   { id: 'c-web', name: 'Web', display_order: 1 }
 ]
 
+// What GET /machine-templates/:id/boots/:bootId answers, poll after poll.
+let boots: unknown[] = []
+const readyBoot = { boot_id: 'b1', status: 'ready', elapsed_seconds: 3, terminal_session_id: 'sess-42', setup_output: '', setup_exit_code: null, setup_from_build: false }
+
 const { mockGet, mockPost, mockPush } = vi.hoisted(() => ({ mockGet: vi.fn(), mockPost: vi.fn(), mockPush: vi.fn() }))
 vi.mock('axios', () => ({
   default: {
@@ -78,11 +82,14 @@ async function mountPage() {
 describe('MachineCatalogue page', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.useRealTimers()
     setActivePinia(createPinia())
+    boots = [readyBoot]
     mockGet.mockImplementation((url: string) => Promise.resolve({ data:
       url.startsWith('/machine-template-categories') ? { data: categories, totalPages: 1 }
         : url.startsWith('/terminals/distributions') ? [{ name: 'debian-12', description: 'Debian Bookworm' }]
           : url.startsWith('/machine-templates/start-options') ? startOptions
+            : url.includes('/boots/') ? boots.shift()
             : url.startsWith('/terminals/catalog-features') ? [{ key: 'docker', name: 'Docker engine' }]
           : { data: templates, totalPages: 1 } }))
   })
@@ -101,13 +108,14 @@ describe('MachineCatalogue page', () => {
     expect(web).toContain('nginx ready')
   })
   it('opens the session a started machine gets, organization included', async () => {
-    mockPost.mockResolvedValue({ data: { session_id: 'sess-42', console_url: '', expires_at: '', status: 'running' } })
+    mockPost.mockResolvedValue({ data: { session_id: 'sess-42', console_url: '', expires_at: '', status: 'running', boot_id: 'b1' } })
     const wrapper = await mountPage()
 
     await wrapper.get('[data-testid="catalogue-start-debian-web"]').trigger('click')
     await flushPromises()
 
-    expect(mockPost).toHaveBeenCalledWith('/machine-templates/t1/start-session', { organization_id: 'org-1' }, expect.anything())
+    expect(mockPost).toHaveBeenCalledWith('/machine-templates/t1/start-session', { organization_id: 'org-1' })
+    expect(mockGet).toHaveBeenCalledWith('/machine-templates/t1/boots/b1')
     expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-42' } })
   })
 
@@ -134,19 +142,38 @@ describe('MachineCatalogue page', () => {
     await flushPromises()
     expect(wrapper.findAll('[data-testid="catalogue-group"] h2').map(h => h.text())).toEqual(['Web', 'Database', 'Uncategorised'])
   })
-  it('says the machine is being prepared while its start runs', async () => {
-    let answer!: (value: unknown) => void
-    mockPost.mockReturnValue(new Promise(resolve => { answer = resolve }))
+  it('says how long the machine has been prepared while its setup runs, then opens it', async () => {
+    vi.useFakeTimers()
+    mockPost.mockResolvedValue({ data: { session_id: 'sess-1', boot_id: 'b1' } })
+    boots = [{ ...readyBoot, status: 'running_setup', elapsed_seconds: 72 }, { ...readyBoot, terminal_session_id: 'sess-1' }]
     const wrapper = await mountPage()
 
     await wrapper.get('[data-testid="catalogue-start-debian-web"]').trigger('click')
-    expect(wrapper.get('[data-testid="catalogue-card-debian-web"] [role="status"]').text()).toContain('few minutes')
-    answer({ data: { session_id: 'sess-1', setup_exit_code: null } })
     await flushPromises()
-    expect(mockPush).toHaveBeenCalled()
+    expect(wrapper.get('[data-testid="catalogue-card-debian-web"] [role="status"]').text()).toContain('(01:12)')
+    expect(mockPush).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-1' } })
+  })
+  it('stops reading the setup once the member leaves the page', async () => {
+    vi.useFakeTimers()
+    mockPost.mockResolvedValue({ data: { session_id: 'sess-1', boot_id: 'b1' } })
+    boots = [{ ...readyBoot, status: 'running_setup' }, { ...readyBoot, status: 'running_setup' }]
+    const wrapper = await mountPage()
+    await wrapper.get('[data-testid="catalogue-start-debian-web"]').trigger('click')
+    await flushPromises()
+    const reads = mockGet.mock.calls.filter(([url]) => url.includes('/boots/')).length
+
+    wrapper.unmount()
+    await vi.advanceTimersByTimeAsync(10000)
+
+    expect(mockGet.mock.calls.filter(([url]) => url.includes('/boots/')).length).toBe(reads)
+    expect(mockPush).not.toHaveBeenCalled()
   })
   it('says the setup script failed, with its output, and still offers its session', async () => {
-    mockPost.mockResolvedValue({ data: { session_id: 'sess-7', setup_exit_code: 2, setup_output: 'apt: package nginx-extras not found' } })
+    mockPost.mockResolvedValue({ data: { session_id: 'sess-7', boot_id: 'b1' } })
+    boots = [{ ...readyBoot, terminal_session_id: 'sess-7', setup_exit_code: 2, setup_output: 'apt: package nginx-extras not found' }]
     const wrapper = await mountPage()
 
     await wrapper.get('[data-testid="catalogue-start-debian-web"]').trigger('click')

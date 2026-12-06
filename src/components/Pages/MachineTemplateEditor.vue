@@ -90,6 +90,7 @@
         :session-id="testSessionId"
         :setup="testSetup"
         :booting="booting"
+        :elapsed-seconds="testElapsedSeconds"
         :disabled="!canTestBoot"
         :error="testError"
         @boot="testBoot"
@@ -390,8 +391,8 @@ function showSaved(template: MachineTemplate) {
 // ---- Test boot ----
 
 const testError = ref('')
-const { sessionId: testSessionId, booting, setup: testSetup, boot, dispose: stopTestSession } =
-  useTemplateTestSession(id => store.testBoot(id), id => terminalService.stopSession(id))
+const { sessionId: testSessionId, booting, elapsedSeconds: testElapsedSeconds, setup: testSetup, boot, dispose: stopTestSession } =
+  useTemplateTestSession(id => store.testBoot(id), store.waitForBoot, id => terminalService.stopSession(id))
 onBeforeUnmount(stopTestSession)
 // A forgotten test session runs on the author's budget: leaving asks first.
 const leaveGuard = useUnsavedChangesGuard(computed(() => !!testSessionId.value))

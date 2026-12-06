@@ -80,7 +80,7 @@
           </Button>
           <!-- Reserved: the line is always there, so the message never moves the card. -->
           <p class="ocf-catalogue-status" :class="{ 'text-danger': refusal(template) }" role="status">
-            {{ startingId === template.id ? t('machineCatalogue.preparing') : refusal(template) }}
+            {{ startingId === template.id ? t('machineCatalogue.preparing', { clock: formatClock(setupElapsedSeconds * 1000) }) : refusal(template) }}
           </p>
         </article>
       </div>
@@ -110,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import EmptyState from '../Common/EmptyState.vue'
 import Button from '../UI/Button.vue'
@@ -119,6 +119,7 @@ import RecordingAcknowledgementModal from '../Terminal/RecordingAcknowledgementM
 import { useTranslations } from '../../composables/useTranslations'
 import { useComposedStartRejection } from '../../composables/useComposedStartRejection'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
+import { formatClock } from '../../utils/formatClock'
 import { useMachineTemplateCategoriesStore } from '../../stores/machineTemplateCategories'
 import { terminalService } from '../../services/domain/terminal'
 import { useOrganizationsStore } from '../../stores/organizations'
@@ -163,7 +164,7 @@ const { t, locale } = useTranslations({
       setupFailed: 'Exit code {code}: the machine may not be ready. Here is what the script printed.',
       close: 'Close',
       openAnyway: 'Open the session anyway',
-      preparing: 'The machine is starting and its setup script is running. This can take a few minutes.',
+      preparing: 'Preparing the machine… ({clock})',
       emptyTitle: 'No machine to start',
       emptyDescription: 'No machine matches. Change the search or the category.',
       loadError: 'The machines could not be loaded.'
@@ -200,7 +201,7 @@ const { t, locale } = useTranslations({
       setupFailed: 'Code de sortie {code} : la machine n\'est peut-être pas prête. Voici ce que le script a affiché.',
       close: 'Fermer',
       openAnyway: 'Ouvrir la session quand même',
-      preparing: 'La machine démarre et son script de préparation s\'exécute. Cela peut prendre quelques minutes.',
+      preparing: 'Préparation de la machine… ({clock})',
       emptyTitle: 'Aucune machine à démarrer',
       emptyDescription: 'Aucune machine ne correspond. Changez la recherche ou la catégorie.',
       loadError: 'Les machines n\'ont pas pu être chargées.'
@@ -222,6 +223,11 @@ const loadError = ref('')
 // The templates, categories and distributions have all answered.
 const ready = ref(false)
 const startingId = ref('')
+// How long the starting machine's setup has run, as ocf-core last said.
+const setupElapsedSeconds = ref(0)
+// Aborted when the page goes: nobody reads the setup any more.
+const leaving = new AbortController()
+onUnmounted(() => leaving.abort())
 // The started session whose setup script failed.
 const setupFailure = ref<{ sessionId: string, exitCode: number, output: string } | null>(null)
 // The template whose start waits for the recording notice to be read.
@@ -269,11 +275,14 @@ async function start(template: MachineTemplate) {
     return
   }
   startingId.value = template.id!
+  setupElapsedSeconds.value = 0
   try {
     const session = await store.startSession(template.id!, { organization_id: organizationId.value || undefined })
+    const boot = await store.waitForBoot(template.id!, session.boot_id, leaving.signal, b => { setupElapsedSeconds.value = b.elapsed_seconds })
+    if (!boot) return
     // null: no script, or a copy of the template's ready build.
-    if (session.setup_exit_code != null && session.setup_exit_code !== 0) {
-      setupFailure.value = { sessionId: session.session_id, exitCode: session.setup_exit_code, output: session.setup_output ?? '' }
+    if (boot.setup_exit_code != null && boot.setup_exit_code !== 0) {
+      setupFailure.value = { sessionId: session.session_id, exitCode: boot.setup_exit_code, output: boot.setup_output }
       return
     }
     openSession(session.session_id)

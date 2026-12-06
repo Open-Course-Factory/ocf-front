@@ -237,7 +237,7 @@ test.describe('Machine templates', () => {
     const booted = page.waitForResponse(r => r.url().endsWith('/test-boot') && r.request().method() === 'POST', { timeout: 240_000 });
     await page.getByTestId('template-test-boot').click();
     const response = await booted;
-    expect(response.status(), await response.text()).toBe(201);
+    expect(response.status(), await response.text()).toBe(202);
     const sessionId = (await response.json()).terminal_session_id;
     await expect(page.getByTestId('template-test-panel').locator('.xterm')).toBeVisible({ timeout: 120_000 });
     expect((await getTerminalSession(teacher, sessionId))?.state).toBe('running');
