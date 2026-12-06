@@ -95,3 +95,27 @@ describe('PrepareClassLabModal', () => {
     wrapper.unmount()
   })
 })
+
+describe('PrepareClassLabModal reasons', () => {
+  beforeEach(() => { get.mockReset(); post.mockReset(); del.mockReset() })
+
+  it('says why a learner\'s run was not prepared ahead', async () => {
+    answer([
+      { user_id: 'u1', status: 'refused', reason: 'session_needs_rebuild' },
+      { user_id: 'u2', status: 'refused', reason: 'local_machine' }
+    ])
+    const list = (await open()).get('[data-testid="prepare-class-list"]').text()
+    expect(list).toContain('The learner\'s run lost its machines')
+    expect(list).toContain('This lab runs in the learner\'s browser')
+  })
+
+  it('says nothing about the class while it is being read', async () => {
+    get.mockImplementation(() => new Promise(() => {}))
+    const wrapper = mount(PrepareClassLabModal, {
+      props: { visible: true, groupId: 'g1', scenarioId: 'lab-1' },
+      global: { plugins: [createTestI18n()], stubs: { teleport: true } }
+    })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="prepare-class-list"]').text()).not.toContain('no learners')
+  })
+})
