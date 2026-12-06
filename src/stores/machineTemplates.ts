@@ -6,7 +6,6 @@ import { usePermissionsStore } from './permissions'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useScenarioEditorAccess } from '../composables/useScenarioEditorAccess'
 import { useStoreTranslations } from '../composables/useTranslations'
-import { START_SESSION_TIMEOUT_MS } from '../services/domain/terminal/terminalService'
 import type { ComposedSessionStarted } from '../types/terminal'
 import type { MachineTemplate, TemplateBuild, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
 
@@ -14,6 +13,8 @@ const ENDPOINT = '/machine-templates'
 // The 409 an edit without a mode gets while labs run on the template; a frozen
 // template and a delete in use answer 409 with other codes.
 const TEMPLATE_IN_USE = 'template_in_use'
+// A template session runs its setup script before ocf-core answers.
+const TEMPLATE_SESSION_TIMEOUT_MS = 300_000
 
 export type TemplateSaveResult =
   | { status: 'saved', template: MachineTemplate }
@@ -169,10 +170,11 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
 
   /**
    * Starts the template as a terminal session. ocf-core answers as
-   * POST /terminals/start-composed-session does, refusals included.
+   * POST /terminals/start-composed-session does, refusals included, but runs
+   * the setup script inside the request: up to about five minutes.
    */
   async function startSession(id: string, body: { name?: string, organization_id?: string }): Promise<ComposedSessionStarted> {
-    const { data } = await axios.post(`${ENDPOINT}/${id}/start-session`, body, { timeout: START_SESSION_TIMEOUT_MS })
+    const { data } = await axios.post(`${ENDPOINT}/${id}/start-session`, body, { timeout: TEMPLATE_SESSION_TIMEOUT_MS })
     return data
   }
 
