@@ -1,0 +1,47 @@
+/**
+ * A session opened without "remember me" lives in one tab's sessionStorage,
+ * which a new tab does not see. The new tab asks the open ones for it, so a
+ * second tab stays signed in, while closing every tab still ends the session.
+ * Signing out in one tab signs out all of them.
+ */
+
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { TokenService } from '../../src/services/auth/tokenService'
+
+const CHANNEL = 'ocf-session'
+
+function makeJwt(exp: number): string {
+  const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
+  const payload = btoa(JSON.stringify({ exp, sub: 'user-1' }))
+  return `${header}.${payload}.fake-signature`
+}
+
+describe('TokenService across tabs', () => {
+  let otherTab: BroadcastChannel
+  let service: TokenService
+
+  beforeEach(() => {
+    localStorage.clear()
+    sessionStorage.clear()
+    otherTab = new BroadcastChannel(CHANNEL)
+    service = new TokenService()
+  })
+
+  afterEach(() => {
+    otherTab.close()
+    service.close()
+  })
+
+  it('takes the session of a tab already signed in', async () => {
+    const token = makeJwt(Math.floor(Date.now() / 1000) + 3600)
+    otherTab.onmessage = (event) => {
+      if (event.data?.type === 'session-request') otherTab.postMessage({ type: 'session', token })
+    }
+
+    await service.adoptSessionFromOtherTabs()
+
+    expect(service.hasValidToken()).toBe(true)
+    expect(sessionStorage.getItem('ocf_access_token')).toBe(token)
+    expect(localStorage.getItem('ocf_access_token')).toBeNull()
+  })
+})

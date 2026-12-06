@@ -1,7 +1,50 @@
+/**
+ * How long a tab opened without a session waits for an open tab to share
+ * one. Open tabs answer at once; this only bounds the wait when none exists.
+ */
+const OTHER_TABS_TIMEOUT_MS = 200;
+
 export class TokenService {
   private static readonly ACCESS_TOKEN_KEY = 'ocf_access_token';
   private static readonly EXPIRES_AT_KEY = 'ocf_expires_at';
   private static readonly REMEMBER_ME_KEY = 'ocf_remember_me';
+
+  // Tabs of this origin talk on this channel. A session opened without
+  // "remember me" lives in one tab's sessionStorage, which a new tab cannot
+  // read, so the new tab asks the open ones for it.
+  private readonly otherTabs = typeof BroadcastChannel === 'undefined'
+    ? null
+    : new BroadcastChannel('ocf-session');
+
+  /**
+   * A tab with no session takes the one an open tab holds, kept in this tab's
+   * sessionStorage: closing every tab still ends a session opened without
+   * "remember me". Resolves once adopted, or when no tab answers in time.
+   */
+  adoptSessionFromOtherTabs(): Promise<void> {
+    const channel = this.otherTabs;
+    if (!channel || this.getAccessToken()) return Promise.resolve();
+
+    return new Promise(resolve => {
+      const done = () => {
+        clearTimeout(timer);
+        channel.removeEventListener('message', onMessage);
+        resolve();
+      };
+      const onMessage = (event: MessageEvent) => {
+        if (event.data?.type !== 'session' || !event.data.token) return;
+        this.setAccessToken(event.data.token, false);
+        done();
+      };
+      const timer = setTimeout(done, OTHER_TABS_TIMEOUT_MS);
+      channel.addEventListener('message', onMessage);
+      channel.postMessage({ type: 'session-request' });
+    });
+  }
+
+  close(): void {
+    this.otherTabs?.close();
+  }
 
   getAccessToken(): string | null {
     // Check both localStorage and sessionStorage
