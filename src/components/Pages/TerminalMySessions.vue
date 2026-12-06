@@ -191,9 +191,19 @@
                     <i class="fas fa-microchip"></i>
                     {{ getInstanceName(session.instance_type) }}
                   </span>
-                  <span v-if="session.lab_machines" class="metadata-item" data-testid="lab-run-machines" :title="t('terminalMySessions.labMachines')">
+                  <!-- Each machine of a lab run opens its own console; the run's actions act on all of them. -->
+                  <span v-if="session.lab_terminals" class="metadata-item" data-testid="lab-run-machines" :title="t('terminalMySessions.labMachines')">
                     <i class="fas fa-network-wired"></i>
-                    {{ session.lab_machines.join(', ') }}
+                    <button
+                      v-for="machine in session.lab_terminals"
+                      :key="machine.session_id"
+                      type="button"
+                      class="btn btn-link btn-sm ocf-lab-machine-console"
+                      :data-testid="'lab-machine-console-' + machine.session_id"
+                      :disabled="getEffectiveSessionState(machine) !== 'running' || isLocalSessionId(machine.session_id)"
+                      :title="t('terminalMySessions.openMachineConsole', { name: machine.lab_machine })"
+                      @click="openTerminalInNewTab(machine.session_id)"
+                    >{{ machine.lab_machine }}</button>
                   </span>
                   <span v-if="session.machine_size" class="metadata-item size-badge" :title="t('terminalMySessions.machineSizeLabel')">
                     <i class="fas fa-memory"></i>
@@ -261,7 +271,7 @@
                   <!-- Open-in-tab: only when running (a stopped session can't be attached to).
                        A machine in the learner's browser lives in its run page: no tab of its own. -->
                   <button
-                    v-if="getEffectiveSessionState(session) === 'running' && !isLocalSessionId(session.session_id)"
+                    v-if="getEffectiveSessionState(session) === 'running' && !isLocalSessionId(session.session_id) && !session.lab_terminals"
                     class="btn-icon btn-primary"
                     @click="openTerminalInNewTab(session.session_id)"
                     :title="t('terminalMySessions.buttonOpen')"
@@ -289,7 +299,7 @@
                        the user can see the tooltip and understand the difference. -->
                   <!-- A lab run has no pause: stopping one machine deletes them all. -->
                   <button
-                    v-if="getEffectiveSessionState(session) === 'running' && !session.lab_machines"
+                    v-if="getEffectiveSessionState(session) === 'running' && !session.lab_terminals"
                     class="btn-icon btn-stop"
                     :data-testid="'btn-stop-' + session.session_id"
                     @click="handleStopSession(session.session_id)"
@@ -315,7 +325,7 @@
                        in the learner's browser has no link or embed to share, and
                        nothing to sync with tt-backend. -->
                   <div
-                    v-if="getEffectiveSessionState(session) === 'running' && !isLocalSessionId(session.session_id)"
+                    v-if="getEffectiveSessionState(session) === 'running' && !isLocalSessionId(session.session_id) && !session.lab_terminals"
                     class="dropdown-container"
                     :ref="(el) => dropdownRefs.set(session.id || session.session_id, el as HTMLElement)"
                   >
@@ -681,7 +691,8 @@ const { t } = useTranslations({
       autoStopsAt: 'Auto-stops on',
       userId: 'User',
       instanceType: 'Instance type',
-      labMachines: 'The lab\'s machines: stopping or deleting ends the whole lab',
+      labMachines: 'The lab\'s machines: the lab\'s actions act on all of them',
+      openMachineConsole: 'Open the console of {name}',
       machineSizeLabel: 'Size',
       networkOn: 'Internet access: on',
       networkOff: 'Internet access: off',
@@ -808,7 +819,8 @@ const { t } = useTranslations({
       autoStopsAt: 'Arrêt automatique le',
       userId: 'Utilisateur',
       instanceType: 'Type d\'instance',
-      labMachines: 'Les machines du lab : l\'arrêt ou la suppression met fin au lab entier',
+      labMachines: 'Les machines du lab : les actions du lab s\'appliquent à toutes',
+      openMachineConsole: 'Ouvrir la console de {name}',
       machineSizeLabel: 'Taille',
       networkOn: 'Accès internet : activé',
       networkOff: 'Accès internet : désactivé',
@@ -1532,8 +1544,9 @@ function getTerminalDisplayName(session: any): string {
 }
 
 // Renaming PATCHes the terminal, which only its owner may do.
-function canEditName(_session: any): boolean {
-  return !isGroupMode.value
+// A lab run is named after its lab.
+function canEditName(session: any): boolean {
+  return !isGroupMode.value && !session.lab_terminals
 }
 
 function startEditingName(terminalId: string, currentName: string | undefined) {
@@ -1961,6 +1974,12 @@ async function hideAllInactiveSessions() {
   gap: var(--spacing-xs);
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+}
+
+.ocf-lab-machine-console {
+  padding: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
 }
 
 .metadata-item i {
