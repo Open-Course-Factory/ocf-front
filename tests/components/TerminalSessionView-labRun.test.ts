@@ -10,11 +10,13 @@ import axios from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent, h, ref } from 'vue'
 
+// The terminal the page opens on.
+const page = vi.hoisted(() => ({ terminal: 'term-router' }))
 const run = vi.hoisted(() => ({ lab: undefined as any, status: 'active', preview: false }))
 
 vi.mock('axios', () => ({
   default: {
-    get: vi.fn(async () => ({ data: [{ session_id: 'term-router', status: 'active', state: 'running', expires_at: '2099-01-01T00:00:00Z', name: 'Lab' }] })),
+    get: vi.fn(async () => ({ data: [{ session_id: page.terminal, status: 'active', state: 'running', expires_at: '2099-01-01T00:00:00Z', name: 'Lab' }] })),
     post: vi.fn().mockResolvedValue({ data: {} }),
     patch: vi.fn().mockResolvedValue({ data: {} }),
     delete: vi.fn().mockResolvedValue({ data: {} }),
@@ -23,7 +25,7 @@ vi.mock('axios', () => ({
   }
 }))
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ params: { sessionId: 'term-router' }, query: {} }),
+  useRoute: () => ({ params: { sessionId: page.terminal }, query: {} }),
   useRouter: () => ({ push: vi.fn() }),
   createRouter: vi.fn(),
   createWebHistory: vi.fn()
@@ -101,6 +103,7 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     run.lab = undefined
     run.status = 'active'
     run.preview = false
+    page.terminal = 'term-router'
     quizStep.value = false
     abandonSession.mockReset().mockResolvedValue(undefined)
     vi.mocked(axios.delete).mockClear()
@@ -210,6 +213,15 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     const wrapper = mountView()
     await flushPromises()
     expect(wrapper.getComponent(ConsoleStub).props('title')).toBe('router')
+  })
+
+  it('names the console after the machine of the terminal the page opens on', async () => {
+    run.lab = lab
+    page.terminal = 'term-web'
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.getComponent(ConsoleStub).props('title')).toBe('web')
+    expect(wrapper.getComponent(ConsoleStub).props('windowLabel')).toBe('web')
   })
 
   it('names the main machine\'s popped-out window after it, then after its lab once the lab is known', async () => {

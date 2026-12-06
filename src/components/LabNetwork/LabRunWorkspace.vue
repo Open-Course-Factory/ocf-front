@@ -115,7 +115,7 @@ import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
 import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { scenarioSessionService } from '../../services/domain/scenario/scenarioSessionService'
-import { cableKey, orderedMachines, runLabFlow, runMachineDetail } from '../../utils/labRun'
+import { cableKey, orderedMachines, runLabFlow, runMachineDetail, terminalMachineName } from '../../utils/labRun'
 import { machineColor, machineNodeId } from '../../utils/labNetwork'
 import LabEquipmentList from './LabEquipmentList.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
@@ -139,8 +139,7 @@ const props = defineProps<{
 const { t } = useLabNetworkI18n()
 
 const machines = computed(() => orderedMachines(props.lab))
-const pageMachine = computed(() =>
-  machines.value.find(m => m.terminal_session_id === props.pageTerminalId)?.name ?? machines.value[0]?.name ?? '')
+const pageMachine = computed(() => terminalMachineName(props.lab, props.pageTerminalId))
 const otherMachines = computed(() => machines.value.filter(m => m.name !== pageMachine.value))
 
 // TabStrip ids its tabs by key: a prefix keeps a machine named like a page tab apart.
