@@ -11,9 +11,16 @@
     <LabMapPanel v-model:view="mapView">
       <template #list>
         <LabEquipmentList :machines="equipmentMachines" :switches="equipmentSwitches" :active-key="openedId">
+          <!-- As a run's panel has its actions: short, each named in full for a screen reader. -->
           <template v-if="!readonly" #actions>
-            <button type="button" class="btn btn-sm btn-primary" :disabled="!slots || !ready" data-testid="lab-add-machines" @click="adding = true">
-              <i class="fas fa-plus" aria-hidden="true"></i> {{ t('labNetwork.addMachines') }}
+            <button type="button" class="btn btn-sm btn-primary" :disabled="!slots || !ready" :title="t('labNetwork.addMachines')" :aria-label="t('labNetwork.addMachines')" data-testid="lab-add-machines" @click="adding = true">
+              <i class="fas fa-plus" aria-hidden="true"></i> {{ t('labNetwork.add') }}
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary" :disabled="network.switches.value.length >= MAX_SWITCHES" :title="t('labNetwork.addSwitch')" :aria-label="t('labNetwork.addSwitch')" data-testid="lab-add-switch" @click="addSwitch('lab')">
+              <i class="fas fa-network-wired" aria-hidden="true"></i>
+            </button>
+            <button v-if="!hasInternet" type="button" class="btn btn-sm btn-outline-primary" :disabled="network.switches.value.length >= MAX_SWITCHES" :title="t('labNetwork.addInternet')" :aria-label="t('labNetwork.addInternet')" data-testid="lab-add-internet" @click="addSwitch('internet')">
+              <i class="fas fa-globe" aria-hidden="true"></i>
             </button>
           </template>
           <template #machine="{ machine }">
@@ -54,14 +61,6 @@
         />
       </template>
       <template #footer>
-        <div v-if="!readonly" class="ocf-lab-editor-add">
-          <button type="button" class="btn btn-sm btn-outline-primary" :disabled="network.switches.value.length >= MAX_SWITCHES" data-testid="lab-add-switch" @click="addSwitch('lab')">
-            <i class="fas fa-network-wired" aria-hidden="true"></i> {{ t('labNetwork.addSwitch') }}
-          </button>
-          <button v-if="!hasInternet" type="button" class="btn btn-sm btn-outline-primary" :disabled="network.switches.value.length >= MAX_SWITCHES" data-testid="lab-add-internet" @click="addSwitch('internet')">
-            <i class="fas fa-globe" aria-hidden="true"></i> {{ t('labNetwork.addInternet') }}
-          </button>
-        </div>
         <p class="form-text ocf-lab-editor-rewiring" data-testid="lab-network-rewiring">
           <i class="fas fa-plug" aria-hidden="true"></i>
           {{ allowRewiring ? t('labNetwork.rewiringOn') : t('labNetwork.rewiringOff') }}
@@ -351,13 +350,6 @@ const message = computed(() => {
   grid-template-columns: minmax(0, 45%) minmax(260px, 0.7fr) minmax(0, 1fr);
 }
 
-.ocf-lab-editor-add {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-}
-
 .ocf-lab-editor-status {
   min-height: 1.5em;
   margin: var(--spacing-xs) 0 0;
@@ -366,7 +358,7 @@ const message = computed(() => {
 
 .ocf-lab-editor-rewiring {
   margin: 0;
-  padding: 0 var(--spacing-sm) var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-sm);
 }
 
 .ocf-lab-editor-machines,
