@@ -25,6 +25,8 @@ export function previewRefusalKey(status: number | undefined, data: any, fromSte
   if (status === 403 && data?.reason === 'multi_machine_labs_off') return 'scenarioEditor.previewErrorMultiMachineLabsOff'
   if (status === 403 && data?.reason === 'too_many_machines') return 'scenarioEditor.previewErrorTooManyMachines'
   if (status === 429) return 'scenarioEditor.previewErrorLabStarting'
+  // Its numbers are the message's {requested}, {used} and {quota}.
+  if (status === 403 && data?.reason === 'disk_quota_exceeded') return 'scenarioEditor.previewErrorDiskQuota'
   if (status === 403 && data?.source !== 'budget') return 'scenarioEditor.previewErrorForbidden'
   if (status === 409 && data?.reason === 'session_exists') return 'scenarioEditor.previewErrorSessionExists'
   if (status === 422 && data?.reason === 'local_machine_unavailable') return 'scenarioEditor.previewErrorLocalMachineUnavailable'
