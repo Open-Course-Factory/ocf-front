@@ -287,6 +287,22 @@ describe('buildCommandsCsv', () => {
     expect(rows[2][1]).toBe('echo "hi, there"')
   })
 
+  it('numbers a lab run\'s merged commands in time order, keeping each machine\'s own number', () => {
+    const merged = [
+      { session_uuid: 'a', sequence_num: 1, command_text: 'ip a', executed_at: 1_700_000_000, machine: 'router' },
+      { session_uuid: 'b', sequence_num: 1, command_text: 'ping router', executed_at: 1_700_000_030, machine: 'web' },
+      { session_uuid: 'a', sequence_num: 2, command_text: 'ip r', executed_at: 1_700_000_060, machine: 'router' },
+    ]
+    const labels = { ...commandsLabels, machine: 'Machine', machineSequence: 'Machine seq' }
+    const rows = parseCsv(buildCommandsCsv(merged as any, labels, { learner: 'Alice' }))
+    expect(rows[0]).toEqual(['Seq', 'Command', 'Executed At', 'Student', 'Machine', 'Machine seq'])
+    expect(rows.slice(1).map(row => [row[0], row[4], row[5]])).toEqual([
+      ['1', 'router', '1'],
+      ['2', 'web', '1'],
+      ['3', 'router', '2'],
+    ])
+  })
+
   it('header-only when there are no commands (flat mode)', () => {
     const csv = buildCommandsCsv([] as any, commandsLabels, { learner: 'Alice' })
     expect(parseCsv(csv).length).toBe(1)
