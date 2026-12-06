@@ -10,7 +10,7 @@
       <Handle v-for="side in SIDES" :id="side" :key="side" type="target" :position="side" />
     </div>
     <span class="title node-name">{{ data.name }}</span>
-    <span class="node-subtitle">{{ t('labNetwork.portsInUse', { n: data.portsInUse ?? 0 }) }}</span>
+    <span class="node-subtitle">{{ t('labNetwork.switchCables', { n: data.portsInUse ?? 0 }, data.portsInUse ?? 0) }}</span>
   </div>
 </template>
 

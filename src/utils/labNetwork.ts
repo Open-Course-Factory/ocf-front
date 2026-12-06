@@ -125,7 +125,6 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
           main: machine.order === 0,
           ports,
           portSides: sides,
-          portLabels: true,
           color: machineColor(machine.order),
           subtitle: template?.compatible_instance_types?.[0]?.instance_type ?? ''
         }
@@ -186,10 +185,10 @@ export function toFlowEdges(cables: LabCable[], machines: LabMachine[], switches
       sourceHandle: cable.port,
       target: switchNodeId(cable.switch_id),
       targetHandle: machine && sw ? sideFacing(machine, sw) : 'left',
-      // Smooth curves, as a drawing of cables.
-      type: 'default',
+      // A smooth curve, its port named near the machine (LabCableEdge).
+      type: 'cable',
       label: vlanSummary(cable) || undefined,
-      data: { id: cable.id }
+      data: { id: cable.id, port: cable.port }
     }
   })
 }
