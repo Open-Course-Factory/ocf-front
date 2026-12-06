@@ -42,7 +42,11 @@ const template = {
 
 const other = { ...template, id: 't2', name: 'alpine-client', title: 'Alpine client' }
 
+// What GET /machine-templates/t1/boots/:bootId answers: a test boot's setup, over.
+let boot: object = { status: 'ready', elapsed_seconds: 2, setup_output: '', setup_exit_code: 0, setup_from_build: false }
+
 function catalog(url: string, stored: object) {
+  if (url.startsWith('/machine-templates/t1/boots/')) return Promise.resolve({ data: boot })
   if (url === '/machine-templates/t1') return Promise.resolve({ data: stored })
   if (url === '/machine-templates/t2') return Promise.resolve({ data: other })
   if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', description: 'Debian Trixie', os_type: 'deb', min_size_key: 'M' }] })
@@ -94,6 +98,7 @@ describe('MachineTemplateEditor', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
+    boot = { status: 'ready', elapsed_seconds: 2, setup_output: '', setup_exit_code: 0, setup_from_build: false }
   })
 
   it('shows an existing template\'s steps as tabs', async () => {
@@ -148,13 +153,13 @@ describe('MachineTemplateEditor', () => {
 
   it('saves, then opens a test session of the template', async () => {
     patch.mockResolvedValueOnce({ status: 204, data: '' })
-    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-1', expires_at: '2026-12-05T12:00:00Z' } })
+    post.mockResolvedValueOnce({ status: 202, data: { terminal_session_id: 'sess-1', expires_at: '2026-12-05T12:00:00Z', boot_id: 'b1' } })
     const wrapper = await mountEditor()
 
     await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
     await flushPromises()
 
-    expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
+    expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {})
     expect(wrapper.findComponent({ name: 'TerminalViewer' }).props('sessionId')).toBe('sess-1')
     expect(wrapper.find('[data-testid="template-test-note"]').exists()).toBe(false)
   })
@@ -175,18 +180,18 @@ describe('MachineTemplateEditor', () => {
   })
 
   it('boots an unchanged template without saving it', async () => {
-    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-2', expires_at: '2026-12-05T12:00:00Z' } })
+    post.mockResolvedValueOnce({ status: 202, data: { terminal_session_id: 'sess-2', expires_at: '2026-12-05T12:00:00Z', boot_id: 'b1' } })
     const wrapper = await mountEditor({ ...template, instance_type: 'M' })
 
     await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
     await flushPromises()
 
     expect(patch).not.toHaveBeenCalled()
-    expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
+    expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {})
   })
 
   it('boots an unchanged template filed under a category without saving it', async () => {
-    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-2', expires_at: '2026-12-05T12:00:00Z' } })
+    post.mockResolvedValueOnce({ status: 202, data: { terminal_session_id: 'sess-2', expires_at: '2026-12-05T12:00:00Z', boot_id: 'b1' } })
     const wrapper = await mountEditor({ ...template, instance_type: 'M', category: { id: 'c-web', name: 'Web' } })
 
     await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
@@ -281,7 +286,7 @@ describe('MachineTemplateEditor', () => {
     expect(wrapper.find('[data-testid="template-save"]').exists()).toBe(true)
   })
   it('boots a read-only template as saved, without writing to it', async () => {
-    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-3', expires_at: '2026-12-05T12:00:00Z' } })
+    post.mockResolvedValueOnce({ status: 202, data: { terminal_session_id: 'sess-3', expires_at: '2026-12-05T12:00:00Z', boot_id: 'b1' } })
     // Stored at S while the catalog now asks M: a save would change it.
     const wrapper = await mountEditor({ ...template, is_public: true, organization_id: null, can_manage: true })
 
@@ -289,10 +294,10 @@ describe('MachineTemplateEditor', () => {
     await flushPromises()
 
     expect(patch).not.toHaveBeenCalled()
-    expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {}, expect.anything())
+    expect(post).toHaveBeenCalledWith('/machine-templates/t1/test-boot', {})
   })
   it('stops the test session from a button beside the terminal', async () => {
-    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-4', expires_at: '2026-12-05T12:00:00Z' } })
+    post.mockResolvedValueOnce({ status: 202, data: { terminal_session_id: 'sess-4', expires_at: '2026-12-05T12:00:00Z', boot_id: 'b1' } })
     post.mockResolvedValue({ data: {} })
     const wrapper = await mountEditor({ ...template, instance_type: 'M' })
     expect(wrapper.get('[data-testid="template-test-stop"]').attributes('disabled')).toBeDefined()
@@ -306,7 +311,7 @@ describe('MachineTemplateEditor', () => {
     expect(wrapper.findComponent({ name: 'TerminalViewer' }).exists()).toBe(false)
   })
   it('asks to stop a running test session before leaving the editor', async () => {
-    post.mockResolvedValueOnce({ status: 201, data: { terminal_session_id: 'sess-5', expires_at: '2026-12-05T12:00:00Z' } })
+    post.mockResolvedValueOnce({ status: 202, data: { terminal_session_id: 'sess-5', expires_at: '2026-12-05T12:00:00Z', boot_id: 'b1' } })
     post.mockResolvedValue({ data: {} })
     const wrapper = await mountEditor({ ...template, instance_type: 'M' })
     await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
@@ -324,9 +329,8 @@ describe('MachineTemplateEditor', () => {
     expect(currentRouter.currentRoute.value.path).toBe('/machine-templates')
   })
   it('shows the setup script\'s output and exit status beside the test terminal', async () => {
-    post.mockResolvedValueOnce({ status: 201, data: {
-      terminal_session_id: 'sess-6', expires_at: '2026-12-05T12:00:00Z', setup_output: 'E: Unable to locate package frr', setup_exit_code: 100
-    } })
+    post.mockResolvedValueOnce({ status: 202, data: { terminal_session_id: 'sess-6', expires_at: '2026-12-05T12:00:00Z', boot_id: 'b1' } })
+    boot = { status: 'ready', elapsed_seconds: 40, setup_output: 'E: Unable to locate package frr', setup_exit_code: 100, setup_from_build: false }
     const wrapper = await mountEditor({ ...template, instance_type: 'M' })
     await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
     await flushPromises()
@@ -346,9 +350,8 @@ describe('MachineTemplateEditor', () => {
     expect(currentRouter.currentRoute.value.path).toBe('/machine-templates')
   })
   it('says a test machine was copied from the prepared version, with what its build printed', async () => {
-    post.mockResolvedValueOnce({ status: 201, data: {
-      terminal_session_id: 'sess-7', expires_at: '2026-12-05T12:00:00Z', setup_output: 'frr installed', setup_exit_code: null, setup_from_build: true
-    } })
+    post.mockResolvedValueOnce({ status: 202, data: { terminal_session_id: 'sess-7', expires_at: '2026-12-05T12:00:00Z', boot_id: 'b1' } })
+    boot = { status: 'ready', elapsed_seconds: 1, setup_output: 'frr installed', setup_exit_code: null, setup_from_build: true }
     const wrapper = await mountEditor({ ...template, instance_type: 'M' })
     await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
     await flushPromises()
@@ -357,11 +360,13 @@ describe('MachineTemplateEditor', () => {
     expect(wrapper.get('[data-testid="template-setup-output"]').text()).toBe('frr installed')
   })
 
-  it('says the machine is being prepared while the setup script runs', async () => {
-    post.mockReturnValueOnce(new Promise(() => {}))
+  it('says how long the machine has been prepared while the setup script runs', async () => {
+    post.mockResolvedValueOnce({ status: 202, data: { terminal_session_id: 'sess-8', expires_at: '2026-12-05T12:00:00Z', boot_id: 'b1' } })
+    boot = { status: 'running_setup', elapsed_seconds: 65, setup_output: '', setup_exit_code: null, setup_from_build: false }
     const wrapper = await mountEditor({ ...template, instance_type: 'M' })
     await wrapper.find('[data-testid="template-test-boot"]').trigger('click')
     await flushPromises()
-    expect(wrapper.get('[data-testid="template-test-preparing"]').text()).toBe('Preparing the machine…')
+    expect(wrapper.get('[data-testid="template-test-preparing"]').text()).toBe('Preparing the machine… (01:05)')
+    wrapper.unmount()
   })
 })

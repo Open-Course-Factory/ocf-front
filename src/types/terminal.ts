@@ -297,12 +297,9 @@ export interface ComposedSessionStarted {
   status: string
 }
 
-/** A template session's answer: the session, and how its setup script went (POST /machine-templates/:id/start-session). */
+/** A template session's answer: the session, up before its setup script ends, and the boot that says how that goes (POST /machine-templates/:id/start-session). */
 export interface TemplateSessionStarted extends ComposedSessionStarted {
-  setup_output?: string
-  /** null without a setup script or for a copy of the template's ready build; -1 when it could not run. */
-  setup_exit_code?: number | null
-  setup_from_build?: boolean
+  boot_id: string
 }
 
 /**
