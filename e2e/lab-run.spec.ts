@@ -144,7 +144,7 @@ test('a learner plays a lab of two machines: one terminal per machine, the step\
   // At 1366×768, on a quiz step, the web machine's terminal stays usable.
   await expect.poll(() => webConsole.locator('.xterm-rows > div').count(), { timeout: 15_000 }).toBeGreaterThanOrEqual(10);
   // One stop for the whole lab, in its header; no per-machine stop.
-  await expect(page.getByTestId('lab-stop-btn')).toHaveText('Arrêter le lab (2 machines)');
+  await expect(page.getByTestId('lab-stop-btn')).toHaveText('Arrêter les machines (2), garder ma progression');
   const exec = page.locator('.exec-command').filter({ hasText: 'echo HOST' });
   await exec.click();
   await page.keyboard.press('Enter');

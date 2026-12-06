@@ -47,7 +47,7 @@ const PanelStub = defineComponent({
   props: ['quizTarget', 'clockStartedAt'],
   emits: ['step-machine', 'paste-command', 'scenario-info-loaded'],
   setup: (_, { expose }) => {
-    expose({ isQuizStep: quizStep })
+    expose({ isQuizStep: quizStep, canAbandon: true })
     return () => h('div')
   }
 })
@@ -181,10 +181,28 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     expect(pageConsole.props('showDestroyButton')).toBe(false)
 
     const stop = wrapper.get('[data-testid="lab-stop-btn"]')
-    expect(stop.text()).toBe('Stop the lab (2 machines)')
+    expect(stop.text()).toBe('Stop the machines (2), keep my progress')
     await stop.trigger('click')
     await flushPromises()
     expect(wrapper.get('[data-testid="modal"]').text()).toContain('The 2 machines of the lab (router, web)')
+  })
+
+  it('tells stopping the machines, which keeps progress, from abandoning the attempt', async () => {
+    run.lab = lab
+    const wrapper = mountView()
+    await flushPromises()
+
+    const stop = wrapper.get('[data-testid="lab-stop-btn"]')
+    const abandon = wrapper.get('[data-testid="scenario-abandon-btn"]')
+    expect(stop.text()).toBe('Stop the machines (2), keep my progress')
+    expect(abandon.text()).toBe('Abandon the attempt')
+    // Only the action that ends the attempt is marked as dangerous.
+    expect(stop.classes()).not.toContain('nav-abandon-btn')
+    expect(abandon.classes()).toContain('nav-abandon-btn')
+
+    await stop.trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="modal"]').text()).toContain('Your progress is kept')
   })
 
   it('names the console after its machine, not after the lab', async () => {
