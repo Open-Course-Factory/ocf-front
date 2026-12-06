@@ -64,8 +64,6 @@ export type ClassroomDeniedReason =
 
 export interface UserEffectiveFeatures {
   user_id: string
-  /** The machines a lab may have: ocf-core's platform limit (16 with multi_machine_labs on, 1 off). */
-  max_machines_per_lab?: number
   effective_features: SubscriptionPlan // Aggregated maximum features
   source_organizations: OrganizationFeatureSource[]
   has_personal_subscription: boolean

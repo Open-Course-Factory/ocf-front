@@ -142,7 +142,6 @@ import { useLabNetwork } from '../../composables/useLabNetwork'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
-import { usePermissionsStore } from '../../stores/permissions'
 import { MAX_SWITCHES, labLayout, labSizeSummary, machineColor, templateDistribution, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
@@ -176,8 +175,7 @@ const ready = ref(false)
 onMounted(async () => {
   await Promise.all([
     network.load(),
-    templatesStore.loadTemplates(props.scenarioId).catch(() => []),
-    usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null)
+    templatesStore.loadTemplates(props.scenarioId).catch(() => [])
   ])
   ready.value = true
   tidyOnLoad()
