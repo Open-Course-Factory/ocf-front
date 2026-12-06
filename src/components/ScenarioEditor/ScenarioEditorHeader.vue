@@ -142,6 +142,17 @@
         </div>
       </div>
 
+      <!-- Whether a learner of the author's classes can launch this lab, without launching it. -->
+      <button
+        v-if="canEditScenario && currentScenario"
+        type="button"
+        class="btn btn-sm btn-outline-primary ocf-btn-launch-check"
+        data-testid="launch-check-open"
+        @click="emit('launch-check')"
+      >
+        <i class="fas fa-user-check" aria-hidden="true"></i>
+        {{ t('scenarioEditor.launchCheckOpen') }}
+      </button>
       <button
         type="button"
         class="ocf-btn-play"
@@ -210,6 +221,7 @@ const emit = defineEmits<{
   (e: 'archive'): void
   (e: 'delete'): void
   (e: 'preview'): void
+  (e: 'launch-check'): void
   (e: 'fix-finding', finding: ScenarioHealthFinding): void
 }>()
 
@@ -397,6 +409,10 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
 
 .btn-icon.btn-create {
   color: var(--color-success);
+}
+
+.ocf-btn-launch-check {
+  white-space: nowrap;
 }
 
 .ocf-btn-play {
