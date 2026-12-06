@@ -78,6 +78,14 @@
           >
             {{ t('machineCatalogue.start') }}
           </Button>
+          <!-- The session is up even when its setup failed: the member decides whether to open it. -->
+          <div v-if="setupFailures[template.id!]" class="ocf-catalogue-setup-failed" data-testid="catalogue-setup-failed" role="alert">
+            <p class="text-danger">{{ t('machineCatalogue.setupFailed', { code: setupFailures[template.id!].exitCode }) }}</p>
+            <pre v-if="setupFailures[template.id!].output">{{ setupFailures[template.id!].output }}</pre>
+            <button type="button" class="btn btn-sm btn-outline-primary" @click="openSession(setupFailures[template.id!].sessionId)">
+              {{ t('machineCatalogue.openAnyway') }}
+            </button>
+          </div>
           <!-- Reserved: the line is always there, so the message never moves the card. -->
           <p class="ocf-catalogue-status" role="status">{{ startingId === template.id ? t('machineCatalogue.preparing') : '' }}</p>
         </article>
@@ -122,6 +130,8 @@ const { t } = useTranslations({
       size: 'Size',
       features: 'Features',
       start: 'Start',
+      setupFailed: 'The setup script failed (exit code {code}): the machine may not be ready.',
+      openAnyway: 'Open the session anyway',
       preparing: 'The machine is starting and its setup script is running. This can take a few minutes.',
       emptyTitle: 'No machine to start',
       emptyDescription: 'No machine matches. Change the search or the category.',
@@ -141,6 +151,8 @@ const { t } = useTranslations({
       size: 'Taille',
       features: 'Options',
       start: 'Démarrer',
+      setupFailed: 'Le script de préparation a échoué (code de sortie {code}) : la machine n\'est peut-être pas prête.',
+      openAnyway: 'Ouvrir la session quand même',
       preparing: 'La machine démarre et son script de préparation s\'exécute. Cela peut prendre quelques minutes.',
       emptyTitle: 'Aucune machine à démarrer',
       emptyDescription: 'Aucune machine ne correspond. Changez la recherche ou la catégorie.',
@@ -163,6 +175,8 @@ const loadError = ref('')
 // The templates, categories and distributions have all answered.
 const ready = ref(false)
 const startingId = ref('')
+// The started sessions whose setup script failed, by template.
+const setupFailures = ref<Record<string, { sessionId: string, exitCode: number, output: string }>>({})
 // The template whose start waits for the recording notice to be read.
 const awaitingAcknowledgement = ref<MachineTemplate | null>(null)
 
@@ -196,9 +210,15 @@ async function start(template: MachineTemplate) {
     return
   }
   startingId.value = template.id!
+  delete setupFailures.value[template.id!]
   try {
     const session = await store.startSession(template.id!, { organization_id: organizationId.value || undefined })
-    router.push({ name: 'TerminalSessionView', params: { sessionId: session.session_id } })
+    // null: no script, or a copy of the template's ready build.
+    if (session.setup_exit_code != null && session.setup_exit_code !== 0) {
+      setupFailures.value[template.id!] = { sessionId: session.session_id, exitCode: session.setup_exit_code, output: session.setup_output ?? '' }
+      return
+    }
+    openSession(session.session_id)
   } catch (err) {
     await handleComposedStartRejection(err, {
       distribution: distributionOf(template) || undefined,
@@ -207,6 +227,10 @@ async function start(template: MachineTemplate) {
   } finally {
     startingId.value = ''
   }
+}
+
+function openSession(sessionId: string) {
+  router.push({ name: 'TerminalSessionView', params: { sessionId } })
 }
 
 function onAcknowledged() {
@@ -272,6 +296,22 @@ Promise.allSettled([
 .ocf-catalogue-start {
   align-self: flex-start;
   margin-top: auto;
+}
+
+.ocf-catalogue-setup-failed p {
+  margin: 0 0 var(--spacing-xs);
+  font-size: var(--font-size-sm);
+}
+
+.ocf-catalogue-setup-failed pre {
+  max-height: 10rem;
+  overflow: auto;
+  margin: 0 0 var(--spacing-sm);
+  padding: var(--spacing-sm);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  white-space: pre-wrap;
 }
 
 .ocf-catalogue-status {
