@@ -78,19 +78,30 @@
           >
             {{ t('machineCatalogue.start') }}
           </Button>
-          <!-- The session is up even when its setup failed: the member decides whether to open it. -->
-          <div v-if="setupFailures[template.id!]" class="ocf-catalogue-setup-failed" data-testid="catalogue-setup-failed" role="alert">
-            <p class="text-danger">{{ t('machineCatalogue.setupFailed', { code: setupFailures[template.id!].exitCode }) }}</p>
-            <pre v-if="setupFailures[template.id!].output">{{ setupFailures[template.id!].output }}</pre>
-            <button type="button" class="btn btn-sm btn-outline-primary" @click="openSession(setupFailures[template.id!].sessionId)">
-              {{ t('machineCatalogue.openAnyway') }}
-            </button>
-          </div>
           <!-- Reserved: the line is always there, so the message never moves the card. -->
           <p class="ocf-catalogue-status" role="status">{{ startingId === template.id ? t('machineCatalogue.preparing') : '' }}</p>
         </article>
       </div>
     </section>
+
+    <!-- The session is up even when its setup failed: the member decides
+         whether to open it. A modal, so no card moves under the reader. -->
+    <BaseModal
+      :visible="!!setupFailure"
+      :title="t('machineCatalogue.setupFailedTitle')"
+      title-icon="fas fa-triangle-exclamation"
+      size="medium"
+      :show-default-footer="true"
+      :confirm-text="t('machineCatalogue.openAnyway')"
+      :cancel-text="t('machineCatalogue.close')"
+      @confirm="openSession(setupFailure!.sessionId)"
+      @close="setupFailure = null"
+    >
+      <div v-if="setupFailure" data-testid="catalogue-setup-failed">
+        <p>{{ t('machineCatalogue.setupFailed', { code: setupFailure.exitCode }) }}</p>
+        <pre v-if="setupFailure.output" class="ocf-catalogue-setup-output">{{ setupFailure.output }}</pre>
+      </div>
+    </BaseModal>
 
     <RecordingAcknowledgementModal :visible="!!awaitingAcknowledgement" @acknowledged="onAcknowledged()" />
   </div>
@@ -101,6 +112,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import EmptyState from '../Common/EmptyState.vue'
 import Button from '../UI/Button.vue'
+import BaseModal from '../Modals/BaseModal.vue'
 import RecordingAcknowledgementModal from '../Terminal/RecordingAcknowledgementModal.vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useComposedStartRejection } from '../../composables/useComposedStartRejection'
@@ -130,7 +142,9 @@ const { t } = useTranslations({
       size: 'Size',
       features: 'Features',
       start: 'Start',
+      setupFailedTitle: 'The setup script failed',
       setupFailed: 'The setup script failed (exit code {code}): the machine may not be ready.',
+      close: 'Close',
       openAnyway: 'Open the session anyway',
       preparing: 'The machine is starting and its setup script is running. This can take a few minutes.',
       emptyTitle: 'No machine to start',
@@ -151,7 +165,9 @@ const { t } = useTranslations({
       size: 'Taille',
       features: 'Options',
       start: 'Démarrer',
+      setupFailedTitle: 'Le script de préparation a échoué',
       setupFailed: 'Le script de préparation a échoué (code de sortie {code}) : la machine n\'est peut-être pas prête.',
+      close: 'Fermer',
       openAnyway: 'Ouvrir la session quand même',
       preparing: 'La machine démarre et son script de préparation s\'exécute. Cela peut prendre quelques minutes.',
       emptyTitle: 'Aucune machine à démarrer',
@@ -175,8 +191,8 @@ const loadError = ref('')
 // The templates, categories and distributions have all answered.
 const ready = ref(false)
 const startingId = ref('')
-// The started sessions whose setup script failed, by template.
-const setupFailures = ref<Record<string, { sessionId: string, exitCode: number, output: string }>>({})
+// The started session whose setup script failed.
+const setupFailure = ref<{ sessionId: string, exitCode: number, output: string } | null>(null)
 // The template whose start waits for the recording notice to be read.
 const awaitingAcknowledgement = ref<MachineTemplate | null>(null)
 
@@ -210,12 +226,11 @@ async function start(template: MachineTemplate) {
     return
   }
   startingId.value = template.id!
-  delete setupFailures.value[template.id!]
   try {
     const session = await store.startSession(template.id!, { organization_id: organizationId.value || undefined })
     // null: no script, or a copy of the template's ready build.
     if (session.setup_exit_code != null && session.setup_exit_code !== 0) {
-      setupFailures.value[template.id!] = { sessionId: session.session_id, exitCode: session.setup_exit_code, output: session.setup_output ?? '' }
+      setupFailure.value = { sessionId: session.session_id, exitCode: session.setup_exit_code, output: session.setup_output ?? '' }
       return
     }
     openSession(session.session_id)
@@ -298,12 +313,7 @@ Promise.allSettled([
   margin-top: auto;
 }
 
-.ocf-catalogue-setup-failed p {
-  margin: 0 0 var(--spacing-xs);
-  font-size: var(--font-size-sm);
-}
-
-.ocf-catalogue-setup-failed pre {
+.ocf-catalogue-setup-output {
   max-height: 10rem;
   overflow: auto;
   margin: 0 0 var(--spacing-sm);

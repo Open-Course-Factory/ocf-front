@@ -53,7 +53,14 @@ import MachineCatalogue from '../../src/components/Pages/MachineCatalogue.vue'
 
 async function mountPage() {
   const wrapper = mount(MachineCatalogue, {
-    global: { plugins: [createTestI18n()], stubs: { RouterLink: true, BaseModal: true } }
+    global: { plugins: [createTestI18n()], stubs: {
+      RouterLink: true,
+      BaseModal: {
+        props: ['visible', 'confirmText'],
+        emits: ['confirm', 'close'],
+        template: '<div v-if="visible"><slot /><button data-test="confirm" @click="$emit(\'confirm\')">{{ confirmText }}</button></div>'
+      }
+    } }
   })
   await flushPromises()
   return wrapper
@@ -129,7 +136,7 @@ describe('MachineCatalogue page', () => {
     await flushPromises()
     expect(mockPush).toHaveBeenCalled()
   })
-  it('shows a failed setup script on the card, and still offers its session', async () => {
+  it('says the setup script failed, with its output, and still offers its session', async () => {
     mockPost.mockResolvedValue({ data: { session_id: 'sess-7', setup_exit_code: 2, setup_output: 'apt: package nginx-extras not found' } })
     const wrapper = await mountPage()
 
@@ -140,7 +147,7 @@ describe('MachineCatalogue page', () => {
     const failure = wrapper.get('[data-testid="catalogue-setup-failed"]')
     expect(failure.text()).toContain('exit code 2')
     expect(failure.text()).toContain('nginx-extras not found')
-    await failure.get('button').trigger('click')
+    await wrapper.get('[data-test="confirm"]').trigger('click')
     expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-7' } })
   })
 })
