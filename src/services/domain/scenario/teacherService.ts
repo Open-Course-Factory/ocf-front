@@ -5,7 +5,7 @@
 
 import axios from 'axios'
 import type { AssignmentProgress } from '../../../types/groupScenarios'
-import type { VerifyStepResponse } from './scenarioSessionService'
+import type { LaunchCheckResult, VerifyStepResponse } from './scenarioSessionService'
 
 // Per-question result on a quiz step (returned by /detail endpoint)
 export interface SessionStepQuestionDetail {
@@ -157,6 +157,16 @@ export interface TeacherGroupAssignment {
 //
 // Archived and expired classes are returned flagged rather than omitted, so a
 // consumer that hides them is hiding them on purpose.
+// One learner's run of a lab prepared for their class (ocf-core's
+// LabPreparationOutput). reason is a launch check code for a refusal.
+export interface LabPreparation {
+  user_id: string
+  status: 'waiting' | 'preparing' | 'ready' | 'refused' | 'failed' | 'cancelled'
+  reason?: string
+  message?: string
+  scenario_session_id?: string
+}
+
 export interface TeacherGroupSummary {
   group_id: string
   name: string
@@ -576,6 +586,30 @@ export const teacherService = {
       data,
       { timeout: 300000 }
     )
+    return response.data
+  },
+
+  // ocf-core's launch check for every learner of the class, in one request.
+  async getClassLaunchCheck(groupId: string, scenarioId: string): Promise<LaunchCheckResult[]> {
+    const response = await axios.get(`/teacher/groups/${groupId}/scenarios/${scenarioId}/launch-check`)
+    return response.data
+  },
+
+  // Queues a run of the lab for every learner of the class; ocf-core starts
+  // them a few at a time per server and answers each learner's preparation.
+  async prepareClassLab(groupId: string, scenarioId: string): Promise<LabPreparation[]> {
+    const response = await axios.post(`/teacher/groups/${groupId}/scenarios/${scenarioId}/prepare`)
+    return response.data
+  },
+
+  async getClassLabPreparation(groupId: string, scenarioId: string): Promise<LabPreparation[]> {
+    const response = await axios.get(`/teacher/groups/${groupId}/scenarios/${scenarioId}/prepare`)
+    return response.data
+  },
+
+  // The learners still waiting are not prepared; runs already launched go on.
+  async cancelClassLabPreparation(groupId: string, scenarioId: string): Promise<LabPreparation[]> {
+    const response = await axios.delete(`/teacher/groups/${groupId}/scenarios/${scenarioId}/prepare`)
     return response.data
   },
 

@@ -166,8 +166,8 @@ describe('AssignmentCard', () => {
 
       await openMenu(wrapper)
       expect(wrapper.find('.ocf-dropdown-menu').exists()).toBe(true)
-      // Five secondary items.
-      expect(wrapper.findAll('.ocf-dropdown-menu .ocf-dropdown-item').length).toBe(5)
+      // Six secondary items.
+      expect(wrapper.findAll('.ocf-dropdown-menu .ocf-dropdown-item').length).toBe(6)
     })
 
     it('emits each secondary action exactly once from its menu item', async () => {
@@ -176,6 +176,8 @@ describe('AssignmentCard', () => {
 
       // DropdownMenu auto-closes on item click, so re-open before each next item.
       await wrapper.find('[data-test="action-bulk-start"]').trigger('click')
+      await openMenu(wrapper)
+      await wrapper.find('[data-test="action-prepare-lab"]').trigger('click')
       await openMenu(wrapper)
       await wrapper.find('[data-test="action-reset"]').trigger('click')
       await openMenu(wrapper)
@@ -186,6 +188,7 @@ describe('AssignmentCard', () => {
       await wrapper.find('[data-test="action-remove"]').trigger('click')
 
       expect(wrapper.emitted('bulk-start')!.length).toBe(1)
+      expect(wrapper.emitted('prepare-lab')!.length).toBe(1)
       expect(wrapper.emitted('reset')!.length).toBe(1)
       expect(wrapper.emitted('export-json')!.length).toBe(1)
       expect(wrapper.emitted('export-archive')!.length).toBe(1)
