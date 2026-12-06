@@ -5,13 +5,16 @@
  * too_many_machines (403, more than the platform's 16 machines), a lab already starting for the learner (429), and
  * a lab that cannot start (422, no reason: tt-backend refused its machines, or
  * the browser cannot run it), whose error_message names the problem: the
- * message shows it as {why}.
+ * message shows it as {why}. A lab whose extra disks the organization has no
+ * room left for (403 disk_quota_exceeded) comes with its numbers, which the
+ * message shows as {requested}, {used} and {quota}.
  */
 export function labLaunchRefusalKey(err: any): string {
   const status = err?.response?.status
   const reason = err?.response?.data?.reason
   if (status === 403 && reason === 'multi_machine_labs_off') return 'runRecovery.multiMachineLabsOff'
   if (status === 403 && reason === 'too_many_machines') return 'runRecovery.tooManyMachines'
+  if (status === 403 && reason === 'disk_quota_exceeded') return 'runRecovery.diskQuotaExceeded'
   if (status === 429) return 'runRecovery.labStarting'
   if (status === 422 && !reason) return 'runRecovery.cannotStart'
   return ''
