@@ -237,9 +237,13 @@ describe('LabEditorWorkspace', () => {
     expect(wrapper.get('[data-testid="lab-equipment-machine"]').text()).not.toContain('Routing lab (router)')
     templates[0] = { ...templates[0], lab_owned: false, title: 'Router' } as any
   })
-  it('adds machines from the equipment list\'s header', async () => {
+  it('adds machines, a switch and Internet from the equipment list\'s header, each button named', async () => {
     const wrapper = await mountTab()
-    expect(wrapper.find('[data-testid="lab-equipment"] [data-testid="lab-add-machines"]').exists()).toBe(true)
+    const header = wrapper.get('[data-testid="lab-equipment"] .ocf-equipment-head')
+    expect(header.get('[data-testid="lab-add-machines"]').text()).toBe('Add')
+    expect(header.get('[data-testid="lab-add-machines"]').attributes('aria-label')).toBe('Add machines')
+    expect(header.get('[data-testid="lab-add-switch"]').attributes('aria-label')).toBe('Add switch')
+    expect(header.get('[data-testid="lab-add-internet"]').attributes('aria-label')).toBe('Add Internet')
   })
   it('offers to add machines only once the lab and the templates are read, so the dialog starts right', async () => {
     let releaseTemplates: () => void = () => {}
