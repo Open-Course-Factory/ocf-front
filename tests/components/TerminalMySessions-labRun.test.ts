@@ -100,6 +100,8 @@ type SessionFixture = {
   persistence_mode?: 'ephemeral' | 'persistent'
   lab_run_id?: string
   lab_machine?: string
+  instance_type?: string
+  machine_size?: string
 }
 
 // A row of GET /scenario-sessions/my: the run whose main terminal it names.
@@ -233,5 +235,19 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     await flushPromises()
     expect(axios.post).toHaveBeenCalledWith('/scenario-sessions/run-1/abandon')
     expect(axios.delete).not.toHaveBeenCalled()
+  })
+
+  it('sums the lab\'s machines and their sizes, instead of the main machine\'s alone', async () => {
+    const wrapper = mountPage([
+      { id: 'r', session_id: 'term-router', state: 'running', instance_type: 'alpine', machine_size: 'xs', name: 'Routing lab · router', lab_run_id: 'lr-1', lab_machine: 'router' },
+      { id: 'w', session_id: 'term-web', state: 'running', instance_type: 'debian', machine_size: 's', name: 'Routing lab · web', lab_run_id: 'lr-1', lab_machine: 'web' },
+      { id: 'f', session_id: 'term-files', state: 'running', instance_type: 'debian', machine_size: 's', name: 'Routing lab · files', lab_run_id: 'lr-1', lab_machine: 'files' }
+    ])
+    await flushPromises()
+
+    const card = wrapper.get('.session-card')
+    expect(card.get('[data-testid="lab-run-sizes"]').text()).toBe('3 machines · 1 XS + 2 S')
+    expect(card.find('.size-badge:not([data-testid="lab-run-sizes"])').exists()).toBe(false)
+    expect(card.text()).not.toContain('alpine')
   })
 })

@@ -187,7 +187,8 @@
                     <i class="fas fa-user-graduate"></i>
                     {{ learnerName(session) }}
                   </span>
-                  <span v-if="session.instance_type" class="metadata-item" :title="t('terminalMySessions.instanceType')">
+                  <!-- A lab run's main machine does not speak for its other machines. -->
+                  <span v-if="session.instance_type && !session.lab_terminals" class="metadata-item" :title="t('terminalMySessions.instanceType')">
                     <i class="fas fa-microchip"></i>
                     {{ getInstanceName(session.instance_type) }}
                   </span>
@@ -205,7 +206,11 @@
                       @click="openTerminalInNewTab(machine.session_id)"
                     >{{ machine.lab_machine }}</button>
                   </span>
-                  <span v-if="session.machine_size" class="metadata-item size-badge" :title="t('terminalMySessions.machineSizeLabel')">
+                  <span v-if="session.lab_terminals" class="metadata-item size-badge" data-testid="lab-run-sizes" :title="t('terminalMySessions.machineSizeLabel')">
+                    <i class="fas fa-memory"></i>
+                    {{ t('terminalMySessions.labMachineCount', { n: session.lab_terminals.length }) }} · {{ sizeSummary(session.lab_terminals.map(machine => machine.machine_size)) }}
+                  </span>
+                  <span v-else-if="session.machine_size" class="metadata-item size-badge" :title="t('terminalMySessions.machineSizeLabel')">
                     <i class="fas fa-memory"></i>
                     {{ session.machine_size.toUpperCase() }}
                   </span>
@@ -644,6 +649,7 @@ import { getEffectiveSessionState, sessionHasNetwork, type EffectiveSessionState
 import { terminalWindowUrl, TERMINAL_WINDOW_FEATURES } from '../../composables/useTerminalPopout'
 import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
 import { groupLabRunTerminals, terminalTitle } from '../../utils/labRun'
+import { sizeSummary } from '../../utils/labNetwork'
 import { scenarioSessionService, type MyScenarioSession } from '../../services/domain/scenario'
 import LabRunActions from '../Terminal/LabRunActions.vue'
 
@@ -693,6 +699,7 @@ const { t } = useTranslations({
       instanceType: 'Instance type',
       labMachines: 'The lab\'s machines: the lab\'s actions act on all of them',
       openMachineConsole: 'Open the console of {name}',
+      labMachineCount: '{n} machines',
       machineSizeLabel: 'Size',
       networkOn: 'Internet access: on',
       networkOff: 'Internet access: off',
@@ -821,6 +828,7 @@ const { t } = useTranslations({
       instanceType: 'Type d\'instance',
       labMachines: 'Les machines du lab : les actions du lab s\'appliquent à toutes',
       openMachineConsole: 'Ouvrir la console de {name}',
+      labMachineCount: '{n} machines',
       machineSizeLabel: 'Taille',
       networkOn: 'Accès internet : activé',
       networkOff: 'Accès internet : désactivé',
