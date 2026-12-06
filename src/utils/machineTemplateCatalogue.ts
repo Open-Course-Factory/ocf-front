@@ -1,4 +1,5 @@
 import type { CategoryRef, MachineTemplateCategory } from '../types/machineTemplate'
+import { templatesForLab } from './machineTemplateRules'
 
 /** The templates of one category; id and name are '' for those without one. */
 export interface CategoryGroup<T> {
@@ -29,4 +30,35 @@ export function groupByCategory<T extends { category?: CategoryRef | null }>(
     rank(a) - rank(b) ||
     (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0) ||
     a.name.localeCompare(b.name))
+}
+
+interface CatalogueTemplate {
+  id?: string
+  name: string
+  title?: string
+  description?: string
+  category?: CategoryRef | null
+  organization_id?: string | null
+  is_public?: boolean
+  lab_owned?: boolean
+  frozen_at?: string | null
+}
+
+export interface CatalogueFilter {
+  organizationId: string | null | undefined
+  /** The category to keep: '' keeps the uncategorised; absent or null keeps them all. */
+  categoryId?: string | null
+  search?: string
+}
+
+/**
+ * The templates a member can start from the catalogue, narrowed by the chosen
+ * category and the search. Which ones an organization may use is the rule a
+ * lab's template picker follows (templatesForLab): the same, with no current one.
+ */
+export function catalogueTemplates<T extends CatalogueTemplate>(templates: T[], filter: CatalogueFilter): T[] {
+  const search = filter.search?.trim().toLowerCase() ?? ''
+  return templatesForLab(templates, filter.organizationId, '')
+    .filter(t => filter.categoryId == null || (t.category?.id ?? '') === filter.categoryId)
+    .filter(t => !search || [t.title, t.name, t.description].some(text => text?.toLowerCase().includes(search)))
 }
