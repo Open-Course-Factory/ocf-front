@@ -50,6 +50,19 @@
     </div>
 
     <div class="form-group">
+      <label for="template-category">{{ t('machineTemplates.category') }}</label>
+      <select id="template-category" v-model="draft.category_id" class="form-control" data-testid="template-category">
+        <option :value="null">{{ t('machineTemplates.noCategory') }}</option>
+        <option v-for="c in categoriesStore.orderedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
+        <!-- Its category, missing from the list (not loaded, or deleted): shown, never cleared silently. -->
+        <option v-if="draft.category_id && !categoriesStore.orderedCategories.some(c => c.id === draft.category_id)" :value="draft.category_id">
+          {{ draft.category?.name || draft.category_id }}
+        </option>
+      </select>
+      <span class="form-text">{{ t('machineTemplates.categoryHint') }}</span>
+    </div>
+
+    <div class="form-group">
       <label for="template-description">{{ t('machineTemplates.description') }}</label>
       <textarea id="template-description" v-model="draft.description" class="form-control" rows="2"></textarea>
     </div>
@@ -61,6 +74,7 @@ import { computed } from 'vue'
 import SegmentedControl from '../UI/SegmentedControl.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { MAX_NAME_LENGTH, MAX_TITLE_LENGTH, distributionsForKind } from '../../utils/machineTemplateRules'
+import { useMachineTemplateCategoriesStore } from '../../stores/machineTemplateCategories'
 import { TEMPLATE_KINDS, type InstanceKind, type MachineTemplate } from '../../types/machineTemplate'
 import type { Distribution } from '../../types/terminal'
 
@@ -74,6 +88,9 @@ const instanceKindOptions = computed(() => (['container', 'vm'] as InstanceKind[
   label: t(`machineTemplates.runtime.${kind}`),
   text: t(`machineTemplates.runtime.${kind}`)
 })))
+
+const categoriesStore = useMachineTemplateCategoriesStore()
+if (!categoriesStore.entities.length) categoriesStore.loadCategories().catch(() => {})
 
 const offered = computed(() => distributionsForKind(props.distributions, draft.value.instance_kind))
 
