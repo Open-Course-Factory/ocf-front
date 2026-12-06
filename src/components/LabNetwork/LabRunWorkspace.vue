@@ -39,6 +39,7 @@
         :edges="flow.edges"
         :readonly="true"
         :for-run="true"
+        :active-node="machineNodeId(active)"
         :hint="lab.allow_rewiring ? t('labRun.rewiringHint') : t('labRun.readOnlyHint')"
         @select="onSelect"
       />
@@ -93,6 +94,7 @@ import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { scenarioSessionService } from '../../services/domain/scenario/scenarioSessionService'
 import { cableKey, orderedMachines, runLabFlow } from '../../utils/labRun'
+import { machineNodeId } from '../../utils/labNetwork'
 import type { RunLab } from '../../types/labRun'
 
 const props = defineProps<{
@@ -135,7 +137,7 @@ watch(() => props.stepMachine, name => open(name || machines.value[0]?.name || '
 // (a cable without `connected` counts as plugged in), then as the learner
 // cuts and plugs them back.
 const cut = reactive(new Set(props.lab.cables.filter(c => c.connected === false).map(c => cableKey(c.machine, c.port))))
-const flow = computed(() => runLabFlow(props.lab, { stepMachine: props.stepMachine, cut }))
+const flow = computed(() => runLabFlow(props.lab, { openMachine: active.value, cut }))
 
 // The cables the learner may cut: none unless the lab allows it, and never one
 // to an internet switch (ocf-core refuses those with 403).

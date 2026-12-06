@@ -159,39 +159,92 @@
 }
 
 /* ========================================
-   LAB NETWORK NODE VARIANTS (machines and switches of a lab's network)
+   LAB NETWORK DRAWING (a lab's machines, switches and cables)
+   A part is a small card with its picture, its name under it and one line
+   about it; a machine's name takes its own colour (--machine-color, from
+   utils/labNetwork machineColor). Cables are thin curves; the picked part's
+   cables stand out.
    ======================================== */
 
-.editor-node.node-machine {
-  min-width: 140px;
-  border-color: var(--color-primary);
-  background: var(--color-primary-bg);
+.ocf-flow-theme {
+  --lab-canvas-bg: var(--color-bg-secondary);
+  --lab-card-bg: var(--color-bg-tertiary);
+  --lab-card-border: var(--color-border-medium);
+  --lab-cable: var(--color-text-muted);
+  --lab-active: var(--color-purple);
+  background: var(--lab-canvas-bg);
 }
 
+/* The lab parts drop the course nodes' box: the card carries the look. */
+.editor-node.node-machine,
 .editor-node.node-switch {
-  border-color: var(--color-info);
-  background: var(--color-info-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 96px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
 }
 
-.editor-node.node-switch.is-internet {
-  border-color: var(--color-success);
-  background: var(--color-success-bg);
+.editor-node.node-machine:hover,
+.editor-node.node-switch:hover,
+.editor-node.node-machine.is-selected,
+.editor-node.node-switch.is-selected {
+  box-shadow: none;
+  transform: none;
 }
 
-.editor-node.node-switch .node-head {
-  margin-bottom: 0;
+.editor-node .node-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 56px;
+  border: var(--border-width-thin) solid var(--lab-card-border);
+  border-radius: var(--border-radius-lg);
+  background: var(--lab-card-bg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-/* The machine the learner's current step runs on, on a run's drawing. */
-.editor-node.node-machine.is-step-machine {
-  box-shadow: 0 0 0 3px var(--color-primary-shadow), var(--shadow-md);
+.editor-node .node-card-icon {
+  font-size: 1.5rem;
+  color: var(--color-text-secondary);
 }
 
-/* A cable the learner cut: long dashes in the danger colour, plain to see. */
-.ocf-flow-theme .vue-flow__edge.is-cut .vue-flow__edge-path {
-  stroke: var(--color-danger);
-  stroke-width: 2;
-  stroke-dasharray: 8 6;
+.editor-node.node-machine .node-card-icon {
+  color: var(--machine-color, var(--color-text-secondary));
+}
+
+.editor-node .node-name {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.editor-node.node-machine .node-name {
+  color: var(--machine-color, var(--color-text-primary));
+}
+
+.editor-node .node-subtitle {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Picked by the author, or open on a run's drawing. */
+.editor-node.is-selected .node-card,
+.editor-node.node-machine.is-step-machine .node-card {
+  border-color: var(--lab-active);
+  box-shadow: 0 0 0 3px var(--color-purple-bg), var(--shadow-md);
+}
+
+.editor-node.node-switch.is-internet .node-card-icon {
+  color: var(--color-success);
 }
 
 .editor-node .node-main-badge {
@@ -199,36 +252,37 @@
   color: var(--color-white);
 }
 
-.editor-node .node-ports {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* Cables: thin curves; the picked part's stand out; a cut one is dashed red. */
+.ocf-flow-theme .vue-flow__edge .vue-flow__edge-path {
+  stroke: var(--lab-cable);
+  stroke-width: 1.5;
 }
 
-/* A port's handle sits on the node's right edge, level with its name. */
-.editor-node .node-port {
-  position: relative;
-  /* Reaches the node's border, through its padding, so the handle sits on it. */
-  margin-right: -0.75rem;
-  padding: 0.1rem 0.75rem 0.1rem 0;
-  font-family: var(--font-family-code);
-  font-size: 0.7rem;
-  color: var(--color-text-secondary);
+.ocf-flow-theme .vue-flow__edge.is-active .vue-flow__edge-path,
+.ocf-flow-theme .vue-flow__edge.selected .vue-flow__edge-path {
+  stroke: var(--lab-active);
+  stroke-width: 2.5;
 }
 
-/* Lab network handles: big enough to hit with a trackpad, with a halo that
-   says they take a cable. */
+.ocf-flow-theme .vue-flow__edge.is-cut .vue-flow__edge-path {
+  stroke: var(--color-danger);
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+
+/* Handles: a port on the machine card's side, big enough for a trackpad,
+   with a halo that says it takes a cable. */
 .editor-node.node-machine .vue-flow__handle,
 .editor-node.node-switch .vue-flow__handle {
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--color-bg-primary);
-  background: var(--color-primary);
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--lab-card-bg);
+  background: var(--machine-color, var(--color-primary));
   transition: box-shadow var(--transition-fast);
 }
 
 .editor-node.node-switch .vue-flow__handle {
-  background: var(--color-info);
+  background: var(--lab-cable);
 }
 
 .editor-node.node-machine .vue-flow__handle:hover,

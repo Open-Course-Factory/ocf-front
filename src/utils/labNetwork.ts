@@ -12,6 +12,7 @@ export const MAX_SWITCHES = 8
 interface PortedTemplate {
   kind?: string
   ports?: { name: string }[] | null
+  compatible_instance_types?: { instance_type: string }[] | null
 }
 
 /**
@@ -105,27 +106,40 @@ export const machineNodeId = (id: string) => `machine:${id}`
 export const switchNodeId = (id: string) => `switch:${id}`
 export const cableEdgeId = (id: string) => `cable:${id}`
 
-export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templates: Record<string, PortedTemplate>) {
+export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templates: Record<string, PortedTemplate>, cables: LabCable[] = []) {
   return [
-    ...machines.map(machine => ({
-      id: machineNodeId(machine.id),
-      type: 'machine',
-      position: { x: machine.x, y: machine.y },
-      data: {
-        id: machine.id,
-        name: machine.name,
-        kind: templates[machine.machine_template_id]?.kind ?? 'server',
-        main: machine.order === 0,
-        ports: templatePorts(templates[machine.machine_template_id])
+    ...machines.map(machine => {
+      const template = templates[machine.machine_template_id]
+      return {
+        id: machineNodeId(machine.id),
+        type: 'machine',
+        position: { x: machine.x, y: machine.y },
+        data: {
+          id: machine.id,
+          name: machine.name,
+          kind: template?.kind ?? 'server',
+          main: machine.order === 0,
+          ports: templatePorts(template),
+          color: machineColor(machine.order),
+          subtitle: template?.compatible_instance_types?.[0]?.instance_type ?? ''
+        }
       }
-    })),
+    }),
     ...switches.map(sw => ({
       id: switchNodeId(sw.id),
       type: 'switch',
       position: { x: sw.x, y: sw.y },
-      data: { id: sw.id, name: sw.name, kind: sw.kind }
+      data: { id: sw.id, name: sw.name, kind: sw.kind, portsInUse: cables.filter(c => c.switch_id === sw.id).length }
     }))
   ]
+}
+
+/** The edges with the active part's cables marked (`is-active`), as its selection. */
+export function withActiveCables<E extends { source: string, target: string, class?: string }>(edges: E[], activeNode?: string): E[] {
+  return edges.map(edge => {
+    const active = !!activeNode && (edge.source === activeNode || edge.target === activeNode)
+    return { ...edge, class: [edge.class, active && 'is-active'].filter(Boolean).join(' ') }
+  })
 }
 
 /** A cable's VLANs in a few words: "VLAN 10", "trunk 10, 20", or nothing when untagged. */
@@ -156,7 +170,8 @@ export function toFlowEdges(cables: LabCable[], machines: LabMachine[], switches
       sourceHandle: cable.port,
       target: switchNodeId(cable.switch_id),
       targetHandle: machine && sw ? sideFacing(machine, sw) : 'left',
-      type: 'smoothstep',
+      // Smooth curves, as a drawing of cables.
+      type: 'default',
       label: vlanSummary(cable) || undefined,
       data: { id: cable.id }
     }
@@ -198,13 +213,14 @@ const LAYOUT = { switchX: 40, machineX: 340, top: 40, machineGap: 120, switchGap
 
 /**
  * The drawing's places: the author's, unless two parts overlap (labs made
- * before the drawing, or from a file, all sit at 0,0). Then switches stack on
- * the left and machines in an evenly spaced column on the right.
+ * before the drawing, or from a file, all sit at 0,0) or `always` asks for
+ * the tidy layout (a learner's narrow column). Then switches stack on the
+ * left and machines in an evenly spaced column on the right.
  */
-export function labLayout<S extends Point, M extends Point>(parts: { switches: S[], machines: M[] }): { switches: S[], machines: M[] } {
+export function labLayout<S extends Point, M extends Point>(parts: { switches: S[], machines: M[] }, always = false): { switches: S[], machines: M[] } {
   const all: Point[] = [...parts.switches, ...parts.machines]
   const overlap = all.some((a, i) => all.slice(i + 1).some(b => Math.abs(a.x - b.x) < NODE_ROOM.x && Math.abs(a.y - b.y) < NODE_ROOM.y))
-  if (!overlap) return parts
+  if (!overlap && !always) return parts
   // The switches face the middle of the machines' column.
   const middle = (parts.machines.length - 1) * LAYOUT.machineGap / 2 - (parts.switches.length - 1) * LAYOUT.switchGap / 2
   return {

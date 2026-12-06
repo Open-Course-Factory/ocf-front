@@ -11,7 +11,7 @@ const machines = [
 const switches = [{ id: 's1', scenario_id: 'l', name: 'lan', kind: 'lab' as const, x: 100, y: 200 }]
 const cables = [{ id: 'c1', scenario_id: 'l', machine_id: 'm0', port: 'eth1', switch_id: 's1', vlan: 0, tagged_vlans: [] }]
 const templates = {
-  't-router': { id: 't-router', kind: 'router', ports: [{ name: 'eth0', role: 'wan' }, { name: 'eth1', role: 'lan' }] },
+  't-router': { id: 't-router', kind: 'router', ports: [{ name: 'eth0', role: 'wan' }, { name: 'eth1', role: 'lan' }], compatible_instance_types: [{ instance_type: 'debian' }] },
   't-web': { id: 't-web', kind: 'server', ports: [] }
 } as any
 
@@ -125,5 +125,12 @@ describe('lab network drawing: layout and colours', () => {
     const ys = laid.machines.map(m => m.y)
     expect(ys[1] - ys[0]).toBe(ys[2] - ys[1])
     expect(ys[1] - ys[0]).toBeGreaterThan(80)
+  })
+  it('draws each machine in its colour with its distribution, each switch with its ports in use, cables as curves', () => {
+    const nodes = toFlowNodes(machines, switches, templates, cables)
+    expect(nodes[0].data).toMatchObject({ color: machineColor(0), subtitle: 'debian' })
+    expect(nodes[1].data).toMatchObject({ color: machineColor(1), subtitle: '' })
+    expect(nodes[2].data).toMatchObject({ portsInUse: 1 })
+    expect(toFlowEdges(cables, machines, switches)[0].type).toBe('default')
   })
 })
