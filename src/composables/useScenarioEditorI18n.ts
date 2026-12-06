@@ -268,6 +268,7 @@ export function useScenarioEditorI18n() {
       previewErrorLocalMachineBusy: 'A lab is already running in your browser. Finish it before you preview another one.',
       previewErrorMultiMachineLabsOff: 'Labs with several machines are switched off on this platform: this lab cannot be previewed.',
       previewErrorTooManyMachines: 'This lab has more than 16 machines, the most a lab may have: remove some.',
+      previewErrorDiskQuota: 'This lab needs {requested} GB of extra disks, and the organization\'s labs already use {used} GB of its {quota} GB.',
       previewErrorLabStarting: 'A lab is already starting for you. Wait a moment, then try again.',
       previewErrorLocalMachineUnavailable: 'This lab runs its machine in the browser, and this browser or device cannot start it. Use a computer with Chrome or Edge 137 or later, or Firefox 153 or later.',
     }
@@ -527,6 +528,7 @@ export function useScenarioEditorI18n() {
       previewErrorLocalMachineBusy: 'Un lab tourne déjà dans votre navigateur. Terminez-le avant d\'en prévisualiser un autre.',
       previewErrorMultiMachineLabsOff: 'Les labs à plusieurs machines sont désactivés sur cette plateforme : ce lab ne peut pas être prévisualisé.',
       previewErrorTooManyMachines: 'Ce lab a plus de 16 machines, le maximum pour un lab : retirez-en.',
+      previewErrorDiskQuota: 'Ce lab a besoin de {requested} Go de disques supplémentaires, et les labs de l\'organisation en utilisent déjà {used} Go sur {quota} Go.',
       previewErrorLabStarting: 'Un lab est déjà en train de démarrer pour vous. Patientez un instant, puis réessayez.',
       previewErrorLocalMachineUnavailable: 'Ce lab lance sa machine dans le navigateur, et ce navigateur ou cet appareil ne peut pas la démarrer. Utilisez un ordinateur avec Chrome ou Edge 137 ou plus récent, ou Firefox 153 ou plus récent.',
     }

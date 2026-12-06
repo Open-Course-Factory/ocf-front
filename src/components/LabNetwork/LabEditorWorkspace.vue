@@ -108,6 +108,8 @@
           @delete="network.deleteMachine(openedMachine!.id)"
         />
       </div>
+      <!-- Each machine's template may add extra disks, which the organization's quota holds. -->
+      <OrgDiskQuotaLine :organization-id="labOrganizationId" />
       <!-- Reserved: the hint or the last problem, never a jump in the layout. -->
       <p class="ocf-lab-editor-status" :class="message.tone" role="status" data-testid="lab-network-status">{{ message.text }}</p>
     </section>
@@ -132,6 +134,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import TabStrip from '../Common/TabStrip.vue'
+import OrgDiskQuotaLine from '../MachineTemplates/OrgDiskQuotaLine.vue'
 import LabMapPanel, { type LabMapView } from './LabMapPanel.vue'
 import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import LabPartPanel from './LabPartPanel.vue'

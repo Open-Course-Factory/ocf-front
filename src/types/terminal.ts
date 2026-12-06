@@ -210,6 +210,16 @@ export interface SizeRemaining {
 }
 
 /**
+ * Response from GET /organizations/:id/disk-quota: the GB of extra disks
+ * (machine templates' disks) the organization's labs may hold at once, and
+ * hold now. Teachers and above may read it.
+ */
+export interface OrgDiskQuota {
+  disk_quota_gb: number
+  disk_used_gb: number
+}
+
+/**
  * Response from GET /organizations/:id/terminal-usage.
  *
  * Reports the aggregate CPU/RAM budget envelope and remaining capacity per

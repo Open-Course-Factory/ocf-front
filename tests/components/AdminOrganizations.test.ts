@@ -363,11 +363,48 @@ describe('AdminOrganizations (characterization)', () => {
     await flushPromises()
 
     expect(mockedAxios.patch).toHaveBeenCalledWith('/organizations/org1', {
-      incus_ui_enabled: true
+      incus_ui_enabled: true,
+      extra_disk_quota_gb: -1
     })
     expect(shared.updateOrganizationBackendConfig).toHaveBeenCalledWith('org1', {
       allowed_backends: ['b1'],
       default_backend: ''
+    })
+  })
+
+  it('saves the organization\'s extra-disk quota, prefilled with its current one', async () => {
+    shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp', extra_disk_quota_gb: 32 })]
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await findButtonByText(wrapper, 'Backends')!.trigger('click')
+    await nextTick()
+    const quota = wrapper.find('#admin-org-disk-quota')
+    expect((quota.element as HTMLInputElement).value).toBe('32')
+    await quota.setValue('0')
+    await wrapper.find('.base-modal-footer .btn-primary').trigger('click')
+    await flushPromises()
+
+    expect(mockedAxios.patch).toHaveBeenCalledWith('/organizations/org1', {
+      incus_ui_enabled: false,
+      extra_disk_quota_gb: 0
+    })
+  })
+
+  it('puts an emptied extra-disk quota back to the platform default', async () => {
+    shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp', extra_disk_quota_gb: 32 })]
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await findButtonByText(wrapper, 'Backends')!.trigger('click')
+    await nextTick()
+    await wrapper.find('#admin-org-disk-quota').setValue('')
+    await wrapper.find('.base-modal-footer .btn-primary').trigger('click')
+    await flushPromises()
+
+    expect(mockedAxios.patch).toHaveBeenCalledWith('/organizations/org1', {
+      incus_ui_enabled: false,
+      extra_disk_quota_gb: -1
     })
   })
 

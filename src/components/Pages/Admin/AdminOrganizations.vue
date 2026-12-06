@@ -128,6 +128,18 @@
             </option>
           </select>
         </div>
+        <div class="config-section">
+          <h4><label for="admin-org-disk-quota">{{ t('adminOrgs.diskQuotaLabel') }}</label></h4>
+          <p class="config-hint">{{ t('adminOrgs.diskQuotaHint') }}</p>
+          <input
+            id="admin-org-disk-quota"
+            v-model="editDiskQuotaGB"
+            type="number"
+            min="0"
+            step="1"
+            class="config-select"
+          />
+        </div>
         <div v-if="backendConfigError" class="config-error">
           <i class="fas fa-exclamation-triangle"></i>
           {{ backendConfigError }}
@@ -201,7 +213,9 @@ const { t } = useTranslations({
       save: 'Save',
       saveError: 'Failed to save backend configuration',
       incusUIEnabledLabel: 'Enable Incus UI access',
-      incusUIEnabledHint: 'Allow organization owners and managers to access the infrastructure management interface.'
+      incusUIEnabledHint: 'Allow organization owners and managers to access the infrastructure management interface.',
+      diskQuotaLabel: 'Extra disks (GB)',
+      diskQuotaHint: 'GB of extra disks that all the organization\'s labs may use at once. 0 allows none. Leave empty for the platform default.'
     }
   },
   fr: {
@@ -229,7 +243,9 @@ const { t } = useTranslations({
       save: 'Enregistrer',
       saveError: 'Échec de l\'enregistrement de la configuration des backends',
       incusUIEnabledLabel: 'Activer l\'accès à l\'interface Incus',
-      incusUIEnabledHint: 'Permettre aux propriétaires et gestionnaires de l\'organisation d\'accéder à l\'interface de gestion de l\'infrastructure.'
+      incusUIEnabledHint: 'Permettre aux propriétaires et gestionnaires de l\'organisation d\'accéder à l\'interface de gestion de l\'infrastructure.',
+      diskQuotaLabel: 'Disques supplémentaires (Go)',
+      diskQuotaHint: 'Go de disques supplémentaires que l\'ensemble des labs de l\'organisation peuvent utiliser en même temps. 0 n\'en autorise aucun. Laisser vide pour le défaut de la plateforme.'
     }
   }
 })
@@ -249,6 +265,9 @@ const editingOrg = ref<Organization | null>(null)
 const editAllowedBackends = ref<string[]>([])
 const editDefaultBackend = ref('')
 const editIncusUIEnabled = ref(false)
+// '' is the platform default, which ocf-core sets back when sent -1.
+const editDiskQuotaGB = ref<number | ''>('')
+const PLATFORM_DEFAULT_DISK_QUOTA = -1
 const savingBackendConfig = ref(false)
 const backendConfigError = ref('')
 
@@ -330,6 +349,7 @@ function openBackendModal(org: Organization) {
   editAllowedBackends.value = [...(config?.allowed_backends || [])]
   editDefaultBackend.value = config?.default_backend || ''
   editIncusUIEnabled.value = org.incus_ui_enabled ?? false
+  editDiskQuotaGB.value = org.extra_disk_quota_gb ?? ''
   backendConfigError.value = ''
   showBackendModal.value = true
 }
@@ -344,9 +364,12 @@ async function saveBackendConfig() {
   savingBackendConfig.value = true
   backendConfigError.value = ''
   try {
+    const quotaGB = editDiskQuotaGB.value
     await axios.patch(`/organizations/${editingOrg.value.id}`, {
-      incus_ui_enabled: editIncusUIEnabled.value
+      incus_ui_enabled: editIncusUIEnabled.value,
+      extra_disk_quota_gb: quotaGB === '' ? PLATFORM_DEFAULT_DISK_QUOTA : quotaGB
     })
+    editingOrg.value.extra_disk_quota_gb = quotaGB === '' ? null : quotaGB
     await organizationsStore.updateOrganizationBackendConfig(editingOrg.value.id, {
       allowed_backends: editAllowedBackends.value,
       default_backend: editDefaultBackend.value
