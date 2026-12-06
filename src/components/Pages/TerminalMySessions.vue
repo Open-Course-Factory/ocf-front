@@ -246,11 +246,12 @@
                      refuse it, so in class view the card carries no controls and the
                      context bar routes to supervision instead. -->
                 <div v-if="!isGroupMode" class="card-actions-compact">
+                  <LabRunActions v-if="session.lab_terminals" :terminals="session.lab_terminals" :run="runOf(session)" />
                   <!-- Open-in-page: available for running AND stopped sessions
                        (stopped → user can review command history in the detail view).
                        Only hidden once the session reaches 'deleted' (no container, no history left to inspect). -->
                   <router-link
-                    v-if="getEffectiveSessionState(session) !== 'deleted'"
+                    v-else-if="getEffectiveSessionState(session) !== 'deleted'"
                     class="btn-icon btn-view"
                     :to="{ name: 'TerminalSessionView', params: { sessionId: session.session_id } }"
                     :title="t('terminalMySessions.buttonOpenInPage')"
@@ -635,6 +636,8 @@ import { getEffectiveSessionState, sessionHasNetwork, type EffectiveSessionState
 import { terminalWindowUrl, TERMINAL_WINDOW_FEATURES } from '../../composables/useTerminalPopout'
 import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
 import { groupLabRunTerminals, terminalTitle } from '../../utils/labRun'
+import { scenarioSessionService, type MyScenarioSession } from '../../services/domain/scenario'
+import LabRunActions from '../Terminal/LabRunActions.vue'
 
 const { showConfirm, showError } = useNotification()
 const { handleResumeRejection } = useResumeRejection()
@@ -1104,6 +1107,24 @@ onMounted(() => {
   })
 })
 
+// The caller's lab runs, joined to the list's lab entries: one read for all of them.
+const myRuns = ref<MyScenarioSession[]>([])
+
+// A class view lists learners' terminals, whose runs are not the caller's.
+async function loadMyRuns(): Promise<MyScenarioSession[]> {
+  if (isGroupMode.value) return []
+  try {
+    return await scenarioSessionService.getMyScenarioSessions()
+  } catch {
+    return []
+  }
+}
+
+// A run names its main terminal, which may be any machine of the entry.
+function runOf(entry: { lab_terminals?: { session_id: string }[] }) {
+  return myRuns.value.find(run => entry.lab_terminals?.some(terminal => terminal.session_id === run.terminal_session_id))
+}
+
 async function loadSessions() {
   if (isLoading.value) return
 
@@ -1125,8 +1146,12 @@ async function loadSessions() {
       params.group_id = selectedGroupFilter.value
     }
 
-    const response = await axios.get('/terminals/user-sessions', { params })
+    const [response, runs] = await Promise.all([
+      axios.get('/terminals/user-sessions', { params }),
+      loadMyRuns()
+    ])
     sessions.value = response.data || []
+    myRuns.value = runs
     groupAccessDenied.value = false
   } catch (err: any) {
     console.error('Erreur lors du chargement des sessions:', err)
