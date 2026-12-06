@@ -6,6 +6,8 @@ import { usePermissionsStore } from './permissions'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useScenarioEditorAccess } from '../composables/useScenarioEditorAccess'
 import { useStoreTranslations } from '../composables/useTranslations'
+import { START_SESSION_TIMEOUT_MS } from '../services/domain/terminal/terminalService'
+import type { ComposedSessionStarted } from '../types/terminal'
 import type { MachineTemplate, TemplateBuild, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
 
 const ENDPOINT = '/machine-templates'
@@ -163,5 +165,14 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return data?.builds ?? []
   }
 
-  return { ...base, templatesEnabled, canAuthorTemplates, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, getBuilds }
+  /**
+   * Starts the template as a terminal session. ocf-core answers as
+   * POST /terminals/start-composed-session does, refusals included.
+   */
+  async function startSession(id: string, body: { name?: string, organization_id?: string }): Promise<ComposedSessionStarted> {
+    const { data } = await axios.post(`${ENDPOINT}/${id}/start-session`, body, { timeout: START_SESSION_TIMEOUT_MS })
+    return data
+  }
+
+  return { ...base, templatesEnabled, canAuthorTemplates, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, getBuilds, startSession }
 })

@@ -1,0 +1,251 @@
+<!--
+  The machines a member can start as a terminal session: their organization's
+  templates and the public ones, by category.
+-->
+<template>
+  <div class="ocf-catalogue-page">
+    <header class="ocf-catalogue-header">
+      <h1>{{ t('machineCatalogue.pageTitle') }}</h1>
+      <p class="text-muted">{{ t('machineCatalogue.pageIntro') }}</p>
+    </header>
+
+    <div class="ocf-catalogue-filters">
+      <div class="form-group">
+        <label for="catalogue-search">{{ t('machineCatalogue.search') }}</label>
+        <input
+          id="catalogue-search"
+          v-model="search"
+          type="search"
+          class="form-control"
+          :placeholder="t('machineCatalogue.searchPlaceholder')"
+          data-testid="catalogue-search"
+        />
+      </div>
+      <div class="form-group">
+        <label for="catalogue-category">{{ t('machineCatalogue.category') }}</label>
+        <select id="catalogue-category" v-model="categoryId" class="form-control" data-testid="catalogue-category">
+          <option :value="null">{{ t('machineCatalogue.allCategories') }}</option>
+          <option v-for="c in categoriesStore.orderedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
+          <option value="">{{ t('machineCatalogue.uncategorised') }}</option>
+        </select>
+      </div>
+    </div>
+
+    <p v-if="loadError" class="text-danger" role="alert">{{ loadError }}</p>
+
+    <EmptyState
+      v-if="!store.isLoading && !loadError && !groups.length"
+      icon-class="fas fa-server"
+      :title="t('machineCatalogue.emptyTitle')"
+      :description="t('machineCatalogue.emptyDescription')"
+    />
+
+    <section v-for="group in groups" :key="group.id" class="ocf-template-group" data-testid="catalogue-group">
+      <h2>{{ group.name || t('machineCatalogue.uncategorised') }}</h2>
+      <div class="ocf-template-grid">
+        <article
+          v-for="template in group.templates"
+          :key="template.id"
+          class="entity-card ocf-template-card"
+          :data-testid="`catalogue-card-${template.name}`"
+        >
+          <div class="ocf-template-card-head">
+            <i class="fas fa-server" aria-hidden="true"></i>
+            <strong>{{ template.title || template.name }}</strong>
+          </div>
+          <p v-if="template.description" class="ocf-template-card-desc">{{ template.description }}</p>
+          <dl class="ocf-catalogue-facts">
+            <dt>{{ t('machineCatalogue.distribution') }}</dt>
+            <dd>{{ distributionLabel(distributions, distributionOf(template)) || '—' }}</dd>
+            <dt>{{ t('machineCatalogue.size') }}</dt>
+            <dd>{{ template.instance_type }}</dd>
+            <template v-if="featureList(template.required_features).length">
+              <dt>{{ t('machineCatalogue.features') }}</dt>
+              <dd class="ocf-template-card-badges">
+                <span v-for="feature in featureList(template.required_features)" :key="feature" class="badge badge-secondary">{{ feature }}</span>
+              </dd>
+            </template>
+          </dl>
+          <Button
+            variant="primary"
+            size="sm"
+            icon="fas fa-play"
+            class="ocf-catalogue-start"
+            :loading="startingId === template.id"
+            :disabled="!!startingId"
+            :data-testid="`catalogue-start-${template.name}`"
+            @click="start(template)"
+          >
+            {{ t('machineCatalogue.start') }}
+          </Button>
+        </article>
+      </div>
+    </section>
+
+    <RecordingAcknowledgementModal :visible="!!awaitingAcknowledgement" @acknowledged="onAcknowledged()" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import EmptyState from '../Common/EmptyState.vue'
+import Button from '../UI/Button.vue'
+import RecordingAcknowledgementModal from '../Terminal/RecordingAcknowledgementModal.vue'
+import { useTranslations } from '../../composables/useTranslations'
+import { useComposedStartRejection } from '../../composables/useComposedStartRejection'
+import { useMachineTemplatesStore } from '../../stores/machineTemplates'
+import { useMachineTemplateCategoriesStore } from '../../stores/machineTemplateCategories'
+import { terminalService } from '../../services/domain/terminal'
+import { useOrganizationsStore } from '../../stores/organizations'
+import { useUserSettingsStore } from '../../stores/userSettings'
+import { featureList } from '../../utils/featureList'
+import { catalogueTemplates, groupByCategory } from '../../utils/machineTemplateCatalogue'
+import { distributionLabel } from '../../utils/machineTemplateRules'
+import type { MachineTemplate } from '../../types/machineTemplate'
+import type { Distribution } from '../../types/terminal'
+
+const { t } = useTranslations({
+  en: {
+    machineCatalogue: {
+      pageTitle: 'Machine catalogue',
+      pageIntro: 'Start a ready-made machine as a terminal session: your organization\'s machines and the platform\'s.',
+      search: 'Search',
+      searchPlaceholder: 'Name or description',
+      category: 'Category',
+      allCategories: 'All categories',
+      uncategorised: 'Uncategorised',
+      distribution: 'Distribution',
+      size: 'Size',
+      features: 'Features',
+      start: 'Start',
+      emptyTitle: 'No machine to start',
+      emptyDescription: 'No machine matches. Change the search or the category.',
+      loadError: 'The machines could not be loaded.'
+    }
+  },
+  fr: {
+    machineCatalogue: {
+      pageTitle: 'Catalogue de machines',
+      pageIntro: 'Démarrez une machine toute prête en session terminal : les machines de votre organisation et celles de la plateforme.',
+      search: 'Rechercher',
+      searchPlaceholder: 'Nom ou description',
+      category: 'Catégorie',
+      allCategories: 'Toutes les catégories',
+      uncategorised: 'Sans catégorie',
+      distribution: 'Distribution',
+      size: 'Taille',
+      features: 'Options',
+      start: 'Démarrer',
+      emptyTitle: 'Aucune machine à démarrer',
+      emptyDescription: 'Aucune machine ne correspond. Changez la recherche ou la catégorie.',
+      loadError: 'Les machines n\'ont pas pu être chargées.'
+    }
+  }
+})
+
+const store = useMachineTemplatesStore()
+const categoriesStore = useMachineTemplateCategoriesStore()
+const organizationsStore = useOrganizationsStore()
+const userSettingsStore = useUserSettingsStore()
+const router = useRouter()
+const { handleComposedStartRejection } = useComposedStartRejection()
+
+const search = ref('')
+// null: every category; '': the uncategorised.
+const categoryId = ref<string | null>(null)
+const loadError = ref('')
+const startingId = ref('')
+// The template whose start waits for the recording notice to be read.
+const awaitingAcknowledgement = ref<MachineTemplate | null>(null)
+
+const organizationId = computed(() => organizationsStore.currentOrganization?.id || '')
+const distributions = ref<Distribution[]>([])
+const groups = computed(() => groupByCategory(catalogueTemplates(store.entities as MachineTemplate[], {
+  organizationId: organizationId.value,
+  categoryId: categoryId.value,
+  search: search.value
+}), categoriesStore.orderedCategories))
+
+const distributionOf = (template: MachineTemplate) => template.compatible_instance_types?.[0]?.instance_type ?? ''
+
+async function start(template: MachineTemplate) {
+  if (!userSettingsStore.settings.recording_acknowledged_at) {
+    awaitingAcknowledgement.value = template
+    return
+  }
+  startingId.value = template.id!
+  try {
+    const session = await store.startSession(template.id!, { organization_id: organizationId.value || undefined })
+    router.push({ name: 'TerminalSessionView', params: { sessionId: session.session_id } })
+  } catch (err) {
+    await handleComposedStartRejection(err, {
+      distribution: distributionOf(template) || undefined,
+      organizationId: organizationId.value || undefined
+    })
+  } finally {
+    startingId.value = ''
+  }
+}
+
+function onAcknowledged() {
+  const template = awaitingAcknowledgement.value
+  awaitingAcknowledgement.value = null
+  if (template) start(template)
+}
+
+// Started in setup: the store says it is loading before the first render, so
+// the empty state never flashes.
+store.loadTemplates().catch(() => {
+  loadError.value = t('machineCatalogue.loadError')
+})
+// Without them the groups keep their names and fall back to alphabetical
+// order, and a distribution shows its image name: not worth an error.
+categoriesStore.loadCategories().catch(() => {})
+terminalService.getDistributions().then(list => { distributions.value = list }, () => {})
+</script>
+
+<style scoped>
+.ocf-catalogue-page {
+  padding: var(--spacing-lg);
+}
+
+.ocf-catalogue-header h1 {
+  margin: 0 0 var(--spacing-xs);
+  font-size: var(--font-size-2xl);
+  color: var(--color-text-primary);
+}
+
+.ocf-catalogue-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.ocf-catalogue-filters .form-group {
+  min-width: 14rem;
+}
+
+.ocf-catalogue-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--spacing-xs) var(--spacing-sm);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.ocf-catalogue-facts dt {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
+}
+
+.ocf-catalogue-facts dd {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.ocf-catalogue-start {
+  align-self: flex-start;
+  margin-top: auto;
+}
+</style>

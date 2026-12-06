@@ -279,6 +279,14 @@ export interface MyTerminalUsageResponse {
   active_sessions: ActiveSession[]
 }
 
+/** What a started composed session answers (POST /terminals/start-composed-session, POST /machine-templates/:id/start-session). */
+export interface ComposedSessionStarted {
+  session_id: string
+  console_url: string
+  expires_at: string
+  status: string
+}
+
 /**
  * Request body for POST /terminals/start-composed-session
  */

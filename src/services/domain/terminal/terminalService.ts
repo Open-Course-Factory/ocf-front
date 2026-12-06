@@ -30,7 +30,7 @@ let sizesCache: Promise<Size[]> | null = null
  * downloads its image first (38 s seen in production). 30 s, the axios
  * default, lost that race. Same allowance as scenario launches.
  */
-const START_SESSION_TIMEOUT_MS = 120_000
+export const START_SESSION_TIMEOUT_MS = 120_000
 
 export const terminalService = {
   async stopSession(sessionId: string) {
