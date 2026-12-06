@@ -228,4 +228,24 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     // Read again on a reload: the same start.
     expect(localStorage.getItem('lab-clock-start-run-1')).toBe(panel.props('clockStartedAt'))
   })
+  it('narrows the instructions on a lab run, so the terminal keeps 80 columns on a small screen', async () => {
+    const width = window.innerWidth
+    try {
+      window.innerWidth = 1366
+      run.lab = lab
+      const wrapper = mountView()
+      await flushPromises()
+      expect(wrapper.getComponent(PanelStub).attributes('style')).toContain('width: 464px')
+    } finally {
+      window.innerWidth = width
+    }
+  })
+
+  it('keeps the width the learner chose for the instructions', async () => {
+    localStorage.setItem('scenario-panel-width', '520')
+    run.lab = lab
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.getComponent(PanelStub).attributes('style')).toContain('width: 520px')
+  })
 })

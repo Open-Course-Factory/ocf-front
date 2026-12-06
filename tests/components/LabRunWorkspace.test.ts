@@ -63,6 +63,8 @@ describe('LabRunWorkspace', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     pasted.length = 0
+    // A wide screen: the map column opens unfolded.
+    window.innerWidth = 1920
   })
 
   it('opens one tab per machine, the main one first and selected, on the page\'s own console', () => {
@@ -222,5 +224,16 @@ describe('LabRunWorkspace', () => {
     await showDrawing(wrapper)
     expect(wrapper.findComponent(CanvasStub).exists()).toBe(true)
     expect(wrapper.find('[data-testid="lab-equipment"]').exists()).toBe(false)
+  })
+  it('starts with the map folded to a rail on a screen narrower than 1500 px, for a wide terminal', () => {
+    const width = window.innerWidth
+    try {
+      window.innerWidth = 1366
+      expect(mountWorkspace().get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('false')
+      window.innerWidth = 1920
+      expect(mountWorkspace().get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('true')
+    } finally {
+      window.innerWidth = width
+    }
   })
 })

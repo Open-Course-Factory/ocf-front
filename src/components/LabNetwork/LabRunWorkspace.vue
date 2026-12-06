@@ -185,7 +185,9 @@ const mapTabs = computed(() => [
 ])
 
 // The drawing's column: folded away for wider terminals, or enlarged to read it.
-const mapView = ref<'normal' | 'folded' | 'wide'>('normal')
+// Under 1500 px it starts folded to a rail, so the terminal keeps 80 columns.
+const NARROW_SCREEN_PX = 1500
+const mapView = ref<'normal' | 'folded' | 'wide'>(window.innerWidth < NARROW_SCREEN_PX ? 'folded' : 'normal')
 
 function onSelect(selection: NetworkSelection) {
   if (selection?.type === 'machine') open(selection.id)
