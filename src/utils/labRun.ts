@@ -33,6 +33,18 @@ export function groupLabRunTerminals<T extends { lab_run_id?: string, lab_machin
   return entries
 }
 
+/**
+ * A run's machine in a few words: "debian · 0.5 vCPU · 512 MiB" when the run
+ * reports its vCPU and memory, "debian · S" with the size alone, '' when it
+ * reports nothing.
+ */
+export function runMachineDetail(machine: Pick<RunLabMachine, 'distribution' | 'size' | 'vcpu' | 'memory_mb'>): string {
+  const resources = machine.vcpu && machine.memory_mb
+    ? [`${machine.vcpu} vCPU`, `${machine.memory_mb} MiB`]
+    : [machine.size]
+  return [machine.distribution, ...resources].filter(Boolean).join(' · ')
+}
+
 export function orderedMachines(lab: RunLab): RunLabMachine[] {
   return [...lab.machines].sort((a, b) => a.order - b.order)
 }
@@ -66,7 +78,8 @@ export function runLabFlow(lab: RunLab, { openMachine, cut }: { openMachine: str
           ports: cabled.map(c => c.port),
           portSides: portSides(machine, cabled.map(c => c.port), cabled.map(c => ({ port: c.port, toward: switchAt.get(c.switch) }))),
           highlighted: machine.name === openName,
-          color: machineColor(machine.order)
+          color: machineColor(machine.order),
+          subtitle: machine.distribution ?? ''
         }
       }
     }),

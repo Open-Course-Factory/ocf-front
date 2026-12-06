@@ -12,6 +12,11 @@ export interface RunLabMachine {
   x: number
   y: number
   terminal_session_id: string
+  /** What the machine started with; an older ocf-core leaves them out. */
+  distribution?: string
+  size?: string
+  vcpu?: number
+  memory_mb?: number
 }
 
 export interface RunLabSwitch {
