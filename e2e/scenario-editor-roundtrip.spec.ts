@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { login, loginFresh, switchToOrg } from './helpers/auth';
 import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
-import { addStep, fillStepAndSave, openStep, outlineTitles, saveStep } from './helpers/scenarioEditor';
+import { addStep, fillStepAndSave, openStep, outlineTitles, saveStep, settleLabMachine } from './helpers/scenarioEditor';
 import {
   apiLogin,
   findTeacherGroup,
@@ -127,12 +127,7 @@ test('an author writes a scenario in the editor and hands it to their class', as
   // The image the learner will get is chosen on a second pass: the create modal
   // deliberately shows only General + Content, and the Setup / Options tabs
   // appear once the scenario exists — from the outline's scenario card.
-  await page.getByTestId('outline-scenario-card').click();
-  await page.locator('#tab-options').click();
-  await page.locator('#scenario-instance-type').selectOption('xs');
-  await page.locator('#scenario-os-type').selectOption('apk');
-  await page.locator('.base-modal-footer .btn.btn-primary').first().click();
-  await expect(page.locator('#scenario-instance-type')).toBeHidden({ timeout: 15_000 });
+  await settleLabMachine(page);
 
   await addStep(page, 'info');
   await fillStepAndSave(page, INFO_STEP);

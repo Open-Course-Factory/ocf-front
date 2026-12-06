@@ -45,3 +45,25 @@ export async function openStep(page: Page, title: string): Promise<void> {
   await page.getByTestId('outline-list').locator('.ocf-outline-row').filter({ hasText: title }).click();
   await expect(page.locator('#step-title')).toHaveValue(title);
 }
+
+/**
+ * Settle a new lab's machine, from its settings' Options tab. With machine
+ * templates off, the lab's own size and image: XS and apk, small and quick to
+ * start. With them on, the lab runs on its own template, which the settings
+ * show chosen: the author keeps it, as a new lab's machine.
+ */
+export async function settleLabMachine(page: Page): Promise<void> {
+  await page.getByTestId('outline-scenario-card').click();
+  await page.locator('#tab-options').click();
+  const size = page.locator('#scenario-instance-type');
+  const template = page.locator('#lab-template');
+  await expect(size.or(template)).toBeVisible();
+  if (await size.isVisible()) {
+    await size.selectOption('xs');
+    await page.locator('#scenario-os-type').selectOption('apk');
+  } else {
+    await expect(template).not.toHaveValue('');
+  }
+  await page.locator('.base-modal-footer .btn.btn-primary').first().click();
+  await expect(size.or(template)).toBeHidden({ timeout: 15_000 });
+}
