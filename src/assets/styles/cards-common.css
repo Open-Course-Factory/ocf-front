@@ -267,6 +267,55 @@
   line-height: 1;
 }
 
+/* === TEMPLATE CARDS (machine templates and the machine catalogue) === */
+
+.ocf-template-group h2 {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-primary);
+  margin: var(--spacing-lg) 0 var(--spacing-md);
+}
+
+.ocf-template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--spacing-md);
+}
+
+.ocf-template-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  text-decoration: none;
+}
+
+a.ocf-template-card:hover {
+  border-color: var(--color-primary);
+}
+
+.ocf-template-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.ocf-template-card-head i {
+  color: var(--color-primary);
+}
+
+.ocf-template-card-desc {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.ocf-template-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+}
+
 /* === SIZE BADGES === */
 
 .size-badges {
