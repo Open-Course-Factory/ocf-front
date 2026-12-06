@@ -196,4 +196,15 @@ describe('LabNetworkTab', () => {
     expect(new Set(positions.map((p: any) => `${p.x},${p.y}`)).size).toBe(3)
     expect(patch.mock.calls.map(([url]) => url).sort()).toEqual(['/scenario-machines/m0', '/scenario-machines/m1', '/scenario-switches/s1'])
   })
+  it('lists the lab\'s machines first, with their template, distribution and size, each one set up from its row', async () => {
+    templates[0] = { ...templates[0], compatible_instance_types: [{ instance_type: 'debian' }] } as any
+    const wrapper = await mountTab()
+    const row = wrapper.get('[data-testid="lab-equipment-machine"]')
+    expect(row.text()).toContain('router')
+    expect(row.text()).toContain('Router · debian · S')
+
+    await wrapper.get('[data-testid="lab-equipment-edit-router"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="lab-panel-machine"]').exists()).toBe(true)
+  })
 })

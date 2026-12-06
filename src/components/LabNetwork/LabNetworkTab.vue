@@ -27,6 +27,32 @@
     </div>
 
     <div class="ocf-lab-network-body">
+      <!-- The machines first, as a list: where the author sets each one up. -->
+      <LabEquipmentList :machines="equipmentMachines" :switches="equipmentSwitches" :active-key="selection?.id">
+        <template #machine="{ machine }">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            :title="t('labEquipment.editMachine', { name: machine.name })"
+            :aria-label="t('labEquipment.editMachine', { name: machine.name })"
+            :data-testid="`lab-equipment-edit-${machine.name}`"
+            @click="selection = { type: 'machine', id: machine.key }"
+          >
+            <i class="fas fa-sliders-h" aria-hidden="true"></i>
+          </button>
+        </template>
+        <template #switch="{ switch: sw }">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            :title="t('labEquipment.editMachine', { name: sw.name })"
+            :aria-label="t('labEquipment.editMachine', { name: sw.name })"
+            @click="selection = { type: 'switch', id: sw.key }"
+          >
+            <i class="fas fa-sliders-h" aria-hidden="true"></i>
+          </button>
+        </template>
+      </LabEquipmentList>
       <LabNetworkCanvas
         :nodes="nodes"
         :edges="edges"
@@ -90,6 +116,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import LabPartPanel from './LabPartPanel.vue'
+import LabEquipmentList from './LabEquipmentList.vue'
 import LabCablePanel from './LabCablePanel.vue'
 import AddMachinesDialog from './AddMachinesDialog.vue'
 import { useLabNetwork } from '../../composables/useLabNetwork'
@@ -97,7 +124,7 @@ import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { usePermissionsStore } from '../../stores/permissions'
-import { MAX_SWITCHES, labLayout, labSizeSummary, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
+import { MAX_SWITCHES, labLayout, labSizeSummary, machineColor, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 import type { SwitchKind } from '../../types/labNetwork'
@@ -143,6 +170,18 @@ watch(laid, ({ machines, switches }) => {
   machines.forEach(m => network.moveNode('machine', m.id, { x: m.x, y: m.y }))
   switches.forEach(sw => network.moveNode('switch', sw.id, { x: sw.x, y: sw.y }))
 })
+// The same parts as a list: each machine's template, distribution and size;
+// each switch's cables.
+const equipmentMachines = computed(() => [...network.machines.value].sort((a, b) => a.order - b.order).map(m => {
+  const template = templatesById.value[m.machine_template_id]
+  const detail = [template?.title, template?.compatible_instance_types?.[0]?.instance_type, template?.instance_type?.toUpperCase()]
+  return { key: m.id, name: m.name, color: machineColor(m.order), detail: detail.filter(Boolean).join(' · ') }
+}))
+const equipmentSwitches = computed(() => network.switches.value.map(sw => ({
+  key: sw.id,
+  name: sw.name,
+  cables: network.cables.value.filter(c => c.switch_id === sw.id).map(c => ({ label: `${nameOfMachine(c.machine_id)} ${c.port}`, up: true }))
+})))
 const nodes = computed(() => toFlowNodes(laid.value.machines, laid.value.switches, templatesById.value, network.cables.value))
 const edges = computed(() => toFlowEdges(network.cables.value, laid.value.machines, laid.value.switches))
 
@@ -245,7 +284,7 @@ const message = computed(() => {
 
 .ocf-lab-network-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr) auto;
   flex: 1;
   min-height: 0;
   border: var(--border-width-thin) solid var(--color-border-light);
