@@ -44,4 +44,16 @@ describe('TokenService across tabs', () => {
     expect(sessionStorage.getItem('ocf_access_token')).toBe(token)
     expect(localStorage.getItem('ocf_access_token')).toBeNull()
   })
+
+  it('hands its session to a new tab that asks', async () => {
+    const token = makeJwt(Math.floor(Date.now() / 1000) + 3600)
+    service.setAccessToken(token, false)
+    const answer = new Promise(resolve => {
+      otherTab.onmessage = (event) => resolve(event.data)
+    })
+
+    otherTab.postMessage({ type: 'session-request' })
+
+    expect(await answer).toEqual({ type: 'session', token })
+  })
 })

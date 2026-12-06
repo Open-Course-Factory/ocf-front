@@ -16,6 +16,16 @@ export class TokenService {
     ? null
     : new BroadcastChannel('ocf-session');
 
+  constructor() {
+    // A "remember me" session is in localStorage, which every tab reads
+    // already; only this tab's own sessionStorage one needs handing over.
+    this.otherTabs?.addEventListener('message', (event: MessageEvent) => {
+      if (event.data?.type !== 'session-request') return;
+      const token = sessionStorage.getItem(TokenService.ACCESS_TOKEN_KEY);
+      if (token) this.otherTabs?.postMessage({ type: 'session', token });
+    });
+  }
+
   /**
    * A tab with no session takes the one an open tab holds, kept in this tab's
    * sessionStorage: closing every tab still ends a session opened without
