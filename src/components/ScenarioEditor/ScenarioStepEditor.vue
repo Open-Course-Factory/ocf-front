@@ -1915,8 +1915,7 @@ const handleSaveTranslation = () => {
   font-size: var(--font-size-sm);
 }
 
-/* Stacked on a narrow screen, or in a lab's narrow step column (the page's
-   size container): the Markdown over the learner's view of it. */
+/* Stacked on a narrow screen: the Markdown over the learner's view of it. */
 @media (max-width: 1100px) {
   .tab-panel.ocf-content-panel {
     grid-template-columns: 1fr;
@@ -1931,6 +1930,7 @@ const handleSaveTranslation = () => {
   }
 }
 
+/* In a lab's step column the learner's view comes first, as a run shows it. */
 @container step-column (max-width: 720px) {
   .tab-panel.ocf-content-panel {
     grid-template-columns: 1fr;
@@ -1938,10 +1938,11 @@ const handleSaveTranslation = () => {
   }
 
   .ocf-content-preview {
+    order: -1;
     padding-left: 0;
-    padding-top: var(--spacing-md);
+    padding-bottom: var(--spacing-md);
     border-left: none;
-    border-top: 1px solid var(--color-border-light);
+    border-bottom: 1px solid var(--color-border-light);
   }
 }
 
