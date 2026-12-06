@@ -250,6 +250,7 @@ export function useScenarioEditorI18n() {
       readOnly: 'Read only',
       // Play as learner (preview)
       playAsStudent: 'Play as learner',
+      launchCheckOpen: 'Check for a learner',
       previewConfirmTitle: 'Preview this lab?',
       previewConfirmBody: 'A real terminal will be provisioned (counts against your concurrent terminal limit). Walk through the lab as a learner would, then close the session when done.',
       previewLabMachines: '{n} real machines will be started (they count in your quota).',
@@ -507,6 +508,7 @@ export function useScenarioEditorI18n() {
       readOnly: 'Lecture seule',
       // Jouer comme apprenant (prévisualisation)
       playAsStudent: 'Jouer comme apprenant',
+      launchCheckOpen: 'Vérifier pour un apprenant',
       previewConfirmTitle: 'Prévisualiser ce lab ?',
       previewConfirmBody: 'Un terminal réel sera provisionné (compte dans votre limite de terminaux concurrents). Parcourez le lab comme le ferait un apprenant, puis fermez la session une fois terminé.',
       previewLabMachines: '{n} machines réelles seront démarrées (elles comptent dans votre quota).',
