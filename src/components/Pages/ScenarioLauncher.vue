@@ -399,6 +399,7 @@ const { t } = useTranslations({
       unavailableTitle: 'Lab unavailable',
       unavailableNoDistribution: 'No compatible machine available for this lab.',
       unavailableOffline: 'The required server is currently offline.',
+      unavailableExamSubmitted: 'You have already handed in this exam.',
       unavailablePlan: 'The required machine size is not included in your current plan.',
       unavailablePlanHint: 'Upgrade your plan to access larger machines.',
       unavailableOfflineHint: 'The required machines may be temporarily offline. Try again later.',
@@ -463,6 +464,7 @@ const { t } = useTranslations({
       unavailableTitle: 'Lab indisponible',
       unavailableNoDistribution: 'Aucune machine compatible disponible pour ce lab.',
       unavailableOffline: 'Le serveur requis est actuellement hors ligne.',
+      unavailableExamSubmitted: 'Vous avez déjà rendu cet examen.',
       unavailablePlan: 'La taille de machine requise n\'est pas incluse dans votre plan actuel.',
       unavailablePlanHint: 'Mettez à niveau votre plan pour accéder aux machines plus puissantes.',
       unavailableOfflineHint: 'Les machines requises sont peut-être temporairement hors ligne. Réessayez plus tard.',
@@ -755,7 +757,7 @@ function getBlockReasonIcon(scenario: any): string {
   }
 }
 
-// The backend emits block_reason 'no_distribution', 'offline',
+// The backend emits block_reason 'no_distribution', 'offline', 'exam_already_submitted',
 // 'server_not_allowed', 'budget_exhausted' and 'size_over_plan'
 // (scenarioLaunchController). 'plan' is kept as a defensive fallback only —
 // without a budget branch, an out-of-budget student used to be told the server
@@ -787,6 +789,8 @@ function getUnavailableReason(scenario: any): string {
       return t('launcher.unavailableNeedsContainer')
     case 'desktop_unavailable':
       return t('launcher.unavailableDesktop')
+    case 'exam_already_submitted':
+      return t('launcher.unavailableExamSubmitted')
     case 'offline':
     default:
       return t('launcher.unavailableOffline')
@@ -818,6 +822,8 @@ function getUnavailableHint(scenario: any): string {
     case 'needs_container':
     case 'desktop_unavailable':
       return t('launcher.unavailableAskTrainer')
+    case 'exam_already_submitted':
+      return ''
     case 'offline':
     default:
       return t('launcher.unavailableOfflineHint')
