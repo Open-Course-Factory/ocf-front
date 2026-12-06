@@ -30,12 +30,16 @@ export function useBudgetRejection() {
   const { t } = useTranslations({
     en: {
       budgetRejection: {
+        launch: 'Your plan\'s machines are all in use right now. Stop another terminal or try again in a moment.',
+        lab: 'Your quota has room for {fits} {size} machines; this lab needs {machines}. Stop one of your running machines, then launch it again.',
         resumeQuotaFull: 'Your quota is full: resuming a paused machine needs free CPU and RAM. Stop one of your running machines to make room: {machines}.',
         resumeQuotaFullUnnamed: 'Your quota is full: resuming a paused machine needs free CPU and RAM. Stop one of your running machines to make room, then try again.'
       }
     },
     fr: {
       budgetRejection: {
+        launch: 'Les machines de votre offre sont toutes utilisées pour le moment. Arrêtez un autre terminal ou réessayez dans un instant.',
+        lab: 'Il vous reste de quoi lancer {fits} machines {size} ; ce lab en demande {machines}. Arrêtez une de vos machines en cours, puis relancez-le.',
         resumeQuotaFull: 'Votre quota est plein : reprendre une machine en pause demande du CPU et de la RAM libres. Arrêtez l\'une de vos machines en cours pour faire de la place : {machines}.',
         resumeQuotaFullUnnamed: 'Votre quota est plein : reprendre une machine en pause demande du CPU et de la RAM libres. Arrêtez l\'une de vos machines en cours pour faire de la place, puis réessayez.'
       }
@@ -62,5 +66,15 @@ export function useBudgetRejection() {
     return t('budgetRejection.resumeQuotaFullUnnamed')
   }
 
-  return { getResumeQuotaFullMessage }
+  /**
+   * A start refused by the quota (a learner's launch, an author's preview), in
+   * machines when ocf-core counted the lab's (`lab`); null for any other refusal.
+   */
+  function budgetRefusalMessage(err: any): string | null {
+    if (!isBudgetRejection(err)) return null
+    const lab = err.response.data.lab
+    return lab ? t('budgetRejection.lab', lab) : t('budgetRejection.launch')
+  }
+
+  return { getResumeQuotaFullMessage, budgetRefusalMessage }
 }

@@ -76,9 +76,8 @@ describe('scenario preview — a refused preview says why', () => {
     expect(previewRefusalKey(429, {}, null)).toBe('scenarioEditor.previewErrorLabStarting')
   })
 
-  // The terminal budget is shared: the backend's sentence says what to free,
-  // and "you are not allowed" would be wrong.
-  it("keeps the backend's explanation for a budget refusal", () => {
+  // A budget refusal is not "you are not allowed": useBudgetRejection words it.
+  it('leaves a budget refusal to the budget\'s own sentence', () => {
     expect(previewRefusalKey(403, { source: 'budget', reason: 'cpu' }, 2)).toBeNull()
   })
 

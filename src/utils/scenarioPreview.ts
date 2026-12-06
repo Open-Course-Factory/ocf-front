@@ -15,8 +15,8 @@ export function previewOptions(organizationId: string | undefined, fromStepOrder
  * The editor's message for a refused preview, or null to show the backend's
  * own explanation.
  *
- * A 403 about the terminal budget is not a matter of rights: the backend's
- * sentence tells the author what to free. A 400 only means "unknown step" when
+ * A 403 about the terminal budget is not a matter of rights: it has its own
+ * sentence, in machines (useBudgetRejection). A 400 only means "unknown step" when
  * a step was asked for; otherwise it is a malformed request.
  */
 export function previewRefusalKey(status: number | undefined, data: any, fromStepOrder: number | null): string | null {

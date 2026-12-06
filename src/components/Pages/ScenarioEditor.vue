@@ -293,6 +293,7 @@ import { languageName } from '../../composables/useScenarioLexicon'
 import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import { useScenarioCreateScopes } from '../../composables/useScenarioCreateScopes'
 import { useNotification } from '../../composables/useNotification'
+import { useBudgetRejection } from '../../composables/useBudgetRejection'
 import { useScenarioExport } from '../../composables/useScenarioExport'
 import { useScenarioHealth } from '../../composables/useScenarioHealth'
 import type { ScenarioHealthFinding } from '../../composables/useScenarioHealthSentence'
@@ -348,6 +349,7 @@ const scenarioStepsStore = useScenarioStepsStore()
 const organizationsStore = useOrganizationsStore()
 const { isAdmin } = useAdminViewMode()
 const notification = useNotification()
+const { budgetRefusalMessage } = useBudgetRejection()
 const { exportScenario } = useScenarioExport()
 // Who may export, archive or delete goes beyond who may edit: see the helpers.
 const { canExportScenario, canRetireScenario } = useScenarioEditorAccess()
@@ -1177,6 +1179,14 @@ const handleConfirmPreview = async () => {
     const data = err?.response?.data
     if (err?.response?.status === 409 && data?.reason === 'session_exists' && data?.session_id) {
       blockingRunId.value = data.session_id
+      return
+    }
+    // The quota's refusal, in machines, as a learner's launch says it; the
+    // dialog closes, as the launch's does: nothing in it can free the quota.
+    const budget = budgetRefusalMessage(err)
+    if (budget) {
+      showPreviewConfirmModal.value = false
+      notification.showError(budget)
       return
     }
     const refusal = previewRefusalKey(err?.response?.status, data, previewFromStepOrder.value)
