@@ -6,7 +6,7 @@
  * on RENDERED DOM ORDER, not internal refs.
  *
  * --- Seam contract the dev must honor (pinned by these tests) ---
- *   - Each `.live-sessions-tile` carries a stable `data-session-id="<session_id>"`
+ *   - Each `.live-sessions-tile` carries a stable `data-learner-id="<user_id>"`
  *     attribute (the only per-tile identifier the wall exposes for assertions).
  *   - The custom order is persisted per group in localStorage under the key
  *     `ocf-live-wall-order-<groupId>` as a JSON array of session_ids.
@@ -43,7 +43,7 @@ const GROUP_ID = 'grp-1'
 const ORDER_KEY = `ocf-live-wall-order-${GROUP_ID}`
 
 function sess(id: string) {
-  return { session_id: id, user_id: `u-${id}`, user_name: `User ${id}` }
+  return { session_id: id, user_id: id, user_name: `User ${id}` }
 }
 
 function createTestI18n() {
@@ -75,7 +75,7 @@ async function flushPromises() {
 }
 
 function tileOrder(wrapper: ReturnType<typeof mountTab>): (string | undefined)[] {
-  return wrapper.findAll('.live-sessions-tile').map(t => t.attributes('data-session-id'))
+  return wrapper.findAll('.live-sessions-tile').map(t => t.attributes('data-learner-id'))
 }
 
 // Envelope-aware: the wall persists a { v: 1, order } envelope; a legacy bare array
@@ -260,7 +260,7 @@ describe('GroupLiveSessionsTab — wall keyboard reorder', () => {
 
     // s1 is now second; the trainer can keep nudging it without re-finding it.
     const focused = document.activeElement as HTMLElement
-    expect(focused.getAttribute('data-session-id')).toBe('s1')
+    expect(focused.getAttribute('data-learner-id')).toBe('s1')
     expect(tileOrder(wrapper)[1]).toBe('s1')
 
     wrapper.unmount()

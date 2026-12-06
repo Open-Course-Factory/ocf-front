@@ -108,16 +108,16 @@ async function mountWall(props: Record<string, unknown> = {}) {
   return wrapper
 }
 
-function tile(wrapper: VueWrapper, sessionId: string) {
-  return wrapper.find(`.live-sessions-tile[data-session-id="${sessionId}"]`)
+function tile(wrapper: VueWrapper, learnerId: string) {
+  return wrapper.find(`.live-sessions-tile[data-learner-id="${learnerId}"]`)
 }
 
-async function openTileMenu(wrapper: VueWrapper, sessionId: string) {
-  const overlay = tile(wrapper, sessionId).find('[data-testid="tile-participant-actions"]')
-  expect(overlay.exists(), `the ${sessionId} tile carries the actions overlay`).toBe(true)
+async function openTileMenu(wrapper: VueWrapper, learnerId: string) {
+  const overlay = tile(wrapper, learnerId).find('[data-testid="tile-participant-actions"]')
+  expect(overlay.exists(), `the ${learnerId} tile carries the actions overlay`).toBe(true)
   await overlay.find('.ocf-dropdown .dropdown-trigger').trigger('click')
   await flushPromises()
-  return tile(wrapper, sessionId)
+  return tile(wrapper, learnerId)
 }
 
 
@@ -162,10 +162,10 @@ describe('GroupLiveSessionsTab — participant actions', () => {
     wrapper.unmount()
   })
 
-  it('puts the menu on each participant’s tile as an overlay beside the viewer, not inside it', async () => {
+  it('puts the menu on each participant’s tile in the learner’s header, not inside a viewer', async () => {
     const wrapper = await mountWall()
 
-    for (const id of ['s-karim', 's-lea']) {
+    for (const id of ['u-karim', 'u-lea']) {
       const overlay = tile(wrapper, id).find('[data-testid="tile-participant-actions"]')
       expect(overlay.exists(), `${id} has the overlay`).toBe(true)
       expect(overlay.element.closest('.viewer-stub'), 'the overlay is not nested in the viewer').toBeNull()
@@ -176,29 +176,29 @@ describe('GroupLiveSessionsTab — participant actions', () => {
   it('shows no menu on the viewer’s own tile', async () => {
     const wrapper = await mountWall()
 
-    expect(tile(wrapper, 's-marc').find('.ocf-dropdown').exists()).toBe(false)
+    expect(tile(wrapper, 'u-marc').find('.ocf-dropdown').exists()).toBe(false)
   })
 
   it('shows the chips on the tile', async () => {
     const wrapper = await mountWall()
 
-    expect(tile(wrapper, 's-karim').find('[data-testid="participant-chip-internet-off"]').exists()).toBe(true)
-    expect(tile(wrapper, 's-lea').find('[data-testid="participant-chip-blocked-class"]').exists()).toBe(true)
+    expect(tile(wrapper, 'u-karim').find('[data-testid="participant-chip-internet-off"]').exists()).toBe(true)
+    expect(tile(wrapper, 'u-lea').find('[data-testid="participant-chip-blocked-class"]').exists()).toBe(true)
   })
 
   it('opening the menu does not focus the tile', async () => {
     const wrapper = await mountWall()
 
-    await openTileMenu(wrapper, 's-karim')
+    await openTileMenu(wrapper, 'u-karim')
 
     expect(wrapper.find('.live-sessions-focused').exists()).toBe(false)
-    expect(tile(wrapper, 's-karim').find('[data-testid="participant-action-stop"]').exists()).toBe(true)
+    expect(tile(wrapper, 'u-karim').find('[data-testid="participant-action-stop"]').exists()).toBe(true)
   })
 
   it('focuses the tile on "Watch screen"', async () => {
     const wrapper = await mountWall()
 
-    const karim = await openTileMenu(wrapper, 's-karim')
+    const karim = await openTileMenu(wrapper, 'u-karim')
     await karim.find('[data-testid="participant-action-watch"]').trigger('click')
     await flushPromises()
 
@@ -207,7 +207,7 @@ describe('GroupLiveSessionsTab — participant actions', () => {
 
   it('stops a learner’s session from the tile, then reads the controls again', async () => {
     const wrapper = await mountWall()
-    const karim = await openTileMenu(wrapper, 's-karim')
+    const karim = await openTileMenu(wrapper, 'u-karim')
 
     await karim.find('[data-testid="participant-action-stop"]').trigger('click')
     await flushPromises()
@@ -236,7 +236,7 @@ describe('GroupLiveSessionsTab — participant actions', () => {
     it('keeps only the menu trigger in the overlay', async () => {
       const wrapper = await mountWall()
 
-      const overlay = tile(wrapper, 's-karim').find('[data-testid="tile-participant-actions"]')
+      const overlay = tile(wrapper, 'u-karim').find('[data-testid="tile-participant-actions"]')
       expect(overlay.find('.ocf-dropdown .dropdown-trigger').exists()).toBe(true)
       expect(overlay.find('[data-testid="participant-chips-slot"]').exists()).toBe(false)
       expect(overlay.find('[data-testid^="participant-chip-"]').exists()).toBe(false)
@@ -245,18 +245,18 @@ describe('GroupLiveSessionsTab — participant actions', () => {
     it('puts the chips in the learner’s header, next to their name', async () => {
       const wrapper = await mountWall()
 
-      const karimStatus = tile(wrapper, 's-karim').find('.live-sessions-learner')
+      const karimStatus = tile(wrapper, 'u-karim').find('.live-sessions-learner')
       expect(karimStatus.find('[data-testid="participant-chip-internet-off"]').exists()).toBe(true)
-      const leaStatus = tile(wrapper, 's-lea').find('.live-sessions-learner')
+      const leaStatus = tile(wrapper, 'u-lea').find('.live-sessions-learner')
       expect(leaStatus.find('[data-testid="participant-chip-blocked-class"]').exists()).toBe(true)
     })
   })
 
   it('keeps the dialog’s keys away from the tile: Ctrl+ArrowRight in the reason does not move the tile', async () => {
     const wrapper = await mountWall()
-    const order = () => wrapper.findAll('.live-sessions-tile').map(t => t.attributes('data-session-id'))
+    const order = () => wrapper.findAll('.live-sessions-tile').map(t => t.attributes('data-learner-id'))
     const before = order()
-    const karim = await openTileMenu(wrapper, 's-karim')
+    const karim = await openTileMenu(wrapper, 'u-karim')
 
     await karim.find('[data-testid="participant-action-block-class"]').trigger('click')
     await flushPromises()

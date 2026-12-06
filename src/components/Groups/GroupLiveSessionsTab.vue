@@ -114,9 +114,9 @@
           v-for="(learner, index) in orderedLearners"
           :key="learner.user_id"
           class="card live-sessions-tile"
-          :data-session-id="learner.session_id"
+          :data-learner-id="learner.user_id"
           :class="{
-            'live-sessions-tile-dragging': draggingId === learner.session_id,
+            'live-sessions-tile-dragging': draggingId === learner.user_id,
             'live-sessions-tile--wide': learner.entries.length > 1
           }"
           :title="t('liveSessions.reorderHint')"
@@ -128,10 +128,10 @@
             total: orderedLearners.length
           })"
           draggable="true"
-          @keydown="onTileKeydown(learner.session_id, $event)"
-          @dragstart="onDragStart(learner.session_id, $event)"
+          @keydown="onTileKeydown(learner.user_id, $event)"
+          @dragstart="onDragStart(learner.user_id, $event)"
           @dragover.prevent
-          @drop.prevent="onDrop(learner.session_id, $event)"
+          @drop.prevent="onDrop(learner.user_id, $event)"
           @dragend="draggingId = null"
         >
           <div class="card-header live-sessions-learner">
@@ -276,19 +276,15 @@ const focusedSessionId = ref<string | null>(props.initialFocusSessionId ?? null)
 
 // Per-group tile ordering (drag & drop + persisted envelope) and the transient
 // "just produced output" highlight live in dedicated composables.
-/**
- * A learner's terminals in one tile. The wall orders a learner by their first
- * session's id, so an order stored when every tile was one session still holds.
- */
+/** A learner's terminals in one tile, which the wall orders by learner. */
 const learners = computed(() => {
-  const byUser = new Map<string, { session_id: string, user_id: string, name: string, sessions: LiveSession[] }>()
+  const byUser = new Map<string, { user_id: string, name: string, sessions: LiveSession[] }>()
   for (const session of sessions.value) {
     const learner = byUser.get(session.user_id)
     if (learner) {
       learner.sessions.push(session)
     } else {
       byUser.set(session.user_id, {
-        session_id: session.session_id,
         user_id: session.user_id,
         name: learnerLabel(session),
         sessions: [session]
@@ -327,7 +323,7 @@ function machineTabs(terminals: LiveSession[]) {
 }
 
 const { orderedSessions: orderedLearners, draggingId, loadStoredOrder, moveBy, onDragStart, onDrop } =
-  useWallOrder(toRef(props, 'groupId'), learners)
+  useWallOrder(toRef(props, 'groupId'), learners, learner => learner.user_id)
 const { activeTiles, markActivity, stop: stopActivityHighlight } = useActivityHighlight()
 
 const focusedSession = computed(() =>
@@ -342,11 +338,11 @@ function learnerLabel(session: LiveSession): string {
 // scrolls the wall, and so it does not collide with Alt + Arrow (browser history).
 // Focus rides along with the tile: `v-for` is keyed by session, so Vue moves the
 // existing element instead of rebuilding it.
-function onTileKeydown(sessionId: string, event: KeyboardEvent) {
+function onTileKeydown(learnerId: string, event: KeyboardEvent) {
   if (!event.ctrlKey && !event.metaKey) return
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
   event.preventDefault()
-  moveBy(sessionId, event.key === 'ArrowRight' ? 1 : -1)
+  moveBy(learnerId, event.key === 'ArrowRight' ? 1 : -1)
 }
 
 // The participants' terminals and blocks: one read per poll, whatever the
