@@ -106,6 +106,7 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
 
 .ocf-equipment-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-sm);
