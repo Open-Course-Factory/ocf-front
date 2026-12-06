@@ -363,7 +363,8 @@ describe('AdminOrganizations (characterization)', () => {
     await flushPromises()
 
     expect(mockedAxios.patch).toHaveBeenCalledWith('/organizations/org1', {
-      incus_ui_enabled: true
+      incus_ui_enabled: true,
+      extra_disk_quota_gb: -1
     })
     expect(shared.updateOrganizationBackendConfig).toHaveBeenCalledWith('org1', {
       allowed_backends: ['b1'],
@@ -387,6 +388,23 @@ describe('AdminOrganizations (characterization)', () => {
     expect(mockedAxios.patch).toHaveBeenCalledWith('/organizations/org1', {
       incus_ui_enabled: false,
       extra_disk_quota_gb: 0
+    })
+  })
+
+  it('puts an emptied extra-disk quota back to the platform default', async () => {
+    shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp', extra_disk_quota_gb: 32 })]
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await findButtonByText(wrapper, 'Backends')!.trigger('click')
+    await nextTick()
+    await wrapper.find('#admin-org-disk-quota').setValue('')
+    await wrapper.find('.base-modal-footer .btn-primary').trigger('click')
+    await flushPromises()
+
+    expect(mockedAxios.patch).toHaveBeenCalledWith('/organizations/org1', {
+      incus_ui_enabled: false,
+      extra_disk_quota_gb: -1
     })
   })
 
