@@ -160,3 +160,17 @@ test('a teacher builds a lab network and points a step at one of its machines', 
   await expect(page.getByRole('tab', { name: 'web-2' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('editor-step-nav')).toContainText('Étape 1 / 1');
 });
+
+test('with multi-machine labs off, the editor shows the steps alone, as before', async ({ page }) => {
+  await setSwitch('multi_machine_labs', false);
+  try {
+    await login(page, TEACHER_EMAIL, PASSWORD);
+    await dismissVerificationBanner(page);
+    await navigateViaMenuCategory(page, 'scenarios', '/lab-editor');
+    await page.getByTestId('scenario-picker').selectOption(labId);
+    await expect(page.getByTestId('step-editor')).toBeVisible();
+    await expect(page.getByTestId('lab-editor-workspace')).toHaveCount(0);
+  } finally {
+    await setSwitch('multi_machine_labs', true);
+  }
+});
