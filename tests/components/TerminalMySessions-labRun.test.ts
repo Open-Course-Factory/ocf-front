@@ -103,7 +103,7 @@ type SessionFixture = {
 }
 
 // A row of GET /scenario-sessions/my: the run whose main terminal it names.
-type RunFixture = { id: string, status: string, terminal_session_id: string, is_preview?: boolean }
+type RunFixture = { id: string, status: string, terminal_session_id: string, is_preview?: boolean, ends_on_stop?: boolean }
 
 function mountPage(sessions: SessionFixture[], runs: RunFixture[] = []) {
   setActivePinia(createPinia())
@@ -217,5 +217,21 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     expect(card.find('.dropdown-container').exists()).toBe(false)
     expect(card.findAll('.card-actions-compact > button').map(b => b.attributes('data-testid'))).toEqual(['lab-run-stop'])
     open.mockRestore()
+  })
+  it('ends the run through abandon when ocf-core says stopping it ends it', async () => {
+    const wrapper = mountPage([
+      { id: 'r', session_id: 'term-router', state: 'running', name: 'Routing lab · router', lab_run_id: 'lr-1', lab_machine: 'router' },
+      { id: 'w', session_id: 'term-web', state: 'running', name: 'Routing lab · web', lab_run_id: 'lr-1', lab_machine: 'web' }
+    ], [{ id: 'run-1', status: 'active', terminal_session_id: 'term-router', ends_on_stop: true }])
+    await flushPromises()
+
+    await wrapper.get('[data-testid="lab-run-stop"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('This run ends: it cannot be resumed.')
+
+    await wrapper.get('[data-testid="lab-run-stop-confirm"]').trigger('click')
+    await flushPromises()
+    expect(axios.post).toHaveBeenCalledWith('/scenario-sessions/run-1/abandon')
+    expect(axios.delete).not.toHaveBeenCalled()
   })
 })
