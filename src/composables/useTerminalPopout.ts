@@ -28,9 +28,19 @@ export const POP_IN_MESSAGE = 'ocf-terminal-pop-in'
 // Marks the terminal page as a popup that can be put back in the page.
 export const POPOUT_QUERY = 'popout'
 
-export function terminalWindowUrl(sessionId: string, popout = false): string {
-  const url = `${window.location.origin}/terminal/${sessionId}?header=true&footer=false`
-  return popout ? `${url}&${POPOUT_QUERY}=1` : url
+export const LABEL_QUERY = 'label'
+
+/** What a lab machine's own window is called: the machine first, since its lab's other machines share the lab. */
+export function labMachineWindowLabel(machine: string, labTitle: string): string {
+  return labTitle ? `${machine} · ${labTitle}` : machine
+}
+
+/** label names the window, in its title and header; without it the window shows the session id. */
+export function terminalWindowUrl(sessionId: string, popout = false, label = ''): string {
+  let url = `${window.location.origin}/terminal/${sessionId}?header=true&footer=false`
+  if (popout) url += `&${POPOUT_QUERY}=1`
+  if (label) url += `&${LABEL_QUERY}=${encodeURIComponent(label)}`
+  return url
 }
 
 export const TERMINAL_WINDOW_FEATURES = 'width=1000,height=600,menubar=no,toolbar=no,location=no,status=no'
@@ -55,8 +65,8 @@ export function useTerminalPopout() {
   }
 
   // Returns false when the browser blocked the window: the console stays here.
-  function popOut(sessionId: string): boolean {
-    const win = window.open(terminalWindowUrl(sessionId, true), `ocf-terminal-${sessionId}`, TERMINAL_WINDOW_FEATURES)
+  function popOut(sessionId: string, label?: string): boolean {
+    const win = window.open(terminalWindowUrl(sessionId, true, label), `ocf-terminal-${sessionId}`, TERMINAL_WINDOW_FEATURES)
     if (!win) return false
     popup.value = win
     popInRequested = false

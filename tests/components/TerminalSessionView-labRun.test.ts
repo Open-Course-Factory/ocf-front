@@ -10,11 +10,13 @@ import axios from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent, h, ref } from 'vue'
 
+// The terminal the page opens on.
+const page = vi.hoisted(() => ({ terminal: 'term-router' }))
 const run = vi.hoisted(() => ({ lab: undefined as any, status: 'active', preview: false }))
 
 vi.mock('axios', () => ({
   default: {
-    get: vi.fn(async () => ({ data: [{ session_id: 'term-router', status: 'active', state: 'running', expires_at: '2099-01-01T00:00:00Z', name: 'Lab' }] })),
+    get: vi.fn(async () => ({ data: [{ session_id: page.terminal, status: 'active', state: 'running', expires_at: '2099-01-01T00:00:00Z', name: 'Lab' }] })),
     post: vi.fn().mockResolvedValue({ data: {} }),
     patch: vi.fn().mockResolvedValue({ data: {} }),
     delete: vi.fn().mockResolvedValue({ data: {} }),
@@ -23,7 +25,7 @@ vi.mock('axios', () => ({
   }
 }))
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ params: { sessionId: 'term-router' }, query: {} }),
+  useRoute: () => ({ params: { sessionId: page.terminal }, query: {} }),
   useRouter: () => ({ push: vi.fn() }),
   createRouter: vi.fn(),
   createWebHistory: vi.fn()
@@ -54,7 +56,7 @@ const PanelStub = defineComponent({
 const pastes = vi.hoisted(() => ({ workspace: [] as string[], page: [] as string[], workspaceTakes: false }))
 const WorkspaceStub = defineComponent({
   name: 'LabRunWorkspace',
-  props: ['lab', 'scenarioSessionId', 'pageTerminalId', 'stepMachine', 'consoleHeld', 'sessionInfo'],
+  props: ['lab', 'scenarioSessionId', 'pageTerminalId', 'stepMachine', 'consoleHeld', 'sessionInfo', 'labTitle'],
   setup: (_, { slots, expose }) => {
     expose({ pasteText: (text: string) => { if (pastes.workspaceTakes) pastes.workspace.push(text); return pastes.workspaceTakes } })
     return () => h('div', { 'data-testid': 'workspace' }, slots.default?.())
@@ -62,7 +64,7 @@ const WorkspaceStub = defineComponent({
 })
 const ConsoleStub = defineComponent({
   name: 'TerminalSessionPanel',
-  props: ['title', 'showStopButton', 'showDestroyButton'],
+  props: ['title', 'windowLabel', 'showStopButton', 'showDestroyButton'],
   setup: (_, { expose }) => {
     expose({ pasteText: (text: string) => pastes.page.push(text) })
     return () => h('div', { 'data-testid': 'page-console' })
@@ -101,6 +103,7 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     run.lab = undefined
     run.status = 'active'
     run.preview = false
+    page.terminal = 'term-router'
     quizStep.value = false
     abandonSession.mockReset().mockResolvedValue(undefined)
     vi.mocked(axios.delete).mockClear()
@@ -210,6 +213,27 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     const wrapper = mountView()
     await flushPromises()
     expect(wrapper.getComponent(ConsoleStub).props('title')).toBe('router')
+  })
+
+  it('names the console after the machine of the terminal the page opens on', async () => {
+    run.lab = lab
+    page.terminal = 'term-web'
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.getComponent(ConsoleStub).props('title')).toBe('web')
+    expect(wrapper.getComponent(ConsoleStub).props('windowLabel')).toBe('web')
+  })
+
+  it('names the main machine\'s popped-out window after it, then after its lab once the lab is known', async () => {
+    run.lab = lab
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.getComponent(ConsoleStub).props('windowLabel')).toBe('router')
+
+    wrapper.getComponent(PanelStub).vm.$emit('scenario-info-loaded', { id: 'sc-1', title: 'Lab', intro_text: 'Two networks and a router.' })
+    await flushPromises()
+    expect(wrapper.getComponent(ConsoleStub).props('windowLabel')).toBe('router · Lab')
+    expect(wrapper.getComponent(WorkspaceStub).props('labTitle')).toBe('Lab')
   })
 
   it('ends a finished lab through its run, keeping the result, and says so when that fails', async () => {

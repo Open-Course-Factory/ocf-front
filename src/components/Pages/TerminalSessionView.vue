@@ -205,12 +205,13 @@
           <component
             :is="runLab ? LabRunWorkspace : PassThrough"
             :ref="(el: unknown) => labWorkspaceRef = runLab ? el as LabWorkspaceConsoles : null"
-            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: isScenarioProvisioning } : {}"
+            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: isScenarioProvisioning, labTitle: scenarioBriefing?.title } : {}"
           >
             <TerminalSessionPanel
               ref="scenarioTerminalRef"
               :session-info="sessionInfo"
-              :title="runLab ? labMachineNames[0] : scenarioBriefing?.title"
+              :title="runLab ? pageMachineName : scenarioBriefing?.title"
+              :window-label="runLab ? labMachineWindowLabel(pageMachineName, scenarioBriefing?.title ?? '') : undefined"
               :is-active="isSessionActive"
               :is-recording="isRecording"
               :end-reason="terminalEndReason"
@@ -427,7 +428,8 @@ import { pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, start
 import { useCurrentUserStore } from '../../stores/currentUser'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
 import LabRunWorkspace from '../LabNetwork/LabRunWorkspace.vue'
-import { orderedMachines } from '../../utils/labRun'
+import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
+import { orderedMachines, terminalMachineName } from '../../utils/labRun'
 import type { RunLab } from '../../types/labRun'
 import CommandHistory from '../Terminal/CommandHistory.vue'
 import SupervisionViewer from '../Terminal/SupervisionViewer.vue'
@@ -696,6 +698,8 @@ const runLab = ref<RunLab | null>(null)
 const labCompleted = computed(() => !!runLab.value && scenarioSessionStatus.value === 'completed')
 // A lab run's machines by name, the main one first.
 const labMachineNames = computed(() => (runLab.value ? orderedMachines(runLab.value).map(m => m.name) : []))
+// The machine of the terminal this page opens on, which need not be the main one.
+const pageMachineName = computed(() => (runLab.value ? terminalMachineName(runLab.value, sessionId) : ''))
 const stepMachine = ref('')
 // Renders its slot alone: a run without a lab keeps the page's DOM as it was.
 const PassThrough = (_: unknown, { slots }: { slots: Slots }) => slots.default?.()
