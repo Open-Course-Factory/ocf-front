@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { loginFresh } from './helpers/auth';
 import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
-import { addStep, saveStep } from './helpers/scenarioEditor';
+import { addStep, saveStep, settleLabMachine } from './helpers/scenarioEditor';
 import {
   apiLogin,
   cleanupScenarioSession,
@@ -55,12 +55,7 @@ async function authorScenario(page: Page): Promise<void> {
   await expect(page.getByTestId('no-steps-state')).toBeVisible({ timeout: 20_000 });
   scenarioId = new URL(page.url()).searchParams.get('scenarioId');
 
-  await page.getByTestId('outline-scenario-card').click();
-  await page.locator('#tab-options').click();
-  await page.locator('#scenario-instance-type').selectOption('xs');
-  await page.locator('#scenario-os-type').selectOption('apk');
-  await page.locator('.base-modal-footer .btn.btn-primary').first().click();
-  await expect(page.locator('#scenario-instance-type')).toBeHidden({ timeout: 15_000 });
+  await settleLabMachine(page);
 
   await addStep(page, 'terminal');
   await page.locator('#step-title').fill(STEP);
