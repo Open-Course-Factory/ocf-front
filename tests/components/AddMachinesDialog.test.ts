@@ -29,9 +29,11 @@ function mountDialog(slots = 3, takenNames: string[] = ['router'], extra: Record
 }
 
 describe('AddMachinesDialog', () => {
-  it('says how many machine slots the plan leaves', () => {
-    expect(mountDialog(3).text()).toContain('3 machine slots available')
-    expect(mountDialog(1).text()).toContain('1 machine slot available')
+  // A count of machines under the plan's "machines per lab", not of CPU or RAM:
+  // the sentence says so, so nobody reads it as the quota.
+  it('says how many more machines the plan lets this lab have', () => {
+    expect(mountDialog(3).text()).toContain('This lab can have 3 more machines (your plan\'s machines per lab)')
+    expect(mountDialog(1).text()).toContain('This lab can have 1 more machine (your plan\'s machines per lab)')
   })
 
   it('names one machine after its template\'s hostname, several with numbers', async () => {

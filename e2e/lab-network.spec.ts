@@ -118,7 +118,7 @@ test('a teacher builds a lab network and points a step at one of its machines', 
   // The imported lab's main machine is still the default one: the first
   // machine added replaces it, so its slot counts too.
   await expect(page.getByTestId('add-machines-replace')).toBeChecked();
-  await expect(page.getByTestId('add-machines-slots')).toContainText('4 emplacements de machine disponibles');
+  await expect(page.getByTestId('add-machines-slots')).toContainText('Ce lab peut encore avoir 4 machines');
   await page.getByTestId('add-machines-template').selectOption(templateId);
   await page.getByTestId('add-machines-count').fill('2');
   await expect(page.getByTestId('add-machines-names')).toContainText('web-1, web-2');
