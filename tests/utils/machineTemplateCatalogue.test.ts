@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { groupByCategory } from '../../src/utils/machineTemplateCatalogue'
+import { catalogueTemplates, groupByCategory } from '../../src/utils/machineTemplateCatalogue'
 
 const web = { id: 'c-web', name: 'Web' }
 const db = { id: 'c-db', name: 'Database' }
@@ -24,5 +24,35 @@ describe('groupByCategory', () => {
 
   it('gives no group for an empty list', () => {
     expect(groupByCategory([], categories)).toEqual([])
+  })
+})
+
+describe('catalogueTemplates', () => {
+  const templates = [
+    { name: 'org-web', title: 'Web server', description: 'nginx ready', organization_id: 'org-1', category: web },
+    { name: 'public-db', title: 'PostgreSQL', is_public: true, organization_id: null, category: db },
+    { name: 'org-plain', title: 'Plain', organization_id: 'org-1', category: null },
+    { name: 'other-org', title: 'Other', organization_id: 'org-2' },
+    { name: 'lab-own', title: 'Lab machine', organization_id: 'org-1', lab_owned: true },
+    { name: 'frozen', title: 'Old web', organization_id: 'org-1', frozen_at: '2026-12-01T00:00:00Z' }
+  ]
+  const names = (list: { name: string }[]) => list.map(t => t.name)
+
+  it('offers the current organization\'s templates and the public ones, never a lab\'s own or a frozen one', () => {
+    expect(names(catalogueTemplates(templates, { organizationId: 'org-1' }))).toEqual(['org-web', 'public-db', 'org-plain'])
+  })
+
+  it('keeps only the chosen category, or the uncategorised', () => {
+    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', categoryId: 'c-db' }))).toEqual(['public-db'])
+    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', categoryId: '' }))).toEqual(['org-plain'])
+  })
+
+  it('finds a search in the title, the name or the description, whatever the case', () => {
+    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', search: 'NGINX' }))).toEqual(['org-web'])
+    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', search: 'public-' }))).toEqual(['public-db'])
+  })
+
+  it('offers only the public templates outside any organization', () => {
+    expect(names(catalogueTemplates(templates, { organizationId: '' }))).toEqual(['public-db'])
   })
 })
