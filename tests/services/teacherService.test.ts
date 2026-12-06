@@ -441,3 +441,23 @@ describe('teacherService.setPortExposure', () => {
     expect(allowed).toBe(true)
   })
 })
+
+describe('teacherService.getGroupAssignments', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  // The generic list answers 20 rows a page by default: a class with more
+  // assignments lost the rest from its Labs tab.
+  it('reads every page of the class\'s assignments', async () => {
+    const page = (n: number, from: number) => Array.from({ length: n }, (_, i) => ({ id: `a${from + i}` }))
+    mockedAxios.get
+      .mockResolvedValueOnce({ data: { data: page(100, 0), hasNextPage: true } })
+      .mockResolvedValueOnce({ data: { data: page(5, 100), hasNextPage: false } })
+
+    const result = await teacherService.getGroupAssignments('group-1')
+
+    expect(result).toHaveLength(105)
+    expect(mockedAxios.get).toHaveBeenCalledWith('/scenario-assignments', { params: { group_id: 'group-1', page: 2, size: 100 } })
+  })
+})
