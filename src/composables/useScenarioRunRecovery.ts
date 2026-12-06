@@ -53,6 +53,7 @@ export function useScenarioRunRecovery() {
         tooManyMachines: 'This lab has more than 16 machines, the most a lab may have. Ask your trainer.',
         labStarting: 'A lab is already starting for you. Wait a moment, then try again.',
         cannotStart: 'This lab cannot start: {why}. Ask your trainer.',
+        diskQuotaExceeded: 'This lab needs {requested} GB of extra disks, and your organization\'s labs already use {used} GB of its {quota} GB. Try again later, or ask your trainer.',
         startOverTitle: 'Start over',
         startOverConfirm: 'Abandon this run and start the lab again from the beginning? Your progress in this run will be lost.',
         abandonFailed: 'Failed to abandon the run.'
@@ -77,6 +78,7 @@ export function useScenarioRunRecovery() {
         tooManyMachines: 'Ce lab a plus de 16 machines, le maximum pour un lab. Demandez à votre formateur.',
         labStarting: 'Un lab est déjà en train de démarrer pour vous. Patientez un instant, puis réessayez.',
         cannotStart: 'Ce lab ne peut pas démarrer : {why}. Demandez à votre formateur.',
+        diskQuotaExceeded: 'Ce lab a besoin de {requested} Go de disques supplémentaires, et les labs de votre organisation en utilisent déjà {used} Go sur {quota} Go. Réessayez plus tard, ou demandez à votre formateur.',
         startOverTitle: 'Recommencer',
         startOverConfirm: 'Abandonner cette session et recommencer le lab depuis le début ? Votre progression dans cette session sera perdue.',
         abandonFailed: 'Impossible d\'abandonner la session.'
@@ -98,7 +100,9 @@ export function useScenarioRunRecovery() {
     // One machine in the browser at a time: ocf-core's 409.
     if (data.reason === 'local_machine_busy') return t('runRecovery.localMachineBusy')
     const labKey = labLaunchRefusalKey(err)
-    if (labKey) return t(labKey, { why: data.error_message ?? '' })
+    if (labKey) {
+      return t(labKey, { why: data.error_message ?? '', requested: data.disk_requested_gb, used: data.disk_used_gb, quota: data.disk_quota_gb })
+    }
     if (action === 'launch') {
       if (data.reason === 'session_exists') return t('runRecovery.alreadyRunning')
       if (err?.message === 'SETUP_FAILED') return t('runRecovery.setupFailed')
