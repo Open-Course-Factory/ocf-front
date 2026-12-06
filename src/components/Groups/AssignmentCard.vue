@@ -145,6 +145,14 @@
         </button>
         <button
           class="ocf-dropdown-item"
+          data-test="action-prepare-lab"
+          @click="$emit('prepare-lab')"
+        >
+          <i class="fas fa-server"></i>
+          <span>{{ t('groupScenarios.prepareLab') }}</span>
+        </button>
+        <button
+          class="ocf-dropdown-item"
           data-test="action-reset"
           @click="$emit('reset')"
         >
@@ -201,6 +209,7 @@ const props = defineProps<{
 defineEmits<{
   'view-results': []
   'bulk-start': []
+  'prepare-lab': []
   reset: []
   remove: []
   'export-json': []
@@ -216,6 +225,7 @@ const { t } = useTranslations({
       viewResults: 'View results',
       bulkStart: 'Start for All',
       starting: 'Starting sessions...',
+      prepareLab: 'Prepare the class\'s machines',
       resetSessions: 'Reset Sessions',
       removeAssignment: 'Remove',
       exportJson: 'Export JSON',
@@ -246,6 +256,7 @@ const { t } = useTranslations({
       viewResults: 'Voir les résultats',
       bulkStart: 'Démarrer pour tous',
       starting: 'Démarrage des sessions...',
+      prepareLab: 'Préparer les machines de la classe',
       resetSessions: 'Réinitialiser',
       removeAssignment: 'Supprimer',
       exportJson: 'Exporter JSON',

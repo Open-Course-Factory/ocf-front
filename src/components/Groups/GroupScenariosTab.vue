@@ -36,6 +36,7 @@ import ResetAssignmentModal from './modals/ResetAssignmentModal.vue'
 import ScenarioAssignmentResultModal from './modals/ScenarioAssignmentResultModal.vue'
 import AssignScenarioModal from './modals/AssignScenarioModal.vue'
 import BulkStartScenarioModal from './modals/BulkStartScenarioModal.vue'
+import PrepareClassLabModal from './modals/PrepareClassLabModal.vue'
 import AssignmentResultsView from './AssignmentResultsView.vue'
 import SessionDetailModal from './SessionDetailModal.vue'
 import AssignmentCard from './AssignmentCard.vue'
@@ -184,6 +185,7 @@ const showResetModal = ref(false)
 const assignmentToReset = ref<ScenarioAssignment | null>(null)
 const showBulkStartModal = ref(false)
 const assignmentToBulkStart = ref<ScenarioAssignment | null>(null)
+const assignmentToPrepare = ref<ScenarioAssignment | null>(null)
 
 // Import modal state
 const importFormat = ref<'json' | 'archive' | null>(null)
@@ -579,6 +581,7 @@ onMounted(() => {
         @view-results="handleViewResults(assignment)"
         @toggle-visibility="handleToggleVisibility(assignment)"
         @bulk-start="handleBulkStart(assignment)"
+        @prepare-lab="assignmentToPrepare = assignment"
         @reset="handleReset(assignment)"
         @remove="handleRemove(assignment)"
         @export-json="handleExportJSON(assignment)"
@@ -662,6 +665,13 @@ onMounted(() => {
       :assignment="assignmentToBulkStart"
       @confirm="confirmBulkStart"
       @close="showBulkStartModal = false"
+    />
+
+    <PrepareClassLabModal
+      :visible="assignmentToPrepare !== null"
+      :group-id="groupId"
+      :scenario-id="assignmentToPrepare?.scenario_id ?? ''"
+      @close="assignmentToPrepare = null; loadProgress()"
     />
 
     <!-- Bulk Start Result Modal -->
