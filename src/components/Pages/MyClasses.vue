@@ -86,6 +86,11 @@
     </div>
 
     <div class="class-list" data-test="class-list">
+      <!-- The user's classes are in another organization: say which, and go
+           there in one click, rather than an empty list or an invitation to
+           create an organization they do not need. -->
+      <ClassesElsewhereNotice v-if="organizationsStore.classesElsewhereOrganization" />
+
       <!-- A personal organization is not a teaching place at all, so this page
            is not a class list there — it is the way out.
 
@@ -94,7 +99,7 @@
            #476), so the funnel becomes the upgrade instead. Same slot, same
            elements, only the words and the destination change — the two variants
            must not move anything on the page between them. -->
-      <div v-if="isPersonalContext" class="empty-state" data-test="personal-org-state">
+      <div v-else-if="isPersonalContext" class="empty-state" data-test="personal-org-state">
         <i :class="planBlocksTeaching ? 'fas fa-lock' : 'fas fa-building'"></i>
         <p class="personal-org-title">
           {{ planBlocksTeaching ? t('myClasses.upgradeTitle') : t('myClasses.personalOrgTitle') }}
@@ -200,6 +205,7 @@ import {
   type TeacherGroupSummary
 } from '../../services/domain/scenario/teacherService'
 import ClassConsoleRow from '../Groups/ClassConsoleRow.vue'
+import ClassesElsewhereNotice from '../Common/ClassesElsewhereNotice.vue'
 import EntityModal from '../Modals/EntityModal.vue'
 
 const SKELETON_ROWS = 3

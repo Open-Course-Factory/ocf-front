@@ -128,6 +128,23 @@ export const useOrganizationsStore = defineStore('organizations', () => {
     return userOrganizations.value[0] || null
   })
 
+  /** The organization of the caller's most recently active class, if any. */
+  const latestClassOrganization = computed(() =>
+    classOrganizationIds.value
+      .map(id => userOrganizations.value.find(org => org.id === id))
+      .find(org => org !== undefined) ?? null
+  )
+
+  /**
+   * Where the caller's classes are, when the active organization holds none
+   * of them. Pages that would look empty here point to it.
+   */
+  const classesElsewhereOrganization = computed(() =>
+    classOrganizationIds.value.includes(currentOrganization.value?.id ?? '')
+      ? null
+      : latestClassOrganization.value
+  )
+
   /**
    * Whether the active context is a personal organization, by TYPE alone.
    *
@@ -353,9 +370,8 @@ export const useOrganizationsStore = defineStore('organizations', () => {
     // Prefer team org over personal when no saved preference exists
     // No choice made by hand: start where the user's classes are. This is not
     // a choice, so it is not saved; the switcher alone writes that key.
-    const classOrgId = classOrganizationIds.value.find(id => userOrganizations.value.some(org => org.id === id))
-    if (classOrgId) {
-      currentOrganizationId.value = classOrgId
+    if (latestClassOrganization.value) {
+      currentOrganizationId.value = latestClassOrganization.value.id
       return
     }
     const teamOrg = userOrganizations.value.find(org => org.organization_type === 'team')
@@ -376,6 +392,7 @@ export const useOrganizationsStore = defineStore('organizations', () => {
     currentOrganization,
     isPersonalOrganizationContext,
     currentOrganizationId,
+    classesElsewhereOrganization,
 
     // Actions
     loadOrganizations,
