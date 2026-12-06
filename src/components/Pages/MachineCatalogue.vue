@@ -58,7 +58,7 @@
             <dt>{{ t('machineCatalogue.distribution') }}</dt>
             <dd>{{ distributionLabel(distributions, distributionOf(template)) || '—' }}</dd>
             <dt>{{ t('machineCatalogue.size') }}</dt>
-            <dd>{{ sizeLabel(template.instance_type) }}</dd>
+            <dd>{{ sizeLabel(template) }}</dd>
             <template v-if="featureList(template.required_features).length">
               <dt>{{ t('machineCatalogue.features') }}</dt>
               <dd class="ocf-template-card-badges">
@@ -72,14 +72,16 @@
             icon="fas fa-play"
             class="ocf-catalogue-start"
             :loading="startingId === template.id"
-            :disabled="!!startingId"
+            :disabled="!!startingId || refusal(template) !== ''"
             :data-testid="`catalogue-start-${template.name}`"
             @click="start(template)"
           >
             {{ t('machineCatalogue.start') }}
           </Button>
           <!-- Reserved: the line is always there, so the message never moves the card. -->
-          <p class="ocf-catalogue-status" role="status">{{ startingId === template.id ? t('machineCatalogue.preparing') : '' }}</p>
+          <p class="ocf-catalogue-status" :class="{ 'text-danger': refusal(template) }" role="status">
+            {{ startingId === template.id ? t('machineCatalogue.preparing') : refusal(template) }}
+          </p>
         </article>
       </div>
     </section>
@@ -125,8 +127,9 @@ import { featureList } from '../../utils/featureList'
 import { catalogueTemplates, groupByCategory } from '../../utils/machineTemplateCatalogue'
 import { distributionLabel } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
-import type { CatalogFeature, Distribution, Size } from '../../types/terminal'
-import { effectiveCpuMcpu, formatMcpuAsVcpu } from '../../utils/formatters'
+import type { CatalogFeature, Distribution } from '../../types/terminal'
+import type { MachineTemplateStartOption } from '../../types/machineTemplate'
+import { formatMcpuAsVcpu } from '../../utils/formatters'
 
 const { t } = useTranslations({
   en: {
@@ -142,6 +145,18 @@ const { t } = useTranslations({
       size: 'Size',
       features: 'Features',
       start: 'Start',
+      refusal: {
+        budget_exhausted: 'Your resource budget is fully used by your current sessions: stop one to start this machine.',
+        size_over_plan: 'This machine needs a larger size than your plan allows.',
+        no_distribution: 'No server offers this machine\'s distribution.',
+        offline: 'The server for this machine is offline. Try again later.',
+        server_not_allowed: 'The server for this machine is not available to you.',
+        min_size: 'This machine\'s distribution needs a larger size than the template asks for.',
+        plan_disabled: 'An option this machine needs is not in your plan.',
+        not_supported: 'An option this machine needs is not offered on its distribution.',
+        size_too_small: 'An option this machine needs requires a larger size.',
+        other: 'This machine cannot start for now.'
+      },
       setupFailedTitle: 'The setup script failed',
       setupFailed: 'Exit code {code}: the machine may not be ready. Here is what the script printed.',
       close: 'Close',
@@ -165,6 +180,18 @@ const { t } = useTranslations({
       size: 'Taille',
       features: 'Options',
       start: 'Démarrer',
+      refusal: {
+        budget_exhausted: 'Votre budget de ressources est entièrement utilisé par vos sessions en cours : arrêtez-en une pour démarrer cette machine.',
+        size_over_plan: 'Cette machine demande une taille plus grande que ce que permet votre offre.',
+        no_distribution: 'Aucun serveur ne propose la distribution de cette machine.',
+        offline: 'Le serveur de cette machine est hors ligne. Réessayez plus tard.',
+        server_not_allowed: 'Le serveur de cette machine ne vous est pas accessible.',
+        min_size: 'La distribution de cette machine demande une taille plus grande que celle du template.',
+        plan_disabled: 'Une option dont cette machine a besoin n\'est pas incluse dans votre offre.',
+        not_supported: 'Une option dont cette machine a besoin n\'est pas proposée sur sa distribution.',
+        size_too_small: 'Une option dont cette machine a besoin demande une taille plus grande.',
+        other: 'Cette machine ne peut pas démarrer pour l\'instant.'
+      },
       setupFailedTitle: 'Le script de préparation a échoué',
       setupFailed: 'Code de sortie {code} : la machine n\'est peut-être pas prête. Voici ce que le script a affiché.',
       close: 'Fermer',
@@ -198,7 +225,8 @@ const awaitingAcknowledgement = ref<MachineTemplate | null>(null)
 
 const organizationId = computed(() => organizationsStore.currentOrganization?.id || '')
 const distributions = ref<Distribution[]>([])
-const sizes = ref<Size[]>([])
+// ocf-core's verdict on each template a start would give, by template id.
+const startOptions = ref<Map<string, MachineTemplateStartOption>>(new Map())
 const features = ref<CatalogFeature[]>([])
 const groups = computed(() => groupByCategory(catalogueTemplates(store.entities as MachineTemplate[], {
   organizationId: organizationId.value,
@@ -208,13 +236,22 @@ const groups = computed(() => groupByCategory(catalogueTemplates(store.entities 
 
 const shownGroups = computed(() => (ready.value ? groups.value : []))
 
-// As the session composer names them: the size key with what it takes from
-// the budget, the feature's catalogue name.
-function sizeLabel(key: string): string {
-  const size = sizes.value.find(s => s.key.toUpperCase() === key?.toUpperCase())
-  if (!size) return key
-  const mcpu = effectiveCpuMcpu(size)
-  return `${size.key.toUpperCase()} · ${mcpu ? `${formatMcpuAsVcpu(mcpu)} vCPU, ` : ''}${size.memory}`
+// The size a start resolves, as the session composer names it: its key and
+// what it takes from the budget. Without ocf-core's verdict, the stored key.
+function sizeLabel(template: MachineTemplate): string {
+  const option = startOptions.value.get(template.id!)
+  if (!option) return template.instance_type
+  const { cpu_mcpu: mcpu, memory } = option.size
+  return `${option.size_key.toUpperCase()} · ${mcpu ? `${formatMcpuAsVcpu(mcpu)} vCPU, ` : ''}${memory}`
+}
+
+// Why ocf-core would refuse a start of the template; '' when it would not, or
+// when its verdict is unknown (the start then answers for itself).
+function refusal(template: MachineTemplate): string {
+  const option = startOptions.value.get(template.id!)
+  if (!option || option.allowed) return ''
+  const known = ['budget_exhausted', 'size_over_plan', 'no_distribution', 'offline', 'server_not_allowed', 'min_size', 'plan_disabled', 'not_supported', 'size_too_small']
+  return t(`machineCatalogue.refusal.${known.includes(option.reason ?? '') ? option.reason : 'other'}`)
 }
 const featureName = (key: string) => features.value.find(f => f.key === key)?.name || key
 
@@ -264,7 +301,9 @@ Promise.allSettled([
   }),
   categoriesStore.loadCategories(),
   terminalService.getDistributions().then(list => { distributions.value = list }),
-  terminalService.getSizes().then(list => { sizes.value = list }),
+  store.loadStartOptions(organizationId.value || undefined).then(list => {
+    startOptions.value = new Map(list.map(option => [option.template_id, option]))
+  }),
   terminalService.getCatalogFeatures().then(list => { features.value = list })
 ]).then(() => { ready.value = true })
 </script>
