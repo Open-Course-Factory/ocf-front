@@ -56,7 +56,7 @@ async function getTemplate(id: string): Promise<any> {
 async function openTemplatesPage(page: Page): Promise<void> {
   await login(page, TEACHER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/machine-templates');
+  await navigateViaMenuCategory(page, 'machines', '/machine-templates');
   await expect(page.getByRole('heading', { name: 'Templates de machines' })).toBeVisible();
 }
 

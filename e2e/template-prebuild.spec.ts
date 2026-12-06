@@ -111,7 +111,7 @@ test('a teacher follows each terminal server\'s build of a prebuilt template', a
 
   await login(page, TEACHER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
-  await navigateViaMenuCategory(page, 'scenarios', '/machine-templates');
+  await navigateViaMenuCategory(page, 'machines', '/machine-templates');
   const card = page.locator('.ocf-mt-card').filter({ hasText: TITLE });
   await expect(card.getByTestId('template-prebuilt')).toHaveText('Préconstruit');
 
