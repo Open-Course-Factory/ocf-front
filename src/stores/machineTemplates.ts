@@ -132,10 +132,8 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
    * The PATCH answers no body, so the saved template is read back.
    */
   async function saveTemplate(id: string, changes: Partial<MachineTemplate>, mode?: TemplateEditMode): Promise<TemplateSaveResult> {
-    // ocf-core's edit takes "" off a template's category; null leaves it as it is.
-    const body = changes.category_id === null ? { ...changes, category_id: '' } : changes
     try {
-      await axios.patch(`${ENDPOINT}/${id}`, mode ? { ...body, mode } : body)
+      await axios.patch(`${ENDPOINT}/${id}`, mode ? { ...changes, mode } : changes)
     } catch (err: any) {
       const error = err?.response?.data?.error
       if (err?.response?.status === 409 && error?.code === TEMPLATE_IN_USE) {

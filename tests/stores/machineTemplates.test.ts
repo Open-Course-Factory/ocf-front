@@ -92,13 +92,13 @@ describe('machine templates store', () => {
     expect(result).toEqual({ status: 'saved', template: { id: 't1', title: 'Router' } })
   })
 
-  it('takes a template\'s category off with the empty id ocf-core\'s edit expects', async () => {
+  it('takes a template\'s category off with a null category id', async () => {
     mockPatch.mockResolvedValueOnce({ status: 204, data: '' })
     mockGet.mockResolvedValueOnce({ data: { id: 't1' } })
 
     await useMachineTemplatesStore().saveTemplate('t1', { title: 'Router', category_id: null })
 
-    expect(mockPatch).toHaveBeenCalledWith('/machine-templates/t1', { title: 'Router', category_id: '' })
+    expect(mockPatch).toHaveBeenCalledWith('/machine-templates/t1', { title: 'Router', category_id: null })
   })
 
   it('rethrows any other error', async () => {
