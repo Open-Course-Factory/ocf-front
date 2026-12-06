@@ -62,6 +62,10 @@
             <i class="fas fa-globe" aria-hidden="true"></i> {{ t('labNetwork.addInternet') }}
           </button>
         </div>
+        <p class="form-text ocf-lab-editor-rewiring" data-testid="lab-network-rewiring">
+          <i class="fas fa-plug" aria-hidden="true"></i>
+          {{ allowRewiring ? t('labNetwork.rewiringOn') : t('labNetwork.rewiringOff') }}
+        </p>
       </template>
     </LabMapPanel>
 
@@ -107,10 +111,6 @@
       </div>
       <!-- Reserved: the hint or the last problem, never a jump in the layout. -->
       <p class="ocf-lab-editor-status" :class="message.tone" role="status" data-testid="lab-network-status">{{ message.text }}</p>
-      <p class="form-text ocf-lab-editor-rewiring" data-testid="lab-network-rewiring">
-        <i class="fas fa-plug" aria-hidden="true"></i>
-        {{ allowRewiring ? t('labNetwork.rewiringOn') : t('labNetwork.rewiringOff') }}
-      </p>
     </section>
 
     <section class="ocf-lab-editor-steps">
@@ -336,7 +336,7 @@ const message = computed(() => {
 /* The run's columns (LabRunWorkspace): equipment, machines, steps. */
 .ocf-lab-editor {
   display: grid;
-  grid-template-columns: minmax(220px, 22%) minmax(280px, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(220px, 22%) minmax(260px, 0.75fr) minmax(0, 1.25fr);
   gap: var(--spacing-sm);
   height: 100%;
   min-height: 0;
@@ -344,7 +344,7 @@ const message = computed(() => {
 }
 
 .ocf-lab-editor.is-map-folded {
-  grid-template-columns: auto minmax(280px, 0.8fr) minmax(0, 1.4fr);
+  grid-template-columns: auto minmax(260px, 0.75fr) minmax(0, 1.4fr);
 }
 
 .ocf-lab-editor.is-map-wide {
@@ -366,6 +366,7 @@ const message = computed(() => {
 
 .ocf-lab-editor-rewiring {
   margin: 0;
+  padding: 0 var(--spacing-sm) var(--spacing-sm);
 }
 
 .ocf-lab-editor-machines,
