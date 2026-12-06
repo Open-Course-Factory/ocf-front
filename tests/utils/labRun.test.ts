@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { orderedMachines, runLabFlow, cableKey, runMachineDetail } from '../../src/utils/labRun'
+import { orderedMachines, runLabFlow, cableKey, runMachineDetail, terminalTitle } from '../../src/utils/labRun'
 import { machineColor } from '../../src/utils/labNetwork'
 import type { RunLab } from '../../src/types/labRun'
 
@@ -71,5 +71,12 @@ describe('a lab run\'s drawing', () => {
   it('writes each machine\'s distribution under its card, when the run reports it', () => {
     const withDistro = { ...lab, machines: lab.machines.map(m => ({ ...m, distribution: 'debian' })) }
     expect(runLabFlow(withDistro, { openMachine: '', cut: new Set() }).nodes[0].data).toMatchObject({ subtitle: 'debian' })
+  })
+})
+
+describe('terminalTitle', () => {
+  it('strips only the machine suffix, so a lab title holding " · " stays whole', () => {
+    expect(terminalTitle({ name: 'scenario-Routing · client side · client', lab_run_id: 'r1', lab_machine: 'client' }))
+      .toBe('Routing · client side')
   })
 })
