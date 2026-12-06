@@ -62,6 +62,9 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
    * teacher (or above) of an organization whose plan has templates. A learner
    * gets no templates entry at all; a teacher blocked here gets it greyed.
    */
+  // ponytail: restates ocf-core's CanAuthorMachineTemplates over the user's
+  // organizations; read /users/me/features authors_machine_templates_somewhere
+  // instead once ocf-core sends it.
   const canAuthorTemplatesSomewhere = computed(() => {
     if (canAuthorTemplates.value) return true
     if (!templatesEnabled.value) return false
