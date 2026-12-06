@@ -69,6 +69,12 @@ export function orderedMachines(lab: RunLab): RunLabMachine[] {
   return [...lab.machines].sort((a, b) => a.order - b.order)
 }
 
+/** The machine a terminal belongs to; the main machine for a terminal not in the lab. '' for a lab without machines. */
+export function terminalMachineName(lab: RunLab, terminalId: string): string {
+  const machines = orderedMachines(lab)
+  return machines.find(m => m.terminal_session_id === terminalId)?.name ?? machines[0]?.name ?? ''
+}
+
 /**
  * The drawing's nodes and edges. `openMachine` is the machine whose terminal
  * is open ('' for the main one), marked on the drawing; `cut` holds the cut
