@@ -19,13 +19,13 @@ const user = vi.hoisted(() => ({
   loadUserData: vi.fn(),
 }))
 
-const flags = vi.hoisted(() => ({ enabled: true }))
+const flags = vi.hoisted(() => ({ enabled: true, off: [] as string[] }))
 
 vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => user }))
 vi.mock('../../src/services/features', () => ({
   featureFlagService: {
     waitForInitialization: vi.fn().mockResolvedValue(undefined),
-    isEnabled: vi.fn(() => flags.enabled),
+    isEnabled: vi.fn((name: string) => flags.enabled && !flags.off.includes(name)),
   },
 }))
 vi.mock('../../src/composables/useSettingsNavigation', () => ({
@@ -38,6 +38,7 @@ import router from '../../src/router'
 describe('the disabled-feature guard', () => {
   beforeEach(async () => {
     flags.enabled = true
+    flags.off = []
     user.isAuthenticated = true
     user.userId = 'user-1'
     await router.replace('/terminal-sessions').catch(() => undefined)
@@ -66,5 +67,13 @@ describe('the disabled-feature guard', () => {
     await router.push('/courses').catch(() => undefined)
 
     expect(router.currentRoute.value.name).toBe('Login')
+  })
+  // The catalogue starts terminal sessions: it needs what session creation needs.
+  it('keeps the machine catalogue closed while terminal management is off', async () => {
+    flags.off = ['terminal_management']
+
+    await router.push('/machine-catalogue').catch(() => undefined)
+
+    expect(router.currentRoute.value.query).toMatchObject({ error: 'feature_disabled', feature: 'terminal_management' })
   })
 })

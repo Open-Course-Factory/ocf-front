@@ -412,7 +412,9 @@ const menuCategories = computed((): MenuCategory[] => [
         route: '/machine-catalogue',
         label: t('navigation.machineCatalogue'),
         title: t('navigation.machineCatalogueTitle'),
-        icon: LayoutGrid
+        icon: LayoutGrid,
+        // It starts terminal sessions, as session creation does.
+        featureFlag: 'terminal_management'
       },
       // Greyed, with the store's reason, wherever the user cannot build templates.
       {

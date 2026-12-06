@@ -221,6 +221,14 @@ describe('the machines section', () => {
     expect(machinesCategory(menu).findAll('.nav-menu-item').some(item => item.text() === 'Machine Templates')).toBe(true)
   })
 
+  it('leaves the catalogue out while terminal management is off, as session creation is', async () => {
+    disabledFlags.value = ['terminal_management']
+
+    const menu = await mountMenu()
+
+    expect(linkTo(menu, '/machine-catalogue').exists()).toBe(false)
+  })
+
   it('is absent while the platform switch for machine templates is off', async () => {
     disabledFlags.value = ['machine_templates']
 
