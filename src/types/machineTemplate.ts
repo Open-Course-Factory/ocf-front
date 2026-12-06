@@ -107,3 +107,17 @@ export type TemplateEditMode = 'freeze' | 'all'
 
 /** The author's answer to the in-use warning: an edit mode, or a new template. */
 export type InUseSaveMode = TemplateEditMode | 'copy'
+
+/**
+ * What a start of a template would be (ocf-core MachineTemplateStartOption,
+ * GET /machine-templates/start-options): the size it resolves, and whether a
+ * start would be allowed, with the reason it would be refused.
+ */
+export interface MachineTemplateStartOption {
+  template_id: string
+  size_key: string
+  size: { name: string, cpu_mcpu: number, memory: string }
+  allowed: boolean
+  reason?: string
+  features: { key: string, allowed: boolean, reason?: string }[]
+}

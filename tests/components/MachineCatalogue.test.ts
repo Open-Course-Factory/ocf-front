@@ -19,6 +19,12 @@ const templates = [
     organization_id: 'org-2', instance_type: 'S' }
 ]
 
+// ocf-core's verdict for each template a start would give: its size and whether it is allowed.
+const startOptions = [
+  { template_id: 't1', size_key: 'm', size: { name: 'M', cpu_mcpu: 2000, memory: '4GB' }, allowed: true, features: [{ key: 'docker', allowed: true }] },
+  { template_id: 't2', size_key: 'l', size: { name: 'L', cpu_mcpu: 4000, memory: '8GB' }, allowed: false, reason: 'size_over_plan', features: [] }
+]
+
 const categories = [
   { id: 'c-db', name: 'Database', display_order: 2 },
   { id: 'c-web', name: 'Web', display_order: 1 }
@@ -73,7 +79,7 @@ describe('MachineCatalogue page', () => {
     mockGet.mockImplementation((url: string) => Promise.resolve({ data:
       url.startsWith('/machine-template-categories') ? { data: categories, totalPages: 1 }
         : url.startsWith('/terminals/distributions') ? [{ name: 'debian-12', description: 'Debian Bookworm' }]
-          : url.startsWith('/terminals/sizes') ? [{ key: 'm', name: 'Medium', cpu_mcpu: 2000, memory: '4GB', sort_order: 2 }]
+          : url.startsWith('/machine-templates/start-options') ? startOptions
             : url.startsWith('/terminals/catalog-features') ? [{ key: 'docker', name: 'Docker engine' }]
           : { data: templates, totalPages: 1 } }))
   })
@@ -106,12 +112,12 @@ describe('MachineCatalogue page', () => {
     mockPost.mockRejectedValue({ response: { status: 403, data: { source: 'budget', reason: 'plan_restriction' } } })
     const wrapper = await mountPage()
 
-    await wrapper.get('[data-testid="catalogue-start-pg"]').trigger('click')
+    await wrapper.get('[data-testid="catalogue-start-scratch"]').trigger('click')
     await flushPromises()
 
     expect(mockPush).not.toHaveBeenCalled()
     expect(mockShowError).toHaveBeenCalledWith("This size isn't included in your plan", 'Size not in plan')
-    expect(wrapper.get('[data-testid="catalogue-start-pg"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.get('[data-testid="catalogue-start-scratch"]').attributes('disabled')).toBeUndefined()
   })
   it('shows no group until the categories are in, so the groups never move', async () => {
     let answerCategories!: (value: unknown) => void
@@ -149,5 +155,14 @@ describe('MachineCatalogue page', () => {
     expect(failure.text()).toContain('nginx-extras not found')
     await wrapper.get('[data-test="confirm"]').trigger('click')
     expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-7' } })
+  })
+  it('says before any click which machine the plan will not start, and why', async () => {
+    const wrapper = await mountPage()
+
+    const pg = wrapper.get('[data-testid="catalogue-card-pg"]')
+    expect(pg.text()).toContain('L · 4 vCPU, 8GB')
+    expect(pg.text()).toContain('needs a larger size than your plan allows')
+    expect(pg.get('[data-testid="catalogue-start-pg"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-testid="catalogue-start-debian-web"]').attributes('disabled')).toBeUndefined()
   })
 })

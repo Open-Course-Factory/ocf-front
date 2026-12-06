@@ -8,7 +8,7 @@ import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useScenarioEditorAccess } from '../composables/useScenarioEditorAccess'
 import { useStoreTranslations } from '../composables/useTranslations'
 import type { TemplateSessionStarted } from '../types/terminal'
-import type { MachineTemplate, TemplateBuild, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
+import type { MachineTemplateStartOption, MachineTemplate, TemplateBuild, TemplateEditMode, TemplateInUse } from '../types/machineTemplate'
 
 const ENDPOINT = '/machine-templates'
 // The 409 an edit without a mode gets while labs run on the template; a frozen
@@ -183,6 +183,13 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return data?.builds ?? []
   }
 
+  // What a start of each template the caller may start would be, judged by
+  // ocf-core in one call for the organization the session would start in.
+  async function loadStartOptions(organizationId?: string): Promise<MachineTemplateStartOption[]> {
+    const { data } = await axios.get(`${ENDPOINT}/start-options`, { params: { organization_id: organizationId } })
+    return data ?? []
+  }
+
   /**
    * Starts the template as a terminal session. ocf-core answers as
    * POST /terminals/start-composed-session does, refusals included, but runs
@@ -193,5 +200,5 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return data
   }
 
-  return { ...base, templatesEnabled, canAuthorTemplates, canAuthorTemplatesSomewhere, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, getBuilds, startSession }
+  return { ...base, templatesEnabled, canAuthorTemplates, canAuthorTemplatesSomewhere, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, getBuilds, startSession, loadStartOptions }
 })
