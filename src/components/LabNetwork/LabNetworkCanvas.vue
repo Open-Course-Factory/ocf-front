@@ -16,7 +16,7 @@
       :snap-to-grid="true"
       :snap-grid="[10, 10]"
       :min-zoom="forRun ? 0.5 : 0.3"
-      :max-zoom="1.5"
+      :max-zoom="1.2"
       fit-view-on-init
       @pane-ready="onPaneReady"
       @nodes-change="onNodesChange"
@@ -29,8 +29,7 @@
       @pane-click="emit('select', null)"
     >
       <Background :pattern-color="patternColor" :gap="16" />
-      <Controls :show-interactive="false" />
-      <MiniMap v-if="!forRun" />
+      <Controls v-if="!forRun" :show-interactive="false" />
     </VueFlow>
     <p v-if="!nodes.length" class="ocf-lab-canvas-empty">{{ t('labNetwork.empty') }}</p>
   </div>
@@ -41,7 +40,6 @@ import { computed, markRaw, onBeforeUnmount, onMounted, ref, shallowRef, watch }
 import { VueFlow, type Connection, type NodeChange, type VueFlowStore, type EdgeMouseEvent, type NodeDragEvent, type NodeMouseEvent } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
-import { MiniMap } from '@vue-flow/minimap'
 import LabMachineNode from './LabMachineNode.vue'
 import LabSwitchNode from './LabSwitchNode.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
@@ -55,8 +53,8 @@ const props = defineProps<{
   readonly: boolean
   // A tooltip over the whole drawing, for what clicking it does.
   hint?: string
-  // A learner's run: no minimap, nodes kept readable, and the drawing fitted
-  // again whenever its column changes size.
+  // A learner's run: no zoom controls (the drawing fits its column), nodes
+  // kept readable.
   forRun?: boolean
   // The node picked or open (its "machine:" or "switch:" id): its cables stand out.
   activeNode?: string
@@ -142,12 +140,13 @@ onMounted(() => {
   patternColor.value = getComputedStyle(document.documentElement).getPropertyValue('--color-border-light').trim()
 })
 
-// A run's drawing fits its column again whenever the column changes size.
+// The drawing fits its box again whenever the box changes size: a run's
+// column, or the editor's when the part panel opens beside it.
 const box = ref<HTMLElement | null>(null)
 let resizes: ResizeObserver | undefined
 function onPaneReady(store: VueFlowStore) {
   flow.value = store
-  if (!props.forRun || !box.value || !window.ResizeObserver) return
+  if (!box.value || !window.ResizeObserver) return
   resizes = new ResizeObserver(() => {
     if (box.value?.clientWidth) store.fitView({ padding: 0.15 })
   })
@@ -160,7 +159,6 @@ onBeforeUnmount(() => resizes?.disconnect())
 @import '@vue-flow/core/dist/style.css';
 @import '@vue-flow/core/dist/theme-default.css';
 @import '@vue-flow/controls/dist/style.css';
-@import '@vue-flow/minimap/dist/style.css';
 </style>
 
 <style scoped>

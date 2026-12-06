@@ -248,8 +248,10 @@
 }
 
 .editor-node .node-main-badge {
-  background: var(--color-primary);
-  color: var(--color-white);
+  padding: 0 var(--spacing-xs);
+  font-size: var(--font-size-xs);
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
 }
 
 /* Cables: thin curves; the picked part's stand out; a cut one is dashed red. */
