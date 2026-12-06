@@ -7,27 +7,32 @@
 
 <template>
   <div class="collapsible-section" data-testid="terminal-usage-panel">
-    <button
-      type="button"
-      class="collapsible-header"
-      @click="isExpanded = !isExpanded"
-    >
-      <i class="fas" :class="isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
-      {{ t('terminals.currentUsage') }}
-      <span v-if="usage" class="usage-badge">
-        <i class="fas fa-terminal"></i>
-        {{ usage.active_sessions.length }}
-      </span>
+    <!-- The refresh button sits beside the fold button: a button inside a button is invalid HTML. -->
+    <div class="ocf-usage-head">
+      <button
+        type="button"
+        class="collapsible-header"
+        :aria-expanded="isExpanded"
+        @click="isExpanded = !isExpanded"
+      >
+        <i class="fas" :class="isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+        {{ t('terminals.currentUsage') }}
+        <span v-if="usage" class="usage-badge">
+          <i class="fas fa-terminal"></i>
+          {{ usage.active_sessions.length }}
+        </span>
+      </button>
       <button
         type="button"
         class="refresh-icon-btn"
         :disabled="loading"
         :title="t('terminals.refreshUsage')"
-        @click.stop="loadUsage(true)"
+        :aria-label="t('terminals.refreshUsage')"
+        @click="loadUsage(true)"
       >
-        <i :class="loading ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'"></i>
+        <i :class="loading ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'" aria-hidden="true"></i>
       </button>
-    </button>
+    </div>
 
     <div v-show="isExpanded" class="collapsible-content">
       <!-- Loading skeleton (only on first load) -->
@@ -424,6 +429,15 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-xs);
+}
+
+.ocf-usage-head {
+  display: flex;
+  align-items: center;
+}
+
+.ocf-usage-head > .collapsible-header {
+  flex: 1;
 }
 
 .refresh-icon-btn {
