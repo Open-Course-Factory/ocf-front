@@ -156,4 +156,14 @@ describe('ScenarioLauncher — exam already submitted', () => {
 
     expect(showErrorSpy).toHaveBeenCalledWith('Exam already submitted')
   })
+
+  it('says the exam was handed in, not that a server is down, on a card the exam lock blocks', async () => {
+    listScenariosMock.mockResolvedValue([{ ...LOCKED, launchable: false, block_reason: 'exam_already_submitted' }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+
+    const notice = wrapper.get('[data-testid="scenario-unavailable-notice"]')
+    expect(notice.text()).toContain('You have already handed in this exam')
+    expect(notice.text()).not.toContain('offline')
+  })
 })
