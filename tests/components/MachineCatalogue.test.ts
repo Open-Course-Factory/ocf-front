@@ -16,12 +16,15 @@ const templates = [
   { id: 't3', name: 'scratch', title: 'Scratch box', kind: 'server', instance_kind: 'container', browser_ready: false,
     organization_id: 'org-1', instance_type: 'S', compatible_instance_types: [{ instance_type: 'alpine-3' }] },
   { id: 't4', name: 'elsewhere', title: 'Other org', category: { id: 'c-web', name: 'Web' }, kind: 'server', instance_kind: 'container', browser_ready: false,
-    organization_id: 'org-2', instance_type: 'S' }
+    organization_id: 'org-2', instance_type: 'S' },
+  { id: 't6', name: 'legacy', title: 'Legacy box', kind: 'server', instance_kind: 'container', browser_ready: false,
+    is_public: true, instance_type: 'S', compatible_instance_types: [{ instance_type: 'gone-image' }] }
 ]
 
 // ocf-core's verdict for each template a start would give: its size and whether it is allowed.
 const startOptions = [
   { template_id: 't1', size_key: 'm', size: { name: 'M', cpu_mcpu: 2000, memory: '4GB' }, allowed: true, features: [{ key: 'docker', allowed: true }] },
+  { template_id: 't6', size_key: '', size: { name: '', cpu_mcpu: 0, memory: '' }, allowed: false, reason: 'declared_image_unavailable', features: [] },
   { template_id: 't2', size_key: 'l', size: { name: 'L', cpu_mcpu: 4000, memory: '8GB' }, allowed: false, reason: 'size_over_plan', features: [] }
 ]
 
@@ -164,5 +167,12 @@ describe('MachineCatalogue page', () => {
     expect(pg.text()).toContain('needs a larger size than your plan allows')
     expect(pg.get('[data-testid="catalogue-start-pg"]').attributes('disabled')).toBeDefined()
     expect(wrapper.get('[data-testid="catalogue-start-debian-web"]').attributes('disabled')).toBeUndefined()
+  })
+  it('says a machine resolves on no server, keeping the size its template asks for', async () => {
+    const wrapper = await mountPage()
+
+    const legacy = wrapper.get('[data-testid="catalogue-card-legacy"]')
+    expect(legacy.text()).toContain('image')
+    expect(legacy.find('dd:nth-of-type(2)').text()).toBe('S')
   })
 })
