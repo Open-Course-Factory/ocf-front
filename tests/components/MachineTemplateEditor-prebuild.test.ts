@@ -88,10 +88,10 @@ describe('MachineTemplateEditor — Prebuild', () => {
     vi.clearAllMocks()
   })
 
-  it('switches Prebuild on from the Review tab, warns what the setup script may not do, and saves it', async () => {
+  it('switches Prebuild on from the Summary tab, warns what the setup script may not do, and saves it', async () => {
     patch.mockResolvedValueOnce({ status: 204, data: '' })
     const wrapper = await mountEditor()
-    await wrapper.findAll('[role="tab"]').find(tab => tab.text() === 'Review')!.trigger('click')
+    await wrapper.get('#tab-review').trigger('click')
 
     expect(wrapper.get('[data-testid="template-prebuild-warning"]').text()).toContain('SSH keys')
     expect(wrapper.get('[data-testid="template-prebuild-warning"]').text()).toContain('not the programs it left running')
@@ -109,7 +109,7 @@ describe('MachineTemplateEditor — Prebuild', () => {
   async function savePrebuild(refused: object) {
     patch.mockRejectedValueOnce(refused)
     const wrapper = await mountEditor()
-    await wrapper.findAll('[role="tab"]').find(tab => tab.text() === 'Review')!.trigger('click')
+    await wrapper.get('#tab-review').trigger('click')
     await wrapper.get('[data-testid="template-prebuild"]').setValue(true)
     await wrapper.get('[data-testid="template-save"]').trigger('click')
     await flushPromises()
