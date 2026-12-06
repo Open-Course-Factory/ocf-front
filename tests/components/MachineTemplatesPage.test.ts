@@ -9,8 +9,8 @@ import { computed } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
 const templates = [
-  { id: 't1', name: 'debian-web', title: 'Web server', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false, compatible_instance_types: [{ instance_type: 'debian' }], can_manage: true },
-  { id: 't3', name: 'alpine-cache', title: 'Cache', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false,
+  { id: 't1', name: 'debian-web', title: 'Web server', category: { id: 'c-web', name: 'Web' }, kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false, compatible_instance_types: [{ instance_type: 'debian' }], can_manage: true },
+  { id: 't3', name: 'alpine-cache', title: 'Cache', category: { id: 'c-db', name: 'Database' }, kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false,
     prebuild: true, builds: [{ backend: 'main', status: 'ready' }, { backend: 'old', status: 'unsupported' }] },
   { id: 't4', name: 'alpine-build', title: 'Building', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false,
     prebuild: true, builds: [{ backend: 'main', status: 'building' }] },
@@ -37,6 +37,9 @@ vi.mock('../../src/stores/organizations', () => ({
 import MachineTemplates from '../../src/components/Pages/MachineTemplates.vue'
 
 function catalog(url: string) {
+  if (url.startsWith('/machine-template-categories')) return Promise.resolve({ data: { data: [
+    { id: 'c-db', name: 'Database', display_order: 2 }, { id: 'c-web', name: 'Web', display_order: 1 }
+  ], totalPages: 1 } })
   if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', description: 'Debian Trixie' }] })
   if (url === '/machine-templates/t1/usage') return Promise.resolve({ data: { labs: [{ id: 'l1', title: 'Static routing' }], other_count: 2 } })
   return Promise.resolve({ data: { data: templates, totalPages: 1 } })
@@ -116,5 +119,12 @@ describe('MachineTemplates page', () => {
     expect(wrapper.get('[data-testid="template-card-alpine-cache"]').find('[data-testid="template-prebuilt"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="template-card-alpine-build"]').find('[data-testid="template-prebuilt"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="template-card-debian-web"]').find('[data-testid="template-prebuilt"]').exists()).toBe(false)
+  })
+  it('files each organization\'s templates by category in display order, the uncategorised last', async () => {
+    const wrapper = await mountPage()
+
+    const group = wrapper.get('[data-testid="template-group-org-1"]')
+    expect(group.findAll('h3').map(h => h.text())).toEqual(['Web', 'Database', 'Uncategorised'])
+    expect(group.findAll('[data-testid="template-category"]')[2].text()).toContain('Building')
   })
 })
