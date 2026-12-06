@@ -1448,6 +1448,7 @@ const PANEL_WIDTH_KEY = 'scenario-panel-width'
 const MIN_PANEL_WIDTH = 250
 const MAX_PANEL_WIDTH = 600
 const DEFAULT_PANEL_WIDTH = MAX_PANEL_WIDTH
+const LAB_PANEL_SHARE = 0.34
 
 const scenarioPanelWidth = ref(DEFAULT_PANEL_WIDTH)
 const isPanelResizing = ref(false)
@@ -1461,6 +1462,15 @@ if (savedPanelWidth !== null) {
     scenarioPanelWidth.value = parsed
   }
 }
+
+// A lab run's machines need the room: unless the learner chose a width, the
+// instructions take a third of the screen at most, so the terminal keeps 80
+// columns at 1366 px.
+watch(runLab, lab => {
+  if (lab && savedPanelWidth === null) {
+    scenarioPanelWidth.value = Math.min(MAX_PANEL_WIDTH, Math.max(MIN_PANEL_WIDTH, Math.round(window.innerWidth * LAB_PANEL_SHARE)))
+  }
+})
 
 const scenarioPanelStyle = computed(() => ({
   width: `${scenarioPanelWidth.value}px`,
