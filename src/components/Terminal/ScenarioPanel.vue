@@ -291,8 +291,8 @@
           ></span>
         </div>
         <!-- A challenge has its one clock in its page header. -->
-        <!-- At the end, the summary's time is the clock, stopped. -->
-        <ScenarioElapsedTimer v-if="audience === 'class' && panelState !== 'completed'" :started-at="clockStart" />
+        <!-- A run that is over has no running clock; a finished one's summary gives its time. -->
+        <ScenarioElapsedTimer v-if="audience === 'class' && panelState !== 'completed' && !isReviewMode" :started-at="clockStart" />
       </div>
     </div>
   </div>

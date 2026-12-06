@@ -51,9 +51,9 @@ const STEP = {
   hints_revealed: 0
 }
 
-function mountPanel(clockStartedAt?: string | null) {
+function mountPanel(clockStartedAt?: string | null, sessionStatus?: string) {
   return mount(ScenarioPanel, {
-    props: { scenarioSessionId: 'scen-1', isActive: true, audience: 'class', clockStartedAt },
+    props: { scenarioSessionId: 'scen-1', isActive: !sessionStatus, audience: 'class', clockStartedAt, sessionStatus },
     global: {
       plugins: [createI18n({ legacy: false, locale: 'en', fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
       stubs: {
@@ -92,5 +92,12 @@ describe('ScenarioPanel — the clock at the end of a lab', () => {
 
     expect(wrapper.findAll('[role="timer"]')).toHaveLength(0)
     expect(wrapper.get('[data-testid="scenario-completed"]').text()).toContain('09:00')
+  })
+
+  it('shows no running clock on an abandoned run', async () => {
+    const wrapper = mountPanel(undefined, 'abandoned')
+    await flushPromises()
+
+    expect(wrapper.findAll('[role="timer"]')).toHaveLength(0)
   })
 })
