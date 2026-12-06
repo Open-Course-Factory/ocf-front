@@ -225,7 +225,7 @@ export function machineColor(order: number): string {
 
 // A node's room on the drawing: two parts closer than this overlap.
 const NODE_ROOM = { x: 120, y: 90 }
-const LAYOUT = { switchX: 40, machineX: 340, top: 40, machineGap: 120, switchGap: 160 }
+const LAYOUT = { switchX: 40, machineX: 240, top: 40, machineGap: 110, switchGap: 150 }
 
 /**
  * The drawing's places: the author's, unless two parts overlap (labs made
