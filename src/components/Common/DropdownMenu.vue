@@ -90,8 +90,10 @@ function onDocClick(e: MouseEvent) {
 // A fixed menu would drift away from its trigger on scroll, so it follows it.
 // Closing instead is not an option: clicking a half-hidden trigger scrolls its
 // table to reveal it, which would shut the menu the moment it opened.
-function onScrollOrResize() {
-  if (open.value) place()
+// The menu's own scroll is not one: placing it again would reset its height and
+// throw its items back to the top.
+function onScrollOrResize(e: Event) {
+  if (open.value && !menuRef.value?.contains(e.target as Node)) place()
 }
 
 onMounted(() => {
