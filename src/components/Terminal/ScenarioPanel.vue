@@ -291,7 +291,8 @@
           ></span>
         </div>
         <!-- A challenge has its one clock in its page header. -->
-        <ScenarioElapsedTimer v-if="audience === 'class'" :started-at="clockStartedAt === undefined ? sessionStartedAt : clockStartedAt" />
+        <!-- At the end, the summary's time is the clock, stopped. -->
+        <ScenarioElapsedTimer v-if="audience === 'class' && panelState !== 'completed'" :started-at="clockStart" />
       </div>
     </div>
   </div>
@@ -541,6 +542,7 @@ const {
   totalSteps,
   scenarioInfo,
   sessionStartedAt,
+  sessionCompletedAt,
   reviewingStep,
   stepHasOverflow,
   checkStepFade,
@@ -934,10 +936,22 @@ const stepCountLabel = computed(() => {
   return `${t('scenarioPanel.step')} ${currentPosition.value} / ${totalSteps.value}`
 })
 
-// Formatted elapsed time for the completion summary
+// The lab's clock: from the page's start (the briefing closed), else the run's.
+const clockStart = computed(() => props.clockStartedAt === undefined ? sessionStartedAt.value : props.clockStartedAt)
+
+// When the lab ended: the server's time once read, else the moment this page
+// saw it finish.
+const seenEndedAt = ref<number | null>(null)
+watch(isSessionCompleted, completed => {
+  if (completed && seenEndedAt.value === null) seenEndedAt.value = Date.now()
+}, { immediate: true })
+const endedAt = computed(() =>
+  sessionCompletedAt.value ? new Date(sessionCompletedAt.value).getTime() : seenEndedAt.value)
+
+// The completion summary's time: the clock, stopped when the lab ended.
 const formattedElapsedTime = computed(() => {
-  if (!sessionStartedAt.value) return null
-  return formatClock(Date.now() - new Date(sessionStartedAt.value).getTime())
+  if (!clockStart.value || endedAt.value === null) return null
+  return formatClock(endedAt.value - new Date(clockStart.value).getTime())
 })
 
 // The step a validated one leads to, for the "Step N" chip: the next in order.

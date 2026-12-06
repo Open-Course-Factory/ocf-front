@@ -56,6 +56,7 @@ export function useScenarioSession(
   const totalSteps = ref(0)
   const scenarioInfo = ref<ScenarioInfo | null>(null)
   const sessionStartedAt = ref<string | null>(null)
+  const sessionCompletedAt = ref<string | null>(null)
 
   // Step review navigation state
   const reviewingStep = ref<CurrentStepResponse | null>(null)
@@ -107,6 +108,7 @@ export function useScenarioSession(
       if (session?.started_at) {
         sessionStartedAt.value = session.started_at
       }
+      sessionCompletedAt.value = session?.completed_at ?? null
       if (session?.scenario_id) {
         const scenario = await scenarioSessionService.getScenario(session.scenario_id)
         // The scenario endpoint answers in the language the scenario was
@@ -326,6 +328,7 @@ export function useScenarioSession(
     totalSteps,
     scenarioInfo,
     sessionStartedAt,
+    sessionCompletedAt,
     reviewingStep,
     isLoadingReview,
     stepContentRef,
