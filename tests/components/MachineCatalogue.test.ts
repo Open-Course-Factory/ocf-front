@@ -145,7 +145,7 @@ describe('MachineCatalogue page', () => {
 
     expect(mockPush).not.toHaveBeenCalled()
     const failure = wrapper.get('[data-testid="catalogue-setup-failed"]')
-    expect(failure.text()).toContain('exit code 2')
+    expect(failure.text()).toContain('Exit code 2')
     expect(failure.text()).toContain('nginx-extras not found')
     await wrapper.get('[data-test="confirm"]').trigger('click')
     expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-7' } })
