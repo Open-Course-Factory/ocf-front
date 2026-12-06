@@ -19,16 +19,22 @@ vi.mock('axios', () => ({
 import LaunchCheckModal from '../../src/components/ScenarioEditor/LaunchCheckModal.vue'
 
 const classes = [
+  { group_id: 'g2', name: 'a1', display_name: 'A1 systèmes', caller_role: 'owner', is_active: true, is_expired: false },
   { group_id: 'g1', name: 'b3', display_name: 'B3 réseau', caller_role: 'owner', is_active: true, is_expired: false },
   { group_id: 'g0', name: 'old', display_name: 'Old class', caller_role: 'owner', is_active: false, is_expired: false, archived_at: '2026-01-01' }
 ]
-const members = [{ id: 'm1', group_id: 'g1', user_id: 'u1', role: 'member', is_active: true, user: { display_name: 'Ada' } }]
+const members = [
+  { id: 'm0', group_id: 'g1', user_id: 'u0', role: 'owner', is_active: true, user: { display_name: 'Grace Trainer' } },
+  { id: 'm1', group_id: 'g1', user_id: 'u1', role: 'member', is_active: true, user: { display_name: 'Ada' } }
+]
 const fits = { user_id: 'u1', scenario_id: 'lab-1', can_launch: true, fits_now: true, needs: { machines: 2, cpu: 1000, memory_mb: 1024 }, plan: { name: 'Solo', max_cpu: 2000, max_memory_mb: 2048 } }
 
 function answer(check: unknown) {
   get.mockImplementation((url: string) => {
     if (url === '/teacher/groups') return Promise.resolve({ data: classes })
     if (url === '/group-members') return Promise.resolve({ data: { data: members, hasNextPage: false } })
+    // The lab is assigned to B3 only.
+    if (url === '/scenario-assignments') return Promise.resolve({ data: { data: [{ id: 'a1', scenario_id: 'lab-1', group_id: 'g1' }] } })
     if (String(url).startsWith('/scenarios/lab-1/launch-check')) return check instanceof Error ? Promise.reject(check) : Promise.resolve({ data: check })
     return Promise.resolve({ data: {} })
   })
@@ -53,12 +59,13 @@ const refused = (status: number, error: string) => Object.assign(new Error(error
 describe('LaunchCheckModal', () => {
   beforeEach(() => get.mockReset())
 
-  it('lists the open classes, then the chosen class\'s learners by name', async () => {
+  it('lists the open classes, those the lab is assigned to first, then the chosen class\'s learners only', async () => {
     answer(fits)
     const wrapper = await checkAda()
-    expect(wrapper.findAll('[data-testid="launch-check-class"] option').map(o => o.text())).toContain('B3 réseau')
-    expect(wrapper.findAll('[data-testid="launch-check-class"] option').map(o => o.text())).not.toContain('Old class')
+    const names = wrapper.findAll('[data-testid="launch-check-class"] option').map(o => o.text()).slice(1)
+    expect(names).toEqual(['B3 réseau', 'A1 systèmes'])
     expect(wrapper.get('[data-testid="launch-check-learner"]').text()).toContain('Ada')
+    expect(wrapper.get('[data-testid="launch-check-learner"]').text()).not.toContain('Grace Trainer')
     expect(get).toHaveBeenCalledWith('/scenarios/lab-1/launch-check', { params: { user_id: 'u1' } })
   })
 
