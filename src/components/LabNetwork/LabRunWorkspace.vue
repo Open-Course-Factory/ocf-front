@@ -304,15 +304,18 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
 
 .ocf-lab-run-bar {
   display: flex;
+  flex-wrap: wrap-reverse;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--spacing-sm);
   border-bottom: var(--border-width-thin) solid var(--color-border-light);
 }
 
+/* One line of tools; on a narrow column they go above the tabs, whole. */
 .ocf-lab-run-tools {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--spacing-sm);
