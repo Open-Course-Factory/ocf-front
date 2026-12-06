@@ -108,15 +108,15 @@ test("the trainer opens a learner's session page from the live wall and watches 
   await expect(classRow).toBeVisible({ timeout: 20_000 });
   await classRow.click();
 
-  // The wall, and karim's tile on it.
+  // The wall, and karim's tile on it: one tile per learner, named after them.
   await page.getByRole('tab', { name: /mur|wall/i }).click();
-  const tile = page.locator(`.live-sessions-tile[data-session-id="${learnerTerminalId}"]`);
+  const tile = page.locator(`.live-sessions-tile[data-learner-id="${learnerId}"]`);
   await expect(tile).toBeVisible({ timeout: 60_000 });
-  const learnerName = (await tile.locator('.supervision-viewer-name').innerText()).trim();
+  const learnerName = (await tile.locator('.live-sessions-learner-name').innerText()).trim();
   expect(learnerName, 'the wall names the learner, not their id').not.toBe(learnerId);
 
   // Focus the tile, then follow the link to the full session page.
-  await tile.locator('.supervision-viewer').click();
+  await tile.locator('.supervision-viewer').first().click();
   const openPage = page.getByTestId('open-session-page');
   await expect(openPage).toBeVisible({ timeout: 20_000 });
   await openPage.click();
@@ -142,7 +142,7 @@ test("the trainer opens a learner's session page from the live wall and watches 
   // The way back leads to the class's wall, not to the trainer's own sessions.
   await page.getByRole('link', { name: /retour à la classe|back to class/i }).click();
   await expect(page).toHaveURL(new RegExp(`/classes/${groupId}/live\\?view=wall$`), { timeout: 20_000 });
-  await expect(page.locator(`.live-sessions-tile[data-session-id="${learnerTerminalId}"]`)).toBeVisible({
+  await expect(page.locator(`.live-sessions-tile[data-learner-id="${learnerId}"]`)).toBeVisible({
     timeout: 60_000,
   });
 });
