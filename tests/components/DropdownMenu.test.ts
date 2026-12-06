@@ -179,6 +179,27 @@ describe('DropdownMenu', () => {
     wrapper.unmount()
   })
 
+  it('lets its own items scroll without placing the menu again', async () => {
+    const height = window.innerHeight
+    window.innerHeight = 720
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      { top: 452, bottom: 480, left: 40, right: 80, width: 40, height: 28, x: 40, y: 452, toJSON: () => ({}) } as DOMRect)
+    const tall = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(410)
+    const wrapper = mount(DropdownMenu, { attachTo: document.body, slots: { default: '<span class="ocf-dropdown-item">a</span>' } })
+    await wrapper.find('.btn-icon').trigger('click')
+    await wrapper.vm.$nextTick()
+
+    const menu = wrapper.find('.ocf-dropdown-menu').element as HTMLElement
+    menu.dispatchEvent(new Event('scroll'))
+    await wrapper.vm.$nextTick()
+
+    expect(menu.style.maxHeight).toBe('232px')
+    rect.mockRestore()
+    tall.mockRestore()
+    window.innerHeight = height
+    wrapper.unmount()
+  })
+
   it('opens upward when almost nothing fits below', async () => {
     const height = window.innerHeight
     window.innerHeight = 720
