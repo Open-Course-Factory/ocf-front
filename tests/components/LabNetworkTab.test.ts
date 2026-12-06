@@ -207,4 +207,18 @@ describe('LabNetworkTab', () => {
     await flushPromises()
     expect(wrapper.find('[data-testid="lab-panel-machine"]').exists()).toBe(true)
   })
+  it('lays out only on load: a part the author drops on another stays where it was dropped', async () => {
+    patch.mockResolvedValue({ data: {} })
+    const apart = [{ ...machines[0], x: 400, y: 0 }]
+    get.mockImplementation((url: string) => url.startsWith('/scenario-machines')
+      ? Promise.resolve({ data: { data: apart } })
+      : url.startsWith('/scenario-switches') ? Promise.resolve({ data: { data: [{ ...switches[0], x: 0, y: 0 }] } }) : network(url))
+    const wrapper = await mountTab()
+    const canvas = wrapper.getComponent(CanvasStub)
+
+    canvas.vm.$emit('move', 'machine', 'm0', { x: 10, y: 10 })
+    await flushPromises()
+    expect(patch.mock.calls.map(([url]) => url)).toEqual(['/scenario-machines/m0'])
+    expect(canvas.props('nodes')[0].position).toEqual({ x: 10, y: 10 })
+  })
 })

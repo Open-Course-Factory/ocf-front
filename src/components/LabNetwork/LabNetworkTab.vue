@@ -113,7 +113,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import LabPartPanel from './LabPartPanel.vue'
 import LabEquipmentList from './LabEquipmentList.vue'
@@ -127,7 +127,7 @@ import { usePermissionsStore } from '../../stores/permissions'
 import { MAX_SWITCHES, labLayout, labSizeSummary, machineColor, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
-import type { SwitchKind } from '../../types/labNetwork'
+import type { LabMachine, LabSwitch, SwitchKind } from '../../types/labNetwork'
 
 const props = defineProps<{
   scenarioId: string
@@ -146,11 +146,14 @@ const network = useLabNetwork(props.scenarioId)
 const templatesStore = useMachineTemplatesStore()
 const { maxMachines } = useLabNetworkAccess()
 
-onMounted(() => Promise.all([
-  network.load(),
-  templatesStore.loadTemplates().catch(() => []),
-  usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null)
-]))
+onMounted(async () => {
+  await Promise.all([
+    network.load(),
+    templatesStore.loadTemplates().catch(() => []),
+    usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null)
+  ])
+  tidyOnLoad()
+})
 
 const onePerLab = computed(() => maxMachines.value <= 1)
 const readonly = computed(() => !props.canEdit || onePerLab.value || props.inBrowser)
@@ -162,14 +165,21 @@ const templatesById = computed(() =>
 const templatesFor = (currentId: string) =>
   templatesForLab(templatesStore.entities as MachineTemplate[], props.labOrganizationId, currentId)
 
-// Overlapping parts (a lab from a file, or made before the drawing) are laid
-// out; an author who may edit the lab keeps the new places.
-const laid = computed(() => labLayout({ machines: network.machines.value, switches: network.switches.value }))
-watch(laid, ({ machines, switches }) => {
-  if (readonly.value || machines === network.machines.value) return
-  machines.forEach(m => network.moveNode('machine', m.id, { x: m.x, y: m.y }))
-  switches.forEach(sw => network.moveNode('switch', sw.id, { x: sw.x, y: sw.y }))
-})
+// Overlapping parts on load (a lab from a file, or made before the drawing)
+// are laid out once: an author who may edit the lab keeps the new places, a
+// reader sees them. A part the author drops later stays where it is dropped.
+const tidied = ref<{ machines: LabMachine[], switches: LabSwitch[] } | null>(null)
+function tidyOnLoad() {
+  const laid = labLayout({ machines: network.machines.value, switches: network.switches.value })
+  if (laid.machines === network.machines.value) return
+  if (readonly.value) {
+    tidied.value = laid
+    return
+  }
+  laid.machines.forEach(m => network.moveNode('machine', m.id, { x: m.x, y: m.y }))
+  laid.switches.forEach(sw => network.moveNode('switch', sw.id, { x: sw.x, y: sw.y }))
+}
+const shown = computed(() => tidied.value ?? { machines: network.machines.value, switches: network.switches.value })
 // The same parts as a list: each machine's template, distribution and size;
 // each switch's cables.
 const equipmentMachines = computed(() => [...network.machines.value].sort((a, b) => a.order - b.order).map(m => {
@@ -182,8 +192,8 @@ const equipmentSwitches = computed(() => network.switches.value.map(sw => ({
   name: sw.name,
   cables: network.cables.value.filter(c => c.switch_id === sw.id).map(c => ({ label: `${nameOfMachine(c.machine_id)} ${c.port}`, up: true }))
 })))
-const nodes = computed(() => toFlowNodes(laid.value.machines, laid.value.switches, templatesById.value, network.cables.value))
-const edges = computed(() => toFlowEdges(network.cables.value, laid.value.machines, laid.value.switches))
+const nodes = computed(() => toFlowNodes(shown.value.machines, shown.value.switches, templatesById.value, network.cables.value))
+const edges = computed(() => toFlowEdges(network.cables.value, shown.value.machines, shown.value.switches))
 
 const selection = ref<NetworkSelection>(null)
 // The picked machine or switch: its cables stand out on the drawing.
