@@ -27,6 +27,7 @@
       @archive="showArchiveModal = true"
       @delete="showDeleteScenarioModal = true"
       @preview="play"
+      @launch-check="showLaunchCheck = true"
       @fix-finding="fixFinding"
     >
       <template #import>
@@ -209,6 +210,13 @@
       @update:locale="handleScenarioEditingLocaleChange"
     />
 
+    <LaunchCheckModal
+      v-if="currentScenario"
+      :visible="showLaunchCheck"
+      :scenario-id="currentScenario.id"
+      @close="showLaunchCheck = false"
+    />
+
     <ScenarioDuplicateModal
       :visible="showDuplicateModal"
       :scenario="currentScenario"
@@ -328,6 +336,7 @@ import ScenarioOutline from '../ScenarioEditor/ScenarioOutline.vue'
 import ScenarioRail from '../ScenarioEditor/ScenarioRail.vue'
 import ScenarioStepEditor from '../ScenarioEditor/ScenarioStepEditor.vue'
 import ScenarioEditModal from '../ScenarioEditor/ScenarioEditModal.vue'
+import LaunchCheckModal from '../ScenarioEditor/LaunchCheckModal.vue'
 import LabWorkbenchCenter from '../LabNetwork/LabWorkbenchCenter.vue'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import type { LabMachine } from '../../types/labNetwork'
@@ -890,6 +899,8 @@ const machineTemplatesStore = useMachineTemplatesStore()
 // none with the multi-machine switches off, and the step editor stays as it was.
 const { networkTabEnabled } = useLabNetworkAccess()
 const labMachines = ref<LabMachine[]>([])
+// "Check for a learner" (the header's button): whether the lab would start for them.
+const showLaunchCheck = ref(false)
 
 const labMachineSizes = computed(() => {
   const machines = labMachines.value
