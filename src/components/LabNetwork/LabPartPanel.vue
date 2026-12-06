@@ -7,7 +7,7 @@
   <aside class="ocf-lab-panel" :data-testid="`lab-panel-${kind}`">
     <header class="ocf-lab-panel-head">
       <strong>{{ kind === 'machine' ? t('labNetwork.machine') : t('labNetwork.switch') }}</strong>
-      <button type="button" class="btn btn-sm btn-link" :aria-label="t('labNetwork.close')" @click="emit('close')">
+      <button v-if="closable" type="button" class="btn btn-sm btn-link" :aria-label="t('labNetwork.close')" @click="emit('close')">
         <i class="fas fa-times" aria-hidden="true"></i>
       </button>
     </header>
@@ -85,7 +85,7 @@ import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n
 import { canEditTemplate, hostnameAllowed } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   kind: 'machine' | 'switch'
   // A machine (order, machine_template_id) or a switch (kind).
   part: { name: string, order?: number, machine_template_id?: string, kind?: string }
@@ -96,7 +96,9 @@ const props = defineProps<{
   // The machine's current template, whose setup the panel shows.
   template?: MachineTemplate
   readonly: boolean
-}>()
+  // False under a machine's own tab, which stays open.
+  closable?: boolean
+}>(), { closable: true })
 const emit = defineEmits<{
   rename: [name: string]
   'change-template': [templateId: string]
