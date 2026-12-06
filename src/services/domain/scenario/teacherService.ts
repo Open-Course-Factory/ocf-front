@@ -4,6 +4,7 @@
  */
 
 import axios from 'axios'
+import { fetchEveryPage } from '../../core/http/fetchEveryPage'
 import type { AssignmentProgress } from '../../../types/groupScenarios'
 import type { VerifyStepResponse } from './scenarioSessionService'
 
@@ -415,10 +416,7 @@ export const teacherService = {
   // --- Group scenario assignment operations ---
 
   async getGroupAssignments(groupId: string): Promise<any[]> {
-    const response = await axios.get('/scenario-assignments', {
-      params: { group_id: groupId }
-    })
-    return response.data?.data || response.data || []
+    return fetchEveryPage('/scenario-assignments', { group_id: groupId })
   },
 
   // Per-assignment progress (attempt/completion counts + avg grade) for a group.
