@@ -13,8 +13,8 @@ const ENDPOINT = '/machine-templates'
 // The 409 an edit without a mode gets while labs run on the template; a frozen
 // template and a delete in use answer 409 with other codes.
 const TEMPLATE_IN_USE = 'template_in_use'
-// A template session runs its setup script before ocf-core answers.
-const TEMPLATE_SESSION_TIMEOUT_MS = 300_000
+// How often the front reads a booting machine's setup.
+const BOOT_POLL_MS = 2000
 
 export type TemplateSaveResult =
   | { status: 'saved', template: MachineTemplate }
@@ -22,17 +22,27 @@ export type TemplateSaveResult =
 
 export type TemplateDeleteResult = { status: 'deleted' } | { status: 'in_use', inUse: TemplateInUse }
 
-/** The terminal a test boot started (ocf-core MachineTemplateTestBootOutput). */
+/** The terminal a test boot started, before its setup script ends (ocf-core MachineTemplateTestBootOutput). */
 export interface TestBootSession {
   terminal_session_id: string
   expires_at: string
   backend?: string
+  boot_id: string
+}
+
+/** How a booted template machine's setup goes (GET /machine-templates/:id/boots/:bootId). */
+export interface TemplateBoot {
+  boot_id: string
+  /** running_setup, then ready once the script ran to its exit status, or failed when it was interrupted. */
+  status: 'running_setup' | 'ready' | 'failed'
+  elapsed_seconds: number
+  terminal_session_id: string
   /** What the setup script printed ("" without a script). */
-  setup_output?: string
-  /** null without a setup script (or when copied from a build), -1 when it could not be run. */
-  setup_exit_code?: number | null
-  /** The machine was copied from a ready build: setup_output is what the build's script printed. Absent before prebuilds. */
-  setup_from_build?: boolean
+  setup_output: string
+  /** null without a setup script (or when copied from a build), -1 when it could not be run or was interrupted. */
+  setup_exit_code: number | null
+  /** The machine was copied from a ready build: setup_output is what the build's script printed. */
+  setup_from_build: boolean
 }
 
 /**
@@ -173,10 +183,26 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
     return { status: 'deleted' }
   }
 
+  // ocf-core answers once the terminal is up; waitForBoot follows its setup.
   async function testBoot(id: string): Promise<TestBootSession> {
-    // ocf-core answers once the setup script is done, up to 5 minutes.
-    const { data } = await axios.post(`${ENDPOINT}/${id}/test-boot`, {}, { timeout: 360000 })
+    const { data } = await axios.post(`${ENDPOINT}/${id}/test-boot`, {})
     return data
+  }
+
+  /**
+   * Reads a booted machine's setup every two seconds until it is over, telling
+   * onProgress each answer. Answers its last status, or null once signal is
+   * aborted (the page that waited is gone).
+   */
+  async function waitForBoot(id: string, bootId: string, signal: AbortSignal, onProgress: (boot: TemplateBoot) => void): Promise<TemplateBoot | null> {
+    while (!signal.aborted) {
+      const { data } = await axios.get<TemplateBoot>(`${ENDPOINT}/${id}/boots/${bootId}`)
+      if (signal.aborted) break
+      onProgress(data)
+      if (data.status !== 'running_setup') return data
+      await new Promise(resolve => setTimeout(resolve, BOOT_POLL_MS))
+    }
+    return null
   }
 
   // Each terminal server's build, with what its setup script printed (prebuild on only: 409 otherwise).
@@ -194,13 +220,13 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
 
   /**
    * Starts the template as a terminal session. ocf-core answers as
-   * POST /terminals/start-composed-session does, refusals included, but runs
-   * the setup script inside the request: up to about five minutes.
+   * POST /terminals/start-composed-session does, refusals included, once the
+   * terminal is up; waitForBoot follows its setup script.
    */
   async function startSession(id: string, body: { name?: string, organization_id?: string }): Promise<TemplateSessionStarted> {
-    const { data } = await axios.post(`${ENDPOINT}/${id}/start-session`, body, { timeout: TEMPLATE_SESSION_TIMEOUT_MS })
+    const { data } = await axios.post(`${ENDPOINT}/${id}/start-session`, body)
     return data
   }
 
-  return { ...base, templatesEnabled, canAuthorTemplates, canAuthorTemplatesSomewhere, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, getBuilds, startSession, loadStartOptions, loadUnusedTemplates, promoteTemplate }
+  return { ...base, templatesEnabled, canAuthorTemplates, canAuthorTemplatesSomewhere, authoringDeniedReason, loadTemplates, getTemplate, createTemplate, saveTemplate, deleteTemplate, testBoot, waitForBoot, getBuilds, startSession, loadStartOptions, loadUnusedTemplates, promoteTemplate }
 })
