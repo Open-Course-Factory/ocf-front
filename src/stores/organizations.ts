@@ -80,6 +80,27 @@ export const useOrganizationsStore = defineStore('organizations', () => {
   // Current organization (for multi-org support)
   const currentOrganizationId = ref<string | null>(null)
 
+  /**
+   * The organizations holding the caller's classes, most recently active
+   * first. Read from GET /class-groups, the list the backend already scopes to
+   * the caller, so no client rule decides which class counts. Activity is the
+   * class's `updated_at`, the only date the listing carries.
+   */
+  const classOrganizationIds = ref<string[]>([])
+
+  // ponytail: one page of 100 (the API maximum); a user in more classes than
+  // that lands on the most recent of those 100.
+  const loadClassOrganizationIds = async (): Promise<string[]> => {
+    try {
+      const response = await axios.get('/class-groups', { params: { size: 100 } })
+      const classes: { organization_id?: string; updated_at?: string }[] = response.data?.data || []
+      const newestFirst = [...classes].sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))
+      return [...new Set(newestFirst.map(c => c.organization_id).filter((id): id is string => !!id))]
+    } catch {
+      return []
+    }
+  }
+
   // Computed properties
   const organizations = computed(() => base.getEntities() as Organization[])
 
@@ -127,6 +148,7 @@ export const useOrganizationsStore = defineStore('organizations', () => {
     base.error.value = ''
 
     try {
+      const classOrganizations = loadClassOrganizationIds()
       const allOrgs: Organization[] = []
       let cursor: string | null = null
       let hasMore = true
@@ -148,6 +170,7 @@ export const useOrganizationsStore = defineStore('organizations', () => {
 
       base.entities.splice(0, base.entities.length, ...allOrgs)
       base.lastLoaded.value = new Date()
+      classOrganizationIds.value = await classOrganizations
       initCurrentOrganization()
       return allOrgs
     } catch (err: any) {
@@ -328,6 +351,13 @@ export const useOrganizationsStore = defineStore('organizations', () => {
       }
     }
     // Prefer team org over personal when no saved preference exists
+    // No choice made by hand: start where the user's classes are. This is not
+    // a choice, so it is not saved; the switcher alone writes that key.
+    const classOrgId = classOrganizationIds.value.find(id => userOrganizations.value.some(org => org.id === id))
+    if (classOrgId) {
+      currentOrganizationId.value = classOrgId
+      return
+    }
     const teamOrg = userOrganizations.value.find(org => org.organization_type === 'team')
     if (teamOrg) {
       currentOrganizationId.value = teamOrg.id
