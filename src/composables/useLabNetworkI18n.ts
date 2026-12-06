@@ -8,6 +8,18 @@ import { useTranslations } from './useTranslations'
 export function useLabNetworkI18n() {
   return useTranslations({
     en: {
+      labEquipment: {
+        title: 'Equipment',
+        machines: 'Machines',
+        switches: 'Switches',
+        cables: '{up} of {total} cables plugged in',
+        linksUp: 'Links up: {n}',
+        switchCount: 'Switches: {n}',
+        drawing: 'Drawing',
+        list: 'Equipment',
+        openTerminal: 'Open the terminal of {name}',
+        editMachine: 'Set up {name}'
+      },
       labRun: {
         terminals: 'The lab\'s machines',
         rewiringHint: 'Click a cable to cut it or plug it back in. A cut cable shows dashed.',
@@ -106,6 +118,18 @@ export function useLabNetworkI18n() {
       }
     },
     fr: {
+      labEquipment: {
+        title: 'Équipements',
+        machines: 'Machines',
+        switches: 'Switchs',
+        cables: '{up} câbles branchés sur {total}',
+        linksUp: 'Liens actifs : {n}',
+        switchCount: 'Switchs : {n}',
+        drawing: 'Schéma',
+        list: 'Équipements',
+        openTerminal: 'Ouvrir le terminal de {name}',
+        editMachine: 'Configurer {name}'
+      },
       labRun: {
         terminals: 'Les machines du lab',
         rewiringHint: 'Cliquez sur un câble pour le couper ou le rebrancher. Un câble coupé s\'affiche en pointillés.',
