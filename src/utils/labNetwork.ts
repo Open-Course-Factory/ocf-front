@@ -125,6 +125,7 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
           main: machine.order === 0,
           ports,
           portSides: sides,
+          portLabels: true,
           color: machineColor(machine.order),
           subtitle: template?.compatible_instance_types?.[0]?.instance_type ?? ''
         }
