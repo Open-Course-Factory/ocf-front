@@ -151,10 +151,12 @@ const { t } = useTranslations({
         no_distribution: 'No server offers this machine\'s distribution.',
         offline: 'The server for this machine is offline. Try again later.',
         server_not_allowed: 'The server for this machine is not available to you.',
+        declared_image_unavailable: 'The image this machine is built on is not on any server you can use.',
         min_size: 'This machine\'s distribution needs a larger size than the template asks for.',
         plan_disabled: 'An option this machine needs is not in your plan.',
         not_supported: 'An option this machine needs is not offered on its distribution.',
         size_too_small: 'An option this machine needs requires a larger size.',
+        unknown_feature: 'An option this machine needs no longer exists.',
         other: 'This machine cannot start for now.'
       },
       setupFailedTitle: 'The setup script failed',
@@ -186,10 +188,12 @@ const { t } = useTranslations({
         no_distribution: 'Aucun serveur ne propose la distribution de cette machine.',
         offline: 'Le serveur de cette machine est hors ligne. Réessayez plus tard.',
         server_not_allowed: 'Le serveur de cette machine ne vous est pas accessible.',
+        declared_image_unavailable: 'L\'image de cette machine n\'est sur aucun serveur auquel vous avez accès.',
         min_size: 'La distribution de cette machine demande une taille plus grande que celle du template.',
         plan_disabled: 'Une option dont cette machine a besoin n\'est pas incluse dans votre offre.',
         not_supported: 'Une option dont cette machine a besoin n\'est pas proposée sur sa distribution.',
         size_too_small: 'Une option dont cette machine a besoin demande une taille plus grande.',
+        unknown_feature: 'Une option dont cette machine a besoin n\'existe plus.',
         other: 'Cette machine ne peut pas démarrer pour l\'instant.'
       },
       setupFailedTitle: 'Le script de préparation a échoué',
@@ -237,10 +241,11 @@ const groups = computed(() => groupByCategory(catalogueTemplates(store.entities 
 const shownGroups = computed(() => (ready.value ? groups.value : []))
 
 // The size a start resolves, as the session composer names it: its key and
-// what it takes from the budget. Without ocf-core's verdict, the stored key.
+// what it takes from the budget. Without ocf-core's verdict, or for a
+// template that resolves on no server, the size the template asks for.
 function sizeLabel(template: MachineTemplate): string {
   const option = startOptions.value.get(template.id!)
-  if (!option) return template.instance_type
+  if (!option?.size_key) return template.instance_type
   const { cpu_mcpu: mcpu, memory } = option.size
   return `${option.size_key.toUpperCase()} · ${mcpu ? `${formatMcpuAsVcpu(mcpu)} vCPU, ` : ''}${memory}`
 }
@@ -250,7 +255,8 @@ function sizeLabel(template: MachineTemplate): string {
 function refusal(template: MachineTemplate): string {
   const option = startOptions.value.get(template.id!)
   if (!option || option.allowed) return ''
-  const known = ['budget_exhausted', 'size_over_plan', 'no_distribution', 'offline', 'server_not_allowed', 'min_size', 'plan_disabled', 'not_supported', 'size_too_small']
+  const known = ['budget_exhausted', 'size_over_plan', 'no_distribution', 'offline', 'server_not_allowed', 'declared_image_unavailable',
+    'min_size', 'plan_disabled', 'not_supported', 'size_too_small', 'unknown_feature']
   return t(`machineCatalogue.refusal.${known.includes(option.reason ?? '') ? option.reason : 'other'}`)
 }
 const featureName = (key: string) => features.value.find(f => f.key === key)?.name || key
