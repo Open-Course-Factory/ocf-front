@@ -5,6 +5,7 @@
 <template>
   <div>
     <p class="form-text">{{ t('machineTemplates.disksHint', { max: MAX_DISKS, maxGb: MAX_DISK_GB }) }}</p>
+    <OrgDiskQuotaLine :organization-id="draft.organization_id" />
     <p v-if="!draft.disks.length" class="ocf-checkbox-list-hint">{{ t('machineTemplates.disksNone') }}</p>
 
     <div v-for="(disk, index) in draft.disks" :key="index" class="list-item-card" :data-testid="`template-disk-${index}`">
@@ -55,6 +56,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import OrgDiskQuotaLine from './OrgDiskQuotaLine.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { MAX_DISKS, MAX_DISK_GB, MIN_DISK_GB, blockDiskAllowed, canAddDisk, diskProblem } from '../../utils/machineTemplateRules'
 import type { MachineTemplate, TemplateDisk } from '../../types/machineTemplate'

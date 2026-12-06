@@ -10,6 +10,7 @@ import type {
   SessionOptionsResponse,
   StartComposedSessionData,
   OrgTerminalUsage,
+  OrgDiskQuota,
   Size,
   CatalogFeature,
   MyTerminalUsageResponse,
@@ -109,6 +110,11 @@ export const terminalService = {
 
   async getOrgTerminalUsage(orgId: string): Promise<OrgTerminalUsage> {
     const response = await axios.get(`/organizations/${orgId}/terminal-usage`)
+    return response.data
+  },
+
+  async getOrgDiskQuota(orgId: string): Promise<OrgDiskQuota> {
+    const response = await axios.get(`/organizations/${orgId}/disk-quota`)
     return response.data
   },
 
