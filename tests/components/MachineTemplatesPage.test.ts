@@ -9,8 +9,8 @@ import { computed } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
 const templates = [
-  { id: 't1', name: 'debian-web', title: 'Web server', category: { id: 'c-web', name: 'Web' }, kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false, compatible_instance_types: [{ instance_type: 'debian' }], can_manage: true },
-  { id: 't3', name: 'alpine-cache', title: 'Cache', category: { id: 'c-db', name: 'Database' }, kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false,
+  { id: 't1', name: 'debian-web', title: 'Web server', category: { id: 'c-web', name: 'Web' }, used_by_labs: 3, kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false, compatible_instance_types: [{ instance_type: 'debian' }], can_manage: true },
+  { id: 't3', name: 'alpine-cache', title: 'Cache', category: { id: 'c-db', name: 'Database' }, used_by_labs: 0, kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false,
     prebuild: true, builds: [{ backend: 'main', status: 'ready' }, { backend: 'old', status: 'unsupported' }] },
   { id: 't4', name: 'alpine-build', title: 'Building', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false,
     prebuild: true, builds: [{ backend: 'main', status: 'building' }] },
@@ -138,5 +138,11 @@ describe('MachineTemplates page', () => {
     answerCategories({ data: { data: [{ id: 'c-web', name: 'Web', display_order: 1 }], totalPages: 1 } })
     await flushPromises()
     expect(wrapper.findAll('[data-testid="template-group-org-1"] h3')[0].text()).toBe('Web')
+  })
+  it('says how many labs run on each library template', async () => {
+    const wrapper = await mountPage()
+
+    expect(wrapper.get('[data-testid="template-card-debian-web"]').text()).toContain('Used by 3 labs')
+    expect(wrapper.get('[data-testid="template-card-alpine-cache"]').text()).toContain('Used by no lab')
   })
 })

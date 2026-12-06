@@ -62,6 +62,9 @@
                   {{ t(`machineTemplates.runtime.${runtime}`) }}
                 </span>
               </div>
+              <span v-if="template.used_by_labs != null" class="ocf-template-card-desc" data-testid="template-used-by">
+                {{ t('machineTemplates.usedBy', { count: template.used_by_labs }, template.used_by_labs) }}
+              </span>
             </router-link>
             <!-- Over the card, not inside its link: a button may not sit in an <a>.
                  Public templates are deleted from the editor, after unlocking. -->
