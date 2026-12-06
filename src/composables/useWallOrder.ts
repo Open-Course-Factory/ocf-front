@@ -75,7 +75,12 @@ function writeStoredOrder(key: string, order: string[]): void {
   }
 }
 
-export function useWallOrder<T extends Identified>(groupId: Ref<string>, liveSessions?: Ref<T[]>) {
+/** `keyOf` names a tile in the stored order: a session by default, a learner on the class wall. */
+export function useWallOrder<T>(
+  groupId: Ref<string>,
+  liveSessions?: Ref<T[]>,
+  keyOf: (tile: T) => string = tile => (tile as Identified).session_id
+) {
   const wallOrder = ref<string[]>([])
   const draggingId = ref<string | null>(null)
   const storageKey = computed(() => storageKeyFor(groupId.value))
@@ -83,7 +88,7 @@ export function useWallOrder<T extends Identified>(groupId: Ref<string>, liveSes
   // The single ordering primitive: stored order first (deduped, skipping ids no
   // longer live), then any remaining sessions in server order.
   function applyStoredOrder(list: T[], order: string[]): T[] {
-    const byId = new Map(list.map(s => [s.session_id, s]))
+    const byId = new Map(list.map(s => [keyOf(s), s]))
     const ordered: T[] = []
     const seen = new Set<string>()
     for (const id of order) {
@@ -94,9 +99,9 @@ export function useWallOrder<T extends Identified>(groupId: Ref<string>, liveSes
       }
     }
     for (const s of list) {
-      if (!seen.has(s.session_id)) {
+      if (!seen.has(keyOf(s))) {
         ordered.push(s)
-        seen.add(s.session_id)
+        seen.add(keyOf(s))
       }
     }
     return ordered
@@ -115,22 +120,22 @@ export function useWallOrder<T extends Identified>(groupId: Ref<string>, liveSes
     writeStoredOrder(storageKey.value, order)
   }
 
-  function onDragStart(sessionId: string, event: DragEvent) {
-    draggingId.value = sessionId
+  function onDragStart(tileId: string, event: DragEvent) {
+    draggingId.value = tileId
     if (event.dataTransfer) {
       event.dataTransfer.effectAllowed = 'move'
-      event.dataTransfer.setData('text/plain', sessionId)
+      event.dataTransfer.setData('text/plain', tileId)
     }
   }
 
   // The single reordering primitive, shared by drag & drop and by the keyboard
   // alternative. Returns whether the wall actually changed.
-  function moveTo(sessionId: string, to: number): boolean {
-    const ids = orderedSessions.value.map(s => s.session_id)
-    const from = ids.indexOf(sessionId)
+  function moveTo(tileId: string, to: number): boolean {
+    const ids = orderedSessions.value.map(keyOf)
+    const from = ids.indexOf(tileId)
     if (from === -1 || to < 0 || to >= ids.length || to === from) return false
     ids.splice(from, 1)
-    ids.splice(to, 0, sessionId)
+    ids.splice(to, 0, tileId)
     persist(ids)
     return true
   }
@@ -140,10 +145,10 @@ export function useWallOrder<T extends Identified>(groupId: Ref<string>, liveSes
    * tile further left does nothing, which is what a trainer nudging tiles with the
    * keyboard expects.
    */
-  function moveBy(sessionId: string, delta: number): boolean {
-    const from = orderedSessions.value.findIndex(s => s.session_id === sessionId)
+  function moveBy(tileId: string, delta: number): boolean {
+    const from = orderedSessions.value.findIndex(s => keyOf(s) === tileId)
     if (from === -1) return false
-    return moveTo(sessionId, from + delta)
+    return moveTo(tileId, from + delta)
   }
 
   function onDrop(targetId: string, event: DragEvent) {
@@ -151,7 +156,7 @@ export function useWallOrder<T extends Identified>(groupId: Ref<string>, liveSes
     draggingId.value = null
     if (!sourceId || sourceId === targetId) return
 
-    const to = orderedSessions.value.findIndex(s => s.session_id === targetId)
+    const to = orderedSessions.value.findIndex(s => keyOf(s) === targetId)
     if (to !== -1) moveTo(sourceId, to)
   }
 

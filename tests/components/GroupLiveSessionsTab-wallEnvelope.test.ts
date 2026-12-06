@@ -16,7 +16,7 @@
  *     server order) and never throws.
  *
  * These extend GroupLiveSessionsTab-wallReorder.test.ts (same seam: tiles carry
- * `data-session-id`, order lives under `ocf-live-wall-order-<groupId>`). The
+ * `data-learner-id`, order lives under `ocf-live-wall-order-<groupId>`). The
  * decode-agnostic `readOrder()` helper below reads BOTH the legacy bare array and
  * the v1 envelope, so it keeps working across the migration.
  *
@@ -46,7 +46,7 @@ const GROUP_ID = 'grp-1'
 const ORDER_KEY = `ocf-live-wall-order-${GROUP_ID}`
 
 function sess(id: string) {
-  return { session_id: id, user_id: `u-${id}`, user_name: `User ${id}` }
+  return { session_id: id, user_id: id, user_name: `User ${id}` }
 }
 
 function createTestI18n() {
@@ -76,7 +76,7 @@ async function flushPromises() {
 }
 
 function tileOrder(wrapper: ReturnType<typeof mountTab>): (string | undefined)[] {
-  return wrapper.findAll('.live-sessions-tile').map(t => t.attributes('data-session-id'))
+  return wrapper.findAll('.live-sessions-tile').map(t => t.attributes('data-learner-id'))
 }
 
 // The raw persisted value, parsed but NOT interpreted.

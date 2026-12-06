@@ -107,4 +107,26 @@ describe('GroupLiveSessionsTab — one tile per learner', () => {
     expect(focused.find('.viewer-stub').attributes('data-session-id')).toBe('s-client')
     expect(focused.find('.viewer-stub').text()).toBe('Karim')
   })
+
+  it('keeps a learner’s place on the wall when their first terminal ends', async () => {
+    localStorage.setItem('ocf-live-wall-order-grp-1', JSON.stringify({ v: 1, order: ['u-lea', 'u-karim'] }))
+    getGroupLiveSessions.mockResolvedValue([
+      { session_id: 's-k1', user_id: 'u-karim', user_name: 'Karim', name: 'Debian' },
+      { session_id: 's-k2', user_id: 'u-karim', user_name: 'Karim', name: 'Ubuntu' },
+      { session_id: 's-lea', user_id: 'u-lea', user_name: 'Lea', name: 'Alpine' }
+    ])
+    const wrapper = mountWall()
+    await flushPromises()
+    const names = () => learnerTiles(wrapper).map(t => t.find('.live-sessions-learner-name').text())
+    expect(names()).toEqual(['Lea', 'Karim'])
+
+    getGroupLiveSessions.mockResolvedValue([
+      { session_id: 's-k2', user_id: 'u-karim', user_name: 'Karim', name: 'Ubuntu' },
+      { session_id: 's-lea', user_id: 'u-lea', user_name: 'Lea', name: 'Alpine' }
+    ])
+    await wrapper.find('.live-sessions-header button').trigger('click')
+    await flushPromises()
+
+    expect(names()).toEqual(['Lea', 'Karim'])
+  })
 })
