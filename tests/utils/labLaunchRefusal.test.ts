@@ -13,6 +13,11 @@ describe('labLaunchRefusalKey', () => {
     expect(labLaunchRefusalKey(refusal(422, { error_message: 'needs containers' }))).toBe('runRecovery.cannotStart')
   })
 
+  it('names a lab whose extra disks the organization has no room left for', () => {
+    expect(labLaunchRefusalKey(refusal(403, { reason: 'disk_quota_exceeded', disk_quota_gb: 10, disk_used_gb: 4, disk_requested_gb: 8 })))
+      .toBe('runRecovery.diskQuotaExceeded')
+  })
+
   it('leaves every other refusal to the existing messages', () => {
     expect(labLaunchRefusalKey(refusal(422, { reason: 'local_machine_unavailable' }))).toBe('')
     expect(labLaunchRefusalKey(refusal(403, { reason: 'not_in_plan' }))).toBe('')
