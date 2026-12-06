@@ -314,8 +314,11 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
   color: var(--color-success);
 }
 
+/* Grows into the room the row has, from a small basis: the picker gives way
+   before the chips wrap to a second line. */
 .ocf-scenario-picker {
-  min-width: 14rem;
+  flex: 1 1 12rem;
+  min-width: 12rem;
   max-width: 26rem;
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--color-border);
