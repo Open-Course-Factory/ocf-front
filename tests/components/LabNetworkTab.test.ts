@@ -254,4 +254,10 @@ describe('LabNetworkTab', () => {
     expect(unnamed.get('[data-testid="lab-equipment-machine"]').text()).not.toContain('alpine')
     templates[0] = { ...templates[0], lab_owned: false } as any
   })
+  it('reads only the templates this lab may use: its organization\'s, the public ones and its own', async () => {
+    await mountTab()
+    const reads = get.mock.calls.map(([url]) => String(url)).filter(url => url.startsWith('/machine-templates'))
+    expect(reads.length).toBeGreaterThan(0)
+    expect(reads.every(url => url.includes('for_lab=lab-1'))).toBe(true)
+  })
 })

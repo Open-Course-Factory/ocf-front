@@ -35,7 +35,12 @@ import { canEditTemplate, templateRuntimes, templatesForLab } from '../../utils/
 import type { MachineTemplate } from '../../types/machineTemplate'
 
 // labOrganizationId: the lab's organization, whose templates it may move to.
-const props = defineProps<{ modelValue: string, labOrganizationId?: string | null }>()
+const props = defineProps<{
+  modelValue: string
+  labOrganizationId?: string | null
+  // The lab picking: only the templates it may use are read.
+  labId?: string
+}>()
 const emit = defineEmits<{
   'update:modelValue': [id: string]
   // The chosen template, so the lab can follow what it allows.
@@ -52,7 +57,7 @@ const editable = computed(() => !!chosen.value && canEditTemplate(chosen.value))
 
 onMounted(async () => {
   // Unreachable list: the lab keeps its template, shown by its id.
-  await store.loadTemplates().catch(() => [])
+  await store.loadTemplates(props.labId).catch(() => [])
 })
 
 // Reported on every change, the first load included.

@@ -99,4 +99,11 @@ describe('ScenarioEditModal — machine template picker', () => {
     const options = wrapper.get('#scenario-machine').findAll('option')
     expect(options.some(o => o.attributes('disabled') !== undefined)).toBe(false)
   })
+  it('reads only the templates the lab may use', async () => {
+    mountModal()
+    await flushPromises()
+    const reads = get.mock.calls.map(([url]) => String(url)).filter(url => url.startsWith('/machine-templates'))
+    expect(reads.length).toBeGreaterThan(0)
+    expect(reads.every(url => url.includes('for_lab=sc-1'))).toBe(true)
+  })
 })

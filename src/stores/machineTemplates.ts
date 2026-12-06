@@ -82,10 +82,12 @@ export const useMachineTemplatesStore = defineStore('machineTemplates', () => {
 
   // fetchAllEntities leaves isLoading alone: set it here, or the list page
   // says "no template yet" while the first page is on its way.
-  async function loadTemplates(): Promise<MachineTemplate[]> {
+  // forLab: only the templates that lab may use (ocf-core's for_lab filter):
+  // its organization's, the public ones and its own, never another lab's own.
+  async function loadTemplates(forLab?: string): Promise<MachineTemplate[]> {
     base.isLoading.value = true
     try {
-      const all = await base.fetchAllEntities(ENDPOINT)
+      const all = await base.fetchAllEntities(ENDPOINT, forLab ? { for_lab: forLab } : {})
       base.entities.splice(0, base.entities.length, ...all)
       return all
     } finally {
