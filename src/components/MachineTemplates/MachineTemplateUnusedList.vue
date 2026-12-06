@@ -47,6 +47,7 @@
       v-if="deleting?.id"
       :template-id="deleting.id"
       :title="deleting.title || deleting.name"
+      :lab-owned="deleting.lab_owned"
       @deleted="forget(deleting.id)"
       @close="deleting = null"
     />

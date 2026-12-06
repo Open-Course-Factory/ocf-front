@@ -39,7 +39,8 @@ import { useTranslations } from '../../composables/useTranslations'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import type { TemplateInUse } from '../../types/machineTemplate'
 
-const props = defineProps<{ templateId: string, title: string }>()
+// labOwned: a lab's own template, which only its organization's managers delete.
+const props = defineProps<{ templateId: string, title: string, labOwned?: boolean }>()
 const emit = defineEmits<{ deleted: [], close: [] }>()
 
 const store = useMachineTemplatesStore()
@@ -55,8 +56,8 @@ async function remove() {
     const result = await store.deleteTemplate(props.templateId)
     if (result.status === 'in_use') inUse.value = result.inUse
     else emit('deleted')
-  } catch {
-    error.value = t('deleteTemplate.error')
+  } catch (err: any) {
+    error.value = t(props.labOwned && err?.response?.status === 403 ? 'deleteTemplate.onlyManagers' : 'deleteTemplate.error')
   } finally {
     deleting.value = false
   }
@@ -72,7 +73,8 @@ const { t } = useTranslations({
       inUse: 'Used by {count} lab: | Used by {count} labs:',
       others: 'and {count} lab in another organization | and {count} labs in other organizations',
       inUseHint: 'Point these labs at another template first, then delete this one.',
-      error: 'The template could not be deleted.'
+      error: 'The template could not be deleted.',
+      onlyManagers: 'Only a manager of the organization deletes a lab\'s machine template: keep it, or add it to the library.'
     }
   },
   fr: {
@@ -84,7 +86,8 @@ const { t } = useTranslations({
       inUse: 'Utilisé par {count} lab : | Utilisé par {count} labs :',
       others: 'et {count} lab dans une autre organisation | et {count} labs dans d\'autres organisations',
       inUseHint: 'Faites d\'abord pointer ces labs vers un autre template, puis supprimez celui-ci.',
-      error: 'Le template n\'a pas pu être supprimé.'
+      error: 'Le template n\'a pas pu être supprimé.',
+      onlyManagers: 'Seul un responsable de l\'organisation supprime la machine d\'un lab : gardez-la, ou ajoutez-la à la bibliothèque.'
     }
   }
 })
