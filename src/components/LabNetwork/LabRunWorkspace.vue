@@ -7,37 +7,9 @@
 -->
 <template>
   <div class="ocf-lab-run" :class="{ 'is-map-folded': mapView === 'folded', 'is-map-wide': mapView === 'wide' }" data-testid="lab-run-workspace">
-    <aside class="ocf-lab-run-map">
-      <div class="ocf-lab-run-map-bar">
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-secondary"
-          :aria-expanded="mapView !== 'folded'"
-          :title="t(mapView === 'folded' ? 'labRun.showMap' : 'labRun.hideMap')"
-          :aria-label="t(mapView === 'folded' ? 'labRun.showMap' : 'labRun.hideMap')"
-          data-testid="lab-run-map-fold"
-          @click="mapView = mapView === 'folded' ? 'normal' : 'folded'"
-        >
-          <i :class="mapView === 'folded' ? 'fas fa-chevron-right' : 'fas fa-chevron-left'" aria-hidden="true"></i>
-        </button>
-        <button
-          v-if="mapView !== 'folded'"
-          type="button"
-          class="btn btn-sm btn-outline-secondary"
-          :aria-pressed="mapView === 'wide'"
-          :title="t('labRun.enlargeMap')"
-          :aria-label="t('labRun.enlargeMap')"
-          data-testid="lab-run-map-enlarge"
-          @click="mapView = mapView === 'wide' ? 'normal' : 'wide'"
-        >
-          <i :class="mapView === 'wide' ? 'fas fa-compress' : 'fas fa-expand'" aria-hidden="true"></i>
-        </button>
-      </div>
-      <template v-if="mapView !== 'folded'">
-        <!-- The equipment first; the drawing is its second view, the whole column to itself. -->
-        <TabStrip v-model="mapTab" :tabs="mapTabs" :aria-label="t('labEquipment.title')" />
+    <LabMapPanel v-model:view="mapView">
+      <template #list>
         <LabEquipmentList
-          v-if="mapTab === 'map-list'"
           :machines="equipmentMachines"
           :switches="equipmentSwitches"
           :active-key="active"
@@ -57,8 +29,9 @@
             </button>
           </template>
         </LabEquipmentList>
+      </template>
+      <template #drawing>
         <LabNetworkCanvas
-          v-else
           :nodes="flow.nodes"
           :edges="flow.edges"
           :readonly="true"
@@ -67,10 +40,12 @@
           :hint="lab.allow_rewiring ? t('labRun.rewiringHint') : t('labRun.readOnlyHint')"
           @select="onSelect"
         />
+      </template>
+      <template #footer>
         <!-- Reserved: what the last cable click did, or why it did not. -->
         <p class="ocf-lab-run-status" :class="status.tone" role="status" data-testid="lab-run-status">{{ status.text }}</p>
       </template>
-    </aside>
+    </LabMapPanel>
 
     <section class="ocf-lab-run-terminals">
       <!-- One bar for the terminals: a tab per machine, joined to its console
@@ -116,6 +91,7 @@ import { scenarioSessionService } from '../../services/domain/scenario/scenarioS
 import { cableKey, orderedMachines, runLabFlow, runMachineDetail } from '../../utils/labRun'
 import { machineColor, machineNodeId } from '../../utils/labNetwork'
 import LabEquipmentList from './LabEquipmentList.vue'
+import LabMapPanel, { type LabMapView } from './LabMapPanel.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import type { RunLab } from '../../types/labRun'
 
@@ -206,19 +182,10 @@ const equipmentSwitches = computed(() => props.lab.switches.map(sw => ({
     }))
 })))
 
-const mapTab = ref('map-list')
-// The drawing keeps its parts at full size: it gets the wide column; the list
-// gives it back to the terminal.
-watch(mapTab, tab => { mapView.value = tab === 'map-drawing' ? 'wide' : 'normal' })
-const mapTabs = computed(() => [
-  { key: 'map-list', label: t('labEquipment.list') },
-  { key: 'map-drawing', label: t('labEquipment.drawing') }
-])
-
 // The drawing's column: folded away for wider terminals, or enlarged to read it.
 // Under 1500 px it starts folded to a rail, so the terminal keeps 80 columns.
 const NARROW_SCREEN_PX = 1500
-const mapView = ref<'normal' | 'folded' | 'wide'>(window.innerWidth < NARROW_SCREEN_PX ? 'folded' : 'normal')
+const mapView = ref<LabMapView>(window.innerWidth < NARROW_SCREEN_PX ? 'folded' : 'normal')
 
 function onSelect(selection: NetworkSelection) {
   if (selection?.type === 'machine') open(selection.id)
@@ -271,31 +238,6 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
 .ocf-lab-run.is-map-wide {
   grid-template-columns: minmax(0, 55%) minmax(0, 1fr);
 }
-
-.ocf-lab-run-map-bar {
-  display: flex;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs);
-}
-
-.ocf-lab-run-map {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  overflow: hidden;
-}
-
-.ocf-lab-run-map > .ocf-lab-canvas {
-  flex: 1;
-}
-
-/* The list or the drawing: the whole column. */
-.ocf-lab-run-map > .ocf-equipment {
-  flex: 1;
-}
-
 
 .ocf-lab-run-status {
   min-height: 1.5em;
