@@ -34,48 +34,41 @@
         </button>
       </div>
       <template v-if="mapView !== 'folded'">
-      <LabEquipmentList :machines="equipmentMachines" :switches="equipmentSwitches" :active-key="active">
-        <template #machine="{ machine }">
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-secondary"
-            :aria-pressed="machine.key === active"
-            :title="t('labEquipment.openTerminal', { name: machine.name })"
-            :aria-label="t('labEquipment.openTerminal', { name: machine.name })"
-            :data-testid="`lab-equipment-open-${machine.name}`"
-            @click="open(machine.name)"
-          >
-            <i class="fas fa-terminal" aria-hidden="true"></i>
-          </button>
-        </template>
-      </LabEquipmentList>
-      <LabNetworkCanvas
-        :nodes="flow.nodes"
-        :edges="flow.edges"
-        :readonly="true"
-        :for-run="true"
-        :active-node="machineNodeId(active)"
-        :hint="lab.allow_rewiring ? t('labRun.rewiringHint') : t('labRun.readOnlyHint')"
-        @select="onSelect"
-      />
-      <!-- Every cable as a button too: none needs pointing at on the drawing,
-           where a node may cover it, and the keyboard reaches them all. -->
-      <ul v-if="rewirable.length" class="ocf-lab-panel-cables ocf-lab-run-cables">
-        <li v-for="c in rewirable" :key="cableKey(c.machine, c.port)">
-          <button
-            type="button"
-            class="btn btn-sm btn-link"
-            :aria-pressed="cut.has(cableKey(c.machine, c.port))"
-            data-testid="lab-run-cable"
-            @click="toggleCable(cableKey(c.machine, c.port))"
-          >
-            <i :class="cut.has(cableKey(c.machine, c.port)) ? 'fas fa-unlink' : 'fas fa-link'" aria-hidden="true"></i>
-            {{ c.machine }} {{ c.port }} → {{ c.switch }}
-          </button>
-        </li>
-      </ul>
-      <!-- Reserved: what the last cable click did, or why it did not. -->
-      <p class="ocf-lab-run-status" :class="status.tone" role="status" data-testid="lab-run-status">{{ status.text }}</p>
+        <!-- The equipment first; the drawing is its second view, the whole column to itself. -->
+        <TabStrip v-model="mapTab" :tabs="mapTabs" :aria-label="t('labEquipment.title')" />
+        <LabEquipmentList
+          v-if="mapTab === 'map-list'"
+          :machines="equipmentMachines"
+          :switches="equipmentSwitches"
+          :active-key="active"
+          @toggle-cable="toggleCable"
+        >
+          <template #machine="{ machine }">
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              :aria-pressed="machine.key === active"
+              :title="t('labEquipment.openTerminal', { name: machine.name })"
+              :aria-label="t('labEquipment.openTerminal', { name: machine.name })"
+              :data-testid="`lab-equipment-open-${machine.name}`"
+              @click="open(machine.name)"
+            >
+              <i class="fas fa-terminal" aria-hidden="true"></i>
+            </button>
+          </template>
+        </LabEquipmentList>
+        <LabNetworkCanvas
+          v-else
+          :nodes="flow.nodes"
+          :edges="flow.edges"
+          :readonly="true"
+          :for-run="true"
+          :active-node="machineNodeId(active)"
+          :hint="lab.allow_rewiring ? t('labRun.rewiringHint') : t('labRun.readOnlyHint')"
+          @select="onSelect"
+        />
+        <!-- Reserved: what the last cable click did, or why it did not. -->
+        <p class="ocf-lab-run-status" :class="status.tone" role="status" data-testid="lab-run-status">{{ status.text }}</p>
       </template>
     </aside>
 
@@ -167,7 +160,8 @@ const rewirable = computed(() => {
 const status = ref({ tone: 'text-muted', text: '' })
 
 // The same equipment as a list: each machine's terminal one click away, each
-// switch's cables lit while plugged in.
+// switch's cables lit while plugged in, cut and plugged back from there when
+// the lab allows it.
 const { t: tKind } = useMachineTemplateI18n()
 const equipmentMachines = computed(() => machines.value.map(m => ({
   key: m.name, name: m.name, color: machineColor(m.order), detail: tKind(`machineTemplates.kind.${m.kind}`)
@@ -176,8 +170,19 @@ const equipmentSwitches = computed(() => props.lab.switches.map(sw => ({
   key: sw.name,
   name: sw.name,
   cables: props.lab.cables.filter(c => c.switch === sw.name)
-    .map(c => ({ label: `${c.machine} ${c.port}`, up: !cut.has(cableKey(c.machine, c.port)) }))
+    .map(c => ({
+      key: cableKey(c.machine, c.port),
+      label: `${c.machine} ${c.port}`,
+      up: !cut.has(cableKey(c.machine, c.port)),
+      toggleable: rewirable.value.includes(c)
+    }))
 })))
+
+const mapTab = ref('map-list')
+const mapTabs = computed(() => [
+  { key: 'map-list', label: t('labEquipment.list') },
+  { key: 'map-drawing', label: t('labEquipment.drawing') }
+])
 
 // The drawing's column: folded away for wider terminals, or enlarged to read it.
 const mapView = ref<'normal' | 'folded' | 'wide'>('normal')
@@ -253,15 +258,11 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
   flex: 1;
 }
 
-/* The list keeps to its rows; the drawing takes what is left. */
+/* The list or the drawing: the whole column. */
 .ocf-lab-run-map > .ocf-equipment {
-  flex: 0 1 auto;
-  max-height: 50%;
+  flex: 1;
 }
 
-.ocf-lab-run-cables {
-  padding: 0 var(--spacing-sm);
-}
 
 .ocf-lab-run-status {
   min-height: 1.5em;

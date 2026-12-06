@@ -54,6 +54,11 @@ function mountWorkspace(props: Partial<{ lab: RunLab, stepMachine: string }> = {
   })
 }
 
+// The map column shows the equipment list first; the drawing is its second view.
+async function showDrawing(wrapper: ReturnType<typeof mountWorkspace>) {
+  await wrapper.get('#tab-map-drawing').trigger('click')
+}
+
 describe('LabRunWorkspace', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -62,7 +67,7 @@ describe('LabRunWorkspace', () => {
 
   it('opens one tab per machine, the main one first and selected, on the page\'s own console', () => {
     const wrapper = mountWorkspace()
-    expect(wrapper.findAll('[role="tab"]').map(t => t.text())).toEqual(['router', 'web'])
+    expect(wrapper.findAll('.ocf-lab-run-terminals [role="tab"]').map(t => t.text())).toEqual(['router', 'web'])
     expect(wrapper.get('[data-testid="page-console"]').isVisible()).toBe(true)
     // Another machine's console waits until its tab is opened.
     expect(wrapper.find('[data-testid="console-term-web"]').exists()).toBe(false)
@@ -70,6 +75,7 @@ describe('LabRunWorkspace', () => {
 
   it('opens a machine\'s terminal when the learner clicks it on the drawing', async () => {
     const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
     wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'machine', id: 'web' })
     await flushPromises()
     expect(wrapper.get('[data-testid="console-term-web"]').isVisible()).toBe(true)
@@ -78,6 +84,7 @@ describe('LabRunWorkspace', () => {
 
   it('lands on the step\'s machine when a step starts, and marks it on the drawing', async () => {
     const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
     await wrapper.setProps({ stepMachine: 'web' })
     expect(wrapper.get('[data-testid="console-term-web"]').isVisible()).toBe(true)
     const nodes = wrapper.findComponent(CanvasStub).props('nodes')
@@ -87,6 +94,7 @@ describe('LabRunWorkspace', () => {
   it('cuts a cable the learner clicks, then plugs it back', async () => {
     setLabPort.mockResolvedValue(undefined)
     const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
     const canvas = wrapper.findComponent(CanvasStub)
 
     canvas.vm.$emit('select', { type: 'cable', id: 'web:eth0' })
@@ -103,6 +111,7 @@ describe('LabRunWorkspace', () => {
   it('says why a cable could not change, and keeps it as it was', async () => {
     setLabPort.mockRejectedValueOnce({ response: { status: 409 } })
     const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
     wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'web:eth0' })
     await flushPromises()
     expect(wrapper.get('[data-testid="lab-run-status"]').text()).toContain('Your run is not running')
@@ -111,27 +120,28 @@ describe('LabRunWorkspace', () => {
 
   it('leaves cables alone when the lab does not allow rewiring', async () => {
     const wrapper = mountWorkspace({ lab: { ...lab, allow_rewiring: false } })
+    await showDrawing(wrapper)
     wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'web:eth0' })
     await flushPromises()
     expect(setLabPort).not.toHaveBeenCalled()
   })
-  it('lists the cables as buttons too, so none needs pointing at on the drawing', async () => {
+  it('cuts and plugs back a cable from its switch\'s row, so none needs pointing at on the drawing', async () => {
     setLabPort.mockResolvedValue(undefined)
     const wrapper = mountWorkspace()
-    const button = wrapper.get('[data-testid="lab-run-cable"]')
-    expect(button.text()).toContain('web eth0 → lan')
+    const button = wrapper.get('[data-testid="lab-equipment-cable"]')
+    expect(button.attributes('title')).toBe('web eth0')
     expect(button.attributes('aria-pressed')).toBe('false')
 
     await button.trigger('click')
     await flushPromises()
 
     expect(setLabPort).toHaveBeenCalledWith('run-1', 'web', 'eth0', false)
-    expect(wrapper.get('[data-testid="lab-run-cable"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-testid="lab-equipment-cable"]').attributes('aria-pressed')).toBe('true')
   })
 
   it('lists no cable buttons when the lab does not allow rewiring', () => {
     const wrapper = mountWorkspace({ lab: { ...lab, allow_rewiring: false } })
-    expect(wrapper.find('[data-testid="lab-run-cable"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="lab-equipment-cable"]').exists()).toBe(false)
   })
   it('never offers to cut a cable to the internet, which only the platform wires', async () => {
     const wired: RunLab = {
@@ -140,7 +150,8 @@ describe('LabRunWorkspace', () => {
       cables: [...lab.cables, { machine: 'router', port: 'eth1', switch: 'wan' }]
     }
     const wrapper = mountWorkspace({ lab: wired })
-    expect(wrapper.findAll('[data-testid="lab-run-cable"]').map(b => b.text())).toEqual(['web eth0 → lan'])
+    expect(wrapper.findAll('[data-testid="lab-equipment-cable"]').map(b => b.attributes('title'))).toEqual(['web eth0'])
+    await showDrawing(wrapper)
 
     wrapper.getComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'router:eth1' })
     await flushPromises()
@@ -156,13 +167,15 @@ describe('LabRunWorkspace', () => {
     expect(workspace.pasteText('hostname')).toBe(true)
     expect(pasted).toEqual([{ terminal: 'term-web', text: 'hostname' }])
   })
-  it('draws the network for a run: no minimap, fitted to its column', () => {
+  it('draws the network for a run: no minimap, fitted to its column', async () => {
     const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
     expect(wrapper.getComponent(CanvasStub).props('forRun')).toBe(true)
   })
 
   it('folds the drawing away for wider terminals, and enlarges it on request', async () => {
     const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
     const fold = wrapper.get('[data-testid="lab-run-map-fold"]')
     expect(fold.attributes('aria-expanded')).toBe('true')
 
@@ -180,7 +193,7 @@ describe('LabRunWorkspace', () => {
   it('shows a cable cut before the page opened as cut, from the run\'s own state', async () => {
     setLabPort.mockResolvedValue(undefined)
     const wrapper = mountWorkspace({ lab: { ...lab, cables: [{ machine: 'web', port: 'eth0', switch: 'lan', connected: false }] } })
-    const button = wrapper.get('[data-testid="lab-run-cable"]')
+    const button = wrapper.get('[data-testid="lab-equipment-cable"]')
     expect(button.attributes('aria-pressed')).toBe('true')
 
     await button.trigger('click')
@@ -188,8 +201,9 @@ describe('LabRunWorkspace', () => {
     expect(setLabPort).toHaveBeenCalledWith('run-1', 'web', 'eth0', true)
   })
 
-  it('tells how to cut a cable, without hedging on what the drawing shows', () => {
+  it('tells how to cut a cable, without hedging on what the drawing shows', async () => {
     const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
     expect(wrapper.getComponent(CanvasStub).props('hint')).toBe('Click a cable to cut it or plug it back in. A cut cable shows dashed.')
   })
   it('lists the lab\'s equipment beside the drawing, each machine\'s terminal one click away', async () => {
@@ -200,5 +214,13 @@ describe('LabRunWorkspace', () => {
     await wrapper.get('[data-testid="lab-equipment-open-web"]').trigger('click')
     expect(wrapper.get('#tab-machine-web').attributes('aria-selected')).toBe('true')
     expect(wrapper.get('[data-testid="lab-equipment-open-web"]').attributes('aria-pressed')).toBe('true')
+  })
+  it('shows the equipment first, and the drawing as its second view', async () => {
+    const wrapper = mountWorkspace()
+    expect(wrapper.find('[data-testid="lab-equipment"]').exists()).toBe(true)
+    expect(wrapper.findComponent(CanvasStub).exists()).toBe(false)
+    await showDrawing(wrapper)
+    expect(wrapper.findComponent(CanvasStub).exists()).toBe(true)
+    expect(wrapper.find('[data-testid="lab-equipment"]').exists()).toBe(false)
   })
 })

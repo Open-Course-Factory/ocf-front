@@ -18,7 +18,9 @@ export function useLabNetworkI18n() {
         drawing: 'Drawing',
         list: 'Equipment',
         openTerminal: 'Open the terminal of {name}',
-        editMachine: 'Set up {name}'
+        editMachine: 'Set up {name}',
+        cutCable: 'Cut the cable {cable}',
+        plugCable: 'Plug the cable {cable} back in'
       },
       labRun: {
         terminals: 'The lab\'s machines',
@@ -128,7 +130,9 @@ export function useLabNetworkI18n() {
         drawing: 'Schéma',
         list: 'Équipements',
         openTerminal: 'Ouvrir le terminal de {name}',
-        editMachine: 'Configurer {name}'
+        editMachine: 'Configurer {name}',
+        cutCable: 'Couper le câble {cable}',
+        plugCable: 'Rebrancher le câble {cable}'
       },
       labRun: {
         terminals: 'Les machines du lab',
