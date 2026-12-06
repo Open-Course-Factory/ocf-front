@@ -61,6 +61,10 @@ export interface MachineTemplate {
   frozen_at?: string | null
   /** A lab's own implicit template, made for that lab alone. */
   lab_owned?: boolean
+  /** How many live labs run on it (archived ones included); 0 is an unused template. */
+  used_by_labs?: number
+  /** When the latest run of a lab on it started; null when none ever ran. */
+  last_used_at?: string | null
   /** ocf-core's verdict on whether the caller may edit it. */
   can_manage?: boolean
   /** Whether the caller may save with mode all; absent from an older ocf-core, read as yes. */
