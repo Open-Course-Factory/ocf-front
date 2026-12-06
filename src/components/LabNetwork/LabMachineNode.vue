@@ -10,7 +10,7 @@
     :style="{ '--machine-color': data.color }"
     :data-testid="`lab-machine-${data.name}`"
   >
-    <div class="node-card">
+    <div class="node-card" :class="{ 'has-port-labels': data.portLabels }">
       <i class="node-card-icon" :class="MACHINE_PICTURES[data.kind] || 'fas fa-desktop'" aria-hidden="true"></i>
       <Handle
         v-for="handle in handles"
@@ -22,6 +22,9 @@
         :style="handle.style"
         :data-testid="`lab-port-${data.name}-${handle.port}`"
       />
+      <template v-if="data.portLabels">
+        <span v-for="handle in handles" :key="`label-${handle.port}`" class="node-port-label" :class="`is-${handle.side}`" :style="handle.style">{{ handle.port }}</span>
+      </template>
     </div>
     <span class="title node-name">{{ data.name }}</span>
     <span v-if="data.subtitle" class="node-subtitle">{{ data.subtitle }}</span>
@@ -44,6 +47,8 @@ const props = defineProps<{
   data: {
     id: string, name: string, kind: string, main: boolean, ports: string[]
     portSides?: Record<string, `${Position}`>, color?: string, subtitle?: string, highlighted?: boolean
+    // The author's drawing names each port by its handle.
+    portLabels?: boolean
   }
   selected?: boolean
 }>()

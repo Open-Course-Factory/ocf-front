@@ -236,6 +236,26 @@
   color: var(--color-text-muted);
 }
 
+/* A port's name, inside the card by its handle, on the author's drawing:
+   the card widens to keep the names clear of its picture. */
+.editor-node .node-card.has-port-labels {
+  width: 120px;
+}
+
+.editor-node .node-port-label {
+  position: absolute;
+  font-family: var(--font-family-code);
+  font-size: 0.6rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.editor-node .node-port-label.is-left { left: 8px; transform: translateY(-50%); }
+.editor-node .node-port-label.is-right { right: 8px; transform: translateY(-50%); }
+.editor-node .node-port-label.is-top { top: 6px; transform: translateX(-50%); }
+.editor-node .node-port-label.is-bottom { bottom: 6px; transform: translateX(-50%); }
+
 /* Picked by the author, or open on a run's drawing. */
 .editor-node.is-selected .node-card,
 .editor-node.node-machine.is-step-machine .node-card {
