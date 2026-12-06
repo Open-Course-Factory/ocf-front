@@ -207,11 +207,10 @@ describe('usePlanFormatters — derivePlanBullets', () => {
     expect(has(list, /aucune taille/i)).toBe(true)
     expect(has(list, /illimit/i)).toBe(false)
   })
-  it('says a plan builds machine templates, and how many machines a lab may run', () => {
-    const list = bullets({ ...S_BUDGET, machine_templates_enabled: true, max_machines_per_lab: 3 }, 'fr')
+  it('says a plan builds machine templates, and no longer counts machines per lab: the platform does', () => {
+    const list = bullets({ ...S_BUDGET, machine_templates_enabled: true, max_machines_per_lab: 3 } as any, 'fr')
     expect(list).toContain('Templates de machines')
-    expect(list).toContain('Jusqu\'à 3 machines par lab')
-    expect(bullets({ ...S_BUDGET, max_machines_per_lab: 1 })).toContain('1 machine per lab')
+    expect(has(list, /machines? par lab/)).toBe(false)
     expect(bullets({ ...S_BUDGET, machine_templates_enabled: false })).toHaveLength(1)
   })
 })

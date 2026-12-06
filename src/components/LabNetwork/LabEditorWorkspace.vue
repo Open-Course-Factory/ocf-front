@@ -3,7 +3,7 @@
   list, or the drawing), one window tab per machine in the centre with that
   machine's setup where a run has its terminal, and the steps on the right,
   from the page's slot. Read only when the author may not edit the lab, when
-  their plan allows one machine per lab, or when the lab runs in the learner's
+  ocf-core allows one machine per lab, or when the lab runs in the learner's
   browser.
 -->
 <template>
@@ -325,7 +325,7 @@ const message = computed(() => {
   if (problem) return { tone: 'text-danger', text: [partial.value, t(problem.key, problem.params ?? {})].filter(Boolean).join(' ') }
   if (network.loading.value) return { tone: 'text-muted', text: t('labNetwork.loading') }
   if (!props.canEdit) return { tone: 'text-muted', text: t('labNetwork.readOnly') }
-  if (onePerLab.value) return { tone: 'text-muted', text: t('labNetwork.oneMachinePlan') }
+  if (onePerLab.value) return { tone: 'text-muted', text: t('labNetwork.oneMachineLimit') }
   if (props.inBrowser) return { tone: 'text-muted', text: t('labNetwork.browserLab') }
   return { tone: 'text-muted', text: '' }
 })

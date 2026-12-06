@@ -23,8 +23,6 @@ const bulletLabels = {
   commandHistory: { en: 'Command history: {n} days', fr: 'Historique des commandes : {n} jours' },
   sessionSupervision: { en: 'Session supervision (trainer)', fr: 'Supervision des sessions (formateur)' },
   machineTemplates: { en: 'Machine templates', fr: 'Templates de machines' },
-  machinesPerLab: { en: 'Up to {n} machines per lab', fr: 'Jusqu\'à {n} machines par lab' },
-  oneMachinePerLab: { en: '1 machine per lab', fr: '1 machine par lab' },
   portExposure: { en: 'Publish a port of your session at a public URL ({n} min per URL)', fr: 'Publication d’un port de votre session sur une URL publique ({n} min par URL)' },
 }
 
@@ -41,8 +39,6 @@ interface PlanBulletFields {
   port_exposure_enabled?: boolean
   port_exposure_ttl_minutes?: number
   machine_templates_enabled?: boolean
-  /** Absent from an ocf-core without multi-machine labs: no bullet then. */
-  max_machines_per_lab?: number
 }
 
 export function usePlanFormatters() {
@@ -64,7 +60,6 @@ export function usePlanFormatters() {
    *   6. session supervision (iff session_supervision_enabled)
    *   7. public port exposure (iff port_exposure_enabled)
    *   8. machine templates   (iff machine_templates_enabled)
-   *   9. machines per lab    (iff max_machines_per_lab > 0)
    */
   function derivePlanBullets(plan: PlanBulletFields): string[] {
     const bullets: string[] = []
@@ -106,15 +101,12 @@ export function usePlanFormatters() {
     return bullets
   }
 
-  /** What a plan gives lab authors: templates, and machines per lab. Also on "My subscription". */
+  /** What a plan gives lab authors: machine templates. Also on "My subscription". */
   function labBullets(plan: PlanBulletFields): string[] {
     const bullets: string[] = []
     if (plan.machine_templates_enabled === true) {
       bullets.push(label(bulletLabels.machineTemplates))
     }
-    const machinesPerLab = plan.max_machines_per_lab ?? 0
-    if (machinesPerLab === 1) bullets.push(label(bulletLabels.oneMachinePerLab))
-    else if (machinesPerLab > 1) bullets.push(label(bulletLabels.machinesPerLab, machinesPerLab))
     return bullets
   }
 
