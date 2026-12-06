@@ -106,7 +106,7 @@
             :disabled="isScenarioProvisioning"
             @click="askDelete(true)"
           >
-            {{ labCompleted ? t('sessionView.endLab') : t('sessionView.stopLab', { n: labMachineNames.length }) }}
+            {{ labRunStop.actionLabel.value }}
           </button>
           <button
             v-if="scenarioPanelRef?.canAbandon"
@@ -372,7 +372,7 @@
     <!-- Trash confirmation modal -->
     <BaseModal
       :visible="showDeleteConfirm"
-      :title="t(confirmingStop ? (runLab ? 'sessionView.stopLabTitle' : 'sessionView.stopConfirmTitle') : 'sessionView.deleteConfirmTitle')"
+      :title="confirmingStop && runLab ? labRunStop.title.value : t(confirmingStop ? 'sessionView.stopConfirmTitle' : 'sessionView.deleteConfirmTitle')"
       :title-icon="confirmingStop ? 'fas fa-stop' : 'fas fa-trash'"
       :error-message="deleteError"
       size="small"
@@ -418,6 +418,7 @@ import { useNotification } from '../../composables/useNotification'
 import { useEndStateConfig, type EndStateReason } from '../../composables/useEndStateConfig'
 import { useScenarioRunRecovery } from '../../composables/useScenarioRunRecovery'
 import { useResumeRejection } from '../../composables/useResumeRejection'
+import { useLabRunStop } from '../../composables/useLabRunStop'
 import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
 import SessionPausedBanner from '../Terminal/SessionPausedBanner.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
@@ -520,12 +521,6 @@ const { t, locale } = useTranslations({
       stopConfirmTitle: 'Stop this session?',
       stopConfirmBodyRebuild: 'Your environment will be deleted. Your progress is kept, but files you created are not: when you resume, your environment will be rebuilt at this step.',
       stopConfirmBodyEnds: 'Stopping ends this run. It cannot be resumed.',
-      stopLab: 'Stop the lab ({n} machines)',
-      stopLabTitle: 'Stop the lab?',
-      endLab: 'End the lab',
-      endLabBody: 'The {n} machines of the lab ({names}) will be deleted. Your result is kept.',
-      stopLabBodyRebuild: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. When you resume, the lab is rebuilt from the start.',
-      stopLabBodyEnds: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. This run ends: it cannot be resumed.',
       stopConfirmCta: 'Stop',
       deleteConfirmCta: 'Delete',
       cancelCta: 'Cancel'
@@ -588,12 +583,6 @@ const { t, locale } = useTranslations({
       stopConfirmTitle: 'Arrêter cette session ?',
       stopConfirmBodyRebuild: 'Votre environnement sera supprimé. Votre progression est conservée, pas les fichiers que vous avez créés : quand vous reprendrez, votre environnement sera reconstruit à cette étape.',
       stopConfirmBodyEnds: 'L\'arrêt met fin à cette session. Elle ne pourra pas être reprise.',
-      stopLab: 'Arrêter le lab ({n} machines)',
-      stopLabTitle: 'Arrêter le lab ?',
-      endLab: 'Terminer le lab',
-      endLabBody: 'Les {n} machines du lab ({names}) seront supprimées. Votre résultat est conservé.',
-      stopLabBodyRebuild: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Quand vous reprendrez, le lab sera reconstruit depuis le début.',
-      stopLabBodyEnds: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Cette session prend fin : elle ne pourra pas être reprise.',
       stopConfirmCta: 'Arrêter',
       deleteConfirmCta: 'Supprimer',
       cancelCta: 'Annuler'
@@ -937,6 +926,15 @@ const runGroup = computed(() =>
     : runOrganizationName.value)
 const runDueAt = computed(() => formatDayAtTime(runDueAtIso.value, locale.value))
 const runEndsHere = computed(() => !!scenarioBriefing.value?.crash_traps || scenarioIsPreview.value)
+const labRunStop = useLabRunStop(() => runLab.value && sessionInfo.value && scenarioSessionId.value
+  ? {
+      runId: scenarioSessionId.value,
+      terminalSessionId: sessionInfo.value.session_id,
+      machines: labMachineNames.value,
+      completed: labCompleted.value,
+      endsHere: runEndsHere.value
+    }
+  : null)
 const showsRebuildBanner = computed(() => effectiveState.value === 'deleted' && scenarioResumeMode.value === 'rebuild')
 const scenarioProvisioningPhase = ref('')
 const showsBuild = computed(() => scenarioSessionStatus.value === 'provisioning' && !!scenarioProvisioningPhase.value)
@@ -1048,11 +1046,7 @@ async function resumeSession() {
 // What deleting does to the run: none linked, rebuilt on resume, or ended.
 const deleteConfirmBody = computed(() => {
   if (!scenarioSessionId.value) return t('sessionView.deleteConfirmBody')
-  if (runLab.value) {
-    const machines = { n: labMachineNames.value.length, names: labMachineNames.value.join(', ') }
-    if (labCompleted.value) return t('sessionView.endLabBody', machines)
-    return t(runEndsHere.value ? 'sessionView.stopLabBodyEnds' : 'sessionView.stopLabBodyRebuild', machines)
-  }
+  if (runLab.value) return labRunStop.body.value
   if (confirmingStop.value) {
     return t(runEndsHere.value ? 'sessionView.stopConfirmBodyEnds' : 'sessionView.stopConfirmBodyRebuild')
   }
@@ -1074,9 +1068,10 @@ async function deleteSession() {
   if (!sessionInfo.value || isDeleting.value) return
   isDeleting.value = true
   try {
-    // The abandon endpoint deletes the run's terminal itself: every machine of
-    // a lab run, and a finished run's too, whose result it keeps.
-    if (confirmingStop.value && (runEndsHere.value || labCompleted.value)) {
+    // The abandon endpoint deletes the run's terminal itself.
+    if (confirmingStop.value && runLab.value) {
+      await labRunStop.stop()
+    } else if (confirmingStop.value && runEndsHere.value) {
       await scenarioSessionService.abandonSession(scenarioSessionId.value!)
     } else {
       await terminalService.deleteSession(sessionInfo.value.session_id)
