@@ -83,6 +83,9 @@ export class TokenService {
   }
 
   clearTokens(): void {
+    // Only a tab that had a session tells the others, so a tab signing out
+    // because another one did does not echo it back.
+    if (this.getAccessToken()) this.otherTabs?.postMessage({ type: 'signed-out' });
     localStorage.removeItem(TokenService.ACCESS_TOKEN_KEY);
     localStorage.removeItem(TokenService.EXPIRES_AT_KEY);
     localStorage.removeItem(TokenService.REMEMBER_ME_KEY);
