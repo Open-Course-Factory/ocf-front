@@ -221,4 +221,10 @@ describe('LabNetworkTab', () => {
     expect(patch.mock.calls.map(([url]) => url)).toEqual(['/scenario-machines/m0'])
     expect(canvas.props('nodes')[0].position).toEqual({ x: 10, y: 10 })
   })
+  it('leaves out the name of a lab\'s own template, which says nothing new', async () => {
+    templates[0] = { ...templates[0], lab_owned: true, title: 'Routing lab (router)' } as any
+    const wrapper = await mountTab()
+    expect(wrapper.get('[data-testid="lab-equipment-machine"]').text()).not.toContain('Routing lab (router)')
+    templates[0] = { ...templates[0], lab_owned: false, title: 'Router' } as any
+  })
 })

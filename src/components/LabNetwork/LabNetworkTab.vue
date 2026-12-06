@@ -184,7 +184,9 @@ const shown = computed(() => tidied.value ?? { machines: network.machines.value,
 // each switch's cables.
 const equipmentMachines = computed(() => [...network.machines.value].sort((a, b) => a.order - b.order).map(m => {
   const template = templatesById.value[m.machine_template_id]
-  const detail = [template?.title, template?.compatible_instance_types?.[0]?.instance_type, template?.instance_type?.toUpperCase()]
+  // A lab's own template is named after the lab: its name says nothing new.
+  const name = template?.lab_owned ? '' : template?.title
+  const detail = [name, template?.compatible_instance_types?.[0]?.instance_type, template?.instance_type?.toUpperCase()]
   return { key: m.id, name: m.name, color: machineColor(m.order), detail: detail.filter(Boolean).join(' · ') }
 }))
 const equipmentSwitches = computed(() => network.switches.value.map(sw => ({
