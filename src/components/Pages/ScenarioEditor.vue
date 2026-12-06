@@ -64,6 +64,8 @@
         :can-edit-settings="canEditScenario"
         :translation-states="translationStates"
         :machine-sizes="labMachineSizes"
+        :can-set-up-machines="networkTabEnabled"
+        @open-machines="workbenchRef?.show('network')"
         @select="requestStep"
         @move="moveOutlineStep"
         @insert="insertDraft"
@@ -73,6 +75,7 @@
 
       <main class="ocf-workbench-center">
         <LabWorkbenchCenter
+          ref="workbenchRef"
           :scenario-id="currentScenario.id"
           :lab-organization-id="currentScenario.organization_id || null"
           :can-edit="canEditScenario"
@@ -874,6 +877,7 @@ const machineTemplatesStore = useMachineTemplatesStore()
 // Network tab shows); none otherwise, and the step editor stays as it was.
 const { networkTabEnabled } = useLabNetworkAccess()
 const labMachines = ref<LabMachine[]>([])
+const workbenchRef = ref<{ show(tab: string): void } | null>(null)
 async function refreshLabMachines() {
   const id = currentScenario.value?.id
   labMachines.value = networkTabEnabled.value && id ? await loadLabMachines(id).catch(() => []) : []

@@ -34,6 +34,9 @@ function show(tab: string) {
   active.value = tab === 'network' ? 'network' : 'steps'
   if (active.value === 'steps') emit('steps-shown')
 }
+// The page opens the machines tab from the lab's outline.
+defineExpose({ show })
+
 const tabs = computed(() => [
   { key: 'steps', label: t('labNetwork.tabSteps') },
   { key: 'network', label: t('labNetwork.tabNetwork') }

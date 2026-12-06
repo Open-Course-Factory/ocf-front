@@ -148,4 +148,13 @@ describe('ScenarioOutline', () => {
     expect(card.text()).not.toContain('Size XS')
     wrapper.unmount()
   })
+  it('opens the lab\'s machines from the outline, where an author looks first', async () => {
+    const wrapper = mountOutline({ canSetUpMachines: true, machineSizes: { count: 3, sizes: '1 XS + 2 S' } })
+    const link = wrapper.get('[data-testid="outline-open-machines"]')
+    expect(link.text()).toContain('3')
+    await link.trigger('click')
+    expect(wrapper.emitted('open-machines')).toHaveLength(1)
+    expect(mountOutline({}).find('[data-testid="outline-open-machines"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
 })

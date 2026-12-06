@@ -50,4 +50,10 @@ describe('LabWorkbenchCenter', () => {
     await wrapper.get('#tab-steps').trigger('click')
     expect(wrapper.emitted('steps-shown')).toHaveLength(1)
   })
+  it('opens the machines tab when the page asks, from the lab\'s outline', async () => {
+    const wrapper = mountCenter()
+    ;(wrapper.vm as unknown as { show(tab: string): void }).show('network')
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="network-view"]').exists()).toBe(true)
+  })
 })
