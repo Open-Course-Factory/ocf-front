@@ -133,4 +133,9 @@ describe('lab network drawing: layout and colours', () => {
     expect(nodes[2].data).toMatchObject({ portsInUse: 1 })
     expect(toFlowEdges(cables, machines, switches)[0].type).toBe('default')
   })
+  it('puts a cabled port on the side of its machine that faces the switch, a free one on the left', () => {
+    // router (0,0) is cabled on eth1 to lan (100,200), below it.
+    const [router] = toFlowNodes(machines, switches, templates, cables)
+    expect(router.data.portSides).toEqual({ eth0: 'left', eth1: 'bottom' })
+  })
 })

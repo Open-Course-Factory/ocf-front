@@ -3,7 +3,7 @@
  * editor's canvas, built from the run's names instead of the lab's ids.
  */
 import type { RunLab, RunLabMachine } from '../types/labRun'
-import { labLayout, machineColor, machineNodeId, sideFacing, switchNodeId, vlanSummary } from './labNetwork'
+import { labLayout, machineColor, machineNodeId, portSides, sideFacing, switchNodeId, vlanSummary } from './labNetwork'
 
 /** A cable's key on the run: a machine's port takes one cable. */
 export const cableKey = (machine: string, port: string) => `${machine}:${port}`
@@ -50,22 +50,26 @@ export function runLabFlow(lab: RunLab, { openMachine, cut }: { openMachine: str
   const machineAt = new Map(machines.map(m => [m.name, m]))
   const switchAt = new Map(switches.map(sw => [sw.name, sw]))
   const nodes = [
-    ...machines.map(machine => ({
-      id: machineNodeId(machine.name),
-      type: 'machine',
-      position: { x: machine.x, y: machine.y },
-      data: {
-        id: machine.name,
-        name: machine.name,
-        kind: machine.kind,
-        // "Main" is the author's word, never shown to the learner.
-        main: false,
-        // The run names only the ports that have a cable.
-        ports: lab.cables.filter(c => c.machine === machine.name).map(c => c.port),
-        highlighted: machine.name === openName,
-        color: machineColor(machine.order)
+    ...machines.map(machine => {
+      // The run names only the ports that have a cable.
+      const cabled = lab.cables.filter(c => c.machine === machine.name)
+      return {
+        id: machineNodeId(machine.name),
+        type: 'machine',
+        position: { x: machine.x, y: machine.y },
+        data: {
+          id: machine.name,
+          name: machine.name,
+          kind: machine.kind,
+          // "Main" is the author's word, never shown to the learner.
+          main: false,
+          ports: cabled.map(c => c.port),
+          portSides: portSides(machine, cabled.map(c => c.port), cabled.map(c => ({ port: c.port, toward: switchAt.get(c.switch) }))),
+          highlighted: machine.name === openName,
+          color: machineColor(machine.order)
+        }
       }
-    })),
+    }),
     ...switches.map(sw => ({
       id: switchNodeId(sw.name),
       type: 'switch',

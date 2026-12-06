@@ -107,9 +107,13 @@ export const switchNodeId = (id: string) => `switch:${id}`
 export const cableEdgeId = (id: string) => `cable:${id}`
 
 export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templates: Record<string, PortedTemplate>, cables: LabCable[] = []) {
+  const switchById = new Map(switches.map(sw => [sw.id, sw]))
   return [
     ...machines.map(machine => {
       const template = templates[machine.machine_template_id]
+      const ports = templatePorts(template)
+      const sides = portSides(machine, ports, cables.filter(c => c.machine_id === machine.id)
+        .map(c => ({ port: c.port, toward: switchById.get(c.switch_id) })))
       return {
         id: machineNodeId(machine.id),
         type: 'machine',
@@ -119,7 +123,8 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
           name: machine.name,
           kind: template?.kind ?? 'server',
           main: machine.order === 0,
-          ports: templatePorts(template),
+          ports,
+          portSides: sides,
           color: machineColor(machine.order),
           subtitle: template?.compatible_instance_types?.[0]?.instance_type ?? ''
         }
@@ -132,6 +137,16 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
       data: { id: sw.id, name: sw.name, kind: sw.kind, portsInUse: cables.filter(c => c.switch_id === sw.id).length }
     }))
   ]
+}
+
+/**
+ * Each port's side on its machine's card: a cabled port faces its switch, so
+ * the cable runs straight; a free one waits on the left.
+ */
+export function portSides(machine: Point, ports: string[], cabled: { port: string, toward?: Point }[]): Record<string, SwitchSide> {
+  const sides: Record<string, SwitchSide> = Object.fromEntries(ports.map(port => [port, 'left' as SwitchSide]))
+  for (const { port, toward } of cabled) if (toward) sides[port] = sideFacing(toward, machine)
+  return sides
 }
 
 /** The edges with the active part's cables marked (`is-active`), as its selection. */
