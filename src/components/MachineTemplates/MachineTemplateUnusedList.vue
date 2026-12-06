@@ -67,6 +67,8 @@ import type { TableColumn } from '../../utils/tableColumns'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
 const props = defineProps<{ distributions: { name: string, description?: string }[] }>()
+// promoted: a template joined the library, which should read it again.
+const emit = defineEmits<{ promoted: [] }>()
 
 const { t } = useTranslations({
   en: {
@@ -144,6 +146,7 @@ async function promote(row: MachineTemplate) {
     await store.promoteTemplate(row.id!)
     // In the library now: it leaves the unused list for the library's.
     forget(row.id!)
+    emit('promoted')
   } catch (err: any) {
     actionError.value = t(err?.response?.status === 409 ? 'unusedTemplates.promoteFrozen' : 'unusedTemplates.promoteError')
   } finally {
