@@ -192,4 +192,13 @@ describe('LabRunWorkspace', () => {
     const wrapper = mountWorkspace()
     expect(wrapper.getComponent(CanvasStub).props('hint')).toBe('Click a cable to cut it or plug it back in. A cut cable shows dashed.')
   })
+  it('lists the lab\'s equipment beside the drawing, each machine\'s terminal one click away', async () => {
+    const wrapper = mountWorkspace()
+    const rows = wrapper.findAll('[data-testid="lab-equipment-machine"]')
+    expect(rows.map(r => r.find('.ocf-equipment-name').text())).toEqual(['router', 'web'])
+
+    await wrapper.get('[data-testid="lab-equipment-open-web"]').trigger('click')
+    expect(wrapper.get('#tab-machine-web').attributes('aria-selected')).toBe('true')
+    expect(wrapper.get('[data-testid="lab-equipment-open-web"]').attributes('aria-pressed')).toBe('true')
+  })
 })

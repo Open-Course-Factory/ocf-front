@@ -34,6 +34,21 @@
         </button>
       </div>
       <template v-if="mapView !== 'folded'">
+      <LabEquipmentList :machines="equipmentMachines" :switches="equipmentSwitches" :active-key="active">
+        <template #machine="{ machine }">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            :aria-pressed="machine.key === active"
+            :title="t('labEquipment.openTerminal', { name: machine.name })"
+            :aria-label="t('labEquipment.openTerminal', { name: machine.name })"
+            :data-testid="`lab-equipment-open-${machine.name}`"
+            @click="open(machine.name)"
+          >
+            <i class="fas fa-terminal" aria-hidden="true"></i>
+          </button>
+        </template>
+      </LabEquipmentList>
       <LabNetworkCanvas
         :nodes="flow.nodes"
         :edges="flow.edges"
@@ -94,7 +109,9 @@ import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { scenarioSessionService } from '../../services/domain/scenario/scenarioSessionService'
 import { cableKey, orderedMachines, runLabFlow } from '../../utils/labRun'
-import { machineNodeId } from '../../utils/labNetwork'
+import { machineColor, machineNodeId } from '../../utils/labNetwork'
+import LabEquipmentList from './LabEquipmentList.vue'
+import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import type { RunLab } from '../../types/labRun'
 
 const props = defineProps<{
@@ -148,6 +165,19 @@ const rewirable = computed(() => {
 })
 
 const status = ref({ tone: 'text-muted', text: '' })
+
+// The same equipment as a list: each machine's terminal one click away, each
+// switch's cables lit while plugged in.
+const { t: tKind } = useMachineTemplateI18n()
+const equipmentMachines = computed(() => machines.value.map(m => ({
+  key: m.name, name: m.name, color: machineColor(m.order), detail: tKind(`machineTemplates.kind.${m.kind}`)
+})))
+const equipmentSwitches = computed(() => props.lab.switches.map(sw => ({
+  key: sw.name,
+  name: sw.name,
+  cables: props.lab.cables.filter(c => c.switch === sw.name)
+    .map(c => ({ label: `${c.machine} ${c.port}`, up: !cut.has(cableKey(c.machine, c.port)) }))
+})))
 
 // The drawing's column: folded away for wider terminals, or enlarged to read it.
 const mapView = ref<'normal' | 'folded' | 'wide'>('normal')
@@ -221,6 +251,12 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
 
 .ocf-lab-run-map > .ocf-lab-canvas {
   flex: 1;
+}
+
+/* The list keeps to its rows; the drawing takes what is left. */
+.ocf-lab-run-map > .ocf-equipment {
+  flex: 0 1 auto;
+  max-height: 50%;
 }
 
 .ocf-lab-run-cables {
