@@ -205,12 +205,13 @@
           <component
             :is="runLab ? LabRunWorkspace : PassThrough"
             :ref="(el: unknown) => labWorkspaceRef = runLab ? el as LabWorkspaceConsoles : null"
-            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: isScenarioProvisioning } : {}"
+            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: isScenarioProvisioning, labTitle: scenarioBriefing?.title } : {}"
           >
             <TerminalSessionPanel
               ref="scenarioTerminalRef"
               :session-info="sessionInfo"
               :title="runLab ? labMachineNames[0] : scenarioBriefing?.title"
+              :lab-title="runLab ? scenarioBriefing?.title : undefined"
               :is-active="isSessionActive"
               :is-recording="isRecording"
               :end-reason="terminalEndReason"
