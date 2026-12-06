@@ -78,7 +78,10 @@ describe('ScenarioEditorHeader — workbench row', () => {
   it('offers to check a learner can launch the lab, beside Play, to whoever manages it', async () => {
     const wrapper = mountHeader()
     const check = wrapper.get('[data-testid="launch-check-open"]')
-    expect(check.text()).toBe('Check for a learner')
+    // Short, so the header stays on one line; named in full for a screen reader.
+    expect(check.text()).toBe('Check')
+    expect(check.attributes('aria-label')).toBe('Check for a learner')
+    expect(check.attributes('title')).toBe('Check for a learner')
     await check.trigger('click')
     expect(wrapper.emitted('launch-check')).toHaveLength(1)
     expect(mountHeader({ canEditScenario: false }).find('[data-testid="launch-check-open"]').exists()).toBe(false)
