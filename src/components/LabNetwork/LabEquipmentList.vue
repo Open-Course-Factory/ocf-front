@@ -43,13 +43,15 @@
             <span class="ocf-equipment-name">{{ sw.name }}</span>
             <span class="ocf-equipment-ports" :aria-label="t('labEquipment.cables', { up: upCount(sw), total: sw.cables.length })">
               <template v-for="cable in sw.cables" :key="cable.label">
-                <!-- A cable the learner may cut or plug back: pressed while cut. -->
+                <!-- A cable the learner may cut or plug back: pressed while cut.
+                     Greyed when it cannot be cut now, still focusable so its title reads. -->
                 <button
                   v-if="cable.toggleable"
                   type="button"
                   class="ocf-equipment-port"
                   :class="{ 'is-up': cable.up }"
-                  :title="cable.label"
+                  :title="cable.disabledReason ?? cable.label"
+                  :aria-disabled="cable.disabledReason ? 'true' : undefined"
                   :aria-label="t(cable.up ? 'labEquipment.cutCable' : 'labEquipment.plugCable', { cable: cable.label })"
                   :aria-pressed="!cable.up"
                   data-testid="lab-equipment-cable"
@@ -76,8 +78,9 @@ import { computed } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 
 export interface EquipmentMachine { key: string, name: string, color: string, detail?: string }
-// A cable on a switch: `toggleable` ones the learner may cut, by `key`.
-export interface EquipmentSwitch { key: string, name: string, cables: { label: string, up: boolean, key?: string, toggleable?: boolean }[] }
+// A cable on a switch: `toggleable` ones the learner may cut, by `key`;
+// `disabledReason` greys one that cannot be cut now, and says why.
+export interface EquipmentSwitch { key: string, name: string, cables: { label: string, up: boolean, key?: string, toggleable?: boolean, disabledReason?: string }[] }
 
 const props = defineProps<{
   machines: EquipmentMachine[]
@@ -212,6 +215,10 @@ button.ocf-equipment-port {
   cursor: pointer;
 }
 
+button.ocf-equipment-port[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 button.ocf-equipment-port:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 1px;
