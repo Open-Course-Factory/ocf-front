@@ -207,9 +207,14 @@ const SIZE_ORDER = Object.keys(CANONICAL_SIZE_CATALOG).map(key => key.toUpperCas
  * as "?".
  */
 export function labSizeSummary(machines: LabMachine[], templates: Record<string, { instance_type?: string }>): string {
+  return sizeSummary(machines.map(machine => templates[machine.machine_template_id]?.instance_type))
+}
+
+/** Sizes counted, smallest first: "1 XS + 2 S"; an unknown size counts as "?". */
+export function sizeSummary(sizes: (string | undefined)[]): string {
   const counts = new Map<string, number>()
-  for (const machine of machines) {
-    const size = templates[machine.machine_template_id]?.instance_type?.toUpperCase() || '?'
+  for (const raw of sizes) {
+    const size = raw?.toUpperCase() || '?'
     counts.set(size, (counts.get(size) ?? 0) + 1)
   }
   const rank = (size: string) => (SIZE_ORDER.includes(size) ? SIZE_ORDER.indexOf(size) : SIZE_ORDER.length)
