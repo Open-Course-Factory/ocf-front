@@ -102,9 +102,13 @@ type SessionFixture = {
   lab_machine?: string
 }
 
-function mountPage(sessions: SessionFixture[]) {
+// A row of GET /scenario-sessions/my: the run whose main terminal it names.
+type RunFixture = { id: string, status: string, terminal_session_id: string, is_preview?: boolean }
+
+function mountPage(sessions: SessionFixture[], runs: RunFixture[] = []) {
   setActivePinia(createPinia())
-  ;(axios.get as any).mockResolvedValue({ data: sessions })
+  ;(axios.get as any).mockImplementation((url: string) =>
+    Promise.resolve({ data: url === '/scenario-sessions/my' ? runs : sessions }))
   ;(axios.post as any).mockResolvedValue({ data: {} })
   ;(axios.delete as any).mockResolvedValue({ data: {} })
   return mount(TerminalMySessions, {
@@ -114,7 +118,7 @@ function mountPage(sessions: SessionFixture[]) {
         // Avoid pulling vue-router into the test setup
         'router-link': {
           props: ['to'],
-          template: '<a class="router-link-stub"><slot /></a>'
+          template: '<a class="router-link-stub" :data-to-session="to?.params?.sessionId"><slot /></a>'
         },
         ErrorAlert: true
       }
@@ -159,5 +163,16 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     await wrapper.get('[data-testid="btn-trash-term-router"]').trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('The 2 machines of the lab (router, web)')
+  })
+  it('opens the lab run on its main machine, whatever machine the list shows first', async () => {
+    const wrapper = mountPage([
+      { id: 'r', session_id: 'term-router', state: 'running', name: 'Routing lab · router', lab_run_id: 'lr-1', lab_machine: 'router' },
+      { id: 'w', session_id: 'term-web', state: 'running', name: 'Routing lab · web', lab_run_id: 'lr-1', lab_machine: 'web' }
+    ], [{ id: 'run-1', status: 'active', terminal_session_id: 'term-web' }])
+    await flushPromises()
+
+    const pageLinks = wrapper.findAll('.session-card .router-link-stub')
+    expect(pageLinks.map(link => link.attributes('data-to-session'))).toEqual(['term-web'])
+    expect(pageLinks[0].attributes('data-testid')).toBe('lab-run-open')
   })
 })
