@@ -104,4 +104,16 @@ describe('MachineCatalogue page', () => {
     expect(mockShowError).toHaveBeenCalledWith("This size isn't included in your plan", 'Size not in plan')
     expect(wrapper.get('[data-testid="catalogue-start-pg"]').attributes('disabled')).toBeUndefined()
   })
+  it('shows no group until the categories are in, so the groups never move', async () => {
+    let answerCategories!: (value: unknown) => void
+    mockGet.mockImplementation((url: string) => url.startsWith('/machine-template-categories')
+      ? new Promise(resolve => { answerCategories = resolve })
+      : Promise.resolve({ data: url.startsWith('/terminals/distributions') ? [] : { data: templates, totalPages: 1 } }))
+    const wrapper = await mountPage()
+
+    expect(wrapper.findAll('[data-testid="catalogue-group"]')).toHaveLength(0)
+    answerCategories({ data: { data: categories, totalPages: 1 } })
+    await flushPromises()
+    expect(wrapper.findAll('[data-testid="catalogue-group"] h2').map(h => h.text())).toEqual(['Web', 'Database', 'Uncategorised'])
+  })
 })

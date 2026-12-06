@@ -34,13 +34,13 @@
     <p v-if="loadError" class="text-danger" role="alert">{{ loadError }}</p>
 
     <EmptyState
-      v-if="!store.isLoading && !loadError && !groups.length"
+      v-if="ready && !loadError && !groups.length"
       icon-class="fas fa-server"
       :title="t('machineCatalogue.emptyTitle')"
       :description="t('machineCatalogue.emptyDescription')"
     />
 
-    <section v-for="group in groups" :key="group.id" class="ocf-template-group" data-testid="catalogue-group">
+    <section v-for="group in shownGroups" :key="group.id" class="ocf-template-group" data-testid="catalogue-group">
       <h2>{{ group.name || t('machineCatalogue.uncategorised') }}</h2>
       <div class="ocf-template-grid">
         <article
@@ -155,6 +155,8 @@ const search = ref('')
 // null: every category; '': the uncategorised.
 const categoryId = ref<string | null>(null)
 const loadError = ref('')
+// The templates, categories and distributions have all answered.
+const ready = ref(false)
 const startingId = ref('')
 // The template whose start waits for the recording notice to be read.
 const awaitingAcknowledgement = ref<MachineTemplate | null>(null)
@@ -166,6 +168,8 @@ const groups = computed(() => groupByCategory(catalogueTemplates(store.entities 
   categoryId: categoryId.value,
   search: search.value
 }), categoriesStore.orderedCategories))
+
+const shownGroups = computed(() => (ready.value ? groups.value : []))
 
 const distributionOf = (template: MachineTemplate) => template.compatible_instance_types?.[0]?.instance_type ?? ''
 
@@ -194,15 +198,17 @@ function onAcknowledged() {
   if (template) start(template)
 }
 
-// Started in setup: the store says it is loading before the first render, so
-// the empty state never flashes.
-store.loadTemplates().catch(() => {
-  loadError.value = t('machineCatalogue.loadError')
-})
-// Without them the groups keep their names and fall back to alphabetical
-// order, and a distribution shows its image name: not worth an error.
-categoriesStore.loadCategories().catch(() => {})
-terminalService.getDistributions().then(list => { distributions.value = list }, () => {})
+// Nothing shows until all three answer, so groups never reorder and labels
+// never change under the reader. A missing category list leaves the groups
+// in alphabetical order, a missing distribution list shows image names: not
+// worth an error.
+Promise.allSettled([
+  store.loadTemplates().catch(() => {
+    loadError.value = t('machineCatalogue.loadError')
+  }),
+  categoriesStore.loadCategories(),
+  terminalService.getDistributions().then(list => { distributions.value = list })
+]).then(() => { ready.value = true })
 </script>
 
 <style scoped>
