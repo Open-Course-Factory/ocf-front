@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { orderedMachines, runLabFlow, cableKey } from '../../src/utils/labRun'
+import { orderedMachines, runLabFlow, cableKey, runMachineDetail } from '../../src/utils/labRun'
 import { machineColor } from '../../src/utils/labNetwork'
 import type { RunLab } from '../../src/types/labRun'
 
@@ -62,5 +62,14 @@ describe('a lab run\'s drawing', () => {
     expect(nodes[1].data).toMatchObject({ color: machineColor(1) })
     expect(nodes[2].data).toMatchObject({ portsInUse: lab.cables.filter(c => c.switch === 'lan').length })
     expect(edges[0]).toMatchObject({ type: 'cable', data: { port: 'eth1' }, targetHandle: expect.stringMatching(/^(top|right|bottom|left)$/) })
+  })
+  it('says what each machine runs: distribution, vCPU and memory, as far as the run reports them', () => {
+    expect(runMachineDetail({ distribution: 'debian', size: 'XS', vcpu: 0.5, memory_mb: 512 })).toBe('debian · 0.5 vCPU · 512 MiB')
+    expect(runMachineDetail({ distribution: 'alpine', size: 'S' })).toBe('alpine · S')
+    expect(runMachineDetail({})).toBe('')
+  })
+  it('writes each machine\'s distribution under its card, when the run reports it', () => {
+    const withDistro = { ...lab, machines: lab.machines.map(m => ({ ...m, distribution: 'debian' })) }
+    expect(runLabFlow(withDistro, { openMachine: '', cut: new Set() }).nodes[0].data).toMatchObject({ subtitle: 'debian' })
   })
 })

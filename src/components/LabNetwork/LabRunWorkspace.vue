@@ -113,7 +113,7 @@ import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
 import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { scenarioSessionService } from '../../services/domain/scenario/scenarioSessionService'
-import { cableKey, orderedMachines, runLabFlow } from '../../utils/labRun'
+import { cableKey, orderedMachines, runLabFlow, runMachineDetail } from '../../utils/labRun'
 import { machineColor, machineNodeId } from '../../utils/labNetwork'
 import LabEquipmentList from './LabEquipmentList.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
@@ -190,7 +190,9 @@ const status = ref({ tone: 'text-muted', text: '' })
 // the lab allows it.
 const { t: tKind } = useMachineTemplateI18n()
 const equipmentMachines = computed(() => machines.value.map(m => ({
-  key: m.name, name: m.name, color: machineColor(m.order), detail: tKind(`machineTemplates.kind.${m.kind}`)
+  key: m.name, name: m.name, color: machineColor(m.order),
+  // What it runs, or its kind when the run does not say (an older ocf-core).
+  detail: runMachineDetail(m) || tKind(`machineTemplates.kind.${m.kind}`)
 })))
 const equipmentSwitches = computed(() => props.lab.switches.map(sw => ({
   key: sw.name,
