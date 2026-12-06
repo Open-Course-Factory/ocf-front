@@ -31,6 +31,11 @@ export interface Organization extends BaseEntity {
    * platform default; only the owner may change it (ocf-core#492).
    */
   retention_days?: number | null
+  /**
+   * GB of extra disks the organization's labs may hold at once. Absent means
+   * the platform default; only platform administrators set it.
+   */
+  extra_disk_quota_gb?: number | null
   /** Printed on participation reports. */
   siret?: string
   training_declaration_number?: string
