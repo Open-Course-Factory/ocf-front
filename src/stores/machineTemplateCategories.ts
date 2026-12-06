@@ -18,8 +18,10 @@ export const useMachineTemplateCategoriesStore = defineStore('machine-template-c
     en: {
       machineTemplateCategories: {
         pageTitle: 'Machine template categories',
-        name: 'Name',
-        description: 'Description',
+        name: 'Name (French)',
+        description: 'Description (French)',
+        name_en: 'Name (English)',
+        description_en: 'Description (English)',
         // Entity.vue labels a card's values by field key.
         display_order: 'Display order'
       }
@@ -27,8 +29,10 @@ export const useMachineTemplateCategoriesStore = defineStore('machine-template-c
     fr: {
       machineTemplateCategories: {
         pageTitle: 'Catégories de templates de machines',
-        name: 'Nom',
-        description: 'Description',
+        name: 'Nom (français)',
+        description: 'Description (français)',
+        name_en: 'Nom (anglais)',
+        description_en: 'Description (anglais)',
         display_order: 'Ordre d\'affichage'
       }
     }
@@ -38,6 +42,8 @@ export const useMachineTemplateCategoriesStore = defineStore('machine-template-c
     field('id').hidden().readonly(),
     field('name', t('machineTemplateCategories.name')).input().visible().creatable().updatable().required(),
     field('description', t('machineTemplateCategories.description')).textarea().visible().creatable().updatable(),
+    field('name_en', t('machineTemplateCategories.name_en')).input().visible().creatable().updatable(),
+    field('description_en', t('machineTemplateCategories.description_en')).textarea().visible().creatable().updatable(),
     field('display_order', t('machineTemplateCategories.display_order')).number().visible().creatable().updatable()
   ]))
 

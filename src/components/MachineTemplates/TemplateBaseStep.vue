@@ -53,10 +53,10 @@
       <label for="template-category">{{ t('machineTemplates.category') }}</label>
       <select id="template-category" v-model="draft.category_id" class="form-control" data-testid="template-category">
         <option :value="null">{{ t('machineTemplates.noCategory') }}</option>
-        <option v-for="c in categoriesStore.orderedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
+        <option v-for="c in categoriesStore.orderedCategories" :key="c.id" :value="c.id">{{ categoryLabel(c, locale) }}</option>
         <!-- Its category, missing from the list (not loaded, or deleted): shown, never cleared silently. -->
         <option v-if="draft.category_id && !categoriesStore.orderedCategories.some(c => c.id === draft.category_id)" :value="draft.category_id">
-          {{ draft.category?.name || draft.category_id }}
+          {{ (draft.category && categoryLabel(draft.category, locale)) || draft.category_id }}
         </option>
       </select>
       <span class="form-text">{{ t('machineTemplates.categoryHint') }}</span>
@@ -74,13 +74,14 @@ import { computed } from 'vue'
 import SegmentedControl from '../UI/SegmentedControl.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { MAX_NAME_LENGTH, MAX_TITLE_LENGTH, distributionsForKind } from '../../utils/machineTemplateRules'
+import { categoryLabel } from '../../utils/machineTemplateCatalogue'
 import { useMachineTemplateCategoriesStore } from '../../stores/machineTemplateCategories'
 import { TEMPLATE_KINDS, type InstanceKind, type MachineTemplate } from '../../types/machineTemplate'
 import type { Distribution } from '../../types/terminal'
 
 // catalogFailed: the list could not be read, which is not the same as empty.
 const props = defineProps<{ draft: MachineTemplate, distributions: Distribution[], catalogFailed?: boolean }>()
-const { t } = useMachineTemplateI18n()
+const { t, locale } = useMachineTemplateI18n()
 const draft = computed(() => props.draft)
 
 const instanceKindOptions = computed(() => (['container', 'vm'] as InstanceKind[]).map(kind => ({

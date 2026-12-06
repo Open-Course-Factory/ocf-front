@@ -33,14 +33,17 @@ export interface TemplateDistribution {
 /** A category of machine templates, managed by platform administrators (ocf-core MachineTemplateCategory). */
 export interface MachineTemplateCategory {
   id: string
+  /** The French name; an English interface shows name_en when there is one (categoryLabel). */
   name: string
   description?: string
+  name_en?: string | null
+  description_en?: string | null
   /** Lower comes first. */
   display_order: number
 }
 
 /** The category a template carries. */
-export type CategoryRef = Pick<MachineTemplateCategory, 'id' | 'name'>
+export type CategoryRef = Pick<MachineTemplateCategory, 'id' | 'name' | 'name_en'>
 
 export interface MachineTemplate {
   id?: string

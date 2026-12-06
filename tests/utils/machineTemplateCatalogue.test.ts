@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { catalogueTemplates, groupByCategory } from '../../src/utils/machineTemplateCatalogue'
+import { catalogueTemplates, categoryLabel, groupByCategory } from '../../src/utils/machineTemplateCatalogue'
 
 const web = { id: 'c-web', name: 'Web' }
 const db = { id: 'c-db', name: 'Database' }
@@ -20,6 +20,11 @@ describe('groupByCategory', () => {
   it('puts a category missing from the list after the known ones, under its own name', () => {
     const groups = groupByCategory([tpl('a', { id: 'c-gone', name: 'Retired' }), tpl('b', web), tpl('c')], categories)
     expect(groups.map(g => g.name)).toEqual(['Web', 'Retired', ''])
+  })
+
+  it('keeps the English name of each category', () => {
+    const groups = groupByCategory([tpl('a', { ...web, name_en: 'Websites' } as typeof web)], categories)
+    expect(groups[0].name_en).toBe('Websites')
   })
 
   it('gives no group for an empty list', () => {
@@ -54,5 +59,19 @@ describe('catalogueTemplates', () => {
 
   it('offers only the public templates outside any organization', () => {
     expect(names(catalogueTemplates(templates, { organizationId: '' }))).toEqual(['public-db'])
+  })
+})
+
+describe('categoryLabel', () => {
+  it('reads the English name in English, the French name otherwise', () => {
+    const network = { name: 'Réseau', name_en: 'Networking' }
+    expect(categoryLabel(network, 'en')).toBe('Networking')
+    expect(categoryLabel(network, 'fr')).toBe('Réseau')
+  })
+
+  it('falls back to the French name when there is no English one', () => {
+    expect(categoryLabel({ name: 'Réseau' }, 'en')).toBe('Réseau')
+    expect(categoryLabel({ name: 'Réseau', name_en: null }, 'en')).toBe('Réseau')
+    expect(categoryLabel({ name: 'Réseau', name_en: '' }, 'en')).toBe('Réseau')
   })
 })
