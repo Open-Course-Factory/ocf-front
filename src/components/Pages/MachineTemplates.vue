@@ -42,7 +42,7 @@
       <section v-for="group in ready ? groups : []" :key="group.key" class="ocf-template-group" :data-testid="`template-group-${group.key}`">
         <h2>{{ group.label }}</h2>
         <div v-for="category in groupByCategory(group.templates, categoriesStore.orderedCategories)" :key="category.id" class="ocf-mt-category" data-testid="template-category">
-          <h3>{{ category.name || t('machineTemplates.uncategorised') }}</h3>
+          <h3>{{ categoryLabel(category, locale) || t('machineTemplates.uncategorised') }}</h3>
           <div class="ocf-template-grid">
             <div v-for="template in category.templates" :key="template.id" class="ocf-mt-card-wrap">
               <router-link
@@ -117,13 +117,13 @@ import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { canEditTemplate, distributionLabel, templateRuntimes } from '../../utils/machineTemplateRules'
-import { groupByCategory } from '../../utils/machineTemplateCatalogue'
+import { categoryLabel, groupByCategory } from '../../utils/machineTemplateCatalogue'
 import { useMachineTemplateCategoriesStore } from '../../stores/machineTemplateCategories'
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import type { Distribution } from '../../types/terminal'
 import { TEMPLATE_KINDS, type MachineTemplate, type TemplateKind } from '../../types/machineTemplate'
 
-const { t } = useMachineTemplateI18n()
+const { t, locale } = useMachineTemplateI18n()
 const store = useMachineTemplatesStore()
 const categoriesStore = useMachineTemplateCategoriesStore()
 

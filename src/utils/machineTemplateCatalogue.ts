@@ -5,7 +5,13 @@ import { templatesForLab } from './machineTemplateRules'
 export interface CategoryGroup<T> {
   id: string
   name: string
+  name_en?: string | null
   templates: T[]
+}
+
+/** The name a category shows: the English one in English when it has one, the French one otherwise. */
+export function categoryLabel(category: { name: string, name_en?: string | null }, locale: string): string {
+  return (locale === 'en' && category.name_en) || category.name
 }
 
 /**
@@ -21,7 +27,7 @@ export function groupByCategory<T extends { category?: CategoryRef | null }>(
   const groups = new Map<string, CategoryGroup<T>>()
   for (const template of templates) {
     const id = template.category?.id ?? ''
-    if (!groups.has(id)) groups.set(id, { id, name: template.category?.name ?? '', templates: [] })
+    if (!groups.has(id)) groups.set(id, { id, name: template.category?.name ?? '', name_en: template.category?.name_en, templates: [] })
     groups.get(id)!.templates.push(template)
   }
   const order = new Map(categories.map(c => [c.id, c.display_order]))

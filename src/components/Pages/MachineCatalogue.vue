@@ -25,7 +25,7 @@
         <label for="catalogue-category">{{ t('machineCatalogue.category') }}</label>
         <select id="catalogue-category" v-model="categoryId" class="form-control" data-testid="catalogue-category">
           <option :value="null">{{ t('machineCatalogue.allCategories') }}</option>
-          <option v-for="c in categoriesStore.orderedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
+          <option v-for="c in categoriesStore.orderedCategories" :key="c.id" :value="c.id">{{ categoryLabel(c, locale) }}</option>
           <option value="">{{ t('machineCatalogue.uncategorised') }}</option>
         </select>
       </div>
@@ -41,7 +41,7 @@
     />
 
     <section v-for="group in shownGroups" :key="group.id" class="ocf-template-group" data-testid="catalogue-group">
-      <h2>{{ group.name || t('machineCatalogue.uncategorised') }}</h2>
+      <h2>{{ categoryLabel(group, locale) || t('machineCatalogue.uncategorised') }}</h2>
       <div class="ocf-template-grid">
         <article
           v-for="template in group.templates"
@@ -124,14 +124,14 @@ import { terminalService } from '../../services/domain/terminal'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useUserSettingsStore } from '../../stores/userSettings'
 import { featureList } from '../../utils/featureList'
-import { catalogueTemplates, groupByCategory } from '../../utils/machineTemplateCatalogue'
+import { catalogueTemplates, categoryLabel, groupByCategory } from '../../utils/machineTemplateCatalogue'
 import { distributionLabel } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 import type { CatalogFeature, Distribution } from '../../types/terminal'
 import type { MachineTemplateStartOption } from '../../types/machineTemplate'
 import { formatMcpuAsVcpu } from '../../utils/formatters'
 
-const { t } = useTranslations({
+const { t, locale } = useTranslations({
   en: {
     machineCatalogue: {
       pageTitle: 'Machine catalogue',
