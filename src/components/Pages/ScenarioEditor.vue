@@ -1240,7 +1240,7 @@ const handleConfirmPreview = async () => {
 /* In a lab's step column: the outline over the selected step, as a run's panel. */
 .ocf-workbench.is-lab .ocf-workbench-outline {
   flex: 0 0 auto;
-  max-height: 35%;
+  max-height: 30%;
   border-right: none;
   border-bottom: 1px solid var(--color-border-light);
 }
