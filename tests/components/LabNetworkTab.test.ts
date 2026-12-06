@@ -227,4 +227,8 @@ describe('LabNetworkTab', () => {
     expect(wrapper.get('[data-testid="lab-equipment-machine"]').text()).not.toContain('Routing lab (router)')
     templates[0] = { ...templates[0], lab_owned: false, title: 'Router' } as any
   })
+  it('adds machines from the equipment list\'s header', async () => {
+    const wrapper = await mountTab()
+    expect(wrapper.find('[data-testid="lab-equipment"] [data-testid="lab-add-machines"]').exists()).toBe(true)
+  })
 })

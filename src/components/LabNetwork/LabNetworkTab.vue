@@ -8,9 +8,6 @@
   <section class="ocf-lab-network" data-testid="lab-network-tab">
     <div class="ocf-lab-network-bar">
       <template v-if="!readonly">
-        <button type="button" class="btn btn-sm btn-primary" :disabled="!slots" data-testid="lab-add-machines" @click="adding = true">
-          <i class="fas fa-plus" aria-hidden="true"></i> {{ t('labNetwork.addMachines') }}
-        </button>
         <button type="button" class="btn btn-sm btn-outline-primary" :disabled="network.switches.value.length >= MAX_SWITCHES" data-testid="lab-add-switch" @click="addSwitch('lab')">
           <i class="fas fa-network-wired" aria-hidden="true"></i> {{ t('labNetwork.addSwitch') }}
         </button>
@@ -29,6 +26,11 @@
     <div class="ocf-lab-network-body">
       <!-- The machines first, as a list: where the author sets each one up. -->
       <LabEquipmentList :machines="equipmentMachines" :switches="equipmentSwitches" :active-key="selection?.id">
+        <template v-if="!readonly" #actions>
+          <button type="button" class="btn btn-sm btn-primary" :disabled="!slots" data-testid="lab-add-machines" @click="adding = true">
+            <i class="fas fa-plus" aria-hidden="true"></i> {{ t('labNetwork.addMachines') }}
+          </button>
+        </template>
         <template #machine="{ machine }">
           <button
             type="button"
