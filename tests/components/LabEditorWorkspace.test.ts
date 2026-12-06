@@ -40,7 +40,7 @@ vi.mock('../../src/composables/useFeatureFlags', () => ({
 const maxMachines = ref(4)
 vi.mock('../../src/stores/permissions', () => ({
   usePermissionsStore: () => ({
-    get effectiveFeatures() { return { effective_features: { max_machines_per_lab: maxMachines.value } } },
+    get effectiveFeatures() { return { max_machines_per_lab: maxMachines.value } },
     ensureEffectiveFeaturesLoaded: () => Promise.resolve(null)
   })
 }))
@@ -91,12 +91,12 @@ describe('LabEditorWorkspace', () => {
     expect(canvas.props('readonly')).toBe(false)
   })
 
-  it('shows the network read only, and says why, when the plan allows one machine per lab', async () => {
+  it('shows the network read only, and says why, when ocf-core allows one machine per lab', async () => {
     maxMachines.value = 1
     const wrapper = await mountTab()
     expect((await showDrawing(wrapper)).props('readonly')).toBe(true)
     expect(wrapper.find('[data-testid="lab-add-machines"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('Your plan allows one machine per lab')
+    expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('This platform allows one machine per lab')
   })
 
   it('adds nothing to a lab that runs in the learner\'s browser, and says why', async () => {
