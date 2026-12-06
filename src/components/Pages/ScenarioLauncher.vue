@@ -400,6 +400,7 @@ const { t } = useTranslations({
       unavailableNoDistribution: 'No compatible machine available for this lab.',
       unavailableOffline: 'The required server is currently offline.',
       unavailableExamSubmitted: 'You have already handed in this exam.',
+      unavailableImage: 'The machine image this lab needs is not available.',
       unavailablePlan: 'The required machine size is not included in your current plan.',
       unavailablePlanHint: 'Upgrade your plan to access larger machines.',
       unavailableOfflineHint: 'The required machines may be temporarily offline. Try again later.',
@@ -465,6 +466,7 @@ const { t } = useTranslations({
       unavailableNoDistribution: 'Aucune machine compatible disponible pour ce lab.',
       unavailableOffline: 'Le serveur requis est actuellement hors ligne.',
       unavailableExamSubmitted: 'Vous avez déjà rendu cet examen.',
+      unavailableImage: 'L\'image de machine dont ce lab a besoin n\'est pas disponible.',
       unavailablePlan: 'La taille de machine requise n\'est pas incluse dans votre plan actuel.',
       unavailablePlanHint: 'Mettez à niveau votre plan pour accéder aux machines plus puissantes.',
       unavailableOfflineHint: 'Les machines requises sont peut-être temporairement hors ligne. Réessayez plus tard.',
@@ -757,7 +759,7 @@ function getBlockReasonIcon(scenario: any): string {
   }
 }
 
-// The backend emits block_reason 'no_distribution', 'offline', 'exam_already_submitted',
+// The backend emits block_reason 'no_distribution', 'offline', 'exam_already_submitted', 'declared_image_unavailable',
 // 'server_not_allowed', 'budget_exhausted' and 'size_over_plan'
 // (scenarioLaunchController). 'plan' is kept as a defensive fallback only —
 // without a budget branch, an out-of-budget student used to be told the server
@@ -791,6 +793,8 @@ function getUnavailableReason(scenario: any): string {
       return t('launcher.unavailableDesktop')
     case 'exam_already_submitted':
       return t('launcher.unavailableExamSubmitted')
+    case 'declared_image_unavailable':
+      return t('launcher.unavailableImage')
     case 'offline':
     default:
       return t('launcher.unavailableOffline')
@@ -821,6 +825,7 @@ function getUnavailableHint(scenario: any): string {
       return t(scenario.local_machine_unavailable === 'device' ? 'launcher.unavailableDeviceHint' : 'launcher.unavailableBrowserHint')
     case 'needs_container':
     case 'desktop_unavailable':
+    case 'declared_image_unavailable':
       return t('launcher.unavailableAskTrainer')
     case 'exam_already_submitted':
       return ''
