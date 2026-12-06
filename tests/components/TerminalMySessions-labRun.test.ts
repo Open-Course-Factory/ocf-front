@@ -182,4 +182,22 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     expect(pageLinks.map(link => link.attributes('data-to-session'))).toEqual(['term-web'])
     expect(pageLinks[0].attributes('data-testid')).toBe('lab-run-open')
   })
+  it('ends a finished lab through its run, keeping the result', async () => {
+    const wrapper = mountPage([
+      { id: 'r', session_id: 'term-router', state: 'running', name: 'Routing lab · router', lab_run_id: 'lr-1', lab_machine: 'router' },
+      { id: 'w', session_id: 'term-web', state: 'running', name: 'Routing lab · web', lab_run_id: 'lr-1', lab_machine: 'web' }
+    ], [{ id: 'run-1', status: 'completed', terminal_session_id: 'term-router' }])
+    await flushPromises()
+
+    const end = wrapper.get('[data-testid="lab-run-stop"]')
+    expect(end.attributes('title')).toBe('End the lab')
+    await end.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('The 2 machines of the lab (router, web) will be deleted. Your result is kept.')
+
+    await wrapper.get('[data-testid="lab-run-stop-confirm"]').trigger('click')
+    await flushPromises()
+    expect(axios.post).toHaveBeenCalledWith('/scenario-sessions/run-1/abandon')
+    expect(axios.delete).not.toHaveBeenCalled()
+  })
 })

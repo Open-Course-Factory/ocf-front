@@ -79,8 +79,10 @@ const labRunStop = useLabRunStop(() => ({
   runId: props.run?.id ?? '',
   terminalSessionId: mainTerminalId.value,
   machines: machineNames.value,
-  completed: false,
-  endsHere: false
+  completed: props.run?.status === 'completed',
+  // ponytail: is_preview only; the run page also ends a crash-traps lab here,
+  // which /scenario-sessions/my does not say yet (a list stop then rebuilds it).
+  endsHere: !!props.run?.is_preview
 }))
 
 const confirming = ref(false)
