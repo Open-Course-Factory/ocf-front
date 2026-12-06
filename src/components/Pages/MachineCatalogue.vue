@@ -78,6 +78,8 @@
           >
             {{ t('machineCatalogue.start') }}
           </Button>
+          <!-- Reserved: the line is always there, so the message never moves the card. -->
+          <p class="ocf-catalogue-status" role="status">{{ startingId === template.id ? t('machineCatalogue.preparing') : '' }}</p>
         </article>
       </div>
     </section>
@@ -120,6 +122,7 @@ const { t } = useTranslations({
       size: 'Size',
       features: 'Features',
       start: 'Start',
+      preparing: 'The machine is starting and its setup script is running. This can take a few minutes.',
       emptyTitle: 'No machine to start',
       emptyDescription: 'No machine matches. Change the search or the category.',
       loadError: 'The machines could not be loaded.'
@@ -138,6 +141,7 @@ const { t } = useTranslations({
       size: 'Taille',
       features: 'Options',
       start: 'Démarrer',
+      preparing: 'La machine démarre et son script de préparation s\'exécute. Cela peut prendre quelques minutes.',
       emptyTitle: 'Aucune machine à démarrer',
       emptyDescription: 'Aucune machine ne correspond. Changez la recherche ou la catégorie.',
       loadError: 'Les machines n\'ont pas pu être chargées.'
@@ -268,5 +272,13 @@ Promise.allSettled([
 .ocf-catalogue-start {
   align-self: flex-start;
   margin-top: auto;
+}
+
+.ocf-catalogue-status {
+  /* Two lines, the message's length. */
+  min-height: calc(2em * var(--line-height-normal));
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
 </style>
