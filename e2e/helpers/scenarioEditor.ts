@@ -8,10 +8,21 @@ import { type Page, expect } from '@playwright/test';
 export type StepType = 'terminal' | 'flag' | 'info' | 'quiz';
 
 /**
+ * Show the outline's steps. Beside a lab's machines, on a short screen, they
+ * open folded to their count, as a teacher finds them.
+ */
+export async function unfoldOutline(page: Page): Promise<void> {
+  await expect(page.getByTestId('outline-list')).toBeAttached();
+  const fold = page.getByTestId('outline-fold');
+  if (await fold.isVisible() && (await fold.getAttribute('aria-expanded')) === 'false') await fold.click();
+}
+
+/**
  * Add a step of `type` from the outline — at the end, or before the step
  * currently at `beforeIndex` (0-based) — and wait for its form to open.
  */
 export async function addStep(page: Page, type: StepType, beforeIndex?: number): Promise<void> {
+  await unfoldOutline(page);
   if (beforeIndex === undefined) {
     await page.getByTestId('outline-add-step').click();
   } else {
@@ -42,6 +53,7 @@ export function outlineTitles(page: Page) {
 
 /** Open the step whose outline row shows `title`. */
 export async function openStep(page: Page, title: string): Promise<void> {
+  await unfoldOutline(page);
   await page.getByTestId('outline-list').locator('.ocf-outline-row').filter({ hasText: title }).click();
   await expect(page.locator('#step-title')).toHaveValue(title);
 }

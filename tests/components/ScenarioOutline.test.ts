@@ -156,4 +156,18 @@ describe('ScenarioOutline', () => {
     expect(wrapper.emitted('edit-settings')).toHaveLength(1)
     expect(mountOutline({}).get('[data-testid="outline-scenario-card"]').classes()).not.toContain('is-one-line')
   })
+  it('folds a lab\'s steps to their count on a short screen, and unfolds them on a click', async () => {
+    const height = window.innerHeight
+    window.innerHeight = 768
+    const wrapper = mountOutline({ compact: true })
+    const toggle = wrapper.get('[data-testid="outline-fold"]')
+    expect(toggle.text()).toContain('3 step(s)')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.get('[data-testid="outline-list"]').isVisible()).toBe(false)
+
+    await toggle.trigger('click')
+    expect(wrapper.get('[data-testid="outline-list"]').isVisible()).toBe(true)
+    window.innerHeight = height
+    expect(mountOutline({}).find('[data-testid="outline-fold"]').exists()).toBe(false)
+  })
 })

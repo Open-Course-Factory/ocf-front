@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { loginFresh } from './helpers/auth';
 import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
-import { addStep, fillStepAndSave, openStep, outlineTitles } from './helpers/scenarioEditor';
+import { addStep, fillStepAndSave, openStep, outlineTitles, unfoldOutline } from './helpers/scenarioEditor';
 import { apiLogin, deleteScenarioById, findTeacherGroup, type ApiSession } from './helpers/scenarioApi';
 
 // ---------------------------------------------------------------------------
@@ -84,6 +84,7 @@ test('a step inserted between two others is saved in that place, and a moved ste
   await expect(outlineTitles(page)).toHaveText(['Alpha', 'Bravo', 'Charlie']);
 
   // Move Alpha to the end with the keyboard.
+  await unfoldOutline(page);
   await page.getByTestId('outline-step-0').locator('.ocf-outline-row').focus();
   await page.keyboard.press('Alt+ArrowDown');
   await expect(outlineTitles(page)).toHaveText(['Bravo', 'Alpha', 'Charlie']);
