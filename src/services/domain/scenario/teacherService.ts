@@ -424,6 +424,14 @@ export const teacherService = {
     return response.data?.data || response.data || []
   },
 
+  // The classes a lab is assigned to, as assignments (group_id set for a class).
+  async getScenarioAssignments(scenarioId: string): Promise<any[]> {
+    const response = await axios.get('/scenario-assignments', {
+      params: { scenario_id: scenarioId, size: 100 }
+    })
+    return response.data?.data || response.data || []
+  },
+
   // Per-assignment progress (attempt/completion counts + avg grade) for a group.
   async getAssignmentsProgress(groupId: string): Promise<AssignmentProgress[]> {
     const response = await axios.get(`/teacher/groups/${groupId}/assignments-progress`)
