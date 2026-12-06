@@ -9,14 +9,14 @@ import { labLayout, machineColor, machineNodeId, portSides, sideFacing, switchNo
 export const cableKey = (machine: string, port: string) => `${machine}:${port}`
 
 /**
- * A lab run's terminals as one entry, its machines named on it: stopping or
- * deleting any machine of a lab run ends the whole lab (ocf-core), so the
- * learner gets one set of actions for it. `lab_terminals` holds the run's
- * terminals, one per machine. Other terminals pass through.
+ * A lab run's terminals as one entry: stopping or deleting any machine of a
+ * lab run ends the whole lab (ocf-core), so the learner gets one set of
+ * actions for it. `lab_terminals` holds the run's terminals, one per machine.
+ * Other terminals pass through.
  */
 export function groupLabRunTerminals<T extends { lab_run_id?: string, lab_machine?: string }>(terminals: T[]) {
-  const entries: (T & { lab_machines?: string[], lab_terminals?: T[] })[] = []
-  const byRun = new Map<string, T & { lab_machines: string[], lab_terminals: T[] }>()
+  const entries: (T & { lab_terminals?: T[] })[] = []
+  const byRun = new Map<string, T & { lab_terminals: T[] }>()
   for (const terminal of terminals) {
     if (!terminal.lab_run_id) {
       entries.push(terminal)
@@ -24,11 +24,10 @@ export function groupLabRunTerminals<T extends { lab_run_id?: string, lab_machin
     }
     const entry = byRun.get(terminal.lab_run_id)
     if (entry) {
-      entry.lab_machines.push(terminal.lab_machine ?? '')
       entry.lab_terminals.push(terminal)
       continue
     }
-    const first = { ...terminal, lab_machines: [terminal.lab_machine ?? ''], lab_terminals: [terminal] }
+    const first = { ...terminal, lab_terminals: [terminal] }
     byRun.set(terminal.lab_run_id, first)
     entries.push(first)
   }

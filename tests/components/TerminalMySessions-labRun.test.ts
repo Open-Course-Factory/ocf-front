@@ -138,7 +138,6 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     await flushPromises()
 
     expect(wrapper.findAll('.session-name').map(n => n.text())).toEqual(['Routing lab', 'Other'])
-    expect(wrapper.get('[data-testid="lab-run-machines"]').text()).toContain('router, web')
     expect(wrapper.findAll('[data-testid^="btn-trash-term-"]').map(b => b.attributes('data-testid')))
       .toEqual(['btn-trash-term-other'])
   })
@@ -199,5 +198,24 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     await flushPromises()
     expect(axios.post).toHaveBeenCalledWith('/scenario-sessions/run-1/abandon')
     expect(axios.delete).not.toHaveBeenCalled()
+  })
+  it('opens each machine\'s console from the lab\'s entry, which keeps no single-terminal action', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const wrapper = mountPage([
+      { id: 'r', session_id: 'term-router', state: 'running', name: 'Routing lab · router', lab_run_id: 'lr-1', lab_machine: 'router' },
+      { id: 'w', session_id: 'term-web', state: 'running', name: 'Routing lab · web', lab_run_id: 'lr-1', lab_machine: 'web' }
+    ])
+    await flushPromises()
+
+    const consoles = wrapper.findAll('[data-testid^="lab-machine-console-"]')
+    expect(consoles.map(button => button.text())).toEqual(['router', 'web'])
+    await consoles[1].trigger('click')
+    expect(open.mock.calls[0][0]).toContain('term-web')
+
+    const card = wrapper.get('.session-card')
+    expect(card.find('.btn-edit-name').exists()).toBe(false)
+    expect(card.find('.dropdown-container').exists()).toBe(false)
+    expect(card.findAll('.card-actions-compact > button').map(b => b.attributes('data-testid'))).toEqual(['lab-run-stop'])
+    open.mockRestore()
   })
 })
