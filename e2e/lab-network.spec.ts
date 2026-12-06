@@ -8,7 +8,7 @@ import { adminSession } from './helpers/freshUsers';
  * A teacher builds a lab's network in the lab editor's workspace, against
  * the real ocf-core: two machines from a template, a switch, a cable dragged
  * from a port to the switch, an access VLAN on it, and a step pointed at one
- * of the machines. The platform switches and the teacher's plan are turned on
+ * of the machines. The platform switches and the plan's machine templates are turned on
  * for the run and given back as they were.
  *
  * The app speaks French by default, so do the assertions.
@@ -74,12 +74,9 @@ test.beforeAll(async () => {
 
   const features = await (await teacher.api.get(`${API}/users/me/features?organization_id=${orgId}`, { headers: as(teacher) })).json();
   planId = features.effective_features.id;
-  before.plan = {
-    machine_templates_enabled: features.effective_features.machine_templates_enabled === true,
-    max_machines_per_lab: features.effective_features.max_machines_per_lab || 1
-  };
+  before.plan = { machine_templates_enabled: features.effective_features.machine_templates_enabled === true };
   await expectOk(await admin.api.patch(`${API}/subscription-plans/${planId}`, {
-    headers: as(admin), data: { machine_templates_enabled: true, max_machines_per_lab: 4 }
+    headers: as(admin), data: { machine_templates_enabled: true }
   }));
 
   const distributions = await (await teacher.api.get(`${API}/terminals/distributions`, { headers: as(teacher) })).json();
@@ -110,7 +107,7 @@ test.afterAll(async () => {
 
 test('a teacher builds a lab network and points a step at one of its machines', async ({ page }) => {
   await openWorkspace(page);
-  await expect(page.getByTestId('lab-network-status')).not.toContainText('Votre abonnement permet une machine');
+  await expect(page.getByTestId('lab-network-status')).not.toContainText('une machine par lab');
 
   // A lab of one machine opens with its equipment folded away.
   await page.getByTestId('lab-run-map-fold').click();
@@ -120,7 +117,8 @@ test('a teacher builds a lab network and points a step at one of its machines', 
   // The imported lab's main machine is still the default one: the first
   // machine added replaces it, so its slot counts too.
   await expect(page.getByTestId('add-machines-replace')).toBeChecked();
-  await expect(page.getByTestId('add-machines-slots')).toContainText('Ce lab peut encore avoir 4 machines');
+  // The platform's limit, 16 machines a lab, with the multi-machine switch on.
+  await expect(page.getByTestId('add-machines-slots')).toContainText('Ce lab peut encore avoir 16 machines');
   await page.getByTestId('add-machines-template').selectOption(templateId);
   await page.getByTestId('add-machines-count').fill('2');
   await expect(page.getByTestId('add-machines-names')).toContainText('web-1, web-2');
@@ -161,12 +159,4 @@ test('a teacher builds a lab network and points a step at one of its machines', 
   // As on a run, the step's machine has its tab open, and the steps say where this one sits.
   await expect(page.getByRole('tab', { name: 'web-2' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('editor-step-nav')).toContainText('Étape 1 / 1');
-});
-
-test('a plan of one machine per lab shows the network read only', async ({ page }) => {
-  await expectOk(await admin.api.patch(`${API}/subscription-plans/${planId}`, { headers: as(admin), data: { max_machines_per_lab: 1 } }));
-  await openWorkspace(page);
-
-  await expect(page.getByTestId('lab-network-status')).toContainText('Votre abonnement permet une machine par lab');
-  await expect(page.getByTestId('lab-add-machines')).toHaveCount(0);
 });
