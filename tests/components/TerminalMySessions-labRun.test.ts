@@ -140,7 +140,7 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     expect(wrapper.findAll('.session-name').map(n => n.text())).toEqual(['Routing lab', 'Other'])
     expect(wrapper.get('[data-testid="lab-run-machines"]').text()).toContain('router, web')
     expect(wrapper.findAll('[data-testid^="btn-trash-term-"]').map(b => b.attributes('data-testid')))
-      .toEqual(['btn-trash-term-router', 'btn-trash-term-other'])
+      .toEqual(['btn-trash-term-other'])
   })
   it('shows no internal prefix, and names a lab run after its lab', async () => {
     const wrapper = mountPage([
@@ -152,17 +152,24 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     await flushPromises()
     expect(wrapper.findAll('.session-name').map(n => n.text())).toEqual(['Routing lab', 'Firewall basics', 'FRR router'])
   })
-  it('offers no pause on a lab run, and names its machines before deleting it', async () => {
+  it('stops the whole lab from its entry, naming its machines, main one first', async () => {
     const wrapper = mountPage([
-      { id: 'r', session_id: 'term-router', state: 'running', persistence_mode: 'persistent', name: 'Routing lab', lab_run_id: 'lr-1', lab_machine: 'router' },
-      { id: 'w', session_id: 'term-web', state: 'running', persistence_mode: 'persistent', name: 'Routing lab', lab_run_id: 'lr-1', lab_machine: 'web' }
-    ])
+      { id: 'r', session_id: 'term-router', state: 'running', persistence_mode: 'persistent', name: 'Routing lab · router', lab_run_id: 'lr-1', lab_machine: 'router' },
+      { id: 'w', session_id: 'term-web', state: 'running', persistence_mode: 'persistent', name: 'Routing lab · web', lab_run_id: 'lr-1', lab_machine: 'web' }
+    ], [{ id: 'run-1', status: 'active', terminal_session_id: 'term-web' }])
     await flushPromises()
     expect(wrapper.find('[data-testid="btn-stop-term-router"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid^="btn-trash-term-"]').exists()).toBe(false)
 
-    await wrapper.get('[data-testid="btn-trash-term-router"]').trigger('click')
+    await wrapper.get('[data-testid="lab-run-stop"]').trigger('click')
     await flushPromises()
-    expect(wrapper.text()).toContain('The 2 machines of the lab (router, web)')
+    expect(wrapper.text()).toContain('Stop the lab?')
+    expect(wrapper.text()).toContain('The 2 machines of the lab (web, router)')
+
+    await wrapper.get('[data-testid="lab-run-stop-confirm"]').trigger('click')
+    await flushPromises()
+    expect(axios.delete).toHaveBeenCalledWith('/terminals/term-web')
+    expect(axios.post).not.toHaveBeenCalled()
   })
   it('opens the lab run on its main machine, whatever machine the list shows first', async () => {
     const wrapper = mountPage([

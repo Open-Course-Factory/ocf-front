@@ -246,7 +246,7 @@
                      refuse it, so in class view the card carries no controls and the
                      context bar routes to supervision instead. -->
                 <div v-if="!isGroupMode" class="card-actions-compact">
-                  <LabRunActions v-if="session.lab_terminals" :terminals="session.lab_terminals" :run="runOf(session)" />
+                  <LabRunActions v-if="session.lab_terminals" :terminals="session.lab_terminals" :run="runOf(session)" @stopped="loadSessions" />
                   <!-- Open-in-page: available for running AND stopped sessions
                        (stopped → user can review command history in the detail view).
                        Only hidden once the session reaches 'deleted' (no container, no history left to inspect). -->
@@ -299,9 +299,9 @@
                     <i class="fas fa-stop"></i>
                   </button>
 
-                  <!-- Trash: visible whenever not deleted -->
+                  <!-- Trash: visible whenever not deleted. A lab run's entry stops it as one, above. -->
                   <button
-                    v-if="getEffectiveSessionState(session) !== 'deleted'"
+                    v-if="getEffectiveSessionState(session) !== 'deleted' && !session.lab_terminals"
                     class="btn-icon btn-trash"
                     :data-testid="'btn-trash-' + session.session_id"
                     @click="askDeleteSession(session.session_id)"
@@ -587,9 +587,7 @@
       size="small"
       @close="cancelDeleteSession"
     >
-      <p>{{ pendingLabMachines.length > 1
-        ? t('terminalMySessions.confirmDeleteLab', { n: pendingLabMachines.length, names: pendingLabMachines.join(', ') })
-        : t('terminalMySessions.confirmDeleteBody') }}</p>
+      <p>{{ t('terminalMySessions.confirmDeleteBody') }}</p>
       <div class="alert alert-danger delete-warning" data-testid="delete-warning">
         <i class="fas fa-exclamation-triangle"></i>
         <span>{{ t('terminalMySessions.confirmDeleteWarning') }}</span>
@@ -728,7 +726,6 @@ const { t } = useTranslations({
       durationSoon: 'less than a minute',
       confirmDeleteTitle: 'Delete this session?',
       confirmDeleteBody: 'This will permanently delete the terminal session.',
-      confirmDeleteLab: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted.',
       confirmDeleteWarning: 'The disk and command history will be lost and cannot be recovered.',
       confirmDeleteConfirmCta: 'Delete permanently',
       confirmDeleteCancelCta: 'Cancel',
@@ -856,7 +853,6 @@ const { t } = useTranslations({
       durationSoon: 'moins d\'une minute',
       confirmDeleteTitle: 'Supprimer cette session ?',
       confirmDeleteBody: 'Cette action supprimera définitivement la session terminal.',
-      confirmDeleteLab: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés.',
       confirmDeleteWarning: 'Le disque et l\'historique des commandes seront perdus et ne pourront pas être récupérés.',
       confirmDeleteConfirmCta: 'Supprimer définitivement',
       confirmDeleteCancelCta: 'Annuler',
@@ -1229,10 +1225,6 @@ async function handleStartSession(sessionId: string) {
     transitioning.value = next
   }
 }
-
-// A lab run's entry deletes every machine of the lab: the confirm names them.
-const pendingLabMachines = computed<string[]>(() =>
-  allSessions.value.find(s => s.session_id === sessionPendingDelete.value)?.lab_machines ?? [])
 
 function askDeleteSession(sessionId: string) {
   sessionPendingDelete.value = sessionId
