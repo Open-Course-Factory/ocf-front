@@ -5,7 +5,8 @@
 <template>
   <div>
     <p class="form-text">{{ t('machineTemplates.disksHint', { max: MAX_DISKS, maxGb: MAX_DISK_GB }) }}</p>
-    <OrgDiskQuotaLine :organization-id="draft.organization_id" />
+    <!-- A template not yet saved is created in the current organization. -->
+    <OrgDiskQuotaLine :organization-id="draft.organization_id ?? currentOrganizationId" />
     <p v-if="!draft.disks.length" class="ocf-checkbox-list-hint">{{ t('machineTemplates.disksNone') }}</p>
 
     <div v-for="(disk, index) in draft.disks" :key="index" class="list-item-card" :data-testid="`template-disk-${index}`">
@@ -57,6 +58,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import OrgDiskQuotaLine from './OrgDiskQuotaLine.vue'
+import { useOrganizationsStore } from '../../stores/organizations'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { MAX_DISKS, MAX_DISK_GB, MIN_DISK_GB, blockDiskAllowed, canAddDisk, diskProblem } from '../../utils/machineTemplateRules'
 import type { MachineTemplate, TemplateDisk } from '../../types/machineTemplate'
@@ -64,6 +66,8 @@ import type { MachineTemplate, TemplateDisk } from '../../types/machineTemplate'
 const props = defineProps<{ draft: MachineTemplate }>()
 const { t } = useMachineTemplateI18n()
 const draft = computed(() => props.draft)
+const organizationsStore = useOrganizationsStore()
+const currentOrganizationId = computed(() => organizationsStore.currentOrganization?.id)
 
 function problemText(disk: TemplateDisk): string {
   const problem = diskProblem(disk, draft.value.instance_kind)
