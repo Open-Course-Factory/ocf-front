@@ -54,7 +54,7 @@ const PanelStub = defineComponent({
 const pastes = vi.hoisted(() => ({ workspace: [] as string[], page: [] as string[], workspaceTakes: false }))
 const WorkspaceStub = defineComponent({
   name: 'LabRunWorkspace',
-  props: ['lab', 'scenarioSessionId', 'pageTerminalId', 'stepMachine', 'consoleHeld', 'sessionInfo'],
+  props: ['lab', 'scenarioSessionId', 'pageTerminalId', 'stepMachine', 'consoleHeld', 'sessionInfo', 'labTitle'],
   setup: (_, { slots, expose }) => {
     expose({ pasteText: (text: string) => { if (pastes.workspaceTakes) pastes.workspace.push(text); return pastes.workspaceTakes } })
     return () => h('div', { 'data-testid': 'workspace' }, slots.default?.())
@@ -62,7 +62,7 @@ const WorkspaceStub = defineComponent({
 })
 const ConsoleStub = defineComponent({
   name: 'TerminalSessionPanel',
-  props: ['title', 'showStopButton', 'showDestroyButton'],
+  props: ['title', 'labTitle', 'showStopButton', 'showDestroyButton'],
   setup: (_, { expose }) => {
     expose({ pasteText: (text: string) => pastes.page.push(text) })
     return () => h('div', { 'data-testid': 'page-console' })
@@ -210,6 +210,16 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     const wrapper = mountView()
     await flushPromises()
     expect(wrapper.getComponent(ConsoleStub).props('title')).toBe('router')
+  })
+
+  it('gives every machine\'s console the lab\'s title, which names its popped-out window', async () => {
+    run.lab = lab
+    const wrapper = mountView()
+    await flushPromises()
+    wrapper.getComponent(PanelStub).vm.$emit('scenario-info-loaded', { id: 'sc-1', title: 'Lab', intro_text: 'Two networks and a router.' })
+    await flushPromises()
+    expect(wrapper.getComponent(ConsoleStub).props('labTitle')).toBe('Lab')
+    expect(wrapper.getComponent(WorkspaceStub).props('labTitle')).toBe('Lab')
   })
 
   it('ends a finished lab through its run, keeping the result, and says so when that fails', async () => {

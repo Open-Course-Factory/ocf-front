@@ -94,6 +94,7 @@
             :ref="panel => consoles[machine.name] = panel as unknown as Console | null"
             :session-info="{ ...sessionInfo, session_id: machine.terminal_session_id }"
             :title="machine.name"
+            :lab-title="labTitle"
             :is-active="true"
             :has-scenario="true"
             :hold-console="consoleHeld"
@@ -130,6 +131,8 @@ const props = defineProps<{
   stepMachine: string
   // The run is being built: the other consoles wait, as the page's does.
   consoleHeld: boolean
+  // Names a popped-out console's window, beside its machine.
+  labTitle?: string
 }>()
 
 const { t } = useLabNetworkI18n()
