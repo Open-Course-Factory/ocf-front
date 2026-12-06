@@ -36,7 +36,7 @@ describe('LabWorkbenchCenter', () => {
 
   it('opens the Network tab, and keeps the steps (and any unsaved edit) underneath', async () => {
     const wrapper = mountCenter()
-    expect(wrapper.findAll('[role="tab"]').map(tab => tab.text())).toEqual(['Steps', 'Network'])
+    expect(wrapper.findAll('[role="tab"]').map(tab => tab.text())).toEqual(['Steps', 'Machines and network'])
 
     await wrapper.get('#tab-network').trigger('click')
 

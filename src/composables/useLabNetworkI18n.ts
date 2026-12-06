@@ -40,7 +40,7 @@ export function useLabNetworkI18n() {
       },
       labNetwork: {
         tabSteps: 'Steps',
-        tabNetwork: 'Network',
+        tabNetwork: 'Machines and network',
         canvasLabel: 'The lab\'s network',
         addMachines: 'Add machines',
         addSwitch: 'Add switch',
@@ -150,7 +150,7 @@ export function useLabNetworkI18n() {
       },
       labNetwork: {
         tabSteps: 'Étapes',
-        tabNetwork: 'Réseau',
+        tabNetwork: 'Machines et réseau',
         canvasLabel: 'Le réseau du lab',
         addMachines: 'Ajouter des machines',
         addSwitch: 'Ajouter un switch',
