@@ -85,6 +85,14 @@ describe('AssignmentCard', () => {
     })
   })
 
+  // ocf-core answers no scenario when the lab was deleted: the card says so
+  // instead of showing a bare id, and the trainer can still remove it.
+  it('says the lab was deleted when the assignment has none', () => {
+    const wrapper = mountCard({ assignment: { ...assignment, scenario: undefined } })
+    expect(wrapper.find('[data-testid="assignment-lab-deleted"]').exists()).toBe(true)
+    expect(wrapper.find('.assignment-title').text()).not.toContain('scn-1')
+  })
+
   describe('scenario source', () => {
     it("marks an organization's scenario, and not a platform one", () => {
       expect(mountCard().find('.org-badge').exists()).toBe(true)
