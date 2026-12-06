@@ -127,4 +127,16 @@ describe('MachineTemplates page', () => {
     expect(group.findAll('h3').map(h => h.text())).toEqual(['Web', 'Database', 'Uncategorised'])
     expect(group.findAll('[data-testid="template-category"]')[2].text()).toContain('Building')
   })
+  it('shows no template until the categories are in, so the groups never move', async () => {
+    let answerCategories!: (value: unknown) => void
+    get.mockImplementation((url: string) => url.startsWith('/machine-template-categories')
+      ? new Promise(resolve => { answerCategories = resolve })
+      : catalog(url))
+    const wrapper = await mountPage()
+
+    expect(wrapper.findAll('[data-testid="template-category"]')).toHaveLength(0)
+    answerCategories({ data: { data: [{ id: 'c-web', name: 'Web', display_order: 1 }], totalPages: 1 } })
+    await flushPromises()
+    expect(wrapper.findAll('[data-testid="template-group-org-1"] h3')[0].text()).toBe('Web')
+  })
 })
