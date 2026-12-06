@@ -16,7 +16,7 @@
       :delete-key-code="null"
       :snap-to-grid="true"
       :snap-grid="[10, 10]"
-      :min-zoom="1"
+      :min-zoom="forRun ? 1 : 0.5"
       :max-zoom="1.2"
       fit-view-on-init
       @pane-ready="onPaneReady"
