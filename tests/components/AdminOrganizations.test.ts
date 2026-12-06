@@ -371,6 +371,25 @@ describe('AdminOrganizations (characterization)', () => {
     })
   })
 
+  it('saves the organization\'s extra-disk quota, prefilled with its current one', async () => {
+    shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp', extra_disk_quota_gb: 32 })]
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await findButtonByText(wrapper, 'Backends')!.trigger('click')
+    await nextTick()
+    const quota = wrapper.find('#admin-org-disk-quota')
+    expect((quota.element as HTMLInputElement).value).toBe('32')
+    await quota.setValue('0')
+    await wrapper.find('.base-modal-footer .btn-primary').trigger('click')
+    await flushPromises()
+
+    expect(mockedAxios.patch).toHaveBeenCalledWith('/organizations/org1', {
+      incus_ui_enabled: false,
+      extra_disk_quota_gb: 0
+    })
+  })
+
   it('opens the plan modal for the clicked organization', async () => {
     shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp' })]
     const wrapper = mountPage()
