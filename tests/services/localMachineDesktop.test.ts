@@ -68,6 +68,17 @@ describe('the desktop page URL', () => {
     expect(q.get('vk')).toBe('0')
   })
 
+  it('gives the page every relay of the run, with our own address for the mirror', () => {
+    const net = machineNet('local-t2', 'key-2', { urls: ['wss://relay-a.example.test/', 'wss://relay-b.example.test/'], token: 'jwt' })
+    const q = query(desktopPageUrl(['python'], { distroUrl: '/d.erofs', worker: true, net }))
+    const wisp = q.get('wisp')!.split(',')
+    expect(wisp.slice(0, 2)).toEqual(['wss://relay-a.example.test/?token=jwt', 'wss://relay-b.example.test/?token=jwt'])
+    // The page drops other hosts than its own (ocf-desktop.patch): this one
+    // keeps its network on, so the Debian mirror still answers.
+    expect(wisp[2]).toMatch(/\/local-machine\/no-wisp\/$/)
+    expect(q.get('debmirror')).toBe(`${window.location.origin}/local-machine/apt/local-t2/key-2`)
+  })
+
   it('switches the page\'s network off without our Wisp server, mirror or not', () => {
     const net = { kind: 'net', backend: { kind: 'wisp', routes: { 'deb.debian.org': '/m' } } } as never
     const q = query(desktopPageUrl(['python'], { distroUrl: '/d.erofs', worker: false, net }))

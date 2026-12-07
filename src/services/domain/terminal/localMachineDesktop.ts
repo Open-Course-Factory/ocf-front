@@ -52,9 +52,24 @@ export function desktopShell(terminals: Pick<DesktopTerminals, 'send'>, n: numbe
 // No guest GL or Vulkan: our build of the page has neither renderer.
 // Always Debian on the overlay root: an empty root= overrides a Safe mode
 // (root=initramfs) this browser once saved, which boots the plain image.
+/** A Wisp address on this origin that serves nothing: unkernel needs one even with no internet. */
+export const noWispServer = () => `${window.location.origin.replace(/^http/, 'ws')}/local-machine/no-wisp/`
+
+/**
+ * The machine's Wisp servers as the desktop page takes them. The page drops
+ * every host but its own (ocf-desktop.patch), and turns its network off when
+ * none is left, Debian mirror included: our own address keeps it on.
+ * ponytail: drop the extra address once the page accepts the relays' hosts.
+ */
+function desktopWisp(servers: string | string[]): string {
+  const list = [servers].flat()
+  const hasOwn = list.some(s => new URL(s).host === window.location.host)
+  return (hasOwn ? list : [...list, noWispServer()]).join(',')
+}
+
 export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: Omit<MachineRun, 'apps'> = {}): string {
   const { memoryMiB, cpus = 1, boot } = run
-  const backend = opts.net?.backend as { servers?: string, routes?: Record<string, string> } | undefined
+  const backend = opts.net?.backend as { servers?: string | string[], routes?: Record<string, string> } | undefined
   const flag = (on: boolean) => (on ? '1' : '0')
   const query = new URLSearchParams({
     data: '0', askleave: '0', autosuspend: '0', gl: '0', vk: '0',
@@ -77,7 +92,7 @@ export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: O
   if (memoryMiB) query.set('mem', String(memoryMiB))
   const mirror = backend?.routes?.['deb.debian.org']
   if (backend?.servers) {
-    query.set('wisp', backend.servers)
+    query.set('wisp', desktopWisp(backend.servers))
     if (mirror) query.set('debmirror', mirror)
   } else {
     query.set('net', '0')

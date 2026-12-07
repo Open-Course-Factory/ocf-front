@@ -9,7 +9,7 @@ import type { MachineBoot, MachineRelay } from '../scenario/scenarioSessionServi
 import { LocalConsoleSocket, type ConsolePty } from './localConsoleSocket'
 import { relayedPty, serveRelay } from './localConsoleRelay'
 import { SharedShell } from './sharedShell'
-import { bootDesktop, desktopFrames, desktopKW, desktopShell } from './localMachineDesktop'
+import { bootDesktop, desktopFrames, desktopKW, desktopShell, noWispServer } from './localMachineDesktop'
 import { apiWebSocketUrl, webSocketAuthProtocols } from '../../../utils/webSocketAuth'
 
 export interface LocalMachineOptions {
@@ -264,19 +264,14 @@ function relayServers(relay: MachineRelay): string[] {
   })
 }
 
-/**
- * The machine's network: the Debian mirror always, and the internet through
- * its relays when it has some. Without them, a dead Wisp address: unkernel
- * needs one, and the machine reaches nothing else.
- */
+/** The machine's network: the Debian mirror always, and the internet through its relays when it has some. */
 export function machineNet(terminal: string, key: string, relay?: MachineRelay): NetSpec {
-  const origin = window.location.origin
-  const mirror = (import.meta.env.VITE_LOCAL_MACHINE_MIRROR_URL || origin).replace(/\/+$/, '')
+  const mirror = (import.meta.env.VITE_LOCAL_MACHINE_MIRROR_URL || window.location.origin).replace(/\/+$/, '')
   return {
     kind: 'net',
     backend: {
       kind: 'wisp',
-      servers: relay?.urls.length ? relayServers(relay) : `${origin.replace(/^http/, 'ws')}/local-machine/no-wisp/`,
+      servers: relay?.urls.length ? relayServers(relay) : noWispServer(),
       routes: { 'deb.debian.org': `${mirror}/local-machine/apt/${terminal}/${key}` }
     }
   }
