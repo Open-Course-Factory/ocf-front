@@ -11,6 +11,7 @@ const entityStore = useLocalMachineRelaysStore()
 const { t } = useTranslations({
   en: {
     localMachineRelaysPage: {
+      publicKeyTitle: 'Token key',
       publicKey: 'Key the relays check tokens with: set it as each relay\'s RELAY_CORE_PUBLIC_KEY.',
       publicKeyMissing: 'The platform has no LOCAL_MACHINE_RELAY_SIGNING_KEY: no machine gets a relay, and none reaches the internet.',
       createdKeyTitle: 'The relay\'s key',
@@ -21,6 +22,7 @@ const { t } = useTranslations({
   },
   fr: {
     localMachineRelaysPage: {
+      publicKeyTitle: 'Clé des jetons',
       publicKey: 'Clé avec laquelle les relais vérifient les jetons. Donnez-la à chaque relais, dans RELAY_CORE_PUBLIC_KEY.',
       publicKeyMissing: 'La plateforme n\'a pas de LOCAL_MACHINE_RELAY_SIGNING_KEY. Aucune machine ne reçoit de relais, et aucune n\'accède à Internet.',
       createdKeyTitle: 'La clé du relais',
@@ -33,6 +35,7 @@ const { t } = useTranslations({
 
 const publicKey = ref('')
 const signingKeyMissing = ref(false)
+const showPublicKey = ref(false)
 onMounted(async () => {
   try {
     publicKey.value = (await axios.get('/local-machine-relays/public-key')).data.public_key
@@ -56,20 +59,28 @@ function forgetCreatedKey() {
 
 <template>
   <div class="wrapper">
-    <div v-if="publicKey" class="alert alert-info">
-      <label for="relay-public-key">{{ t('localMachineRelaysPage.publicKey') }}</label>
-      <div class="ocf-relay-key">
-        <input id="relay-public-key" class="form-control" readonly :value="publicKey" data-testid="relay-public-key" @focus="($event.target as HTMLInputElement).select()" />
-        <button type="button" class="btn btn-secondary" data-testid="relay-public-key-copy" @click="copy(publicKey)">
-          <i class="fas fa-copy"></i> {{ t('localMachineRelaysPage.copy') }}
+    <Entity :entity-name="'local-machine-relays'" :entity-store="entityStore">
+      <template #toolbar-extra>
+        <button type="button" class="btn btn-secondary text-nowrap" data-testid="relay-public-key-open" @click="showPublicKey = true">
+          <i class="fas fa-key"></i> {{ t('localMachineRelaysPage.publicKeyTitle') }}
         </button>
-      </div>
-    </div>
-    <div v-else-if="signingKeyMissing" class="alert alert-warning" data-testid="relay-public-key-missing">
-      {{ t('localMachineRelaysPage.publicKeyMissing') }}
-    </div>
+      </template>
+    </Entity>
 
-    <Entity :entity-name="'local-machine-relays'" :entity-store="entityStore" />
+    <BaseModal :visible="showPublicKey" :title="t('localMachineRelaysPage.publicKeyTitle')" @close="showPublicKey = false">
+      <template v-if="publicKey">
+        <p>{{ t('localMachineRelaysPage.publicKey') }}</p>
+        <div class="ocf-relay-key">
+          <input class="form-control" readonly :value="publicKey" data-testid="relay-public-key" @focus="($event.target as HTMLInputElement).select()" />
+          <button type="button" class="btn btn-secondary" data-testid="relay-public-key-copy" @click="copy(publicKey)">
+            <i class="fas fa-copy"></i> {{ t('localMachineRelaysPage.copy') }}
+          </button>
+        </div>
+      </template>
+      <div v-else-if="signingKeyMissing" class="alert alert-warning" data-testid="relay-public-key-missing">
+        {{ t('localMachineRelaysPage.publicKeyMissing') }}
+      </div>
+    </BaseModal>
 
     <BaseModal
       :visible="!!entityStore.createdKey"
