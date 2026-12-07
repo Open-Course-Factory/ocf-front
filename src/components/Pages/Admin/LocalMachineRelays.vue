@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import axios from 'axios'
+import { onMounted, ref } from 'vue'
 import Entity from '../Entity.vue'
 import BaseModal from '../../Modals/BaseModal.vue'
 import { useLocalMachineRelaysStore } from '../../../stores/localMachineRelays'
@@ -9,6 +11,8 @@ const entityStore = useLocalMachineRelaysStore()
 const { t } = useTranslations({
   en: {
     localMachineRelaysPage: {
+      publicKey: 'Key the relays check tokens with: set it as each relay\'s RELAY_CORE_PUBLIC_KEY.',
+      publicKeyMissing: 'The platform has no LOCAL_MACHINE_RELAY_SIGNING_KEY: no machine gets a relay, and none reaches the internet.',
       createdKeyTitle: 'The relay\'s key',
       createdKeyWarning: 'This key is shown only once. Set it as the relay\'s RELAY_KEY now: to get another one, delete the relay and add it again.',
       copy: 'Copy',
@@ -17,11 +21,23 @@ const { t } = useTranslations({
   },
   fr: {
     localMachineRelaysPage: {
+      publicKey: 'Clé avec laquelle les relais vérifient les jetons. Donnez-la à chaque relais, dans RELAY_CORE_PUBLIC_KEY.',
+      publicKeyMissing: 'La plateforme n\'a pas de LOCAL_MACHINE_RELAY_SIGNING_KEY. Aucune machine ne reçoit de relais, et aucune n\'accède à Internet.',
       createdKeyTitle: 'La clé du relais',
       createdKeyWarning: 'Cette clé ne s\'affiche qu\'une seule fois. Donnez-la maintenant au relais, dans RELAY_KEY. Pour en obtenir une autre, supprimez le relais et ajoutez-le de nouveau.',
       copy: 'Copier',
       close: 'Je l\'ai enregistrée'
     }
+  }
+})
+
+const publicKey = ref('')
+const signingKeyMissing = ref(false)
+onMounted(async () => {
+  try {
+    publicKey.value = (await axios.get('/local-machine-relays/public-key')).data.public_key
+  } catch (err: any) {
+    signingKeyMissing.value = err?.response?.status === 404
   }
 })
 
@@ -40,6 +56,19 @@ function forgetCreatedKey() {
 
 <template>
   <div class="wrapper">
+    <div v-if="publicKey" class="alert alert-info">
+      <label for="relay-public-key">{{ t('localMachineRelaysPage.publicKey') }}</label>
+      <div class="ocf-relay-key">
+        <input id="relay-public-key" class="form-control" readonly :value="publicKey" data-testid="relay-public-key" @focus="($event.target as HTMLInputElement).select()" />
+        <button type="button" class="btn btn-secondary" data-testid="relay-public-key-copy" @click="copy(publicKey)">
+          <i class="fas fa-copy"></i> {{ t('localMachineRelaysPage.copy') }}
+        </button>
+      </div>
+    </div>
+    <div v-else-if="signingKeyMissing" class="alert alert-warning" data-testid="relay-public-key-missing">
+      {{ t('localMachineRelaysPage.publicKeyMissing') }}
+    </div>
+
     <Entity :entity-name="'local-machine-relays'" :entity-store="entityStore" />
 
     <BaseModal

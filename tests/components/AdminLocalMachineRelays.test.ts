@@ -8,6 +8,8 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { reactive } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
+const get = vi.hoisted(() => vi.fn())
+vi.mock('axios', () => ({ default: { get } }))
 const store = reactive({ createdKey: '' })
 vi.mock('../../src/stores/localMachineRelays', () => ({ useLocalMachineRelaysStore: () => store }))
 
@@ -24,6 +26,7 @@ describe('Admin relays page', () => {
   beforeEach(() => {
     store.createdKey = ''
     writeText.mockClear()
+    get.mockReset().mockResolvedValue({ data: { public_key: 'cHViLWtleQ==' } })
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
   })
 
@@ -40,5 +43,23 @@ describe('Admin relays page', () => {
     await wrapper.get('[data-testid="relay-created-key-close"]').trigger('click')
     expect(store.createdKey).toBe('')
     expect(wrapper.find('[data-testid="relay-created-key"]').exists()).toBe(false)
+  })
+
+  it('shows the key relays check tokens with, to copy into their RELAY_CORE_PUBLIC_KEY', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(get).toHaveBeenCalledWith('/local-machine-relays/public-key')
+    expect((wrapper.get('[data-testid="relay-public-key"]').element as HTMLInputElement).value).toBe('cHViLWtleQ==')
+    await wrapper.get('[data-testid="relay-public-key-copy"]').trigger('click')
+    expect(writeText).toHaveBeenCalledWith('cHViLWtleQ==')
+  })
+
+  // ocf-core answers 404 without a signing key: no machine gets a relay.
+  it('says the relays are off when the platform has no signing key', async () => {
+    get.mockRejectedValueOnce({ response: { status: 404 } })
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="relay-public-key"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="relay-public-key-missing"]').text()).toContain('LOCAL_MACHINE_RELAY_SIGNING_KEY')
   })
 })
