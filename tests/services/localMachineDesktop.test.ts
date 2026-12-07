@@ -4,14 +4,14 @@
  * would let the machine reach another host.
  */
 import { describe, it, expect, vi } from 'vitest'
-import { consoleKernelOptions, debianMirrorNet, desktopLearnerTerminal, setConsoleUser } from '../../src/services/domain/terminal/localMachine'
+import { consoleKernelOptions, machineNet, desktopLearnerTerminal, setConsoleUser } from '../../src/services/domain/terminal/localMachine'
 import { desktopFrames, desktopPageUrl, desktopShell } from '../../src/services/domain/terminal/localMachineDesktop'
 
 const query = (url: string) => new URL(url, window.location.origin).searchParams
 
 describe('the desktop page URL', () => {
   it('gives the page the run\'s apps, our image and only our Debian mirror', () => {
-    const net = debianMirrorNet('local-t1', 'key-1')
+    const net = machineNet('local-t1', 'key-1')
     const q = query(desktopPageUrl(['python', 'nvim'], { distroUrl: '/local-machine/debian.erofs', worker: true, net }))
     expect(q.get('apps')).toBe('python,nvim')
     expect(q.get('image')).toBe(`${window.location.origin}/local-machine/debian.erofs`)
