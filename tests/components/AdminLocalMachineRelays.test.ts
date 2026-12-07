@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
-import { reactive } from 'vue'
+import { defineComponent, h, reactive } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
 const get = vi.hoisted(() => vi.fn())
@@ -15,9 +15,12 @@ vi.mock('../../src/stores/localMachineRelays', () => ({ useLocalMachineRelaysSto
 
 import LocalMachineRelays from '../../src/components/Pages/Admin/LocalMachineRelays.vue'
 
+// The page's own buttons sit in the list's toolbar.
+const EntityStub = defineComponent({ setup: (_, { slots }) => () => h('div', slots['toolbar-extra']?.()) })
+
 function mountPage() {
   return mount(LocalMachineRelays, {
-    global: { plugins: [createTestI18n()], stubs: { Entity: true, teleport: true } },
+    global: { plugins: [createTestI18n()], stubs: { Entity: EntityStub, teleport: true } },
   })
 }
 
@@ -49,6 +52,7 @@ describe('Admin relays page', () => {
     const wrapper = mountPage()
     await flushPromises()
     expect(get).toHaveBeenCalledWith('/local-machine-relays/public-key')
+    await wrapper.get('[data-testid="relay-public-key-open"]').trigger('click')
     expect((wrapper.get('[data-testid="relay-public-key"]').element as HTMLInputElement).value).toBe('cHViLWtleQ==')
     await wrapper.get('[data-testid="relay-public-key-copy"]').trigger('click')
     expect(writeText).toHaveBeenCalledWith('cHViLWtleQ==')
@@ -59,6 +63,7 @@ describe('Admin relays page', () => {
     get.mockRejectedValueOnce({ response: { status: 404 } })
     const wrapper = mountPage()
     await flushPromises()
+    await wrapper.get('[data-testid="relay-public-key-open"]').trigger('click')
     expect(wrapper.find('[data-testid="relay-public-key"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="relay-public-key-missing"]').text()).toContain('LOCAL_MACHINE_RELAY_SIGNING_KEY')
   })
