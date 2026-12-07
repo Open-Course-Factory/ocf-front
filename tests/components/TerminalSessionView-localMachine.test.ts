@@ -161,6 +161,16 @@ describe('TerminalSessionView on a local machine', () => {
     expect(agent.run).toHaveBeenCalledWith('local-abc', { apps: [], memoryMiB: 1024, cpus: 2, boot: BOOT })
   })
 
+  it('gives the machine the relays ocf-core gives the run', async () => {
+    route.sessionId = 'local-abc'
+    const relay = { urls: ['wss://relay-a.example.test/'], token: 'jwt' }
+    vi.mocked(scenarioSessionService.getSessionByTerminal).mockResolvedValueOnce(
+      { id: 'run-1', status: 'active', terminal_session_id: 'local-abc', relay } as never)
+    mountView()
+    await flushPromises()
+    expect(agent.run).toHaveBeenCalledWith('local-abc', expect.objectContaining({ relay }))
+  })
+
   it('shows what the machine booted as, not what the scenario says since', async () => {
     route.sessionId = 'local-abc'
     agent.booted = null

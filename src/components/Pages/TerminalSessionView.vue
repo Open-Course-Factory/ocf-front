@@ -1118,7 +1118,8 @@ async function detectScenarioSession() {
           apps: scenarioSession.machine_display === 'desktop' ? scenarioSession.machine_apps ?? [] : null,
           memoryMiB: scenarioSession.machine_memory_mib,
           cpus: scenarioSession.machine_cpus,
-          boot: scenarioSession.machine_boot
+          boot: scenarioSession.machine_boot,
+          relay: scenarioSession.relay
         })
         desktopRun.value = booted.apps !== null
       }
