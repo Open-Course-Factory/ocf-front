@@ -16,20 +16,20 @@ export const useLocalMachineRelayConnectionsStore = defineStore('local-machine-r
         en: {
             localMachineRelayConnections: {
                 pageTitle: 'Relay connections',
-                startedAt: 'Started at',
-                endedAt: 'Ended at',
-                relayId: 'Relay',
-                egressIp: 'Outgoing address',
-                terminalId: 'Terminal',
-                userId: 'User',
-                orgId: 'Organization',
-                clientIp: 'Learner\'s address',
-                destName: 'Destination',
-                destIp: 'Destination address',
-                destPort: 'Port',
+                started_at: 'Started at',
+                ended_at: 'Ended at',
+                relay_id: 'Relay',
+                egress_ip: 'Outgoing address',
+                terminal_id: 'Terminal',
+                user_id: 'User',
+                org_id: 'Organization',
+                client_ip: 'Learner\'s address',
+                dest_name: 'Destination',
+                dest_ip: 'Destination address',
+                dest_port: 'Port',
                 transport: 'Transport',
-                bytesUp: 'Bytes sent',
-                bytesDown: 'Bytes received',
+                bytes_up: 'Bytes sent',
+                bytes_down: 'Bytes received',
                 verdict: 'Verdict',
                 reason: 'Reason'
             }
@@ -37,20 +37,20 @@ export const useLocalMachineRelayConnectionsStore = defineStore('local-machine-r
         fr: {
             localMachineRelayConnections: {
                 pageTitle: 'Connexions des relais',
-                startedAt: 'Début',
-                endedAt: 'Fin',
-                relayId: 'Relais',
-                egressIp: 'Adresse de sortie',
-                terminalId: 'Terminal',
-                userId: 'Utilisateur',
-                orgId: 'Organisation',
-                clientIp: 'Adresse de l\'apprenant',
-                destName: 'Destination',
-                destIp: 'Adresse de destination',
-                destPort: 'Port',
+                started_at: 'Début',
+                ended_at: 'Fin',
+                relay_id: 'Relais',
+                egress_ip: 'Adresse de sortie',
+                terminal_id: 'Terminal',
+                user_id: 'Utilisateur',
+                org_id: 'Organisation',
+                client_ip: 'Adresse de l\'apprenant',
+                dest_name: 'Destination',
+                dest_ip: 'Adresse de destination',
+                dest_port: 'Port',
                 transport: 'Transport',
-                bytesUp: 'Octets envoyés',
-                bytesDown: 'Octets reçus',
+                bytes_up: 'Octets envoyés',
+                bytes_down: 'Octets reçus',
                 verdict: 'Verdict',
                 reason: 'Raison'
             }
@@ -61,26 +61,26 @@ export const useLocalMachineRelayConnectionsStore = defineStore('local-machine-r
     base.allowCreation.value = false
     base.allowDeletion.value = false
 
-    const readOnlyColumn = (key: string, label: string) => field(key, t(`localMachineRelayConnections.${label}`)).input().visible().readonly()
+    const readOnlyColumn = (key: string) => field(key, t(`localMachineRelayConnections.${key}`)).input().visible().readonly()
 
     const fieldList = computed(() => buildFieldList([
         field('id').hidden().readonly(),
-        readOnlyColumn('started_at', 'startedAt'),
-        readOnlyColumn('ended_at', 'endedAt'),
-        field('relay_id', t('localMachineRelayConnections.relayId')).select().visible().readonly(),
-        readOnlyColumn('egress_ip', 'egressIp'),
-        readOnlyColumn('terminal_id', 'terminalId'),
-        readOnlyColumn('user_id', 'userId'),
-        readOnlyColumn('org_id', 'orgId'),
-        readOnlyColumn('client_ip', 'clientIp'),
-        readOnlyColumn('dest_name', 'destName'),
-        readOnlyColumn('dest_ip', 'destIp'),
-        readOnlyColumn('dest_port', 'destPort'),
-        readOnlyColumn('transport', 'transport'),
-        readOnlyColumn('bytes_up', 'bytesUp'),
-        readOnlyColumn('bytes_down', 'bytesDown'),
-        readOnlyColumn('verdict', 'verdict'),
-        readOnlyColumn('reason', 'reason')
+        readOnlyColumn('started_at'),
+        readOnlyColumn('ended_at'),
+        field('relay_id', t('localMachineRelayConnections.relay_id')).type('multi-select').visible().readonly(),
+        readOnlyColumn('egress_ip'),
+        readOnlyColumn('terminal_id'),
+        readOnlyColumn('user_id'),
+        readOnlyColumn('org_id'),
+        readOnlyColumn('client_ip'),
+        readOnlyColumn('dest_name'),
+        readOnlyColumn('dest_ip'),
+        readOnlyColumn('dest_port'),
+        readOnlyColumn('transport'),
+        readOnlyColumn('bytes_up'),
+        readOnlyColumn('bytes_down'),
+        readOnlyColumn('verdict'),
+        readOnlyColumn('reason')
     ]))
 
     return { ...base, fieldList }
