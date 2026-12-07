@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-const booted: { net?: { backend: { routes: Record<string, string> } }, memoryMiB?: number }[] = []
+const booted: { net?: { backend: { servers: string | string[], routes: Record<string, string> } }, memoryMiB?: number }[] = []
 vi.mock('unkernel', () => ({
   checkSupport: async () => ({ ok: true, problems: [] }),
   createKernel: async (spec: (typeof booted)[number]) => {
@@ -109,6 +109,29 @@ describe("the Debian mirror's key", () => {
     const agent = startLocalAgent('run-k6', 'local-k6', 'tok', () => {}, opts)
     await vi.waitFor(() => expect(booted).toHaveLength(1))
     expect(booted[0]).toMatchObject({ cpus: 1, jit: false, cmdline: 'console=hvc0' })
+    agent.stop()
+  })
+
+  // ocf-core gives a lab with the internet its pool's relays (relay.urls) and
+  // one token they all accept; unkernel races the relays and keeps the fastest.
+  it('reaches the internet through every relay of the run, each with its token, and keeps the mirror', async () => {
+    const relay = { urls: ['wss://relay-a.example.test/', 'wss://relay-b.example.test/wisp/'], token: 'jwt.a-b' }
+    setMachineRun('local-k7', { apps: null, relay })
+    const agent = startLocalAgent('run-k7', 'local-k7', 'tok', () => {}, opts)
+    await vi.waitFor(() => expect(booted).toHaveLength(1))
+    expect(booted[0].net!.backend.servers).toEqual([
+      'wss://relay-a.example.test/?token=jwt.a-b',
+      'wss://relay-b.example.test/wisp/?token=jwt.a-b'
+    ])
+    expect(booted[0].net!.backend.routes['deb.debian.org']).toMatch(/\/local-machine\/apt\/local-k7\//)
+    agent.stop()
+  })
+
+  it('stays off the internet without a relay', async () => {
+    setMachineRun('local-k8', { apps: null })
+    const agent = startLocalAgent('run-k8', 'local-k8', 'tok', () => {}, opts)
+    await vi.waitFor(() => expect(booted).toHaveLength(1))
+    expect(booted[0].net!.backend.servers).toMatch(/\/local-machine\/no-wisp\/$/)
     agent.stop()
   })
 })

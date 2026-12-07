@@ -5,7 +5,7 @@
  * one downloads none of it.
  */
 import type { NetSpec } from 'unkernel'
-import type { MachineBoot } from '../scenario/scenarioSessionService'
+import type { MachineBoot, MachineRelay } from '../scenario/scenarioSessionService'
 import { LocalConsoleSocket, type ConsolePty } from './localConsoleSocket'
 import { relayedPty, serveRelay } from './localConsoleRelay'
 import { SharedShell } from './sharedShell'
@@ -58,7 +58,7 @@ function defaultOptions(): LocalMachineOptions {
 // The machine of one run's terminal, for the page's life: leaving the run's
 // page and coming back finds it as it was, its learner's shell included.
 // `boot` names it to ocf-core, which tells a reload from a reconnect by it.
-// `mirrorKey` is what it asks the Debian mirror with (debianMirrorNet).
+// `mirrorKey` is what it asks the Debian mirror with (machineNet).
 interface HeldMachine {
   terminal: string
   boot: string
@@ -102,6 +102,8 @@ export interface MachineRun {
   cpus?: number
   /** How it boots (the platform's defaults, the scenario's overrides); absent, unkernel's defaults. */
   boot?: MachineBoot
+  /** Its relays to the internet; absent, the Debian mirror only. */
+  relay?: MachineRelay
 }
 const machineRuns = new Map<string, { run: Promise<MachineRun>; resolve(run: MachineRun): void }>()
 
@@ -177,8 +179,9 @@ export async function pasteOnDesktop(terminal: string, command: string): Promise
   kw.term.focus()
 }
 
-async function boot(terminal: string, opts: LocalMachineOptions): Promise<Machine> {
+async function boot(terminal: string, mirrorKey: string, given: LocalMachineOptions): Promise<Machine> {
   const run = await machineRunEntry(terminal).run
+  const opts = { ...given, net: given.net ?? machineNet(terminal, mirrorKey, run.relay) }
   const { apps } = run
   if (apps) {
     // On a desktop the user keeps its sudo: the launcher installs and starts
@@ -252,14 +255,28 @@ export function setConsoleUser(terminal: string, uid: number | undefined) {
 // the route as a string, so a `..` there must land on a host that serves
 // nothing else, and that host gets none of the app's cookies. Empty: this
 // origin (dev).
-export function debianMirrorNet(terminal: string, key: string): NetSpec {
+/** The machine's relays, each URL with the token: the browser cannot set a WebSocket's headers. */
+function relayServers(relay: MachineRelay): string[] {
+  return relay.urls.map(url => {
+    const server = new URL(url)
+    server.searchParams.set('token', relay.token)
+    return server.href
+  })
+}
+
+/**
+ * The machine's network: the Debian mirror always, and the internet through
+ * its relays when it has some. Without them, a dead Wisp address: unkernel
+ * needs one, and the machine reaches nothing else.
+ */
+export function machineNet(terminal: string, key: string, relay?: MachineRelay): NetSpec {
   const origin = window.location.origin
   const mirror = (import.meta.env.VITE_LOCAL_MACHINE_MIRROR_URL || origin).replace(/\/+$/, '')
   return {
     kind: 'net',
     backend: {
       kind: 'wisp',
-      servers: `${origin.replace(/^http/, 'ws')}/local-machine/no-wisp/`,
+      servers: relay?.urls.length ? relayServers(relay) : `${origin.replace(/^http/, 'ws')}/local-machine/no-wisp/`,
       routes: { 'deb.debian.org': `${mirror}/local-machine/apt/${terminal}/${key}` }
     }
   }
@@ -271,7 +288,7 @@ function machineOf(terminal: string, opts: LocalMachineOptions): HeldMachine {
   if (held?.terminal === terminal) return held
   stopMachineOf(held?.terminal)
   const mirrorKey = crypto.randomUUID()
-  const machine = boot(terminal, { ...opts, net: opts.net ?? debianMirrorNet(terminal, mirrorKey) })
+  const machine = boot(terminal, mirrorKey, opts)
   const booting: HeldMachine = {
     terminal,
     boot: crypto.randomUUID(),

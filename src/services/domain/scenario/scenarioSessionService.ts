@@ -193,6 +193,16 @@ export interface MachineBoot {
   console_hidden: boolean
 }
 
+/**
+ * How a machine in the learner's browser reaches the internet (ocf-core:
+ * LocalMachineRelayAccess): the relays of its pool, and the token each of
+ * them accepts. Absent, the machine has only the Debian mirror.
+ */
+export interface MachineRelay {
+  urls: string[]
+  token: string
+}
+
 export interface ScenarioSessionInfo {
   id: string
   scenario_id: string
@@ -231,6 +241,8 @@ export interface ScenarioSessionInfo {
   machine_cpus?: number
   /** How it boots: the platform's defaults with the scenario's overrides. */
   machine_boot?: MachineBoot
+  /** Its relays, when the lab gives the internet (machine_network) and the plan allows it. */
+  relay?: MachineRelay
   /**
    * The scenario's prose in the language this session is being played in.
    *
