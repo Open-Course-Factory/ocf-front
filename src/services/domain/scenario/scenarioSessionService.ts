@@ -220,6 +220,8 @@ export interface ScenarioSessionInfo {
   ready_at?: string
   /** The server's clock when it answered: ready_at is counted against it. */
   server_time?: string
+  /** A run a trainer prepared: its clock starts on the learner's first console attach. */
+  clock_starts_on_open?: boolean
   /** The class (group) that assigned the run, and its parent group, when an assignment brought it. */
   group_name?: string
   parent_group_name?: string
