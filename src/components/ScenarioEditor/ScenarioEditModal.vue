@@ -502,6 +502,16 @@
         <span v-if="!desktopEnabled && machineDisplay === 'desktop'" class="form-hint" data-testid="scenario-machine-display-off">{{ t('scenarioEditor.machineDisplayDesktopOff') }}</span>
       </div>
 
+      <!-- ocf-core grants it only with the plan's network_access_enabled
+           (LocalMachineRelayFor); a container's network is its size's. -->
+      <div v-if="model.machine !== 'incus'" class="form-group checkbox-group">
+        <label class="checkbox-label" for="scenario-machine-network">
+          <input id="scenario-machine-network" type="checkbox" v-model="model.machine_network" />
+          {{ t('scenarioEditor.machineNetwork') }}
+        </label>
+        <span class="form-hint">{{ t('scenarioEditor.machineNetworkHint') }}</span>
+      </div>
+
       <!-- What the desktop offers to install, from the platform's list: a
            work machine shows only what the lab needs. -->
       <div v-if="model.machine !== 'incus' && machineDisplay === 'desktop'" class="form-group ocf-languages">
