@@ -743,9 +743,36 @@ function startLabClock() {
   localStorage.setItem(labClockKey(scenarioSessionId.value), labClockStartedAt.value)
 }
 
+// A run a trainer prepared starts its clock on the learner's first console
+// attach, which comes after this page read the run and its terminal: read the
+// run again until it has, then show the restarted clock and end.
+const preparedClockStartedAt = ref<string | null>(null)
+const preparedClockTimeouts = new Set<ReturnType<typeof setTimeout>>()
+
+function followPreparedRunClock(attempt = 0) {
+  if (attempt >= EXPIRY_REFRESH_DELAYS_MS.length || !scenarioSessionId.value) return
+  const id = setTimeout(async () => {
+    preparedClockTimeouts.delete(id)
+    try {
+      const run = await scenarioSessionService.getSessionInfo(scenarioSessionId.value!)
+      if (run.clock_starts_on_open) return followPreparedRunClock(attempt + 1)
+      preparedClockStartedAt.value = run.started_at
+      warned5min = false
+      warned1min = false
+      if (await refreshSessionInfo() === 'running' && sessionInfo.value?.expires_at) {
+        startExpirationTimer(sessionInfo.value.expires_at)
+      }
+    } catch {
+      followPreparedRunClock(attempt + 1)
+    }
+  }, EXPIRY_REFRESH_DELAYS_MS[attempt])
+  preparedClockTimeouts.add(id)
+}
+
 // For the panel's clock: a time, null to wait (the briefing is still open), or
 // undefined for the run's own start (a lab without a briefing).
 const clockStartedAt = computed(() => {
+  if (preparedClockStartedAt.value) return preparedClockStartedAt.value
   if (!scenarioBriefingText.value) return undefined
   if (labClockStartedAt.value) return labClockStartedAt.value
   return openedByLaunch && showBriefing.value ? null : undefined
@@ -1195,6 +1222,7 @@ async function detectScenarioSession() {
       runDueAtIso.value = scenarioSession.due_at ?? ''
       terminalHadScenario.value = true
       machineHidden.value = scenarioSession.machine_display === 'none'
+      if (scenarioSession.clock_starts_on_open && !preparedClockTimeouts.size) followPreparedRunClock()
       runLab.value = scenarioSession.lab ?? null
       // A machine in this tab opens its console itself, as the run's user.
       if (machine === 'local' && scenarioSession.terminal_session_id === sessionId) {
@@ -1567,6 +1595,7 @@ onBeforeUnmount(() => {
   localAgent?.stop()
   stopExpirationTimer()
   cancelExpiryRefreshTimeouts()
+  preparedClockTimeouts.forEach(clearTimeout)
   optimisticExpired = false
   stopScenarioSync()
   if (provisioningRecheck) {

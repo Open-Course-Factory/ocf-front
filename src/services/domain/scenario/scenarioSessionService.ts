@@ -203,6 +203,8 @@ export interface ScenarioSessionInfo {
   current_step: number
   status: string // 'active' | 'provisioning' | 'completed' | 'abandoned' | 'setup_failed'
   started_at: string
+  /** A run a trainer prepared: its clock starts on the learner's first console attach. */
+  clock_starts_on_open?: boolean
   /** The class (group) that assigned the run, and its parent group, when an assignment brought it. */
   group_name?: string
   parent_group_name?: string
