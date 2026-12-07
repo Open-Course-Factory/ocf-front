@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, BrushCleaning, Bug, Building2, CirclePlay, Cpu, CreditCard, FileCode, FileInput, Flag, FlaskConical, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MessageSquareMore, Network, Palette, Receipt, Server, ShieldUser, SlidersHorizontal, Tags, UserCog } from 'lucide-vue-next'
+import { BookOpen, Boxes, BrushCleaning, Bug, Building2, CirclePlay, Cpu, CreditCard, FileCode, FileInput, Flag, FlaskConical, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MessageSquareMore, Network, Palette, Receipt, ScrollText, Server, ShieldUser, SlidersHorizontal, Tags, UserCog, Waypoints } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
@@ -75,6 +75,9 @@ const { t } = useTranslations({
       items: {
         distributionCatalog: 'Terminal Distributions',
         unkernel: 'unkernel integration',
+        localMachineRelayPools: 'Relay pools',
+        localMachineRelays: 'Relays',
+        localMachineRelayConnections: 'Relay connections',
         platformSettings: 'Platform Settings',
         branding: 'Platform identity',
         subscriptionPlans: 'Subscription Plans',
@@ -114,6 +117,9 @@ const { t } = useTranslations({
       items: {
         distributionCatalog: 'Distributions des terminaux',
         unkernel: 'Intégration unkernel',
+        localMachineRelayPools: 'Groupes de relais',
+        localMachineRelays: 'Relais',
+        localMachineRelayConnections: 'Connexions des relais',
         platformSettings: 'Paramètres de la plateforme',
         branding: 'Identité de la plateforme',
         subscriptionPlans: 'Plans d\'Abonnement',
@@ -214,6 +220,21 @@ const adminCategories = computed<MenuCategory[]>(() => [
         route: '/admin/unkernel',
         label: t('admin.items.unkernel'),
         icon: Cpu
+      },
+      {
+        route: '/admin/local-machine-relay-pools',
+        label: t('admin.items.localMachineRelayPools'),
+        icon: Boxes
+      },
+      {
+        route: '/admin/local-machine-relays',
+        label: t('admin.items.localMachineRelays'),
+        icon: Waypoints
+      },
+      {
+        route: '/admin/local-machine-relay-connections',
+        label: t('admin.items.localMachineRelayConnections'),
+        icon: ScrollText
       },
       {
         route: '/admin/branding',
