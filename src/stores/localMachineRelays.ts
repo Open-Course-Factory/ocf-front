@@ -14,21 +14,21 @@ export const useLocalMachineRelaysStore = defineStore('local-machine-relays', ()
         en: {
             localMachineRelays: {
                 pageTitle: 'Relays',
-                poolId: 'Pool',
+                pool_id: 'Pool',
                 url: 'Public URL (wss://…/)',
-                egressAddress: 'Outgoing address',
+                egress_address: 'Outgoing address',
                 enabled: 'Enabled',
-                createdAt: 'Created at'
+                created_at: 'Created at'
             }
         },
         fr: {
             localMachineRelays: {
                 pageTitle: 'Relais',
-                poolId: 'Groupe',
+                pool_id: 'Groupe',
                 url: 'URL publique (wss://…/)',
-                egressAddress: 'Adresse de sortie',
+                egress_address: 'Adresse de sortie',
                 enabled: 'Actif',
-                createdAt: 'Créé le'
+                created_at: 'Créé le'
             }
         }
     })
@@ -46,11 +46,11 @@ export const useLocalMachineRelaysStore = defineStore('local-machine-relays', ()
 
     const fieldList = computed(() => buildFieldList([
         field('id').hidden().readonly(),
-        field('pool_id', t('localMachineRelays.poolId')).select().visible().creatable().required(),
+        field('pool_id', t('localMachineRelays.pool_id')).type('multi-select').visible().creatable().required(),
         field('url', t('localMachineRelays.url')).input().visible().creatable().updatable().required(),
-        field('egress_address', t('localMachineRelays.egressAddress')).input().visible().creatable().updatable(),
+        field('egress_address', t('localMachineRelays.egress_address')).input().visible().creatable().updatable(),
         field('enabled', t('localMachineRelays.enabled')).checkbox().withDefault(true).visible().creatable().updatable(),
-        field('created_at', t('localMachineRelays.createdAt')).input().visible().readonly()
+        field('created_at', t('localMachineRelays.created_at')).input().visible().readonly()
     ]))
 
     return { ...base, fieldList, createdKey }

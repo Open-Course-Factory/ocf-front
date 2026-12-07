@@ -16,16 +16,16 @@ export const useLocalMachineRelayPoolsStore = defineStore('local-machine-relay-p
             localMachineRelayPools: {
                 pageTitle: 'Relay pools',
                 name: 'Name',
-                isDefault: 'Default pool',
-                createdAt: 'Created at'
+                is_default: 'Default pool',
+                created_at: 'Created at'
             }
         },
         fr: {
             localMachineRelayPools: {
                 pageTitle: 'Groupes de relais',
                 name: 'Nom',
-                isDefault: 'Groupe par défaut',
-                createdAt: 'Créé le'
+                is_default: 'Groupe par défaut',
+                created_at: 'Créé le'
             }
         }
     })
@@ -33,8 +33,8 @@ export const useLocalMachineRelayPoolsStore = defineStore('local-machine-relay-p
     const fieldList = computed(() => buildFieldList([
         field('id').hidden().readonly(),
         field('name', t('localMachineRelayPools.name')).input().visible().creatable().updatable().required(),
-        field('is_default', t('localMachineRelayPools.isDefault')).checkbox().visible().creatable().updatable(),
-        field('created_at', t('localMachineRelayPools.createdAt')).input().visible().readonly()
+        field('is_default', t('localMachineRelayPools.is_default')).checkbox().visible().creatable().updatable(),
+        field('created_at', t('localMachineRelayPools.created_at')).input().visible().readonly()
     ]))
 
     return { ...base, fieldList }
