@@ -171,3 +171,19 @@ describe('ScenarioEditModal — how the desktop\'s machine boots', () => {
     expect(wrapper.find('[data-testid="scenario-machine-boot-append"]').exists()).toBe(false)
   })
 })
+
+describe('ScenarioEditModal — internet for a machine in the browser', () => {
+  it('edits whether the machine reaches the internet', async () => {
+    const { wrapper, editingScenario } = mountModal({ machine: 'local', machine_network: false })
+    const box = wrapper.get('#scenario-machine-network')
+    expect((box.element as HTMLInputElement).checked).toBe(false)
+    await box.setValue(true)
+    expect(editingScenario.machine_network).toBe(true)
+  })
+
+  // A container's network is its plan's and its size's, not this setting's.
+  it('asks nothing for a container', () => {
+    const { wrapper } = mountModal({ machine: 'incus' })
+    expect(wrapper.find('#scenario-machine-network').exists()).toBe(false)
+  })
+})
