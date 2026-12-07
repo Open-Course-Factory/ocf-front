@@ -164,7 +164,8 @@ test('a learner plays a lab of two machines: one terminal per machine, the step\
   // then plugged back in. A server on Incus older than 6.21 cannot cut a
   // cable as a real one is cut: its buttons are greyed and say so.
   await listTab.click();
-  const cable = workspace.getByRole('button', { name: 'Couper le câble web eth0' });
+  // Its name says what a click does (cut, or plug back), so it changes on the cut.
+  const cable = workspace.getByRole('button', { name: /le câble web eth0$/ });
   if (await cable.getAttribute('aria-disabled') === 'true') {
     await cable.click();
     await expect(workspace.getByTestId('lab-run-status')).toHaveText('La coupure de câble demande Incus 6.21 ou plus sur ce serveur');
