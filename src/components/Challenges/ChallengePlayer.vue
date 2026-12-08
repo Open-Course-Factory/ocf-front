@@ -153,7 +153,8 @@ const machineName = computed(() => info.value?.hostname || t('challengePlayer.ma
 // yet. A solved run is no longer active, and its console stays the visitor's.
 const booting = computed(() => !completing.value && info.value?.status !== 'active')
 
-const POLL_MS = 2000
+// Each read is a light GET; a shorter wait opens the console sooner once setup ends.
+const POLL_MS = 1000
 let poll: ReturnType<typeof setTimeout> | null = null
 let agent: { stop(): void } | null = null
 let over = false
