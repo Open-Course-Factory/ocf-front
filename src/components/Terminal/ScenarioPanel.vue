@@ -249,8 +249,10 @@
         />
         <!-- The way out of a step the learner has made unwinnable: only the
              environment is rebuilt, earlier steps stand. Arms first, acts on
-             the second click. -->
+             the second click. A step with no setup of its own has nothing to
+             rebuild, and no button. -->
         <button
+          v-if="currentStep?.resettable !== false"
           class="step-reset-btn"
           :class="{ armed: resetArmed }"
           :disabled="!actionsLive || isResetting"
