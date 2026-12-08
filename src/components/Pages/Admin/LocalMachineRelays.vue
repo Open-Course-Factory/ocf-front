@@ -61,7 +61,7 @@ function forgetCreatedKey() {
   <div class="wrapper">
     <Entity :entity-name="'local-machine-relays'" :entity-store="entityStore">
       <template #toolbar-extra>
-        <button type="button" class="btn btn-secondary text-nowrap" data-testid="relay-public-key-open" @click="showPublicKey = true">
+        <button type="button" class="btn btn-secondary" data-testid="relay-public-key-open" @click="showPublicKey = true">
           <i class="fas fa-key"></i> {{ t('localMachineRelaysPage.publicKeyTitle') }}
         </button>
       </template>
