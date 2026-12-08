@@ -41,3 +41,27 @@ describe('challengeSchedule — sections', () => {
     expect(schedule.past).toEqual([])
   })
 })
+
+describe('challengeSchedule — when the e-mail leaves', () => {
+  const next = challenge(6, '2026-12-15T09:00:00+01:00')
+
+  it('sends a coming challenge\'s e-mail as it opens when the job ticks every minute', () => {
+    expect(challengeSchedule([next], [], options).upcoming[0].mail).toEqual({ kind: 'atOpening' })
+  })
+
+  it('sends it within the job\'s interval after the opening otherwise', () => {
+    const mail = challengeSchedule([next], [], { ...options, intervalMinutes: 60 }).upcoming[0].mail
+    expect(mail).toEqual({ kind: 'window', from: Date.parse(next.publish_at), to: Date.parse(next.publish_at) + 3600_000 })
+  })
+
+  it('sends none for a challenge a higher-numbered one replaces before the job runs', () => {
+    const twin = challenge(7, '2026-12-15T09:00:00+01:00')
+    const [first, second] = challengeSchedule([next, twin], [], options).upcoming
+    expect(first.mail).toEqual({ kind: 'none' })
+    expect(second.mail).toEqual({ kind: 'atOpening' })
+  })
+
+  it('sends none while the e-mail links are off', () => {
+    expect(challengeSchedule([next], [], { ...options, linksEnabled: false }).upcoming[0].mail).toEqual({ kind: 'blocked' })
+  })
+})
