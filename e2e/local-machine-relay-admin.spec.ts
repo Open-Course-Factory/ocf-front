@@ -117,12 +117,25 @@ test('an operator adds a pool and a relay, and gets the relay\'s key once', asyn
   await expect(page.getByText(RELAY_URL).first()).toBeVisible();
   // The list shows the relay, not the empty state of a list loaded empty.
   await expect(page.locator('.empty-state-page')).toHaveCount(0);
+
+  // A leaked key is replaced from the relay's row: the new one is shown once,
+  // and the old one stops working.
+  const relayRow = page.locator('.entity-item').filter({ hasText: RELAY_URL });
+  await relayRow.getByTestId('relay-regenerate-key').click();
+  await expect(page.locator('.el-message-box')).toContainText('RELAY_KEY');
+  await page.locator('.el-message-box__btns .el-button--primary').click();
+  await expect(key).toBeVisible({ timeout: 15_000 });
+  const newKey = await key.inputValue();
+  expect(newKey).toMatch(/.{16,}/);
+  expect(newKey).not.toBe(relayKey);
+  await page.getByTestId('relay-created-key-close').click();
+  await expect(key).toHaveCount(0);
   await screenshotSettled(page, 'relays-page.png');
 
   // The relay pushes a record with its key, as after a learner's connection.
   const now = new Date().toISOString();
-  const push = await admin.api.post(`${API}/local-machine-relays/logs`, {
-    headers: { 'X-Relay-Key': relayKey },
+  const pushLogs = (relayKeyHeader: string) => admin.api.post(`${API}/local-machine-relays/logs`, {
+    headers: { 'X-Relay-Key': relayKeyHeader },
     data: {
       records: [{
         started_at: now, ended_at: now, terminal: `local-e2e-${STAMP}`, user: 'e2e-user', org: orgId,
@@ -132,6 +145,8 @@ test('an operator adds a pool and a relay, and gets the relay\'s key once', asyn
       dropped: 0, active_terminals: [], egress_ip: '198.51.100.4',
     },
   });
+  expect((await pushLogs(relayKey)).ok()).toBeFalsy();
+  const push = await pushLogs(newKey);
   expect(push.ok(), await push.text()).toBeTruthy();
 
   await openAdminPage(page, '/admin/local-machine-relay-connections');
@@ -144,7 +159,23 @@ test('an operator adds a pool and a relay, and gets the relay\'s key once', asyn
   await expect(record).toBeVisible({ timeout: 15_000 });
   // The relay by its address and pool, not its id.
   await expect(record).toContainText(`relay-${STAMP}.example.test`);
-  await screenshotSettled(page, 'relay-connections-page.png');
+
+  // Narrowed to one machine, one user and the last hour, the record stays.
+  const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+  await page.getByTestId('relay-connections-terminal').fill(`local-e2e-${STAMP}`);
+  await page.getByTestId('relay-connections-terminal').press('Enter');
+  await page.getByTestId('relay-connections-user').fill('e2e-user');
+  await page.getByTestId('relay-connections-user').press('Enter');
+  await page.getByTestId('relay-connections-from').fill(localInput(new Date(Date.now() - 3_600_000)));
+  await page.getByTestId('relay-connections-to').fill(localInput(new Date(Date.now() + 3_600_000)));
+  await expect(record).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.entity-item')).toHaveCount(1);
+  await screenshotSettled(page, 'relay-connections-filtered.png');
+
+  // A range that ends before the connection leaves nothing.
+  await page.getByTestId('relay-connections-from').fill('');
+  await page.getByTestId('relay-connections-to').fill(localInput(new Date(Date.now() - 3_600_000)));
+  await expect(record).toHaveCount(0, { timeout: 15_000 });
 });
 
 test('an author gives a lab\'s machine in the browser the internet', async ({ page }) => {
