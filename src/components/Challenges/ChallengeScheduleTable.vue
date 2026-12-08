@@ -40,22 +40,6 @@
               <button class="btn btn-primary" data-testid="challenge-edit" @click="emit('edit', challenge)">
                 <i class="fas fa-edit"></i> {{ t('challengeSchedule.edit') }}
               </button>
-              <button
-                v-if="scenarioConceptionEnabled"
-                class="btn btn-secondary"
-                data-testid="challenge-edit-scenario"
-                @click="router.push({ name: 'ScenarioEditor', query: { scenarioId: challenge.scenario_id } })"
-              >
-                <i class="fas fa-pen"></i> {{ t('challengeSchedule.editScenario') }}
-              </button>
-              <button
-                v-if="scenarioConceptionEnabled && hasExpertLevel(challenge)"
-                class="btn btn-secondary"
-                data-testid="challenge-edit-expert-scenario"
-                @click="router.push({ name: 'ScenarioEditor', query: { scenarioId: challenge.expert_scenario_id } })"
-              >
-                <i class="fas fa-pen"></i> {{ t('challengeSchedule.editExpertScenario') }}
-              </button>
               <!-- A preview needs the administrator's session, which a sign-in
                    without "remember me" keeps in this tab alone: no new tab then. -->
               <a
@@ -68,10 +52,35 @@
                 <i class="fas fa-external-link-alt"></i>
                 {{ t(section === 'upcoming' ? 'challengeSchedule.previewChallenge' : 'challengeSchedule.publicPage') }}
               </a>
-              <ChallengeMailActions :challenge-id="challenge.id" />
-              <button class="btn btn-danger" data-testid="challenge-delete" @click="emit('remove', challenge)">
-                <i class="fas fa-trash"></i> {{ t('challengeSchedule.delete') }}
-              </button>
+              <DropdownMenu :trigger-label="t('challengeSchedule.more')" data-testid="challenge-more">
+                <button
+                  v-if="scenarioConceptionEnabled"
+                  class="ocf-dropdown-item"
+                  data-testid="challenge-edit-scenario"
+                  @click="router.push({ name: 'ScenarioEditor', query: { scenarioId: challenge.scenario_id } })"
+                >
+                  <i class="fas fa-pen"></i> {{ t('challengeSchedule.editScenario') }}
+                </button>
+                <button
+                  v-if="scenarioConceptionEnabled && hasExpertLevel(challenge)"
+                  class="ocf-dropdown-item"
+                  data-testid="challenge-edit-expert-scenario"
+                  @click="router.push({ name: 'ScenarioEditor', query: { scenarioId: challenge.expert_scenario_id } })"
+                >
+                  <i class="fas fa-pen"></i> {{ t('challengeSchedule.editExpertScenario') }}
+                </button>
+                <button class="ocf-dropdown-item" data-testid="challenge-mail-preview" @click="mailActions.get(challenge.id)?.openPreview()">
+                  <i class="fas fa-envelope-open-text"></i> {{ t('challengeSchedule.mailPreview') }}
+                </button>
+                <button class="ocf-dropdown-item" data-testid="challenge-mail-send-to-me" @click="mailActions.get(challenge.id)?.sendToMe()">
+                  <i class="fas fa-paper-plane"></i> {{ t('challengeSchedule.mailToMe') }}
+                </button>
+                <button class="ocf-dropdown-item ocf-dropdown-item--danger" data-testid="challenge-delete" @click="emit('remove', challenge)">
+                  <i class="fas fa-trash"></i> {{ t('challengeSchedule.delete') }}
+                </button>
+              </DropdownMenu>
+              <!-- Outside the menu: the preview must outlive it. -->
+              <ChallengeMailActions :ref="(el) => keepMailActions(challenge.id, el)" :challenge-id="challenge.id" hide-buttons />
             </div>
           </td>
         </tr>
@@ -88,11 +97,19 @@ import { formatDayAtTime, intlLocale } from '../../utils/formatters'
 import { challengeText } from '../../services/domain/challenges/publicChallengeService'
 import { hasExpertLevel, type MailPlan, type ReadinessWarning, type ScheduledChallenge, type ScheduleRow } from '../../services/domain/challenges/challengeSchedule'
 import ChallengeMailActions from './ChallengeMailActions.vue'
+import DropdownMenu from '../Common/DropdownMenu.vue'
 
 const props = defineProps<{ rows: ScheduleRow[]; section: 'upcoming' | 'current' | 'past'; now: number }>()
 const emit = defineEmits<{ edit: [challenge: ScheduledChallenge]; remove: [challenge: ScheduledChallenge] }>()
 
 const router = useRouter()
+
+type MailActions = InstanceType<typeof ChallengeMailActions>
+const mailActions = new Map<string, MailActions>()
+function keepMailActions(id: string, el: unknown) {
+  if (el) mailActions.set(id, el as MailActions)
+  else mailActions.delete(id)
+}
 // The editor's route needs this feature: without it, the button would only bounce.
 const scenarioConceptionEnabled = useFeatureFlags().createReactiveFlag('scenario_conception')
 
@@ -132,6 +149,9 @@ const { t, locale } = useTranslations({
       editExpertScenario: 'Edit the expert lab',
       previewChallenge: 'Preview the challenge',
       publicPage: 'Public page',
+      more: 'More actions',
+      mailPreview: 'Preview the e-mail',
+      mailToMe: 'Send me the e-mail',
       delete: 'Delete'
     }
   },
@@ -170,6 +190,9 @@ const { t, locale } = useTranslations({
       editExpertScenario: 'Modifier le lab expert',
       previewChallenge: 'Aperçu du défi',
       publicPage: 'Page publique',
+      more: 'Autres actions',
+      mailPreview: 'Aperçu de l\'e-mail',
+      mailToMe: 'M\'envoyer l\'e-mail',
       delete: 'Supprimer'
     }
   }
@@ -230,7 +253,8 @@ function warningText(warning: ReadinessWarning): string {
 
 .ocf-challenge-schedule-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: var(--spacing-sm);
 }
 </style>

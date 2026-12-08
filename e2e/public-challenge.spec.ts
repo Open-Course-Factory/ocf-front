@@ -227,6 +227,7 @@ test('an administrator finds the challenge in its schedule and edits its lab', a
   await expect(row).toBeVisible({ timeout: 15_000 });
   await expect(row).toContainText(`Le défi E2E ${STAMP}`);
   await expect(row.getByTestId('challenge-public-page')).toHaveAttribute('href', `/challenges/${NUMBER}`);
+  await row.getByTestId('challenge-more').getByRole('button').click();
   await row.getByTestId('challenge-edit-scenario').click();
 
   await expect(page.getByText('Créer le fichier').first()).toBeVisible({ timeout: 15_000 });
