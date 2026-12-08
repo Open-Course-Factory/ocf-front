@@ -14,6 +14,8 @@ export interface ScheduledChallenge {
   hook_en: string
   scenario_id?: string
   expert_scenario_id?: string | null
+  /** Whether the theme picture is uploaded; unknown while ocf-core does not say. */
+  has_card_background?: boolean
 }
 
 /** One challenge's sending, as GET /challenge-mailings returns it: counts, no address. */
@@ -40,9 +42,21 @@ export type MailPlan =
   | { kind: 'sending' }
   | { kind: 'notSent' }
 
+/** What is not ready in a coming challenge; none means it is. */
+export type ReadinessWarning =
+  | { kind: 'noCardPicture' }
+  | { kind: 'noExpertLevel' }
+  | { kind: 'noEnglish' }
+  | { kind: 'otherSlot' }
+  | { kind: 'notAWeekLater'; days: number }
+  | { kind: 'weekWithoutChallenge' }
+  | { kind: 'noMail' }
+
 export interface ScheduleRow {
   challenge: ScheduledChallenge
   mail: MailPlan
+  /** Coming challenges only. */
+  warnings: ReadinessWarning[]
 }
 
 export interface ChallengeSchedule {
@@ -82,6 +96,43 @@ function upcomingMail(c: ScheduledChallenge, all: ScheduledChallenge[], options:
   return { kind: 'window', from: opensAt(c), to: opensAt(c) + options.intervalMinutes * MINUTE }
 }
 
+// ocf-core reads the nil id as "no expert level" (stores/challenges.ts sends it).
+const NO_EXPERT_LAB = '00000000-0000-0000-0000-000000000000'
+const DAY = 24 * 60 * MINUTE
+
+/** Days between two dates on the local calendar: a week stays 7 across a change of daylight saving time. */
+function calendarDays(from: Date, to: Date): number {
+  const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
+  return Math.round((day(to) - day(from)) / DAY)
+}
+
+const sameSlot = (a: Date, b: Date) =>
+  a.getDay() === b.getDay() && a.getHours() === b.getHours() && a.getMinutes() === b.getMinutes()
+
+/** How a coming challenge sits after the one before it: same day and hour, a week later. */
+function cadenceWarnings(c: ScheduledChallenge, previous: ScheduledChallenge | undefined): ReadinessWarning[] {
+  if (!previous) return []
+  const opens = new Date(opensAt(c))
+  const before = new Date(opensAt(previous))
+  const warnings: ReadinessWarning[] = sameSlot(opens, before) ? [] : [{ kind: 'otherSlot' }]
+  const days = calendarDays(before, opens)
+  if (days >= 14) warnings.push({ kind: 'weekWithoutChallenge' })
+  else if (days !== 7) warnings.push({ kind: 'notAWeekLater', days })
+  return warnings
+}
+
+function readinessWarnings(c: ScheduledChallenge, byOpening: ScheduledChallenge[], mail: MailPlan): ReadinessWarning[] {
+  // The one before opens strictly earlier: a twin opening together is the noMail warning's case.
+  const previous = byOpening.filter(other => opensAt(other) < opensAt(c)).at(-1)
+  const warnings: ReadinessWarning[] = []
+  if (c.has_card_background === false) warnings.push({ kind: 'noCardPicture' })
+  if (!c.expert_scenario_id || c.expert_scenario_id === NO_EXPERT_LAB) warnings.push({ kind: 'noExpertLevel' })
+  if (!c.title_en?.trim() || !c.hook_en?.trim()) warnings.push({ kind: 'noEnglish' })
+  warnings.push(...cadenceWarnings(c, previous))
+  if (mail.kind === 'none') warnings.push({ kind: 'noMail' })
+  return warnings
+}
+
 // ocf-core writes a sending's row after its first run, which can take a while
 // on a long list: until then, the newest challenge's e-mail reads as leaving.
 const SENDING_GRACE_MINUTES = 60
@@ -103,9 +154,12 @@ export function challengeSchedule(challenges: ScheduledChallenge[], mailings: Ch
   const mailingOf = (c: ScheduledChallenge) => mailings.find(m => m.number === c.number)
   const newest = out.reduce<ScheduledChallenge | null>((best, c) => (!best || c.number > best.number ? c : best), null)
   return {
-    upcoming: upcoming.map(challenge => ({ challenge, mail: upcomingMail(challenge, challenges, options) })),
-    current: newest ? { challenge: newest, mail: currentMail(newest, mailingOf(newest), options) } : null,
+    upcoming: upcoming.map(challenge => {
+      const mail = upcomingMail(challenge, challenges, options)
+      return { challenge, mail, warnings: readinessWarnings(challenge, byOpening, mail) }
+    }),
+    current: newest ? { challenge: newest, mail: currentMail(newest, mailingOf(newest), options), warnings: [] } : null,
     past: out.filter(c => c !== newest).reverse()
-      .map(challenge => ({ challenge, mail: pastMail(mailingOf(challenge)) }))
+      .map(challenge => ({ challenge, mail: pastMail(mailingOf(challenge)), warnings: [] }))
   }
 }
