@@ -252,8 +252,10 @@ e2e:scenarios:
     - npm ci --prefer-offline
     - timeout 120 bash -c 'until curl -sf -m 3 http://ocf-core-e2e:8080/api/v1/version >/dev/null; do sleep 3; done'
     # The machine a public challenge boots in the browser: the image the
-    # Dockerfile builds against (the dev server has no /local-machine copy).
-    - export VITE_LOCAL_MACHINE_DISTRO_URL=$(sed -n 's/^ARG VITE_LOCAL_MACHINE_DISTRO_URL="\(.*\)"$/\1/p' Dockerfile)
+    # Dockerfile builds against, copied to the dev server's default path. The
+    # bucket's CORS only lets the production origin read it from a page.
+    - mkdir -p public/local-machine
+    - curl -fsSL -o public/local-machine/debian.erofs "$(sed -n 's/^ARG VITE_LOCAL_MACHINE_DISTRO_URL="\(.*\)"$/\1/p' Dockerfile)"
     - VITE_API_URL=ocf-core-e2e:8080 VITE_PROTOCOL=http npm run dev > vite.log 2>&1 &
     - timeout 60 bash -c 'until curl -sf http://localhost:4000 >/dev/null; do sleep 2; done'
   script:
