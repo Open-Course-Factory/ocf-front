@@ -17,7 +17,7 @@
     :is="tag"
     class="ocf-challenge-billboard"
     :class="{ 'ocf-challenge-billboard--themed': themeUrl }"
-    :style="themeUrl ? { backgroundImage: `url('${themeUrl}')` } : undefined"
+    :style="themeUrl ? { '--challenge-theme': `url('${themeUrl}')` } : undefined"
     :to="to"
   >
     <span class="ocf-challenge-billboard-disc" aria-hidden="true"></span>
@@ -146,8 +146,11 @@ const headline = computed(() => {
   text-decoration: none;
 }
 
-/* A theme picture: its art on the right, its own darkened left under the text. */
+/* A theme picture, faded under a veil of the billboard's own colour: it sets
+   the scene and stays behind the text and the buttons. */
 .ocf-challenge-billboard--themed {
+  --challenge-theme-veil: color-mix(in srgb, var(--color-billboard-bg) 55%, transparent);
+  background-image: linear-gradient(var(--challenge-theme-veil), var(--challenge-theme-veil)), var(--challenge-theme);
   background-size: cover;
   background-position: right center;
 }
