@@ -257,4 +257,8 @@ function warningText(warning: ReadinessWarning): string {
   align-items: center;
   gap: var(--spacing-sm);
 }
+
+.ocf-challenge-schedule-actions .btn {
+  white-space: nowrap;
+}
 </style>
