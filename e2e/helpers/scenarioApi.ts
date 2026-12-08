@@ -80,6 +80,8 @@ export interface SeedScenario {
   machine_apps?: string[];
   /** The boot settings it overrides; the others are the platform's. */
   machine_boot?: Partial<Record<'jit' | 'verbose' | 'display' | 'sound' | 'console_hidden', boolean>>;
+  /** Its machine in the browser reaches the internet through the relays, when the plan grants the network. */
+  machine_network?: boolean;
   session_user?: number; // the uid the learner's console runs as; absent, root
   /** The session features its runs cannot do without, e.g. ['network']. */
   required_features?: string[];
