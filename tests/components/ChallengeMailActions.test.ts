@@ -7,6 +7,8 @@ import { mount, flushPromises } from '@vue/test-utils'
 import axios from 'axios'
 import { createTestI18n } from '../helpers/entityModalHelper'
 import ChallengeMailActions from '../../src/components/Challenges/ChallengeMailActions.vue'
+import ToastContainer from '../../src/components/UI/ToastContainer.vue'
+import { useToast } from '../../src/composables/useToast'
 
 vi.mock('axios')
 
@@ -42,5 +44,30 @@ describe('ChallengeMailActions — preview', () => {
 
   it('offers nothing to open for a challenge that no longer exists', () => {
     expect(mountActions(undefined).get('[data-testid="challenge-mail-preview"]').attributes('disabled')).toBeDefined()
+  })
+})
+
+describe('ChallengeMailActions — a copy to oneself', () => {
+  // The toasts the app shows, beside the buttons.
+  const mountWithToasts = () => {
+    useToast().toasts.value.splice(0)
+    const toasts = mount(ToastContainer, { global: { plugins: [createTestI18n()] }, attachTo: document.body })
+    return { actions: mountActions('c-6'), toasts }
+  }
+
+  it('mails the e-mail, in the page\'s language, to the administrator and says so', async () => {
+    const { actions, toasts } = mountWithToasts()
+    await actions.get('[data-testid="challenge-mail-send-to-me"]').trigger('click')
+    await flushPromises()
+    expect(axios.post).toHaveBeenCalledWith('/challenges/c-6/weekly-mail-test', { lang: 'en' })
+    expect(toasts.text()).toContain('The e-mail is on its way to your address')
+  })
+
+  it('says why when ocf-core could not send it', async () => {
+    vi.mocked(axios.post).mockRejectedValue({ response: { data: { error_message: 'No mail server' } } })
+    const { actions, toasts } = mountWithToasts()
+    await actions.get('[data-testid="challenge-mail-send-to-me"]').trigger('click')
+    await flushPromises()
+    expect(toasts.text()).toContain('No mail server')
   })
 })

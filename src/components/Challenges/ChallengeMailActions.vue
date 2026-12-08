@@ -20,6 +20,16 @@
     <i class="fas fa-envelope-open-text"></i>
     {{ t('challengeMail.preview') }}
   </button>
+  <button
+    type="button"
+    class="btn btn-secondary"
+    data-testid="challenge-mail-send-to-me"
+    :disabled="!challengeId || sending"
+    @click="sendToMe"
+  >
+    <i :class="sending ? 'fas fa-spinner fa-spin' : 'fas fa-paper-plane'"></i>
+    {{ t('challengeMail.sendToMe') }}
+  </button>
 
   <BaseModal
     :visible="previewOpen"
@@ -57,6 +67,7 @@ import { computed, ref, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import SegmentedControl from '../UI/SegmentedControl.vue'
 import { useTranslations } from '../../composables/useTranslations'
+import { useNotification } from '../../composables/useNotification'
 import { extractErrorMessage } from '../../utils/formatters'
 import { challengeMailService, type MailLang, type WeeklyMailPreview } from '../../services/domain/challenges/challengeMailService'
 
@@ -71,7 +82,10 @@ const { t, locale } = useTranslations({
       language: 'Language of the e-mail',
       french: 'French',
       english: 'English',
-      previewError: 'Could not render the e-mail'
+      previewError: 'Could not render the e-mail',
+      sendToMe: 'Send it to me',
+      sent: 'The e-mail is on its way to your address.',
+      sendError: 'Could not send the e-mail'
     }
   },
   fr: {
@@ -81,7 +95,10 @@ const { t, locale } = useTranslations({
       language: 'Langue de l\'e-mail',
       french: 'Français',
       english: 'Anglais',
-      previewError: 'Impossible d\'afficher l\'e-mail'
+      previewError: 'Impossible d\'afficher l\'e-mail',
+      sendToMe: 'Me l\'envoyer',
+      sent: 'L\'e-mail part vers votre adresse.',
+      sendError: 'Impossible d\'envoyer l\'e-mail'
     }
   }
 })
@@ -114,6 +131,23 @@ async function loadPreview() {
 function openPreview() {
   lang.value = locale.value.startsWith('en') ? 'en' : 'fr'
   previewOpen.value = true
+}
+
+const { showSuccess, showError } = useNotification()
+const sending = ref(false)
+
+/** In the page's language: the preview shows the other one. */
+async function sendToMe() {
+  if (!props.challengeId) return
+  sending.value = true
+  try {
+    await challengeMailService.sendToMe(props.challengeId, locale.value.startsWith('en') ? 'en' : 'fr')
+    showSuccess(t('challengeMail.sent'))
+  } catch (err) {
+    showError(extractErrorMessage(err, t('challengeMail.sendError')))
+  } finally {
+    sending.value = false
+  }
 }
 
 watch([previewOpen, lang], ([open]) => { if (open) loadPreview() })
