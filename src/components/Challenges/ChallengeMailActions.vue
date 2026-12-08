@@ -84,7 +84,7 @@ const { t, locale } = useTranslations({
       english: 'English',
       previewError: 'Could not render the e-mail',
       sendToMe: 'Send it to me',
-      sent: 'The e-mail is on its way to your address.',
+      sent: 'The e-mail is on its way to {address}.',
       sendError: 'Could not send the e-mail'
     }
   },
@@ -97,7 +97,7 @@ const { t, locale } = useTranslations({
       english: 'Anglais',
       previewError: 'Impossible d\'afficher l\'e-mail',
       sendToMe: 'Me l\'envoyer',
-      sent: 'L\'e-mail part vers votre adresse.',
+      sent: 'L\'e-mail part vers {address}.',
       sendError: 'Impossible d\'envoyer l\'e-mail'
     }
   }
@@ -107,6 +107,8 @@ const langOptions = computed(() => [
   { value: 'fr', label: t('challengeMail.french'), text: 'FR' },
   { value: 'en', label: t('challengeMail.english'), text: 'EN' }
 ])
+
+const pageLang = (): MailLang => (locale.value.startsWith('en') ? 'en' : 'fr')
 
 const previewOpen = ref(false)
 const lang = ref<MailLang>('fr')
@@ -129,20 +131,20 @@ async function loadPreview() {
 }
 
 function openPreview() {
-  lang.value = locale.value.startsWith('en') ? 'en' : 'fr'
+  lang.value = pageLang()
   previewOpen.value = true
 }
 
 const { showSuccess, showError } = useNotification()
 const sending = ref(false)
 
-/** In the page's language: the preview shows the other one. */
+/** In the page's language; the preview shows either. */
 async function sendToMe() {
   if (!props.challengeId) return
   sending.value = true
   try {
-    await challengeMailService.sendToMe(props.challengeId, locale.value.startsWith('en') ? 'en' : 'fr')
-    showSuccess(t('challengeMail.sent'))
+    const address = await challengeMailService.sendToMe(props.challengeId, pageLang())
+    showSuccess(t('challengeMail.sent', { address }))
   } catch (err) {
     showError(extractErrorMessage(err, t('challengeMail.sendError')))
   } finally {
