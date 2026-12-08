@@ -13,6 +13,7 @@
     <!-- A running challenge: its number and title, its clock and the way out. -->
     <template v-if="state === 'playing' && challenge" #heading>
       <BrandPill>{{ t('challengePage.kicker', { number: challenge.number }) }}</BrandPill>
+      <ChallengeLevelBadge v-if="shownLevel" :level="shownLevel" />
       <span class="ocf-challenge-title">{{ title }}</span>
     </template>
     <template v-if="state === 'playing'" #tools>
@@ -86,7 +87,7 @@
       @refused="refuse"
     />
 
-    <ChallengeResult v-else-if="state === 'result' && challenge && result" :number="challenge.number" :title="title" :step-count="challengeLevel(challenge, result.challenge_level ?? level).step_count" :info="result" :run-token="resultRunToken" :next-publish-at="nextPublishAt" />
+    <ChallengeResult v-else-if="state === 'result' && challenge && result" :number="challenge.number" :title="title" :step-count="levelInfo!.step_count" :level="shownLevel" :info="result" :run-token="resultRunToken" :next-publish-at="nextPublishAt" />
 
     <!-- The intro, and what is left when a run ends early: the same page, so a relaunch starts from here. -->
     <div v-else-if="challenge" class="ocf-challenge-page" data-testid="challenge-intro">
@@ -94,8 +95,8 @@
       <!-- A shared result's link (?r=, checked by ocf-core): the page opens on
            that result, as its preview card shows it, and the start beats its time. -->
       <section v-if="sharedDuration" class="ocf-challenge-shared" data-testid="challenge-shared-result">
-        <ChallengeResultSummary :number="challenge.number" :title="title" :step-count="challengeLevel(challenge, challenge.shared_result?.level).step_count" :duration="sharedDuration" :hints-used="challenge.shared_result?.hints" />
-        <ChallengeResultCard class="ocf-challenge-shared-card" :number="challenge.number" :duration="sharedDuration" />
+        <ChallengeResultSummary :number="challenge.number" :title="title" :step-count="sharedLevel!.step_count" :duration="sharedDuration" :hints-used="challenge.shared_result?.hints" :level="levels.length > 1 ? sharedLevel!.level : undefined" />
+        <ChallengeResultCard class="ocf-challenge-shared-card" :number="challenge.number" :duration="sharedDuration" :level="sharedLevel!.level" />
       </section>
       <ChallengeBillboard :challenge="{ ...challenge, ...levelInfo }" :availability="availability" :heading-tag="sharedDuration ? 'h2' : 'h1'">
         <template #meta>
@@ -156,6 +157,7 @@ import ChallengeSubscribeForm from '../Challenges/ChallengeSubscribeForm.vue'
 import BrandPill from '../UI/BrandPill.vue'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
 import ChallengeLevelPicker from '../Challenges/ChallengeLevelPicker.vue'
+import ChallengeLevelBadge from '../Challenges/ChallengeLevelBadge.vue'
 import ChallengeResultCard from '../Challenges/ChallengeResultCard.vue'
 import ChallengeResultSummary from '../Challenges/ChallengeResultSummary.vue'
 import ScenarioElapsedTimer from '../Terminal/ScenarioElapsedTimer.vue'
@@ -303,6 +305,10 @@ const penaltySeconds = ref(0)
 const level = ref<ChallengeLevel>('discovery')
 const levels = computed(() => challenge.value ? challengeLevels(challenge.value) : [])
 const levelInfo = computed(() => challenge.value ? challengeLevel(challenge.value, level.value) : null)
+// The shared result's own level, whichever the visitor picks after.
+const sharedLevel = computed(() => challenge.value ? challengeLevel(challenge.value, challenge.value.shared_result?.level) : null)
+// The level named on the run and its result: only when there was a choice.
+const shownLevel = computed(() => levels.value.length > 1 ? level.value : undefined)
 
 const title = computed(() => challenge.value ? challengeText(challenge.value, 'title', locale.value) : '')
 // A shared link's time, once ocf-core checked its signature: the time to beat.
@@ -435,7 +441,7 @@ onMounted(async () => {
     state.value = 'missing'
     return
   }
-  level.value = challengeLevel(challenge.value, challenge.value.shared_result?.level ?? route.query.level).level
+  level.value = challenge.value.shared_result ? sharedLevel.value!.level : challengeLevel(challenge.value, route.query.level).level
   recordChallengeView(number)
   const unavailable = localMachineUnavailable()
   if (unavailable) return refuse(unavailable)
