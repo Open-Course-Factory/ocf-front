@@ -77,7 +77,7 @@ const props = defineProps<{ challengeId?: string }>()
 const { t, locale } = useTranslations({
   en: {
     challengeMail: {
-      preview: 'Preview',
+      preview: 'Preview the e-mail',
       previewTitle: 'The weekly e-mail',
       language: 'Language of the e-mail',
       french: 'French',
@@ -90,7 +90,7 @@ const { t, locale } = useTranslations({
   },
   fr: {
     challengeMail: {
-      preview: 'Aperçu',
+      preview: 'Aperçu de l\'e-mail',
       previewTitle: 'L\'e-mail de la semaine',
       language: 'Langue de l\'e-mail',
       french: 'Français',

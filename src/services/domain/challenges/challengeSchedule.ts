@@ -121,12 +121,14 @@ function cadenceWarnings(c: ScheduledChallenge, previous: ScheduledChallenge | u
   return warnings
 }
 
+export const hasExpertLevel = (c: ScheduledChallenge) => !!c.expert_scenario_id && c.expert_scenario_id !== NO_EXPERT_LAB
+
 function readinessWarnings(c: ScheduledChallenge, byOpening: ScheduledChallenge[], mail: MailPlan): ReadinessWarning[] {
   // The one before opens strictly earlier: a twin opening together is the noMail warning's case.
   const previous = byOpening.filter(other => opensAt(other) < opensAt(c)).at(-1)
   const warnings: ReadinessWarning[] = []
   if (c.has_card_background === false) warnings.push({ kind: 'noCardPicture' })
-  if (!c.expert_scenario_id || c.expert_scenario_id === NO_EXPERT_LAB) warnings.push({ kind: 'noExpertLevel' })
+  if (!hasExpertLevel(c)) warnings.push({ kind: 'noExpertLevel' })
   if (!c.title_en?.trim() || !c.hook_en?.trim()) warnings.push({ kind: 'noEnglish' })
   warnings.push(...cadenceWarnings(c, previous))
   if (mail.kind === 'none') warnings.push({ kind: 'noMail' })
