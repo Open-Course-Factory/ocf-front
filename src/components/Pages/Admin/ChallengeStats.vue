@@ -11,13 +11,15 @@ import { usePageLoad } from '../../../composables/usePageLoad'
 import { formatDate } from '../../../utils/formatters'
 import { challengeText } from '../../../services/domain/challenges/publicChallengeService'
 import {
-  fetchChallengeStats, funnelByDevice, rate, refusalCounts, shareCounts, sourceCounts, type ChallengeStats
+  fetchChallengeStats, funnelByDevice, funnelByLevel, rate, refusalCounts, shareCounts, sourceCounts, type ChallengeStats
 } from '../../../services/domain/challenges/challengeStatsService'
 import SettingsCard from '../../UI/SettingsCard.vue'
 import ErrorAlert from '../../UI/ErrorAlert.vue'
 import EmptyState from '../../Common/EmptyState.vue'
+import ChallengeLevelBadge from '../../Challenges/ChallengeLevelBadge.vue'
 
 const FUNNEL_STEPS = ['view', 'refused', 'start', 'full', 'ready', 'finish'] as const
+const LEVEL_STEPS = ['start', 'ready', 'finish'] as const
 
 const { t, locale } = useTranslations({
   en: {
@@ -33,6 +35,8 @@ const { t, locale } = useTranslations({
       steps: { view: 'Visits', refused: 'Refused', start: 'Starts', full: 'Full', ready: 'Ready', finish: 'Finished' },
       readyRate: 'Ready / visits',
       finishRate: 'Finished / ready',
+      byLevel: 'By level',
+      level: 'Level',
       devices: { desktop: 'Computer', tablet: 'Tablet', phone: 'Phone', unknown: 'Unknown' },
       sources: 'Where visits come from',
       sourceNames: { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', bluesky: 'Bluesky', instagram: 'Instagram', labinux: 'Labinux site', email: 'Weekly mail', direct: 'Direct', other: 'Other' },
@@ -57,6 +61,8 @@ const { t, locale } = useTranslations({
       steps: { view: 'Visites', refused: 'Refusés', start: 'Lancements', full: 'Complet', ready: 'Prêts', finish: 'Réussis' },
       readyRate: 'Prêts / visites',
       finishRate: 'Réussis / prêts',
+      byLevel: 'Par niveau',
+      level: 'Niveau',
       devices: { desktop: 'Ordinateur', tablet: 'Tablette', phone: 'Téléphone', unknown: 'Inconnu' },
       sources: 'D\'où viennent les visites',
       sourceNames: { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', bluesky: 'Bluesky', instagram: 'Instagram', labinux: 'Site Labinux', email: 'Mail de la semaine', direct: 'Accès direct', other: 'Autre' },
@@ -131,6 +137,26 @@ onMounted(async () => {
           </tbody>
         </table>
       </div>
+
+      <template v-if="funnelByLevel(stats).length">
+        <h3 class="ocf-challenge-stats-heading">{{ t('challengeStats.byLevel') }}</h3>
+        <table class="ocf-data-table" :data-testid="`stats-${stats.number}-levels`">
+          <thead>
+            <tr>
+              <th>{{ t('challengeStats.level') }}</th>
+              <th v-for="step in LEVEL_STEPS" :key="step">{{ t(`challengeStats.steps.${step}`) }}</th>
+              <th>{{ t('challengeStats.finishRate') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="funnel in funnelByLevel(stats)" :key="funnel.level" :data-testid="`stats-${stats.number}-level-${funnel.level}`">
+              <td><ChallengeLevelBadge :level="funnel.level" /></td>
+              <td v-for="step in LEVEL_STEPS" :key="step">{{ funnel[step] }}</td>
+              <td>{{ rate(funnel.finish, funnel.ready) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
 
       <div class="ocf-challenge-stats-breakdowns">
         <section v-for="part in breakdowns(stats)" :key="part.key">

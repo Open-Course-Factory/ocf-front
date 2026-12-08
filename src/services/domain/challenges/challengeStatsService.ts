@@ -6,8 +6,10 @@
 import axios from 'axios'
 import { SHARE_CHANNELS, VIEW_SOURCES } from './challengeEvents'
 import type { LocalMachineUnavailable } from '../terminal/localMachineFit'
+import type { ChallengeLevel } from './publicChallengeService'
 
 const STAT_DEVICES = ['desktop', 'tablet', 'phone', 'unknown'] as const
+const STAT_LEVELS: ChallengeLevel[] = ['discovery', 'expert']
 const REFUSAL_REASONS: LocalMachineUnavailable[] = ['device', 'browser', 'memory']
 
 export interface DeviceFunnel {
@@ -22,6 +24,13 @@ export interface DeviceFunnel {
 
 interface Count { count: number }
 
+export interface LevelFunnel {
+  level: ChallengeLevel
+  start: number
+  ready: number
+  finish: number
+}
+
 export interface ChallengeStats {
   number: number
   title_fr: string
@@ -32,6 +41,8 @@ export interface ChallengeStats {
   refusals: (Count & { reason: string })[]
   shares: (Count & { channel: string })[]
   trainer_cta: number
+  /** Runs per level; counts from before the levels are in by_device only. */
+  by_level?: Partial<LevelFunnel>[]
 }
 
 const NO_FUNNEL = { view: 0, refused: 0, start: 0, full: 0, ready: 0, finish: 0 }
@@ -39,6 +50,14 @@ const NO_FUNNEL = { view: 0, refused: 0, start: 0, full: 0, ready: 0, finish: 0 
 /** The funnel of every device, in a fixed order, zero where ocf-core sent none. */
 export function funnelByDevice(stats: ChallengeStats): DeviceFunnel[] {
   return STAT_DEVICES.map(device => ({ ...NO_FUNNEL, ...(stats.by_device ?? []).find(f => f.device === device), device }))
+}
+
+/** The funnel of each level ocf-core counted, discovery first, zero where it sent none. */
+export function funnelByLevel(stats: ChallengeStats): LevelFunnel[] {
+  return STAT_LEVELS.flatMap(level => {
+    const counted = (stats.by_level ?? []).find(f => f.level === level)
+    return counted ? [{ start: 0, ready: 0, finish: 0, ...counted, level }] : []
+  })
 }
 
 /** One count per key, in the keys' order, zero where ocf-core sent none. */
