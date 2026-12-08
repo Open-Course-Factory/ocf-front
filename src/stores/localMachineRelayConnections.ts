@@ -1,5 +1,5 @@
 import { defineStore } from "pinia"
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import { useBaseStore } from "./baseStore"
 import { useLocalMachineRelaysStore } from "./localMachineRelays"
 import { useStoreTranslations } from '../composables/useTranslations'
@@ -83,5 +83,19 @@ export const useLocalMachineRelayConnectionsStore = defineStore('local-machine-r
         readOnlyColumn('reason')
     ]))
 
-    return { ...base, fieldList }
+    // The page's filters beyond the relay one Entity draws: the times as an
+    // <input type="datetime-local"> gives them, in the browser's time zone.
+    const filters = reactive({ startedAtAfter: '', startedAtBefore: '', terminalId: '', userId: '' })
+    const asInstant = (local: string) => (local ? new Date(local).toISOString() : '')
+
+    const loadEntitiesWithCursor = (endpoint: string, cursor?: string, limit: number = 20, entityFilters: Record<string, string> = {}) =>
+        base.loadEntitiesWithCursor(endpoint, cursor, limit, {
+            ...entityFilters,
+            startedAtAfter: asInstant(filters.startedAtAfter),
+            startedAtBefore: asInstant(filters.startedAtBefore),
+            terminalId: filters.terminalId.trim(),
+            userId: filters.userId.trim()
+        })
+
+    return { ...base, fieldList, filters, loadEntitiesWithCursor }
 })

@@ -274,3 +274,20 @@ textarea.form-control {
   font-size: var(--font-size-sm);
   cursor: pointer;
 }
+
+/* A labelled field that narrows a list from its toolbar (a date, an id).
+   Global for the same reason as .ocf-toolbar-toggle. */
+.ocf-toolbar-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.ocf-toolbar-filter .form-control {
+  width: auto;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
