@@ -74,12 +74,14 @@ describe('challengeSchedule — the e-mails already sent', () => {
     expect(schedule.current?.mail).toEqual({ kind: 'sent', mailing })
   })
 
-  it('says the e-mail is leaving during the hour after the opening', () => {
-    const schedule = challengeSchedule([challenge(5, '2026-12-08T11:30:00+01:00')], [], options)
-    expect(schedule.current?.mail).toEqual({ kind: 'sending' })
+  it('says the e-mail is leaving for the 21 minutes ocf-core may take to give up on an address', () => {
+    const leaving = challengeSchedule([challenge(5, '2026-12-08T11:39:30+01:00')], [], options)
+    expect(leaving.current?.mail).toEqual({ kind: 'sending' })
+    const over = challengeSchedule([challenge(5, '2026-12-08T11:38:30+01:00')], [], options)
+    expect(over.current?.mail).toEqual({ kind: 'notSent' })
   })
 
-  it('says no e-mail left once that hour is over, or for a past challenge without one', () => {
+  it('says no e-mail left once that window is over, or for a past challenge without one', () => {
     const schedule = challengeSchedule([challenge(4, '2026-12-01T09:00:00+01:00'), challenge(5, '2026-12-08T09:00:00+01:00')], [], options)
     expect(schedule.current?.mail).toEqual({ kind: 'notSent' })
     expect(schedule.past[0].mail).toEqual({ kind: 'notSent' })

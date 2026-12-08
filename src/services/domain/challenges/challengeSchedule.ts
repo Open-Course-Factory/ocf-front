@@ -135,16 +135,19 @@ function readinessWarnings(c: ScheduledChallenge, byOpening: ScheduledChallenge[
   return warnings
 }
 
-// ocf-core writes a sending's row after its first run, which can take a while
-// on a long list: until then, the newest challenge's e-mail reads as leaving.
-const SENDING_GRACE_MINUTES = 60
+// ocf-core writes a sending's row once an address is mailed, or given up on:
+// a failing address is tried WeeklyMailMaxAttempts (3) times, WeeklyMailRetryDelay
+// (10 min) apart, so the row can come 2 x 10 minutes after the opening, plus
+// the job's tick. Until then, the newest challenge's e-mail reads as leaving.
+const MAIL_RETRIES = 2
+const MAIL_RETRY_DELAY_MINUTES = 10
+const SENDING_WINDOW_MINUTES = MAIL_RETRIES * MAIL_RETRY_DELAY_MINUTES + 1
 
 const pastMail = (mailing: ChallengeMailing | undefined): MailPlan =>
   mailing ? { kind: 'sent', mailing } : { kind: 'notSent' }
 
 function currentMail(c: ScheduledChallenge, mailing: ChallengeMailing | undefined, options: ScheduleOptions): MailPlan {
-  const grace = Math.max(options.intervalMinutes, SENDING_GRACE_MINUTES) * MINUTE
-  if (!mailing && options.linksEnabled && options.now < opensAt(c) + grace) return { kind: 'sending' }
+  if (!mailing && options.linksEnabled && options.now < opensAt(c) + SENDING_WINDOW_MINUTES * MINUTE) return { kind: 'sending' }
   return pastMail(mailing)
 }
 
