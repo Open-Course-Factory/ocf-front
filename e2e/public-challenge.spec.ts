@@ -34,6 +34,9 @@ const SUBSCRIBER = `e2e-challenge-${STAMP}@example.org`;
 test.use({ locale: 'fr-FR' });
 
 let admin: ApiSession | null = null;
+// An ocf-core without the challenges answers 404 here: the spec skips rather than fails.
+let challengesMissing = false;
+const NO_CHALLENGES = 'this ocf-core has no public challenges (GET /public/challenges is 404)';
 let scenarioId = '';
 let challengeId = '';
 const switchesBefore = new Map<string, { enabled: boolean; value: string }>();
@@ -57,7 +60,11 @@ async function setSwitch(key: string, enabled: boolean, value?: string): Promise
 }
 
 test.beforeAll(async () => {
+  challengesMissing = (await fetch(`${API}/public/challenges`).catch(() => null))?.status === 404;
+  if (challengesMissing) return;
   admin = await adminSession();
+  // In CI a missing admin means a broken stack, not a machine without one: fail, never skip green.
+  if (process.env.CI && !admin) throw new Error(`no platform admin at ${API}: check OCF_API_URL and the seeded users`);
   if (!admin) return;
   scenarioId = (await importScenario(admin, null, {
     title: `E2E public challenge ${STAMP}`,
@@ -112,12 +119,13 @@ test.afterAll(async () => {
     if (scenarioId) await deleteScenarioById(admin, scenarioId);
   }
   // The address leaves the list the way a subscriber would: by their link.
-  const seed = LINK_KEY ? readDatabaseValue(`SELECT token_seed FROM challenge_subscribers WHERE email = '${SUBSCRIBER}';`) : '';
+  const seed = LINK_KEY && challengeId ? readDatabaseValue(`SELECT token_seed FROM challenge_subscribers WHERE email = '${SUBSCRIBER}';`) : '';
   if (seed) await admin?.api.post(`${API}/public/challenge-subscribers/unsubscribe`, { data: { token: linkToken(seed) } }).catch(() => {});
   await admin?.api.dispose();
 });
 
 test('a visitor without an account plays a challenge in the browser and gets their result', async ({ page }) => {
+  test.skip(challengesMissing, NO_CHALLENGES);
   test.skip(!admin, 'no platform admin to set the stage — set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
   test.setTimeout(300_000);
 
@@ -188,6 +196,7 @@ test('a visitor without an account plays a challenge in the browser and gets the
 });
 
 test('an administrator finds the challenge in the admin menu and edits its lab', async ({ page }) => {
+  test.skip(challengesMissing, NO_CHALLENGES);
   test.skip(!admin, 'no platform admin to set the stage — set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
 
   await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'test');
