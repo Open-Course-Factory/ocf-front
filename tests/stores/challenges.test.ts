@@ -25,6 +25,7 @@ vi.mock('element-plus', () => ({
 }))
 
 import { useChallengesStore } from '../../src/stores/challenges'
+import { useScenariosStore } from '../../src/stores/scenarios'
 
 describe('challenges store', () => {
   beforeEach(() => setActivePinia(createPinia()))
@@ -33,11 +34,18 @@ describe('challenges store', () => {
     expect(useChallengesStore().fieldList.get('publish_at')?.type).toBe('datetime')
   })
 
-  it('picks the expert lab among the labs, as the discovery one', () => {
+  it('offers the challenge labs in both level fields, and keeps the labs challenges already play', () => {
     const store = useChallengesStore()
-    expect(store.fieldList.get('expert_scenario_id')?.type).toBe('multi-select')
+    useScenariosStore().entities.push(
+      { id: 'sc-1', title: 'Les journaux', kind: 'challenge' },
+      { id: 'sc-2', title: 'Un cours', kind: 'course' },
+      { id: 'sc-3', title: 'Ancien défi', kind: 'course' }
+    )
+    store.entities.push({ id: 'c-1', number: 1, scenario_id: 'sc-3' })
+    const offered = [{ value: 'sc-1', text: 'Les journaux' }, { value: 'sc-3', text: 'Ancien défi' }]
+    expect(store.fieldList.get('scenario_id')).toMatchObject({ type: 'select', options: offered })
+    expect(store.fieldList.get('expert_scenario_id')).toMatchObject({ type: 'select', options: offered })
     expect(store.fieldList.get('expert_scenario_id')?.required).toBeFalsy()
-    expect(store.parentEntitiesStores.get('expert_scenario_id')).toBe(store.parentEntitiesStores.get('scenario_id'))
     expect(store.fieldList.get('expert_estimated_minutes')?.type).toBe('number')
   })
 

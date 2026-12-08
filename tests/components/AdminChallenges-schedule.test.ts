@@ -24,6 +24,11 @@ const challenge = (number: number, days: number) => ({
   title_fr: `Défi ${number}`, title_en: `Challenge ${number}`, hook_fr: 'h', hook_en: 'h'
 })
 
+const LABS = [
+  { id: 'sc-4', title: 'Lab du défi 4', kind: 'course' },
+  { id: 'sc-7', title: 'Le lab du prochain défi', kind: 'challenge' },
+  { id: 'sc-8', title: 'Un lab de cours', kind: 'course' }
+]
 let challenges: unknown[] = []
 let status = { links_enabled: true, interval_minutes: 1 }
 
@@ -34,6 +39,7 @@ beforeEach(() => {
   vi.mocked(axios.get).mockReset().mockImplementation(async (url: string) => {
     if (url === '/challenges/mailing-status') return { data: status }
     if (url.startsWith('/challenge-mailings')) return { data: { data: [], totalPages: 1 } }
+    if (url.startsWith('/scenarios')) return { data: { data: LABS, totalPages: 1 } }
     if (url.startsWith('/challenges')) return { data: { data: challenges, totalPages: 1 } }
     return { data: { data: [], totalPages: 1 } }
   })
@@ -80,5 +86,16 @@ describe('Admin challenges — the schedule', () => {
     challenges = []
     const w = await mountPage()
     expect(w.find('[data-testid="challenge-schedule-empty"]').exists()).toBe(true)
+  })
+
+  it('offers the challenge labs in the real form, with the labs the challenges already play', async () => {
+    const w = mount(AdminChallenges, { global: { plugins: [createTestI18n()] }, attachTo: document.body })
+    await flushPromises()
+    await w.get('[data-testid="challenge-add"]').trigger('click')
+    const offered = w.get('select#scenario_id').findAll('option').map(o => o.text())
+    expect(offered).toContain('Le lab du prochain défi')
+    expect(offered).toContain('Lab du défi 4')
+    expect(offered).not.toContain('Un lab de cours')
+    w.unmount()
   })
 })
