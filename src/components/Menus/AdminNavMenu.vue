@@ -93,6 +93,7 @@ const { t } = useTranslations({
         bulkImport: 'Bulk Import',
         emailTemplates: 'Email Templates',
         challengeSchedule: 'Schedule',
+        challengeLabs: 'Challenge labs',
         challengeSubscribers: 'Subscribers',
         challengeMailings: 'E-mails sent',
         challengeStats: 'Statistics',
@@ -140,6 +141,7 @@ const { t } = useTranslations({
         bulkImport: 'Importation Groupée',
         emailTemplates: 'Modèles d\'Email',
         challengeSchedule: 'Calendrier',
+        challengeLabs: 'Labs de défi',
         challengeSubscribers: 'Abonnés',
         challengeMailings: 'E-mails envoyés',
         challengeStats: 'Statistiques',
@@ -321,6 +323,11 @@ const adminCategories = computed<MenuCategory[]>(() => [
         route: '/admin/challenges',
         label: t('admin.items.challengeSchedule'),
         icon: CalendarDays
+      },
+      {
+        route: '/admin/challenge-labs',
+        label: t('admin.items.challengeLabs'),
+        icon: FlaskConical
       },
       {
         route: '/admin/challenge-subscribers',

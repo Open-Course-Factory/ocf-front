@@ -76,3 +76,25 @@ describe('scenarios store — organization scoping', () => {
     expect(url()).not.toContain('organization_id')
   })
 })
+
+describe('scenarios store — course labs and challenge labs', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    setActivePinia(createPinia())
+    activeOrganization.value = { id: 'org-cesi' }
+    mockGet.mockResolvedValue({ data: { data: [], hasMore: false, total: 0 } })
+  })
+
+  it('lists the course labs, as the labs list always did', async () => {
+    await useScenariosStore().loadEntitiesWithCursor('/scenarios', undefined, 20, {})
+    expect(url()).toContain('kind=course')
+  })
+
+  it('lists the challenge labs of every organization when asked for them: a challenge lab belongs to none', async () => {
+    const store = useScenariosStore()
+    store.listedKind = 'challenge'
+    await store.loadEntitiesWithCursor('/scenarios', undefined, 20, {})
+    expect(url()).toContain('kind=challenge')
+    expect(url()).not.toContain('organization_id')
+  })
+})
