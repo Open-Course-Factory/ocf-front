@@ -325,7 +325,8 @@ const goLabel = computed(() => {
   if (retryIn.value > 0) return t('challengePage.fullIn', { seconds: retryIn.value })
   if (availability.value?.state === 'closed') return t('challengePage.closedGo')
   if (ended.value) return t('challengePage.restart')
-  return sharedDuration.value ? t('challengePage.beatTime') : t('challengePage.start')
+  // A shared time is beaten on its own level only.
+  return sharedDuration.value && level.value === sharedLevel.value?.level ? t('challengePage.beatTime') : t('challengePage.start')
 })
 // A link alone looks like spam: the mail says what the challenge is.
 const mailtoUrl = computed(() => {
