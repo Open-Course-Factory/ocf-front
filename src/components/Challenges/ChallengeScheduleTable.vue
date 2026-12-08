@@ -56,7 +56,15 @@
               >
                 <i class="fas fa-pen"></i> {{ t('challengeSchedule.editExpertScenario') }}
               </button>
-              <a class="btn btn-secondary" data-testid="challenge-public-page" :href="publicPageHref(challenge.number)" target="_blank" rel="noopener">
+              <!-- A preview needs the administrator's session, which a sign-in
+                   without "remember me" keeps in this tab alone: no new tab then. -->
+              <a
+                class="btn btn-secondary"
+                data-testid="challenge-public-page"
+                :href="publicPageHref(challenge.number)"
+                :target="section === 'upcoming' ? undefined : '_blank'"
+                rel="noopener"
+              >
                 <i class="fas fa-external-link-alt"></i>
                 {{ t(section === 'upcoming' ? 'challengeSchedule.previewChallenge' : 'challengeSchedule.publicPage') }}
               </a>
