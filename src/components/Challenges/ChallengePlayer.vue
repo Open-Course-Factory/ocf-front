@@ -82,6 +82,7 @@ import { Check, Terminal } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { scenarioSessionService, type ScenarioSessionInfo } from '../../services/domain/scenario'
 import { setConsoleUser, setMachineRun, startLocalAgent, stopMachineOf, type AgentEnd } from '../../services/domain/terminal/localMachine'
+import { onThisClock } from '../../utils/serverClock'
 import { localMachineUnavailable, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
 import type { GuestRun } from '../../services/auth/guestRun'
 import TerminalViewer from '../Terminal/TerminalViewer.vue'
@@ -158,6 +159,7 @@ const POLL_MS = 1000
 let poll: ReturnType<typeof setTimeout> | null = null
 let agent: { stop(): void } | null = null
 let over = false
+let readyAt: string | null = null
 
 // Reads the run until it is ready (setup done, console opened: ready_at), and
 // once more when the panel says it is completed, for its time.
@@ -166,11 +168,13 @@ async function readInfo() {
   if (over) return
   try {
     info.value = await scenarioSessionService.getSessionInfo(props.run.run)
+    // The console's opening on this computer's clock, whatever its error.
+    if (info.value.ready_at) readyAt = onThisClock(info.value.ready_at, info.value.server_time, Date.now())
   } catch {
     // A refused token (401) is the page's to show (guestRunExpired); anything else is retried.
   }
   const run = info.value
-  if (run?.ready_at) emit('ready', run.ready_at)
+  if (readyAt) emit('ready', readyAt)
   emit('penalty', run?.penalty_seconds ?? 0)
   if (run?.status === 'completed') return finish(() => celebrate(run))
   if (run?.status === 'setup_failed') return finish(() => emit('ended', 'setup_failed'))
@@ -218,7 +222,7 @@ const doneRef = ref<HTMLElement | null>(null)
 function celebrate(run: ScenarioSessionInfo) {
   completing.value = true
   solved.value = run
-  if (run.ready_at && run.duration_seconds !== undefined) emit('solved', solvedAt(run.ready_at, run.duration_seconds))
+  if (readyAt && run.duration_seconds !== undefined) emit('solved', solvedAt(readyAt, run.duration_seconds))
   countdown.value = DONE_SECONDS
   tick.value = setInterval(() => { if (--countdown.value <= 0) showResult() }, 1000)
 }
