@@ -21,7 +21,7 @@ vi.mock('../../src/stores/challenges', () => ({ useChallengesStore: () => ({}) }
 
 import AdminChallenges from '../../src/components/Pages/Admin/Challenges.vue'
 
-const challenge = { id: 'c-1', number: 3, scenario_id: 'sc-9' }
+let challenge: Record<string, unknown> = {}
 // The generic entity page is not under test: only one row's actions are rendered.
 const EntityStub = defineComponent({ setup: (_, { slots }) => () => h('div', slots.actions?.({ entity: challenge })) })
 
@@ -29,6 +29,7 @@ describe('Admin challenges — row actions', () => {
   beforeEach(() => {
     push.mockClear()
     conceptionEnabled.value = true
+    challenge = { id: 'c-1', number: 3, scenario_id: 'sc-9' }
   })
 
   const mountPage = () => mount(AdminChallenges, {
@@ -38,6 +39,13 @@ describe('Admin challenges — row actions', () => {
   it('opens the challenge\'s scenario in the editor', async () => {
     await mountPage().get('[data-testid="challenge-edit-scenario"]').trigger('click')
     expect(push).toHaveBeenCalledWith({ name: 'ScenarioEditor', query: { scenarioId: 'sc-9' } })
+  })
+
+  it('opens the expert lab in the editor too, when the challenge has one', async () => {
+    expect(mountPage().find('[data-testid="challenge-edit-expert-scenario"]').exists()).toBe(false)
+    challenge = { ...challenge, expert_scenario_id: 'sc-10' }
+    await mountPage().get('[data-testid="challenge-edit-expert-scenario"]').trigger('click')
+    expect(push).toHaveBeenCalledWith({ name: 'ScenarioEditor', query: { scenarioId: 'sc-10' } })
   })
 
   it('links to the public page of the challenge', () => {

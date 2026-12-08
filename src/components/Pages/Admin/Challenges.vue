@@ -14,12 +14,14 @@ const { t } = useTranslations({
   en: {
     adminChallenges: {
       editScenario: 'Edit the lab',
+      editExpertScenario: 'Edit the expert lab',
       publicPage: 'Public page'
     }
   },
   fr: {
     adminChallenges: {
       editScenario: 'Modifier le lab',
+      editExpertScenario: 'Modifier le lab expert',
       publicPage: 'Page publique'
     }
   }
@@ -39,6 +41,15 @@ const publicPageHref = (number: number) => router.resolve({ name: 'PublicChallen
       >
         <i class="fas fa-pen"></i>
         {{ t('adminChallenges.editScenario') }}
+      </button>
+      <button
+        v-if="scenarioConceptionEnabled && entity.expert_scenario_id"
+        class="btn btn-secondary"
+        data-testid="challenge-edit-expert-scenario"
+        @click="router.push({ name: 'ScenarioEditor', query: { scenarioId: entity.expert_scenario_id } })"
+      >
+        <i class="fas fa-pen"></i>
+        {{ t('adminChallenges.editExpertScenario') }}
       </button>
       <a
         class="btn btn-secondary"

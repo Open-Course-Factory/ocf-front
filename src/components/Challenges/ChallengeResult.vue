@@ -15,7 +15,7 @@
     <div class="ocf-challenge-result-main">
       <ChallengeResultSummary
         :number="number" :title="title" :step-count="stepCount" :duration="timedDuration"
-        :hints-used="info.hints_used" :penalty-seconds="info.penalty_seconds" :not-timed="info.plausible === false"
+        :hints-used="info.hints_used" :penalty-seconds="info.penalty_seconds" :not-timed="info.plausible === false" :level="level"
       />
 
       <div class="ocf-challenge-result-next">
@@ -34,7 +34,7 @@
 
     <div class="ocf-challenge-result-share">
       <span class="ocf-challenge-result-share-title">{{ t('challengeResult.shareTitle') }}</span>
-      <ChallengeResultCard :number="number" :duration="timedDuration" :caption="resultLine" />
+      <ChallengeResultCard :number="number" :duration="timedDuration" :caption="resultLine" :level="level" />
       <div class="ocf-challenge-result-buttons">
         <button type="button" class="ocf-challenge-share ocf-challenge-share--linkedin" data-testid="challenge-share-linkedin" @click="openShare(linkedInUrl, 'linkedin')">{{ t('challengeResult.shareLinkedIn') }}</button>
         <button type="button" class="ocf-challenge-share ocf-challenge-share--facebook" data-testid="challenge-share-facebook" @click="openShare(facebookUrl, 'facebook')">Facebook</button>
@@ -55,7 +55,7 @@ import { Play } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { formatChallengeDuration } from '../../utils/challengeDuration'
-import { challengeShareUrl, TRAINER_CTA_URL, TRAINER_OFFER } from '../../services/domain/challenges/publicChallengeService'
+import { challengeShareUrl, TRAINER_CTA_URL, TRAINER_OFFER, type ChallengeLevel } from '../../services/domain/challenges/publicChallengeService'
 import { formatCurrency } from '../../utils/formatters'
 import { sendChallengeEvent, type ShareChannel } from '../../services/domain/challenges/challengeEvents'
 import type { ScenarioSessionInfo } from '../../services/domain/scenario'
@@ -71,7 +71,9 @@ const props = withDefaults(defineProps<{
   /** The finished run's guest token, so the form can keep its time. */
   runToken?: string
   nextPublishAt?: string | null
-}>(), { runToken: undefined, nextPublishAt: null })
+  /** A two-level challenge's level; none for a one-level challenge. */
+  level?: ChallengeLevel
+}>(), { runToken: undefined, nextPublishAt: null, level: undefined })
 
 const { t, locale } = useTranslations({
   en: {
@@ -85,6 +87,7 @@ const { t, locale } = useTranslations({
       save: 'Save',
       timed: 'Challenge {number} solved in {duration}',
       untimed: 'Challenge {number} solved',
+      expert: 'Expert level',
       steps: '{done}/{total} steps',
       hints: 'no hint | 1 hint | {n} hints',
       ask: 'Your turn?',
@@ -107,6 +110,7 @@ const { t, locale } = useTranslations({
       save: 'Sauvegarder',
       timed: 'Défi {number} réussi en {duration}',
       untimed: 'Défi {number} réussi',
+      expert: 'niveau Expert',
       steps: '{done}/{total} étapes',
       hints: 'sans indice | 1 indice | {n} indices',
       ask: 'Et vous ?',
@@ -135,7 +139,10 @@ const resultLine = computed(() => {
   const head = timed.value
     ? t('challengeResult.timed', { number: props.number, duration: duration.value })
     : t('challengeResult.untimed', { number: props.number })
-  const parts = [head, t('challengeResult.steps', { done: props.stepCount, total: props.stepCount })]
+  const parts = [head]
+  // Expert is worth saying; discovery, the usual level, is not.
+  if (props.level === 'expert') parts.push(t('challengeResult.expert'))
+  parts.push(t('challengeResult.steps', { done: props.stepCount, total: props.stepCount }))
   if (hints !== undefined) parts.push(t('challengeResult.hints', hints) + penaltyNote.value)
   return `${parts.join(' · ')} — ${t('challengeResult.ask')}`
 })

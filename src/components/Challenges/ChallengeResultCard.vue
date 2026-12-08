@@ -16,7 +16,7 @@
       <template v-if="duration">{{ t('challengeResultCard.timed') }} <span class="ocf-challenge-result-card-accent">{{ duration }}</span>. {{ t('challengeResultCard.ask') }}</template>
       <template v-else>{{ t('challengeResultCard.untimed') }} {{ t('challengeResultCard.ask') }}</template>
     </span>
-    <span class="ocf-challenge-result-card-cta">{{ t('challengeResultCard.cta', { number }) }}</span>
+    <span class="ocf-challenge-result-card-cta">{{ t(level === 'expert' ? 'challengeResultCard.ctaExpert' : 'challengeResultCard.cta', { number }) }}</span>
     <!-- The words the card shows, read out with it. -->
     <figcaption v-if="caption" class="ocf-sr-only" data-testid="challenge-result-line">{{ caption }}</figcaption>
   </figure>
@@ -25,13 +25,16 @@
 <script setup lang="ts">
 import { useTranslations } from '../../composables/useTranslations'
 import InstanceBrand from '../Common/InstanceBrand.vue'
+import type { ChallengeLevel } from '../../services/domain/challenges/publicChallengeService'
 
 withDefaults(defineProps<{
   number: number
   /** The formatted time, when it counts; without it the card says "solved". */
   duration?: string
   caption?: string
-}>(), { duration: undefined, caption: undefined })
+  /** Expert is named on the card; discovery, the usual level, is not. */
+  level?: ChallengeLevel
+}>(), { duration: undefined, caption: undefined, level: undefined })
 
 const { t } = useTranslations({
   en: {
@@ -39,7 +42,8 @@ const { t } = useTranslations({
       timed: 'I solved the challenge in',
       untimed: 'I solved the challenge.',
       ask: 'Your turn?',
-      cta: 'Challenge #{number} · no account, in your browser'
+      cta: 'Challenge #{number} · no account, in your browser',
+      ctaExpert: 'Challenge #{number} · Expert level · no account, in your browser'
     }
   },
   fr: {
@@ -47,7 +51,8 @@ const { t } = useTranslations({
       timed: 'J\'ai réussi le défi en',
       untimed: 'J\'ai réussi le défi.',
       ask: 'Et vous ?',
-      cta: 'Défi #{number} · sans compte, dans votre navigateur'
+      cta: 'Défi #{number} · sans compte, dans votre navigateur',
+      ctaExpert: 'Défi #{number} · niveau Expert · sans compte, dans votre navigateur'
     }
   }
 })

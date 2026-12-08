@@ -13,6 +13,7 @@
     <!-- A running challenge: its number and title, its clock and the way out. -->
     <template v-if="state === 'playing' && challenge" #heading>
       <BrandPill>{{ t('challengePage.kicker', { number: challenge.number }) }}</BrandPill>
+      <ChallengeLevelBadge v-if="shownLevel" :level="shownLevel" />
       <span class="ocf-challenge-title">{{ title }}</span>
     </template>
     <template v-if="state === 'playing'" #tools>
@@ -77,7 +78,7 @@
       :run="run"
       :title="title"
       :hook="hook"
-      :minutes="challenge!.estimated_minutes"
+      :minutes="levelInfo!.estimated_minutes"
       @ready="readyAt = $event"
       @solved="solvedAt = $event"
       @penalty="penaltySeconds = $event"
@@ -86,7 +87,7 @@
       @refused="refuse"
     />
 
-    <ChallengeResult v-else-if="state === 'result' && challenge && result" :number="challenge.number" :title="title" :step-count="challenge.step_count" :info="result" :run-token="resultRunToken" :next-publish-at="nextPublishAt" />
+    <ChallengeResult v-else-if="state === 'result' && challenge && result" :number="challenge.number" :title="title" :step-count="levelInfo!.step_count" :level="shownLevel" :info="result" :run-token="resultRunToken" :next-publish-at="nextPublishAt" />
 
     <!-- The intro, and what is left when a run ends early: the same page, so a relaunch starts from here. -->
     <div v-else-if="challenge" class="ocf-challenge-page" data-testid="challenge-intro">
@@ -94,12 +95,13 @@
       <!-- A shared result's link (?r=, checked by ocf-core): the page opens on
            that result, as its preview card shows it, and the start beats its time. -->
       <section v-if="sharedDuration" class="ocf-challenge-shared" data-testid="challenge-shared-result">
-        <ChallengeResultSummary :number="challenge.number" :title="title" :step-count="challenge.step_count" :duration="sharedDuration" :hints-used="challenge.shared_result?.hints" />
-        <ChallengeResultCard class="ocf-challenge-shared-card" :number="challenge.number" :duration="sharedDuration" />
+        <ChallengeResultSummary :number="challenge.number" :title="title" :step-count="sharedLevel!.step_count" :duration="sharedDuration" :hints-used="challenge.shared_result?.hints" :level="levels.length > 1 ? sharedLevel!.level : undefined" />
+        <ChallengeResultCard class="ocf-challenge-shared-card" :number="challenge.number" :duration="sharedDuration" :level="sharedLevel!.level" />
       </section>
-      <ChallengeBillboard :challenge="challenge" :availability="availability" :heading-tag="sharedDuration ? 'h2' : 'h1'">
+      <ChallengeBillboard :challenge="{ ...challenge, ...levelInfo }" :availability="availability" :heading-tag="sharedDuration ? 'h2' : 'h1'">
         <template #meta>
-          <span class="ocf-challenge-meta">{{ t('challengePage.meta', { steps: challenge.step_count, minutes: challenge.estimated_minutes }) }}</span>
+          <ChallengeLevelPicker v-if="levels.length > 1" v-model="level" :levels="levels" :disabled="starting" />
+          <span v-else class="ocf-challenge-meta">{{ t('challengePage.meta', { steps: challenge.step_count, minutes: challenge.estimated_minutes }) }}</span>
         </template>
         <template #status>
           <!-- Reserved: why the last run ended, or why a start was refused.
@@ -140,8 +142,8 @@ import { formatChallengeDuration } from '../../utils/challengeDuration'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
 import {
-  publicChallengeService, challengeText, challengeShareUrl,
-  type PublicChallenge, type ChallengeAvailability
+  publicChallengeService, challengeText, challengeShareUrl, challengeLevels, challengeLevel,
+  type PublicChallenge, type ChallengeAvailability, type ChallengeLevel
 } from '../../services/domain/challenges/publicChallengeService'
 import { scenarioSessionService, type ScenarioSessionInfo } from '../../services/domain/scenario'
 import { saveGuestRun, clearGuestRun, loadGuestRun, guestRunExpired, type GuestRun } from '../../services/auth/guestRun'
@@ -154,6 +156,8 @@ import ChallengeResult from '../Challenges/ChallengeResult.vue'
 import ChallengeSubscribeForm from '../Challenges/ChallengeSubscribeForm.vue'
 import BrandPill from '../UI/BrandPill.vue'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
+import ChallengeLevelPicker from '../Challenges/ChallengeLevelPicker.vue'
+import ChallengeLevelBadge from '../Challenges/ChallengeLevelBadge.vue'
 import ChallengeResultCard from '../Challenges/ChallengeResultCard.vue'
 import ChallengeResultSummary from '../Challenges/ChallengeResultSummary.vue'
 import ScenarioElapsedTimer from '../Terminal/ScenarioElapsedTimer.vue'
@@ -296,6 +300,15 @@ const copied = ref(false)
 const readyAt = ref<string | null>(null)
 const solvedAt = ref<string | null>(null)
 const penaltySeconds = ref(0)
+// The level the start starts: discovery unless the visitor, a shared result
+// or the site's link (?level=expert) asked for expert and the challenge has it.
+const level = ref<ChallengeLevel>('discovery')
+const levels = computed(() => challenge.value ? challengeLevels(challenge.value) : [])
+const levelInfo = computed(() => challenge.value ? challengeLevel(challenge.value, level.value) : null)
+// The shared result's own level, whichever the visitor picks after.
+const sharedLevel = computed(() => challenge.value ? challengeLevel(challenge.value, challenge.value.shared_result?.level) : null)
+// The level named on the run and its result: only when there was a choice.
+const shownLevel = computed(() => levels.value.length > 1 ? level.value : undefined)
 
 const title = computed(() => challenge.value ? challengeText(challenge.value, 'title', locale.value) : '')
 // A shared link's time, once ocf-core checked its signature: the time to beat.
@@ -312,7 +325,8 @@ const goLabel = computed(() => {
   if (retryIn.value > 0) return t('challengePage.fullIn', { seconds: retryIn.value })
   if (availability.value?.state === 'closed') return t('challengePage.closedGo')
   if (ended.value) return t('challengePage.restart')
-  return sharedDuration.value ? t('challengePage.beatTime') : t('challengePage.start')
+  // A shared time is beaten on its own level only.
+  return sharedDuration.value && level.value === sharedLevel.value?.level ? t('challengePage.beatTime') : t('challengePage.start')
 })
 // A link alone looks like spam: the mail says what the challenge is.
 const mailtoUrl = computed(() => {
@@ -340,7 +354,7 @@ async function startRun() {
   await endRun()
   startStatus.value = ''
   try {
-    const started = await publicChallengeService.start(number, deviceClass(), locale.value)
+    const started = await publicChallengeService.start(number, deviceClass(), locale.value, level.value)
     run.value = { number, run: started.session_id, token: started.token, expiresAt: started.expires_at }
     readyAt.value = null
     solvedAt.value = null
@@ -428,6 +442,7 @@ onMounted(async () => {
     state.value = 'missing'
     return
   }
+  level.value = challenge.value.shared_result ? sharedLevel.value!.level : challengeLevel(challenge.value, route.query.level).level
   recordChallengeView(number)
   const unavailable = localMachineUnavailable()
   if (unavailable) return refuse(unavailable)
