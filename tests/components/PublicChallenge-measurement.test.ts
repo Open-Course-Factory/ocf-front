@@ -124,6 +124,6 @@ describe('PublicChallenge measurement', () => {
     const w = await openPage()
     await w.get('[data-testid="challenge-start"]').trigger('click')
     await flushPromises()
-    expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr')
+    expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr', 'discovery')
   })
 })
