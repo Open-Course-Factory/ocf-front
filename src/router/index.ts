@@ -440,6 +440,25 @@ const basicRoutes = [
         meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
+        path: 'admin/challenge-labs',
+        name: 'AdminChallengeLabs',
+        component: () => import('../components/Pages/Admin/Scenarios.vue'),
+        props: { kind: 'challenge' },
+        meta: { requiresAuth: true, requiresAdmin: true }
+      },
+      {
+        path: 'admin/challenge-subscribers',
+        name: 'AdminChallengeSubscribers',
+        component: () => import('../components/Pages/Admin/ChallengeSubscribers.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true }
+      },
+      {
+        path: 'admin/challenge-mailings',
+        name: 'AdminChallengeMailings',
+        component: () => import('../components/Pages/Admin/ChallengeMailings.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true }
+      },
+      {
         path: 'admin/challenge-stats',
         name: 'AdminChallengeStats',
         component: () => import('../components/Pages/Admin/ChallengeStats.vue'),

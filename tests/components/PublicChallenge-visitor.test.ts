@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 
 const query = vi.hoisted(() => ({} as Record<string, string>))
@@ -50,6 +51,8 @@ async function openPage() {
 }
 
 beforeEach(() => {
+  // The page asks the signed-in user's roles, for an administrator's preview.
+  setActivePinia(createPinia())
   Object.defineProperty(navigator, 'userAgent', { value: DESKTOP_CHROME, configurable: true })
   for (const name of ['promising', 'Suspending']) Object.defineProperty(wasm, name, { value: () => {}, configurable: true })
   localStorage.clear()

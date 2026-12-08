@@ -55,7 +55,8 @@ describe('scenarios store', () => {
     it.each([
       ['difficulty', ['beginner', 'intermediate', 'advanced']],
       ['os_type', ['deb', 'rpm', 'apk', 'pacman']],
-      ['source_type', ['git', 'upload', 'builtin', 'seed']]
+      ['source_type', ['git', 'upload', 'builtin', 'seed']],
+      ['kind', ['course', 'challenge']]
     ])('offers the %s choices the backend accepts', (name, values) => {
       const field = useScenariosStore().fieldList.get(name)!
       expect(field.type).toBe('select')

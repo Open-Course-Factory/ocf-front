@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { test, expect, type APIResponse } from '@playwright/test';
+import { test, expect, type APIResponse, type Page } from '@playwright/test';
 import { importScenario, deleteScenarioById, type ApiSession } from './helpers/scenarioApi';
 import { adminSession, readDatabaseValue } from './helpers/freshUsers';
 import { readTerminalText, typeInTerminal, waitForLiveTerminal } from './helpers/xterm';
@@ -87,6 +87,8 @@ test.beforeAll(async () => {
       },
     ],
   })).id;
+  // A challenge plays a challenge lab (Scenario.kind).
+  await ok(await admin.api.patch(`${API}/scenarios/${scenarioId}`, { headers: asAdmin(), data: { kind: 'challenge' } }));
   const created = await ok(await admin.api.post(`${API}/challenges`, {
     headers: asAdmin(),
     data: {
@@ -195,30 +197,92 @@ test('a visitor without an account plays a challenge in the browser and gets the
   });
 });
 
-test('an administrator finds the challenge in the admin menu and edits its lab', async ({ page }) => {
-  test.skip(challengesMissing, NO_CHALLENGES);
-  test.skip(!admin, 'no platform admin to set the stage — set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
-
-  await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'test');
-  // Administration → Gestion du contenu → Défis, through the sidebar.
-  const adminLink = page.locator('.admin-link');
-  if (!(await adminLink.isVisible().catch(() => false))) {
-    await page.locator('.menu-bottom-toggle').click();
+// Administration → Défis → one of its pages, through the sidebar.
+async function openChallengeAdminPage(page: Page, href: string): Promise<void> {
+  const category = page.locator('.nav-menu-shell [data-category="challenges"]');
+  // From the main menu, into the admin one; already there, straight to the category.
+  if (!(await category.isVisible().catch(() => false))) {
+    const adminLink = page.locator('.admin-link');
+    if (!(await adminLink.isVisible().catch(() => false))) {
+      await page.locator('.menu-bottom-toggle').click();
+    }
+    await adminLink.click();
   }
-  await adminLink.click();
-  const category = page.locator('.nav-menu-shell [data-category="scenarios"]');
   const itemList = category.locator('.category-items');
   if (!(await itemList.evaluate((el) => el.classList.contains('expanded')))) {
     await category.locator('.category-header').click();
   }
-  await category.locator('a[href="/admin/challenges"]').click();
+  await category.locator(`a[href="${href}"]`).click();
+}
 
-  const row = page.locator('li.entity-item').filter({ hasText: `Le défi E2E ${STAMP}` });
+test('an administrator finds the challenge in its schedule and edits its lab', async ({ page }) => {
+  test.skip(challengesMissing, NO_CHALLENGES);
+  test.skip(!admin, 'no platform admin to set the stage — set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
+
+  await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'test');
+  await openChallengeAdminPage(page, '/admin/challenges');
+
+  // The highest number out is the challenge of the week, the one the e-mail announces.
+  const row = page.getByTestId('challenge-schedule-current').getByTestId(`challenge-schedule-row-${NUMBER}`);
   await expect(row).toBeVisible({ timeout: 15_000 });
+  await expect(row).toContainText(`Le défi E2E ${STAMP}`);
   await expect(row.getByTestId('challenge-public-page')).toHaveAttribute('href', `/challenges/${NUMBER}`);
   await row.getByTestId('challenge-edit-scenario').click();
 
   await expect(page.getByText('Créer le fichier').first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('readonly-step')).toHaveCount(0);
   await expect(page.getByTestId('readonly-state')).toHaveCount(0);
+});
+
+test('an administrator previews a coming challenge, which visitors cannot see yet', async ({ page }) => {
+  test.skip(challengesMissing, NO_CHALLENGES);
+  test.skip(!admin, 'no platform admin to set the stage — set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
+
+  const coming = await ok(await admin!.api.post(`${API}/challenges`, {
+    headers: asAdmin(),
+    data: {
+      number: NUMBER + 1,
+      scenario_id: scenarioId,
+      publish_at: new Date(Date.now() + 7 * 24 * 3600_000).toISOString(),
+      title_fr: `Le défi à venir ${STAMP}`,
+      title_en: `The coming challenge ${STAMP}`,
+      hook_fr: 'Pas encore sorti.',
+      hook_en: 'Not out yet.',
+      estimated_minutes: 5,
+    },
+  }));
+  try {
+    // A visitor gets nothing before the publish date.
+    expect((await fetch(`${API}/public/challenges/${NUMBER + 1}`)).status).toBe(404);
+
+    await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'test');
+    await openChallengeAdminPage(page, '/admin/challenges');
+
+    const row = page.getByTestId('challenge-schedule-upcoming').getByTestId(`challenge-schedule-row-${NUMBER + 1}`);
+    await expect(row).toBeVisible({ timeout: 15_000 });
+    await expect(row.getByTestId('challenge-schedule-opens')).toContainText('Ouvre automatiquement le');
+    // No expert level: the readiness column says so rather than "Prêt".
+    await expect(row.getByTestId('challenge-schedule-readiness')).toContainText('Pas de niveau Expert');
+
+    // In this tab: the session goes with it.
+    await row.getByTestId('challenge-public-page').click();
+    await expect(page.getByTestId('challenge-preview-band')).toContainText("ce défi n'est pas encore sorti", { timeout: 15_000 });
+    await expect(page.getByTestId('challenge-intro')).toContainText(`Le défi à venir ${STAMP}`);
+  } finally {
+    await admin!.api.delete(`${API}/challenges/${coming.id}`, { headers: asAdmin() }).catch(() => {});
+  }
+});
+
+test('an administrator reads the mailing list and the e-mails sent from the same menu', async ({ page }) => {
+  test.skip(challengesMissing, NO_CHALLENGES);
+  test.skip(!admin, 'no platform admin to set the stage — set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
+
+  await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'test');
+  await openChallengeAdminPage(page, '/admin/challenge-subscribers');
+  await expect(page.getByRole('heading', { name: 'Abonnés', level: 1 })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Impossible de lire la liste des abonnés')).toHaveCount(0);
+
+  await openChallengeAdminPage(page, '/admin/challenge-mailings');
+  await expect(page.getByRole('heading', { name: 'E-mails envoyés', level: 1 })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Impossible de lire les e-mails envoyés')).toHaveCount(0);
 });

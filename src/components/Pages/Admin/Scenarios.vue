@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Entity from '../Entity.vue'
-import { ref } from 'vue'
+import EntityCard from '../../Cards/EntityCard.vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { useScenariosStore } from '../../../stores/scenarios'
@@ -10,6 +11,11 @@ import { useNotification } from '../../../composables/useNotification'
 import { teacherService } from '../../../services/domain/scenario'
 import { downloadBlob, downloadJSON } from '../../../utils/download'
 import ScenarioImportModal from '../../Modals/ScenarioImportModal.vue'
+import { useChallengesStore } from '../../../stores/challenges'
+import { challengeLabUses, type ChallengeLabUse, type LabKind } from '../../../services/domain/challenges/challengeLabs'
+
+// The labs list shows the course labs; the challenges' admin, the challenge labs.
+const props = withDefaults(defineProps<{ kind?: LabKind }>(), { kind: 'course' })
 
 const router = useRouter()
 const entityStore = useScenariosStore()
@@ -35,7 +41,9 @@ const { t } = useTranslations({
       duplicateSuccess: 'Lab duplicated',
       duplicateError: 'Failed to duplicate lab',
       test: 'Test',
-      testError: 'Failed to start preview session'
+      testError: 'Failed to start preview session',
+      challengeUse: 'Challenge #{number} · {level}',
+      levels: { discovery: 'Discovery', expert: 'Expert' }
     }
   },
   fr: {
@@ -51,10 +59,29 @@ const { t } = useTranslations({
       duplicateSuccess: 'Lab dupliqué',
       duplicateError: 'Échec de la duplication du lab',
       test: 'Tester',
-      testError: 'Échec du lancement de la session de test'
+      testError: 'Échec du lancement de la session de test',
+      challengeUse: 'Défi #{number} · {level}',
+      levels: { discovery: 'Découverte', expert: 'Expert' }
     }
   }
 })
+
+// Which challenges play each challenge lab: one read of the challenges. Both
+// routes share this page, so a switch between them only changes the prop.
+const labUses = ref(new Map<string, ChallengeLabUse[]>())
+watch(() => props.kind, async (kind) => {
+  entityStore.listedKind = kind
+  if (kind !== 'challenge') return
+  const challenges = await useChallengesStore().fetchAllEntities('/challenges').catch(() => [])
+  labUses.value = challengeLabUses(challenges)
+}, { immediate: true })
+const useBadges = (labId: string) => (labUses.value.get(labId) ?? []).map(use => ({
+  key: `challenge-${use.number}-${use.level}`,
+  label: t('scenarios.challengeUse', { number: use.number, level: t(`scenarios.levels.${use.level}`) }),
+  type: 'warning',
+  icon: 'fas fa-trophy',
+  test: 'challenge-lab-use'
+}))
 
 function handleImported() {
   importFormat.value = null
@@ -113,14 +140,14 @@ async function duplicateScenario(entity: any) {
 
 <template>
   <Entity
-    :key="`${organizationsStore.currentOrganizationId ?? 'none'}:${entityStore.allOrganizations}`"
+    :key="`${props.kind}:${organizationsStore.currentOrganizationId ?? 'none'}:${entityStore.allOrganizations}`"
     :entity-name="'scenarios'"
     :entity-store="entityStore"
   >
     <template #toolbar-extra>
       <!-- The list follows the top-menu organization; scenarios that belong to
            none (platform ones) are only reachable with every organization. -->
-      <label v-if="organizationsStore.currentOrganizationId" class="ocf-toolbar-toggle">
+      <label v-if="organizationsStore.currentOrganizationId && kind === 'course'" class="ocf-toolbar-toggle">
         <input v-model="entityStore.allOrganizations" type="checkbox" data-test="scenarios-all-organizations" />
         {{ t('scenarios.allOrganizations') }}
       </label>
@@ -132,6 +159,9 @@ async function duplicateScenario(entity: any) {
         <i class="fas fa-file-code"></i>
         {{ t('scenarios.importJson') }}
       </button>
+    </template>
+    <template v-if="kind === 'challenge'" #card="{ entity, entityStore: store }">
+      <EntityCard :entity="entity" :entity-store="store" :extra-badges="useBadges(entity.id)" />
     </template>
     <template #actions="{ entity }">
       <button

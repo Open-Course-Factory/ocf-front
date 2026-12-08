@@ -4,6 +4,7 @@ import { useBaseStore } from "./baseStore"
 import { useScenariosStore } from "./scenarios"
 import { useStoreTranslations } from '../composables/useTranslations'
 import { field, buildFieldList } from '../utils/fieldBuilder'
+import { challengeLabOptions } from '../services/domain/challenges/challengeLabs'
 
 export const useChallengesStore = defineStore('challenges', () => {
 
@@ -46,11 +47,13 @@ export const useChallengesStore = defineStore('challenges', () => {
         }
     })
 
+    // Both levels choose among the challenge labs; a lab a challenge already
+    // plays stays offered, so an edit never shows an empty choice.
     const scenarios = useScenariosStore()
-    base.parentEntitiesStores = new Map<string, any>([
-        ["scenario_id", scenarios],
-        ["expert_scenario_id", scenarios],
-    ])
+    const labOptions = computed(() => challengeLabOptions(
+        scenarios.entities,
+        base.entities.flatMap((c: any) => [c.scenario_id, c.expert_scenario_id].filter(Boolean))
+    ))
 
     // ocf-core reads only the nil id as "no expert level": a create fails on
     // "", and an edit ignores "" and null. The form's empty choice sends one of those.
@@ -65,14 +68,14 @@ export const useChallengesStore = defineStore('challenges', () => {
     const fieldList = computed(() => buildFieldList([
         field('id').hidden().readonly(),
         field('number', t('challenges.number')).number().visible().creatable().updatable().required(),
-        field('scenario_id', t('challenges.scenario_id')).type('multi-select').visible().creatable().updatable().required(),
+        field('scenario_id', t('challenges.scenario_id')).select().withOptions(labOptions.value).visible().creatable().updatable().required(),
         field('publish_at', t('challenges.publish_at')).datetime().visible().creatable().updatable().required().withDateTimeFormat(),
         field('title_fr', t('challenges.title_fr')).input().visible().creatable().updatable().required(),
         field('title_en', t('challenges.title_en')).input().hidden().creatable().updatable(),
         field('hook_fr', t('challenges.hook_fr')).textarea().hidden().creatable().updatable(),
         field('hook_en', t('challenges.hook_en')).textarea().hidden().creatable().updatable(),
         field('estimated_minutes', t('challenges.estimated_minutes')).number().visible().creatable().updatable(),
-        field('expert_scenario_id', t('challenges.expert_scenario_id')).type('multi-select').hidden().creatable().updatable(),
+        field('expert_scenario_id', t('challenges.expert_scenario_id')).select().withOptions(labOptions.value).hidden().creatable().updatable(),
         field('expert_estimated_minutes', t('challenges.expert_estimated_minutes')).number().hidden().creatable().updatable(),
         field('og_image_url', t('challenges.og_image_url')).input().hidden().creatable().updatable(),
         field('min_step_seconds', t('challenges.min_step_seconds')).number().hidden().creatable().updatable()

@@ -25,6 +25,7 @@ import { useBaseStore } from "./baseStore"
 import { useOrganizationsStore } from "./organizations"
 import { useStoreTranslations } from '../composables/useTranslations'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
+import type { LabKind } from '../services/domain/challenges/challengeLabs'
 import { field, buildFieldList } from '../utils/fieldBuilder'
 import { formatMcpuAsVcpu, effectiveCpuMcpu } from '../utils/formatters'
 import axios from 'axios'
@@ -55,6 +56,9 @@ export const useScenariosStore = defineStore('scenarios', () => {
                 flagsEnabled: 'Flags Enabled',
                 flags_enabled: 'Flags Enabled',
                 crashTraps: 'Crash Traps',
+                kind: 'Kind of lab',
+                kindCourse: 'Course',
+                kindChallenge: 'Challenge',
                 crash_traps: 'Crash Traps',
                 portExposureAllowed: 'Public Port Exposure',
                 port_exposure_allowed: 'Public Port Exposure',
@@ -117,6 +121,9 @@ export const useScenariosStore = defineStore('scenarios', () => {
                 flagsEnabled: 'Drapeaux activés',
                 flags_enabled: 'Drapeaux activés',
                 crashTraps: 'Pièges de crash',
+                kind: 'Type de lab',
+                kindCourse: 'Cours',
+                kindChallenge: 'Défi',
                 crash_traps: 'Pièges de crash',
                 portExposureAllowed: 'Exposition publique de ports',
                 port_exposure_allowed: 'Exposition publique de ports',
@@ -229,6 +236,10 @@ export const useScenariosStore = defineStore('scenarios', () => {
         field('is_public', t('scenarios.isPublic')).checkbox().visible().creatable().updatable(),
         field('flags_enabled', t('scenarios.flagsEnabled')).checkbox().visible().creatable().updatable(),
         field('crash_traps', t('scenarios.crashTraps')).checkbox().visible().creatable().updatable(),
+        field('kind', t('scenarios.kind')).select().visible().creatable().updatable().withOptions([
+            { value: 'course', text: t('scenarios.kindCourse') },
+            { value: 'challenge', text: t('scenarios.kindChallenge') }
+        ]),
         field('port_exposure_allowed', t('scenarios.portExposureAllowed')).checkbox().visible().creatable().updatable(),
         ...(localMachinesEnabled.value ? [
             field('machine', t('scenarios.machine')).select().visible().creatable().updatable().withOptions([
@@ -277,6 +288,9 @@ export const useScenariosStore = defineStore('scenarios', () => {
      * unscoped: scenarios that belong to no organization are only reachable so.
      */
     const allOrganizations = ref(false)
+    // The labs list shows the course labs; the challenges' admin shows the
+    // challenge labs, which belong to no organization (ocf-core requires it).
+    const listedKind = ref<LabKind>('course')
     const loadEntitiesWithCursor = async (
         endpoint: string,
         cursor?: string,
@@ -284,11 +298,14 @@ export const useScenariosStore = defineStore('scenarios', () => {
         filters: Record<string, string> = {}
     ) => {
         const currentOrganizationId = useOrganizationsStore().currentOrganization?.id
-        const scopedFilters = currentOrganizationId && !allOrganizations.value
-            ? { ...filters, organization_id: currentOrganizationId }
-            : filters
+        const scopedToOrganization = currentOrganizationId && !allOrganizations.value && listedKind.value === 'course'
+        const scopedFilters = {
+            ...filters,
+            kind: listedKind.value,
+            ...(scopedToOrganization ? { organization_id: currentOrganizationId } : {})
+        }
         return await base.loadEntitiesWithCursor(endpoint, cursor, limit, scopedFilters)
     }
 
-    return { ...base, fieldList, loadActiveEntities, loadEntitiesWithCursor, allOrganizations }
+    return { ...base, fieldList, loadActiveEntities, loadEntitiesWithCursor, allOrganizations, listedKind }
 })
