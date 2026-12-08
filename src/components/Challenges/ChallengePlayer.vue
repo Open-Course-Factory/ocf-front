@@ -282,11 +282,14 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /* The terminal card beside the lab panel, as the board: 16 px around, a
-   16 px gutter with its grip, the panel 420 px wide at most 600. */
+   16 px gutter with its grip, the panel 420 px wide at most 600. It fills
+   what the window leaves under the header and no more: a taller player
+   would push the console's last rows, the prompt among them, out of sight.
+   Only a window too small for 320 px scrolls. */
 .ocf-challenge-player {
   flex: 1 0 0;
   display: flex;
-  min-height: 560px;
+  min-height: 320px;
 }
 
 .ocf-challenge-console {
