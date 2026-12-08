@@ -1,0 +1,149 @@
+<!--
+/*
+ * Open Course Factory - Front
+ * Copyright (C) 2023-2026 Labinux
+ *
+ * A challenge's weekly e-mail, for an administrator: open it as subscribers
+ * will read it, in French or English, or mail it to oneself. The schedule and
+ * the sent e-mails both show these two buttons.
+ */
+-->
+
+<template>
+  <button
+    type="button"
+    class="btn btn-secondary"
+    data-testid="challenge-mail-preview"
+    :disabled="!challengeId"
+    @click="openPreview"
+  >
+    <i class="fas fa-envelope-open-text"></i>
+    {{ t('challengeMail.preview') }}
+  </button>
+
+  <BaseModal
+    :visible="previewOpen"
+    :title="preview?.subject || t('challengeMail.previewTitle')"
+    title-icon="fas fa-envelope-open-text"
+    size="large"
+    @close="previewOpen = false"
+  >
+    <SegmentedControl
+      v-model="lang"
+      :options="langOptions"
+      :label="t('challengeMail.language')"
+      data-testid="challenge-mail-preview-lang"
+    />
+    <!-- The frame keeps its size while a language loads or fails: the switch never moves. -->
+    <div class="ocf-challenge-mail-view">
+      <!-- sandbox="": the e-mail's HTML runs no script and reaches nothing of the app. -->
+      <iframe
+        class="ocf-challenge-mail-frame"
+        sandbox=""
+        :srcdoc="preview?.html ?? ''"
+        :title="preview?.subject || t('challengeMail.previewTitle')"
+        data-testid="challenge-mail-preview-frame"
+      ></iframe>
+      <p v-if="loading || error" class="ocf-challenge-mail-overlay" :class="{ 'alert alert-danger': error && !loading }">
+        <i :class="loading ? 'fas fa-spinner fa-spin' : 'fas fa-exclamation-triangle'"></i>
+        {{ loading ? '' : error }}
+      </p>
+    </div>
+  </BaseModal>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import BaseModal from '../Modals/BaseModal.vue'
+import SegmentedControl from '../UI/SegmentedControl.vue'
+import { useTranslations } from '../../composables/useTranslations'
+import { extractErrorMessage } from '../../utils/formatters'
+import { challengeMailService, type MailLang, type WeeklyMailPreview } from '../../services/domain/challenges/challengeMailService'
+
+/** Undefined when the challenge is gone: nothing to render then. */
+const props = defineProps<{ challengeId?: string }>()
+
+const { t, locale } = useTranslations({
+  en: {
+    challengeMail: {
+      preview: 'Preview',
+      previewTitle: 'The weekly e-mail',
+      language: 'Language of the e-mail',
+      french: 'French',
+      english: 'English',
+      previewError: 'Could not render the e-mail'
+    }
+  },
+  fr: {
+    challengeMail: {
+      preview: 'Aperçu',
+      previewTitle: 'L\'e-mail de la semaine',
+      language: 'Langue de l\'e-mail',
+      french: 'Français',
+      english: 'Anglais',
+      previewError: 'Impossible d\'afficher l\'e-mail'
+    }
+  }
+})
+
+const langOptions = computed(() => [
+  { value: 'fr', label: t('challengeMail.french'), text: 'FR' },
+  { value: 'en', label: t('challengeMail.english'), text: 'EN' }
+])
+
+const previewOpen = ref(false)
+const lang = ref<MailLang>('fr')
+const preview = ref<WeeklyMailPreview | null>(null)
+const loading = ref(false)
+const error = ref('')
+
+async function loadPreview() {
+  if (!props.challengeId) return
+  loading.value = true
+  error.value = ''
+  try {
+    preview.value = await challengeMailService.preview(props.challengeId, lang.value)
+  } catch (err) {
+    preview.value = null
+    error.value = extractErrorMessage(err, t('challengeMail.previewError'))
+  } finally {
+    loading.value = false
+  }
+}
+
+function openPreview() {
+  lang.value = locale.value.startsWith('en') ? 'en' : 'fr'
+  previewOpen.value = true
+}
+
+watch([previewOpen, lang], ([open]) => { if (open) loadPreview() })
+</script>
+
+<style scoped>
+.ocf-challenge-mail-view {
+  position: relative;
+  margin-top: var(--spacing-md);
+}
+
+/* An e-mail is drawn on white, whatever the app's theme. */
+.ocf-challenge-mail-frame {
+  display: block;
+  width: 100%;
+  height: 60vh;
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-md);
+  background: var(--color-white);
+}
+
+.ocf-challenge-mail-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  margin: 0;
+  background: var(--color-bg-primary);
+  color: var(--color-text-muted);
+}
+</style>
