@@ -65,3 +65,23 @@ describe('challengeSchedule — when the e-mail leaves', () => {
     expect(challengeSchedule([next], [], { ...options, linksEnabled: false }).upcoming[0].mail).toEqual({ kind: 'blocked' })
   })
 })
+
+describe('challengeSchedule — the e-mails already sent', () => {
+  const mailing = { id: 'm-5', number: 5, started_at: '2026-12-08T09:00:30+01:00', last_sent_at: '2026-12-08T09:02:00+01:00', recipients: 40, failed: 1 }
+
+  it('gives the sending of a challenge that has one', () => {
+    const schedule = challengeSchedule([challenge(5, '2026-12-08T09:00:00+01:00')], [mailing], options)
+    expect(schedule.current?.mail).toEqual({ kind: 'sent', mailing })
+  })
+
+  it('says the e-mail is leaving during the hour after the opening', () => {
+    const schedule = challengeSchedule([challenge(5, '2026-12-08T11:30:00+01:00')], [], options)
+    expect(schedule.current?.mail).toEqual({ kind: 'sending' })
+  })
+
+  it('says no e-mail left once that hour is over, or for a past challenge without one', () => {
+    const schedule = challengeSchedule([challenge(4, '2026-12-01T09:00:00+01:00'), challenge(5, '2026-12-08T09:00:00+01:00')], [], options)
+    expect(schedule.current?.mail).toEqual({ kind: 'notSent' })
+    expect(schedule.past[0].mail).toEqual({ kind: 'notSent' })
+  })
+})
