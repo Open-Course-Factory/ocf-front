@@ -170,7 +170,7 @@ const { t, locale } = useTranslations({
   en: {
     challengePage: {
       missing: 'This challenge doesn\'t exist, or isn\'t out yet.',
-      missingText: 'A new challenge comes out every Monday. Meanwhile, every previous challenge stays open.',
+      missingText: 'A new challenge comes out every week. Meanwhile, every previous challenge stays open.',
       seeChallenges: 'See the challenges',
       allChallenges: 'All challenges',
       meta: '{steps} steps · about {minutes} min',
@@ -221,7 +221,7 @@ const { t, locale } = useTranslations({
   fr: {
     challengePage: {
       missing: 'Ce défi n\'existe pas, ou il n\'est pas encore sorti.',
-      missingText: 'Un nouveau défi sort chaque lundi. En attendant, tous les défis précédents restent ouverts.',
+      missingText: 'Un nouveau défi sort chaque semaine. En attendant, tous les défis précédents restent ouverts.',
       seeChallenges: 'Voir les défis',
       allChallenges: 'Tous les défis',
       meta: '{steps} étapes · environ {minutes} min',

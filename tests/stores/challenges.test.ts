@@ -1,6 +1,6 @@
 /**
  * challenges store — the publish date an admin picks: a day and its hour, as
- * challenges go out on Monday morning.
+ * a challenge comes out at a set day and hour.
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'

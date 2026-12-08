@@ -89,7 +89,7 @@ const MARKS: Record<Exclude<State, 'loading' | 'results'>, { icon: Component; to
 const { t, locale } = useTranslations({
   en: {
     mail: {
-      confirmed: { title: 'Your address is confirmed', text: 'You will get the next challenge on Monday morning, at {email}. One email a week, no more.' },
+      confirmed: { title: 'Your address is confirmed', text: 'You will get the next challenge as soon as it is out, at {email}. One email a week, no more.' },
       ask: { title: 'Stop receiving the challenges?', text: 'We will delete your address and your saved times. You will get no more email from us.', confirm: 'Unsubscribe' },
       unsubscribed: { title: 'Your address was removed', text: 'We deleted your address and your saved times. You will get no more email from us.' },
       invalid: { title: 'This link no longer works', text: 'It may have been used already, or this address was removed from the list. You can sign up again from the challenges page.' },
@@ -107,7 +107,7 @@ const { t, locale } = useTranslations({
   },
   fr: {
     mail: {
-      confirmed: { title: 'Votre adresse est confirmée', text: 'Vous recevrez le prochain défi lundi matin, sur {email}. Un e-mail par semaine, pas plus.' },
+      confirmed: { title: 'Votre adresse est confirmée', text: 'Vous recevrez le prochain défi dès sa sortie, à l\'adresse {email}. Un e-mail par semaine, pas plus.' },
       ask: { title: 'Ne plus recevoir les défis ?', text: 'Nous supprimerons votre adresse et vos temps enregistrés. Vous ne recevrez plus d\'e-mail de notre part.', confirm: 'Me désinscrire' },
       unsubscribed: { title: 'Votre adresse a été retirée', text: 'Nous avons supprimé votre adresse et vos temps enregistrés. Vous ne recevrez plus d\'e-mail de notre part.' },
       invalid: { title: 'Ce lien ne fonctionne plus', text: 'Il a peut-être déjà servi, ou cette adresse a été retirée de la liste. Vous pouvez vous inscrire de nouveau depuis la page des défis.' },
