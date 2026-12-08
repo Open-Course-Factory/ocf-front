@@ -105,4 +105,14 @@ describe('PublicChallengeEmail', () => {
     const rows = w.findAll('.ocf-mail-time')
     expect(rows.map(r => r.find('.ocf-mail-time-n').text())).toEqual(['#3', '#1'])
   })
+
+  it('names each time\'s level', async () => {
+    subscriberResults.mockResolvedValue([
+      { number: 3, title_fr: 'Trois', title_en: 'Three', duration_seconds: 400, hints_used: 0, plausible: true, completed_at: '2026-12-14T10:00:00Z', level: 'expert' },
+      { number: 3, title_fr: 'Trois', title_en: 'Three', duration_seconds: 250, hints_used: 0, plausible: true, completed_at: '2026-12-13T10:00:00Z', level: 'discovery' }
+    ])
+    const w = mountPage('results')
+    await flushPromises()
+    expect(w.findAll('.ocf-mail-time [data-testid="challenge-level-badge"]').map(b => b.text())).toEqual(['Expert', 'Découverte'])
+  })
 })

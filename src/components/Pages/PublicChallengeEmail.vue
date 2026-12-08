@@ -46,7 +46,10 @@
             <span class="ocf-mail-time-n">#{{ r.number }}</span>
             <span class="ocf-mail-time-what">
               <router-link :to="`/challenges/${r.number}`" class="ocf-mail-time-title">{{ challengeText(r, 'title', locale) }}</router-link>
-              <span class="ocf-mail-time-meta">{{ t('mail.hints', r.hints_used) }} · {{ day(r.completed_at) }}</span>
+              <span class="ocf-mail-time-meta">
+                <ChallengeLevelBadge v-if="r.level" :level="r.level" />
+                {{ t('mail.hints', r.hints_used) }} · {{ day(r.completed_at) }}
+              </span>
             </span>
             <!-- Always the time: plausibility flags a run, it never rejects it. -->
             <span class="ocf-mail-time-value">
@@ -70,6 +73,7 @@ import { intlLocale } from '../../utils/formatters'
 import { formatChallengeDuration } from '../../utils/challengeDuration'
 import { publicChallengeService, challengeText, type SubscriberResult } from '../../services/domain/challenges/publicChallengeService'
 import PublicChallengeShell from '../Challenges/PublicChallengeShell.vue'
+import ChallengeLevelBadge from '../Challenges/ChallengeLevelBadge.vue'
 
 const props = defineProps<{ mode: 'confirm' | 'unsubscribe' | 'results' }>()
 
@@ -360,6 +364,10 @@ onMounted(load)
 }
 
 .ocf-mail-time-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
