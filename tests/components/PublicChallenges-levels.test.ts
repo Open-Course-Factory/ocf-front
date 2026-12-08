@@ -52,9 +52,11 @@ describe('PublicChallenges levels', () => {
     expect(badges(2)).toEqual([])
   })
 
-  it('sends training organisations to the contact page, for an offer made for them', async () => {
-    const orgs = (await openList()).get('[data-testid="challenges-trainers-orgs"]')
+  it('sends trainers and training organisations to the features, not to the prices', async () => {
+    const band = (await openList()).get('[data-testid="challenges-trainers"]')
+    expect(band.get('.ocf-challenges-trainers-cta').attributes('href')).toMatch(/\/produit$/)
+    const orgs = band.get('[data-testid="challenges-trainers-orgs"]')
     expect(orgs.text()).toContain('organisme de formation')
-    expect(orgs.get('a').attributes('href')).toMatch(/\/contact$/)
+    expect(orgs.get('a').attributes('href')).toMatch(/\/produit#organismes$/)
   })
 })

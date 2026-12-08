@@ -6,15 +6,15 @@ import axios from 'axios'
 import { COMPANY } from '../../../config/company'
 import type { DeviceClass } from '../terminal/localMachineFit'
 
-/** Where the result's trainer call to action leads, for now the prices. */
-export const TRAINER_CTA_URL = `${COMPANY.website}/tarifs`
+/** Where every trainer call to action leads: what trainers can build, which goes far beyond a challenge. */
+export const TRAINER_CTA_URL = `${COMPANY.website}/produit`
 
-/** Training organisations get an offer made for them: they start with a talk. */
-export const ORGANISATION_CTA_URL = `${COMPANY.website}/contact`
+/** The training organisations' card on that page, which leads them to a talk. */
+export const ORGANISATION_CTA_URL = `${COMPANY.website}/produit#organismes`
 
 /**
- * The Trainer plan's prices in cents, VAT included, as the pricing page
- * (TRAINER_CTA_URL) gives them: change both together.
+ * The Trainer plan's prices in cents, VAT included, as the website's pricing
+ * page (/tarifs) gives them: change both together.
  */
 export const TRAINER_OFFER = { monthly: 1990, seatPerLearnerDay: 125 }
 
