@@ -32,4 +32,17 @@ describe('challenges store', () => {
   it('picks the publish date with its time, which the generic form sends as RFC3339', () => {
     expect(useChallengesStore().fieldList.get('publish_at')?.type).toBe('datetime')
   })
+
+  it('picks the expert lab among the labs, as the discovery one', () => {
+    const store = useChallengesStore()
+    expect(store.fieldList.get('expert_scenario_id')?.type).toBe('multi-select')
+    expect(store.fieldList.get('expert_scenario_id')?.required).toBeFalsy()
+    expect(store.parentEntitiesStores.get('expert_scenario_id')).toBe(store.parentEntitiesStores.get('scenario_id'))
+    expect(store.fieldList.get('expert_estimated_minutes')?.type).toBe('number')
+  })
+
+  it('creates a one-level challenge when no expert lab is picked', async () => {
+    const sent = await useChallengesStore().executeBeforeCreateHook({ scenario_id: 'a', expert_scenario_id: '' })
+    expect(sent).toEqual({ scenario_id: 'a' })
+  })
 })
