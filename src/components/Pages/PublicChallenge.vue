@@ -149,6 +149,7 @@ import { scenarioSessionService, type ScenarioSessionInfo } from '../../services
 import { saveGuestRun, clearGuestRun, loadGuestRun, guestRunExpired, type GuestRun } from '../../services/auth/guestRun'
 import { deviceClass, localMachineUnavailable, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
 import { recordChallengeView, sendChallengeEvent } from '../../services/domain/challenges/challengeEvents'
+import { warmUpLocalMachine } from '../../services/domain/terminal/localMachine'
 import { localeAskedByLink } from '../../services/core/storage'
 import PublicChallengeShell from '../Challenges/PublicChallengeShell.vue'
 import ChallengePlayer from '../Challenges/ChallengePlayer.vue'
@@ -447,6 +448,7 @@ onMounted(async () => {
   const unavailable = localMachineUnavailable()
   if (unavailable) return refuse(unavailable)
   state.value = 'intro'
+  warmUpLocalMachine()
   availability.value = await publicChallengeService.availability().catch(() => null)
   if (availability.value?.state === 'full') countDown(availability.value.retry_after || 60)
   // The visitor already clicked "Relever le défi" on the list or the site:
