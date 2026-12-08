@@ -1,9 +1,9 @@
 /**
  * The challenges' schedule, as the admin page shows it: what is coming, the
  * challenge of the week, the past ones, when each one's e-mail leaves and
- * what is not ready yet. Dates are judged on Paris's calendar.
+ * what is not ready yet. Dates are judged on Paris's calendar (vite.config.ts
+ * runs the tests there).
  */
-process.env.TZ = 'Europe/Paris'
 
 import { describe, it, expect } from 'vitest'
 import { challengeSchedule, type ScheduledChallenge } from '../../src/services/domain/challenges/challengeSchedule'
@@ -83,5 +83,44 @@ describe('challengeSchedule — the e-mails already sent', () => {
     const schedule = challengeSchedule([challenge(4, '2026-12-01T09:00:00+01:00'), challenge(5, '2026-12-08T09:00:00+01:00')], [], options)
     expect(schedule.current?.mail).toEqual({ kind: 'notSent' })
     expect(schedule.past[0].mail).toEqual({ kind: 'notSent' })
+  })
+})
+
+describe('challengeSchedule — is a coming challenge ready?', () => {
+  const out = challenge(5, '2026-12-08T09:00:00+01:00')
+  const warningsOf = (next: ScheduledChallenge, others: ScheduledChallenge[] = [out], now = NOW) =>
+    challengeSchedule([...others, next], [], { ...options, now }).upcoming.find(r => r.challenge.number === next.number)!.warnings
+
+  it('has nothing to say about a challenge a week after the previous one, at the same hour, with both levels and English', () => {
+    expect(warningsOf(challenge(6, '2026-12-15T09:00:00+01:00'))).toEqual([])
+  })
+
+  it('counts the week on the calendar, across a change of daylight saving time', () => {
+    expect(warningsOf(challenge(6, '2026-10-27T09:00:00+01:00'), [challenge(5, '2026-10-20T09:00:00+02:00')], Date.parse('2026-10-21T00:00:00+02:00'))).toEqual([])
+  })
+
+  it('warns of a missing expert level, English title or English hook', () => {
+    expect(warningsOf(challenge(6, '2026-12-15T09:00:00+01:00', { expert_scenario_id: null, hook_en: ' ' })))
+      .toEqual([{ kind: 'noExpertLevel' }, { kind: 'noEnglish' }])
+    expect(warningsOf(challenge(6, '2026-12-15T09:00:00+01:00', { expert_scenario_id: '00000000-0000-0000-0000-000000000000' })))
+      .toEqual([{ kind: 'noExpertLevel' }])
+  })
+
+  it('warns of a missing card picture only when ocf-core says so', () => {
+    expect(warningsOf(challenge(6, '2026-12-15T09:00:00+01:00', { has_card_background: false }))).toEqual([{ kind: 'noCardPicture' }])
+  })
+
+  it('warns when the day or the hour differs from the previous challenge\'s', () => {
+    expect(warningsOf(challenge(6, '2026-12-15T10:00:00+01:00'))).toEqual([{ kind: 'otherSlot' }])
+    expect(warningsOf(challenge(6, '2026-12-14T09:00:00+01:00'))).toEqual([{ kind: 'otherSlot' }, { kind: 'notAWeekLater', days: 6 }])
+  })
+
+  it('warns of a week without a challenge between two scheduled ones', () => {
+    expect(warningsOf(challenge(6, '2026-12-22T09:00:00+01:00'))).toEqual([{ kind: 'weekWithoutChallenge' }])
+  })
+
+  it('warns of two challenges opening together, as only the higher number gets the e-mail', () => {
+    const twin = challenge(7, '2026-12-15T09:00:00+01:00')
+    expect(warningsOf(challenge(6, '2026-12-15T09:00:00+01:00'), [out, twin])).toEqual([{ kind: 'noMail' }])
   })
 })

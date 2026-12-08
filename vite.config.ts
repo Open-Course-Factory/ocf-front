@@ -7,6 +7,11 @@ import path from 'path'
 // Read version from VERSION file
 const version = fs.readFileSync(path.resolve(__dirname, 'VERSION'), 'utf-8').trim()
 
+// Tests judge dates on the calendar of the platform's users, daylight saving
+// time included: a UTC runner would pass a check that breaks in Paris. Set
+// here, before vitest starts its workers, which inherit it.
+if (process.env.VITEST) process.env.TZ = 'Europe/Paris'
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [vue()],
