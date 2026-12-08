@@ -31,6 +31,11 @@ vi.mock('axios', async (importOriginal) => {
   const real = await importOriginal<typeof import('axios')>()
   return { default: { ...real.default, get: vi.fn(() => new Promise(() => {})), post: vi.fn(() => new Promise(() => {})) } }
 })
+const warmUp = vi.fn()
+vi.mock('../../src/services/domain/terminal/localMachine', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  warmUpLocalMachine: () => warmUp()
+}))
 vi.mock('../../src/services/domain/challenges/challengeEvents', () => ({ recordChallengeView: vi.fn(), sendChallengeEvent: vi.fn() }))
 
 import PublicChallenge from '../../src/components/Pages/PublicChallenge.vue'
@@ -111,6 +116,11 @@ describe('PublicChallenge levels', () => {
     expect(w.get('[data-testid="challenge-shared-result"]').text()).toContain('4 étapes sur 4')
     // That time was set on the other lab: nothing to beat on this one.
     expect(w.get('[data-testid="challenge-start"]').text()).toBe('Relever le défi')
+  })
+
+  it('loads the machine while the visitor reads the intro', async () => {
+    await openPage()
+    expect(warmUp).toHaveBeenCalled()
   })
 
   it('asks for the level when a start link does not name one', async () => {
