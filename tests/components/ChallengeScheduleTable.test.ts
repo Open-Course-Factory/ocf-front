@@ -56,7 +56,7 @@ describe('ChallengeScheduleTable — what each row says', () => {
     expect(cell(mountTable([row()]), 'mail')).toBe('Leaves as it opens')
     expect(cell(mountTable([row({ mail: { kind: 'none' } })]), 'mail')).toBe('No e-mail: another challenge opens at the same time')
     const sent = { id: 'm', number: 6, started_at: '2026-12-08T09:00:20+01:00', last_sent_at: '2026-12-08T09:04:00+01:00', recipients: 40, failed: 2 }
-    expect(cell(mountTable([row({ mail: { kind: 'sent', mailing: sent } })], 'current'), 'mail')).toBe('Sent on 8 Dec at 09:00: 40 recipients, 2 failures')
+    expect(cell(mountTable([row({ mail: { kind: 'sent', mailing: sent } })], 'current'), 'mail')).toBe('Sent on 8 Dec at 09:00: 40 recipients, 2 failed attempts')
   })
 
   it('says a coming challenge is ready, or what it lacks', () => {
