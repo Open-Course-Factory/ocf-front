@@ -32,7 +32,8 @@
             <span class="ocf-challenges-levels"><ChallengeLevelBadge v-for="l in challengeLevels(newest)" :key="l.level" :level="l.level" /></span>
           </template>
           <template #actions>
-            <span class="ocf-challenges-go"><Play :size="16" aria-hidden="true" />{{ t('challengesPage.play') }}</span>
+            <!-- Two levels: the link opens the level choice, and says so. -->
+            <span class="ocf-challenges-go"><Play :size="16" aria-hidden="true" />{{ t(hasLevels(newest) ? 'challengesPage.chooseLevel' : 'challengesPage.play') }}</span>
             <span class="ocf-challenges-chips">{{ t('challengesPage.chips') }}</span>
           </template>
         </ChallengeBillboard>
@@ -137,6 +138,7 @@ const { t, locale } = useTranslations({
       promiseAccent: 'in a real terminal.',
       promiseSub: 'A real bash, right in your browser. Nothing to install, no account to create.',
       play: 'Take the challenge',
+      chooseLevel: 'Choose your level',
       chips: 'No account · Free',
       nextTitle: 'Next challenge',
       nextUnknown: 'Get the next challenge by email',
@@ -170,6 +172,7 @@ const { t, locale } = useTranslations({
       promiseAccent: 'dans un vrai terminal.',
       promiseSub: 'Un vrai bash, directement dans votre navigateur. Rien à installer, pas de compte à créer.',
       play: 'Relever le défi',
+      chooseLevel: 'Choix du niveau',
       chips: 'Sans compte · Gratuit',
       nextTitle: 'Prochain défi',
       nextUnknown: 'Recevez le prochain défi par e-mail',

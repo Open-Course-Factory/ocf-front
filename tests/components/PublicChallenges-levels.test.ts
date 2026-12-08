@@ -39,6 +39,11 @@ async function openList() {
 }
 
 describe('PublicChallenges levels', () => {
+  it('names the level choice the newest challenge\'s button leads to', async () => {
+    const w = await openList()
+    expect(w.get('.ocf-challenges-go').text()).toBe('Choix du niveau')
+  })
+
   it('shows the levels of a two-level challenge, and none on a one-level one', async () => {
     const cards = (await openList()).findAll('[data-testid="challenges-card"]')
     const badges = (i: number) => cards[i].findAll('[data-testid="challenge-level-badge"]').map(b => b.text())
