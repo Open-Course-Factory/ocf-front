@@ -53,6 +53,7 @@
             <ul>
               <li>{{ t('privacy.legalBasis.contract') }}</li>
               <li>{{ t('privacy.legalBasis.legitimateInterest') }}</li>
+              <li>{{ t('privacy.legalBasis.consent') }}</li>
             </ul>
           </div>
         </section>
@@ -66,6 +67,31 @@
             <p>{{ t('privacy.commandHistory.access') }}</p>
             <p>{{ t('privacy.commandHistory.retention') }}</p>
             <p>{{ t('privacy.commandHistory.control') }}</p>
+          </div>
+        </section>
+
+        <!-- Public challenges: the mailing list, runs without an account, statistics -->
+        <section class="legal-section" data-testid="privacy-challenges">
+          <h2>{{ t('privacy.challenges.title') }}</h2>
+          <div class="info-block">
+            <p><strong>{{ t('privacy.challenges.mailingList.title') }}</strong></p>
+            <ul>
+              <li>{{ t('privacy.challenges.mailingList.data') }}</li>
+              <li>{{ t('privacy.challenges.mailingList.purpose') }}</li>
+              <li>{{ t('privacy.challenges.mailingList.basis') }}</li>
+              <li>{{ t('privacy.challenges.mailingList.unconfirmed') }}</li>
+              <li>{{ t('privacy.challenges.mailingList.unsubscribe') }}</li>
+            </ul>
+            <p><strong>{{ t('privacy.challenges.guestRuns.title') }}</strong></p>
+            <ul>
+              <li>{{ t('privacy.challenges.guestRuns.data') }}</li>
+              <li>{{ t('privacy.challenges.guestRuns.noIp') }}</li>
+              <li>{{ t('privacy.challenges.guestRuns.retention') }}</li>
+            </ul>
+            <p><strong>{{ t('privacy.challenges.stats.title') }}</strong></p>
+            <ul>
+              <li>{{ t('privacy.challenges.stats.counts') }}</li>
+            </ul>
           </div>
         </section>
 
@@ -141,7 +167,7 @@ const { t } = useTranslations({
     privacy: {
       title: 'Privacy Policy',
       lastUpdated: 'Last updated',
-      updateDate: 'November 2026',
+      updateDate: 'December 2026',
 
       dataController: {
         title: 'Data Controller',
@@ -172,7 +198,8 @@ const { t } = useTranslations({
       legalBasis: {
         title: 'Legal Basis (RGPD Art. 6)',
         contract: 'Contract (Art. 6.1.b): account data and billing — necessary for providing the service',
-        legitimateInterest: 'Legitimate interest (Art. 6.1.f): command history, lab progress and live supervision (pedagogical follow-up and platform security), anonymized usage metrics and security logs'
+        legitimateInterest: 'Legitimate interest (Art. 6.1.f): command history, lab progress and live supervision (pedagogical follow-up and platform security), anonymized usage metrics and security logs',
+        consent: 'Consent (Art. 6.1.a): the challenges\' mailing list, confirmed from the link in the email we send you'
       },
 
       commandHistory: {
@@ -182,6 +209,28 @@ const { t } = useTranslations({
         access: 'Who can see it: you (the learner), platform administrators and, if applicable, your instructor. An instructor supervising your session sees it live: an indicator tells you so, and keystrokes are not stored by this supervision.',
         retention: 'Retention: 7 to 365 days depending on your subscription plan.',
         control: 'Your control: you can export your command history or request deletion at any time.'
+      },
+
+      challenges: {
+        title: 'Public challenges',
+        mailingList: {
+          title: 'The challenges\' mailing list',
+          data: 'What we keep: your email address, your language, and the times you chose to keep.',
+          purpose: 'Why: to send you the weekly challenge email.',
+          basis: 'Legal basis: your consent. You confirm it with the link in the email we send you after you sign up.',
+          unconfirmed: 'We delete an address that is not confirmed within 7 days.',
+          unsubscribe: 'Every email has an unsubscribe link: it deletes your address and the times you kept, at once.'
+        },
+        guestRuns: {
+          title: 'Challenges taken without an account',
+          data: 'What we keep: an anonymous id for each run, the device class (computer, phone or tablet), the time of each step and the hints used.',
+          noIp: 'No IP address is stored with this data.',
+          retention: 'We delete this data after 30 days.'
+        },
+        stats: {
+          title: 'Challenge statistics',
+          counts: 'We count views, starts, shares and device classes. These counts are anonymous and hold no personal data.'
+        }
       },
 
       retention: {
@@ -225,7 +274,7 @@ const { t } = useTranslations({
     privacy: {
       title: 'Politique de confidentialité',
       lastUpdated: 'Dernière mise à jour',
-      updateDate: 'Novembre 2026',
+      updateDate: 'Décembre 2026',
 
       dataController: {
         title: 'Responsable du traitement',
@@ -256,7 +305,8 @@ const { t } = useTranslations({
       legalBasis: {
         title: 'Base légale (RGPD Art. 6)',
         contract: 'Contrat (Art. 6.1.b) : données de compte et facturation — nécessaires à la fourniture du service',
-        legitimateInterest: 'Intérêt légitime (Art. 6.1.f) : historique des commandes, progression dans les labs et supervision en direct (suivi pédagogique et sécurité de la plateforme), métriques d\'utilisation anonymisées et journaux de sécurité'
+        legitimateInterest: 'Intérêt légitime (Art. 6.1.f) : historique des commandes, progression dans les labs et supervision en direct (suivi pédagogique et sécurité de la plateforme), métriques d\'utilisation anonymisées et journaux de sécurité',
+        consent: 'Consentement (Art. 6.1.a) : la liste de diffusion des défis, que vous confirmez par le lien de l\'e-mail que nous vous envoyons'
       },
 
       commandHistory: {
@@ -266,6 +316,28 @@ const { t } = useTranslations({
         access: 'Qui peut le consulter : vous (l\'apprenant), les administrateurs de la plateforme et, le cas échéant, votre encadrant. Un encadrant qui supervise votre session la voit en direct : un indicateur vous en informe, et cette supervision ne stocke pas les frappes.',
         retention: 'Conservation : de 7 à 365 jours selon votre plan d\'abonnement.',
         control: 'Votre contrôle : vous pouvez exporter votre historique de commandes ou demander sa suppression à tout moment.'
+      },
+
+      challenges: {
+        title: 'Les défis publics',
+        mailingList: {
+          title: 'La liste de diffusion des défis',
+          data: 'Ce que nous gardons : votre adresse e-mail, votre langue et les temps que vous avez choisi de garder.',
+          purpose: 'Pourquoi : vous envoyer chaque semaine l\'e-mail du nouveau défi.',
+          basis: 'Base légale : votre consentement. Vous le confirmez avec le lien de l\'e-mail que nous vous envoyons après votre inscription.',
+          unconfirmed: 'Nous supprimons une adresse qui n\'est pas confirmée dans les 7 jours.',
+          unsubscribe: 'Chaque e-mail contient un lien de désinscription : il supprime en une fois votre adresse et les temps que vous avez gardés.'
+        },
+        guestRuns: {
+          title: 'Les défis faits sans compte',
+          data: 'Ce que nous gardons : un identifiant anonyme pour chaque défi lancé, le type d\'appareil (ordinateur, téléphone ou tablette), le temps de chaque étape et les indices utilisés.',
+          noIp: 'Aucune adresse IP n\'est enregistrée avec ces données.',
+          retention: 'Nous supprimons ces données au bout de 30 jours.'
+        },
+        stats: {
+          title: 'Les statistiques des défis',
+          counts: 'Nous comptons les visites, les défis lancés, les partages et les types d\'appareil. Ces chiffres sont anonymes et ne contiennent aucune donnée personnelle.'
+        }
       },
 
       retention: {

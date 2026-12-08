@@ -43,8 +43,8 @@
     </div>
 
     <!-- Phones, tablets, Safari, a computer too small: the lab cannot run here.
-         The challenge, so the visitor knows what they will come back to, and
-         two ways to come back to it. -->
+         The challenge, so the visitor knows what they will come back to, the
+         link to come back with, and the mailing list. -->
     <div v-else-if="state === 'refused' && challenge" class="ocf-challenge-refused" data-testid="challenge-refused">
       <section class="ocf-challenge-refused-billboard">
         <span class="ocf-challenge-refused-disc" aria-hidden="true"></span>
@@ -62,6 +62,12 @@
         </div>
         <code class="ocf-challenge-refused-url">{{ shareUrl.replace(/^https?:\/\//, '') }}</code>
       </section>
+      <!-- No run here, so no time to keep: the address alone, for the next ones. -->
+      <ChallengeSubscribeForm :submit-label="t('challengePage.byMailSubmit')" data-testid="challenge-refused-subscribe">
+        <template #head>
+          <span class="ocf-challenge-refused-why-text">{{ t('challengePage.byMail') }}</span>
+        </template>
+      </ChallengeSubscribeForm>
       <router-link to="/challenges" class="ocf-challenge-refused-others">{{ t('challengePage.others') }}</router-link>
     </div>
 
@@ -141,9 +147,11 @@ import { scenarioSessionService, type ScenarioSessionInfo } from '../../services
 import { saveGuestRun, clearGuestRun, loadGuestRun, guestRunExpired, type GuestRun } from '../../services/auth/guestRun'
 import { deviceClass, localMachineUnavailable, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
 import { recordChallengeView, sendChallengeEvent } from '../../services/domain/challenges/challengeEvents'
+import { localeAskedByLink } from '../../services/core/storage'
 import PublicChallengeShell from '../Challenges/PublicChallengeShell.vue'
 import ChallengePlayer from '../Challenges/ChallengePlayer.vue'
 import ChallengeResult from '../Challenges/ChallengeResult.vue'
+import ChallengeSubscribeForm from '../Challenges/ChallengeSubscribeForm.vue'
 import BrandPill from '../UI/BrandPill.vue'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
 import ChallengeResultCard from '../Challenges/ChallengeResultCard.vue'
@@ -199,6 +207,8 @@ const { t, locale } = useTranslations({
       copied: 'Link copied',
       dismiss: 'Close',
       mailFriends: 'Share with friends',
+      byMail: 'Get each challenge by email, to take it on a computer.',
+      byMailSubmit: 'Get the challenges',
       mailSubject: 'A Linux challenge to take on a computer',
       mailBody: 'Hi,\n\nHere is a Labinux challenge: {title}\n{hook}\n\nA real Linux machine starts in the browser, with no account and nothing to install. It takes about {minutes} minutes, on a computer.\n\n{url}\n'
     }
@@ -248,6 +258,8 @@ const { t, locale } = useTranslations({
       copied: 'Lien copié',
       dismiss: 'Fermer',
       mailFriends: 'Partager avec des amis',
+      byMail: 'Recevez chaque défi par e-mail, pour le faire sur un ordinateur.',
+      byMailSubmit: 'Recevoir les défis',
       mailSubject: 'Un défi Linux à relever sur ordinateur',
       mailBody: 'Bonjour,\n\nVoici un défi Labinux : {title}\n{hook}\n\nUne vraie machine Linux démarre dans le navigateur, sans compte et sans rien installer. Il faut environ {minutes} minutes, sur un ordinateur.\n\n{url}\n'
     }
@@ -264,6 +276,11 @@ const FACTS = [
 const route = useRoute()
 const router = useRouter()
 const number = Number(route.params.number)
+
+// A link shared from an English page carries ?lang=en: a visitor who never
+// chose a language reads the challenge in the sharer's. Not saved.
+const linkLocale = localeAskedByLink(route.query.lang)
+if (linkLocale) locale.value = linkLocale
 
 const state = ref<State>('loading')
 const challenge = ref<PublicChallenge | null>(null)
@@ -286,7 +303,7 @@ const sharedDuration = computed(() => challenge.value?.shared_result ? formatCha
 const hook = computed(() => challenge.value ? challengeText(challenge.value, 'hook', locale.value) : '')
 // A headline is a sentence: the title, closed by a full stop.
 const headline = computed(() => /[.!?…]$/.test(title.value) ? title.value : `${title.value}.`)
-const shareUrl = challengeShareUrl(number)
+const shareUrl = computed(() => challengeShareUrl(number, undefined, locale.value))
 
 // No start while every machine is taken (until the wait the server gave runs
 // out) or while the challenges are closed.
@@ -299,7 +316,7 @@ const goLabel = computed(() => {
 })
 // A link alone looks like spam: the mail says what the challenge is.
 const mailtoUrl = computed(() => {
-  const body = t('challengePage.mailBody', { title: headline.value, hook: hook.value, minutes: challenge.value?.estimated_minutes ?? '', url: shareUrl })
+  const body = t('challengePage.mailBody', { title: headline.value, hook: hook.value, minutes: challenge.value?.estimated_minutes ?? '', url: shareUrl.value })
   return `mailto:?subject=${encodeURIComponent(t('challengePage.mailSubject'))}&body=${encodeURIComponent(body)}`
 })
 
@@ -396,7 +413,7 @@ watch(guestRunExpired, (expired) => { if (expired && state.value === 'playing') 
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(shareUrl)
+    await navigator.clipboard.writeText(shareUrl.value)
     copied.value = true
     sendChallengeEvent(number, 'share', 'copy')
   } catch {

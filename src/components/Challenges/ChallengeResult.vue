@@ -140,7 +140,7 @@ const resultLine = computed(() => {
   return `${parts.join(' · ')} — ${t('challengeResult.ask')}`
 })
 
-const shareUrl = computed(() => challengeShareUrl(props.number, props.info.result_share))
+const shareUrl = computed(() => challengeShareUrl(props.number, props.info.result_share, locale.value))
 const linkedInUrl = computed(() => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl.value)}`)
 const facebookUrl = computed(() => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl.value)}`)
 // Bluesky takes one text: the line, then the link.

@@ -50,6 +50,11 @@ services:
       FRONTEND_URL: http://localhost:4000
       OCF_API_URL: localhost:8080
       FIELD_ENCRYPTION_SECRET: e2e-only-not-a-secret
+      # Public challenges (e2e/public-challenge.spec.ts): test-only keys of at
+      # least 32 bytes. The e2e:scenarios job hands the link key to the spec
+      # (E2E_CHALLENGE_LINK_KEY), which signs the mailed links the same way.
+      GUEST_TOKEN_KEY: e2e-only-guest-token-key-not-a-secret
+      CHALLENGE_LINK_KEY: e2e-only-challenge-link-key-not-a-secret
       EMAIL_VERIFICATION_ENABLED: "false"
       FEATURE_COURSES_ENABLED: "true"
       FEATURE_LABS_ENABLED: "true"

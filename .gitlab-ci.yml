@@ -251,12 +251,25 @@ e2e:scenarios:
     - bash e2e/ci/connect-network.sh "${COMPOSE_PROJECT}_default"
     - npm ci --prefer-offline
     - timeout 120 bash -c 'until curl -sf -m 3 http://ocf-core-e2e:8080/api/v1/version >/dev/null; do sleep 3; done'
+    # The machine a public challenge boots in the browser: the image the
+    # Dockerfile builds against, copied to the dev server's default path. The
+    # bucket's CORS only lets the production origin read it from a page.
+    - mkdir -p public/local-machine
+    - curl -fsSL -o public/local-machine/debian.erofs "$(sed -n 's/^ARG VITE_LOCAL_MACHINE_DISTRO_URL="\(.*\)"$/\1/p' Dockerfile)"
     - VITE_API_URL=ocf-core-e2e:8080 VITE_PROTOCOL=http npm run dev > vite.log 2>&1 &
     - timeout 60 bash -c 'until curl -sf http://localhost:4000 >/dev/null; do sleep 2; done'
   script:
+    # public-challenge reads ocf-core's database (docker exec into the stack's
+    # postgres) and signs links with its CHALLENGE_LINK_KEY: both come from
+    # e2e/ci/docker-compose.core.yml and .e2e-core/docker-compose.test.yml.
     - E2E_USER=1.student@test.com
       E2E_PASS=test
-      npx playwright test scenario-launch scenario-player scenario-provisioning
+      OCF_API_URL=http://ocf-core-e2e:8080/api/v1
+      E2E_CHALLENGE_LINK_KEY=e2e-only-challenge-link-key-not-a-secret
+      E2E_PG_CONTAINER="${COMPOSE_PROJECT}-postgres-test-1"
+      E2E_PG_USER=postgres
+      E2E_PG_DATABASE=ocf_test
+      npx playwright test scenario-launch scenario-player scenario-provisioning public-challenge
   after_script:
     - docker compose -p "$COMPOSE_PROJECT" -f .e2e-core/docker-compose.test.yml -f e2e/ci/docker-compose.core.yml logs ocf-core-e2e > ocf-core.log 2>&1 || true
     - bash e2e/ci/connect-network.sh "${COMPOSE_PROJECT}_default" disconnect || true

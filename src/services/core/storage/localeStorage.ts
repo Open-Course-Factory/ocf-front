@@ -77,3 +77,16 @@ export function getSupportedLocales(): readonly SupportedLocale[] {
 export function isValidLocale(locale: string): locale is SupportedLocale {
   return SUPPORTED_LOCALES.includes(locale as SupportedLocale);
 }
+
+/**
+ * The language a shared link asks for (?lang=), for this visit only: a choice
+ * the visitor saved before wins, and an unknown value asks for nothing.
+ */
+export function localeAskedByLink(asked: unknown): SupportedLocale | null {
+  if (typeof asked !== 'string' || !isValidLocale(asked)) return null;
+  try {
+    return localStorage.getItem(LOCALE_STORAGE_KEY) ? null : asked;
+  } catch {
+    return asked;
+  }
+}
