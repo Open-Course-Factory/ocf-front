@@ -55,6 +55,9 @@ export const useScenariosStore = defineStore('scenarios', () => {
                 flagsEnabled: 'Flags Enabled',
                 flags_enabled: 'Flags Enabled',
                 crashTraps: 'Crash Traps',
+                kind: 'Kind of lab',
+                kindCourse: 'Course',
+                kindChallenge: 'Challenge',
                 crash_traps: 'Crash Traps',
                 portExposureAllowed: 'Public Port Exposure',
                 port_exposure_allowed: 'Public Port Exposure',
@@ -117,6 +120,9 @@ export const useScenariosStore = defineStore('scenarios', () => {
                 flagsEnabled: 'Drapeaux activés',
                 flags_enabled: 'Drapeaux activés',
                 crashTraps: 'Pièges de crash',
+                kind: 'Type de lab',
+                kindCourse: 'Cours',
+                kindChallenge: 'Défi',
                 crash_traps: 'Pièges de crash',
                 portExposureAllowed: 'Exposition publique de ports',
                 port_exposure_allowed: 'Exposition publique de ports',
@@ -229,6 +235,10 @@ export const useScenariosStore = defineStore('scenarios', () => {
         field('is_public', t('scenarios.isPublic')).checkbox().visible().creatable().updatable(),
         field('flags_enabled', t('scenarios.flagsEnabled')).checkbox().visible().creatable().updatable(),
         field('crash_traps', t('scenarios.crashTraps')).checkbox().visible().creatable().updatable(),
+        field('kind', t('scenarios.kind')).select().visible().creatable().updatable().withOptions([
+            { value: 'course', text: t('scenarios.kindCourse') },
+            { value: 'challenge', text: t('scenarios.kindChallenge') }
+        ]),
         field('port_exposure_allowed', t('scenarios.portExposureAllowed')).checkbox().visible().creatable().updatable(),
         ...(localMachinesEnabled.value ? [
             field('machine', t('scenarios.machine')).select().visible().creatable().updatable().withOptions([
