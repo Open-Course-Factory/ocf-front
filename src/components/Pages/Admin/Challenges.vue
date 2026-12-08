@@ -81,15 +81,16 @@ async function load() {
   ]), t('adminChallenges.loadError'))
   if (!loaded) return
   challenges.value = loaded[0]
+  // The form keeps offering the labs these challenges play (stores/challenges.ts).
+  store.entities.splice(0, store.entities.length, ...loaded[0])
   mailings.value = loaded[1]
   status.value = loaded[2]
   now.value = Date.now()
 }
 
-// The form chooses the challenge's labs from this store, which Entity.vue
-// would have loaded for it: the first hundred, as there.
+// The form chooses the challenge's labs from this store: every lab not archived.
 const labs = useScenariosStore()
-const loadLabChoices = () => labs.loadEntities('/scenarios', { params: { size: 100 } }).catch(() => {})
+const loadLabChoices = () => labs.loadActiveEntities().catch(() => {})
 
 const formOpen = ref(false)
 const editing = ref<ScheduledChallenge | null>(null)
