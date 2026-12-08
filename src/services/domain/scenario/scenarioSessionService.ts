@@ -39,6 +39,9 @@ export interface CurrentStepResponse {
   // The step is passed but the teacher holds the class before the next one:
   // the run stays here until POST /continue says otherwise.
   waiting_at_gate?: boolean
+  // The step has a setup of its own that reprovision-step can run again.
+  // Absent (an older ocf-core) reads as resettable.
+  resettable?: boolean
 }
 
 export interface CurrentStepQuestion {
