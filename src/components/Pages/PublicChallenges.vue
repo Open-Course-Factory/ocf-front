@@ -67,10 +67,15 @@
               <span class="ocf-challenges-poster-title">{{ challengeText(c, 'title', locale) }}</span>
             </span>
             <span class="ocf-challenges-poster-foot">
-              <span class="ocf-challenges-poster-meta">
-                {{ t('challengesPage.minutes', { minutes: c.estimated_minutes }) }}
-                <template v-if="hasLevels(c)"><ChallengeLevelBadge v-for="l in challengeLevels(c)" :key="l.level" :level="l.level" /></template>
+              <!-- One line per level: its badge, then its own time, in two aligned
+                   columns. A challenge with one level shows its time alone. -->
+              <span v-if="hasLevels(c)" class="ocf-challenges-poster-levels">
+                <template v-for="l in challengeLevels(c)" :key="l.level">
+                  <ChallengeLevelBadge :level="l.level" />
+                  <span class="ocf-challenges-poster-minutes">{{ t('challengesPage.minutes', { minutes: l.estimated_minutes }) }}</span>
+                </template>
               </span>
+              <span v-else class="ocf-challenges-poster-minutes">{{ t('challengesPage.minutes', { minutes: c.estimated_minutes }) }}</span>
               <span class="ocf-challenges-poster-cta">{{ t('challengesPage.posterCta') }} ›</span>
             </span>
           </router-link>
@@ -260,8 +265,9 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 760px;
 }
+
+.ocf-challenges-promise-sub { max-width: 760px; }
 
 .ocf-challenges-promise-title {
   margin: 0;
@@ -270,9 +276,11 @@ onMounted(async () => {
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--color-text-primary);
+  text-wrap: balance;
 }
 
-.ocf-challenges-accent { color: var(--color-link); }
+/* The promise on one line, its accent on the next: no word left alone. */
+.ocf-challenges-accent { display: block; color: var(--color-link); }
 
 .ocf-challenges-promise-sub {
   margin: 0;
@@ -408,6 +416,7 @@ onMounted(async () => {
   font-size: 22px;
   line-height: 1.15;
   font-weight: 800;
+  text-wrap: balance;
   letter-spacing: -0.01em;
   color: var(--poster-fg);
 }
@@ -415,12 +424,22 @@ onMounted(async () => {
 .ocf-challenges-poster-foot {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 10px;
   padding: 12px 16px;
   font-size: var(--font-size-control);
 }
 
-.ocf-challenges-poster-meta,
+.ocf-challenges-poster-levels {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: start;
+  gap: 6px 8px;
+}
+
+.ocf-challenges-poster-minutes { color: var(--color-text-muted); white-space: nowrap; }
+
 .ocf-challenges-levels {
   display: inline-flex;
   flex-wrap: wrap;
@@ -428,8 +447,7 @@ onMounted(async () => {
   gap: 6px;
 }
 
-.ocf-challenges-poster-meta { color: var(--color-text-muted); }
-.ocf-challenges-poster-cta { font-weight: var(--font-weight-bold); color: var(--color-link); }
+.ocf-challenges-poster-cta { font-weight: var(--font-weight-bold); color: var(--color-link); white-space: nowrap; }
 
 .ocf-challenges-how {
   display: flex;

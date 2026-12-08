@@ -163,6 +163,13 @@ const { t } = useTranslations({
 /* A phone: one row. The site's header keeps the brand and the language; a
    running challenge's keeps the brand, its number, its clock and the way out,
    so the console gets the screen. */
+/* Mid widths: the in-page "how" link goes (the section is just below), so
+   the tools stay on the header's one line. */
+@media (max-width: 1180px) {
+  .ocf-challenge-shell-link[href="#how"] { display: none; }
+  .ocf-challenge-shell-tools { flex-wrap: nowrap; }
+}
+
 @media (max-width: 600px) {
   .ocf-challenge-shell-bar,
   .ocf-challenge-shell-header--site .ocf-challenge-shell-bar {

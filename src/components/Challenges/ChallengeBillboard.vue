@@ -221,6 +221,7 @@ const headline = computed(() => {
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--color-billboard-text);
+  text-wrap: balance;
 }
 
 .ocf-challenge-billboard-accent {
