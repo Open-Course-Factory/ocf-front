@@ -467,6 +467,16 @@
         </label>
       </div>
 
+      <!-- A course's lab or a challenge's: the admin lists and the challenge form follow it. -->
+      <div class="form-group">
+        <label for="scenario-kind">{{ t('scenarioEditor.labKind') }}</label>
+        <select id="scenario-kind" v-model="model.kind" class="form-control">
+          <option value="course">{{ t('scenarioEditor.labKindCourse') }}</option>
+          <option value="challenge">{{ t('scenarioEditor.labKindChallenge') }}</option>
+        </select>
+        <span class="form-hint">{{ t('scenarioEditor.labKindHint') }}</span>
+      </div>
+
       <div class="form-group checkbox-group">
         <label class="checkbox-label" for="scenario-crash-traps">
           <input id="scenario-crash-traps" type="checkbox" v-model="model.crash_traps" />
