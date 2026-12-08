@@ -27,8 +27,8 @@ export const challengeMailService = {
     return (await axios.get(`/challenges/${challengeId}/weekly-mail-preview`, { params: { lang } })).data
   },
 
-  /** Mails the weekly e-mail to the calling administrator alone; nothing is recorded. */
-  async sendToMe(challengeId: string, lang: MailLang): Promise<void> {
-    await axios.post(`/challenges/${challengeId}/weekly-mail-test`, { lang })
+  /** Mails the weekly e-mail to the calling administrator alone, nothing recorded; gives their address. */
+  async sendToMe(challengeId: string, lang: MailLang): Promise<string> {
+    return (await axios.post(`/challenges/${challengeId}/weekly-mail-test`, { lang })).data.sent_to
   }
 }

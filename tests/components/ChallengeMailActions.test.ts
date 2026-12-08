@@ -55,12 +55,13 @@ describe('ChallengeMailActions — a copy to oneself', () => {
     return { actions: mountActions('c-6'), toasts }
   }
 
-  it('mails the e-mail, in the page\'s language, to the administrator and says so', async () => {
+  it('mails the e-mail, in the page\'s language, to the administrator and says to which address', async () => {
+    vi.mocked(axios.post).mockResolvedValue({ data: { sent_to: 'admin@example.org' } })
     const { actions, toasts } = mountWithToasts()
     await actions.get('[data-testid="challenge-mail-send-to-me"]').trigger('click')
     await flushPromises()
     expect(axios.post).toHaveBeenCalledWith('/challenges/c-6/weekly-mail-test', { lang: 'en' })
-    expect(toasts.text()).toContain('The e-mail is on its way to your address')
+    expect(toasts.text()).toContain('The e-mail is on its way to admin@example.org.')
   })
 
   it('says why when ocf-core could not send it', async () => {
