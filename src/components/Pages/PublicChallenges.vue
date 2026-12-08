@@ -134,7 +134,7 @@ import { intlLocale } from '../../utils/formatters'
 const { t, locale } = useTranslations({
   en: {
     challengesPage: {
-      promise: 'Learn Linux by doing it,',
+      promise: 'Learn Linux by doing,',
       promiseAccent: 'in a real terminal.',
       promiseSub: 'A real bash, right in your browser. Nothing to install, no account to create.',
       play: 'Take the challenge',
@@ -168,7 +168,7 @@ const { t, locale } = useTranslations({
   },
   fr: {
     challengesPage: {
-      promise: 'Apprendre Linux en le faisant,',
+      promise: 'Apprendre Linux en le pratiquant,',
       promiseAccent: 'dans un vrai terminal.',
       promiseSub: 'Un vrai bash, directement dans votre navigateur. Rien à installer, pas de compte à créer.',
       play: 'Relever le défi',
@@ -187,9 +187,9 @@ const { t, locale } = useTranslations({
       how1Title: 'Un clic, un terminal',
       how1Text: 'Le lien ouvre une vraie machine Linux dans votre navigateur. Pas de compte, rien à installer.',
       how2Title: 'Un problème à régler',
-      how2Text: 'Une situation réelle en quelques étapes. Une vérification automatique vous dit quand c\'est bon.',
+      how2Text: 'Une panne bien réelle, à régler en quelques étapes. Une vérification automatique vous dit quand c\'est réglé.',
       how3Title: 'Votre temps à partager',
-      how3Text: 'Défiez vos collègues. Créez un compte si vous voulez garder vos résultats.',
+      how3Text: 'Défiez vos collègues. Laissez votre e-mail si vous voulez garder vos temps.',
       trainersKicker: 'Vous formez à Linux ?',
       trainersTitle: 'Voilà ce que vivront vos apprenants.',
       trainersText: 'Créez ce type de lab pour votre classe, suivez chaque apprenant en direct, et reprenez vos TP existants.',

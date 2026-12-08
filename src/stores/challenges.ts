@@ -39,7 +39,7 @@ export const useChallengesStore = defineStore('challenges', () => {
                 hook_en: 'Accroche (anglais)',
                 estimated_minutes: 'Minutes',
                 og_image_url: 'URL de l\'image de partage',
-                min_step_seconds: 'Étape la plus rapide plausible (secondes)',
+                min_step_seconds: 'Durée minimale crédible d\'une étape (secondes)',
                 expert_scenario_id: 'Lab expert',
                 expert_estimated_minutes: 'Minutes en expert'
             }

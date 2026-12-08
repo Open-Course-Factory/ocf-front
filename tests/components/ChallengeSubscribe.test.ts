@@ -43,7 +43,7 @@ describe('ChallengeSubscribeForm', () => {
     subscribe.mockResolvedValue(undefined)
     const w = await send({ runToken: 'guest.jwt' })
     expect(subscribe).toHaveBeenCalledWith('a@b.fr', 'fr', 'guest.jwt')
-    expect(w.get('[data-testid="subscribe-status"]').text()).toContain('Ouvrez l\'e-mail')
+    expect(w.get('[data-testid="subscribe-status"]').text()).toContain('ouvrez l\'e-mail')
   })
 
   it.each([[400, 'Vérifiez votre adresse'], [429, 'Trop de demandes'], [503, 'fermées']])('reads a %i as "%s"', async (status, text) => {
