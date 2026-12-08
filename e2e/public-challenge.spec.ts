@@ -197,12 +197,15 @@ test('a visitor without an account plays a challenge in the browser and gets the
 
 // Administration → Défis → one of its pages, through the sidebar.
 async function openChallengeAdminPage(page: Page, href: string): Promise<void> {
-  const adminLink = page.locator('.admin-link');
-  if (!(await adminLink.isVisible().catch(() => false))) {
-    await page.locator('.menu-bottom-toggle').click();
-  }
-  if (await adminLink.isVisible().catch(() => false)) await adminLink.click();
   const category = page.locator('.nav-menu-shell [data-category="challenges"]');
+  // From the main menu, into the admin one; already there, straight to the category.
+  if (!(await category.isVisible().catch(() => false))) {
+    const adminLink = page.locator('.admin-link');
+    if (!(await adminLink.isVisible().catch(() => false))) {
+      await page.locator('.menu-bottom-toggle').click();
+    }
+    await adminLink.click();
+  }
   const itemList = category.locator('.category-items');
   if (!(await itemList.evaluate((el) => el.classList.contains('expanded')))) {
     await category.locator('.category-header').click();
@@ -259,9 +262,10 @@ test('an administrator previews a coming challenge, which visitors cannot see ye
     // No expert level: the readiness column says so rather than "Prêt".
     await expect(row.getByTestId('challenge-schedule-readiness')).toContainText('Pas de niveau Expert');
 
-    const [preview] = await Promise.all([page.waitForEvent('popup'), row.getByTestId('challenge-public-page').click()]);
-    await expect(preview.getByTestId('challenge-preview-band')).toContainText("ce défi n'est pas encore sorti", { timeout: 15_000 });
-    await expect(preview.getByTestId('challenge-intro')).toContainText(`Le défi à venir ${STAMP}`);
+    // In this tab: the session goes with it.
+    await row.getByTestId('challenge-public-page').click();
+    await expect(page.getByTestId('challenge-preview-band')).toContainText("ce défi n'est pas encore sorti", { timeout: 15_000 });
+    await expect(page.getByTestId('challenge-intro')).toContainText(`Le défi à venir ${STAMP}`);
   } finally {
     await admin!.api.delete(`${API}/challenges/${coming.id}`, { headers: asAdmin() }).catch(() => {});
   }

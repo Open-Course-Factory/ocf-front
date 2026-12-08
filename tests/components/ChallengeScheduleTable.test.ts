@@ -85,12 +85,17 @@ describe('ChallengeScheduleTable — row actions', () => {
     expect(mountTable([row()]).find('[data-testid="challenge-edit-scenario"]').exists()).toBe(false)
   })
 
-  it('links to the public page, called a preview before the challenge is out', () => {
+  it('opens the preview of a coming challenge in this tab, where the session is', () => {
     const coming = mountTable([row()]).get('[data-testid="challenge-public-page"]')
     expect(coming.attributes('href')).toBe('/challenges/6')
-    expect(coming.attributes('target')).toBe('_blank')
+    expect(coming.attributes('target')).toBeUndefined()
     expect(coming.text()).toBe('Preview the challenge')
-    expect(mountTable([row()], 'past').get('[data-testid="challenge-public-page"]').text()).toBe('Public page')
+  })
+
+  it('opens the public page of a challenge out in a new tab', () => {
+    const out = mountTable([row()], 'past').get('[data-testid="challenge-public-page"]')
+    expect(out.attributes('target')).toBe('_blank')
+    expect(out.text()).toBe('Public page')
   })
 
   it('asks the page to edit or delete the challenge', async () => {
