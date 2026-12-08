@@ -1,4 +1,5 @@
 import { defineStore } from "pinia"
+import axios from 'axios'
 import { computed, ref } from 'vue'
 import { useBaseStore } from "./baseStore"
 import { useLocalMachineRelayPoolsStore } from "./localMachineRelayPools"
@@ -54,6 +55,10 @@ export const useLocalMachineRelaysStore = defineStore('local-machine-relays', ()
         createdKey.value = relay.key ?? ''
         delete relay.key
     })
+    // The old key stops working: the relay needs this one in its RELAY_KEY.
+    async function regenerateKey(id: string) {
+        createdKey.value = (await axios.post(`/local-machine-relays/${id}/key`)).data.key ?? ''
+    }
 
     const fieldList = computed(() => buildFieldList([
         field('id').hidden().readonly(),
@@ -64,5 +69,5 @@ export const useLocalMachineRelaysStore = defineStore('local-machine-relays', ()
         field('created_at', t('localMachineRelays.created_at')).input().visible().readonly()
     ]))
 
-    return { ...base, fieldList, createdKey, getSelectDatas }
+    return { ...base, fieldList, createdKey, regenerateKey, getSelectDatas }
 })
