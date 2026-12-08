@@ -40,6 +40,15 @@ describe('local machine relays store', () => {
     expect(store.entities[0].key).toBeUndefined()
   })
 
+  // A new key replaces the old one, which stops working: shown once, as at creation.
+  it('keeps a relay\'s new key for the page once it is regenerated', async () => {
+    vi.mocked(axios.post).mockResolvedValueOnce({ data: { key: 'new-secret' } })
+    const store = useLocalMachineRelaysStore()
+    await store.regenerateKey('r1')
+    expect(axios.post).toHaveBeenCalledWith('/local-machine-relays/r1/key')
+    expect(store.createdKey).toBe('new-secret')
+  })
+
   // Lists and filters (connection log, select fields) name a relay by where it
   // is and which pool it serves, not by its id.
   it('names a relay by its address and its pool', () => {

@@ -5,6 +5,7 @@ import Entity from '../Entity.vue'
 import BaseModal from '../../Modals/BaseModal.vue'
 import { useLocalMachineRelaysStore } from '../../../stores/localMachineRelays'
 import { useTranslations } from '../../../composables/useTranslations'
+import { useNotification } from '../../../composables/useNotification'
 
 const entityStore = useLocalMachineRelaysStore()
 
@@ -15,7 +16,10 @@ const { t } = useTranslations({
       publicKey: 'Key the relays check tokens with: set it as each relay\'s RELAY_CORE_PUBLIC_KEY.',
       publicKeyMissing: 'The platform has no LOCAL_MACHINE_RELAY_SIGNING_KEY: no machine gets a relay, and none reaches the internet.',
       createdKeyTitle: 'The relay\'s key',
-      createdKeyWarning: 'This key is shown only once. Set it as the relay\'s RELAY_KEY now: to get another one, delete the relay and add it again.',
+      createdKeyWarning: 'This key is shown only once. Set it as the relay\'s RELAY_KEY now. To get another one, regenerate it.',
+      regenerateKey: 'Regenerate key',
+      regenerateKeyConfirm: 'The relay\'s current key stops working at once. You will have to reconfigure the relay with the new key, in its RELAY_KEY.',
+      regenerateKeyError: 'The key could not be regenerated.',
       copy: 'Copy',
       close: 'I have saved it'
     }
@@ -26,7 +30,10 @@ const { t } = useTranslations({
       publicKey: 'Clé avec laquelle les relais vérifient les jetons. Donnez-la à chaque relais, dans RELAY_CORE_PUBLIC_KEY.',
       publicKeyMissing: 'La plateforme n\'a pas de LOCAL_MACHINE_RELAY_SIGNING_KEY. Aucune machine ne reçoit de relais, et aucune n\'accède à Internet.',
       createdKeyTitle: 'La clé du relais',
-      createdKeyWarning: 'Cette clé ne s\'affiche qu\'une seule fois. Donnez-la maintenant au relais, dans RELAY_KEY. Pour en obtenir une autre, supprimez le relais et ajoutez-le de nouveau.',
+      createdKeyWarning: 'Cette clé ne s\'affiche qu\'une seule fois. Donnez-la maintenant au relais, dans RELAY_KEY. Pour en obtenir une autre, régénérez-la.',
+      regenerateKey: 'Régénérer la clé',
+      regenerateKeyConfirm: 'La clé actuelle du relais cesse aussitôt de fonctionner. Il faudra reconfigurer le relais avec la nouvelle clé, dans RELAY_KEY.',
+      regenerateKeyError: 'La clé n\'a pas pu être régénérée.',
       copy: 'Copier',
       close: 'Je l\'ai enregistrée'
     }
@@ -52,6 +59,20 @@ async function copy(text: string) {
   }
 }
 
+const { showConfirm, showError } = useNotification()
+const regeneratingId = ref('')
+async function regenerateKey(id: string) {
+  if (!(await showConfirm(t('localMachineRelaysPage.regenerateKeyConfirm'), t('localMachineRelaysPage.regenerateKey'), { type: 'warning' }))) return
+  regeneratingId.value = id
+  try {
+    await entityStore.regenerateKey(id)
+  } catch (err: any) {
+    showError(err?.response?.data?.error_message || t('localMachineRelaysPage.regenerateKeyError'))
+  } finally {
+    regeneratingId.value = ''
+  }
+}
+
 function forgetCreatedKey() {
   entityStore.createdKey = ''
 }
@@ -63,6 +84,11 @@ function forgetCreatedKey() {
       <template #toolbar-extra>
         <button type="button" class="btn btn-secondary" data-testid="relay-public-key-open" @click="showPublicKey = true">
           <i class="fas fa-key"></i> {{ t('localMachineRelaysPage.publicKeyTitle') }}
+        </button>
+      </template>
+      <template #actions="{ entity }">
+        <button type="button" class="btn btn-secondary" data-testid="relay-regenerate-key" :disabled="regeneratingId === entity.id" @click="regenerateKey(entity.id)">
+          <i :class="regeneratingId === entity.id ? 'fas fa-spinner fa-spin' : 'fas fa-rotate'"></i> {{ t('localMachineRelaysPage.regenerateKey') }}
         </button>
       </template>
     </Entity>
