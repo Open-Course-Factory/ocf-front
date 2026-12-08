@@ -33,7 +33,18 @@ export const useLocalMachineRelaysStore = defineStore('local-machine-relays', ()
         }
     })
 
-    base.parentEntitiesStores = new Map<string, any>([["pool_id", useLocalMachineRelayPoolsStore()]])
+    const pools = useLocalMachineRelayPoolsStore()
+    base.parentEntitiesStores = new Map<string, any>([["pool_id", pools]])
+
+    // A relay has no name: lists and filters show where it is, and its pool
+    // when that is loaded.
+    function getSelectDatas(relays: any[]) {
+        return relays.map(relay => {
+            const where = String(relay.url ?? '').replace(/^wss?:\/\//, '').replace(/\/+$/, '')
+            const pool = pools.entities.find((p: any) => p.id === relay.pool_id)?.name
+            return { value: relay.id, text: pool ? `${where} (${pool})` : where }
+        })
+    }
 
     // The relay's RELAY_KEY: ocf-core keeps only its hash and sends it in the
     // answer that created the relay, never again. Held here for the page to
@@ -53,5 +64,5 @@ export const useLocalMachineRelaysStore = defineStore('local-machine-relays', ()
         field('created_at', t('localMachineRelays.created_at')).input().visible().readonly()
     ]))
 
-    return { ...base, fieldList, createdKey }
+    return { ...base, fieldList, createdKey, getSelectDatas }
 })
