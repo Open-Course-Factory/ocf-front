@@ -11,7 +11,15 @@
 -->
 
 <template>
-  <component :is="tag" class="ocf-challenge-billboard" :to="to">
+  <!-- With a theme picture, it fills the board: the disc and the drawn
+       terminal step aside, keeping their room so nothing moves. -->
+  <component
+    :is="tag"
+    class="ocf-challenge-billboard"
+    :class="{ 'ocf-challenge-billboard--themed': themeUrl }"
+    :style="themeUrl ? { backgroundImage: `url('${themeUrl}')` } : undefined"
+    :to="to"
+  >
     <span class="ocf-challenge-billboard-disc" aria-hidden="true"></span>
     <div class="ocf-challenge-billboard-text">
       <div class="ocf-challenge-billboard-kicker-row">
@@ -48,10 +56,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import {
-  challengeText, isThisWeeksChallenge,
+  challengeText, isThisWeeksChallenge, challengeBackgroundUrl,
   type PublicChallenge, type ChallengeAvailability
 } from '../../services/domain/challenges/publicChallengeService'
 
@@ -64,6 +72,17 @@ const props = withDefaults(defineProps<{
   /** The intro is the page's h1; on the home page the promise is. */
   headingTag?: 'h1' | 'h2'
 }>(), { availability: null, tag: 'section', to: undefined, headingTag: 'h2' })
+
+// The challenge's theme picture, once it has loaded: a challenge without one
+// answers 404 and keeps the plain billboard.
+const themeUrl = ref<string | null>(null)
+watch(() => props.challenge.number, (number) => {
+  themeUrl.value = null
+  const url = challengeBackgroundUrl(number)
+  const picture = new Image()
+  picture.onload = () => { if (props.challenge.number === number) themeUrl.value = url }
+  picture.src = url
+}, { immediate: true })
 
 const { t, locale } = useTranslations({
   en: {
@@ -125,6 +144,17 @@ const headline = computed(() => {
   color: var(--color-billboard-text);
   box-shadow: var(--shadow-billboard);
   text-decoration: none;
+}
+
+/* A theme picture: its art on the right, its own darkened left under the text. */
+.ocf-challenge-billboard--themed {
+  background-size: cover;
+  background-position: right center;
+}
+
+.ocf-challenge-billboard--themed .ocf-challenge-billboard-disc,
+.ocf-challenge-billboard--themed .ocf-challenge-billboard-window {
+  visibility: hidden;
 }
 
 .ocf-challenge-billboard:hover {

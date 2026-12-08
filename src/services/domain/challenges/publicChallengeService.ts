@@ -133,6 +133,14 @@ export interface GuestStart {
   expires_at: string
 }
 
+/**
+ * Where a challenge's theme picture is served (ocf-core, from its repository):
+ * the billboard shows it when it loads, and keeps Labinux's own look when not.
+ */
+export function challengeBackgroundUrl(number: number): string {
+  return `${axios.defaults.baseURL ?? ''}/public/challenges/${number}/background.png`
+}
+
 export const publicChallengeService = {
   async list(): Promise<PublicChallengeList> {
     return (await axios.get('/public/challenges')).data
