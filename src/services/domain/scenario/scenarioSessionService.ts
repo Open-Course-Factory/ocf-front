@@ -232,6 +232,8 @@ export interface ScenarioSessionInfo {
   penalty_seconds?: number
   /** Once completed with a plausible time: that time and the hints, signed for the share link. */
   result_share?: string
+  /** A guest challenge run's level. */
+  challenge_level?: 'discovery' | 'expert'
   terminal_session_id?: string
   grade?: number
   provisioning_phase?: string
