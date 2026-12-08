@@ -16,20 +16,33 @@ export interface ScheduledChallenge {
   expert_scenario_id?: string | null
 }
 
+/** One challenge's sending, as GET /challenge-mailings returns it: counts, no address. */
+export interface ChallengeMailing {
+  id: string
+  number: number
+  started_at: string
+  last_sent_at: string
+  recipients: number
+  failed: number
+}
+
 /**
- * A challenge's e-mail: as it opens (the job ticks every minute), within the
- * job's interval after it opens, none (a higher number replaces it, or the
- * links are off).
+ * A coming challenge's e-mail: as it opens (the job ticks every minute),
+ * within the job's interval after it opens, or none (a higher number replaces
+ * it, or the links are off). A challenge out: sent, leaving, or never sent.
  */
 export type MailPlan =
   | { kind: 'atOpening' }
   | { kind: 'window'; from: number; to: number }
   | { kind: 'none' }
   | { kind: 'blocked' }
+  | { kind: 'sent'; mailing: ChallengeMailing }
+  | { kind: 'sending' }
+  | { kind: 'notSent' }
 
 export interface ScheduleRow {
   challenge: ScheduledChallenge
-  mail?: MailPlan
+  mail: MailPlan
 }
 
 export interface ChallengeSchedule {
@@ -69,15 +82,30 @@ function upcomingMail(c: ScheduledChallenge, all: ScheduledChallenge[], options:
   return { kind: 'window', from: opensAt(c), to: opensAt(c) + options.intervalMinutes * MINUTE }
 }
 
-export function challengeSchedule(challenges: ScheduledChallenge[], _mailings: unknown[], options: ScheduleOptions): ChallengeSchedule {
+// ocf-core writes a sending's row after its first run, which can take a while
+// on a long list: until then, the newest challenge's e-mail reads as leaving.
+const SENDING_GRACE_MINUTES = 60
+
+const pastMail = (mailing: ChallengeMailing | undefined): MailPlan =>
+  mailing ? { kind: 'sent', mailing } : { kind: 'notSent' }
+
+function currentMail(c: ScheduledChallenge, mailing: ChallengeMailing | undefined, options: ScheduleOptions): MailPlan {
+  const grace = Math.max(options.intervalMinutes, SENDING_GRACE_MINUTES) * MINUTE
+  if (!mailing && options.linksEnabled && options.now < opensAt(c) + grace) return { kind: 'sending' }
+  return pastMail(mailing)
+}
+
+export function challengeSchedule(challenges: ScheduledChallenge[], mailings: ChallengeMailing[], options: ScheduleOptions): ChallengeSchedule {
   const byOpening = [...challenges].sort((a, b) => opensAt(a) - opensAt(b))
   const upcoming = byOpening.filter(c => opensAt(c) > options.now)
   const out = byOpening.filter(c => opensAt(c) <= options.now)
   // ocf-core's newest published challenge is the highest number out (newestPublishedChallenge).
+  const mailingOf = (c: ScheduledChallenge) => mailings.find(m => m.number === c.number)
   const newest = out.reduce<ScheduledChallenge | null>((best, c) => (!best || c.number > best.number ? c : best), null)
   return {
     upcoming: upcoming.map(challenge => ({ challenge, mail: upcomingMail(challenge, challenges, options) })),
-    current: newest ? { challenge: newest } : null,
-    past: out.filter(c => c !== newest).reverse().map(challenge => ({ challenge }))
+    current: newest ? { challenge: newest, mail: currentMail(newest, mailingOf(newest), options) } : null,
+    past: out.filter(c => c !== newest).reverse()
+      .map(challenge => ({ challenge, mail: pastMail(mailingOf(challenge)) }))
   }
 }
