@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import axios from 'axios'
 
@@ -67,6 +68,8 @@ async function openPage() {
 }
 
 beforeEach(() => {
+  // The page asks the signed-in user's roles, for an administrator's preview.
+  setActivePinia(createPinia())
   axios.defaults.baseURL = 'https://api.example.test/api/v1'
   Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true })
   Object.defineProperty(document, 'referrer', { value: 'https://www.linkedin.com/feed/', configurable: true })

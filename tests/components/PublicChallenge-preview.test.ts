@@ -6,6 +6,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
+import { createPinia, setActivePinia } from 'pinia'
+import { useCurrentUserStore } from '../../src/stores/currentUser'
 
 const query = vi.hoisted(() => ({} as Record<string, string>))
 const challenge = vi.hoisted(() => ({ value: {} as Record<string, unknown> }))
@@ -73,6 +75,8 @@ beforeEach(() => {
   challenge.value = TWO_LEVELS
   start.mockClear()
   recordView.mockClear()
+  setActivePinia(createPinia())
+  useCurrentUserStore().userRoles = ['administrator']
 })
 
 afterEach(() => {
@@ -97,6 +101,14 @@ describe('PublicChallenge preview', () => {
   })
 
   it('says nothing of the kind once the challenge is out', async () => {
+    const w = await openPage()
+    expect(w.find('[data-testid="challenge-preview-band"]').exists()).toBe(false)
+    expect(recordView).toHaveBeenCalled()
+  })
+
+  it('takes a visitor whose clock runs late for a visitor: no band, the visit counts', async () => {
+    useCurrentUserStore().userRoles = []
+    challenge.value = { ...TWO_LEVELS, publish_at: IN_A_WEEK }
     const w = await openPage()
     expect(w.find('[data-testid="challenge-preview-band"]').exists()).toBe(false)
     expect(recordView).toHaveBeenCalled()
