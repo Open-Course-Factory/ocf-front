@@ -121,7 +121,7 @@ function cadenceWarnings(c: ScheduledChallenge, previous: ScheduledChallenge | u
   return warnings
 }
 
-export const hasExpertLevel = (c: ScheduledChallenge) => !!c.expert_scenario_id && c.expert_scenario_id !== NO_EXPERT_LAB
+export const hasExpertLevel = (c: Pick<ScheduledChallenge, 'expert_scenario_id'>) => !!c.expert_scenario_id && c.expert_scenario_id !== NO_EXPERT_LAB
 
 function readinessWarnings(c: ScheduledChallenge, byOpening: ScheduledChallenge[], mail: MailPlan): ReadinessWarning[] {
   // The one before opens strictly earlier: a twin opening together is the noMail warning's case.
