@@ -52,15 +52,15 @@ export const useChallengesStore = defineStore('challenges', () => {
         ["expert_scenario_id", scenarios],
     ])
 
-    // ocf-core cannot read "" as a lab: an untouched expert lab leaves the
-    // creation out. An edit sends it, and ocf-core reads "" there as "no expert level".
-    base.setBeforeCreateHook(async (data: any) => {
-        if (!data.expert_scenario_id) {
-            const { expert_scenario_id: _none, ...rest } = data
-            return rest
-        }
-        return data
-    })
+    // ocf-core reads only the nil id as "no expert level": a create fails on
+    // "", and an edit ignores "" and null. The form's empty choice sends one of those.
+    const NO_EXPERT_LAB = '00000000-0000-0000-0000-000000000000'
+    // Only when the form sent the field: a partial edit must not take the expert level away.
+    const withExpertLabOrNone = async (data: any) => 'expert_scenario_id' in data
+        ? { ...data, expert_scenario_id: data.expert_scenario_id || NO_EXPERT_LAB }
+        : data
+    base.setBeforeCreateHook(withExpertLabOrNone)
+    base.setBeforeUpdateHook(withExpertLabOrNone)
 
     const fieldList = computed(() => buildFieldList([
         field('id').hidden().readonly(),
