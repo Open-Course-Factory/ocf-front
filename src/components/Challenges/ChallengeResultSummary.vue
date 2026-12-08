@@ -10,7 +10,7 @@
 
 <template>
   <div class="ocf-challenge-result-summary">
-    <span class="ocf-challenge-result-summary-kicker"><Check :size="16" aria-hidden="true" />{{ t('challengeResultSummary.kicker', { number, title }) }}</span>
+    <span class="ocf-challenge-result-summary-kicker"><Check :size="16" aria-hidden="true" />{{ t('challengeResultSummary.kicker', { number, title }) }}<ChallengeLevelBadge v-if="level" :level="level" /></span>
     <h1 v-if="duration" class="ocf-challenge-result-summary-big">{{ t('challengeResultSummary.solvedIn') }} <span class="ocf-challenge-result-summary-time">{{ duration }}</span></h1>
     <h1 v-else class="ocf-challenge-result-summary-big">{{ t('challengeResultSummary.title') }}</h1>
     <p class="ocf-challenge-result-summary-stats">
@@ -31,6 +31,8 @@
 <script setup lang="ts">
 import { Check, ShieldCheck } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
+import type { ChallengeLevel } from '../../services/domain/challenges/publicChallengeService'
+import ChallengeLevelBadge from './ChallengeLevelBadge.vue'
 
 withDefaults(defineProps<{
   number: number
@@ -43,7 +45,9 @@ withDefaults(defineProps<{
   penaltySeconds?: number
   /** ocf-core found a step too fast to trust the time. */
   notTimed?: boolean
-}>(), { duration: undefined, hintsUsed: undefined, penaltySeconds: 0, notTimed: false })
+  /** A two-level challenge's level; none for a one-level challenge. */
+  level?: ChallengeLevel
+}>(), { duration: undefined, hintsUsed: undefined, penaltySeconds: 0, notTimed: false, level: undefined })
 
 const { t } = useTranslations({
   en: {

@@ -7,10 +7,10 @@ import { createI18n } from 'vue-i18n'
 import ChallengeResult from '../../src/components/Challenges/ChallengeResult.vue'
 import type { ScenarioSessionInfo } from '../../src/services/domain/scenario'
 
-function mountResult(info: Partial<ScenarioSessionInfo>, locale: 'en' | 'fr' = 'fr') {
+function mountResult(info: Partial<ScenarioSessionInfo>, locale: 'en' | 'fr' = 'fr', level?: 'discovery' | 'expert') {
   const i18n = createI18n({ legacy: false, locale, fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
   return mount(ChallengeResult, {
-    props: { number: 6, title: 'Le serveur ne démarre plus', stepCount: 3, info: info as ScenarioSessionInfo },
+    props: { number: 6, title: 'Le serveur ne démarre plus', stepCount: 3, info: info as ScenarioSessionInfo, level },
     global: { plugins: [i18n], stubs: { 'router-link': { template: '<a><slot /></a>' }, InstanceBrand: true } }
   })
 }
@@ -26,6 +26,19 @@ beforeEach(() => {
 afterEach(() => { delete (navigator as unknown as Record<string, unknown>).sendBeacon })
 
 describe('ChallengeResult', () => {
+  it('names the expert level in the line it shares, and shows the level', () => {
+    const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 }, 'fr', 'expert')
+    expect(line(w)).toBe('Défi 6 réussi en 4 min 12 · niveau Expert · 3/3 étapes · 1 indice — Et vous\u00a0?')
+    expect(w.get('[data-testid="challenge-level-badge"]').text()).toBe('Expert')
+    expect(w.get('.ocf-challenge-result-card-cta').text()).toBe('Défi #6 · niveau Expert · sans compte, dans votre navigateur')
+  })
+
+  it('shares a discovery result as before, the level shown on the page only', () => {
+    const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 }, 'en', 'discovery')
+    expect(line(w)).toBe('Challenge 6 solved in 4 min 12 s · 3/3 steps · 1 hint — Your turn?')
+    expect(w.get('[data-testid="challenge-level-badge"]').text()).toBe('Discovery')
+  })
+
   it('says the time, the steps and the hints', () => {
     expect(line(mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 })))
       .toBe('Défi 6 réussi en 4 min 12 · 3/3 étapes · 1 indice — Et vous ?')

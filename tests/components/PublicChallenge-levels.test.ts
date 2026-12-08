@@ -47,7 +47,7 @@ async function openPage() {
       plugins: [i18n],
       stubs: {
         'router-link': { template: '<a><slot /></a>' },
-        PublicChallengeShell: { template: '<div><slot /></div>' },
+        PublicChallengeShell: { template: '<div><slot name="heading" /><slot /></div>' },
         ChallengeBillboard: { template: '<div><slot name="meta" /><slot name="actions" /></div>' },
         ChallengePlayer: true,
         ChallengeResult: true,
@@ -89,6 +89,8 @@ describe('PublicChallenge levels', () => {
     await w.findAll('[data-testid="challenge-level"] input')[1].setValue(true)
     await w.get('[data-testid="challenge-start"]').trigger('click')
     expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr', 'expert')
+    await flushPromises()
+    expect(w.get('[data-testid="challenge-level-badge"]').text()).toBe('Expert')
   })
 
   it('opens a shared expert result on expert, so beating the time starts expert', async () => {
@@ -99,6 +101,14 @@ describe('PublicChallenge levels', () => {
     expect(go.text()).toBe('Battre ce temps')
     await go.trigger('click')
     expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr', 'expert')
+  })
+
+  it('keeps a shared result on its own level when the visitor picks another', async () => {
+    challenge.value = { ...TWO_LEVELS, shared_result: { seconds: 300, hints: 0, level: 'expert' } }
+    const w = await openPage()
+    await w.findAll('[data-testid="challenge-level"] input')[0].setValue(true)
+    expect(w.get('[data-testid="challenge-shared-result"] [data-testid="challenge-level-badge"]').text()).toBe('Expert')
+    expect(w.get('[data-testid="challenge-shared-result"]').text()).toContain('4 étapes sur 4')
   })
 
   it('starts expert at once from the site\'s expert link', async () => {
@@ -115,5 +125,7 @@ describe('PublicChallenge levels', () => {
     const w = await openPage()
     expect(w.find('[data-testid="challenge-level"]').exists()).toBe(false)
     expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr', 'discovery')
+    // One level: the running header looks as it always did.
+    expect(w.find('[data-testid="challenge-level-badge"]').exists()).toBe(false)
   })
 })
