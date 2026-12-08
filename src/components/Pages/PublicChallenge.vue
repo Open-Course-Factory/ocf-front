@@ -95,7 +95,7 @@
       @refused="refuse"
     />
 
-    <ChallengeResult v-else-if="state === 'result' && challenge && result" :number="challenge.number" :title="title" :step-count="levelInfo!.step_count" :level="shownLevel" :info="result" :run-token="resultRunToken" :next-publish-at="nextPublishAt" />
+    <ChallengeResult v-else-if="state === 'result' && challenge && result" :number="challenge.number" :title="title" :step-count="levelInfo!.step_count" :level="shownLevel" :info="result" :run-token="isPreview ? undefined : resultRunToken" :next-publish-at="nextPublishAt" />
 
     <!-- The intro, and what is left when a run ends early: the same page, so a relaunch starts from here. -->
     <div v-else-if="challenge" class="ocf-challenge-page" data-testid="challenge-intro">
@@ -166,6 +166,7 @@ import ChallengeResult from '../Challenges/ChallengeResult.vue'
 import ChallengeSubscribeForm from '../Challenges/ChallengeSubscribeForm.vue'
 import BrandPill from '../UI/BrandPill.vue'
 import AdminBadge from '../Common/AdminBadge.vue'
+import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
 import ChallengeLevelPicker from '../Challenges/ChallengeLevelPicker.vue'
 import ChallengeLevelBadge from '../Challenges/ChallengeLevelBadge.vue'
@@ -323,7 +324,10 @@ const sharedLevel = computed(() => challenge.value ? challengeLevel(challenge.va
 // The level named on the run and its result: only when there was a choice.
 const shownLevel = computed(() => levels.value.length > 1 ? level.value : undefined)
 
-const isPreview = computed(() => !!challenge.value && !isPublished(challenge.value))
+// ocf-core hands a challenge not out yet to administrators alone: for anyone
+// else, a publish date ahead of this clock is only a clock running late.
+const { isAdmin } = useAdminViewMode()
+const isPreview = computed(() => isAdmin.value && !!challenge.value && !isPublished(challenge.value))
 
 const title = computed(() => challenge.value ? challengeText(challenge.value, 'title', locale.value) : '')
 // A shared link's time, once ocf-core checked its signature: the time to beat.
