@@ -58,10 +58,19 @@
         ></textarea>
       </div>
 
+      <!-- The limits are the platform's to set (ocf-core drops them from anyone
+           else's edit): an administrator edits them, an owner reads them. -->
+      <div v-if="!isAdmin && isEditMode" class="form-group" data-testid="org-limits-readonly">
+        <p class="mb-1">{{ t('organizations.maxGroups') }} : {{ formData.max_groups }}</p>
+        <p class="mb-1">{{ t('organizations.maxMembers') }} : {{ formData.max_members }}</p>
+        <small class="form-text">{{ t('organizations.limitsSetByPlatform') }}</small>
+      </div>
+
       <!-- Max Groups -->
-      <div class="form-group">
+      <div v-if="isAdmin" class="form-group">
         <label for="org-max-groups">
           {{ t('organizations.maxGroups') }}
+          <AdminBadge icon-only />
         </label>
         <input
           id="org-max-groups"
@@ -74,9 +83,10 @@
       </div>
 
       <!-- Max Members -->
-      <div class="form-group">
+      <div v-if="isAdmin" class="form-group">
         <label for="org-max-members">
           {{ t('organizations.maxMembers') }}
+          <AdminBadge icon-only />
         </label>
         <input
           id="org-max-members"
@@ -120,6 +130,8 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
+import AdminBadge from '../Common/AdminBadge.vue'
+import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import { useTranslations } from '../../composables/useTranslations'
 import type { Organization, CreateOrganizationRequest, UpdateOrganizationRequest } from '../../types'
 
@@ -157,6 +169,7 @@ const { t } = useTranslations({
       maxGroupsPlaceholder: '10',
       maxMembers: 'Max Members',
       maxMembersPlaceholder: '50',
+      limitsSetByPlatform: 'Set by the platform administrator',
       cancel: 'Cancel',
       save: 'Save',
       saving: 'Saving...',
@@ -180,6 +193,7 @@ const { t } = useTranslations({
       maxGroupsPlaceholder: '10',
       maxMembers: 'Membres max',
       maxMembersPlaceholder: '50',
+      limitsSetByPlatform: 'Fixé par l\'administrateur de la plateforme',
       cancel: 'Annuler',
       save: 'Enregistrer',
       saving: 'Enregistrement...',
@@ -191,6 +205,7 @@ const { t } = useTranslations({
 })
 
 const isEditMode = computed(() => !!props.organization)
+const { isAdmin } = useAdminViewMode()
 
 const formData = ref<CreateOrganizationRequest>({
   name: '',
@@ -261,6 +276,11 @@ const handleClose = () => {
   }
 }
 
+// Only an administrator sends the limits: ocf-core would drop anyone else's.
+const platformLimits = () => isAdmin.value
+  ? { max_groups: formData.value.max_groups, max_members: formData.value.max_members }
+  : {}
+
 const handleSubmit = () => {
   if (!isFormValid.value || props.isSubmitting) return
 
@@ -270,12 +290,12 @@ const handleSubmit = () => {
       name: formData.value.name,
       display_name: formData.value.display_name,
       description: formData.value.description,
-      max_groups: formData.value.max_groups,
-      max_members: formData.value.max_members,
+      ...platformLimits(),
     }
     emit('submit', updateData)
   } else {
-    emit('submit', formData.value)
+    const { name, display_name, description } = formData.value
+    emit('submit', { name, display_name, description, ...platformLimits() })
   }
 }
 </script>
