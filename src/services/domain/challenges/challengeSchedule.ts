@@ -125,7 +125,7 @@ export const hasExpertLevel = (c: ScheduledChallenge) => !!c.expert_scenario_id 
 
 function readinessWarnings(c: ScheduledChallenge, byOpening: ScheduledChallenge[], mail: MailPlan): ReadinessWarning[] {
   // The one before opens strictly earlier: a twin opening together is the noMail warning's case.
-  const previous = byOpening.filter(other => opensAt(other) < opensAt(c)).at(-1)
+  const previous = byOpening.filter(other => opensAt(other) < opensAt(c)).pop()
   const warnings: ReadinessWarning[] = []
   if (c.has_card_background === false) warnings.push({ kind: 'noCardPicture' })
   if (!hasExpertLevel(c)) warnings.push({ kind: 'noExpertLevel' })
