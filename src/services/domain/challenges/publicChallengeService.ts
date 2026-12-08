@@ -9,6 +9,9 @@ import type { DeviceClass } from '../terminal/localMachineFit'
 /** Where the result's trainer call to action leads, for now the prices. */
 export const TRAINER_CTA_URL = `${COMPANY.website}/tarifs`
 
+/** Training organisations get an offer made for them: they start with a talk. */
+export const ORGANISATION_CTA_URL = `${COMPANY.website}/contact`
+
 /**
  * The Trainer plan's prices in cents, VAT included, as the pricing page
  * (TRAINER_CTA_URL) gives them: change both together.
