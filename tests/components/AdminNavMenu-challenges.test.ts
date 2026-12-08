@@ -22,12 +22,12 @@ function mountMenu() {
 }
 
 describe('admin nav — challenges', () => {
-  it('gathers the challenge pages under one "Défis" entry, schedule first', async () => {
+  it('gathers the challenge pages under one "Défis" entry, schedule first, then their labs', async () => {
     const wrapper = mountMenu()
     const header = wrapper.findAll('.category-header').find(h => h.text() === 'Défis')!
     await header.trigger('click')
     const items = header.element.parentElement!.querySelectorAll('.nav-menu-item')
-    expect([...items].map(i => i.textContent?.trim())).toEqual(['Calendrier', 'Abonnés', 'E-mails envoyés', 'Statistiques'])
+    expect([...items].map(i => i.textContent?.trim())).toEqual(['Calendrier', 'Labs de défi', 'Abonnés', 'E-mails envoyés', 'Statistiques'])
   })
 
   it('lists no challenge page among the labs any more', async () => {

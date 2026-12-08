@@ -37,6 +37,7 @@
           v-for="badge in statusBadges"
           :key="badge.key"
           :class="['status-badge', badge.type]"
+          :data-test="badge.test"
         >
           <i :class="badge.icon"></i> {{ badge.label }}
         </span>
@@ -150,8 +151,12 @@ const { formatDateTime, formatPrice, formatNum } = useFormatters();
 
 const translationKey = computed(() => getTranslationKey(props.entityStore.$id || 'unknown'));
 
+interface CardBadge { key: string; label: string; type: string; icon: string; test?: string }
+
 const props = defineProps<{
   entity: Record<string, any>;
+  /** A page's own badges for this row, after the card's status ones. */
+  extraBadges?: CardBadge[];
   entityStore: Store & {
     includeParams?: { parents?: string[], children?: string[] };
     fieldList?: Map<string, any>;
@@ -250,7 +255,7 @@ const parentEntities = computed(() => {
 
 // Status badges for important boolean/status fields
 const statusBadges = computed(() => {
-  const badges: Array<{ key: string, label: string, type: string, icon: string }> = [];
+  const badges: CardBadge[] = [];
 
   if (props.entity.is_active !== undefined) {
     badges.push({
@@ -279,7 +284,7 @@ const statusBadges = computed(() => {
     });
   }
 
-  return badges;
+  return [...badges, ...(props.extraBadges ?? [])];
 });
 
 function isSubEntity(value: any) {

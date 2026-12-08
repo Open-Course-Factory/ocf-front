@@ -25,6 +25,7 @@ import { useBaseStore } from "./baseStore"
 import { useOrganizationsStore } from "./organizations"
 import { useStoreTranslations } from '../composables/useTranslations'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
+import type { LabKind } from '../services/domain/challenges/challengeLabs'
 import { field, buildFieldList } from '../utils/fieldBuilder'
 import { formatMcpuAsVcpu, effectiveCpuMcpu } from '../utils/formatters'
 import axios from 'axios'
@@ -287,6 +288,9 @@ export const useScenariosStore = defineStore('scenarios', () => {
      * unscoped: scenarios that belong to no organization are only reachable so.
      */
     const allOrganizations = ref(false)
+    // The labs list shows the course labs; the challenges' admin shows the
+    // challenge labs, which belong to no organization (ocf-core requires it).
+    const listedKind = ref<LabKind>('course')
     const loadEntitiesWithCursor = async (
         endpoint: string,
         cursor?: string,
@@ -294,11 +298,14 @@ export const useScenariosStore = defineStore('scenarios', () => {
         filters: Record<string, string> = {}
     ) => {
         const currentOrganizationId = useOrganizationsStore().currentOrganization?.id
-        const scopedFilters = currentOrganizationId && !allOrganizations.value
-            ? { ...filters, organization_id: currentOrganizationId }
-            : filters
+        const scopedToOrganization = currentOrganizationId && !allOrganizations.value && listedKind.value === 'course'
+        const scopedFilters = {
+            ...filters,
+            kind: listedKind.value,
+            ...(scopedToOrganization ? { organization_id: currentOrganizationId } : {})
+        }
         return await base.loadEntitiesWithCursor(endpoint, cursor, limit, scopedFilters)
     }
 
-    return { ...base, fieldList, loadActiveEntities, loadEntitiesWithCursor, allOrganizations }
+    return { ...base, fieldList, loadActiveEntities, loadEntitiesWithCursor, allOrganizations, listedKind }
 })
