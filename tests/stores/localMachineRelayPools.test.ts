@@ -39,4 +39,17 @@ describe('local machine relay pools store', () => {
     await store.updateEntity('/local-machine-relay-pools', 'p1', { organization_ids: '[]' })
     expect(vi.mocked(axios.patch).mock.calls[0][1]).toMatchObject({ organization_ids: [] })
   })
+
+  it('offers the team organisations, and names those a pool is kept for', async () => {
+    vi.mocked(axios.get).mockResolvedValue({ data: { data: [{ id: 'o1', display_name: 'Client One' }, { id: 'o2', display_name: 'Client Two' }] } })
+    const store = useLocalMachineRelayPoolsStore()
+    const organizations = store.fieldList.get('organization_ids')!
+    expect(organizations.type).toBe('checkbox-group')
+    expect(await organizations.optionsLoader!()).toEqual([{ value: 'o1', text: 'Client One' }, { value: 'o2', text: 'Client Two' }])
+    // Personal organisations hold one learner each: never a relay client.
+    expect(axios.get).toHaveBeenCalledWith('/organizations', { params: { organization_type: 'team', size: 100 } })
+
+    expect(organizations.displayValue!(['o2', 'gone'])).toBe('Client Two, gone')
+    expect(organizations.displayValue!([])).toBe('localMachineRelayPools.no_organization')
+  })
 })
