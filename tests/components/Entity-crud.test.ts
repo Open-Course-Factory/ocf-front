@@ -142,6 +142,22 @@ describe('Entity.vue — CRUD / export / import (characterization)', () => {
     expect(wrapper.findAll('.e-name').map((n) => n.text())).toContain('Nord')
   })
 
+  // The list was loaded empty: the empty state followed the server's count of
+  // that load, and stayed under the first card.
+  it('create: the first entity of an empty list replaces the empty state', async () => {
+    const store = makeThemesStore()
+    const wrapper = mountEntity(store)
+    await flushPromises()
+    expect(wrapper.findComponent({ name: 'EmptyState' }).exists()).toBe(true)
+
+    ;(axios.post as any).mockResolvedValueOnce({ data: { id: 'new1', name: 'Nord' } })
+    await (wrapper.vm as any).addEntity({ name: 'Nord' })
+    await flushPromises()
+
+    expect(wrapper.findAll('.e-name').map((n) => n.text())).toEqual(['Nord'])
+    expect(wrapper.findComponent({ name: 'EmptyState' }).exists()).toBe(false)
+  })
+
   it('delete: clicking a row delete button DELETEs /{entity}/{id} and drops the row', async () => {
     const store = makeThemesStore()
     ;(axios.get as any).mockResolvedValue(cursorPage([{ id: 't1', name: 'Solarized' }]))
