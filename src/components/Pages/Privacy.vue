@@ -69,6 +69,18 @@
           </div>
         </section>
 
+        <!-- Internet access of local machines, through the relays -->
+        <section class="legal-section">
+          <h2>{{ t('privacy.machineInternet.title') }}</h2>
+          <div class="info-block">
+            <p>{{ t('privacy.machineInternet.relay') }}</p>
+            <p>{{ t('privacy.machineInternet.logged') }}</p>
+            <p>{{ t('privacy.machineInternet.purpose') }}</p>
+            <p>{{ t('privacy.machineInternet.retention') }}</p>
+            <p>{{ t('privacy.machineInternet.organizationRelay') }}</p>
+          </div>
+        </section>
+
         <!-- Data Retention -->
         <section class="legal-section">
           <h2>{{ t('privacy.retention.title') }}</h2>
@@ -77,6 +89,7 @@
               <li>{{ t('privacy.retention.account') }}</li>
               <li>{{ t('privacy.retention.terminal') }}</li>
               <li>{{ t('privacy.retention.commandHistory') }}</li>
+              <li>{{ t('privacy.retention.relayConnections') }}</li>
               <li>{{ t('privacy.retention.billing') }}</li>
               <li>{{ t('privacy.retention.usage') }}</li>
             </ul>
@@ -141,7 +154,7 @@ const { t } = useTranslations({
     privacy: {
       title: 'Privacy Policy',
       lastUpdated: 'Last updated',
-      updateDate: 'November 2026',
+      updateDate: 'December 2026',
 
       dataController: {
         title: 'Data Controller',
@@ -184,11 +197,21 @@ const { t } = useTranslations({
         control: 'Your control: you can export your command history or request deletion at any time.'
       },
 
+      machineInternet: {
+        title: 'Internet Access of Machines in Your Browser',
+        relay: 'A lab can give internet access to a local machine, a machine that runs in your browser. Its traffic then goes through a relay run by Solution Libre or by your organization.',
+        logged: 'The relay logs each connection: your account, your session, your organization, your IP address and port, the name, IP address and port of the destination, the time, the bytes exchanged, and whether the connection was allowed.',
+        purpose: 'The platform uses these logs for its security and to answer legal requests from the authorities.',
+        retention: 'The platform keeps these logs for one year, then deletes them.',
+        organizationRelay: 'When your organization runs its own relay, that relay sends its logs to the platform, which keeps them under the same rule.'
+      },
+
       retention: {
         title: 'Data Retention',
         account: 'Account data: retained while your account is active, deleted within 30 days of account closure',
         terminal: 'Terminal sessions: session metadata retained for 90 days after session end',
         commandHistory: 'Command history: 7 to 365 days depending on subscription plan',
+        relayConnections: 'Internet connections of machines in your browser: one year, then deleted',
         billing: 'Billing data: retained as required by French accounting law (10 years for invoices)',
         usage: 'Usage metrics: anonymized, retained indefinitely'
       },
@@ -225,7 +248,7 @@ const { t } = useTranslations({
     privacy: {
       title: 'Politique de confidentialité',
       lastUpdated: 'Dernière mise à jour',
-      updateDate: 'Novembre 2026',
+      updateDate: 'Décembre 2026',
 
       dataController: {
         title: 'Responsable du traitement',
@@ -268,11 +291,21 @@ const { t } = useTranslations({
         control: 'Votre contrôle : vous pouvez exporter votre historique de commandes ou demander sa suppression à tout moment.'
       },
 
+      machineInternet: {
+        title: 'Accès à Internet des machines dans votre navigateur',
+        relay: 'Un lab peut donner accès à Internet à une machine locale, c\'est-à-dire une machine qui tourne dans votre navigateur. Son trafic passe alors par un relais, géré par Solution Libre ou par votre organisation.',
+        logged: 'Le relais enregistre chaque connexion : votre compte, votre session, votre organisation, votre adresse IP et votre port, le nom, l\'adresse IP et le port de la destination, l\'heure, le nombre d\'octets échangés, et si la connexion a été autorisée.',
+        purpose: 'La plateforme utilise ces enregistrements pour sa sécurité et pour répondre aux demandes légales des autorités.',
+        retention: 'La plateforme conserve ces enregistrements un an, puis les supprime.',
+        organizationRelay: 'Quand votre organisation gère son propre relais, ce relais envoie ses enregistrements à la plateforme, qui les conserve selon la même règle.'
+      },
+
       retention: {
         title: 'Conservation des données',
         account: 'Données de compte : conservées tant que votre compte est actif, supprimées dans les 30 jours suivant la fermeture du compte',
         terminal: 'Sessions terminal : métadonnées de session conservées 90 jours après la fin de la session',
         commandHistory: 'Historique des commandes : de 7 à 365 jours selon le plan d\'abonnement',
+        relayConnections: 'Connexions à Internet des machines dans votre navigateur : un an, puis suppression',
         billing: 'Données de facturation : conservées conformément à la loi comptable française (10 ans pour les factures)',
         usage: 'Métriques d\'utilisation : anonymisées, conservées indéfiniment'
       },
