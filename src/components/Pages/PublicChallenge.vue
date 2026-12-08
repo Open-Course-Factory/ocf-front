@@ -141,6 +141,7 @@ import { scenarioSessionService, type ScenarioSessionInfo } from '../../services
 import { saveGuestRun, clearGuestRun, loadGuestRun, guestRunExpired, type GuestRun } from '../../services/auth/guestRun'
 import { deviceClass, localMachineUnavailable, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
 import { recordChallengeView, sendChallengeEvent } from '../../services/domain/challenges/challengeEvents'
+import { localeAskedByLink } from '../../services/core/storage'
 import PublicChallengeShell from '../Challenges/PublicChallengeShell.vue'
 import ChallengePlayer from '../Challenges/ChallengePlayer.vue'
 import ChallengeResult from '../Challenges/ChallengeResult.vue'
@@ -264,6 +265,11 @@ const FACTS = [
 const route = useRoute()
 const router = useRouter()
 const number = Number(route.params.number)
+
+// A link shared from an English page carries ?lang=en: a visitor who never
+// chose a language reads the challenge in the sharer's. Not saved.
+const linkLocale = localeAskedByLink(route.query.lang)
+if (linkLocale) locale.value = linkLocale
 
 const state = ref<State>('loading')
 const challenge = ref<PublicChallenge | null>(null)
