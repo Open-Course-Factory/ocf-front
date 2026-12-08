@@ -39,6 +39,7 @@ export interface SubscriberResult {
   hints_used: number
   plausible: boolean
   completed_at: string
+  level?: ChallengeLevel
 }
 
 /** A poster's colours: its ground, the motif drawn on it, its title. */
@@ -76,6 +77,28 @@ export function challengeText<F extends 'title' | 'hook'>(
   return locale.startsWith('en') && en ? en : challenge[`${field}_fr`]
 }
 
+/** A challenge's two labs: the guided one, and the one that says less and asks one step more. */
+export type ChallengeLevel = 'discovery' | 'expert'
+
+export interface ChallengeLevelInfo {
+  level: ChallengeLevel
+  step_count: number
+  estimated_minutes: number
+}
+
+/** The levels a challenge offers: discovery always, expert when it has one. */
+export function challengeLevels(challenge: Pick<PublicChallenge, 'levels' | 'step_count' | 'estimated_minutes'>): ChallengeLevelInfo[] {
+  return challenge.levels?.length
+    ? challenge.levels
+    : [{ level: 'discovery', step_count: challenge.step_count, estimated_minutes: challenge.estimated_minutes }]
+}
+
+/** The level asked for when the challenge offers it, discovery otherwise. */
+export function challengeLevel(challenge: Pick<PublicChallenge, 'levels' | 'step_count' | 'estimated_minutes'>, asked?: unknown): ChallengeLevelInfo {
+  const levels = challengeLevels(challenge)
+  return levels.find(l => l.level === asked) ?? levels[0]
+}
+
 export interface PublicChallenge {
   number: number
   title_fr: string
@@ -85,9 +108,11 @@ export interface PublicChallenge {
   estimated_minutes: number
   og_image_url: string
   publish_at: string
+  /** Discovery's: the levels carry each level's own. */
   step_count: number
+  levels?: ChallengeLevelInfo[]
   /** The result a shared link carries, once ocf-core checked its signature. */
-  shared_result?: { seconds: number; hints: number }
+  shared_result?: { seconds: number; hints: number; level?: ChallengeLevel }
 }
 
 export interface PublicChallengeList {
@@ -142,9 +167,12 @@ export const publicChallengeService = {
     return (await axios.post('/public/challenge-subscribers/results', { token })).data.results ?? []
   },
 
-  /** Starts a guest run; the device feeds the challenge measurement only. */
-  /** locale: the page's language, which ocf-core gives the run when the challenge offers it. */
-  async start(number: number, device: DeviceClass, locale: string): Promise<GuestStart> {
-    return (await axios.post(`/public/challenges/${number}/start`, { device, locale })).data
+  /**
+   * Starts a guest run of one level; the device feeds the challenge
+   * measurement only. locale: the page's language, which ocf-core gives the
+   * run when the challenge offers it.
+   */
+  async start(number: number, device: DeviceClass, locale: string, level: ChallengeLevel = 'discovery'): Promise<GuestStart> {
+    return (await axios.post(`/public/challenges/${number}/start`, { device, locale, level })).data
   }
 }
