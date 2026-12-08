@@ -23,7 +23,15 @@
     <template v-if="state === 'playing'" #exit>
       <router-link to="/challenges" class="ocf-challenge-quit" data-testid="challenge-quit">{{ t('challengePage.quit') }}</router-link>
     </template>
-    <template v-if="state === 'playing' && !noticeDismissed" #notice>
+    <!-- A challenge not out yet reaches an administrator alone (ocf-core): a preview, all the way through. -->
+    <template v-if="isPreview" #notice>
+      <span class="ocf-challenge-preview-band" data-testid="challenge-preview-band">
+        <Eye :size="16" aria-hidden="true" />
+        <strong>{{ t('challengePage.preview', { date: formatDayAtTime(challenge!.publish_at, locale) }) }}</strong>
+        <AdminBadge icon-only />
+      </span>
+    </template>
+    <template v-else-if="state === 'playing' && !noticeDismissed" #notice>
       <Check :size="16" aria-hidden="true" />
       <strong>{{ t('challengePage.noAccountTitle') }}</strong>
       <span>{{ t('challengePage.noAccountMore') }}</span>
@@ -136,13 +144,14 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeft, CalendarDays, Check, CircleCheck, Globe, Info, Link, Loader2, Mail, MemoryStick, Monitor, Play, Terminal, Timer, X } from 'lucide-vue-next'
+import { ArrowLeft, CalendarDays, Check, CircleCheck, Eye, Globe, Info, Link, Loader2, Mail, MemoryStick, Monitor, Play, Terminal, Timer, X } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { formatChallengeDuration } from '../../utils/challengeDuration'
+import { formatDayAtTime } from '../../utils/formatters'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
 import {
-  publicChallengeService, challengeText, challengeShareUrl, challengeLevels, challengeLevel,
+  publicChallengeService, challengeText, challengeShareUrl, challengeLevels, challengeLevel, isPublished,
   type PublicChallenge, type ChallengeAvailability, type ChallengeLevel
 } from '../../services/domain/challenges/publicChallengeService'
 import { scenarioSessionService, type ScenarioSessionInfo } from '../../services/domain/scenario'
@@ -156,6 +165,7 @@ import ChallengePlayer from '../Challenges/ChallengePlayer.vue'
 import ChallengeResult from '../Challenges/ChallengeResult.vue'
 import ChallengeSubscribeForm from '../Challenges/ChallengeSubscribeForm.vue'
 import BrandPill from '../UI/BrandPill.vue'
+import AdminBadge from '../Common/AdminBadge.vue'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
 import ChallengeLevelPicker from '../Challenges/ChallengeLevelPicker.vue'
 import ChallengeLevelBadge from '../Challenges/ChallengeLevelBadge.vue'
@@ -211,6 +221,7 @@ const { t, locale } = useTranslations({
       copyLink: 'Copy the link',
       copied: 'Link copied',
       dismiss: 'Close',
+      preview: 'Preview: this challenge is not out yet (it opens on {date}).',
       mailFriends: 'Share with friends',
       byMail: 'Get each challenge by email, to take it on a computer.',
       byMailSubmit: 'Get the challenges',
@@ -262,6 +273,7 @@ const { t, locale } = useTranslations({
       copyLink: 'Copier le lien',
       copied: 'Lien copié',
       dismiss: 'Fermer',
+      preview: 'Aperçu\u00a0: ce défi n\'est pas encore sorti (ouverture le {date}).',
       mailFriends: 'Partager avec des amis',
       byMail: 'Recevez chaque défi par e-mail, pour le faire sur un ordinateur.',
       byMailSubmit: 'Recevoir les défis',
@@ -310,6 +322,8 @@ const levelInfo = computed(() => challenge.value ? challengeLevel(challenge.valu
 const sharedLevel = computed(() => challenge.value ? challengeLevel(challenge.value, challenge.value.shared_result?.level) : null)
 // The level named on the run and its result: only when there was a choice.
 const shownLevel = computed(() => levels.value.length > 1 ? level.value : undefined)
+
+const isPreview = computed(() => !!challenge.value && !isPublished(challenge.value))
 
 const title = computed(() => challenge.value ? challengeText(challenge.value, 'title', locale.value) : '')
 // A shared link's time, once ocf-core checked its signature: the time to beat.
@@ -444,7 +458,8 @@ onMounted(async () => {
     return
   }
   level.value = challenge.value.shared_result ? sharedLevel.value!.level : challengeLevel(challenge.value, route.query.level).level
-  recordChallengeView(number)
+  // A preview counts as no visit: the challenge has no public yet.
+  if (!isPreview.value) recordChallengeView(number)
   const unavailable = localMachineUnavailable()
   if (unavailable) return refuse(unavailable)
   state.value = 'intro'
@@ -819,6 +834,12 @@ onBeforeUnmount(() => {
 
 .ocf-challenge-quit:hover {
   color: var(--color-text-primary);
+}
+
+.ocf-challenge-preview-band {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .ocf-challenge-notice-close {
