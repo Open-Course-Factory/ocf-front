@@ -229,14 +229,14 @@ const { t, locale } = useTranslations({
       minutes: '{minutes} minutes.',
       quit: 'Quitter',
       noAccountTitle: 'Pas besoin de compte.',
-      noAccountMore: 'Vous pourrez sauvegarder votre temps à la fin, si vous le voulez.',
+      noAccountMore: 'Vous pourrez sauvegarder votre temps à la fin, si vous le souhaitez.',
       start: 'Relever le défi',
       restart: 'Relancer le défi',
       beatTime: 'Battre ce temps',
       fullIn: 'Complet, réessayez dans {seconds} s',
       fullNow: 'Complet pour le moment',
       closedGo: 'Revenez un peu plus tard',
-      noAccount: 'Pas besoin de compte. Le lab tourne dans votre navigateur, sur ordinateur.',
+      noAccount: 'Pas besoin de compte. Le lab tourne dans votre navigateur, sur un ordinateur.',
       closed: 'Les défis sont fermés pour le moment.',
       tooMany: 'Vous avez lancé beaucoup de défis en peu de temps. Réessayez dans quelques minutes.',
       notInBrowser: 'Ce défi ne peut pas tourner dans un navigateur.',
@@ -245,7 +245,7 @@ const { t, locale } = useTranslations({
         expired: 'Le temps de ce défi est écoulé. Vous pouvez le relancer.',
         setup_failed: 'La machine n\'a pas pu être préparée. Vous pouvez relancer le défi.',
         other_tab: 'Ce défi est ouvert dans un autre onglet.',
-        lost: 'La page a été rechargée, alors la machine s\'est arrêtée. Vous pouvez relancer le défi.',
+        lost: 'La page a été rechargée et la machine s\'est arrêtée. Vous pouvez relancer le défi.',
         machine: 'La machine de votre navigateur s\'est arrêtée. Vous pouvez relancer le défi.'
       },
       facts: {
@@ -266,7 +266,7 @@ const { t, locale } = useTranslations({
       byMail: 'Recevez chaque défi par e-mail, pour le faire sur un ordinateur.',
       byMailSubmit: 'Recevoir les défis',
       mailSubject: 'Un défi Linux à relever sur ordinateur',
-      mailBody: 'Bonjour,\n\nVoici un défi Labinux : {title}\n{hook}\n\nUne vraie machine Linux démarre dans le navigateur, sans compte et sans rien installer. Il faut environ {minutes} minutes, sur un ordinateur.\n\n{url}\n'
+      mailBody: 'Bonjour,\n\nVoici un défi Labinux : {title}\n{hook}\n\nUne vraie machine Linux démarre dans le navigateur, sans compte et sans rien installer. Il suffit d\'un ordinateur et d\'environ {minutes} minutes.\n\n{url}\n'
     }
   }
 })

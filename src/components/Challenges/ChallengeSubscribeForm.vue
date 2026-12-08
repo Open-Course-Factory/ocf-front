@@ -4,7 +4,7 @@
  * Copyright (C) 2023-2026 Labinux
  *
  * Sign up for the weekly challenge, by e-mail. Two places draw it: the result
- * ("Garder votre résultat", which keeps the finished run's time too) and the
+ * ("Gardez votre résultat", which keeps the finished run's time too) and the
  * home page's strip ("Me prévenir"). ocf-core always answers "pending": the
  * address is only used once confirmed from the e-mail it receives.
  */
@@ -76,7 +76,7 @@ const { t, locale } = useTranslations({
   fr: {
     subscribe: {
       email: 'Votre e-mail',
-      sent: 'C\'est noté. Ouvrez l\'e-mail que nous venons d\'envoyer pour confirmer.',
+      sent: 'C\'est noté. Pour confirmer, ouvrez l\'e-mail que nous venons de vous envoyer.',
       invalid: 'Vérifiez votre adresse.',
       tooMany: 'Trop de demandes. Réessayez dans quelques minutes.',
       closed: 'Les inscriptions sont fermées pour le moment.',

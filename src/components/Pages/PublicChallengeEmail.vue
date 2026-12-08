@@ -115,7 +115,7 @@ const { t, locale } = useTranslations({
       seeTimes: 'Voir mes temps',
       toChallenges: 'Voir les défis',
       timesTitle: 'Vos temps',
-      timesSub: 'Chaque défi que vous avez gardé, du plus récent au plus ancien.',
+      timesSub: 'Les défis dont vous avez gardé le temps, du plus récent au plus ancien.',
       timesNone: 'Aucun temps gardé pour l\'instant. Terminez un défi et sauvegardez votre résultat.',
       hints: 'Aucun indice | 1 indice | {n} indices',
       verified: 'Temps vérifié par nos serveurs',
