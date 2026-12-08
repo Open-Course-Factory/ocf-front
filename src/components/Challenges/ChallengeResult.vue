@@ -14,7 +14,7 @@
   <section ref="rootRef" class="ocf-challenge-result" data-testid="challenge-result">
     <div class="ocf-challenge-result-main">
       <ChallengeResultSummary
-        :number="number" :title="title" :step-count="stepCount" :duration="timedDuration"
+        :number="number" :title="title" :step-count="stepCount" :duration="measuredDuration"
         :hints-used="info.hints_used" :penalty-seconds="info.penalty_seconds" :not-timed="info.plausible === false" :level="level"
       />
 
@@ -124,12 +124,16 @@ const { t, locale } = useTranslations({
   }
 })
 
-// "Défi 6 réussi en 4 min 12 · 3/3 étapes · 1 indice — Et vous ?". The time
-// only when ocf-core found it plausible; the hints only when it counts them.
+// "Défi 6 réussi en 4 min 12 · 3/3 étapes · 1 indice — Et vous ?", the line to
+// share. The time only when ocf-core found it plausible; the hints only when
+// it counts them.
 const timed = computed(() => props.info.duration_seconds !== undefined && props.info.plausible !== false)
 const duration = computed(() => formatChallengeDuration(props.info.duration_seconds ?? 0, locale.value))
-// What the summary and the card show: no time when it does not count.
+// What the card to share shows: no time when it does not count.
 const timedDuration = computed(() => timed.value ? duration.value : undefined)
+// What the visitor sees: their time, even one too fast to count (the summary
+// says so); only a validated time is ever shared.
+const measuredDuration = computed(() => props.info.duration_seconds !== undefined ? duration.value : undefined)
 
 // What the hints added to the time, which already counts it: " (+45 s)".
 const penaltyNote = computed(() => props.info.penalty_seconds ? ` ${t('challengeResult.penalty', { seconds: props.info.penalty_seconds })}` : '')
