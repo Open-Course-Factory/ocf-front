@@ -68,7 +68,10 @@ describe('PublicChallenge visitor', () => {
   })
 
   it('offers a phone visitor each challenge by e-mail, to take it on a computer', async () => {
+    // No iOS browser has JSPI: the iPhone is refused the machine, whatever
+    // the rule for phones that have it.
     Object.defineProperty(navigator, 'userAgent', { value: IPHONE, configurable: true })
+    for (const name of ['promising', 'Suspending']) delete wasm[name]
     const w = await openPage()
     const refused = w.get('[data-testid="challenge-refused"]')
     expect(refused.text()).toContain('Recevez chaque défi par e-mail, pour le faire sur un ordinateur.')
