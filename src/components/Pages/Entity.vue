@@ -946,13 +946,9 @@ onBeforeMount(() => {
   loadFromURL();
   loadEntities();
 
-  // Charger les données des entités parentes (sans pagination), une fois par
-  // store : deux champs peuvent pointer vers le même (le lab et le lab expert d'un défi).
+  // Charger les données des entités parentes (sans pagination)
   if ((props.entityStore as any).parentEntitiesStores) {
-    const loadedStores = new Set<Store>();
     (props.entityStore as any).parentEntitiesStores.forEach((store: Store, key: string) => {
-      if (loadedStores.has(store)) return;
-      loadedStores.add(store);
       getEntitiesWithoutPagination(store.$id || key, store);
     });
   }
