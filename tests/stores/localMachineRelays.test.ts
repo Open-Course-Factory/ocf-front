@@ -22,6 +22,7 @@ vi.mock('../../src/composables/useTranslations', () => ({
 
 import axios from 'axios'
 import { useLocalMachineRelaysStore } from '../../src/stores/localMachineRelays'
+import { useLocalMachineRelayPoolsStore } from '../../src/stores/localMachineRelayPools'
 
 describe('local machine relays store', () => {
   beforeEach(() => {
@@ -37,5 +38,19 @@ describe('local machine relays store', () => {
     await store.createEntity('/local-machine-relays', { pool_id: 'p1', url: 'wss://relay-a.example.test/' })
     expect(store.createdKey).toBe('secret-key')
     expect(store.entities[0].key).toBeUndefined()
+  })
+
+  // Lists and filters (connection log, select fields) name a relay by where it
+  // is and which pool it serves, not by its id.
+  it('names a relay by its address and its pool', () => {
+    useLocalMachineRelayPoolsStore().entities.push({ id: 'p1', name: 'Clients' })
+    const store = useLocalMachineRelaysStore()
+    expect(store.getSelectDatas([
+      { id: 'r1', pool_id: 'p1', url: 'wss://relay-a.example.test/' },
+      { id: 'r2', pool_id: 'unknown', url: 'wss://relay-b.example.test/wisp/' }
+    ])).toEqual([
+      { value: 'r1', text: 'relay-a.example.test (Clients)' },
+      { value: 'r2', text: 'relay-b.example.test/wisp' }
+    ])
   })
 })
