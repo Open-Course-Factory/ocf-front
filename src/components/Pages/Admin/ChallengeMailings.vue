@@ -21,7 +21,7 @@ const { t, locale } = useTranslations({
   en: {
     challengeMailings: {
       title: 'E-mails sent',
-      subtitle: 'The weekly e-mail of each challenge: when it left, to how many addresses, and how many failed.',
+      subtitle: 'The weekly e-mail of each challenge: when it left, to how many addresses, and how many attempts failed. An address that keeps failing counts once a minute.',
       loadError: 'Could not read the e-mails sent',
       empty: 'No e-mail sent yet',
       emptyHint: 'A challenge\'s e-mail appears here once it has left.',
@@ -30,7 +30,7 @@ const { t, locale } = useTranslations({
       firstSent: 'First sent',
       lastSent: 'Last sent',
       recipients: 'Recipients',
-      failed: 'Failures',
+      failed: 'Failed attempts',
       actions: 'The e-mail',
       deleted: 'Deleted challenge'
     }
@@ -38,7 +38,7 @@ const { t, locale } = useTranslations({
   fr: {
     challengeMailings: {
       title: 'E-mails envoyés',
-      subtitle: 'L\'e-mail de la semaine de chaque défi : quand il est parti, à combien d\'adresses, et combien ont échoué.',
+      subtitle: 'L\'e-mail de la semaine de chaque défi\u00a0: quand il est parti, à combien d\'adresses, et combien d\'envois ont échoué. Une adresse qui échoue encore compte une fois par minute.',
       loadError: 'Impossible de lire les e-mails envoyés',
       empty: 'Aucun e-mail envoyé pour le moment',
       emptyHint: 'L\'e-mail d\'un défi apparaît ici dès qu\'il est parti.',
@@ -47,7 +47,7 @@ const { t, locale } = useTranslations({
       firstSent: 'Premier envoi',
       lastSent: 'Dernier envoi',
       recipients: 'Destinataires',
-      failed: 'Échecs',
+      failed: 'Envois échoués',
       actions: 'L\'e-mail',
       deleted: 'Défi supprimé'
     }

@@ -105,7 +105,7 @@ const { t, locale } = useTranslations({
         blocked: 'No e-mail while the link key is missing',
         sent: 'Sent on {date}: {recipients}, {failed}',
         recipients: 'no recipient | 1 recipient | {n} recipients',
-        failed: 'no failure | 1 failure | {n} failures',
+        failed: 'no failed attempt | 1 failed attempt | {n} failed attempts',
         sending: 'E-mail on its way',
         notSent: 'No e-mail sent'
       },
@@ -143,7 +143,7 @@ const { t, locale } = useTranslations({
         blocked: 'Pas d\'e-mail tant que la clé des liens manque',
         sent: 'Parti le {date} : {recipients}, {failed}',
         recipients: 'aucun destinataire | 1 destinataire | {n} destinataires',
-        failed: 'aucun échec | 1 échec | {n} échecs',
+        failed: 'aucun envoi échoué | 1 envoi échoué | {n} envois échoués',
         sending: 'E-mail en cours d\'envoi',
         notSent: 'Pas d\'e-mail envoyé'
       },
