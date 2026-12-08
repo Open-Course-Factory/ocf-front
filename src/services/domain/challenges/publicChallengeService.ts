@@ -66,6 +66,11 @@ export function posterPalette(number: number): PosterPalette {
   return POSTER_PALETTES[((Math.trunc(number) % n) + n) % n]
 }
 
+/** Out: its publish date has come. ocf-core shows any other one to administrators alone (publish_at <= now there too). */
+export function isPublished(challenge: Pick<PublicChallenge, 'publish_at'>, now = Date.now()): boolean {
+  return Date.parse(challenge.publish_at) <= now
+}
+
 /** The challenge of the week: published within the last seven days. */
 export function isThisWeeksChallenge(challenge: Pick<PublicChallenge, 'publish_at'>, now = Date.now()): boolean {
   const published = Date.parse(challenge.publish_at)
