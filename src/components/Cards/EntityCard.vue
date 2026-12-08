@@ -404,6 +404,12 @@ function getDisplayValue(key: string, value: any) {
       return field.displayValue(value);
     }
 
+    // A select stores a code; show its option's label.
+    if (field?.type === 'select' && Array.isArray(field.options)) {
+      const match = field.options.find((opt: any) => opt.value === value);
+      if (match) return match.text;
+    }
+
     // Resolve FK fields via parentEntitiesStores (show name instead of UUID)
     if (field?.type === 'multi-select') {
       const parentStores = (props.entityStore as any).parentEntitiesStores;
