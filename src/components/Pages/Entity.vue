@@ -1487,8 +1487,17 @@ ul {
 
 .toolbar-right {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--spacing-md);
+}
+
+/* A toolbar button keeps its label on one line, the page's own (slotted) too:
+   a crowded toolbar moves whole buttons to a second row instead. */
+.toolbar-right .btn,
+.toolbar-right :slotted(.btn) {
+  white-space: nowrap;
 }
 
 /* Recherche libre */
