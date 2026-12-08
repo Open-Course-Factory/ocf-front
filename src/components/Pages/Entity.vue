@@ -321,13 +321,15 @@
         </div>
       </div>
 
-      <div v-else-if="totalItems === 0 && hasActiveFilters && !isLoadingEntities">
+      <!-- On what the list shows, not on the last load's count: an entity
+           added since (the first one) is shown, so the list is not empty. -->
+      <div v-else-if="isListEmpty && hasActiveFilters">
         <p class="no-results">
           <i class="fas fa-search"></i>
           {{ t('pagination.noResults') }}
         </p>
       </div>
-      <div v-else-if="totalItems === 0 && !isLoadingEntities">
+      <div v-else-if="isListEmpty">
         <EmptyState
           :icon-class="emptyStateConfig.iconClass"
           :title="t(emptyStateConfig.titleKey)"
@@ -561,6 +563,8 @@ const { searchQuery, isSearching, results: visibleEntities, clearSearch } = useE
   displayedEntities,
   computed(() => props.entityStore.fieldList as Map<string, any> | undefined)
 );
+
+const isListEmpty = computed(() => displayedEntities.value.length === 0 && !isLoadingEntities.value);
 
 // Vérifier s'il y a des filtres actifs
 const hasActiveFilters = computed(() => {
