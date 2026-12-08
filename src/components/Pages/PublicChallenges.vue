@@ -28,6 +28,9 @@
           :to="`/challenges/${newest.number}?start=1`"
           data-testid="challenges-card"
         >
+          <template v-if="hasLevels(newest)" #meta>
+            <span class="ocf-challenges-levels"><ChallengeLevelBadge v-for="l in challengeLevels(newest)" :key="l.level" :level="l.level" /></span>
+          </template>
           <template #actions>
             <span class="ocf-challenges-go"><Play :size="16" aria-hidden="true" />{{ t('challengesPage.play') }}</span>
             <span class="ocf-challenges-chips">{{ t('challengesPage.chips') }}</span>
@@ -63,7 +66,10 @@
               <span class="ocf-challenges-poster-title">{{ challengeText(c, 'title', locale) }}</span>
             </span>
             <span class="ocf-challenges-poster-foot">
-              <span class="ocf-challenges-poster-meta">{{ t('challengesPage.minutes', { minutes: c.estimated_minutes }) }}</span>
+              <span class="ocf-challenges-poster-meta">
+                {{ t('challengesPage.minutes', { minutes: c.estimated_minutes }) }}
+                <template v-if="hasLevels(c)"><ChallengeLevelBadge v-for="l in challengeLevels(c)" :key="l.level" :level="l.level" /></template>
+              </span>
               <span class="ocf-challenges-poster-cta">{{ t('challengesPage.posterCta') }} ›</span>
             </span>
           </router-link>
@@ -111,7 +117,7 @@ import { CalendarDays, Play, Terminal } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import {
-  publicChallengeService, challengeText, posterPalette, TRAINER_CTA_URL, TRAINER_OFFER,
+  publicChallengeService, challengeText, challengeLevels, posterPalette, TRAINER_CTA_URL, TRAINER_OFFER,
   type PublicChallenge, type ChallengeAvailability
 } from '../../services/domain/challenges/publicChallengeService'
 import { COMPANY } from '../../config/company'
@@ -119,6 +125,7 @@ import { formatCurrency } from '../../utils/formatters'
 import { SUPPORT_EMAIL } from '../../config/contact'
 import PublicChallengeShell from '../Challenges/PublicChallengeShell.vue'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
+import ChallengeLevelBadge from '../Challenges/ChallengeLevelBadge.vue'
 import InstanceBrand from '../Common/InstanceBrand.vue'
 import ChallengeSubscribeForm from '../Challenges/ChallengeSubscribeForm.vue'
 import { intlLocale } from '../../utils/formatters'
@@ -205,6 +212,9 @@ const year = new Date().getFullYear()
 // The list comes newest first: the first is the billboard, the rest the posters.
 const newest = computed(() => challenges.value[0] ?? null)
 const older = computed(() => challenges.value.slice(1))
+
+// One level needs no badge: the card looks as it always did.
+const hasLevels = (c: PublicChallenge) => challengeLevels(c).length > 1
 
 function posterStyle(number: number) {
   const p = posterPalette(number)
@@ -405,6 +415,14 @@ onMounted(async () => {
   gap: 10px;
   padding: 12px 16px;
   font-size: var(--font-size-control);
+}
+
+.ocf-challenges-poster-meta,
+.ocf-challenges-levels {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .ocf-challenges-poster-meta { color: var(--color-text-muted); }
