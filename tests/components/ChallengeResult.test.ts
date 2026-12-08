@@ -62,10 +62,13 @@ describe('ChallengeResult', () => {
     expect(line(mountResult({ duration_seconds: 60, plausible: true, hints_used: 0 }))).toContain('· sans indice —')
   })
 
-  it('leaves the time out when ocf-core found it implausible, and says why', () => {
+  it('shows an implausible time as not validated, and keeps it out of what is shared', () => {
     const w = mountResult({ duration_seconds: 20, plausible: false, hints_used: 0 })
+    // The visitor sees their time, marked.
+    expect(w.get('.ocf-challenge-result-summary-time').text()).toBe('20 s')
+    expect(w.text()).toContain('Temps non validé')
+    // The line and the card to share carry no time.
     expect(line(w)).toBe('Défi 6 réussi · 3/3 étapes · sans indice — Et vous ?')
-    expect(w.text()).toContain('le temps ne compte pas')
   })
 
   it('leaves the hints out when ocf-core does not count them', () => {
