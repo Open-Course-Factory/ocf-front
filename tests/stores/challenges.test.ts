@@ -41,8 +41,13 @@ describe('challenges store', () => {
     expect(store.fieldList.get('expert_estimated_minutes')?.type).toBe('number')
   })
 
-  it('creates a one-level challenge when no expert lab is picked', async () => {
-    const sent = await useChallengesStore().executeBeforeCreateHook({ scenario_id: 'a', expert_scenario_id: '' })
-    expect(sent).toEqual({ scenario_id: 'a' })
+  // ocf-core reads only the nil id as "no expert level": it ignores "" and null in an edit.
+  it('sends the nil id when no expert lab is picked, so the challenge keeps one level', async () => {
+    const store = useChallengesStore()
+    const NIL = '00000000-0000-0000-0000-000000000000'
+    expect(await store.executeBeforeCreateHook({ scenario_id: 'a', expert_scenario_id: '' })).toEqual({ scenario_id: 'a', expert_scenario_id: NIL })
+    expect(await store.executeBeforeUpdateHook({ expert_scenario_id: null })).toEqual({ expert_scenario_id: NIL })
+    expect(await store.executeBeforeUpdateHook({ expert_scenario_id: 'b' })).toEqual({ expert_scenario_id: 'b' })
+    expect(await store.executeBeforeUpdateHook({ title_fr: 'Nouveau' })).toEqual({ title_fr: 'Nouveau' })
   })
 })
