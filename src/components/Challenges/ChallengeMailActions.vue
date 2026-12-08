@@ -4,12 +4,15 @@
  * Copyright (C) 2023-2026 Labinux
  *
  * A challenge's weekly e-mail, for an administrator: open it as subscribers
- * will read it, in French or English, or mail it to oneself. The schedule and
- * the sent e-mails both show these two buttons.
+ * will read it, in French or English, or mail it to oneself. The sent e-mails
+ * show these two buttons; the schedule hides them (`hide-buttons`) and calls
+ * `openPreview` and `sendToMe` from its row menu, which closes on click and so
+ * cannot hold the preview.
  */
 -->
 
 <template>
+  <template v-if="!hideButtons">
   <button
     type="button"
     class="btn btn-secondary"
@@ -30,6 +33,7 @@
     <i :class="sending ? 'fas fa-spinner fa-spin' : 'fas fa-paper-plane'"></i>
     {{ t('challengeMail.sendToMe') }}
   </button>
+  </template>
 
   <BaseModal
     :visible="previewOpen"
@@ -72,7 +76,7 @@ import { extractErrorMessage } from '../../utils/formatters'
 import { challengeMailService, type MailLang, type WeeklyMailPreview } from '../../services/domain/challenges/challengeMailService'
 
 /** Undefined when the challenge is gone: nothing to render then. */
-const props = defineProps<{ challengeId?: string }>()
+const props = defineProps<{ challengeId?: string; hideButtons?: boolean }>()
 
 const { t, locale } = useTranslations({
   en: {
@@ -151,6 +155,8 @@ async function sendToMe() {
     sending.value = false
   }
 }
+
+defineExpose({ openPreview, sendToMe })
 
 watch([previewOpen, lang], ([open]) => { if (open) loadPreview() })
 </script>
