@@ -105,7 +105,7 @@ const { t, locale } = useTranslations({
       shareTitle: 'Partagez votre temps',
       shareLinkedIn: 'LinkedIn',
       instagramCopied: 'Votre phrase et le lien sont copiés : collez-les dans votre publication ou votre story Instagram.',
-      saveTitle: 'Garder votre résultat',
+      saveTitle: 'Gardez votre résultat',
       saveText: 'Gratuit. Retrouvez vos temps et recevez le prochain défi chaque lundi.',
       save: 'Sauvegarder',
       timed: 'Défi {number} réussi en {duration}',

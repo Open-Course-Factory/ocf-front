@@ -45,7 +45,7 @@ const { t } = useTranslations({
   },
   fr: {
     challengeLevelPicker: {
-      legend: 'Choisir votre niveau',
+      legend: 'Choisissez votre niveau',
       meta: '{steps} étapes · environ {minutes} min',
       discovery: { name: 'Découverte', text: 'Le lab est plus court et vous guide à chaque étape.' },
       expert: { name: 'Expert', text: 'Le lab vous en dit moins et ajoute des étapes.' }

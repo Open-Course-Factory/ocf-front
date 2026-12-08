@@ -59,7 +59,7 @@ const { t } = useTranslations({
       hintsUsed: 'no hint used | 1 hint used | {n} hints used',
       penalty: '(+{seconds} s)',
       verified: 'Time verified by our servers',
-      notTimed: 'Time not validated: a step was finished too fast to count.'
+      notTimed: 'Time not validated: a step was completed too fast to be credible.'
     }
   },
   fr: {
@@ -71,7 +71,7 @@ const { t } = useTranslations({
       hintsUsed: 'aucun indice utilisé | 1 indice utilisé | {n} indices utilisés',
       penalty: '(+{seconds} s)',
       verified: 'Temps vérifié par nos serveurs',
-      notTimed: 'Temps non validé : une étape a été terminée trop vite pour compter.'
+      notTimed: 'Temps non validé : une étape a été réussie trop vite pour être crédible.'
     }
   }
 })

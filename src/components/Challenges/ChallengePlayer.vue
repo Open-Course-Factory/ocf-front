@@ -127,7 +127,7 @@ const { t } = useTranslations({
       machine: 'Votre machine',
       minutes: '{minutes} minutes.',
       doneTitle: 'Bravo, défi réussi\u00a0!',
-      doneIn: 'Votre résultat dans {seconds}\u00a0s.',
+      doneIn: 'Votre résultat s\'affiche dans {seconds}\u00a0s.',
       doneReading: 'Calcul de votre temps…',
       doneStayed: 'Votre terminal reste ouvert. Votre résultat vous attend.',
       doneGo: 'Voir mon résultat',
