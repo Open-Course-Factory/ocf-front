@@ -450,11 +450,13 @@ onMounted(async () => {
   availability.value = await publicChallengeService.availability().catch(() => null)
   if (availability.value?.state === 'full') countDown(availability.value.retry_after || 60)
   // The visitor already clicked "Relever le défi" on the list or the site:
-  // start, rather than ask again. A refused start stays on the intro, which
-  // says why; the query is dropped so a reload shows the intro.
+  // start, rather than ask again, unless the challenge has two levels and the
+  // link names none: then the intro asks which one. A refused start stays on
+  // the intro, which says why; the query is dropped so a reload shows the intro.
+  const levelChosen = levels.value.length < 2 || route.query.level !== undefined
   if (route.query.start !== undefined) {
     router.replace({ query: {} })
-    if (!blocked.value) startRun()
+    if (levelChosen && !blocked.value) startRun()
   }
 })
 
