@@ -28,6 +28,7 @@ vi.mock('../../src/services/domain/challenges/challengeEvents', () => ({ recordC
 import PublicChallenge from '../../src/components/Pages/PublicChallenge.vue'
 
 const DESKTOP_CHROME = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36'
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148 Safari/604.1'
 const wasm = WebAssembly as unknown as Record<string, unknown>
 
 async function openPage() {
@@ -59,11 +60,20 @@ afterEach(() => {
   for (const name of ['promising', 'Suspending']) delete wasm[name]
 })
 
-describe('PublicChallenge language', () => {
+describe('PublicChallenge visitor', () => {
   it('opens in English from a link shared by an English page', async () => {
     query.lang = 'en'
     const w = await openPage()
     expect(w.get('[data-testid="challenge-start"]').text()).toBe('Take the challenge')
+  })
+
+  it('offers a phone visitor each challenge by e-mail, to take it on a computer', async () => {
+    Object.defineProperty(navigator, 'userAgent', { value: IPHONE, configurable: true })
+    const w = await openPage()
+    const refused = w.get('[data-testid="challenge-refused"]')
+    expect(refused.text()).toContain('Recevez chaque défi par e-mail, pour le faire sur un ordinateur.')
+    expect(refused.find('[data-testid="subscribe-email"]').exists()).toBe(true)
+    expect(refused.get('[data-testid="subscribe-submit"]').text()).toBe('Recevoir les défis')
   })
 
   it('keeps the language the visitor chose before', async () => {
