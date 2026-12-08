@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, Boxes, BrushCleaning, Bug, Building2, ChartColumn, CirclePlay, Cpu, CreditCard, FileCode, FileInput, Flag, FlaskConical, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MessageSquareMore, Network, Palette, Receipt, ScrollText, Server, ShieldUser, SlidersHorizontal, Tags, Trophy, UserCog, Waypoints } from 'lucide-vue-next'
+import { BookOpen, Boxes, BrushCleaning, Bug, Building2, CalendarDays, ChartColumn, CirclePlay, Cpu, CreditCard, FileCode, FileInput, Flag, FlaskConical, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MailCheck, MessageSquareMore, Network, Palette, Receipt, ScrollText, Server, ShieldUser, SlidersHorizontal, Tags, Trophy, UserCog, Users, Waypoints } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
@@ -70,6 +70,7 @@ const { t } = useTranslations({
         system: 'System Management',
         content: 'Content Management',
         scenarios: 'Labs',
+        challenges: 'Challenges',
         debug: 'Debug & Monitoring'
       },
       items: {
@@ -91,8 +92,10 @@ const { t } = useTranslations({
         feedbackSettings: 'Feedback Settings',
         bulkImport: 'Bulk Import',
         emailTemplates: 'Email Templates',
-        challenges: 'Challenges',
-        challengeStats: 'Challenges — statistics',
+        challengeSchedule: 'Schedule',
+        challengeSubscribers: 'Subscribers',
+        challengeMailings: 'E-mails sent',
+        challengeStats: 'Statistics',
         scenarios: 'Labs',
         planHealth: 'Plan Health',
         scenarioHealth: 'Lab Health',
@@ -114,6 +117,7 @@ const { t } = useTranslations({
         system: 'Gestion du Système',
         content: 'Gestion du Contenu',
         scenarios: 'Labs',
+        challenges: 'Défis',
         debug: 'Débogage & Surveillance'
       },
       items: {
@@ -135,8 +139,10 @@ const { t } = useTranslations({
         feedbackSettings: 'Paramètres de Feedback',
         bulkImport: 'Importation Groupée',
         emailTemplates: 'Modèles d\'Email',
-        challenges: 'Défis',
-        challengeStats: 'Défis — statistiques',
+        challengeSchedule: 'Calendrier',
+        challengeSubscribers: 'Abonnés',
+        challengeMailings: 'E-mails envoyés',
+        challengeStats: 'Statistiques',
         scenarios: 'Labs',
         planHealth: 'Santé des forfaits',
         scenarioHealth: 'Santé des labs',
@@ -303,11 +309,28 @@ const adminCategories = computed<MenuCategory[]>(() => [
         route: '/admin/project-files',
         label: t('admin.items.projectFiles'),
         icon: FileCode
-      },
+      }
+    ]
+  },
+  {
+    key: 'challenges',
+    label: t('admin.categories.challenges'),
+    icon: Trophy,
+    items: [
       {
         route: '/admin/challenges',
-        label: t('admin.items.challenges'),
-        icon: Trophy
+        label: t('admin.items.challengeSchedule'),
+        icon: CalendarDays
+      },
+      {
+        route: '/admin/challenge-subscribers',
+        label: t('admin.items.challengeSubscribers'),
+        icon: Users
+      },
+      {
+        route: '/admin/challenge-mailings',
+        label: t('admin.items.challengeMailings'),
+        icon: MailCheck
       },
       {
         route: '/admin/challenge-stats',

@@ -443,6 +443,12 @@ const basicRoutes = [
         meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
+        path: 'admin/challenge-subscribers',
+        name: 'AdminChallengeSubscribers',
+        component: () => import('../components/Pages/Admin/ChallengeSubscribers.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true }
+      },
+      {
         path: 'admin/challenge-stats',
         name: 'AdminChallengeStats',
         component: () => import('../components/Pages/Admin/ChallengeStats.vue'),
