@@ -87,6 +87,8 @@ test.beforeAll(async () => {
       },
     ],
   })).id;
+  // A challenge plays a challenge lab (Scenario.kind).
+  await ok(await admin.api.patch(`${API}/scenarios/${scenarioId}`, { headers: asAdmin(), data: { kind: 'challenge' } }));
   const created = await ok(await admin.api.post(`${API}/challenges`, {
     headers: asAdmin(),
     data: {
