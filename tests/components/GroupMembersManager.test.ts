@@ -269,7 +269,8 @@ describe('GroupMembersManager', () => {
 
     async function searchFor(query: string) {
       const wrapper = mountComponent()
-      await nextTick()
+      // The modal renders its body only once the members have loaded.
+      await flushPromises()
       await wrapper.find('[data-test="add-member"]').trigger('click')
       const input = wrapper.find('.base-modal-stub').find('.user-search-container input')
       await input.trigger('focus')
