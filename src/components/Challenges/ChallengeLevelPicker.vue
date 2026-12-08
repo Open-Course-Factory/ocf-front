@@ -39,16 +39,16 @@ const { t } = useTranslations({
     challengeLevelPicker: {
       legend: 'Choose your level',
       meta: '{steps} steps · about {minutes} min',
-      discovery: { name: 'Discovery', text: 'The lab is shorter and guides you at every step.' },
-      expert: { name: 'Expert', text: 'The lab tells you less and adds steps.' }
+      discovery: { name: 'Discovery', text: 'Shorter, and its hints go further.' },
+      expert: { name: 'Expert', text: 'Less help, one more step.' }
     }
   },
   fr: {
     challengeLevelPicker: {
       legend: 'Choisissez votre niveau',
       meta: '{steps} étapes · environ {minutes} min',
-      discovery: { name: 'Découverte', text: 'Le lab est plus court et vous guide à chaque étape.' },
-      expert: { name: 'Expert', text: 'Le lab vous en dit moins et ajoute des étapes.' }
+      discovery: { name: 'Découverte', text: 'Plus court, et ses indices vont plus loin.' },
+      expert: { name: 'Expert', text: 'Moins d\'aide, une étape de plus.' }
     }
   }
 })

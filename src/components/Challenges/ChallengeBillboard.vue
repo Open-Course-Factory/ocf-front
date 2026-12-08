@@ -121,8 +121,14 @@ const kicker = computed(() => t(ofTheWeek.value ? 'challengeBillboard.kickerWeek
 function dayMonth(ms: number): string {
   return new Date(ms).toLocaleDateString(locale.value, { day: 'numeric', month: 'long' })
 }
-const weekFrom = computed(() => dayMonth(Date.parse(props.challenge.publish_at)))
-const weekTo = computed(() => dayMonth(Date.parse(props.challenge.publish_at) + 6 * 24 * 3600 * 1000))
+const weekStart = computed(() => new Date(Date.parse(props.challenge.publish_at)))
+const weekEnd = computed(() => new Date(weekStart.value.getTime() + 6 * 24 * 3600 * 1000))
+// "du 8 au 14 décembre": in French the month is named once when the week stays
+// in it. English puts the month first ("December 8"), so it keeps both dates whole.
+const weekFrom = computed(() => locale.value.startsWith('fr') && weekStart.value.getMonth() === weekEnd.value.getMonth()
+  ? weekStart.value.toLocaleDateString(locale.value, { day: 'numeric' })
+  : dayMonth(weekStart.value.getTime()))
+const weekTo = computed(() => dayMonth(weekEnd.value.getTime()))
 
 // A headline is a sentence: the title, closed by a full stop.
 const headline = computed(() => {
