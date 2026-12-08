@@ -18,10 +18,16 @@ export const TRAINER_OFFER = { monthly: 1990, seatPerLearnerDay: 125 }
 /**
  * The link a guest shares: the marketing site sends it on to the app. With
  * the run's signed result (result_share), its link preview shows that result.
+ * From an English page it carries lang=en, so the preview and the page speak
+ * English; French is ocf-core's default and needs no parameter.
  */
-export function challengeShareUrl(number: number, resultShare?: string): string {
+export function challengeShareUrl(number: number, resultShare?: string, locale?: string): string {
+  const query = [
+    resultShare ? `r=${encodeURIComponent(resultShare)}` : '',
+    locale === 'en' ? 'lang=en' : ''
+  ].filter(Boolean).join('&')
   const url = `${COMPANY.website}/challenges/${number}`
-  return resultShare ? `${url}?r=${encodeURIComponent(resultShare)}` : url
+  return query ? `${url}?${query}` : url
 }
 
 /** A time kept for a subscriber: one finished run of a challenge. */

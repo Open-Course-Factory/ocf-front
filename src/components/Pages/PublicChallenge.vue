@@ -286,7 +286,7 @@ const sharedDuration = computed(() => challenge.value?.shared_result ? formatCha
 const hook = computed(() => challenge.value ? challengeText(challenge.value, 'hook', locale.value) : '')
 // A headline is a sentence: the title, closed by a full stop.
 const headline = computed(() => /[.!?…]$/.test(title.value) ? title.value : `${title.value}.`)
-const shareUrl = challengeShareUrl(number)
+const shareUrl = computed(() => challengeShareUrl(number, undefined, locale.value))
 
 // No start while every machine is taken (until the wait the server gave runs
 // out) or while the challenges are closed.
@@ -299,7 +299,7 @@ const goLabel = computed(() => {
 })
 // A link alone looks like spam: the mail says what the challenge is.
 const mailtoUrl = computed(() => {
-  const body = t('challengePage.mailBody', { title: headline.value, hook: hook.value, minutes: challenge.value?.estimated_minutes ?? '', url: shareUrl })
+  const body = t('challengePage.mailBody', { title: headline.value, hook: hook.value, minutes: challenge.value?.estimated_minutes ?? '', url: shareUrl.value })
   return `mailto:?subject=${encodeURIComponent(t('challengePage.mailSubject'))}&body=${encodeURIComponent(body)}`
 })
 
@@ -396,7 +396,7 @@ watch(guestRunExpired, (expired) => { if (expired && state.value === 'playing') 
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(shareUrl)
+    await navigator.clipboard.writeText(shareUrl.value)
     copied.value = true
     sendChallengeEvent(number, 'share', 'copy')
   } catch {
