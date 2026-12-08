@@ -95,7 +95,7 @@ const { t, locale } = useTranslations({
       copied: 'Link copied',
       share: 'Share',
       another: 'Another challenge',
-      forTrainers: 'Create this kind of lab for your class',
+      forTrainers: 'Trainer? Create far richer labs for your class',
       price: 'The Trainer plan costs {price} a month, VAT included.'
     }
   },
@@ -118,7 +118,7 @@ const { t, locale } = useTranslations({
       copied: 'Lien copié',
       share: 'Partager',
       another: 'Un autre défi',
-      forTrainers: 'Créez ce type de lab pour votre classe',
+      forTrainers: 'Formateur\u00a0? Créez des labs bien plus poussés pour votre classe',
       price: 'L\'offre Formateur coûte {price} TTC par mois.'
     }
   }

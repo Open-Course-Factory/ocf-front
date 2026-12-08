@@ -163,7 +163,7 @@ test('a visitor without an account plays a challenge in the browser and gets the
   await expect(line).toContainText(`Défi ${NUMBER} réussi`);
   await expect(line).toContainText('2/2 étapes');
   await expect(page.getByRole('link', { name: 'Un autre défi' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Créez ce type de lab pour votre classe' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Formateur\u00a0? Créez des labs bien plus poussés pour votre classe' })).toBeVisible();
 
   await test.step('the run shows in the challenge statistics, from view to finish', async () => {
     await expect.poll(async () => {
