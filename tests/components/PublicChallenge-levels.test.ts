@@ -113,6 +113,13 @@ describe('PublicChallenge levels', () => {
     expect(w.get('[data-testid="challenge-start"]').text()).toBe('Relever le défi')
   })
 
+  it('asks for the level when a start link does not name one', async () => {
+    query.start = '1'
+    const w = await openPage()
+    expect(start).not.toHaveBeenCalled()
+    expect(w.find('[data-testid="challenge-level"]').exists()).toBe(true)
+  })
+
   it('starts expert at once from the site\'s expert link', async () => {
     query.start = '1'
     query.level = 'expert'
