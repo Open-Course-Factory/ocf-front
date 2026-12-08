@@ -63,6 +63,11 @@ async function terminalExpiry(terminalId: string): Promise<number> {
   return Date.parse(terminal.expires_at);
 }
 
+/** "03:41" or "1:02:05" as seconds. */
+function clockSeconds(label: string): number {
+  return label.trim().split(':').map(Number).reduce((total, part) => total * 60 + part, 0);
+}
+
 async function openClassLabs(page: Page): Promise<void> {
   await loginFresh(page, TRAINER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
@@ -165,4 +170,8 @@ test('the prepared run\'s clock starts when its learner opens it, not when it wa
   const newExpiry = await terminalExpiry(terminalId);
   expect(Math.abs(newExpiry - restarted - duration), 'the learner gets the whole duration from the opening').toBeLessThan(10_000);
   expect(newExpiry - expiresAt, 'the waiting time is not taken from the learner').toBeGreaterThanOrEqual(WAIT_MS - 5_000);
+
+  // The page reads the restarted clock again on its own: no reload.
+  const elapsed = page.getByRole('timer', { name: 'Temps écoulé' }).locator('.elapsed-value');
+  await expect.poll(async () => clockSeconds(await elapsed.innerText()), { timeout: 45_000 }).toBeLessThan(WAIT_MS / 2_000);
 });
