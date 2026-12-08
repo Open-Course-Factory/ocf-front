@@ -14,7 +14,7 @@ import {
   fetchChallengeStats, funnelByDevice, funnelByLevel, rate, refusalCounts, shareCounts, sourceCounts, type ChallengeStats
 } from '../../../services/domain/challenges/challengeStatsService'
 import SettingsCard from '../../UI/SettingsCard.vue'
-import ErrorAlert from '../../UI/ErrorAlert.vue'
+import ChallengeAdminPage from '../../Challenges/ChallengeAdminPage.vue'
 import EmptyState from '../../Common/EmptyState.vue'
 import ChallengeLevelBadge from '../../Challenges/ChallengeLevelBadge.vue'
 
@@ -91,18 +91,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="ocf-challenge-stats">
-    <header class="ocf-challenge-stats-header">
-      <h1>{{ t('challengeStats.title') }}</h1>
-      <p class="ocf-challenge-stats-subtitle">{{ t('challengeStats.subtitle') }}</p>
-    </header>
-
-    <ErrorAlert v-if="error" :message="error" :dismissible="false" />
-
-    <p v-else-if="isLoading" class="ocf-challenge-stats-loading"><i class="fas fa-circle-notch fa-spin" /></p>
-
+  <ChallengeAdminPage :title="t('challengeStats.title')" :subtitle="t('challengeStats.subtitle')" :error="error" :loading="isLoading">
     <EmptyState
-      v-else-if="challenges && challenges.length === 0"
+      v-if="challenges && challenges.length === 0"
       icon-class="fas fa-chart-column"
       :title="t('challengeStats.empty')"
       :description="t('challengeStats.emptyHint')"
@@ -114,10 +105,10 @@ onMounted(async () => {
       :title="`#${stats.number} · ${challengeText(stats, 'title', locale)}`"
       icon="fas fa-chart-column"
     >
-      <p class="ocf-challenge-stats-meta">{{ t('challengeStats.publishedOn', { date: formatDate(stats.publish_at, locale) }) }}</p>
+      <p class="ocf-challenge-admin-muted">{{ t('challengeStats.publishedOn', { date: formatDate(stats.publish_at, locale) }) }}</p>
 
-      <h3 class="ocf-challenge-stats-heading">{{ t('challengeStats.funnel') }}</h3>
-      <div class="ocf-challenge-stats-scroll">
+      <h3 class="ocf-challenge-admin-heading">{{ t('challengeStats.funnel') }}</h3>
+      <div class="ocf-challenge-admin-scroll">
         <table class="ocf-data-table">
           <thead>
             <tr>
@@ -139,7 +130,7 @@ onMounted(async () => {
       </div>
 
       <template v-if="funnelByLevel(stats).length">
-        <h3 class="ocf-challenge-stats-heading">{{ t('challengeStats.byLevel') }}</h3>
+        <h3 class="ocf-challenge-admin-heading">{{ t('challengeStats.byLevel') }}</h3>
         <table class="ocf-data-table" :data-testid="`stats-${stats.number}-levels`">
           <thead>
             <tr>
@@ -160,7 +151,7 @@ onMounted(async () => {
 
       <div class="ocf-challenge-stats-breakdowns">
         <section v-for="part in breakdowns(stats)" :key="part.key">
-          <h3 class="ocf-challenge-stats-heading">{{ t(`challengeStats.${part.title}`) }}</h3>
+          <h3 class="ocf-challenge-admin-heading">{{ t(`challengeStats.${part.title}`) }}</h3>
           <table class="ocf-data-table">
             <tbody>
               <tr v-for="[name, count] in part.rows" :key="name" :data-testid="`stats-${stats.number}-${part.key}-${name}`">
@@ -172,42 +163,12 @@ onMounted(async () => {
         </section>
       </div>
 
-      <p class="ocf-challenge-stats-meta" :data-testid="`stats-${stats.number}-cta`">{{ t('challengeStats.trainerCta', { count: stats.trainer_cta }) }}</p>
+      <p class="ocf-challenge-admin-muted" :data-testid="`stats-${stats.number}-cta`">{{ t('challengeStats.trainerCta', { count: stats.trainer_cta }) }}</p>
     </SettingsCard>
-  </div>
+  </ChallengeAdminPage>
 </template>
 
 <style scoped>
-.ocf-challenge-stats {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
-  padding: var(--spacing-lg);
-}
-
-.ocf-challenge-stats-subtitle,
-.ocf-challenge-stats-meta {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
-.ocf-challenge-stats-loading {
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
-.ocf-challenge-stats-heading {
-  margin: var(--spacing-md) 0 var(--spacing-sm);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-/* The funnel has nine columns: on a narrow screen it scrolls, the page does not. */
-.ocf-challenge-stats-scroll {
-  overflow-x: auto;
-}
-
 .ocf-challenge-stats-breakdowns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
