@@ -53,6 +53,7 @@
             <ul>
               <li>{{ t('privacy.legalBasis.contract') }}</li>
               <li>{{ t('privacy.legalBasis.legitimateInterest') }}</li>
+              <li>{{ t('privacy.legalBasis.consent') }}</li>
             </ul>
           </div>
         </section>
@@ -78,6 +79,31 @@
             <p>{{ t('privacy.machineInternet.purpose') }}</p>
             <p>{{ t('privacy.machineInternet.retention') }}</p>
             <p>{{ t('privacy.machineInternet.organizationRelay') }}</p>
+          </div>
+        </section>
+
+        <!-- Public challenges: the mailing list, runs without an account, statistics -->
+        <section class="legal-section" data-testid="privacy-challenges">
+          <h2>{{ t('privacy.challenges.title') }}</h2>
+          <div class="info-block">
+            <p><strong>{{ t('privacy.challenges.mailingList.title') }}</strong></p>
+            <ul>
+              <li>{{ t('privacy.challenges.mailingList.data') }}</li>
+              <li>{{ t('privacy.challenges.mailingList.purpose') }}</li>
+              <li>{{ t('privacy.challenges.mailingList.basis') }}</li>
+              <li>{{ t('privacy.challenges.mailingList.unconfirmed') }}</li>
+              <li>{{ t('privacy.challenges.mailingList.unsubscribe') }}</li>
+            </ul>
+            <p><strong>{{ t('privacy.challenges.guestRuns.title') }}</strong></p>
+            <ul>
+              <li>{{ t('privacy.challenges.guestRuns.data') }}</li>
+              <li>{{ t('privacy.challenges.guestRuns.noIp') }}</li>
+              <li>{{ t('privacy.challenges.guestRuns.retention') }}</li>
+            </ul>
+            <p><strong>{{ t('privacy.challenges.stats.title') }}</strong></p>
+            <ul>
+              <li>{{ t('privacy.challenges.stats.counts') }}</li>
+            </ul>
           </div>
         </section>
 
@@ -185,7 +211,8 @@ const { t } = useTranslations({
       legalBasis: {
         title: 'Legal Basis (RGPD Art. 6)',
         contract: 'Contract (Art. 6.1.b): account data and billing — necessary for providing the service',
-        legitimateInterest: 'Legitimate interest (Art. 6.1.f): command history, lab progress and live supervision (pedagogical follow-up and platform security), anonymized usage metrics and security logs'
+        legitimateInterest: 'Legitimate interest (Art. 6.1.f): command history, lab progress and live supervision (pedagogical follow-up and platform security), anonymized usage metrics and security logs',
+        consent: 'Consent (Art. 6.1.a): the challenges\' mailing list, confirmed from the link in the email we send you'
       },
 
       commandHistory: {
@@ -204,6 +231,28 @@ const { t } = useTranslations({
         purpose: 'The platform uses these logs for its security and to answer legal requests from the authorities.',
         retention: 'The platform keeps these logs for one year, then deletes them.',
         organizationRelay: 'When your organization runs its own relay, that relay sends its logs to the platform, which keeps them under the same rule.'
+      },
+
+      challenges: {
+        title: 'Public challenges',
+        mailingList: {
+          title: 'The challenges\' mailing list',
+          data: 'What we keep: your email address, your language, and the times you chose to keep.',
+          purpose: 'Why: to send you the weekly challenge email.',
+          basis: 'Legal basis: your consent. You confirm it with the link in the email we send you after you sign up.',
+          unconfirmed: 'We delete an address that is not confirmed within 7 days.',
+          unsubscribe: 'Every email has an unsubscribe link: it deletes your address and the times you kept, at once.'
+        },
+        guestRuns: {
+          title: 'Challenges taken without an account',
+          data: 'What we keep: an anonymous id for each run, the device class (computer, phone or tablet), the time of each step and the hints used.',
+          noIp: 'No IP address is stored with this data.',
+          retention: 'We delete this data after 30 days.'
+        },
+        stats: {
+          title: 'Challenge statistics',
+          counts: 'We count views, starts, shares and device classes. These counts are anonymous and hold no personal data.'
+        }
       },
 
       retention: {
@@ -279,7 +328,8 @@ const { t } = useTranslations({
       legalBasis: {
         title: 'Base légale (RGPD Art. 6)',
         contract: 'Contrat (Art. 6.1.b) : données de compte et facturation — nécessaires à la fourniture du service',
-        legitimateInterest: 'Intérêt légitime (Art. 6.1.f) : historique des commandes, progression dans les labs et supervision en direct (suivi pédagogique et sécurité de la plateforme), métriques d\'utilisation anonymisées et journaux de sécurité'
+        legitimateInterest: 'Intérêt légitime (Art. 6.1.f) : historique des commandes, progression dans les labs et supervision en direct (suivi pédagogique et sécurité de la plateforme), métriques d\'utilisation anonymisées et journaux de sécurité',
+        consent: 'Consentement (Art. 6.1.a) : la liste de diffusion des défis, que vous confirmez par le lien de l\'e-mail que nous vous envoyons'
       },
 
       commandHistory: {
@@ -298,6 +348,28 @@ const { t } = useTranslations({
         purpose: 'La plateforme utilise ces enregistrements pour sa sécurité et pour répondre aux demandes légales des autorités.',
         retention: 'La plateforme conserve ces enregistrements un an, puis les supprime.',
         organizationRelay: 'Quand votre organisation gère son propre relais, ce relais envoie ses enregistrements à la plateforme, qui les conserve selon la même règle.'
+      },
+
+      challenges: {
+        title: 'Les défis publics',
+        mailingList: {
+          title: 'La liste de diffusion des défis',
+          data: 'Ce que nous gardons : votre adresse e-mail, votre langue et les temps que vous avez choisi de garder.',
+          purpose: 'Pourquoi : vous envoyer chaque semaine l\'e-mail du nouveau défi.',
+          basis: 'Base légale : votre consentement. Vous le confirmez avec le lien de l\'e-mail que nous vous envoyons après votre inscription.',
+          unconfirmed: 'Nous supprimons une adresse qui n\'est pas confirmée dans les 7 jours.',
+          unsubscribe: 'Chaque e-mail contient un lien de désinscription : il supprime en une fois votre adresse et les temps que vous avez gardés.'
+        },
+        guestRuns: {
+          title: 'Les défis faits sans compte',
+          data: 'Ce que nous gardons : un identifiant anonyme pour chaque défi lancé, le type d\'appareil (ordinateur, téléphone ou tablette), le temps de chaque étape et les indices utilisés.',
+          noIp: 'Aucune adresse IP n\'est enregistrée avec ces données.',
+          retention: 'Nous supprimons ces données au bout de 30 jours.'
+        },
+        stats: {
+          title: 'Les statistiques des défis',
+          counts: 'Nous comptons les visites, les défis lancés, les partages et les types d\'appareil. Ces chiffres sont anonymes et ne contiennent aucune donnée personnelle.'
+        }
       },
 
       retention: {
