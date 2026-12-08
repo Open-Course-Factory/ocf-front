@@ -202,6 +202,8 @@ export interface ScenarioSessionInfo {
   started_at: string
   /** When the learner's console first opened (server clock): the run's time counts from here. */
   ready_at?: string
+  /** The server's clock when it answered: ready_at is counted against it. */
+  server_time?: string
   /** The class (group) that assigned the run, and its parent group, when an assignment brought it. */
   group_name?: string
   parent_group_name?: string
