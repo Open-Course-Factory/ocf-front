@@ -198,11 +198,36 @@ async function boot(terminal: string, mirrorKey: string, given: LocalMachineOpti
   return machine
 }
 
+// The emulator's module and its support check, loaded once: a page can start
+// loading them before the machine is asked for (warmUpLocalMachine).
+let emulator: Promise<{ createKernel: typeof import('unkernel').createKernel }> | null = null
+
+function loadEmulator() {
+  if (!emulator) {
+    emulator = import('unkernel').then(async ({ checkSupport, createKernel }) => {
+      const support = await checkSupport()
+      if (!support.ok) throw new Error(support.problems.join('; '))
+      return { createKernel }
+    })
+    // A failed load is tried again by the next boot, not remembered.
+    emulator.catch(() => { emulator = null })
+  }
+  return emulator
+}
+
+/** Starts loading the emulator while the visitor reads, so a boot does not wait for it. */
+export function warmUpLocalMachine(): void {
+  loadEmulator().catch(() => {})
+}
+
 async function bootConsole(opts: LocalMachineOptions, run: MachineRun): Promise<Machine> {
-  const { checkSupport, createKernel } = await import('unkernel')
-  const support = await checkSupport()
-  if (!support.ok) throw new Error(support.problems.join('; '))
-  return await createKernel({ distro: opts.distroUrl, worker: opts.worker, net: opts.net, ...consoleKernelOptions(run) })
+  const started = performance.now()
+  const { createKernel } = await loadEmulator()
+  const loaded = performance.now()
+  const machine = await createKernel({ distro: opts.distroUrl, worker: opts.worker, net: opts.net, ...consoleKernelOptions(run) })
+  // Where a boot's time goes, for whoever tunes it: the emulator, then the kernel.
+  console.info(`[local machine] emulator ${Math.round(loaded - started)} ms, kernel boot ${Math.round(performance.now() - loaded)} ms`)
+  return machine
 }
 
 /**
