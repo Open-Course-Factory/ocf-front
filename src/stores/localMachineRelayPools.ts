@@ -30,6 +30,15 @@ export const useLocalMachineRelayPoolsStore = defineStore('local-machine-relay-p
         }
     })
 
+    // The form's checkbox list (EntityModal) hands its choice over as a JSON
+    // string; ocf-core takes a list of ids.
+    const organizationIdsAsList = async (data: any) => {
+        if (typeof data.organization_ids === 'string') data.organization_ids = JSON.parse(data.organization_ids || '[]')
+        return data
+    }
+    base.setBeforeCreateHook(organizationIdsAsList)
+    base.setBeforeUpdateHook(organizationIdsAsList)
+
     const fieldList = computed(() => buildFieldList([
         field('id').hidden().readonly(),
         field('name', t('localMachineRelayPools.name')).input().visible().creatable().updatable().required(),
