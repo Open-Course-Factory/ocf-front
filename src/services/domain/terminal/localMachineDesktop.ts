@@ -42,9 +42,9 @@ export function desktopShell(terminals: Pick<DesktopTerminals, 'send'>, n: numbe
 }
 
 // The desktop page's URL (ocf-desktop.patch in local-machine-image says what
-// each setting does): the run's apps, the platform's image and Debian mirror,
-// and the same Wisp server that answers nothing, so the machine reaches no
-// other host; no network at all without that server. Its kernel runs in a
+// each setting does): the run's apps, the platform's image and Debian mirror.
+// Its Wisp servers, the relays, come by message (answerDesktopNetRequests):
+// the page takes none but its own host's from its URL. Its kernel runs in a
 // worker when the console's would. No prompt of its own on leaving: the run
 // page asks. Every boot setting is given, even a default one: the page takes
 // a setting the URL leaves out from what its Settings saved in this browser
@@ -55,21 +55,33 @@ export function desktopShell(terminals: Pick<DesktopTerminals, 'send'>, n: numbe
 /** A Wisp address on this origin that serves nothing: unkernel needs one even with no internet. */
 export const noWispServer = () => `${window.location.origin.replace(/^http/, 'ws')}/local-machine/no-wisp/`
 
+type WispBackend = { servers?: string | string[], routes?: Record<string, string> }
+const wispBackend = (opts: LocalMachineOptions) => opts.net?.backend as WispBackend | undefined
+
+/** The machine's relays (machineNet), without the address that serves nothing. */
+function desktopRelays(opts: LocalMachineOptions): string[] {
+  return [wispBackend(opts)?.servers ?? []].flat().filter(server => server !== noWispServer())
+}
+
 /**
- * The machine's Wisp servers as the desktop page takes them. The page drops
- * every host but its own (ocf-desktop.patch), and turns its network off when
- * none is left, Debian mirror included: our own address keeps it on.
- * ponytail: drop the extra address once the page accepts the relays' hosts.
+ * Answers the desktop page in `frame` when it asks for its network once
+ * loaded: the run's relays, none for a machine without the internet. Only
+ * that frame, on this origin, is answered: the relays' tokens go nowhere
+ * else. Returns what stops answering.
  */
-function desktopWisp(servers: string | string[]): string {
-  const list = [servers].flat()
-  const hasOwn = list.some(s => new URL(s).host === window.location.host)
-  return (hasOwn ? list : [...list, noWispServer()]).join(',')
+export function answerDesktopNetRequests(frame: HTMLIFrameElement, opts: LocalMachineOptions): () => void {
+  const answer = (event: MessageEvent) => {
+    if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return
+    if (event.data?.type !== 'ocf-desktop-net-request') return
+    frame.contentWindow!.postMessage({ type: 'ocf-desktop-net', wisp: desktopRelays(opts) }, window.location.origin)
+  }
+  window.addEventListener('message', answer)
+  return () => window.removeEventListener('message', answer)
 }
 
 export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: Omit<MachineRun, 'apps'> = {}): string {
   const { memoryMiB, cpus = 1, boot } = run
-  const backend = opts.net?.backend as { servers?: string | string[], routes?: Record<string, string> } | undefined
+  const backend = wispBackend(opts)
   const flag = (on: boolean) => (on ? '1' : '0')
   const query = new URLSearchParams({
     data: '0', askleave: '0', autosuspend: '0', gl: '0', vk: '0',
@@ -92,7 +104,6 @@ export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: O
   if (memoryMiB) query.set('mem', String(memoryMiB))
   const mirror = backend?.routes?.['deb.debian.org']
   if (backend?.servers) {
-    query.set('wisp', desktopWisp(backend.servers))
     if (mirror) query.set('debmirror', mirror)
   } else {
     query.set('net', '0')
@@ -137,6 +148,7 @@ export async function bootDesktop(terminal: string, run: MachineRun & { apps: st
   // several CPUs need it isolated, as the front is (COOP/COEP headers).
   frame.allow = 'fullscreen; cross-origin-isolated'
   frame.style.cssText = 'position:fixed;border:0;visibility:hidden;left:0;top:0;width:800px;height:600px;'
+  const stopAnsweringNet = answerDesktopNetRequests(frame, opts)
   document.body.appendChild(frame)
   desktopFailures.delete(terminal)
   desktopFrames.set(terminal, frame)
@@ -148,6 +160,7 @@ export async function bootDesktop(terminal: string, run: MachineRun & { apps: st
     started = await withTimeout(startDesktop(frame), DESKTOP_START_TIMEOUT_MS, 'the desktop')
   } catch (err) {
     desktopFailures.add(terminal)
+    stopAnsweringNet()
     forgetDesktop(terminal, frame)
     throw err
   }
@@ -158,6 +171,7 @@ export async function bootDesktop(terminal: string, run: MachineRun & { apps: st
   return Object.assign(vm, {
     async stop() {
       try { await stop() } finally {
+        stopAnsweringNet()
         forgetDesktop(terminal, frame)
       }
     }
