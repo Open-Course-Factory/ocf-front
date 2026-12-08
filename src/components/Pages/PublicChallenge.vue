@@ -209,7 +209,7 @@ const { t, locale } = useTranslations({
         machine: 'The machine in your browser stopped. You can start it again.'
       },
       facts: {
-        machine: { title: 'A real Debian machine', text: 'It starts in your browser. Nothing to install.' },
+        machine: { title: 'A Debian machine in your browser', text: 'A light Debian starts on your computer, with the tools of the challenge. Nothing to install.' },
         check: { title: 'A check at every step', text: 'The Verify button tells you right away whether the fault is fixed.' },
         clock: { title: 'A time measured by our servers', text: 'The clock starts when your terminal opens, not before.' }
       },
@@ -227,7 +227,7 @@ const { t, locale } = useTranslations({
       byMail: 'Get each challenge by email, to take it on a computer.',
       byMailSubmit: 'Get the challenges',
       mailSubject: 'A Linux challenge to take on a computer',
-      mailBody: 'Hi,\n\nHere is a Labinux challenge: {title}\n{hook}\n\nA real Linux machine starts in the browser, with no account and nothing to install. It takes about {minutes} minutes, on a computer.\n\n{url}\n'
+      mailBody: 'Hi,\n\nHere is a Labinux challenge: {title}\n{hook}\n\nA Linux machine starts in the browser, with no account and nothing to install. It takes about {minutes} minutes, on a computer.\n\n{url}\n'
     }
   },
   fr: {
@@ -261,7 +261,7 @@ const { t, locale } = useTranslations({
         machine: 'La machine de votre navigateur s\'est arrêtée. Vous pouvez relancer le défi.'
       },
       facts: {
-        machine: { title: 'Une vraie machine Debian', text: 'Elle démarre dans votre navigateur. Rien à installer.' },
+        machine: { title: 'Une machine Debian dans votre navigateur', text: 'Une Debian allégée démarre sur votre ordinateur, avec les outils du défi. Rien à installer.' },
         check: { title: 'Une vérification à chaque étape', text: 'Le bouton Vérifier vous dit tout de suite si la panne est réparée.' },
         clock: { title: 'Un temps mesuré par nos serveurs', text: 'Le chrono part quand votre terminal s\'ouvre, pas avant.' }
       },
@@ -279,7 +279,7 @@ const { t, locale } = useTranslations({
       byMail: 'Recevez chaque défi par e-mail, pour le faire sur un ordinateur.',
       byMailSubmit: 'Recevoir les défis',
       mailSubject: 'Un défi Linux à relever sur ordinateur',
-      mailBody: 'Bonjour,\n\nVoici un défi Labinux : {title}\n{hook}\n\nUne vraie machine Linux démarre dans le navigateur, sans compte et sans rien installer. Il suffit d\'un ordinateur et d\'environ {minutes} minutes.\n\n{url}\n'
+      mailBody: 'Bonjour,\n\nVoici un défi Labinux : {title}\n{hook}\n\nUne machine Linux démarre dans le navigateur, sans compte et sans rien installer. Il suffit d\'un ordinateur et d\'environ {minutes} minutes.\n\n{url}\n'
     }
   }
 })
