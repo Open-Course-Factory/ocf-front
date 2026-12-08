@@ -109,6 +109,8 @@ describe('PublicChallenge levels', () => {
     await w.findAll('[data-testid="challenge-level"] input')[0].setValue(true)
     expect(w.get('[data-testid="challenge-shared-result"] [data-testid="challenge-level-badge"]').text()).toBe('Expert')
     expect(w.get('[data-testid="challenge-shared-result"]').text()).toContain('4 étapes sur 4')
+    // That time was set on the other lab: nothing to beat on this one.
+    expect(w.get('[data-testid="challenge-start"]').text()).toBe('Relever le défi')
   })
 
   it('starts expert at once from the site\'s expert link', async () => {
