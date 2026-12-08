@@ -51,4 +51,10 @@ describe('PublicChallenges levels', () => {
     expect(badges(1)).toEqual(['Découverte', 'Expert'])
     expect(badges(2)).toEqual([])
   })
+
+  it('sends training organisations to the contact page, for an offer made for them', async () => {
+    const orgs = (await openList()).get('[data-testid="challenges-trainers-orgs"]')
+    expect(orgs.text()).toContain('organisme de formation')
+    expect(orgs.get('a').attributes('href')).toMatch(/\/contact$/)
+  })
 })

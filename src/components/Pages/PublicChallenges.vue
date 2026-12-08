@@ -103,6 +103,10 @@
           seat: formatCurrency(TRAINER_OFFER.seatPerLearnerDay, 'EUR', locale)
         }) }}</span>
         <a class="ocf-challenges-trainers-cta" :href="TRAINER_CTA_URL" target="_blank" rel="noopener">{{ t('challengesPage.trainersCta') }}</a>
+        <span class="ocf-challenges-trainers-text" data-testid="challenges-trainers-orgs">
+          {{ t('challengesPage.organisations') }}
+          <a class="ocf-challenges-trainers-link" :href="ORGANISATION_CTA_URL" target="_blank" rel="noopener">{{ t('challengesPage.organisationsCta') }}</a>
+        </span>
       </section>
     </div>
 
@@ -123,7 +127,7 @@ import { CalendarDays, Play, Terminal } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import {
-  publicChallengeService, challengeText, challengeLevels, posterPalette, TRAINER_CTA_URL, TRAINER_OFFER,
+  publicChallengeService, challengeText, challengeLevels, posterPalette, TRAINER_CTA_URL, ORGANISATION_CTA_URL, TRAINER_OFFER,
   type PublicChallenge, type ChallengeAvailability
 } from '../../services/domain/challenges/publicChallengeService'
 import { COMPANY } from '../../config/company'
@@ -166,6 +170,8 @@ const { t, locale } = useTranslations({
       trainersText: 'Docker, Kubernetes, security, capture the flag (hidden flags your learners must find), real DevOps failures: for your class, you create far richer labs that last for hours. You see live where each learner gets stuck, and you reuse your existing exercises.',
       trainersPrice: 'The Trainer plan costs {monthly} a month, VAT included. Your learners buy nothing: you give them seats, from {seat} per learner per day.',
       trainersCta: 'Discover Labinux for trainers',
+      organisations: 'Are you a training organisation? We build with you the solution you need, with far more possibilities.',
+      organisationsCta: 'Let\'s talk',
       footerTrainers: 'Labinux for trainers',
       legal: 'Legal notice',
       contact: 'Contact'
@@ -200,6 +206,8 @@ const { t, locale } = useTranslations({
       trainersText: 'Docker, Kubernetes, sécurité, capture the flag (des drapeaux cachés que l\'apprenant doit trouver), pannes DevOps en conditions réelles\u00a0: pour votre classe, vous créez des labs bien plus complets, sur plusieurs heures. Vous voyez en direct où chaque apprenant bloque, et vous reprenez vos TP existants.',
       trainersPrice: 'L\'offre Formateur coûte {monthly} TTC par mois. Vos apprenants n\'achètent rien\u00a0: vous leur attribuez des sièges, à partir de {seat} par apprenant et par jour.',
       trainersCta: 'Découvrir Labinux pour les formateurs',
+      organisations: 'Vous êtes un organisme de formation\u00a0? Nous construisons avec vous la solution qu\'il vous faut, avec bien plus de possibilités.',
+      organisationsCta: 'Parlons-en',
       footerTrainers: 'Labinux pour les formateurs',
       legal: 'Mentions légales',
       contact: 'Contact'
@@ -534,6 +542,12 @@ onMounted(async () => {
   font-size: var(--font-size-lg);
   line-height: 1.55;
   color: #1e293b;
+}
+
+.ocf-challenges-trainers-link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .ocf-challenges-trainers-cta {
