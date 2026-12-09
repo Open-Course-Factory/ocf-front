@@ -20,7 +20,8 @@ const REASONS = [
   'scenario_archived', 'no_access', 'session_blocked', 'no_plan', 'subscription_past_due',
   'exam_already_submitted', 'server_conflict', 'local_machine_unavailable', 'needs_container',
   'desktop_unavailable', 'server_not_allowed', 'no_distribution', 'declared_image_unavailable',
-  'multi_machine_labs_off', 'too_many_machines', 'not_in_plan', 'session_exists', 'budget_exhausted'
+  'multi_machine_labs_off', 'too_many_machines', 'not_in_plan', 'session_exists', 'budget_exhausted',
+  'disk_quota_exceeded'
 ]
 
 export function useLaunchCheckReason() {
@@ -48,6 +49,7 @@ export function useLaunchCheckReason() {
           size_over_plan_unsized: 'All the lab\'s machines together need more than the learner\'s plan allows.',
           session_exists: 'The learner already has a run of this lab in progress, which they can resume.',
           budget_exhausted: 'The learner\'s running sessions use too much of their plan right now.',
+          disk_quota_exceeded: 'The lab needs more extra disk space than the organization has left in its disk quota.',
           unknown: 'The lab cannot start for this learner.'
         },
         needs: 'The lab needs {count} machine, {cpu} vCPU and {memory}. | The lab needs {count} machine, {cpu} vCPU and {memory}. | The lab needs {count} machines, {cpu} vCPU and {memory}.',
@@ -77,6 +79,7 @@ export function useLaunchCheckReason() {
           size_over_plan_unsized: 'Les machines du lab demandent ensemble plus que ce que permet l\'offre de l\'apprenant.',
           session_exists: 'L\'apprenant a déjà une session de ce lab en cours : elle peut être reprise.',
           budget_exhausted: 'Les sessions en cours de l\'apprenant utilisent trop de son offre en ce moment.',
+          disk_quota_exceeded: 'Le lab demande plus de disques supplémentaires qu\'il n\'en reste dans le quota de l\'organisation.',
           unknown: 'Le lab ne peut pas démarrer pour cet apprenant.'
         },
         needs: 'Le lab demande {count} machine, {cpu} vCPU et {memory}. | Le lab demande {count} machine, {cpu} vCPU et {memory}. | Le lab demande {count} machines, {cpu} vCPU et {memory}.',

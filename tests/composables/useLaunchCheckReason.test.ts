@@ -37,6 +37,11 @@ describe('useLaunchCheckReason', () => {
     expect(withReason('fr').reasonSentence('no_access', undefined, tooBig)).toBe('Le lab n\'est pas assigné à cet apprenant.')
   })
 
+  it('says a lab whose extra disks the organization has no room left for', () => {
+    expect(withReason('fr').reasonSentence('disk_quota_exceeded', 'This lab needs 8 GB…', tooBig)).toBe(
+      'Le lab demande plus de disques supplémentaires qu\'il n\'en reste dans le quota de l\'organisation.')
+  })
+
   it('falls back to ocf-core\'s own sentence for a refusal it does not know yet', () => {
     expect(withReason().reasonSentence('brand_new', 'Something new.', tooBig)).toBe('Something new.')
   })
