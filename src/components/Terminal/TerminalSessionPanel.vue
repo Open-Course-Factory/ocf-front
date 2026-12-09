@@ -155,6 +155,9 @@ interface Props {
   desktop?: boolean
   // The card's title: a lab's name. Without it, the terminal's own name.
   title?: string
+  // Names the popped-out window (labMachineWindowLabel). Without it the
+  // window shows the session id.
+  windowLabel?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -206,7 +209,7 @@ const cardTitle = computed(() =>
   props.title || props.sessionInfo?.name || ('Terminal ' + (props.sessionInfo?.session_id?.substring(0, 8) || '')))
 
 function popOutConsole() {
-  popOut(props.sessionInfo.session_id)
+  popOut(props.sessionInfo.session_id, props.windowLabel)
 }
 
 const terminalRef = ref<InstanceType<typeof TerminalViewer> | null>(null)

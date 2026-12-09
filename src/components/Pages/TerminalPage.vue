@@ -36,6 +36,7 @@
       v-else-if="!closing"
       :session-id="sessionId"
       :pop-mode="isPopout ? 'in' : undefined"
+      :label="label"
       :machine="local ? 'local' : 'incus'"
       :relayed="local"
       @pop="closePopout"
@@ -51,7 +52,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import TerminalViewer from '../Terminal/TerminalViewer.vue'
-import { POP_IN_MESSAGE, POPOUT_QUERY } from '../../composables/useTerminalPopout'
+import { LABEL_QUERY, POP_IN_MESSAGE, POPOUT_QUERY } from '../../composables/useTerminalPopout'
 import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
 
 const route = useRoute()
@@ -71,6 +72,11 @@ const hideControls = computed(() => route.query.controls === 'false')
 const autoConnect = computed(() => route.query.autoConnect !== 'false')
 
 // Opened by a page's pop-out button: this window can hand the console back.
+// A lab machine's window is named after it (labMachineWindowLabel): otherwise
+// every machine of the lab shows the same title and header.
+const label = typeof route.query[LABEL_QUERY] === 'string' ? route.query[LABEL_QUERY] : undefined
+if (label) document.title = label
+
 const isPopout = !!window.opener && route.query[POPOUT_QUERY] !== undefined
 const closing = ref(false)
 

@@ -19,10 +19,10 @@ const TerminalViewerStub = {
   template: '<div class="viewer-stub" :data-pop-mode="popMode" @click="$emit(\'pop\')"></div>'
 }
 
-function mountPanel() {
+function mountPanel(props: Record<string, unknown> = {}) {
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
   return mount(TerminalSessionPanel, {
-    props: { sessionInfo: { session_id: 'sess-1' }, isActive: true, showHistory: false },
+    props: { sessionInfo: { session_id: 'sess-1' }, isActive: true, showHistory: false, ...props },
     global: {
       plugins: [i18n],
       stubs: { TerminalViewer: TerminalViewerStub, CommandHistory: true, ValidatedFlags: true }
@@ -60,6 +60,14 @@ describe('TerminalSessionPanel pop-out', () => {
     )
     expect(wrapper.find('.viewer-stub').exists()).toBe(false)
     expect(wrapper.find('[data-testid="terminal-popped-out"]').exists()).toBe(true)
+  })
+
+  it('names the popup after the label its page gives it', async () => {
+    const wrapper = mountPanel({ windowLabel: 'routeur · Two networks' })
+    await wrapper.find('.viewer-stub').trigger('click')
+
+    const url = new URL(vi.mocked(window.open).mock.calls[0][0] as string)
+    expect(url.searchParams.get('label')).toBe('routeur · Two networks')
   })
 
   it('asks the popup to close itself, then brings the console back once it has', async () => {

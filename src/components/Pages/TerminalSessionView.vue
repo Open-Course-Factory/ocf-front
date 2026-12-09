@@ -205,12 +205,13 @@
           <component
             :is="runLab ? LabRunWorkspace : PassThrough"
             :ref="(el: unknown) => labWorkspaceRef = runLab ? el as LabWorkspaceConsoles : null"
-            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: isScenarioProvisioning } : {}"
+            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: isScenarioProvisioning, labTitle: scenarioBriefing?.title } : {}"
           >
             <TerminalSessionPanel
               ref="scenarioTerminalRef"
               :session-info="sessionInfo"
-              :title="runLab ? labMachineNames[0] : scenarioBriefing?.title"
+              :title="runLab ? pageMachineName : scenarioBriefing?.title"
+              :window-label="runLab ? labMachineWindowLabel(pageMachineName, scenarioBriefing?.title ?? '') : undefined"
               :is-active="isSessionActive"
               :is-recording="isRecording"
               :end-reason="terminalEndReason"
@@ -427,7 +428,8 @@ import { pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, start
 import { useCurrentUserStore } from '../../stores/currentUser'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
 import LabRunWorkspace from '../LabNetwork/LabRunWorkspace.vue'
-import { orderedMachines } from '../../utils/labRun'
+import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
+import { orderedMachines, terminalMachineName } from '../../utils/labRun'
 import type { RunLab } from '../../types/labRun'
 import CommandHistory from '../Terminal/CommandHistory.vue'
 import SupervisionViewer from '../Terminal/SupervisionViewer.vue'
@@ -696,6 +698,8 @@ const runLab = ref<RunLab | null>(null)
 const labCompleted = computed(() => !!runLab.value && scenarioSessionStatus.value === 'completed')
 // A lab run's machines by name, the main one first.
 const labMachineNames = computed(() => (runLab.value ? orderedMachines(runLab.value).map(m => m.name) : []))
+// The machine of the terminal this page opens on, which need not be the main one.
+const pageMachineName = computed(() => (runLab.value ? terminalMachineName(runLab.value, sessionId) : ''))
 const stepMachine = ref('')
 // Renders its slot alone: a run without a lab keeps the page's DOM as it was.
 const PassThrough = (_: unknown, { slots }: { slots: Slots }) => slots.default?.()
@@ -739,9 +743,36 @@ function startLabClock() {
   localStorage.setItem(labClockKey(scenarioSessionId.value), labClockStartedAt.value)
 }
 
+// A run a trainer prepared starts its clock on the learner's first console
+// attach, which comes after this page read the run and its terminal: read the
+// run again until it has, then show the restarted clock and end.
+const preparedClockStartedAt = ref<string | null>(null)
+const preparedClockTimeouts = new Set<ReturnType<typeof setTimeout>>()
+
+function followPreparedRunClock(attempt = 0) {
+  if (attempt >= EXPIRY_REFRESH_DELAYS_MS.length || !scenarioSessionId.value) return
+  const id = setTimeout(async () => {
+    preparedClockTimeouts.delete(id)
+    try {
+      const run = await scenarioSessionService.getSessionInfo(scenarioSessionId.value!)
+      if (run.clock_starts_on_open) return followPreparedRunClock(attempt + 1)
+      preparedClockStartedAt.value = run.started_at
+      warned5min = false
+      warned1min = false
+      if (await refreshSessionInfo() === 'running' && sessionInfo.value?.expires_at) {
+        startExpirationTimer(sessionInfo.value.expires_at)
+      }
+    } catch {
+      followPreparedRunClock(attempt + 1)
+    }
+  }, EXPIRY_REFRESH_DELAYS_MS[attempt])
+  preparedClockTimeouts.add(id)
+}
+
 // For the panel's clock: a time, null to wait (the briefing is still open), or
 // undefined for the run's own start (a lab without a briefing).
 const clockStartedAt = computed(() => {
+  if (preparedClockStartedAt.value) return preparedClockStartedAt.value
   if (!scenarioBriefingText.value) return undefined
   if (labClockStartedAt.value) return labClockStartedAt.value
   return openedByLaunch && showBriefing.value ? null : undefined
@@ -1191,6 +1222,7 @@ async function detectScenarioSession() {
       runDueAtIso.value = scenarioSession.due_at ?? ''
       terminalHadScenario.value = true
       machineHidden.value = scenarioSession.machine_display === 'none'
+      if (scenarioSession.clock_starts_on_open && !preparedClockTimeouts.size) followPreparedRunClock()
       runLab.value = scenarioSession.lab ?? null
       // A machine in this tab opens its console itself, as the run's user.
       if (machine === 'local' && scenarioSession.terminal_session_id === sessionId) {
@@ -1564,6 +1596,7 @@ onBeforeUnmount(() => {
   localAgent?.stop()
   stopExpirationTimer()
   cancelExpiryRefreshTimeouts()
+  preparedClockTimeouts.forEach(clearTimeout)
   optimisticExpired = false
   stopScenarioSync()
   if (provisioningRecheck) {

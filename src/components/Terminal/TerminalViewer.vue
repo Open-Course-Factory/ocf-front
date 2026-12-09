@@ -175,7 +175,7 @@
       <div class="session-info">
         <span class="session-id">
           <TerminalIcon :size="16" aria-hidden="true" />
-          {{ displaySessionId }}
+          {{ label || displaySessionId }}
         </span>
         <div class="connection-status">
           <span v-if="isConnected" class="status-connected">
@@ -364,6 +364,9 @@ interface Props {
   // Layout options
   useSettingsCard?: boolean
   title?: string
+  // The header's name for the terminal in place of its session id: a lab
+  // machine's own window (TerminalPage).
+  label?: string
   icon?: Component
   fullHeight?: boolean
   // End-of-session state (when set, shows state-aware overlay instead of error)
