@@ -5,6 +5,12 @@ Allow: /privacy
 Allow: /legal
 Allow: /login
 Allow: /help-public
+# The challenge pages and their preview cards, so a shared link shows its card;
+# not the personal links the challenge mails carry.
+Allow: /challenges
+Disallow: /challenges/confirm
+Disallow: /challenges/unsubscribe
+Disallow: /challenges/my-times
 Allow: /assets/
 Disallow: /
 
