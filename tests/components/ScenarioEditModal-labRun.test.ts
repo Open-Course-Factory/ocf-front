@@ -47,6 +47,12 @@ describe('ScenarioEditModal — a lab with a network', () => {
     expect(editingScenario.allow_rewiring).toBe(true)
   })
 
+  it('says under the cable setting that cutting needs a server on Incus 6.21 or later', () => {
+    const { wrapper } = mountModal()
+    const group = wrapper.get('[data-testid="scenario-allow-rewiring"]').element.closest('.form-group')!
+    expect(group.querySelector('.form-hint')?.textContent).toBe('Learners can cut a cable only on a server running Incus 6.21 or later.')
+  })
+
   it('asks nothing about cables while multi-machine labs are off', () => {
     flags.multi_machine_labs.value = false
     const { wrapper } = mountModal()

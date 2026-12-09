@@ -161,9 +161,16 @@ test('a learner plays a lab of two machines: one terminal per machine, the step\
   await expect(routerConsole.locator('.xterm-rows')).not.toContainText('uname -n');
 
   // A cable cut from its switch's row in the equipment list, drawn dashed,
-  // then plugged back in.
+  // then plugged back in. A server on Incus older than 6.21 cannot cut a
+  // cable as a real one is cut: its buttons are greyed and say so.
   await listTab.click();
-  const cable = workspace.locator('[data-testid="lab-equipment-cable"][title="web eth0"]');
+  // Its name says what a click does (cut, or plug back), so it changes on the cut.
+  const cable = workspace.getByRole('button', { name: /le câble web eth0$/ });
+  if (await cable.getAttribute('aria-disabled') === 'true') {
+    await cable.click();
+    await expect(workspace.getByTestId('lab-run-status')).toHaveText('La coupure de câble demande Incus 6.21 ou plus sur ce serveur');
+    return;
+  }
   await cable.click();
   await expect(workspace.getByTestId('lab-run-status')).toContainText('Câble web eth0 coupé', { timeout: 30_000 });
   await expect(cable).toHaveAttribute('aria-pressed', 'true');

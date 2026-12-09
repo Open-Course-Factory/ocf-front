@@ -37,7 +37,7 @@
           :readonly="true"
           :for-run="true"
           :active-node="machineNodeId(active)"
-          :hint="lab.allow_rewiring ? t('labRun.rewiringHint') : t('labRun.readOnlyHint')"
+          :hint="hint"
           @select="onSelect"
         />
       </template>
@@ -159,6 +159,14 @@ const rewirable = computed(() => {
   return props.lab.cables.filter(c => !internet.has(c.switch))
 })
 
+// The run's server cannot cut a cable the way a real one is cut (Incus older
+// than 6.21): the cables stay listed, greyed, and a click says why.
+const rewiringUnsupported = computed(() => props.lab.rewiring_supported === false)
+const hint = computed(() => {
+  if (!props.lab.allow_rewiring) return t('labRun.readOnlyHint')
+  return rewiringUnsupported.value ? t('labRun.rewiringUnsupported') : t('labRun.rewiringHint')
+})
+
 const status = ref({ tone: 'text-muted', text: '' })
 
 // The same equipment as a list: each machine's terminal one click away, each
@@ -178,7 +186,8 @@ const equipmentSwitches = computed(() => props.lab.switches.map(sw => ({
       key: cableKey(c.machine, c.port),
       label: `${c.machine} ${c.port}`,
       up: !cut.has(cableKey(c.machine, c.port)),
-      toggleable: rewirable.value.includes(c)
+      toggleable: rewirable.value.includes(c),
+      disabledReason: rewiringUnsupported.value ? t('labRun.rewiringUnsupported') : undefined
     }))
 })))
 
@@ -193,6 +202,10 @@ function onSelect(selection: NetworkSelection) {
 }
 
 async function toggleCable(key: string) {
+  if (rewiringUnsupported.value) {
+    status.value = { tone: 'text-muted', text: t('labRun.rewiringUnsupported') }
+    return
+  }
   const [machine, port] = key.split(':')
   const connected = cut.has(key)
   const cable = `${machine} ${port}`
@@ -202,7 +215,10 @@ async function toggleCable(key: string) {
     else cut.add(key)
     status.value = { tone: 'text-muted', text: t(connected ? 'labRun.restored' : 'labRun.cut', { cable }) }
   } catch (err: any) {
-    status.value = { tone: 'text-danger', text: t(`labRun.problem.${PROBLEMS[err?.response?.status] ?? 'failed'}`) }
+    const text = err?.response?.data?.reason === 'cable_cut_unsupported'
+      ? t('labRun.rewiringUnsupported')
+      : t(`labRun.problem.${PROBLEMS[err?.response?.status] ?? 'failed'}`)
+    status.value = { tone: 'text-danger', text }
   }
 }
 

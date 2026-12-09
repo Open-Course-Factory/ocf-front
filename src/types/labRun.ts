@@ -39,6 +39,8 @@ export interface RunLabCable {
 export interface RunLab {
   /** The learner may cut and restore cables. */
   allow_rewiring: boolean
+  /** The run's server can cut a cable (Incus 6.21+); an older ocf-core, or one that could not tell, leaves it out. */
+  rewiring_supported?: boolean
   machines: RunLabMachine[]
   switches: RunLabSwitch[]
   cables: RunLabCable[]
