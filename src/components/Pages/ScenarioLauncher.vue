@@ -19,6 +19,8 @@
       <ScenarioImportButton v-if="canAccessScenarioEditor" @imported="handleImported" />
     </div>
 
+    <ClassesElsewhereNotice />
+
     <div v-if="isLoading" class="loading-section">
       <i class="fas fa-spinner fa-spin"></i>
       <span>{{ t('launcher.loading') }}</span>
@@ -350,6 +352,7 @@ import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAcce
 import { useScenarioExport } from '../../composables/useScenarioExport'
 import { useNotification } from '../../composables/useNotification'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
+import ClassesElsewhereNotice from '../Common/ClassesElsewhereNotice.vue'
 import { isAssignedSubscription } from '../../utils/subscriptionHelpers'
 import { getSavedLocale } from '../../services/core/storage'
 import { formatMinutes } from '../../utils/formatters'

@@ -40,6 +40,7 @@ const OTHER_ORG = { id: 'org-b', display_name: 'ESITECH' }
 // could never do.
 const activeOrganization = ref<{ id: string; display_name: string } | null>(ACTIVE_ORG)
 const isPersonalContext = ref(false)
+const classesElsewhere = ref<{ id: string; display_name: string } | null>(null)
 vi.mock('../../src/stores/organizations', () => ({
   useOrganizationsStore: () => ({
     get currentOrganization() {
@@ -48,6 +49,10 @@ vi.mock('../../src/stores/organizations', () => ({
     get isPersonalOrganizationContext() {
       return isPersonalContext.value
     },
+    get classesElsewhereOrganization() {
+      return classesElsewhere.value
+    },
+    setCurrentOrganization: vi.fn(),
   }),
 }))
 
@@ -164,6 +169,7 @@ describe('MyClasses console', () => {
     i18n.global.locale.value = 'en'
     activeOrganization.value = ACTIVE_ORG
     isPersonalContext.value = false
+    classesElsewhere.value = null
     canCreateOrganization.value = null
   })
 
@@ -958,6 +964,15 @@ describe('MyClasses console', () => {
 
       expect(wrapper.find('[data-test="classes-elsewhere-hint"]').text())
         .toContain('another organization')
+    })
+
+    it('sends a learner to the organization of their class instead of inviting them to create one', async () => {
+      isPersonalContext.value = true
+      classesElsewhere.value = OTHER_ORG
+      const wrapper = await mountConsole([])
+
+      expect(wrapper.find('[data-test="classes-elsewhere"]').text()).toContain('Your classes are in ESITECH')
+      expect(wrapper.find('[data-test="create-organization-cta"]').exists()).toBe(false)
     })
 
     it('leaves that hint out for someone who teaches nowhere yet', async () => {
