@@ -32,7 +32,7 @@ describe('admin nav — challenges', () => {
 
   it('lists no challenge page among the labs any more', async () => {
     const wrapper = mountMenu()
-    const header = wrapper.findAll('.category-header').find(h => h.text() === 'Scénarios')!
+    const header = wrapper.findAll('.category-header').find(h => h.text() === 'Labs')!
     await header.trigger('click')
     expect(header.element.parentElement!.textContent).not.toMatch(/Défis/)
   })
