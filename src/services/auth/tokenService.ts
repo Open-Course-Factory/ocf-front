@@ -10,6 +10,10 @@ export class TokenService {
   }
 
   setAccessToken(token: string, rememberMe: boolean = false): void {
+    // getAccessToken reads localStorage first: an older remembered token left
+    // there would shadow a new session-only one, and the login would end on a
+    // 401. A new login replaces every older token.
+    this.clearTokens();
     const storage = rememberMe ? localStorage : sessionStorage;
     storage.setItem(TokenService.ACCESS_TOKEN_KEY, token);
 

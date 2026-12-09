@@ -191,4 +191,22 @@ describe('TokenService', () => {
       expect(service.getTimeUntilExpiry()).toBe(0)
     })
   })
+
+  describe('a new login replaces an older token', () => {
+    it('drops a remembered token when the new login is not remembered', () => {
+      service.setAccessToken(makeJwt(1), true) // expired, remembered
+      const fresh = makeJwt(Math.floor(Date.now() / 1000) + 3600)
+      service.setAccessToken(fresh, false)
+      expect(service.getAccessToken()).toBe(fresh)
+      expect(service.hasValidToken()).toBe(true)
+    })
+
+    it('drops a session token when the new login is remembered', () => {
+      service.setAccessToken(makeJwt(1), false)
+      const fresh = makeJwt(Math.floor(Date.now() / 1000) + 3600)
+      service.setAccessToken(fresh, true)
+      expect(sessionStorage.getItem('ocf_access_token')).toBeNull()
+      expect(service.hasValidToken()).toBe(true)
+    })
+  })
 })
