@@ -47,6 +47,17 @@ describe('ChallengeResult', () => {
     expect(w.emitted('tryExpert')).toHaveLength(1)
   })
 
+  it('opens on the debrief the lab ends with, before the links', () => {
+    const w = mountResult({ duration_seconds: 252, plausible: true, scenario_text: { finish_text: '# Les mesures sont rétablies\n\nVoici ce qui s\'est passé.' } })
+    const debrief = w.get('[data-testid="challenge-result-debrief"]')
+    expect(debrief.text()).toContain('Les mesures sont rétablies')
+    expect(debrief.text()).toContain("Voici ce qui s'est passé.")
+  })
+
+  it('shows no debrief block when the lab has none', () => {
+    expect(mountResult({ duration_seconds: 252, plausible: true }).find('[data-testid="challenge-result-debrief"]').exists()).toBe(false)
+  })
+
   it('offers no expert level when the page does not ask for it', () => {
     expect(mountResult({ duration_seconds: 252, plausible: true }, 'fr', 'expert').find('[data-testid="challenge-result-expert"]').exists()).toBe(false)
   })
