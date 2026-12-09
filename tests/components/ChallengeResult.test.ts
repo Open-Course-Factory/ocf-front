@@ -7,10 +7,10 @@ import { createI18n } from 'vue-i18n'
 import ChallengeResult from '../../src/components/Challenges/ChallengeResult.vue'
 import type { ScenarioSessionInfo } from '../../src/services/domain/scenario'
 
-function mountResult(info: Partial<ScenarioSessionInfo>, locale: 'en' | 'fr' = 'fr', level?: 'discovery' | 'expert') {
+function mountResult(info: Partial<ScenarioSessionInfo>, locale: 'en' | 'fr' = 'fr', level?: 'discovery' | 'expert', expertNext = false) {
   const i18n = createI18n({ legacy: false, locale, fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
   return mount(ChallengeResult, {
-    props: { number: 6, title: 'Le serveur ne démarre plus', stepCount: 3, info: info as ScenarioSessionInfo, level },
+    props: { number: 6, title: 'Le serveur ne démarre plus', stepCount: 3, info: info as ScenarioSessionInfo, level, expertNext },
     global: { plugins: [i18n], stubs: { 'router-link': { template: '<a><slot /></a>' }, InstanceBrand: true } }
   })
 }
@@ -37,6 +37,18 @@ describe('ChallengeResult', () => {
     const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 }, 'en', 'discovery')
     expect(line(w)).toBe('Challenge 6 solved in 4 min 12 s · 3/3 steps · 1 hint — Your turn?')
     expect(w.get('[data-testid="challenge-level-badge"]').text()).toBe('Discovery')
+  })
+
+  it('offers the expert level after a discovery run, and asks the page to start it', async () => {
+    const w = mountResult({ duration_seconds: 252, plausible: true }, 'fr', 'discovery', true)
+    const button = w.get('[data-testid="challenge-result-expert"]')
+    expect(button.text()).toBe('Tenter le niveau Expert')
+    await button.trigger('click')
+    expect(w.emitted('tryExpert')).toHaveLength(1)
+  })
+
+  it('offers no expert level when the page does not ask for it', () => {
+    expect(mountResult({ duration_seconds: 252, plausible: true }, 'fr', 'expert').find('[data-testid="challenge-result-expert"]').exists()).toBe(false)
   })
 
   it('says the time, the steps and the hints', () => {

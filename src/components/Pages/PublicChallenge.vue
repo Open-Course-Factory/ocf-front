@@ -87,7 +87,7 @@
       @refused="refuse"
     />
 
-    <ChallengeResult v-else-if="state === 'result' && challenge && result" :number="challenge.number" :title="title" :step-count="levelInfo!.step_count" :level="shownLevel" :info="result" :run-token="resultRunToken" :next-publish-at="nextPublishAt" />
+    <ChallengeResult v-else-if="state === 'result' && challenge && result" :number="challenge.number" :title="title" :step-count="levelInfo!.step_count" :level="shownLevel" :info="result" :run-token="resultRunToken" :next-publish-at="nextPublishAt" :expert-next="level === 'discovery' && levels.some(l => l.level === 'expert')" @try-expert="tryExpert" />
 
     <!-- The intro, and what is left when a run ends early: the same page, so a relaunch starts from here. -->
     <div v-else-if="challenge" class="ocf-challenge-page" data-testid="challenge-intro">
@@ -368,6 +368,14 @@ async function startRun() {
   } finally {
     starting.value = false
   }
+}
+
+// From a discovery result: the same challenge again, one level up. The intro
+// shows the start, and says why if it is refused (full, too many runs).
+function tryExpert() {
+  level.value = 'expert'
+  state.value = 'intro'
+  startRun()
 }
 
 function startRefusal(err: any): string {
