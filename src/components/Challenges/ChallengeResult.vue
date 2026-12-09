@@ -9,15 +9,21 @@
 -->
 
 <template>
-  <!-- The result on one screen: what happened on the left (the time, then the
-       debrief, which scrolls on its own when long); what to do next on the
-       right, most wanted first (the next level, keeping the time, sharing). -->
+  <!-- The result on one screen: on the left the time, the next level right
+       under it, then the debrief, which scrolls on its own when long; on the
+       right, keeping the time and sharing it. -->
   <section ref="rootRef" class="ocf-challenge-result" data-testid="challenge-result">
     <div class="ocf-challenge-result-main">
       <ChallengeResultSummary
         :number="number" :title="title" :step-count="stepCount" :duration="measuredDuration"
         :hints-used="info.hints_used" :penalty-seconds="info.penalty_seconds" :not-timed="info.plausible === false" :level="level"
       />
+
+      <!-- The next level, right under the time the eye lands on. -->
+      <div class="ocf-challenge-result-next">
+        <button v-if="expertNext" type="button" class="ocf-challenge-result-another" data-testid="challenge-result-expert" @click="emit('tryExpert')"><Play :size="16" aria-hidden="true" />{{ t('challengeResult.tryExpert') }}</button>
+        <router-link to="/challenges" :class="expertNext ? 'ocf-challenge-result-trainers' : 'ocf-challenge-result-another'"><Play v-if="!expertNext" :size="16" aria-hidden="true" />{{ t('challengeResult.another') }}</router-link>
+      </div>
 
       <!-- The lab's farewell: what happened and what to remember. -->
       <article v-if="debrief" class="ocf-challenge-result-debrief" data-testid="challenge-result-debrief">
@@ -27,11 +33,6 @@
     </div>
 
     <div class="ocf-challenge-result-side">
-      <div class="ocf-challenge-result-next">
-        <button v-if="expertNext" type="button" class="ocf-challenge-result-another" data-testid="challenge-result-expert" @click="emit('tryExpert')"><Play :size="16" aria-hidden="true" />{{ t('challengeResult.tryExpert') }}</button>
-        <router-link to="/challenges" :class="expertNext ? 'ocf-challenge-result-trainers' : 'ocf-challenge-result-another'"><Play v-if="!expertNext" :size="16" aria-hidden="true" />{{ t('challengeResult.another') }}</router-link>
-      </div>
-
       <ChallengeSubscribeForm :submit-label="t('challengeResult.save')" :run-token="runToken" :next-publish-at="nextPublishAt" data-testid="challenge-result-save">
         <template #head>
           <span class="ocf-challenge-result-save-title">{{ t('challengeResult.saveTitle') }}</span>
@@ -252,19 +253,6 @@ function share() {
   gap: 14px;
 }
 
-/* A phone or a tablet: one column, the next level right under the time,
-   before the debrief that would push it out of sight. */
-@media (max-width: 1023px) {
-  .ocf-challenge-result-main,
-  .ocf-challenge-result-side {
-    display: contents;
-  }
-
-  .ocf-challenge-result-next { order: 1; }
-  .ocf-challenge-result-debrief { order: 2; }
-  .ocf-challenge-result-side > :not(.ocf-challenge-result-next) { order: 3; }
-}
-
 /* A computer: two columns, one screen high. The page under the header has a
    fixed height, so the debrief takes what the left column leaves and scrolls
    on its own; nothing on the right goes below the fold. */
@@ -339,11 +327,11 @@ function share() {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 12px 18px;
+  padding: 14px 24px;
   border-radius: var(--border-radius-pill);
   background: var(--gradient-brand);
   color: var(--color-on-brand);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-lg);
   font-weight: 800;
   text-decoration: none;
 }
