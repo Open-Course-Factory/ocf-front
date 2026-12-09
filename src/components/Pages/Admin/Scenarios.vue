@@ -109,6 +109,13 @@ async function exportArchive(entity: any) {
 }
 
 async function previewScenario(entity: any) {
+  // A challenge lab runs in the browser, not on a server: it is tested on its
+  // challenge's page, which lets an administrator play a challenge not out yet.
+  const use = labUses.value.get(entity.id)?.[0]
+  if (use) {
+    router.push({ path: `/challenges/${use.number}`, query: { level: use.level } })
+    return
+  }
   isPreviewing.value = entity.id
   try {
     const response = await axios.post(`/scenarios/${entity.id}/preview`)
@@ -166,6 +173,7 @@ async function duplicateScenario(entity: any) {
     <template #actions="{ entity }">
       <button
         class="btn btn-secondary"
+        data-test="scenario-test"
         :disabled="isPreviewing === entity.id"
         @click="previewScenario(entity)"
       >
