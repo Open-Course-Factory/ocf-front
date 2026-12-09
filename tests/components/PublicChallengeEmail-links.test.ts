@@ -23,7 +23,7 @@ function mountAt(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      ['/defis/confirmer', 'confirm'], ['/defis/desinscription', 'unsubscribe'], ['/defis/mes-temps', 'results'], ['/defi/:n', 'x'], ['/defis', 'x'], ['/', 'x']
+      ['/challenges/confirm', 'confirm'], ['/challenges/unsubscribe', 'unsubscribe'], ['/challenges/my-times', 'results'], ['/challenges/:n', 'x'], ['/challenges', 'x'], ['/', 'x']
     ].map(([p, mode]) => ({ path: p, component: PublicChallengeEmail, props: { mode } }))
   })
   const i18n = createI18n({ legacy: false, locale: 'fr', fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
@@ -34,7 +34,7 @@ function mountAt(path: string) {
 
 describe('PublicChallengeEmail — links between its pages', () => {
   it('opens my times from the confirmed page', async () => {
-    const { mounted } = mountAt('/defis/confirmer?t=tok')
+    const { mounted } = mountAt('/challenges/confirm?t=tok')
     const w = await mounted
     await flushPromises()
     await w.get('a.ocf-mail-primary').trigger('click')
@@ -43,7 +43,7 @@ describe('PublicChallengeEmail — links between its pages', () => {
   })
 
   it('asks before unsubscribing, from my times', async () => {
-    const { mounted } = mountAt('/defis/mes-temps?t=tok')
+    const { mounted } = mountAt('/challenges/my-times?t=tok')
     const w = await mounted
     await flushPromises()
     await w.get('a.ocf-mail-unsub').trigger('click')
