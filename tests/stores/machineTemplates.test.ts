@@ -32,9 +32,10 @@ vi.mock('../../src/composables/useScenarioEditorAccess', () => ({
 }))
 const verdict = ref<boolean | undefined>(true)
 const orgWithTemplates = ref<string | null>(null)
+const somewhere = ref(false)
 vi.mock('../../src/stores/permissions', () => ({
   usePermissionsStore: () => ({
-    get effectiveFeatures() { return { can_author_machine_templates: verdict.value } },
+    get effectiveFeatures() { return { can_author_machine_templates: verdict.value, authors_machine_templates_somewhere: somewhere.value } },
     getOrgWithFeature: (feature: string) => (feature === 'machine_templates' ? orgWithTemplates.value : null)
   })
 }))
@@ -84,6 +85,15 @@ describe('machine templates store', () => {
     expect(mockPatch).toHaveBeenCalledWith('/machine-templates/t1', { title: 'Router', mode: 'freeze' })
     expect(mockGet).toHaveBeenCalledWith('/machine-templates/t1')
     expect(result).toEqual({ status: 'saved', template: { id: 't1', title: 'Router' } })
+  })
+
+  it('takes a template\'s category off with a null category id', async () => {
+    mockPatch.mockResolvedValueOnce({ status: 204, data: '' })
+    mockGet.mockResolvedValueOnce({ data: { id: 't1' } })
+
+    await useMachineTemplatesStore().saveTemplate('t1', { title: 'Router', category_id: null })
+
+    expect(mockPatch).toHaveBeenCalledWith('/machine-templates/t1', { title: 'Router', category_id: null })
   })
 
   it('rethrows any other error', async () => {
@@ -163,5 +173,18 @@ describe('machine templates store', () => {
     verdict.value = false
     orgWithTemplates.value = null
     expect(useMachineTemplatesStore().authoringDeniedReason).toBe('Included in some plans')
+  })
+  describe('whether the user builds templates somewhere', () => {
+    beforeEach(() => {
+      switchOn.value = true
+      verdict.value = false
+    })
+
+    it('follows ocf-core\'s verdict over all the user\'s organizations', () => {
+      somewhere.value = false
+      expect(useMachineTemplatesStore().canAuthorTemplatesSomewhere).toBe(false)
+      somewhere.value = true
+      expect(useMachineTemplatesStore().canAuthorTemplatesSomewhere).toBe(true)
+    })
   })
 })

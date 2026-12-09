@@ -94,4 +94,6 @@ export interface UserEffectiveFeatures {
    * Absent from an ocf-core that does not send it yet, which reads as no.
    */
   can_author_machine_templates?: boolean
+  /** ocf-core: the user authors machine templates in at least one of their organizations. */
+  authors_machine_templates_somewhere?: boolean
 }

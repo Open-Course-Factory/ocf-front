@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, Boxes, BrushCleaning, Bug, Building2, CalendarDays, ChartColumn, CirclePlay, Cpu, CreditCard, FileCode, FileInput, Flag, FlaskConical, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MailCheck, MessageSquareMore, Network, Palette, Receipt, ScrollText, Server, ShieldUser, SlidersHorizontal, Tags, Trophy, UserCog, Users, Waypoints } from 'lucide-vue-next'
+import { BookOpen, Boxes, BrushCleaning, Bug, Building2, CalendarDays, ChartColumn, CirclePlay, Cpu, CreditCard, FileCode, FileInput, Flag, FlaskConical, FolderTree, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MailCheck, MessageSquareMore, Network, Palette, Receipt, ScrollText, Server, ShieldUser, SlidersHorizontal, Tags, Trophy, UserCog, Users, Waypoints } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
@@ -75,6 +75,7 @@ const { t } = useTranslations({
       },
       items: {
         distributionCatalog: 'Terminal Distributions',
+        machineTemplateCategories: 'Machine Template Categories',
         unkernel: 'unkernel integration',
         localMachineRelayPools: 'Relay pools',
         localMachineRelays: 'Relays',
@@ -123,6 +124,7 @@ const { t } = useTranslations({
       },
       items: {
         distributionCatalog: 'Distributions des terminaux',
+        machineTemplateCategories: 'Catégories de templates de machines',
         unkernel: 'Intégration unkernel',
         localMachineRelayPools: 'Groupes de relais',
         localMachineRelays: 'Relais',
@@ -227,6 +229,11 @@ const adminCategories = computed<MenuCategory[]>(() => [
         route: '/admin/distribution-catalog',
         label: t('admin.items.distributionCatalog'),
         icon: Layers
+      },
+      {
+        route: '/admin/machine-template-categories',
+        label: t('admin.items.machineTemplateCategories'),
+        icon: FolderTree
       },
       {
         route: '/admin/unkernel',

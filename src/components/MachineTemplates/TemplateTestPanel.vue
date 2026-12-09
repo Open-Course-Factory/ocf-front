@@ -1,8 +1,8 @@
 <!--
   The right half of the template editor: a live session of the template in the
-  existing terminal component, and what the template's setup script printed.
-  ocf-core answers once the script is done (up to 5 minutes), or with what the
-  prepared build printed when the machine was copied from it.
+  existing terminal component, and what the template's setup script printed,
+  or what the prepared build printed when the machine was copied from it.
+  The terminal shows once the setup is over; until then, how long it has run.
 -->
 <template>
   <section class="ocf-mt-test" data-testid="template-test-panel">
@@ -30,7 +30,7 @@
     <div class="ocf-mt-test-terminal">
       <TerminalViewer v-if="sessionId" :key="sessionId" :session-id="sessionId" />
       <p v-else-if="booting" class="ocf-mt-test-preparing" data-testid="template-test-preparing">
-        <i class="fas fa-spinner ocf-spin" aria-hidden="true"></i> {{ t('machineTemplates.testPreparing') }}
+        <i class="fas fa-spinner ocf-spin" aria-hidden="true"></i> {{ t('machineTemplates.testPreparing', { clock: formatClock(elapsedSeconds * 1000) }) }}
       </p>
     </div>
 
@@ -38,6 +38,8 @@
       <p class="form-label" :class="setupStatus.tone" data-testid="template-setup-status">{{ setupStatus.text }}</p>
       <pre v-if="setup.output" class="ocf-mt-test-output" :class="{ 'ocf-mt-test-output--failed': setupFailed }" data-testid="template-setup-output">{{ setup.output }}</pre>
     </div>
+    <!-- What the editor shows under the test terminal: the template's builds. -->
+    <slot />
   </section>
 </template>
 
@@ -45,12 +47,14 @@
 import { computed } from 'vue'
 import TerminalViewer from '../Terminal/TerminalViewer.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
+import { formatClock } from '../../utils/formatClock'
 import type { SetupResult } from '../../composables/useTemplateTestSession'
 
 const props = defineProps<{
   sessionId: string
   setup: SetupResult | null
   booting: boolean
+  elapsedSeconds: number
   disabled: boolean
   error: string
 }>()

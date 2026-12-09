@@ -170,6 +170,14 @@
             <div class="card-header"><h3>{{ t('designSystem.cardTitle') }}</h3></div>
             <div class="card-body"><p>{{ t('designSystem.cardBody') }}</p></div>
           </div>
+          <h3 class="caption">.ocf-template-card</h3>
+          <div class="ocf-template-grid">
+            <article class="entity-card ocf-template-card">
+              <div class="ocf-template-card-head"><i class="fas fa-server"></i><strong>{{ t('designSystem.cardTitle') }}</strong></div>
+              <p class="ocf-template-card-desc">{{ t('designSystem.cardBody') }}</p>
+              <div class="ocf-template-card-badges"><span class="badge badge-primary">{{ t('designSystem.cardTitle') }}</span></div>
+            </article>
+          </div>
         </div>
       </section>
 

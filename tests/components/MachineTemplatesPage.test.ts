@@ -9,7 +9,11 @@ import { computed } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
 const templates = [
-  { id: 't1', name: 'debian-web', title: 'Web server', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false, compatible_instance_types: [{ instance_type: 'debian' }], can_manage: true },
+  { id: 't1', name: 'debian-web', title: 'Web server', category: { id: 'c-web', name: 'Web' }, used_by_labs: 3, kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false, compatible_instance_types: [{ instance_type: 'debian' }], can_manage: true },
+  { id: 't3', name: 'alpine-cache', title: 'Cache', category: { id: 'c-db', name: 'Database' }, used_by_labs: 0, kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false,
+    prebuild: true, builds: [{ backend: 'main', status: 'ready' }, { backend: 'old', status: 'unsupported' }] },
+  { id: 't4', name: 'alpine-build', title: 'Building', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: false,
+    prebuild: true, builds: [{ backend: 'main', status: 'building' }] },
   { id: 't2', name: 'lab-routing', title: 'Static routing', kind: 'server', instance_kind: 'container', browser_ready: false, is_public: false, organization_id: 'org-1', lab_owned: true }
 ]
 const del = vi.fn()
@@ -33,6 +37,12 @@ vi.mock('../../src/stores/organizations', () => ({
 import MachineTemplates from '../../src/components/Pages/MachineTemplates.vue'
 
 function catalog(url: string) {
+  if (url.startsWith('/machine-template-categories')) return Promise.resolve({ data: { data: [
+    { id: 'c-db', name: 'Database', display_order: 2 }, { id: 'c-web', name: 'Web', display_order: 1 }
+  ], totalPages: 1 } })
+  if (url.includes('unused=true')) return Promise.resolve({ data: { data: [
+    { id: 'u1', name: 'lab-dns', title: 'DNS lab machine', lab_owned: true, can_manage: true, used_by_labs: 0, last_used_at: null }
+  ], totalPages: 1 } })
   if (url === '/terminals/distributions') return Promise.resolve({ data: [{ name: 'debian', description: 'Debian Trixie' }] })
   if (url === '/machine-templates/t1/usage') return Promise.resolve({ data: { labs: [{ id: 'l1', title: 'Static routing' }], other_count: 2 } })
   return Promise.resolve({ data: { data: templates, totalPages: 1 } })
@@ -105,5 +115,47 @@ describe('MachineTemplates page', () => {
     expect(inUse.get('a').attributes('href')).toBe('/lab-editor?scenarioId=l1')
     expect(inUse.text()).toContain('and 2 labs in other organizations')
     expect(wrapper.find('[data-testid="template-card-debian-web"]').exists()).toBe(true)
+  })
+
+  it('marks a template prebuilt once one terminal server has it ready', async () => {
+    const wrapper = await mountPage()
+    expect(wrapper.get('[data-testid="template-card-alpine-cache"]').find('[data-testid="template-prebuilt"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="template-card-alpine-build"]').find('[data-testid="template-prebuilt"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="template-card-debian-web"]').find('[data-testid="template-prebuilt"]').exists()).toBe(false)
+  })
+  it('files each organization\'s templates by category in display order, the uncategorised last', async () => {
+    const wrapper = await mountPage()
+
+    const group = wrapper.get('[data-testid="template-group-org-1"]')
+    expect(group.findAll('h3').map(h => h.text())).toEqual(['Web', 'Database', 'Uncategorised'])
+    expect(group.findAll('[data-testid="template-category"]')[2].text()).toContain('Building')
+  })
+  it('shows no template until the categories are in, so the groups never move', async () => {
+    let answerCategories!: (value: unknown) => void
+    get.mockImplementation((url: string) => url.startsWith('/machine-template-categories')
+      ? new Promise(resolve => { answerCategories = resolve })
+      : catalog(url))
+    const wrapper = await mountPage()
+
+    expect(wrapper.findAll('[data-testid="template-category"]')).toHaveLength(0)
+    answerCategories({ data: { data: [{ id: 'c-web', name: 'Web', display_order: 1 }], totalPages: 1 } })
+    await flushPromises()
+    expect(wrapper.findAll('[data-testid="template-group-org-1"] h3')[0].text()).toBe('Web')
+  })
+  it('says how many labs run on each library template', async () => {
+    const wrapper = await mountPage()
+
+    expect(wrapper.get('[data-testid="template-card-debian-web"]').text()).toContain('Used by 3 labs')
+    expect(wrapper.get('[data-testid="template-card-alpine-cache"]').text()).toContain('Used by no lab')
+  })
+  it('shows the templates no lab runs on in their own tab, beside the library', async () => {
+    const wrapper = await mountPage()
+    expect(wrapper.text()).not.toContain('DNS lab machine')
+
+    await wrapper.get('#tab-unused').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('DNS lab machine')
+    expect(wrapper.find('[data-testid="template-card-debian-web"]').exists()).toBe(false)
   })
 })
