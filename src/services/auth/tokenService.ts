@@ -22,7 +22,8 @@ export class TokenService {
     this.otherTabs?.addEventListener('message', (event: MessageEvent) => {
       if (event.data?.type === 'session-request') this.handOverSession();
       if (event.data?.type === 'signed-out') {
-        this.removeStoredTokens();
+        // A page being torn down may have lost its storage already.
+        if (typeof localStorage !== 'undefined') this.removeStoredTokens();
         this.signedOutElsewhere?.();
       }
     });
