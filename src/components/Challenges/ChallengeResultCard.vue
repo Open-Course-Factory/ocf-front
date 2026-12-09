@@ -128,6 +128,30 @@ const { t } = useTranslations({
   color: var(--color-billboard-muted);
 }
 
+/* In a narrow frame that declares itself a container (the result page's
+   side column), everything scales with the card's width. */
+@container (max-width: 520px) {
+  .ocf-challenge-result-card {
+    padding: 5cqw 5.5cqw;
+    border-radius: 3cqw;
+  }
+
+  .ocf-challenge-result-card > .ocf-challenge-result-card-disc {
+    right: -17cqw;
+    top: -23cqw;
+    width: 46cqw;
+    height: 46cqw;
+  }
+
+  .ocf-challenge-result-card-line {
+    font-size: 7.2cqw;
+  }
+
+  .ocf-challenge-result-card-cta {
+    font-size: 3.1cqw;
+  }
+}
+
 /* The card keeps a link image's proportions on a phone: its line shrinks with it. */
 @media (max-width: 600px) {
   .ocf-challenge-result-card {
