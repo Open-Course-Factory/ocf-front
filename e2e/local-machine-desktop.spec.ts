@@ -96,9 +96,6 @@ test.beforeAll(async () => {
     machine: 'local',
     machine_display: 'desktop',
     machine_apps: ['python', 'nvim'],
-    // The Debian mirror answers a machine past its build only when its run
-    // has the network: installing an app from the launcher needs it.
-    required_features: ['network'],
     steps: [{
       title: 'Écrire depuis le bureau',
       step_type: 'terminal',
