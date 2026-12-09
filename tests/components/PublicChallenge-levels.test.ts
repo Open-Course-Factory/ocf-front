@@ -22,6 +22,7 @@ vi.mock('../../src/services/domain/challenges/publicChallengeService', async (im
     publicChallengeService: {
       get: vi.fn(async () => challenge.value),
       availability: vi.fn(async () => ({ state: 'open', free: 5, cap: 10, retry_after: 0 })),
+      list: vi.fn(async () => ({ challenges: [], next_publish_at: null })),
       start
     }
   }
@@ -87,6 +88,21 @@ describe('PublicChallenge levels', () => {
     expect(choices[1].text()).toContain('Expert')
     expect(choices[1].text()).toContain('4 étapes · environ 20 min')
     expect((choices[0].get('input').element as HTMLInputElement).checked).toBe(true)
+  })
+
+  it('offers the expert level once discovery is solved, and starts it', async () => {
+    const w = await openPage()
+    await w.get('[data-testid="challenge-start"]').trigger('click')
+    await flushPromises()
+    w.findComponent({ name: 'ChallengePlayer' }).vm.$emit('completed', { duration_seconds: 200, plausible: true })
+    await flushPromises()
+    const result = w.findComponent({ name: 'ChallengeResult' })
+    expect(result.props('expertNext')).toBe(true)
+    start.mockClear()
+    result.vm.$emit('tryExpert')
+    await flushPromises()
+    expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr', 'expert')
+    expect(w.get('[data-testid="challenge-level-badge"]').text()).toBe('Expert')
   })
 
   it('starts the level the visitor picked', async () => {
