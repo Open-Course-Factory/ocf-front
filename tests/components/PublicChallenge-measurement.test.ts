@@ -36,6 +36,12 @@ function onDevice(ua: string) {
   Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true })
 }
 
+// No iOS browser has JSPI, so an iPhone is refused the machine.
+function onIphone() {
+  onDevice(IPHONE)
+  for (const name of ['promising', 'Suspending']) delete wasm[name]
+}
+
 async function events(): Promise<Record<string, string>[]> {
   return Promise.all(beacon.mock.calls.map(async ([, body]) => JSON.parse(await body.text())))
 }
@@ -81,7 +87,7 @@ describe('PublicChallenge measurement', () => {
   })
 
   it('counts a phone\'s refusal, and the link it copies to come back on a computer', async () => {
-    onDevice(IPHONE)
+    onIphone()
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(async () => {}) }, configurable: true })
     const w = await openPage()
     expect(w.find('[data-testid="defi-refused"]').exists()).toBe(true)
@@ -94,7 +100,7 @@ describe('PublicChallenge measurement', () => {
   })
 
   it('counts the mail a phone sends to friends', async () => {
-    onDevice(IPHONE)
+    onIphone()
     const w = await openPage()
     await w.get('.ocf-defi-refused-mail').trigger('click')
     expect((await events()).at(-1)).toEqual({ event: 'share', detail: 'email', device: 'phone' })
