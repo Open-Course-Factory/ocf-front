@@ -370,6 +370,7 @@ function refuse(why: LocalMachineUnavailable) {
 
 async function startRun() {
   starting.value = true
+  sessionStorage.removeItem(RESULT_KEY)
   await endRun()
   startStatus.value = ''
   try {
@@ -426,12 +427,32 @@ const resultRunToken = ref<string | undefined>()
 const nextPublishAt = ref<string | null>(null)
 
 function onCompleted(info: ScenarioSessionInfo) {
-  resultRunToken.value = run.value?.token
-  publicChallengeService.list().then(list => { nextPublishAt.value = list.next_publish_at }).catch(() => {})
-  result.value = info
-  state.value = 'result'
+  const kept: KeptResult = { info, level: level.value, runToken: run.value?.token }
+  sessionStorage.setItem(RESULT_KEY, JSON.stringify(kept))
+  showResult(kept)
   clearGuestRun()
   run.value = null
+}
+
+// The finished run's result, kept for this tab: a reload opens on it again
+// rather than on the intro. Leaving the page forgets it.
+interface KeptResult { info: ScenarioSessionInfo; level: ChallengeLevel; runToken?: string }
+const RESULT_KEY = `ocf-challenge-result-${number}`
+
+function keptResult(): KeptResult | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(RESULT_KEY) ?? 'null')
+  } catch {
+    return null
+  }
+}
+
+function showResult(kept: KeptResult) {
+  resultRunToken.value = kept.runToken
+  publicChallengeService.list().then(list => { nextPublishAt.value = list.next_publish_at }).catch(() => {})
+  result.value = kept.info
+  level.value = kept.level
+  state.value = 'result'
 }
 
 function onEnded(why: string) {
@@ -472,6 +493,8 @@ onMounted(async () => {
   level.value = challenge.value.shared_result ? sharedLevel.value!.level : challengeLevel(challenge.value, route.query.level).level
   // A preview counts as no visit: the challenge has no public yet.
   if (!isPreview.value) recordChallengeView(number)
+  const kept = keptResult()
+  if (kept) return showResult(kept)
   const unavailable = localMachineUnavailable()
   if (unavailable) return refuse(unavailable)
   state.value = 'intro'
@@ -490,6 +513,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  sessionStorage.removeItem(RESULT_KEY)
   if (retryTimer) clearInterval(retryTimer)
   if (state.value === 'playing') endRun()
 })

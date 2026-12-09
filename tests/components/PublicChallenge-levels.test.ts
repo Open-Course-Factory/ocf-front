@@ -72,6 +72,7 @@ beforeEach(() => {
   Object.defineProperty(navigator, 'userAgent', { value: DESKTOP_CHROME, configurable: true })
   for (const name of ['promising', 'Suspending']) Object.defineProperty(wasm, name, { value: () => {}, configurable: true })
   localStorage.clear()
+  sessionStorage.clear()
   for (const key of Object.keys(query)) delete query[key]
   challenge.value = TWO_LEVELS
   start.mockClear()
@@ -106,6 +107,27 @@ describe('PublicChallenge levels', () => {
     await flushPromises()
     expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr', 'expert')
     expect(w.get('[data-testid="challenge-level-badge"]').text()).toBe('Expert')
+  })
+
+  it('opens on the result again after a reload, and forgets it once the visitor leaves', async () => {
+    const first = await openPage()
+    await first.findAll('[data-testid="challenge-level"] input')[1].setValue(true)
+    await first.get('[data-testid="challenge-start"]').trigger('click')
+    await flushPromises()
+    first.findComponent({ name: 'ChallengePlayer' }).vm.$emit('completed', { duration_seconds: 200, plausible: true })
+    await flushPromises()
+
+    // A reload: a new page, the old one never unmounted.
+    const reloaded = await openPage()
+    const result = reloaded.findComponent({ name: 'ChallengeResult' })
+    expect(result.exists()).toBe(true)
+    expect(result.props('info')).toEqual({ duration_seconds: 200, plausible: true })
+    expect(result.props('level')).toBe('expert')
+    expect(result.props('runToken')).toBe('t1')
+
+    reloaded.unmount()
+    first.unmount()
+    expect((await openPage()).findComponent({ name: 'ChallengeResult' }).exists()).toBe(false)
   })
 
   it('starts the level the visitor picked', async () => {

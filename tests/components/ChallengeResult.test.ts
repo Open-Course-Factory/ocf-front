@@ -28,14 +28,14 @@ afterEach(() => { delete (navigator as unknown as Record<string, unknown>).sendB
 describe('ChallengeResult', () => {
   it('names the expert level in the line it shares, and shows the level', () => {
     const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 }, 'fr', 'expert')
-    expect(line(w)).toBe('Défi 6 réussi en 4 min 12 · niveau Expert · 3/3 étapes · 1 indice — Et vous\u00a0?')
+    expect(line(w)).toBe("J'ai relevé le défi Linux #6 de Labinux au niveau Expert en 4 min 12, avec 1 indice. Vous faites mieux\u00a0?")
     expect(w.get('[data-testid="challenge-level-badge"]').text()).toBe('Expert')
     expect(w.get('.ocf-challenge-result-card-cta').text()).toBe('Défi #6 · niveau Expert · sans compte, dans votre navigateur')
   })
 
   it('shares a discovery result as before, the level shown on the page only', () => {
     const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 }, 'en', 'discovery')
-    expect(line(w)).toBe('Challenge 6 solved in 4 min 12 s · 3/3 steps · 1 hint — Your turn?')
+    expect(line(w)).toBe("I solved Labinux's Linux challenge #6 in 4 min 12 s, with 1 hint. Can you beat that?")
     expect(w.get('[data-testid="challenge-level-badge"]').text()).toBe('Discovery')
   })
 
@@ -53,12 +53,12 @@ describe('ChallengeResult', () => {
 
   it('says the time, the steps and the hints', () => {
     expect(line(mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 })))
-      .toBe('Défi 6 réussi en 4 min 12 · 3/3 étapes · 1 indice — Et vous ?')
+      .toBe("J'ai relevé le défi Linux #6 de Labinux en 4 min 12, avec 1 indice. Vous faites mieux\u00a0?")
   })
 
   it('says what the hints added to the time', () => {
     const w = mountResult({ duration_seconds: 297, plausible: true, hints_used: 2, penalty_seconds: 45 })
-    expect(line(w)).toContain('Défi 6 réussi en 4 min 57 · 3/3 étapes · 2 indices (+45\u00a0s) —')
+    expect(line(w)).toContain('en 4 min 57, avec 2 indices (+45\u00a0s).')
     expect(w.get('.ocf-challenge-result-summary-stats').text()).toContain('2 indices utilisés (+45\u00a0s)')
   })
 
@@ -70,8 +70,8 @@ describe('ChallengeResult', () => {
   })
 
   it('counts hints in the plural, and none as none', () => {
-    expect(line(mountResult({ duration_seconds: 60, plausible: true, hints_used: 2 }))).toContain('· 2 indices —')
-    expect(line(mountResult({ duration_seconds: 60, plausible: true, hints_used: 0 }))).toContain('· sans indice —')
+    expect(line(mountResult({ duration_seconds: 60, plausible: true, hints_used: 2 }))).toContain(', avec 2 indices.')
+    expect(line(mountResult({ duration_seconds: 60, plausible: true, hints_used: 0 }))).toContain(', sans indice.')
   })
 
   it('shows an implausible time as not validated, and keeps it out of what is shared', () => {
@@ -80,16 +80,16 @@ describe('ChallengeResult', () => {
     expect(w.get('.ocf-challenge-result-summary-time').text()).toBe('20 s')
     expect(w.text()).toContain('Temps non validé')
     // The line and the card to share carry no time.
-    expect(line(w)).toBe('Défi 6 réussi · 3/3 étapes · sans indice — Et vous ?')
+    expect(line(w)).toBe("J'ai relevé le défi Linux #6 de Labinux, sans indice. Et vous\u00a0?")
   })
 
   it('leaves the hints out when ocf-core does not count them', () => {
-    expect(line(mountResult({ duration_seconds: 252, plausible: true }))).toBe('Défi 6 réussi en 4 min 12 · 3/3 étapes — Et vous ?')
+    expect(line(mountResult({ duration_seconds: 252, plausible: true }))).toBe("J'ai relevé le défi Linux #6 de Labinux en 4 min 12. Vous faites mieux\u00a0?")
   })
 
   it('speaks English', () => {
     expect(line(mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 }, 'en')))
-      .toBe('Challenge 6 solved in 4 min 12 s · 3/3 steps · 1 hint — Your turn?')
+      .toBe("I solved Labinux's Linux challenge #6 in 4 min 12 s, with 1 hint. Can you beat that?")
   })
 
   it('shares the signed result, so the link preview shows it', async () => {
@@ -114,7 +114,7 @@ describe('ChallengeResult', () => {
     const url = new URL(String(open.mock.calls[0][0]))
     expect(url.origin + url.pathname).toBe('https://www.linkedin.com/feed/')
     expect(url.searchParams.get('shareActive')).toBe('true')
-    expect(url.searchParams.get('text')).toMatch(/^Défi 6 réussi en 4 min 12 .* https:\/\/\S+\/challenges\/6\?r=252\.1\.sig_-A$/)
+    expect(url.searchParams.get('text')).toMatch(/^J'ai relevé le défi Linux #6 de Labinux en 4 min 12.* https:\/\/\S+\/challenges\/6\?r=252\.1\.sig_-A$/)
     open.mockRestore()
   })
 
@@ -125,7 +125,7 @@ describe('ChallengeResult', () => {
     const url = decodeURIComponent(String(open.mock.calls[0][0]))
     expect(url).toMatch(/^https:\/\/bsky\.app\/intent\/compose\?text=/)
     expect(url).toContain('/challenges/6')
-    expect(url).toContain('Défi 6 réussi en 4 min 12')
+    expect(url).toContain('défi Linux #6 de Labinux en 4 min 12')
     open.mockRestore()
   })
 
@@ -143,7 +143,7 @@ describe('ChallengeResult', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const w = mountResult({ duration_seconds: 252, plausible: true })
     await w.get('[data-testid="challenge-share-instagram"]').trigger('click')
-    expect(writeText.mock.calls[0][0]).toContain('Défi 6 réussi en 4 min 12')
+    expect(writeText.mock.calls[0][0]).toContain('défi Linux #6 de Labinux en 4 min 12')
     expect(writeText.mock.calls[0][0]).toContain('/challenges/6')
     expect(String(open.mock.calls[0][0])).toMatch(/^https:\/\/www\.instagram\.com/)
     open.mockRestore()

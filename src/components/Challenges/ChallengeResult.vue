@@ -90,11 +90,11 @@ const { t, locale } = useTranslations({
       saveTitle: 'Keep your result',
       saveText: 'Free. Find your times again and get each new challenge as soon as it is out.',
       save: 'Save',
-      timed: 'Challenge {number} solved in {duration}',
-      untimed: 'Challenge {number} solved',
-      expert: 'Expert level',
-      steps: '{done}/{total} steps',
-      hints: 'no hint | 1 hint | {n} hints',
+      solved: 'I solved Labinux\'s Linux challenge #{number}',
+      atExpert: 'at Expert level',
+      inTime: 'in {duration}',
+      hints: 'with no hints | with 1 hint | with {n} hints',
+      beat: 'Can you beat that?',
       ask: 'Your turn?',
       copyLink: 'Copy the link',
       copied: 'Link copied',
@@ -114,12 +114,12 @@ const { t, locale } = useTranslations({
       saveTitle: 'Gardez votre résultat',
       saveText: 'Gratuit. Retrouvez vos temps et recevez chaque nouveau défi dès sa sortie.',
       save: 'Sauvegarder',
-      timed: 'Défi {number} réussi en {duration}',
-      untimed: 'Défi {number} réussi',
-      expert: 'niveau Expert',
-      steps: '{done}/{total} étapes',
-      hints: 'sans indice | 1 indice | {n} indices',
-      ask: 'Et vous ?',
+      solved: 'J\'ai relevé le défi Linux #{number} de Labinux',
+      atExpert: 'au niveau Expert',
+      inTime: 'en {duration}',
+      hints: 'sans indice | avec 1 indice | avec {n} indices',
+      beat: 'Vous faites mieux\u00a0?',
+      ask: 'Et vous\u00a0?',
       copyLink: 'Copier le lien',
       copied: 'Lien copié',
       share: 'Partager',
@@ -145,17 +145,15 @@ const measuredDuration = computed(() => props.info.duration_seconds !== undefine
 // What the hints added to the time, which already counts it: " (+45 s)".
 const penaltyNote = computed(() => props.info.penalty_seconds ? ` ${t('challengeResult.penalty', { seconds: props.info.penalty_seconds })}` : '')
 
+// One sentence the visitor posts as their own: what they solved, how, and a
+// dare to beat it. An untimed run shares no time, so it asks rather than dares.
 const resultLine = computed(() => {
   const hints = props.info.hints_used
-  const head = timed.value
-    ? t('challengeResult.timed', { number: props.number, duration: duration.value })
-    : t('challengeResult.untimed', { number: props.number })
-  const parts = [head]
-  // Expert is worth saying; discovery, the usual level, is not.
-  if (props.level === 'expert') parts.push(t('challengeResult.expert'))
-  parts.push(t('challengeResult.steps', { done: props.stepCount, total: props.stepCount }))
-  if (hints !== undefined) parts.push(t('challengeResult.hints', hints) + penaltyNote.value)
-  return `${parts.join(' · ')} — ${t('challengeResult.ask')}`
+  let line = t('challengeResult.solved', { number: props.number })
+  if (props.level === 'expert') line += ` ${t('challengeResult.atExpert')}`
+  if (timed.value) line += ` ${t('challengeResult.inTime', { duration: duration.value })}`
+  if (hints !== undefined) line += `, ${t('challengeResult.hints', hints)}${penaltyNote.value}`
+  return `${line}. ${t(timed.value ? 'challengeResult.beat' : 'challengeResult.ask')}`
 })
 
 const shareUrl = computed(() => challengeShareUrl(props.number, props.info.result_share, locale.value))
