@@ -61,6 +61,11 @@
           <p class="ocf-billboard-title">{{ headline }} <span class="ocf-billboard-accent">{{ t('challengePlayer.minutes', { minutes }) }}</span></p>
           <p class="ocf-billboard-text">{{ hook }}</p>
         </Billboard>
+        <!-- The commander's whole alert, folded: the hook above is its summary. -->
+        <details v-if="alert" class="ocf-challenge-alert" data-testid="challenge-alert">
+          <summary>{{ t('challengePlayer.readAlert') }}</summary>
+          <div class="markdown-content" v-html="alert"></div>
+        </details>
       </template>
     </ScenarioPanel>
     <!-- The lab is solved: the panel says so, and counts down to the result,
@@ -88,6 +93,7 @@ import type { GuestRun } from '../../services/auth/guestRun'
 import TerminalViewer from '../Terminal/TerminalViewer.vue'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
 import Billboard from '../UI/Billboard.vue'
+import { renderKillercodaMarkdown } from '../../utils/killercodaMarkdown'
 import LabCard from '../Lab/LabCard.vue'
 import ChallengeBootOverlay from './ChallengeBootOverlay.vue'
 
@@ -118,7 +124,8 @@ const { t } = useTranslations({
       doneReading: 'Your time is being counted…',
       doneStayed: 'Your terminal stays open. Your result is waiting for you.',
       doneGo: 'See my result',
-      doneStay: 'Stay here'
+      doneStay: 'Stay here',
+      readAlert: 'Read the full alert'
     }
   },
   fr: {
@@ -131,7 +138,8 @@ const { t } = useTranslations({
       doneReading: 'Calcul de votre temps…',
       doneStayed: 'Votre terminal reste ouvert. Votre résultat vous attend.',
       doneGo: 'Voir mon résultat',
-      doneStay: 'Rester ici'
+      doneStay: 'Rester ici',
+      readAlert: "Lire l'alerte en entier"
     }
   }
 })
@@ -248,6 +256,8 @@ function showResult() {
   if (solved.value) emit('completed', solved.value)
 }
 
+const alert = computed(() => renderKillercodaMarkdown(info.value?.scenario_text?.intro_text ?? ''))
+
 const doneText = computed(() => {
   if (!solved.value) return t('challengePlayer.doneReading')
   return tick.value ? t('challengePlayer.doneIn', { seconds: countdown.value }) : t('challengePlayer.doneStayed')
@@ -353,6 +363,23 @@ onBeforeUnmount(() => {
 .ocf-challenge-player-billboard {
   padding: 22px 22px 20px;
   flex-shrink: 0;
+}
+
+.ocf-challenge-alert {
+  flex-shrink: 0;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.ocf-challenge-alert summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/* The panel already shows the challenge's title. */
+.ocf-challenge-alert :deep(h1) {
+  display: none;
 }
 
 /* The solved panel: a check that pops, confetti that falls, the countdown. */

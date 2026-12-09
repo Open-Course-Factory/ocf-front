@@ -170,4 +170,15 @@ describe('ScenarioPanel — layout of the step coming', () => {
     expect((wrapper.vm as any).isQuizStep).toBe(false)
     wrapper.unmount()
   })
+
+  it('shows what the check said on success while the step is marked validated', async () => {
+    const TERMINAL = { ...STEP, step_types: ['terminal', 'terminal', 'terminal'] }
+    mockGetCurrentStep.mockResolvedValueOnce(TERMINAL).mockReturnValueOnce(new Promise(() => {}))
+    mockVerifyStep.mockResolvedValue({ passed: true, output: '/srv has room again.', next_step: 2 })
+    const wrapper = mountPanel('en')
+    await flushPromises()
+    await wrapper.get('.verify-stub').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="scenario-step-validated-output"]').text()).toBe('/srv has room again.')
+  })
 })

@@ -18,6 +18,13 @@
         :hints-used="info.hints_used" :penalty-seconds="info.penalty_seconds" :not-timed="info.plausible === false" :level="level"
       />
 
+      <!-- The lab's farewell: what happened and what to remember. A player's
+           reward is understanding the incident, so it comes before the links. -->
+      <article v-if="debrief" class="ocf-challenge-result-debrief" data-testid="challenge-result-debrief">
+        <span class="ocf-challenge-result-debrief-kicker">{{ t('challengeResult.debrief') }}</span>
+        <div class="markdown-content" v-html="debrief"></div>
+      </article>
+
       <div class="ocf-challenge-result-next">
         <button v-if="expertNext" type="button" class="ocf-challenge-result-another" data-testid="challenge-result-expert" @click="emit('tryExpert')"><Play :size="16" aria-hidden="true" />{{ t('challengeResult.tryExpert') }}</button>
         <router-link to="/challenges" :class="expertNext ? 'ocf-challenge-result-trainers' : 'ocf-challenge-result-another'"><Play v-if="!expertNext" :size="16" aria-hidden="true" />{{ t('challengeResult.another') }}</router-link>
@@ -58,6 +65,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import { formatChallengeDuration } from '../../utils/challengeDuration'
 import { challengeShareUrl, TRAINER_CTA_URL, TRAINER_OFFER, type ChallengeLevel } from '../../services/domain/challenges/publicChallengeService'
 import { formatCurrency } from '../../utils/formatters'
+import { renderKillercodaMarkdown } from '../../utils/killercodaMarkdown'
 import { sendChallengeEvent, type ShareChannel } from '../../services/domain/challenges/challengeEvents'
 import type { ScenarioSessionInfo } from '../../services/domain/scenario'
 import ChallengeResultCard from './ChallengeResultCard.vue'
@@ -101,6 +109,7 @@ const { t, locale } = useTranslations({
       share: 'Share',
       another: 'Another challenge',
       tryExpert: 'Try the Expert level',
+      debrief: 'Debrief',
       forTrainers: 'Trainer? Create far richer labs for your class',
       price: 'The Trainer plan costs {price} a month, VAT included.'
     }
@@ -125,6 +134,7 @@ const { t, locale } = useTranslations({
       share: 'Partager',
       another: 'Un autre défi',
       tryExpert: 'Tenter le niveau Expert',
+      debrief: 'Le débriefing',
       forTrainers: 'Formateur\u00a0? Créez des labs bien plus poussés pour votre classe',
       price: 'L\'offre Formateur coûte {price} TTC par mois.'
     }
@@ -134,6 +144,7 @@ const { t, locale } = useTranslations({
 // "Défi 6 réussi en 4 min 12 · 3/3 étapes · 1 indice — Et vous ?", the line to
 // share. The time only when ocf-core found it plausible; the hints only when
 // it counts them.
+const debrief = computed(() => renderKillercodaMarkdown(props.info.scenario_text?.finish_text ?? ''))
 const timed = computed(() => props.info.duration_seconds !== undefined && props.info.plausible !== false)
 const duration = computed(() => formatChallengeDuration(props.info.duration_seconds ?? 0, locale.value))
 // What the card to share shows: no time when it does not count.
@@ -228,6 +239,26 @@ function share() {
   display: flex;
   flex-direction: column;
   gap: 26px;
+}
+
+.ocf-challenge-result-debrief {
+  padding: 20px 24px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-bg-secondary);
+}
+
+.ocf-challenge-result-debrief-kicker {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.ocf-challenge-result-debrief :deep(h1) {
+  margin: 6px 0 12px;
+  font-size: var(--font-size-xl);
 }
 
 .ocf-challenge-result-note {
