@@ -98,6 +98,7 @@ const { t } = useTranslations({
       noAccount: 'No account yet?',
       registerLink: 'Sign up',
       invalidCredentials: 'Invalid email or password, please try again',
+      timeout: 'The server took too long to answer. Try again.',
       showPassword: 'Show password',
       hidePassword: 'Hide password'
     }
@@ -114,6 +115,7 @@ const { t } = useTranslations({
       noAccount: 'Pas encore de compte ?',
       registerLink: 'S\'inscrire',
       invalidCredentials: 'Email ou mot de passe invalide, merci de réessayer',
+      timeout: 'Le serveur a mis trop de temps à répondre. Réessayez.',
       showPassword: 'Afficher le mot de passe',
       hidePassword: 'Masquer le mot de passe'
     }
@@ -130,15 +132,18 @@ const { refreshAfterLogin, waitForInitialization } = useFeatureFlags();
 const errorMessage = ref('');
 const showPassword = ref(false);
 const isLoading = ref(false);
+const LOGIN_TIMEOUT_MS = 15000;
 
 async function handleSubmit() {
   errorMessage.value = '';
   isLoading.value = true;
   try {
+    // A bounded wait: a login whose answer never arrives must end on a
+    // message the user can act on, not on a spinner that never stops.
     const responseLogin = await axios.post('/auth/login', {
       email: loginStore.email,
       password: loginStore.password
-    });
+    }, { timeout: LOGIN_TIMEOUT_MS });
 
     currentUserStore.setSecretToken(responseLogin.data.access_token, loginStore.rememberMe);
     currentUserStore.userName = responseLogin.data.user_name;
@@ -150,7 +155,7 @@ async function handleSubmit() {
     currentUserStore.emailVerifiedAt = responseLogin.data.email_verified_at || null;
   } catch (error) {
     console.error('Error during login:', error);
-    errorMessage.value = t('login.invalidCredentials');
+    errorMessage.value = t((error as { code?: string }).code === 'ECONNABORTED' ? 'login.timeout' : 'login.invalidCredentials');
     isLoading.value = false;
     return;
   }
