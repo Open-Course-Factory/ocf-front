@@ -5,7 +5,7 @@
  * Signing out in one tab signs out all of them.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { BroadcastChannel as WorkerBroadcastChannel } from 'node:worker_threads'
 import { TokenService } from '../../src/services/auth/tokenService'
 
@@ -29,6 +29,7 @@ describe('TokenService across tabs', () => {
   })
 
   afterEach(() => {
+    vi.unstubAllGlobals()
     otherTab.close()
     service.close()
   })
@@ -91,5 +92,18 @@ describe('TokenService across tabs', () => {
     otherFile.close()
 
     expect(service.getAccessToken()).toBe(token)
+  })
+
+  it('still hears another tab sign out once its storage is gone', async () => {
+    service.setAccessToken(makeJwt(Math.floor(Date.now() / 1000) + 3600), false)
+    const signedOut = new Promise<boolean>(resolve => {
+      service.onSignedOutElsewhere(() => resolve(true))
+      setTimeout(() => resolve(false), 100)
+    })
+    vi.stubGlobal('localStorage', undefined)
+
+    otherTab.postMessage({ type: 'signed-out' })
+
+    expect(await signedOut).toBe(true)
   })
 })
