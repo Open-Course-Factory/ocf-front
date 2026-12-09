@@ -99,6 +99,8 @@
         <template v-if="transitionState === 'validated'">
           <span class="ocf-lab-state-mark ocf-lab-state-mark--success"><Check :size="16" aria-hidden="true" /></span>
           <span class="ocf-lab-state-title validated-text" data-testid="scenario-step-validated">{{ currentStep?.step_type === 'survey' ? t('scenarioPanel.surveyRecorded') : t('scenarioPanel.stepValidatedTitle') }}</span>
+          <!-- What the check said on success: the step's payoff, read during the pause. -->
+          <span v-if="verifyResult?.passed && verifyResult.output" class="ocf-lab-state-text" data-testid="scenario-step-validated-output">{{ verifyResult.output }}</span>
           <span v-if="nextPosition" class="ocf-lab-state-chip">{{ t('scenarioPanel.stepLabel', { step: nextPosition }) }}</span>
         </template>
         <div v-else class="transition-provisioning" data-testid="scenario-step-preparing">
