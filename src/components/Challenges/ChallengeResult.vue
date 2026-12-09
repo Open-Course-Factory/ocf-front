@@ -19,7 +19,8 @@
       />
 
       <div class="ocf-challenge-result-next">
-        <router-link to="/challenges" class="ocf-challenge-result-another"><Play :size="16" aria-hidden="true" />{{ t('challengeResult.another') }}</router-link>
+        <button v-if="expertNext" type="button" class="ocf-challenge-result-another" data-testid="challenge-result-expert" @click="emit('tryExpert')"><Play :size="16" aria-hidden="true" />{{ t('challengeResult.tryExpert') }}</button>
+        <router-link to="/challenges" :class="expertNext ? 'ocf-challenge-result-trainers' : 'ocf-challenge-result-another'"><Play v-if="!expertNext" :size="16" aria-hidden="true" />{{ t('challengeResult.another') }}</router-link>
         <a class="ocf-challenge-result-trainers" :href="TRAINER_CTA_URL" target="_blank" rel="noopener" data-testid="challenge-result-trainers" @click="sendChallengeEvent(number, 'trainer_cta')">{{ t('challengeResult.forTrainers') }}</a>
       </div>
       <p class="ocf-challenge-result-note" data-testid="challenge-result-price">{{ t('challengeResult.price', { price: formatCurrency(TRAINER_OFFER.monthly, 'EUR', locale) }) }}</p>
@@ -73,7 +74,11 @@ const props = withDefaults(defineProps<{
   nextPublishAt?: string | null
   /** A two-level challenge's level; none for a one-level challenge. */
   level?: ChallengeLevel
-}>(), { runToken: undefined, nextPublishAt: null, level: undefined })
+  // The run was the discovery level of a challenge that has an expert one.
+  expertNext?: boolean
+}>(), { runToken: undefined, nextPublishAt: null, level: undefined, expertNext: false })
+
+const emit = defineEmits<{ tryExpert: [] }>()
 
 const { t, locale } = useTranslations({
   en: {
@@ -95,6 +100,7 @@ const { t, locale } = useTranslations({
       copied: 'Link copied',
       share: 'Share',
       another: 'Another challenge',
+      tryExpert: 'Try the Expert level',
       forTrainers: 'Trainer? Create far richer labs for your class',
       price: 'The Trainer plan costs {price} a month, VAT included.'
     }
@@ -118,6 +124,7 @@ const { t, locale } = useTranslations({
       copied: 'Lien copié',
       share: 'Partager',
       another: 'Un autre défi',
+      tryExpert: 'Tenter le niveau Expert',
       forTrainers: 'Formateur\u00a0? Créez des labs bien plus poussés pour votre classe',
       price: 'L\'offre Formateur coûte {price} TTC par mois.'
     }
@@ -237,6 +244,8 @@ function share() {
 
 .ocf-challenge-result-another {
   flex: 1 1 220px;
+  border: none;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
