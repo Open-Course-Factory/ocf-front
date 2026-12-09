@@ -41,6 +41,9 @@ export function useSessionDetail(groupId: () => string, onError?: () => void) {
   const commandsError = ref('')
   const commandsNoTerminal = ref(false)
 
+  // The lab run machine whose commands are read; '' is the main one.
+  const commandsMachine = ref('')
+
   // Commands view mode toggle (within Commands tab)
   const commandsViewMode = ref<CommandsViewMode>('all')
 
@@ -70,6 +73,7 @@ export function useSessionDetail(groupId: () => string, onError?: () => void) {
     commandsError.value = ''
     commandsNoTerminal.value = false
     commandsViewMode.value = 'all'
+    commandsMachine.value = ''
     allCommandsCache.value = []
     allCommandsLoading.value = false
     allCommandsLoaded.value = false
@@ -105,7 +109,8 @@ export function useSessionDetail(groupId: () => string, onError?: () => void) {
         groupId(),
         detailResult.value.session_id,
         commandsLimit,
-        commandsOffset.value
+        commandsOffset.value,
+        commandsMachine.value
       )
       commandsList.value = data.commands || []
       commandsTotal.value = data.total || 0
@@ -153,6 +158,17 @@ export function useSessionDetail(groupId: () => string, onError?: () => void) {
     fetchSessionCommands()
   }
 
+  // Another machine of a lab run: its own history, read afresh in the current view.
+  function selectCommandsMachine(machine: string) {
+    if (commandsMachine.value === machine) return
+    commandsMachine.value = machine
+    commandsOffset.value = 0
+    allCommandsCache.value = []
+    allCommandsLoaded.value = false
+    if (commandsViewMode.value === 'per-step') fetchAllSessionCommands()
+    else fetchSessionCommands()
+  }
+
   // --- Per-step commands helpers ---
 
   function setCommandsViewMode(mode: CommandsViewMode) {
@@ -175,7 +191,8 @@ export function useSessionDetail(groupId: () => string, onError?: () => void) {
           groupId(),
           detailResult.value.session_id,
           COMMANDS_FETCH_BATCH,
-          offset
+          offset,
+          commandsMachine.value
         )
         const batch = data.commands || []
         collected = collected.concat(batch)
@@ -239,6 +256,8 @@ export function useSessionDetail(groupId: () => string, onError?: () => void) {
   }
 
   return {
+    commandsMachine,
+    selectCommandsMachine,
     sessionDetail,
     loadingDetail,
     detailResult,

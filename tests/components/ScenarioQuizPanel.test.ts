@@ -336,6 +336,19 @@ describe('ScenarioQuizPanel', () => {
     expect(item.find('.qb-explanation').text()).toContain('It was Gamma.')
   })
 
+  it('results view: renders an explanation\'s markdown, as the question\'s', () => {
+    const step = makeStep([mcQuestion('q1', 0, ['Alpha', 'Beta'])], { show_immediate_feedback: true })
+    const result: SubmitQuizResponse = {
+      score: 0, correct_count: 0, total: 1, next_step: 1,
+      per_question_results: [{ question_id: 'q1', correct: false, correct_answer: '0', explanation: '`Network unreachable` means no route.' }],
+    }
+    const wrapper = mountQuiz({ step, result })
+    // The backticks become code, as in the question (DOMPurify keeps only the
+    // text under jsdom here, so the test reads the text).
+    const explanation = wrapper.find('.qb-explanation')
+    expect(explanation.text()).toBe('Network unreachable means no route.')
+  })
+
   it('results actions: Try again → retry; Next step → advance when next_step set', async () => {
     const step = makeStep([mcQuestion('q1', 0, ['Alpha', 'Beta'])], {
       show_immediate_feedback: true,

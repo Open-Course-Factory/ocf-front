@@ -31,7 +31,7 @@
       />
       <div class="content-area">
         <EmailVerificationBanner />
-        <router-view :key="route.fullPath" />
+        <router-view :key="pageKey" />
       </div>
     </div>
     <!-- Not on a lab page: it covered the panel's footer, which the boards
@@ -58,6 +58,10 @@ import { useTranslations } from '../composables/useTranslations'
 import InstanceBrand from './Common/InstanceBrand.vue'
 
 const route = useRoute()
+// Every navigation remounts the page, unless its route keeps it mounted while
+// only its params change (the template editor, whose first save swaps /new
+// for the new id under a running test session).
+const pageKey = computed(() => route.meta.keepMounted ? String(route.name) : route.fullPath)
 const isMenuCollapsed = ref(false);
 const settingsStore = useUserSettingsStore()
 const { setLocale } = useLocale()

@@ -23,8 +23,10 @@
 
 <template>
   <!-- The lab's terminal card (class lab and challenge alike) -->
-  <LabCard v-if="useSettingsCard" class="ocf-terminal-card" :title="title" :icon="icon" label="Terminal">
+  <LabCard v-if="useSettingsCard" class="ocf-terminal-card" :title="title" :icon="icon" label="Terminal" :bare="!!toolsTarget">
     <template #header>
+      <!-- A lab run's bar takes the tools, beside its machine tabs. -->
+      <Teleport :to="toolsTarget || 'body'" :disabled="!toolsTarget" defer>
       <!-- The middle of the line: the RGPD-mandatory supervision chip, centred
            as drawn. The line wraps rather than covering the controls. -->
       <span class="ocf-terminal-card-middle">
@@ -111,6 +113,7 @@
         <Loader2 v-if="isDestroying" :size="16" class="ocf-spin" aria-hidden="true" />
         {{ sessionControls.destroy() }}
       </button>
+      </Teleport>
     </template>
 
     <div class="terminal-wrapper">
@@ -158,7 +161,7 @@
 
     <template #footer>
       <p v-if="sessionInfo && showSessionLine" class="ocf-terminal-statusline">
-        {{ t('terminal.status') }}&nbsp;: {{ sessionInfo.state }} |
+        {{ t('terminal.status') }}&nbsp;: {{ stateLabel(sessionInfo.state) }} |
         <span v-if="isConnected" class="ocf-terminal-statusline--on">{{ t('terminal.websocketConnected') }}</span>
         <span v-else class="ocf-terminal-statusline--off">{{ t('terminal.websocketDisconnected') }}</span>
       </p>
@@ -285,7 +288,7 @@
 
 <script setup lang="ts">
 import { Circle, Loader2, Minimize2, RefreshCw, RotateCw, Square, SquareArrowOutUpRight, Terminal as TerminalIcon, Trash2, TriangleAlert } from 'lucide-vue-next'
-import { ref, shallowRef, computed, onMounted, onBeforeUnmount, nextTick, watch, type Component } from 'vue'
+import { ref, shallowRef, computed, inject, onMounted, onBeforeUnmount, nextTick, watch, type Component } from 'vue'
 import '@xterm/xterm/css/xterm.css'
 import { useRoute } from 'vue-router'
 import { useCurrentUserStore } from '../../stores/currentUser'
@@ -307,6 +310,7 @@ import {
   type SupervisionState
 } from '../../services/domain/terminal/supervisionProtocol'
 import LabCard from '../Lab/LabCard.vue'
+import { TERMINAL_TOOLS_TARGET } from './terminalToolsTarget'
 import Button from '../UI/Button.vue'
 import RecordingIndicator from './RecordingIndicator.vue'
 import NetworkIndicator from './NetworkIndicator.vue'
@@ -434,6 +438,7 @@ const { t } = useTranslations({
       starting: 'Starting…',
       connecting: 'Connecting...',
       status: 'Status',
+      state: { running: 'Running', starting: 'Starting', stopped: 'Stopped', deleted: 'Deleted' },
       websocketConnected: 'Connected',
       websocketDisconnected: 'Disconnected',
       initializingTerminal: 'Initializing terminal...',
@@ -474,6 +479,7 @@ const { t } = useTranslations({
       starting: 'Démarrage…',
       connecting: 'Connexion...',
       status: 'Statut',
+      state: { running: 'En cours', starting: 'Démarrage', stopped: 'Arrêté', deleted: 'Supprimé' },
       websocketConnected: 'Connecté',
       websocketDisconnected: 'Déconnecté',
       initializingTerminal: 'Initialisation du terminal...',
@@ -756,6 +762,11 @@ let isFitting = false
 function fitTerminal() {
   // While a trainer holds the hand, the grid is theirs: see the watch below.
   if (!fitAddon || !terminal.value || isFitting || supervisionState.value.controlled) return
+  // A hidden or squeezed panel (another machine's tab, a folded console)
+  // measures 0 px: fitting it would send the shell a grid of a few columns.
+  // The panel's own resize, when it shows, fits it.
+  const box = terminalRef.value
+  if (!box || !box.clientWidth || !box.clientHeight) return
 
   // Skipping a fit that would change nothing is an optimisation, not the
   // contract: an addon without proposeDimensions still has to be able to fit,
@@ -775,6 +786,16 @@ function fitTerminal() {
     requestAnimationFrame(() => { isFitting = false })
   }
 }
+
+// The terminal's state in words; a state this list does not know shows as sent.
+const KNOWN_STATES = ['running', 'starting', 'stopped', 'deleted']
+function stateLabel(state?: string): string {
+  return state && KNOWN_STATES.includes(state) ? t(`terminal.state.${state}`) : state ?? ''
+}
+
+// In a lab run of several machines, the run's bar holds this console's tools.
+const toolsTargetOf = inject(TERMINAL_TOOLS_TARGET, null)
+const toolsTarget = computed(() => toolsTargetOf?.(props.sessionInfo?.session_id ?? '') ?? null)
 
 const BASE_FONT_SIZE = 14
 const { zoom } = useTerminalZoom()

@@ -22,6 +22,7 @@ const bulletLabels = {
   },
   commandHistory: { en: 'Command history: {n} days', fr: 'Historique des commandes : {n} jours' },
   sessionSupervision: { en: 'Session supervision (trainer)', fr: 'Supervision des sessions (formateur)' },
+  machineTemplates: { en: 'Machine templates', fr: 'Templates de machines' },
   portExposure: { en: 'Publish a port of your session at a public URL ({n} min per URL)', fr: 'Publication d’un port de votre session sur une URL publique ({n} min par URL)' },
 }
 
@@ -37,6 +38,7 @@ interface PlanBulletFields {
   session_supervision_enabled?: boolean
   port_exposure_enabled?: boolean
   port_exposure_ttl_minutes?: number
+  machine_templates_enabled?: boolean
 }
 
 export function usePlanFormatters() {
@@ -57,6 +59,7 @@ export function usePlanFormatters() {
    *   5. command history      (iff command_history_retention_days > 0) — embeds days
    *   6. session supervision (iff session_supervision_enabled)
    *   7. public port exposure (iff port_exposure_enabled)
+   *   8. machine templates   (iff machine_templates_enabled)
    */
   function derivePlanBullets(plan: PlanBulletFields): string[] {
     const bullets: string[] = []
@@ -93,7 +96,17 @@ export function usePlanFormatters() {
     if (plan.port_exposure_enabled === true) {
       bullets.push(label(bulletLabels.portExposure, plan.port_exposure_ttl_minutes || 60))
     }
+    bullets.push(...labBullets(plan))
 
+    return bullets
+  }
+
+  /** What a plan gives lab authors: machine templates. Also on "My subscription". */
+  function labBullets(plan: PlanBulletFields): string[] {
+    const bullets: string[] = []
+    if (plan.machine_templates_enabled === true) {
+      bullets.push(label(bulletLabels.machineTemplates))
+    }
     return bullets
   }
 
@@ -104,5 +117,5 @@ export function usePlanFormatters() {
     return interval === 'year' ? 'year' : 'month'
   }
 
-  return { formatBillingInterval, derivePlanBullets }
+  return { formatBillingInterval, derivePlanBullets, labBullets }
 }

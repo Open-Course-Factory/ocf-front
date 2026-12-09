@@ -141,4 +141,33 @@ describe('ScenarioOutline', () => {
     expect(wrapper.emitted('insert-copies')).toBeUndefined()
     wrapper.unmount()
   })
+  it('says how many machines a multi-machine lab runs, by size, instead of one size', () => {
+    const wrapper = mountOutline({ scenario: { ...scenario, instance_type: 'XS' }, machineSizes: { count: 3, sizes: '1 XS + 2 S' } })
+    const card = wrapper.get('[data-testid="outline-scenario-card"]')
+    expect(card.text()).toContain('3 machines · 1 XS + 2 S')
+    expect(card.text()).not.toContain('Size XS')
+    wrapper.unmount()
+  })
+  it('folds the lab card to one line beside a lab\'s machines, still opening the settings', async () => {
+    const wrapper = mountOutline({ compact: true })
+    const card = wrapper.get('[data-testid="outline-scenario-card"]')
+    expect(card.classes()).toContain('is-one-line')
+    await card.trigger('click')
+    expect(wrapper.emitted('edit-settings')).toHaveLength(1)
+    expect(mountOutline({}).get('[data-testid="outline-scenario-card"]').classes()).not.toContain('is-one-line')
+  })
+  it('folds a lab\'s steps to their count on a short screen, and unfolds them on a click', async () => {
+    const height = window.innerHeight
+    window.innerHeight = 768
+    const wrapper = mountOutline({ compact: true })
+    const toggle = wrapper.get('[data-testid="outline-fold"]')
+    expect(toggle.text()).toContain('3 step(s)')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.get('[data-testid="outline-list"]').isVisible()).toBe(false)
+
+    await toggle.trigger('click')
+    expect(wrapper.get('[data-testid="outline-list"]').isVisible()).toBe(true)
+    window.innerHeight = height
+    expect(mountOutline({}).find('[data-testid="outline-fold"]').exists()).toBe(false)
+  })
 })

@@ -108,4 +108,12 @@ describe('ScenarioLauncher — server not allowed', () => {
     expect(wrapper.text()).toContain('The server chosen for this lab is not available to you.')
     expect(wrapper.text()).toContain('Ask your trainer to choose another server, or Automatic.')
   })
+
+  it('says the lab\'s machine image is missing, not that a server is down', async () => {
+    listScenariosMock.mockResolvedValue([{ ...BLOCKED, block_reason: 'declared_image_unavailable' }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+    expect(wrapper.text()).toContain('The machine image this lab needs is not available.')
+    expect(wrapper.text()).toContain('Ask your trainer.')
+  })
 })

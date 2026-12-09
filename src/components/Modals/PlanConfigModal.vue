@@ -241,6 +241,22 @@
           <div class="form-group form-group-wide">
             <div class="checkbox-wrapper">
               <input
+                id="plan-machine-templates"
+                v-model="formData.machine_templates_enabled"
+                data-test="plan-machine-templates-toggle"
+                type="checkbox"
+                class="form-checkbox"
+              />
+              <label for="plan-machine-templates" class="checkbox-label">
+                {{ t('planConfig.machineTemplatesEnabled') }}
+              </label>
+            </div>
+            <p class="field-hint">{{ t('planConfig.machineTemplatesHint') }}</p>
+          </div>
+
+          <div class="form-group form-group-wide">
+            <div class="checkbox-wrapper">
+              <input
                 id="plan-group-management"
                 v-model="formData.group_management_enabled"
                 data-test="plan-group-management-toggle"
@@ -550,6 +566,8 @@ const { t } = useTranslations({
       localMachinesAllowed: 'Allowed for labs set to run in the browser',
       localMachinesByAccountDefault: 'Also for labs whose machine depends on the plan',
       localMachinesHint: 'A lab can run on a machine inside the learner\'s browser tab instead of a container. The platform switch "Local machines" must be on too.',
+      machineTemplatesEnabled: 'Machine templates',
+      machineTemplatesHint: 'From the teacher role up, members can build reusable machine templates for their organization\'s labs. The platform switch "Machine templates" must be on too. Labs that already use a template keep running either way.',
       groupManagementEnabled: 'Group management',
       groupManagementHint: 'Lets plan holders create and manage learner groups.',
       networkAccessEnabled: 'Network access',
@@ -640,6 +658,8 @@ const { t } = useTranslations({
       localMachinesAllowed: 'Autorisé pour les labs réglés pour le navigateur',
       localMachinesByAccountDefault: 'Aussi pour les labs dont la machine dépend de l\'abonnement',
       localMachinesHint: 'Un lab peut s\'exécuter sur une machine dans l\'onglet du navigateur de l\'apprenant au lieu d\'un conteneur. L\'interrupteur de la plateforme "Machines locales" doit aussi être activé.',
+      machineTemplatesEnabled: 'Templates de machines',
+      machineTemplatesHint: 'À partir du rôle enseignant, les membres peuvent créer des templates de machines réutilisables pour les labs de leur organisation. L\'interrupteur de la plateforme "Templates de machines" doit aussi être activé. Les labs qui utilisent déjà un template continuent de fonctionner dans tous les cas.',
       groupManagementEnabled: 'Gestion des groupes',
       groupManagementHint: 'Permet aux titulaires du forfait de créer et gérer des groupes d\'apprenants.',
       networkAccessEnabled: 'Accès réseau',
@@ -742,6 +762,7 @@ const formData = reactive({
   port_exposure_enabled: false,
   port_exposure_ttl_minutes: 60,
   local_machines: 'off' as LocalMachinesSetting,
+  machine_templates_enabled: false,
   group_management_enabled: false,
   network_access_enabled: false,
   data_persistence_enabled: false,
@@ -978,6 +999,7 @@ function populateFromPlan(plan: any) {
   formData.port_exposure_enabled = plan.port_exposure_enabled === true
   formData.port_exposure_ttl_minutes = plan.port_exposure_ttl_minutes || 60
   formData.local_machines = plan.local_machines || 'off'
+  formData.machine_templates_enabled = plan.machine_templates_enabled === true
   formData.bulk_purchasable = plan.bulk_purchasable === true
 
   // Seat pricing ladder.
@@ -1026,6 +1048,7 @@ function resetForm() {
   formData.port_exposure_enabled = false
   formData.port_exposure_ttl_minutes = 60
   formData.local_machines = 'off'
+  formData.machine_templates_enabled = false
   formData.group_management_enabled = false
   formData.network_access_enabled = false
   formData.data_persistence_enabled = false

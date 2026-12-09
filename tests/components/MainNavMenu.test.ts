@@ -179,3 +179,25 @@ describe('the classroom entries', () => {
     expect(linkTo(elsewhere, '/my-classes').classes()).not.toContain('is-section-active')
   })
 })
+
+describe('the machine templates entry', () => {
+  const templatesEntry = (menu: Menu) =>
+    menu.findAll('.nav-menu-item').find(item => item.text() === 'Machine Templates')
+
+  it('is greyed with the reason when the user cannot build templates here', async () => {
+    const menu = await mountMenu()
+
+    const entry = templatesEntry(menu)!
+    expect(entry.classes()).toContain('nav-menu-item--disabled')
+    expect(entry.attributes('title')).toBe('Included in some plans')
+    expect(linkTo(menu, '/machine-templates').exists()).toBe(false)
+  })
+
+  it('is absent when the platform switch is off', async () => {
+    disabledFlags.value = ['machine_templates']
+
+    const menu = await mountMenu()
+
+    expect(templatesEntry(menu)).toBeUndefined()
+  })
+})

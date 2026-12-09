@@ -79,38 +79,45 @@
           <span v-if="formatMinutes(scenario.estimated_time_minutes, uiLocale)" class="meta-item">
             <i class="fas fa-clock"></i> {{ formatMinutes(scenario.estimated_time_minutes, uiLocale) }}
           </span>
-          <span v-if="scenario.os_type" class="os-badge">
-            <i class="fas fa-linux os-badge-icon"></i>
-            {{ scenario.os_type }}
+          <!-- A lab of several machines: how many, not its main machine's image and size. -->
+          <span v-if="(scenario.machine_count ?? 1) > 1" class="os-badge" data-testid="lab-machine-count">
+            <i class="fas fa-network-wired os-badge-icon" aria-hidden="true"></i>
+            {{ t('launcher.machineCount', { n: scenario.machine_count }) }}
           </span>
-          <span
-            v-if="scenario.resolved_distribution"
-            :class="['os-badge', { 'os-badge--muted': isBlocked(scenario) }]"
-            :title="t('launcher.imageTitle')"
-          >
-            <i class="fas fa-compact-disc os-badge-icon" aria-hidden="true"></i>
-            {{ scenario.resolved_distribution }}
-          </span>
-          <span
-            v-if="scenario.resolved_size"
-            :class="['os-badge', { 'os-badge--warning': isSizeSubstituted(scenario), 'os-badge--muted': isBlocked(scenario) }]"
-            :title="isSizeSubstituted(scenario)
-              ? t('launcher.sizeSubstituted', { declared: scenario.instance_type, resolved: scenario.resolved_size })
-              : t('launcher.sizeTitle')"
-          >
-            <i
-              :class="isSizeSubstituted(scenario) ? 'fas fa-exclamation-triangle os-badge-icon' : 'fas fa-microchip os-badge-icon'"
-              aria-hidden="true"
-            ></i>
-            {{ scenario.resolved_size }}
-          </span>
-          <!-- Degraded mode: the backend could not resolve a launch (or predates
-               resolved_*). Show what the scenario asked for, with no verdict on
-               it — the unavailability notice below carries the explanation. -->
-          <span v-else-if="scenario.instance_type" :class="['os-badge', { 'os-badge--muted': isBlocked(scenario) }]">
-            <i class="fas fa-microchip os-badge-icon" aria-hidden="true"></i>
-            {{ scenario.instance_type }}
-          </span>
+          <template v-else>
+            <span v-if="scenario.os_type" class="os-badge">
+              <i class="fas fa-linux os-badge-icon"></i>
+              {{ scenario.os_type }}
+            </span>
+            <span
+              v-if="scenario.resolved_distribution"
+              :class="['os-badge', { 'os-badge--muted': isBlocked(scenario) }]"
+              :title="t('launcher.imageTitle')"
+            >
+              <i class="fas fa-compact-disc os-badge-icon" aria-hidden="true"></i>
+              {{ scenario.resolved_distribution }}
+            </span>
+            <span
+              v-if="scenario.resolved_size"
+              :class="['os-badge', { 'os-badge--warning': isSizeSubstituted(scenario), 'os-badge--muted': isBlocked(scenario) }]"
+              :title="isSizeSubstituted(scenario)
+                ? t('launcher.sizeSubstituted', { declared: scenario.instance_type, resolved: scenario.resolved_size })
+                : t('launcher.sizeTitle')"
+            >
+              <i
+                :class="isSizeSubstituted(scenario) ? 'fas fa-exclamation-triangle os-badge-icon' : 'fas fa-microchip os-badge-icon'"
+                aria-hidden="true"
+              ></i>
+              {{ scenario.resolved_size }}
+            </span>
+            <!-- Degraded mode: the backend could not resolve a launch (or predates
+                 resolved_*). Show what the scenario asked for, with no verdict on
+                 it — the unavailability notice below carries the explanation. -->
+            <span v-else-if="scenario.instance_type" :class="['os-badge', { 'os-badge--muted': isBlocked(scenario) }]">
+              <i class="fas fa-microchip os-badge-icon" aria-hidden="true"></i>
+              {{ scenario.instance_type }}
+            </span>
+          </template>
           <!-- A machine in the browser above 2 GiB: say how much RAM the
                computer needs, before the learner starts. -->
           <span
@@ -392,6 +399,8 @@ const { t } = useTranslations({
       unavailableTitle: 'Lab unavailable',
       unavailableNoDistribution: 'No compatible machine available for this lab.',
       unavailableOffline: 'The required server is currently offline.',
+      unavailableExamSubmitted: 'You have already handed in this exam.',
+      unavailableImage: 'The machine image this lab needs is not available.',
       unavailablePlan: 'The required machine size is not included in your current plan.',
       unavailablePlanHint: 'Upgrade your plan to access larger machines.',
       unavailableOfflineHint: 'The required machines may be temporarily offline. Try again later.',
@@ -414,7 +423,7 @@ const { t } = useTranslations({
       oneCpuTitle: 'This lab runs in your browser. Here it gets only one processor; in Firefox, Chrome or Edge it gets several and runs faster.',
       unavailableBudget: 'Your resource budget is fully used by your current sessions.',
       unavailableBudgetHint: 'Stop a running session to free capacity, or upgrade your plan.',
-      unavailableSize: 'This lab needs a machine larger than your plan allows.',
+      unavailableSize: 'This lab\'s machines together need more than your plan allows.',
       unavailableSizeHint: 'Upgrade your plan to run it — stopping a session will not free enough capacity.',
       provisioning: 'Setting up your environment...',
       provisioningDetail: 'Creating terminal and preparing lab. This may take a few minutes.',
@@ -426,6 +435,7 @@ const { t } = useTranslations({
       imported: 'Lab imported',
       noMatchingScenarios: 'No matching labs',
       imageTitle: 'Image this lab will run on',
+      machineCount: '{n} machines',
       sizeTitle: 'Machine size this lab will run at',
       sizeSubstituted: 'This lab asks for size "{declared}", which is not a machine size the platform offers. It will start at size "{resolved}".'
     }
@@ -455,6 +465,8 @@ const { t } = useTranslations({
       unavailableTitle: 'Lab indisponible',
       unavailableNoDistribution: 'Aucune machine compatible disponible pour ce lab.',
       unavailableOffline: 'Le serveur requis est actuellement hors ligne.',
+      unavailableExamSubmitted: 'Vous avez déjà rendu cet examen.',
+      unavailableImage: 'L\'image de machine dont ce lab a besoin n\'est pas disponible.',
       unavailablePlan: 'La taille de machine requise n\'est pas incluse dans votre plan actuel.',
       unavailablePlanHint: 'Mettez à niveau votre plan pour accéder aux machines plus puissantes.',
       unavailableOfflineHint: 'Les machines requises sont peut-être temporairement hors ligne. Réessayez plus tard.',
@@ -477,7 +489,7 @@ const { t } = useTranslations({
       ramTitle: 'Ce lab tourne dans votre navigateur : votre ordinateur doit avoir au moins cette mémoire.',
       unavailableBudget: 'Votre budget de ressources est entièrement utilisé par vos sessions en cours.',
       unavailableBudgetHint: 'Arrêtez une session en cours pour libérer de la capacité, ou mettez à niveau votre plan.',
-      unavailableSize: 'Ce lab demande une machine plus grande que ce que permet votre offre.',
+      unavailableSize: 'Les machines de ce lab demandent ensemble plus que ce que permet votre offre.',
       unavailableSizeHint: 'Passez à une offre supérieure pour le lancer — arrêter une session ne libérera pas assez de capacité.',
       provisioning: 'Préparation de votre environnement...',
       provisioningDetail: 'Création du terminal et préparation du lab. Cela peut prendre quelques minutes.',
@@ -489,6 +501,7 @@ const { t } = useTranslations({
       imported: 'Lab importé',
       noMatchingScenarios: 'Aucun lab trouvé',
       imageTitle: 'Image sur laquelle ce lab va démarrer',
+      machineCount: '{n} machines',
       sizeTitle: 'Taille de machine sur laquelle ce lab va démarrer',
       sizeSubstituted: 'Ce lab demande la taille « {declared} », qui n\'est pas une taille de machine proposée par la plateforme. Il démarrera en taille « {resolved} ».'
     }
@@ -746,7 +759,7 @@ function getBlockReasonIcon(scenario: any): string {
   }
 }
 
-// The backend emits block_reason 'no_distribution', 'offline',
+// The backend emits block_reason 'no_distribution', 'offline', 'exam_already_submitted', 'declared_image_unavailable',
 // 'server_not_allowed', 'budget_exhausted' and 'size_over_plan'
 // (scenarioLaunchController). 'plan' is kept as a defensive fallback only —
 // without a budget branch, an out-of-budget student used to be told the server
@@ -778,6 +791,10 @@ function getUnavailableReason(scenario: any): string {
       return t('launcher.unavailableNeedsContainer')
     case 'desktop_unavailable':
       return t('launcher.unavailableDesktop')
+    case 'exam_already_submitted':
+      return t('launcher.unavailableExamSubmitted')
+    case 'declared_image_unavailable':
+      return t('launcher.unavailableImage')
     case 'offline':
     default:
       return t('launcher.unavailableOffline')
@@ -808,7 +825,10 @@ function getUnavailableHint(scenario: any): string {
       return t(scenario.local_machine_unavailable === 'device' ? 'launcher.unavailableDeviceHint' : 'launcher.unavailableBrowserHint')
     case 'needs_container':
     case 'desktop_unavailable':
+    case 'declared_image_unavailable':
       return t('launcher.unavailableAskTrainer')
+    case 'exam_already_submitted':
+      return ''
     case 'offline':
     default:
       return t('launcher.unavailableOfflineHint')

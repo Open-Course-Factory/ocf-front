@@ -257,7 +257,7 @@ describe('ScenarioLauncher — where a By account lab runs', () => {
     await flushPromises()
     await wrapper.find('[data-testid="scenario-launch-btn"]').trigger('click')
     await flushPromises()
-    expect(mockRouterPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'local-q' }, query: { machine_reason: 'quota' } })
+    expect(mockRouterPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'local-q' }, state: { launched: true }, query: { machine_reason: 'quota' } })
   })
 
   it('says a lab that must run in a container cannot start in the browser', async () => {

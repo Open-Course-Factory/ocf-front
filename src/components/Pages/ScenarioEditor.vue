@@ -17,6 +17,7 @@
       :health-available="health.available.value"
       :blocking-count="health.blockingCount.value"
       :warning-count="health.warningCount.value"
+      :findings="health.findings.value"
       :save-state="saveState"
       @select="requestScenario"
       @create-new="handleCreateNew"
@@ -26,6 +27,8 @@
       @archive="showArchiveModal = true"
       @delete="showDeleteScenarioModal = true"
       @preview="play"
+      @launch-check="showLaunchCheck = true"
+      @fix-finding="fixFinding"
     >
       <template #import>
         <ScenarioImportMenu @imported="(scenario, source) => openImported(scenario, source === 'ai' ? 'scenarioEditor.aiCreateSuccess' : 'scenarioEditor.importSuccess')" />
@@ -52,84 +55,110 @@
       </div>
     </section>
 
-    <div v-else class="ocf-workbench">
-      <ScenarioOutline
-        class="ocf-workbench-outline"
-        :scenario="currentScenario"
-        :steps="outline"
-        :selected-key="selectedKey"
-        :editable="canEditScenario"
-        :can-edit-settings="canEditScenario"
-        :translation-states="translationStates"
-        @select="requestStep"
-        @move="moveOutlineStep"
-        @insert="insertDraft"
-        @insert-copies="(index, ids) => copyLibrarySteps(ids, index)"
-        @edit-settings="openScenarioSettings"
-      />
-
-      <main class="ocf-workbench-center">
-        <!-- A scenario the user only reads (a colleague's lab, a platform one):
-             the same editor, read only, under a banner offering the copy. -->
-        <p v-if="editingStep && !canEditScenario" class="ocf-readonly-banner" data-testid="readonly-step">
-          <i class="fas fa-lock" aria-hidden="true"></i>
-          <span>{{ t(currentScenario.organization_id ? 'scenarioEditor.readOnlyStepBanner' : 'scenarioEditor.readOnlyPlatformBanner') }}</span>
-          <button v-if="canCopyToOrg" type="button" class="ocf-btn-primary" data-testid="duplicate-into-org" @click="showDuplicateModal = true">
-            <i class="fas fa-copy" aria-hidden="true"></i> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
-          </button>
-        </p>
-        <ScenarioStepEditor
-          v-if="editingStep"
-          :readonly="!canEditScenario"
-          :show-effects="stepEffectsEnabled"
-          :step-data="editingStep"
-          :is-new="!editingStep.id"
-          :is-first-step="selectedIndex === 0"
-          :is-saving="isSavingStep"
-          :error-message="stepSaveError"
-          :locale="editingLocale"
-          :default-locale="scenarioDefaultLocale"
-          :translation="editingStepTranslation"
-          :step-state="(editingStep.id && translationStates[editingStep.id]) || ''"
-          :locale-label="languageName(editingLocale)"
-          :default-locale-label="languageName(scenarioDefaultLocale)"
-          :locales="scenarioLocales"
-          :can-test-from-step="canPreviewScenario"
-          :scenario-id="selectedScenarioId || ''"
-          :started-check-preview-id="checkPreviewSessionId"
-          @update:dirty="stepDirty = $event"
-          @save="handleSaveStep"
-          @save-translation="handleSaveStepTranslation"
-          @update:locale="handleEditingLocaleChange"
-          @test-from-step="openPreviewConfirm"
-          @start-check-preview="order => openPreviewConfirm(order, true)"
-          @duplicate="duplicateSelectedStep"
-          @delete="requestDeleteStep"
+    <div v-else class="ocf-workbench" :class="{ 'is-lab': networkTabEnabled }">
+      <LabWorkbenchCenter
+        :key="currentScenario.id"
+        :scenario-id="currentScenario.id"
+        :lab-organization-id="currentScenario.organization_id || null"
+        :can-edit="canEditScenario"
+        :allow-rewiring="!!currentScenario.allow_rewiring"
+        :in-browser="(currentScenario.machine || 'incus') !== 'incus'"
+        :step-key="selectedKey"
+        :step-machine="editingStep?.machine || ''"
+        @machines="machines => labMachines = machines"
+      >
+        <ScenarioOutline
+          class="ocf-workbench-outline"
+          :scenario="currentScenario"
+          :steps="outline"
+          :selected-key="selectedKey"
+          :editable="canEditScenario"
+          :can-edit-settings="canEditScenario"
+          :translation-states="translationStates"
+          :machine-sizes="labMachineSizes"
+          :compact="networkTabEnabled"
+          @select="requestStep"
+          @move="moveOutlineStep"
+          @insert="insertDraft"
+          @insert-copies="(index, ids) => copyLibrarySteps(ids, index)"
+          @edit-settings="openScenarioSettings"
         />
 
-        <!-- Its steps are not sent to this reader (a learner, say). -->
-        <div v-else-if="!canEditScenario" class="ocf-workbench-placeholder" data-testid="readonly-state">
-          <i class="fas fa-lock" aria-hidden="true"></i>
-          <h2>{{ t('scenarioEditor.readOnlyTitle') }}</h2>
-          <p>{{ t('scenarioEditor.readOnlyBody') }}</p>
-          <button
-            v-if="canCopyToOrg"
-            type="button"
-            class="ocf-btn-primary"
-            data-testid="duplicate-into-org"
-            @click="showDuplicateModal = true"
-          >
-            <i class="fas fa-copy" aria-hidden="true"></i> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
-          </button>
-          <p v-else class="ocf-workbench-hint">{{ t('scenarioEditor.duplicateNowhere') }}</p>
-        </div>
+        <main class="ocf-workbench-center">
+          <!-- A scenario the user only reads (a colleague's lab, a platform one):
+               the same editor, read only, under a banner offering the copy. -->
+          <p v-if="editingStep && !canEditScenario" class="ocf-readonly-banner" data-testid="readonly-step">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            <span>{{ t(currentScenario.organization_id ? 'scenarioEditor.readOnlyStepBanner' : 'scenarioEditor.readOnlyPlatformBanner') }}</span>
+            <button v-if="canCopyToOrg" type="button" class="ocf-btn-primary" data-testid="duplicate-into-org" @click="showDuplicateModal = true">
+              <i class="fas fa-copy" aria-hidden="true"></i> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
+            </button>
+          </p>
+          <ScenarioStepEditor
+            v-if="editingStep"
+            :readonly="!canEditScenario"
+            :show-effects="stepEffectsEnabled"
+            :step-data="editingStep"
+            :is-new="!editingStep.id"
+            :is-first-step="selectedIndex === 0"
+            :is-saving="isSavingStep"
+            :error-message="stepSaveError"
+            :locale="editingLocale"
+            :default-locale="scenarioDefaultLocale"
+            :translation="editingStepTranslation"
+            :step-state="(editingStep.id && translationStates[editingStep.id]) || ''"
+            :locale-label="languageName(editingLocale)"
+            :default-locale-label="languageName(scenarioDefaultLocale)"
+            :locales="scenarioLocales"
+            :can-test-from-step="canPreviewScenario"
+            :scenario-id="selectedScenarioId || ''"
+            :started-check-preview-id="checkPreviewSessionId"
+            :machines="labMachines"
+            @update:dirty="stepDirty = $event"
+            @save="handleSaveStep"
+            @save-translation="handleSaveStepTranslation"
+            @update:locale="handleEditingLocaleChange"
+            @test-from-step="openPreviewConfirm"
+            @start-check-preview="order => openPreviewConfirm(order, true)"
+            @duplicate="duplicateSelectedStep"
+            @delete="requestDeleteStep"
+          />
 
-        <div v-else-if="!outline.length" class="ocf-workbench-placeholder" data-testid="no-steps-state">
-          <i class="fas fa-list-ol" aria-hidden="true"></i>
-          <h2>{{ t('scenarioEditor.noStepsTitle') }}</h2>
-          <p>{{ t('scenarioEditor.noStepsBody') }}</p>
-        </div>
-      </main>
+          <!-- Its steps are not sent to this reader (a learner, say). -->
+          <div v-else-if="!canEditScenario" class="ocf-workbench-placeholder" data-testid="readonly-state">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            <h2>{{ t('scenarioEditor.readOnlyTitle') }}</h2>
+            <p>{{ t('scenarioEditor.readOnlyBody') }}</p>
+            <button
+              v-if="canCopyToOrg"
+              type="button"
+              class="ocf-btn-primary"
+              data-testid="duplicate-into-org"
+              @click="showDuplicateModal = true"
+            >
+              <i class="fas fa-copy" aria-hidden="true"></i> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
+            </button>
+            <p v-else class="ocf-workbench-hint">{{ t('scenarioEditor.duplicateNowhere') }}</p>
+          </div>
+
+          <div v-else-if="!outline.length" class="ocf-workbench-placeholder" data-testid="no-steps-state">
+            <i class="fas fa-list-ol" aria-hidden="true"></i>
+            <h2>{{ t('scenarioEditor.noStepsTitle') }}</h2>
+            <p>{{ t('scenarioEditor.noStepsBody') }}</p>
+          </div>
+        </main>
+
+        <!-- As on a run: where the selected step sits, and the steps either side. -->
+        <nav v-if="networkTabEnabled && outline.length" class="ocf-workbench-step-nav" :aria-label="t('scenarioEditor.stepNavLabel')" data-testid="editor-step-nav">
+          <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="selectedIndex <= 0" :aria-label="t('scenarioEditor.previousStep')" @click="requestStep(outline[selectedIndex - 1].key)">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <strong>{{ t('scenarioEditor.stepPosition', { n: selectedIndex + 1, total: outline.length }) }}</strong>
+          <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="selectedIndex < 0 || selectedIndex >= outline.length - 1" :aria-label="t('scenarioEditor.nextStep')" @click="requestStep(outline[selectedIndex + 1].key)">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </nav>
+      </LabWorkbenchCenter>
 
       <ScenarioRail
         class="ocf-workbench-rail"
@@ -168,6 +197,8 @@
       :sizes="sizes"
       :aria-label="t('scenarioEditor.tabsLabel')"
       :readonly="!editingScenario?.isNew && !canEditScenario"
+      :machine-templates="machineTemplatesStore.canAuthorTemplates"
+      :several-machines="labMachines.length > 1"
       :locale="editingLocale"
       :default-locale="scenarioDefaultLocale"
       :translation="editingScenarioTranslation"
@@ -177,6 +208,13 @@
       @save="handleSaveScenario"
       @save-translation="handleSaveScenarioTranslation"
       @update:locale="handleScenarioEditingLocaleChange"
+    />
+
+    <LaunchCheckModal
+      v-if="currentScenario"
+      :visible="showLaunchCheck"
+      :scenario-id="currentScenario.id"
+      @close="showLaunchCheck = false"
     />
 
     <ScenarioDuplicateModal
@@ -256,6 +294,7 @@
       @confirm="handleConfirmPreview"
     >
       <p>{{ previewFromStepOrder === null ? t('scenarioEditor.previewConfirmBody') : t('scenarioEditor.previewFromStepConfirmBody') }}</p>
+      <p v-if="labMachines.length > 1" data-testid="preview-lab-machines">{{ t('scenarioEditor.previewLabMachines', { n: labMachines.length }) }}</p>
       <p v-if="previewStaysInEditor">{{ t('scenarioEditor.previewForCheckBody') }}</p>
       <p v-if="blockingRunId" class="preview-blocked">{{ t('scenarioEditor.previewBlockedByRun') }}</p>
     </BaseModal>
@@ -274,14 +313,17 @@ import { languageName } from '../../composables/useScenarioLexicon'
 import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import { useScenarioCreateScopes } from '../../composables/useScenarioCreateScopes'
 import { useNotification } from '../../composables/useNotification'
+import { useBudgetRejection } from '../../composables/useBudgetRejection'
 import { useScenarioExport } from '../../composables/useScenarioExport'
 import { useScenarioHealth } from '../../composables/useScenarioHealth'
+import type { ScenarioHealthFinding } from '../../composables/useScenarioHealthSentence'
 import { useUnsavedChangesGuard } from '../../composables/useUnsavedChangesGuard'
 import { withoutUnseenScripts } from '../../utils/scenarioStepPayload'
 import { previewOptions, previewRefusalKey } from '../../utils/scenarioPreview'
 import { runPageRoute } from '../../utils/runPageRoute'
 import {
   draftStep,
+  findingFix,
   insertStep,
   moveStep,
   renumberSteps,
@@ -294,6 +336,15 @@ import ScenarioOutline from '../ScenarioEditor/ScenarioOutline.vue'
 import ScenarioRail from '../ScenarioEditor/ScenarioRail.vue'
 import ScenarioStepEditor from '../ScenarioEditor/ScenarioStepEditor.vue'
 import ScenarioEditModal from '../ScenarioEditor/ScenarioEditModal.vue'
+import LaunchCheckModal from '../ScenarioEditor/LaunchCheckModal.vue'
+import LabWorkbenchCenter from '../LabNetwork/LabWorkbenchCenter.vue'
+import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
+import type { LabMachine } from '../../types/labNetwork'
+import type { MachineTemplate } from '../../types/machineTemplate'
+import { labSizeSummary } from '../../utils/labNetwork'
+import { useMachineTemplatesStore } from '../../stores/machineTemplates'
+import { scenarioPayload, scenarioSettingsFrom } from '../../utils/scenarioSettings'
+import { scenarioSaveErrorKey } from '../../utils/scenarioSaveError'
 import ScenarioEditorHeader from '../ScenarioEditor/ScenarioEditorHeader.vue'
 import ScenarioImportButton from '../ScenarioEditor/ScenarioImportButton.vue'
 import ScenarioAiButtons from '../ScenarioEditor/ScenarioAiButtons.vue'
@@ -318,6 +369,7 @@ const scenarioStepsStore = useScenarioStepsStore()
 const organizationsStore = useOrganizationsStore()
 const { isAdmin } = useAdminViewMode()
 const notification = useNotification()
+const { budgetRefusalMessage } = useBudgetRejection()
 const { exportScenario } = useScenarioExport()
 // Who may export, archive or delete goes beyond who may edit: see the helpers.
 const { canExportScenario, canRetireScenario } = useScenarioEditorAccess()
@@ -630,6 +682,13 @@ async function moveOutlineStep(from: number, to: number) {
   health.refresh()
 }
 
+function fixFinding(finding: ScenarioHealthFinding) {
+  const fix = findingFix(finding, outline.value)
+  if (fix.action === 'add-step') return insertDraft(outline.value.length, 'terminal')
+  if (fix.action === 'open-step') return requestStep(fix.key)
+  return openScenarioSettings()
+}
+
 async function insertDraft(index: number, type: StepType) {
   if (!(await unsavedGuard.confirmDiscard())) return
   // Insert before the step that was at `index`, wherever dropping a draft moved it.
@@ -834,14 +893,22 @@ const scopeHint = computed(() => {
   return t('scenarioEditor.scopeHintGroup', { name: scope.name })
 })
 
-// The fields the scenario modal edits. The save sends this explicit list rather
-// than the whole object, so a field added to the modal and not here is edited,
-// looks saved, and is silently dropped.
-const SCENARIO_FIELDS = [
-  'name', 'title', 'difficulty', 'estimated_time_minutes', 'description', 'intro_text', 'finish_text',
-  'objectives', 'prerequisites', 'setup_script', 'instance_type', 'hostname', 'os_type', 'source_type',
-  'flags_enabled', 'crash_traps', 'port_exposure_allowed', 'machine', 'machine_display', 'machine_apps', 'machine_boot', 'machine_network', 'is_public', 'default_locale', 'locales', 'kind'
-] as const
+const machineTemplatesStore = useMachineTemplatesStore()
+
+// The machines a step may name, as the lab's workspace reads and edits them;
+// none with the multi-machine switches off, and the step editor stays as it was.
+const { networkTabEnabled } = useLabNetworkAccess()
+const labMachines = ref<LabMachine[]>([])
+// "Check for a learner" (the header's button): whether the lab would start for them.
+const showLaunchCheck = ref(false)
+
+const labMachineSizes = computed(() => {
+  const machines = labMachines.value
+  if (machines.length < 2) return null
+  const templates = Object.fromEntries((machineTemplatesStore.entities as MachineTemplate[]).map(tp => [tp.id!, tp]))
+  return { count: machines.length, sizes: labSizeSummary(machines, templates) }
+})
+const machineTemplatesOn = useFeatureFlags().createReactiveFlag('machine_templates')
 
 const handleCreateNew = async () => {
   if (!(await unsavedGuard.confirmDiscard())) return
@@ -882,22 +949,7 @@ const handleCreateNew = async () => {
 async function openScenarioSettings() {
   const scenario = currentScenario.value
   if (!scenario) return
-  editingScenario.value = {
-    ...Object.fromEntries(SCENARIO_FIELDS.map(field => [field, scenario[field] ?? ''])),
-    difficulty: scenario.difficulty || 'beginner',
-    estimated_time_minutes: scenario.estimated_time_minutes || 0,
-    instance_type: scenario.instance_type || 'S',
-    flags_enabled: !!scenario.flags_enabled,
-    crash_traps: !!scenario.crash_traps,
-    port_exposure_allowed: !!scenario.port_exposure_allowed,
-    machine: scenario.machine || 'incus',
-    machine_network: !!scenario.machine_network,
-    kind: scenario.kind || 'course',
-    is_public: !!scenario.is_public,
-    entityId: scenario.id,
-    organization_id: scenario.organization_id || null,
-    isNew: false
-  }
+  editingScenario.value = scenarioSettingsFrom(scenario)
   editingScenarioTranslation.value = null
   if (isTranslating.value && canEditScenario.value) {
     editingScenarioTranslation.value = await scenarioTranslationService
@@ -918,9 +970,10 @@ const handleSaveScenario = async () => {
   isSaving.value = true
   modalError.value = ''
   try {
-    const entityData: Record<string, any> = Object.fromEntries(
-      SCENARIO_FIELDS.map(field => [field, editingScenario.value[field]])
-    )
+    const entityData = scenarioPayload(editingScenario.value, currentScenario.value, {
+      templatesOn: machineTemplatesOn.value,
+      canAuthorTemplates: machineTemplatesStore.canAuthorTemplates
+    })
     entityData.default_locale = entityData.default_locale || ''
     entityData.locales = entityData.locales || ''
 
@@ -954,7 +1007,10 @@ const handleSaveScenario = async () => {
     await scenariosStore.updateEntity('/scenarios', entityId, entityData)
     closeScenarioEditModal()
     if (currentScenario.value?.id === entityId) {
-      currentScenario.value = { ...currentScenario.value, ...entityData }
+      // Another template brings another machine, which only ocf-core can
+      // describe: read the lab again so the rail shows it.
+      if ('machine_template_id' in entityData) await openScenario(entityId, selectedKey.value)
+      else currentScenario.value = { ...currentScenario.value, ...entityData }
       if (!editingLocale.value || !scenarioLocales.value.includes(editingLocale.value)) {
         editingLocale.value = scenarioDefaultLocale.value
       }
@@ -962,7 +1018,9 @@ const handleSaveScenario = async () => {
       health.refresh()
     }
   } catch (err: any) {
-    modalError.value = err.response?.data?.error_message ||
+    const knownKey = scenarioSaveErrorKey(err)
+    modalError.value = (knownKey && t(knownKey)) ||
+                       err.response?.data?.error_message ||
                        err.response?.data?.message ||
                        err.message ||
                        t('scenarioEditor.saveError')
@@ -1135,6 +1193,14 @@ const handleConfirmPreview = async () => {
       blockingRunId.value = data.session_id
       return
     }
+    // The quota's refusal, in machines, as a learner's launch says it; the
+    // dialog closes, as the launch's does: nothing in it can free the quota.
+    const budget = budgetRefusalMessage(err)
+    if (budget) {
+      showPreviewConfirmModal.value = false
+      notification.showError(budget)
+      return
+    }
     const refusal = previewRefusalKey(err?.response?.status, data, previewFromStepOrder.value)
     notification.showError(refusal
       ? t(refusal)
@@ -1164,6 +1230,11 @@ const handleConfirmPreview = async () => {
   grid-template-columns: 300px minmax(0, 1fr) auto;
 }
 
+/* A lab with the multi-machine switches on: its workspace, then the rail. */
+.ocf-workbench.is-lab {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .ocf-workbench-outline {
   overflow-y: auto;
   border-right: 1px solid var(--color-border-light);
@@ -1176,6 +1247,28 @@ const handleConfirmPreview = async () => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+/* In a lab's step column: the outline over the selected step, as a run's panel. */
+.ocf-workbench.is-lab .ocf-workbench-outline {
+  flex: 0 0 auto;
+  max-height: 30%;
+  border-right: none;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.ocf-workbench.is-lab .ocf-workbench-center {
+  flex: 1;
+  container: step-column / inline-size;
+}
+
+.ocf-workbench-step-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-top: 1px solid var(--color-border-light);
 }
 
 .ocf-workbench-rail {

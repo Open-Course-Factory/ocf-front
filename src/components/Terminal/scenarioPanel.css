@@ -320,6 +320,15 @@
   cursor: not-allowed;
 }
 
+/* Reserved: room for a check's result, empty or not, so nothing moves; a
+   long result scrolls inside it. */
+.step-verify-slot {
+  flex: 1 0 100%;
+  min-height: 3.5em;
+  max-height: 7em;
+  overflow-y: auto;
+}
+
 /* Reserved: it holds its line when empty, so nothing below moves. */
 .step-reset-note {
   flex: 1 0 100%;

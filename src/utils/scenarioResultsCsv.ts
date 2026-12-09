@@ -59,6 +59,10 @@ export interface CommandsCsvLabels {
   stepOrder: string
   stepTitle: string
   stepType: string
+  /** The column of a lab run's machine, for commands that name one. */
+  machine?: string
+  /** A command's number on its own machine, next to the machine. */
+  machineSequence?: string
 }
 
 export function formatQuizScoreCsv(score?: number): string {
@@ -145,17 +149,28 @@ export function buildSessionDetailCsv(
 // Session command log CSV. Flat mode = one row per command; per-step mode
 // prefixes step columns and buckets commands by step time window.
 export function buildCommandsCsv(
-  commands: SessionCommand[],
+  commands: (SessionCommand & { machine?: string })[],
   labels: CommandsCsvLabels,
   opts: { learner: string; perStep?: boolean; steps?: SessionStepDetail[]; now?: number }
 ): string {
   const { learner, perStep, steps } = opts
   const now = opts.now ?? Date.now()
+  // A lab run of several machines: which machine each command ran on.
+  const withMachine = !!labels.machine && commands.some(c => c.machine)
+  // Each machine numbers its own commands from 1: merged, they are numbered
+  // again in time order, each keeping its machine's number beside it.
+  const timeOrder = new Map(
+    [...commands].sort((a, b) => Number(a.executed_at) - Number(b.executed_at)).map((c, index) => [c, index + 1])
+  )
+  const sequence = (c: SessionCommand) => (withMachine ? timeOrder.get(c) : c.sequence_num)
+  const machineCells = (c: SessionCommand & { machine?: string }) =>
+    withMachine ? [c.machine ?? '', c.sequence_num] : []
   const baseHeaders = [
     labels.commandSequence,
     labels.command,
     labels.commandExecutedAt,
-    labels.student
+    labels.student,
+    ...(withMachine ? [labels.machine, labels.machineSequence ?? ''] : [])
   ]
   const headers = perStep
     ? [
@@ -177,19 +192,21 @@ export function buildCommandsCsv(
           step.step_order + 1,
           step.step_title,
           normalizedStepType(step.step_type),
-          c.sequence_num,
+          sequence(c),
           c.command_text,
           formatExecutedAt(c.executed_at),
-          learner
+          learner,
+          ...machineCells(c)
         ])
       }
     }
   } else {
     rows = commands.map(c => [
-      c.sequence_num,
+      sequence(c),
       c.command_text,
       formatExecutedAt(c.executed_at),
-      learner
+      learner,
+      ...machineCells(c)
     ])
   }
   return [headers, ...rows].map(row => row.map(sanitizeCSVField).join(',')).join('\n')

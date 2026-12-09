@@ -362,11 +362,11 @@
       <!-- Which languages this scenario is offered in. Declaring one is what
            turns on the translation editor; a scenario that names only its own
            language behaves exactly as it always has. -->
-      <div class="form-group ocf-languages">
+      <div class="form-group ocf-checkbox-list">
         <label>{{ t('scenarioEditor.languages') }}</label>
-        <p class="ocf-languages-hint">{{ t('scenarioEditor.languagesHint') }}</p>
-        <div class="ocf-language-options">
-          <label v-for="code in SUPPORTED_LOCALES" :key="code" class="ocf-language-option">
+        <p class="ocf-checkbox-list-hint">{{ t('scenarioEditor.languagesHint') }}</p>
+        <div class="ocf-checkbox-list-options">
+          <label v-for="code in SUPPORTED_LOCALES" :key="code" class="ocf-checkbox-list-option">
             <input
               type="checkbox"
               :value="code"
@@ -391,11 +391,21 @@
               {{ languageName(code) }}
             </option>
           </select>
-          <p class="ocf-languages-hint">{{ t('scenarioEditor.defaultLocaleHint') }}</p>
+          <p class="ocf-checkbox-list-hint">{{ t('scenarioEditor.defaultLocaleHint') }}</p>
         </div>
       </div>
 
-      <div class="form-row">
+      <!-- With machine templates on, the machine is the template's: one picker. -->
+      <!-- A new lab gets its own template from the defaults: nothing to pick yet. -->
+      <MachineTemplatePicker
+        v-if="machineTemplates && !model.isNew"
+        v-model="model.machine_template_id"
+        :lab-organization-id="model.organization_id"
+        :lab-id="model.entityId"
+        @chosen="chosenTemplate = $event"
+      />
+
+      <div v-if="!machineTemplates" class="form-row">
         <div class="form-group">
           <label for="scenario-instance-type">{{ t('scenarioEditor.instanceType') }}</label>
           <select
@@ -437,7 +447,7 @@
       </div>
 
       <div class="form-row">
-        <div class="form-group">
+        <div v-if="!machineTemplates" class="form-group">
           <label for="scenario-os-type">{{ t('scenarioEditor.osType') }}</label>
           <select id="scenario-os-type" v-model="model.os_type" class="form-control">
             <option value="">-</option>
@@ -492,25 +502,16 @@
         <label for="scenario-machine">{{ t('scenarioEditor.machine') }}</label>
         <select id="scenario-machine" v-model="model.machine" class="form-control">
           <option value="incus">{{ t('scenarioEditor.machineIncus') }}</option>
-          <option v-if="localMachinesEnabled || model.machine === 'local'" value="local" :disabled="!localMachinesEnabled">{{ t('scenarioEditor.machineLocal') }}</option>
-          <option v-if="localMachinesEnabled || model.machine === 'by_account'" value="by_account" :disabled="!localMachinesEnabled">{{ t('scenarioEditor.machineByAccount') }}</option>
+          <option v-if="localMachinesEnabled || model.machine === 'local'" value="local" :disabled="!localMachinesEnabled || templateBlocksBrowser || severalMachines">{{ t('scenarioEditor.machineLocal') }}</option>
+          <option v-if="localMachinesEnabled || model.machine === 'by_account'" value="by_account" :disabled="!localMachinesEnabled || templateBlocksBrowser || severalMachines">{{ t('scenarioEditor.machineByAccount') }}</option>
         </select>
         <span class="form-hint">{{ t('scenarioEditor.machineHint') }}</span>
+        <span v-if="templateBlocksBrowser" class="form-hint" data-testid="scenario-machine-template-not-browser">{{ tTemplates('machineTemplates.pickerNotBrowserReady') }}</span>
+        <span v-if="severalMachines" class="form-hint" data-testid="scenario-machine-several">{{ t('scenarioEditor.machineSeveral') }}</span>
         <span v-if="!localMachinesEnabled" class="form-hint" data-testid="scenario-machine-off">{{ t('scenarioEditor.machineOff') }}</span>
       </div>
 
-      <div class="form-group">
-        <label for="scenario-machine-display">{{ t('scenarioEditor.machineDisplay') }}</label>
-        <select id="scenario-machine-display" v-model="machineDisplay" class="form-control" data-testid="scenario-machine-display">
-          <option value="terminal">{{ t('scenarioEditor.machineDisplayTerminal') }}</option>
-          <!-- Switch off: a desktop scenario keeps its value; ocf-core, not this form, hides it from learners. -->
-          <!-- Only a machine in the browser can show a desktop. -->
-          <option v-if="model.machine !== 'incus' && (desktopEnabled || machineDisplay === 'desktop')" value="desktop" :disabled="!desktopEnabled">{{ t('scenarioEditor.machineDisplayDesktop') }}</option>
-          <option value="none">{{ t('scenarioEditor.machineDisplayNone') }}</option>
-        </select>
-        <span v-if="model.machine !== 'incus'" class="form-hint">{{ t('scenarioEditor.machineDisplayHint') }}</span>
-        <span v-if="!desktopEnabled && machineDisplay === 'desktop'" class="form-hint" data-testid="scenario-machine-display-off">{{ t('scenarioEditor.machineDisplayDesktopOff') }}</span>
-      </div>
+      <MachineDisplayFields v-if="!machineTemplates" :model="model" :in-browser="model.machine !== 'incus'" />
 
       <!-- ocf-core grants it only with the plan's network_access_enabled
            (LocalMachineRelayFor); a container's network is its size's. -->
@@ -522,51 +523,19 @@
         <span class="form-hint">{{ t('scenarioEditor.machineNetworkHint') }}</span>
       </div>
 
-      <!-- What the desktop offers to install, from the platform's list: a
-           work machine shows only what the lab needs. -->
-      <div v-if="model.machine !== 'incus' && machineDisplay === 'desktop'" class="form-group ocf-languages">
-        <label>{{ t('scenarioEditor.machineApps') }}</label>
-        <p class="ocf-languages-hint">{{ t('scenarioEditor.machineAppsHint') }}</p>
-        <div class="ocf-language-options">
-          <label v-for="app in allowedMachineApps" :key="app" class="ocf-language-option">
-            <input
-              type="checkbox"
-              :checked="offeredMachineApps.includes(app)"
-              :data-testid="`scenario-machine-app-${app}`"
-              @change="toggleMachineApp(app, ($event.target as HTMLInputElement).checked)"
-            />
-            <span>{{ app }}</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- How the desktop's machine boots, where the lab needs other than the
-           platform's settings. -->
-      <details v-if="model.machine !== 'incus' && machineDisplay === 'desktop'" class="form-group ocf-machine-boot" data-testid="scenario-machine-boot">
-        <summary>{{ t('scenarioEditor.machineBoot') }}</summary>
-        <p class="form-hint">{{ t('scenarioEditor.machineBootHint') }}</p>
-        <div v-for="key in MACHINE_BOOT_FLAGS" :key="key" class="form-group">
-          <label :for="`scenario-machine-boot-${key}`">{{ machineBootFlagLabel(key) }}</label>
-          <select
-            :id="`scenario-machine-boot-${key}`"
-            class="form-control"
-            :value="machineBootChoice(key)"
-            :data-testid="`scenario-machine-boot-${key}`"
-            @change="setMachineBootChoice(key, ($event.target as HTMLSelectElement).value as BootChoice)"
-          >
-            <option value="default">{{ t('scenarioEditor.machineBootDefault') }}</option>
-            <option value="on">{{ t('scenarioEditor.machineBootOn') }}</option>
-            <option value="off">{{ t('scenarioEditor.machineBootOff') }}</option>
-          </select>
-        </div>
-      </details>
-
       <div class="form-group checkbox-group">
         <label class="checkbox-label" for="scenario-port-exposure">
           <input id="scenario-port-exposure" type="checkbox" v-model="model.port_exposure_allowed" />
           {{ t('scenarioEditor.portExposureAllowed') }}
         </label>
         <span class="form-hint">{{ t('scenarioEditor.portExposureAllowedHint') }}</span>
+      </div>
+
+      <div v-if="networkTabEnabled" class="form-group checkbox-group">
+        <label class="checkbox-label" for="scenario-allow-rewiring">
+          <input id="scenario-allow-rewiring" v-model="model.allow_rewiring" type="checkbox" data-testid="scenario-allow-rewiring" />
+          {{ t('scenarioEditor.allowRewiring') }}
+        </label>
       </div>
 
       <!-- Public is a platform notion: an organisation's scenario never leaves
@@ -598,7 +567,6 @@
 
 <script setup lang="ts">
 import { ref, shallowRef, computed, watch } from 'vue'
-import axios from 'axios'
 import BaseModal from '../Modals/BaseModal.vue'
 import TabStrip from '../Common/TabStrip.vue'
 import TranslationPane from './TranslationPane.vue'
@@ -607,7 +575,11 @@ import MessageEditor from './MessageEditor.vue'
 import { useScenarioLexicon, languageName, type ScenarioLexicon } from '../../composables/useScenarioLexicon'
 import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
-import { MACHINE_BOOT_FLAGS, useMachineBootFlagLabel, type MachineBootFlag } from '../../composables/useMachineBootFlags'
+import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
+import MachineDisplayFields from './MachineDisplayFields.vue'
+import MachineTemplatePicker from '../MachineTemplates/MachineTemplatePicker.vue'
+import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
+import type { MachineTemplate } from '../../types/machineTemplate'
 import type { Size } from '../../types/terminal'
 import { formatMcpuAsVcpu, effectiveCpuMcpu } from '../../utils/formatters'
 
@@ -644,6 +616,10 @@ interface Props {
   ariaLabel?: string
   /** Shown, not edited: the settings of a scenario the user may only read. */
   readonly?: boolean
+  /** The lab's machine is a machine template, picked rather than edited here. */
+  machineTemplates?: boolean
+  /** The lab has several machines: ocf-core runs none of them in a browser. */
+  severalMachines?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -656,7 +632,9 @@ const props = withDefaults(defineProps<Props>(), {
   translation: undefined,
   localeLabel: '',
   defaultLocaleLabel: '',
-  readonly: false
+  readonly: false,
+  machineTemplates: false,
+  severalMachines: false
 })
 
 const emit = defineEmits<{
@@ -745,80 +723,16 @@ const offeredLocales = computed<string[]>(() => {
   }
 })
 
-// The platform's switches: machines in the browser (local_machines), and
-// their desktop (local_machine_desktop).
+// The platform's switch for machines in the browser.
 const localMachinesEnabled = useFeatureFlags().createReactiveFlag('local_machines')
-const desktopEnabled = useFeatureFlags().createReactiveFlag('local_machine_desktop')
+const { networkTabEnabled } = useLabNetworkAccess()
 
-// Terminal, desktop (a machine in the browser only) or nothing (a lab of
-// quizzes only). Empty is the terminal.
-const machineDisplay = computed<'terminal' | 'desktop' | 'none'>({
-  get: () => {
-    const display = model.value.machine_display
-    return display === 'desktop' || display === 'none' ? display : 'terminal'
-  },
-  set: v => { model.value.machine_display = v }
-})
-
-/** The stored machine_apps JSON array, as a list. Unparseable reads as none. */
-const offeredMachineApps = computed<string[]>(() => {
-  try {
-    const parsed = JSON.parse(model.value.machine_apps || '[]')
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-})
-
-// The platform's list (GET /scenarios/local-machine-apps): ocf-core owns it and
-// refuses any other id on save, so the editor never keeps a copy.
-const allowedMachineApps = ref<string[]>([])
-watch(
-  () => model.value.machine,
-  async machine => {
-    if (machine === 'incus' || allowedMachineApps.value.length) return
-    // Unreachable list: no boxes, and the scenario keeps the apps it has.
-    const { data } = await axios.get<{ apps: string[] }>('/scenarios/local-machine-apps').catch(() => ({ data: { apps: [] } }))
-    allowedMachineApps.value = data.apps
-  },
-  { immediate: true }
-)
-
-function toggleMachineApp(app: string, checked: boolean) {
-  const next = checked
-    ? allowedMachineApps.value.filter(a => offeredMachineApps.value.includes(a) || a === app)
-    : offeredMachineApps.value.filter(a => a !== app)
-  model.value.machine_apps = next.length ? JSON.stringify(next) : ''
-}
-
-// The boot settings a desktop scenario overrides: machine_boot, a JSON object
-// sent as a string as machine_apps is, holding only the keys the author set;
-// the others take the platform's (UnkernelIntegration.vue). The kernel
-// command line is not offered: it stays the platform administrators'.
-const machineBootFlagLabel = useMachineBootFlagLabel()
-type BootChoice = 'default' | 'on' | 'off'
-
-/** The stored overrides. Unparseable reads as none. */
-const machineBootOverrides = computed<Record<string, unknown>>(() => {
-  try {
-    const parsed = JSON.parse(model.value.machine_boot || '{}')
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
-  } catch {
-    return {}
-  }
-})
-
-function machineBootChoice(key: MachineBootFlag): BootChoice {
-  const value = machineBootOverrides.value[key]
-  return typeof value === 'boolean' ? (value ? 'on' : 'off') : 'default'
-}
-
-function setMachineBootChoice(key: MachineBootFlag, choice: BootChoice) {
-  const next = { ...machineBootOverrides.value }
-  if (choice === 'default') delete next[key]
-  else next[key] = choice === 'on'
-  model.value.machine_boot = Object.keys(next).length ? JSON.stringify(next) : ''
-}
+// Where runs go stays the lab's policy; a template that cannot run in the
+// browser greys those choices out (ocf-core checks the same pair on save).
+const { t: tTemplates } = useMachineTemplateI18n()
+const chosenTemplate = ref<MachineTemplate | null>(null)
+const templateBlocksBrowser = computed(() =>
+  props.machineTemplates && !!chosenTemplate.value && !chosenTemplate.value.browser_ready)
 
 /** The languages the vocabulary has a box for; the scenario's own if it offers none. */
 const lexiconLocales = computed<string[]>(() =>
@@ -898,12 +812,16 @@ const allTabs = computed(() => [
 // before I have anything to save").
 // A new scenario has no vocabulary yet; a read-only one's (and the messages
 // written with it) is not the reader's to load or edit.
+// With machine templates on, the setup script is the template's: no Setup tab.
+const editableTabs = computed(() =>
+  props.machineTemplates ? allTabs.value.filter(tab => tab.key !== 'setup') : allTabs.value
+)
 const tabs = computed(() =>
   model.value.isNew
-    ? allTabs.value.filter(tab => tab.key === 'general' || tab.key === 'content')
+    ? editableTabs.value.filter(tab => tab.key === 'general' || tab.key === 'content')
     : props.readonly
-      ? allTabs.value.filter(tab => tab.key !== 'vocabulary' && tab.key !== 'messages')
-      : allTabs.value
+      ? editableTabs.value.filter(tab => tab.key !== 'vocabulary' && tab.key !== 'messages')
+      : editableTabs.value
 )
 
 const isPlatformScenario = computed(() =>
@@ -926,7 +844,8 @@ watch(() => props.visible, (vis) => {
 }
 
 /* Read only, the settings still read as content, not as a greyed-out form. */
-.ocf-scn-fields:disabled .form-control {
+.ocf-scn-fields:disabled .form-control,
+.ocf-scn-fields:disabled :deep(:where(.ocf-machine-display-fields) .form-control) {
   opacity: 1;
   color: var(--color-text-primary);
   background: var(--color-bg-secondary);
@@ -934,7 +853,8 @@ watch(() => props.visible, (vis) => {
 }
 
 /* An empty field read only is empty, not an invitation to type an example. */
-.ocf-scn-fields:disabled .form-control::placeholder {
+.ocf-scn-fields:disabled .form-control::placeholder,
+.ocf-scn-fields:disabled :deep(:where(.ocf-machine-display-fields) .form-control::placeholder) {
   color: transparent;
 }
 
@@ -993,38 +913,6 @@ watch(() => props.visible, (vis) => {
 .ocf-scn-shared strong { color: var(--color-text-primary); }
 .ocf-scn-shared p { margin: 0.25rem 0 0; font-size: 0.9rem; color: var(--color-text-secondary); }
 
-.ocf-machine-boot > summary {
-  cursor: pointer;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.ocf-languages {
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--color-border);
-  margin-bottom: 1rem;
-}
-
-.ocf-languages-hint {
-  margin: 0.2rem 0 0.6rem;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-}
-
-.ocf-language-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.ocf-language-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-weight: 400;
-  color: var(--color-text-primary);
-}
-
 .ocf-default-locale {
   margin-top: 0.9rem;
   max-width: 18rem;
@@ -1049,19 +937,26 @@ watch(() => props.visible, (vis) => {
   flex: 1;
 }
 
-.form-group {
+/* The browser display fields are their own component (MachineDisplayFields):
+   this modal's field styles reach into it, as they did inline. :where() keeps
+   the inline rules' specificity, so the global select rule still sets the
+   chevron and its padding. */
+.form-group,
+:deep(:where(.ocf-machine-display-fields) .form-group) {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.form-group label {
+.form-group label,
+:deep(:where(.ocf-machine-display-fields) .form-group label) {
   font-weight: 600;
   font-size: 0.875rem;
   color: var(--color-text-primary);
 }
 
-.form-control {
+.form-control,
+:deep(:where(.ocf-machine-display-fields) .form-control) {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 4px;
@@ -1072,13 +967,15 @@ watch(() => props.visible, (vis) => {
   transition: border-color 0.2s;
 }
 
-.form-control:focus {
+.form-control:focus,
+:deep(:where(.ocf-machine-display-fields) .form-control:focus) {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
 }
 
-.form-control::placeholder {
+.form-control::placeholder,
+:deep(:where(.ocf-machine-display-fields) .form-control::placeholder) {
   color: var(--color-text-secondary);
   opacity: 0.6;
 }

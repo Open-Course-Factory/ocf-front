@@ -51,8 +51,33 @@
           <i class="fas fa-globe" aria-hidden="true"></i> {{ t('scenarioEditor.platform') }}
           <AdminBadge v-if="isAdmin" icon-only />
         </span>
-        <span v-if="healthAvailable" class="ocf-header-chip ocf-status-chip" :class="statusClass" data-testid="scenario-status">
-          <i :class="statusIcon" aria-hidden="true"></i> {{ statusLabel }}
+        <span v-if="healthAvailable" class="ocf-status-container">
+          <component
+            :is="findings.length ? 'button' : 'span'"
+            :type="findings.length ? 'button' : undefined"
+            class="ocf-header-chip ocf-status-chip"
+            :class="statusClass"
+            :aria-expanded="findings.length ? showProblems : undefined"
+            data-testid="scenario-status"
+            @click="showProblems = !showProblems"
+          >
+            <i :class="statusIcon" aria-hidden="true"></i> {{ statusLabel }}
+          </component>
+          <!-- Over the page, never in its flow: opening it moves nothing. -->
+          <div v-if="showProblems && findings.length" class="ocf-header-menu ocf-problems-menu" data-testid="scenario-problems">
+            <div v-for="(finding, index) in findings" :key="index" class="ocf-problem">
+              <i :class="finding.severity === 'blocking' ? 'fas fa-circle-xmark is-blocking' : 'fas fa-triangle-exclamation is-warning'" aria-hidden="true"></i>
+              <span class="ocf-problem-text">{{ sentence(finding) }}</span>
+              <button
+                type="button"
+                class="btn btn-sm btn-link"
+                data-testid="scenario-problem-fix"
+                @click="emit('fix-finding', finding); showProblems = false"
+              >
+                {{ t('scenarioEditor.fixProblem') }}
+              </button>
+            </div>
+          </div>
         </span>
         <span v-if="!canEditScenario" class="ocf-header-chip readonly-badge">
           <i class="fas fa-lock" aria-hidden="true"></i> {{ t('scenarioEditor.readOnly') }}
@@ -117,6 +142,19 @@
         </div>
       </div>
 
+      <!-- Whether a learner of the author's classes can launch this lab, without launching it. -->
+      <button
+        v-if="canEditScenario && currentScenario"
+        type="button"
+        class="btn btn-sm btn-outline-primary ocf-btn-launch-check"
+        :title="t('scenarioEditor.launchCheckOpen')"
+        :aria-label="t('scenarioEditor.launchCheckOpen')"
+        data-testid="launch-check-open"
+        @click="emit('launch-check')"
+      >
+        <i class="fas fa-user-check" aria-hidden="true"></i>
+        {{ t('scenarioEditor.launchCheckShort') }}
+      </button>
       <button
         type="button"
         class="ocf-btn-play"
@@ -137,6 +175,7 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
 import AdminBadge from '../Common/AdminBadge.vue'
 import ScenarioExportMenu from './ScenarioExportMenu.vue'
 import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
+import { useScenarioHealthSentence, type ScenarioHealthFinding } from '../../composables/useScenarioHealthSentence'
 
 interface Props {
   scenarios: any[]
@@ -158,6 +197,8 @@ interface Props {
   healthAvailable?: boolean
   blockingCount?: number
   warningCount?: number
+  /** The problems behind the counts, listed when the status is clicked. */
+  findings?: ScenarioHealthFinding[]
   /** The open step's state; null when no step is open. */
   saveState?: 'saved' | 'dirty' | 'saving' | null
 }
@@ -168,6 +209,7 @@ const props = withDefaults(defineProps<Props>(), {
   canRetire: false,
   healthAvailable: false,
   blockingCount: 0,
+  findings: () => [],
   warningCount: 0,
   saveState: null
 })
@@ -181,9 +223,13 @@ const emit = defineEmits<{
   (e: 'archive'): void
   (e: 'delete'): void
   (e: 'preview'): void
+  (e: 'launch-check'): void
+  (e: 'fix-finding', finding: ScenarioHealthFinding): void
 }>()
 
 const { t } = useScenarioEditorI18n()
+const { sentence } = useScenarioHealthSentence()
+const showProblems = ref(false)
 
 // Scenarios the user may edit first, then the ones they can only read — the
 // platform's catalogue apart from anything else they happen to see.
@@ -268,8 +314,11 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
   color: var(--color-success);
 }
 
+/* Grows into the room the row has, from a small basis: the picker gives way
+   before the chips wrap to a second line. */
 .ocf-scenario-picker {
-  min-width: 14rem;
+  flex: 1 1 12rem;
+  min-width: 12rem;
   max-width: 26rem;
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--color-border);
@@ -367,6 +416,10 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
   color: var(--color-success);
 }
 
+.ocf-btn-launch-check {
+  white-space: nowrap;
+}
+
 .ocf-btn-play {
   display: inline-flex;
   align-items: center;
@@ -399,6 +452,38 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
 .dropdown-container {
   position: relative;
 }
+
+.ocf-status-container {
+  position: relative;
+}
+
+button.ocf-status-chip {
+  cursor: pointer;
+  font: inherit;
+}
+
+.ocf-problems-menu {
+  left: 0;
+  right: auto;
+  width: min(28rem, 90vw);
+  padding: var(--spacing-sm);
+}
+
+.ocf-problem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.ocf-problem-text {
+  flex: 1;
+}
+
+.ocf-problem .is-blocking { color: var(--color-danger); }
+.ocf-problem .is-warning { color: var(--color-warning); }
 
 .ocf-header-menu {
   position: absolute;

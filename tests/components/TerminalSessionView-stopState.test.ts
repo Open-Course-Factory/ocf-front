@@ -1187,8 +1187,8 @@ describe('TerminalSessionView — stop and delete copy by persistence', () => {
   // The confirm, rendered with its body, footer and title icon when open.
   const BaseModalStub = {
     name: 'BaseModal',
-    props: ['visible', 'title', 'titleIcon'],
-    template: '<div v-if="visible" class="bm-stub" :data-title-icon="titleIcon"><slot /><slot name="footer" /></div>'
+    props: ['visible', 'title', 'titleIcon', 'errorMessage'],
+    template: '<div v-if="visible" class="bm-stub" :data-title-icon="titleIcon"><p class="bm-error">{{ errorMessage }}</p><slot /><slot name="footer" /></div>'
   }
 
   // The console, also recording what the page hands down for Destroy and the
@@ -1507,8 +1507,8 @@ describe('TerminalSessionView — stop and delete copy by persistence', () => {
 
       await confirmCta(wrapper)
 
-      expect(mockShowError).toHaveBeenCalledTimes(1)
-      expect(wrapper.find('.bm-stub').exists()).toBe(true)
+      // Said in the confirm itself, which stays open over the page.
+      expect(wrapper.find('.bm-error').text()).toBe('boom')
       expect(mockDeleteSession).not.toHaveBeenCalled()
       expect(mockRouterPush).not.toHaveBeenCalled()
       wrapper.unmount()

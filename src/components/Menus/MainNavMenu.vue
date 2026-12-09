@@ -40,8 +40,8 @@
               :to="item.disabled ? '' : item.route"
               :label="item.label"
               :icon="item.icon"
-              :tooltip="isMenuCollapsed ? item.title : ''"
-              :disabled="category.disabled"
+              :tooltip="item.disabled ? item.disabledTooltip : (isMenuCollapsed ? item.title : '')"
+              :disabled="category.disabled || item.disabled"
               @click="handleMenuItemClick"
             />
           </NavCategory>
@@ -76,8 +76,8 @@
               :to="item.disabled ? '' : item.route"
               :label="item.label"
               :icon="item.icon"
-              :tooltip="isMenuCollapsed ? item.title : ''"
-              :disabled="category.disabled"
+              :tooltip="item.disabled ? item.disabledTooltip : (isMenuCollapsed ? item.title : '')"
+              :disabled="category.disabled || item.disabled"
               @click="handleMenuItemClick"
             />
           </NavCategory>
@@ -100,7 +100,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CirclePlus, CreditCard, FileText, Flag, FlaskConical, Gauge, IdCard, KeyRound, Layers, List, ListTree, Network, Shield, ShoppingCart, Tags, Terminal, Users, UsersRound } from 'lucide-vue-next'
+import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CirclePlus, CreditCard, FileText, Flag, FlaskConical, Gauge, IdCard, KeyRound, Layers, List, ListTree, Network, Server, Shield, ShoppingCart, Tags, Terminal, Users, UsersRound } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -126,6 +126,7 @@ import { useFeatureFlags } from '../../composables/useFeatureFlags';
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess';
 import { usePermissions } from '../../composables/usePermissions';
 import { usePermissionsStore } from '../../stores/permissions';
+import { useMachineTemplatesStore } from '../../stores/machineTemplates';
 import { useMenuCategories } from '../../composables/useMenuCategories';
 import { useHelpRegistryStore } from '../../stores/helpRegistry';
 import { useLocale } from '../../composables/useLocale';
@@ -157,6 +158,7 @@ const { t: tNav } = useTranslations({
 
 // Permissions store for feature availability checks across orgs
 const permissionsStoreInstance = usePermissionsStore()
+const machineTemplatesStore = useMachineTemplatesStore()
 const { canRunClassrooms, deniedReason: classroomDeniedReason } = useClassroomEntitlement()
 
 // Props
@@ -393,7 +395,18 @@ const menuCategories = computed((): MenuCategory[] => [
         icon: Network,
         featureFlag: 'scenario_conception',
         requiresScenarioManager: true
-      }
+      },
+      // Hidden only with the platform switch off; greyed, with the store's
+      // reason, wherever the user cannot build templates.
+      ...(machineTemplatesStore.templatesEnabled ? [{
+        route: '/machine-templates',
+        label: t('navigation.machineTemplates'),
+        title: t('navigation.machineTemplatesTitle'),
+        icon: Server,
+        requiresScenarioManager: true,
+        disabled: !machineTemplatesStore.canAuthorTemplates,
+        disabledTooltip: machineTemplatesStore.authoringDeniedReason
+      }] : [])
     ]
   },
   {

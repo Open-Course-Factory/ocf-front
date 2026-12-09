@@ -11,11 +11,12 @@
  * backend answers, and the session view shows the replay.
  */
 
+import { labLaunchRefusalKey } from '../utils/labLaunchRefusal'
 import { useRouter } from 'vue-router'
 import { useTranslations } from './useTranslations'
 import { useNotification } from './useNotification'
 import { useDunningRejection } from './useDunningRejection'
-import { isBudgetRejection, isQuotaFullRejection, useBudgetRejection } from './useBudgetRejection'
+import { isQuotaFullRejection, useBudgetRejection } from './useBudgetRejection'
 import { isSessionBlockRejection, useSessionBlockRejection } from './useSessionBlockRejection'
 import { scenarioSessionService } from '../services/domain/scenario'
 import { runPageRoute } from '../utils/runPageRoute'
@@ -30,7 +31,7 @@ export function useScenarioRunRecovery() {
   const router = useRouter()
   const { showError, showConfirm } = useNotification()
   const { isDunningRejection, getDunningCopy } = useDunningRejection()
-  const { getResumeQuotaFullMessage } = useBudgetRejection()
+  const { getResumeQuotaFullMessage, budgetRefusalMessage } = useBudgetRejection()
   const { getSessionBlockMessage } = useSessionBlockRejection()
   const { t } = useTranslations({
     en: {
@@ -40,7 +41,6 @@ export function useScenarioRunRecovery() {
         notInPlan: 'Your plan no longer covers this machine. Ask your trainer.',
         cannotResume: 'This run can no longer be resumed. Abandon it to clear it from your list.',
         cannotLaunch: 'This lab can\'t be launched for you any more. Ask your trainer.',
-        budgetLaunch: 'Your plan\'s machines are all in use right now. Stop another terminal or try again in a moment.',
         progressKept: 'Your progress is kept.',
         alreadyRunning: 'You are already running this lab. Resume it from its card.',
         examAlreadySubmitted: 'Exam already submitted',
@@ -49,6 +49,10 @@ export function useScenarioRunRecovery() {
         launchError: 'The lab could not be launched. Please try again.',
         localMachineUnavailable: 'This lab runs in your browser, and this browser or device cannot start its machine. Use a computer with Chrome or Edge 137 or later, or Firefox 153 or later.',
         localMachineBusy: 'A lab is already running in your browser. Finish it before you launch another one.',
+        multiMachineLabsOff: 'Labs with several machines are not available on this platform. Ask your trainer.',
+        tooManyMachines: 'This lab has more than 16 machines, the most a lab may have. Ask your trainer.',
+        labStarting: 'A lab is already starting for you. Wait a moment, then try again.',
+        cannotStart: 'This lab cannot start: {why}. Ask your trainer.',
         startOverTitle: 'Start over',
         startOverConfirm: 'Abandon this run and start the lab again from the beginning? Your progress in this run will be lost.',
         abandonFailed: 'Failed to abandon the run.'
@@ -61,7 +65,6 @@ export function useScenarioRunRecovery() {
         notInPlan: 'Votre offre ne couvre plus cette machine. Demandez à votre formateur.',
         cannotResume: 'Cette session ne peut plus être reprise. Abandonnez-la pour la retirer de votre liste.',
         cannotLaunch: 'Ce lab ne peut plus être lancé pour vous. Demandez à votre formateur.',
-        budgetLaunch: 'Les machines de votre offre sont toutes utilisées pour le moment. Arrêtez un autre terminal ou réessayez dans un instant.',
         progressKept: 'Votre progression est conservée.',
         alreadyRunning: 'Vous avez déjà un lab en cours. Reprenez-le depuis sa carte.',
         examAlreadySubmitted: 'Examen déjà rendu',
@@ -70,6 +73,10 @@ export function useScenarioRunRecovery() {
         launchError: 'Le lab n\'a pas pu être lancé. Veuillez réessayer.',
         localMachineUnavailable: 'Ce lab tourne dans votre navigateur, et ce navigateur ou cet appareil ne peut pas lancer sa machine. Utilisez un ordinateur avec Chrome ou Edge 137 ou plus récent, ou Firefox 153 ou plus récent.',
         localMachineBusy: 'Un lab tourne déjà dans votre navigateur. Terminez-le avant d\'en lancer un autre.',
+        multiMachineLabsOff: 'Les labs à plusieurs machines ne sont pas disponibles sur cette plateforme. Demandez à votre formateur.',
+        tooManyMachines: 'Ce lab a plus de 16 machines, le maximum pour un lab. Demandez à votre formateur.',
+        labStarting: 'Un lab est déjà en train de démarrer pour vous. Patientez un instant, puis réessayez.',
+        cannotStart: 'Ce lab ne peut pas démarrer : {why}. Demandez à votre formateur.',
         startOverTitle: 'Recommencer',
         startOverConfirm: 'Abandonner cette session et recommencer le lab depuis le début ? Votre progression dans cette session sera perdue.',
         abandonFailed: 'Impossible d\'abandonner la session.'
@@ -82,14 +89,16 @@ export function useScenarioRunRecovery() {
   function refusalMessage(err: any, action: 'launch' | 'resume'): string {
     const status = err?.response?.status
     const data = err?.response?.data || {}
-    // The org budget is shared by the class: a miss is transient.
-    if (isBudgetRejection(err)) return t('runRecovery.budgetLaunch')
+    const budget = budgetRefusalMessage(err)
+    if (budget) return budget
     if (data.reason === 'not_in_plan') return t('runRecovery.notInPlan')
     if (isExamAlreadySubmitted(err)) return t('runRecovery.examAlreadySubmitted')
     // A Local lab this browser cannot run (plan rule 7): ocf-core's 422.
     if (data.reason === 'local_machine_unavailable') return t('runRecovery.localMachineUnavailable')
     // One machine in the browser at a time: ocf-core's 409.
     if (data.reason === 'local_machine_busy') return t('runRecovery.localMachineBusy')
+    const labKey = labLaunchRefusalKey(err)
+    if (labKey) return t(labKey, { why: data.error_message ?? '' })
     if (action === 'launch') {
       if (data.reason === 'session_exists') return t('runRecovery.alreadyRunning')
       if (err?.message === 'SETUP_FAILED') return t('runRecovery.setupFailed')

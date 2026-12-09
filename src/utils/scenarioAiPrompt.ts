@@ -46,6 +46,8 @@ export interface ScenarioAiCatalog {
 export interface PromptOptions {
   // Step banners (intro/outro effects), behind the scenario_step_effects flag.
   effects?: boolean
+  // A lab's topology and a step's machine, behind the multi_machine_labs switch.
+  multiMachine?: boolean
 }
 
 export interface ScenarioAiBrief {
@@ -67,7 +69,9 @@ interface PromptText {
   languageNames: Record<ScenarioAiLanguage, string>
   // `effects`: whether step banners are offered (the scenario_step_effects
   // flag). Off, the fields are not advertised; the importer still accepts them.
-  contract: (effects: boolean) => string
+  // `multiMachine`: whether multi-machine labs are on (the multi_machine_labs
+  // switch); off, the topology and a step's machine are not advertised.
+  contract: (effects: boolean, multiMachine: boolean) => string
   rules: string
   createRole: string
   improveRole: string
@@ -97,9 +101,26 @@ interface PromptText {
   fixOutro: string
 }
 
+// The lab file's "topology" block and a step's "machine", as ocf-core's
+// importer reads them (labTopologyFile.go).
+const EN_TOPOLOGY = `- "topology" (object): the lab's network, for a lab with several machines. Leave it out for a lab with one machine. {"machines": [{"name", "order", "x", "y", "template", "machine"}], "switches": [{"name", "kind", "x", "y"}], "cables": [{"machine", "port", "switch", "vlan", "tagged_vlans"}]}.
+  - Machines: "name" is the hostname, lowercase letters, digits and hyphens, unique in the lab. "order" 0 is the main machine: it takes only "name", "x" and "y", and its machine is the lab's own fields above. Every other machine takes either "template" (the name of a public machine template) or "machine" (the machine fields above: "instance_type", "compatible_instance_types", "os_type", "hostname", "required_features", "build_features", "setup_script", and "ports": [{"name", "role"}], with "role" one of "wan", "lan", "mgmt"). "x" and "y" place it on the drawing.
+  - Switches: "kind" is "lab" (an isolated switch, no DHCP: a lab that needs addresses includes a machine that serves them) or "internet" (the way out, at most one). At most 8 switches.
+  - Cables: "machine" and "switch" are names, "port" is one of the machine's ports ("eth0" when it names none). A port takes one cable. "vlan" (1 to 4094) makes it an access port, "tagged_vlans" (array) a trunk; never both, neither for an untagged port.
+`
+const FR_TOPOLOGY = `- "topology" (objet) : le réseau du lab, pour un lab de plusieurs machines. À omettre pour un lab d'une seule machine. {"machines": [{"name", "order", "x", "y", "template", "machine"}], "switches": [{"name", "kind", "x", "y"}], "cables": [{"machine", "port", "switch", "vlan", "tagged_vlans"}]}.
+  - Machines : "name" est le nom d'hôte, en minuscules, chiffres et tirets, unique dans le lab. "order" 0 est la machine principale : elle ne prend que "name", "x" et "y", et sa machine est celle des champs du lab ci-dessus. Toute autre machine prend soit "template" (le nom d'un template de machine public), soit "machine" (les champs de machine ci-dessus : "instance_type", "compatible_instance_types", "os_type", "hostname", "required_features", "build_features", "setup_script", et "ports" : [{"name", "role"}], avec "role" parmi "wan", "lan", "mgmt"). "x" et "y" la placent sur le schéma.
+  - Switchs : "kind" vaut "lab" (un switch isolé, sans DHCP : un lab qui a besoin d'adresses inclut une machine qui les distribue) ou "internet" (la sortie, un au plus). 8 switchs au plus.
+  - Câbles : "machine" et "switch" sont des noms, "port" est l'un des ports de la machine ("eth0" si elle n'en nomme aucun). Un port ne prend qu'un câble. "vlan" (de 1 à 4094) en fait un port d'accès, "tagged_vlans" (tableau) un trunk ; jamais les deux, aucun des deux pour un port non taggé.
+`
+const EN_STEP_MACHINE = `- "machine" (string): the name of the lab machine the step's scripts run on. Leave it out for the main machine.
+`
+const FR_STEP_MACHINE = `- "machine" (chaîne) : le nom de la machine du lab sur laquelle s'exécutent les scripts de l'étape. À omettre pour la machine principale.
+`
+
 const EN: PromptText = {
   languageNames: { fr: 'French', en: 'English' },
-  contract: effects => `## The JSON format
+  contract: (effects, multiMachine) => `## The JSON format
 
 Answer with ONE JSON object. Every field not marked required may be left out.
 
@@ -127,7 +148,7 @@ Lab fields:
 - "locales" (array of strings): every language the lab is offered in, default_locale included.
 - "translations" (array): the lab's own text in other languages: [{"locale", "title", "description", "objectives", "prerequisites", "intro_text", "finish_text"}]. At most one entry per locale.
 - "lexicon": an advanced vocabulary table. Never add one; keep it unchanged when the lab already has it.
-- "steps" (required, array, at least one): the steps, in the order the learner plays them. Do not number them.
+${multiMachine ? EN_TOPOLOGY : ''}- "steps" (required, array, at least one): the steps, in the order the learner plays them. Do not number them.
 
 Step fields:
 - "title" (required, string).
@@ -138,7 +159,7 @@ Step fields:
 - "background_script" (bash): runs as root when the learner reaches the step, before they see it. Prepares that step's situation.
 - "background_timeout_seconds" (integer): leave out unless a background script needs more than a minute.
 - "foreground_script": leave out. It is typed into the learner's live shell.
-${effects ? `- "intro_effect", "outro_effect": leave out unless asked; otherwise one of ${BANNER_EFFECTS.join(', ')}. "intro_text", "outro_text": the banner's words (max 500 characters).
+${multiMachine ? EN_STEP_MACHINE : ''}${effects ? `- "intro_effect", "outro_effect": leave out unless asked; otherwise one of ${BANNER_EFFECTS.join(', ')}. "intro_text", "outro_text": the banner's words (max 500 characters).
 ` : ''}- "show_immediate_feedback" (boolean): quiz steps — true shows right/wrong after each answer and lets the learner retry (a learning quiz); false is exam mode: one attempt, no correction, only the score.
 - "quiz_scoring_mode": quiz steps — "all_or_nothing" (the default) counts a question only when it is exactly right; "partial" gives each right option ticked its share of the points and takes back "quiz_wrong_penalty" times that share for each wrong one, and the quiz total never goes below 0; "partial_question_floor" is the same except that no question scores below 0, so a wrong guess cannot pull the grade down.
 - "quiz_wrong_penalty" (number, 0 to 10, default 1): "partial" and "partial_question_floor" modes only. 0.25 is a usual exam penalty.
@@ -238,7 +259,7 @@ Learners often do these labs with no trainer in the room. Everything they need m
 
 const FR: PromptText = {
   languageNames: { fr: 'français', en: 'anglais' },
-  contract: effects => `## Le format JSON
+  contract: (effects, multiMachine) => `## Le format JSON
 
 Répondez avec UN SEUL objet JSON. Tout champ qui n'est pas marqué obligatoire peut être omis.
 
@@ -266,7 +287,7 @@ Champs du lab :
 - "locales" (tableau de chaînes) : toutes les langues dans lesquelles le lab est proposé, default_locale comprise.
 - "translations" (tableau) : les textes du lab dans d'autres langues : [{"locale", "title", "description", "objectives", "prerequisites", "intro_text", "finish_text"}]. Une entrée au plus par langue.
 - "lexicon" : une table de vocabulaire avancée. N'en ajoutez jamais ; laissez-la telle quelle si le lab en a déjà une.
-- "steps" (obligatoire, tableau, au moins une) : les étapes, dans l'ordre où l'apprenant les joue. Ne les numérotez pas.
+${multiMachine ? FR_TOPOLOGY : ''}- "steps" (obligatoire, tableau, au moins une) : les étapes, dans l'ordre où l'apprenant les joue. Ne les numérotez pas.
 
 Champs d'une étape :
 - "title" (obligatoire, chaîne).
@@ -277,7 +298,7 @@ Champs d'une étape :
 - "background_script" (bash) : s'exécute en root quand l'apprenant arrive à l'étape, avant qu'il ne la voie. Prépare la situation de l'étape.
 - "background_timeout_seconds" (entier) : à omettre, sauf si un script d'arrière-plan a besoin de plus d'une minute.
 - "foreground_script" : à omettre. Il est tapé dans le shell de l'apprenant.
-${effects ? `- "intro_effect", "outro_effect" : à omettre sauf demande ; sinon l'une des valeurs ${BANNER_EFFECTS.join(', ')}. "intro_text", "outro_text" : le texte de la bannière (500 caractères au plus).
+${multiMachine ? FR_STEP_MACHINE : ''}${effects ? `- "intro_effect", "outro_effect" : à omettre sauf demande ; sinon l'une des valeurs ${BANNER_EFFECTS.join(', ')}. "intro_text", "outro_text" : le texte de la bannière (500 caractères au plus).
 ` : ''}- "show_immediate_feedback" (booléen) : étapes quiz — true indique juste/faux après chaque réponse et permet de recommencer (un quiz d'apprentissage) ; false, c'est le mode examen : une seule tentative, pas de correction, seulement le score.
 - "quiz_scoring_mode" : étapes quiz — "all_or_nothing" (par défaut) ne compte une question que si elle est exactement juste ; "partial" donne à chaque bonne option cochée sa part des points, et retire "quiz_wrong_penalty" fois cette part pour chaque mauvaise, sans que le total du quiz descende sous 0 ; "partial_question_floor" fait de même, mais aucune question ne descend sous 0, une réponse au hasard ne fait donc pas baisser la note.
 - "quiz_wrong_penalty" (nombre, de 0 à 10, 1 par défaut) : modes "partial" et "partial_question_floor" seulement. 0.25 est une pénalité d'examen courante.
@@ -563,7 +584,7 @@ export function buildCreatePrompt(brief: ScenarioAiBrief, catalog: ScenarioAiCat
 ${brief.description.trim()}
 
 ${text.labLines(text.languageNames[brief.language], brief.language, brief.level, brief.stepCount, types.join(', '))}`,
-    text.contract(options.effects ?? false),
+    text.contract(options.effects ?? false, options.multiMachine ?? false),
     text.rules,
     catalogSection(text, catalog),
     `${text.exampleHeading}
@@ -587,7 +608,7 @@ export function buildImprovePrompt(instruction: string, scenario: unknown, catal
 ${instruction.trim()}
 
 ${text.changeRules}`,
-    text.contract(options.effects ?? false),
+    text.contract(options.effects ?? false, options.multiMachine ?? false),
     text.rules,
     catalogSection(text, catalog),
     `${text.currentHeading}

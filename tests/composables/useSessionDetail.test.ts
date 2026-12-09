@@ -137,7 +137,7 @@ describe('useSessionDetail', () => {
       d.selectDetailTab('commands')
       await flushPromises()
       expect(mockGetSessionCommands).toHaveBeenCalledTimes(1)
-      expect(mockGetSessionCommands).toHaveBeenCalledWith('g1', 'sess-1', 100, 0)
+      expect(mockGetSessionCommands).toHaveBeenCalledWith('g1', 'sess-1', 100, 0, '')
       expect(d.commandsList.value.length).toBe(3)
       expect(d.commandsTotal.value).toBe(3)
 
@@ -193,7 +193,7 @@ describe('useSessionDetail', () => {
       d.commandsNextPage()
       await flushPromises()
 
-      expect(mockGetSessionCommands).toHaveBeenLastCalledWith('g1', 'sess-1', 100, 100)
+      expect(mockGetSessionCommands).toHaveBeenLastCalledWith('g1', 'sess-1', 100, 100, '')
       expect(d.commandsPageStart.value).toBe(101)
       expect(d.commandsPageEnd.value).toBe(200)
       expect(d.commandsHasPrev.value).toBe(true)

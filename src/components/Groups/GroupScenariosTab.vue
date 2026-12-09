@@ -36,6 +36,7 @@ import ResetAssignmentModal from './modals/ResetAssignmentModal.vue'
 import ScenarioAssignmentResultModal from './modals/ScenarioAssignmentResultModal.vue'
 import AssignScenarioModal from './modals/AssignScenarioModal.vue'
 import BulkStartScenarioModal from './modals/BulkStartScenarioModal.vue'
+import PrepareClassLabModal from './modals/PrepareClassLabModal.vue'
 import AssignmentResultsView from './AssignmentResultsView.vue'
 import SessionDetailModal from './SessionDetailModal.vue'
 import AssignmentCard from './AssignmentCard.vue'
@@ -69,6 +70,7 @@ const { t } = useTranslations({
       assignError: 'Failed to assign lab',
       removeError: 'Failed to remove assignment',
       bulkStartError: 'Failed to start sessions',
+      bulkStartLabRun: 'Each learner launches this lab themselves: a lab of several machines cannot be started for the whole class.',
       resetSuccess: '{count} sessions reset',
       resetError: 'Failed to reset sessions',
       nowVisible: 'Lab visible to learners',
@@ -122,6 +124,7 @@ const { t } = useTranslations({
       assignError: 'Échec de l\'assignation du lab',
       removeError: 'Échec de la suppression de l\'assignation',
       bulkStartError: 'Échec du démarrage des sessions',
+      bulkStartLabRun: 'Chaque apprenant lance ce lab lui-même : un lab de plusieurs machines ne peut pas être démarré pour toute la classe.',
       resetSuccess: '{count} sessions réinitialisées',
       resetError: 'Échec de la réinitialisation',
       nowVisible: 'Lab visible par les apprenants',
@@ -182,6 +185,7 @@ const showResetModal = ref(false)
 const assignmentToReset = ref<ScenarioAssignment | null>(null)
 const showBulkStartModal = ref(false)
 const assignmentToBulkStart = ref<ScenarioAssignment | null>(null)
+const assignmentToPrepare = ref<ScenarioAssignment | null>(null)
 
 // Import modal state
 const importFormat = ref<'json' | 'archive' | null>(null)
@@ -298,7 +302,10 @@ async function confirmBulkStart() {
     showResultModal.value = true
     loadProgress()
   } catch (err: any) {
-    notifyError(err.response?.data?.error || err.response?.data?.error_message || t('groupScenarios.bulkStartError'))
+    // ocf-core starts no lab of several machines for a class: each learner
+    // launches theirs, as one lab run.
+    if (err.response?.data?.reason === 'lab_run_bulk_start') notifyError(t('groupScenarios.bulkStartLabRun'))
+    else notifyError(err.response?.data?.error || err.response?.data?.error_message || t('groupScenarios.bulkStartError'))
   } finally {
     bulkStartingId.value = null
     assignmentToBulkStart.value = null
@@ -574,6 +581,7 @@ onMounted(() => {
         @view-results="handleViewResults(assignment)"
         @toggle-visibility="handleToggleVisibility(assignment)"
         @bulk-start="handleBulkStart(assignment)"
+        @prepare-lab="assignmentToPrepare = assignment"
         @reset="handleReset(assignment)"
         @remove="handleRemove(assignment)"
         @export-json="handleExportJSON(assignment)"
@@ -657,6 +665,13 @@ onMounted(() => {
       :assignment="assignmentToBulkStart"
       @confirm="confirmBulkStart"
       @close="showBulkStartModal = false"
+    />
+
+    <PrepareClassLabModal
+      :visible="assignmentToPrepare !== null"
+      :group-id="groupId"
+      :scenario-id="assignmentToPrepare?.scenario_id ?? ''"
+      @close="assignmentToPrepare = null; loadProgress()"
     />
 
     <!-- Bulk Start Result Modal -->

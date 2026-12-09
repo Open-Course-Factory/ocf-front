@@ -42,11 +42,23 @@
           <ParticipantStatusChips :participant="participantControls.participantFor(focusedSession.user_id)" />
           <ParticipantActionsMenu
             v-if="participantControls.participantFor(focusedSession.user_id)"
-            v-bind="menuProps(focusedSession)"
+            v-bind="menuProps(focusedSession.user_id)"
             context="focused"
             v-on="menuListeners"
           />
         </template>
+      </div>
+      <div v-if="focusedLabRun" class="live-sessions-focused-lab">
+        <h4 class="live-sessions-focused-title">
+          <i class="fas fa-network-wired" aria-hidden="true"></i>
+          {{ terminalTitle(focusedLabRun) }}
+        </h4>
+        <TabStrip
+          :model-value="focusedSession.session_id"
+          :tabs="machineTabs(focusedLabRun.lab_terminals!)"
+          :aria-label="t('liveSessions.labMachines')"
+          @update:model-value="showMachine(focusedLabRun, $event)"
+        />
       </div>
       <SupervisionViewer
         :key="focusedSession.session_id"
@@ -62,7 +74,7 @@
         <div>
           <h3 class="live-sessions-title">{{ t('liveSessions.title') }}</h3>
           <p class="live-sessions-subtitle">{{ t('liveSessions.subtitle') }}</p>
-          <p v-if="sessions.length > 1" class="live-sessions-subtitle">{{ t('liveSessions.reorderSubtitle') }}</p>
+          <p v-if="learners.length > 1" class="live-sessions-subtitle">{{ t('liveSessions.reorderSubtitle') }}</p>
         </div>
         <button class="ocf-btn ocf-btn-secondary ocf-btn-sm" :disabled="isLoading" @click="loadSessions">
           <i :class="isLoading ? 'fas fa-spinner fa-spin' : 'fas fa-sync'"></i>
@@ -92,70 +104,85 @@
       </div>
 
       <!--
-        Wall grid — tiles are draggable to arrange the wall (order persisted per
-        group). Each tile is also focusable and moves with Ctrl + Left/Right, so
-        arranging the wall never requires a pointer.
+        Wall grid: one tile per learner, holding each of their terminals. Tiles
+        are draggable to arrange the wall (order persisted per group). Each tile
+        is also focusable and moves with Ctrl + Left/Right, so arranging the
+        wall never requires a pointer.
       -->
       <div v-else class="live-sessions-grid">
         <div
-          v-for="(session, index) in orderedSessions"
-          :key="session.session_id"
-          class="live-sessions-tile"
-          :data-session-id="session.session_id"
+          v-for="(learner, index) in orderedLearners"
+          :key="learner.user_id"
+          class="card live-sessions-tile"
+          :data-learner-id="learner.user_id"
           :class="{
-            'live-sessions-tile-active': activeTiles.has(session.session_id),
-            'live-sessions-tile-dragging': draggingId === session.session_id,
-            'live-sessions-tile--actions': !!viewer
+            'live-sessions-tile-dragging': draggingId === learner.user_id,
+            'live-sessions-tile--wide': learner.entries.length > 1
           }"
           :title="t('liveSessions.reorderHint')"
           role="group"
           tabindex="0"
           :aria-label="t('liveSessions.tileLabel', {
-            name: learnerLabel(session),
+            name: learner.name,
             position: index + 1,
-            total: orderedSessions.length
+            total: orderedLearners.length
           })"
           draggable="true"
-          @keydown="onTileKeydown(session.session_id, $event)"
-          @dragstart="onDragStart(session.session_id, $event)"
+          @keydown="onTileKeydown(learner.user_id, $event)"
+          @dragstart="onDragStart(learner.user_id, $event)"
           @dragover.prevent
-          @drop.prevent="onDrop(session.session_id, $event)"
+          @drop.prevent="onDrop(learner.user_id, $event)"
           @dragend="draggingId = null"
         >
-          <SupervisionViewer
-            compact
-            :session-id="session.session_id"
-            :learner-name="learnerLabel(session)"
-            @expand="focusedSessionId = session.session_id"
-            @activity="markActivity(session.session_id)"
-          >
-            <template v-if="viewer" #status>
-              <ParticipantStatusChips icon-only :participant="participantControls.participantFor(session.user_id)" />
-            </template>
-          </SupervisionViewer>
-          <!-- An overlay on the terminal's corner, so the header never shifts. -->
+          <div class="card-header live-sessions-learner">
+            <i class="fas fa-user-graduate" aria-hidden="true"></i>
+            <span class="live-sessions-learner-name">{{ learner.name }}</span>
+            <ParticipantStatusChips v-if="viewer" icon-only :participant="participantControls.participantFor(learner.user_id)" />
+            <div
+              v-if="viewer && participantControls.participantFor(learner.user_id)"
+              class="live-sessions-tile-actions"
+              data-testid="tile-participant-actions"
+            >
+              <ParticipantActionsMenu
+                v-bind="menuProps(learner.user_id)"
+                context="wall"
+                v-on="menuListeners"
+              />
+            </div>
+          </div>
+          <div class="live-sessions-entries">
+            <div
+              v-for="entry in learner.entries"
+              :key="entry.session_id"
+              class="live-sessions-entry"
+              :class="{ 'live-sessions-tile-active': activeTiles.has(entry.session_id) }"
+            >
+              <TabStrip
+                v-if="entry.lab_terminals"
+                :model-value="shownTerminal(entry).session_id"
+                :tabs="machineTabs(entry.lab_terminals)"
+                :aria-label="t('liveSessions.labMachines')"
+                @update:model-value="sessionId => shownMachine.set(entry.lab_run_id!, sessionId)"
+              />
+              <SupervisionViewer
+                :key="shownTerminal(entry).session_id"
+                compact
+                :session-id="shownTerminal(entry).session_id"
+                :learner-name="terminalTitle(entry) || learner.name"
+                @expand="focusedSessionId = shownTerminal(entry).session_id"
+                @activity="markActivity(entry.session_id)"
+              />
+            </div>
+          </div>
+          <!-- An overlay on the tile's corner, so nothing shifts. -->
           <span
-            v-if="waitingUserIds.has(session.user_id)"
+            v-if="waitingUserIds.has(learner.user_id)"
             class="badge ocf-wall-waiting"
             :title="t('liveSessions.waitingHint')"
           >
             <i class="fas fa-lock" aria-hidden="true"></i>
             {{ t('liveSessions.waiting') }}
           </span>
-          <!-- A sibling of the viewer, pinned to the right end of its header
-               (reserved by --actions): a click on it never reaches the viewer's
-               click-to-focus surface, and it never spills over the terminal. -->
-          <div
-            v-if="viewer && participantControls.participantFor(session.user_id)"
-            class="live-sessions-tile-actions"
-            data-testid="tile-participant-actions"
-          >
-            <ParticipantActionsMenu
-              v-bind="menuProps(session)"
-              context="wall"
-              v-on="menuListeners"
-            />
-          </div>
         </div>
       </div>
     </template>
@@ -163,7 +190,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch, toRef } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, watch, toRef } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useVisiblePolling } from '../../composables/useVisiblePolling'
 import { supervisionService, type LiveSession } from '../../services/domain/terminal/supervisionService'
@@ -173,6 +200,8 @@ import { useActivityHighlight } from '../../composables/useActivityHighlight'
 import { useParticipantControls } from '../../composables/useParticipantControls'
 import type { BlockChange } from '../../services/domain/terminal/participantControlsService'
 import SupervisionViewer from '../Terminal/SupervisionViewer.vue'
+import TabStrip from '../Common/TabStrip.vue'
+import { groupLabRunTerminals, terminalTitle } from '../../utils/labRun'
 import ParticipantActionsMenu, { type ParticipantActionsViewer } from './ParticipantActionsMenu.vue'
 import ParticipantStatusChips from './ParticipantStatusChips.vue'
 
@@ -209,6 +238,7 @@ const { t } = useTranslations({
       backToWall: 'Back to the wall',
       openSessionPage: 'Open session page',
       unknownLearner: 'Learner',
+      labMachines: 'Machines of the lab',
       reorderHint: 'Drag, or press Ctrl + Left / Right, to rearrange the wall',
       tileLabel: '{name} — tile {position} of {total}. Ctrl + Left or Right moves it.',
       reorderSubtitle: 'Drag a tile to rearrange the wall, or focus one and press Ctrl + Left / Right.',
@@ -229,6 +259,7 @@ const { t } = useTranslations({
       backToWall: 'Retour au mur',
       openSessionPage: 'Ouvrir la page de la session',
       unknownLearner: 'Apprenant',
+      labMachines: 'Machines du lab',
       reorderHint: 'Glisser, ou appuyer sur Ctrl + Gauche / Droite, pour réorganiser le mur',
       tileLabel: '{name} — vignette {position} sur {total}. Ctrl + Gauche ou Droite la déplace.',
       reorderSubtitle: 'Glissez une vignette pour réorganiser le mur, ou sélectionnez-en une et appuyez sur Ctrl + Gauche / Droite.',
@@ -245,8 +276,54 @@ const focusedSessionId = ref<string | null>(props.initialFocusSessionId ?? null)
 
 // Per-group tile ordering (drag & drop + persisted envelope) and the transient
 // "just produced output" highlight live in dedicated composables.
-const { orderedSessions, draggingId, loadStoredOrder, moveBy, onDragStart, onDrop } =
-  useWallOrder(toRef(props, 'groupId'), sessions)
+/** A learner's terminals in one tile, which the wall orders by learner. */
+const learners = computed(() => {
+  const byUser = new Map<string, { user_id: string, name: string, sessions: LiveSession[] }>()
+  for (const session of sessions.value) {
+    const learner = byUser.get(session.user_id)
+    if (learner) {
+      learner.sessions.push(session)
+    } else {
+      byUser.set(session.user_id, {
+        user_id: session.user_id,
+        name: learnerLabel(session),
+        sessions: [session]
+      })
+    }
+  }
+  return [...byUser.values()].map(learner => ({ ...learner, entries: groupLabRunTerminals(learner.sessions) }))
+})
+
+type WallEntry = ReturnType<typeof groupLabRunTerminals<LiveSession>>[number]
+
+/** The machine each lab run shows, by run: its first machine until the teacher picks another. */
+const shownMachine = reactive(new Map<string, string>())
+
+function shownTerminal(entry: WallEntry): LiveSession {
+  if (!entry.lab_terminals) return entry
+  const picked = shownMachine.get(entry.lab_run_id!)
+  return entry.lab_terminals.find(terminal => terminal.session_id === picked) ?? entry.lab_terminals[0]
+}
+
+/** The lab run the focused terminal is a machine of, if any. */
+const focusedLabRun = computed(() =>
+  learners.value.flatMap(learner => learner.entries)
+    .find(entry => entry.lab_terminals?.some(terminal => terminal.session_id === focusedSessionId.value)) ?? null
+)
+
+// Switching in the focused viewer also switches the wall's tab, so going back shows the same machine.
+function showMachine(run: WallEntry, sessionId: string) {
+  shownMachine.set(run.lab_run_id!, sessionId)
+  focusedSessionId.value = sessionId
+}
+
+// Keyed by session id: unique on the page, where two learners' machines share names.
+function machineTabs(terminals: LiveSession[]) {
+  return terminals.map(terminal => ({ key: terminal.session_id, label: terminal.lab_machine ?? '' }))
+}
+
+const { orderedSessions: orderedLearners, draggingId, loadStoredOrder, moveBy, onDragStart, onDrop } =
+  useWallOrder(toRef(props, 'groupId'), learners, learner => learner.user_id)
 const { activeTiles, markActivity, stop: stopActivityHighlight } = useActivityHighlight()
 
 const focusedSession = computed(() =>
@@ -261,26 +338,26 @@ function learnerLabel(session: LiveSession): string {
 // scrolls the wall, and so it does not collide with Alt + Arrow (browser history).
 // Focus rides along with the tile: `v-for` is keyed by session, so Vue moves the
 // existing element instead of rebuilding it.
-function onTileKeydown(sessionId: string, event: KeyboardEvent) {
+function onTileKeydown(learnerId: string, event: KeyboardEvent) {
   if (!event.ctrlKey && !event.metaKey) return
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
   event.preventDefault()
-  moveBy(sessionId, event.key === 'ArrowRight' ? 1 : -1)
+  moveBy(learnerId, event.key === 'ArrowRight' ? 1 : -1)
 }
 
 // The participants' terminals and blocks: one read per poll, whatever the
 // number of tiles.
 const participantControls = useParticipantControls(() => props.groupId)
 
-function menuProps(session: LiveSession) {
-  const participant = participantControls.participantFor(session.user_id)
+function menuProps(userId: string) {
+  const participant = participantControls.participantFor(userId)
   return {
     groupId: props.groupId,
     organizationId: props.organizationId,
     participant,
     participantRole: participant?.role ?? 'member',
     viewer: props.viewer!,
-    busy: participantControls.pendingUserId.value === session.user_id
+    busy: participantControls.pendingUserId.value === userId
   }
 }
 
@@ -412,14 +489,48 @@ onUnmounted(() => {
 }
 
 .live-sessions-tile {
-  position: relative;
-  border-radius: var(--border-radius-md);
+  /* The actions menu drops out of the header: the card must not clip it. */
+  overflow: visible;
   transition: box-shadow var(--transition-base), opacity var(--transition-fast);
   cursor: grab;
 }
 
-/* Tiles take focus so they can be reordered from the keyboard; the ring has to
-   be visible against the activity highlight, hence the offset. */
+.live-sessions-tile--wide {
+  grid-column: span 2;
+}
+
+.live-sessions-learner {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: var(--spacing-xl);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  color: var(--color-text-secondary);
+}
+
+.live-sessions-learner-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.live-sessions-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm);
+}
+
+.live-sessions-entry {
+  min-width: 0;
+  border-radius: var(--border-radius-md);
+  transition: box-shadow var(--transition-base);
+}
+
 .live-sessions-tile:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
@@ -452,12 +563,6 @@ onUnmounted(() => {
 
 /* With a viewer, the header keeps its right end for the ⋯ trigger (one
    .btn-icon wide, plus a gap) and is at least one trigger tall. */
-.live-sessions-tile--actions :deep(.supervision-viewer-header) {
-  min-height: var(--spacing-xl);
-  padding-right: calc(var(--spacing-xl) + var(--spacing-sm));
-}
-
-/* Over the bottom-left corner of the terminal: out of the header's flow. */
 .ocf-wall-waiting {
   position: absolute;
   left: var(--spacing-xs);
@@ -476,14 +581,18 @@ onUnmounted(() => {
 /* Pinned to that reserved end of the header box, above its bottom border:
    no layout shift, and the tile keeps its click-to-focus. */
 .live-sessions-tile-actions {
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: calc(var(--spacing-xl) - var(--border-width-thin));
   display: inline-flex;
   align-items: center;
-  padding-right: var(--spacing-xs);
   cursor: default;
+}
+
+.live-sessions-focused-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: 0 0 var(--spacing-sm) 0;
+  font-size: var(--font-size-lg);
+  color: var(--color-text-primary);
 }
 
 .live-sessions-focused-viewer {
@@ -495,6 +604,10 @@ onUnmounted(() => {
 @media (max-width: 768px) {
   .live-sessions-grid {
     grid-template-columns: 1fr;
+  }
+
+  .live-sessions-tile--wide {
+    grid-column: auto;
   }
 
   .live-sessions-focused-viewer {

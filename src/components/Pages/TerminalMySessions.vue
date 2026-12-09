@@ -187,11 +187,30 @@
                     <i class="fas fa-user-graduate"></i>
                     {{ learnerName(session) }}
                   </span>
-                  <span v-if="session.instance_type" class="metadata-item" :title="t('terminalMySessions.instanceType')">
+                  <!-- A lab run's main machine does not speak for its other machines. -->
+                  <span v-if="session.instance_type && !session.lab_terminals" class="metadata-item" :title="t('terminalMySessions.instanceType')">
                     <i class="fas fa-microchip"></i>
                     {{ getInstanceName(session.instance_type) }}
                   </span>
-                  <span v-if="session.machine_size" class="metadata-item size-badge" :title="t('terminalMySessions.machineSizeLabel')">
+                  <!-- Each machine of a lab run opens its own console; the run's actions act on all of them. -->
+                  <span v-if="session.lab_terminals" class="metadata-item" data-testid="lab-run-machines" :title="t('terminalMySessions.labMachines')">
+                    <i class="fas fa-network-wired"></i>
+                    <button
+                      v-for="machine in session.lab_terminals"
+                      :key="machine.session_id"
+                      type="button"
+                      class="btn btn-link btn-sm ocf-lab-machine-console"
+                      :data-testid="'lab-machine-console-' + machine.session_id"
+                      :disabled="getEffectiveSessionState(machine) !== 'running' || isLocalSessionId(machine.session_id)"
+                      :title="t('terminalMySessions.openMachineConsole', { name: machine.lab_machine })"
+                      @click="openTerminalInNewTab(machine.session_id)"
+                    >{{ machine.lab_machine }}</button>
+                  </span>
+                  <span v-if="session.lab_terminals" class="metadata-item size-badge" data-testid="lab-run-sizes" :title="t('terminalMySessions.machineSizeLabel')">
+                    <i class="fas fa-memory"></i>
+                    {{ t('terminalMySessions.labMachineCount', { n: session.lab_terminals.length }) }} · {{ sizeSummary(session.lab_terminals.map(machine => machine.machine_size)) }}
+                  </span>
+                  <span v-else-if="session.machine_size" class="metadata-item size-badge" :title="t('terminalMySessions.machineSizeLabel')">
                     <i class="fas fa-memory"></i>
                     {{ session.machine_size.toUpperCase() }}
                   </span>
@@ -242,11 +261,12 @@
                      refuse it, so in class view the card carries no controls and the
                      context bar routes to supervision instead. -->
                 <div v-if="!isGroupMode" class="card-actions-compact">
+                  <LabRunActions v-if="session.lab_terminals" :terminals="session.lab_terminals" :run="runOf(session)" @stopped="loadSessions" />
                   <!-- Open-in-page: available for running AND stopped sessions
                        (stopped → user can review command history in the detail view).
                        Only hidden once the session reaches 'deleted' (no container, no history left to inspect). -->
                   <router-link
-                    v-if="getEffectiveSessionState(session) !== 'deleted'"
+                    v-else-if="getEffectiveSessionState(session) !== 'deleted'"
                     class="btn-icon btn-view"
                     :to="{ name: 'TerminalSessionView', params: { sessionId: session.session_id } }"
                     :title="t('terminalMySessions.buttonOpenInPage')"
@@ -256,7 +276,7 @@
                   <!-- Open-in-tab: only when running (a stopped session can't be attached to).
                        A machine in the learner's browser lives in its run page: no tab of its own. -->
                   <button
-                    v-if="getEffectiveSessionState(session) === 'running' && !isLocalSessionId(session.session_id)"
+                    v-if="getEffectiveSessionState(session) === 'running' && !isLocalSessionId(session.session_id) && !session.lab_terminals"
                     class="btn-icon btn-primary"
                     @click="openTerminalInNewTab(session.session_id)"
                     :title="t('terminalMySessions.buttonOpen')"
@@ -282,8 +302,9 @@
                        that doesn't exist for ephemeral sessions, so the user should
                        use Destroy (trash) instead. We keep the affordance visible so
                        the user can see the tooltip and understand the difference. -->
+                  <!-- A lab run has no pause: stopping one machine deletes them all. -->
                   <button
-                    v-if="getEffectiveSessionState(session) === 'running'"
+                    v-if="getEffectiveSessionState(session) === 'running' && !session.lab_terminals"
                     class="btn-icon btn-stop"
                     :data-testid="'btn-stop-' + session.session_id"
                     @click="handleStopSession(session.session_id)"
@@ -293,9 +314,9 @@
                     <i class="fas fa-stop"></i>
                   </button>
 
-                  <!-- Trash: visible whenever not deleted -->
+                  <!-- Trash: visible whenever not deleted. A lab run's entry stops it as one, above. -->
                   <button
-                    v-if="getEffectiveSessionState(session) !== 'deleted'"
+                    v-if="getEffectiveSessionState(session) !== 'deleted' && !session.lab_terminals"
                     class="btn-icon btn-trash"
                     :data-testid="'btn-trash-' + session.session_id"
                     @click="askDeleteSession(session.session_id)"
@@ -309,7 +330,7 @@
                        in the learner's browser has no link or embed to share, and
                        nothing to sync with tt-backend. -->
                   <div
-                    v-if="getEffectiveSessionState(session) === 'running' && !isLocalSessionId(session.session_id)"
+                    v-if="getEffectiveSessionState(session) === 'running' && !isLocalSessionId(session.session_id) && !session.lab_terminals"
                     class="dropdown-container"
                     :ref="(el) => dropdownRefs.set(session.id || session.session_id, el as HTMLElement)"
                   >
@@ -627,6 +648,10 @@ import { useResumeRejection } from '../../composables/useResumeRejection'
 import { getEffectiveSessionState, sessionHasNetwork, type EffectiveSessionState, type SessionLifecycleFields } from '../../utils/sessionState'
 import { terminalWindowUrl, TERMINAL_WINDOW_FEATURES } from '../../composables/useTerminalPopout'
 import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
+import { groupLabRunTerminals, terminalTitle } from '../../utils/labRun'
+import { sizeSummary } from '../../utils/labNetwork'
+import { scenarioSessionService, type MyScenarioSession } from '../../services/domain/scenario'
+import LabRunActions from '../Terminal/LabRunActions.vue'
 
 const { showConfirm, showError } = useNotification()
 const { handleResumeRejection } = useResumeRejection()
@@ -672,6 +697,9 @@ const { t } = useTranslations({
       autoStopsAt: 'Auto-stops on',
       userId: 'User',
       instanceType: 'Instance type',
+      labMachines: 'The lab\'s machines: the lab\'s actions act on all of them',
+      openMachineConsole: 'Open the console of {name}',
+      labMachineCount: '{n} machines',
       machineSizeLabel: 'Size',
       networkOn: 'Internet access: on',
       networkOff: 'Internet access: off',
@@ -798,6 +826,9 @@ const { t } = useTranslations({
       autoStopsAt: 'Arrêt automatique le',
       userId: 'Utilisateur',
       instanceType: 'Type d\'instance',
+      labMachines: 'Les machines du lab : les actions du lab s\'appliquent à toutes',
+      openMachineConsole: 'Ouvrir la console de {name}',
+      labMachineCount: '{n} machines',
       machineSizeLabel: 'Taille',
       networkOn: 'Accès internet : activé',
       networkOff: 'Accès internet : désactivé',
@@ -953,9 +984,7 @@ function isSessionPersistent(session: any): boolean {
 }
 
 // Computed property for all sessions
-const allSessions = computed(() => {
-  return sessions.value
-})
+const allSessions = computed(() => groupLabRunTerminals(sessions.value))
 
 // Computed property to count only active sessions
 const activeSessionsCount = computed(() => {
@@ -1094,6 +1123,24 @@ onMounted(() => {
   })
 })
 
+// The caller's lab runs, joined to the list's lab entries: one read for all of them.
+const myRuns = ref<MyScenarioSession[]>([])
+
+// A class view lists learners' terminals, whose runs are not the caller's.
+async function loadMyRuns(): Promise<MyScenarioSession[]> {
+  if (isGroupMode.value) return []
+  try {
+    return await scenarioSessionService.getMyScenarioSessions()
+  } catch {
+    return []
+  }
+}
+
+// A run names its main terminal, which may be any machine of the entry.
+function runOf(entry: { lab_terminals?: { session_id: string }[] }) {
+  return myRuns.value.find(run => entry.lab_terminals?.some(terminal => terminal.session_id === run.terminal_session_id))
+}
+
 async function loadSessions() {
   if (isLoading.value) return
 
@@ -1115,8 +1162,12 @@ async function loadSessions() {
       params.group_id = selectedGroupFilter.value
     }
 
-    const response = await axios.get('/terminals/user-sessions', { params })
+    const [response, runs] = await Promise.all([
+      axios.get('/terminals/user-sessions', { params }),
+      loadMyRuns()
+    ])
     sessions.value = response.data || []
+    myRuns.value = runs
     groupAccessDenied.value = false
   } catch (err: any) {
     console.error('Erreur lors du chargement des sessions:', err)
@@ -1493,7 +1544,7 @@ function getInstanceName(prefix: string) {
 // Fonctions pour gérer les noms de terminaux
 function getTerminalDisplayName(session: any): string {
   if (session.name && session.name.trim()) {
-    return session.name
+    return terminalTitle(session)
   }
   // Fallback: show "Terminal {prefix}" using first 8 chars of session_id
   const prefix = session.session_id ? session.session_id.substring(0, 8) : 'unknown'
@@ -1501,8 +1552,9 @@ function getTerminalDisplayName(session: any): string {
 }
 
 // Renaming PATCHes the terminal, which only its owner may do.
-function canEditName(_session: any): boolean {
-  return !isGroupMode.value
+// A lab run is named after its lab.
+function canEditName(session: any): boolean {
+  return !isGroupMode.value && !session.lab_terminals
 }
 
 function startEditingName(terminalId: string, currentName: string | undefined) {
@@ -1930,6 +1982,12 @@ async function hideAllInactiveSessions() {
   gap: var(--spacing-xs);
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+}
+
+.ocf-lab-machine-console {
+  padding: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
 }
 
 .metadata-item i {

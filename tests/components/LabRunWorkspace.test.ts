@@ -1,0 +1,255 @@
+/**
+ * A learner's lab run with several machines: the drawing, and one terminal
+ * tab per machine, the main machine first. The page's own console (the main
+ * machine's, with its overlays) comes in through the slot.
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { defineComponent, h } from 'vue'
+import { createTestI18n } from '../helpers/entityModalHelper'
+import type { RunLab } from '../../src/types/labRun'
+
+const setLabPort = vi.fn()
+vi.mock('../../src/services/domain/scenario/scenarioSessionService', () => ({
+  scenarioSessionService: { setLabPort: (...a: unknown[]) => setLabPort(...a) }
+}))
+
+import LabRunWorkspace from '../../src/components/LabNetwork/LabRunWorkspace.vue'
+
+const lab: RunLab = {
+  allow_rewiring: true,
+  machines: [
+    { name: 'router', order: 0, kind: 'router', x: 0, y: 0, terminal_session_id: 'term-router' },
+    { name: 'web', order: 1, kind: 'server', x: 300, y: 0, terminal_session_id: 'term-web' }
+  ],
+  switches: [{ name: 'lan', kind: 'lab', x: 150, y: 200 }],
+  cables: [{ machine: 'web', port: 'eth0', switch: 'lan' }]
+}
+
+const CanvasStub = defineComponent({
+  name: 'LabNetworkCanvas',
+  props: ['nodes', 'edges', 'readonly', 'hint', 'forRun'],
+  emits: ['select'],
+  setup: () => () => h('div')
+})
+const pasted: { terminal: string, text: string }[] = []
+const PanelStub = defineComponent({
+  name: 'TerminalSessionPanel',
+  props: ['sessionInfo', 'holdConsole', 'showStopButton'],
+  setup: (props, { expose }) => {
+    expose({ pasteText: (text: string) => pasted.push({ terminal: props.sessionInfo.session_id, text }) })
+    return () => h('div', { 'data-testid': `console-${props.sessionInfo.session_id}` })
+  }
+})
+
+function mountWorkspace(props: Partial<{ lab: RunLab, stepMachine: string }> = {}) {
+  return mount(LabRunWorkspace, {
+    props: {
+      lab, scenarioSessionId: 'run-1', pageTerminalId: 'term-router',
+      sessionInfo: { session_id: 'term-router', state: 'running' }, stepMachine: '', consoleHeld: false, ...props
+    },
+    slots: { default: '<div data-testid="page-console">main console</div>' },
+    attachTo: document.body,
+    global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub, TerminalSessionPanel: PanelStub } }
+  })
+}
+
+// The map column shows the equipment list first; the drawing is its second view.
+async function showDrawing(wrapper: ReturnType<typeof mountWorkspace>) {
+  await wrapper.get('#tab-map-drawing').trigger('click')
+}
+
+describe('LabRunWorkspace', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    pasted.length = 0
+    // A wide screen: the map column opens unfolded.
+    window.innerWidth = 1920
+  })
+
+  it('opens one tab per machine, the main one first and selected, on the page\'s own console', () => {
+    const wrapper = mountWorkspace()
+    // Each tab says its machine, then its state for screen readers.
+    expect(wrapper.findAll('.ocf-lab-run-terminals [role="tab"]').map(t => t.text().split(' ')[0])).toEqual(['router', 'web'])
+    expect(wrapper.get('[data-testid="page-console"]').isVisible()).toBe(true)
+    // Another machine's console waits until its tab is opened.
+    expect(wrapper.find('[data-testid="console-term-web"]').exists()).toBe(false)
+  })
+
+  it('opens a machine\'s terminal when the learner clicks it on the drawing', async () => {
+    const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
+    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'machine', id: 'web' })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="console-term-web"]').isVisible()).toBe(true)
+    expect(wrapper.get('[data-testid="page-console"]').isVisible()).toBe(false)
+  })
+
+  it('lands on the step\'s machine when a step starts, and marks it on the drawing', async () => {
+    const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
+    await wrapper.setProps({ stepMachine: 'web' })
+    expect(wrapper.get('[data-testid="console-term-web"]').isVisible()).toBe(true)
+    const nodes = wrapper.findComponent(CanvasStub).props('nodes')
+    expect(nodes.find((n: any) => n.data.name === 'web').data.highlighted).toBe(true)
+  })
+
+  it('cuts a cable the learner clicks, then plugs it back', async () => {
+    setLabPort.mockResolvedValue(undefined)
+    const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
+    const canvas = wrapper.findComponent(CanvasStub)
+
+    canvas.vm.$emit('select', { type: 'cable', id: 'web:eth0' })
+    await flushPromises()
+    expect(setLabPort).toHaveBeenLastCalledWith('run-1', 'web', 'eth0', false)
+    expect(canvas.props('edges')[0].class).toBe('is-cut')
+
+    canvas.vm.$emit('select', { type: 'cable', id: 'web:eth0' })
+    await flushPromises()
+    expect(setLabPort).toHaveBeenLastCalledWith('run-1', 'web', 'eth0', true)
+    expect(canvas.props('edges')[0].class).toBe('')
+  })
+
+  it('says why a cable could not change, and keeps it as it was', async () => {
+    setLabPort.mockRejectedValueOnce({ response: { status: 409 } })
+    const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
+    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'web:eth0' })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="lab-run-status"]').text()).toContain('Your run is not running')
+    expect(wrapper.findComponent(CanvasStub).props('edges')[0].class).toBe('')
+  })
+
+  it('leaves cables alone when the lab does not allow rewiring', async () => {
+    const wrapper = mountWorkspace({ lab: { ...lab, allow_rewiring: false } })
+    await showDrawing(wrapper)
+    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'web:eth0' })
+    await flushPromises()
+    expect(setLabPort).not.toHaveBeenCalled()
+  })
+  it('cuts and plugs back a cable from its switch\'s row, so none needs pointing at on the drawing', async () => {
+    setLabPort.mockResolvedValue(undefined)
+    const wrapper = mountWorkspace()
+    const button = wrapper.get('[data-testid="lab-equipment-cable"]')
+    expect(button.attributes('title')).toBe('web eth0')
+    expect(button.attributes('aria-pressed')).toBe('false')
+
+    await button.trigger('click')
+    await flushPromises()
+
+    expect(setLabPort).toHaveBeenCalledWith('run-1', 'web', 'eth0', false)
+    expect(wrapper.get('[data-testid="lab-equipment-cable"]').attributes('aria-pressed')).toBe('true')
+  })
+
+  it('lists no cable buttons when the lab does not allow rewiring', () => {
+    const wrapper = mountWorkspace({ lab: { ...lab, allow_rewiring: false } })
+    expect(wrapper.find('[data-testid="lab-equipment-cable"]').exists()).toBe(false)
+  })
+  it('never offers to cut a cable to the internet, which only the platform wires', async () => {
+    const wired: RunLab = {
+      ...lab,
+      switches: [...lab.switches, { name: 'wan', kind: 'internet', x: 0, y: 300 }],
+      cables: [...lab.cables, { machine: 'router', port: 'eth1', switch: 'wan' }]
+    }
+    const wrapper = mountWorkspace({ lab: wired })
+    expect(wrapper.findAll('[data-testid="lab-equipment-cable"]').map(b => b.attributes('title'))).toEqual(['web eth0'])
+    await showDrawing(wrapper)
+
+    wrapper.getComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'router:eth1' })
+    await flushPromises()
+    expect(setLabPort).not.toHaveBeenCalled()
+  })
+  it('pastes a command into the open tab\'s console, and leaves the main machine\'s to the page', async () => {
+    const wrapper = mountWorkspace()
+    const workspace = wrapper.vm as unknown as { pasteText(text: string): boolean }
+    expect(workspace.pasteText('hostname')).toBe(false)
+    expect(pasted).toEqual([])
+
+    await wrapper.setProps({ stepMachine: 'web' })
+    expect(workspace.pasteText('hostname')).toBe(true)
+    expect(pasted).toEqual([{ terminal: 'term-web', text: 'hostname' }])
+  })
+  it('draws the network for a run: no minimap, fitted to its column', async () => {
+    const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
+    expect(wrapper.getComponent(CanvasStub).props('forRun')).toBe(true)
+  })
+
+  it('folds the drawing away for wider terminals, and enlarges it on request', async () => {
+    const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
+    const fold = wrapper.get('[data-testid="lab-run-map-fold"]')
+    expect(fold.attributes('aria-expanded')).toBe('true')
+
+    await fold.trigger('click')
+    expect(wrapper.get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('false')
+    expect(wrapper.findComponent(CanvasStub).exists()).toBe(false)
+    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).toContain('is-map-folded')
+
+    await wrapper.get('[data-testid="lab-run-map-fold"]').trigger('click')
+    const enlarge = wrapper.get('[data-testid="lab-run-map-enlarge"]')
+    await enlarge.trigger('click')
+    expect(wrapper.get('[data-testid="lab-run-map-enlarge"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).toContain('is-map-wide')
+  })
+  it('shows a cable cut before the page opened as cut, from the run\'s own state', async () => {
+    setLabPort.mockResolvedValue(undefined)
+    const wrapper = mountWorkspace({ lab: { ...lab, cables: [{ machine: 'web', port: 'eth0', switch: 'lan', connected: false }] } })
+    const button = wrapper.get('[data-testid="lab-equipment-cable"]')
+    expect(button.attributes('aria-pressed')).toBe('true')
+
+    await button.trigger('click')
+    await flushPromises()
+    expect(setLabPort).toHaveBeenCalledWith('run-1', 'web', 'eth0', true)
+  })
+
+  it('tells how to cut a cable, without hedging on what the drawing shows', async () => {
+    const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
+    expect(wrapper.getComponent(CanvasStub).props('hint')).toBe('Click a cable to cut it or plug it back in. A cut cable shows dashed.')
+  })
+  it('lists the lab\'s equipment beside the drawing, each machine\'s terminal one click away', async () => {
+    const wrapper = mountWorkspace()
+    const rows = wrapper.findAll('[data-testid="lab-equipment-machine"]')
+    expect(rows.map(r => r.find('.ocf-equipment-name').text())).toEqual(['router', 'web'])
+
+    await wrapper.get('[data-testid="lab-equipment-open-web"]').trigger('click')
+    expect(wrapper.get('#tab-machine-web').attributes('aria-selected')).toBe('true')
+    expect(wrapper.get('[data-testid="lab-equipment-open-web"]').attributes('aria-pressed')).toBe('true')
+  })
+  it('shows the equipment first, and the drawing as its second view', async () => {
+    const wrapper = mountWorkspace()
+    expect(wrapper.find('[data-testid="lab-equipment"]').exists()).toBe(true)
+    expect(wrapper.findComponent(CanvasStub).exists()).toBe(false)
+    await showDrawing(wrapper)
+    expect(wrapper.findComponent(CanvasStub).exists()).toBe(true)
+    expect(wrapper.find('[data-testid="lab-equipment"]').exists()).toBe(false)
+  })
+  it('starts with the map folded to a rail on a screen narrower than 1500 px, for a wide terminal', () => {
+    const width = window.innerWidth
+    try {
+      window.innerWidth = 1366
+      expect(mountWorkspace().get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('false')
+      window.innerWidth = 1920
+      expect(mountWorkspace().get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('true')
+    } finally {
+      window.innerWidth = width
+    }
+  })
+  it('names each machine\'s tab in its colour with a status dot, the open console\'s tools in the same bar', async () => {
+    const wrapper = mountWorkspace({ lab: { ...lab, cables: [{ machine: 'web', port: 'eth0', switch: 'lan', connected: false }] } })
+    const tabs = wrapper.findAll('.ocf-lab-run-terminals [role="tab"]')
+    expect(tabs[0].attributes('style')).toContain('--tab-color')
+    expect(tabs.map(t => t.find('.tab-strip__dot').classes().find(c => c.startsWith('is-')))).toEqual(['is-on', 'is-cut'])
+    const tools = wrapper.findAll('.ocf-lab-run-bar .ocf-lab-run-tools')
+    expect(tools.map(d => [d.attributes('id'), d.isVisible()])).toEqual([['lab-tools-term-router', true], ['lab-tools-term-web', false]])
+  })
+  it('widens the map column for the drawing, drawn at full size, and back for the list', async () => {
+    const wrapper = mountWorkspace()
+    await showDrawing(wrapper)
+    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).toContain('is-map-wide')
+    await wrapper.get('#tab-map-list').trigger('click')
+    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).not.toContain('is-map-wide')
+  })
+})

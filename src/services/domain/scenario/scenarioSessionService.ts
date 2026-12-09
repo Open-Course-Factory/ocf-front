@@ -4,6 +4,7 @@
  */
 
 import axios from 'axios'
+import type { RunLab } from '../../../types/labRun'
 import { localMachineUnavailable, type LocalMachineUnavailable } from '../terminal/localMachineFit'
 
 export interface CurrentStepResponse {
@@ -18,6 +19,8 @@ export interface CurrentStepResponse {
   // Each step's type, paired with step_orders: the learner's copy of the
   // scenario has no steps, so this is how the page knows what comes next.
   step_types?: string[]
+  // The lab machine the step runs on, '' (or absent) for the main one.
+  machine?: string
   total_steps: number
   title: string
   text?: string
@@ -260,6 +263,8 @@ export interface ScenarioSessionInfo {
   machine_boot?: MachineBoot
   /** Its relays, when the lab gives the internet (machine_network) and the plan allows it. */
   relay?: MachineRelay
+  /** A lab run's network and each machine's terminal; absent for a run of one machine. */
+  lab?: RunLab
   /**
    * The scenario's prose in the language this session is being played in.
    *
@@ -310,6 +315,8 @@ export interface MyScenarioSession {
   resume_mode?: 'live' | 'paused' | 'rebuild'
   // An author's "Play as learner" run rather than a learner's.
   is_preview?: boolean
+  // Stopping the run ends it (abandon) rather than leaving it to be rebuilt.
+  ends_on_stop?: boolean
 }
 
 // A card of GET /scenario-sessions/available. When the learner already has a
@@ -378,6 +385,24 @@ export interface ScenarioInfo {
 // What launch, preview and resume answer. provisioning_timeout_seconds is set
 // only while status is 'provisioning': how long the build may take, the
 // client's poll deadline.
+// ocf-core's launch check (GET /scenarios/:id/launch-check, judgeLaunch).
+export interface LaunchCheckResult {
+  user_id: string
+  scenario_id: string
+  organization_id?: string | null
+  can_launch: boolean
+  /** Present only when can_launch is false. */
+  reason?: string
+  message?: string
+  fits_now?: boolean
+  now_reason?: string
+  now_message?: string
+  /** Absent when the check refused before sizing the machines, or for a lab in the browser. */
+  needs?: { machines: number, cpu: number, memory_mb: number }
+  /** Absent when the learner has no plan. */
+  plan?: { name: string, max_cpu: number, max_memory_mb: number }
+}
+
 export interface LaunchScenarioResponse {
   terminal_session_id: string
   scenario_session_id: string
@@ -426,6 +451,14 @@ export const scenarioSessionService = {
       local_machine_unavailable: localMachineUnavailable(),
       ...options
     }, { timeout: 180000 })
+    return response.data
+  },
+
+  // Whether the lab would start for this learner, judged as their launch
+  // would be, without starting anything (GET /scenarios/:id/launch-check).
+  // Only for a trainer who manages the lab and teaches the learner (403 otherwise).
+  async getLaunchCheck(scenarioId: string, userId: string): Promise<LaunchCheckResult> {
+    const response = await axios.get(`/scenarios/${scenarioId}/launch-check`, { params: { user_id: userId } })
     return response.data
   },
 
@@ -494,6 +527,11 @@ export const scenarioSessionService = {
       // 404 means no scenario linked — not an error
       return null
     }
+  },
+
+  /** Cuts (false) or restores (true) the cable on a lab run's machine port. */
+  async setLabPort(sessionId: string, machine: string, port: string, connected: boolean): Promise<void> {
+    await axios.post(`/scenario-sessions/${sessionId}/machines/${encodeURIComponent(machine)}/ports/${encodeURIComponent(port)}`, { connected })
   },
 
   async getSessionInfo(sessionId: string): Promise<ScenarioSessionInfo> {

@@ -107,7 +107,7 @@ describe('ScenarioLauncher — a run on a machine in the browser', () => {
     await flushPromises()
 
     expect(pollMock).not.toHaveBeenCalled()
-    expect(mockRouterPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'local-1' } })
+    expect(mockRouterPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'local-1' }, state: { launched: true } })
   })
 
   it('still waits for a container to be built before opening it', async () => {

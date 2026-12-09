@@ -1,0 +1,18 @@
+/**
+ * The translation key for a launch ocf-core refuses because the lab has
+ * several machines, '' for any other refusal (useScenarioRunRecovery names
+ * those). Reasons from scenarioLaunchController: multi_machine_labs_off and
+ * too_many_machines (403, more than the platform's 16 machines), a lab already starting for the learner (429), and
+ * a lab that cannot start (422, no reason: tt-backend refused its machines, or
+ * the browser cannot run it), whose error_message names the problem: the
+ * message shows it as {why}.
+ */
+export function labLaunchRefusalKey(err: any): string {
+  const status = err?.response?.status
+  const reason = err?.response?.data?.reason
+  if (status === 403 && reason === 'multi_machine_labs_off') return 'runRecovery.multiMachineLabsOff'
+  if (status === 403 && reason === 'too_many_machines') return 'runRecovery.tooManyMachines'
+  if (status === 429) return 'runRecovery.labStarting'
+  if (status === 422 && !reason) return 'runRecovery.cannotStart'
+  return ''
+}

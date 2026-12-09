@@ -159,6 +159,265 @@
 }
 
 /* ========================================
+   LAB NETWORK DRAWING (a lab's machines, switches and cables)
+   A part is a small card with its picture, its name under it and one line
+   about it; a machine's name takes its own colour (--machine-color, from
+   utils/labNetwork machineColor). Cables are thin curves; the picked part's
+   cables stand out.
+   ======================================== */
+
+.ocf-flow-theme {
+  --lab-canvas-bg: var(--color-bg-secondary);
+  --lab-card-bg: var(--color-bg-tertiary);
+  --lab-card-border: var(--color-border-medium);
+  --lab-cable: var(--color-text-muted);
+  --lab-active: var(--color-purple);
+  background: var(--lab-canvas-bg);
+}
+
+/* The lab parts drop the course nodes' box: the card carries the look. */
+.editor-node.node-machine,
+.editor-node.node-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 96px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+
+.editor-node.node-machine:hover,
+.editor-node.node-switch:hover,
+.editor-node.node-machine.is-selected,
+.editor-node.node-switch.is-selected {
+  box-shadow: none;
+  transform: none;
+}
+
+.editor-node .node-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 55px;
+  border: var(--border-width-thin) solid var(--lab-card-border);
+  border-radius: var(--border-radius-lg);
+  background: var(--lab-card-bg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.editor-node .node-card-icon {
+  font-size: 30px;
+  color: var(--color-text-secondary);
+}
+
+.editor-node.node-machine .node-card-icon {
+  color: var(--machine-color, var(--color-text-secondary));
+}
+
+.editor-node .node-name {
+  font-weight: var(--font-weight-bold);
+  font-size: 13px;
+  color: var(--color-text-primary);
+}
+
+.editor-node.node-machine .node-name {
+  color: var(--machine-color, var(--color-text-primary));
+}
+
+.editor-node .node-subtitle {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+/* A cable's port, near its machine, and its VLANs, at its middle. */
+.ocf-flow-theme .ocf-cable-port,
+.ocf-flow-theme .ocf-cable-vlan {
+  padding: 0 3px;
+  border-radius: var(--border-radius-sm);
+  background: var(--lab-canvas-bg);
+  font-family: var(--font-family-code);
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* Picked by the author, or open on a run's drawing. */
+.editor-node.is-selected .node-card,
+.editor-node.node-machine.is-step-machine .node-card {
+  border-color: var(--lab-active);
+  box-shadow: 0 0 0 3px var(--color-purple-bg), var(--shadow-md);
+}
+
+.editor-node.node-switch.is-internet .node-card-icon {
+  color: var(--color-success);
+}
+
+.editor-node .node-main-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 9px;
+}
+
+/* Cables: thin curves; the picked part's stand out; a cut one is dashed red. */
+.ocf-flow-theme .vue-flow__edge .vue-flow__edge-path {
+  stroke: var(--lab-cable);
+  stroke-width: 1.5;
+}
+
+.ocf-flow-theme .vue-flow__edge.is-active .vue-flow__edge-path,
+.ocf-flow-theme .vue-flow__edge.selected .vue-flow__edge-path {
+  stroke: var(--lab-active);
+  stroke-width: 2.5;
+}
+
+.ocf-flow-theme .vue-flow__edge.is-cut .vue-flow__edge-path {
+  stroke: var(--color-danger);
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+
+/* Handles: a port on the machine card's side, big enough for a trackpad,
+   with a halo that says it takes a cable. */
+.editor-node.node-machine .vue-flow__handle,
+.editor-node.node-switch .vue-flow__handle {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--lab-card-bg);
+  background: var(--machine-color, var(--color-primary));
+  transition: box-shadow var(--transition-fast);
+}
+
+.editor-node.node-switch .vue-flow__handle {
+  background: var(--lab-cable);
+}
+
+.editor-node.node-machine .vue-flow__handle:hover,
+.editor-node.node-switch .vue-flow__handle:hover,
+.editor-node .vue-flow__handle.connecting {
+  box-shadow: 0 0 0 5px var(--color-primary-bg), 0 0 0 6px var(--color-primary);
+}
+
+/* The side panel of a machine, switch or cable picked on a lab's network. */
+.ocf-lab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border-left: 1px solid var(--color-border-light);
+  background: var(--color-surface);
+}
+
+.ocf-lab-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  color: var(--color-text-primary);
+}
+
+/* A field and its action: the action goes under the field, whole, when the
+   panel is narrow. */
+.ocf-lab-panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.ocf-lab-panel-row > .form-control {
+  flex: 1 1 10rem;
+}
+
+.ocf-lab-panel-row > .btn {
+  white-space: nowrap;
+}
+
+.ocf-lab-panel-modes {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.ocf-lab-panel-cables {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ocf-lab-panel-cables .btn-link {
+  padding-left: 0;
+  font-family: var(--font-family-code);
+  text-align: left;
+}
+
+.ocf-lab-panel-script-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-xs) var(--spacing-md);
+}
+
+.ocf-lab-panel-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  font-size: var(--font-size-sm);
+}
+
+.ocf-lab-panel-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--spacing-xs) var(--spacing-md);
+  margin: 0;
+}
+
+.ocf-lab-panel-facts dt {
+  font-weight: var(--font-weight-semibold);
+}
+
+.ocf-lab-panel-facts dd {
+  margin: 0;
+}
+
+/* A template's setup script, read here and changed in the template. */
+.ocf-lab-panel-script {
+  max-height: 24rem;
+  margin: 0;
+  padding: var(--spacing-sm);
+  overflow: auto;
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+}
+
+/* Reserved: a problem appears without moving the buttons below. */
+.ocf-lab-panel-slot {
+  display: block;
+  min-height: 1.5em;
+}
+
+/* ========================================
    SCENARIO STEP TYPE ICONS
    The coloured square that marks a step's type wherever steps are listed
    (editor outline, type picker, step header). Size is the caller's.
@@ -295,4 +554,54 @@
   line-height: 1.3;
   text-align: center;
   opacity: 0.7;
+}
+
+/* ========================================
+   FLOW CANVAS THEME (Vue Flow, light and dark)
+   Used by: GraphEditor and CourseEditor FlowCanvas, LabNetworkCanvas
+   ======================================== */
+
+.ocf-flow-theme .vue-flow__background {
+  background-color: var(--color-background);
+}
+
+.ocf-flow-theme .vue-flow__controls {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.ocf-flow-theme .vue-flow__controls button {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.ocf-flow-theme .vue-flow__controls button:hover {
+  background: var(--color-surface-hover);
+}
+
+.ocf-flow-theme .vue-flow__minimap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+/* Edges render behind nodes. */
+.ocf-flow-theme .vue-flow__edge {
+  z-index: 1 !important;
+}
+
+.ocf-flow-theme .vue-flow__edge-path {
+  stroke: var(--color-text-secondary);
+}
+
+.ocf-flow-theme .vue-flow__edge.selected .vue-flow__edge-path {
+  stroke: var(--color-primary);
+}
+
+.ocf-flow-theme .vue-flow__node {
+  z-index: 10 !important;
+}
+
+.ocf-flow-theme .vue-flow__node.selected {
+  z-index: 11 !important;
 }

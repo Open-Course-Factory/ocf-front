@@ -17,6 +17,7 @@
     <button
       type="button"
       class="ocf-outline-card"
+      :class="{ 'is-one-line': compact }"
       data-testid="outline-scenario-card"
       :title="canEditSettings ? t('scenarioEditor.editSettings') : t('scenarioEditor.viewSettings')"
       @click="emit('edit-settings')"
@@ -25,18 +26,34 @@
       <span class="ocf-outline-chips">
         <span v-if="scenario.difficulty" class="ocf-chip">{{ difficultyLabel }}</span>
         <span v-if="scenario.estimated_time_minutes" class="ocf-chip">{{ durationLabel }}</span>
-        <span v-if="scenario.instance_type" class="ocf-chip">{{ t('scenarioEditor.sizeChip', { size: scenario.instance_type }) }}</span>
+        <span v-if="machineSizes && machineSizes.count > 1" class="ocf-chip" data-testid="outline-machines-chip">
+          {{ t('scenarioEditor.machinesChip', { count: machineSizes.count, sizes: machineSizes.sizes }) }}
+        </span>
+        <span v-else-if="scenario.instance_type" class="ocf-chip">{{ t('scenarioEditor.sizeChip', { size: scenario.instance_type }) }}</span>
         <span v-if="localeCodes.length" class="ocf-chip">{{ localeCodes.join(' · ') }}</span>
       </span>
     </button>
 
     <div class="ocf-outline-meta">
-      <span v-if="editable || steps.length">{{ t('scenarioEditor.stepCount', { count: String(steps.length) }) }}</span>
+      <!-- Beside a lab's machines the steps fold to their count; the page's
+           "Step n / N" bar still moves between them. -->
+      <button
+        v-if="compact && (editable || steps.length)"
+        type="button"
+        class="ocf-outline-fold"
+        :aria-expanded="!folded"
+        data-testid="outline-fold"
+        @click="folded = !folded"
+      >
+        <i :class="folded ? 'fas fa-chevron-right' : 'fas fa-chevron-down'" aria-hidden="true"></i>
+        {{ t('scenarioEditor.stepCount', { count: String(steps.length) }) }}
+      </button>
+      <span v-else-if="editable || steps.length">{{ t('scenarioEditor.stepCount', { count: String(steps.length) }) }}</span>
       <span v-else data-testid="outline-steps-hidden">{{ t('scenarioEditor.stepsAfterDuplicate') }}</span>
-      <span v-if="editable && steps.length > 1"><i class="fas fa-grip-lines" aria-hidden="true"></i> {{ t('scenarioEditor.dragToReorder') }}</span>
+      <span v-if="editable && steps.length > 1 && !folded"><i class="fas fa-grip-lines" aria-hidden="true"></i> {{ t('scenarioEditor.dragToReorder') }}</span>
     </div>
 
-    <ol class="ocf-outline-list" data-testid="outline-list" @dragleave.self="dropIndex = null">
+    <ol v-show="!folded" class="ocf-outline-list" data-testid="outline-list" @dragleave.self="dropIndex = null">
       <li
         v-for="(step, index) in steps"
         :key="step.key"
@@ -117,6 +134,7 @@
 
     <div
       v-if="editable"
+      v-show="!folded"
       class="ocf-outline-add"
       :class="{ 'is-drop-target': dropIndex === steps.length }"
       @dragover.prevent="onDragOver($event, steps.length)"
@@ -144,6 +162,11 @@ const props = withDefaults(defineProps<{
   editable: boolean
   canEditSettings: boolean
   translationStates?: Record<string, string>
+  // A multi-machine lab's machines, by size (utils/labNetwork labSizeSummary):
+  // its main machine's size alone would understate what a run costs.
+  machineSizes?: { count: number, sizes: string } | null
+  // Beside a lab's machines, where the step needs the height: the lab card on one line.
+  compact?: boolean
 }>(), {
   translationStates: () => ({})
 })
@@ -158,6 +181,10 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useScenarioEditorI18n()
+
+// Short screens leave the step itself too little height under an open list.
+const SHORT_SCREEN_PX = 860
+const folded = ref(props.compact && window.innerHeight < SHORT_SCREEN_PX)
 
 const difficultyLabel = computed(() => t(`scenarioEditor.${props.scenario.difficulty}`))
 
@@ -261,6 +288,33 @@ function resetDrag() {
 }
 
 
+.ocf-outline-card.is-one-line {
+  flex-direction: row;
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+/* The title stays whole; the chips after it clip first. */
+.ocf-outline-card.is-one-line .ocf-outline-card-title {
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ocf-outline-card.is-one-line .ocf-outline-chips {
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ocf-outline-card.is-one-line .ocf-chip {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .ocf-outline-card:hover {
   border-color: var(--color-primary);
 }
@@ -289,6 +343,24 @@ function resetDrag() {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   padding: 0 var(--spacing-xs);
+}
+
+.ocf-outline-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.ocf-outline-fold:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .ocf-outline-list {

@@ -1282,7 +1282,7 @@ export const helpFr = {
           briefing: "La carte Briefing du lab en haut est l'introduction du lab. Fermez-la avec le bouton en dessous ; le bouton Briefing du lab de la barre supérieure la ramène.",
           terminal: "Le terminal se comporte exactement comme une session seule : bandeau d'enregistrement, état de connexion, temps restant, Arrêter (sessions persistantes seulement) et Détruire. En dessous, Historique des commandes, et Flags trouvés quand le lab utilise des flags.",
           panel: "Le panneau d'étape affiche le titre et les consignes de l'étape en cours. Certaines commandes des consignes sont cliquables : un clic colle la commande dans le terminal. En bas, Étape n / total et un point par étape montrent où vous en êtes ; les étapes précédentes peuvent être rouvertes pour relecture, puis Retour à l'étape en cours.",
-          abandon: "Abandonner le lab, en haut à droite, met fin à l'exécution pour de bon après confirmation. La session reste dans votre historique comme Abandonnée ; vous pouvez relancer une nouvelle exécution depuis le catalogue."
+          abandon: "Abandonner la tentative, en haut à droite, met fin à l'exécution pour de bon après confirmation. La session reste dans votre historique comme Abandonnée ; vous pouvez relancer une nouvelle exécution depuis le catalogue."
         },
         stepTypes: {
           title: "Les quatre types d'étape",
@@ -1302,7 +1302,7 @@ export const helpFr = {
         endings: {
           title: "Comment une exécution se termine",
           completed: "Terminée — après la dernière étape, le panneau affiche Lab terminé avec vos résultats : étapes accomplies et temps passé. Le terminal reste ouvert jusqu'à son expiration ou jusqu'à ce que vous le détruisiez.",
-          abandoned: "Abandonnée — vous avez cliqué sur Abandonner le lab, dans le lecteur ou dans votre historique.",
+          abandoned: "Abandonnée — vous avez abandonné la tentative, dans le lecteur ou dans votre historique.",
           expired: "Expirée — le terminal a atteint sa durée limite avant la dernière étape. Relancez le lab pour recommencer."
         },
         history: {

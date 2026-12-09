@@ -148,9 +148,6 @@
         >
           <div v-if="displayedStep!.text" class="step-text markdown-content" v-html="renderedDisplayedStepText"></div>
 
-          <!-- What the last check found, under the text it is about. -->
-          <ScenarioVerifyOutcome v-if="!reviewingStep && resolvedStepType === 'terminal' && verifyResult" :result="verifyResult" />
-
           <ScenarioHintPanel
             :step="displayedStep"
             :has-progressive-hints="hasProgressiveHints"
@@ -263,6 +260,11 @@
           <Loader2 v-if="isResetting" :size="16" class="ocf-spin" aria-hidden="true" />
           {{ isResetting ? t('scenarioPanel.resetting') : resetArmed ? t('scenarioPanel.resetConfirm') : say('resetStep') }}
         </button>
+        <!-- Reserved: what the last check found, by its button, where the
+             learner looks; it holds its height when empty, so nothing moves. -->
+        <div v-if="actionStepType !== 'flag'" class="step-verify-slot" data-testid="scenario-verify-slot">
+          <ScenarioVerifyOutcome v-if="!reviewingStep && verifyResult" :result="verifyResult" />
+        </div>
         <!-- Reserved: the warning and the error share it, and it holds its
              height when empty, so nothing moves. -->
         <p class="step-reset-note">{{ resetError || (resetArmed ? t('scenarioPanel.resetWarning') : '') }}</p>
@@ -293,7 +295,8 @@
           ></span>
         </div>
         <!-- A challenge has its one clock in its page header. -->
-        <ScenarioElapsedTimer v-if="audience === 'class'" :started-at="sessionStartedAt" />
+        <!-- A run that is over has no running clock; a finished one's summary gives its time. -->
+        <ScenarioElapsedTimer v-if="audience === 'class' && panelState !== 'completed' && !isReviewMode" :started-at="clockStart" />
       </div>
     </div>
   </div>
@@ -343,6 +346,10 @@ interface Props {
   quizTarget?: string
   // The run shows no machine (a lab of quizzes only): never point at a terminal.
   machineHidden?: boolean
+  // A lab run of several machines: their names, which the abandon deletes.
+  labMachines?: string[]
+  // When the clock starts, if not at the run's own start: null waits.
+  clockStartedAt?: string | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -364,6 +371,9 @@ const emit = defineEmits<{
   'session-status': [status: string]
   // A hint was revealed: a challenge's page counts its penalty.
   'hint-revealed': [level: number]
+  // The machine the current step runs on ('' for the main one), in a lab of
+  // several: the page opens that machine's terminal.
+  'step-machine': [machine: string]
 }>()
 
 const isReviewMode = computed(() =>
@@ -382,8 +392,9 @@ const { t } = useTranslations({
       step: 'Step',
       verifying: 'Verifying...',
       failed: 'Not quite right. Check the output and try again.',
-      abandonConfirm: 'This session will be marked as abandoned. You can start a new attempt later.',
-      abandonTitle: 'Abandon Lab',
+      abandonConfirm: 'This attempt ends and cannot be resumed. You can start a new attempt later.',
+      abandonConfirmLab: 'This attempt ends and cannot be resumed: the {n} machines of the lab ({names}) and everything you did on them will be deleted. You can start a new attempt later.',
+      abandonTitle: 'Abandon the attempt?',
       confirmButtonText: 'Yes, abandon',
       abandonError: 'Failed to abandon lab. The session is still active.',
       cancelButtonText: 'Cancel',
@@ -450,8 +461,9 @@ const { t } = useTranslations({
       step: 'Étape',
       verifying: 'Vérification...',
       failed: 'Pas tout à fait. Vérifiez la sortie et réessayez.',
-      abandonConfirm: 'Cette session sera marquée comme abandonnée. Vous pourrez recommencer une nouvelle tentative plus tard.',
-      abandonTitle: 'Abandonner le lab',
+      abandonConfirm: 'Cette tentative prend fin et ne pourra pas être reprise. Vous pourrez recommencer une nouvelle tentative plus tard.',
+      abandonConfirmLab: 'Cette tentative prend fin et ne pourra pas être reprise : les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Vous pourrez recommencer une nouvelle tentative plus tard.',
+      abandonTitle: 'Abandonner la tentative ?',
       confirmButtonText: 'Oui, abandonner',
       abandonError: 'Échec de l\'abandon du lab. La session est toujours active.',
       cancelButtonText: 'Annuler',
@@ -536,6 +548,7 @@ const {
   totalSteps,
   scenarioInfo,
   sessionStartedAt,
+  sessionCompletedAt,
   reviewingStep,
   stepHasOverflow,
   checkStepFade,
@@ -561,6 +574,12 @@ type RevealedHint = { level: number; content: string }
 // returns to.
 const currentHints = ref<RevealedHint[]>([])
 const reviewedHints = ref<RevealedHint[]>([])
+// Each new step, not a review of a past one (that is reviewingStep).
+watch(
+  () => currentStep.value && `${currentStep.value.step_order}:${currentStep.value.machine ?? ''}`,
+  key => { if (key !== null) emit('step-machine', currentStep.value?.machine ?? '') }
+)
+
 const revealedHints = computed(() => (reviewingStep.value ? reviewedHints.value : currentHints.value))
 
 // A step's already-revealed hints, fetched level by level. The caller keeps them
@@ -742,9 +761,21 @@ function proceedAfterPass(result: VerifyStepResponse | SubmitFlagResponse) {
   } else if (result.next_step !== undefined && result.next_step !== null) {
     advanceAfterSuccess(result)
   } else {
+    finishAfterValidated()
+  }
+}
+
+// The last step passed: say so, as for any step, then show the end. The lab
+// ended at the pass, not after the pause.
+function finishAfterValidated() {
+  seenEndedAt.value = Date.now()
+  transitionState.value = 'validated'
+  validatedHoldTimer = setTimeout(() => {
+    validatedHoldTimer = null
+    transitionState.value = 'idle'
     isSessionCompleted.value = true
     emit('session-completed')
-  }
+  }, 2000)
 }
 
 // ---- Waiting at the teacher's gate ----
@@ -921,10 +952,22 @@ const stepCountLabel = computed(() => {
   return `${t('scenarioPanel.step')} ${currentPosition.value} / ${totalSteps.value}`
 })
 
-// Formatted elapsed time for the completion summary
+// The lab's clock: from the page's start (the briefing closed), else the run's.
+const clockStart = computed(() => props.clockStartedAt === undefined ? sessionStartedAt.value : props.clockStartedAt)
+
+// When the lab ended: the server's time once read, else the moment this page
+// saw it finish.
+const seenEndedAt = ref<number | null>(null)
+watch(isSessionCompleted, completed => {
+  if (completed && seenEndedAt.value === null) seenEndedAt.value = Date.now()
+}, { immediate: true })
+const endedAt = computed(() =>
+  sessionCompletedAt.value ? new Date(sessionCompletedAt.value).getTime() : seenEndedAt.value)
+
+// The completion summary's time: the clock, stopped when the lab ended.
 const formattedElapsedTime = computed(() => {
-  if (!sessionStartedAt.value) return null
-  return formatClock(Date.now() - new Date(sessionStartedAt.value).getTime())
+  if (!clockStart.value || endedAt.value === null) return null
+  return formatClock(endedAt.value - new Date(clockStart.value).getTime())
 })
 
 // The step a validated one leads to, for the "Step N" chip: the next in order.
@@ -1136,7 +1179,8 @@ async function handleResetStep() {
 }
 
 async function handleVerify() {
-  if (isVerifying.value || !canAnswer.value) return
+  // A passed check on hold before the next step has nothing left to check.
+  if (isVerifying.value || !canAnswer.value || validatedHoldTimer) return
 
   isVerifying.value = true
   verifyResult.value = null
@@ -1150,6 +1194,7 @@ async function handleVerify() {
     // takes the choice away and scores them as having asked. The hint button
     // still pulses after 90s of no progress — a nudge, not a reveal.
 
+    // What a passed check says shows in the validated pause (scenario-step-validated-output).
     if (result.passed) proceedAfterPass(result)
   } catch (err: any) {
     console.error('Verify step failed:', err)
@@ -1197,8 +1242,11 @@ const canAbandon = computed(() =>
 async function handleAbandon() {
   if (!props.isActive) return
 
+  const machines = props.labMachines ?? []
   const confirmed = await showConfirm(
-    t('scenarioPanel.abandonConfirm'),
+    machines.length > 1
+      ? t('scenarioPanel.abandonConfirmLab', { n: machines.length, names: machines.join(', ') })
+      : t('scenarioPanel.abandonConfirm'),
     t('scenarioPanel.abandonTitle'),
     {
       type: 'warning',

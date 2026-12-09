@@ -126,3 +126,41 @@ describe('PlanConfigModal — local machines', () => {
     expect(payload.local_machines).toBe('by_account_default')
   })
 })
+
+describe('PlanConfigModal — machine templates', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('leaves template building off for a new plan', async () => {
+    const wrapper = await mountModal()
+    const toggle = wrapper.find('[data-test="plan-machine-templates-toggle"]')
+    expect(toggle.exists()).toBe(true)
+    expect((toggle.element as HTMLInputElement).checked).toBe(false)
+  })
+
+  it('reflects a loaded plan and carries the toggle into the save payload', async () => {
+    const wrapper = await mountModal({ id: 'plan-1', name: 'Templates', max_cpu: 1000, max_memory_mb: 512, features: [], machine_templates_enabled: true })
+    const toggle = wrapper.find('[data-test="plan-machine-templates-toggle"]')
+    expect((toggle.element as HTMLInputElement).checked).toBe(true)
+
+    await toggle.setValue(false)
+    await wrapper.find('[data-test="plan-save-button"]').trigger('click')
+    expect((wrapper.emitted('save')![0][0] as any).machine_templates_enabled).toBe(false)
+  })
+})
+
+describe('PlanConfigModal — machines per lab', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('no longer asks how many machines a lab may have: ocf-core sets that for the platform', async () => {
+    const wrapper = await mountModal({ id: 'plan-1', name: 'Network', max_cpu: 1000, max_memory_mb: 512, features: [], max_machines_per_lab: 4 })
+    expect(wrapper.find('[data-test="plan-max-machines-per-lab"]').exists()).toBe(false)
+    await wrapper.find('[data-test="plan-save-button"]').trigger('click')
+    expect(wrapper.emitted('save')![0][0]).not.toHaveProperty('max_machines_per_lab')
+  })
+})

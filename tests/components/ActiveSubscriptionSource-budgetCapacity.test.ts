@@ -326,3 +326,18 @@ describe('ActiveSubscriptionSource — next billing date follows the app languag
     expect(wrapper.find('.billing-notice').text()).toContain(expected)
   })
 })
+
+describe('ActiveSubscriptionSource — multi-machine labs', () => {
+  it('says the plan builds machine templates, and no longer counts machines per lab', () => {
+    const text = mountSource({
+      id: 'sub-1',
+      status: 'active',
+      subscription_type: 'personal',
+      subscription_plan_id: 'plan-1',
+      subscription_plan: { id: 'plan-1', name: 'Solo', max_cpu: 8000, max_memory_mb: 4096, machine_templates_enabled: true, max_machines_per_lab: 3 } as any,
+    }, 'fr').text()
+
+    expect(text).toContain('Templates de machines')
+    expect(text).not.toContain('machines par lab')
+  })
+})

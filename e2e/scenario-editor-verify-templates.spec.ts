@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { loginFresh } from './helpers/auth';
 import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
-import { addStep, saveStep } from './helpers/scenarioEditor';
+import { addStep, saveStep, unfoldOutline } from './helpers/scenarioEditor';
 import { apiLogin, deleteScenarioById, findTeacherGroup, type ApiSession } from './helpers/scenarioApi';
 
 // ---------------------------------------------------------------------------
@@ -74,6 +74,7 @@ test('a check inserted from the template menu is ready to fill in and saves with
 
   await saveStep(page);
   await page.reload();
+  await unfoldOutline(page);
   await page.getByTestId('outline-list').locator('.ocf-outline-row').filter({ hasText: 'Create the config file' }).click();
   await page.locator('#tab-verify').click();
   await expect(page.locator('#step-verify-script')).toHaveValue(value);

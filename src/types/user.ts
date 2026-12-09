@@ -87,4 +87,11 @@ export interface UserEffectiveFeatures {
 
   /** Refusal code, absent when `can_run_classrooms`. */
   classroom_denied_reason?: ClassroomDeniedReason
+
+  /**
+   * The backend's verdict on whether this user may build machine templates:
+   * the teacher role or above and a plan with machine_templates_enabled.
+   * Absent from an ocf-core that does not send it yet, which reads as no.
+   */
+  can_author_machine_templates?: boolean
 }

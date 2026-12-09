@@ -65,4 +65,25 @@ describe('ScenarioEditorHeader — workbench row', () => {
     expect(mountHeader({ canPreview: false }).get('[data-testid="scenario-play-btn"]').attributes('disabled')).toBeDefined()
     expect(mountHeader().get('[data-testid="scenario-play-btn"]').attributes('disabled')).toBeUndefined()
   })
+  it('lists the problems behind the count, each with a way to fix it', async () => {
+    const finding = { code: 'no_steps', severity: 'blocking' }
+    const wrapper = mountHeader({ healthAvailable: true, blockingCount: 1, findings: [finding] })
+    await wrapper.get('[data-testid="scenario-status"]').trigger('click')
+
+    const problems = wrapper.get('[data-testid="scenario-problems"]')
+    expect(problems.text()).toContain('The lab has no steps')
+    await problems.get('[data-testid="scenario-problem-fix"]').trigger('click')
+    expect(wrapper.emitted('fix-finding')).toEqual([[finding]])
+  })
+  it('offers to check a learner can launch the lab, beside Play, to whoever manages it', async () => {
+    const wrapper = mountHeader()
+    const check = wrapper.get('[data-testid="launch-check-open"]')
+    // Short, so the header stays on one line; named in full for a screen reader.
+    expect(check.text()).toBe('Check')
+    expect(check.attributes('aria-label')).toBe('Check for a learner')
+    expect(check.attributes('title')).toBe('Check for a learner')
+    await check.trigger('click')
+    expect(wrapper.emitted('launch-check')).toHaveLength(1)
+    expect(mountHeader({ canEditScenario: false }).find('[data-testid="launch-check-open"]').exists()).toBe(false)
+  })
 })

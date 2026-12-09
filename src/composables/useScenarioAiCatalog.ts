@@ -19,7 +19,7 @@ const orEmpty = <T>(list: Promise<T[]>) => list.catch(() => [] as T[])
 // session reads the same features from the session options of any
 // distribution: those list the whole feature catalogue, each marked allowed or
 // not for that pick, with its minimum size when the backend sends one.
-async function loadFeatures(distributions: Distribution[]): Promise<NonNullable<ScenarioAiCatalog['features']>> {
+export async function loadCatalogFeatures(distributions: Distribution[]): Promise<NonNullable<ScenarioAiCatalog['features']>> {
   try {
     const features = await terminalService.getCatalogFeatures()
     return [...features].sort((a, b) => a.sort_order - b.sort_order)
@@ -42,7 +42,7 @@ export function useScenarioAiCatalog() {
     return {
       distributions,
       sizes: [...sizes].sort((a, b) => a.sort_order - b.sort_order),
-      features: await loadFeatures(distributions)
+      features: await loadCatalogFeatures(distributions)
     }
   }
 

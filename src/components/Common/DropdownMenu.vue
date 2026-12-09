@@ -41,7 +41,10 @@ const open = ref(false)
 const menuStyle = ref<Record<string, string>>({})
 
 // The menu is position: fixed, placed from the trigger's box, so a table's or
-// card's overflow cannot clip it. It opens upward when the space below is short.
+// card's overflow cannot clip it. Short of room below, it scrolls there; it
+// opens upward only when a few items would not fit below, since upward it can
+// climb under the page's fixed top bar.
+const MIN_ROOM_BELOW_PX = 160
 async function place() {
   const rect = triggerRef.value?.getBoundingClientRect()
   if (!rect) return
@@ -52,8 +55,12 @@ async function place() {
   menuStyle.value = { ...horizontal, top: `${rect.bottom + gap}px` }
   await nextTick()
   const height = menuRef.value?.offsetHeight ?? 0
-  if (rect.bottom + gap + height > window.innerHeight && rect.top - gap - height >= 0) {
+  const roomBelow = window.innerHeight - rect.bottom - 2 * gap
+  if (height <= roomBelow) return
+  if (roomBelow < MIN_ROOM_BELOW_PX && rect.top - gap - height >= 0) {
     menuStyle.value = { ...horizontal, top: `${rect.top - gap - height}px` }
+  } else {
+    menuStyle.value = { ...horizontal, top: `${rect.bottom + gap}px`, maxHeight: `${roomBelow}px` }
   }
 }
 
@@ -83,8 +90,10 @@ function onDocClick(e: MouseEvent) {
 // A fixed menu would drift away from its trigger on scroll, so it follows it.
 // Closing instead is not an option: clicking a half-hidden trigger scrolls its
 // table to reveal it, which would shut the menu the moment it opened.
-function onScrollOrResize() {
-  if (open.value) place()
+// The menu's own scroll is not one: placing it again would reset its height and
+// throw its items back to the top.
+function onScrollOrResize(e: Event) {
+  if (open.value && !menuRef.value?.contains(e.target as Node)) place()
 }
 
 onMounted(() => {
@@ -150,7 +159,7 @@ onUnmounted(() => {
   border-radius: var(--border-radius-md);
   box-shadow: var(--shadow-lg);
   z-index: var(--z-index-dropdown);
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 /* Generic menu item look — consumers may pass plain .ocf-dropdown-item buttons. */
