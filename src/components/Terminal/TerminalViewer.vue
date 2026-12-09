@@ -1435,7 +1435,12 @@ defineExpose({
   overflow: hidden;
 }
 
-.ocf-terminal-card .terminal-wrapper .terminal-container {
+/* The margin around the text sits on xterm's own element: the fit addon
+   subtracts that padding from the container's height, but reads the
+   container's height with its own padding in it (border-box), so a padding
+   here made it count a row and a half too many, and the prompt went under the
+   card's bottom edge. */
+.ocf-terminal-card .terminal-wrapper .terminal-container :deep(.xterm) {
   padding: 14px 16px;
 }
 
