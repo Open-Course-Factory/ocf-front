@@ -285,7 +285,21 @@ describe('Login', () => {
       expect(mockPost).toHaveBeenCalledWith('/auth/login', {
         email: 'test@example.com',
         password: 'password123'
-      })
+      }, { timeout: 15000 })
+    })
+
+    it('says the server is slow, not that the password is wrong, when the login times out', async () => {
+      mockPost.mockRejectedValueOnce(Object.assign(new Error('timeout of 15000ms exceeded'), { code: 'ECONNABORTED' }))
+
+      const wrapper = mountLogin()
+
+      await wrapper.find('[data-testid="login-email-input"]').setValue('test@example.com')
+      await wrapper.find('[data-testid="login-password-input"]').setValue('password123')
+      await wrapper.find('[data-testid="login-form"]').trigger('submit')
+      await flushPromises()
+
+      expect(wrapper.find('[data-testid="login-error"]').text()).toContain('The server took too long to answer. Try again.')
+      expect(wrapper.find('[data-testid="login-submit"]').attributes('disabled')).toBeUndefined()
     })
 
     it('shows error message on failed login', async () => {
