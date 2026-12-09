@@ -1,7 +1,7 @@
 /**
  * What a check found sits in a slot kept next to the Verify button, so the
- * learner sees it without scrolling and nothing moves. A passed check with a
- * message keeps it on screen about 2 s before the next step.
+ * learner sees it without scrolling and nothing moves. A passed check's
+ * message shows in the validated pause, about 2 s, before the next step.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
@@ -93,16 +93,16 @@ describe('ScenarioPanel — the check\'s result next to its button', () => {
     expect(wrapper.find('.step-content [data-testid="scenario-verify-result"]').exists()).toBe(false)
   })
 
-  it('shows a passed check\'s message about 2 s, then moves on', async () => {
+  it('shows a passed check\'s message in the validated pause about 2 s, then moves on', async () => {
     mockVerifyStep.mockResolvedValue({ passed: true, output: 'OK: the route is there', next_step: 1 })
     const wrapper = mountPanel()
     await flushPromises()
     await wrapper.find('.verify-btn').trigger('click')
     await flushPromises()
 
-    expect(wrapper.get('[data-testid="scenario-verify-slot"]').text()).toContain('OK: the route is there')
+    expect(wrapper.get('[data-testid="scenario-step-validated-output"]').text()).toBe('OK: the route is there')
     await vi.advanceTimersByTimeAsync(1900)
-    expect(wrapper.get('[data-testid="scenario-verify-slot"]').text()).toContain('OK: the route is there')
+    expect(wrapper.get('[data-testid="scenario-step-validated-output"]').text()).toBe('OK: the route is there')
 
     mockGetCurrentStep.mockResolvedValue({ ...STEP, step_order: 1, position: 2, title: 'Second' })
     await vi.advanceTimersByTimeAsync(200)

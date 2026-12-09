@@ -656,8 +656,6 @@ const STEP_PROVISION_MARGIN_MS = 30_000
 const stepProvisioningPhase = ref('')
 let stepProvisioningTimer: ReturnType<typeof setInterval> | null = null
 let validatedHoldTimer: ReturnType<typeof setTimeout> | null = null
-// How long a passed check's message stays by its button before the next step.
-const PASSED_OUTPUT_HOLD_MS = 2000
 
 function stopStepProvisioningPoll() {
   if (stepProvisioningTimer) {
@@ -755,11 +753,11 @@ function enterStep(result: {
 
 // Shared outcome of a passed step (verify, flag, the gate's release): wait at
 // the teacher's gate, move to the next step, or finish the scenario.
-function proceedAfterPass(result: VerifyStepResponse | SubmitFlagResponse, validatedMs?: number) {
+function proceedAfterPass(result: VerifyStepResponse | SubmitFlagResponse) {
   if (result.waiting_at_gate) {
     waitingAtGate.value = true
   } else if (result.next_step !== undefined && result.next_step !== null) {
-    advanceAfterSuccess(result, validatedMs)
+    advanceAfterSuccess(result)
   } else {
     isSessionCompleted.value = true
     emit('session-completed')
@@ -1170,15 +1168,8 @@ async function handleVerify() {
     // takes the choice away and scores them as having asked. The hint button
     // still pulses after 90s of no progress — a nudge, not a reveal.
 
-    // A passed check that says something keeps it on screen before moving on.
-    if (result.passed && result.output) {
-      validatedHoldTimer = setTimeout(() => {
-        validatedHoldTimer = null
-        proceedAfterPass(result, 0)
-      }, PASSED_OUTPUT_HOLD_MS)
-    } else if (result.passed) {
-      proceedAfterPass(result)
-    }
+    // What a passed check says shows in the validated pause (scenario-step-validated-output).
+    if (result.passed) proceedAfterPass(result)
   } catch (err: any) {
     console.error('Verify step failed:', err)
     verifyResult.value = {
