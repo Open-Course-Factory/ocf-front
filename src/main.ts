@@ -31,6 +31,7 @@ import App from './App.vue'
 import router from './router'
 import { piniaPluginPersist } from './piniaPluginPersist'
 import { useCurrentUserStore } from './stores/currentUser'
+import { tokenService } from './services/auth/tokenService'
 import { useImpersonationStore } from './stores/impersonation'
 import { useBrandingStore } from './stores/branding'
 import { setupAxiosInterceptors, setupAxiosDefaults } from './services/core/http'
@@ -69,6 +70,10 @@ setupAxiosInterceptors()
 // 4. Mount app
 
 async function initializeApp() {
+    // Before the router's first guard reads the session: a tab opened while
+    // another one is signed in takes its session instead of showing the login.
+    await tokenService.adoptSessionFromOtherTabs()
+
     // Step 1: Create app instance and register Pinia FIRST
     // This allows tokenService and stores to work properly
     const app = createApp(App)
@@ -105,6 +110,7 @@ async function initializeApp() {
     // Initialize currentUser store to ensure token is loaded from localStorage
     const userStore = useCurrentUserStore()
     userStore.initializeAuth() // Initialize auth state from stored token
+    tokenService.onSignedOutElsewhere(() => userStore.autoLogout())
 
     // Restore impersonation target from sessionStorage so the first /auth/me
     // call below carries the X-Impersonate-User header. The /auth/me response

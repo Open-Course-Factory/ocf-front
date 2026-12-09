@@ -1178,9 +1178,8 @@ const handleConfirmPreview = async () => {
       previewStaysInEditor.value = false
       return
     }
-    // Same tab, same route the launcher uses: a noopener tab would not
-    // inherit a sessionStorage JWT and would land on the login screen. The
-    // session view's back link brings the trainer back to this scenario.
+    // Same tab, same route the launcher uses. The session view's back link
+    // brings the trainer back to this scenario.
     const returnTo = router.resolve({
       name: 'ScenarioEditor',
       query: { scenarioId: selectedScenarioId.value }
