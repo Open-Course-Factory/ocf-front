@@ -9,8 +9,9 @@
 -->
 
 <template>
-  <!-- The result board: what the visitor did on the left, with the form that
-       keeps the time; what to share on the right. -->
+  <!-- The result on one screen: what happened on the left (the time, then the
+       debrief, which scrolls on its own when long); what to do next on the
+       right, most wanted first (the next level, keeping the time, sharing). -->
   <section ref="rootRef" class="ocf-challenge-result" data-testid="challenge-result">
     <div class="ocf-challenge-result-main">
       <ChallengeResultSummary
@@ -18,19 +19,18 @@
         :hints-used="info.hints_used" :penalty-seconds="info.penalty_seconds" :not-timed="info.plausible === false" :level="level"
       />
 
-      <!-- The lab's farewell: what happened and what to remember. A player's
-           reward is understanding the incident, so it comes before the links. -->
+      <!-- The lab's farewell: what happened and what to remember. -->
       <article v-if="debrief" class="ocf-challenge-result-debrief" data-testid="challenge-result-debrief">
         <span class="ocf-challenge-result-debrief-kicker">{{ t('challengeResult.debrief') }}</span>
         <div class="markdown-content" v-html="debrief"></div>
       </article>
+    </div>
 
+    <div class="ocf-challenge-result-side">
       <div class="ocf-challenge-result-next">
         <button v-if="expertNext" type="button" class="ocf-challenge-result-another" data-testid="challenge-result-expert" @click="emit('tryExpert')"><Play :size="16" aria-hidden="true" />{{ t('challengeResult.tryExpert') }}</button>
         <router-link to="/challenges" :class="expertNext ? 'ocf-challenge-result-trainers' : 'ocf-challenge-result-another'"><Play v-if="!expertNext" :size="16" aria-hidden="true" />{{ t('challengeResult.another') }}</router-link>
-        <a class="ocf-challenge-result-trainers" :href="TRAINER_CTA_URL" target="_blank" rel="noopener" data-testid="challenge-result-trainers" @click="sendChallengeEvent(number, 'trainer_cta')">{{ t('challengeResult.forTrainers') }}</a>
       </div>
-      <p class="ocf-challenge-result-note" data-testid="challenge-result-price">{{ t('challengeResult.price', { price: formatCurrency(TRAINER_OFFER.monthly, 'EUR', locale) }) }}</p>
 
       <ChallengeSubscribeForm :submit-label="t('challengeResult.save')" :run-token="runToken" :next-publish-at="nextPublishAt" data-testid="challenge-result-save">
         <template #head>
@@ -38,22 +38,30 @@
           <span class="ocf-challenge-result-save-text">{{ t('challengeResult.saveText') }}</span>
         </template>
       </ChallengeSubscribeForm>
-    </div>
 
-    <div class="ocf-challenge-result-share">
-      <span class="ocf-challenge-result-share-title">{{ t('challengeResult.shareTitle') }}</span>
-      <ChallengeResultCard :number="number" :duration="timedDuration" :caption="resultLine" :level="level" />
-      <div class="ocf-challenge-result-buttons">
-        <button type="button" class="ocf-challenge-share ocf-challenge-share--linkedin" data-testid="challenge-share-linkedin" @click="openShare(linkedInUrl, 'linkedin')">{{ t('challengeResult.shareLinkedIn') }}</button>
-        <button type="button" class="ocf-challenge-share ocf-challenge-share--facebook" data-testid="challenge-share-facebook" @click="openShare(facebookUrl, 'facebook')">Facebook</button>
-        <button type="button" class="ocf-challenge-share ocf-challenge-share--bluesky" data-testid="challenge-share-bluesky" @click="openShare(blueskyUrl, 'bluesky')">Bluesky</button>
-        <button type="button" class="ocf-challenge-share ocf-challenge-share--instagram" data-testid="challenge-share-instagram" @click="shareInstagram">Instagram</button>
-        <button type="button" class="ocf-challenge-share ocf-challenge-share--copy" data-testid="challenge-copy-link" @click="copyLink">{{ copied ? t('challengeResult.copied') : t('challengeResult.copyLink') }}</button>
-        <button v-if="canShare" type="button" class="ocf-challenge-share ocf-challenge-share--copy" data-testid="challenge-share-native" @click="shareNative">{{ t('challengeResult.share') }}</button>
+      <div class="ocf-challenge-result-share">
+        <span class="ocf-challenge-result-share-title">{{ t('challengeResult.shareTitle') }}</span>
+        <div class="ocf-challenge-result-share-row">
+        <div class="ocf-challenge-result-card-frame">
+          <ChallengeResultCard :number="number" :duration="timedDuration" :caption="resultLine" :level="level" />
+        </div>
+        <div class="ocf-challenge-result-buttons">
+          <button type="button" class="ocf-challenge-share ocf-challenge-share--linkedin" data-testid="challenge-share-linkedin" @click="openShare(linkedInUrl, 'linkedin')">{{ t('challengeResult.shareLinkedIn') }}</button>
+          <button type="button" class="ocf-challenge-share ocf-challenge-share--facebook" data-testid="challenge-share-facebook" @click="openShare(facebookUrl, 'facebook')">Facebook</button>
+          <button type="button" class="ocf-challenge-share ocf-challenge-share--bluesky" data-testid="challenge-share-bluesky" @click="openShare(blueskyUrl, 'bluesky')">Bluesky</button>
+          <button type="button" class="ocf-challenge-share ocf-challenge-share--instagram" data-testid="challenge-share-instagram" @click="shareInstagram">Instagram</button>
+          <button type="button" class="ocf-challenge-share ocf-challenge-share--copy" data-testid="challenge-copy-link" @click="copyLink">{{ copied ? t('challengeResult.copied') : t('challengeResult.copyLink') }}</button>
+          <button v-if="canShare" type="button" class="ocf-challenge-share ocf-challenge-share--copy" data-testid="challenge-share-native" @click="shareNative">{{ t('challengeResult.share') }}</button>
+        </div>
+        </div>
+        <!-- Reserved: Instagram takes no link, so its line is copied for the visitor to paste. -->
+        <span class="ocf-challenge-result-hint" role="status">{{ instagramCopied ? t('challengeResult.instagramCopied') : '' }}</span>
       </div>
-      <!-- Reserved: Instagram takes no link, so its line is copied for the visitor to paste. -->
-      <span class="ocf-challenge-result-hint" role="status">{{ instagramCopied ? t('challengeResult.instagramCopied') : '' }}</span>
-      <code class="ocf-challenge-result-url">{{ shareUrl.replace(/^https?:\/\//, '') }}</code>
+
+      <p class="ocf-challenge-result-note">
+        <a :href="TRAINER_CTA_URL" target="_blank" rel="noopener" data-testid="challenge-result-trainers" @click="sendChallengeEvent(number, 'trainer_cta')">{{ t('challengeResult.forTrainers') }}</a>.
+        <span data-testid="challenge-result-price">{{ t('challengeResult.price', { price: formatCurrency(TRAINER_OFFER.monthly, 'EUR', locale) }) }}</span>
+      </p>
     </div>
   </section>
 </template>
@@ -226,19 +234,64 @@ function share() {
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 32px 16px 40px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 48px;
+  padding: 16px 16px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
 }
 
-.ocf-challenge-result-main {
-  flex: 1 1 520px;
+.ocf-challenge-result-main,
+.ocf-challenge-result-side {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 20px;
+}
+
+.ocf-challenge-result-side {
+  gap: 14px;
+}
+
+/* A phone or a tablet: one column, the next level right under the time,
+   before the debrief that would push it out of sight. */
+@media (max-width: 1023px) {
+  .ocf-challenge-result-main,
+  .ocf-challenge-result-side {
+    display: contents;
+  }
+
+  .ocf-challenge-result-next { order: 1; }
+  .ocf-challenge-result-debrief { order: 2; }
+  .ocf-challenge-result-side > :not(.ocf-challenge-result-next) { order: 3; }
+}
+
+/* A computer: two columns, one screen high. The page under the header has a
+   fixed height, so the debrief takes what the left column leaves and scrolls
+   on its own; nothing on the right goes below the fold. */
+@media (min-width: 1024px) {
+  .ocf-challenge-result {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .ocf-challenge-result-main,
+  .ocf-challenge-result-side {
+    min-height: 0;
+  }
+
+  .ocf-challenge-result-debrief {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* A screen too short for the right column scrolls it rather than clip it. */
+  .ocf-challenge-result-side {
+    overflow-y: auto;
+  }
 }
 
 .ocf-challenge-result-debrief {
@@ -267,6 +320,11 @@ function share() {
   color: var(--color-text-muted);
 }
 
+.ocf-challenge-result-note a {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-link);
+}
+
 .ocf-challenge-result-next {
   display: flex;
   flex-wrap: wrap;
@@ -274,28 +332,28 @@ function share() {
 }
 
 .ocf-challenge-result-another {
-  flex: 1 1 220px;
+  flex: 1.4 1 200px;
   border: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 16px 24px;
+  padding: 12px 18px;
   border-radius: var(--border-radius-pill);
   background: var(--gradient-brand);
   color: var(--color-on-brand);
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-md);
   font-weight: 800;
   text-decoration: none;
 }
 
 .ocf-challenge-result-trainers {
-  flex: 1 1 260px;
+  flex: 1 1 160px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 22px;
+  padding: 10px 18px;
   border: 2px solid var(--color-primary);
   border-radius: var(--border-radius-pill);
   background: var(--color-bg-primary);
@@ -321,11 +379,28 @@ function share() {
 }
 
 .ocf-challenge-result-share {
-  flex: 1 1 460px;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
+}
+
+/* The card beside its buttons; it shrinks with the column, its words with
+   it (ChallengeResultCard). On a phone, the buttons go under it. */
+.ocf-challenge-result-share-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.ocf-challenge-result-card-frame {
+  container-type: inline-size;
+}
+
+@media (max-width: 600px) {
+  .ocf-challenge-result-share-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .ocf-challenge-result-share-title {
@@ -335,15 +410,14 @@ function share() {
 }
 
 .ocf-challenge-result-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .ocf-challenge-share {
-  flex: 1 1 130px;
-  min-height: 48px;
-  padding: 14px 16px;
+  min-height: 38px;
+  padding: 6px 10px;
   border: 0;
   border-radius: var(--border-radius-pill);
   font: inherit;
@@ -353,7 +427,6 @@ function share() {
 }
 
 .ocf-challenge-share--linkedin {
-  flex-basis: 150px;
   background: var(--color-brand-linkedin);
   color: #ffffff;
 }
@@ -383,11 +456,5 @@ function share() {
   border: var(--border-width-thin) solid var(--color-border-medium);
   background: var(--color-bg-primary);
   color: var(--color-text-primary);
-}
-
-.ocf-challenge-result-url {
-  font-family: var(--font-family-monospace);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
 }
 </style>
