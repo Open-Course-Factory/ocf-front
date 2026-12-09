@@ -100,7 +100,7 @@ const { t, locale } = useTranslations({
       timesSub: 'Every challenge you kept, newest first.',
       timesNone: 'No time kept yet. Finish a challenge and save your result.',
       hints: 'No hint | 1 hint | {n} hints',
-      verified: 'Time verified by our servers',
+      verified: 'Time measured by our servers',
       unsubLink: 'Stop receiving challenges and delete my times',
       failed: 'That did not work. Try again in a moment.'
     }
@@ -118,7 +118,7 @@ const { t, locale } = useTranslations({
       timesSub: 'Les défis dont vous avez gardé le temps, du plus récent au plus ancien.',
       timesNone: 'Aucun temps gardé pour l\'instant. Terminez un défi et sauvegardez votre résultat.',
       hints: 'Aucun indice | 1 indice | {n} indices',
-      verified: 'Temps vérifié par nos serveurs',
+      verified: 'Temps mesuré par nos serveurs',
       unsubLink: 'Ne plus recevoir les défis et supprimer mes temps',
       failed: 'Cela n\'a pas marché. Réessayez dans un instant.'
     }

@@ -116,7 +116,7 @@ describe('PublicChallenge measurement', () => {
     expect(result.get('h1').text()).toBe('Réussi en 1 min 07')
     expect(result.text()).toContain('3 étapes sur 3')
     expect(result.text()).toContain('3 indices utilisés')
-    expect(result.text()).toContain('Temps vérifié par nos serveurs')
+    expect(result.text()).toContain('Temps mesuré par nos serveurs')
     expect(result.get('figure').text()).toContain("J'ai réussi le défi en 1 min 07")
     expect(shared.get('[data-testid="challenge-start"]').text()).toBe('Battre ce temps')
     delete query.r
