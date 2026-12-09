@@ -107,6 +107,17 @@ describe('ChallengeResult', () => {
     open.mockRestore()
   })
 
+  it('opens a LinkedIn post that already holds the line and the link', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1, result_share: '252.1.sig_-A' })
+    await w.get('[data-testid="challenge-share-linkedin"]').trigger('click')
+    const url = new URL(String(open.mock.calls[0][0]))
+    expect(url.origin + url.pathname).toBe('https://www.linkedin.com/feed/')
+    expect(url.searchParams.get('shareActive')).toBe('true')
+    expect(url.searchParams.get('text')).toMatch(/^Défi 6 réussi en 4 min 12 .* https:\/\/\S+\/challenges\/6\?r=252\.1\.sig_-A$/)
+    open.mockRestore()
+  })
+
   it('shares the challenge link with the line on Bluesky', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     const w = mountResult({ duration_seconds: 252, plausible: true, hints_used: 1 })

@@ -159,7 +159,9 @@ const resultLine = computed(() => {
 })
 
 const shareUrl = computed(() => challengeShareUrl(props.number, props.info.result_share, locale.value))
-const linkedInUrl = computed(() => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl.value)}`)
+// share-offsite takes a link only; the feed composer takes the text too, and
+// draws the link's preview from the URL at its end.
+const linkedInUrl = computed(() => `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`${resultLine.value} ${shareUrl.value}`)}`)
 const facebookUrl = computed(() => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl.value)}`)
 // Bluesky takes one text: the line, then the link.
 const blueskyUrl = computed(() => `https://bsky.app/intent/compose?text=${encodeURIComponent(`${resultLine.value} ${shareUrl.value}`)}`)
