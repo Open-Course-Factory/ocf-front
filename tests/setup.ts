@@ -17,3 +17,14 @@ import { afterEach } from 'vitest'
 import { enableAutoUnmount } from '@vue/test-utils'
 
 enableAutoUnmount(afterEach)
+
+// Node shares a BroadcastChannel name across vitest's worker threads: a test
+// file's sign-out (TokenService's 'ocf-session') would reach TokenServices in
+// other files, some already torn down. Each file gets its own names.
+const SharedBroadcastChannel = globalThis.BroadcastChannel
+const testFileScope = crypto.randomUUID()
+globalThis.BroadcastChannel = class extends SharedBroadcastChannel {
+  constructor(name: string) {
+    super(`${testFileScope}:${name}`)
+  }
+}
