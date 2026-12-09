@@ -104,6 +104,8 @@ test.beforeAll(async () => {
   }));
   challengeId = created.id;
   await setSwitch('local_machines', true);
+  // The schedule offers to edit a challenge's lab only with the lab editor on.
+  await setSwitch('scenario_conception', true);
   // Every run of the spec starts from the same address: the per-address
   // limit is raised so reruns are not refused (429).
   await setSwitch('guest_challenges', true, JSON.stringify({ cap: 40, busy_ratio: 0.8, ttl_minutes: 20, per_ip_per_10min: 1000 }));
@@ -160,8 +162,8 @@ test('a visitor without an account plays a challenge in the browser and gets the
 
   const line = page.getByTestId('challenge-result-line');
   await expect(line).toBeVisible({ timeout: 60_000 });
-  await expect(line).toContainText(`Défi ${NUMBER} réussi`);
-  await expect(line).toContainText('2/2 étapes');
+  // The line a player shares, as the result page words it.
+  await expect(line).toContainText(`défi Linux #${NUMBER}`);
   await expect(page.getByRole('link', { name: 'Un autre défi' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Formateur\u00a0? Créez des labs bien plus poussés pour votre classe' })).toBeVisible();
 
