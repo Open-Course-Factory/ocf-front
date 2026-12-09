@@ -26,7 +26,8 @@
     <div class="assignment-card-body">
     <div class="assignment-info">
       <div class="assignment-title">
-        {{ assignment.scenario?.title || assignment.scenario_id }}
+        <template v-if="assignment.scenario">{{ assignment.scenario.title }}</template>
+        <span v-else class="text-muted" data-testid="assignment-lab-deleted">{{ t('groupScenarios.labDeleted') }}</span>
         <span v-if="isOrgScenario" class="source-badge org-badge">
           <i class="fas fa-building"></i> {{ t('groupScenarios.orgScenario') }}
         </span>
@@ -223,6 +224,7 @@ const { t } = useTranslations({
   en: {
     groupScenarios: {
       viewResults: 'View results',
+      labDeleted: 'Deleted lab',
       bulkStart: 'Start for All',
       starting: 'Starting sessions...',
       prepareLab: 'Prepare the class\'s machines',
@@ -254,6 +256,7 @@ const { t } = useTranslations({
   fr: {
     groupScenarios: {
       viewResults: 'Voir les résultats',
+      labDeleted: 'Lab supprimé',
       bulkStart: 'Démarrer pour tous',
       starting: 'Démarrage des sessions...',
       prepareLab: 'Préparer les machines de la classe',
