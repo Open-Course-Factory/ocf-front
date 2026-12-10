@@ -7,8 +7,8 @@
   browser.
 -->
 <template>
-  <div class="ocf-lab-editor" :class="{ 'is-map-folded': mapView === 'folded', 'is-map-wide': mapView === 'wide' }" data-testid="lab-editor-workspace">
-    <LabMapPanel v-model:view="mapView">
+  <div class="ocf-lab-editor" data-testid="lab-editor-workspace">
+    <LabMapPanel v-model:folded="mapFolded">
       <template #list>
         <LabEquipmentList :machines="equipmentMachines" :switches="equipmentSwitches" :active-key="openedId">
           <!-- As a run's panel has its actions: short, each named in full for a screen reader. -->
@@ -135,7 +135,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import TabStrip from '../Common/TabStrip.vue'
 import OrgDiskQuotaLine from '../MachineTemplates/OrgDiskQuotaLine.vue'
-import LabMapPanel, { type LabMapView } from './LabMapPanel.vue'
+import LabMapPanel from './LabMapPanel.vue'
 import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import LabPartPanel from './LabPartPanel.vue'
 import LabEquipmentList from './LabEquipmentList.vue'
@@ -183,11 +183,11 @@ onMounted(async () => {
   ready.value = true
   tidyOnLoad()
   // Several machines: the list beside their tabs. One needs none: its tab says it all.
-  if (network.machines.value.length > 1) mapView.value = 'normal'
+  if (network.machines.value.length > 1) mapFolded.value = false
   openStepMachine()
 })
 
-const mapView = ref<LabMapView>('folded')
+const mapFolded = ref(true)
 
 const onePerLab = computed(() => maxMachines.value <= 1)
 const readonly = computed(() => !props.canEdit || onePerLab.value || props.inBrowser)
@@ -336,19 +336,12 @@ const message = computed(() => {
 /* The run's columns (LabRunWorkspace): equipment, machines, steps. */
 .ocf-lab-editor {
   display: grid;
-  grid-template-columns: minmax(220px, 22%) minmax(260px, 0.75fr) minmax(0, 1.25fr);
+  /* The map column carries its own width. */
+  grid-template-columns: auto minmax(260px, 0.75fr) minmax(0, 1.25fr);
   gap: var(--spacing-sm);
   height: 100%;
   min-height: 0;
   padding: var(--spacing-sm);
-}
-
-.ocf-lab-editor.is-map-folded {
-  grid-template-columns: auto minmax(260px, 0.75fr) minmax(0, 1.4fr);
-}
-
-.ocf-lab-editor.is-map-wide {
-  grid-template-columns: minmax(0, 45%) minmax(260px, 0.7fr) minmax(0, 1fr);
 }
 
 .ocf-lab-editor-status {

@@ -6,8 +6,8 @@
   their consoles when their tab is first opened.
 -->
 <template>
-  <div class="ocf-lab-run" :class="{ 'is-map-folded': mapView === 'folded', 'is-map-wide': mapView === 'wide' }" data-testid="lab-run-workspace">
-    <LabMapPanel v-model:view="mapView">
+  <div class="ocf-lab-run" data-testid="lab-run-workspace">
+    <LabMapPanel v-model:folded="mapFolded">
       <template #list>
         <LabEquipmentList
           :machines="equipmentMachines"
@@ -93,7 +93,7 @@ import { scenarioSessionService } from '../../services/domain/scenario/scenarioS
 import { cableKey, orderedMachines, runLabFlow, runMachineDetail, terminalMachineName } from '../../utils/labRun'
 import { machineColor, machineNodeId } from '../../utils/labNetwork'
 import LabEquipmentList from './LabEquipmentList.vue'
-import LabMapPanel, { type LabMapView } from './LabMapPanel.vue'
+import LabMapPanel from './LabMapPanel.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import type { RunLab } from '../../types/labRun'
 
@@ -197,7 +197,7 @@ const equipmentSwitches = computed(() => props.lab.switches.map(sw => ({
 // The drawing's column: folded away for wider terminals, or enlarged to read it.
 // Under 1500 px it starts folded to a rail, so the terminal keeps 80 columns.
 const NARROW_SCREEN_PX = 1500
-const mapView = ref<LabMapView>(window.innerWidth < NARROW_SCREEN_PX ? 'folded' : 'normal')
+const mapFolded = ref(window.innerWidth < NARROW_SCREEN_PX)
 
 function onSelect(selection: NetworkSelection) {
   if (selection?.type === 'machine') open(selection.id)
@@ -243,19 +243,12 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
 <style scoped>
 .ocf-lab-run {
   display: grid;
-  grid-template-columns: minmax(200px, 24%) minmax(0, 1fr);
+  /* The map column carries its own width. */
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--spacing-sm);
   /* Fills the page's terminal column, as the console alone does. */
   flex: 1;
   min-height: 0;
-}
-
-.ocf-lab-run.is-map-folded {
-  grid-template-columns: auto minmax(0, 1fr);
-}
-
-.ocf-lab-run.is-map-wide {
-  grid-template-columns: minmax(0, 55%) minmax(0, 1fr);
 }
 
 .ocf-lab-run-status {
