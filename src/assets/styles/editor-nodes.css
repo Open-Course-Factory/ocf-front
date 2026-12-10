@@ -236,6 +236,59 @@
   color: var(--color-text-muted);
 }
 
+/* A switch drawn as one: a metal body under a slanted lid, a dark slot per
+   port, lit green where a cable is plugged.
+   Adapted from unlab (https://github.com/gregbell/unlab), Copyright (c) 2026
+   Greg Bell, MIT licence. */
+.ocf-switch-art {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 4px 5px 4px 14px;
+  border: 1px solid var(--color-border-dark);
+  border-radius: 3px;
+  background: linear-gradient(var(--color-border-medium), var(--color-border-dark));
+  box-shadow: 0 3px 3px var(--color-border-light);
+}
+
+.ocf-switch-art::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: -5px;
+  height: 5px;
+  transform: skewX(-24deg);
+  border: 1px solid var(--color-border-dark);
+  border-radius: 2px;
+  background: linear-gradient(var(--color-border-medium), var(--color-border-dark));
+}
+
+/* The power light, before the ports. */
+.ocf-switch-art::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: 4px;
+  height: 3px;
+  transform: translateY(-50%);
+  background: var(--color-primary);
+}
+
+.ocf-switch-port {
+  width: 4px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--color-bg-dark);
+}
+
+.ocf-switch-port.is-lit {
+  background: var(--color-success);
+  box-shadow: 0 0 3px var(--color-success);
+}
+
 /* A cable's port, near its machine, and its VLANs, at its middle. */
 .ocf-flow-theme .ocf-cable-port,
 .ocf-flow-theme .ocf-cable-vlan {

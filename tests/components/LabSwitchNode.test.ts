@@ -18,4 +18,10 @@ describe('LabSwitchNode', () => {
     expect(node(2).get('.node-subtitle').text()).toBe('2 cables')
     expect(node(1).get('.node-subtitle').text()).toBe('1 cable')
   })
+
+  it('shows a light per port, lit where a cable is plugged, eight ports at least', () => {
+    const lights = (portsInUse: number) => node(portsInUse).findAll('.ocf-switch-port').map(port => port.classes('is-lit'))
+    expect(lights(2)).toEqual([true, true, false, false, false, false, false, false])
+    expect(lights(10)).toEqual(Array(10).fill(true))
+  })
 })
