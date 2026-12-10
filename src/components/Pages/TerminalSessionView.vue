@@ -421,11 +421,9 @@ import { useLabRunStop } from '../../composables/useLabRunStop'
 import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
 import SessionPausedBanner from '../Terminal/SessionPausedBanner.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
-import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
 import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import type { ConsoleRoute } from '../../types/runRuntime'
-import { pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, type AgentEnd } from '../../services/domain/terminal/localMachine'
-import { useCurrentUserStore } from '../../stores/currentUser'
+import { useRunRuntime } from '../../composables/useRunRuntime'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
 import LabRunWorkspace from '../LabNetwork/LabRunWorkspace.vue'
 import PanelResizeHandle from '../Common/PanelResizeHandle.vue'
@@ -644,10 +642,6 @@ function dismissLocalMachineNotice() {
 // Get session ID from route
 const sessionId = route.params.sessionId as string
 
-// A run whose machine runs in this browser tab. Its agent connects as soon as
-// the run is known, not when the console opens: the run's setup is built
-// through it while the console is held.
-const machine = isLocalSessionId(sessionId) ? 'local' : 'incus'
 // What runs this page's machine, as ocf-core says: the terminal's runtime and
 // capabilities, and its console route once its run is found. Until the
 // terminal is read, describeRun answers from the session id.
@@ -657,15 +651,21 @@ const run = computed(() => describeRun(sessionId, {
   capabilities: sessionInfo.value?.capabilities,
   console: runConsole.value
 }))
+// The machine's lifecycle, the same calls whatever runs it. A machine that
+// was replaced by an empty one (a reload) has its run rebuilt at its step.
+const runtime = useRunRuntime(sessionId, () => run.value, {
+  isActive: () => isSessionActive.value,
+  rebuild: rebuildRun,
+  reload: loadSession
+})
 // A run whose scenario offers apps shows unkernel's desktop, not the console.
-const desktopRun = ref(false)
+const desktopRun = runtime.desktop
+// What ended this tab's part in the run: another tab has its machine
+// (ocf-core serves it to one), or the machine could not boot or died.
+const localMachineEnd = runtime.ended
 // A run whose scenario shows no machine (machine_display "none", a lab of
 // quizzes only): its console stays mounted for the run's lifecycle, hidden.
 const machineHidden = ref(false)
-let localAgent: { stop(): void } | null = null
-// What ended this tab's part in the run: another tab has its machine
-// (ocf-core serves it to one), or the machine could not boot or died.
-const localMachineEnd = ref<{ reason: EndStateReason, detail?: string } | null>(null)
 const localMachineBanner = computed(() => localMachineEnd.value
   ? getEndStateConfig(localMachineEnd.value.reason, { machineDetail: localMachineEnd.value.detail })
   : null)
@@ -802,8 +802,8 @@ type LabWorkspaceConsoles = { pasteText(text: string): boolean }
 const labWorkspaceRef = ref<LabWorkspaceConsoles | null>(null)
 
 function handlePasteCommand(command: string) {
-  if (desktopRun.value) void pasteOnDesktop(sessionId, command)
-  else if (!labWorkspaceRef.value?.pasteText(command)) scenarioTerminalRef.value?.pasteText(command)
+  if (runtime.paste(command)) return
+  if (!labWorkspaceRef.value?.pasteText(command)) scenarioTerminalRef.value?.pasteText(command)
 }
 
 function handleBriefingExecClick(event: MouseEvent) {
@@ -1208,20 +1208,7 @@ async function detectScenarioSession() {
       machineHidden.value = scenarioSession.machine_display === 'none'
       runLab.value = scenarioSession.lab ?? null
       if (scenarioSession.terminal_session_id === sessionId) runConsole.value = scenarioSession.console
-      // A machine in this tab opens its console itself, as the run's user.
-      if (machine === 'local' && scenarioSession.terminal_session_id === sessionId) {
-        setConsoleUser(sessionId, scenarioSession.session_user)
-        // What the machine was booted with decides, not this read: a scenario
-        // edited since keeps its machine until the run is rebuilt.
-        const booted = await setMachineRun(sessionId, {
-          apps: scenarioSession.machine_display === 'desktop' ? scenarioSession.machine_apps ?? [] : null,
-          memoryMiB: scenarioSession.machine_memory_mib,
-          cpus: scenarioSession.machine_cpus,
-          boot: scenarioSession.machine_boot,
-          relay: scenarioSession.relay
-        })
-        desktopRun.value = booted.apps !== null
-      }
+      await runtime.boot(scenarioSession)
     }
     if (replayFailed) await refreshSessionInfo()
   } catch {
@@ -1509,45 +1496,11 @@ onMounted(() => {
   else loadSession()
 })
 
-// What ended the agent: a reload booted an empty machine (the run is rebuilt
-// at its step, the learner was warned), the run ended on the server (the page
-// reads what became of it), or the banner says it: another tab has the run,
-// or the machine could not boot or died. A machine that cannot boot gives its
-// terminal back at once, as Stop does, so the run's budget is free and the
-// run can be rebuilt from a browser that can run it.
-const LOCAL_MACHINE_END_STATES: Partial<Record<AgentEnd, EndStateReason>> = {
-  other_tab: 'open_elsewhere',
-  boot_failed: 'machine_failed',
-  crashed: 'machine_crashed',
-  halted: 'machine_halted'
-}
-function onLocalAgentEnd(why: AgentEnd, detail?: string) {
-  if (why === 'lost') return rebuildRun()
-  const reason = LOCAL_MACHINE_END_STATES[why]
-  if (!reason) return loadSession()
-  localMachineEnd.value = { reason, detail }
-  if (why === 'boot_failed') terminalService.deleteSession(sessionId).catch(() => {})
-}
-
 watch(scenarioSessionId, (runId) => {
-  if (machine === 'local' && runId && !localAgent) {
-    localAgent = startLocalAgent(runId, sessionId, useCurrentUserStore().secretToken, onLocalAgentEnd)
-  }
+  if (runId) runtime.start(runId)
 }, { immediate: true })
 
-// A popped-out terminal reaches this tab's machine through this page.
-const stopConsoleRelay = machine === 'local' ? serveConsoleRelay(sessionId) : null
-
-// The browser asks before a reload or a close takes the machine away.
-function askBeforeLeaving(event: BeforeUnloadEvent) {
-  if (isSessionActive.value && !localMachineEnd.value) event.preventDefault()
-}
-if (machine === 'local') window.addEventListener('beforeunload', askBeforeLeaving)
-
 onBeforeUnmount(() => {
-  window.removeEventListener('beforeunload', askBeforeLeaving)
-  stopConsoleRelay?.()
-  localAgent?.stop()
   stopExpirationTimer()
   cancelExpiryRefreshTimeouts()
   optimisticExpired = false
