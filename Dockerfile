@@ -14,6 +14,13 @@ ARG VITE_FEATURE_TERMINALS_ENABLED="true"
 # does not hold.
 # Must match the image local-machine-image's CI publishes (runbook): its name carries its sha256.
 ARG VITE_LOCAL_MACHINE_DISTRO_URL="https://ocf-local-machine-prod.s3.fr-par.scw.cloud/local-machine/debian-labs-07baddc36c82f6af.erofs"
+# The layers a browser lab machine can stack over that image, by name, each
+# with its size (fetched whole at boot), and the init that stacks them, built
+# for this page's unkernel version (local-machine-image LAYERS.md). A layer
+# fits one base only: its .json manifest names the base's sha256, which must
+# be the one above.
+ARG VITE_LABINUX_LAYERS='{"network":{"url":"https://ocf-local-machine-prod.s3.fr-par.scw.cloud/local-machine/debian-layer-network-16e09d9085f20779.erofs","size":2101248}}'
+ARG VITE_LABINUX_LAYER_INIT_URL="https://ocf-local-machine-prod.s3.fr-par.scw.cloud/local-machine/kwlayer-init-0.3.0-261208-e33fa0c-e71d540d90f29020.cpio"
 # The Debian mirror of those machines, on its own hostname (nginx/start.sh,
 # LOCAL_MACHINE_MIRROR_HOST below): an origin, no path. Empty means the
 # front's own origin.
