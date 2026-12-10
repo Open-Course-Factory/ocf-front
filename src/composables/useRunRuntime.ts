@@ -49,25 +49,25 @@ const END_STATES: Partial<Record<AgentEnd, EndStateReason>> = {
   halted: 'machine_halted'
 }
 
-export function useRunRuntime(terminal: string, describe: () => RunDescriptor, page: RunPage): RunRuntimeHandle {
-  const desktop = ref(false)
-  const ended = ref<RunRuntimeHandle['ended']['value']>(null)
-  let runsHere = false
-  let agent: { stop(): void } | null = null
-  let stopRelay: (() => void) | null = null
+type MachineLifecycle = Pick<RunRuntimeHandle, 'boot' | 'start' | 'paste'> & { stop(): void }
 
-  function askBeforeLeaving(event: BeforeUnloadEvent) {
+// ocf-core and tt-backend run it; the page only reads its state.
+const serverRun: MachineLifecycle = {
+  boot: async () => {},
+  start: () => {},
+  paste: () => false,
+  stop: () => {}
+}
+
+function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: RunRuntimeHandle['ended']): MachineLifecycle {
+  let agent: { stop(): void } | null = null
+  // A popped-out terminal reaches this tab's machine through this page.
+  const stopRelay = serveConsoleRelay(terminal)
+  // The browser asks before a reload or a close takes the machine away.
+  const askBeforeLeaving = (event: BeforeUnloadEvent) => {
     if (page.isActive() && !ended.value) event.preventDefault()
   }
-
-  // A machine whose console is in this page is this page's to run. Read as
-  // soon as the page knows, and never undone: a run does not move.
-  watch(() => describe().console.kind === 'in_page', inPage => {
-    if (!inPage || runsHere) return
-    runsHere = true
-    stopRelay = serveConsoleRelay(terminal)
-    window.addEventListener('beforeunload', askBeforeLeaving)
-  }, { immediate: true })
+  window.addEventListener('beforeunload', askBeforeLeaving)
 
   // A machine that cannot boot gives its terminal back at once, as Stop does,
   // so the run's budget is free and the run can be rebuilt from a browser
@@ -80,39 +80,58 @@ export function useRunRuntime(terminal: string, describe: () => RunDescriptor, p
     if (why === 'boot_failed') terminalService.deleteSession(terminal).catch(() => {})
   }
 
-  async function boot(run: ScenarioSessionInfo) {
-    if (!runsHere || run.terminal_session_id !== terminal) return
-    // The machine opens its console itself, as the run's user.
-    setConsoleUser(terminal, run.session_user)
-    // What the machine was booted with decides, not this read: a scenario
-    // edited since keeps its machine until the run is rebuilt.
-    const booted = await setMachineRun(terminal, {
-      apps: run.machine_display === 'desktop' ? run.machine_apps ?? [] : null,
-      memoryMiB: run.machine_memory_mib,
-      cpus: run.machine_cpus,
-      boot: run.machine_boot,
-      relay: run.relay
-    })
-    desktop.value = booted.apps !== null
+  return {
+    async boot(run) {
+      if (run.terminal_session_id !== terminal) return
+      // The machine opens its console itself, as the run's user.
+      setConsoleUser(terminal, run.session_user)
+      // What the machine was booted with decides, not this read: a scenario
+      // edited since keeps its machine until the run is rebuilt.
+      const booted = await setMachineRun(terminal, {
+        apps: run.machine_display === 'desktop' ? run.machine_apps ?? [] : null,
+        memoryMiB: run.machine_memory_mib,
+        cpus: run.machine_cpus,
+        boot: run.machine_boot,
+        relay: run.relay
+      })
+      desktop.value = booted.apps !== null
+    },
+    // The agent connects as soon as the run is known, not when the console
+    // opens: the run's setup is built through it while the console is held.
+    start(runId) {
+      if (!agent) agent = startLocalAgent(runId, terminal, useCurrentUserStore().secretToken, onAgentEnd)
+    },
+    paste(text) {
+      if (!desktop.value) return false
+      void pasteOnDesktop(terminal, text)
+      return true
+    },
+    stop() {
+      window.removeEventListener('beforeunload', askBeforeLeaving)
+      stopRelay()
+      agent?.stop()
+    }
   }
+}
 
-  // The agent connects as soon as the run is known, not when the console
-  // opens: the run's setup is built through it while the console is held.
-  function start(runId: string) {
-    if (runsHere && !agent) agent = startLocalAgent(runId, terminal, useCurrentUserStore().secretToken, onAgentEnd)
+export function useRunRuntime(terminal: string, describe: () => RunDescriptor, page: RunPage): RunRuntimeHandle {
+  const desktop = ref(false)
+  const ended: RunRuntimeHandle['ended'] = ref(null)
+  let lifecycle = serverRun
+
+  // A machine whose console is in this page is this page's to run. Read as
+  // soon as the page knows, and never undone: a run does not move.
+  watch(() => describe().console.kind === 'in_page', inPage => {
+    if (inPage && lifecycle === serverRun) lifecycle = pageRun(terminal, page, desktop, ended)
+  }, { immediate: true })
+
+  onBeforeUnmount(() => lifecycle.stop())
+
+  return {
+    desktop,
+    ended,
+    boot: run => lifecycle.boot(run),
+    start: runId => lifecycle.start(runId),
+    paste: text => lifecycle.paste(text)
   }
-
-  function paste(text: string): boolean {
-    if (!desktop.value) return false
-    void pasteOnDesktop(terminal, text)
-    return true
-  }
-
-  onBeforeUnmount(() => {
-    window.removeEventListener('beforeunload', askBeforeLeaving)
-    stopRelay?.()
-    agent?.stop()
-  })
-
-  return { desktop, ended, boot, start, paste }
 }
