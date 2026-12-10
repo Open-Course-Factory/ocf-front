@@ -8,14 +8,14 @@
   another window would reload it and lose the machine.
 -->
 <template>
-  <LabCard class="ocf-desktop-card" :title="title" :icon="Monitor" :bare="!!toolsTarget" data-testid="desktop-slot">
+  <LabCard class="labinux-desktop-card" :title="title" :icon="Monitor" :bare="!!toolsTarget" data-testid="desktop-slot">
     <template #header>
       <Teleport :to="toolsTarget || 'body'" :disabled="!toolsTarget" defer>
-        <span class="ocf-desktop-spacer"></span>
+        <span class="labinux-desktop-spacer"></span>
         <NetworkIndicator :on="hasNetwork" />
         <button
           type="button"
-          class="ocf-desktop-fullscreen"
+          class="labinux-desktop-fullscreen"
           :disabled="!frame"
           :title="t('desktopSlot.fullScreen')"
           :aria-label="t('desktopSlot.fullScreen')"
@@ -55,14 +55,14 @@
       </Teleport>
     </template>
 
-    <div ref="areaEl" class="ocf-desktop-area">
-      <div v-if="failed" class="ocf-desktop-waiting ocf-desktop-failed" role="alert" data-testid="desktop-failed">
+    <div ref="areaEl" class="labinux-desktop-area">
+      <div v-if="failed" class="labinux-desktop-waiting" role="alert" data-testid="desktop-failed">
         <TriangleAlert :size="16" aria-hidden="true" />
         <p>{{ t('desktopSlot.failed') }}</p>
       </div>
-      <div v-else-if="!frame || hold" class="ocf-desktop-waiting" role="status">
+      <div v-else-if="!frame || hold" class="labinux-desktop-waiting" role="status">
         <Monitor :size="16" aria-hidden="true" />
-        <span class="visually-hidden">{{ t('desktopSlot.starting') }}</span>
+        <p>{{ t('desktopSlot.starting') }}</p>
       </div>
     </div>
   </LabCard>
@@ -196,24 +196,24 @@ defineExpose({ pasteText: (text: string) => { void pasteOnDesktop(props.terminal
 <style scoped>
 /* The iframe lies on <body>, out of the page's flow: while the learner drags
    the panel's edge (TerminalSessionView), it must not swallow the mouse. */
-:global(.ocf-panel-resizing .ocf-desktop-frame) {
+:global(.ocf-panel-resizing .labinux-desktop-frame) {
   pointer-events: none;
 }
-.ocf-desktop-card {
+.labinux-desktop-card {
   height: 100%;
   display: flex;
   flex-direction: column;
 }
-.ocf-desktop-spacer {
+.labinux-desktop-spacer {
   flex: 1 1 auto;
 }
 
-.ocf-desktop-card :deep(.ocf-lab-card-body) {
+.labinux-desktop-card :deep(.ocf-lab-card-body) {
   flex: 1;
   display: flex;
   padding: 0;
 }
-.ocf-desktop-fullscreen {
+.labinux-desktop-fullscreen {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -228,33 +228,31 @@ defineExpose({ pasteText: (text: string) => { void pasteOnDesktop(props.terminal
   cursor: pointer;
   transition: color var(--transition-fast), border-color var(--transition-fast);
 }
-.ocf-desktop-fullscreen:hover:not(:disabled) {
+.labinux-desktop-fullscreen:hover:not(:disabled) {
   color: var(--color-primary);
   border-color: var(--color-primary);
 }
-.ocf-desktop-fullscreen:disabled {
+.labinux-desktop-fullscreen:disabled {
   cursor: default;
   opacity: 0.5;
 }
-.ocf-desktop-area {
+.labinux-desktop-area {
   position: relative;
   flex: 1;
   min-height: 480px;
   background: var(--terminal-bg);
 }
-.ocf-desktop-waiting {
+.labinux-desktop-waiting {
   position: absolute;
   inset: 0;
   display: grid;
   place-content: center;
   justify-items: center;
   gap: 0.75rem;
-  color: var(--color-text-muted);
-  font-size: 2rem;
+  color: var(--terminal-fg);
 }
-.ocf-desktop-failed p {
+.labinux-desktop-waiting p {
   margin: 0;
-  font-size: 1rem;
   max-width: 28rem;
   text-align: center;
 }

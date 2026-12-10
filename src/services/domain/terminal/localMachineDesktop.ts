@@ -150,7 +150,7 @@ export async function bootDesktop(terminal: string, run: MachineRun & { apps: st
   const frame = document.createElement('iframe')
   frame.src = desktopPageUrl(run.apps, opts, run)
   frame.title = 'Linux'
-  frame.className = 'ocf-desktop-frame'
+  frame.className = 'labinux-desktop-frame'
   // Its own full-screen control, and the slot's, need the iframe to allow it;
   // several CPUs need it isolated, as the front is (COOP/COEP headers).
   frame.allow = 'fullscreen; cross-origin-isolated'

@@ -33,7 +33,7 @@ type Terminals = { list(): { n: number; name: string }[]; send(n: number, d: str
 // Type a line into the desktop's learner terminal.
 async function typeOnDesktop(page: Page, line: string): Promise<void> {
   await page.evaluate((text) => {
-    const frame = document.querySelector('iframe.ocf-desktop-frame') as HTMLIFrameElement;
+    const frame = document.querySelector('iframe.labinux-desktop-frame') as HTMLIFrameElement;
     const t = (frame.contentWindow as unknown as { KW: { windows: Terminals } }).KW.windows;
     t.send(t.list().find(w => w.name === 'lab')!.n, text);
   }, `${line}\r`);
@@ -42,7 +42,7 @@ async function typeOnDesktop(page: Page, line: string): Promise<void> {
 // What the desktop's learner terminal shows ('' until it is open).
 function desktopText(page: Page): Promise<string> {
   return page.evaluate(() => {
-    const frame = document.querySelector('iframe.ocf-desktop-frame') as HTMLIFrameElement | null;
+    const frame = document.querySelector('iframe.labinux-desktop-frame') as HTMLIFrameElement | null;
     const t = (frame?.contentWindow as unknown as { KW?: { windows?: Terminals } } | null)?.KW?.windows;
     const lab = t?.list().find(w => w.name === 'lab');
     return lab ? t!.text(lab.n) : '';
@@ -52,7 +52,7 @@ function desktopText(page: Page): Promise<string> {
 // Whether a command exists in the desktop's machine (run as root, as checks are).
 function onDesktopMachine(page: Page, command: string): Promise<boolean> {
   return page.evaluate(async (cmd) => {
-    const frame = document.querySelector('iframe.ocf-desktop-frame') as HTMLIFrameElement;
+    const frame = document.querySelector('iframe.labinux-desktop-frame') as HTMLIFrameElement;
     type Vm = { exec(f: string, a: string[], o: object): Promise<{ exitCode: number | null }> };
     const vm = await (frame.contentWindow as unknown as { KW: { ready(): Promise<Vm> } }).KW.ready();
     const r = await vm.exec('sh', ['-c', `command -v ${cmd}`], { user: 'root', signal: AbortSignal.timeout(10_000), maxBuffer: 4096 });
@@ -182,7 +182,7 @@ test('a lab that offers apps shows the desktop, with only those apps to install'
 
   const verify = page.getByTestId('scenario-verify-btn');
   await expect(verify).toBeEnabled({ timeout: 300_000 });
-  const desktop = page.frameLocator('iframe.ocf-desktop-frame');
+  const desktop = page.frameLocator('iframe.labinux-desktop-frame');
   await expect(desktop.locator('#win-terminal-1')).toBeVisible({ timeout: 120_000 });
   // The step's foreground script is typed into the learner's terminal, a
   // login shell of the run's user (root here) opened after the build.
@@ -191,7 +191,7 @@ test('a lab that offers apps shows the desktop, with only those apps to install'
   await expect.poll(() => desktopText(page)).toMatch(/^built\s*$/m);
   // The scenario asks for size xs (the seed's default): the machine gets at
   // least 1 GiB, as ocf-core says.
-  const pageSearch = await page.evaluate(() => (document.querySelector('iframe.ocf-desktop-frame') as HTMLIFrameElement)
+  const pageSearch = await page.evaluate(() => (document.querySelector('iframe.labinux-desktop-frame') as HTMLIFrameElement)
     .contentWindow!.location.search);
   expect(new URLSearchParams(pageSearch).get('mem')).toBe('1024');
   await shot('1-desktop');
@@ -199,7 +199,7 @@ test('a lab that offers apps shows the desktop, with only those apps to install'
   // Full screen puts the desktop's iframe on the whole screen; leaving it
   // gives the run page back.
   await page.getByTestId('desktop-fullscreen').click();
-  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.className ?? '')).toBe('ocf-desktop-frame');
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.className ?? '')).toBe('labinux-desktop-frame');
   await page.evaluate(() => document.exitFullscreen());
   await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
 
@@ -268,7 +268,7 @@ test('a reload rebuilds a desktop run at its step on a new desktop, and a second
   await page.waitForURL(/\/terminal-session\//, { timeout: 240_000 });
   const first = page.url().split('/terminal-session/')[1];
 
-  const desktop = page.frameLocator('iframe.ocf-desktop-frame');
+  const desktop = page.frameLocator('iframe.labinux-desktop-frame');
   await expect(page.getByTestId('scenario-verify-btn')).toBeEnabled({ timeout: 300_000 });
   await expect(desktop.locator('#win-terminal-1')).toBeVisible({ timeout: 120_000 });
   await typeOnDesktop(page, 'echo moi > /tmp/moi.txt');
@@ -278,14 +278,14 @@ test('a reload rebuilds a desktop run at its step on a new desktop, and a second
   await page.waitForURL((url) => /\/terminal-session\/local-/.test(url.pathname) && !url.pathname.endsWith(first), { timeout: 120_000 });
   await expect(page.getByTestId('scenario-verify-btn')).toBeEnabled({ timeout: 300_000 });
   await expect(desktop.locator('#win-terminal-1')).toBeVisible({ timeout: 120_000 });
-  await expect(page.locator('iframe.ocf-desktop-frame')).toHaveCount(1);
+  await expect(page.locator('iframe.labinux-desktop-frame')).toHaveCount(1);
 
   // A second tab on the run is told the first one has it; the first keeps its desktop.
   const second = await context.newPage();
   await login(second, LEARNER_EMAIL, PASSWORD);
   await second.goto(page.url());
   await expect(second.getByText('Ouvert dans un autre onglet')).toBeVisible({ timeout: 60_000 });
-  await expect(second.locator('iframe.ocf-desktop-frame')).toHaveCount(0);
+  await expect(second.locator('iframe.labinux-desktop-frame')).toHaveCount(0);
   await second.close();
   await expect(desktop.locator('#win-terminal-1')).toBeVisible();
 
@@ -319,7 +319,7 @@ test('a desktop lab with the internet gets its relays by message, and one withou
     });
   });
   const desktopNet = () => page.evaluate(() => {
-    const frame = document.querySelector('iframe.ocf-desktop-frame') as HTMLIFrameElement | null;
+    const frame = document.querySelector('iframe.labinux-desktop-frame') as HTMLIFrameElement | null;
     return (frame?.contentWindow as unknown as { ocfDesktopNet?: { wisp: string[] } } | null)?.ocfDesktopNet ?? null;
   });
   const relayUrl = `wss://relay-${STAMP}.example.test/`;
