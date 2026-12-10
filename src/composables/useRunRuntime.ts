@@ -87,7 +87,8 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
       if (labMachines.length > 0) {
         for (const machine of labMachines) {
           setConsoleUser(machine.terminal, machine.sessionUser)
-          void setMachineRun(machine.terminal, machine.run)
+          const booted = await setMachineRun(machine.terminal, machine.run)
+          if (machine.terminal === terminal) desktop.value = booted.apps !== null
         }
         // Built: each machine gives up its build NIC, as Incus removes it.
         if (run.status !== 'provisioning') {

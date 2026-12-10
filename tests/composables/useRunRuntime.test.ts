@@ -102,6 +102,24 @@ describe('useRunRuntime', () => {
     expect(machine.finish).toHaveBeenCalledWith('run-9')
   })
 
+  it('shows the page\'s own machine of a lab run as a desktop when its console is one, whatever the other machines show', async () => {
+    const run = (shown: Record<string, string>) => ({
+      id: 'run-9', status: 'provisioning', terminal_session_id: 'local-p',
+      lab: {
+        allow_rewiring: true, switches: [], cables: [],
+        machines: Object.entries(shown).map(([terminal, kind], order) =>
+          ({ name: terminal, order, kind: 'client', x: 0, y: 0, terminal_session_id: terminal, console: { kind } }))
+      }
+    }) as never
+    const main = useIn('local-p', { runtime: 'local', console: { kind: 'in_page' } }).handle
+    await main.boot(run({ 'local-p': 'in_page_desktop', 'local-r': 'in_page' }))
+    expect(main.desktop.value).toBe(true)
+
+    const other = useIn('local-p', { runtime: 'local', console: { kind: 'in_page' } }).handle
+    await other.boot(run({ 'local-p': 'in_page', 'local-r': 'in_page_desktop' }))
+    expect(other.desktop.value).toBe(false)
+  })
+
   it('leaves a machine on a server to ocf-core', async () => {
     const { handle } = useIn('term-1', { runtime: 'incus' })
     await handle.boot({ terminal_session_id: 'term-1', machine_display: 'desktop' } as never)

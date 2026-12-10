@@ -36,11 +36,12 @@ const CanvasStub = defineComponent({
 const pasted: { terminal: string, text: string }[] = []
 const PanelStub = defineComponent({
   name: 'TerminalSessionPanel',
-  props: ['sessionInfo', 'holdConsole', 'showStopButton', 'windowLabel', 'consoleRoute', 'showHistory'],
+  props: { sessionInfo: Object, holdConsole: Boolean, showStopButton: Boolean, windowLabel: String, consoleRoute: Object, showHistory: Boolean, desktop: Boolean },
   setup: (props, { expose }) => {
-    expose({ pasteText: (text: string) => pasted.push({ terminal: props.sessionInfo.session_id, text }) })
+    expose({ pasteText: (text: string) => pasted.push({ terminal: props.sessionInfo!.session_id, text }) })
     return () => h('div', {
-      'data-testid': `console-${props.sessionInfo.session_id}`,
+      'data-testid': `console-${props.sessionInfo!.session_id}`,
+      'data-desktop': String(props.desktop),
       'data-console': props.consoleRoute?.kind,
       'data-history': String(props.showHistory)
     })
@@ -178,6 +179,18 @@ describe('LabRunWorkspace', () => {
     const web = wrapper.get('[data-testid="console-term-web"]')
     expect(web.attributes('data-console')).toBe('in_page')
     expect(web.attributes('data-history')).toBe('false')
+  })
+
+  it('shows as a desktop the machine whose console is one, and keeps it mounted while another tab is open', async () => {
+    const machines = [...lab.machines.map(m => ({ ...m, console: { kind: 'in_page' as const } })),
+      { name: 'bureau', order: 2, kind: 'client', x: 0, y: 0, terminal_session_id: 'term-bureau', console: { kind: 'in_page_desktop' as const } }]
+    const wrapper = mountWorkspace({ lab: { ...lab, machines } })
+    const tabs = wrapper.findAll('.ocf-lab-run-terminals [role="tab"]')
+    await tabs[2].trigger('click')
+    await tabs[1].trigger('click')
+    expect(wrapper.get('[data-testid="console-term-bureau"]').attributes('data-desktop')).toBe('true')
+    expect(wrapper.get('[data-testid="console-term-bureau"]').isVisible()).toBe(false)
+    expect(wrapper.get('[data-testid="console-term-web"]').attributes('data-desktop')).toBe('false')
   })
 
   it('opens another machine\'s console through ocf-core when the run names no route', async () => {

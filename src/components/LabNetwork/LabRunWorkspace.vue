@@ -1,6 +1,7 @@
 <!--
   A learner's run of a lab with several machines: its network drawn on the
-  left, one terminal tab per machine on the right, the main machine first.
+  left, one tab per machine on the right (its terminal, or its desktop), the
+  main machine first.
   The page's own console (its overlays, its stop button) comes in through the
   slot, under the tab of the machine it belongs to; the other machines open
   their consoles when their tab is first opened.
@@ -69,6 +70,7 @@
             :ref="panel => consoles[machine.name] = panel as unknown as Console | null"
             :session-info="{ ...sessionInfo, session_id: machine.terminal_session_id }"
             :console-route="describeRun(machine.terminal_session_id, { console: machine.console }).console"
+            :desktop="machine.console?.kind === 'in_page_desktop'"
             :show-history="capabilities.command_history"
             :title="machine.name"
             :window-label="labMachineWindowLabel(machine.name, labTitle ?? '')"
