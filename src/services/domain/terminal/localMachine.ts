@@ -255,8 +255,14 @@ async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab
   const machine = run.apps
     ? await bootDesktop(terminal, { ...run, apps: run.apps }, opts)
     : await bootLabConsole(run, lab.layers, opts)
-  // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
-  await wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab)
+  try {
+    // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
+    await wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab)
+  } catch (err) {
+    // Nobody is handed this machine, so nobody else can stop it.
+    machine.stop().catch(() => {})
+    throw err
+  }
   return machine
 }
 

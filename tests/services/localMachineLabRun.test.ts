@@ -37,7 +37,10 @@ const wired: { terminal: string, name: string }[] = []
 const finished: string[] = []
 const setLabPort = vi.fn(() => true)
 vi.mock('../../src/services/domain/terminal/labinuxLab', () => ({
-  wireLabMachine: async (terminal: string, _vm: unknown, lab: { name: string }) => { wired.push({ terminal, name: lab.name }) },
+  wireLabMachine: async (terminal: string, _vm: unknown, lab: { name: string, layers: string[] }) => {
+    if (!lab.layers.length) throw new Error(`${lab.name} cannot be wired`)
+    wired.push({ terminal, name: lab.name })
+  },
   finishLabBuild: async (_vm: unknown, lab: { name: string }) => { finished.push(lab.name) },
   setLabPort: (...a: unknown[]) => setLabPort(...a),
   forgetLabMachine: vi.fn()
@@ -142,6 +145,21 @@ describe('a lab run of several machines in the browser', () => {
     await settle()
     expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({ id: 1, exit_code: 0, stdout: 'from the desktop' })
     agent.stop()
+    stopMachineOf('local-p9')
+    await settle()
+    expect(desktop.stop).toHaveBeenCalled()
+  })
+
+  it('leaves no machine running when one cannot be wired to the lab', async () => {
+    labRun('run-10', { poste: 'local-p10' })
+    setMachineRun('local-d10', { apps: [], lab: { run: 'run-10', agentTerminal: 'local-p10', name: 'bureau', layers: [], nics: [nic('eth0')] } })
+    desktop.stop.mockClear()
+    const onEnd = vi.fn()
+    startLocalAgent('run-10', 'local-p10', 'tok', onEnd, opts)
+    await settle()
+    expect(onEnd).toHaveBeenCalledWith('boot_failed', 'bureau cannot be wired')
+    expect(kernels[0].stop).toHaveBeenCalled()
+    expect(desktop.stop).toHaveBeenCalled()
   })
 
   it('stops every machine of the run when the page stops one, so none is left running unseen', async () => {
