@@ -18,7 +18,7 @@ vi.mock('../../src/services/domain/terminal/localMachine', () => ({
   startLocalAgent: (...a: unknown[]) => startLocalAgent(...a),
   stopMachineOf: vi.fn()
 }))
-vi.mock('../../src/services/domain/terminal/localMachineFit', () => ({ localMachineUnavailable: () => null }))
+vi.mock('../../src/services/domain/terminal/localMachineFit', async original => ({ ...await original<object>(), localMachineUnavailable: () => null }))
 
 import ChallengePlayer from '../../src/components/Challenges/ChallengePlayer.vue'
 
@@ -48,6 +48,25 @@ describe('ChallengePlayer — the console route', () => {
     await flushPromises()
     expect(w.get('.viewer-stub').attributes('data-console')).toBe('in_page')
     expect(startLocalAgent).toHaveBeenCalled()
+  })
+
+  it('boots every machine of a lab run in this page', async () => {
+    getSessionInfo.mockResolvedValue({
+      id: 'run-1', status: 'provisioning', terminal_session_id: 'local-p', runtime: 'local', console: { kind: 'in_page' },
+      lab: {
+        allow_rewiring: false,
+        machines: [
+          { name: 'poste', order: 0, kind: 'client', x: 0, y: 0, terminal_session_id: 'local-p', memory_mb: 256 },
+          { name: 'routeur', order: 1, kind: 'router', x: 0, y: 0, terminal_session_id: 'local-r', memory_mb: 256 }
+        ],
+        switches: [{ name: 'lan', kind: 'lab', x: 0, y: 0 }],
+        cables: [{ machine: 'poste', port: 'eth0', switch: 'lan' }, { machine: 'routeur', port: 'eth0', switch: 'lan' }]
+      }
+    })
+    mountPlayer()
+    await flushPromises()
+    expect(setMachineRun.mock.calls.map(c => [c[0], (c[1] as { lab?: { name: string } }).lab?.name])).toEqual([['local-p', 'poste'], ['local-r', 'routeur']])
+    expect(startLocalAgent).toHaveBeenCalledTimes(1)
   })
 
   it('boots nothing here for a run whose console goes through ocf-core', async () => {
