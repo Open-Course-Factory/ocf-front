@@ -201,7 +201,7 @@
                       type="button"
                       class="btn btn-link btn-sm ocf-lab-machine-console"
                       :data-testid="'lab-machine-console-' + machine.session_id"
-                      :disabled="getEffectiveSessionState(machine) !== 'running' || isLocalSessionId(machine.session_id)"
+                      :disabled="getEffectiveSessionState(machine) !== 'running' || !consoleOpensAnywhere(machine)"
                       :title="t('terminalMySessions.openMachineConsole', { name: machine.lab_machine })"
                       @click="openLabMachineConsole(machine)"
                     >{{ machine.lab_machine }}</button>
@@ -276,7 +276,7 @@
                   <!-- Open-in-tab: only when running (a stopped session can't be attached to).
                        A machine in the learner's browser lives in its run page: no tab of its own. -->
                   <button
-                    v-if="getEffectiveSessionState(session) === 'running' && !isLocalSessionId(session.session_id) && !session.lab_terminals"
+                    v-if="getEffectiveSessionState(session) === 'running' && consoleOpensAnywhere(session) && !session.lab_terminals"
                     class="btn-icon btn-primary"
                     @click="openTerminalInNewTab(session.session_id)"
                     :title="t('terminalMySessions.buttonOpen')"
@@ -330,7 +330,7 @@
                        in the learner's browser has no link or embed to share, and
                        nothing to sync with tt-backend. -->
                   <div
-                    v-if="getEffectiveSessionState(session) === 'running' && !isLocalSessionId(session.session_id) && !session.lab_terminals"
+                    v-if="getEffectiveSessionState(session) === 'running' && consoleOpensAnywhere(session) && !session.lab_terminals"
                     class="dropdown-container"
                     :ref="(el) => dropdownRefs.set(session.id || session.session_id, el as HTMLElement)"
                   >
@@ -647,13 +647,20 @@ import { extractErrorMessage } from '../../utils/formatters'
 import { useResumeRejection } from '../../composables/useResumeRejection'
 import { getEffectiveSessionState, sessionHasNetwork, type EffectiveSessionState, type SessionLifecycleFields } from '../../utils/sessionState'
 import { labMachineWindowLabel, terminalWindowUrl, TERMINAL_WINDOW_FEATURES } from '../../composables/useTerminalPopout'
-import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
+import { describeRun } from '../../services/domain/terminal/runDescriptor'
+import type { RunDescriptorFields } from '../../types/runRuntime'
 import { groupLabRunTerminals, terminalTitle } from '../../utils/labRun'
 import { sizeSummary } from '../../utils/labNetwork'
 import { scenarioSessionService, type MyScenarioSession } from '../../services/domain/scenario'
 import LabRunActions from '../Terminal/LabRunActions.vue'
 
 const { showConfirm, showError } = useNotification()
+
+// A console behind ocf-core's proxy opens in any tab, and can be shared and
+// synced; one in its run's page lives there only.
+function consoleOpensAnywhere(session: RunDescriptorFields & { session_id: string }): boolean {
+  return describeRun(session.session_id, session).console.kind === 'proxied'
+}
 const { handleResumeRejection } = useResumeRejection()
 const { formatDateTime: formatDateTimeTz } = useFormatters()
 const { isEnabled } = useFeatureFlags()

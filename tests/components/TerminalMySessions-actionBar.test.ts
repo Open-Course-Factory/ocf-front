@@ -182,6 +182,17 @@ describe('TerminalMySessions — 3-button action bar', () => {
     expect(incus.querySelector('.dropdown-container')).not.toBeNull()
   })
 
+  it('reads where the machine runs from ocf-core, not from the session id', async () => {
+    const wrapper = mountPage([
+      { id: 'b', session_id: 'sess-browser', runtime: 'local', state: 'running', expires_at: new Date(Date.now() + 3_600_000).toISOString() }
+    ])
+    await flushPromises()
+
+    const actions = wrapper.find('[data-testid="btn-trash-sess-browser"]').element.closest('.card-actions-compact')!
+    expect(actions.querySelector('.fa-external-link-alt')).toBeNull()
+    expect(actions.querySelector('.dropdown-container')).toBeNull()
+  })
+
   describe('missing state field (post MR !239: legacy `status` parallel field was removed)', () => {
     it('row with no `state` defaults to deleted — no action buttons rendered', async () => {
       const wrapper = mountPage([
