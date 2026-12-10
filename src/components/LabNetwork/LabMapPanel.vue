@@ -6,7 +6,7 @@
   carries its own width, so the page gives it an `auto` track.
 -->
 <template>
-  <div class="ocf-lab-map-column" :class="{ 'is-resizing': isResizing }">
+  <div class="ocf-lab-map-column" :class="{ 'is-open': !folded, 'is-resizing': isResizing }">
     <aside class="ocf-lab-map" :style="folded ? undefined : { width: `${width}px` }">
       <div class="ocf-lab-map-bar">
         <button
@@ -65,6 +65,12 @@ const { panelWidth: width, isResizing, startResize } = useResizablePanel({
 .ocf-lab-map-column {
   display: flex;
   min-height: 0;
+}
+
+.ocf-lab-map-column.is-open {
+  /* Open, its handle is the gutter, as the instructions' handle is: the
+     page's column gap would leave a strip between handle and terminal. */
+  margin-right: calc(-1 * var(--spacing-sm));
 }
 
 .ocf-lab-map-column.is-resizing {
