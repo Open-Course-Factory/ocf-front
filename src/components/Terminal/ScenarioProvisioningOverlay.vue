@@ -30,8 +30,14 @@
       </div>
     </div>
 
-    <div class="provisioning-content">
-      <template v-if="ready">
+    <div class="provisioning-content" :class="{ 'labinux-prep-card': preparation }">
+      <!-- A run that reports its parts shows each one, ready included. -->
+      <template v-if="preparation">
+        <LabPreparationPanel :preparation="preparation" @retry="part => emit('retry', part)" />
+        <slot v-if="ready" name="ready-action"></slot>
+      </template>
+
+      <template v-else-if="ready">
         <div class="provisioning-icon">
           <i class="fas fa-check-circle"></i>
         </div>
@@ -44,17 +50,18 @@
         <h3>{{ t(phase === 'replay' ? 'provisioning.rebuildTitle' : 'provisioning.title') }}</h3>
         <p class="provisioning-detail">{{ t(phase === 'replay' ? 'provisioning.rebuildDetail' : 'provisioning.detail') }}</p>
         <ProvisioningPhaseList :phase="phase" :phases="phase === 'replay' ? REBUILD_PHASES : undefined" />
-        <button
-          v-if="cancellable"
-          class="btn btn-cancel"
-          data-testid="provisioning-cancel"
-          :disabled="isCancelling"
-          @click="handleCancel"
-        >
-          <i :class="isCancelling ? 'fas fa-spinner fa-spin' : 'fas fa-times'"></i>
-          {{ isCancelling ? t('provisioning.cancelling') : t('provisioning.cancel') }}
-        </button>
       </template>
+
+      <button
+        v-if="cancellable && !ready"
+        class="btn btn-cancel"
+        data-testid="provisioning-cancel"
+        :disabled="isCancelling"
+        @click="handleCancel"
+      >
+        <i :class="isCancelling ? 'fas fa-spinner fa-spin' : 'fas fa-times'"></i>
+        {{ isCancelling ? t('provisioning.cancelling') : t('provisioning.cancel') }}
+      </button>
     </div>
   </div>
 </template>
@@ -63,6 +70,8 @@
 import { ref } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import ProvisioningPhaseList from './ProvisioningPhaseList.vue'
+import LabPreparationPanel from './LabPreparationPanel.vue'
+import type { LabPreparation, LabPreparationPart } from '../../utils/labPreparation'
 
 interface Props {
   ready?: boolean
@@ -71,10 +80,13 @@ interface Props {
   // Over the whole viewport instead of the positioned parent: a page that
   // scrolls would otherwise centre the card off-screen.
   fullscreen?: boolean
+  // The run's parts as ocf-core reports them: replaces the phase path.
+  preparation?: LabPreparation
 }
 
 interface Emits {
   (e: 'cancel'): void
+  (e: 'retry', part: LabPreparationPart): void
 }
 
 withDefaults(defineProps<Props>(), {
@@ -229,6 +241,16 @@ const { t } = useTranslations({
   box-shadow: var(--shadow-lg);
 }
 
+.provisioning-content.labinux-prep-card {
+  max-width: 680px;
+  padding: var(--spacing-xl);
+}
+
+/* Cancel gives way to the ready action without moving the card. */
+.provisioning-content.labinux-prep-card > :deep(.btn) {
+  min-height: 2.75rem;
+}
+
 .provisioning-icon {
   font-size: 3rem;
   color: var(--color-primary);
@@ -252,11 +274,12 @@ const { t } = useTranslations({
   color: var(--color-text-muted);
 }
 
-.provisioning-content :deep(.btn) {
+/* The card's own buttons only: not those inside the preparation's lines. */
+.provisioning-content > :deep(.btn) {
   margin-top: var(--spacing-lg);
 }
 
-.provisioning-content :deep(.btn i) {
+.provisioning-content > :deep(.btn i) {
   margin-right: var(--spacing-xs);
 }
 
