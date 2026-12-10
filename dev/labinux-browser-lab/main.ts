@@ -2,7 +2,7 @@
 // Boots a lab run of several machines in this page through the product's own code
 // (localMachine, labinuxLab), with no ocf-core: the agent's WebSocket is replaced by
 // one this page drives, sending the requests ocf-core would. Driven by run.mjs.
-import { openLocalConsole, setConsoleUser, setMachineRun, startLocalAgent } from '../../src/services/domain/terminal/localMachine'
+import { finishBrowserLabBuild, openLocalConsole, setConsoleUser, setMachineRun, startLocalAgent } from '../../src/services/domain/terminal/localMachine'
 import type { LabNicSpec } from '../../src/services/domain/terminal/labinuxLab'
 
 type Reply = Record<string, unknown>
@@ -46,7 +46,7 @@ async function boot(run: string, machines: HarnessMachine[]) {
   for (const m of machines) {
     setConsoleUser(m.terminal, m.user)
     // A machine without NICs is a lone machine, booted as before the lab runs.
-    const lab = m.nics ? { run, name: m.name, layers: ['network'], nics: m.nics, internetPort: m.internetPort } : undefined
+    const lab = m.nics ? { run, agentTerminal: machines[0].terminal, name: m.name, layers: ['network'], nics: m.nics, internetPort: m.internetPort } : undefined
     void setMachineRun(m.terminal, { apps: null, memoryMiB: m.memoryMiB, lab })
   }
   const ended = new Promise<string>(resolve => {
@@ -77,5 +77,8 @@ function typeInConsole(terminal: string, line: string, waitMs = 3000): Promise<s
   })
 }
 
-Object.assign(window, { lab: { boot, exec, setPort, typeInConsole } })
+// What the run page does once ocf-core says the run is built.
+const finishBuild = (run: string) => finishBrowserLabBuild(run)
+
+Object.assign(window, { lab: { boot, exec, setPort, typeInConsole, finishBuild } })
 document.body.textContent = `isolated=${crossOriginIsolated}`
