@@ -1,0 +1,118 @@
+/**
+ * The lifecycle of the machine a run page shows, whatever runs it. The page
+ * calls boot, start and paste the same way for every runtime.
+ *
+ * - A machine on a server (console proxied through ocf-core) needs nothing
+ *   from the page: ocf-core and tt-backend start, stop and sync it, and the
+ *   page reads its state as before.
+ * - A machine the page runs (console in_page: the learner's browser) boots in
+ *   this tab: the page gives it the run's settings, runs its agent, serves its
+ *   console to a popped-out window, asks before a reload takes it away, and
+ *   says how its agent ended.
+ */
+import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
+import type { EndStateReason } from './useEndStateConfig'
+import type { RunDescriptor } from '../types/runRuntime'
+import type { ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
+import { pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, type AgentEnd } from '../services/domain/terminal/localMachine'
+import { terminalService } from '../services/domain/terminal/terminalService'
+import { useCurrentUserStore } from '../stores/currentUser'
+
+/** What the page does when a machine's end is the page's to handle. */
+export interface RunPage {
+  /** The run is live: leaving the page would take its machine away. */
+  isActive(): boolean
+  /** The machine was replaced by an empty one (a reload): rebuild the run at its step. */
+  rebuild(): void
+  /** The run ended on the server: read what became of it. */
+  reload(): void
+}
+
+export interface RunRuntimeHandle {
+  /** The machine shows a desktop rather than a console. */
+  desktop: Ref<boolean>
+  /** What ended the machine, for the page's banner; null while it runs. */
+  ended: Ref<{ reason: EndStateReason, detail?: string } | null>
+  /** Gives the machine the run's settings, once the run is read. */
+  boot(run: ScenarioSessionInfo): Promise<void>
+  /** Starts the machine's side of the run, once its id is known. */
+  start(runId: string): void
+  /** Pastes into the machine when the page cannot (a desktop); false when the console should. */
+  paste(text: string): boolean
+}
+
+// How an agent's end reads on the page; an end not listed is the server's.
+const END_STATES: Partial<Record<AgentEnd, EndStateReason>> = {
+  other_tab: 'open_elsewhere',
+  boot_failed: 'machine_failed',
+  crashed: 'machine_crashed',
+  halted: 'machine_halted'
+}
+
+export function useRunRuntime(terminal: string, describe: () => RunDescriptor, page: RunPage): RunRuntimeHandle {
+  const desktop = ref(false)
+  const ended = ref<RunRuntimeHandle['ended']['value']>(null)
+  let runsHere = false
+  let agent: { stop(): void } | null = null
+  let stopRelay: (() => void) | null = null
+
+  function askBeforeLeaving(event: BeforeUnloadEvent) {
+    if (page.isActive() && !ended.value) event.preventDefault()
+  }
+
+  // A machine whose console is in this page is this page's to run. Read as
+  // soon as the page knows, and never undone: a run does not move.
+  watch(() => describe().console.kind === 'in_page', inPage => {
+    if (!inPage || runsHere) return
+    runsHere = true
+    stopRelay = serveConsoleRelay(terminal)
+    window.addEventListener('beforeunload', askBeforeLeaving)
+  }, { immediate: true })
+
+  // A machine that cannot boot gives its terminal back at once, as Stop does,
+  // so the run's budget is free and the run can be rebuilt from a browser
+  // that can run it.
+  function onAgentEnd(why: AgentEnd, detail?: string) {
+    if (why === 'lost') return page.rebuild()
+    const reason = END_STATES[why]
+    if (!reason) return page.reload()
+    ended.value = { reason, detail }
+    if (why === 'boot_failed') terminalService.deleteSession(terminal).catch(() => {})
+  }
+
+  async function boot(run: ScenarioSessionInfo) {
+    if (!runsHere || run.terminal_session_id !== terminal) return
+    // The machine opens its console itself, as the run's user.
+    setConsoleUser(terminal, run.session_user)
+    // What the machine was booted with decides, not this read: a scenario
+    // edited since keeps its machine until the run is rebuilt.
+    const booted = await setMachineRun(terminal, {
+      apps: run.machine_display === 'desktop' ? run.machine_apps ?? [] : null,
+      memoryMiB: run.machine_memory_mib,
+      cpus: run.machine_cpus,
+      boot: run.machine_boot,
+      relay: run.relay
+    })
+    desktop.value = booted.apps !== null
+  }
+
+  // The agent connects as soon as the run is known, not when the console
+  // opens: the run's setup is built through it while the console is held.
+  function start(runId: string) {
+    if (runsHere && !agent) agent = startLocalAgent(runId, terminal, useCurrentUserStore().secretToken, onAgentEnd)
+  }
+
+  function paste(text: string): boolean {
+    if (!desktop.value) return false
+    void pasteOnDesktop(terminal, text)
+    return true
+  }
+
+  onBeforeUnmount(() => {
+    window.removeEventListener('beforeunload', askBeforeLeaving)
+    stopRelay?.()
+    agent?.stop()
+  })
+
+  return { desktop, ended, boot, start, paste }
+}
