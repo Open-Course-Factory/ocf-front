@@ -80,5 +80,8 @@ await lab('setPort', 'b', false)
 await show('cable cut', 'a', probe, 20000)
 await lab('setPort', 'b', true)
 await show('cable restored', 'a', probe, 20000)
+// Full-size frames, then loss under load: where a TAP over the helper's stdio could fall behind eth0.
+await show('full MTU', 'a', 'ping -c 3 -M do -s 1472 10.88.0.12 | tail -2', 20000)
+await show('flood', 'a', 'ping -q -c 500 -i 0.002 -s 1400 10.88.0.12 | tail -2', 60000)
 console.log('\nswitch counters:', await lab('counters'))
 await browser.close()
