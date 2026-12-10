@@ -10,8 +10,8 @@ const CAPABILITIES: Record<RunRuntime, RunCapabilities> = {
     packet_capture: false, persistence: true, needs_device_fit: false
   },
   local: {
-    supervision: false, command_history: false, exposed_ports: false, rewiring: false,
-    packet_capture: false, persistence: false, needs_device_fit: true
+    supervision: false, command_history: false, exposed_ports: false, rewiring: true,
+    packet_capture: true, persistence: false, needs_device_fit: true
   }
 }
 
