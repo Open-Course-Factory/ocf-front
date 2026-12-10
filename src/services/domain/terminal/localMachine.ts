@@ -11,6 +11,7 @@ import { relayedPty, serveRelay } from './localConsoleRelay'
 import { SharedShell } from './sharedShell'
 import { bootDesktop, desktopFrames, desktopKW, desktopShell, noWispServer } from './localMachineDesktop'
 import { apiWebSocketUrl, webSocketAuthProtocols } from '../../../utils/webSocketAuth'
+import { layerDisks } from './labinuxBoot'
 import type { MachineLab } from './labinuxLab'
 
 export interface LocalMachineOptions {
@@ -269,9 +270,7 @@ async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab
 // A lab run's console machine: the kernel compiled once for the page, its
 // layers over the base.
 async function bootLabConsole(run: MachineRun, layers: string[], opts: LocalMachineOptions): Promise<Machine> {
-  const [{ createKernel }, { sharedKernel, layerInitrd }, { layerDisks }] = await Promise.all([
-    loadEmulator(), import('./labinuxKernel'), import('./labinuxBoot')
-  ])
+  const [{ createKernel }, { sharedKernel, layerInitrd }] = await Promise.all([loadEmulator(), import('./labinuxKernel')])
   const machine: Machine = await createKernel({
     kernel: await sharedKernel(),
     initrd: layers.length > 0 ? await layerInitrd() : undefined,
