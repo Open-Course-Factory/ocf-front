@@ -236,6 +236,26 @@ describe('LabRunWorkspace', () => {
     expect(map()).toContain(`width: ${start + 40}px`)
     expect(localStorage.getItem('lab-map-width')).toBe(String(start + 40))
   })
+  it('gives the drawing its own wider column, and the list back its width', async () => {
+    localStorage.removeItem('lab-map-width')
+    localStorage.removeItem('lab-map-drawing-width')
+    const wrapper = mountWorkspace()
+    const width = () => parseInt(/width: (\d+)px/.exec(wrapper.get('.ocf-lab-map').attributes('style') ?? '')![1])
+    const list = width()
+
+    await showDrawing(wrapper)
+    expect(width()).toBe(Math.round(window.innerWidth / 2))
+
+    await wrapper.get('.ocf-panel-resize-handle').trigger('mousedown', { clientX: 500 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 450 }))
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    await flushPromises()
+    expect(localStorage.getItem('lab-map-drawing-width')).toBe(String(width()))
+    expect(localStorage.getItem('lab-map-width')).toBeNull()
+
+    await wrapper.get('#tab-map-list').trigger('click')
+    expect(width()).toBe(list)
+  })
   it('shows a cable cut before the page opened as cut, from the run\'s own state', async () => {
     setLabPort.mockResolvedValue(undefined)
     const wrapper = mountWorkspace({ lab: { ...lab, cables: [{ machine: 'web', port: 'eth0', switch: 'lan', connected: false }] } })

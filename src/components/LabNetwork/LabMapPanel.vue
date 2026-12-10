@@ -49,16 +49,21 @@ const tabs = computed(() => [
   { key: 'map-drawing', label: t('labEquipment.drawing') }
 ])
 
-// Half the screen at most, so the columns beside it keep their room.
+// Half the screen at most, so the columns beside it keep their room. The
+// list and the drawing each keep their own width: the drawing needs room to
+// draw its parts at a readable size, the list gives it back to the page.
 const MIN_WIDTH = 200
 const MAX_WIDTH = Math.max(MIN_WIDTH, Math.round(window.innerWidth / 2))
-const { panelWidth: width, isResizing, startResize } = useResizablePanel({
-  storageKey: 'lab-map-width',
-  edge: 'right',
-  minWidth: MIN_WIDTH,
-  maxWidth: MAX_WIDTH,
-  defaultWidth: Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.round(window.innerWidth * 0.24)))
+const widthOf = (storageKey: string, defaultWidth: number) => useResizablePanel({
+  storageKey, edge: 'right', minWidth: MIN_WIDTH, maxWidth: MAX_WIDTH,
+  defaultWidth: Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, defaultWidth))
 })
+const listWidth = widthOf('lab-map-width', Math.round(window.innerWidth * 0.24))
+const drawingWidth = widthOf('lab-map-drawing-width', MAX_WIDTH)
+const shown = computed(() => tab.value === 'map-drawing' ? drawingWidth : listWidth)
+const width = computed(() => shown.value.panelWidth.value)
+const isResizing = computed(() => shown.value.isResizing.value)
+const startResize = (event: MouseEvent) => shown.value.startResize(event)
 </script>
 
 <style scoped>
