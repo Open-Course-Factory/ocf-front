@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatClock, formatEstimate, estimateKind, partTone, preparationOutcome } from '../../src/utils/labPreparation'
+import { formatClock, formatEstimate, estimateKind, partTone, preparationOutcome, type LabPartState } from '../../src/utils/labPreparation'
 
 describe('formatClock', () => {
   it.each([
@@ -56,7 +56,7 @@ describe('partTone', () => {
 })
 
 describe('preparationOutcome', () => {
-  const part = (state: string) => ({ kind: 'machine' as const, name: 'm', state: state as never })
+  const part = (state: LabPartState) => ({ state })
   it('is ready once every part is done', () => {
     expect(preparationOutcome([part('ready'), part('copied')])).toBe('ready')
   })

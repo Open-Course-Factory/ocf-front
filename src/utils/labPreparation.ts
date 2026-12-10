@@ -10,36 +10,36 @@
  */
 import { formatChallengeDuration } from './challengeDuration'
 
-export type LabPartState =
-  | 'waiting'      // not started yet
-  | 'starting'     // the machine boots, or the switches are being created
-  | 'downloading'  // the browser downloads the system (progress in MB)
-  | 'layers'       // the browser adds the machine's tools (progress in layers)
-  | 'plugging'     // the machine is being plugged into its switches
-  | 'copied'       // copied from a version prepared in advance: nothing to install
-  | 'setup'        // its setup script runs
-  | 'ready'
-  | 'failed'
-
 export type LabPartFailure = 'setup_failed' | 'timeout' | 'download_failed' | 'unknown'
 
-export interface LabPreparationPart {
-  kind: 'network' | 'system' | 'machine'
-  /** The machine's name; unused on the network and system parts. */
+/** The switches that link the machines. A lab without switches sends no network part. */
+export type NetworkPart = { kind: 'network', switches: string[] }
+  & { state: 'waiting' | 'starting' | 'ready' | 'failed' }
+
+/** The system image a browser downloads before any machine can start. */
+export type SystemPart = { kind: 'system' } & (
+  | { state: 'waiting' | 'ready' | 'failed' }
+  | { state: 'downloading', progress: { done: number, total: number } } // MB
+)
+
+export type MachinePart = {
+  kind: 'machine'
   name: string
-  /** The machine's colour, utils/labNetwork machineColor(order). */
+  /** Filled by the front, not by ocf-core: utils/labNetwork machineColor(order). */
   color?: string
-  state: LabPartState
-  /** Seconds in the current state, shown while it runs. */
-  elapsedSeconds?: number
-  /** downloading: MB; layers: layers. */
-  progress?: { done: number, total: number }
-  /** network: the switches; plugging: the switches the machine joins. */
-  switches?: string[]
-  /** copied: what the prepared version already has installed ("FRR"). */
-  template?: string
-  failure?: LabPartFailure
-}
+} & (
+  | { state: 'waiting' | 'starting' | 'ready' }
+  | { state: 'layers', progress: { done: number, total: number } } // the machine's tools, layer by layer
+  | { state: 'plugging', switches: string[] }                     // the switches it joins
+  | { state: 'copied', preinstalled?: string }                    // usable; what its prepared template brings ("FRR")
+  | { state: 'setup', installer?: string }                        // its setup script runs; the package manager ("apk")
+  | { state: 'failed', failure: LabPartFailure }
+)
+
+/** elapsedSeconds: how long the part has been in its state, shown while it runs. */
+export type LabPreparationPart = (NetworkPart | SystemPart | MachinePart) & { elapsedSeconds?: number }
+
+export type LabPartState = LabPreparationPart['state']
 
 export interface LabPreparation {
   labTitle: string
@@ -58,7 +58,7 @@ export function partTone(state: LabPartState): LabPartTone {
   return 'running'
 }
 
-export function preparationOutcome(parts: LabPreparationPart[]): 'preparing' | 'ready' | 'failed' {
+export function preparationOutcome(parts: { state: LabPartState }[]): 'preparing' | 'ready' | 'failed' {
   if (parts.some(p => p.state === 'failed')) return 'failed'
   if (parts.length && parts.every(p => partTone(p.state) === 'done')) return 'ready'
   return 'preparing'
