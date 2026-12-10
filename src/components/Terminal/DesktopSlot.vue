@@ -60,7 +60,7 @@
         <TriangleAlert :size="16" aria-hidden="true" />
         <p>{{ t('desktopSlot.failed') }}</p>
       </div>
-      <div v-else-if="!frame" class="ocf-desktop-waiting" role="status">
+      <div v-else-if="!frame || hold" class="ocf-desktop-waiting" role="status">
         <Monitor :size="16" aria-hidden="true" />
         <span class="visually-hidden">{{ t('desktopSlot.starting') }}</span>
       </div>
@@ -82,8 +82,9 @@ import { desktopFailures, desktopFrames, onDesktopFrames } from '../../services/
 import { useTranslations } from '../../composables/useTranslations'
 import { useSessionControlTexts } from '../../composables/useSessionControlTexts'
 
-// hold: the run is being built; the learner's terminal opens after, as the
-// console's shell does (TerminalSessionPanel holdConsole).
+// hold: the run is being built: the desktop stays out of sight, and the
+// learner's terminal opens after, as the console's shell does
+// (TerminalSessionPanel holdConsole).
 const props = withDefaults(defineProps<{
   terminal: string
   covered: boolean
@@ -143,7 +144,7 @@ function place() {
   f.style.top = `${r.top}px`
   f.style.width = `${r.width}px`
   f.style.height = `${r.height}px`
-  f.style.visibility = props.covered || r.width === 0 ? 'hidden' : 'visible'
+  f.style.visibility = props.covered || props.hold || r.width === 0 ? 'hidden' : 'visible'
 }
 
 // The desktop's iframe fills the screen (it was created with
@@ -163,7 +164,7 @@ function placeSoon() {
   if (!placing) placing = requestAnimationFrame(() => { placing = 0; place() })
 }
 const resized = new ResizeObserver(placeSoon)
-watch([frame, () => props.covered], placeSoon)
+watch([frame, () => props.covered, () => props.hold], placeSoon)
 
 watchEffect(() => {
   // A failure leaves the desktop without it: Verify still runs, and a click on

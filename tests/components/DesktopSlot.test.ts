@@ -56,6 +56,20 @@ describe('DesktopSlot', () => {
     bar.remove()
   })
 
+  it('keeps the desktop out of sight, as starting, while the run is being built', async () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 800, height: 600 } as DOMRect)
+    const frame = document.createElement('iframe')
+    desktopFrames.set('local-t', frame)
+    const wrapper = mountSlot({ hold: true })
+    await vi.waitFor(() => expect(frame.style.visibility).toBe('hidden'))
+    expect(wrapper.get('[role="status"]').text()).toContain('starting')
+
+    await wrapper.setProps({ hold: false })
+    await vi.waitFor(() => expect(frame.style.visibility).toBe('visible'))
+    expect(wrapper.find('[role="status"]').exists()).toBe(false)
+    vi.restoreAllMocks()
+  })
+
   it('has the console\'s header: the run\'s name, the countdown, and Stop once the desktop exists', async () => {
     const frame = document.createElement('iframe')
     desktopFrames.set('local-t', frame)
