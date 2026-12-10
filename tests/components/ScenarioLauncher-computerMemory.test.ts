@@ -260,11 +260,11 @@ describe('ScenarioLauncher — where a By account lab runs', () => {
     expect(mockRouterPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'local-q' }, state: { launched: true }, query: { machine_reason: 'quota' } })
   })
 
-  it('says a lab that must run in a container cannot start in the browser', async () => {
+  it('says a lab that must run on a server cannot start in the browser', async () => {
     listScenariosMock.mockResolvedValue([{ id: 'sc-x', name: 'x', title: 'Exam', launchable: false, block_reason: 'needs_container' }])
     const wrapper = mountLauncher()
     await flushPromises()
-    expect(wrapper.get('[data-testid="scenario-unavailable-notice"]').text()).toContain('This lab must run in a container')
+    expect(wrapper.get('[data-testid="scenario-unavailable-notice"]').text()).toContain('This lab must run on a server, and it is set to run in the browser.')
   })
 
   it('explains that a lab already runs in the browser', async () => {
