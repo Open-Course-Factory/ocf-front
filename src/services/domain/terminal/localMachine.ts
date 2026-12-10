@@ -371,9 +371,14 @@ function machineOf(terminal: string, opts: LocalMachineOptions): HeldMachine {
   return booting
 }
 
-/** Stops terminal's machine in this tab, if it holds one. */
+/** Stops terminal's machine in this tab, if it holds one, and the other machines of its lab run. */
 export function stopMachineOf(terminal: string | undefined) {
-  const machine = terminal ? held.get(terminal) : undefined
+  // A lab run's machines go together: none is left running unseen.
+  for (const t of terminal ? runTerminals(terminal) : []) stopHeldMachine(t)
+}
+
+function stopHeldMachine(terminal: string) {
+  const machine = held.get(terminal)
   if (!machine) return
   machine.machine.then(m => m.stop()).catch(() => {})
   if (machineRuns.get(machine.terminal)?.told?.lab) void import('./labinuxLab').then(({ forgetLabMachine }) => forgetLabMachine(machine.terminal))
@@ -625,17 +630,18 @@ export function startLocalAgent(
     stopped = true
     if (retry) clearTimeout(retry)
     socket?.close()
-    if (why[0] !== 'ended' || !keepEndedMachine) runTerminals(terminal).forEach(stopMachineOf)
+    if (why[0] !== 'ended' || !keepEndedMachine) stopMachineOf(terminal)
     onEnd(...why)
   }
 
   const connect = async () => {
     const { boot, machine, mirrorKey } = machineOf(terminal, opts)
     let vm: Machine
+    let others: Machine[]
     try {
       vm = await machine
       // A lab run's other machines boot with it: the run is built on all of them.
-      await Promise.all(runTerminals(terminal).slice(1).map(t => machineOf(t, opts).machine))
+      others = await Promise.all(runTerminals(terminal).slice(1).map(t => machineOf(t, opts).machine))
     } catch (err) {
       if (!stopped) end('boot_failed', err instanceof Error ? err.message : String(err))
       return
@@ -643,10 +649,13 @@ export function startLocalAgent(
     if (stopped) return
     if (!watchingExit) {
       watchingExit = true
-      // A worker that runs out of memory, a kernel panic, or `poweroff`.
-      vm.exited?.then(exit => {
-        if (!stopped && exit.kind !== 'stopped') end(exit.kind === 'halt' ? 'halted' : 'crashed', exit.reason)
-      }, () => {})
+      // A worker that runs out of memory, a kernel panic, or `poweroff`, on
+      // any machine of the run: the run cannot go on without it.
+      for (const m of [vm, ...others]) {
+        m.exited?.then(exit => {
+          if (!stopped && exit.kind !== 'stopped') end(exit.kind === 'halt' ? 'halted' : 'crashed', exit.reason)
+        }, () => {})
+      }
     }
     const url = apiWebSocketUrl(`/scenario-sessions/${runId}/agent?boot=${encodeURIComponent(boot)}`)
     const opened = new WebSocket(url, webSocketAuthProtocols(token))
