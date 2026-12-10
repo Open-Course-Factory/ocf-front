@@ -5,6 +5,7 @@
 
 import axios from 'axios'
 import type { RunLab } from '../../../types/labRun'
+import type { RunDescriptorFields } from '../../../types/runRuntime'
 import { localMachineUnavailable, type LocalMachineUnavailable } from '../terminal/localMachineFit'
 
 export interface CurrentStepResponse {
@@ -209,7 +210,8 @@ export interface MachineRelay {
   token: string
 }
 
-export interface ScenarioSessionInfo {
+/** runtime, capabilities and the run's terminal's console route: describeRun reads them. */
+export interface ScenarioSessionInfo extends RunDescriptorFields {
   id: string
   scenario_id: string
   user_id: string

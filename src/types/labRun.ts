@@ -1,3 +1,5 @@
+import type { ConsoleRoute } from './runRuntime'
+
 /**
  * A lab run's network, as ocf-core's session info carries it (dto.RunLab):
  * every reference by name, each machine with the terminal its console opens.
@@ -12,6 +14,8 @@ export interface RunLabMachine {
   x: number
   y: number
   terminal_session_id: string
+  /** How the page reaches that terminal's console; absent while it has none, or from an older ocf-core. */
+  console?: ConsoleRoute
   /** What the machine started with; an older ocf-core leaves them out. */
   distribution?: string
   size?: string

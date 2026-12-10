@@ -3,6 +3,7 @@
  */
 
 import type { BaseEntity } from './base'
+import type { RunDescriptorFields } from './runRuntime'
 
 /**
  * Backend (Incus server) entity
@@ -22,7 +23,7 @@ export interface Backend {
  * `status` field was removed in MR !239 — readers must consume `state`
  * via getEffectiveSessionState() in utils/sessionState.ts.
  */
-export interface TerminalSession extends BaseEntity {
+export interface TerminalSession extends BaseEntity, Pick<RunDescriptorFields, 'runtime' | 'capabilities'> {
   user_id: string
   session_id: string
   name?: string
