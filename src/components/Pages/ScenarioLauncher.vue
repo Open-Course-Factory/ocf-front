@@ -337,6 +337,7 @@ import { scenarioSessionService, pollProvisioningStatus } from '../../services/d
 import { runPageRoute } from '../../utils/runPageRoute'
 import type { AvailableScenario } from '../../services/domain/scenario'
 import { computerGiBNeeded, localMachineUnavailable, LOCAL_MACHINE_PLAIN_MIB } from '../../services/domain/terminal/localMachineFit'
+import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useSubscriptionsStore } from '../../stores/subscriptions'
 import { useTranslations } from '../../composables/useTranslations'
@@ -900,10 +901,12 @@ async function handleLaunchScenario(scenario: any) {
 
     if (abortController.signal.aborted) return
 
-    // Wait for scenario to be ready if still provisioning. Not a run on a
-    // machine in the browser: it is built through the run page, which shows
-    // its own provisioning overlay, so that page must open first.
-    if (result.status === 'provisioning' && result.machine !== 'local') {
+    // Wait for scenario to be ready if still provisioning. Not a run whose
+    // console is in its page (a machine in the browser): it is built through
+    // the run page, which shows its own provisioning overlay, so that page
+    // must open first. The launch's answer names only the runtime.
+    const builtInItsPage = describeRun(result.terminal_session_id, { runtime: result.machine }).console.kind === 'in_page'
+    if (result.status === 'provisioning' && !builtInItsPage) {
       await pollProvisioningStatus(result.scenario_session_id, (phase) => {
         provisioningPhase.value = phase
       }, abortController.signal, { deadlineSeconds: result.provisioning_timeout_seconds })
