@@ -1,8 +1,8 @@
 /**
  * What each machine of a lab run in the learner's browser boots as, read
  * from the run's session info, where ocf-core gives it per machine: its
- * cables, its relays (on the internet switch only), its layers, memory and
- * console user.
+ * cables, its relays (on the internet switch only), its layers, its apps when
+ * it shows a desktop, its memory and console user.
  */
 import type { ScenarioSessionInfo } from '../scenario/scenarioSessionService'
 import type { MachineRun } from './localMachine'
@@ -27,8 +27,7 @@ export function browserLabMachines(info: ScenarioSessionInfo): BrowserLabMachine
       terminal: machine.terminal_session_id,
       sessionUser: machine.session_user,
       run: {
-        // A lab of several machines shows consoles: a desktop is one machine's (step 5b).
-        apps: null,
+        apps: machine.console?.kind === 'in_page_desktop' ? machine.apps ?? [] : null,
         memoryMiB: machine.memory_mib,
         // unkernel counts whole CPUs.
         cpus: machine.vcpu ? Math.max(1, Math.round(machine.vcpu)) : undefined,

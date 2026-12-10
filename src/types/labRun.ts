@@ -17,6 +17,8 @@ export interface RunLabMachine {
   terminal_session_id: string
   /** How the page reaches that terminal's console; absent while it has none, or from an older ocf-core. */
   console?: ConsoleRoute
+  /** A desktop: the apps its launcher offers; absent when none. */
+  apps?: string[]
   /** What the machine started with; an older ocf-core leaves them out. */
   distribution?: string
   size?: string

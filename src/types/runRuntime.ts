@@ -22,9 +22,9 @@ export interface RunCapabilities {
 
 /**
  * How the page reaches a machine's console: through ocf-core's proxy at url,
- * or in the page that runs the machine.
+ * or in the page that runs the machine, as a terminal or as a desktop.
  */
-export type ConsoleRoute = { kind: 'proxied', url: string } | { kind: 'in_page' }
+export type ConsoleRoute = { kind: 'proxied', url: string } | { kind: 'in_page' } | { kind: 'in_page_desktop' }
 
 /** The fields a response carries; an older ocf-core leaves them out. */
 export interface RunDescriptorFields {

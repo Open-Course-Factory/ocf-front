@@ -43,6 +43,13 @@ vi.mock('../../src/services/domain/terminal/labinuxLab', () => ({
   forgetLabMachine: vi.fn()
 }))
 
+// unkernel's desktop page, which the test DOM cannot load: the machine it hands out.
+const desktop = { exited: new Promise(() => {}), spawn: vi.fn(), exec: vi.fn().mockResolvedValue({ stdout: 'from the desktop', stderr: '', exitCode: 0, signal: null }), stop: vi.fn().mockResolvedValue(undefined) }
+const bootDesktop = vi.fn(async (..._: unknown[]) => desktop)
+vi.mock('../../src/services/domain/terminal/localMachineDesktop', async original => ({
+  ...await original<object>(), bootDesktop: (...a: unknown[]) => bootDesktop(...a)
+}))
+
 class FakeWebSocket {
   static OPEN = 1
   static instances: FakeWebSocket[] = []
@@ -117,6 +124,23 @@ describe('a lab run of several machines in the browser', () => {
     socket.onmessage?.({ data: JSON.stringify({ id: 3, op: 'exec', machine: 'nowhere', command: ['true'] }) })
     await settle()
     expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({ id: 3, error: expect.stringContaining('nowhere') })
+    agent.stop()
+  })
+
+  it('boots a desktop of the run in unkernel\'s desktop page, wired and served by the run\'s agent as any machine', async () => {
+    labRun('run-9', { poste: 'local-p9' })
+    setMachineRun('local-d9', { apps: ['python'], memoryMiB: 1024, lab: { run: 'run-9', agentTerminal: 'local-p9', name: 'bureau', layers: ['network'], nics: [nic('eth0')] } })
+    const agent = startLocalAgent('run-9', 'local-p9', 'tok', () => {}, opts)
+    await settle()
+    expect(kernels).toHaveLength(1)
+    expect(bootDesktop).toHaveBeenCalledWith('local-d9', expect.objectContaining({ apps: ['python'], memoryMiB: 1024 }), expect.objectContaining({ distroUrl: '/x.erofs' }))
+    expect(wired.map(w => w.name).sort()).toEqual(['bureau', 'poste'])
+
+    const socket = FakeWebSocket.instances[0]
+    socket.open()
+    socket.onmessage?.({ data: JSON.stringify({ id: 1, op: 'exec', machine: 'bureau', command: ['hostname'] }) })
+    await settle()
+    expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({ id: 1, exit_code: 0, stdout: 'from the desktop' })
     agent.stop()
   })
 

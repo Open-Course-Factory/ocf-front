@@ -244,22 +244,35 @@ export function warmUpLocalMachine(): void {
   loadEmulator().catch(() => {})
 }
 
-// A machine of a lab run: the kernel compiled once for the page, its layers
-// over the base, unkernel's own NIC as its build NIC (build0), then plugged
-// into the run's switches. Each machine asks the Debian mirror as itself,
-// with the key of the run's tab: ocf-core holds one per run (MirrorAccess).
-// Only a machine cabled to the internet gets the relays.
-async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab, opts: LocalMachineOptions): Promise<Machine> {
-  const [{ createKernel }, { sharedKernel, layerInitrd }, { layerDisks }, { wireLabMachine }] = await Promise.all([
-    loadEmulator(), import('./labinuxKernel'), import('./labinuxBoot'), import('./labinuxLab')
+// A machine of a lab run, as a desktop or a console, then plugged into the
+// run's switches; unkernel's own NIC is its build NIC (build0). Each machine
+// asks the Debian mirror as itself, with the key of the run's tab: ocf-core
+// holds one per run (MirrorAccess). Only a machine cabled to the internet gets
+// the relays.
+async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab, given: LocalMachineOptions): Promise<Machine> {
+  const { wireLabMachine } = await import('./labinuxLab')
+  const opts = { ...given, net: machineNet(terminal, machineOf(lab.agentTerminal, given).mirrorKey, lab.internetPort ? run.relay : undefined) }
+  const machine = run.apps
+    ? await bootDesktop(terminal, { ...run, apps: run.apps }, opts)
+    : await bootLabConsole(run, lab.layers, opts)
+  // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
+  await wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab)
+  return machine
+}
+
+// A lab run's console machine: the kernel compiled once for the page, its
+// layers over the base.
+async function bootLabConsole(run: MachineRun, layers: string[], opts: LocalMachineOptions): Promise<Machine> {
+  const [{ createKernel }, { sharedKernel, layerInitrd }, { layerDisks }] = await Promise.all([
+    loadEmulator(), import('./labinuxKernel'), import('./labinuxBoot')
   ])
   const machine: Machine = await createKernel({
     kernel: await sharedKernel(),
-    initrd: lab.layers.length > 0 ? await layerInitrd() : undefined,
+    initrd: layers.length > 0 ? await layerInitrd() : undefined,
     distro: opts.distroUrl,
     worker: opts.worker,
-    disks: layerDisks(lab.layers),
-    net: machineNet(terminal, machineOf(lab.agentTerminal, opts).mirrorKey, lab.internetPort ? run.relay : undefined),
+    disks: layerDisks(layers),
+    net: opts.net,
     ...consoleKernelOptions(run)
   })
   await machine.exec('sh', ['-c', LOCK_DOWN_SUDO], {
@@ -267,8 +280,6 @@ async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab
     signal: AbortSignal.timeout(DEFAULT_EXEC_TIMEOUT_SECONDS * 1000),
     maxBuffer: EXEC_MAX_BUFFER
   })
-  // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
-  await wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab)
   return machine
 }
 
