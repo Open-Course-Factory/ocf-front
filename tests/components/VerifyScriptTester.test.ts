@@ -154,6 +154,16 @@ describe('VerifyScriptTester', () => {
     expect(host.run).toHaveBeenCalledWith('ss-new', 'local-n', 'tok')
   })
 
+  it('runs the machine of the preview the page started where its console route says', async () => {
+    getMock.mockResolvedValue({ data: { id: 'ss-new', status: 'active', terminal_session_id: 'sess-n', runtime: 'local', console: { kind: 'in_page' } } })
+    postMock.mockResolvedValue({ data: { passed: true, exit_code: 0, output: '', duration_ms: 7 } })
+    const wrapper = mountTester()
+
+    await wrapper.setProps({ startedPreviewId: 'ss-new' })
+    await flushPromises()
+    expect(host.run).toHaveBeenCalledWith('ss-new', 'sess-n', 'tok')
+  })
+
   it('runs no machine for a preview in a container', async () => {
     getMock.mockResolvedValue({ data: [{ ...preview, terminal_session_id: 'sess-incus' }] })
     postMock.mockResolvedValue({ data: { passed: true, exit_code: 0, output: '', duration_ms: 7 } })
