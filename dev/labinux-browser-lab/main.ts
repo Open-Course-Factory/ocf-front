@@ -38,13 +38,13 @@ function ask(request: Record<string, unknown>): Promise<Reply> {
   })
 }
 
-interface HarnessMachine { name: string, terminal: string, memoryMiB: number, nics: LabNicSpec[] }
+interface HarnessMachine { name: string, terminal: string, memoryMiB: number, nics: LabNicSpec[], internetPort?: string }
 
 async function boot(run: string, machines: HarnessMachine[]) {
   const t0 = performance.now()
   for (const m of machines) {
     setConsoleUser(m.terminal, undefined)
-    void setMachineRun(m.terminal, { apps: null, memoryMiB: m.memoryMiB, lab: { run, name: m.name, layers: ['network'], nics: m.nics } })
+    void setMachineRun(m.terminal, { apps: null, memoryMiB: m.memoryMiB, lab: { run, name: m.name, layers: ['network'], nics: m.nics, internetPort: m.internetPort } })
   }
   const ended = new Promise<string>(resolve => {
     startLocalAgent(run, machines[0].terminal, 'tok', (why, detail) => resolve(`${why}: ${detail ?? ''}`))
