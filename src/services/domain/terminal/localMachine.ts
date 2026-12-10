@@ -11,6 +11,7 @@ import { relayedPty, serveRelay } from './localConsoleRelay'
 import { SharedShell } from './sharedShell'
 import { bootDesktop, desktopFrames, desktopKW, desktopShell, noWispServer } from './localMachineDesktop'
 import { apiWebSocketUrl, webSocketAuthProtocols } from '../../../utils/webSocketAuth'
+import type { MachineLab } from './labinuxLab'
 
 export interface LocalMachineOptions {
   /** The distro image (erofs), served with Range support. */
@@ -55,9 +56,10 @@ function defaultOptions(): LocalMachineOptions {
   }
 }
 
-// The machine of one run's terminal, for the page's life: leaving the run's
-// page and coming back finds it as it was, its learner's shell included.
-// `boot` names it to ocf-core, which tells a reload from a reconnect by it.
+// The machine of each terminal of one run, for the page's life: leaving the
+// run's page and coming back finds them as they were, the learner's shells
+// included. A lab run has one per machine; any other run, one. `boot` names
+// a machine to ocf-core, which tells a reload from a reconnect by it.
 // `mirrorKey` is what it asks the Debian mirror with (machineNet).
 interface HeldMachine {
   terminal: string
@@ -66,7 +68,7 @@ interface HeldMachine {
   machine: Promise<Machine>
   shell: SharedShell
 }
-let held: HeldMachine | null = null
+const held = new Map<string, HeldMachine>()
 
 // The images give their default user, `user`, sudo without a password: a
 // learner who is not root could read every root-only file of a lab, or skip
@@ -104,8 +106,19 @@ export interface MachineRun {
   boot?: MachineBoot
   /** Its relays to the internet; absent, the Debian mirror only. */
   relay?: MachineRelay
+  /** Its place in a lab run of several machines; absent, a machine alone. */
+  lab?: MachineLab
 }
-const machineRuns = new Map<string, { run: Promise<MachineRun>; resolve(run: MachineRun): void }>()
+const machineRuns = new Map<string, { run: Promise<MachineRun>; resolve(run: MachineRun): void; told?: MachineRun }>()
+
+// The machines of each lab run by name, as the agent's requests name them.
+const labTerminals = new Map<string, Map<string, string>>()
+
+// The run a terminal's machine belongs to, once the page has said: machines
+// of one run share the tab, another run's are stopped.
+function runOf(terminal: string): string {
+  return machineRuns.get(terminal)?.told?.lab?.run ?? terminal
+}
 
 function machineRunEntry(terminal: string) {
   let entry = machineRuns.get(terminal)
@@ -125,6 +138,12 @@ function machineRunEntry(terminal: string) {
  */
 export function setMachineRun(terminal: string, run: MachineRun): Promise<MachineRun> {
   const entry = machineRunEntry(terminal)
+  entry.told ??= run
+  if (run.lab) {
+    let names = labTerminals.get(run.lab.run)
+    if (!names) labTerminals.set(run.lab.run, names = new Map())
+    names.set(run.lab.name, terminal)
+  }
   entry.resolve(run)
   return entry.run
 }
@@ -141,7 +160,7 @@ const learnerTerminals = new Map<string, Promise<number>>()
  */
 export function desktopLearnerTerminal(terminal: string): Promise<number> {
   // Once the machine runs: the page's terminals exist from then on.
-  const machine = held?.terminal === terminal ? held.machine : null
+  const machine = held.get(terminal)?.machine ?? null
   const known = learnerTerminals.get(terminal)
   const n = (async () => {
     await machine
@@ -151,8 +170,8 @@ export function desktopLearnerTerminal(terminal: string): Promise<number> {
     if (windows.list().some(t => t.n === was && t.state !== 'ended')) return was!
     const user = await consoleUserEntry(terminal).user
     const opened = (await windows.open({ name: 'lab', select: true, file: '/usr/bin/sudo', args: ['-i', '-u', typeof user === 'number' ? `#${user}` : user] })).n
-    consolePty = desktopShell(windows, opened)
-    reportConsoleOpened()
+    consolePtys.set(terminal, desktopShell(windows, opened))
+    reportConsoleOpened(terminal)
     return opened
   })()
   learnerTerminals.set(terminal, n)
@@ -181,6 +200,11 @@ export async function pasteOnDesktop(terminal: string, command: string): Promise
 
 async function boot(terminal: string, mirrorKey: string, given: LocalMachineOptions): Promise<Machine> {
   const run = await machineRunEntry(terminal).run
+  // A machine is never handed from one run to another: the others are stopped.
+  for (const other of [...held.keys()]) {
+    if (other !== terminal && runOf(other) !== runOf(terminal)) stopMachineOf(other)
+  }
+  if (run.lab) return await bootLabMachine(terminal, mirrorKey, run, run.lab, given)
   const opts = { ...given, net: given.net ?? machineNet(terminal, mirrorKey, run.relay) }
   const { apps } = run
   if (apps) {
@@ -218,6 +242,32 @@ function loadEmulator() {
 /** Starts loading the emulator while the visitor reads, so a boot does not wait for it. */
 export function warmUpLocalMachine(): void {
   loadEmulator().catch(() => {})
+}
+
+// A machine of a lab run: the kernel compiled once for the page, its layers
+// over the base, unkernel's own NIC only when it is cabled to the internet,
+// then plugged into the run's switches.
+async function bootLabMachine(terminal: string, mirrorKey: string, run: MachineRun, lab: MachineLab, opts: LocalMachineOptions): Promise<Machine> {
+  const [{ createKernel }, { sharedKernel, layerInitrd }, { layerDisks }, { wireLabMachine }] = await Promise.all([
+    loadEmulator(), import('./labinuxKernel'), import('./labinuxBoot'), import('./labinuxLab')
+  ])
+  const machine: Machine = await createKernel({
+    kernel: await sharedKernel(),
+    initrd: lab.layers.length > 0 ? await layerInitrd() : undefined,
+    distro: opts.distroUrl,
+    worker: opts.worker,
+    disks: layerDisks(lab.layers),
+    net: lab.internetPort ? machineNet(terminal, mirrorKey, run.relay) : undefined,
+    ...consoleKernelOptions(run)
+  })
+  await machine.exec('sh', ['-c', LOCK_DOWN_SUDO], {
+    user: 'root',
+    signal: AbortSignal.timeout(DEFAULT_EXEC_TIMEOUT_SECONDS * 1000),
+    maxBuffer: EXEC_MAX_BUFFER
+  })
+  // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
+  await wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab)
+  return machine
 }
 
 async function bootConsole(opts: LocalMachineOptions, run: MachineRun): Promise<Machine> {
@@ -302,11 +352,10 @@ export function machineNet(terminal: string, key: string, relay?: MachineRelay):
   }
 }
 
-// The terminal's machine, booted if needed. Another terminal's is stopped
-// first: a machine is never handed from one run to another.
+// The terminal's machine, booted if needed (boot stops another run's).
 function machineOf(terminal: string, opts: LocalMachineOptions): HeldMachine {
-  if (held?.terminal === terminal) return held
-  stopMachineOf(held?.terminal)
+  const known = held.get(terminal)
+  if (known) return known
   const mirrorKey = crypto.randomUUID()
   const machine = boot(terminal, mirrorKey, opts)
   const booting: HeldMachine = {
@@ -317,18 +366,27 @@ function machineOf(terminal: string, opts: LocalMachineOptions): HeldMachine {
     shell: new SharedShell((cols, rows) => spawnShell(terminal, machine, cols, rows))
   }
   // A failed boot is retried by the next console, not cached.
-  booting.machine.catch(() => { if (held === booting) held = null })
-  held = booting
+  booting.machine.catch(() => { if (held.get(terminal) === booting) held.delete(terminal) })
+  held.set(terminal, booting)
   return booting
 }
 
 /** Stops terminal's machine in this tab, if it holds one. */
 export function stopMachineOf(terminal: string | undefined) {
-  if (!held || held.terminal !== terminal) return
-  held.machine.then(m => m.stop()).catch(() => {})
-  learnerTerminals.delete(held.terminal)
-  held = null
-  consolePty = null
+  const machine = terminal ? held.get(terminal) : undefined
+  if (!machine) return
+  machine.machine.then(m => m.stop()).catch(() => {})
+  if (machineRuns.get(machine.terminal)?.told?.lab) void import('./labinuxLab').then(({ forgetLabMachine }) => forgetLabMachine(machine.terminal))
+  learnerTerminals.delete(machine.terminal)
+  held.delete(machine.terminal)
+  consolePtys.delete(machine.terminal)
+}
+
+// The terminals of the machines of terminal's run, terminal's own first.
+function runTerminals(terminal: string): string[] {
+  const lab = machineRuns.get(terminal)?.told?.lab
+  const others = lab ? [...labTerminals.get(lab.run)?.values() ?? []].filter(t => t !== terminal) : []
+  return [terminal, ...others]
 }
 
 /**
@@ -366,7 +424,7 @@ export function openRelayedConsole(
  */
 export function serveConsoleRelay(terminal: string, opts: LocalMachineOptions = defaultOptions()): () => void {
   return serveRelay(terminal, (cols, rows) =>
-    held?.terminal === terminal && agentSocket?.readyState === WebSocket.OPEN
+    held.has(terminal) && agentSocketOf(terminal)?.readyState === WebSocket.OPEN
       ? openShell(terminal, cols, rows, opts)
       : null)
 }
@@ -381,25 +439,32 @@ function openShell(terminal: string, cols: number, rows: number, opts: LocalMach
 async function spawnShell(terminal: string, machine: Promise<Machine>, cols: number, rows: number): Promise<ConsolePty> {
   const user = await consoleUserEntry(terminal).user
   const pty = await (await machine).spawn(undefined, undefined, { cols, rows, user })
-  consolePty = pty
-  reportConsoleOpened()
-  const forget = () => { if (consolePty === pty) consolePty = null }
+  consolePtys.set(terminal, pty)
+  reportConsoleOpened(terminal)
+  const forget = () => { if (consolePtys.get(terminal) === pty) consolePtys.delete(terminal) }
   pty.ended.then(forget, forget)
   return pty
 }
 
-// The learner's open shell, where a foreground script is typed.
-let consolePty: Pick<ConsolePty, 'write'> | null = null
+// The learner's open shell of each machine, where a foreground script is typed.
+const consolePtys = new Map<string, Pick<ConsolePty, 'write'>>()
 
-// The connected agent socket, to which the shell's opening is reported.
-let agentSocket: WebSocket | null = null
+// The connected agent socket of each run, by the terminal it serves, to
+// which the shell's opening is reported. A lab run has one, for all its machines.
+const agentSockets = new Map<string, WebSocket>()
+
+function agentSocketOf(terminal: string): WebSocket | undefined {
+  return runTerminals(terminal).map(t => agentSockets.get(t)).find(Boolean)
+}
 
 // A foreground script the build staged while the console was held is typed
 // once the shell opens: ocf-core learns it from this, as it learns it from
-// tt-backend for a container.
-function reportConsoleOpened() {
-  if (consolePty && agentSocket?.readyState === WebSocket.OPEN) {
-    agentSocket.send(JSON.stringify({ event: 'console_attached' }))
+// tt-backend for a container. Said of the agent's own machine only: what
+// another machine's console means to ocf-core is its to define.
+function reportConsoleOpened(terminal: string) {
+  const socket = agentSockets.get(terminal)
+  if (consolePtys.has(terminal) && socket?.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify({ event: 'console_attached' }))
   }
 }
 
@@ -407,10 +472,15 @@ function reportConsoleOpened() {
 export interface AgentRequest {
   id: number
   op: string
+  /** The machine of a lab run it is for, by its name; absent, the agent's own. */
+  machine?: string
   command?: string[]
   env?: Record<string, string>
   timeout?: number
   data?: string
+  /** set_port: the machine's port, and whether its cable is plugged in. */
+  port?: string
+  connected?: boolean
 }
 
 // tt-backend's exec bounds a command too; the server keeps 64 KiB of each stream.
@@ -453,6 +523,26 @@ export async function answerAgentRequest(
       return { id: req.id }
   }
   return { id: req.id, error: `unknown request ${req.op}` }
+}
+
+/**
+ * A request of the run's agent: on the machine it names (a lab run), or the
+ * agent's own; set_port cuts or restores a cable of the run's network.
+ */
+async function answerRunRequest(terminal: string, own: Machine, req: AgentRequest, opts: LocalMachineOptions): Promise<Record<string, unknown>> {
+  let target = terminal
+  if (req.machine) {
+    const lab = machineRuns.get(terminal)?.told?.lab
+    const named = lab && labTerminals.get(lab.run)?.get(req.machine)
+    if (!named) return { id: req.id, error: `unknown machine ${req.machine}` }
+    target = named
+  }
+  if (req.op === 'set_port') {
+    const { setLabPort } = await import('./labinuxLab')
+    return setLabPort(target, req.port ?? '', req.connected ?? true) ? { id: req.id } : { id: req.id, error: `no port ${req.port} on ${req.machine ?? 'this machine'}` }
+  }
+  const machine = target === terminal ? own : await machineOf(target, opts).machine
+  return answerAgentRequest(machine, consolePtys.get(target) ?? null, req)
 }
 
 // ocf-core keeps the first MaxAgentOutput bytes of each stream, and ends a
@@ -535,7 +625,7 @@ export function startLocalAgent(
     stopped = true
     if (retry) clearTimeout(retry)
     socket?.close()
-    if (why[0] !== 'ended' || !keepEndedMachine) stopMachineOf(terminal)
+    if (why[0] !== 'ended' || !keepEndedMachine) runTerminals(terminal).forEach(stopMachineOf)
     onEnd(...why)
   }
 
@@ -544,6 +634,8 @@ export function startLocalAgent(
     let vm: Machine
     try {
       vm = await machine
+      // A lab run's other machines boot with it: the run is built on all of them.
+      await Promise.all(runTerminals(terminal).slice(1).map(t => machineOf(t, opts).machine))
     } catch (err) {
       if (!stopped) end('boot_failed', err instanceof Error ? err.message : String(err))
       return
@@ -561,8 +653,8 @@ export function startLocalAgent(
     socket = opened
     opened.onopen = () => {
       opened.send(JSON.stringify({ event: 'mirror_key', key: mirrorKey }))
-      agentSocket = opened
-      reportConsoleOpened()
+      agentSockets.set(terminal, opened)
+      reportConsoleOpened(terminal)
     }
     opened.onmessage = async (event) => {
       let req: AgentRequest
@@ -571,11 +663,11 @@ export function startLocalAgent(
       } catch {
         return
       }
-      const reply = await answerAgentRequest(vm, consolePty, req)
+      const reply = await answerRunRequest(terminal, vm, req, opts)
       if (opened.readyState === WebSocket.OPEN) opened.send(encodeAgentReply(reply))
     }
     opened.onclose = (event) => {
-      if (agentSocket === opened) agentSocket = null
+      if (agentSockets.get(terminal) === opened) agentSockets.delete(terminal)
       // ocf-core closes a stale connection (1000) when the same machine
       // reconnects: a socket already replaced has nothing more to say.
       if (socket !== opened) return
