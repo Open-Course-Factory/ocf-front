@@ -120,4 +120,11 @@ describe('ScenarioLauncher — server not allowed', () => {
     expect(wrapper.text()).toContain('The machine image this lab needs is not available.')
     expect(wrapper.text()).toContain('Ask your trainer.')
   })
+  it('says a lab\'s desktop cannot be shown, without naming a cause ocf-core does not tell apart', async () => {
+    listScenariosMock.mockResolvedValue([{ ...BLOCKED, block_reason: 'desktop_unavailable' }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+    expect(wrapper.text()).toContain('This lab uses a graphical desktop, which the platform cannot show with the current settings.')
+    expect(wrapper.text()).toContain('Ask your trainer.')
+  })
 })
