@@ -186,7 +186,7 @@ describe('LabRunWorkspace', () => {
       { name: 'bureau', order: 2, kind: 'client', x: 0, y: 0, terminal_session_id: 'term-bureau', console: { kind: 'in_page_desktop' as const } }]
     const wrapper = mountWorkspace({ lab: { ...lab, machines } })
     const tabs = wrapper.findAll('.ocf-lab-run-terminals [role="tab"]')
-    await tabs[2].trigger('click')
+    await wrapper.get('button[title="Open the desktop of bureau"]').trigger('click')
     await tabs[1].trigger('click')
     expect(wrapper.get('[data-testid="console-term-bureau"]').attributes('data-desktop')).toBe('true')
     expect(wrapper.get('[data-testid="console-term-bureau"]').isVisible()).toBe(false)

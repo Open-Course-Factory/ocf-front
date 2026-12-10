@@ -21,12 +21,12 @@
               type="button"
               class="btn btn-sm btn-outline-secondary"
               :aria-pressed="machine.key === active"
-              :title="t('labEquipment.openTerminal', { name: machine.name })"
-              :aria-label="t('labEquipment.openTerminal', { name: machine.name })"
+              :title="openLabel(machine.name)"
+              :aria-label="openLabel(machine.name)"
               :data-testid="`lab-equipment-open-${machine.name}`"
               @click="open(machine.name)"
             >
-              <i class="fas fa-terminal" aria-hidden="true"></i>
+              <i :class="desktops.has(machine.name) ? 'fas fa-desktop' : 'fas fa-terminal'" aria-hidden="true"></i>
             </button>
           </template>
         </LabEquipmentList>
@@ -70,7 +70,7 @@
             :ref="panel => consoles[machine.name] = panel as unknown as Console | null"
             :session-info="{ ...sessionInfo, session_id: machine.terminal_session_id }"
             :console-route="describeRun(machine.terminal_session_id, { console: machine.console }).console"
-            :desktop="machine.console?.kind === 'in_page_desktop'"
+            :desktop="desktops.has(machine.name)"
             :show-history="capabilities.command_history"
             :title="machine.name"
             :window-label="labMachineWindowLabel(machine.name, labTitle ?? '')"
@@ -128,6 +128,10 @@ const { t } = useLabNetworkI18n()
 const machines = computed(() => orderedMachines(props.lab))
 const pageMachine = computed(() => terminalMachineName(props.lab, props.pageTerminalId))
 const otherMachines = computed(() => machines.value.filter(m => m.name !== pageMachine.value))
+
+// The machines that show a desktop, by name; the others show a terminal.
+const desktops = computed(() => new Set(machines.value.filter(m => m.console?.kind === 'in_page_desktop').map(m => m.name)))
+const openLabel = (name: string) => t(desktops.value.has(name) ? 'labEquipment.openDesktop' : 'labEquipment.openTerminal', { name })
 
 // TabStrip ids its tabs by key: a prefix keeps a machine named like a page tab apart.
 const tabKey = (name: string) => `machine-${name}`
