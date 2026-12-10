@@ -3,7 +3,7 @@
  * it before launch, and the launch tells ocf-core.
  */
 import { describe, it, expect, afterEach } from 'vitest'
-import { computerTooSmall, deviceClass, localMachineUnavailable } from '../../src/services/domain/terminal/localMachineFit'
+import { computerTooSmall, deviceClass, localMachineUnavailable, runMemoryMiB } from '../../src/services/domain/terminal/localMachineFit'
 
 const wasm = WebAssembly as unknown as Record<string, unknown>
 
@@ -90,5 +90,16 @@ describe('deviceClass', () => {
       withUserAgent(ua, touch)
       expect(deviceClass(), ua).toBe(expected)
     }
+  })
+})
+
+describe('runMemoryMiB', () => {
+  it('sums the memory of a lab run\'s machines, which all run in the same browser', () => {
+    const lab = { machines: [{ memory_mb: 256 }, { memory_mb: 512 }, {}] }
+    expect(runMemoryMiB({ machine_memory_mib: 1024, lab } as never)).toBe(768)
+  })
+
+  it('is the run\'s machine\'s memory without a lab', () => {
+    expect(runMemoryMiB({ machine_memory_mib: 1024 } as never)).toBe(1024)
   })
 })

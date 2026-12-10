@@ -88,8 +88,9 @@ import { Check, Terminal } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { scenarioSessionService, type ScenarioSessionInfo } from '../../services/domain/scenario'
 import { setConsoleUser, setMachineRun, startLocalAgent, stopMachineOf, type AgentEnd } from '../../services/domain/terminal/localMachine'
+import { browserLabMachines } from '../../services/domain/terminal/labinuxRunMachines'
 import { onThisClock } from '../../utils/serverClock'
-import { localMachineUnavailable, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
+import { localMachineUnavailable, runMemoryMiB, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
 import type { GuestRun } from '../../services/auth/guestRun'
 import TerminalViewer from '../Terminal/TerminalViewer.vue'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
@@ -190,7 +191,7 @@ async function readInfo() {
   if (run?.status === 'completed') return finish(() => celebrate(run))
   if (run?.status === 'setup_failed') return finish(() => emit('ended', 'setup_failed'))
   if (run?.terminal_session_id && !agent && consoleRoute.value.kind === 'in_page') {
-    const unavailable = localMachineUnavailable(run.machine_memory_mib)
+    const unavailable = localMachineUnavailable(runMemoryMiB(run))
     if (unavailable) return finish(() => emit('refused', unavailable))
     await bootMachine(run)
   }
@@ -208,9 +209,14 @@ async function readPenalty() {
 
 async function bootMachine(run: ScenarioSessionInfo) {
   const term = run.terminal_session_id!
-  setConsoleUser(term, run.session_user)
-  // A challenge shows the console, whatever apps its lab offers.
-  await setMachineRun(term, { apps: null, memoryMiB: run.machine_memory_mib, cpus: run.machine_cpus, boot: run.machine_boot })
+  // A challenge shows the console, whatever apps its lab offers. A lab of
+  // several machines boots them all here; the player shows the main one's.
+  const machines = browserLabMachines(run)
+  if (machines.length === 0) machines.push({ terminal: term, run: { apps: null, memoryMiB: run.machine_memory_mib, cpus: run.machine_cpus, boot: run.machine_boot } })
+  for (const machine of machines) {
+    setConsoleUser(machine.terminal, run.session_user)
+    void setMachineRun(machine.terminal, machine.run)
+  }
   // A solved run's console stays live while the panel cheers: the machine is
   // stopped when the player goes (onBeforeUnmount).
   agent = startLocalAgent(props.run.run, term, props.run.token, onAgentEnd, undefined, { keepEndedMachine: true })

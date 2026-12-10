@@ -71,3 +71,13 @@ export function localMachineUnavailable(memoryMiB?: number): LocalMachineUnavail
   if (computerTooSmall(memoryMiB)) return 'memory'
   return undefined
 }
+
+/**
+ * The memory a run's machines take from the computer: a lab run's all run in
+ * the same browser, so they add up. The kernel the page compiles once for all
+ * of them is not counted per machine.
+ */
+export function runMemoryMiB(run: { machine_memory_mib?: number, lab?: { machines: { memory_mb?: number }[] } }): number | undefined {
+  if (!run.lab) return run.machine_memory_mib
+  return run.lab.machines.reduce((sum, m) => sum + (m.memory_mb ?? 0), 0)
+}
