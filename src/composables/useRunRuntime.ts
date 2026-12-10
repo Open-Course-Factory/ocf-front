@@ -14,7 +14,7 @@ import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import type { EndStateReason } from './useEndStateConfig'
 import type { RunDescriptor } from '../types/runRuntime'
 import type { ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
-import { pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, type AgentEnd } from '../services/domain/terminal/localMachine'
+import { finishBrowserLabBuild, pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, type AgentEnd } from '../services/domain/terminal/localMachine'
 import { terminalService } from '../services/domain/terminal/terminalService'
 import { browserLabMachines } from '../services/domain/terminal/labinuxRunMachines'
 import { useCurrentUserStore } from '../stores/currentUser'
@@ -89,8 +89,12 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
       const labMachines = browserLabMachines(run)
       if (labMachines.length > 0) {
         for (const machine of labMachines) {
-          setConsoleUser(machine.terminal, run.session_user)
+          setConsoleUser(machine.terminal, machine.sessionUser)
           void setMachineRun(machine.terminal, machine.run)
+        }
+        // Built: each machine gives up its build NIC, as Incus removes it.
+        if (run.status !== 'provisioning') {
+          finishBrowserLabBuild(run.id).catch(err => console.error('[lab network] build NIC not given up:', err))
         }
         return
       }

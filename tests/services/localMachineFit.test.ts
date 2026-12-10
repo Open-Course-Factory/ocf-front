@@ -95,7 +95,7 @@ describe('deviceClass', () => {
 
 describe('runMemoryMiB', () => {
   it('sums the memory of a lab run\'s machines, which all run in the same browser', () => {
-    const lab = { machines: [{ memory_mb: 256 }, { memory_mb: 512 }, {}] }
+    const lab = { machines: [{ memory_mib: 256 }, { memory_mib: 512 }, {}] }
     expect(runMemoryMiB({ machine_memory_mib: 1024, lab } as never)).toBe(768)
   })
 

@@ -204,7 +204,7 @@ async function boot(terminal: string, mirrorKey: string, given: LocalMachineOpti
   for (const other of [...held.keys()]) {
     if (other !== terminal && runOf(other) !== runOf(terminal)) stopMachineOf(other)
   }
-  if (run.lab) return await bootLabMachine(terminal, mirrorKey, run, run.lab, given)
+  if (run.lab) return await bootLabMachine(terminal, run, run.lab, given)
   const opts = { ...given, net: given.net ?? machineNet(terminal, mirrorKey, run.relay) }
   const { apps } = run
   if (apps) {
@@ -245,9 +245,11 @@ export function warmUpLocalMachine(): void {
 }
 
 // A machine of a lab run: the kernel compiled once for the page, its layers
-// over the base, unkernel's own NIC only when it is cabled to the internet,
-// then plugged into the run's switches.
-async function bootLabMachine(terminal: string, mirrorKey: string, run: MachineRun, lab: MachineLab, opts: LocalMachineOptions): Promise<Machine> {
+// over the base, unkernel's own NIC as its build NIC (build0), then plugged
+// into the run's switches. Every machine asks the Debian mirror as the run's
+// own terminal, with its key: ocf-core holds one per run. Only a machine
+// cabled to the internet gets the relays.
+async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab, opts: LocalMachineOptions): Promise<Machine> {
   const [{ createKernel }, { sharedKernel, layerInitrd }, { layerDisks }, { wireLabMachine }] = await Promise.all([
     loadEmulator(), import('./labinuxKernel'), import('./labinuxBoot'), import('./labinuxLab')
   ])
@@ -257,7 +259,7 @@ async function bootLabMachine(terminal: string, mirrorKey: string, run: MachineR
     distro: opts.distroUrl,
     worker: opts.worker,
     disks: layerDisks(lab.layers),
-    net: lab.internetPort ? machineNet(terminal, mirrorKey, run.relay) : undefined,
+    net: machineNet(lab.agentTerminal, machineOf(lab.agentTerminal, opts).mirrorKey, lab.internetPort ? run.relay : undefined),
     ...consoleKernelOptions(run)
   })
   await machine.exec('sh', ['-c', LOCK_DOWN_SUDO], {
@@ -268,6 +270,23 @@ async function bootLabMachine(terminal: string, mirrorKey: string, run: MachineR
   // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
   await wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab)
   return machine
+}
+
+const finishedBuilds = new Set<string>()
+
+/**
+ * The lab run is built (ocf-core's status has left provisioning): each of its
+ * machines gives up its build NIC, or keeps it on the internet, once.
+ */
+export async function finishBrowserLabBuild(run: string): Promise<void> {
+  const { finishLabBuild } = await import('./labinuxLab')
+  await Promise.all([...labTerminals.get(run)?.values() ?? []].map(async terminal => {
+    const machine = held.get(terminal)
+    const lab = machineRuns.get(terminal)?.told?.lab
+    if (!machine || !lab || finishedBuilds.has(machine.boot)) return
+    finishedBuilds.add(machine.boot)
+    await finishLabBuild((await machine.machine) as Machine & Parameters<typeof finishLabBuild>[0], lab)
+  }))
 }
 
 async function bootConsole(opts: LocalMachineOptions, run: MachineRun): Promise<Machine> {

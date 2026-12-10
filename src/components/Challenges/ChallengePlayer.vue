@@ -212,9 +212,9 @@ async function bootMachine(run: ScenarioSessionInfo) {
   // A challenge shows the console, whatever apps its lab offers. A lab of
   // several machines boots them all here; the player shows the main one's.
   const machines = browserLabMachines(run)
-  if (machines.length === 0) machines.push({ terminal: term, run: { apps: null, memoryMiB: run.machine_memory_mib, cpus: run.machine_cpus, boot: run.machine_boot } })
+  if (machines.length === 0) machines.push({ terminal: term, sessionUser: run.session_user, run: { apps: null, memoryMiB: run.machine_memory_mib, cpus: run.machine_cpus, boot: run.machine_boot } })
   for (const machine of machines) {
-    setConsoleUser(machine.terminal, run.session_user)
+    setConsoleUser(machine.terminal, machine.sessionUser)
     void setMachineRun(machine.terminal, machine.run)
   }
   // A solved run's console stays live while the panel cheers: the machine is

@@ -34,9 +34,11 @@ vi.mock('../../src/services/domain/terminal/labinuxBoot', () => ({
   layerDisks: (names: string[]) => names.map(name => ({ kind: 'http', url: `/${name}.erofs`, readOnly: true, prefetch: 1 }))
 }))
 const wired: { terminal: string, name: string }[] = []
+const finished: string[] = []
 const setLabPort = vi.fn(() => true)
 vi.mock('../../src/services/domain/terminal/labinuxLab', () => ({
   wireLabMachine: async (terminal: string, _vm: unknown, lab: { name: string }) => { wired.push({ terminal, name: lab.name }) },
+  finishLabBuild: async (_vm: unknown, lab: { name: string }) => { finished.push(lab.name) },
   setLabPort: (...a: unknown[]) => setLabPort(...a),
   forgetLabMachine: vi.fn()
 }))
@@ -55,15 +57,16 @@ class FakeWebSocket {
   open() { this.readyState = 1; this.onopen?.() }
 }
 
-import { setMachineRun, startLocalAgent, stopMachineOf } from '../../src/services/domain/terminal/localMachine'
+import { finishBrowserLabBuild, setMachineRun, startLocalAgent, stopMachineOf } from '../../src/services/domain/terminal/localMachine'
 
 const opts = { distroUrl: '/x.erofs', worker: true }
 const settle = () => vi.advanceTimersByTimeAsync(0)
 const nic = (port: string) => ({ port, switch: 'lan', connected: true })
 
 function labRun(run: string, machines: Record<string, string>) {
+  const agentTerminal = Object.values(machines)[0]
   for (const [name, terminal] of Object.entries(machines)) {
-    setMachineRun(terminal, { apps: null, memoryMiB: 256, lab: { run, name, layers: ['network'], nics: [nic('eth0')] } })
+    setMachineRun(terminal, { apps: null, memoryMiB: 256, lab: { run, agentTerminal, name, layers: ['network'], nics: [nic('eth0')] } })
   }
 }
 
@@ -78,13 +81,16 @@ describe('a lab run of several machines in the browser', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('boots every machine of the run with its agent, on the shared kernel, with its layers and no NIC of unkernel\'s own', async () => {
+  it('boots every machine of the run with its agent, on the shared kernel, with its layers and a build NIC on the run\'s mirror', async () => {
     labRun('run-1', { poste: 'local-p1', routeur: 'local-r1' })
     const agent = startLocalAgent('run-1', 'local-p1', 'tok', () => {}, opts)
     await settle()
     expect(kernels).toHaveLength(2)
     expect(bootOptions[0]).toMatchObject({ kernel: KERNEL, initrd: INITRD, memoryMiB: 256, disks: [expect.objectContaining({ kind: 'http', readOnly: true })] })
-    expect(bootOptions[0].net).toBeUndefined()
+    // Every machine asks the Debian mirror as the run's own terminal, with its key: ocf-core holds one per run.
+    const routes = bootOptions.map(o => (o.net as { backend: { routes: Record<string, string> } }).backend.routes['deb.debian.org'])
+    expect(routes[0]).toMatch(/\/local-machine\/apt\/local-p1\/[0-9a-f-]{36}$/)
+    expect(routes[1]).toBe(routes[0])
     expect(wired.map(w => w.name).sort()).toEqual(['poste', 'routeur'])
     expect(kernels.every(k => k.stop.mock.calls.length === 0)).toBe(true)
     agent.stop()
@@ -131,6 +137,16 @@ describe('a lab run of several machines in the browser', () => {
     kernels[1].exit({ kind: 'fatal', reason: 'out of memory' })
     await settle()
     expect(onEnd).toHaveBeenCalledWith('crashed', 'out of memory')
+  })
+
+  it('finishes the build of every machine of the run once, when the run is built', async () => {
+    labRun('run-7', { a: 'local-a7', b: 'local-b7' })
+    const agent = startLocalAgent('run-7', 'local-a7', 'tok', () => {}, opts)
+    await settle()
+    await finishBrowserLabBuild('run-7')
+    await finishBrowserLabBuild('run-7')
+    expect(finished.sort()).toEqual(['a', 'b'])
+    agent.stop()
   })
 
   it('stops another run\'s machines, never this run\'s', async () => {
