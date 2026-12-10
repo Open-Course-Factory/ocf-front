@@ -275,22 +275,22 @@
   font-size: 9px;
 }
 
-/* Cables: thin curves; the picked part's stand out; a cut one is dashed red. */
+/* Cables: curves in their machine's colour (--cable-color, set by
+   LabCableEdge); the picked part's are thicker; a cut one is dashed and dim. */
 .ocf-flow-theme .vue-flow__edge .vue-flow__edge-path {
-  stroke: var(--lab-cable);
-  stroke-width: 1.5;
+  stroke: var(--cable-color, var(--lab-cable));
+  stroke-width: 2;
 }
 
 .ocf-flow-theme .vue-flow__edge.is-active .vue-flow__edge-path,
 .ocf-flow-theme .vue-flow__edge.selected .vue-flow__edge-path {
-  stroke: var(--lab-active);
-  stroke-width: 2.5;
+  stroke-width: 3.5;
 }
 
 .ocf-flow-theme .vue-flow__edge.is-cut .vue-flow__edge-path {
   stroke: var(--color-danger);
-  stroke-width: 2;
-  stroke-dasharray: 8 6;
+  stroke-dasharray: 5 5;
+  opacity: 0.6;
 }
 
 /* Handles: a port on the machine card's side, big enough for a trackpad,

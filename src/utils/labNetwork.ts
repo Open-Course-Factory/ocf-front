@@ -194,7 +194,7 @@ export function toFlowEdges(cables: LabCable[], machines: LabMachine[], switches
       // A smooth curve, its port named near the machine (LabCableEdge).
       type: 'cable',
       label: vlanSummary(cable) || undefined,
-      data: { id: cable.id, port: cable.port }
+      data: { id: cable.id, port: cable.port, color: machine ? machineColor(machine.order) : undefined }
     }
   })
 }

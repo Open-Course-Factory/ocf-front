@@ -123,7 +123,7 @@ export function runLabFlow(lab: RunLab, { openMachine, cut }: { openMachine: str
       type: 'cable',
       label: vlanSummary(cable) || undefined,
       class: cut.has(key) ? 'is-cut' : '',
-      data: { id: key, port: cable.port }
+      data: { id: key, port: cable.port, color: machine ? machineColor(machine.order) : undefined }
     }
   })
   return { nodes, edges }
