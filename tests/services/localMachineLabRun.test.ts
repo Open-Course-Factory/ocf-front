@@ -7,13 +7,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 const bootOptions: Record<string, unknown>[] = []
-const kernels: { stop: ReturnType<typeof vi.fn>; exec: ReturnType<typeof vi.fn> }[] = []
+const kernels: { stop: ReturnType<typeof vi.fn>; exec: ReturnType<typeof vi.fn>; exit(e: { kind: string, reason: string }): void }[] = []
 vi.mock('unkernel', () => ({
   checkSupport: async () => ({ ok: true, problems: [] }),
   createKernel: async (opts: Record<string, unknown>) => {
     bootOptions.push(opts)
+    let exit!: (e: { kind: string, reason: string }) => void
     const kernel = {
-      exited: new Promise(() => {}),
+      exited: new Promise<{ kind: string, reason: string }>(r => { exit = r }),
+      exit: (e: { kind: string, reason: string }) => exit(e),
       spawn: vi.fn(async () => ({ output: new ReadableStream(), write: vi.fn(), resize: vi.fn(), close: vi.fn(), ended: new Promise(() => {}) })),
       exec: vi.fn().mockResolvedValue({ stdout: 'out', stderr: '', exitCode: 0, signal: null }),
       stop: vi.fn().mockResolvedValue(undefined)
@@ -53,7 +55,7 @@ class FakeWebSocket {
   open() { this.readyState = 1; this.onopen?.() }
 }
 
-import { setMachineRun, startLocalAgent } from '../../src/services/domain/terminal/localMachine'
+import { setMachineRun, startLocalAgent, stopMachineOf } from '../../src/services/domain/terminal/localMachine'
 
 const opts = { distroUrl: '/x.erofs', worker: true }
 const settle = () => vi.advanceTimersByTimeAsync(0)
@@ -109,6 +111,26 @@ describe('a lab run of several machines in the browser', () => {
     await settle()
     expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({ id: 3, error: expect.stringContaining('nowhere') })
     agent.stop()
+  })
+
+  it('stops every machine of the run when the page stops one, so none is left running unseen', async () => {
+    labRun('run-5', { a: 'local-a5', b: 'local-b5' })
+    const agent = startLocalAgent('run-5', 'local-a5', 'tok', () => {}, opts)
+    await settle()
+    agent.stop()
+    stopMachineOf('local-a5')
+    await settle()
+    expect(kernels.map(k => k.stop.mock.calls.length)).toEqual([1, 1])
+  })
+
+  it('ends the run when any of its machines dies', async () => {
+    labRun('run-6', { a: 'local-a6', b: 'local-b6' })
+    const onEnd = vi.fn()
+    startLocalAgent('run-6', 'local-a6', 'tok', onEnd, opts)
+    await settle()
+    kernels[1].exit({ kind: 'fatal', reason: 'out of memory' })
+    await settle()
+    expect(onEnd).toHaveBeenCalledWith('crashed', 'out of memory')
   })
 
   it('stops another run\'s machines, never this run\'s', async () => {
