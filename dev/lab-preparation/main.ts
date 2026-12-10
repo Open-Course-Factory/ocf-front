@@ -4,7 +4,6 @@ import '@fontsource-variable/inter'
 import '../../src/style.css'
 import '../../src/assets/styles/main.css'
 import ScenarioProvisioningOverlay from '../../src/components/Terminal/ScenarioProvisioningOverlay.vue'
-import { preparationOutcome } from '../../src/utils/labPreparation'
 import { scenarios } from './scenarios'
 
 const query = new URLSearchParams(location.search)
@@ -19,13 +18,7 @@ document.documentElement.classList.toggle('dark', theme === 'dark')
 const page = () => h('div', { class: 'preview-run' }, [
   h('aside', { class: 'preview-map' }),
   h('section', { class: 'preview-console' }, [
-    h(ScenarioProvisioningOverlay, {
-      preparation,
-      ready: preparationOutcome(preparation.parts) === 'ready',
-      cancellable: true
-    }, {
-      'ready-action': () => h('button', { class: 'btn btn-primary' }, lang === 'fr' ? 'Commencer le lab' : 'Start the lab')
-    })
+    h(ScenarioProvisioningOverlay, { preparation, cancellable: true })
   ])
 ])
 

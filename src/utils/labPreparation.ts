@@ -1,39 +1,35 @@
 /**
- * What the lab preparation screen shows, as ocf-core will report it: one part
- * per thing being prepared (the network, the system a browser downloads, each
- * machine), each in a state the front words in the learner's language.
+ * What the lab preparation screen shows: one part per thing being prepared
+ * (the network, the system a browser loads, each machine), each in a state
+ * the front words in the learner's language.
  *
- * There is no runtime field (DESIGN.md §1): a runtime reports the states it
- * goes through, and the screen shows whichever parts and states it is sent.
- * Incus uses waiting, starting, copied, setup, ready; the browser adds
- * downloading (the system part), layers and plugging.
+ * There is no runtime field (DESIGN.md §1): the screen shows whichever parts
+ * and states it is sent. Each state is one that ocf-core or the run's page
+ * can observe; what a browser machine reads of its disk image is not, so no
+ * state promises a size for it.
  */
 import { formatChallengeDuration } from './challengeDuration'
 
-export type LabPartFailure = 'setup_failed' | 'timeout' | 'download_failed' | 'unknown'
-
 /** The switches that link the machines. A lab without switches sends no network part. */
-export type NetworkPart = { kind: 'network', switches: string[] }
-  & { state: 'waiting' | 'starting' | 'ready' | 'failed' }
+export type NetworkPart = { kind: 'network', switches: string[], state: 'starting' | 'ready' }
 
-/** The system image a browser downloads before any machine can start. */
+/** The Linux kernel a browser loads once for all its machines. */
 export type SystemPart = { kind: 'system' } & (
-  | { state: 'waiting' | 'ready' | 'failed' }
-  | { state: 'downloading', progress: { done: number, total: number } } // MB
+  | { state: 'loading', loadedMB: number } // read so far; the server compresses it, so there is no total
+  | { state: 'ready' | 'failed' }
 )
 
 export type MachinePart = {
   kind: 'machine'
   name: string
-  /** Filled by the front, not by ocf-core: utils/labNetwork machineColor(order). */
+  /** utils/labNetwork machineColor(order). */
   color?: string
 } & (
-  | { state: 'waiting' | 'starting' | 'ready' }
-  | { state: 'layers', progress: { done: number, total: number } } // the machine's tools, layer by layer
-  | { state: 'plugging', switches: string[] }                     // the switches it joins
-  | { state: 'copied', preinstalled?: string }                    // usable; what its prepared template brings ("FRR")
-  | { state: 'setup', installer?: string }                        // its setup script runs; the package manager ("apk")
-  | { state: 'failed', failure: LabPartFailure }
+  | { state: 'waiting' }                         // for the system part: it cannot boot before
+  | { state: 'starting' | 'setup' | 'ready' }
+  | { state: 'plugging', switches: string[] }    // the switches it joins
+  | { state: 'copied', preinstalled?: string }   // ready without a setup; what its template brings ("FRR")
+  | { state: 'failed', failure: 'boot_failed' | 'setup_failed' }
 )
 
 /** elapsedSeconds: how long the part has been in its state, shown while it runs. */

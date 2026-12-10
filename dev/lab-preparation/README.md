@@ -11,4 +11,4 @@ for each fake lab in `scenarios.ts`, over the console area of a lab run, with no
 node dev/lab-preparation/shoot.mjs 4106 <output dir>   # every scenario, 2 sizes, 2 themes; English under en/
 ```
 
-Scenarios: `incus`, `browser-first`, `browser-mid`, `failed`, `single`, `ready`.
+Scenarios: `incus`, `browser-first`, `browser-setup`, `failed`, `single`, `ready`.

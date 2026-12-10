@@ -31,19 +31,8 @@
     </div>
 
     <div class="provisioning-content" :class="{ 'labinux-prep-card': preparation }">
-      <!-- A run that reports its parts shows each one, ready included. -->
-      <template v-if="preparation">
-        <LabPreparationPanel :preparation="preparation" @retry="part => emit('retry', part)" />
-        <slot v-if="ready" name="ready-action"></slot>
-      </template>
-
-      <template v-else-if="ready">
-        <div class="provisioning-icon">
-          <i class="fas fa-check-circle"></i>
-        </div>
-        <h3>{{ t('provisioning.ready') }}</h3>
-        <slot name="ready-action"></slot>
-      </template>
+      <!-- A run that reports its parts shows each one. -->
+      <LabPreparationPanel v-if="preparation" :preparation="preparation" @retry="emit('retry')" />
 
       <!-- No phase reported yet is the terminal being created: the first one. -->
       <template v-else>
@@ -53,7 +42,7 @@
       </template>
 
       <button
-        v-if="cancellable && !ready"
+        v-if="cancellable"
         class="btn btn-cancel"
         data-testid="provisioning-cancel"
         :disabled="isCancelling"
@@ -71,10 +60,9 @@ import { ref } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import ProvisioningPhaseList from './ProvisioningPhaseList.vue'
 import LabPreparationPanel from './LabPreparationPanel.vue'
-import type { LabPreparation, LabPreparationPart } from '../../utils/labPreparation'
+import type { LabPreparation } from '../../utils/labPreparation'
 
 interface Props {
-  ready?: boolean
   phase?: string // 'terminal_creation' (client-side only) | 'setup_script' | 'step_setup' | 'replay' (from backend) | ''
   cancellable?: boolean
   // Over the whole viewport instead of the positioned parent: a page that
@@ -86,11 +74,10 @@ interface Props {
 
 interface Emits {
   (e: 'cancel'): void
-  (e: 'retry', part: LabPreparationPart): void
+  (e: 'retry'): void
 }
 
 withDefaults(defineProps<Props>(), {
-  ready: false,
   phase: '',
   cancellable: false,
   fullscreen: false
@@ -117,7 +104,6 @@ const { t } = useTranslations({
       detail: 'Creating terminal and preparing lab. This may take a few minutes.',
       rebuildTitle: 'Rebuilding your environment...',
       rebuildDetail: 'Preparing a fresh machine at your step. This may take a few minutes.',
-      ready: 'Your environment is ready!',
       cancel: 'Cancel',
       cancelling: 'Cancelling...'
     }
@@ -128,7 +114,6 @@ const { t } = useTranslations({
       detail: 'Création du terminal et préparation du lab. Cela peut prendre quelques minutes.',
       rebuildTitle: 'Reconstruction de votre environnement...',
       rebuildDetail: 'Préparation d\'une nouvelle machine à votre étape. Cela peut prendre quelques minutes.',
-      ready: 'Votre environnement est prêt !',
       cancel: 'Annuler',
       cancelling: 'Annulation...'
     }
@@ -246,21 +231,6 @@ const { t } = useTranslations({
   padding: var(--spacing-xl);
 }
 
-/* Cancel gives way to the ready action without moving the card. */
-.provisioning-content.labinux-prep-card > :deep(.btn) {
-  min-height: 2.75rem;
-}
-
-.provisioning-icon {
-  font-size: 3rem;
-  color: var(--color-primary);
-  margin-bottom: var(--spacing-md);
-}
-
-.provisioning-icon .fa-check-circle {
-  color: var(--color-success);
-}
-
 .provisioning-content h3 {
   margin: 0 0 var(--spacing-sm);
   font-size: var(--font-size-lg);
@@ -274,12 +244,11 @@ const { t } = useTranslations({
   color: var(--color-text-muted);
 }
 
-/* The card's own buttons only: not those inside the preparation's lines. */
-.provisioning-content > :deep(.btn) {
+.provisioning-content .btn {
   margin-top: var(--spacing-lg);
 }
 
-.provisioning-content > :deep(.btn i) {
+.provisioning-content .btn i {
   margin-right: var(--spacing-xs);
 }
 

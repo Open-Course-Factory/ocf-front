@@ -10,31 +10,32 @@ export const scenarios: Record<string, LabPreparation> = {
     labTitle: title, elapsedSeconds: 18, estimateSeconds: 30,
     parts: [
       { kind: 'network', state: 'ready', switches: lan },
-      { kind: 'machine', name: 'poste', color: machineColor(0), state: 'setup', installer: 'apk', elapsedSeconds: 12 },
+      { kind: 'machine', name: 'poste', color: machineColor(0), state: 'setup', elapsedSeconds: 12 },
       { kind: 'machine', name: 'routeur', color: machineColor(1), state: 'copied', preinstalled: 'FRR' },
       { kind: 'machine', name: 'fichiers', color: machineColor(2), state: 'copied', preinstalled: 'Samba' }
     ]
   },
-  // A browser run on the learner's first visit: the system is downloading.
+  // A browser run at its start: every machine waits for the one Linux kernel.
   'browser-first': {
-    labTitle: title, elapsedSeconds: 24, estimateSeconds: 150,
+    labTitle: title, elapsedSeconds: 3, estimateSeconds: 150,
     parts: [
-      { kind: 'system', state: 'downloading', progress: { done: 40, total: 92 }, elapsedSeconds: 21 },
+      { kind: 'system', state: 'loading', loadedMB: 8, elapsedSeconds: 2 },
       { kind: 'network', state: 'ready', switches: lan },
-      { kind: 'machine', name: 'poste', color: machineColor(0), state: 'starting', elapsedSeconds: 3 },
+      { kind: 'machine', name: 'poste', color: machineColor(0), state: 'waiting' },
       { kind: 'machine', name: 'routeur', color: machineColor(1), state: 'waiting' },
       { kind: 'machine', name: 'fichiers', color: machineColor(2), state: 'waiting' }
     ]
   },
-  // The same browser run later: tools being added, a machine plugging in.
-  'browser-mid': {
-    labTitle: title, elapsedSeconds: 71, estimateSeconds: 150,
+  // Where a browser run spends nearly all its time: the machines, booted side
+  // by side, each run their setup.
+  'browser-setup': {
+    labTitle: title, elapsedSeconds: 96, estimateSeconds: 150,
     parts: [
       { kind: 'system', state: 'ready' },
       { kind: 'network', state: 'ready', switches: lan },
-      { kind: 'machine', name: 'poste', color: machineColor(0), state: 'setup', installer: 'apt', elapsedSeconds: 31 },
-      { kind: 'machine', name: 'routeur', color: machineColor(1), state: 'plugging', switches: lan, elapsedSeconds: 2 },
-      { kind: 'machine', name: 'fichiers', color: machineColor(2), state: 'layers', progress: { done: 1, total: 2 }, elapsedSeconds: 6 }
+      { kind: 'machine', name: 'poste', color: machineColor(0), state: 'ready' },
+      { kind: 'machine', name: 'routeur', color: machineColor(1), state: 'setup', elapsedSeconds: 81 },
+      { kind: 'machine', name: 'fichiers', color: machineColor(2), state: 'setup', elapsedSeconds: 79 }
     ]
   },
   failed: {
@@ -49,7 +50,7 @@ export const scenarios: Record<string, LabPreparation> = {
   single: {
     labTitle: 'Gérer les utilisateurs et les groupes', elapsedSeconds: 25, estimateSeconds: 45,
     parts: [
-      { kind: 'machine', name: 'debian', color: machineColor(0), state: 'setup', installer: 'apt', elapsedSeconds: 20 }
+      { kind: 'machine', name: 'debian', color: machineColor(0), state: 'setup', elapsedSeconds: 20 }
     ]
   },
   ready: {

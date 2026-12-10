@@ -43,8 +43,7 @@ describe('partTone', () => {
   it.each([
     ['waiting', 'waiting'],
     ['starting', 'running'],
-    ['downloading', 'running'],
-    ['layers', 'running'],
+    ['loading', 'running'],
     ['plugging', 'running'],
     ['setup', 'running'],
     ['copied', 'done'],

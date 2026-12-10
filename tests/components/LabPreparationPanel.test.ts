@@ -1,6 +1,6 @@
 /**
  * The lab preparation screen: one line per part saying what happens now, the
- * reason for the wait with the lab's usual time, and Retry on a failed part.
+ * reason for the wait with the lab's usual time, and Retry when a part failed.
  */
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -26,7 +26,7 @@ const routing = (overrides: Partial<LabPreparation> = {}): LabPreparation => ({
   estimateSeconds: 30,
   parts: [
     network,
-    { kind: 'machine', name: 'poste', state: 'setup', installer: 'apk', elapsedSeconds: 12 },
+    { kind: 'machine', name: 'poste', state: 'setup', elapsedSeconds: 12 },
     { kind: 'machine', name: 'routeur', state: 'copied', preinstalled: 'FRR' }
   ],
   ...overrides
@@ -44,44 +44,47 @@ describe('LabPreparationPanel', () => {
     const w = mountPanel(routing())
     expect(w.find('h3').text()).toBe('Préparation du lab "Relier deux réseaux avec un routeur"')
     expect(texts(w)).toEqual([
-      'Les switchs qui relient les machines sont créés : lan-a et lan-b.',
-      'La machine a démarré. Elle installe les outils du lab avec apk.',
-      'On a copié la machine depuis son modèle préparé. FRR y est déjà installé.'
+      'Switchs lan-a et lan-b créés',
+      'Installation des outils du lab',
+      'Machine déjà préparée, avec FRR installé'
     ])
     expect(w.text()).toContain('0:12')
   })
 
-  it('has a sentence for every state, in both languages', () => {
-    const progress = { done: 1, total: 2 }
+  it('has a text for every state, in both languages', () => {
     const machine = { kind: 'machine' as const, name: 'm' }
     const parts: LabPreparationPart[] = [
-      ...(['waiting', 'starting', 'ready', 'failed'] as const).flatMap(state => [
+      ...(['starting', 'ready'] as const).flatMap(state => [
         { kind: 'network' as const, state, switches: ['lan-a'] },
         { kind: 'network' as const, state, switches: ['lan-a', 'lan-b'] }
       ]),
-      ...(['waiting', 'ready', 'failed'] as const).map(state => ({ kind: 'system' as const, state })),
-      { kind: 'system', state: 'downloading', progress },
+      { kind: 'system', state: 'loading', loadedMB: 8 },
+      ...(['ready', 'failed'] as const).map(state => ({ kind: 'system' as const, state })),
       ...(['waiting', 'starting', 'ready', 'copied', 'setup'] as const).map(state => ({ ...machine, state })),
-      { ...machine, state: 'layers', progress },
       { ...machine, state: 'plugging', switches: ['lan-a'] },
-      ...(['setup_failed', 'timeout', 'download_failed', 'unknown'] as const).map(failure => ({ ...machine, state: 'failed' as const, failure }))
+      ...(['boot_failed', 'setup_failed'] as const).map(failure => ({ ...machine, state: 'failed' as const, failure }))
     ]
     for (const locale of ['fr', 'en'] as const) {
       for (const text of texts(mountPanel(routing({ parts }), locale))) {
-        expect(text).toMatch(/^[A-Z].* .*\.$/)
+        expect(text).toMatch(/^[A-Z].* /)
         expect(text).not.toMatch(/labPreparation|[{}]/)
       }
     }
   })
 
+  it('says how much of Linux the browser has loaded', () => {
+    const w = mountPanel(routing({ parts: [{ kind: 'system', state: 'loading', loadedMB: 8 }] }))
+    expect(texts(w)).toEqual(['Chargement de Linux dans votre navigateur : 8 Mo'])
+  })
+
   it('gives the reason for the wait and the usual time', () => {
     expect(why(mountPanel(routing(), 'en'))).toBe(
-      'Why the wait? Each machine is a real Linux system. We set them up for you before the first step. This lab usually takes about 30 s to prepare.')
+      'Why the wait? Each machine is a real Linux system, installed for you before the first step. This lab usually takes about 30 s to prepare.')
   })
 
   it('speaks of one machine on a single-machine lab', () => {
     const parts: LabPreparationPart[] = [{ kind: 'machine', name: 'debian', state: 'starting' }]
-    expect(why(mountPanel(routing({ parts })))).toContain('La machine du lab est un vrai Linux.')
+    expect(why(mountPanel(routing({ parts })))).toContain('La machine du lab est un vrai Linux,')
   })
 
   it('gives no time for a lab prepared for the first time', () => {
@@ -89,16 +92,16 @@ describe('LabPreparationPanel', () => {
   })
 
   it('says the lab is ready once every part is done', () => {
-    expect(why(mountPanel(routing({ parts: [network] })))).toBe('Le lab est prêt. Vous pouvez commencer la première étape.')
+    expect(why(mountPanel(routing({ parts: [network] })))).toBe('Le lab est prêt.')
   })
 
-  it('offers Retry on a failed part, the system download included', async () => {
-    const system: LabPreparationPart = { kind: 'system', state: 'failed' }
-    const w = mountPanel(routing({ parts: [system, network, brokenRouter] }))
+  it('offers one Retry, for the whole lab, when several machines failed', async () => {
+    const w = mountPanel(routing({ parts: [network, brokenRouter, { ...brokenRouter, name: 'fichiers' }] }))
+    expect(why(w)).toBe('Cliquez sur "Réessayer" pour relancer la préparation de tout le lab.')
     const retries = w.findAll('[data-testid="lab-preparation-retry"]')
-    expect(retries.map(b => b.attributes('aria-label'))).toEqual(['Réessayer (Système)', 'Réessayer (routeur)'])
-    await retries[1].trigger('click')
-    expect(w.emitted('retry')).toEqual([[brokenRouter]])
+    expect(retries).toHaveLength(1)
+    await retries[0].trigger('click')
+    expect(w.emitted('retry')).toHaveLength(1)
   })
 
   it('announces the line whose state changed, not the ticking clock', async () => {
@@ -108,7 +111,7 @@ describe('LabPreparationPanel', () => {
     const parts = routing().parts
     parts[1] = { kind: 'machine', name: 'poste', state: 'ready' }
     await w.setProps({ preparation: routing({ parts }) })
-    expect(announced(w)).toBe('poste : La machine est prête. Le lab est prêt. Vous pouvez commencer la première étape.')
+    expect(announced(w)).toBe('poste : Machine prête. Le lab est prêt.')
   })
 })
 
@@ -120,7 +123,7 @@ describe('ScenarioProvisioningOverlay with a preparation', () => {
     const w = mountOverlay(routing({ parts: [network, brokenRouter] }))
     expect(w.text()).not.toContain('Préparation de votre environnement')
     await w.find('[data-testid="lab-preparation-retry"]').trigger('click')
-    expect(w.emitted('retry')).toEqual([[brokenRouter]])
+    expect(w.emitted('retry')).toHaveLength(1)
   })
 
   it('keeps the phase path for a run that reports no parts', () => {
