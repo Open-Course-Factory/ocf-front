@@ -6,6 +6,7 @@
  */
 import type { ConsolePty } from './localConsoleSocket'
 import type { LocalMachineOptions, Machine, MachineRun } from './localMachine'
+import { layerImages, layerInitUrl } from './labinuxBoot'
 
 /** The desktop's iframe of terminal's run, once it boots one. */
 export const desktopFrames = new Map<string, HTMLIFrameElement>()
@@ -80,7 +81,8 @@ export function answerDesktopNetRequests(frame: HTMLIFrameElement, opts: LocalMa
 }
 
 export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: Omit<MachineRun, 'apps'> = {}): string {
-  const { memoryMiB, cpus = 1, boot } = run
+  const { memoryMiB, cpus = 1, boot, lab } = run
+  const absolute = (url: string) => new URL(url, window.location.origin).href
   const backend = wispBackend(opts)
   const flag = (on: boolean) => (on ? '1' : '0')
   const query = new URLSearchParams({
@@ -88,7 +90,7 @@ export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: O
     distro: 'debian', root: '',
     worker: flag(opts.worker),
     apps: apps.join(','),
-    image: new URL(opts.distroUrl, window.location.origin).href,
+    image: absolute(opts.distroUrl),
     // The page caps CPUs at the host's threads, and boots one where it is not isolated.
     cpus: String(cpus)
   })
@@ -100,6 +102,11 @@ export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: O
     query.set('autohide', flag(boot.console_hidden))
     // Empty: the kernel's own command line, over any the page saved.
     query.set('append', boot.append)
+  }
+  // A lab's machine: the layers it needs over the image, as its consoles stack them.
+  if (lab?.layers.length) {
+    query.set('layers', JSON.stringify(layerImages(lab.layers).map(({ url, size }) => ({ url: absolute(url), size }))))
+    query.set('layerinit', absolute(layerInitUrl()))
   }
   if (memoryMiB) query.set('mem', String(memoryMiB))
   const mirror = backend?.routes?.['deb.debian.org']

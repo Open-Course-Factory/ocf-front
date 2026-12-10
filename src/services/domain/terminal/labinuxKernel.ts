@@ -4,10 +4,7 @@
  * Loaded only by a lab run's machines: a lone machine boots as before.
  */
 import kernelUrl from 'unkernel/unkernel.wasm?url'
-import { withLayerInit } from './labinuxBoot'
-
-// The init that stacks the layers, built for the unkernel version this page runs.
-const LAYER_INIT_URL: string = import.meta.env.VITE_LABINUX_LAYER_INIT_URL || ''
+import { layerInitUrl, withLayerInit } from './labinuxBoot'
 
 let kernel: Promise<WebAssembly.Module> | null = null
 let initrd: Promise<Uint8Array> | null = null
@@ -25,9 +22,8 @@ export function sharedKernel(): Promise<WebAssembly.Module> {
 export function layerInitrd(): Promise<Uint8Array> {
   if (!initrd) {
     initrd = (async () => {
-      if (!LAYER_INIT_URL) throw new Error('no layer init (VITE_LABINUX_LAYER_INIT_URL)')
       const [bundled] = WebAssembly.Module.customSections(await sharedKernel(), 'unkernel.initrd')
-      const response = await fetch(LAYER_INIT_URL)
+      const response = await fetch(layerInitUrl())
       if (!response.ok) throw new Error(`layer init: HTTP ${response.status}`)
       return withLayerInit(bundled, new Uint8Array(await response.arrayBuffer()))
     })()
