@@ -56,7 +56,8 @@ import { useTranslations } from '../../composables/useTranslations'
 import { scenarioSessionService, pollProvisioningStatus, type TestVerifyResponse } from '../../services/domain/scenario/scenarioSessionService'
 import { testVerifyRefusalKey } from '../../utils/scenarioPreview'
 import { hostLocalRun } from '../../services/domain/terminal/localMachine'
-import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
+import { describeRun } from '../../services/domain/terminal/runDescriptor'
+import type { RunDescriptorFields } from '../../types/runRuntime'
 import { useCurrentUserStore } from '../../stores/currentUser'
 
 const { t } = useTranslations({
@@ -130,8 +131,9 @@ const abort = new AbortController()
 // machine: this tab does, while the author tests, so its build and the check
 // have somewhere to run.
 const releases: (() => void)[] = []
-function hostIfLocal(runId: string, terminalId: string | undefined) {
-  if (terminalId && isLocalSessionId(terminalId)) {
+function hostIfInPage(runId: string, run: RunDescriptorFields & { terminal_session_id?: string }) {
+  const terminalId = run.terminal_session_id
+  if (terminalId && describeRun(terminalId, run).console.kind === 'in_page') {
     releases.push(hostLocalRun(runId, terminalId, useCurrentUserStore().secretToken))
   }
 }
@@ -176,7 +178,7 @@ async function runTest() {
   let preview
   try {
     preview = await findPreview()
-    if (preview) hostIfLocal(preview.id, preview.terminal_session_id)
+    if (preview) hostIfInPage(preview.id, preview)
     if (preview?.status === 'provisioning') await waitUntilReady(preview.id)
   } catch {
     errorKey.value = 'errorFailed'
@@ -191,7 +193,7 @@ watch(() => props.startedPreviewId, async id => {
   if (!id) return
   try {
     state.value = 'provisioning'
-    hostIfLocal(id, (await scenarioSessionService.getSessionInfo(id)).terminal_session_id)
+    hostIfInPage(id, await scenarioSessionService.getSessionInfo(id))
     await waitUntilReady(id)
   } catch {
     errorKey.value = 'errorPreviewFailed'
