@@ -30,6 +30,9 @@ describe('describeRun', () => {
     expect(run.console).toEqual({ kind: 'in_page' })
     expect(run.capabilities.command_history).toBe(false)
     expect(run.capabilities.needs_device_fit).toBe(true)
+    // As ocf-core's BrowserCapabilities: cables are cut in the page, which sees every frame.
+    expect(run.capabilities.rewiring).toBe(true)
+    expect(run.capabilities.packet_capture).toBe(true)
   })
 
   it('takes an empty runtime for no descriptor, not for a runtime that can do nothing', () => {
