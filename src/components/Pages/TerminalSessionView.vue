@@ -1995,6 +1995,12 @@ onBeforeUnmount(() => {
   padding: 16px;
 }
 
+.terminal-session-layout > .scenario-panel.collapsed {
+  /* Folded, the instructions lose their handle: the rail keeps the gap the
+     network column's rail has. */
+  margin-left: var(--spacing-sm);
+}
+
 .terminal-session-layout.resizing {
   user-select: none;
 }

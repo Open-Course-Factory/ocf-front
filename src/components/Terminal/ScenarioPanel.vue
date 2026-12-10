@@ -25,7 +25,7 @@
         :title="isCollapsed ? t('scenarioPanel.expandPanel') : t('scenarioPanel.collapsePanel')"
         @click="toggleCollapse"
       >
-        <component :is="isCollapsed ? ChevronLeft : ChevronRight" :size="16" aria-hidden="true" />
+        <i :class="isCollapsed ? 'fas fa-chevron-left' : 'fas fa-chevron-right'" aria-hidden="true"></i>
       </button>
     </div>
 
@@ -308,7 +308,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheck, CircleHelp, CircleX, ClipboardList, Eye, Flag, Info, Loader2, RotateCw, Server, Terminal, TriangleAlert, Trophy } from 'lucide-vue-next'
+import { ArrowLeft, BookOpen, Check, CircleCheck, CircleHelp, CircleX, ClipboardList, Eye, Flag, Info, Loader2, RotateCw, Server, Terminal, TriangleAlert, Trophy } from 'lucide-vue-next'
 import { ref, computed, onMounted, onBeforeUnmount, watch, type Ref, type Component } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useNotification } from '../../composables/useNotification'
