@@ -19,10 +19,10 @@ describe('LabMachineNode', () => {
     expect(wrapper.text()).not.toContain('Main')
   })
 
-  it('draws a server as a screen with a prompt, a router with its icon', () => {
+  it('draws each kind of machine as its own device, a desk machine as a screen', () => {
     const mountKind = (kind: string) => mount(LabMachineNode, { props: { data: { ...data, kind } }, global: { plugins: [createTestI18n()], stubs: { Handle: HandleStub } } })
-    expect(mountKind('server').find('.ocf-machine-art').exists()).toBe(true)
-    expect(mountKind('router').find('.ocf-machine-art').exists()).toBe(false)
-    expect(mountKind('router').find('.node-card-icon.fa-route').exists()).toBe(true)
+    const art = (kind: string) => mountKind(kind).get('.ocf-device-art').attributes('data-art')
+    expect(['server', 'client', 'router', 'storage', 'firewall', 'unknown'].map(art))
+      .toEqual(['screen', 'screen', 'router', 'storage', 'firewall', 'screen'])
   })
 })

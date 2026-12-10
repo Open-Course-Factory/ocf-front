@@ -1,6 +1,6 @@
 <!--
-  A machine on a lab's network drawing: a card with its kind's picture (a
-  screen with a prompt for a server or a client, the kind's icon else), its
+  A machine on a lab's network drawing: a card with its kind's picture
+  (LabDeviceArt), its
   name in the machine's own colour and its distribution under it, and one
   handle per port on the card's side to drag a cable from.
 -->
@@ -12,8 +12,7 @@
     :data-testid="`lab-machine-${data.name}`"
   >
     <div class="node-card">
-      <i v-if="kindIcon" class="node-card-icon" :class="kindIcon" aria-hidden="true"></i>
-      <span v-else class="ocf-machine-art" aria-hidden="true"></span>
+      <LabDeviceArt :kind="data.kind" />
       <!-- The main machine: a small star in the card's corner, named on hover. -->
       <span v-if="data.main" class="node-main-badge" :title="t('labNetwork.mainHint')" :aria-label="t('labNetwork.main')">
         <i class="fas fa-star" aria-hidden="true"></i>
@@ -38,10 +37,7 @@
 import { computed } from 'vue'
 import { Handle, Position } from '@vue-flow/core'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
-import { TEMPLATE_KIND_ICONS } from '../../utils/machineTemplateRules'
-
-// A desk machine shows a monitor; network and storage kinds keep their own picture.
-const SCREEN_KINDS = ['server', 'client']
+import LabDeviceArt from './LabDeviceArt.vue'
 
 const props = defineProps<{
   // color: the machine's own (utils/labNetwork machineColor); subtitle: its distribution.
@@ -53,7 +49,6 @@ const props = defineProps<{
   selected?: boolean
 }>()
 const { t } = useLabNetworkI18n()
-const kindIcon = computed(() => (SCREEN_KINDS.includes(props.data.kind) ? '' : TEMPLATE_KIND_ICONS[props.data.kind] ?? ''))
 
 // Each port on its side of the card, the ports of one side spread evenly.
 const handles = computed(() => {
