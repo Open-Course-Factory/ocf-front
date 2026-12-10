@@ -68,6 +68,8 @@
           <TerminalSessionPanel
             :ref="panel => consoles[machine.name] = panel as unknown as Console | null"
             :session-info="{ ...sessionInfo, session_id: machine.terminal_session_id }"
+            :console-route="describeRun(machine.terminal_session_id, { console: machine.console }).console"
+            :show-history="capabilities.command_history"
             :title="machine.name"
             :window-label="labMachineWindowLabel(machine.name, labTitle ?? '')"
             :is-active="true"
@@ -96,6 +98,8 @@ import LabEquipmentList from './LabEquipmentList.vue'
 import LabMapPanel from './LabMapPanel.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import type { RunLab } from '../../types/labRun'
+import type { RunCapabilities } from '../../types/runRuntime'
+import { describeRun } from '../../services/domain/terminal/runDescriptor'
 
 const props = defineProps<{
   lab: RunLab
@@ -110,6 +114,8 @@ const props = defineProps<{
   consoleHeld: boolean
   // Names a popped-out console's window, beside its machine.
   labTitle?: string
+  /** What the run's runtime can do (describeRun). */
+  capabilities: RunCapabilities
 }>()
 
 const { t } = useLabNetworkI18n()
@@ -156,8 +162,10 @@ const flow = computed(() => runLabFlow(props.lab, { openMachine: active.value, c
 
 // The cables the learner may cut: none unless the lab allows it, and never one
 // to an internet switch (ocf-core refuses those with 403).
+// The lab lets the learner rewire, and the run's runtime can.
+const rewiringAllowed = computed(() => props.lab.allow_rewiring && props.capabilities.rewiring)
 const rewirable = computed(() => {
-  if (!props.lab.allow_rewiring) return []
+  if (!rewiringAllowed.value) return []
   const internet = new Set(props.lab.switches.filter(sw => sw.kind === 'internet').map(sw => sw.name))
   return props.lab.cables.filter(c => !internet.has(c.switch))
 })
@@ -166,7 +174,7 @@ const rewirable = computed(() => {
 // than 6.21): the cables stay listed, greyed, and a click says why.
 const rewiringUnsupported = computed(() => props.lab.rewiring_supported === false)
 const hint = computed(() => {
-  if (!props.lab.allow_rewiring) return t('labRun.readOnlyHint')
+  if (!rewiringAllowed.value) return t('labRun.readOnlyHint')
   return rewiringUnsupported.value ? t('labRun.rewiringUnsupported') : t('labRun.rewiringHint')
 })
 
