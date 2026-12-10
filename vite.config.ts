@@ -1,5 +1,5 @@
 /// <reference types="vitest" />
-import { defineConfig, defaultAllowedOrigins } from 'vite'
+import { defineConfig, defaultAllowedOrigins, searchForWorkspaceRoot } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import fs from 'fs'
 import path from 'path'
@@ -20,6 +20,11 @@ export default defineConfig({
   },
   server: {
     allowedHosts: true,
+    // A worktree's node_modules may be a link to another checkout's: its
+    // files (the machine's kernel, unkernel.wasm) are served from there.
+    fs: {
+      allow: [searchForWorkspaceRoot(process.cwd()), fs.realpathSync(path.resolve(__dirname, 'node_modules'))]
+    },
     // A machine's Debian mirror can be asked cross-origin, as production asks
     // its own hostname (VITE_LOCAL_MACHINE_MIRROR_URL=http://127.0.0.1:<port>
     // while the app runs on localhost): the tab reads these back.
