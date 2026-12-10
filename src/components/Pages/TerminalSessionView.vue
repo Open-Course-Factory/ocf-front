@@ -121,9 +121,9 @@
       </div>
 
       <!-- Recording info notice -->
-      <!-- tt-backend records a container's commands; nothing records a machine in the browser,
-           and a run that hides its machine has no commands to record. -->
-      <div v-if="isSessionActive && machine !== 'local' && !machineHidden && !recordingNoticeDismissed" class="recording-info-notice">
+      <!-- A runtime that records commands says so (command_history); a run
+           that hides its machine has no commands to record. -->
+      <div v-if="isSessionActive && run.capabilities.command_history && !machineHidden && !recordingNoticeDismissed" class="recording-info-notice">
         <div class="recording-notice-content">
           <Video :size="16" aria-hidden="true" />
           <span>{{ t('sessionView.recordingNotice') }}</span>
@@ -138,7 +138,7 @@
       <!-- A machine in the browser lives as long as its tab: said before it
            happens, and asked again on leaving the page. A By account run the
            quota sent here says so too, in the same place, for this page. -->
-      <div v-if="isSessionActive && machine === 'local' && (!localMachineNoticeDismissed || showsQuotaNotice)" class="recording-info-notice local-machine-notice">
+      <div v-if="isSessionActive && run.console.kind === 'in_page' && (!localMachineNoticeDismissed || showsQuotaNotice)" class="recording-info-notice local-machine-notice">
         <div class="recording-notice-content">
           <Laptop :size="16" aria-hidden="true" />
           <span v-if="showsQuotaNotice" data-testid="quota-fallback-notice">{{ t('sessionView.quotaFallbackNotice') }}</span>
@@ -218,7 +218,7 @@
               :scenario-session-id="scenarioSessionId"
               :scenario-flags-enabled="showsValidatedFlags(scenarioBriefing)"
               :scenario-crash-traps="scenarioBriefing?.crash_traps ?? false"
-              :show-exposed-ports="machine !== 'local' && (scenarioBriefing?.port_exposure_allowed ?? false)"
+              :show-exposed-ports="run.capabilities.exposed_ports && (scenarioBriefing?.port_exposure_allowed ?? false)"
               :console-route="run.console"
               :show-history="run.capabilities.command_history"
               :desktop="desktopRun"
