@@ -85,6 +85,10 @@ vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({
   default: { template: '<button />' }
 }))
 
+vi.mock('../../src/composables/useAdminViewMode', () => ({
+  useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } })
+}))
+
 import ScenarioLauncher from '../../src/components/Pages/ScenarioLauncher.vue'
 
 function mountLauncher(locale: 'en' | 'fr' = 'en') {

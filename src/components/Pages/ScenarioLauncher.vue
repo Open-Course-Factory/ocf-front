@@ -30,7 +30,7 @@
       <button class="btn btn-primary" @click="loadScenarios">{{ t('launcher.retry') }}</button>
     </div>
 
-    <div v-else-if="scenarios.length === 0" class="empty-section">
+    <div v-else-if="sortedScenarios.length === 0" class="empty-section">
       <i class="fas fa-flask"></i>
       <p>{{ t('launcher.empty') }}</p>
     </div>
@@ -337,6 +337,7 @@ import { languageName } from '../../composables/useScenarioLexicon'
 import { useScenarioRunLabel, isPausedRun, isRebuildRun } from '../../composables/useScenarioRunLabel'
 import { useScenarioRunRecovery } from '../../composables/useScenarioRunRecovery'
 import AdminBadge from '../Common/AdminBadge.vue'
+import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import ScenarioImportButton from '../ScenarioEditor/ScenarioImportButton.vue'
 import ScenarioExportMenu from '../ScenarioEditor/ScenarioExportMenu.vue'
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess'
@@ -591,8 +592,12 @@ const provisioningSessionId = ref('')
 const provisioningAbortController = ref<AbortController | null>(null)
 const searchQuery = ref('')
 
+// An administrator viewing as a standard user does not see the labs only the
+// role shows (admin_only).
+const { shouldFilterAsStandardUser } = useAdminViewMode()
 const sortedScenarios = computed(() => {
-  return [...scenarios.value].sort((a, b) => {
+  const visible = shouldFilterAsStandardUser.value ? scenarios.value.filter(s => !s.admin_only) : scenarios.value
+  return [...visible].sort((a, b) => {
     // Score: launchable (2), has session but not launchable (1), neither (0)
     const score = (s: any) => {
       if (s.launchable) return 2
