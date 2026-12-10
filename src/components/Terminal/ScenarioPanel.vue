@@ -12,10 +12,10 @@
   <!-- The lab panel of the design boards, for a class lab and a challenge:
        a page's banner, the step (header and body) or the state that replaces
        it, the step's actions always in the same place, and the progress. -->
-  <div class="scenario-panel" :class="{ collapsed: isCollapsed, 'quiz-step': isQuizStep }">
-    <!-- Folded from its top right, as a lab run's network is from its top
-         left; folded, the bar is the rail that brings it back. -->
-    <div v-if="collapsible" class="ocf-scenario-panel-bar">
+  <div class="scenario-panel" :class="{ collapsed: isCollapsed, 'quiz-step': isQuizStep, 'is-foldable': collapsible, 'is-review': isReviewMode }">
+    <!-- Folded from its top right, on the title's line, as a lab run's network
+         is from its top left; folded, it is the rail that brings it back. -->
+    <div v-if="collapsible" class="labinux-scenario-panel-fold">
       <button
         type="button"
         class="btn btn-sm btn-outline-secondary"
