@@ -1,9 +1,10 @@
 <!--
-  A cable on a lab's drawing: a smooth curve, its port's name near the
-  machine's end (off the card), and its VLANs at the middle.
+  A cable on a lab's drawing: a smooth curve in its machine's colour, its
+  port's name near the machine's end (off the card), and its VLANs at the
+  middle.
 -->
 <template>
-  <BaseEdge :id="id" :path="curve[0]" :style="style" />
+  <BaseEdge :id="id" :path="curve[0]" :style="{ ...style, '--cable-color': data?.color }" />
   <EdgeLabelRenderer>
     <span v-if="data?.port" class="ocf-cable-port" :style="placed(portAt)">{{ data.port }}</span>
     <span v-if="label" class="ocf-cable-vlan" :style="placed({ x: curve[1], y: curve[2] })">{{ label }}</span>
@@ -14,7 +15,7 @@
 import { computed } from 'vue'
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, Position, type EdgeProps } from '@vue-flow/core'
 
-const props = defineProps<EdgeProps<{ id: string, port?: string }>>()
+const props = defineProps<EdgeProps<{ id: string, port?: string, color?: string }>>()
 
 const curve = computed(() => getBezierPath({
   sourceX: props.sourceX,

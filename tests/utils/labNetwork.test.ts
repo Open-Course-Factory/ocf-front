@@ -68,6 +68,11 @@ describe('lab network', () => {
     ])
   })
 
+  it('draws a cable in its machine\'s colour', () => {
+    const [cable] = toFlowEdges([{ ...cables[0], machine_id: 'm1' }], machines, switches)
+    expect(cable.data.color).toBe(machineColor(1))
+  })
+
   it('plugs a cable into the side of the switch that faces its machine', () => {
     const sideFor = (at: { x: number, y: number }) =>
       toFlowEdges(cables, [{ ...machines[0], ...at }], switches)[0].targetHandle
