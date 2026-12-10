@@ -192,6 +192,25 @@ describe('TerminalSessionView on a local machine', () => {
     expect(wrapper.find('.local-machine-notice').exists()).toBe(false)
   })
 
+  it('reads what the run can do from ocf-core, not from the session id', async () => {
+    route.sessionId = 'sess-browser'
+    const none = {
+      supervision: false, command_history: false, exposed_ports: false, rewiring: false,
+      packet_capture: false, persistence: false, needs_device_fit: true
+    }
+    mockAxiosGet.mockImplementation(async (url: string) => url === '/terminals/user-sessions'
+      ? { data: [{ session_id: 'sess-browser', state: 'running', runtime: 'local', capabilities: none, expires_at: new Date(Date.now() + 3_600_000).toISOString() }] }
+      : { data: {} })
+    vi.mocked(scenarioSessionService.getSessionByTerminal).mockResolvedValueOnce(
+      { id: 'run-1', status: 'active', terminal_session_id: 'sess-browser', scenario_id: 'sc-1' } as never)
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain('recorded')
+    expect(wrapper.find('.local-machine-notice').exists()).toBe(true)
+    expect(wrapper.find('.tsp-stub').attributes('data-exposed')).toBe('false')
+  })
+
   // The agent's end, as startLocalAgent reports it.
   async function agentEnds(why: string, detail?: string) {
     const onEnd = agent.start.mock.calls[0][3] as (why: string, detail?: string) => void
