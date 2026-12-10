@@ -1,11 +1,12 @@
 // Drives dev/labinux-browser-lab: three machines on one switch, booted by the product's code
 // from the published images; a ping across the switch, a cut, a restore. Measures boot and memory.
-// Usage (vite running on PORT with the env of README.md): node dev/labinux-browser-lab/run.mjs [port] [memoryMiB]
+// Usage (vite running on PORT with the env of README.md): node dev/labinux-browser-lab/run.mjs [port] [memoryMiB] [machines, 3 or more]
 import { chromium } from '@playwright/test'
 import { readFileSync, readdirSync } from 'node:fs'
 
 const PORT = process.argv[2] || '4105'
 const MEM = Number(process.argv[3] || 256)
+const COUNT = Math.max(3, Number(process.argv[4] || 3))
 
 function descendants(pid) {
   const kids = new Map()
@@ -48,16 +49,17 @@ const nic = (port, sw) => ({ port, switch: sw, connected: true })
 const machines = [
   { name: 'a', terminal: 'local-harness-a', memoryMiB: MEM, nics: [nic('eth0', 'lan')] },
   { name: 'b', terminal: 'local-harness-b', memoryMiB: MEM, nics: [nic('eth0', 'lan')] },
-  { name: 'c', terminal: 'local-harness-c', memoryMiB: MEM, nics: [nic('eth1', 'lan')] }
+  { name: 'c', terminal: 'local-harness-c', memoryMiB: MEM, nics: [nic('eth1', 'lan')] },
+  ...Array.from({ length: COUNT - 3 }, (_, i) => ({ name: `d${i}`, terminal: `local-harness-d${i}`, memoryMiB: MEM, nics: [nic('eth0', 'lan')] }))
 ]
 const wall = Date.now()
-console.log('boot 3 machines:', await lab('boot', 'run-harness', machines), 'wall ms:', Date.now() - wall)
+console.log(`boot ${machines.length} machines:`, await lab('boot', 'run-harness', machines), 'wall ms:', Date.now() - wall)
 await new Promise(r => setTimeout(r, 10000))
-console.log('memory, 3 machines idle:', memory())
+console.log(`memory, ${machines.length} machines idle:`, memory())
 
 await show('layers and tools', 'a', 'cat /usr/lib/kw-layers/*; command -v labinux-nic ping; id -un; ip -br link')
 const ips = { a: '10.88.0.11', b: '10.88.0.12', c: '10.88.0.13' }
-for (const m of machines) await show('address', m.name, `ip addr add ${ips[m.name]}/24 dev ${m.nics[0].port} && ip -br addr show ${m.nics[0].port}`)
+for (const m of machines.slice(0, 3)) await show('address', m.name, `ip addr add ${ips[m.name]}/24 dev ${m.nics[0].port} && ip -br addr show ${m.nics[0].port}`)
 await show('cable in: a pings b and c', 'a', 'ping -c 2 -W 1 10.88.0.12 | tail -2; ping -c 2 -W 1 10.88.0.13 | tail -2')
 console.log('\ncut b eth0:', await lab('setPort', 'b', 'eth0', false))
 await new Promise(r => setTimeout(r, 500))
