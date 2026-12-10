@@ -483,13 +483,14 @@ function agentSocketOf(terminal: string): WebSocket | undefined {
 
 // A foreground script the build staged while the console was held is typed
 // once the shell opens: ocf-core learns it from this, as it learns it from
-// tt-backend for a container. Said of the agent's own machine only: what
-// another machine's console means to ocf-core is its to define.
+// tt-backend for a container. Another machine of a lab run than the agent's
+// own is named, as ocf-core's requests name it.
 function reportConsoleOpened(terminal: string) {
-  const socket = agentSockets.get(terminal)
-  if (consolePtys.has(terminal) && socket?.readyState === WebSocket.OPEN) {
-    socket.send(JSON.stringify({ event: 'console_attached' }))
-  }
+  const socket = agentSocketOf(terminal)
+  if (!consolePtys.has(terminal) || socket?.readyState !== WebSocket.OPEN) return
+  const own = agentSockets.get(terminal) === socket
+  const machine = machineRuns.get(terminal)?.told?.lab?.name
+  socket.send(JSON.stringify(own || !machine ? { event: 'console_attached' } : { event: 'console_attached', machine }))
 }
 
 /** A request of ocf-core's engine, as src/scenarios/services/localAgents.go sends it. */
@@ -682,7 +683,7 @@ export function startLocalAgent(
     opened.onopen = () => {
       opened.send(JSON.stringify({ event: 'mirror_key', key: mirrorKey }))
       agentSockets.set(terminal, opened)
-      reportConsoleOpened(terminal)
+      runTerminals(terminal).forEach(reportConsoleOpened)
     }
     opened.onmessage = async (event) => {
       let req: AgentRequest
