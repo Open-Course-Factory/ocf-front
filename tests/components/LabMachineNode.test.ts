@@ -18,4 +18,11 @@ describe('LabMachineNode', () => {
     expect(wrapper.get('.node-name').text()).toBe('router')
     expect(wrapper.text()).not.toContain('Main')
   })
+
+  it('draws a server as a screen with a prompt, a router with its icon', () => {
+    const mountKind = (kind: string) => mount(LabMachineNode, { props: { data: { ...data, kind } }, global: { plugins: [createTestI18n()], stubs: { Handle: HandleStub } } })
+    expect(mountKind('server').find('.ocf-machine-art').exists()).toBe(true)
+    expect(mountKind('router').find('.ocf-machine-art').exists()).toBe(false)
+    expect(mountKind('router').find('.node-card-icon.fa-route').exists()).toBe(true)
+  })
 })
