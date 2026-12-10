@@ -303,6 +303,7 @@ import { canConnectToTerminal, isSessionActive, preConnectError, sessionHasNetwo
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import { openLocalConsole, openRelayedConsole } from '../../services/domain/terminal/localMachine'
 import type { ConsoleSocket } from '../../services/domain/terminal/localConsoleSocket'
+import type { ConsoleRoute } from '../../types/runRuntime'
 import { RELAY_NO_MACHINE } from '../../services/domain/terminal/localConsoleRelay'
 import {
   createSupervisionMessageHandler,
@@ -384,11 +385,11 @@ interface Props {
   // Header button moving the console to its own window ('out') or, in that
   // window, back into the page ('in'). The parent does the moving.
   popMode?: 'out' | 'in'
-  // Where the shell runs: an Incus container through ocf-core, or a machine
-  // in this browser tab (unkernel).
-  machine?: 'incus' | 'local'
-  // A local machine runs in another tab (the run page): this window's console
-  // reaches it through that tab (a popped-out terminal).
+  // How this console reaches its machine, as ocf-core says (describeRun):
+  // through ocf-core's proxy (the default), or in the page that runs it.
+  consoleRoute?: ConsoleRoute
+  // An in-page machine runs in another tab (the run page): this window's
+  // console reaches it through that tab (a popped-out terminal).
   relayed?: boolean
 }
 
@@ -424,9 +425,12 @@ const props = withDefaults(defineProps<Props>(), {
   endReason: '',
   hasScenario: false,
   scenarioCrashTraps: false,
-  exposedPortsEnabled: false,
-  machine: 'incus'
+  exposedPortsEnabled: false
 })
+
+// The machine runs in a page, not on a server: its console opens there, and
+// tt-backend has nothing to sync about it.
+const inPage = computed(() => props.consoleRoute?.kind === 'in_page')
 
 // Translations
 const { t } = useTranslations({
@@ -936,7 +940,7 @@ async function connectToTerminal() {
     // Create WebSocket connection. A local machine's console behaves as one
     // (LocalConsoleSocket), so nothing below this line knows the difference.
     const openConsole = props.relayed ? openRelayedConsole : openLocalConsole
-    const opened: ConsoleSocket = props.machine === 'local'
+    const opened: ConsoleSocket = inPage.value
       ? openConsole(String(displaySessionId.value), terminal.value.cols, terminal.value.rows, xtermDrained)
       : new WebSocket(wsUrl, webSocketAuthProtocols(token))
     socket.value = opened
@@ -1023,11 +1027,11 @@ async function connectToTerminal() {
             t('terminal.connectionError')
           )
         }
-      } else if (props.machine === 'local' && event.reason === RELAY_NO_MACHINE) {
+      } else if (inPage.value && event.reason === RELAY_NO_MACHINE) {
         // A popped-out terminal whose run page is not open in this browser.
         error.value = t('terminal.localMachineNotHere')
         showReconnectButton.value = true
-      } else if (props.machine === 'local' && !wasConnected) {
+      } else if (inPage.value && !wasConnected) {
         // The browser could not start the machine (no JSPI, not enough
         // memory, the image unreachable): retrying behind the learner's back
         // would only fail again. Said plainly, with the browser's reason.
@@ -1063,7 +1067,7 @@ async function connectToTerminal() {
       // Sync session status with backend after WebSocket closes. tt-backend
       // knows nothing of a machine in the browser: nothing to sync.
       const sessionId = displaySessionId.value
-      if (sessionId && props.machine !== 'local') {
+      if (sessionId && !inPage.value) {
         setTimeout(async () => {
           try {
             await terminalService.syncSession(sessionId)
@@ -1143,7 +1147,7 @@ async function reconnect() {
 
   // Sync and re-fetch session info to get current backend status. tt-backend
   // knows nothing of a machine in the browser: nothing to sync.
-  if (displaySessionId.value && props.machine !== 'local') {
+  if (displaySessionId.value && !inPage.value) {
     try {
       await terminalService.syncSession(displaySessionId.value)
     } catch (err: any) {

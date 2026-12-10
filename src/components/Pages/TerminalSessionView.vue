@@ -219,7 +219,8 @@
               :scenario-flags-enabled="showsValidatedFlags(scenarioBriefing)"
               :scenario-crash-traps="scenarioBriefing?.crash_traps ?? false"
               :show-exposed-ports="machine !== 'local' && (scenarioBriefing?.port_exposure_allowed ?? false)"
-              :machine="machine"
+              :console-route="run.console"
+              :show-history="run.capabilities.command_history"
               :desktop="desktopRun"
               :show-stop-button="!runLab"
               :is-stopping="isStopping"
@@ -421,6 +422,8 @@ import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
 import SessionPausedBanner from '../Terminal/SessionPausedBanner.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
 import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
+import { describeRun } from '../../services/domain/terminal/runDescriptor'
+import type { ConsoleRoute } from '../../types/runRuntime'
 import { pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, type AgentEnd } from '../../services/domain/terminal/localMachine'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
@@ -645,6 +648,15 @@ const sessionId = route.params.sessionId as string
 // the run is known, not when the console opens: the run's setup is built
 // through it while the console is held.
 const machine = isLocalSessionId(sessionId) ? 'local' : 'incus'
+// What runs this page's machine, as ocf-core says: the terminal's runtime and
+// capabilities, and its console route once its run is found. Until the
+// terminal is read, describeRun answers from the session id.
+const runConsole = ref<ConsoleRoute>()
+const run = computed(() => describeRun(sessionId, {
+  runtime: sessionInfo.value?.runtime,
+  capabilities: sessionInfo.value?.capabilities,
+  console: runConsole.value
+}))
 // A run whose scenario offers apps shows unkernel's desktop, not the console.
 const desktopRun = ref(false)
 // A run whose scenario shows no machine (machine_display "none", a lab of
@@ -1131,7 +1143,10 @@ async function loadSession() {
       idle_until: terminal.idle_until,
       // JSON string of enabled features (e.g. `{"network":true}`) — carried so
       // TerminalViewer's status bar can render the internet-access indicator.
-      composed_features: terminal.composed_features
+      composed_features: terminal.composed_features,
+      // What runs the machine (describeRun).
+      runtime: terminal.runtime,
+      capabilities: terminal.capabilities
     }
 
     // Start expiration timer only for running sessions
@@ -1192,6 +1207,7 @@ async function detectScenarioSession() {
       terminalHadScenario.value = true
       machineHidden.value = scenarioSession.machine_display === 'none'
       runLab.value = scenarioSession.lab ?? null
+      if (scenarioSession.terminal_session_id === sessionId) runConsole.value = scenarioSession.console
       // A machine in this tab opens its console itself, as the run's user.
       if (machine === 'local' && scenarioSession.terminal_session_id === sessionId) {
         setConsoleUser(sessionId, scenarioSession.session_user)
@@ -1286,7 +1302,9 @@ async function refreshSessionInfo(): Promise<string | null> {
       state: optimisticState,
       persistence_mode: terminal.persistence_mode,
       idle_until: terminal.idle_until,
-      composed_features: terminal.composed_features
+      composed_features: terminal.composed_features,
+      runtime: terminal.runtime,
+      capabilities: terminal.capabilities
     }
 
     // Backend has confirmed a terminal state — the optimistic guard is

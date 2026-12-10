@@ -36,8 +36,8 @@
       v-else-if="!closing"
       :session-id="sessionId"
       :pop-mode="isPopout ? 'in' : undefined"
-      :machine="local ? 'local' : 'incus'"
-      :relayed="local"
+      :console-route="consoleRoute"
+      :relayed="consoleRoute.kind === 'in_page'"
       @pop="closePopout"
       :show-header="showHeader"
       :show-footer="showFooter"
@@ -52,7 +52,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import TerminalViewer from '../Terminal/TerminalViewer.vue'
 import { POP_IN_MESSAGE, POPOUT_QUERY } from '../../composables/useTerminalPopout'
-import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
+import { describeRun } from '../../services/domain/terminal/runDescriptor'
 
 const route = useRoute()
 
@@ -62,8 +62,9 @@ const sessionId = computed(() => {
 })
 
 // A machine in the learner's browser lives in its run page's tab: this page
-// shows it through that tab, and never boots one of its own.
-const local = computed(() => isLocalSessionId(String(sessionId.value || '')))
+// shows it through that tab, and never boots one of its own. The page has
+// only the session id, so describeRun answers from it.
+const consoleRoute = computed(() => describeRun(String(sessionId.value || '')).console)
 
 const showHeader = computed(() => route.query.header !== 'false')
 const showFooter = computed(() => route.query.footer === 'true')

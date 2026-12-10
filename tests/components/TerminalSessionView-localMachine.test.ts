@@ -101,8 +101,8 @@ import { scenarioSessionService } from '../../src/services/domain/scenario'
 
 const PanelStub = {
   name: 'TerminalSessionPanel',
-  props: ['sessionInfo', 'machine', 'showExposedPorts', 'desktop'],
-  template: '<div class="tsp-stub" :data-machine="machine" :data-exposed="String(showExposedPorts)" :data-desktop="String(desktop)"><slot name="console-overlay" /></div>'
+  props: ['sessionInfo', 'consoleRoute', 'showExposedPorts', 'desktop'],
+  template: '<div class="tsp-stub" :data-console="consoleRoute?.kind" :data-exposed="String(showExposedPorts)" :data-desktop="String(desktop)"><slot name="console-overlay" /></div>'
 }
 
 function mountView() {
@@ -138,7 +138,7 @@ describe('TerminalSessionView on a local machine', () => {
     // A popped-out terminal reaches this tab's machine through the page.
     expect(agent.relay).toHaveBeenCalledWith('local-abc')
     const panel = wrapper.find('.tsp-stub')
-    expect(panel.attributes('data-machine')).toBe('local')
+    expect(panel.attributes('data-console')).toBe('in_page')
     expect(panel.attributes('data-exposed')).toBe('false')
     // A run set to nothing keeps the console, apps or not.
     expect(panel.attributes('data-desktop')).toBe('false')
@@ -187,7 +187,7 @@ describe('TerminalSessionView on a local machine', () => {
     await flushPromises()
 
     expect(agent.start).not.toHaveBeenCalled()
-    expect(wrapper.find('.tsp-stub').attributes('data-machine')).toBe('incus')
+    expect(wrapper.find('.tsp-stub').attributes('data-console')).toBe('proxied')
     expect(wrapper.text()).toContain('recorded')
     expect(wrapper.find('.local-machine-notice').exists()).toBe(false)
   })
