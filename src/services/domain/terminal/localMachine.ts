@@ -246,9 +246,9 @@ export function warmUpLocalMachine(): void {
 
 // A machine of a lab run: the kernel compiled once for the page, its layers
 // over the base, unkernel's own NIC as its build NIC (build0), then plugged
-// into the run's switches. Every machine asks the Debian mirror as the run's
-// own terminal, with its key: ocf-core holds one per run. Only a machine
-// cabled to the internet gets the relays.
+// into the run's switches. Each machine asks the Debian mirror as itself,
+// with the key of the run's tab: ocf-core holds one per run (MirrorAccess).
+// Only a machine cabled to the internet gets the relays.
 async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab, opts: LocalMachineOptions): Promise<Machine> {
   const [{ createKernel }, { sharedKernel, layerInitrd }, { layerDisks }, { wireLabMachine }] = await Promise.all([
     loadEmulator(), import('./labinuxKernel'), import('./labinuxBoot'), import('./labinuxLab')
@@ -259,7 +259,7 @@ async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab
     distro: opts.distroUrl,
     worker: opts.worker,
     disks: layerDisks(lab.layers),
-    net: machineNet(lab.agentTerminal, machineOf(lab.agentTerminal, opts).mirrorKey, lab.internetPort ? run.relay : undefined),
+    net: machineNet(terminal, machineOf(lab.agentTerminal, opts).mirrorKey, lab.internetPort ? run.relay : undefined),
     ...consoleKernelOptions(run)
   })
   await machine.exec('sh', ['-c', LOCK_DOWN_SUDO], {

@@ -29,7 +29,7 @@ export interface LabNicSpec {
 export interface MachineLab {
   /** The run: its machines share the page's switches. */
   run: string
-  /** The run's own terminal: its agent serves the run, and its key opens the Debian mirror to every machine. */
+  /** The run's own terminal: its agent serves the run, and its tab's key opens the Debian mirror to every machine. */
   agentTerminal: string
   /** The machine's name in the lab, as the agent's requests name it. */
   name: string
