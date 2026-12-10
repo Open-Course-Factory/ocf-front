@@ -80,6 +80,25 @@ describe('useRunRuntime', () => {
     expect(page.reload).toHaveBeenCalled()
   })
 
+  it('boots every machine of a lab run in this page, each with its own settings and the run\'s user', async () => {
+    const { handle } = useIn('local-p', { runtime: 'local', console: { kind: 'in_page' } })
+    await handle.boot({
+      id: 'run-9', terminal_session_id: 'local-p', session_user: 1000,
+      lab: {
+        allow_rewiring: true,
+        machines: [
+          { name: 'poste', order: 0, kind: 'client', x: 0, y: 0, terminal_session_id: 'local-p', memory_mb: 256 },
+          { name: 'routeur', order: 1, kind: 'router', x: 0, y: 0, terminal_session_id: 'local-r', memory_mb: 512 }
+        ],
+        switches: [{ name: 'lan', kind: 'lab', x: 0, y: 0 }],
+        cables: [{ machine: 'poste', port: 'eth0', switch: 'lan' }, { machine: 'routeur', port: 'eth0', switch: 'lan' }]
+      }
+    } as never)
+    expect(machine.consoleUser.mock.calls).toEqual([['local-p', 1000], ['local-r', 1000]])
+    expect(machine.run.mock.calls.map(c => [c[0], c[1].lab?.name, c[1].memoryMiB])).toEqual([['local-p', 'poste', 256], ['local-r', 'routeur', 512]])
+    expect(handle.desktop.value).toBe(false)
+  })
+
   it('leaves a machine on a server to ocf-core', async () => {
     const { handle } = useIn('term-1', { runtime: 'incus' })
     await handle.boot({ terminal_session_id: 'term-1', machine_display: 'desktop' } as never)

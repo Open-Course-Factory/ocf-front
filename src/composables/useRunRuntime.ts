@@ -16,6 +16,7 @@ import type { RunDescriptor } from '../types/runRuntime'
 import type { ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
 import { pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, type AgentEnd } from '../services/domain/terminal/localMachine'
 import { terminalService } from '../services/domain/terminal/terminalService'
+import { browserLabMachines } from '../services/domain/terminal/labinuxRunMachines'
 import { useCurrentUserStore } from '../stores/currentUser'
 
 /** What the page does when a machine's end is the page's to handle. */
@@ -83,6 +84,16 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
   return {
     async boot(run) {
       if (run.terminal_session_id !== terminal) return
+      // A lab run of several machines: each one boots in this page, the
+      // agent builds the run on all of them, and each tab opens its console.
+      const labMachines = browserLabMachines(run)
+      if (labMachines.length > 0) {
+        for (const machine of labMachines) {
+          setConsoleUser(machine.terminal, run.session_user)
+          void setMachineRun(machine.terminal, machine.run)
+        }
+        return
+      }
       // The machine opens its console itself, as the run's user.
       setConsoleUser(terminal, run.session_user)
       // What the machine was booted with decides, not this read: a scenario

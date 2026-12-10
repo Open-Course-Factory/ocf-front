@@ -21,6 +21,8 @@ export interface RunLabMachine {
   size?: string
   vcpu?: number
   memory_mb?: number
+  /** The image layers a machine in the browser stacks over the base; absent from an older ocf-core. */
+  layers?: string[]
 }
 
 export interface RunLabSwitch {
