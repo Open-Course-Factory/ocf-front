@@ -17,7 +17,7 @@
         v-if="consoleInfo"
         ref="viewerRef"
         :session-info="consoleInfo"
-        machine="local"
+        :console-route="consoleRoute"
         :auto-connect="info?.status === 'active'"
         use-settings-card
         :title="machineName"
@@ -83,6 +83,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import { Check, Terminal } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { scenarioSessionService, type ScenarioSessionInfo } from '../../services/domain/scenario'
@@ -151,6 +152,8 @@ const terminal = computed(() => info.value?.terminal_session_id ?? '')
 const consoleInfo = computed(() => terminal.value
   ? { session_id: terminal.value, state: 'running', expires_at: props.run.expiresAt }
   : null)
+// Where the console opens, as ocf-core says: a guest's machine runs in this page.
+const consoleRoute = computed(() => describeRun(terminal.value, info.value).console)
 
 // The billboard's headline is a sentence: the title, closed by a full stop.
 const headline = computed(() => /[.!?…]$/.test(props.title) ? props.title : `${props.title}.`)
@@ -186,7 +189,7 @@ async function readInfo() {
   emit('penalty', run?.penalty_seconds ?? 0)
   if (run?.status === 'completed') return finish(() => celebrate(run))
   if (run?.status === 'setup_failed') return finish(() => emit('ended', 'setup_failed'))
-  if (run?.terminal_session_id && !agent) {
+  if (run?.terminal_session_id && !agent && consoleRoute.value.kind === 'in_page') {
     const unavailable = localMachineUnavailable(run.machine_memory_mib)
     if (unavailable) return finish(() => emit('refused', unavailable))
     await bootMachine(run)

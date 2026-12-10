@@ -205,7 +205,7 @@ describe('TerminalViewer — local machine', () => {
     setActivePinia(createPinia())
     const wrapper = mount(TerminalViewer, {
       props: {
-        machine: 'local',
+        consoleRoute: { kind: 'in_page' },
         sessionInfo: { session_id: 'sess-test', state: 'running', expires_at: new Date(Date.now() + 3_600_000).toISOString() }
       },
       global: { plugins: [createTestI18n()], stubs: { Button: true, RecordingIndicator: true, SessionCountdown: true } }
@@ -231,7 +231,7 @@ describe('TerminalViewer — local machine', () => {
     setActivePinia(createPinia())
     const wrapper = mount(TerminalViewer, {
       props: {
-        machine: 'local',
+        consoleRoute: { kind: 'in_page' },
         relayed: true,
         sessionInfo: { session_id: 'local-pop', state: 'running', expires_at: new Date(Date.now() + 3_600_000).toISOString() }
       },
@@ -260,7 +260,7 @@ describe('TerminalViewer — local machine', () => {
     setActivePinia(createPinia())
     const wrapper = mount(TerminalViewer, {
       props: {
-        machine: 'local',
+        consoleRoute: { kind: 'in_page' },
         sessionInfo: { session_id: 'local-1', state: 'running', expires_at: new Date(Date.now() + 3_600_000).toISOString() }
       },
       global: { plugins: [createTestI18n()], stubs: { Button: true, RecordingIndicator: true, SessionCountdown: true } }
@@ -285,7 +285,7 @@ describe('TerminalViewer — local machine', () => {
     setActivePinia(createPinia())
     mount(TerminalViewer, {
       props: {
-        machine: 'local',
+        consoleRoute: { kind: 'in_page' },
         sessionInfo: { session_id: 'local-1', state: 'running', expires_at: new Date(Date.now() + 3_600_000).toISOString() }
       },
       global: { plugins: [createTestI18n()], stubs: { Button: true, RecordingIndicator: true, SessionCountdown: true } }

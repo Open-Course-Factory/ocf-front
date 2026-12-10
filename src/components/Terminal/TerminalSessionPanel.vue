@@ -53,7 +53,7 @@
         :has-scenario="hasScenario"
         :scenario-crash-traps="scenarioCrashTraps"
         :exposed-ports-enabled="showExposedPorts"
-        :machine="machine"
+        :console-route="consoleRoute"
         use-settings-card
         :title="cardTitle"
         :icon="Terminal"
@@ -78,7 +78,7 @@
 
     <!-- Sub-panels: Command History + Validated Flags side by side -->
     <div class="sub-panels">
-      <div v-if="showHistory && machine !== 'local'" class="command-history-panel">
+      <div v-if="showHistory" class="command-history-panel">
         <CommandHistory
           :session-id="sessionInfo?.session_id"
           :is-active="isActive"
@@ -107,6 +107,7 @@ import { useTerminalPopout } from '../../composables/useTerminalPopout'
 import { useTranslations } from '../../composables/useTranslations'
 import CommandHistory from './CommandHistory.vue'
 import ValidatedFlags from './ValidatedFlags.vue'
+import type { ConsoleRoute } from '../../types/runRuntime'
 
 interface SessionInfo {
   session_id: string
@@ -147,10 +148,9 @@ interface Props {
   // connection, and a shell started during a scenario's setup misses the
   // environment the setup builds.
   holdConsole?: boolean
-  // Where the shell runs. A machine in the learner's browser has no command
-  // history (tt-backend records it); popped out, its window reaches it through
-  // this tab.
-  machine?: 'incus' | 'local'
+  // How the console reaches its machine (describeRun). Popped out, an in-page
+  // machine's window reaches it through this tab.
+  consoleRoute?: ConsoleRoute
   // The run's machine is unkernel's desktop (localMachine.ts setMachineRun).
   desktop?: boolean
   // The card's title: a lab's name. Without it, the terminal's own name.
@@ -175,7 +175,6 @@ const props = withDefaults(defineProps<Props>(), {
   endReason: '',
   hasScenario: false,
   holdConsole: false,
-  machine: 'incus',
   desktop: false
 })
 
