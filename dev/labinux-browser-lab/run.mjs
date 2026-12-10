@@ -2,32 +2,11 @@
 // from the published images; a ping across the switch, a cut, a restore. Measures boot and memory.
 // Usage (vite running on PORT with the env of README.md): node dev/labinux-browser-lab/run.mjs [port] [memoryMiB] [machines, 3 or more]
 import { chromium } from '@playwright/test'
-import { readFileSync, readdirSync } from 'node:fs'
+import { memory } from './memory.mjs'
 
 const PORT = process.argv[2] || '4105'
 const MEM = Number(process.argv[3] || 256)
 const COUNT = Math.max(3, Number(process.argv[4] || 3))
-
-function descendants(pid) {
-  const kids = new Map()
-  for (const d of readdirSync('/proc')) {
-    if (!/^\d+$/.test(d)) continue
-    try {
-      const ppid = Number(readFileSync(`/proc/${d}/stat`, 'utf8').split(') ')[1].split(' ')[1])
-      if (!kids.has(ppid)) kids.set(ppid, [])
-      kids.get(ppid).push(Number(d))
-    } catch {}
-  }
-  const out = []
-  const walk = p => (kids.get(p) || []).forEach(c => { out.push(c); walk(c) })
-  walk(pid)
-  return out
-}
-const pss = pid => { try { return Number(readFileSync(`/proc/${pid}/smaps_rollup`, 'utf8').match(/Pss:\s+(\d+)/)[1]) / 1024 } catch { return 0 } }
-const memory = () => {
-  const per = descendants(process.pid).map(pss)
-  return { totalPssMiB: Math.round(per.reduce((s, x) => s + x, 0)), biggestPssMiB: Math.round(Math.max(...per)) }
-}
 
 const browser = await chromium.launch({ headless: true })
 const page = await browser.newPage()

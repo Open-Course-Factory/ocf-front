@@ -38,3 +38,20 @@ the others have it taken down. It also measures memory while each machine writes
 ```sh
 node dev/labinux-browser-lab/build0.mjs 3 1024 200   # machines, memoryMiB, MiB written per machine
 ```
+
+## The run page, with a desktop
+
+`page.mjs` drives the product's own run page (`/terminal-session/…`) on a lab of three machines,
+one of them a desktop, and answers for ocf-core itself: the desktop shows under its tab, its
+terminal pings another machine, its cable is cut and plugged back from the equipment list, another
+tab is opened and left, a command of the text is pasted. It prints the browser's memory and takes
+screenshots, light and dark.
+
+It needs the desktop page under `public/unkernel-desktop/` (local-machine-image `desktop/build.sh`),
+built to take a lab's layers (`?layers=` and `?layerinit=`): an older page boots the desktop without
+its network layer, and the run says it has no `labinux-nic`.
+
+```sh
+node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots            # the desktop is the second machine
+node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots serveur    # the main one
+```

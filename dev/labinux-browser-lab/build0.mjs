@@ -1,16 +1,8 @@
 // build0 during the build, then given up (no internet) or renamed (internet); memory under a setup-like load.
 // Usage (vite running on 4105 with the env of README.md): node dev/labinux-browser-lab/build0.mjs [machines] [memoryMiB] [MiB written per machine]
-import { readFileSync, readdirSync } from 'node:fs'
+import { memory } from './memory.mjs'
 import { chromium } from '@playwright/test'
 const N = Number(process.argv[2] || 3), MEM = Number(process.argv[3] || 1024), LOAD = Number(process.argv[4] || 200)
-function descendants(pid) {
-  const kids = new Map()
-  for (const d of readdirSync('/proc')) { if (!/^\d+$/.test(d)) continue
-    try { const ppid = Number(readFileSync(`/proc/${d}/stat`, 'utf8').split(') ')[1].split(' ')[1]); if (!kids.has(ppid)) kids.set(ppid, []); kids.get(ppid).push(Number(d)) } catch {} }
-  const out = []; const walk = p => (kids.get(p) || []).forEach(c => { out.push(c); walk(c) }); walk(pid); return out
-}
-const pss = p => { try { return Number(readFileSync(`/proc/${p}/smaps_rollup`, 'utf8').match(/Pss:\s+(\d+)/)[1]) / 1024 } catch { return 0 } }
-const memory = () => Math.round(descendants(process.pid).map(pss).reduce((a, b) => a + b, 0))
 const browser = await chromium.launch()
 const page = await browser.newPage()
 page.on('console', m => { if (m.type() === 'error') console.log('[page]', m.text()) })
