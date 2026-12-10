@@ -281,9 +281,7 @@
             </TerminalSessionPanel>
           </component>
         </div>
-        <div v-show="!scenarioPanelCollapsed" class="panel-resize-handle" @mousedown.prevent="startPanelResize">
-          <div class="resize-handle-bar"></div>
-        </div>
+        <PanelResizeHandle v-show="!scenarioPanelCollapsed" :resizing="isPanelResizing" @start="startPanelResize" />
         <ScenarioPanel
           ref="scenarioPanelRef"
           :scenario-session-id="scenarioSessionId"
@@ -430,6 +428,8 @@ import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
 import LabRunWorkspace from '../LabNetwork/LabRunWorkspace.vue'
 import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
 import { orderedMachines, terminalMachineName } from '../../utils/labRun'
+import PanelResizeHandle from '../Common/PanelResizeHandle.vue'
+import { useResizablePanel } from '../../composables/useResizablePanel'
 import type { RunLab } from '../../types/labRun'
 import CommandHistory from '../Terminal/CommandHistory.vue'
 import SupervisionViewer from '../Terminal/SupervisionViewer.vue'
@@ -1480,24 +1480,16 @@ const MAX_PANEL_WIDTH = 600
 const DEFAULT_PANEL_WIDTH = MAX_PANEL_WIDTH
 const LAB_PANEL_SHARE = 0.34
 
-const scenarioPanelWidth = ref(DEFAULT_PANEL_WIDTH)
-const isPanelResizing = ref(false)
+const { panelWidth: scenarioPanelWidth, isResizing: isPanelResizing, startResize: startPanelResize } = useResizablePanel({
+  storageKey: PANEL_WIDTH_KEY, minWidth: MIN_PANEL_WIDTH, maxWidth: MAX_PANEL_WIDTH, defaultWidth: DEFAULT_PANEL_WIDTH
+})
 const scenarioPanelCollapsed = ref(localStorage.getItem('scenario_panel_collapsed') === 'true')
-
-// Restore saved width
-const savedPanelWidth = localStorage.getItem(PANEL_WIDTH_KEY)
-if (savedPanelWidth !== null) {
-  const parsed = parseInt(savedPanelWidth, 10)
-  if (!isNaN(parsed) && parsed >= MIN_PANEL_WIDTH && parsed <= MAX_PANEL_WIDTH) {
-    scenarioPanelWidth.value = parsed
-  }
-}
 
 // A lab run's machines need the room: unless the learner chose a width, the
 // instructions take a third of the screen at most, so the terminal keeps 80
 // columns at 1366 px.
 watch(runLab, lab => {
-  if (lab && savedPanelWidth === null) {
+  if (lab && localStorage.getItem(PANEL_WIDTH_KEY) === null) {
     scenarioPanelWidth.value = Math.min(MAX_PANEL_WIDTH, Math.max(MIN_PANEL_WIDTH, Math.round(window.innerWidth * LAB_PANEL_SHARE)))
   }
 })
@@ -1506,30 +1498,6 @@ const scenarioPanelStyle = computed(() => ({
   width: `${scenarioPanelWidth.value}px`,
   minWidth: `${scenarioPanelWidth.value}px`
 }))
-
-function startPanelResize(event: MouseEvent) {
-  isPanelResizing.value = true
-  // The desktop's iframe would take the drag over (DesktopSlot.vue).
-  document.body.classList.add('ocf-panel-resizing')
-  const startX = event.clientX
-  const startWidth = scenarioPanelWidth.value
-
-  function onMouseMove(e: MouseEvent) {
-    const deltaX = startX - e.clientX
-    scenarioPanelWidth.value = Math.min(MAX_PANEL_WIDTH, Math.max(MIN_PANEL_WIDTH, startWidth + deltaX))
-  }
-
-  function onMouseUp() {
-    isPanelResizing.value = false
-    document.body.classList.remove('ocf-panel-resizing')
-    localStorage.setItem(PANEL_WIDTH_KEY, String(scenarioPanelWidth.value))
-    document.removeEventListener('mousemove', onMouseMove)
-    document.removeEventListener('mouseup', onMouseUp)
-  }
-
-  document.addEventListener('mousemove', onMouseMove)
-  document.addEventListener('mouseup', onMouseUp)
-}
 
 // Quiz steps: the quiz takes the main area and the console docks under it.
 // Not on a lab run of several machines: the quiz stays in the instructions
@@ -2031,36 +1999,6 @@ onBeforeUnmount(() => {
   user-select: none;
 }
 
-.panel-resize-handle {
-  width: 12px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: col-resize;
-  transition: background-color var(--transition-fast);
-}
-
-.panel-resize-handle:hover,
-.resizing .panel-resize-handle {
-  background-color: var(--color-primary-light);
-}
-
-.resize-handle-bar {
-  width: 3px;
-  height: 40px;
-  border-radius: var(--border-radius-full);
-  background: var(--color-border-light);
-  transition: background-color var(--transition-fast), height var(--transition-fast);
-}
-
-.panel-resize-handle:hover .resize-handle-bar,
-.resizing .resize-handle-bar {
-  background-color: var(--color-primary);
-  height: 56px;
-}
-
-
 /* While a console is on screen the page itself stops scrolling.
  *
  * A RogueLite level carries objectives, hints and a deadly-trap warning, so the
@@ -2140,7 +2078,7 @@ onBeforeUnmount(() => {
 /* A run that shows no machine: the console is hidden, never unmounted, and
    outside a quiz step the step panel takes the whole width. */
 .ocf-no-machine > .terminal-main-area > .terminal-session-panel,
-.ocf-no-machine > .panel-resize-handle,
+.ocf-no-machine > .ocf-panel-resize-handle,
 .ocf-no-machine:not(.quiz-wide) > .terminal-main-area {
   display: none;
 }
@@ -2373,12 +2311,7 @@ onBeforeUnmount(() => {
   border-radius: var(--border-radius-sm);
 }
 
-/* Responsive: hide resize handle on tablet and mobile (no room to drag) */
 @media (max-width: 768px) {
-  .panel-resize-handle {
-    display: none;
-  }
-
   .terminal-session-layout {
     gap: 0;
   }

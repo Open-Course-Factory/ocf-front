@@ -2,10 +2,9 @@
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
  *
- * Resizable side panel logic for editor pages.
- *
- * The same drag-from-the-left-edge resize behavior was duplicated in
- * ScenarioEditor.vue and CourseEditor.vue. This composable exposes it once.
+ * Resizable side panel logic: the editors' tree, a lab run's instructions and
+ * its network. A panel on the right is dragged by its left edge (the default),
+ * one on the left by its right edge (`edge: 'right'`).
  *
  * Usage:
  *
@@ -31,6 +30,9 @@ interface UseResizablePanelOptions {
   // Min/max bounds enforced during drag and when reading from storage.
   minWidth?: number
   maxWidth?: number
+  // The edge the handle sits on: 'left' for a panel on the right of the page
+  // (the default), 'right' for a panel on its left.
+  edge?: 'left' | 'right'
 }
 
 export function useResizablePanel(options: UseResizablePanelOptions) {
@@ -57,24 +59,25 @@ export function useResizablePanel(options: UseResizablePanelOptions) {
     isResizing.value = true
     resizeStartX.value = event.clientX
     resizeStartWidth.value = panelWidth.value
+    // An embedded desktop's iframe would take the drag over (DesktopSlot.vue).
+    document.body.classList.add('ocf-panel-resizing')
     event.preventDefault()
   }
 
   function handleResize(event: MouseEvent) {
     if (!isResizing.value) return
 
-    // Resize from left edge — moving the cursor left grows the panel.
-    const deltaX = resizeStartX.value - event.clientX
-    const newWidth = resizeStartWidth.value + deltaX
-
-    if (newWidth >= minWidth && newWidth <= maxWidth) {
-      panelWidth.value = newWidth
-    }
+    // Dragging the edge away from the panel grows it; a cursor past a
+    // bound leaves the panel at that bound.
+    const deltaX = event.clientX - resizeStartX.value
+    const newWidth = resizeStartWidth.value + (options.edge === 'right' ? deltaX : -deltaX)
+    panelWidth.value = Math.min(maxWidth, Math.max(minWidth, newWidth))
   }
 
   function stopResize() {
     if (isResizing.value) {
       isResizing.value = false
+      document.body.classList.remove('ocf-panel-resizing')
       localStorage.setItem(options.storageKey, panelWidth.value.toString())
     }
   }
@@ -90,8 +93,11 @@ export function useResizablePanel(options: UseResizablePanelOptions) {
     }
   }
 
+  // Read now rather than on mount: a panel drawn at the default first would
+  // animate to the saved width on every page load.
+  loadPanelWidth()
+
   onMounted(() => {
-    loadPanelWidth()
     document.addEventListener('mousemove', handleResize)
     document.addEventListener('mouseup', stopResize)
   })
