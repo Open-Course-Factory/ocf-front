@@ -69,6 +69,14 @@ export class LabinuxSwitch {
     })
   }
 
+  /** Takes a machine's port out: a stopped machine. */
+  unplug(key: string): void {
+    this.#ports.delete(key)
+    for (const table of this.#tables.values()) {
+      for (const [mac, port] of table) if (port === key) table.delete(mac)
+    }
+  }
+
   /** Cuts (false) or restores (true) the cable of a port. */
   setConnected(key: string, connected: boolean): void {
     const port = this.#ports.get(key)
