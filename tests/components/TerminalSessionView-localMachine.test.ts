@@ -92,7 +92,6 @@ vi.mock('../../src/services/domain/terminal/localMachine', () => ({
   startLocalAgent: (...args: unknown[]) => { agent.start(...args); return { stop: agent.stop } },
   setConsoleUser: (...args: unknown[]) => agent.consoleUser(...args),
   setMachineRun: async (terminal: string, run: { apps: string[] | null }) => { agent.run(terminal, run); return agent.booted === undefined ? run : { apps: agent.booted } },
-  pasteOnDesktop: vi.fn(),
   serveConsoleRelay: (...args: unknown[]) => { agent.relay(...args); return agent.stopRelay }
 }))
 

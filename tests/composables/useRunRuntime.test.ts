@@ -9,13 +9,12 @@ import { mount } from '@vue/test-utils'
 import { describeRun } from '../../src/services/domain/terminal/runDescriptor'
 
 const machine = vi.hoisted(() => ({
-  agentStop: vi.fn(), start: vi.fn(), consoleUser: vi.fn(), relay: vi.fn(), stopRelay: vi.fn(), run: vi.fn(), paste: vi.fn(), finish: vi.fn()
+  agentStop: vi.fn(), start: vi.fn(), consoleUser: vi.fn(), relay: vi.fn(), stopRelay: vi.fn(), run: vi.fn(), finish: vi.fn()
 }))
 vi.mock('../../src/services/domain/terminal/localMachine', () => ({
   startLocalAgent: (...a: unknown[]) => { machine.start(...a); return { stop: machine.agentStop } },
   setConsoleUser: (...a: unknown[]) => machine.consoleUser(...a),
   setMachineRun: async (terminal: string, run: { apps: string[] | null }) => { machine.run(terminal, run); return run },
-  pasteOnDesktop: (...a: unknown[]) => machine.paste(...a),
   finishBrowserLabBuild: async (...a: unknown[]) => machine.finish(...a),
   serveConsoleRelay: (...a: unknown[]) => { machine.relay(...a); return machine.stopRelay }
 }))
@@ -50,8 +49,6 @@ describe('useRunRuntime', () => {
     await handle.boot({ terminal_session_id: 'term-1', session_user: 1000, machine_display: 'desktop', machine_apps: ['python'] } as never)
     expect(machine.consoleUser).toHaveBeenCalledWith('term-1', 1000)
     expect(handle.desktop.value).toBe(true)
-    expect(handle.paste('ls')).toBe(true)
-    expect(machine.paste).toHaveBeenCalledWith('term-1', 'ls')
 
     handle.start('run-1')
     handle.start('run-1')
@@ -113,6 +110,5 @@ describe('useRunRuntime', () => {
     expect(machine.run).not.toHaveBeenCalled()
     expect(machine.start).not.toHaveBeenCalled()
     expect(handle.desktop.value).toBe(false)
-    expect(handle.paste('ls')).toBe(false)
   })
 })

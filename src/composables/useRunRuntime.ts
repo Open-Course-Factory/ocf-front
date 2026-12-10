@@ -1,6 +1,6 @@
 /**
  * The lifecycle of the machine a run page shows, whatever runs it. The page
- * calls boot, start and paste the same way for every runtime.
+ * calls boot and start the same way for every runtime.
  *
  * - A machine on a server (console proxied through ocf-core) needs nothing
  *   from the page: ocf-core and tt-backend start, stop and sync it, and the
@@ -14,7 +14,7 @@ import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import type { EndStateReason } from './useEndStateConfig'
 import type { RunDescriptor } from '../types/runRuntime'
 import type { ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
-import { finishBrowserLabBuild, pasteOnDesktop, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, type AgentEnd } from '../services/domain/terminal/localMachine'
+import { finishBrowserLabBuild, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, type AgentEnd } from '../services/domain/terminal/localMachine'
 import { terminalService } from '../services/domain/terminal/terminalService'
 import { browserLabMachines } from '../services/domain/terminal/labinuxRunMachines'
 import { useCurrentUserStore } from '../stores/currentUser'
@@ -38,8 +38,6 @@ export interface RunRuntimeHandle {
   boot(run: ScenarioSessionInfo): Promise<void>
   /** Starts the machine's side of the run, once its id is known. */
   start(runId: string): void
-  /** Pastes into the machine when the page cannot (a desktop); false when the console should. */
-  paste(text: string): boolean
 }
 
 // How an agent's end reads on the page; an end not listed is the server's.
@@ -50,13 +48,12 @@ const END_STATES: Partial<Record<AgentEnd, EndStateReason>> = {
   halted: 'machine_halted'
 }
 
-type MachineLifecycle = Pick<RunRuntimeHandle, 'boot' | 'start' | 'paste'> & { stop(): void }
+type MachineLifecycle = Pick<RunRuntimeHandle, 'boot' | 'start'> & { stop(): void }
 
 // ocf-core and tt-backend run it; the page only reads its state.
 const serverRun: MachineLifecycle = {
   boot: async () => {},
   start: () => {},
-  paste: () => false,
   stop: () => {}
 }
 
@@ -116,11 +113,6 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
     start(runId) {
       if (!agent) agent = startLocalAgent(runId, terminal, useCurrentUserStore().secretToken, onAgentEnd)
     },
-    paste(text) {
-      if (!desktop.value) return false
-      void pasteOnDesktop(terminal, text)
-      return true
-    },
     stop() {
       window.removeEventListener('beforeunload', askBeforeLeaving)
       stopRelay()
@@ -146,7 +138,6 @@ export function useRunRuntime(terminal: string, describe: () => RunDescriptor, p
     desktop,
     ended,
     boot: run => lifecycle.boot(run),
-    start: runId => lifecycle.start(runId),
-    paste: text => lifecycle.paste(text)
+    start: runId => lifecycle.start(runId)
   }
 }

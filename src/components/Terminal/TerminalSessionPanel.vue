@@ -27,6 +27,7 @@
       <!-- unkernel's desktop in the console's place, for a scenario that offers apps. -->
       <DesktopSlot
         v-else-if="desktop && sessionInfo?.session_id"
+        ref="desktopRef"
         :terminal="sessionInfo.session_id"
         :covered="!!$slots['console-overlay']"
         :hold="holdConsole"
@@ -82,7 +83,7 @@
         <CommandHistory
           :session-id="sessionInfo?.session_id"
           :is-active="isActive"
-          @command-click="handleCommandClick"
+          @command-click="pasteText"
           @recording-detected="$emit('recording-detected')"
         />
       </div>
@@ -212,14 +213,11 @@ function popOutConsole() {
 }
 
 const terminalRef = ref<InstanceType<typeof TerminalViewer> | null>(null)
+const desktopRef = ref<InstanceType<typeof DesktopSlot> | null>(null)
 const validatedFlagsRef = ref<InstanceType<typeof ValidatedFlags> | null>(null)
 
-function handleCommandClick(text: string) {
-  terminalRef.value?.pasteText(text)
-}
-
 function pasteText(text: string) {
-  terminalRef.value?.pasteText(text)
+  (desktopRef.value ?? terminalRef.value)?.pasteText(text)
 }
 
 function refreshFlags() {

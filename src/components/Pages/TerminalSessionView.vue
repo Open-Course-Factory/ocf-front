@@ -833,7 +833,6 @@ type LabWorkspaceConsoles = { pasteText(text: string): boolean }
 const labWorkspaceRef = ref<LabWorkspaceConsoles | null>(null)
 
 function handlePasteCommand(command: string) {
-  if (runtime.paste(command)) return
   if (!labWorkspaceRef.value?.pasteText(command)) scenarioTerminalRef.value?.pasteText(command)
 }
 

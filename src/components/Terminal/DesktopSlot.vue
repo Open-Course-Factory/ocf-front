@@ -74,7 +74,7 @@ import Button from '../UI/Button.vue'
 import SessionCountdown from './SessionCountdown.vue'
 import NetworkIndicator from './NetworkIndicator.vue'
 import { sessionHasNetwork } from '../../utils/sessionState'
-import { desktopLearnerTerminal } from '../../services/domain/terminal/localMachine'
+import { desktopLearnerTerminal, pasteOnDesktop } from '../../services/domain/terminal/localMachine'
 import { desktopFailures, desktopFrames, onDesktopFrames } from '../../services/domain/terminal/localMachineDesktop'
 import { useTranslations } from '../../composables/useTranslations'
 import { useSessionControlTexts } from '../../composables/useSessionControlTexts'
@@ -182,6 +182,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', placeSoon)
   if (frame.value) frame.value.style.visibility = 'hidden'
 })
+
+defineExpose({ pasteText: (text: string) => { void pasteOnDesktop(props.terminal, text) } })
 </script>
 
 <style scoped>
