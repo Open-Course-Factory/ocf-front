@@ -97,3 +97,40 @@ describe('useResizablePanel — startResize', () => {
     expect(p.isResizing.value).toBe(true)
   })
 })
+
+describe('useResizablePanel — dragging', () => {
+  function drag(to: number) {
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: to }))
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: to }))
+  }
+
+  it('grows a panel on the right as the cursor moves left', () => {
+    const p = setupPanel({ storageKey: 'test_panel', defaultWidth: 300 })
+    p.startResize(new MouseEvent('mousedown', { clientX: 500 }))
+    drag(450)
+    expect(p.panelWidth.value).toBe(350)
+    expect(localStorage.getItem('test_panel')).toBe('350')
+  })
+
+  it('grows a panel on the left as the cursor moves right', () => {
+    const p = setupPanel({ storageKey: 'test_panel', defaultWidth: 300, edge: 'right' })
+    p.startResize(new MouseEvent('mousedown', { clientX: 300 }))
+    drag(360)
+    expect(p.panelWidth.value).toBe(360)
+  })
+
+  it('stops at the bound when the cursor overshoots it', () => {
+    const p = setupPanel({ storageKey: 'test_panel', defaultWidth: 300, maxWidth: 400 })
+    p.startResize(new MouseEvent('mousedown', { clientX: 500 }))
+    drag(0)
+    expect(p.panelWidth.value).toBe(400)
+  })
+
+  it('keeps the page from handing the drag to an embedded desktop', () => {
+    const p = setupPanel({ storageKey: 'test_panel' })
+    p.startResize(new MouseEvent('mousedown', { clientX: 500 }))
+    expect(document.body.classList.contains('ocf-panel-resizing')).toBe(true)
+    drag(480)
+    expect(document.body.classList.contains('ocf-panel-resizing')).toBe(false)
+  })
+})
