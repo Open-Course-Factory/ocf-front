@@ -8,49 +8,51 @@
   another window would reload it and lose the machine.
 -->
 <template>
-  <LabCard class="ocf-desktop-card" :title="title" :icon="Monitor" data-testid="desktop-slot">
+  <LabCard class="ocf-desktop-card" :title="title" :icon="Monitor" :bare="!!toolsTarget" data-testid="desktop-slot">
     <template #header>
-      <span class="ocf-desktop-spacer"></span>
-      <NetworkIndicator :on="hasNetwork" />
-      <button
-        type="button"
-        class="ocf-desktop-fullscreen"
-        :disabled="!frame"
-        :title="t('desktopSlot.fullScreen')"
-        :aria-label="t('desktopSlot.fullScreen')"
-        data-testid="desktop-fullscreen"
-        @click="fullScreen"
-      >
-        <Maximize2 :size="16" aria-hidden="true" />
-      </button>
-      <SessionCountdown
-        v-if="sessionInfo?.expires_at"
-        :expires-at="sessionInfo.expires_at"
-        @warning="emit('session-warning', $event)"
-        @expired="emit('session-expired')"
-      />
-      <Button
-        v-if="showStopButton && frame"
-        variant="danger"
-        size="sm"
-        :icon="isStopping ? 'fas fa-spinner fa-spin' : 'fas fa-stop'"
-        :disabled="isStopping || !canStop"
-        :title="sessionControls.stopTitle(canStop)"
-        @click="emit('stop')"
-      >
-        {{ sessionControls.stop() }}
-      </Button>
-      <Button
-        v-if="showDestroyButton && frame"
-        variant="danger"
-        size="sm"
-        :icon="isDestroying ? 'fas fa-spinner fa-spin' : 'fas fa-trash'"
-        :disabled="isDestroying"
-        :title="sessionControls.destroyTooltip()"
-        @click="emit('destroy')"
-      >
-        {{ sessionControls.destroy() }}
-      </Button>
+      <Teleport :to="toolsTarget || 'body'" :disabled="!toolsTarget" defer>
+        <span class="ocf-desktop-spacer"></span>
+        <NetworkIndicator :on="hasNetwork" />
+        <button
+          type="button"
+          class="ocf-desktop-fullscreen"
+          :disabled="!frame"
+          :title="t('desktopSlot.fullScreen')"
+          :aria-label="t('desktopSlot.fullScreen')"
+          data-testid="desktop-fullscreen"
+          @click="fullScreen"
+        >
+          <Maximize2 :size="16" aria-hidden="true" />
+        </button>
+        <SessionCountdown
+          v-if="sessionInfo?.expires_at"
+          :expires-at="sessionInfo.expires_at"
+          @warning="emit('session-warning', $event)"
+          @expired="emit('session-expired')"
+        />
+        <Button
+          v-if="showStopButton && frame"
+          variant="danger"
+          size="sm"
+          :icon="isStopping ? 'fas fa-spinner fa-spin' : 'fas fa-stop'"
+          :disabled="isStopping || !canStop"
+          :title="sessionControls.stopTitle(canStop)"
+          @click="emit('stop')"
+        >
+          {{ sessionControls.stop() }}
+        </Button>
+        <Button
+          v-if="showDestroyButton && frame"
+          variant="danger"
+          size="sm"
+          :icon="isDestroying ? 'fas fa-spinner fa-spin' : 'fas fa-trash'"
+          :disabled="isDestroying"
+          :title="sessionControls.destroyTooltip()"
+          @click="emit('destroy')"
+        >
+          {{ sessionControls.destroy() }}
+        </Button>
+      </Teleport>
     </template>
 
     <div ref="areaEl" class="ocf-desktop-area">
@@ -67,12 +69,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
 import { Maximize2, Monitor, TriangleAlert } from 'lucide-vue-next'
 import LabCard from '../Lab/LabCard.vue'
 import Button from '../UI/Button.vue'
 import SessionCountdown from './SessionCountdown.vue'
 import NetworkIndicator from './NetworkIndicator.vue'
+import { TERMINAL_TOOLS_TARGET } from './terminalToolsTarget'
 import { sessionHasNetwork } from '../../utils/sessionState'
 import { desktopLearnerTerminal, pasteOnDesktop } from '../../services/domain/terminal/localMachine'
 import { desktopFailures, desktopFrames, onDesktopFrames } from '../../services/domain/terminal/localMachineDesktop'
@@ -103,6 +106,9 @@ const emit = defineEmits<{
 }>()
 
 const hasNetwork = computed(() => sessionHasNetwork(props.sessionInfo))
+
+// In a lab run of several machines, the run's bar holds this desktop's tools.
+const toolsTarget = inject(TERMINAL_TOOLS_TARGET, null)?.(props.terminal) ?? null
 
 const { t } = useTranslations({
   en: { desktopSlot: {

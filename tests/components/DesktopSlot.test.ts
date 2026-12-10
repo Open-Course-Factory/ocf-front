@@ -16,11 +16,12 @@ vi.mock('../../src/services/domain/terminal/localMachine', () => ({
 }))
 import { desktopFrames } from '../../src/services/domain/terminal/localMachineDesktop'
 import DesktopSlot from '../../src/components/Terminal/DesktopSlot.vue'
+import { TERMINAL_TOOLS_TARGET } from '../../src/components/Terminal/terminalToolsTarget'
 
-function mountSlot() {
+function mountSlot(props: Record<string, unknown> = {}, provide: Record<symbol, unknown> = {}) {
   return mount(DesktopSlot, {
-    props: { terminal: 'local-t', covered: false, hold: false, title: 'Lab', sessionInfo: { expires_at: new Date(Date.now() + 3_600_000).toISOString() }, showStopButton: true },
-    global: { plugins: [createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })] },
+    props: { terminal: 'local-t', covered: false, hold: false, title: 'Lab', sessionInfo: { expires_at: new Date(Date.now() + 3_600_000).toISOString() }, showStopButton: true, ...props },
+    global: { provide, plugins: [createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })] },
   })
 }
 
@@ -40,6 +41,19 @@ describe('DesktopSlot', () => {
     await flushPromises()
     await wrapper.get('[data-testid="desktop-fullscreen"]').trigger('click')
     expect(frame.requestFullscreen).toHaveBeenCalled()
+  })
+
+  it('puts its tools in its place of a lab run\'s bar, as the consoles do, and leaves its own header out', async () => {
+    const bar = document.createElement('div')
+    bar.id = 'tools-bureau'
+    document.body.appendChild(bar)
+    const wrapper = mountSlot({ title: 'bureau' }, { [TERMINAL_TOOLS_TARGET]: () => '#tools-bureau' })
+    await flushPromises()
+    expect(bar.querySelector('[data-testid="desktop-fullscreen"]')).not.toBeNull()
+    // The tab already says the machine's name.
+    expect(wrapper.text()).not.toContain('bureau')
+    wrapper.unmount()
+    bar.remove()
   })
 
   it('has the console\'s header: the run\'s name, the countdown, and Stop once the desktop exists', async () => {
