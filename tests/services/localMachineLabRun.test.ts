@@ -57,7 +57,7 @@ class FakeWebSocket {
   open() { this.readyState = 1; this.onopen?.() }
 }
 
-import { finishBrowserLabBuild, setMachineRun, startLocalAgent, stopMachineOf } from '../../src/services/domain/terminal/localMachine'
+import { finishBrowserLabBuild, openLocalConsole, setConsoleUser, setMachineRun, startLocalAgent, stopMachineOf } from '../../src/services/domain/terminal/localMachine'
 
 const opts = { distroUrl: '/x.erofs', worker: true }
 const settle = () => vi.advanceTimersByTimeAsync(0)
@@ -146,6 +146,19 @@ describe('a lab run of several machines in the browser', () => {
     await finishBrowserLabBuild('run-7')
     await finishBrowserLabBuild('run-7')
     expect(finished.sort()).toEqual(['a', 'b'])
+    agent.stop()
+  })
+
+  it('tells ocf-core which machine\'s console opened', async () => {
+    labRun('run-8', { poste: 'local-p8', routeur: 'local-r8' })
+    const agent = startLocalAgent('run-8', 'local-p8', 'tok', () => {}, opts)
+    await settle()
+    const socket = FakeWebSocket.instances[0]
+    socket.open()
+    setConsoleUser('local-r8', undefined)
+    openLocalConsole('local-r8', 80, 24, undefined, opts).onopen = () => {}
+    await settle()
+    expect(socket.sent.map(m => JSON.parse(m))).toContainEqual({ event: 'console_attached', machine: 'routeur' })
     agent.stop()
   })
 
