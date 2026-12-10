@@ -37,7 +37,7 @@
           :readonly="true"
           :for-run="true"
           :active-node="machineNodeId(active)"
-          :hint="lab.allow_rewiring ? t('labRun.rewiringHint') : t('labRun.readOnlyHint')"
+          :hint="rewiringAllowed ? t('labRun.rewiringHint') : t('labRun.readOnlyHint')"
           @select="onSelect"
         />
       </template>
@@ -68,6 +68,8 @@
           <TerminalSessionPanel
             :ref="panel => consoles[machine.name] = panel as unknown as Console | null"
             :session-info="{ ...sessionInfo, session_id: machine.terminal_session_id }"
+            :console-route="describeRun(machine.terminal_session_id, { console: machine.console }).console"
+            :show-history="capabilities.command_history"
             :title="machine.name"
             :is-active="true"
             :has-scenario="true"
@@ -94,6 +96,8 @@ import LabEquipmentList from './LabEquipmentList.vue'
 import LabMapPanel from './LabMapPanel.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import type { RunLab } from '../../types/labRun'
+import type { RunCapabilities } from '../../types/runRuntime'
+import { describeRun } from '../../services/domain/terminal/runDescriptor'
 
 const props = defineProps<{
   lab: RunLab
@@ -106,6 +110,8 @@ const props = defineProps<{
   stepMachine: string
   // The run is being built: the other consoles wait, as the page's does.
   consoleHeld: boolean
+  /** What the run's runtime can do (describeRun). */
+  capabilities: RunCapabilities
 }>()
 
 const { t } = useLabNetworkI18n()
@@ -153,8 +159,10 @@ const flow = computed(() => runLabFlow(props.lab, { openMachine: active.value, c
 
 // The cables the learner may cut: none unless the lab allows it, and never one
 // to an internet switch (ocf-core refuses those with 403).
+// The lab lets the learner rewire, and the run's runtime can.
+const rewiringAllowed = computed(() => props.lab.allow_rewiring && props.capabilities.rewiring)
 const rewirable = computed(() => {
-  if (!props.lab.allow_rewiring) return []
+  if (!rewiringAllowed.value) return []
   const internet = new Set(props.lab.switches.filter(sw => sw.kind === 'internet').map(sw => sw.name))
   return props.lab.cables.filter(c => !internet.has(c.switch))
 })

@@ -8,6 +8,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
 import type { RunLab } from '../../src/types/labRun'
+import type { RunCapabilities } from '../../src/types/runRuntime'
 
 const setLabPort = vi.fn()
 vi.mock('../../src/services/domain/scenario/scenarioSessionService', () => ({
@@ -35,17 +36,26 @@ const CanvasStub = defineComponent({
 const pasted: { terminal: string, text: string }[] = []
 const PanelStub = defineComponent({
   name: 'TerminalSessionPanel',
-  props: ['sessionInfo', 'holdConsole', 'showStopButton'],
+  props: ['sessionInfo', 'holdConsole', 'showStopButton', 'consoleRoute', 'showHistory'],
   setup: (props, { expose }) => {
     expose({ pasteText: (text: string) => pasted.push({ terminal: props.sessionInfo.session_id, text }) })
-    return () => h('div', { 'data-testid': `console-${props.sessionInfo.session_id}` })
+    return () => h('div', {
+      'data-testid': `console-${props.sessionInfo.session_id}`,
+      'data-console': props.consoleRoute?.kind,
+      'data-history': String(props.showHistory)
+    })
   }
 })
 
-function mountWorkspace(props: Partial<{ lab: RunLab, stepMachine: string }> = {}) {
+const SERVER_CAPABILITIES: RunCapabilities = {
+  supervision: true, command_history: true, exposed_ports: true, rewiring: true,
+  packet_capture: false, persistence: false, needs_device_fit: false
+}
+
+function mountWorkspace(props: Partial<{ lab: RunLab, stepMachine: string, capabilities: RunCapabilities }> = {}) {
   return mount(LabRunWorkspace, {
     props: {
-      lab, scenarioSessionId: 'run-1', pageTerminalId: 'term-router',
+      lab, scenarioSessionId: 'run-1', pageTerminalId: 'term-router', capabilities: SERVER_CAPABILITIES,
       sessionInfo: { session_id: 'term-router', state: 'running' }, stepMachine: '', consoleHeld: false, ...props
     },
     slots: { default: '<div data-testid="page-console">main console</div>' },
@@ -128,6 +138,32 @@ describe('LabRunWorkspace', () => {
     await flushPromises()
     expect(setLabPort).not.toHaveBeenCalled()
   })
+  it('leaves cables alone when the run\'s runtime cannot rewire', async () => {
+    const wrapper = mountWorkspace({ capabilities: { ...SERVER_CAPABILITIES, rewiring: false } })
+    expect(wrapper.find('[data-testid="lab-equipment-cable"]').exists()).toBe(false)
+    await showDrawing(wrapper)
+    wrapper.findComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'web:eth0' })
+    await flushPromises()
+    expect(setLabPort).not.toHaveBeenCalled()
+  })
+
+  it('opens another machine\'s console on the route ocf-core gives it, with history when the runtime keeps one', async () => {
+    const machines = lab.machines.map(m => m.name === 'web' ? { ...m, console: { kind: 'in_page' as const } } : m)
+    const wrapper = mountWorkspace({ lab: { ...lab, machines }, capabilities: { ...SERVER_CAPABILITIES, command_history: false } })
+    await wrapper.findAll('.ocf-lab-run-terminals [role="tab"]')[1].trigger('click')
+    const web = wrapper.get('[data-testid="console-term-web"]')
+    expect(web.attributes('data-console')).toBe('in_page')
+    expect(web.attributes('data-history')).toBe('false')
+  })
+
+  it('opens another machine\'s console through ocf-core when the run names no route', async () => {
+    const wrapper = mountWorkspace()
+    await wrapper.findAll('.ocf-lab-run-terminals [role="tab"]')[1].trigger('click')
+    const web = wrapper.get('[data-testid="console-term-web"]')
+    expect(web.attributes('data-console')).toBe('proxied')
+    expect(web.attributes('data-history')).toBe('true')
+  })
+
   it('cuts and plugs back a cable from its switch\'s row, so none needs pointing at on the drawing', async () => {
     setLabPort.mockResolvedValue(undefined)
     const wrapper = mountWorkspace()
