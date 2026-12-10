@@ -101,7 +101,7 @@
     <div class="supervision-viewer-wrapper">
       <div ref="terminalRef" class="supervision-viewer-terminal"></div>
       <!-- No console on any server to watch: the machine is in the learner's tab. -->
-      <div v-if="inLearnersBrowser" class="supervision-viewer-overlay" data-testid="supervision-in-browser">
+      <div v-if="unsupervisable" class="supervision-viewer-overlay" data-testid="supervision-in-browser">
         <i class="fas fa-laptop"></i>
         <p>{{ t('supervisionViewer.inLearnersBrowser') }}</p>
       </div>
@@ -130,7 +130,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import { getTerminalTheme } from '../../utils/terminalTheme'
 import { terminalKeyHandler } from '../../utils/terminalShortcuts'
 import { buildSuperviseWsUrl } from '../../services/domain/terminal/supervisionService'
-import { isLocalSessionId } from '../../services/domain/terminal/localSessionId'
+import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import { webSocketAuthProtocols } from '../../utils/webSocketAuth'
 import {
   createSupervisionMessageHandler,
@@ -369,12 +369,13 @@ watch(drivesLearnerSize, (driving) => (driving ? refit() : applyLearnerSize()))
 // gives the whole screen, and Esc does not leave that one).
 const isMaximized = ref(false)
 
-// A machine in the learner's browser has no console on a server (ocf-core
-// refuses to supervise it): nothing to connect to.
-const inLearnersBrowser = isLocalSessionId(props.sessionId)
+// A runtime that cannot be supervised (a machine in the learner's browser:
+// ocf-core refuses it) has nothing to connect to. The class wall's list
+// carries no runtime descriptor, so describeRun answers from the id.
+const unsupervisable = !describeRun(props.sessionId).capabilities.supervision
 
 function connect() {
-  if (inLearnersBrowser) return
+  if (unsupervisable) return
   const url = buildSuperviseWsUrl(props.sessionId)
 
   controlState.value = initialSupervisionState()
