@@ -125,7 +125,7 @@ describe('ScenarioLauncher — the computer\'s memory', () => {
     await flushPromises()
     const badges = wrapper.findAll('[data-testid="scenario-ram-badge"]')
     expect(badges).toHaveLength(1)
-    expect(badges[0].text()).toBe('8 GB of RAM')
+    expect(badges[0].text()).toBe('Computer with 8 GB of RAM required')
     expect(wrapper.findAll('[data-testid="scenario-launch-btn"]')).toHaveLength(2)
   })
 
