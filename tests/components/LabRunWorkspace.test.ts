@@ -217,6 +217,8 @@ describe('LabRunWorkspace', () => {
     await showDrawing(wrapper)
     const fold = wrapper.get('[data-testid="lab-run-map-fold"]')
     expect(fold.attributes('aria-expanded')).toBe('true')
+    // On the tabs' line: a line of its own would cost the column its height.
+    expect(fold.element.parentElement!.querySelector('[role="tablist"]')).not.toBeNull()
 
     await fold.trigger('click')
     expect(wrapper.get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('false')

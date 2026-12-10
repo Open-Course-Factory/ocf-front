@@ -73,10 +73,10 @@ describe('ScenarioPanel — folding the instructions', () => {
     mockGetCurrentStep.mockResolvedValue(step(0, 'active', 0))
   })
 
-  it('folds from a button in its top bar, which stays on the rail to unfold it', async () => {
+  it('folds from a button on the line of its title, which stays on the rail to unfold it', async () => {
     const wrapper = mountPanel()
     await flushPromises()
-    const fold = () => wrapper.get('.ocf-scenario-panel-bar [data-testid="scenario-panel-fold"]')
+    const fold = () => wrapper.get('.labinux-scenario-panel-fold [data-testid="scenario-panel-fold"]')
     expect(fold().attributes('aria-expanded')).toBe('true')
 
     await fold().trigger('click')

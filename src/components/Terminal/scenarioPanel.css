@@ -18,18 +18,33 @@
   min-width: 0 !important;
 }
 
-/* The fold button's bar, on the right as the network column's is on the left. */
-.ocf-scenario-panel-bar {
-  display: flex;
-  justify-content: flex-end;
+/* The fold button, over the end of the panel's first line: the step's title,
+   or the banner of a finished lab, which is lower. Those lines leave it room. */
+.labinux-scenario-panel-fold {
+  position: absolute;
+  top: 14px;
+  right: var(--spacing-sm);
+  z-index: 1;
+}
+
+.scenario-panel.is-review .labinux-scenario-panel-fold {
+  top: 4px;
+}
+
+.scenario-panel.is-foldable .ocf-lab-step-header,
+.scenario-panel.is-foldable .review-mode-banner {
+  padding-right: 48px;
+}
+
+/* Folded, it is all that is left: the rail. */
+.scenario-panel.collapsed .labinux-scenario-panel-fold {
+  position: static;
   padding: var(--spacing-xs);
-  flex-shrink: 0;
 }
 
 .panel-content {
   display: flex;
   flex-direction: column;
-  /* Under the fold bar: the rest of the panel's height. */
   flex: 1;
   min-height: 0;
   overflow: hidden;

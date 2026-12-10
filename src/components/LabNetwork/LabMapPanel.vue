@@ -8,7 +8,7 @@
 <template>
   <div class="ocf-lab-map-column" :class="{ 'is-open': !folded, 'is-resizing': isResizing }">
     <aside class="ocf-lab-map" :style="folded ? undefined : { width: `${width}px` }">
-      <div class="ocf-lab-map-bar">
+      <div class="labinux-lab-map-bar">
         <button
           type="button"
           class="btn btn-sm btn-outline-secondary"
@@ -20,9 +20,9 @@
         >
           <i :class="folded ? 'fas fa-chevron-right' : 'fas fa-chevron-left'" aria-hidden="true"></i>
         </button>
+        <TabStrip v-if="!folded" v-model="tab" :tabs="tabs" :aria-label="t('labEquipment.title')" />
       </div>
       <template v-if="!folded">
-        <TabStrip v-model="tab" :tabs="tabs" :aria-label="t('labEquipment.title')" />
         <slot v-if="tab === 'map-list'" name="list" />
         <slot v-else name="drawing" />
         <slot name="footer" />
@@ -92,10 +92,24 @@ const startResize = (event: MouseEvent) => shown.value.startResize(event)
   overflow: hidden;
 }
 
-.ocf-lab-map-bar {
+/* One line for the fold button and the tabs, which share its rule. */
+.labinux-lab-map-bar {
   display: flex;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs);
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.labinux-lab-map-bar > .btn {
+  margin: var(--spacing-xs);
+}
+
+.ocf-lab-map-column.is-open .labinux-lab-map-bar {
+  border-bottom: 2px solid var(--color-border);
+}
+
+.labinux-lab-map-bar > :deep(.tab-strip) {
+  align-self: flex-end;
+  border-bottom: none;
 }
 
 /* The list or the drawing: the whole column. */
