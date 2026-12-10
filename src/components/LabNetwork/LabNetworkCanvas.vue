@@ -29,7 +29,7 @@
       @edge-click="onEdgeClick"
       @pane-click="emit('select', null)"
     >
-      <Background :pattern-color="patternColor" :gap="16" />
+      <Background :gap="19" />
       <Controls v-if="!forRun" :show-interactive="false" />
     </VueFlow>
     <p v-if="!nodes.length" class="ocf-lab-canvas-empty">{{ t('labNetwork.empty') }}</p>
@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, markRaw, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, markRaw, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { VueFlow, type Connection, type NodeChange, type VueFlowStore, type EdgeMouseEvent, type NodeDragEvent, type NodeMouseEvent } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
@@ -138,11 +138,6 @@ function onEdgeClick({ edge }: EdgeMouseEvent) {
 }
 
 // The grid follows the theme: Vue Flow's Background takes a colour, not a variable.
-const patternColor = ref('')
-onMounted(() => {
-  patternColor.value = getComputedStyle(document.documentElement).getPropertyValue('--color-border-light').trim()
-})
-
 // The drawing fits its box again whenever the box changes size: a run's
 // column, or the editor's when the part panel opens beside it.
 const box = ref<HTMLElement | null>(null)

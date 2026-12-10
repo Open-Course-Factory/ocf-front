@@ -162,8 +162,8 @@
    LAB NETWORK DRAWING (a lab's machines, switches and cables)
    A part is a small card with its picture, its name under it and one line
    about it; a machine's name takes its own colour (--machine-color, from
-   utils/labNetwork machineColor). Cables are thin curves; the picked part's
-   cables stand out.
+   utils/labNetwork machineColor), and so do its cables; the picked part's
+   cables are thicker.
    ======================================== */
 
 .ocf-flow-theme {
@@ -173,6 +173,12 @@
   --lab-cable: var(--color-text-muted);
   --lab-active: var(--color-purple);
   background: var(--lab-canvas-bg);
+}
+
+/* A quiet dotted background; CSS fill beats the pattern's own attribute, so
+   it follows the theme. */
+.ocf-flow-theme .vue-flow__background circle {
+  fill: var(--color-border-medium);
 }
 
 /* The lab parts drop the course nodes' box: the card carries the look. */
@@ -203,13 +209,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 80px;
-  height: 55px;
+  width: 84px;
+  height: 56px;
   border: var(--border-width-thin) solid var(--lab-card-border);
   border-radius: var(--border-radius-lg);
   background: var(--lab-card-bg);
-  box-shadow: var(--shadow-sm);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .editor-node .node-card-icon {
@@ -222,7 +227,8 @@
 }
 
 .editor-node .node-name {
-  font-weight: var(--font-weight-bold);
+  margin-top: 3px;
+  font-weight: var(--font-weight-semibold);
   font-size: 13px;
   color: var(--color-text-primary);
 }
@@ -340,11 +346,26 @@
   pointer-events: none;
 }
 
-/* Picked by the author, or open on a run's drawing. */
+/* Picked by the author, or open on a run's drawing: a frame twice as thick
+   in the part's colour, the tile tinted with it, the name heavier. */
+.editor-node.node-machine {
+  --node-accent: var(--machine-color, var(--lab-active));
+}
+
+.editor-node.node-switch {
+  --node-accent: var(--lab-active);
+}
+
 .editor-node.is-selected .node-card,
 .editor-node.node-machine.is-step-machine .node-card {
-  border-color: var(--lab-active);
-  box-shadow: 0 0 0 3px var(--color-purple-bg), var(--shadow-md);
+  border-color: var(--node-accent);
+  background: color-mix(in srgb, var(--node-accent) 12%, var(--lab-card-bg));
+  box-shadow: inset 0 0 0 1px var(--node-accent);
+}
+
+.editor-node.is-selected .node-name,
+.editor-node.node-machine.is-step-machine .node-name {
+  font-weight: var(--font-weight-bold);
 }
 
 .editor-node.node-switch.is-internet .node-card-icon {
@@ -397,6 +418,12 @@
 
 .editor-node.node-switch .vue-flow__handle {
   background: var(--lab-cable);
+}
+
+/* A cable drops anywhere on a switch (LabNetworkCanvas onConnectEnd): its
+   handles only show while the author points at it. */
+.editor-node.node-switch:not(:hover) .vue-flow__handle {
+  opacity: 0;
 }
 
 .editor-node.node-machine .vue-flow__handle:hover,
