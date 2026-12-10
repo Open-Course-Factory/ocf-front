@@ -9,13 +9,14 @@ import { mount } from '@vue/test-utils'
 import { describeRun } from '../../src/services/domain/terminal/runDescriptor'
 
 const machine = vi.hoisted(() => ({
-  agentStop: vi.fn(), start: vi.fn(), consoleUser: vi.fn(), relay: vi.fn(), stopRelay: vi.fn(), run: vi.fn(), paste: vi.fn()
+  agentStop: vi.fn(), start: vi.fn(), consoleUser: vi.fn(), relay: vi.fn(), stopRelay: vi.fn(), run: vi.fn(), paste: vi.fn(), finish: vi.fn()
 }))
 vi.mock('../../src/services/domain/terminal/localMachine', () => ({
   startLocalAgent: (...a: unknown[]) => { machine.start(...a); return { stop: machine.agentStop } },
   setConsoleUser: (...a: unknown[]) => machine.consoleUser(...a),
   setMachineRun: async (terminal: string, run: { apps: string[] | null }) => { machine.run(terminal, run); return run },
   pasteOnDesktop: (...a: unknown[]) => machine.paste(...a),
+  finishBrowserLabBuild: async (...a: unknown[]) => machine.finish(...a),
   serveConsoleRelay: (...a: unknown[]) => { machine.relay(...a); return machine.stopRelay }
 }))
 const deleteSession = vi.fn().mockResolvedValue({})
@@ -80,23 +81,28 @@ describe('useRunRuntime', () => {
     expect(page.reload).toHaveBeenCalled()
   })
 
-  it('boots every machine of a lab run in this page, each with its own settings and the run\'s user', async () => {
+  it('boots every machine of a lab run in this page, each with its own settings and console user, and ends its build once built', async () => {
     const { handle } = useIn('local-p', { runtime: 'local', console: { kind: 'in_page' } })
-    await handle.boot({
-      id: 'run-9', terminal_session_id: 'local-p', session_user: 1000,
+    const run = (status: string) => ({
+      id: 'run-9', status, terminal_session_id: 'local-p',
       lab: {
         allow_rewiring: true,
         machines: [
-          { name: 'poste', order: 0, kind: 'client', x: 0, y: 0, terminal_session_id: 'local-p', memory_mb: 256 },
-          { name: 'routeur', order: 1, kind: 'router', x: 0, y: 0, terminal_session_id: 'local-r', memory_mb: 512 }
+          { name: 'poste', order: 0, kind: 'client', x: 0, y: 0, terminal_session_id: 'local-p', memory_mib: 1024, nics: [{ port: 'eth0', switch: 'lan', connected: true }] },
+          { name: 'routeur', order: 1, kind: 'router', x: 0, y: 0, terminal_session_id: 'local-r', memory_mib: 2048, session_user: 1000, nics: [{ port: 'eth0', switch: 'lan', connected: true }] }
         ],
         switches: [{ name: 'lan', kind: 'lab', x: 0, y: 0 }],
-        cables: [{ machine: 'poste', port: 'eth0', switch: 'lan' }, { machine: 'routeur', port: 'eth0', switch: 'lan' }]
+        cables: []
       }
-    } as never)
-    expect(machine.consoleUser.mock.calls).toEqual([['local-p', 1000], ['local-r', 1000]])
-    expect(machine.run.mock.calls.map(c => [c[0], c[1].lab?.name, c[1].memoryMiB])).toEqual([['local-p', 'poste', 256], ['local-r', 'routeur', 512]])
+    }) as never
+    await handle.boot(run('provisioning'))
+    expect(machine.consoleUser.mock.calls).toEqual([['local-p', undefined], ['local-r', 1000]])
+    expect(machine.run.mock.calls.map(c => [c[0], c[1].lab?.name, c[1].memoryMiB])).toEqual([['local-p', 'poste', 1024], ['local-r', 'routeur', 2048]])
     expect(handle.desktop.value).toBe(false)
+    expect(machine.finish).not.toHaveBeenCalled()
+
+    await handle.boot(run('active'))
+    expect(machine.finish).toHaveBeenCalledWith('run-9')
   })
 
   it('leaves a machine on a server to ocf-core', async () => {

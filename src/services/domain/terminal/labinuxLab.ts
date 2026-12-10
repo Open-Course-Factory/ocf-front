@@ -6,10 +6,12 @@
  * on the machine, as on every runtime.
  *
  * unkernel drives one NIC of its own, eth0, whose only network is a Wisp
- * backend (the Debian mirror, and the internet through the relays). A
- * machine cabled to the lab's internet switch gets it, renamed to that
- * cable's port; a machine with no such cable has none, so every port name,
- * eth0 included, is free for the lab.
+ * backend (the Debian mirror, and the internet through the relays). As
+ * Incus gives a lab machine a build NIC for its setup, every machine gets it
+ * renamed build0 while the run is built, so every port name, eth0 included,
+ * is free for the lab. Once the run is built, a machine cabled to the lab's
+ * internet switch keeps it under that cable's port name; any other has it
+ * taken down (unkernel cannot unplug it).
  */
 import { LabinuxSwitch } from './labinuxSwitch'
 import { openLabNic, type LabNic, type NicMachine } from './labinuxNic'
@@ -27,12 +29,14 @@ export interface LabNicSpec {
 export interface MachineLab {
   /** The run: its machines share the page's switches. */
   run: string
+  /** The run's own terminal: its agent serves the run, and its key opens the Debian mirror to every machine. */
+  agentTerminal: string
   /** The machine's name in the lab, as the agent's requests name it. */
   name: string
   /** The image layers it needs over the base, the bottom one first. */
   layers: string[]
   nics: LabNicSpec[]
-  /** The port cabled to the lab's internet switch, if any: unkernel's own NIC. */
+  /** The port cabled to the lab's internet switch, if any: unkernel's own NIC once the run is built. */
   internetPort?: string
 }
 
@@ -71,17 +75,19 @@ async function run(vm: LabMachineHandle, command: string): Promise<void> {
   if (result.exitCode !== 0) throw new Error(`${command}: ${(result.stderr || result.stdout).trim() || `exit ${result.exitCode}`}`)
 }
 
+const BUILD_NIC = 'build0'
+
 /**
- * Plugs a booted machine into its run's network: its internet port first
- * (unkernel's eth0, renamed, so its name is free for a lab port), then a TAP
- * device for each other port. Throws when the machine cannot carry them.
+ * Plugs a booted machine into its run's network: unkernel's own NIC moved to
+ * build0, then a TAP device for each port that is not the internet's. Throws
+ * when the machine cannot carry them.
  */
 export async function wireLabMachine(terminal: string, vm: LabMachineHandle, lab: MachineLab): Promise<void> {
-  if (lab.internetPort) {
-    const rename = lab.internetPort === 'eth0' ? '' : `ip link set eth0 name ${lab.internetPort} && `
-    await run(vm, `${rename}/usr/local/bin/labinux-nic plain ${lab.internetPort}`)
-  }
   const lanPorts = lab.nics.filter(n => n.port !== lab.internetPort)
+  // build0 routes the setup's traffic, onto the TAPs too: labinux-nic plain
+  // makes it send what they take (PROTOCOL.md).
+  const plain = lanPorts.length > 0 ? ` && /usr/local/bin/labinux-nic plain ${BUILD_NIC}` : ''
+  await run(vm, `ip link set eth0 name ${BUILD_NIC}${plain}`)
   if (lanPorts.length === 0) return
   await run(vm, 'test -x /usr/local/bin/labinux-nic').catch(() => {
     throw new Error(`${lab.name} has lab cables but no labinux-nic: its image lacks the network layer`)
@@ -104,6 +110,17 @@ export async function wireLabMachine(terminal: string, vm: LabMachineHandle, lab
     // Up and without an address, as a plugged NIC: the lab's setup addresses it.
     await run(vm, `ip link set ${spec.port} up`)
   }
+}
+
+/**
+ * The run is built: a machine cabled to the internet keeps build0 under that
+ * cable's port name; any other has it taken down, its addresses and routes
+ * gone, as Incus removes its build NIC. Run once per machine.
+ */
+export async function finishLabBuild(vm: LabMachineHandle, lab: MachineLab): Promise<void> {
+  await run(vm, lab.internetPort
+    ? `ip link set ${BUILD_NIC} name ${lab.internetPort}`
+    : `ip link set ${BUILD_NIC} down && ip addr flush dev ${BUILD_NIC} && ip route flush dev ${BUILD_NIC}`)
 }
 
 /** Cuts (false) or restores (true) the cable of a machine's port; false when the page holds no such port. */

@@ -1,4 +1,5 @@
 import type { ConsoleRoute } from './runRuntime'
+import type { MachineRelay } from '../services/domain/scenario/scenarioSessionService'
 
 /**
  * A lab run's network, as ocf-core's session info carries it (dto.RunLab):
@@ -21,8 +22,27 @@ export interface RunLabMachine {
   size?: string
   vcpu?: number
   memory_mb?: number
-  /** The image layers a machine in the browser stacks over the base; absent from an older ocf-core. */
+  /** Its cables, each on the interface named after its port, on every runtime; absent from an older ocf-core. */
+  nics?: RunLabNic[]
+  /** One of its cables plugs into the internet switch (the plan allowed it). */
+  internet?: boolean
+  /** A machine in the browser: how it reaches the internet; only on the internet switch. */
+  relay?: MachineRelay
+  /** A machine in the browser: the image layers it stacks over the base. */
   layers?: string[]
+  /** A machine in the browser: its memory, for the device-fit check. */
+  memory_mib?: number
+  /** The uid its console runs as; absent, root. */
+  session_user?: number
+}
+
+/** One cable of a machine of a lab run, on the interface named `port`. */
+export interface RunLabNic {
+  port: string
+  switch: string
+  vlan?: number
+  tagged_vlans?: number[]
+  connected: boolean
 }
 
 export interface RunLabSwitch {

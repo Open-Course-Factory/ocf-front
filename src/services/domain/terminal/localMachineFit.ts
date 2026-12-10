@@ -77,7 +77,7 @@ export function localMachineUnavailable(memoryMiB?: number): LocalMachineUnavail
  * the same browser, so they add up. The kernel the page compiles once for all
  * of them is not counted per machine.
  */
-export function runMemoryMiB(run: { machine_memory_mib?: number, lab?: { machines: { memory_mb?: number }[] } }): number | undefined {
+export function runMemoryMiB(run: { machine_memory_mib?: number, lab?: { machines: { memory_mib?: number }[] } }): number | undefined {
   if (!run.lab) return run.machine_memory_mib
-  return run.lab.machines.reduce((sum, m) => sum + (m.memory_mb ?? 0), 0)
+  return run.lab.machines.reduce((sum, m) => sum + (m.memory_mib ?? 0), 0)
 }
