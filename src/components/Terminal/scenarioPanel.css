@@ -14,41 +14,24 @@
 }
 
 .scenario-panel.collapsed {
-  width: 0 !important;
+  width: auto !important;
   min-width: 0 !important;
-  border: none;
-  box-shadow: none;
 }
 
-/* The fold button sits in the gutter left of the panel: a 24 px disc. */
-.collapse-toggle {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  width: 24px;
-  height: 24px;
+/* The fold button's bar, on the right as the network column's is on the left. */
+.ocf-scenario-panel-bar {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-bg-primary);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-full);
-  color: var(--color-text-muted);
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.collapse-toggle:hover {
-  color: var(--color-text-primary);
-  border-color: var(--color-border-medium);
+  justify-content: flex-end;
+  padding: var(--spacing-xs);
+  flex-shrink: 0;
 }
 
 .panel-content {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  /* Under the fold bar: the rest of the panel's height. */
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   border-radius: inherit;
 }
@@ -553,7 +536,7 @@
   }
 
   .scenario-panel.collapsed {
-    width: 0 !important;
+    width: auto !important;
     min-width: 0 !important;
   }
 }

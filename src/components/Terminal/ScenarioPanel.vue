@@ -13,16 +13,21 @@
        a page's banner, the step (header and body) or the state that replaces
        it, the step's actions always in the same place, and the progress. -->
   <div class="scenario-panel" :class="{ collapsed: isCollapsed, 'quiz-step': isQuizStep }">
-    <button
-      v-if="collapsible"
-      class="collapse-toggle"
-      :aria-expanded="!isCollapsed"
-      :aria-label="isCollapsed ? t('scenarioPanel.expandPanel') : t('scenarioPanel.collapsePanel')"
-      :title="isCollapsed ? t('scenarioPanel.expandPanel') : t('scenarioPanel.collapsePanel')"
-      @click="toggleCollapse"
-    >
-      <component :is="isCollapsed ? ChevronLeft : ChevronRight" :size="16" aria-hidden="true" />
-    </button>
+    <!-- Folded from its top right, as a lab run's network is from its top
+         left; folded, the bar is the rail that brings it back. -->
+    <div v-if="collapsible" class="ocf-scenario-panel-bar">
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        data-testid="scenario-panel-fold"
+        :aria-expanded="!isCollapsed"
+        :aria-label="isCollapsed ? t('scenarioPanel.expandPanel') : t('scenarioPanel.collapsePanel')"
+        :title="isCollapsed ? t('scenarioPanel.expandPanel') : t('scenarioPanel.collapsePanel')"
+        @click="toggleCollapse"
+      >
+        <component :is="isCollapsed ? ChevronLeft : ChevronRight" :size="16" aria-hidden="true" />
+      </button>
+    </div>
 
     <div v-show="!isCollapsed" class="panel-content">
       <!-- What a page puts above the steps: a challenge's headline and situation. -->
