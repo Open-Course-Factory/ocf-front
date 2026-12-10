@@ -2,7 +2,7 @@
 // Boots a lab run of several machines in this page through the product's own code
 // (localMachine, labinuxLab), with no ocf-core: the agent's WebSocket is replaced by
 // one this page drives, sending the requests ocf-core would. Driven by run.mjs.
-import { setConsoleUser, setMachineRun, startLocalAgent } from '../../src/services/domain/terminal/localMachine'
+import { openLocalConsole, setConsoleUser, setMachineRun, startLocalAgent } from '../../src/services/domain/terminal/localMachine'
 import type { LabNicSpec } from '../../src/services/domain/terminal/labinuxLab'
 
 type Reply = Record<string, unknown>
@@ -38,13 +38,16 @@ function ask(request: Record<string, unknown>): Promise<Reply> {
   })
 }
 
-interface HarnessMachine { name: string, terminal: string, memoryMiB: number, nics: LabNicSpec[], internetPort?: string }
+interface HarnessMachine { name: string, terminal: string, memoryMiB: number, nics?: LabNicSpec[], internetPort?: string, user?: number }
 
 async function boot(run: string, machines: HarnessMachine[]) {
   const t0 = performance.now()
+  agent = null
   for (const m of machines) {
-    setConsoleUser(m.terminal, undefined)
-    void setMachineRun(m.terminal, { apps: null, memoryMiB: m.memoryMiB, lab: { run, name: m.name, layers: ['network'], nics: m.nics, internetPort: m.internetPort } })
+    setConsoleUser(m.terminal, m.user)
+    // A machine without NICs is a lone machine, booted as before the lab runs.
+    const lab = m.nics ? { run, name: m.name, layers: ['network'], nics: m.nics, internetPort: m.internetPort } : undefined
+    void setMachineRun(m.terminal, { apps: null, memoryMiB: m.memoryMiB, lab })
   }
   const ended = new Promise<string>(resolve => {
     startLocalAgent(run, machines[0].terminal, 'tok', (why, detail) => resolve(`${why}: ${detail ?? ''}`))
@@ -57,8 +60,22 @@ async function boot(run: string, machines: HarnessMachine[]) {
   return { bootMs: Math.round(performance.now() - t0) }
 }
 
-const exec = (machine: string, cmd: string, timeout = 30) => ask({ op: 'exec', machine, command: ['sh', '-c', cmd], timeout })
+// No machine: the agent's own (a lone machine, or a lab run's first).
+const exec = (machine: string | undefined, cmd: string, timeout = 30) => ask({ op: 'exec', machine, command: ['sh', '-c', cmd], timeout })
 const setPort = (machine: string, port: string, connected: boolean) => ask({ op: 'set_port', machine, port, connected })
 
-Object.assign(window, { lab: { boot, exec, setPort } })
+// What a learner's console on terminal shows after typing line (the run page's tab, not the agent).
+function typeInConsole(terminal: string, line: string, waitMs = 3000): Promise<string> {
+  const socket = openLocalConsole(terminal, 100, 30)
+  let shown = ''
+  socket.onmessage = ev => { shown += typeof ev.data === 'string' ? ev.data : new TextDecoder().decode(ev.data as ArrayBuffer) }
+  return new Promise(resolve => {
+    socket.onopen = () => {
+      setTimeout(() => socket.send(`${line}\r`), 500)
+      setTimeout(() => { socket.close(); resolve(shown) }, waitMs)
+    }
+  })
+}
+
+Object.assign(window, { lab: { boot, exec, setPort, typeInConsole } })
 document.body.textContent = `isolated=${crossOriginIsolated}`
