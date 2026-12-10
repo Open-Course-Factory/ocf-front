@@ -29,3 +29,12 @@ VITE_LABINUX_LAYER_INIT_URL=/local-machine/kwlayer-init-0.3.0-261208-e33fa0c-e71
 ./node_modules/.bin/vite --port 4105 --strictPort &
 node dev/labinux-browser-lab/run.mjs 4105 256 3   # port, memoryMiB per machine, machines (3 or more)
 ```
+
+`build0.mjs` checks the build NIC: every machine boots with unkernel's own NIC renamed `build0`
+(the Debian mirror during the setup, as Incus's build NIC), a lab cable named `eth0` beside it;
+once the run is built, a machine cabled to the internet keeps it under that cable's port name and
+the others have it taken down. It also measures memory while each machine writes a setup's worth:
+
+```sh
+node dev/labinux-browser-lab/build0.mjs 3 1024 200   # machines, memoryMiB, MiB written per machine
+```
