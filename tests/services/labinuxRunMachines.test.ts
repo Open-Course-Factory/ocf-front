@@ -60,6 +60,11 @@ describe('browserLabMachines', () => {
     expect(poste.run.lab?.internetPort).toBeUndefined()
   })
 
+  it('falls back on the lab\'s cables when the run gives a machine no nics (an older ocf-core)', () => {
+    const older = { ...info, lab: { ...info.lab!, machines: [{ name: 'poste', order: 0, kind: 'client', x: 0, y: 0, terminal_session_id: 'local-p' }], cables: [{ machine: 'poste', port: 'eth0', switch: 'lan', connected: false }] } } as ScenarioSessionInfo
+    expect(browserLabMachines(older)[0].run.lab?.nics).toEqual([{ port: 'eth0', switch: 'lan', vlan: undefined, taggedVlans: undefined, connected: false }])
+  })
+
   it('has nothing for a run without a lab', () => {
     expect(browserLabMachines({ id: 'run-2' } as ScenarioSessionInfo)).toEqual([])
   })

@@ -19,7 +19,10 @@ export function browserLabMachines(info: ScenarioSessionInfo): BrowserLabMachine
   if (!lab) return []
   const internetSwitches = new Set(lab.switches.filter(sw => sw.kind === 'internet').map(sw => sw.name))
   return lab.machines.map(machine => {
-    const nics = machine.nics ?? []
+    // An older ocf-core gives the lab's cables only.
+    const nics = machine.nics ?? lab.cables
+      .filter(c => c.machine === machine.name)
+      .map(c => ({ port: c.port, switch: c.switch, vlan: c.vlan, tagged_vlans: c.tagged_vlans, connected: c.connected ?? true }))
     return {
       terminal: machine.terminal_session_id,
       sessionUser: machine.session_user,
