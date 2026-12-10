@@ -12,7 +12,7 @@ import { defineComponent, h, ref } from 'vue'
 
 // The terminal the page opens on.
 const page = vi.hoisted(() => ({ terminal: 'term-router' }))
-const run = vi.hoisted(() => ({ lab: undefined as any, status: 'active', preview: false }))
+const run = vi.hoisted(() => ({ lab: undefined as any, status: 'active', preview: false, display: 'terminal' }))
 
 vi.mock('axios', () => ({
   default: {
@@ -32,7 +32,7 @@ vi.mock('vue-router', () => ({
 }))
 vi.mock('../../src/services/domain/scenario', () => ({
   scenarioSessionService: {
-    getSessionByTerminal: vi.fn(async () => ({ id: 'run-1', status: run.status, is_preview: run.preview, terminal_session_id: 'term-router', machine_display: 'terminal', lab: run.lab })),
+    getSessionByTerminal: vi.fn(async () => ({ id: 'run-1', status: run.status, is_preview: run.preview, terminal_session_id: 'term-router', machine_display: run.display, lab: run.lab })),
     abandonSession: (...a: unknown[]) => abandonSession(...a)
   }
 }))
@@ -104,6 +104,7 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     run.status = 'active'
     run.preview = false
     page.terminal = 'term-router'
+    run.display = 'terminal'
     quizStep.value = false
     abandonSession.mockReset().mockResolvedValue(undefined)
     vi.mocked(axios.delete).mockClear()
@@ -124,6 +125,14 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     const workspace = wrapper.getComponent(WorkspaceStub)
     expect(workspace.props()).toMatchObject({ lab, scenarioSessionId: 'run-1', pageTerminalId: 'term-router', stepMachine: '' })
     expect(workspace.find('[data-testid="page-console"]').exists()).toBe(true)
+  })
+
+  it('keeps the lab on the page when its main machine alone is set to show nothing', async () => {
+    run.lab = lab
+    run.display = 'none'
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.find('.ocf-no-machine').exists()).toBe(false)
   })
 
   it('hands the workspace the machine the current step runs on', async () => {

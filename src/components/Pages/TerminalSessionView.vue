@@ -1235,9 +1235,10 @@ async function detectScenarioSession() {
       runHostname.value = scenarioSession.hostname ?? ''
       runDueAtIso.value = scenarioSession.due_at ?? ''
       terminalHadScenario.value = true
-      machineHidden.value = scenarioSession.machine_display === 'none'
       if (scenarioSession.clock_starts_on_open && !preparedClockTimeouts.size) followPreparedRunClock()
       runLab.value = scenarioSession.lab ?? null
+      // Of a lab run, it describes the main machine only, not the whole page.
+      machineHidden.value = !runLab.value && scenarioSession.machine_display === 'none'
       if (scenarioSession.terminal_session_id === sessionId) runConsole.value = scenarioSession.console
       await runtime.boot(scenarioSession)
     }
