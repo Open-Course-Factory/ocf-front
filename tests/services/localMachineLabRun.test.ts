@@ -1,0 +1,127 @@
+/**
+ * A lab run of several machines in the learner's browser: one machine per
+ * terminal of the run, all held by the tab together, booted on one shared
+ * kernel with the layers each needs, wired to the run's switches, and served
+ * through the run's one agent.
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
+const bootOptions: Record<string, unknown>[] = []
+const kernels: { stop: ReturnType<typeof vi.fn>; exec: ReturnType<typeof vi.fn> }[] = []
+vi.mock('unkernel', () => ({
+  checkSupport: async () => ({ ok: true, problems: [] }),
+  createKernel: async (opts: Record<string, unknown>) => {
+    bootOptions.push(opts)
+    const kernel = {
+      exited: new Promise(() => {}),
+      spawn: vi.fn(async () => ({ output: new ReadableStream(), write: vi.fn(), resize: vi.fn(), close: vi.fn(), ended: new Promise(() => {}) })),
+      exec: vi.fn().mockResolvedValue({ stdout: 'out', stderr: '', exitCode: 0, signal: null }),
+      stop: vi.fn().mockResolvedValue(undefined)
+    }
+    kernels.push(kernel)
+    return kernel
+  }
+}))
+const KERNEL = { compiled: true }
+const INITRD = Uint8Array.of(7)
+vi.mock('../../src/services/domain/terminal/labinuxKernel', () => ({
+  sharedKernel: async () => KERNEL,
+  layerInitrd: async () => INITRD
+}))
+vi.mock('../../src/services/domain/terminal/labinuxBoot', () => ({
+  layerDisks: (names: string[]) => names.map(name => ({ kind: 'http', url: `/${name}.erofs`, readOnly: true, prefetch: 1 }))
+}))
+const wired: { terminal: string, name: string }[] = []
+const setLabPort = vi.fn(() => true)
+vi.mock('../../src/services/domain/terminal/labinuxLab', () => ({
+  wireLabMachine: async (terminal: string, _vm: unknown, lab: { name: string }) => { wired.push({ terminal, name: lab.name }) },
+  setLabPort: (...a: unknown[]) => setLabPort(...a),
+  forgetLabMachine: vi.fn()
+}))
+
+class FakeWebSocket {
+  static OPEN = 1
+  static instances: FakeWebSocket[] = []
+  readyState = 0
+  sent: string[] = []
+  onopen: (() => void) | null = null
+  onmessage: ((e: { data: string }) => void) | null = null
+  onclose: ((e: { code: number }) => void) | null = null
+  constructor(public url: string) { FakeWebSocket.instances.push(this) }
+  send(data: string) { this.sent.push(data) }
+  close() { this.readyState = 3 }
+  open() { this.readyState = 1; this.onopen?.() }
+}
+
+import { setMachineRun, startLocalAgent } from '../../src/services/domain/terminal/localMachine'
+
+const opts = { distroUrl: '/x.erofs', worker: true }
+const settle = () => vi.advanceTimersByTimeAsync(0)
+const nic = (port: string) => ({ port, switch: 'lan', connected: true })
+
+function labRun(run: string, machines: Record<string, string>) {
+  for (const [name, terminal] of Object.entries(machines)) {
+    setMachineRun(terminal, { apps: null, memoryMiB: 256, lab: { run, name, layers: ['network'], nics: [nic('eth0')] } })
+  }
+}
+
+describe('a lab run of several machines in the browser', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    FakeWebSocket.instances = []
+    kernels.length = 0
+    bootOptions.length = 0
+    wired.length = 0
+    vi.stubGlobal('WebSocket', FakeWebSocket)
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('boots every machine of the run with its agent, on the shared kernel, with its layers and no NIC of unkernel\'s own', async () => {
+    labRun('run-1', { poste: 'local-p1', routeur: 'local-r1' })
+    const agent = startLocalAgent('run-1', 'local-p1', 'tok', () => {}, opts)
+    await settle()
+    expect(kernels).toHaveLength(2)
+    expect(bootOptions[0]).toMatchObject({ kernel: KERNEL, initrd: INITRD, memoryMiB: 256, disks: [expect.objectContaining({ kind: 'http', readOnly: true })] })
+    expect(bootOptions[0].net).toBeUndefined()
+    expect(wired.map(w => w.name).sort()).toEqual(['poste', 'routeur'])
+    expect(kernels.every(k => k.stop.mock.calls.length === 0)).toBe(true)
+    agent.stop()
+  })
+
+  it('runs a request on the machine it names, and cuts a cable on the run\'s network', async () => {
+    labRun('run-2', { poste: 'local-p2', routeur: 'local-r2' })
+    const agent = startLocalAgent('run-2', 'local-p2', 'tok', () => {}, opts)
+    await settle()
+    const socket = FakeWebSocket.instances[0]
+    socket.open()
+    socket.onmessage?.({ data: JSON.stringify({ id: 1, op: 'exec', machine: 'routeur', command: ['hostname'] }) })
+    await settle()
+    const routeur = kernels[1]
+    expect(routeur.exec).toHaveBeenCalledWith('hostname', [], expect.objectContaining({ user: 'root' }))
+    expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({ id: 1, exit_code: 0, stdout: 'out' })
+
+    socket.onmessage?.({ data: JSON.stringify({ id: 2, op: 'set_port', machine: 'routeur', port: 'eth0', connected: false }) })
+    await settle()
+    expect(setLabPort).toHaveBeenCalledWith('local-r2', 'eth0', false)
+    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ id: 2 })
+
+    socket.onmessage?.({ data: JSON.stringify({ id: 3, op: 'exec', machine: 'nowhere', command: ['true'] }) })
+    await settle()
+    expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({ id: 3, error: expect.stringContaining('nowhere') })
+    agent.stop()
+  })
+
+  it('stops another run\'s machines, never this run\'s', async () => {
+    labRun('run-3', { a: 'local-a3', b: 'local-b3' })
+    const first = startLocalAgent('run-3', 'local-a3', 'tok', () => {}, opts)
+    await settle()
+    first.stop()
+    labRun('run-4', { a: 'local-a4' })
+    const second = startLocalAgent('run-4', 'local-a4', 'tok', () => {}, opts)
+    await settle()
+    expect(kernels[0].stop).toHaveBeenCalled()
+    expect(kernels[1].stop).toHaveBeenCalled()
+    expect(kernels[2].stop).not.toHaveBeenCalled()
+    second.stop()
+  })
+})
