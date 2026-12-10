@@ -87,10 +87,11 @@ describe('a lab run of several machines in the browser', () => {
     await settle()
     expect(kernels).toHaveLength(2)
     expect(bootOptions[0]).toMatchObject({ kernel: KERNEL, initrd: INITRD, memoryMiB: 256, disks: [expect.objectContaining({ kind: 'http', readOnly: true })] })
-    // Every machine asks the Debian mirror as the run's own terminal, with its key: ocf-core holds one per run.
+    // Each machine asks the Debian mirror as itself, with the key of the run's tab (ocf-core's MirrorAccess).
     const routes = bootOptions.map(o => (o.net as { backend: { routes: Record<string, string> } }).backend.routes['deb.debian.org'])
+    const key = routes[0].split('/').at(-1)
     expect(routes[0]).toMatch(/\/local-machine\/apt\/local-p1\/[0-9a-f-]{36}$/)
-    expect(routes[1]).toBe(routes[0])
+    expect(routes[1]).toMatch(new RegExp(`/local-machine/apt/local-r1/${key}$`))
     expect(wired.map(w => w.name).sort()).toEqual(['poste', 'routeur'])
     expect(kernels.every(k => k.stop.mock.calls.length === 0)).toBe(true)
     agent.stop()
