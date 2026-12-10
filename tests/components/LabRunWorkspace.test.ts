@@ -176,7 +176,7 @@ describe('LabRunWorkspace', () => {
     expect(wrapper.getComponent(CanvasStub).props('forRun')).toBe(true)
   })
 
-  it('folds the drawing away for wider terminals, and enlarges it on request', async () => {
+  it('folds the drawing away for wider terminals, and brings it back', async () => {
     const wrapper = mountWorkspace()
     await showDrawing(wrapper)
     const fold = wrapper.get('[data-testid="lab-run-map-fold"]')
@@ -185,13 +185,24 @@ describe('LabRunWorkspace', () => {
     await fold.trigger('click')
     expect(wrapper.get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('false')
     expect(wrapper.findComponent(CanvasStub).exists()).toBe(false)
-    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).toContain('is-map-folded')
+    expect(wrapper.find('.ocf-panel-resize-handle').exists()).toBe(false)
 
     await wrapper.get('[data-testid="lab-run-map-fold"]').trigger('click')
-    const enlarge = wrapper.get('[data-testid="lab-run-map-enlarge"]')
-    await enlarge.trigger('click')
-    expect(wrapper.get('[data-testid="lab-run-map-enlarge"]').attributes('aria-pressed')).toBe('true')
-    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).toContain('is-map-wide')
+    expect(wrapper.findComponent(CanvasStub).exists()).toBe(true)
+  })
+  it('sizes the map by dragging its right edge, and keeps that width for the next run', async () => {
+    localStorage.removeItem('lab-map-width')
+    const wrapper = mountWorkspace()
+    const map = () => wrapper.get('.ocf-lab-map').attributes('style')
+    const start = parseInt(/width: (\d+)px/.exec(map() ?? '')![1])
+
+    await wrapper.get('.ocf-panel-resize-handle').trigger('mousedown', { clientX: 300 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 340 }))
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    await flushPromises()
+
+    expect(map()).toContain(`width: ${start + 40}px`)
+    expect(localStorage.getItem('lab-map-width')).toBe(String(start + 40))
   })
   it('shows a cable cut before the page opened as cut, from the run\'s own state', async () => {
     setLabPort.mockResolvedValue(undefined)
@@ -244,12 +255,5 @@ describe('LabRunWorkspace', () => {
     expect(tabs.map(t => t.find('.tab-strip__dot').classes().find(c => c.startsWith('is-')))).toEqual(['is-on', 'is-cut'])
     const tools = wrapper.findAll('.ocf-lab-run-bar .ocf-lab-run-tools')
     expect(tools.map(d => [d.attributes('id'), d.isVisible()])).toEqual([['lab-tools-term-router', true], ['lab-tools-term-web', false]])
-  })
-  it('widens the map column for the drawing, drawn at full size, and back for the list', async () => {
-    const wrapper = mountWorkspace()
-    await showDrawing(wrapper)
-    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).toContain('is-map-wide')
-    await wrapper.get('#tab-map-list').trigger('click')
-    expect(wrapper.get('[data-testid="lab-run-workspace"]').classes()).not.toContain('is-map-wide')
   })
 })
