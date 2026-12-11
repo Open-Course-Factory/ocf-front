@@ -69,6 +69,11 @@ export function orderedMachines(lab: RunLab): RunLabMachine[] {
   return [...lab.machines].sort((a, b) => a.order - b.order)
 }
 
+/** The machines that show a desktop, by name; the others show a terminal. */
+export function desktopMachines(lab: RunLab): Set<string> {
+  return new Set(lab.machines.filter(m => m.console?.kind === 'in_page_desktop').map(m => m.name))
+}
+
 /** The machine a terminal belongs to; the main machine for a terminal not in the lab. '' for a lab without machines. */
 export function terminalMachineName(lab: RunLab, terminalId: string): string {
   const machines = orderedMachines(lab)

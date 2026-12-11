@@ -76,3 +76,14 @@ export interface RunLab {
   switches: RunLabSwitch[]
   cables: RunLabCable[]
 }
+
+/** A lab run's network as its page shows it now. */
+export interface LabRunNetworkState {
+  lab: RunLab
+  /** The machine whose console is open, by name. */
+  active: string
+  /** The cut cables, by "machine:port". */
+  cut: string[]
+  /** Whether the learner may cut cables; unsupported: the lab lets them, the run's server cannot. */
+  rewiring: 'none' | 'allowed' | 'unsupported'
+}
