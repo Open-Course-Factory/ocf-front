@@ -113,6 +113,8 @@ describe('a lab run of several machines in the browser', () => {
     const agent = startLocalAgent('run-11', 'local-t11', 'tok', () => {}, opts)
     await settle()
     expect((bootOptions[0].disks as { url: string }[]).map(d => d.url)).toEqual(['/network.erofs', '/frr over /x.erofs.erofs'])
+    // The machine says whether its sudo was already taken away, with the layer: the page may have booted without it.
+    expect(kernels[0].exec.mock.calls[0][1][1]).toMatch(/^\[ -e \/usr\/lib\/kw-layers\/template \] \|\| \{ chmod u-s \/usr\/bin\/sudo.*; \}$/)
     agent.stop()
   })
 

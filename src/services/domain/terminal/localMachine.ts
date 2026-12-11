@@ -82,13 +82,17 @@ const held = new Map<string, HeldMachine>()
 // and `apt-get` for a user other than root (/etc/profile.d/kw-apt.sh): that
 // alias goes too, so such a learner meets apt's own "are you root?", as in a
 // container, not sudo's complaint about its missing bit.
-const LOCK_DOWN_SUDO = [
+// Not on a machine that booted its template's prepared layer: that was done
+// before the layer's setup script (local-machine-image boot-commands, kept in
+// step with this), which may have given sudo back since. The machine itself is
+// asked, as the page may have booted without the layer it was given.
+const LOCK_DOWN_SUDO = `[ -e /usr/lib/kw-layers/template ] || { ${[
   'chmod u-s /usr/bin/sudo 2>/dev/null',
   "sed -i '/NOPASSWD/d' /etc/sudoers",
   'for f in /etc/sudoers.d/*; do grep -qs NOPASSWD "$f" && rm -f "$f"; done',
   "sed -i \"s/alias apt='sudo apt' apt-get='sudo apt-get'/:/\" /etc/profile.d/kw-apt.sh 2>/dev/null",
   'true'
-].join('; ')
+].join('; ')}; }`
 
 // A scenario set to a desktop (its machine_display) shows unkernel's desktop
 // page instead of the console: an iframe of this origin laid over the
