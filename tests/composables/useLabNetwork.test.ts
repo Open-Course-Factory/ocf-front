@@ -42,6 +42,15 @@ describe('useLabNetwork', () => {
     expect(network.machines.value).toEqual([machine])
   })
 
+  // As ocf-core answers for a lab read from a file.
+  it('reads a cable without tagged VLANs as an untagged one', async () => {
+    const cable = { id: 'c1', scenario_id: 'lab-1', machine_id: 'm0', port: 'eth0', switch_id: 's1', vlan: 0, tagged_vlans: null }
+    get.mockImplementation((url: string) => Promise.resolve({ data: { data: url.startsWith('/scenario-cables') ? [cable] : [] } }))
+    const network = useLabNetwork('lab-1')
+    await network.load()
+    expect(network.cables.value).toEqual([{ ...cable, tagged_vlans: [] }])
+  })
+
   it('adds machines one after the other, after the last one, and stops at the first refusal', async () => {
     const network = useLabNetwork('lab-1')
     network.machines.value = [machine]

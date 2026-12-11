@@ -69,7 +69,8 @@ export function useLabNetwork(scenarioId: string) {
       const [m, s, c] = await Promise.all([listOf<LabMachine>(MACHINES), listOf<LabSwitch>(SWITCHES), listOf<LabCable>(CABLES)])
       machines.value = m
       switches.value = s
-      cables.value = c
+      // ocf-core's null, for a lab read from a file, is no tagged VLAN.
+      cables.value = c.map(cable => ({ ...cable, tagged_vlans: cable.tagged_vlans ?? [] }))
     } catch {
       problem.value = { key: P + 'loadFailed' }
     } finally {
