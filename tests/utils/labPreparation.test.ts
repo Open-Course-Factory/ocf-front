@@ -145,6 +145,11 @@ describe('preparationParts', () => {
       .toEqual(['system ready', 'network ready', 'poste ready', 'routeur failed', 'fichiers stopped'])
   })
 
+  it('offers no Retry on a rebuild: the run is not closed, and a new launch would lose its progress', () => {
+    expect(brief(preparationParts(run({ routeur: 'failed' }, { provisioning_phase: 'replay' }), nothing))).toContain('routeur stopped')
+    expect(brief(preparationParts(run({ routeur: 'failed' }, { provisioning_phase: 'setup_script' }), nothing))).toContain('routeur failed')
+  })
+
   it('fails the machines left unfinished when core closed the run without naming one', () => {
     const closed = { status: 'setup_failed' }
     expect(brief(preparationParts(run({ poste: 'ready', routeur: 'setup' }, closed), nothing)))

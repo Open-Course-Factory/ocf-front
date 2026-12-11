@@ -228,6 +228,9 @@ const { t } = useTranslations({
 
 .provisioning-content.labinux-prep-card {
   max-width: 680px;
+  /* A lab of many machines scrolls in the console's place. */
+  max-height: 100%;
+  overflow-y: auto;
   padding: var(--spacing-xl);
 }
 

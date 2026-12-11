@@ -168,9 +168,27 @@ export function useScenarioRunRecovery() {
     }
   }
 
-  // Abandons the run, then starts the scenario afresh with `relaunch` — once
+  // The run's launch failed: the whole lab starts again as it was launched, in
+  // the failed run's place. Nothing was played, so nothing to confirm.
+  async function relaunch(runId: string, query: Record<string, string> = {}): Promise<void> {
+    try {
+      const run = (await scenarioSessionService.getMyScenarioSessions()).find(r => r.id === runId)
+      if (!run) throw new Error('the failed run is not listed')
+      // Best effort: the launch replaces a run ocf-core has closed, but is
+      // refused while the failed one still finishes its other machines.
+      await scenarioSessionService.abandonSession(runId).catch(() => {})
+      const result = run.is_preview
+        ? await scenarioSessionService.previewScenario(run.scenario_id, { organization_id: run.organization_id, from_step_order: run.current_step })
+        : await scenarioSessionService.launchScenario(run.scenario_id, { organization_id: run.organization_id, locale: run.locale })
+      router.replace(runPageRoute(result, query))
+    } catch (err: any) {
+      await explainRefusal(err, 'launch')
+    }
+  }
+
+  // Abandons the run, then starts the scenario afresh with `restart` — once
   // the learner has confirmed, since the run's progress is lost.
-  async function startOver(runId: string, relaunch: () => Promise<unknown>): Promise<void> {
+  async function startOver(runId: string, restart: () => Promise<unknown>): Promise<void> {
     if (!await showConfirm(t('runRecovery.startOverConfirm'), t('runRecovery.startOverTitle'))) return
     try {
       await scenarioSessionService.abandonSession(runId)
@@ -179,8 +197,8 @@ export function useScenarioRunRecovery() {
       showError(isExamAlreadySubmitted(err) ? t('runRecovery.examAlreadySubmitted') : t('runRecovery.abandonFailed'))
       return
     }
-    await relaunch()
+    await restart()
   }
 
-  return { rebuild, launch, startOver, explainRefusal }
+  return { rebuild, launch, relaunch, startOver, explainRefusal }
 }

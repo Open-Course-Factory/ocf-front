@@ -90,9 +90,10 @@
           <button
             v-if="scenarioBriefing && scenarioBriefingText"
             class="nav-briefing-btn"
-            :class="{ active: showBriefing }"
+            :class="{ active: showBriefing && !preparation }"
             data-testid="briefing-toggle"
-            :aria-expanded="showBriefing"
+            :disabled="!!preparation"
+            :aria-expanded="showBriefing && !preparation"
             @click="toggleBriefing"
           >
             <BookOpen :size="16" aria-hidden="true" />
@@ -153,7 +154,7 @@
            of the way. The Briefing button in the nav row reopens it. -->
       <Teleport to="body">
         <BaseModal
-          :visible="!!(scenarioBriefing && scenarioBriefingText && showBriefing)"
+          :visible="!!(scenarioBriefing && scenarioBriefingText && showBriefing && !preparation)"
           size="large"
           :title="scenarioBriefing?.title"
           :close-label="t('sessionView.collapseBriefing')"
@@ -205,7 +206,7 @@
           <component
             :is="runLab ? LabRunWorkspace : PassThrough"
             :ref="(el: unknown) => labWorkspaceRef = runLab ? el as LabWorkspaceConsoles : null"
-            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: isScenarioProvisioning, covered: consoleOverlaid, labTitle: scenarioBriefing?.title, capabilities: run.capabilities } : {}"
+            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld, covered: consoleOverlaid, labTitle: scenarioBriefing?.title, capabilities: run.capabilities } : {}"
           >
             <TerminalSessionPanel
               ref="scenarioTerminalRef"
@@ -226,7 +227,7 @@
               :show-stop-button="!runLab"
               :is-stopping="isStopping"
               :can-stop="!isScenarioProvisioning"
-              :hold-console="isScenarioProvisioning"
+              :hold-console="consoleHeld"
               :show-destroy-button="isPersistent && !runLab"
               :is-destroying="isDeleting"
               @stop="stopSession"
@@ -277,7 +278,13 @@
                    setup, a rebuild's replay): the console is not the learner's
                    until it is over. -->
               <template v-else-if="showsBuild" #console-overlay>
-                <ScenarioProvisioningOverlay :phase="scenarioProvisioningPhase" />
+                <ScenarioProvisioningOverlay
+                  :phase="isRelaunching ? 'terminal_creation' : scenarioProvisioningPhase"
+                  :preparation="isRelaunching ? undefined : preparation ?? undefined"
+                  :cancellable="!!preparation && !isRelaunching && scenarioProvisioningPhase !== 'replay'"
+                  @cancel="cancelLaunch"
+                  @retry="retryLaunch"
+                />
               </template>
             </TerminalSessionPanel>
           </component>
@@ -406,7 +413,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, type Component, type Slots } from 'vue'
+import { ref, shallowRef, computed, watch, nextTick, onMounted, onBeforeUnmount, type Component, type Slots } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
 import { renderKillercodaMarkdown, loadScenarioImages } from '../../utils/killercodaMarkdown'
@@ -419,12 +426,14 @@ import { useEndStateConfig, type EndStateReason } from '../../composables/useEnd
 import { useScenarioRunRecovery } from '../../composables/useScenarioRunRecovery'
 import { useResumeRejection } from '../../composables/useResumeRejection'
 import { useLabRunStop } from '../../composables/useLabRunStop'
+import { useLabPreparation } from '../../composables/useLabPreparation'
 import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
 import SessionPausedBanner from '../Terminal/SessionPausedBanner.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
 import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import type { ConsoleRoute } from '../../types/runRuntime'
 import { useRunRuntime } from '../../composables/useRunRuntime'
+import { stopMachineOf } from '../../services/domain/terminal/localMachine'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
 import LabRunWorkspace from '../LabNetwork/LabRunWorkspace.vue'
 import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
@@ -982,7 +991,12 @@ const labRunStop = useLabRunStop(() => runLab.value && sessionInfo.value && scen
   : null)
 const showsRebuildBanner = computed(() => effectiveState.value === 'deleted' && scenarioResumeMode.value === 'rebuild')
 const scenarioProvisioningPhase = ref('')
-const showsBuild = computed(() => scenarioSessionStatus.value === 'provisioning' && !!scenarioProvisioningPhase.value)
+// What the launch or the rebuild is doing on each machine, as ocf-core last
+// said; a launch that failed keeps it, with the machine that did.
+const runRead = shallowRef<ScenarioSessionInfo | null>(null)
+const preparation = useLabPreparation(runRead)
+const isRelaunching = ref(false)
+const showsBuild = computed(() => !!preparation.value || isRelaunching.value || (scenarioSessionStatus.value === 'provisioning' && !!scenarioProvisioningPhase.value))
 
 // A step change made from the page is the panel's to show, with its own
 // "preparing the next step" state, and the console stays usable: once the
@@ -993,7 +1007,22 @@ function onPanelStatus(status: string) {
   scenarioSessionStatus.value = status
   scenarioProvisioningPhase.value = ''
 }
-const { rebuild } = useScenarioRunRecovery()
+const { rebuild, relaunch } = useScenarioRunRecovery()
+
+// The same screen as the launcher's while the launch is asked.
+async function retryLaunch() {
+  if (isRelaunching.value || !scenarioSessionId.value) return
+  isRelaunching.value = true
+  await relaunch(scenarioSessionId.value, returnTo.value ? { returnTo: returnTo.value } : {})
+  isRelaunching.value = false
+}
+
+async function cancelLaunch() {
+  // Best effort: the run may have ended by itself.
+  await scenarioSessionService.abandonSession(scenarioSessionId.value!).catch(() => {})
+  stopMachineOf(sessionId)
+  router.push(returnTo.value ?? { name: 'ScenarioLauncher' })
+}
 
 // The old terminal is gone: replace it in history, so Back does not lead to
 // it. The new terminal's page shows the replay.
@@ -1020,6 +1049,8 @@ watch(consoleBanner, async (banner) => {
 
 // Stopping a run mid-setup fails the setup, so Stop waits for it to finish.
 const isScenarioProvisioning = computed(() => scenarioSessionStatus.value === 'provisioning')
+// No console on a machine being built, nor on those of a launch that failed.
+const consoleHeld = computed(() => isScenarioProvisioning.value || !!preparation.value)
 
 // A non-persistent terminal cannot pause: tt-backend's /stop keeps its
 // container (ocf-core #529). On a scenario run Stop takes the terminal away
@@ -1224,6 +1255,7 @@ async function detectScenarioSession() {
       if (replayFailed) showErrorNotification(t('sessionView.rebuildFailed'))
     }
     if (scenarioSession) {
+      runRead.value = scenarioSession
       scenarioSessionId.value = scenarioSession.id
       scenarioSessionStatus.value = scenarioSession.status
       scenarioProvisioningPhase.value = panelReportsStatus ? '' : scenarioSession.provisioning_phase || ''
@@ -1262,6 +1294,8 @@ async function rereadRunIfGone(state?: string) {
 // A run opened mid-setup keeps Stop disabled until the setup is over; the
 // status is only read on load, so look again until it has moved on.
 const PROVISIONING_RECHECK_MS = 5000
+// Closer while the learner watches the preparation.
+const PREPARATION_RECHECK_MS = 2000
 let provisioningRecheck: ReturnType<typeof setTimeout> | null = null
 
 function scheduleProvisioningRecheck() {
@@ -1269,7 +1303,7 @@ function scheduleProvisioningRecheck() {
   provisioningRecheck = setTimeout(() => {
     provisioningRecheck = null
     detectScenarioSession()
-  }, PROVISIONING_RECHECK_MS)
+  }, preparation.value ? PREPARATION_RECHECK_MS : PROVISIONING_RECHECK_MS)
 }
 
 // The console closed because the platform stopped the terminal (close code

@@ -33,7 +33,7 @@ export type MachinePart = {
   | { state: 'waiting' }                         // for the system part: it cannot boot before
   | { state: 'plugging', switches: string[] }    // the switches it joins
   | { state: 'copied' }                          // ready without a setup: its template was prepared
-  | { state: 'stopped' }                         // unfinished when another machine failed
+  | { state: 'stopped' }                         // unfinished, with nothing for the learner to retry on it
   | { state: 'starting' | 'setup' | 'ready' | 'failed' }
 )
 
@@ -89,7 +89,7 @@ export function estimateKind(estimateSeconds: number | null, elapsedSeconds: num
 }
 
 /** What of a run's info its preparation is built from. */
-export type PreparedRun = Pick<ScenarioSessionInfo, 'status' | 'hostname' | 'console' | 'machine_display' | 'lab' | 'scenario_text'>
+export type PreparedRun = Pick<ScenarioSessionInfo, 'status' | 'provisioning_phase' | 'hostname' | 'console' | 'machine_display' | 'lab' | 'scenario_text'>
   & Required<Pick<ScenarioSessionInfo, 'preparation'>>
 
 interface PreparedMachine {
@@ -133,8 +133,10 @@ function closedMachineState(core: CoreState, someFailed: boolean): MachineState 
 
 // A machine the page is still booting follows the page: after a reload it is
 // empty, whatever ocf-core last built on it.
-function openMachineState(machine: PreparedMachine, core: CoreState, page: PageBoot): MachineState {
-  if (core === 'failed') return core
+function openMachineState(machine: PreparedMachine, core: CoreState, page: PageBoot, rebuild: boolean): MachineState {
+  // A failed rebuild is ocf-core's to give back: Retry launches the lab anew,
+  // which would lose the run's progress.
+  if (core === 'failed') return rebuild ? 'stopped' : 'failed'
   const booting = page.machines[machine.terminal]
   if (machine.inPage && booting !== 'booted') {
     if (booting === 'plugging') return machine.switches.length ? 'plugging' : 'starting'
@@ -155,7 +157,7 @@ export function preparationParts(run: PreparedRun, page: PageBoot): LabPreparati
   const someFailed = [...core.values()].includes('failed')
   const states = machines.map(m => closed
     ? closedMachineState(core.get(m.terminal), someFailed)
-    : openMachineState(m, core.get(m.terminal), page))
+    : openMachineState(m, core.get(m.terminal), page, run.provisioning_phase === 'replay'))
   // A run closed on machines that are all built: something has to carry Retry.
   if (closed && states.length && !states.includes('failed')) states[0] = 'failed'
 
