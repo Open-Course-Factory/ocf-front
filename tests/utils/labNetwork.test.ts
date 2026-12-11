@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import {
   numberedHostnames, machineSlotsLeft, templatePorts, freePorts, parseVlanList, formatVlanList,
-  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary, machineColor, machineTextColor, labLayout, cableEnds
+  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary, machineColor, machineTextColor, labLayout, cableEnds, portLabelCorner
 } from '../../src/utils/labNetwork'
 
 type Rgb = number[]
@@ -202,5 +202,13 @@ describe('lab network drawing: layout and colours', () => {
     expect(ends.filter(e => e.side === 'right').map(e => e.id)).toEqual(['high', 'low'])
     expect(ends.filter(e => e.side === 'top').map(e => e.id)).toEqual(['west', 'east'])
     expect(ends.filter(e => e.side === 'left').map(e => e.id)).toEqual(['free'])
+  })
+
+  it('writes a port\'s name beside its cable, on the side the cable does not turn to', () => {
+    const port = { x: 0, y: 0 }
+    expect(portLabelCorner('bottom', port, { x: -50, y: 90 })).toEqual({ right: true, below: true })
+    expect(portLabelCorner('top', port, { x: 50, y: -90 })).toEqual({ right: false, below: false })
+    expect(portLabelCorner('left', port, { x: -90, y: 50 })).toEqual({ right: false, below: false })
+    expect(portLabelCorner('right', port, { x: 90, y: -50 })).toEqual({ right: true, below: true })
   })
 })

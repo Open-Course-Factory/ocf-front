@@ -12,7 +12,7 @@ import LabNetworkCanvas from '../../src/components/LabNetwork/LabNetworkCanvas.v
 const VueFlowStub = defineComponent({
   name: 'VueFlow',
   props: ['nodes', 'edges', 'nodesDraggable', 'nodesConnectable'],
-  emits: ['pane-ready', 'nodes-change', 'connect', 'connect-start', 'connect-end', 'node-drag-stop', 'node-click', 'edge-click', 'pane-click'],
+  emits: ['pane-ready', 'nodes-change', 'connect', 'connect-start', 'connect-end', 'node-drag-stop', 'node-click', 'edge-click', 'pane-click', 'viewport-change'],
   setup: (_, { slots }) => () => h('div', slots.default?.())
 })
 
@@ -102,5 +102,15 @@ describe('LabNetworkCanvas', () => {
     ]
     const flow = mountCanvas(true, { edges, activeNode: 'machine:m0' }).findComponent(VueFlowStub)
     expect(flow.props('edges').map((e: any) => e.class)).toEqual(['is-cut is-active', ''])
+  })
+
+  it('keeps its text at one size on screen however small the drawing gets, and hides the second lines then', async () => {
+    const wrapper = mountCanvas()
+    const canvas = wrapper.get('.ocf-lab-canvas')
+    expect(canvas.classes()).not.toContain('is-small')
+    wrapper.findComponent(VueFlowStub).vm.$emit('viewport-change', { x: 0, y: 0, zoom: 0.5 })
+    await flushPromises()
+    expect(canvas.attributes('style')).toContain('--lab-zoom: 0.5')
+    expect(canvas.classes()).toContain('is-small')
   })
 })

@@ -177,6 +177,16 @@ export function cableEnds(device: Point, ends: { id: string, side?: CableSide | 
   })
 }
 
+/**
+ * Where a port's name goes from the port: beside its cable, on the side the
+ * cable does not turn to, so it covers neither the cable nor the card.
+ */
+export function portLabelCorner(side: CableSide, port: Point, other: Point): { right: boolean, below: boolean } {
+  return side === 'top' || side === 'bottom'
+    ? { right: other.x <= port.x, below: side === 'bottom' }
+    : { right: side === 'right', below: other.y < port.y }
+}
+
 /** The edges with the active part's cables marked (`is-active`), as its selection. */
 export function withActiveCables<E extends { source: string, target: string, class?: string }>(edges: E[], activeNode?: string): E[] {
   return edges.map(edge => {

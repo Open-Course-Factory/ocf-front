@@ -1,8 +1,8 @@
 <!--
   A machine on a lab's network drawing: a card with its kind's picture
-  (LabDeviceArt), its
-  name in the machine's own colour and its distribution under it, and its
-  ports (LabCableEnds), to draw a cable from.
+  (LabDeviceArt), its name in the machine's own colour and its distribution,
+  all inside the card so that no cable crosses them, and its ports
+  (LabCableEnds), to draw a cable from.
 -->
 <template>
   <div
@@ -11,16 +11,14 @@
     :style="{ '--machine-color': data.color, '--machine-text-color': data.textColor }"
     :data-testid="`lab-machine-${data.name}`"
   >
-    <div class="node-card">
-      <LabDeviceArt :kind="data.kind" />
-      <!-- The main machine: a small star in the card's corner, named on hover. -->
-      <span v-if="data.main" class="node-main-badge" :title="t('labNetwork.mainHint')" :aria-label="t('labNetwork.main')">
-        <i class="fas fa-star" aria-hidden="true"></i>
-      </span>
-      <LabCableEnds :node="machineNodeId(data.id)" :device="data.name" type="source" :ends="data.ends" />
-    </div>
-    <span class="title node-name">{{ data.name }}</span>
+    <LabDeviceArt :kind="data.kind" />
+    <!-- The main machine: a small star in the card's corner, named on hover. -->
+    <span v-if="data.main" class="node-main-badge" :title="t('labNetwork.mainHint')" :aria-label="t('labNetwork.main')">
+      <i class="fas fa-star" aria-hidden="true"></i>
+    </span>
+    <span class="title node-name" :title="data.name">{{ data.name }}</span>
     <span v-if="data.subtitle" class="node-subtitle">{{ data.subtitle }}</span>
+    <LabCableEnds :node="machineNodeId(data.id)" :device="data.name" type="source" :ends="data.ends" />
   </div>
 </template>
 

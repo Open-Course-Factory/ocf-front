@@ -5,13 +5,11 @@
 -->
 <template>
   <div class="editor-node node-switch" :class="{ 'is-selected': selected, 'is-internet': data.kind === 'internet' }" :data-testid="`lab-switch-${data.name}`">
-    <div class="node-card">
-      <i v-if="data.kind === 'internet'" class="node-card-icon fas fa-globe" aria-hidden="true"></i>
-      <LabDeviceArt v-else kind="switch" :ports="shownPorts" :ports-in-use="data.ends.length" />
-      <LabCableEnds :node="switchNodeId(data.id)" :device="data.name" type="target" :ends="data.ends" />
-    </div>
-    <span class="title node-name">{{ data.name }}</span>
+    <i v-if="data.kind === 'internet'" class="node-card-icon fas fa-globe" aria-hidden="true"></i>
+    <LabDeviceArt v-else kind="switch" :ports="shownPorts" :ports-in-use="data.ends.length" />
+    <span class="title node-name" :title="data.name">{{ data.name }}</span>
     <span class="node-subtitle">{{ t('labNetwork.switchCables', { n: data.ends.length }, data.ends.length) }}</span>
+    <LabCableEnds :node="switchNodeId(data.id)" :device="data.name" type="target" :ends="data.ends" />
   </div>
 </template>
 

@@ -4,7 +4,7 @@
   drawn, a node dropped, something clicked); the tab saves it.
 -->
 <template>
-  <div ref="box" class="ocf-lab-canvas ocf-flow-theme" :class="{ 'is-for-run': forRun }" role="application" :aria-label="t('labNetwork.canvasLabel')" :title="hint || undefined">
+  <div ref="box" class="ocf-lab-canvas ocf-flow-theme" :class="{ 'is-for-run': forRun, 'is-small': zoom < SMALL_ZOOM }" :style="{ '--lab-zoom': zoom }" role="application" :aria-label="t('labNetwork.canvasLabel')" :title="hint || undefined">
     <VueFlow
       :nodes="nodes"
       :edges="shownEdges"
@@ -16,9 +16,10 @@
       :delete-key-code="null"
       :snap-to-grid="true"
       :snap-grid="[10, 10]"
-      :min-zoom="forRun ? 1 : 0.5"
+      :min-zoom="0.3"
       :max-zoom="1.2"
       fit-view-on-init
+      @viewport-change="viewport => zoom = viewport.zoom"
       @pane-ready="onPaneReady"
       @nodes-change="onNodesChange"
       @connect-start="onConnectStart"
@@ -55,8 +56,7 @@ const props = defineProps<{
   readonly: boolean
   // A tooltip over the whole drawing, for what clicking it does.
   hint?: string
-  // A learner's run: no zoom controls (the drawing fits its column), nodes
-  // kept readable.
+  // A learner's run: no zoom controls, the drawing fits its column.
   forRun?: boolean
   // The node picked or open (its "machine:" or "switch:" id): its cables stand out.
   activeNode?: string
@@ -72,6 +72,11 @@ const nodeTypes = { machine: markRaw(LabMachineNode), switch: markRaw(LabSwitchN
 const edgeTypes = { cable: markRaw(LabCableEdge) }
 const shownEdges = computed(() => withActiveCables(props.edges, props.activeNode))
 
+// The drawing shrinks to fit its box; its text does not (editor-nodes.css), and
+// below this scale the line under each name leaves it its room.
+const SMALL_ZOOM = 0.8
+const zoom = ref(1)
+
 // New parts land on free cells, maybe off screen: show them all. Vue Flow
 // fits only nodes it has measured, so the fit waits for their size.
 const flow = shallowRef<Pick<VueFlowStore, 'fitView'> | null>(null)
@@ -83,7 +88,15 @@ watch(() => props.nodes.length, (count, before) => {
 function onNodesChange(changes: NodeChange[]) {
   if (!fitPending || !changes.some(change => change.type === 'dimensions')) return
   fitPending = false
-  flow.value?.fitView({ padding: 0.2 })
+  fit()
+}
+
+// Twice: text keeps its size on screen, so a drawing made smaller has wider
+// cards, measured once they are drawn.
+function fit() {
+  const fitOnce = () => flow.value?.fitView({ padding: 0.08 })
+  fitOnce()
+  requestAnimationFrame(() => requestAnimationFrame(fitOnce))
 }
 
 // Node ids are "machine:<id>" and "switch:<id>" (utils/labNetwork).
@@ -146,7 +159,7 @@ function onPaneReady(store: VueFlowStore) {
   flow.value = store
   if (!box.value || !window.ResizeObserver) return
   resizes = new ResizeObserver(() => {
-    if (box.value?.clientWidth) store.fitView({ padding: 0.15 })
+    if (box.value?.clientWidth) fit()
   })
   resizes.observe(box.value)
 }

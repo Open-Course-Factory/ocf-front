@@ -12,10 +12,11 @@ const HandleStub = defineComponent({ name: 'Handle', props: ['id', 'position'], 
 const data = { id: 'm0', name: 'router', kind: 'router', main: true, ends: [{ id: 'eth0', side: 'left' }] }
 
 describe('LabMachineNode', () => {
-  it('marks the main machine in its card\'s corner, its name alone underneath', () => {
+  it('marks the main machine in its card\'s corner, its name in the card, whole on hover', () => {
     const wrapper = mount(LabMachineNode, { props: { data }, global: { plugins: [createTestI18n()], stubs: { Handle: HandleStub } } })
-    expect(wrapper.find('.node-card .node-main-badge').exists()).toBe(true)
+    expect(wrapper.find('.node-main-badge').exists()).toBe(true)
     expect(wrapper.get('.node-name').text()).toBe('router')
+    expect(wrapper.get('.node-name').attributes('title')).toBe('router')
     expect(wrapper.text()).not.toContain('Main')
   })
 
