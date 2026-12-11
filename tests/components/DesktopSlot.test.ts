@@ -76,6 +76,13 @@ describe('DesktopSlot', () => {
     vi.restoreAllMocks()
   })
 
+  it('does not say the desktop is starting under what covers it: a build, or a machine that could not boot', async () => {
+    const wrapper = mountSlot({ covered: true, hold: true })
+    expect(wrapper.text()).not.toContain('starting')
+    await wrapper.setProps({ covered: false })
+    expect(wrapper.text()).toContain('starting')
+  })
+
   it('has the console\'s header: the run\'s name, the countdown, and Stop once the desktop exists', async () => {
     const frame = document.createElement('iframe')
     desktopFrames.set('local-t', frame)

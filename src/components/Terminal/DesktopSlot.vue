@@ -60,7 +60,7 @@
         <TriangleAlert :size="16" aria-hidden="true" />
         <p>{{ t('desktopSlot.failed') }}</p>
       </div>
-      <div v-else-if="!frame || !handedOver" class="labinux-desktop-waiting" role="status">
+      <div v-else-if="!covered && (!frame || !handedOver)" class="labinux-desktop-waiting" role="status">
         <Monitor :size="16" aria-hidden="true" />
         <p>{{ t('desktopSlot.starting') }}</p>
       </div>
