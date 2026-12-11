@@ -12,6 +12,7 @@ import { SharedShell } from './sharedShell'
 import { bootDesktop, desktopFrames, desktopKW, desktopShell, noWispServer } from './localMachineDesktop'
 import { apiWebSocketUrl, webSocketAuthProtocols } from '../../../utils/webSocketAuth'
 import { layerDisks } from './labinuxBoot'
+import { followBoot, pageBoot } from './labinuxPageBoot'
 import type { MachineLab } from './labinuxLab'
 
 export interface LocalMachineOptions {
@@ -205,6 +206,8 @@ async function boot(terminal: string, mirrorKey: string, given: LocalMachineOpti
   for (const other of [...held.keys()]) {
     if (other !== terminal && runOf(other) !== runOf(terminal)) stopMachineOf(other)
   }
+  // A desktop loads its own Linux in its frame: nothing to wait for here.
+  pageBoot.machines[terminal] = run.apps ? 'starting' : 'waiting'
   if (run.lab) return await bootLabMachine(terminal, run, run.lab, given)
   const opts = { ...given, net: given.net ?? machineNet(terminal, mirrorKey, run.relay) }
   const { apps } = run
@@ -214,7 +217,7 @@ async function boot(terminal: string, mirrorKey: string, given: LocalMachineOpti
     // A lab that must keep the learner from root uses the console.
     return await bootDesktop(terminal, { ...run, apps }, opts)
   }
-  const machine = await bootConsole(opts, run)
+  const machine = await bootConsole(terminal, opts, run)
   await machine.exec('sh', ['-c', LOCK_DOWN_SUDO], {
     user: 'root',
     signal: AbortSignal.timeout(DEFAULT_EXEC_TIMEOUT_SECONDS * 1000),
@@ -255,7 +258,8 @@ async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab
   const opts = { ...given, net: machineNet(terminal, machineOf(lab.agentTerminal, given).mirrorKey, lab.internetPort ? run.relay : undefined) }
   const machine = run.apps
     ? await bootDesktop(terminal, { ...run, apps: run.apps }, opts)
-    : await bootLabConsole(run, lab.layers, opts)
+    : await bootLabConsole(terminal, run, lab.layers, opts)
+  pageBoot.machines[terminal] = 'plugging'
   try {
     // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
     await wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab)
@@ -269,10 +273,12 @@ async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab
 
 // A lab run's console machine: the kernel compiled once for the page, its
 // layers over the base.
-async function bootLabConsole(run: MachineRun, layers: string[], opts: LocalMachineOptions): Promise<Machine> {
+async function bootLabConsole(terminal: string, run: MachineRun, layers: string[], opts: LocalMachineOptions): Promise<Machine> {
   const [{ createKernel }, { sharedKernel, layerInitrd }] = await Promise.all([loadEmulator(), import('./labinuxKernel')])
+  const kernel = await sharedKernel()
+  pageBoot.machines[terminal] = 'starting'
   const machine: Machine = await createKernel({
-    kernel: await sharedKernel(),
+    kernel,
     initrd: layers.length > 0 ? await layerInitrd() : undefined,
     distro: opts.distroUrl,
     worker: opts.worker,
@@ -305,11 +311,11 @@ export async function finishBrowserLabBuild(run: string): Promise<void> {
   }))
 }
 
-async function bootConsole(opts: LocalMachineOptions, run: MachineRun): Promise<Machine> {
+async function bootConsole(terminal: string, opts: LocalMachineOptions, run: MachineRun): Promise<Machine> {
   const started = performance.now()
   const { createKernel } = await loadEmulator()
   const loaded = performance.now()
-  const machine = await createKernel({ distro: opts.distroUrl, worker: opts.worker, net: opts.net, ...consoleKernelOptions(run) })
+  const machine = await createKernel({ distro: opts.distroUrl, worker: opts.worker, net: opts.net, onProgress: followBoot(terminal), ...consoleKernelOptions(run) })
   // Where a boot's time goes, for whoever tunes it: the emulator, then the kernel.
   console.info(`[local machine] emulator ${Math.round(loaded - started)} ms, kernel boot ${Math.round(performance.now() - loaded)} ms`)
   return machine
@@ -401,7 +407,10 @@ function machineOf(terminal: string, opts: LocalMachineOptions): HeldMachine {
     shell: new SharedShell((cols, rows) => spawnShell(terminal, machine, cols, rows))
   }
   // A failed boot is retried by the next console, not cached.
-  booting.machine.catch(() => { if (held.get(terminal) === booting) held.delete(terminal) })
+  booting.machine.then(
+    () => { if (held.get(terminal) === booting) pageBoot.machines[terminal] = 'booted' },
+    () => { if (held.get(terminal) === booting) held.delete(terminal) }
+  )
   held.set(terminal, booting)
   return booting
 }
@@ -419,6 +428,7 @@ function stopHeldMachine(terminal: string) {
   if (machineRuns.get(machine.terminal)?.told?.lab) void import('./labinuxLab').then(({ forgetLabMachine }) => forgetLabMachine(machine.terminal))
   learnerTerminals.delete(machine.terminal)
   held.delete(machine.terminal)
+  delete pageBoot.machines[machine.terminal]
   consolePtys.delete(machine.terminal)
 }
 

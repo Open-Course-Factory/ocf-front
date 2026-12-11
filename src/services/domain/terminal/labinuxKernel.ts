@@ -5,6 +5,7 @@
  */
 import kernelUrl from 'unkernel/unkernel.wasm?url'
 import { layerInitUrl, withLayerInit } from './labinuxBoot'
+import { linuxRead } from './labinuxPageBoot'
 
 let kernel: Promise<WebAssembly.Module> | null = null
 let initrd: Promise<Uint8Array> | null = null
@@ -12,7 +13,7 @@ let initrd: Promise<Uint8Array> | null = null
 /** The kernel, compiled once for every machine of the page. */
 export function sharedKernel(): Promise<WebAssembly.Module> {
   if (!kernel) {
-    kernel = import('unkernel').then(({ loadKernelModule }) => loadKernelModule(kernelUrl))
+    kernel = import('unkernel').then(({ loadKernelModule }) => loadKernelModule(kernelUrl, { onProgress: linuxRead }))
     kernel.catch(() => { kernel = null })
   }
   return kernel
