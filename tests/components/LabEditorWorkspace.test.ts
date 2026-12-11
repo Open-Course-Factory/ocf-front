@@ -94,7 +94,7 @@ describe('LabEditorWorkspace', () => {
   })
 
   // ocf-core's answer to a lab a browser could not hold (LocalLabRunProblem).
-  const refusedInBrowser = (reason: string) => ({ response: { status: 400, data: { error: { code: 'ENT004', details: { field: 'machine', reason } } } } })
+  const overBrowserLimits = { response: { status: 400, data: { error: { code: 'ENT004', details: { field: 'machine', reason_key: 'browser_limits', limits: { machines: 4, switches: 8, cables_per_machine: 4 } } } } } }
 
   it.each(['local', 'by_account'])('lets the author build the network of a lab that runs in the learner\'s browser (%s)', async machine => {
     post.mockResolvedValueOnce({ data: { id: 's2', scenario_id: 'lab-1', name: 'lan-2', kind: 'lab', x: 0, y: 0 } })
@@ -110,7 +110,7 @@ describe('LabEditorWorkspace', () => {
   })
 
   it('says how large a network the browser holds when ocf-core refuses one more part', async () => {
-    post.mockRejectedValueOnce(refusedInBrowser('a lab runs in the browser with at most 4 machines, 8 switches and 4 cables a machine: set it to run in containers first'))
+    post.mockRejectedValueOnce(overBrowserLimits)
     const wrapper = await mountTab(true, false, 'local')
     await wrapper.get('[data-testid="lab-add-switch"]').trigger('click')
     await flushPromises()
