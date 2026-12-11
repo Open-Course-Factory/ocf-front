@@ -6,7 +6,7 @@
   ocf-core allows one machine per lab.
 -->
 <template>
-  <div class="ocf-lab-editor" data-testid="lab-editor-workspace">
+  <div class="ocf-lab-editor" :class="{ 'is-map-folded': mapFolded }" data-testid="lab-editor-workspace">
     <LabMapPanel v-model:folded="mapFolded">
       <template #list>
         <LabEquipmentList :machines="equipmentMachines" :switches="equipmentSwitches" :active-key="openedId">
@@ -352,12 +352,19 @@ const message = computed(() => {
 /* The run's columns (LabRunWorkspace): equipment, machines, steps. */
 .ocf-lab-editor {
   display: grid;
-  /* The map column carries its own width. */
-  grid-template-columns: auto minmax(260px, 0.75fr) minmax(0, 1.25fr);
+  /* The map column takes the width it asks for out of what the machines and
+     the steps can spare: each keeps a usable minimum. A page too narrow for
+     the three scrolls sideways. */
+  grid-template-columns: minmax(200px, auto) minmax(260px, 0.75fr) minmax(320px, 1.25fr);
+  overflow-x: auto;
   gap: var(--spacing-sm);
   height: 100%;
   min-height: 0;
   padding: var(--spacing-sm);
+}
+
+.ocf-lab-editor.is-map-folded {
+  grid-template-columns: auto minmax(260px, 0.75fr) minmax(320px, 1.25fr);
 }
 
 .ocf-lab-editor-status {
@@ -380,7 +387,13 @@ const message = computed(() => {
 }
 
 .ocf-lab-editor-bar {
+  flex-wrap: wrap;
   border-bottom: var(--border-width-thin) solid var(--color-border-light);
+}
+
+/* A narrow column puts the tabs on two lines, never a name. */
+.ocf-lab-editor-bar :deep(.tab-strip__btn) {
+  white-space: nowrap;
 }
 
 /* The tab's window: joined to the open tab, as a run's console is. */

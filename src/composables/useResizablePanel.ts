@@ -55,10 +55,12 @@ export function useResizablePanel(options: UseResizablePanelOptions) {
     }
   }
 
-  function startResize(event: MouseEvent) {
+  // shownWidth: what the panel measures, for a page that may give it less
+  // than it asks for. The drag starts from there, not from the width asked.
+  function startResize(event: MouseEvent, shownWidth?: number) {
     isResizing.value = true
     resizeStartX.value = event.clientX
-    resizeStartWidth.value = panelWidth.value
+    resizeStartWidth.value = shownWidth || panelWidth.value
     // An embedded desktop's iframe would take the drag over (DesktopSlot.vue).
     document.body.classList.add('ocf-panel-resizing')
     event.preventDefault()

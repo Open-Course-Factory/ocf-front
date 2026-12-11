@@ -3,11 +3,12 @@
   drawing as its second view, folded away to a rail or sized by dragging its
   right edge, as a lab's instructions are by their left one. The page brings
   the list, the drawing and the line under them through the slots; the column
-  carries its own width, so the page gives it an `auto` track.
+  carries its own width, so the page gives it an `auto` track, and shrinks in a
+  track that may give it less.
 -->
 <template>
   <div class="ocf-lab-map-column" :class="{ 'is-open': !folded, 'is-resizing': isResizing }">
-    <aside class="ocf-lab-map" :style="folded ? undefined : { width: `${width}px` }">
+    <aside ref="panel" class="ocf-lab-map" :style="folded ? undefined : { width: `${width}px` }">
       <div class="labinux-lab-map-bar">
         <button
           type="button"
@@ -43,6 +44,7 @@ const folded = defineModel<boolean>('folded', { required: true })
 
 const { t } = useLabNetworkI18n()
 
+const panel = ref<HTMLElement | null>(null)
 const tab = ref('map-list')
 const tabs = computed(() => [
   { key: 'map-list', label: t('labEquipment.list') },
@@ -63,7 +65,7 @@ const drawingWidth = widthOf('lab-map-drawing-width', MAX_WIDTH)
 const shown = computed(() => tab.value === 'map-drawing' ? drawingWidth : listWidth)
 const width = computed(() => shown.value.panelWidth.value)
 const isResizing = computed(() => shown.value.isResizing.value)
-const startResize = (event: MouseEvent) => shown.value.startResize(event)
+const startResize = (event: MouseEvent) => shown.value.startResize(event, panel.value?.offsetWidth)
 </script>
 
 <style scoped>
@@ -83,7 +85,6 @@ const startResize = (event: MouseEvent) => shown.value.startResize(event)
 }
 
 .ocf-lab-map {
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   min-height: 0;

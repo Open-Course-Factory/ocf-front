@@ -321,6 +321,19 @@ describe('LabRunWorkspace', () => {
     expect(map()).toContain(`width: ${start + 40}px`)
     expect(localStorage.getItem('lab-map-width')).toBe(String(start + 40))
   })
+
+  it('drags the map from the width it shows, when the page gives it less than it asked for', async () => {
+    localStorage.setItem('lab-map-width', '400')
+    const wrapper = mountWorkspace()
+    const map = wrapper.get('.ocf-lab-map').element as HTMLElement
+    vi.spyOn(map, 'offsetWidth', 'get').mockReturnValue(300)
+    await wrapper.get('.ocf-lab-map-column .ocf-panel-resize-handle').trigger('mousedown', { clientX: 300 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 320 }))
+    await flushPromises()
+    expect(map.style.width).toBe('320px')
+    document.dispatchEvent(new MouseEvent('mouseup'))
+  })
+
   it('gives the drawing its own wider column, and the list back its width', async () => {
     localStorage.removeItem('lab-map-width')
     localStorage.removeItem('lab-map-drawing-width')
