@@ -4,9 +4,11 @@
  * appended to the kernel's own initramfs.
  */
 import { describe, it, expect } from 'vitest'
-import { layerDisks, withLayerInit } from '../../src/services/domain/terminal/labinuxBoot'
+import { layerDisks, machineLayers, withLayerInit } from '../../src/services/domain/terminal/labinuxBoot'
 
-const LAYERS = { network: { url: 'https://img.example/debian-layer-network.erofs', size: 2101248 } }
+const BASE = 'https://img.example/debian-labs-aaaaaaaaaaaaaaaa.erofs'
+const LAYERS = { network: { url: 'https://img.example/debian-layer-network-bbbbbbbbbbbbbbbb.erofs', size: 2101248 } }
+const template = (on: string[] | null) => ({ url: 'https://builds.example/stack/labinux-template-cccccccccccccccc-dddddddddddddddd.erofs', size: 13000000, on })
 
 describe('labinuxBoot', () => {
   it('appends the layer init after the kernel\'s own initramfs, so the later /init wins', () => {
@@ -14,13 +16,29 @@ describe('labinuxBoot', () => {
   })
 
   it('gives each layer as a read-only disk fetched whole at boot, in the lab\'s order', () => {
-    expect(layerDisks(['network'], LAYERS)).toEqual([
-      { kind: 'http', url: LAYERS.network.url, readOnly: true, prefetch: 2101248 }
+    expect(layerDisks(machineLayers(BASE, ['network'], undefined, LAYERS))).toEqual([
+      { kind: 'http', url: LAYERS.network.url, readOnly: true, prefetch: 2101248, optional: undefined }
     ])
-    expect(layerDisks([], LAYERS)).toEqual([])
+    expect(machineLayers(BASE, [], undefined, LAYERS)).toEqual([])
   })
 
   it('refuses a layer this page has no image for, rather than boot without it', () => {
-    expect(() => layerDisks(['desktop'], LAYERS)).toThrow('desktop')
+    expect(() => machineLayers(BASE, ['desktop'], undefined, LAYERS)).toThrow('desktop')
+  })
+
+  it('stacks a template\'s prepared layer last, as a disk the machine can boot without', () => {
+    const layers = machineLayers(BASE, ['network'], template(['aaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbb']), LAYERS)
+    expect(layerDisks(layers).map(d => [(d as { url: string }).url, d.optional])).toEqual([
+      [LAYERS.network.url, undefined],
+      [template([]).url, true]
+    ])
+  })
+
+  it('leaves out a template\'s layer built on other images than this page boots', () => {
+    for (const on of [['aaaaaaaaaaaaaaaa', '0000000000000000'], ['0000000000000000', 'bbbbbbbbbbbbbbbb'], ['aaaaaaaaaaaaaaaa'], [], null]) {
+      expect(machineLayers(BASE, ['network'], template(on), LAYERS)).toEqual([LAYERS.network])
+    }
+    // Images without their hash in their name, as a developer's: nothing says the layer fits.
+    expect(machineLayers('/local-machine/debian.erofs', ['network'], template(['', 'bbbbbbbbbbbbbbbb']), LAYERS)).toEqual([LAYERS.network])
   })
 })

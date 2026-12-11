@@ -18,6 +18,7 @@
  * a network namespace of its own, and build0 is a veth into it, as on Incus:
  * the far end down is a cut cable, and the port keeps its address and routes.
  */
+import type { TemplateLayer } from './labinuxBoot'
 import { LabinuxSwitch } from './labinuxSwitch'
 import { openLabNic, type NicMachine } from './labinuxNic'
 
@@ -40,6 +41,8 @@ export interface MachineLab {
   name: string
   /** The image layers it needs over the base, the bottom one first. */
   layers: string[]
+  /** What its template's setup script leaves, prepared ahead of the run, to boot over them. */
+  templateLayer?: TemplateLayer
   nics: LabNicSpec[]
   /** The port cabled to the lab's internet switch, if any: unkernel's own NIC once the run is built. */
   internetPort?: string

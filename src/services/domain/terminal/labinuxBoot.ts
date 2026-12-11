@@ -10,6 +10,20 @@ import type { DiskSpec } from 'unkernel'
 export interface LayerImage {
   url: string
   size: number
+  /** The machine boots without it when it cannot be opened. */
+  optional?: boolean
+}
+
+/**
+ * What a machine template's setup script leaves, as a layer built ahead of the
+ * run (local-machine-image template-builds/). `on` names the images it was
+ * built over, the base first, each by the start of its sha256; null when
+ * ocf-core does not know them.
+ */
+export interface TemplateLayer {
+  url: string
+  size: number
+  on: string[] | null
 }
 
 // Pinned at build time, as the base is. Each layer fits one base only: its
@@ -31,16 +45,32 @@ export function withLayerInit(bundled: ArrayBuffer, init: Uint8Array): Uint8Arra
   return initrd
 }
 
-/** The images of a machine's layers, the bottom one first. */
-export function layerImages(names: readonly string[], images: Record<string, LayerImage> = LAYERS): LayerImage[] {
-  return names.map(name => {
+// The start of an image's sha256, as its published name ends with it.
+const shaOf = (url: string) => /-([0-9a-f]{16})\.erofs$/.exec(url)?.[1]
+
+/**
+ * The images of a machine's layers, the bottom one first. Its template's layer
+ * goes on top, when there is one built over the very images this page boots: it
+ * holds files that belong with theirs (dpkg's list of packages). Left out, or
+ * when it cannot be opened, the machine boots without it, and ocf-core, which
+ * asks the machine, runs the setup script.
+ */
+export function machineLayers(baseUrl: string, names: readonly string[], template?: TemplateLayer, images: Record<string, LayerImage> = LAYERS): LayerImage[] {
+  const layers = names.map(name => {
     const image = images[name]
     if (!image) throw new Error(`no image for the lab's layer "${name}"`)
     return image
   })
+  if (!template) return layers
+  const booted = [baseUrl, ...layers.map(l => l.url)].map(shaOf)
+  if (booted.includes(undefined) || booted.join() !== template.on?.join()) {
+    console.warn(`[lab layers] prepared layer left out: built on ${template.on}, this page boots ${booted}`)
+    return layers
+  }
+  return [...layers, { url: template.url, size: template.size, optional: true }]
 }
 
-/** The disks of a machine's layers, the bottom one first. */
-export function layerDisks(names: readonly string[], images?: Record<string, LayerImage>): DiskSpec[] {
-  return layerImages(names, images).map(({ url, size }) => ({ kind: 'http', url, readOnly: true, prefetch: size }))
+/** The disks of a machine's layers (machineLayers). */
+export function layerDisks(layers: readonly LayerImage[]): DiskSpec[] {
+  return layers.map(({ url, size, optional }) => ({ kind: 'http', url, readOnly: true, prefetch: size, optional }))
 }

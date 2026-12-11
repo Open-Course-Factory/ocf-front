@@ -31,6 +31,7 @@ vi.mock('../../src/services/domain/terminal/labinuxKernel', () => ({
   layerInitrd: async () => INITRD
 }))
 vi.mock('../../src/services/domain/terminal/labinuxBoot', () => ({
+  machineLayers: (base: string, names: string[], template?: { url: string }) => [...names, ...template ? [`${template.url} over ${base}`] : []],
   layerDisks: (names: string[]) => names.map(name => ({ kind: 'http', url: `/${name}.erofs`, readOnly: true, prefetch: 1 }))
 }))
 const wired: { terminal: string, name: string }[] = []
@@ -104,6 +105,14 @@ describe('a lab run of several machines in the browser', () => {
     expect(routes[1]).toMatch(new RegExp(`/local-machine/apt/local-r1/${key}$`))
     expect(wired.map(w => w.name).sort()).toEqual(['poste', 'routeur'])
     expect(kernels.every(k => k.stop.mock.calls.length === 0)).toBe(true)
+    agent.stop()
+  })
+
+  it('boots a machine with its template\'s prepared layer over the lab\'s', async () => {
+    setMachineRun('local-t11', { apps: null, lab: { run: 'run-11', agentTerminal: 'local-t11', name: 'routeur', layers: ['network'], nics: [nic('eth0')], templateLayer: { url: 'frr', size: 13, on: ['a', 'b'] } } })
+    const agent = startLocalAgent('run-11', 'local-t11', 'tok', () => {}, opts)
+    await settle()
+    expect((bootOptions[0].disks as { url: string }[]).map(d => d.url)).toEqual(['/network.erofs', '/frr over /x.erofs.erofs'])
     agent.stop()
   })
 

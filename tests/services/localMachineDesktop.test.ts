@@ -6,7 +6,7 @@
 import { describe, it, expect, vi } from 'vitest'
 // The images this build pins for the layers, read when labinuxBoot loads.
 vi.hoisted(() => {
-  vi.stubEnv('VITE_LABINUX_LAYERS', JSON.stringify({ network: { url: '/local-machine/network.erofs', size: 42 } }))
+  vi.stubEnv('VITE_LABINUX_LAYERS', JSON.stringify({ network: { url: '/local-machine/network-bbbbbbbbbbbbbbbb.erofs', size: 42 } }))
   vi.stubEnv('VITE_LABINUX_LAYER_INIT_URL', 'https://cdn.example.org/kwlayer-init.cpio')
 })
 import { consoleKernelOptions, machineNet, desktopLearnerTerminal, setConsoleUser } from '../../src/services/domain/terminal/localMachine'
@@ -57,9 +57,16 @@ describe('the desktop page URL', () => {
   it('gives a lab\'s machine the image layers its lab needs, and the init that stacks them', () => {
     const lab = { run: 'run-1', agentTerminal: 'local-t1', name: 'bureau', layers: ['network'], nics: [] }
     const q = query(desktopPageUrl([], { distroUrl: '/d.erofs', worker: true }, { lab }))
-    expect(JSON.parse(q.get('layers')!)).toEqual([{ url: `${window.location.origin}/local-machine/network.erofs`, size: 42 }])
+    expect(JSON.parse(q.get('layers')!)).toEqual([{ url: `${window.location.origin}/local-machine/network-bbbbbbbbbbbbbbbb.erofs`, size: 42 }])
     expect(q.get('layerinit')).toBe('https://cdn.example.org/kwlayer-init.cpio')
     expect(query(desktopPageUrl([], { distroUrl: '/d.erofs', worker: true })).has('layers')).toBe(false)
+  })
+
+  it('gives a lab\'s machine its template\'s prepared layer, which the page may boot without', () => {
+    const templateLayer = { url: 'https://builds.example/labinux-template-a-b.erofs', size: 13, on: ['aaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbb'] }
+    const lab = { run: 'run-1', agentTerminal: 'local-t1', name: 'bureau', layers: ['network'], nics: [], templateLayer }
+    const layers = JSON.parse(query(desktopPageUrl([], { distroUrl: '/debian-aaaaaaaaaaaaaaaa.erofs', worker: true }, { lab })).get('layers')!)
+    expect(layers[1]).toEqual({ url: templateLayer.url, size: 13, optional: true })
   })
 
   it('gives one CPU to a run without CPUs', () => {

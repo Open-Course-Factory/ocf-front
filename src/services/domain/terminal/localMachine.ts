@@ -11,7 +11,7 @@ import { relayedPty, serveRelay } from './localConsoleRelay'
 import { SharedShell } from './sharedShell'
 import { bootDesktop, desktopFrames, desktopKW, desktopShell, noWispServer } from './localMachineDesktop'
 import { apiWebSocketUrl, webSocketAuthProtocols } from '../../../utils/webSocketAuth'
-import { layerDisks } from './labinuxBoot'
+import { layerDisks, machineLayers, type LayerImage } from './labinuxBoot'
 import { followBoot, pageBoot } from './labinuxPageBoot'
 import type { MachineLab } from './labinuxLab'
 
@@ -258,7 +258,7 @@ async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab
   const opts = { ...given, net: machineNet(terminal, machineOf(lab.agentTerminal, given).mirrorKey, lab.internetPort ? run.relay : undefined) }
   const machine = run.apps
     ? await bootDesktop(terminal, { ...run, apps: run.apps }, opts)
-    : await bootLabConsole(terminal, run, lab.layers, opts)
+    : await bootLabConsole(terminal, run, machineLayers(opts.distroUrl, lab.layers, lab.templateLayer), opts)
   pageBoot.machines[terminal] = 'plugging'
   try {
     // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
@@ -273,7 +273,7 @@ async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab
 
 // A lab run's console machine: the kernel compiled once for the page, its
 // layers over the base.
-async function bootLabConsole(terminal: string, run: MachineRun, layers: string[], opts: LocalMachineOptions): Promise<Machine> {
+async function bootLabConsole(terminal: string, run: MachineRun, layers: LayerImage[], opts: LocalMachineOptions): Promise<Machine> {
   const [{ createKernel }, { sharedKernel, layerInitrd }] = await Promise.all([loadEmulator(), import('./labinuxKernel')])
   const kernel = await sharedKernel()
   pageBoot.machines[terminal] = 'starting'

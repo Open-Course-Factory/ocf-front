@@ -1,4 +1,5 @@
 import type { ConsoleRoute } from './runRuntime'
+import type { TemplateLayer } from '../services/domain/terminal/labinuxBoot'
 import type { MachineRelay } from '../services/domain/scenario/scenarioSessionService'
 
 /**
@@ -32,6 +33,8 @@ export interface RunLabMachine {
   relay?: MachineRelay
   /** A machine in the browser: the image layers it stacks over the base. */
   layers?: string[]
+  /** A machine in the browser: the layer prepared from its template, to boot over those. */
+  template_layer?: TemplateLayer
   /** A machine in the browser: its memory, for the device-fit check. */
   memory_mib?: number
   /** The uid its console runs as; absent, root. */

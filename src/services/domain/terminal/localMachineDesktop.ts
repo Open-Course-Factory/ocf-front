@@ -6,7 +6,7 @@
  */
 import type { ConsolePty } from './localConsoleSocket'
 import type { LocalMachineOptions, Machine, MachineRun } from './localMachine'
-import { layerImages, layerInitUrl } from './labinuxBoot'
+import { layerInitUrl, machineLayers } from './labinuxBoot'
 
 /** The desktop's iframe of terminal's run, once it boots one. */
 export const desktopFrames = new Map<string, HTMLIFrameElement>()
@@ -104,7 +104,7 @@ export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: O
   }
   // A lab's machine: the layers it needs over the image, as its consoles stack them.
   if (lab?.layers.length) {
-    query.set('layers', JSON.stringify(layerImages(lab.layers).map(({ url, size }) => ({ url: absolute(url), size }))))
+    query.set('layers', JSON.stringify(machineLayers(opts.distroUrl, lab.layers, lab.templateLayer).map(layer => ({ ...layer, url: absolute(layer.url) }))))
     query.set('layerinit', absolute(layerInitUrl()))
   }
   if (memoryMiB) query.set('mem', String(memoryMiB))

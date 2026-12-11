@@ -68,6 +68,13 @@ describe('browserLabMachines', () => {
     expect(browserLabMachines(withDesktop())[1].run.apps).toEqual([])
   })
 
+  it('gives a machine its template\'s prepared layer, when ocf-core offers one', () => {
+    const layer = { url: 'https://builds.example/s/labinux-template-a-b.erofs', size: 13, on: ['a', 'b'] }
+    const [routeur, poste] = info.lab!.machines
+    const machines = browserLabMachines({ ...info, lab: { ...info.lab!, machines: [{ ...routeur, template_layer: layer }, poste] } } as ScenarioSessionInfo)
+    expect(machines.map(m => m.run.lab?.templateLayer)).toEqual([layer, undefined])
+  })
+
   it('falls back on the lab\'s cables when the run gives a machine no nics (an older ocf-core)', () => {
     const older = { ...info, lab: { ...info.lab!, machines: [{ name: 'poste', order: 0, kind: 'client', x: 0, y: 0, terminal_session_id: 'local-p' }], cables: [{ machine: 'poste', port: 'eth0', switch: 'lan', connected: false }] } } as ScenarioSessionInfo
     expect(browserLabMachines(older)[0].run.lab?.nics).toEqual([{ port: 'eth0', switch: 'lan', vlan: undefined, taggedVlans: undefined, connected: false }])
