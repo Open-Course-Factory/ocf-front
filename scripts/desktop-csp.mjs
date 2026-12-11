@@ -2,8 +2,9 @@
 // (nginx.conf, location /unkernel-desktop/): from the built page, the hashes
 // of its inline scripts and event handlers (the failure card's Reload button
 // has onclick="location.reload()"); from the build's settings, the origins of
-// its machine's files (image, layers, their init, Debian mirror) when they are
-// not the front's own. A build without public/unkernel-desktop/ has no hash.
+// its machine's files (image, layers, their init, the layers of templates,
+// Debian mirror) when they are not the front's own. A build without
+// public/unkernel-desktop/ has no hash.
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 
@@ -17,7 +18,7 @@ const sources = [...scripts, ...(handlers.length ? ["'unsafe-hashes'", ...handle
 
 const env = process.env
 const urls = [
-  env.VITE_LOCAL_MACHINE_DISTRO_URL, env.VITE_LABINUX_LAYER_INIT_URL, env.VITE_LOCAL_MACHINE_MIRROR_URL,
+  env.VITE_LOCAL_MACHINE_DISTRO_URL, env.VITE_LABINUX_LAYER_INIT_URL, env.LABINUX_TEMPLATE_LAYERS_URL, env.VITE_LOCAL_MACHINE_MIRROR_URL,
   ...Object.values(JSON.parse(env.VITE_LABINUX_LAYERS || '{}')).map(layer => layer.url)
 ]
 const origins = [...new Set(urls.filter(url => /^https?:\/\//.test(url)).map(url => new URL(url).origin))]

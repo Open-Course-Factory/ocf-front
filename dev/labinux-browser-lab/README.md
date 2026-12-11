@@ -16,7 +16,7 @@ origins only, so the page serves copies:
 ```sh
 B=https://ocf-local-machine-prod.s3.fr-par.scw.cloud/local-machine
 mkdir -p public/local-machine && cd public/local-machine
-for f in debian-labs-07baddc36c82f6af.erofs debian-layer-network-16e09d9085f20779.erofs \
+for f in debian-labs-07baddc36c82f6af.erofs debian-layer-network-8c7ddc76cd9bb21e.erofs \
          kwlayer-init-0.3.0-261208-e33fa0c-e71d540d90f29020.cpio; do curl -fsSLO "$B/$f"; done
 ```
 
@@ -24,7 +24,7 @@ for f in debian-labs-07baddc36c82f6af.erofs debian-layer-network-16e09d9085f2077
 
 ```sh
 VITE_LOCAL_MACHINE_DISTRO_URL=/local-machine/debian-labs-07baddc36c82f6af.erofs \
-VITE_LABINUX_LAYERS='{"network":{"url":"/local-machine/debian-layer-network-16e09d9085f20779.erofs","size":2101248}}' \
+VITE_LABINUX_LAYERS='{"network":{"url":"/local-machine/debian-layer-network-8c7ddc76cd9bb21e.erofs","size":2105344}}' \
 VITE_LABINUX_LAYER_INIT_URL=/local-machine/kwlayer-init-0.3.0-261208-e33fa0c-e71d540d90f29020.cpio \
 ./node_modules/.bin/vite --port 4105 --strictPort &
 node dev/labinux-browser-lab/run.mjs 4105 256 3   # port, memoryMiB per machine, machines (3 or more)
@@ -75,4 +75,15 @@ desktop page's security policy):
 ```sh
 SETUP='apt-get update' CHROMIUM_ARGS='--ignore-certificate-errors|--host-resolver-rules=MAP app.example.org:443 127.0.0.1:4150' \
 node dev/labinux-browser-lab/page.mjs https://app.example.org /tmp/shots
+```
+
+## The layers prepared from templates
+
+`layers.mjs` boots the routing lab (a router, a file server, a workstation) with a layer prepared from each
+template's setup script (local-machine-image `template-builds/`, "By hand"), or runs the scripts in the page as
+today, and says which services run, whether the lab works, and the time and the memory it took. The layers go
+in `public/local-machine/`, or on a server with CORS that answers 404 (vite answers a missing file with the app).
+
+```sh
+node dev/labinux-browser-lab/layers.mjs 4105 layers.json prepared   # or scripts, missing, misfit; DESKTOP=1
 ```

@@ -432,7 +432,7 @@ desktop-page:
   needs: []
   variables:
     # The name local-machine-image's desktop-page job prints.
-    DESKTOP_PAGE: "0.3.0-261208-e33fa0c-22414c5cef9dee96"
+    DESKTOP_PAGE: "0.3.0-261208-e33fa0c-4ab543649cd8bf10"
   script:
     - version=$(node -p 'require("./package.json").dependencies.unkernel')
     - sha=${DESKTOP_PAGE#"$version-"}
@@ -458,6 +458,7 @@ build-docker:staging:
       --build-arg VITE_API_URL=api.staging.labinux.com
       --build-arg VITE_LOCAL_MACHINE_MIRROR_URL=https://apt.staging.labinux.com
       --build-arg VITE_COMPANY_WEBSITE=https://staging.labinux.com
+      --build-arg LABINUX_TEMPLATE_LAYERS_URL=https://labinux-template-builds-staging.s3.fr-par.scw.cloud
       -t "$CI_REGISTRY_IMAGE:staging-$CI_COMMIT_SHA" .
   rules:
     - if: $CI_COMMIT_BRANCH == "staging" && $CI_PIPELINE_SOURCE == "push"
