@@ -52,11 +52,11 @@ const SERVER_CAPABILITIES: RunCapabilities = {
   packet_capture: false, persistence: false, needs_device_fit: false
 }
 
-function mountWorkspace(props: Partial<{ lab: RunLab, stepMachine: string, labTitle: string, capabilities: RunCapabilities }> = {}) {
+function mountWorkspace(props: Partial<{ lab: RunLab, stepMachine: string, labTitle: string, capabilities: RunCapabilities, covered: boolean }> = {}) {
   return mount(LabRunWorkspace, {
     props: {
       lab, scenarioSessionId: 'run-1', pageTerminalId: 'term-router', capabilities: SERVER_CAPABILITIES,
-      sessionInfo: { session_id: 'term-router', state: 'running' }, stepMachine: '', consoleHeld: false, ...props
+      sessionInfo: { session_id: 'term-router', state: 'running' }, stepMachine: '', consoleHeld: false, covered: false, ...props
     },
     slots: { default: '<div data-testid="page-console">main console</div>' },
     attachTo: document.body,
@@ -105,6 +105,18 @@ describe('LabRunWorkspace', () => {
     const wrapper = mountWorkspace()
     await wrapper.setProps({ stepMachine: 'web' })
     expect(wrapper.getComponent(PanelStub).props('windowLabel')).toBe('web')
+  })
+
+  // Being prepared, paused or to rebuild: it is the whole lab, not its first machine.
+  it('shows what covers the lab under every tab, then the open tab\'s own console', async () => {
+    const wrapper = mountWorkspace({ covered: true })
+    await wrapper.get('#tab-machine-web').trigger('click')
+    expect(wrapper.get('[data-testid="page-console"]').isVisible()).toBe(true)
+    expect(wrapper.get('[data-testid="console-term-web"]').isVisible()).toBe(false)
+
+    await wrapper.setProps({ covered: false })
+    expect(wrapper.get('[data-testid="page-console"]').isVisible()).toBe(false)
+    expect(wrapper.get('[data-testid="console-term-web"]').isVisible()).toBe(true)
   })
 
   it('lands on the step\'s machine when a step starts, and marks it on the drawing', async () => {
