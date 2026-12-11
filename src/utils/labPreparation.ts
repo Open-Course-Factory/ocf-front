@@ -89,7 +89,7 @@ export function estimateKind(estimateSeconds: number | null, elapsedSeconds: num
 }
 
 /** What of a run's info its preparation is built from. */
-export type PreparedRun = Pick<ScenarioSessionInfo, 'status' | 'hostname' | 'console' | 'machine_display' | 'lab'>
+export type PreparedRun = Pick<ScenarioSessionInfo, 'status' | 'hostname' | 'console' | 'machine_display' | 'lab' | 'scenario_text'>
   & Required<Pick<ScenarioSessionInfo, 'preparation'>>
 
 interface PreparedMachine {
