@@ -60,11 +60,11 @@
           class="ocf-lab-run-tools"
         ></div>
       </div>
-      <div v-show="active === pageMachine" :id="`panel-${tabKey(pageMachine)}`" role="tabpanel" class="ocf-lab-run-console">
+      <div v-show="covered || active === pageMachine" :id="`panel-${tabKey(pageMachine)}`" role="tabpanel" class="ocf-lab-run-console">
         <slot />
       </div>
       <template v-for="machine in otherMachines" :key="machine.name">
-        <div v-if="opened.has(machine.name)" v-show="active === machine.name" :id="`panel-${tabKey(machine.name)}`" role="tabpanel" class="ocf-lab-run-console">
+        <div v-if="opened.has(machine.name)" v-show="!covered && active === machine.name" :id="`panel-${tabKey(machine.name)}`" role="tabpanel" class="ocf-lab-run-console">
           <TerminalSessionPanel
             :ref="panel => consoles[machine.name] = panel as unknown as Console | null"
             :session-info="{ ...sessionInfo, session_id: machine.terminal_session_id }"
@@ -110,6 +110,9 @@ const props = defineProps<{
   stepMachine: string
   // The run is being built: the other consoles wait, as the page's does.
   consoleHeld: boolean
+  // The page's console carries something said of the whole lab (being prepared,
+  // paused, to rebuild): it shows under every tab.
+  covered: boolean
   /** What the run's runtime can do (describeRun). */
   capabilities: RunCapabilities
 }>()

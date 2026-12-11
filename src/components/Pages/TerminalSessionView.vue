@@ -205,7 +205,7 @@
           <component
             :is="runLab ? LabRunWorkspace : PassThrough"
             :ref="(el: unknown) => labWorkspaceRef = runLab ? el as LabWorkspaceConsoles : null"
-            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: isScenarioProvisioning, capabilities: run.capabilities } : {}"
+            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: isScenarioProvisioning, covered: consoleOverlaid, capabilities: run.capabilities } : {}"
           >
             <TerminalSessionPanel
               ref="scenarioTerminalRef"
