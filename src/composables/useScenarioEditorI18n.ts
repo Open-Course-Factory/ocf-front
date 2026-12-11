@@ -284,6 +284,7 @@ export function useScenarioEditorI18n() {
       previewErrorTooManyMachines: 'This lab has more than 16 machines, the most a lab may have: remove some.',
       previewErrorDiskQuota: 'This lab needs {requested} GB of extra disks, and the organization\'s labs already use {used} GB of its {quota} GB.',
       previewErrorLabStarting: 'A lab is already starting for you. Wait a moment, then try again.',
+      previewErrorDesktopUnavailable: 'This lab needs its desktop, which cannot open here: the lab would run on a server, or desktops are switched off on this platform. Change where the lab runs, or untick "This lab needs its desktop", in its settings.',
       previewErrorLocalMachineUnavailable: 'This lab runs its machine in the browser, and this browser or device cannot start it. Use a computer with Chrome or Edge 137 or later, or Firefox 153 or later.',
     }
   },
@@ -558,6 +559,7 @@ export function useScenarioEditorI18n() {
       previewErrorTooManyMachines: 'Ce lab a plus de 16 machines, le maximum pour un lab : retirez-en.',
       previewErrorDiskQuota: 'Ce lab a besoin de {requested} Go de disques supplémentaires, et les labs de l\'organisation en utilisent déjà {used} Go sur {quota} Go.',
       previewErrorLabStarting: 'Un lab est déjà en train de démarrer pour vous. Patientez un instant, puis réessayez.',
+      previewErrorDesktopUnavailable: 'Ce lab a besoin de son bureau, qui ne peut pas s\'ouvrir ici\u00a0: le lab tournerait sur un serveur, ou les bureaux sont désactivés sur cette plateforme. Dans les réglages du lab, changez l\'endroit où il s\'exécute, ou décochez "Ce lab a besoin du bureau".',
       previewErrorLocalMachineUnavailable: 'Ce lab lance sa machine dans le navigateur, et ce navigateur ou cet appareil ne peut pas la démarrer. Utilisez un ordinateur avec Chrome ou Edge 137 ou plus récent, ou Firefox 153 ou plus récent.',
     }
   }

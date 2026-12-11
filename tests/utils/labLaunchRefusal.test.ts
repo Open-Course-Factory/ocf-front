@@ -18,6 +18,10 @@ describe('labLaunchRefusalKey', () => {
       .toBe('runRecovery.diskQuotaExceeded')
   })
 
+  it('names a lab that needs a desktop the run could not show: trying again changes nothing', () => {
+    expect(labLaunchRefusalKey(refusal(422, { reason: 'desktop_unavailable' }))).toBe('runRecovery.desktopUnavailable')
+  })
+
   it('leaves every other refusal to the existing messages', () => {
     expect(labLaunchRefusalKey(refusal(422, { reason: 'local_machine_unavailable' }))).toBe('')
     expect(labLaunchRefusalKey(refusal(403, { reason: 'not_in_plan' }))).toBe('')
