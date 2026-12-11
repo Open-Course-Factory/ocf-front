@@ -6,6 +6,14 @@
  */
 import type { DiskSpec } from 'unkernel'
 
+/** What a machine boots over the base image. */
+export interface MachineLayers {
+  /** The image layers it needs, the bottom one first. */
+  layers?: readonly string[]
+  /** What its template's setup script leaves, prepared ahead of the run, to boot over them. */
+  templateLayer?: TemplateLayer
+}
+
 /** A layer's image: its URL, and its size, to fetch it whole at boot. */
 export interface LayerImage {
   url: string
@@ -55,7 +63,7 @@ const shaOf = (url: string) => /-([0-9a-f]{16})\.erofs$/.exec(url)?.[1]
  * when it cannot be opened, the machine boots without it, and ocf-core, which
  * asks the machine, runs the setup script.
  */
-export function machineLayers(baseUrl: string, names: readonly string[], template?: TemplateLayer, images: Record<string, LayerImage> = LAYERS): LayerImage[] {
+export function machineLayers(baseUrl: string, { layers: names = [], templateLayer: template }: MachineLayers, images: Record<string, LayerImage> = LAYERS): LayerImage[] {
   const layers = names.map(name => {
     const image = images[name]
     if (!image) throw new Error(`no image for the lab's layer "${name}"`)

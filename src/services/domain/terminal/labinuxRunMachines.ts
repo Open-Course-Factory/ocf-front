@@ -33,12 +33,12 @@ export function browserLabMachines(info: ScenarioSessionInfo): BrowserLabMachine
         cpus: machine.vcpu ? Math.max(1, Math.round(machine.vcpu)) : undefined,
         boot: info.machine_boot,
         relay: machine.relay,
+        layers: machine.layers,
+        templateLayer: machine.template_layer,
         lab: {
           run: info.id,
           agentTerminal: info.terminal_session_id ?? machine.terminal_session_id,
           name: machine.name,
-          layers: machine.layers ?? [],
-          templateLayer: machine.template_layer,
           internetPort: nics.find(n => internetSwitches.has(n.switch))?.port,
           nics: nics.map(n => ({ port: n.port, switch: n.switch, vlan: n.vlan, taggedVlans: n.tagged_vlans, connected: n.connected }))
         }

@@ -16,18 +16,18 @@ describe('labinuxBoot', () => {
   })
 
   it('gives each layer as a read-only disk fetched whole at boot, in the lab\'s order', () => {
-    expect(layerDisks(machineLayers(BASE, ['network'], undefined, LAYERS))).toEqual([
+    expect(layerDisks(machineLayers(BASE, { layers: ['network'] }, LAYERS))).toEqual([
       { kind: 'http', url: LAYERS.network.url, readOnly: true, prefetch: 2101248, optional: undefined }
     ])
-    expect(machineLayers(BASE, [], undefined, LAYERS)).toEqual([])
+    expect(machineLayers(BASE, { layers: [] }, LAYERS)).toEqual([])
   })
 
   it('refuses a layer this page has no image for, rather than boot without it', () => {
-    expect(() => machineLayers(BASE, ['desktop'], undefined, LAYERS)).toThrow('desktop')
+    expect(() => machineLayers(BASE, { layers: ['desktop'] }, LAYERS)).toThrow('desktop')
   })
 
   it('stacks a template\'s prepared layer last, as a disk the machine can boot without', () => {
-    const layers = machineLayers(BASE, ['network'], template(['aaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbb']), LAYERS)
+    const layers = machineLayers(BASE, { layers: ['network'], templateLayer: template(['aaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbb']) }, LAYERS)
     expect(layerDisks(layers).map(d => [(d as { url: string }).url, d.optional])).toEqual([
       [LAYERS.network.url, undefined],
       [template([]).url, true]
@@ -36,9 +36,9 @@ describe('labinuxBoot', () => {
 
   it('leaves out a template\'s layer built on other images than this page boots', () => {
     for (const on of [['aaaaaaaaaaaaaaaa', '0000000000000000'], ['0000000000000000', 'bbbbbbbbbbbbbbbb'], ['aaaaaaaaaaaaaaaa'], [], null]) {
-      expect(machineLayers(BASE, ['network'], template(on), LAYERS)).toEqual([LAYERS.network])
+      expect(machineLayers(BASE, { layers: ['network'], templateLayer: template(on) }, LAYERS)).toEqual([LAYERS.network])
     }
     // Images without their hash in their name, as a developer's: nothing says the layer fits.
-    expect(machineLayers('/local-machine/debian.erofs', ['network'], template(['', 'bbbbbbbbbbbbbbbb']), LAYERS)).toEqual([LAYERS.network])
+    expect(machineLayers('/local-machine/debian.erofs', { layers: ['network'], templateLayer: template(['', 'bbbbbbbbbbbbbbbb']) }, LAYERS)).toEqual([LAYERS.network])
   })
 })

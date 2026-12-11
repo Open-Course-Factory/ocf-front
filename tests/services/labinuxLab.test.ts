@@ -33,7 +33,7 @@ function fakeMachine(missing?: string) {
 }
 
 const settle = () => new Promise(r => setTimeout(r, 0))
-const lab = (over: Partial<MachineLab>): MachineLab => ({ run: 'run-1', agentTerminal: 't-main', name: 'a', layers: ['network'], nics: [], ...over })
+const lab = (over: Partial<MachineLab>): MachineLab => ({ run: 'run-1', agentTerminal: 't-main', name: 'a', nics: [], ...over })
 const BROADCAST_FRAME = Uint8Array.from([255, 255, 255, 255, 255, 255, 2, 0, 0, 0, 0, 1, 0x08, 0x00, 1, 2])
 const commands = (exec: ReturnType<typeof vi.fn>) => exec.mock.calls.map(c => (c[1] as string[]).join(' '))
 
@@ -110,7 +110,7 @@ describe('a browser lab run\'s network', () => {
 
   it('refuses a machine with lab cables but no labinux-nic, rather than boot it unplugged', async () => {
     const m = fakeMachine('labinux-nic')
-    await expect(wireLabMachine('t-n', m.vm, lab({ run: 'run-n', layers: [], nics: [{ port: 'eth0', switch: 'lan', connected: true }] })))
+    await expect(wireLabMachine('t-n', m.vm, lab({ run: 'run-n', nics: [{ port: 'eth0', switch: 'lan', connected: true }] })))
       .rejects.toThrow('a has lab cables but no labinux-nic')
   })
   it('cuts the internet cable and plugs it back as any other, on a port that keeps its address and routes', async () => {

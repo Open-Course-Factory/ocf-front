@@ -81,7 +81,7 @@ export function answerDesktopNetRequests(frame: HTMLIFrameElement, opts: LocalMa
 }
 
 export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: Omit<MachineRun, 'apps'> = {}): string {
-  const { memoryMiB, cpus = 1, boot, lab } = run
+  const { memoryMiB, cpus = 1, boot } = run
   const absolute = (url: string) => new URL(url, window.location.origin).href
   const flag = (on: boolean) => (on ? '1' : '0')
   const query = new URLSearchParams({
@@ -102,9 +102,9 @@ export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: O
     // Empty: the kernel's own command line, over any the page saved.
     query.set('append', boot.append)
   }
-  // A lab's machine: the layers it needs over the image, as its consoles stack them.
-  if (lab?.layers.length) {
-    query.set('layers', JSON.stringify(machineLayers(opts.distroUrl, lab.layers, lab.templateLayer).map(layer => ({ ...layer, url: absolute(layer.url) }))))
+  const layers = machineLayers(opts.distroUrl, run)
+  if (layers.length > 0) {
+    query.set('layers', JSON.stringify(layers.map(layer => ({ ...layer, url: absolute(layer.url) }))))
     query.set('layerinit', absolute(layerInitUrl()))
   }
   if (memoryMiB) query.set('mem', String(memoryMiB))

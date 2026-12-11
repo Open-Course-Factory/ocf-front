@@ -40,9 +40,9 @@ describe('browserLabMachines', () => {
       terminal: 'local-r',
       sessionUser: 1000,
       run: {
-        apps: null, memoryMiB: 1024, cpus: 1, boot: BOOT, relay: RELAY,
+        apps: null, memoryMiB: 1024, cpus: 1, boot: BOOT, relay: RELAY, layers: ['network'],
         lab: {
-          run: 'run-1', agentTerminal: 'local-p', name: 'routeur', layers: ['network'], internetPort: 'wan',
+          run: 'run-1', agentTerminal: 'local-p', name: 'routeur', internetPort: 'wan',
           nics: [
             { port: 'eth0', switch: 'lan', vlan: 10, taggedVlans: undefined, connected: false },
             { port: 'wan', switch: 'internet', vlan: undefined, taggedVlans: undefined, connected: true }
@@ -72,7 +72,7 @@ describe('browserLabMachines', () => {
     const layer = { url: 'https://builds.example/s/labinux-template-a-b.erofs', size: 13, on: ['a', 'b'] }
     const [routeur, poste] = info.lab!.machines
     const machines = browserLabMachines({ ...info, lab: { ...info.lab!, machines: [{ ...routeur, template_layer: layer }, poste] } } as ScenarioSessionInfo)
-    expect(machines.map(m => m.run.lab?.templateLayer)).toEqual([layer, undefined])
+    expect(machines.map(m => m.run.templateLayer)).toEqual([layer, undefined])
   })
 
   it('falls back on the lab\'s cables when the run gives a machine no nics (an older ocf-core)', () => {

@@ -11,7 +11,7 @@ import { relayedPty, serveRelay } from './localConsoleRelay'
 import { SharedShell } from './sharedShell'
 import { bootDesktop, desktopFrames, desktopKW, desktopShell, noWispServer } from './localMachineDesktop'
 import { apiWebSocketUrl, webSocketAuthProtocols } from '../../../utils/webSocketAuth'
-import { layerDisks, machineLayers, type LayerImage } from './labinuxBoot'
+import { layerDisks, machineLayers, type LayerImage, type MachineLayers } from './labinuxBoot'
 import { followBoot, pageBoot } from './labinuxPageBoot'
 import type { MachineLab } from './labinuxLab'
 
@@ -119,7 +119,7 @@ async function asRoot(machine: Machine, command: string): Promise<void> {
 // offers the scenario's apps. setMachineRun() tells which, and the machine's
 // memory, CPUs and boot settings; the machine boots once it is told, and
 // keeps what it booted as.
-export interface MachineRun {
+export interface MachineRun extends MachineLayers {
   /** A desktop's apps; null: a console. */
   apps: string[] | null
   /** The machine's memory (ocf-core: the scenario's size); absent, unkernel's default. */
@@ -276,10 +276,10 @@ async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab
   const opts = { ...given, net: machineNet(terminal, machineOf(lab.agentTerminal, given).mirrorKey, lab.internetPort ? run.relay : undefined) }
   const machine = run.apps
     ? await bootDesktop(terminal, { ...run, apps: run.apps }, opts)
-    : await bootLabConsole(terminal, run, machineLayers(opts.distroUrl, lab.layers, lab.templateLayer), opts)
+    : await bootLabConsole(terminal, run, machineLayers(opts.distroUrl, run), opts)
   pageBoot.machines[terminal] = 'plugging'
   try {
-    if (run.apps && lab.templateLayer) await asRoot(machine, GIVE_SUDO_BACK)
+    if (run.apps && run.templateLayer) await asRoot(machine, GIVE_SUDO_BACK)
     // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
     await wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab)
   } catch (err) {

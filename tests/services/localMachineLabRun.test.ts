@@ -31,15 +31,15 @@ vi.mock('../../src/services/domain/terminal/labinuxKernel', () => ({
   layerInitrd: async () => INITRD
 }))
 vi.mock('../../src/services/domain/terminal/labinuxBoot', () => ({
-  machineLayers: (base: string, names: string[], template?: { url: string }) => [...names, ...template ? [`${template.url} over ${base}`] : []],
+  machineLayers: (base: string, { layers: names = [], templateLayer: template }: { layers?: string[], templateLayer?: { url: string } }) => [...names, ...template ? [`${template.url} over ${base}`] : []],
   layerDisks: (names: string[]) => names.map(name => ({ kind: 'http', url: `/${name}.erofs`, readOnly: true, prefetch: 1 }))
 }))
 const wired: { terminal: string, name: string }[] = []
 const finished: string[] = []
 const setLabPort = vi.fn(async (..._: unknown[]) => true)
 vi.mock('../../src/services/domain/terminal/labinuxLab', () => ({
-  wireLabMachine: async (terminal: string, _vm: unknown, lab: { name: string, layers: string[] }) => {
-    if (!lab.layers.length) throw new Error(`${lab.name} cannot be wired`)
+  wireLabMachine: async (terminal: string, _vm: unknown, lab: { name: string, nics: unknown[] }) => {
+    if (!lab.nics.length) throw new Error(`${lab.name} cannot be wired`)
     wired.push({ terminal, name: lab.name })
   },
   finishLabBuild: async (_terminal: string, _vm: unknown, lab: { name: string }) => { finished.push(lab.name) },
@@ -77,7 +77,7 @@ const nic = (port: string) => ({ port, switch: 'lan', connected: true })
 function labRun(run: string, machines: Record<string, string>) {
   const agentTerminal = Object.values(machines)[0]
   for (const [name, terminal] of Object.entries(machines)) {
-    setMachineRun(terminal, { apps: null, memoryMiB: 256, lab: { run, agentTerminal, name, layers: ['network'], nics: [nic('eth0')] } })
+    setMachineRun(terminal, { apps: null, memoryMiB: 256, layers: ['network'], lab: { run, agentTerminal, name, nics: [nic('eth0')] } })
   }
 }
 
@@ -109,7 +109,7 @@ describe('a lab run of several machines in the browser', () => {
   })
 
   it('boots a machine with its template\'s prepared layer over the lab\'s', async () => {
-    setMachineRun('local-t11', { apps: null, lab: { run: 'run-11', agentTerminal: 'local-t11', name: 'routeur', layers: ['network'], nics: [nic('eth0')], templateLayer: { url: 'frr', size: 13, on: ['a', 'b'] } } })
+    setMachineRun('local-t11', { apps: null, layers: ['network'], templateLayer: { url: 'frr', size: 13, on: ['a', 'b'] }, lab: { run: 'run-11', agentTerminal: 'local-t11', name: 'routeur', nics: [nic('eth0')] } })
     const agent = startLocalAgent('run-11', 'local-t11', 'tok', () => {}, opts)
     await settle()
     expect((bootOptions[0].disks as { url: string }[]).map(d => d.url)).toEqual(['/network.erofs', '/frr over /x.erofs.erofs'])
@@ -149,7 +149,7 @@ describe('a lab run of several machines in the browser', () => {
 
   it('boots a desktop of the run in unkernel\'s desktop page, wired and served by the run\'s agent as any machine', async () => {
     labRun('run-9', { poste: 'local-p9' })
-    setMachineRun('local-d9', { apps: ['python'], memoryMiB: 1024, lab: { run: 'run-9', agentTerminal: 'local-p9', name: 'bureau', layers: ['network'], nics: [nic('eth0')] } })
+    setMachineRun('local-d9', { apps: ['python'], memoryMiB: 1024, layers: ['network'], lab: { run: 'run-9', agentTerminal: 'local-p9', name: 'bureau', nics: [nic('eth0')] } })
     const agent = startLocalAgent('run-9', 'local-p9', 'tok', () => {}, opts)
     await settle()
     expect(kernels).toHaveLength(1)
@@ -169,8 +169,8 @@ describe('a lab run of several machines in the browser', () => {
 
   it('gives a prepared desktop\'s user its sudo back, which the layer was built without', async () => {
     desktop.exec.mockClear()
-    const lab = { run: 'run-12', agentTerminal: 'local-d12', name: 'bureau', layers: ['network'], nics: [nic('eth0')], templateLayer: { url: 'samba', size: 13, on: ['a', 'b'] } }
-    setMachineRun('local-d12', { apps: [], lab })
+    const lab = { run: 'run-12', agentTerminal: 'local-d12', name: 'bureau', nics: [nic('eth0')] }
+    setMachineRun('local-d12', { apps: [], layers: ['network'], templateLayer: { url: 'samba', size: 13, on: ['a', 'b'] }, lab })
     const agent = startLocalAgent('run-12', 'local-d12', 'tok', () => {}, opts)
     await settle()
     expect(desktop.exec.mock.calls.map(c => c[1][1])).toEqual([expect.stringMatching(/^\[ ! -e \/usr\/lib\/kw-layers\/template \] \|\| \{ chmod u\+s \/usr\/bin\/sudo/)])
@@ -180,7 +180,7 @@ describe('a lab run of several machines in the browser', () => {
 
   it('leaves no machine running when one cannot be wired to the lab', async () => {
     labRun('run-10', { poste: 'local-p10' })
-    setMachineRun('local-d10', { apps: [], lab: { run: 'run-10', agentTerminal: 'local-p10', name: 'bureau', layers: [], nics: [nic('eth0')] } })
+    setMachineRun('local-d10', { apps: [], lab: { run: 'run-10', agentTerminal: 'local-p10', name: 'bureau', nics: [] } })
     desktop.stop.mockClear()
     const onEnd = vi.fn()
     startLocalAgent('run-10', 'local-p10', 'tok', onEnd, opts)

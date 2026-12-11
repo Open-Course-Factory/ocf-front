@@ -44,7 +44,7 @@ describe('the boot of the machines in this page', () => {
 
   it('follows a lab\'s machine from Linux loading to booted, and forgets it once stopped', async () => {
     const terminal = 'local-1'
-    setMachineRun(terminal, { apps: null, lab: { run: 'r', agentTerminal: terminal, name: 'poste', layers: [], nics: [] } })
+    setMachineRun(terminal, { apps: null, lab: { run: 'r', agentTerminal: terminal, name: 'poste', nics: [] } })
     const agent = startLocalAgent('r', terminal, 'tok', () => {}, opts)
     await vi.waitFor(() => expect(fake.load).not.toBeNull(), SLOW_IMPORT)
     fake.load!.onProgress({ stage: 'download', what: 'kernel', loaded: 8_200_000 })
