@@ -61,7 +61,7 @@ const Console = defineComponent({
 const Instructions = defineComponent({
   name: 'ScenarioPanel',
   props: ['scenarioSessionId', 'isActive', 'sessionStatus', 'audience', 'collapsible'],
-  emits: ['session-completed', 'paste-command', 'hint-revealed'],
+  emits: ['session-completed', 'paste-command', 'hint-revealed', 'scenario-info-loaded'],
   setup: (_, { slots }) => () => h('div', { 'data-testid': 'instructions' }, slots.banner?.())
 })
 
@@ -209,6 +209,15 @@ describe('a visitor\'s run of a challenge', () => {
       expect(instructions().text()).toContain('Le disque est plein. 10 minutes.')
       expect(instructions().text()).toContain('Trouvez le fichier.')
       expect(wrapper.get('[data-testid="challenge-alert"]').text()).toContain('Alerte : le disque.')
+    })
+
+    it('keeps to the console, whatever desktop or flags its lab has', async () => {
+      await play({ ...ready, machine_display: 'desktop', machine_apps: ['firefox'] })
+      instructions().vm.$emit('scenario-info-loaded', { title: 'Le disque est plein', flags_enabled: true })
+      await flushPromises()
+      expect(machine.run.mock.calls[0][1].apps).toBeNull()
+      expect(consoleOf().exists()).toBe(true)
+      expect(wrapper.findComponent({ name: 'ValidatedFlags' }).exists()).toBe(false)
     })
 
     it('types a clicked command in the console', async () => {
