@@ -168,7 +168,7 @@ export function useMachineTemplateI18n() {
         unknownTemplate: 'Unknown template (you cannot see it, or it no longer exists)',
         pickerNotBrowserReady: 'This template cannot run in the learner\'s browser: choose a container for where this lab runs, or pick a template that can.',
         machineBootHint: 'Each setting takes the platform\'s value unless you choose one for this template.',
-        machineDisplayDesktopOff: 'The desktop is switched off on this platform. This template keeps it, but learners do not see its labs until the desktop is switched on.'
+        machineDisplayDesktopOff: 'The desktop is switched off on this platform. This template keeps its setting, and its machines open a terminal meanwhile. Learners do not see the labs that need their desktop.'
       }
     },
     fr: {
@@ -321,7 +321,7 @@ export function useMachineTemplateI18n() {
         unknownTemplate: 'Template inconnu (vous ne pouvez pas le voir, ou il n\'existe plus)',
         pickerNotBrowserReady: 'Ce template ne fonctionne pas dans le navigateur de l\'apprenant : choisissez un conteneur pour l\'endroit où ce lab s\'exécute, ou prenez un template qui le permet.',
         machineBootHint: 'Chaque réglage prend la valeur de la plateforme, sauf si vous en choisissez une pour ce template.',
-        machineDisplayDesktopOff: 'Le bureau est désactivé sur la plateforme. Ce template le garde, mais les apprenants ne voient pas ses labs tant que le bureau reste désactivé.'
+        machineDisplayDesktopOff: 'Le bureau est désactivé sur la plateforme. Ce template garde son réglage, et ses machines ouvrent un terminal en attendant. Les apprenants ne voient pas les labs qui ont besoin du bureau.'
       }
     }
   })

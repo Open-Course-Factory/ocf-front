@@ -28,6 +28,15 @@ describe('scenarioPayload', () => {
     }
   })
 
+  it('sends whether the lab needs its desktop only when the author changed it: ocf-core refuses it for a lab without one', () => {
+    const needing = { ...lab, needs_desktop: true }
+    for (const mode of [{ templatesOn: true, canAuthorTemplates: true }, { templatesOn: false, canAuthorTemplates: false }]) {
+      expect(scenarioPayload({ ...scenarioSettingsFrom(needing), title: 'New title' }, needing, mode)).not.toHaveProperty('needs_desktop')
+      expect(scenarioPayload(editing({ needs_desktop: true }), lab, mode).needs_desktop).toBe(true)
+      expect(scenarioPayload({ ...scenarioSettingsFrom(needing), needs_desktop: false }, needing, mode).needs_desktop).toBe(false)
+    }
+  })
+
   it('sends every field with the template switch off, as before templates', () => {
     const payload = scenarioPayload(editing({ title: 'New title' }), lab, { templatesOn: false, canAuthorTemplates: false })
     expect(Object.keys(payload)).toEqual([...SCENARIO_FIELDS])

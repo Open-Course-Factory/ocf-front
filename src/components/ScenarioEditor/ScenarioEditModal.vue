@@ -513,6 +513,8 @@
 
       <MachineDisplayFields v-if="!machineTemplates" :model="model" :in-browser="model.machine !== 'incus'" />
 
+      <NeedsDesktopField v-if="displays.includes('desktop')" v-model="model.needs_desktop" :machine="model.machine" :crash-traps="!!model.crash_traps" />
+
       <!-- ocf-core grants it only with the plan's network_access_enabled
            (LocalMachineRelayFor); a container's network is its size's. -->
       <div v-if="model.machine !== 'incus'" class="form-group checkbox-group">
@@ -578,9 +580,10 @@ import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import MachineDisplayFields from './MachineDisplayFields.vue'
+import NeedsDesktopField from './NeedsDesktopField.vue'
 import MachineTemplatePicker from '../MachineTemplates/MachineTemplatePicker.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
-import type { MachineTemplate } from '../../types/machineTemplate'
+import type { MachineDisplay, MachineTemplate } from '../../types/machineTemplate'
 import type { Size } from '../../types/terminal'
 import { formatMcpuAsVcpu, effectiveCpuMcpu } from '../../utils/formatters'
 
@@ -621,6 +624,8 @@ interface Props {
   machineTemplates?: boolean
   /** The lab has several machines: ocf-core runs none of them in a browser. */
   severalMachines?: boolean
+  /** What the lab's machines beside the main one show; undefined for one whose template is not known yet. */
+  otherMachineDisplays?: (MachineDisplay | undefined)[]
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -635,7 +640,8 @@ const props = withDefaults(defineProps<Props>(), {
   defaultLocaleLabel: '',
   readonly: false,
   machineTemplates: false,
-  severalMachines: false
+  severalMachines: false,
+  otherMachineDisplays: () => []
 })
 
 const emit = defineEmits<{
@@ -734,6 +740,19 @@ const { t: tTemplates } = useMachineTemplateI18n()
 const chosenTemplate = ref<MachineTemplate | null>(null)
 const templateBlocksBrowser = computed(() =>
   props.machineTemplates && !!chosenTemplate.value && !chosenTemplate.value.browser_ready)
+
+// What each machine of the lab shows, the main one first, from its template or
+// from the lab's own field without templates.
+const displays = computed<(MachineDisplay | undefined)[]>(() => {
+  const template = chosenTemplate.value
+  const main = props.machineTemplates ? template ?? undefined : model.value
+  return [main && (main.machine_display || 'terminal'), ...props.otherMachineDisplays]
+})
+// A lab that lost its last desktop needs none: ocf-core refuses the pair. One
+// whose template is not known keeps the author's answer.
+watch(() => displays.value.every(display => display && display !== 'desktop'), without => {
+  if (without && model.value.needs_desktop) model.value.needs_desktop = false
+})
 
 /** The languages the vocabulary has a box for; the scenario's own if it offers none. */
 const lexiconLocales = computed<string[]>(() =>
@@ -835,6 +854,7 @@ watch(() => props.visible, (vis) => {
 })
 </script>
 
+<style scoped src="./labSettings.css"></style>
 <style scoped>
 /* A fieldset only to disable at once; it draws nothing of its own. */
 .ocf-scn-fields {
@@ -995,28 +1015,8 @@ textarea.form-control {
   resize: vertical;
 }
 
-.form-hint {
-  font-size: 0.75rem;
-  color: var(--color-text-secondary);
-  font-style: italic;
-}
-
 .checkbox-group {
   flex-direction: row !important;
   align-items: center;
-}
-
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 500 !important;
-  cursor: pointer;
-}
-
-.checkbox-label input[type="checkbox"] {
-  width: 1rem;
-  height: 1rem;
-  cursor: pointer;
 }
 </style>

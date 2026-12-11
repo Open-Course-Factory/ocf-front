@@ -23,6 +23,7 @@ export function scenarioSettingsFrom(scenario: Record<string, any>): Record<stri
     crash_traps: !!scenario.crash_traps,
     port_exposure_allowed: !!scenario.port_exposure_allowed,
     allow_rewiring: !!scenario.allow_rewiring,
+    needs_desktop: !!scenario.needs_desktop,
     machine: scenario.machine || 'incus',
     machine_network: !!scenario.machine_network,
     kind: scenario.kind || 'course',
@@ -53,6 +54,9 @@ export function scenarioPayload(
   // changed: the box shows only with multi-machine labs on, so a save without
   // it never resets the lab's setting.
   if (!!editing.allow_rewiring !== !!original?.allow_rewiring) all.allow_rewiring = !!editing.allow_rewiring
+  // The same of its desktop: ocf-core refuses the field, sent unchanged, on a
+  // lab whose template lost its desktop since.
+  if (!!editing.needs_desktop !== !!original?.needs_desktop) all.needs_desktop = !!editing.needs_desktop
   if (!mode.templatesOn || editing.isNew || !original) return all
 
   const before = scenarioSettingsFrom(original)

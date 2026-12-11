@@ -199,6 +199,7 @@
       :readonly="!editingScenario?.isNew && !canEditScenario"
       :machine-templates="machineTemplatesStore.canAuthorTemplates"
       :several-machines="labMachines.length > 1"
+      :other-machine-displays="otherMachineDisplays"
       :locale="editingLocale"
       :default-locale="scenarioDefaultLocale"
       :translation="editingScenarioTranslation"
@@ -908,6 +909,10 @@ const labMachineSizes = computed(() => {
   const templates = Object.fromEntries((machineTemplatesStore.entities as MachineTemplate[]).map(tp => [tp.id!, tp]))
   return { count: machines.length, sizes: labSizeSummary(machines, templates) }
 })
+const otherMachineDisplays = computed(() => labMachines.value.filter(m => m.order !== 0).map(machine => {
+  const template = (machineTemplatesStore.entities as MachineTemplate[]).find(tp => tp.id === machine.machine_template_id)
+  return template ? template.machine_display || 'terminal' : undefined
+}))
 const machineTemplatesOn = useFeatureFlags().createReactiveFlag('machine_templates')
 
 const handleCreateNew = async () => {

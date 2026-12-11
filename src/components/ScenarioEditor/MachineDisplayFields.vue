@@ -11,8 +11,8 @@
       <select id="scenario-machine-display" v-model="machineDisplay" class="form-control" data-testid="scenario-machine-display">
         <option value="terminal">{{ t('scenarioEditor.machineDisplayTerminal') }}</option>
         <!-- Switch off: a desktop machine keeps its value; ocf-core, not this form, hides it from learners. -->
-        <!-- Only a machine in the browser can show a desktop. -->
-        <option v-if="inBrowser && (desktopEnabled || machineDisplay === 'desktop')" value="desktop" :disabled="!desktopEnabled">{{ t('scenarioEditor.machineDisplayDesktop') }}</option>
+        <!-- Only a machine in the browser can show a desktop; a lab moved elsewhere keeps saying it has one. -->
+        <option v-if="(inBrowser && desktopEnabled) || machineDisplay === 'desktop'" value="desktop" :disabled="!inBrowser || !desktopEnabled">{{ t('scenarioEditor.machineDisplayDesktop') }}</option>
         <option value="none">{{ t('scenarioEditor.machineDisplayNone') }}</option>
       </select>
       <span v-if="inBrowser" class="form-hint">{{ t('scenarioEditor.machineDisplayHint') }}</span>
@@ -156,18 +156,12 @@ function setMachineBootChoice(key: MachineBootFlag, choice: BootChoice) {
 }
 </script>
 
+<style scoped src="./labSettings.css"></style>
 <style scoped>
 .ocf-machine-display-fields {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-}
-
-/* The lab modal's hint, which the template builder shows the same. */
-.form-hint {
-  font-size: 0.75rem;
-  color: var(--color-text-secondary);
-  font-style: italic;
 }
 
 .ocf-machine-boot > summary {

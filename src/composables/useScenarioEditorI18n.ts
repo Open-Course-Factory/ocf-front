@@ -232,7 +232,14 @@ export function useScenarioEditorI18n() {
       machineDisplayDesktop: 'A Linux desktop',
       machineDisplayNone: 'Nothing (quizzes only)',
       machineDisplayHint: 'On a desktop, the learner can install the apps below and has sudo. A lab that must keep the learner from root uses a terminal.',
-      machineDisplayDesktopOff: 'The desktop is switched off on this platform. This lab keeps it, but learners do not see the lab until the desktop is switched on.',
+      machineDisplayDesktopOff: 'The desktop is switched off on this platform. This lab keeps its setting and opens a terminal meanwhile; if it needs its desktop, learners do not see it.',
+      needsDesktop: 'This lab needs its desktop',
+      needsDesktopHint: 'Leave the box unticked and the lab starts anywhere, with a terminal where there is no desktop. Tick it and the lab is refused where the desktop cannot be shown.',
+      needsDesktopOn: {
+        incus: 'This lab can never start: it runs in a container, which has no desktop. Choose another place for it above, or untick this box.',
+        crashTraps: 'This lab can never start: a lab with crash traps always runs in a container, which has no desktop. Remove the crash traps, or untick this box.',
+        byAccount: 'Where this lab runs depends on the learner\'s plan. It will be refused each time it would run on a server, which has no desktop.'
+      },
       machineNetwork: 'Give the machine the internet',
       machineNetworkHint: 'Only for learners whose plan allows the network. Otherwise the machine reaches only the Debian mirror.',
       machineApps: 'Apps the learner can install',
@@ -499,7 +506,14 @@ export function useScenarioEditorI18n() {
       machineDisplayDesktop: 'Un bureau Linux',
       machineDisplayNone: 'Rien (quiz uniquement)',
       machineDisplayHint: 'Sur un bureau, l\'apprenant peut installer les applications ci-dessous et dispose de sudo. Un lab qui doit tenir l\'apprenant à l\'écart de root utilise un terminal.',
-      machineDisplayDesktopOff: 'Le bureau est désactivé sur la plateforme. Ce lab le garde, mais les apprenants ne voient pas le lab tant que le bureau reste désactivé.',
+      machineDisplayDesktopOff: 'Le bureau est désactivé sur la plateforme. Ce lab garde son réglage et ouvre un terminal en attendant. Si le lab a besoin du bureau, les apprenants ne le voient pas.',
+      needsDesktop: 'Ce lab a besoin du bureau',
+      needsDesktopHint: 'Si vous ne cochez pas la case, le lab se lance partout et ouvre un terminal là où il n\'y a pas de bureau. Si vous la cochez, le lab est refusé là où le bureau ne peut pas s\'afficher.',
+      needsDesktopOn: {
+        incus: 'Ce lab ne pourra jamais se lancer\u00a0: il tourne dans un conteneur, qui n\'a pas de bureau. Choisissez plus haut un autre endroit où le lancer, ou décochez la case.',
+        crashTraps: 'Ce lab ne pourra jamais se lancer\u00a0: un lab à pièges de crash tourne toujours dans un conteneur, qui n\'a pas de bureau. Retirez les pièges de crash, ou décochez la case.',
+        byAccount: 'L\'endroit où tourne ce lab dépend de l\'abonnement de l\'apprenant. Le lab sera refusé chaque fois qu\'il devrait tourner sur un serveur, qui n\'a pas de bureau.'
+      },
       machineNetwork: 'Donner accès à Internet à la machine',
       machineNetworkHint: 'Seulement pour les apprenants dont le forfait autorise le réseau. Sinon, la machine n\'atteint que le miroir Debian.',
       machineApps: 'Applications que l\'apprenant peut installer',

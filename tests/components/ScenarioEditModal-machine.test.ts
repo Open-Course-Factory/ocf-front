@@ -99,6 +99,12 @@ describe('ScenarioEditModal — terminal or desktop', () => {
     desktopFlag.value = true
   })
 
+  it('still names the desktop of a lab moved to a container, as a choice it cannot make there', () => {
+    const { wrapper } = mountModal({ machine: 'incus', machine_display: 'desktop' })
+    expect((wrapper.get('[data-testid="scenario-machine-display"]').element as HTMLSelectElement).value).toBe('desktop')
+    expect(desktopOption(wrapper).attributes('disabled')).toBeDefined()
+  })
+
   it('offers a terminal or nothing for a lab in a container, never a desktop', () => {
     const { wrapper } = mountModal({ machine: 'incus' })
     const select = wrapper.get('[data-testid="scenario-machine-display"]')
