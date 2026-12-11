@@ -17,7 +17,7 @@ import LabWorkbenchCenter from '../../src/components/LabNetwork/LabWorkbenchCent
 const WorkspaceStub = defineComponent({
   name: 'LabEditorWorkspace',
   props: ['stepKey', 'stepMachine'],
-  emits: ['machines'],
+  emits: ['machines', 'update:dirty'],
   setup: (_, { slots }) => () => h('div', { 'data-testid': 'workspace' }, slots.default?.())
 })
 
@@ -43,6 +43,12 @@ describe('LabWorkbenchCenter', () => {
     const wrapper = mountCenter()
     expect(wrapper.find('[data-testid="workspace"] [data-testid="steps-view"]').exists()).toBe(true)
     expect(wrapper.getComponent(WorkspaceStub).props()).toMatchObject({ stepKey: 's1', stepMachine: 'web' })
+  })
+
+  it('passes on that a machine has a script not saved yet', () => {
+    const wrapper = mountCenter()
+    wrapper.getComponent(WorkspaceStub).vm.$emit('update:dirty', true)
+    expect(wrapper.emitted('update:dirty')).toEqual([[true]])
   })
 
   it('passes on the lab\'s machines, for the steps that name one', () => {

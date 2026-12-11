@@ -18,7 +18,7 @@ export interface NetworkProblem {
 }
 
 type Point = { x: number, y: number }
-type MachineChange = 'rename' | 'template'
+type MachineChange = 'rename' | 'template' | 'script'
 
 const MACHINES = '/scenario-machines'
 const SWITCHES = '/scenario-switches'
@@ -27,6 +27,12 @@ const CABLES = '/scenario-cables'
 const ONE_PAGE = 200
 
 const P = 'labNetwork.problem.'
+
+const MACHINE_REFUSALS: Record<MachineChange, Record<number, string>> = {
+  rename: { 409: 'nameTaken' },
+  template: { 403: 'templateNotReadable', 409: 'templateDropsCabledPort' },
+  script: {}
+}
 
 function statusOf(err: any): number | undefined {
   return err?.response?.status
@@ -112,10 +118,7 @@ export function useLabNetwork(scenarioId: string) {
   }
 
   async function updateMachine(id: string, changes: Partial<LabMachine>, change: MachineChange): Promise<boolean> {
-    const keys = change === 'template'
-      ? { 403: 'templateNotReadable', 409: 'templateDropsCabledPort' }
-      : { 409: 'nameTaken' }
-    return patchPart(MACHINES, machines, id, changes, keys)
+    return patchPart(MACHINES, machines, id, changes, MACHINE_REFUSALS[change])
   }
 
   async function deleteMachine(id: string): Promise<boolean> {

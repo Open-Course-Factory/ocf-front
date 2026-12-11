@@ -105,6 +105,9 @@
           @select-cable="id => selection = { type: 'cable', id }"
           @rename="name => network.updateMachine(openedMachine!.id, { name }, 'rename')"
           @change-template="id => network.updateMachine(openedMachine!.id, { machine_template_id: id }, 'template')"
+          :lab-script="scriptOf(openedMachine)"
+          @update:lab-script="script => scriptDrafts[openedMachine!.id] = script"
+          @save-script="saveScript(openedMachine!)"
           @delete="network.deleteMachine(openedMachine!.id)"
         />
       </div>
@@ -133,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import TabStrip from '../Common/TabStrip.vue'
 import OrgDiskQuotaLine from '../MachineTemplates/OrgDiskQuotaLine.vue'
 import LabMapPanel from './LabMapPanel.vue'
@@ -167,7 +170,8 @@ const props = defineProps<{
   stepMachine?: string
 }>()
 // The lab's machines as they change here, for the steps that name one.
-const emit = defineEmits<{ machines: [machines: LabMachine[]] }>()
+// dirty: a machine has a script the author has not saved.
+const emit = defineEmits<{ machines: [machines: LabMachine[]], 'update:dirty': [dirty: boolean] }>()
 
 const { t } = useLabNetworkI18n()
 const network = useLabNetwork(props.scenarioId)
@@ -262,6 +266,16 @@ function openStepMachine() {
 }
 watch(() => [props.stepKey, props.stepMachine], openStepMachine)
 
+// What the lab adds to each machine, by machine: one not saved yet stays while
+// the author opens another machine or another step.
+const scriptDrafts = reactive<Record<string, string>>({})
+const scriptOf = (machine: LabMachine) => scriptDrafts[machine.id] ?? machine.setup_script ?? ''
+async function saveScript(machine: LabMachine) {
+  const setup_script = scriptOf(machine)
+  if (await network.updateMachine(machine.id, { setup_script }, 'script')) delete scriptDrafts[machine.id]
+}
+watch(() => network.machines.value.some(m => scriptOf(m) !== (m.setup_script ?? '')), dirty => emit('update:dirty', dirty), { immediate: true })
+
 // TabStrip ids its tabs by key: a prefix keeps a machine apart from the page's other tabs.
 const tabKey = (id: string) => `machine-${id}`
 const idOf = (key: string) => key.replace(/^machine-/, '')
@@ -296,14 +310,14 @@ const adding = ref(false)
 const partial = ref('')
 /**
  * A new lab's main machine, before the author touched it: alone, uncabled,
- * on the lab's own template with no setup script. Adding machines offers to
+ * on the lab's own template, with no setup script from either. Adding machines offers to
  * replace it rather than keep it beside them, at the cost of a slot.
  */
 const untouchedMain = computed(() => {
   const [only, ...others] = network.machines.value
   if (!only || others.length || network.cables.value.length) return undefined
   const template = templatesById.value[only.machine_template_id]
-  return template?.lab_owned && !template.setup_script ? only : undefined
+  return template?.lab_owned && !template.setup_script && !scriptOf(only) ? only : undefined
 })
 
 const labTotal = computed(() => {

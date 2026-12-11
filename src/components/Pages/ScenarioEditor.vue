@@ -66,6 +66,7 @@
         :step-key="selectedKey"
         :step-machine="editingStep?.machine || ''"
         @machines="machines => labMachines = machines"
+        @update:dirty="dirty => machineScriptDirty = dirty"
       >
         <ScenarioOutline
           class="ocf-workbench-outline"
@@ -434,7 +435,11 @@ const stepDirty = ref(false)
 const isSavingStep = ref(false)
 const stepSaveError = ref('')
 
-const unsavedGuard = useUnsavedChangesGuard(stepDirty)
+// What the lab adds to a machine stays written while another step opens: it is
+// lost only with the page or the lab.
+const machineScriptDirty = ref(false)
+const unsavedGuard = useUnsavedChangesGuard(computed(() => stepDirty.value || machineScriptDirty.value))
+const confirmDiscardStep = () => stepDirty.value ? unsavedGuard.confirmDiscard() : Promise.resolve(true)
 
 const saveState = computed(() => {
   // Nothing to save on a step the user only reads.
@@ -612,7 +617,7 @@ async function openScenario(id: string | null, stepKey?: string | null) {
 
 async function requestStep(key: string) {
   if (key === selectedKey.value) return
-  if (!(await unsavedGuard.confirmDiscard())) return
+  if (!(await confirmDiscardStep())) return
   dropUnsavedDraft()
   await selectStepData(outline.value.find(step => step.key === key) || null)
 }
@@ -693,7 +698,7 @@ function fixFinding(finding: ScenarioHealthFinding) {
 }
 
 async function insertDraft(index: number, type: StepType) {
-  if (!(await unsavedGuard.confirmDiscard())) return
+  if (!(await confirmDiscardStep())) return
   // Insert before the step that was at `index`, wherever dropping a draft moved it.
   const before = outline.value[index]
   dropUnsavedDraft()
@@ -716,7 +721,7 @@ const isCopyingSteps = ref(false)
  */
 async function copyLibrarySteps(stepIds: string[], index: number) {
   if (!currentScenario.value || !stepIds.length) return
-  if (!(await unsavedGuard.confirmDiscard())) return
+  if (!(await confirmDiscardStep())) return
   const position = savedPosition(outline.value, index)
   dropUnsavedDraft()
   isCopyingSteps.value = true

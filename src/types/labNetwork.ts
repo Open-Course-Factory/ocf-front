@@ -9,6 +9,8 @@ export interface LabMachine {
   /** The hostname and the terminal tab's label: a DNS label, unique in the lab. */
   name: string
   machine_template_id: string
+  /** What the lab adds to the machine: run at each launch, after its template's own script. */
+  setup_script?: string
   /** 0 is the main machine: steps default to it; it cannot be deleted. */
   order: number
   x: number

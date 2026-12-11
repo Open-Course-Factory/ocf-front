@@ -300,6 +300,33 @@ describe('LabEditorWorkspace', () => {
     const tabNames = (wrapper: VueWrapper) => wrapper.findAll('.ocf-lab-editor-machines [role="tab"]').map(tab => tab.text())
     const openTab = (wrapper: VueWrapper) => wrapper.get('.ocf-lab-editor-machines [aria-selected="true"]').text()
 
+    it('saves what the lab adds to each machine, and keeps what is not saved yet while the author looks elsewhere', async () => {
+      const wrapper = await mountTab()
+      const script = () => wrapper.get('[data-testid="lab-part-lab-script"]')
+      const written = () => (script().element as HTMLTextAreaElement).value
+      const dirty = () => wrapper.emitted('update:dirty')?.at(-1)
+      await script().setValue('echo router')
+      expect(dirty()).toEqual([true])
+      await wrapper.get('#tab-machine-m1').trigger('click')
+      expect(written()).toBe('')
+      await wrapper.get('#tab-machine-m0').trigger('click')
+      expect(written()).toBe('echo router')
+
+      patch.mockRejectedValueOnce({ response: { status: 500 } })
+      await wrapper.get('[data-testid="lab-part-save-script"]').trigger('click')
+      await flushPromises()
+      expect(written()).toBe('echo router')
+      expect(wrapper.get('[data-testid="lab-network-status"]').text()).toBe('The change could not be saved.')
+      expect(dirty()).toEqual([true])
+
+      patch.mockResolvedValueOnce({ data: {} })
+      await wrapper.get('[data-testid="lab-part-save-script"]').trigger('click')
+      await flushPromises()
+      expect(patch).toHaveBeenLastCalledWith('/scenario-machines/m0', { setup_script: 'echo router' })
+      expect(written()).toBe('echo router')
+      expect(dirty()).toEqual([false])
+    })
+
     it('opens one window tab per machine, the main one first and open on its setup', async () => {
       const wrapper = await mountTab()
       expect(tabNames(wrapper)).toEqual(['router', 'web'])

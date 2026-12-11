@@ -14,6 +14,7 @@
     :step-key="stepKey"
     :step-machine="stepMachine"
     @machines="machines => emit('machines', machines)"
+    @update:dirty="dirty => emit('update:dirty', dirty)"
   >
     <slot />
   </LabEditorWorkspace>
@@ -37,7 +38,7 @@ defineProps<{
   stepKey?: string | null
   stepMachine?: string
 }>()
-const emit = defineEmits<{ machines: [machines: LabMachine[]] }>()
+const emit = defineEmits<{ machines: [machines: LabMachine[]], 'update:dirty': [dirty: boolean] }>()
 
 const { networkTabEnabled } = useLabNetworkAccess()
 </script>

@@ -55,4 +55,32 @@ describe('LabPartPanel', () => {
     expect(inContainer.text()).not.toContain("cannot run in the learner's browser")
     expect(change(inContainer).attributes('disabled')).toBeUndefined()
   })
+
+  describe('what the lab adds to the machine', () => {
+    const field = (w: ReturnType<typeof mountPanel>) => w.find('[data-testid="lab-part-lab-script"]')
+    const save = (w: ReturnType<typeof mountPanel>) => w.get('[data-testid="lab-part-save-script"]')
+
+    it('is written under the template\'s script, and saved once changed', async () => {
+      const wrapper = mountPanel({ labScript: '' })
+      expect(wrapper.text()).toContain('What this lab adds to this machine')
+      expect((field(wrapper).element as HTMLTextAreaElement).value).toBe('')
+      expect(save(wrapper).attributes('disabled')).toBeDefined()
+      await field(wrapper).setValue('echo lab')
+      expect(wrapper.emitted('update:labScript')!.at(-1)).toEqual(['echo lab'])
+      await wrapper.setProps({ labScript: 'echo lab' } as any)
+      await save(wrapper).trigger('click')
+      expect(wrapper.emitted('save-script')).toHaveLength(1)
+    })
+
+    it('is only read by someone who may not edit the lab, and not shown when there is nothing to read', () => {
+      const reader = mountPanel({ readonly: true, labScript: 'echo lab' })
+      expect(field(reader).attributes('disabled')).toBeDefined()
+      expect(reader.find('[data-testid="lab-part-save-script"]').exists()).toBe(false)
+      expect(field(mountPanel({ readonly: true, labScript: '' })).exists()).toBe(false)
+    })
+
+    it('is no business of a switch', () => {
+      expect(field(mountPanel({ kind: 'switch', part: { name: 'lan', kind: 'lab' }, template: undefined })).exists()).toBe(false)
+    })
+  })
 })

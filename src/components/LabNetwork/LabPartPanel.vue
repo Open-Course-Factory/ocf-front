@@ -1,6 +1,6 @@
 <!--
   The panel of a machine or a switch picked on the drawing: rename it, give a
-  machine another template, delete it. The main machine and the Internet node
+  machine another template or a script of this lab's own, delete it. The main machine and the Internet node
   say why they cannot go.
 -->
 <template>
@@ -62,6 +62,23 @@
       <p v-else class="form-text" data-testid="lab-part-setup-script">{{ tm('machineTemplates.setupNone') }}</p>
     </template>
 
+    <div v-if="kind === 'machine' && (!readonly || labScript)" class="form-group">
+      <label for="lab-part-lab-script">{{ t('labNetwork.labScript') }}</label>
+      <textarea
+        id="lab-part-lab-script"
+        v-model="labScript"
+        class="form-control labinux-lab-panel-script-field"
+        rows="8"
+        spellcheck="false"
+        :disabled="readonly"
+        data-testid="lab-part-lab-script"
+      ></textarea>
+      <span class="form-text">{{ t('labNetwork.labScriptHint') }}</span>
+      <button v-if="!readonly" type="button" class="btn btn-sm btn-outline-primary" :disabled="labScript === (part.setup_script ?? '')" data-testid="lab-part-save-script" @click="emit('save-script')">
+        {{ t('labNetwork.saveScript') }}
+      </button>
+    </div>
+
     <!-- Every cable, reachable without pointing at it on the drawing, where a
          node may cover it. -->
     <div v-if="cables?.length" class="form-group">
@@ -88,10 +105,12 @@ import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n
 import { canEditTemplate, cannotRunInBrowser, hostnameAllowed } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
+// What the lab adds to the machine, as written so far: the page keeps it until it is saved.
+const labScript = defineModel<string>('labScript', { default: '' })
 const props = withDefaults(defineProps<{
   kind: 'machine' | 'switch'
   // A machine (order, machine_template_id) or a switch (kind).
-  part: { name: string, order?: number, machine_template_id?: string, kind?: string }
+  part: { name: string, order?: number, machine_template_id?: string, setup_script?: string, kind?: string }
   // The templates the machine may move to (templatesForLab).
   templates?: MachineTemplate[]
   // Its cables, each with the words that name it ("eth1 → lan · VLAN 10").
@@ -107,6 +126,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   rename: [name: string]
   'change-template': [templateId: string]
+  'save-script': []
   delete: []
   'select-cable': [cableId: string]
   close: []
