@@ -149,7 +149,7 @@ import { useLabNetwork } from '../../composables/useLabNetwork'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
-import { MAX_SWITCHES, labLayout, labSizeSummary, machineColor, templateDistribution, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
+import { MAX_SWITCHES, labLayout, labSizeSummary, machineColor, machineTextColor, templateDistribution, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 import type { LabMachine, LabSwitch, SwitchKind } from '../../types/labNetwork'
@@ -231,7 +231,7 @@ const equipmentMachines = computed(() => ordered.value.map(m => {
   // A lab's own template is named after the lab: its name says nothing new.
   const name = template?.lab_owned ? '' : template?.title
   const detail = [name, templateDistribution(template), template?.instance_type?.toUpperCase()]
-  return { key: m.id, name: m.name, color: machineColor(m.order), detail: detail.filter(Boolean).join(' · ') }
+  return { key: m.id, name: m.name, color: machineColor(m), textColor: machineTextColor(m), detail: detail.filter(Boolean).join(' · ') }
 }))
 const equipmentSwitches = computed(() => network.switches.value.map(sw => ({
   key: sw.id,
@@ -280,7 +280,7 @@ watch(() => network.machines.value.some(m => scriptOf(m) !== (m.setup_script ?? 
 const tabKey = (id: string) => `machine-${id}`
 const idOf = (key: string) => key.replace(/^machine-/, '')
 const tabs = computed(() => ordered.value.map(m => ({
-  key: tabKey(m.id), label: m.name, icon: 'fas fa-desktop', color: machineColor(m.order)
+  key: tabKey(m.id), label: m.name, icon: 'fas fa-desktop', color: machineColor(m), textColor: machineTextColor(m)
 })))
 
 // The open machine, or the switch picked: its cables stand out on the drawing.

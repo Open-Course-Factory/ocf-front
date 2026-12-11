@@ -153,7 +153,7 @@ import { useRunAbandon } from '../../composables/useRunAbandon'
 import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
 import { useInstructionsWindow } from '../../composables/useInstructionsWindow'
 import { loadGuestRun } from '../../services/auth/guestRun'
-import { machineColor } from '../../utils/labNetwork'
+import { machineTextColor } from '../../utils/labNetwork'
 import { terminalMachineName } from '../../utils/labRun'
 import { showsValidatedFlags } from '../../utils/scenarioDisplay'
 import type { LabRun } from '../../composables/useLabRun'
@@ -393,7 +393,7 @@ const onInstructions: Record<string, (...said: any[]) => void> = {
 const openMachine = computed(() => {
   const network = labWorkspaceRef.value?.network
   const inLab = network?.lab.machines.find(m => m.name === network.active)
-  if (inLab) return { name: inLab.name, color: machineColor(inLab.order) }
+  if (inLab) return { name: inLab.name, color: machineTextColor(inLab) }
   return props.run.info?.hostname ? { name: props.run.info.hostname } : null
 })
 const instructionsWindow = useInstructionsWindow(() => ({

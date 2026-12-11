@@ -13,6 +13,8 @@ export interface RunLabMachine {
   order: number
   /** Its template's kind: server, client, router… */
   kind: string
+  /** The author's colour for it (utils/labNetwork MACHINE_COLORS); absent, by its order. */
+  color?: string
   x: number
   y: number
   terminal_session_id: string

@@ -45,7 +45,7 @@ import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { cableKey, desktopMachines, orderedMachines, runLabFlow, runMachineDetail } from '../../utils/labRun'
-import { machineColor, machineNodeId } from '../../utils/labNetwork'
+import { machineColor, machineNodeId, machineTextColor } from '../../utils/labNetwork'
 import type { LabRunNetworkState } from '../../types/labRun'
 
 const props = defineProps<{ view: 'list' | 'drawing', network: LabRunNetworkState }>()
@@ -66,7 +66,7 @@ const hint = computed(() => {
 })
 
 const equipmentMachines = computed(() => orderedMachines(props.network.lab).map(m => ({
-  key: m.name, name: m.name, color: machineColor(m.order),
+  key: m.name, name: m.name, color: machineColor(m), textColor: machineTextColor(m),
   // What it runs, or its kind when the run does not say (an older ocf-core).
   detail: runMachineDetail(m) || tKind(`machineTemplates.kind.${m.kind}`)
 })))

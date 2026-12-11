@@ -131,7 +131,8 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
           main: machine.order === 0,
           ports,
           portSides: sides,
-          color: machineColor(machine.order),
+          color: machineColor(machine),
+          textColor: machineTextColor(machine),
           subtitle: templateDistribution(template)
         }
       }
@@ -194,7 +195,7 @@ export function toFlowEdges(cables: LabCable[], machines: LabMachine[], switches
       // A smooth curve, its port named near the machine (LabCableEdge).
       type: 'cable',
       label: vlanSummary(cable) || undefined,
-      data: { id: cable.id, port: cable.port, color: machine ? machineColor(machine.order) : undefined }
+      data: { id: cable.id, port: cable.port, color: machine ? machineColor(machine) : undefined }
     }
   })
 }
@@ -221,16 +222,33 @@ export function sizeSummary(sizes: (string | undefined)[]): string {
   return [...counts].sort(([a], [b]) => rank(a) - rank(b)).map(([size, count]) => `${count} ${size}`).join(' + ')
 }
 
-// A machine's colour on the drawing and in the equipment list, by its order:
-// the same machine keeps it on every page. Theme colours, so light and dark
-// both hold.
-const MACHINE_COLORS = [
-  'var(--color-purple)', 'var(--color-info)', 'var(--color-orange)',
-  'var(--color-success)', 'var(--color-accent-coral)', 'var(--color-primary)'
-]
+/** The colours an author may give a machine: ocf-core's keys (models.LabMachineColors), one value per theme. */
+export const MACHINE_COLORS = {
+  purple: 'var(--color-purple)',
+  blue: 'var(--color-info)',
+  orange: 'var(--color-orange)',
+  green: 'var(--color-success)',
+  coral: 'var(--color-accent-coral)',
+  indigo: 'var(--color-primary)'
+}
+export type MachineColorKey = keyof typeof MACHINE_COLORS
+const COLORS_BY_ORDER = Object.values(MACHINE_COLORS)
 
-export function machineColor(order: number): string {
-  return MACHINE_COLORS[((order % MACHINE_COLORS.length) + MACHINE_COLORS.length) % MACHINE_COLORS.length]
+/** Who a colour is asked for: the author's choice wins, '' or absent leaves it to the machine's place. */
+export interface ColoredMachine {
+  order: number
+  color?: string
+}
+
+/** A machine's colour for lines and icons, the same on every page; names take machineTextColor. */
+export function machineColor({ order, color }: ColoredMachine): string {
+  return MACHINE_COLORS[color as MachineColorKey]
+    ?? COLORS_BY_ORDER[((order % COLORS_BY_ORDER.length) + COLORS_BY_ORDER.length) % COLORS_BY_ORDER.length]
+}
+
+/** The same colour for the machine's name: drawn towards the page's text until it reads (4.5:1) on both themes. */
+export function machineTextColor(machine: ColoredMachine): string {
+  return `color-mix(in srgb, ${machineColor(machine)} 50%, var(--color-text-primary))`
 }
 
 // A node's room on the drawing: two parts closer than this overlap.

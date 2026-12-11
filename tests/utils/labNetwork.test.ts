@@ -1,8 +1,26 @@
+import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import {
   numberedHostnames, machineSlotsLeft, templatePorts, freePorts, parseVlanList, formatVlanList,
-  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary, machineColor, labLayout
+  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary, machineColor, machineTextColor, labLayout
 } from '../../src/utils/labNetwork'
+
+type Rgb = number[]
+const variables = readFileSync('src/assets/styles/variables.css', 'utf8')
+// A theme's colours given as a value, by variable.
+function themeColors(selector: string): Record<string, string> {
+  const block = variables.slice(variables.indexOf(`${selector} {`)).split('\n}')[0]
+  return Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6});/gi)].map(([, name, value]) => [name, value]))
+}
+const rgb = (hex: string): Rgb => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16))
+const mix = (a: string, b: string, share: number): Rgb => rgb(a).map((value, i) => value * share + rgb(b)[i] * (1 - share))
+const luminance = (color: Rgb) => color
+  .map(value => value / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+function contrast(a: Rgb, b: Rgb): number {
+  const [dark, bright] = [luminance(a), luminance(b)].sort((x, y) => x - y)
+  return (bright + 0.05) / (dark + 0.05)
+}
 
 const machines = [
   { id: 'm0', scenario_id: 'l', name: 'router', machine_template_id: 't-router', order: 0, x: 0, y: 0 },
@@ -70,7 +88,7 @@ describe('lab network', () => {
 
   it('draws a cable in its machine\'s colour', () => {
     const [cable] = toFlowEdges([{ ...cables[0], machine_id: 'm1' }], machines, switches)
-    expect(cable.data.color).toBe(machineColor(1))
+    expect(cable.data.color).toBe(machineColor({ order: 1 }))
   })
 
   it('plugs a cable into the side of the switch that faces its machine', () => {
@@ -111,11 +129,31 @@ describe('lab network', () => {
 describe('lab network drawing: layout and colours', () => {
   const at = (x: number, y: number) => ({ x, y })
 
-  it('gives each machine a colour of its own, the same on every page', () => {
-    const colours = [0, 1, 2, 3, 4, 5].map(machineColor)
+  it('gives each machine a colour of its own by its place, the same on every page', () => {
+    const colours = [0, 1, 2, 3, 4, 5].map(order => machineColor({ order }))
     expect(new Set(colours).size).toBe(6)
     expect(colours.every(c => c.startsWith('var(--'))).toBe(true)
-    expect(machineColor(6)).toBe(machineColor(0))
+    expect(machineColor({ order: 6 })).toBe(machineColor({ order: 0 }))
+  })
+
+  it('gives a machine the colour its author chose, or its place\'s without one, or with one it does not know', () => {
+    const chosen = ['purple', 'blue', 'orange', 'green', 'coral', 'indigo'].map(color => machineColor({ order: 3, color }))
+    expect(chosen).toEqual([0, 1, 2, 3, 4, 5].map(order => machineColor({ order })))
+    expect(machineColor({ order: 1, color: '' })).toBe(machineColor({ order: 1 }))
+    expect(machineColor({ order: 1, color: 'teal' })).toBe(machineColor({ order: 1 }))
+  })
+
+  it.each(['light', 'dark'] as const)('writes every machine\'s name readably (4.5:1) on the %s theme, on a page, a card and the picked one', theme => {
+    const [light, dark] = [':root', '[data-theme="dark"]'].map(themeColors)
+    const valueOf = (name: string) => (theme === 'dark' && dark[name]) || light[name]
+    for (let order = 0; order < 6; order++) {
+      const [, own, share, ink] = /^color-mix\(in srgb, var\((.+?)\) (\d+)%, var\((.+?)\)\)$/.exec(machineTextColor({ order }))!
+      const name = mix(valueOf(own), valueOf(ink), Number(share) / 100)
+      const card = rgb(valueOf('--color-bg-tertiary'))
+      for (const ground of [rgb(valueOf('--color-bg-primary')), rgb(valueOf('--color-bg-secondary')), card, mix(valueOf(own), valueOf('--color-bg-tertiary'), 0.12)]) {
+        expect(contrast(name, ground), `${own} on ${ground}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
   })
 
   it('keeps the author\'s places when no two parts overlap', () => {
@@ -133,8 +171,8 @@ describe('lab network drawing: layout and colours', () => {
   })
   it('draws each machine in its colour with its distribution, each switch with its ports in use, cables as curves', () => {
     const nodes = toFlowNodes(machines, switches, templates, cables)
-    expect(nodes[0].data).toMatchObject({ color: machineColor(0), subtitle: 'debian' })
-    expect(nodes[1].data).toMatchObject({ color: machineColor(1), subtitle: '' })
+    expect(nodes[0].data).toMatchObject({ color: machineColor({ order: 0 }), textColor: machineTextColor({ order: 0 }), subtitle: 'debian' })
+    expect(nodes[1].data).toMatchObject({ color: machineColor({ order: 1 }), textColor: machineTextColor({ order: 1 }), subtitle: '' })
     expect(nodes[2].data).toMatchObject({ portsInUse: 1 })
     expect(toFlowEdges(cables, machines, switches)[0]).toMatchObject({ type: 'cable', data: { port: 'eth1' } })
   })

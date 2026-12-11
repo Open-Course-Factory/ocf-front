@@ -20,7 +20,7 @@
         :key="machine.key"
         class="ocf-equipment-row"
         :class="{ 'is-active': machine.key === activeKey }"
-        :style="{ '--machine-color': machine.color }"
+        :style="{ '--machine-color': machine.color, '--machine-text-color': machine.textColor }"
         data-testid="lab-equipment-machine"
       >
         <i class="fas fa-desktop ocf-equipment-icon" aria-hidden="true"></i>
@@ -78,7 +78,7 @@ import { computed } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import type { SwitchKind } from '../../types/labNetwork'
 
-export interface EquipmentMachine { key: string, name: string, color: string, detail?: string }
+export interface EquipmentMachine { key: string, name: string, color: string, textColor: string, detail?: string }
 // A cable on a switch: `toggleable` ones the learner may cut, by `key`;
 // `disabledReason` greys one that cannot be cut now, and says why.
 export interface EquipmentSwitch { key: string, name: string, kind: SwitchKind, cables: { label: string, up: boolean, key?: string, toggleable?: boolean, disabledReason?: string }[] }
@@ -183,7 +183,7 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
 
 .ocf-equipment-name {
   font-weight: var(--font-weight-bold);
-  color: var(--machine-color, var(--color-text-primary));
+  color: var(--machine-text-color, var(--color-text-primary));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

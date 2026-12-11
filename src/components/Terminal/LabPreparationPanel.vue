@@ -21,7 +21,7 @@
         :key="row.key"
         class="labinux-prep__part"
         :class="`is-${row.tone}`"
-        :style="row.color ? { '--machine-color': row.color } : undefined"
+        :style="row.color ? { '--machine-color': row.color, '--machine-text-color': row.textColor } : undefined"
         data-testid="lab-preparation-part"
       >
         <i class="fas labinux-prep__icon" :class="row.icon" aria-hidden="true"></i>
@@ -185,6 +185,7 @@ const rows = computed(() => props.preparation.parts.map(part => ({
   tone: partTone(part.state),
   icon: KIND_ICON[part.kind],
   color: part.kind === 'machine' ? part.color : undefined,
+  textColor: part.kind === 'machine' ? part.textColor : undefined,
   label: (part.kind === 'machine' && part.name) || t(`labPreparation.${part.kind}`),
   text: partText(part)
 })))
@@ -285,7 +286,7 @@ watch(() => new Map(rows.value.map(r => [r.key, r.part.state])), (now, before) =
 
 .labinux-prep__name {
   font-weight: var(--font-weight-bold);
-  color: var(--machine-color, var(--color-text-primary));
+  color: var(--machine-text-color, var(--color-text-primary));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

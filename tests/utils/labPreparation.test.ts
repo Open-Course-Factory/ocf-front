@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { machineColor } from '../../src/utils/labNetwork'
+import { machineColor, machineTextColor } from '../../src/utils/labNetwork'
 import { formatClock, formatEstimate, estimateKind, partTone, preparationOutcome, preparationParts, launchParts, type LabPartState, type LabPreparationPart, type PreparedRun } from '../../src/utils/labPreparation'
 
 describe('formatClock', () => {
@@ -171,8 +171,8 @@ describe('launchParts', () => {
   it('shows what a server is about to create, each machine in its colour on the run page', () => {
     expect(launchParts(card, false)).toEqual([
       { kind: 'network', switches: ['lan-a'], state: 'starting' },
-      { kind: 'machine', name: 'poste', color: machineColor(0), state: 'starting' },
-      { kind: 'machine', name: 'routeur', color: machineColor(3), state: 'starting' }
+      { kind: 'machine', name: 'poste', color: machineColor({ order: 0 }), textColor: machineTextColor({ order: 0 }), state: 'starting' },
+      { kind: 'machine', name: 'routeur', color: machineColor({ order: 3 }), textColor: machineTextColor({ order: 3 }), state: 'starting' }
     ])
   })
 

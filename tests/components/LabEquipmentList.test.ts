@@ -9,8 +9,8 @@ import { createTestI18n } from '../helpers/entityModalHelper'
 import LabEquipmentList from '../../src/components/LabNetwork/LabEquipmentList.vue'
 
 const machines = [
-  { key: 'm0', name: 'router', color: 'var(--color-purple)', detail: 'debian · S' },
-  { key: 'm1', name: 'web', color: 'var(--color-info)', detail: 'alpine · XS' }
+  { key: 'm0', name: 'router', color: 'var(--color-purple)', textColor: 'indigo', detail: 'debian · S' },
+  { key: 'm1', name: 'web', color: 'var(--color-info)', textColor: 'teal', detail: 'alpine · XS' }
 ]
 const switches = [{ key: 's1', name: 'lan', kind: 'lab' as const, cables: [{ label: 'router eth1', up: true }, { label: 'web eth0', up: false }] }]
 
@@ -31,7 +31,7 @@ describe('LabEquipmentList', () => {
     const rows = wrapper.findAll('[data-testid="lab-equipment-machine"]')
     expect(rows.map(r => r.find('.ocf-equipment-name').text())).toEqual(['router', 'web'])
     expect(rows[0].text()).toContain('debian · S')
-    expect(rows[0].attributes('style')).toContain('--machine-color: var(--color-purple)')
+    expect(rows[0].attributes('style')).toContain('--machine-color: var(--color-purple); --machine-text-color: indigo')
     expect(wrapper.find('[data-testid="open-m1"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="lab-equipment-machines-title"]').text()).toContain('2')
   })

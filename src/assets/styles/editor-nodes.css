@@ -234,7 +234,7 @@
 }
 
 .editor-node.node-machine .node-name {
-  color: var(--machine-color, var(--color-text-primary));
+  color: var(--machine-text-color, var(--color-text-primary));
 }
 
 .editor-node .node-subtitle {

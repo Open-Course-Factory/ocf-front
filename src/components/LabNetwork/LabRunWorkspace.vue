@@ -68,7 +68,7 @@ import LabRunNetwork from './LabRunNetwork.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { scenarioSessionService } from '../../services/domain/scenario/scenarioSessionService'
 import { cableKey, desktopMachines, orderedMachines, terminalMachineName } from '../../utils/labRun'
-import { machineColor } from '../../utils/labNetwork'
+import { machineColor, machineTextColor } from '../../utils/labNetwork'
 import LabMapPanel from './LabMapPanel.vue'
 import type { LabRunNetworkState, RunLab } from '../../types/labRun'
 import type { RunCapabilities } from '../../types/runRuntime'
@@ -113,7 +113,7 @@ const tabs = computed(() => machines.value.map(m => {
   const status = props.consoleHeld ? 'starting' as const
     : props.lab.cables.some(c => c.machine === m.name && cut.has(cableKey(c.machine, c.port))) ? 'cut' as const : 'on' as const
   return {
-    key: tabKey(m.name), label: m.name, icon: 'fas fa-desktop', color: machineColor(m.order),
+    key: tabKey(m.name), label: m.name, icon: 'fas fa-desktop', color: machineColor(m), textColor: machineTextColor(m),
     status, statusLabel: t(`labRun.machineState.${status}`)
   }
 }))

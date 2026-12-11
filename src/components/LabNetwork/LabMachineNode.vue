@@ -8,7 +8,7 @@
   <div
     class="editor-node node-machine"
     :class="{ 'is-selected': selected, 'is-step-machine': data.highlighted }"
-    :style="{ '--machine-color': data.color }"
+    :style="{ '--machine-color': data.color, '--machine-text-color': data.textColor }"
     :data-testid="`lab-machine-${data.name}`"
   >
     <div class="node-card">
@@ -40,11 +40,11 @@ import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import LabDeviceArt from './LabDeviceArt.vue'
 
 const props = defineProps<{
-  // color: the machine's own (utils/labNetwork machineColor); subtitle: its distribution.
+  // color, textColor: the machine's own and its name's (utils/labNetwork); subtitle: its distribution.
   // portSides: each port's side, facing its switch. highlighted: the machine open on a run's drawing.
   data: {
     id: string, name: string, kind: string, main: boolean, ports: string[]
-    portSides?: Record<string, `${Position}`>, color?: string, subtitle?: string, highlighted?: boolean
+    portSides?: Record<string, `${Position}`>, color?: string, textColor?: string, subtitle?: string, highlighted?: boolean
   }
   selected?: boolean
 }>()

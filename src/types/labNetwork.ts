@@ -13,6 +13,8 @@ export interface LabMachine {
   setup_script?: string
   /** 0 is the main machine: steps default to it; it cannot be deleted. */
   order: number
+  /** Its colour on every page, one of MACHINE_COLORS (utils/labNetwork); '' or absent, by its order. */
+  color?: string
   x: number
   y: number
 }

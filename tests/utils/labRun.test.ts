@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { orderedMachines, runLabFlow, cableKey, runMachineDetail, terminalTitle } from '../../src/utils/labRun'
-import { machineColor } from '../../src/utils/labNetwork'
+import { machineColor, machineTextColor } from '../../src/utils/labNetwork'
 import type { RunLab } from '../../src/types/labRun'
 
 const lab: RunLab = {
@@ -42,7 +42,7 @@ describe('a lab run\'s drawing', () => {
     ])
     expect(edges[0]).toMatchObject({ label: 'VLAN 10', class: '' })
     expect(edges[1]).toMatchObject({ class: 'is-cut' })
-    expect(edges[1].data).toEqual({ id: 'web:eth0', port: 'eth0', color: machineColor(1) })
+    expect(edges[1].data).toEqual({ id: 'web:eth0', port: 'eth0', color: machineColor({ order: 1 }) })
   })
   it('lays a run out tidily, switches left and machines in a column, whatever the author\'s places', () => {
     const { nodes } = runLabFlow(lab, { openMachine: '', cut: new Set() })
@@ -58,8 +58,8 @@ describe('a lab run\'s drawing', () => {
   })
   it('colours each machine by its order, counts each switch\'s cables, and draws cables as curves into the facing side', () => {
     const { nodes, edges } = runLabFlow(lab, { openMachine: '', cut: new Set() })
-    expect(nodes[0].data).toMatchObject({ color: machineColor(0) })
-    expect(nodes[1].data).toMatchObject({ color: machineColor(1) })
+    expect(nodes[0].data).toMatchObject({ color: machineColor({ order: 0 }), textColor: machineTextColor({ order: 0 }) })
+    expect(nodes[1].data).toMatchObject({ color: machineColor({ order: 1 }), textColor: machineTextColor({ order: 1 }) })
     expect(nodes[2].data).toMatchObject({ portsInUse: lab.cables.filter(c => c.switch === 'lan').length })
     expect(edges[0]).toMatchObject({ type: 'cable', data: { port: 'eth1' }, targetHandle: expect.stringMatching(/^(top|right|bottom|left)$/) })
   })

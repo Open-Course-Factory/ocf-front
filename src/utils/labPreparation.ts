@@ -11,7 +11,7 @@
 import type { LaunchPreparation, ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
 import type { PageBoot } from '../services/domain/terminal/labinuxPageBoot'
 import { formatChallengeDuration } from './challengeDuration'
-import { machineColor } from './labNetwork'
+import { machineColor, machineTextColor } from './labNetwork'
 import { orderedMachines } from './labRun'
 
 /** The switches that link the machines. A lab without switches sends no network part. */
@@ -27,8 +27,10 @@ export type MachinePart = {
   kind: 'machine'
   /** Absent for a machine alone whose lab gives it no hostname. */
   name?: string
-  /** utils/labNetwork machineColor(order). */
+  /** utils/labNetwork machineColor. */
   color?: string
+  /** Its name's: machineTextColor. */
+  textColor?: string
 } & (
   | { state: 'waiting' }                         // for the system part: it cannot boot before
   | { state: 'plugging', switches: string[] }    // the switches it joins
@@ -95,6 +97,7 @@ export type PreparedRun = Pick<ScenarioSessionInfo, 'status' | 'provisioning_pha
 interface PreparedMachine {
   name?: string
   order: number
+  color?: string
   terminal: string
   /** The lab switches it plugs into; the internet is not one. */
   switches: string[]
@@ -120,6 +123,7 @@ function preparedMachines({ preparation, lab, hostname, console, machine_display
   return orderedMachines(lab).map(m => ({
     name: m.name,
     order: m.order,
+    color: m.color,
     terminal: m.terminal_session_id,
     switches: switches.filter(sw => lab.cables.some(c => c.machine === m.name && c.switch === sw)),
     inPage: m.console?.kind.startsWith('in_page') ?? false,
@@ -177,7 +181,7 @@ export function preparationParts(run: PreparedRun, page: PageBoot): LabPreparati
     parts.push({ kind: 'network', switches, state: cabled ? 'ready' : 'starting' })
   }
   machines.forEach((m, i) => {
-    const machine = { kind: 'machine' as const, name: m.name, color: machineColor(m.order) }
+    const machine = { kind: 'machine' as const, name: m.name, color: machineColor(m), textColor: machineTextColor(m) }
     const state = states[i]
     parts.push(state === 'plugging' ? { ...machine, state, switches: m.switches } : { ...machine, state })
   })
@@ -192,9 +196,12 @@ export function launchParts({ machines, switches = [] }: LaunchPreparation, inPa
   const parts: LabPreparationPart[] = []
   if (inPage && machines.some(m => !m.desktop)) parts.push({ kind: 'system', state: 'loading', loadedMB: 0 })
   if (switches.length) parts.push({ kind: 'network', switches, state: 'starting' })
-  machines.forEach((m, i) => parts.push({
-    kind: 'machine', name: m.name, color: machineColor(m.order ?? i), state: inPage && !m.desktop ? 'waiting' : 'starting'
-  }))
+  machines.forEach((m, i) => {
+    const colored = { order: m.order ?? i, color: m.color }
+    parts.push({
+      kind: 'machine', name: m.name, color: machineColor(colored), textColor: machineTextColor(colored), state: inPage && !m.desktop ? 'waiting' : 'starting'
+    })
+  })
   return parts
 }
 

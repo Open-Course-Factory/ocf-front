@@ -232,8 +232,10 @@ export interface LaunchPreparation {
   machines: {
     /** Its hostname for a lab of one machine; absent without one. */
     name?: string
-    /** The machine's order in the lab, which gives its colour; absent for 0, the main one. */
+    /** The machine's order in the lab, which gives its colour without one of its own; absent for 0, the main one. */
     order?: number
+    /** The author's colour for it (utils/labNetwork MACHINE_COLORS). */
+    color?: string
     /** Shown as a desktop. */
     desktop?: boolean
   }[]

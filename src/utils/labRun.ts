@@ -3,7 +3,7 @@
  * editor's canvas, built from the run's names instead of the lab's ids.
  */
 import type { RunLab, RunLabMachine } from '../types/labRun'
-import { labLayout, machineColor, machineNodeId, portSides, sideFacing, switchNodeId, vlanSummary } from './labNetwork'
+import { labLayout, machineColor, machineNodeId, machineTextColor, portSides, sideFacing, switchNodeId, vlanSummary } from './labNetwork'
 
 /** A cable's key on the run: a machine's port takes one cable. */
 export const cableKey = (machine: string, port: string) => `${machine}:${port}`
@@ -109,7 +109,8 @@ export function runLabFlow(lab: RunLab, { openMachine, cut }: { openMachine: str
           ports: cabled.map(c => c.port),
           portSides: portSides(machine, cabled.map(c => c.port), cabled.map(c => ({ port: c.port, toward: switchAt.get(c.switch) }))),
           highlighted: machine.name === openName,
-          color: machineColor(machine.order),
+          color: machineColor(machine),
+          textColor: machineTextColor(machine),
           subtitle: machine.distribution ?? ''
         }
       }
@@ -134,7 +135,7 @@ export function runLabFlow(lab: RunLab, { openMachine, cut }: { openMachine: str
       type: 'cable',
       label: vlanSummary(cable) || undefined,
       class: cut.has(key) ? 'is-cut' : '',
-      data: { id: key, port: cable.port, color: machine ? machineColor(machine.order) : undefined }
+      data: { id: key, port: cable.port, color: machine ? machineColor(machine) : undefined }
     }
   })
   return { nodes, edges }

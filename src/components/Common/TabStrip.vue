@@ -41,7 +41,7 @@
       :aria-selected="modelValue === tab.key"
       :aria-controls="`panel-${tab.key}`"
       :tabindex="modelValue === tab.key ? 0 : -1"
-      :style="tab.color ? { '--tab-color': tab.color } : undefined"
+      :style="tab.color ? { '--tab-color': tab.color, '--tab-text-color': tab.textColor } : undefined"
       @click="emit('update:modelValue', tab.key)"
     >
       <i v-if="tab.icon" :class="tab.icon" aria-hidden="true"></i>
@@ -57,8 +57,9 @@ export interface TabDefinition {
   key: string
   label: string
   icon?: string
-  // The window variant: the tab's own colour (icon and label), and a status dot.
+  // The window variant: the tab's own colour (its icon's, then its label's), and a status dot.
   color?: string
+  textColor?: string
   status?: 'on' | 'starting' | 'cut'
   statusLabel?: string
 }
@@ -142,7 +143,7 @@ function onKeydown(e: KeyboardEvent) {
   border: var(--border-width-thin) solid transparent;
   border-bottom: none;
   border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
-  color: var(--tab-color, var(--color-text-secondary));
+  color: var(--tab-text-color, var(--color-text-secondary));
   font-weight: 600;
 }
 
@@ -153,7 +154,7 @@ function onKeydown(e: KeyboardEvent) {
 .tab-strip--window .tab-strip__btn.active {
   border-color: var(--color-border-light);
   background: var(--color-bg-primary);
-  color: var(--tab-color, var(--color-text-primary));
+  color: var(--tab-text-color, var(--color-text-primary));
   position: relative;
   z-index: 1;
   /* Covers the panel's top border under it: tab and panel are one shape. */
