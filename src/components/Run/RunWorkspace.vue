@@ -274,7 +274,7 @@ watch(() => props.pause?.kind, async kind => {
   if (!kind) return
   await nextTick()
   pausedBannerRef.value?.focusResume()
-}, { immediate: true })
+})
 
 // Resizable scenario panel
 const PANEL_WIDTH_KEY = 'scenario-panel-width'
