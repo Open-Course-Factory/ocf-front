@@ -75,7 +75,7 @@ export function useLabNetworkI18n() {
         names: 'They will be named: {names}',
         add: 'Add',
         cancel: 'Cancel',
-        addedSome: '{added} of {total} machines added.',
+        addedSome: 'Machines added: {added} of {total}.',
         // Panels
         machine: 'Machine',
         switch: 'Switch',
@@ -191,7 +191,7 @@ export function useLabNetworkI18n() {
         names: 'Elles s\'appelleront : {names}',
         add: 'Ajouter',
         cancel: 'Annuler',
-        addedSome: '{added} machines ajoutées sur {total}.',
+        addedSome: 'Machines ajoutées\u00a0: {added} sur {total}.',
         machine: 'Machine',
         switch: 'Switch',
         cable: 'Câble',
