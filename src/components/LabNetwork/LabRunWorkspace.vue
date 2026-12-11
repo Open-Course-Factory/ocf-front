@@ -229,10 +229,8 @@ async function toggleCable(key: string) {
     else cut.add(key)
     status.value = { tone: 'text-muted', text: t(connected ? 'labRun.restored' : 'labRun.cut', { cable }) }
   } catch (err: any) {
-    const text = err?.response?.data?.reason === 'cable_cut_unsupported'
-      ? t('labRun.rewiringUnsupported')
-      : t(`labRun.problem.${PROBLEMS[err?.response?.status] ?? 'failed'}`)
-    status.value = { tone: 'text-danger', text }
+    const { status: code, data } = err?.response ?? {}
+    status.value = { tone: 'text-danger', text: t(REASONS[data?.reason] ?? `labRun.problem.${PROBLEMS[code] ?? 'failed'}`) }
   }
 }
 
@@ -248,6 +246,8 @@ function pasteText(text: string): boolean {
 }
 defineExpose({ pasteText })
 
+// ocf-core's refusals that say more than their status.
+const REASONS: Record<string, string> = { cable_cut_unsupported: 'labRun.rewiringUnsupported', internet_cut: 'labRun.problem.internetCut' }
 const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404: 'notFound', 409: 'conflict', 502: 'unavailable' }
 </script>
 

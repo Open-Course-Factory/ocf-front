@@ -36,6 +36,7 @@ export function useLabNetworkI18n() {
         problem: {
           invalid: 'This cable cannot be changed.',
           forbidden: 'This lab does not let you change its cables.',
+          internetCut: 'This cable cannot be plugged back in: your trainer cut the Internet, or your plan does not include it.',
           notFound: 'This cable or machine no longer exists in your run.',
           conflict: 'Your run is not running: start it again, then change the cable.',
           unavailable: 'The machines did not answer. Try again in a moment.',
@@ -148,6 +149,7 @@ export function useLabNetworkI18n() {
         problem: {
           invalid: 'Ce câble ne peut pas être modifié.',
           forbidden: 'Ce lab ne vous permet pas de modifier ses câbles.',
+          internetCut: 'Ce câble ne peut pas être rebranché : votre formateur a coupé Internet, ou votre abonnement ne l\'inclut pas.',
           notFound: 'Ce câble ou cette machine n\'existe plus dans votre session.',
           conflict: 'Votre session n\'est pas en cours : relancez-la, puis modifiez le câble.',
           unavailable: 'Les machines n\'ont pas répondu. Réessayez dans un instant.',

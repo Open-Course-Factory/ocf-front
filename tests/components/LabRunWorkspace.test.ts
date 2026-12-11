@@ -260,6 +260,17 @@ describe('LabRunWorkspace', () => {
     await flushPromises()
     expect(setLabPort).toHaveBeenLastCalledWith('run-1', 'router', 'eth1', true)
   })
+  it('says why the internet cable cannot be plugged back in, and leaves it cut', async () => {
+    const cables = withInternet.cables.map(c => c.switch === 'wan' ? { ...c, connected: false } : c)
+    const wrapper = mountWorkspace({ lab: { ...withInternet, cables } })
+    setLabPort.mockRejectedValueOnce({ response: { status: 403, data: { reason: 'internet_cut' } } })
+    const button = wrapper.get('[data-testid="lab-equipment-cable"][title="router eth1"]')
+    await button.trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="lab-run-status"]').text())
+      .toBe('This cable cannot be plugged back in: your trainer cut the Internet, or your plan does not include it.')
+    expect(button.attributes('aria-pressed')).toBe('true')
+  })
   it('pastes a command into the open tab\'s console, and leaves the main machine\'s to the page', async () => {
     const wrapper = mountWorkspace()
     const workspace = wrapper.vm as unknown as { pasteText(text: string): boolean }
