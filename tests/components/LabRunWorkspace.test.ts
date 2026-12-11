@@ -260,6 +260,10 @@ describe('LabRunWorkspace', () => {
     await flushPromises()
     expect(setLabPort).toHaveBeenLastCalledWith('run-1', 'router', 'eth1', true)
   })
+  it('marks the internet in the list with the drawing\'s globe, not a switch', () => {
+    const icons = mountWorkspace({ lab: withInternet }).findAll('[data-testid="lab-equipment-switch"] .ocf-equipment-icon')
+    expect(icons.map(i => i.classes().find(c => c === 'fa-globe' || c === 'fa-network-wired'))).toEqual(['fa-network-wired', 'fa-globe'])
+  })
   it('says why the internet cable cannot be plugged back in, and leaves it cut', async () => {
     const cables = withInternet.cables.map(c => c.switch === 'wan' ? { ...c, connected: false } : c)
     const wrapper = mountWorkspace({ lab: { ...withInternet, cables } })

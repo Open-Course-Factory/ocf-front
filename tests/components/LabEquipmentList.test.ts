@@ -12,7 +12,7 @@ const machines = [
   { key: 'm0', name: 'router', color: 'var(--color-purple)', detail: 'debian · S' },
   { key: 'm1', name: 'web', color: 'var(--color-info)', detail: 'alpine · XS' }
 ]
-const switches = [{ key: 's1', name: 'lan', cables: [{ label: 'router eth1', up: true }, { label: 'web eth0', up: false }] }]
+const switches = [{ key: 's1', name: 'lan', kind: 'lab' as const, cables: [{ label: 'router eth1', up: true }, { label: 'web eth0', up: false }] }]
 
 function mountList() {
   return mount(LabEquipmentList, {

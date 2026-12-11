@@ -38,7 +38,7 @@
       </h4>
       <ul class="ocf-equipment-rows">
         <li v-for="sw in switches" :key="sw.key" class="ocf-equipment-row" data-testid="lab-equipment-switch">
-          <i class="fas fa-network-wired ocf-equipment-icon" aria-hidden="true"></i>
+          <i :class="sw.kind === 'internet' ? 'fa-globe' : 'fa-network-wired'" class="fas ocf-equipment-icon" aria-hidden="true"></i>
           <span class="ocf-equipment-text">
             <span class="ocf-equipment-name">{{ sw.name }}</span>
             <span class="ocf-equipment-ports" :aria-label="t('labEquipment.cables', { up: upCount(sw), total: sw.cables.length })">
@@ -76,11 +76,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
+import type { SwitchKind } from '../../types/labNetwork'
 
 export interface EquipmentMachine { key: string, name: string, color: string, detail?: string }
 // A cable on a switch: `toggleable` ones the learner may cut, by `key`;
 // `disabledReason` greys one that cannot be cut now, and says why.
-export interface EquipmentSwitch { key: string, name: string, cables: { label: string, up: boolean, key?: string, toggleable?: boolean, disabledReason?: string }[] }
+export interface EquipmentSwitch { key: string, name: string, kind: SwitchKind, cables: { label: string, up: boolean, key?: string, toggleable?: boolean, disabledReason?: string }[] }
 
 const props = defineProps<{
   machines: EquipmentMachine[]

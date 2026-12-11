@@ -195,6 +195,7 @@ const equipmentMachines = computed(() => machines.value.map(m => ({
 const equipmentSwitches = computed(() => props.lab.switches.map(sw => ({
   key: sw.name,
   name: sw.name,
+  kind: sw.kind,
   cables: props.lab.cables.filter(c => c.switch === sw.name)
     .map(c => ({
       key: cableKey(c.machine, c.port),

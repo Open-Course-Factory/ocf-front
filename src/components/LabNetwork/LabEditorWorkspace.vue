@@ -230,6 +230,7 @@ const equipmentMachines = computed(() => ordered.value.map(m => {
 const equipmentSwitches = computed(() => network.switches.value.map(sw => ({
   key: sw.id,
   name: sw.name,
+  kind: sw.kind,
   cables: network.cables.value.filter(c => c.switch_id === sw.id).map(c => ({ label: `${nameOfMachine(c.machine_id)} ${c.port}`, up: true }))
 })))
 const nodes = computed(() => toFlowNodes(shown.value.machines, shown.value.switches, templatesById.value, network.cables.value))
