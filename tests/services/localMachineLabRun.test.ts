@@ -167,6 +167,17 @@ describe('a lab run of several machines in the browser', () => {
     expect(desktop.stop).toHaveBeenCalled()
   })
 
+  it('gives a prepared desktop\'s user its sudo back, which the layer was built without', async () => {
+    desktop.exec.mockClear()
+    const lab = { run: 'run-12', agentTerminal: 'local-d12', name: 'bureau', layers: ['network'], nics: [nic('eth0')], templateLayer: { url: 'samba', size: 13, on: ['a', 'b'] } }
+    setMachineRun('local-d12', { apps: [], lab })
+    const agent = startLocalAgent('run-12', 'local-d12', 'tok', () => {}, opts)
+    await settle()
+    expect(desktop.exec.mock.calls.map(c => c[1][1])).toEqual([expect.stringMatching(/^\[ ! -e \/usr\/lib\/kw-layers\/template \] \|\| \{ chmod u\+s \/usr\/bin\/sudo/)])
+    agent.stop()
+    stopMachineOf('local-d12')
+  })
+
   it('leaves no machine running when one cannot be wired to the lab', async () => {
     labRun('run-10', { poste: 'local-p10' })
     setMachineRun('local-d10', { apps: [], lab: { run: 'run-10', agentTerminal: 'local-p10', name: 'bureau', layers: [], nics: [nic('eth0')] } })

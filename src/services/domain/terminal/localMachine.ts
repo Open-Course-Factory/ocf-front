@@ -94,6 +94,24 @@ const LOCK_DOWN_SUDO = `[ -e /usr/lib/kw-layers/template ] || { ${[
   'true'
 ].join('; ')}; }`
 
+// The other way round, on a desktop that booted its template's prepared layer:
+// the layer was built with sudo taken away, and a desktop's user keeps it (its
+// launcher and the learner's shell go through it). Taken from the base image,
+// which the machine keeps under its root.
+const GIVE_SUDO_BACK = `[ ! -e /usr/lib/kw-layers/template ] || { ${[
+  'chmod u+s /usr/bin/sudo',
+  'cp -a /run/kw-lower/kw/distro/etc/sudoers.d/kw-user /etc/sudoers.d/',
+  'cp -a /run/kw-lower/kw/distro/etc/profile.d/kw-apt.sh /etc/profile.d/'
+].join('; ')}; }`
+
+async function asRoot(machine: Machine, command: string): Promise<void> {
+  await machine.exec('sh', ['-c', command], {
+    user: 'root',
+    signal: AbortSignal.timeout(DEFAULT_EXEC_TIMEOUT_SECONDS * 1000),
+    maxBuffer: EXEC_MAX_BUFFER
+  })
+}
+
 // A scenario set to a desktop (its machine_display) shows unkernel's desktop
 // page instead of the console: an iframe of this origin laid over the
 // console's place (DesktopSlot.vue), whose window.KW.ready() hands out the
@@ -222,11 +240,7 @@ async function boot(terminal: string, mirrorKey: string, given: LocalMachineOpti
     return await bootDesktop(terminal, { ...run, apps }, opts)
   }
   const machine = await bootConsole(terminal, opts, run)
-  await machine.exec('sh', ['-c', LOCK_DOWN_SUDO], {
-    user: 'root',
-    signal: AbortSignal.timeout(DEFAULT_EXEC_TIMEOUT_SECONDS * 1000),
-    maxBuffer: EXEC_MAX_BUFFER
-  })
+  await asRoot(machine, LOCK_DOWN_SUDO)
   return machine
 }
 
@@ -265,6 +279,7 @@ async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab
     : await bootLabConsole(terminal, run, machineLayers(opts.distroUrl, lab.layers, lab.templateLayer), opts)
   pageBoot.machines[terminal] = 'plugging'
   try {
+    if (run.apps && lab.templateLayer) await asRoot(machine, GIVE_SUDO_BACK)
     // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
     await wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab)
   } catch (err) {
@@ -290,11 +305,7 @@ async function bootLabConsole(terminal: string, run: MachineRun, layers: LayerIm
     net: opts.net,
     ...consoleKernelOptions(run)
   })
-  await machine.exec('sh', ['-c', LOCK_DOWN_SUDO], {
-    user: 'root',
-    signal: AbortSignal.timeout(DEFAULT_EXEC_TIMEOUT_SECONDS * 1000),
-    maxBuffer: EXEC_MAX_BUFFER
-  })
+  await asRoot(machine, LOCK_DOWN_SUDO)
   return machine
 }
 
