@@ -312,7 +312,9 @@
   stroke-width: 3.5;
 }
 
-.ocf-flow-theme .vue-flow__edge.is-cut .vue-flow__edge-path {
+/* The click that cuts a cable also selects it: cut is what shows. */
+.ocf-flow-theme .vue-flow__edge.is-cut .vue-flow__edge-path,
+.ocf-flow-theme .vue-flow__edge.is-cut.selected .vue-flow__edge-path {
   stroke: var(--color-danger);
   stroke-dasharray: 5 5;
   opacity: 0.6;
