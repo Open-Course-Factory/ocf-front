@@ -6,10 +6,11 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 
+const fake = vi.hoisted(() => ({ framesChanged: () => {} }))
 vi.mock('../../src/services/domain/terminal/localMachineDesktop', () => ({
   desktopFrames: new Map<string, HTMLIFrameElement>(),
   desktopFailures: new Set<string>(),
-  onDesktopFrames: () => () => {},
+  onDesktopFrames: (changed: () => void) => { fake.framesChanged = changed; return () => {} },
 }))
 vi.mock('../../src/services/domain/terminal/localMachine', () => ({
   desktopLearnerTerminal: vi.fn().mockResolvedValue(1),
@@ -21,7 +22,7 @@ import { TERMINAL_TOOLS_TARGET } from '../../src/components/Terminal/terminalToo
 function mountSlot(props: Record<string, unknown> = {}, provide: Record<symbol, unknown> = {}) {
   return mount(DesktopSlot, {
     props: { terminal: 'local-t', covered: false, hold: false, title: 'Lab', sessionInfo: { expires_at: new Date(Date.now() + 3_600_000).toISOString() }, showStopButton: true, ...props },
-    global: { provide, plugins: [createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })] },
+    global: { provide, stubs: { RouterLink: { template: '<a><slot /></a>' } }, plugins: [createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })] },
   })
 }
 
@@ -31,6 +32,31 @@ describe('DesktopSlot', () => {
   it('keeps Full screen idle while the desktop starts', () => {
     const wrapper = mountSlot()
     expect(wrapper.get('[data-testid="desktop-fullscreen"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('says the desktop is stopped, not starting, once its machine is gone', async () => {
+    desktopFrames.set('local-t', document.createElement('iframe'))
+    const wrapper = mountSlot()
+    desktopFrames.clear()
+    fake.framesChanged()
+    await flushPromises()
+    expect(wrapper.get('[role="status"]').text()).toContain('stopped')
+    expect(wrapper.text()).not.toContain('starting')
+  })
+
+  it('ends as a terminal does, once the run is over and its machine gone', async () => {
+    desktopFrames.set('local-t', document.createElement('iframe'))
+    const wrapper = mountSlot({ hasScenario: true })
+    await flushPromises()
+    // Completed, its machine still running: the learner keeps the desktop.
+    await wrapper.setProps({ endReason: 'completed' })
+    expect(wrapper.find('.terminal-end-state').exists()).toBe(false)
+
+    desktopFrames.clear()
+    fake.framesChanged()
+    await wrapper.setProps({ endReason: 'abandoned' })
+    expect(wrapper.get('.terminal-end-state').classes()).toContain('end-state--abandoned')
+    expect(wrapper.text()).not.toContain('starting')
   })
 
   it('puts the desktop in full screen', async () => {

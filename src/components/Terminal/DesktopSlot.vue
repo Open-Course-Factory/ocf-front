@@ -60,9 +60,10 @@
         <TriangleAlert :size="16" aria-hidden="true" />
         <p>{{ t('desktopSlot.failed') }}</p>
       </div>
+      <TerminalEndStateOverlay v-else-if="endState && !covered" :reason="(endReason as EndStateReason)" :config="endState" />
       <div v-else-if="!covered && (!frame || !handedOver)" class="labinux-desktop-waiting" role="status">
         <Monitor :size="16" aria-hidden="true" />
-        <p>{{ t('desktopSlot.starting') }}</p>
+        <p>{{ t(stopped ? 'desktopSlot.stopped' : 'desktopSlot.starting') }}</p>
       </div>
     </div>
   </LabCard>
@@ -75,6 +76,8 @@ import LabCard from '../Lab/LabCard.vue'
 import Button from '../UI/Button.vue'
 import SessionCountdown from './SessionCountdown.vue'
 import NetworkIndicator from './NetworkIndicator.vue'
+import TerminalEndStateOverlay from './TerminalEndStateOverlay.vue'
+import { useEndStateConfig, type EndStateReason } from '../../composables/useEndStateConfig'
 import { TERMINAL_TOOLS_TARGET } from './terminalToolsTarget'
 import { sessionHasNetwork } from '../../utils/sessionState'
 import { desktopLearnerTerminal, pasteOnDesktop } from '../../services/domain/terminal/localMachine'
@@ -95,7 +98,10 @@ const props = withDefaults(defineProps<{
   canStop?: boolean
   showDestroyButton?: boolean
   isDestroying?: boolean
-}>(), { sessionInfo: undefined, showStopButton: false, isStopping: false, canStop: true, showDestroyButton: false, isDestroying: false })
+  /** Why the session ended, as the console's; empty while it runs. */
+  endReason?: EndStateReason | ''
+  hasScenario?: boolean
+}>(), { sessionInfo: undefined, showStopButton: false, isStopping: false, canStop: true, showDestroyButton: false, isDestroying: false, endReason: '', hasScenario: false })
 
 // As the console's: the panel turns them into the page's own handlers.
 const emit = defineEmits<{
@@ -113,11 +119,13 @@ const toolsTarget = inject(TERMINAL_TOOLS_TARGET, null)?.(props.terminal) ?? nul
 const { t } = useTranslations({
   en: { desktopSlot: {
     starting: 'The desktop is starting.',
+    stopped: 'The desktop is stopped.',
     fullScreen: 'Full screen (Esc to come back to the instructions)',
     failed: 'The desktop did not start. Reload the page to try again.'
   } },
   fr: { desktopSlot: {
     starting: 'Le bureau démarre.',
+    stopped: 'Le bureau est arrêté.',
     fullScreen: 'Plein écran (Échap pour revenir aux consignes)',
     failed: "Le bureau n'a pas démarré. Rechargez la page pour réessayer."
   } }
@@ -128,6 +136,15 @@ const sessionControls = useSessionControlTexts()
 const areaEl = ref<HTMLElement | null>(null)
 const frame = ref<HTMLIFrameElement | null>(null)
 const failed = ref(false)
+// Its machine is gone: it had a desktop, and has none any more.
+const stopped = ref(false)
+
+// The console's end screen, once the desktop is gone: a finished run keeps its
+// machine, and the learner their desktop, until it stops.
+const { getEndStateConfig } = useEndStateConfig()
+const endState = computed(() => props.endReason && !frame.value
+  ? getEndStateConfig(props.endReason, { hasScenario: props.hasScenario })
+  : null)
 
 // Out of sight until the run is built, then the learner's for good: preparing
 // a later step holds the console again, and an open one stays usable.
@@ -135,7 +152,9 @@ const handedOver = ref(!props.hold)
 watch(() => props.hold, hold => { if (!hold) handedOver.value = true })
 
 function read() {
-  frame.value = desktopFrames.get(props.terminal) ?? null
+  const now = desktopFrames.get(props.terminal) ?? null
+  stopped.value = !now && (stopped.value || !!frame.value)
+  frame.value = now
   failed.value = desktopFailures.has(props.terminal)
 }
 

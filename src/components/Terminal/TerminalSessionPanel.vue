@@ -38,6 +38,8 @@
         :can-stop="canStop"
         :show-destroy-button="showDestroyButton"
         :is-destroying="isDestroying"
+        :end-reason="endReason"
+        :has-scenario="hasScenario"
         @stop="$emit('stop')"
         @destroy="$emit('destroy')"
         @session-warning="$emit('session-warning', $event)"
