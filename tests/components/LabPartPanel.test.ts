@@ -40,4 +40,19 @@ describe('LabPartPanel', () => {
     expect(wrapper.get('[data-testid="lab-part-setup-script"]').text()).toBe('This template has no setup script.')
     expect(wrapper.findAllComponents(RouterLinkStub)).toHaveLength(1)
   })
+
+  it('does not move a browser lab\'s machine to a template that cannot run there, and says why', async () => {
+    const ready = { ...template, id: 't-ready', title: 'Ready', browser_ready: true }
+    const change = (w: ReturnType<typeof mountPanel>) => w.get('[data-testid="lab-part-change-template"]')
+    const props = { templates: [template, ready], template: ready, part: { name: 'web', order: 1, machine_template_id: 't-ready' } }
+    const wrapper = mountPanel({ ...props, machine: 'local' })
+    await wrapper.get('[data-testid="lab-part-template"]').setValue('t-web')
+    expect(wrapper.text()).toContain("This template cannot run in the learner's browser")
+    expect(change(wrapper).attributes('disabled')).toBeDefined()
+
+    const inContainer = mountPanel({ ...props, machine: 'incus' })
+    await inContainer.get('[data-testid="lab-part-template"]').setValue('t-web')
+    expect(inContainer.text()).not.toContain("cannot run in the learner's browser")
+    expect(change(inContainer).attributes('disabled')).toBeUndefined()
+  })
 })

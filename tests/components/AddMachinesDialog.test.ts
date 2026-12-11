@@ -80,4 +80,26 @@ describe('AddMachinesDialog', () => {
     await replace.setValue(false)
     expect(wrapper.get('[data-test="confirm"]').attributes('disabled')).toBeDefined()
   })
+
+  describe('for a lab that runs in the learner\'s browser', () => {
+    const browserTemplates = [{ ...templates[0], browser_ready: false }, { ...templates[1], browser_ready: true }]
+    const said = "This template cannot run in the learner's browser: choose a container for where this lab runs, or pick a template that can."
+    const confirm = (w: ReturnType<typeof mountDialog>) => w.get('[data-test="confirm"]')
+
+    it.each(['local', 'by_account'])('starts on a template that runs there, and says why another does not (%s)', async machine => {
+      const wrapper = mountDialog(3, ['router'], { templates: browserTemplates, machine })
+      expect((wrapper.get('[data-testid="add-machines-template"]').element as HTMLSelectElement).value).toBe('t-router')
+      expect(wrapper.text()).not.toContain(said)
+      expect(confirm(wrapper).attributes('disabled')).toBeUndefined()
+      await wrapper.get('[data-testid="add-machines-template"]').setValue('t-web')
+      expect(wrapper.get('[data-testid="add-machines-names"]').text()).toBe(said)
+      expect(confirm(wrapper).attributes('disabled')).toBeDefined()
+    })
+
+    it('asks nothing of a lab in a container', () => {
+      const wrapper = mountDialog(3, ['router'], { templates: browserTemplates, machine: 'incus' })
+      expect((wrapper.get('[data-testid="add-machines-template"]').element as HTMLSelectElement).value).toBe('t-web')
+      expect(confirm(wrapper).attributes('disabled')).toBeUndefined()
+    })
+  })
 })

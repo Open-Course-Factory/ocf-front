@@ -103,6 +103,14 @@ export function canEditTemplate(template: { can_manage?: boolean, frozen_at?: st
 }
 
 /**
+ * A template that cannot run where the lab does: in the learner's browser,
+ * always (local) or when their plan says so (by_account).
+ */
+export function cannotRunInBrowser(template: { browser_ready: boolean } | undefined, labMachine: string): boolean {
+  return labMachine !== 'incus' && !!template && !template.browser_ready
+}
+
+/**
  * The templates a lab may move to: its organization's or a public one, live
  * (not frozen) and not another lab's own. ocf-core refuses the rest on save
  * (its rule for where a lab moves to). The lab's current template stays

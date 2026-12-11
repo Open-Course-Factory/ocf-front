@@ -29,10 +29,11 @@
         <select id="lab-part-template" v-model="templateId" class="form-control" :disabled="readonly" data-testid="lab-part-template">
           <option v-for="template in templates" :key="template.id" :value="template.id">{{ template.title || template.name }}</option>
         </select>
-        <button v-if="!readonly" type="button" class="btn btn-sm btn-outline-primary" :disabled="templateId === part.machine_template_id" data-testid="lab-part-change-template" @click="emit('change-template', templateId)">
+        <button v-if="!readonly" type="button" class="btn btn-sm btn-outline-primary" :disabled="templateId === part.machine_template_id || notInBrowser" data-testid="lab-part-change-template" @click="emit('change-template', templateId)">
           {{ t('labNetwork.changeTemplate') }}
         </button>
       </div>
+      <span class="ocf-lab-panel-slot text-danger">{{ notInBrowser ? tm('machineTemplates.pickerNotBrowserReady') : '' }}</span>
     </div>
 
     <!-- What the template gives the machine: changed in the template itself,
@@ -84,7 +85,7 @@
 import { computed, ref, watch } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
-import { canEditTemplate, hostnameAllowed } from '../../utils/machineTemplateRules'
+import { canEditTemplate, cannotRunInBrowser, hostnameAllowed } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
 const props = withDefaults(defineProps<{
@@ -97,10 +98,12 @@ const props = withDefaults(defineProps<{
   cables?: { id: string, label: string }[]
   // The machine's current template, whose setup the panel shows.
   template?: MachineTemplate
+  // Where the lab runs: its machine setting.
+  machine?: string
   readonly: boolean
   // False under a machine's own tab, which names it and stays open: no heading, no close.
   closable?: boolean
-}>(), { closable: true })
+}>(), { closable: true, machine: 'incus' })
 const emit = defineEmits<{
   rename: [name: string]
   'change-template': [templateId: string]
@@ -118,6 +121,10 @@ watch(() => props.part, part => {
   name.value = part.name
   templateId.value = part.machine_template_id ?? ''
 }, { immediate: true })
+
+// The machine's own template stays, whatever it is: only a move is judged.
+const notInBrowser = computed(() => templateId.value !== props.part.machine_template_id &&
+  cannotRunInBrowser(props.templates?.find(tp => tp.id === templateId.value), props.machine))
 
 const main = computed(() => props.kind === 'machine' && props.part.order === 0)
 const nameChanged = computed(() => name.value !== props.part.name)

@@ -16,7 +16,7 @@
     @confirm="emit('add', templateId, names, replaceMain)"
   >
     <!-- A browser holds fewer machines: ocf-core says how many when it refuses one. -->
-    <p v-if="!inBrowser" class="form-text" data-testid="add-machines-slots">{{ t('labNetwork.slots', { count: slotsLeft }, slotsLeft) }}</p>
+    <p v-if="machine !== 'local'" class="form-text" data-testid="add-machines-slots">{{ t('labNetwork.slots', { count: slotsLeft }, slotsLeft) }}</p>
     <p v-if="labTotal" class="form-text" data-testid="add-machines-total">{{ labTotal }}</p>
 
     <div v-if="defaultMain" class="form-group">
@@ -47,8 +47,8 @@
     </div>
 
     <!-- Reserved: the preview or the problem, never a jump in the dialog. -->
-    <p class="ocf-add-machines-names" :class="hostnameOk ? 'form-text' : 'text-danger'" data-testid="add-machines-names">
-      {{ hostnameOk ? (candidates.length ? t('labNetwork.names', { names: candidates.join(', ') }) : '') : t('labNetwork.nameProblem') }}
+    <p class="ocf-add-machines-names" :class="problem ? 'text-danger' : 'form-text'" data-testid="add-machines-names">
+      {{ problem || (candidates.length ? t('labNetwork.names', { names: candidates.join(', ') }) : '') }}
     </p>
   </BaseModal>
 </template>
@@ -57,24 +57,25 @@
 import { computed, ref, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
+import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { numberedHostnames } from '../../utils/labNetwork'
-import { hostnameAllowed } from '../../utils/machineTemplateRules'
+import { cannotRunInBrowser, hostnameAllowed } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   // The templates the lab may use (templatesForLab).
   templates: MachineTemplate[]
   // The names the lab's machines and switches already have.
   takenNames: string[]
   // Machines the author's plan still allows in this lab.
   slots: number
-  // The lab runs in the learner's browser, and nowhere else.
-  inBrowser?: boolean
+  // Where the lab runs: its machine setting.
+  machine?: string
   // The lab's untouched default machine, offered for replacement; '' for none.
   defaultMain?: string
   // What the lab's machines already cost, said in sizes; '' for none.
   labTotal?: string
-}>()
+}>(), { machine: 'incus' })
 const emit = defineEmits<{ add: [templateId: string, names: string[], replaceMain: boolean], cancel: [] }>()
 
 // Replacing the default machine takes its place instead of a new slot.
@@ -83,8 +84,10 @@ const slotsLeft = computed(() => props.slots + (replaceMain.value ? 1 : 0))
 const taken = computed(() => (replaceMain.value ? props.takenNames.filter(n => n !== props.defaultMain) : props.takenNames))
 
 const { t } = useLabNetworkI18n()
+const { t: tTemplates } = useMachineTemplateI18n()
 
-const templateId = ref(props.templates[0]?.id ?? '')
+const templateId = ref((props.templates.find(tp => !cannotRunInBrowser(tp, props.machine)) ?? props.templates[0])?.id ?? '')
+const notInBrowser = computed(() => cannotRunInBrowser(props.templates.find(tp => tp.id === templateId.value), props.machine))
 const count = ref(1)
 const hostname = ref('')
 
@@ -97,16 +100,21 @@ watch(templateId, id => {
 const candidates = computed(() => numberedHostnames(hostname.value, Math.max(1, count.value || 1), taken.value))
 const hostnameOk = computed(() => !!hostname.value && candidates.value.every(name => hostnameAllowed(name)))
 
+const problem = computed(() => {
+  if (notInBrowser.value) return tTemplates('machineTemplates.pickerNotBrowserReady')
+  return hostnameOk.value ? '' : t('labNetwork.nameProblem')
+})
+
 /** The machines to add, or none while the choice is not valid. */
 const names = computed(() => {
-  const valid = templateId.value && hostnameOk.value && Number.isInteger(count.value) && count.value >= 1 && count.value <= slotsLeft.value
+  const valid = templateId.value && !notInBrowser.value && hostnameOk.value && Number.isInteger(count.value) && count.value >= 1 && count.value <= slotsLeft.value
   return valid ? candidates.value : []
 })
 </script>
 
 <style scoped>
 .ocf-add-machines-names {
-  min-height: 1.5em;
+  min-height: 3em;
   margin: 0;
 }
 </style>
