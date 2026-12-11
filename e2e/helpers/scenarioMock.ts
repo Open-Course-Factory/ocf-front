@@ -229,7 +229,32 @@ export class ScenarioMock {
         this.sessionStatus === 'provisioning'
           ? this.stepProvisioning ? 'step_setup' : 'setup_script'
           : '',
+      scenario_text: { title: this.scenario.title },
+      preparation: this.preparation(),
     };
+  }
+
+  /** As ocf-core (RunPreparationOf): while the run is launched, and once its
+   *  launch failed; never for a later step's own setup. */
+  private preparation() {
+    const launching = this.sessionStatus === 'provisioning' && !this.stepProvisioning;
+    const launchFailed = this.sessionStatus === 'setup_failed' && this.scenario.launch === 'provision-then-failed';
+    if (!launching && !launchFailed) return undefined;
+    return {
+      elapsed_seconds: 3,
+      usual_seconds: 30,
+      machines: [{ terminal_session_id: MOCK_TERMINAL_ID, state: launchFailed ? 'failed' : 'setup' }],
+    };
+  }
+
+  /** A read of the run while something is set up on it brings that closer to its end. */
+  private readSetup() {
+    if (this.sessionStatus !== 'provisioning' || this.provisioningPollsLeft-- > 0) return;
+    const failed =
+      this.scenario.launch === 'provision-then-failed' ||
+      (this.stepProvisioning && this.stepProvisioningFails);
+    this.sessionStatus = failed ? 'setup_failed' : 'active';
+    this.stepProvisioning = false;
   }
 
   private launcherCard() {
@@ -289,6 +314,7 @@ export class ScenarioMock {
 
     await page.route(`**/api/v1/scenario-sessions/by-terminal/${MOCK_TERMINAL_ID}`, (route) => {
       if (this.sessionStatus === 'none') return route.fulfill(json({ error: 'not found' }, 404));
+      if (!this.stepProvisioning) this.readSetup();
       return route.fulfill(json(this.sessionInfo()));
     });
 
@@ -298,13 +324,7 @@ export class ScenarioMock {
     // so a stray caller is still answered here rather than reaching a backend
     // that is not running.
     await page.route(`**/api/v1/scenario-sessions/${MOCK_SESSION_ID}{,/info}`, (route) => {
-      if (this.sessionStatus === 'provisioning' && this.provisioningPollsLeft-- <= 0) {
-        const failed =
-          this.scenario.launch === 'provision-then-failed' ||
-          (this.stepProvisioning && this.stepProvisioningFails);
-        this.sessionStatus = failed ? 'setup_failed' : 'active';
-        this.stepProvisioning = false;
-      }
+      this.readSetup();
       return route.fulfill(json(this.sessionInfo()));
     });
 

@@ -278,10 +278,11 @@
                    setup, a rebuild's replay): the console is not the learner's
                    until it is over. -->
               <template v-else-if="showsBuild" #console-overlay>
+                <!-- While a relaunch is asked, the launcher's screen. -->
                 <ScenarioProvisioningOverlay
-                  :phase="isRelaunching ? 'terminal_creation' : scenarioProvisioningPhase"
-                  :preparation="isRelaunching ? undefined : preparation ?? undefined"
-                  :cancellable="!!preparation && !isRelaunching && scenarioProvisioningPhase !== 'replay'"
+                  :phase="isAskingLaunch ? 'terminal_creation' : scenarioProvisioningPhase"
+                  :preparation="isAskingLaunch ? undefined : preparation ?? undefined"
+                  :cancellable="!!preparation && !isAskingLaunch && scenarioProvisioningPhase !== 'replay'"
                   @cancel="cancelLaunch"
                   @retry="retryLaunch"
                 />
@@ -995,8 +996,8 @@ const scenarioProvisioningPhase = ref('')
 // said; a launch that failed keeps it, with the machine that did.
 const runRead = shallowRef<ScenarioSessionInfo | null>(null)
 const preparation = useLabPreparation(runRead)
-const isRelaunching = ref(false)
-const showsBuild = computed(() => !!preparation.value || isRelaunching.value || (scenarioSessionStatus.value === 'provisioning' && !!scenarioProvisioningPhase.value))
+const { rebuild, relaunch, isAskingLaunch } = useScenarioRunRecovery()
+const showsBuild = computed(() => !!preparation.value || isAskingLaunch.value || (scenarioSessionStatus.value === 'provisioning' && !!scenarioProvisioningPhase.value))
 
 // A step change made from the page is the panel's to show, with its own
 // "preparing the next step" state, and the console stays usable: once the
@@ -1007,14 +1008,10 @@ function onPanelStatus(status: string) {
   scenarioSessionStatus.value = status
   scenarioProvisioningPhase.value = ''
 }
-const { rebuild, relaunch } = useScenarioRunRecovery()
 
-// The same screen as the launcher's while the launch is asked.
-async function retryLaunch() {
-  if (isRelaunching.value || !scenarioSessionId.value) return
-  isRelaunching.value = true
-  await relaunch(scenarioSessionId.value, returnTo.value ? { returnTo: returnTo.value } : {})
-  isRelaunching.value = false
+function retryLaunch() {
+  if (isAskingLaunch.value || !scenarioSessionId.value) return
+  relaunch(scenarioSessionId.value, returnTo.value ? { returnTo: returnTo.value } : {})
 }
 
 async function cancelLaunch() {

@@ -39,7 +39,6 @@ vi.mock('../../src/services/domain/scenario', () => ({
     exportScenarioJSON: (...args: any[]) => exportJSONMock(...args),
     exportScenarioArchive: vi.fn(),
   },
-  pollProvisioningStatus: vi.fn(),
 }))
 
 const downloadJSONMock = vi.fn()

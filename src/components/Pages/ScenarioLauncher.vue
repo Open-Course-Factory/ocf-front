@@ -321,25 +321,17 @@
     </div>
     </template>
 
-    <!-- Provisioning overlay -->
-    <ScenarioProvisioningOverlay
-      v-if="provisioningMessage"
-      :phase="provisioningPhase"
-      :cancellable="!!provisioningSessionId"
-      fullscreen
-      @cancel="handleCancelProvisioning"
-    />
+    <!-- While the launch is asked; the run page shows the rest. -->
+    <ScenarioProvisioningOverlay v-if="isAskingLaunch" phase="terminal_creation" fullscreen />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { scenarioSessionService, pollProvisioningStatus } from '../../services/domain/scenario'
-import { runPageRoute } from '../../utils/runPageRoute'
+import { useRoute } from 'vue-router'
+import { scenarioSessionService } from '../../services/domain/scenario'
 import type { AvailableScenario } from '../../services/domain/scenario'
 import { computerGiBNeeded, localMachineUnavailable, LOCAL_MACHINE_PLAIN_MIB } from '../../services/domain/terminal/localMachineFit'
-import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useSubscriptionsStore } from '../../stores/subscriptions'
 import { useTranslations } from '../../composables/useTranslations'
@@ -364,10 +356,9 @@ import { formatMinutes } from '../../utils/formatters'
 const oneCpuOnly = () => !globalThis.crossOriginIsolated
 
 
-const router = useRouter()
 const route = useRoute()
 const runLabel = useScenarioRunLabel()
-const { rebuild, startOver, explainRefusal } = useScenarioRunRecovery()
+const { rebuild, launch, isAskingLaunch, startOver } = useScenarioRunRecovery()
 const organizationsStore = useOrganizationsStore()
 const subscriptionsStore = useSubscriptionsStore()
 const currentOrgId = computed(() => organizationsStore.currentOrganization?.id || '')
@@ -430,9 +421,6 @@ const { t } = useTranslations({
       unavailableBudgetHint: 'Stop a running session to free capacity, or upgrade your plan.',
       unavailableSize: 'This lab\'s machines together need more than your plan allows.',
       unavailableSizeHint: 'Upgrade your plan to run it — stopping a session will not free enough capacity.',
-      provisioning: 'Setting up your environment...',
-      provisioningDetail: 'Creating terminal and preparing lab. This may take a few minutes.',
-      provisioningSetup: 'Running lab setup scripts... This may take a few minutes.',
       difficultyBeginner: 'Beginner',
       difficultyIntermediate: 'Intermediate',
       difficultyAdvanced: 'Advanced',
@@ -496,9 +484,6 @@ const { t } = useTranslations({
       unavailableBudgetHint: 'Arrêtez une session en cours pour libérer de la capacité, ou mettez à niveau votre plan.',
       unavailableSize: 'Les machines de ce lab demandent ensemble plus que ce que permet votre offre.',
       unavailableSizeHint: 'Passez à une offre supérieure pour le lancer — arrêter une session ne libérera pas assez de capacité.',
-      provisioning: 'Préparation de votre environnement...',
-      provisioningDetail: 'Création du terminal et préparation du lab. Cela peut prendre quelques minutes.',
-      provisioningSetup: 'Exécution des scripts de préparation du lab... Cela peut prendre quelques minutes.',
       difficultyBeginner: 'Débutant',
       difficultyIntermediate: 'Intermédiaire',
       difficultyAdvanced: 'Avancé',
@@ -603,10 +588,6 @@ const isLoading = ref(false)
 const error = ref('')
 const isLaunching = ref(false)
 const launchingScenarioId = ref('')
-const provisioningMessage = ref('')
-const provisioningPhase = ref('')
-const provisioningSessionId = ref('')
-const provisioningAbortController = ref<AbortController | null>(null)
 const searchQuery = ref('')
 
 // An administrator viewing as a standard user does not see the labs only the
@@ -888,62 +869,21 @@ function withThisBrowser(scenario: AvailableScenario): AvailableScenario {
   return { ...scenario, launchable: false, block_reason: 'local_machine_unavailable', local_machine_unavailable: unavailable }
 }
 
-async function handleLaunchScenario(scenario: any) {
-  isLaunching.value = true
-  launchingScenarioId.value = scenario.id
-  provisioningMessage.value = t('launcher.provisioningDetail')
-  provisioningPhase.value = 'terminal_creation'
-  provisioningSessionId.value = ''
-
-  const abortController = new AbortController()
-  provisioningAbortController.value = abortController
-
-  try {
-    const result = await scenarioSessionService.launchScenario(scenario.id, {
+function handleLaunchScenario(scenario: any) {
+  return whileBusy(scenario, async () => {
+    const launched = await launch(scenario.id, {
       organization_id: currentOrgId.value || undefined,
       locale: localeFor(scenario) || undefined,
       local_machine_unavailable: scenario.local_machine_unavailable
     })
-    provisioningSessionId.value = result.scenario_session_id
-    provisioningPhase.value = result.provisioning_phase || ''
-
-    if (abortController.signal.aborted) return
-
-    // Wait for scenario to be ready if still provisioning. Not a run whose
-    // console is in its page (a machine in the browser): it is built through
-    // the run page, which shows its own provisioning overlay, so that page
-    // must open first. The launch's answer names only the runtime.
-    const builtInItsPage = describeRun(result.terminal_session_id, { runtime: result.machine }).console.kind === 'in_page'
-    if (result.status === 'provisioning' && !builtInItsPage) {
-      await pollProvisioningStatus(result.scenario_session_id, (phase) => {
-        provisioningPhase.value = phase
-      }, abortController.signal, { deadlineSeconds: result.provisioning_timeout_seconds })
-    }
-
-    if (abortController.signal.aborted) return
-
-    provisioningMessage.value = ''
-    provisioningPhase.value = ''
-    provisioningSessionId.value = ''
-    router.push(runPageRoute(result))
-  } catch (err: any) {
-    if (abortController.signal.aborted) return
-    provisioningMessage.value = ''
-    provisioningPhase.value = ''
-    provisioningSessionId.value = ''
-    await explainRefusal(err, 'launch')
     // The card may predate a run it did not show (session_exists), or the
     // run may have changed: show what is there now.
-    await loadScenarios()
-  } finally {
-    isLaunching.value = false
-    launchingScenarioId.value = ''
-    provisioningAbortController.value = null
-  }
+    if (!launched) await loadScenarios()
+  })
 }
 
-// Rebuild and Start over keep the card busy — and every other card's launch
-// disabled — from the first click, the Start over confirm and abandon included.
+// A launch, Rebuild and Start over keep the card busy — and every other card's
+// launch disabled — from the first click, the Start over confirm and abandon included.
 async function whileBusy(scenario: any, action: () => Promise<unknown>) {
   isLaunching.value = true
   launchingScenarioId.value = scenario.id
@@ -965,31 +905,6 @@ function handleRebuild(scenario: any) {
 
 function handleStartOver(scenario: any) {
   return whileBusy(scenario, () => startOver(getExistingSession(scenario).id, () => handleLaunchScenario(scenario)))
-}
-
-async function handleCancelProvisioning() {
-  const sessionId = provisioningSessionId.value
-  // Abort the polling loop
-  provisioningAbortController.value?.abort()
-
-  // Reset UI state
-  provisioningMessage.value = ''
-  provisioningPhase.value = ''
-  provisioningSessionId.value = ''
-  isLaunching.value = false
-  launchingScenarioId.value = ''
-
-  // Abandon the session on the backend
-  if (sessionId) {
-    try {
-      await scenarioSessionService.abandonSession(sessionId)
-    } catch {
-      // Best-effort — session may already be cleaned up
-    }
-  }
-
-  // Reload scenarios to refresh session states
-  await loadScenarios()
 }
 
 function handleImported() {

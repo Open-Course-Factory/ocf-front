@@ -42,7 +42,6 @@ const getMySessionsMock = vi.fn()
 const launchScenarioMock = vi.fn()
 const abandonSessionMock = vi.fn().mockResolvedValue(undefined)
 const resumeSessionMock = vi.fn()
-const pollProvisioningStatusMock = vi.fn().mockResolvedValue(undefined)
 vi.mock('../../src/services/domain/scenario', () => ({
   scenarioSessionService: {
     listScenarios: (...args: any[]) => listScenariosMock(...args),
@@ -51,7 +50,6 @@ vi.mock('../../src/services/domain/scenario', () => ({
     abandonSession: (...args: any[]) => abandonSessionMock(...args),
     resumeSession: (...args: any[]) => resumeSessionMock(...args),
   },
-  pollProvisioningStatus: (...args: any[]) => pollProvisioningStatusMock(...args),
 }))
 
 vi.mock('../../src/services/domain/terminal/terminalService', () => ({
@@ -320,7 +318,6 @@ describe('run to rebuild', () => {
     getMySessionsMock.mockResolvedValue([myRun('rebuild')])
     showConfirmMock.mockResolvedValue(true)
     abandonSessionMock.mockResolvedValue(undefined)
-    pollProvisioningStatusMock.mockResolvedValue(undefined)
   })
 
   async function mountAndClick(testid: string, locale: 'en' | 'fr' = 'en') {
@@ -367,7 +364,6 @@ describe('run to rebuild', () => {
 
     expect(resumeSessionMock).toHaveBeenCalledWith('sess-1')
     // The session view shows the replay and reports its failure.
-    expect(pollProvisioningStatusMock).not.toHaveBeenCalled()
     expect(routerPushMock).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'term-new' } })
     expect(showErrorMock).not.toHaveBeenCalled()
   })
@@ -377,7 +373,6 @@ describe('run to rebuild', () => {
 
     await mountAndClick('scenario-rebuild-btn')
 
-    expect(pollProvisioningStatusMock).not.toHaveBeenCalled()
     expect(routerPushMock).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'term-1' } })
   })
 

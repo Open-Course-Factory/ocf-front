@@ -1,6 +1,6 @@
 /**
- * A local run is built through its agent, which the run page starts: the
- * launcher waiting for the build before opening that page would wait forever.
+ * The launcher opens the run page as soon as the launch answers: that page
+ * shows the preparation, and builds a local run through the agent it starts.
  * (Harness from ScenarioLauncher-dunningLaunch.test.ts.)
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
@@ -29,7 +29,6 @@ vi.mock('../../src/composables/useNotification', () => ({
 }))
 
 const launchScenarioMock = vi.fn()
-const pollMock = vi.fn().mockResolvedValue(undefined)
 vi.mock('../../src/services/domain/scenario', () => ({
   scenarioSessionService: {
     listScenarios: vi.fn().mockResolvedValue([]),
@@ -37,7 +36,6 @@ vi.mock('../../src/services/domain/scenario', () => ({
     launchScenario: (...args: any[]) => launchScenarioMock(...args),
     abandonSession: vi.fn().mockResolvedValue(undefined),
   },
-  pollProvisioningStatus: (...args: any[]) => pollMock(...args),
 }))
 
 vi.mock('../../src/services/domain/terminal/terminalService', () => ({
@@ -97,7 +95,7 @@ function mountLauncher() {
 
 const SCENARIO = { id: 'sc1', name: 'Intro', launchable: true }
 
-describe('ScenarioLauncher — a run on a machine in the browser', () => {
+describe('ScenarioLauncher — a run still being built', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('opens the run page while the run is still being built: the build runs in that page', async () => {
@@ -110,11 +108,10 @@ describe('ScenarioLauncher — a run on a machine in the browser', () => {
     await (wrapper.vm as any).handleLaunchScenario(SCENARIO)
     await flushPromises()
 
-    expect(pollMock).not.toHaveBeenCalled()
     expect(mockRouterPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'local-1' }, state: { launched: true } })
   })
 
-  it('still waits for a container to be built before opening it', async () => {
+  it('opens a container\'s run page at once too, on the lab\'s preparation', async () => {
     launchScenarioMock.mockResolvedValue({
       scenario_session_id: 'run-2', terminal_session_id: 'sess-2', status: 'provisioning',
       provisioning_phase: 'setup_script', machine: 'incus',
@@ -122,8 +119,22 @@ describe('ScenarioLauncher — a run on a machine in the browser', () => {
     const wrapper = mountLauncher()
     await flushPromises()
     await (wrapper.vm as any).handleLaunchScenario(SCENARIO)
-    await flushPromises()
+    expect(mockRouterPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-2' }, state: { launched: true } })
+  })
 
-    expect(pollMock).toHaveBeenCalledTimes(1)
+  it('covers the launcher while the launch is asked, and uncovers it when it is refused', async () => {
+    let refuse!: (err: Error) => void
+    launchScenarioMock.mockImplementation(() => new Promise((_, reject) => { refuse = reject }))
+    const wrapper = mountLauncher()
+    await flushPromises()
+    const launch = (wrapper.vm as any).handleLaunchScenario(SCENARIO)
+    await flushPromises()
+    expect(wrapper.find('scenario-provisioning-overlay-stub').exists()).toBe(true)
+    refuse(new Error('refused'))
+    await launch
+    await flushPromises()
+    expect(wrapper.find('scenario-provisioning-overlay-stub').exists()).toBe(false)
+    expect(showErrorSpy).toHaveBeenCalledTimes(1)
+    expect(mockRouterPush).not.toHaveBeenCalled()
   })
 })

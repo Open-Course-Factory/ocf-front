@@ -12,6 +12,7 @@
  */
 
 import { labLaunchRefusalKey } from '../utils/labLaunchRefusal'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslations } from './useTranslations'
 import { useNotification } from './useNotification'
@@ -26,6 +27,8 @@ import { runPageRoute } from '../utils/runPageRoute'
 export function isExamAlreadySubmitted(err: any): boolean {
   return err?.response?.data?.reason === 'exam_already_submitted'
 }
+
+type LaunchOptions = Parameters<typeof scenarioSessionService.launchScenario>[1]
 
 export function useScenarioRunRecovery() {
   const router = useRouter()
@@ -44,8 +47,6 @@ export function useScenarioRunRecovery() {
         progressKept: 'Your progress is kept.',
         alreadyRunning: 'You are already running this lab. Resume it from its card.',
         examAlreadySubmitted: 'Exam already submitted',
-        setupFailed: 'Lab setup failed. The environment could not be prepared.',
-        setupTimeout: 'Lab setup timed out. Please try again.',
         launchError: 'The lab could not be launched. Please try again.',
         localMachineUnavailable: 'This lab runs in your browser, and this browser or device cannot start its machine. Use a computer with Chrome or Edge 137 or later, or Firefox 153 or later.',
         localMachineBusy: 'A lab is already running in your browser. Finish it before you launch another one.',
@@ -69,8 +70,6 @@ export function useScenarioRunRecovery() {
         progressKept: 'Votre progression est conservée.',
         alreadyRunning: 'Vous avez déjà un lab en cours. Reprenez-le depuis sa carte.',
         examAlreadySubmitted: 'Examen déjà rendu',
-        setupFailed: 'La préparation du lab a échoué. L\'environnement n\'a pas pu être configuré.',
-        setupTimeout: 'La préparation du lab a expiré. Veuillez réessayer.',
         launchError: 'Le lab n\'a pas pu être lancé. Veuillez réessayer.',
         localMachineUnavailable: 'Ce lab tourne dans votre navigateur, et ce navigateur ou cet appareil ne peut pas lancer sa machine. Utilisez un ordinateur avec Chrome ou Edge 137 ou plus récent, ou Firefox 153 ou plus récent.',
         localMachineBusy: 'Un lab tourne déjà dans votre navigateur. Terminez-le avant d\'en lancer un autre.',
@@ -105,8 +104,6 @@ export function useScenarioRunRecovery() {
     }
     if (action === 'launch') {
       if (data.reason === 'session_exists') return t('runRecovery.alreadyRunning')
-      if (err?.message === 'SETUP_FAILED') return t('runRecovery.setupFailed')
-      if (err?.message === 'SETUP_TIMEOUT') return t('runRecovery.setupTimeout')
     } else if (data.reason === 'run_over') {
       return t('runRecovery.runOver')
     }
@@ -158,9 +155,21 @@ export function useScenarioRunRecovery() {
     }
   }
 
-  async function launch(scenarioId: string, launchOptions: { organization_id?: string; locale?: string }): Promise<boolean> {
+  // A launch is being asked: creating the machines takes a while. Over before
+  // a refusal is explained, so the pages cover nothing of its dialog.
+  const isAskingLaunch = ref(false)
+  async function whileAsking(launchAndOpen: () => Promise<unknown>) {
+    isAskingLaunch.value = true
     try {
-      router.push(runPageRoute(await scenarioSessionService.launchScenario(scenarioId, launchOptions)))
+      await launchAndOpen()
+    } finally {
+      isAskingLaunch.value = false
+    }
+  }
+
+  async function launch(scenarioId: string, launchOptions: LaunchOptions): Promise<boolean> {
+    try {
+      await whileAsking(async () => router.push(runPageRoute(await scenarioSessionService.launchScenario(scenarioId, launchOptions))))
       return true
     } catch (err: any) {
       await explainRefusal(err, 'launch')
@@ -172,15 +181,17 @@ export function useScenarioRunRecovery() {
   // the failed run's place. Nothing was played, so nothing to confirm.
   async function relaunch(runId: string, query: Record<string, string> = {}): Promise<void> {
     try {
-      const run = (await scenarioSessionService.getMyScenarioSessions()).find(r => r.id === runId)
-      if (!run) throw new Error('the failed run is not listed')
-      // Best effort: the launch replaces a run ocf-core has closed, but is
-      // refused while the failed one still finishes its other machines.
-      await scenarioSessionService.abandonSession(runId).catch(() => {})
-      const result = run.is_preview
-        ? await scenarioSessionService.previewScenario(run.scenario_id, { organization_id: run.organization_id, from_step_order: run.current_step })
-        : await scenarioSessionService.launchScenario(run.scenario_id, { organization_id: run.organization_id, locale: run.locale })
-      router.replace(runPageRoute(result, query))
+      await whileAsking(async () => {
+        const run = (await scenarioSessionService.getMyScenarioSessions()).find(r => r.id === runId)
+        if (!run) throw new Error('the failed run is not listed')
+        // Best effort: the launch replaces a run ocf-core has closed, but is
+        // refused while the failed one still finishes its other machines.
+        await scenarioSessionService.abandonSession(runId).catch(() => {})
+        const result = run.is_preview
+          ? await scenarioSessionService.previewScenario(run.scenario_id, { organization_id: run.organization_id, from_step_order: run.current_step })
+          : await scenarioSessionService.launchScenario(run.scenario_id, { organization_id: run.organization_id, locale: run.locale })
+        return router.replace(runPageRoute(result, query))
+      })
     } catch (err: any) {
       await explainRefusal(err, 'launch')
     }
@@ -200,5 +211,5 @@ export function useScenarioRunRecovery() {
     await restart()
   }
 
-  return { rebuild, launch, relaunch, startOver, explainRefusal }
+  return { rebuild, launch, relaunch, isAskingLaunch, startOver }
 }

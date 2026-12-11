@@ -41,7 +41,6 @@ vi.mock('../../src/services/domain/scenario', () => ({
     launchScenario: (...args: any[]) => launchScenarioMock(...args),
     abandonSession: vi.fn().mockResolvedValue(undefined),
   },
-  pollProvisioningStatus: vi.fn().mockResolvedValue(undefined),
 }))
 
 vi.mock('../../src/services/domain/terminal/terminalService', () => ({

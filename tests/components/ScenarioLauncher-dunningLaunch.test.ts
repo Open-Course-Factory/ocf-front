@@ -50,7 +50,6 @@ vi.mock('../../src/services/domain/scenario', () => ({
     launchScenario: (...args: any[]) => launchScenarioMock(...args),
     abandonSession: vi.fn().mockResolvedValue(undefined),
   },
-  pollProvisioningStatus: vi.fn().mockResolvedValue(undefined),
 }))
 
 vi.mock('../../src/services/domain/terminal/terminalService', () => ({
@@ -140,6 +139,20 @@ describe('ScenarioLauncher — dunning (past-due) launch handling', () => {
     // The raw English backend message must NOT be surfaced as a plain toast.
     const errorArgs = showErrorSpy.mock.calls.map((c) => String(c[0]))
     expect(errorArgs).not.toContain('Subscription payment is past due')
+  })
+
+  it('uncovers the launcher before it asks about the payment', async () => {
+    launchScenarioMock.mockRejectedValue({ response: { status: 402, data: { error_code: 'subscription_past_due', source: 'dunning' } } })
+    let answer!: (confirmed: boolean) => void
+    showConfirmSpy.mockImplementation(() => new Promise(resolve => { answer = resolve }))
+    const wrapper = mountLauncher()
+    await flushPromises()
+    const launch = (wrapper.vm as any).handleLaunchScenario(SCENARIO)
+    await flushPromises()
+    expect(showConfirmSpy).toHaveBeenCalled()
+    expect(wrapper.find('scenario-provisioning-overlay-stub').exists()).toBe(false)
+    answer(false)
+    await launch
   })
 
   it('[guard] a non-dunning launch error still surfaces a plain error toast, no dashboard redirect', async () => {

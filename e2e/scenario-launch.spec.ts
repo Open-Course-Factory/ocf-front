@@ -5,7 +5,7 @@ import { ScenarioMock, standardSteps } from './helpers/scenarioMock';
 
 // ---------------------------------------------------------------------------
 // Tier A launch-gating suite — how the launcher renders blocked scenarios and
-// how the provisioning overlay behaves, against the stateful HTTP mock.
+// how a launch's preparation behaves, against the stateful HTTP mock.
 //
 // The backend only ever emits block_reason 'no_distribution' and
 // 'budget_exhausted' (scenarioLaunchController). The UI currently also
@@ -55,7 +55,7 @@ test.describe('Scenario launch gating (mocked backend)', () => {
     // tighten this to assert budget-specific copy.
   });
 
-  test('provisioning overlay shows, then failure is surfaced and overlay clears', async ({ page }) => {
+  test('a launch opens the run page on its preparation, and a failed one is relaunched from there', async ({ page }) => {
     test.setTimeout(120_000);
     const mock = new ScenarioMock(standardSteps(), {
       launch: 'provision-then-failed',
@@ -67,22 +67,39 @@ test.describe('Scenario launch gating (mocked backend)', () => {
     await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
     await page.getByTestId('scenario-launch-btn').click();
-    const overlay = page.getByTestId('scenario-provisioning-overlay');
-    await expect(overlay).toBeVisible({ timeout: 10_000 });
-    // It covers the viewport, not the launcher's scrollable content: on a long
-    // scenario list the card was centred below the fold.
-    const viewport = page.viewportSize()!;
-    expect(await overlay.boundingBox()).toEqual({ x: 0, y: 0, width: viewport.width, height: viewport.height });
+    await expect(page).toHaveURL(/\/terminal-session\//, { timeout: 15_000 });
+    const preparation = page.getByTestId('lab-preparation');
+    await expect(preparation).toBeVisible({ timeout: 15_000 });
 
-    // pollProvisioningStatus polls every 3s; after the configured polls the
-    // mock flips to setup_failed and the launcher clears the overlay.
-    await expect(page.getByTestId('scenario-provisioning-overlay')).toBeHidden({ timeout: 30_000 });
-    // We stay on the launcher — no navigation to a broken session
-    await expect(page).toHaveURL(/\/labs/);
+    // The mock's next reads end in setup_failed: the page stays on what failed.
+    const retry = page.getByTestId('lab-preparation-retry');
+    await expect(retry).toBeVisible({ timeout: 15_000 });
     expect(mock.sessionStatus).toBe('setup_failed');
+
+    const launch = page.waitForRequest('**/api/v1/scenario-sessions/launch');
+    await retry.click();
+    expect((await launch).postDataJSON().scenario_id).toBe(mock.scenario.id);
   });
 
-  test('provisioning resolves to active and lands in the player', async ({ page }) => {
+  test('cancelling a launch abandons the run and goes back to the labs', async ({ page }) => {
+    test.setTimeout(120_000);
+    const mock = new ScenarioMock(standardSteps(), {
+      launch: 'provision-then-active',
+      provisioningPolls: 100,
+    });
+    await mock.install(page);
+    await login(page, E2E_USER, E2E_PASS);
+    await dismissVerificationBanner(page);
+    await navigateViaMenuCategory(page, 'scenarios', '/labs');
+
+    await page.getByTestId('scenario-launch-btn').click();
+    await expect(page.getByTestId('lab-preparation')).toBeVisible({ timeout: 15_000 });
+    await page.getByTestId('provisioning-cancel').click();
+    await expect(page).toHaveURL(/\/labs/, { timeout: 15_000 });
+    expect(mock.sessionStatus).toBe('abandoned');
+  });
+
+  test('a launch that succeeds opens the lab by itself', async ({ page }) => {
     test.setTimeout(120_000);
     const mock = new ScenarioMock(standardSteps(), {
       launch: 'provision-then-active',
@@ -94,8 +111,8 @@ test.describe('Scenario launch gating (mocked backend)', () => {
     await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
     await page.getByTestId('scenario-launch-btn').click();
-    await expect(page.getByTestId('scenario-provisioning-overlay')).toBeVisible({ timeout: 10_000 });
-    await expect(page).toHaveURL(/\/terminal-session\//, { timeout: 30_000 });
+    await expect(page.getByTestId('lab-preparation')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('lab-preparation')).toBeHidden({ timeout: 15_000 });
     await expect(page.getByTestId('scenario-step-title')).toBeVisible({ timeout: 20_000 });
     expect(mock.sessionStatus).toBe('active');
   });
