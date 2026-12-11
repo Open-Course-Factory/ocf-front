@@ -36,6 +36,11 @@ export function clearGuestRun(): void {
   sessionStorage.removeItem(KEY)
 }
 
+/** Whether run is this tab's visitor's: only the routes of the run itself answer them. */
+export function isGuestRun(run: string): boolean {
+  return loadGuestRun()?.run === run
+}
+
 /** The guest token when url is one of the guest run's routes, else null. */
 export function guestTokenFor(url: string | undefined): string | null {
   const run = loadGuestRun()

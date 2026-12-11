@@ -19,6 +19,7 @@ import {
   loadScenarioImages,
   revokeScenarioImageUrls
 } from '../utils/killercodaMarkdown'
+import { isGuestRun } from '../services/auth/guestRun'
 import { scenarioSessionService } from '../services/domain/scenario'
 import type { CurrentStepResponse, ScenarioInfo } from '../services/domain/scenario'
 
@@ -112,7 +113,9 @@ export function useScenarioSession(
       }
       sessionCompletedAt.value = session?.completed_at ?? null
       if (session?.scenario_id) {
-        const scenario = await scenarioSessionService.getScenario(session.scenario_id)
+        // A visitor's token opens their run's routes only: the run says enough
+        // of its lab. No id, so no image is asked for, which would be refused too.
+        const scenario = isGuestRun(scenarioSessionId()) ? {} as ScenarioInfo : await scenarioSessionService.getScenario(session.scenario_id)
         // The scenario endpoint answers in the language the scenario was
         // written in; only the session knows which one is being played. The
         // steps have always arrived resolved, and the briefing did not — so a

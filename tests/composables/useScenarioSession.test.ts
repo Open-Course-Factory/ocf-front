@@ -64,6 +64,7 @@ vi.mock('../../src/utils/killercodaMarkdown', () => ({
   loadScenarioImages: vi.fn(),
 }))
 
+import { saveGuestRun } from '../../src/services/auth/guestRun'
 import { useScenarioSession } from '../../src/composables/useScenarioSession'
 
 type Composable = ReturnType<typeof useScenarioSession>
@@ -170,6 +171,33 @@ describe('useScenarioSession', () => {
       expect(c.loadError.value).toBe(true)
       expect(c.isSessionCompleted.value).toBe(false)
       expect(c.isLoading.value).toBe(false)
+    })
+  })
+
+  describe('the lab behind the run', () => {
+    const text = { title: 'La serre surchauffe', finish_text: 'Bravo.' }
+    beforeEach(() => {
+      sessionStorage.clear()
+      mockGetCurrentStep.mockResolvedValue(makeStep())
+      mockGetSessionInfo.mockResolvedValue({ scenario_id: 'sc-1', scenario_text: text })
+      mockGetScenario.mockResolvedValue({ id: 'sc-1', title: 'The greenhouse', flags_enabled: true })
+    })
+
+    it('is read from its own route for an account, in the language of the run', async () => {
+      const emit = { paste: vi.fn(), scenarioInfoLoaded: vi.fn() }
+      await setupComposable('sess-1', emit).loadStepData()
+      expect(emit.scenarioInfoLoaded).toHaveBeenCalledWith({ id: 'sc-1', flags_enabled: true, ...text })
+    })
+
+    it('is what the run says of it for a visitor, whom that route refuses, and is read once', async () => {
+      saveGuestRun({ number: 2, run: 'sess-1', token: 'tok', expiresAt: '2099-01-01T00:00:00Z' })
+      const emit = { paste: vi.fn(), scenarioInfoLoaded: vi.fn() }
+      const c = setupComposable('sess-1', emit)
+      await c.loadStepData()
+      await c.loadStepData()
+      expect(mockGetScenario).not.toHaveBeenCalled()
+      expect(emit.scenarioInfoLoaded).toHaveBeenCalledWith(text)
+      expect(mockGetSessionInfo).toHaveBeenCalledTimes(1)
     })
   })
 
