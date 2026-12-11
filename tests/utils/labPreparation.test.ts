@@ -124,6 +124,11 @@ describe('preparationParts', () => {
       .toEqual(['system ready', 'network ready', 'poste setup', 'routeur plugging', 'fichiers starting'])
   })
 
+  it('keeps no machine waiting for a Linux already loaded', () => {
+    const parts = preparationParts(run({}, { lab: lab('in_page') }), { linuxMB: 13, machines: { 't-poste': 'starting' } })
+    expect(brief(parts)).toEqual(['system ready', 'network starting', 'poste starting', 'routeur starting', 'fichiers starting'])
+  })
+
   it('plugs a machine into its lab switches only', () => {
     const parts = preparationParts(run({}, { lab: lab('in_page') }), { linuxMB: 13, machines: { 't-poste': 'plugging' } })
     expect(parts.find(p => p.kind === 'machine' && p.name === 'poste')).toMatchObject({ switches: ['lan-a'] })

@@ -133,14 +133,14 @@ function closedMachineState(core: CoreState, someFailed: boolean): MachineState 
 
 // A machine the page is still booting follows the page: after a reload it is
 // empty, whatever ocf-core last built on it.
-function openMachineState(machine: PreparedMachine, core: CoreState, page: PageBoot, rebuild: boolean): MachineState {
+function openMachineState(machine: PreparedMachine, core: CoreState, page: PageBoot, run: { linuxLoaded: boolean, rebuild: boolean }): MachineState {
   // A failed rebuild is ocf-core's to give back: Retry launches the lab anew,
   // which would lose the run's progress.
-  if (core === 'failed') return rebuild ? 'stopped' : 'failed'
+  if (core === 'failed') return run.rebuild ? 'stopped' : 'failed'
   const booting = page.machines[machine.terminal]
   if (machine.inPage && booting !== 'booted') {
     if (booting === 'plugging') return machine.switches.length ? 'plugging' : 'starting'
-    return booting ?? (machine.desktop ? 'starting' : 'waiting')
+    return machine.desktop || run.linuxLoaded ? 'starting' : 'waiting'
   }
   return core ?? (machine.inPage && machine.switches.length ? 'plugging' : 'starting')
 }
@@ -155,17 +155,17 @@ export function preparationParts(run: PreparedRun, page: PageBoot): LabPreparati
   const closed = run.status === 'setup_failed'
   const core = new Map(run.preparation.machines.map(m => [m.terminal_session_id, m.state]))
   const someFailed = [...core.values()].includes('failed')
+  const loadsLinux = machines.filter(m => m.inPage && !m.desktop)
+  const linuxLoaded = closed || loadsLinux.some(m => (page.machines[m.terminal] ?? 'waiting') !== 'waiting')
   const states = machines.map(m => closed
     ? closedMachineState(core.get(m.terminal), someFailed)
-    : openMachineState(m, core.get(m.terminal), page, run.provisioning_phase === 'replay'))
+    : openMachineState(m, core.get(m.terminal), page, { linuxLoaded, rebuild: run.provisioning_phase === 'replay' }))
   // A run closed on machines that are all built: something has to carry Retry.
   if (closed && states.length && !states.includes('failed')) states[0] = 'failed'
 
   const parts: LabPreparationPart[] = []
-  const loadsLinux = machines.filter(m => m.inPage && !m.desktop)
   if (loadsLinux.length) {
-    const loaded = closed || loadsLinux.some(m => (page.machines[m.terminal] ?? 'waiting') !== 'waiting')
-    parts.push(loaded ? { kind: 'system', state: 'ready' } : { kind: 'system', state: 'loading', loadedMB: page.linuxMB })
+    parts.push(linuxLoaded ? { kind: 'system', state: 'ready' } : { kind: 'system', state: 'loading', loadedMB: page.linuxMB })
   }
   if (switches.length) {
     const cabled = closed || machines.every(m => !m.inPage || !m.switches.length || page.machines[m.terminal] === 'booted')
