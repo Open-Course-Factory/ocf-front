@@ -77,45 +77,51 @@
       <!-- The lab's top bar (the boards): the way back, the class and its
            deadline when an assignment brought the run, then the page's tools
            and the account, since a lab page has no app bar. -->
-      <div class="session-view-nav">
-        <router-link :to="backTarget" class="back-link">
+      <div class="session-view-nav" :class="{ 'labinux-bar--one-line': shortBar }" data-testid="lab-bar">
+        <router-link :to="backTarget" class="back-link" :title="shortBar ? backLabel : undefined" :aria-label="shortBar ? backLabel : undefined">
           <ArrowLeft :size="16" aria-hidden="true" />
-          {{ backLabel }}
+          <span class="labinux-bar-label">{{ backLabel }}</span>
         </router-link>
-        <span v-if="runGroup" class="ocf-lab-group" data-testid="lab-group">{{ runGroup }}</span>
-        <span v-if="runDueAt" class="ocf-lab-deadline" data-testid="lab-deadline">{{ t('sessionView.dueAt', { date: runDueAt }) }}</span>
+        <span v-if="runGroup" class="ocf-lab-group" :title="runGroup" data-testid="lab-group">{{ runGroup }}</span>
+        <span v-if="runDueAt" class="ocf-lab-deadline" :title="t('sessionView.dueAt', { date: runDueAt })" data-testid="lab-deadline">{{ t('sessionView.dueAt', { date: runDueAt }) }}</span>
         <div class="ocf-lab-bar-tools">
           <ThemeToggle />
           <LanguageSelector variant="segmented" />
+          <span ref="runTools" class="labinux-run-tools"></span>
           <button
             v-if="scenarioBriefing && scenarioBriefingText"
             class="nav-briefing-btn"
             :class="{ active: showBriefing && !labRun.preparation }"
             data-testid="briefing-toggle"
+            :title="shortBar ? t('sessionView.scenarioBriefing') : undefined"
             :disabled="!!labRun.preparation"
             :aria-expanded="showBriefing && !labRun.preparation"
             @click="toggleBriefing"
           >
             <BookOpen :size="16" aria-hidden="true" />
-            {{ t('sessionView.scenarioBriefing') }}
+            <span class="labinux-bar-label">{{ t('sessionView.scenarioBriefing') }}</span>
           </button>
           <!-- A lab run of several machines stops as one: stopping any machine deletes them all. -->
           <button
             v-if="labRun.lab && isSessionActive"
             :class="labRunStop.endsAttempt.value ? 'nav-abandon-btn' : 'nav-briefing-btn'"
             data-testid="lab-stop-btn"
+            :title="shortBar ? labRunStop.actionLabel.value : undefined"
             :disabled="labRun.isProvisioning"
             @click="askDelete(true)"
           >
-            {{ labRunStop.actionLabel.value }}
+            <Square :size="16" class="labinux-bar-icon" aria-hidden="true" />
+            <span class="labinux-bar-label">{{ labRunStop.actionLabel.value }}</span>
           </button>
           <button
             v-if="workspaceRef?.canAbandon"
             class="nav-abandon-btn"
             data-testid="scenario-abandon-btn"
+            :title="shortBar ? t('sessionView.abandonScenario') : undefined"
             @click="workspaceRef?.abandon()"
           >
-            {{ t('sessionView.abandonScenario') }}
+            <CircleX :size="16" class="labinux-bar-icon" aria-hidden="true" />
+            <span class="labinux-bar-label">{{ t('sessionView.abandonScenario') }}</span>
           </button>
           <AccountMenu />
         </div>
@@ -187,6 +193,7 @@
         :pause="pause"
         :launch="{ asked: relaunchPreparation, cancellable: labRun.phase !== 'replay' }"
         :clock-started-at="clockStartedAt"
+        :tools="runTools"
         @stop="stopSession"
         @destroy="askDelete"
         @recording-detected="isRecording = true"
@@ -316,7 +323,7 @@ import BaseModal from '../Modals/BaseModal.vue'
 import ThemeToggle from '../UI/ThemeToggle.vue'
 import LanguageSelector from '../UI/LanguageSelector.vue'
 import AccountMenu from '../Menus/AccountMenu.vue'
-import { ArrowLeft, BookOpen, Circle, CircleCheck, CirclePause, CirclePlay, Clock, GraduationCap, Laptop, Loader2, Square, Trash2, TriangleAlert, Video, X } from 'lucide-vue-next'
+import { ArrowLeft, BookOpen, Circle, CircleCheck, CirclePause, CirclePlay, CircleX, Clock, GraduationCap, Laptop, Loader2, Square, Trash2, TriangleAlert, Video, X } from 'lucide-vue-next'
 import { formatDayAtTime } from '../../utils/formatters'
 import { getEffectiveSessionState } from '../../utils/sessionState'
 import { inAppPath } from '../../utils/inAppPath'
@@ -660,6 +667,9 @@ function handleScenarioInfoLoaded(info: ScenarioInfo) {
 
 // Scenario session ID: auto-detected from terminal, or manual override via query parameter
 const workspaceRef = ref<InstanceType<typeof RunWorkspace> | null>(null)
+const runTools = ref<HTMLElement | null>(null)
+// Beside its instructions' window the page is narrow: its bar keeps to one line.
+const shortBar = computed(() => !!workspaceRef.value?.instructionsAway)
 
 // Restore briefing dismissed state from localStorage when scenario session is known
 watch(() => labRun.id, (id) => {
@@ -1422,6 +1432,66 @@ onBeforeUnmount(() => {
 .ocf-lab-deadline {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+}
+
+/* Beside the instructions' window, one line at any width: the names give way
+   to their icon, with the name as its title. */
+.labinux-bar-icon {
+  display: none;
+}
+
+.labinux-bar--one-line,
+.labinux-bar--one-line .ocf-lab-bar-tools {
+  flex-wrap: nowrap;
+}
+
+.labinux-bar--one-line .ocf-lab-bar-tools {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.labinux-bar--one-line .back-link {
+  flex-shrink: 0;
+}
+
+.labinux-bar--one-line .ocf-lab-group,
+.labinux-bar--one-line .ocf-lab-deadline {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1600px) {
+  .labinux-bar--one-line .labinux-bar-icon {
+    display: block;
+  }
+
+  .labinux-bar--one-line button .labinux-bar-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1000px) {
+  .labinux-bar--one-line {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .labinux-bar--one-line .back-link .labinux-bar-label {
+    display: none;
+  }
+}
+
+/* The run's workspace puts its button there. */
+.labinux-run-tools {
+  display: contents;
 }
 
 .ocf-lab-bar-tools {

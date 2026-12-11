@@ -54,11 +54,16 @@ const PanelStub = defineComponent({
   }
 })
 const pastes = vi.hoisted(() => ({ workspace: [] as string[], page: [] as string[], workspaceTakes: false }))
+const network = vi.hoisted(() => ({ asked: [] as string[] }))
 const WorkspaceStub = defineComponent({
   name: 'LabRunWorkspace',
-  props: ['lab', 'scenarioSessionId', 'pageTerminalId', 'stepMachine', 'consoleHeld', 'sessionInfo', 'labTitle'],
+  props: ['lab', 'scenarioSessionId', 'pageTerminalId', 'stepMachine', 'consoleHeld', 'sessionInfo', 'labTitle', 'mapAway'],
   setup: (_, { slots, expose }) => {
-    expose({ pasteText: (text: string) => { if (pastes.workspaceTakes) pastes.workspace.push(text); return pastes.workspaceTakes } })
+    expose({
+      pasteText: (text: string) => { if (pastes.workspaceTakes) pastes.workspace.push(text); return pastes.workspaceTakes },
+      network: { lab, active: 'router', cut: [], rewiring: 'allowed' }, cableStatus: { tone: '', text: '' },
+      open: (name: string) => network.asked.push(`open ${name}`), toggleCable: (key: string) => network.asked.push(`cable ${key}`)
+    })
     return () => h('div', { 'data-testid': 'workspace' }, slots.default?.())
   }
 })
@@ -143,6 +148,52 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     await flushPromises()
     expect(wrapper.getComponent(WorkspaceStub).props('stepMachine')).toBe('web')
   })
+
+  describe('with its instructions in their own window', () => {
+    const popup = { closed: false, postMessage: vi.fn(), focus: vi.fn() }
+    const hears = async (ask: unknown[]) => {
+      window.dispatchEvent(new MessageEvent('message', { data: { labinuxInstructions: 'ask', ask }, source: popup as never, origin: window.location.origin }))
+      await flushPromises()
+    }
+    const said = () => JSON.parse(popup.postMessage.mock.calls.at(-1)![0].state)
+    async function away() {
+      run.lab = lab
+      popup.closed = false
+      popup.postMessage.mockClear()
+      vi.spyOn(window, 'open').mockReturnValue(popup as never)
+      const wrapper = mountView()
+      await flushPromises()
+      await wrapper.get('[data-testid="instructions-window-btn"]').trigger('click')
+      window.dispatchEvent(new MessageEvent('message', { data: { labinuxInstructions: 'hello' }, source: popup as never, origin: window.location.origin }))
+      await flushPromises()
+      return wrapper
+    }
+
+    it('gives the page to the machines, with the abandon still on the bar, and takes the instructions back when the window closes', async () => {
+      const wrapper = await away()
+      expect(wrapper.findComponent(PanelStub).exists()).toBe(false)
+      expect(wrapper.getComponent(WorkspaceStub).props('mapAway')).toBe(true)
+      expect(wrapper.find('[data-testid="scenario-abandon-btn"]').exists()).toBe(true)
+      popup.closed = true
+      await vi.waitFor(() => expect(wrapper.findComponent(PanelStub).exists()).toBe(true), 1500)
+      expect(wrapper.getComponent(WorkspaceStub).props('mapAway')).toBe(false)
+    })
+
+    it('tells the window the open machine and the cables, and opens and cuts what it asks', async () => {
+      await away()
+      expect(said()).toMatchObject({ run: 'run-1', isActive: true, machine: { name: 'router' }, network: { active: 'router' }, endsWithPage: false })
+      await hears(['open-machine', 'web'])
+      await hears(['toggle-cable', 'web:eth0'])
+      expect(network.asked).toEqual(['open web', 'cable web:eth0'])
+      await hears(['paste-command', 'ls'])
+      expect(pastes.page).toContain('ls')
+      await hears(['step-machine', 'web'])
+      await hears(['constructor'])
+      await hears(['session-status', 'provisioning'])
+      expect(said()).toMatchObject({ status: 'provisioning' })
+    })
+  })
+
   it('asks before Stop, which ends the whole lab, and never pauses it', async () => {
     run.lab = lab
     const wrapper = mountView()

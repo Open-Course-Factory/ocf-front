@@ -21,22 +21,14 @@
     fixed-panel
     audience="public"
     :lab-title="title"
+    :headline="headline"
+    :tools="tools"
+    ends-with-page
     :preparation-note="t('challengePlayer.clockNote')"
     @session-expired="finish(() => emit('ended', 'expired'))"
     @session-completed="completing = true; readInfo()"
     @hint-revealed="readPenalty"
   >
-    <template #instructions-banner>
-      <Billboard class="ocf-challenge-player-billboard">
-        <p class="ocf-billboard-title">{{ headline }} <span class="ocf-billboard-accent">{{ t('challengePlayer.minutes', { minutes }) }}</span></p>
-        <p class="ocf-billboard-text">{{ hook }}</p>
-      </Billboard>
-      <!-- The commander's whole alert, folded: the hook above is its summary. -->
-      <details v-if="alert" class="ocf-challenge-alert" data-testid="challenge-alert">
-        <summary>{{ t('challengePlayer.readAlert') }}</summary>
-        <div class="markdown-content" v-html="alert"></div>
-      </details>
-    </template>
     <!-- The lab is solved: the panel says so, and counts down to the result,
          so the jump to it does not look like a crash. -->
     <template v-if="completing" #instead-of-instructions>
@@ -63,10 +55,8 @@ import { onThisClock } from '../../utils/serverClock'
 import { localMachineUnavailable, runMemoryMiB, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
 import type { GuestRun } from '../../services/auth/guestRun'
 import RunWorkspace from '../Run/RunWorkspace.vue'
-import Billboard from '../UI/Billboard.vue'
-import { renderKillercodaMarkdown } from '../../utils/killercodaMarkdown'
 
-const props = defineProps<{ run: GuestRun; title: string; hook: string; minutes: number }>()
+const props = defineProps<{ run: GuestRun; title: string; hook: string; minutes: number; tools?: HTMLElement | null }>()
 
 const emit = defineEmits<{
   // The run's time starts (its console opened): the page's clock counts from here.
@@ -87,28 +77,24 @@ const { t } = useTranslations({
     challengePlayer: {
       clockNote: 'The clock starts when your terminal opens.',
       machine: 'Your machine',
-      minutes: '{minutes} minutes.',
       doneTitle: 'Well done, challenge solved!',
       doneIn: 'Your result in {seconds} s.',
       doneReading: 'Your time is being counted…',
       doneStayed: 'Your terminal stays open. Your result is waiting for you.',
       doneGo: 'See my result',
-      doneStay: 'Stay here',
-      readAlert: 'Read the full alert'
+      doneStay: 'Stay here'
     }
   },
   fr: {
     challengePlayer: {
       clockNote: 'Le chrono part quand votre terminal s\'ouvre.',
       machine: 'Votre machine',
-      minutes: '{minutes} minutes.',
       doneTitle: 'Bravo, défi réussi\u00a0!',
       doneIn: 'Votre résultat s\'affiche dans {seconds}\u00a0s.',
       doneReading: 'Calcul de votre temps…',
       doneStayed: 'Votre terminal reste ouvert. Votre résultat vous attend.',
       doneGo: 'Voir mon résultat',
-      doneStay: 'Rester ici',
-      readAlert: "Lire l'alerte en entier"
+      doneStay: 'Rester ici'
     }
   }
 })
@@ -143,8 +129,7 @@ watch(() => labRun.ended, end => {
   if (end) finish(() => emit('ended', end.reason === 'open_elsewhere' ? 'other_tab' : 'machine'))
 })
 
-// The billboard's headline is a sentence: the title, closed by a full stop.
-const headline = computed(() => /[.!?…]$/.test(props.title) ? props.title : `${props.title}.`)
+const headline = computed(() => ({ title: props.title, minutes: props.minutes, hook: props.hook, alert: labRun.info?.scenario_text?.intro_text }))
 
 // The card says the machine's name, as its prompt does, once ocf-core gives it.
 const machineName = computed(() => labRun.info?.hostname || t('challengePlayer.machine'))
@@ -227,8 +212,6 @@ function showResult() {
   if (solved.value) emit('completed', solved.value)
 }
 
-const alert = computed(() => renderKillercodaMarkdown(labRun.info?.scenario_text?.intro_text ?? ''))
-
 const doneText = computed(() => {
   if (!solved.value) return t('challengePlayer.doneReading')
   return tick.value ? t('challengePlayer.doneIn', { seconds: countdown.value }) : t('challengePlayer.doneStayed')
@@ -257,28 +240,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.ocf-challenge-player-billboard {
-  padding: 22px 22px 20px;
-  flex-shrink: 0;
-}
-
-.ocf-challenge-alert {
-  flex-shrink: 0;
-  padding: 10px 22px;
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.ocf-challenge-alert summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--color-primary);
-}
-
-/* The panel already shows the challenge's title. */
-.ocf-challenge-alert :deep(h1) {
-  display: none;
-}
-
 /* The solved panel: a check that pops, confetti that falls, the countdown. */
 .ocf-challenge-done {
   position: relative;

@@ -5,7 +5,23 @@
   an account or a visitor: the page says what differs by its settings.
 -->
 <template>
+  <!-- In the page's own bar, wherever that is: it moves two panels at once. -->
+  <Teleport v-if="tools && canMoveInstructions" :to="tools">
+    <button
+      type="button"
+      class="labinux-instructions-btn"
+      data-testid="instructions-window-btn"
+      :aria-pressed="isAway"
+      :title="t(isAway ? 'runWorkspace.instructionsBack' : 'runWorkspace.instructionsAway')"
+      :aria-label="t(isAway ? 'runWorkspace.instructionsBack' : 'runWorkspace.instructionsAway')"
+      @click="isAway ? instructionsWindow.close() : instructionsWindow.open()"
+    >
+      <component :is="isAway ? Minimize2 : SquareArrowOutUpRight" :size="16" aria-hidden="true" />
+      <span class="labinux-bar-label">{{ t(isAway ? 'runWorkspace.instructionsBack' : 'runWorkspace.instructions') }}</span>
+    </button>
+  </Teleport>
   <div
+    v-bind="$attrs"
     class="terminal-session-layout"
     :class="{ 'labinux-run--fixed-panel': fixedPanel, resizing: isPanelResizing, 'quiz-wide': quizWide, 'quiz-terminal-open': quizWide && quizTerminalOpen, 'labinux-no-machine': consoleHidden }"
   >
@@ -36,7 +52,7 @@
         v-if="terminal"
         :is="run.lab ? LabRunWorkspace : PassThrough"
         :ref="(el: unknown) => labWorkspaceRef = run.lab ? el as LabWorkspaceConsoles : null"
-        v-bind="run.lab ? { lab: run.lab, scenarioSessionId: run.id, pageTerminalId: terminal.session_id, sessionInfo: terminal, stepMachine, consoleHeld: run.consoleHeld, covered: consoleOverlaid, labTitle: scenario?.title, capabilities: run.descriptor.capabilities } : {}"
+        v-bind="run.lab ? { lab: run.lab, scenarioSessionId: run.id, pageTerminalId: terminal.session_id, sessionInfo: terminal, stepMachine, consoleHeld: run.consoleHeld, covered: consoleOverlaid, labTitle: scenario?.title, capabilities: run.descriptor.capabilities, mapAway: isAway } : {}"
       >
         <TerminalSessionPanel
           ref="consoleRef"
@@ -101,11 +117,13 @@
       <!-- The run has not named its terminal yet: its preparation, in the same place. -->
       <div v-else class="labinux-run-waiting"><ScenarioProvisioningOverlay v-bind="building" /></div>
     </div>
-    <div v-if="fixedPanel" class="labinux-run-gutter" aria-hidden="true"></div>
-    <PanelResizeHandle v-else v-show="!panelCollapsed" :resizing="isPanelResizing" @start="startPanelResize" />
+    <template v-if="!isAway">
+      <div v-if="fixedPanel" class="labinux-run-gutter" aria-hidden="true"></div>
+      <PanelResizeHandle v-else v-show="!panelCollapsed" :resizing="isPanelResizing" @start="startPanelResize" />
+    </template>
     <slot v-if="$slots['instead-of-instructions']" name="instead-of-instructions" />
     <ScenarioPanel
-      v-else
+      v-else-if="!isAway"
       ref="panelRef"
       :scenario-session-id="run.id"
       :is-active="isActive"
@@ -116,33 +134,33 @@
       :quiz-target="quizInPanel ? undefined : '#labinux-quiz-main'"
       :machine-hidden="run.machineHidden"
       :clock-started-at="clockStartedAt"
-      @session-completed="onCompleted"
-      @paste-command="pasteText"
-      @scenario-info-loaded="onScenarioInfo"
-      @session-status="run.follow"
-      @step-machine="stepMachine = $event"
+      v-on="onInstructions"
       @collapsed="panelCollapsed = $event"
-      @flag-validated="consoleRef?.refreshFlags()"
-      @hint-revealed="emit('hint-revealed')"
     >
-      <template #banner><slot name="instructions-banner" /></template>
+      <template v-if="headline" #banner><RunHeadline :headline="headline" /></template>
     </ScenarioPanel>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch, type Slots } from 'vue'
-import { ChevronDown, ChevronUp, SquareTerminal } from 'lucide-vue-next'
+import { computed, nextTick, onBeforeUpdate, ref, watch, type Slots } from 'vue'
+import { ChevronDown, ChevronUp, Minimize2, SquareArrowOutUpRight, SquareTerminal } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useEndStateConfig } from '../../composables/useEndStateConfig'
 import { useResizablePanel } from '../../composables/useResizablePanel'
 import { useRunAbandon } from '../../composables/useRunAbandon'
 import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
+import { useInstructionsWindow } from '../../composables/useInstructionsWindow'
+import { loadGuestRun } from '../../services/auth/guestRun'
+import { machineColor } from '../../utils/labNetwork'
 import { terminalMachineName } from '../../utils/labRun'
 import { showsValidatedFlags } from '../../utils/scenarioDisplay'
 import type { LabRun } from '../../composables/useLabRun'
 import type { LabPreparation } from '../../utils/labPreparation'
 import type { ScenarioInfo } from '../../services/domain/scenario'
+import type { LabRunNetworkState } from '../../types/labRun'
+import type { RunHeadline as RunHeadlineText } from '../../types/runRuntime'
+import RunHeadline from './RunHeadline.vue'
 import EndStateBanner from '../Terminal/EndStateBanner.vue'
 import LabRunWorkspace from '../LabNetwork/LabRunWorkspace.vue'
 import PanelResizeHandle from '../Common/PanelResizeHandle.vue'
@@ -153,6 +171,7 @@ import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
 
 type TerminalPanelProps = InstanceType<typeof TerminalSessionPanel>['$props']
 
+defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   run: LabRun
   /** The record of the terminal this page opens on, null until the run names it. */
@@ -178,15 +197,19 @@ const props = defineProps<{
   fixedPanel?: boolean
   /** Whom the instructions speak to: a class, or anyone. */
   audience?: 'class' | 'public'
+  /** The place in the page's bar for the workspace's own button; none without it. */
+  tools?: HTMLElement | null
+  /** What the page says above the steps. */
+  headline?: RunHeadlineText
+  /** Leaving the page ends the run: its instructions' window goes with it. */
+  endsWithPage?: boolean
   /** What the page calls the lab while it is prepared, when not by its own title. */
   labTitle?: string
   /** What the page adds to the preparation's screen. */
   preparationNote?: string
 }>()
 
-defineSlots<{
-  /** Above the steps, in the instructions. */
-  'instructions-banner'?(): unknown
+const slots = defineSlots<{
   /** Takes the instructions' place while the page gives it. */
   'instead-of-instructions'?(): unknown
 }>()
@@ -214,7 +237,10 @@ const { t } = useTranslations({
       openTerminal: 'Open the terminal',
       hideTerminal: 'Hide the terminal',
       connected: 'Connected',
-      notConnected: 'Not connected'
+      notConnected: 'Not connected',
+      instructions: 'Instructions',
+      instructionsAway: 'Instructions in a window',
+      instructionsBack: 'Put the instructions back here'
     }
   },
   fr: {
@@ -222,7 +248,10 @@ const { t } = useTranslations({
       openTerminal: 'Ouvrir le terminal',
       hideTerminal: 'Masquer le terminal',
       connected: 'Connecté',
-      notConnected: 'Non connecté'
+      notConnected: 'Non connecté',
+      instructions: 'Consignes',
+      instructionsAway: 'Consignes dans une fenêtre',
+      instructionsBack: 'Remettre les consignes ici'
     }
   }
 })
@@ -245,7 +274,13 @@ const pageMachineName = computed(() => (props.run.lab && props.terminal ? termin
 const PassThrough = (_: unknown, { slots }: { slots: Slots }) => slots.default?.()
 
 // A lab run of several machines pastes into the console the learner has open.
-type LabWorkspaceConsoles = { pasteText(text: string): boolean }
+type LabWorkspaceConsoles = {
+  pasteText(text: string): boolean
+  network: LabRunNetworkState
+  cableStatus: { tone: string, text: string }
+  open(machine: string): void
+  toggleCable(key: string): void
+}
 const labWorkspaceRef = ref<LabWorkspaceConsoles | null>(null)
 function pasteText(command: string) {
   if (!labWorkspaceRef.value?.pasteText(command)) consoleRef.value?.pasteText(command)
@@ -334,6 +369,55 @@ function onCompleted() {
   emit('session-completed')
 }
 
+// What the instructions say to the page, from its own panel or from their window.
+const onInstructions: Record<string, (...said: any[]) => void> = {
+  'session-completed': onCompleted,
+  'paste-command': pasteText,
+  'scenario-info-loaded': onScenarioInfo,
+  'session-status': props.run.follow,
+  'step-machine': machine => { stepMachine.value = machine },
+  'flag-validated': () => consoleRef.value?.refreshFlags(),
+  'hint-revealed': () => emit('hint-revealed')
+}
+
+// The instructions, the equipment and the drawing in their own window.
+const openMachine = computed(() => {
+  const network = labWorkspaceRef.value?.network
+  const inLab = network?.lab.machines.find(m => m.name === network.active)
+  if (inLab) return { name: inLab.name, color: machineColor(inLab.order) }
+  return props.run.info?.hostname ? { name: props.run.info.hostname } : null
+})
+const instructionsWindow = useInstructionsWindow(() => ({
+  run: props.run.id ?? '',
+  title: props.labTitle ?? scenario.value?.title ?? props.run.info?.scenario_text?.title ?? '',
+  status: props.run.status,
+  isActive: props.isActive,
+  pause: props.pause?.kind ?? null,
+  audience: props.audience,
+  clockStartedAt: props.clockStartedAt,
+  headline: props.headline,
+  machine: openMachine.value,
+  network: labWorkspaceRef.value?.network ?? null,
+  cableStatus: labWorkspaceRef.value?.cableStatus,
+  pageUrl: window.location.href,
+  endsWithPage: !!props.endsWithPage,
+  guestRun: loadGuestRun()
+}), (name, ...said) => {
+  if (name === 'open-machine') labWorkspaceRef.value?.open(said[0] as string)
+  else if (name === 'toggle-cable') labWorkspaceRef.value?.toggleCable(said[0] as string)
+  else if (Object.keys(onInstructions).includes(name)) onInstructions[name](...said)
+})
+const { isAway } = instructionsWindow
+// Nothing to give the room to in a lab of quizzes only, nor once the page
+// shows something of its own in the instructions' place.
+const replaced = ref(false)
+const canMoveInstructions = computed(() => !props.run.machineHidden && (props.isActive || isAway.value) && !replaced.value)
+onBeforeUpdate(() => {
+  if (replaced.value || !slots['instead-of-instructions']) return
+  replaced.value = true
+  if (isAway.value) instructionsWindow.close()
+})
+
 const canAbandon = computed(() =>
   props.isActive && !completed.value && props.run.status !== 'completed' && props.run.status !== 'abandoned')
 const abandonRun = useRunAbandon()
@@ -346,7 +430,9 @@ const abandon = () => abandonRun(
 defineExpose({
   pasteText,
   canAbandon,
-  abandon
+  abandon,
+  /** The instructions are in their window. */
+  instructionsAway: isAway
 })
 </script>
 
@@ -510,6 +596,51 @@ defineExpose({
   }
 }
 
+/* As the bar's other buttons. */
+.labinux-instructions-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: 40px;
+  padding: 0 14px;
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.labinux-instructions-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.labinux-instructions-btn[aria-pressed="true"] {
+  color: var(--color-link);
+  border-color: var(--color-primary);
+}
+
+.labinux-instructions-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1200px) {
+  .labinux-instructions-btn .labinux-bar-label {
+    display: none;
+  }
+}
+
+/* A phone has one screen, and its browser stops a page in the background. */
+@media (max-width: 768px) {
+  .labinux-instructions-btn[aria-pressed="false"] {
+    display: none;
+  }
+}
+
 .labinux-run-waiting {
   position: relative;
   flex: 1;
@@ -528,7 +659,7 @@ defineExpose({
   flex: 999 1 560px;
 }
 
-.labinux-run--fixed-panel > :deep(:last-child) {
+.labinux-run--fixed-panel > :deep(:last-child:not(.terminal-main-area)) {
   flex: 1 1 420px;
   width: auto;
   min-width: 0;
@@ -573,7 +704,7 @@ defineExpose({
     display: none;
   }
 
-  .labinux-run--fixed-panel > :deep(:last-child) {
+  .labinux-run--fixed-panel > :deep(:last-child:not(.terminal-main-area)) {
     position: static;
     flex: 0 0 auto;
     max-width: none;

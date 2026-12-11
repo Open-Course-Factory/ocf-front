@@ -181,6 +181,13 @@ const basicRoutes = [
       isIframe: true // Marquer cette route comme étant pour iframe
     }
   },
+  // A lab's instructions in their own window: the lab's page tells it which run, and whose.
+  {
+    path: '/lab-instructions/:runId',
+    name: 'LabInstructionsWindow',
+    component: () => import('../components/Pages/LabInstructionsWindow.vue'),
+    meta: { requiresAuth: false }
+  },
   // Route alternative avec query parameters
   {
     path: '/terminal-view',

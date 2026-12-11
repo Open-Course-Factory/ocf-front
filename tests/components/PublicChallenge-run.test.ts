@@ -77,6 +77,7 @@ function mountPage() {
       plugins: [createI18n({ legacy: false, locale: 'fr', fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
       stubs: {
         'router-link': { template: '<a><slot /></a>' },
+        Teleport: true,
         PublicChallengeShell: { template: '<div><slot name="heading" /><slot name="tools" /><slot name="exit" /><slot /></div>' },
         TerminalViewer: Console, ScenarioPanel: Instructions, ChallengeResult: true, InstanceBrand: true
       }
@@ -232,6 +233,53 @@ describe('a visitor\'s run of a challenge', () => {
       await play()
       instructions().vm.$emit('paste-command', 'df -h')
       expect(pasted).toEqual(['df -h'])
+    })
+  })
+
+  describe('with its instructions in their own window', () => {
+    const popup = { closed: false, postMessage: vi.fn(), focus: vi.fn() }
+    const button = () => wrapper.find('[data-testid="instructions-window-btn"]')
+    const hello = async () => {
+      window.dispatchEvent(new MessageEvent('message', { data: { labinuxInstructions: 'hello' }, source: popup as never, origin: window.location.origin }))
+      await flushPromises()
+    }
+
+    async function away() {
+      popup.closed = false
+      popup.postMessage.mockClear()
+      vi.spyOn(window, 'open').mockReturnValue(popup as never)
+      await play()
+      await button().trigger('click')
+      await hello()
+    }
+
+    it('hands the window the visitor\'s run and the challenge\'s headline, with no token in an address', async () => {
+      await away()
+      expect(instructions().exists()).toBe(false)
+      const { state } = popup.postMessage.mock.calls.at(-1)![0]
+      expect(JSON.parse(state)).toMatchObject({
+        run: 'run-1', title: 'Le disque est plein', audience: 'public', endsWithPage: true,
+        headline: { title: 'Le disque est plein', minutes: 10, hook: 'Trouvez le fichier.' },
+        guestRun: { run: 'run-1', token: 'guest-token' }, machine: { name: 'helios' }
+      })
+      expect(JSON.stringify(vi.mocked(window.open).mock.calls)).not.toContain('guest-token')
+      expect(JSON.parse(state).pageUrl).not.toContain('guest-token')
+    })
+
+    it('closes the window once the challenge is solved, and cheers on the page', async () => {
+      await away()
+      info(solved)
+      window.dispatchEvent(new MessageEvent('message', { data: { labinuxInstructions: 'ask', ask: ['session-completed'] }, source: popup as never, origin: window.location.origin }))
+      await flushPromises()
+      expect(wrapper.get('[data-testid="challenge-done"]').text()).toContain('Bravo')
+      expect(popup.postMessage).toHaveBeenCalledWith('ocf-terminal-pop-in', window.location.origin)
+      expect(button().exists()).toBe(false)
+    })
+
+    it('closes the window with the run when the visitor leaves', async () => {
+      await away()
+      wrapper.unmount()
+      expect(popup.postMessage).toHaveBeenLastCalledWith('ocf-terminal-pop-in', window.location.origin)
     })
   })
 

@@ -38,3 +38,12 @@ export interface RunDescriptor {
   capabilities: RunCapabilities
   console: ConsoleRoute
 }
+
+/** What a page says above a run's steps: a challenge's headline, its promise, and its whole alert. */
+export interface RunHeadline {
+  title: string
+  minutes: number
+  hook: string
+  /** Markdown, folded under the hook. */
+  alert?: string
+}

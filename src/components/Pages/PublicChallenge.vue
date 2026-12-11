@@ -19,6 +19,8 @@
     <template v-if="state === 'playing'" #tools>
       <!-- Waits at 00:00, dimmed, until the terminal opens. -->
       <ScenarioElapsedTimer :started-at="readyAt" :stopped-at="solvedAt" :penalty-seconds="penaltySeconds" variant="pill" />
+      <!-- The run's workspace puts its button there. -->
+      <span ref="runTools" class="labinux-run-tools"></span>
     </template>
     <template v-if="state === 'playing'" #exit>
       <router-link to="/challenges" class="ocf-challenge-quit" data-testid="challenge-quit">{{ t('challengePage.quit') }}</router-link>
@@ -87,6 +89,7 @@
       :title="title"
       :hook="hook"
       :minutes="levelInfo!.estimated_minutes"
+      :tools="runTools"
       @ready="readyAt = $event"
       @solved="solvedAt = $event"
       @penalty="penaltySeconds = $event"
@@ -301,6 +304,7 @@ const linkLocale = localeAskedByLink(route.query.lang)
 if (linkLocale) locale.value = linkLocale
 
 const state = ref<State>('loading')
+const runTools = ref<HTMLElement | null>(null)
 const challenge = ref<PublicChallenge | null>(null)
 const availability = ref<ChallengeAvailability | null>(null)
 const run = ref<GuestRun | null>(null)
@@ -520,6 +524,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.labinux-run-tools {
+  display: contents;
+}
+
 .ocf-challenge-center {
   text-align: center;
   padding: var(--spacing-2xl);

@@ -7,8 +7,8 @@
   their consoles when their tab is first opened.
 -->
 <template>
-  <div class="ocf-lab-run" data-testid="lab-run-workspace">
-    <LabMapPanel v-model:folded="mapFolded">
+  <div class="ocf-lab-run" :class="{ 'is-map-away': mapAway }" data-testid="lab-run-workspace">
+    <LabMapPanel v-if="!mapAway" v-model:folded="mapFolded">
       <template #list>
         <LabRunNetwork view="list" :network="network" @open="open" @toggle-cable="toggleCable" />
       </template>
@@ -92,6 +92,8 @@ const props = defineProps<{
   covered: boolean
   /** What the run's runtime can do (describeRun). */
   capabilities: RunCapabilities
+  /** The equipment and the drawing are shown elsewhere (the instructions' window). */
+  mapAway?: boolean
 }>()
 
 const { t } = useLabNetworkI18n()
@@ -183,7 +185,7 @@ function pasteText(text: string): boolean {
   target?.pasteText(text)
   return !!target
 }
-defineExpose({ pasteText })
+defineExpose({ pasteText, network, cableStatus: status, open, toggleCable })
 
 // ocf-core's refusals that say more than their status.
 const REASONS: Record<string, string> = { cable_cut_unsupported: 'labRun.rewiringUnsupported', internet_cut: 'labRun.problem.internetCut' }
@@ -199,6 +201,11 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
   /* Fills the page's terminal column, as the console alone does. */
   flex: 1;
   min-height: 0;
+}
+
+/* The terminals alone. */
+.ocf-lab-run.is-map-away {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .ocf-lab-run-status {
