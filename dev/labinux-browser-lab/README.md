@@ -56,3 +56,11 @@ node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots            # the desktop i
 node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots serveur    # the main one
 node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots bureau client   # client fails to boot: what each tab says
 ```
+
+Given the front's URL instead of vite's port, it drives a built front, under nginx's own headers (the
+desktop page's security policy):
+
+```sh
+SETUP='apt-get update' CHROMIUM_ARGS='--ignore-certificate-errors|--host-resolver-rules=MAP app.example.org:443 127.0.0.1:4150' \
+node dev/labinux-browser-lab/page.mjs https://app.example.org /tmp/shots
+```

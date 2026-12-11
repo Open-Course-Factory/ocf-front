@@ -1,12 +1,13 @@
 // Drives the product's own run page on a browser lab of three machines, one of them a desktop, with
 // no ocf-core: this script answers the page's API calls and is the other end of the run's agent
 // (its setup and checks, and the cables the page cuts). Needs the desktop page too (README.md).
-// Usage: node dev/labinux-browser-lab/page.mjs [port] [out dir] [machine shown as a desktop: bureau, or serveur, the main one]
+// Usage: node dev/labinux-browser-lab/page.mjs [vite's port, or the front's URL] [out dir] [machine shown as a desktop: bureau, or serveur, the main one]
 //   [machine that fails to boot: the run stops there, on what each tab shows]
+// SETUP: a command run on the desktop's machine while the lab is prepared. CHROMIUM_ARGS: the browser's, separated by |.
 import { chromium } from '@playwright/test'
 import { memory } from './memory.mjs'
 
-const PORT = process.argv[2] || '4105'
+const FRONT = process.argv[2]?.startsWith('http') ? process.argv[2] : `http://localhost:${process.argv[2] || '4105'}`
 const OUT = process.argv[3] || '/tmp'
 const DESKTOP = process.argv[4] || 'bureau'
 const BROKEN = process.argv[5]
@@ -14,7 +15,8 @@ const BROKEN = process.argv[5]
 const RUN = 'run-desktop'
 const ADDRESSES = { serveur: '10.88.0.1', bureau: '10.88.0.2', client: '10.88.0.3' }
 const NAMES = Object.keys(ADDRESSES)
-const terminalOf = name => `local-harness-${name}`
+// As ocf-core's ids, which the Debian mirror's path takes nothing else for.
+const terminalOf = name => `local-0000000${NAMES.indexOf(name)}`
 const soon = new Date(Date.now() + 3_600_000).toISOString()
 const capabilities = { supervision: false, command_history: false, exposed_ports: false, rewiring: true, packet_capture: true, persistence: false, needs_device_fit: true }
 const NIC = { port: 'eth0', switch: 'lan', connected: true }
@@ -57,12 +59,12 @@ const ask = request => new Promise(resolve => {
   agent.send(JSON.stringify({ id, ...request }))
 })
 const exec = async (machine, command) => {
-  const r = await ask({ op: 'exec', machine, command: ['sh', '-c', command], timeout: 30 })
+  const r = await ask({ op: 'exec', machine, command: ['sh', '-c', command], timeout: 120 })
   return ((r.stdout ?? '') + (r.stderr ?? '') + (r.error ?? '')).trim() + (r.exit_code ? ` [exit ${r.exit_code}]` : '')
 }
 const show = async (label, machine, command) => console.log(`\n--- ${label} [${machine}] $ ${command}\n${await exec(machine, command)}`)
 
-const browser = await chromium.launch()
+const browser = await chromium.launch({ args: process.env.CHROMIUM_ARGS?.split('|') })
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' })
 await context.addInitScript(expires => {
   if (window.top !== window) return
@@ -88,7 +90,7 @@ await page.routeWebSocket(/\/scenario-sessions\/.*\/agent/, ws => {
 })
 
 const started = Date.now()
-await page.goto(`http://localhost:${PORT}/terminal-session/${terminalOf('serveur')}`)
+await page.goto(`${FRONT}/terminal-session/${terminalOf('serveur')}`)
 await page.getByTestId('lab-run-workspace').waitFor({ timeout: 60_000 })
 const tab = async name => {
   await page.locator('.ocf-lab-run-terminals [role="tab"]', { hasText: name }).click()
@@ -117,6 +119,7 @@ await coveredUnderEveryTab('[data-testid="scenario-provisioning-overlay"]')
 await desktopFrame.evaluate(frame => { frame.contentWindow.labinuxSameWindow = true })
 console.log(`three machines booted and wired in ${Date.now() - started} ms; memory: ${memory()} MiB`)
 await page.screenshot({ path: `${OUT}/${DESKTOP}-0-building.png` })
+if (process.env.SETUP) await show('setup', DESKTOP, process.env.SETUP)
 for (const name of NAMES) await exec(name, `ip addr add ${ADDRESSES[name]}/24 dev eth0; touch /tmp/built`)
 status = 'active'
 
