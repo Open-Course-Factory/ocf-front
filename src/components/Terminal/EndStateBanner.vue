@@ -11,7 +11,10 @@
         <span class="end-banner-body">{{ config.body }}</span>
       </div>
     </div>
-    <div v-if="actions" class="end-banner-actions">
+    <div v-if="actions || config.primary.kind === 'action'" class="end-banner-actions">
+      <button v-if="config.primary.kind === 'action'" type="button" class="end-banner-btn-primary" :class="`end-banner--${config.tone}`" :disabled="busy" @click="emit('action', config.primary.actionKey)">
+        {{ config.primary.label }}
+      </button>
       <router-link v-if="config.primary.kind === 'route'" :to="config.primary.route" class="end-banner-btn-primary" :class="`end-banner--${config.tone}`">
         {{ config.primary.label }}
       </router-link>
@@ -23,9 +26,16 @@
 </template>
 
 <script setup lang="ts">
-import type { EndStateConfig } from '../../composables/useEndStateConfig'
+import type { EndStateActionKey, EndStateConfig } from '../../composables/useEndStateConfig'
 
-defineProps<{ config: EndStateConfig, actions?: boolean }>()
+defineProps<{
+  config: EndStateConfig
+  /** Offers the pages to go on to; an action in place is always offered. */
+  actions?: boolean
+  /** Its action is under way. */
+  busy?: boolean
+}>()
+const emit = defineEmits<{ action: [key: EndStateActionKey] }>()
 </script>
 
 <style scoped>
@@ -93,6 +103,7 @@ defineProps<{ config: EndStateConfig, actions?: boolean }>()
   display: inline-flex;
   align-items: center;
   padding: var(--spacing-xs) var(--spacing-md);
+  border: 0;
   border-radius: var(--border-radius-md);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -103,6 +114,7 @@ defineProps<{ config: EndStateConfig, actions?: boolean }>()
 }
 
 .end-banner-btn-primary:hover { opacity: 0.9; }
+.end-banner-btn-primary:disabled { opacity: 0.6; cursor: default; }
 
 .end-banner-btn-primary.end-banner--success { background-color: var(--color-success); }
 .end-banner-btn-primary.end-banner--info { background-color: var(--color-info); }

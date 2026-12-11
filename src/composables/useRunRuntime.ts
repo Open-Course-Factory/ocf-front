@@ -52,6 +52,7 @@ export interface RunRuntimeHandle {
 const END_STATES: Partial<Record<AgentEnd, EndStateReason>> = {
   other_tab: 'open_elsewhere',
   boot_failed: 'machine_failed',
+  boot_too_slow: 'machine_too_slow',
   crashed: 'machine_crashed',
   halted: 'machine_halted'
 }
@@ -83,7 +84,9 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
     const reason = END_STATES[why]
     if (!reason) return page.reload()
     ended.value = { reason, detail }
-    if (why === 'boot_failed') page.giveBack()
+    // The page says what to do about it; the reason itself helps only us.
+    if (why === 'boot_too_slow') console.error('[local machine]', detail)
+    if (why === 'boot_failed' || why === 'boot_too_slow') page.giveBack()
   }
 
   const relayOf = ({ relay }: { relay?: MachineRelay }) => page.withoutInternet ? undefined : relay

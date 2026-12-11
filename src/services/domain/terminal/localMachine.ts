@@ -13,7 +13,7 @@ import { bootDesktop, desktopFrames, desktopKW, desktopShell, noWispServer } fro
 import { apiWebSocketUrl, webSocketAuthProtocols } from '../../../utils/webSocketAuth'
 import { layerDisks, machineLayers, type MachineLayers } from './labinuxBoot'
 import { pageBoot } from './labinuxPageBoot'
-import { MACHINE_START_TIMEOUT_MS, withinStartLimit } from './labinuxMachineStart'
+import { MACHINE_START_TIMEOUT_MS, MachineTooSlow, withinStartLimit } from './labinuxMachineStart'
 import type { MachineLab } from './labinuxLab'
 
 export interface LocalMachineOptions {
@@ -660,9 +660,9 @@ export const AGENT_CLOSE = {
 
 /**
  * Why the agent ended for good: what ocf-core said (ended, other_tab, lost),
- * or what became of the machine (boot_failed, crashed, halted).
+ * or what became of the machine (boot_failed, boot_too_slow, crashed, halted).
  */
-export type AgentEnd = 'ended' | 'other_tab' | 'lost' | 'boot_failed' | 'crashed' | 'halted'
+export type AgentEnd = 'ended' | 'other_tab' | 'lost' | 'boot_failed' | 'boot_too_slow' | 'crashed' | 'halted'
 
 const AGENT_ENDS: Record<number, AgentEnd> = {
   [AGENT_CLOSE.ended]: 'ended',
@@ -716,7 +716,7 @@ export function startLocalAgent(
       // A lab run's other machines boot with it: the run is built on all of them.
       others = await Promise.all(runTerminals(terminal).slice(1).map(t => machineOf(t, opts).machine))
     } catch (err) {
-      if (!stopped) end('boot_failed', err instanceof Error ? err.message : String(err))
+      if (!stopped) end(err instanceof MachineTooSlow ? 'boot_too_slow' : 'boot_failed', err instanceof Error ? err.message : String(err))
       return
     }
     if (stopped) return

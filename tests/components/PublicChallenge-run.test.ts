@@ -391,6 +391,7 @@ describe('a visitor\'s run of a challenge', () => {
       ['other_tab', 'Ce défi est ouvert dans un autre onglet.'],
       ['lost', 'La page a été rechargée et la machine s\'est arrêtée. Vous pouvez relancer le défi.'],
       ['boot_failed', 'La machine de votre navigateur s\'est arrêtée. Vous pouvez relancer le défi.'],
+      ['boot_too_slow', 'Votre ordinateur a mis trop de temps à démarrer la machine. Fermez les applications et les onglets dont vous n\'avez pas besoin, puis relancez le défi.'],
       ['crashed', 'La machine de votre navigateur s\'est arrêtée. Vous pouvez relancer le défi.'],
       ['halted', 'La machine de votre navigateur s\'est arrêtée. Vous pouvez relancer le défi.'],
       ['ended', 'Le temps de ce défi est écoulé. Vous pouvez le relancer.']

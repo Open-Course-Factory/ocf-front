@@ -183,7 +183,7 @@ import ChallengeResultSummary from '../Challenges/ChallengeResultSummary.vue'
 import ScenarioElapsedTimer from '../Terminal/ScenarioElapsedTimer.vue'
 
 type State = 'loading' | 'missing' | 'refused' | 'intro' | 'playing' | 'result'
-type Ended = 'expired' | 'setup_failed' | 'other_tab' | 'lost' | 'machine'
+type Ended = 'expired' | 'setup_failed' | 'other_tab' | 'lost' | 'machine' | 'too_slow'
 
 const { t, locale } = useTranslations({
   en: {
@@ -214,7 +214,8 @@ const { t, locale } = useTranslations({
         setup_failed: 'The machine could not be prepared. You can start it again.',
         other_tab: 'This challenge is open in another tab.',
         lost: 'The page was reloaded, so the machine stopped. You can start it again.',
-        machine: 'The machine in your browser stopped. You can start it again.'
+        machine: 'The machine in your browser stopped. You can start it again.',
+        too_slow: 'Your computer took too long to start the machine. Close the applications and tabs you do not need, then start the challenge again.'
       },
       facts: {
         machine: { title: 'A Debian machine in your browser', text: 'A light Debian starts on your computer, with the tools of the challenge. Nothing to install.' },
@@ -266,7 +267,8 @@ const { t, locale } = useTranslations({
         setup_failed: 'La machine n\'a pas pu être préparée. Vous pouvez relancer le défi.',
         other_tab: 'Ce défi est ouvert dans un autre onglet.',
         lost: 'La page a été rechargée et la machine s\'est arrêtée. Vous pouvez relancer le défi.',
-        machine: 'La machine de votre navigateur s\'est arrêtée. Vous pouvez relancer le défi.'
+        machine: 'La machine de votre navigateur s\'est arrêtée. Vous pouvez relancer le défi.',
+        too_slow: 'Votre ordinateur a mis trop de temps à démarrer la machine. Fermez les applications et les onglets dont vous n\'avez pas besoin, puis relancez le défi.'
       },
       facts: {
         machine: { title: 'Une machine Debian dans votre navigateur', text: 'Une Debian allégée démarre sur votre ordinateur, avec les outils du défi. Rien à installer.' },

@@ -61,6 +61,11 @@ const endStateTranslations = {
         title: 'The machine could not start',
         body: 'This lab runs in your browser, which could not start its machine ({detail}). Use a computer with Chrome or Edge 137 or later, or Firefox 153 or later. Your progress is kept.'
       },
+      machine_too_slow: {
+        title: 'The machine could not start',
+        body: 'Your computer took too long to start this lab\'s machines. Close the applications and tabs you do not need, then try again.',
+        primary: 'Try again'
+      },
       machine_crashed: {
         title: 'The machine stopped',
         body: 'The machine stopped: not enough memory. Close other tabs and reload the page.'
@@ -127,6 +132,11 @@ const endStateTranslations = {
         title: 'La machine n\'a pas pu démarrer',
         body: 'Ce lab tourne dans votre navigateur, qui n\'a pas pu lancer sa machine ({detail}). Utilisez un ordinateur avec Chrome ou Edge 137 ou plus récent, ou Firefox 153 ou plus récent. Votre progression est conservée.'
       },
+      machine_too_slow: {
+        title: 'La machine n\'a pas pu démarrer',
+        body: 'Votre ordinateur a mis trop de temps à démarrer les machines de ce lab. Fermez les applications et les onglets dont vous n\'avez pas besoin, puis réessayez.',
+        primary: 'Réessayer'
+      },
       machine_crashed: {
         title: 'La machine s\'est arrêtée',
         body: 'La machine s\'est arrêtée : mémoire insuffisante. Fermez d\'autres onglets et rechargez la page.'
@@ -144,11 +154,11 @@ const endStateTranslations = {
 }
 
 export type EndStateReason = 'completed' | 'abandoned' | 'expired' | 'stopped' | 'revoked' | 'setup_failed' | 'disconnected' | 'run_over'
-  | 'open_elsewhere' | 'machine_failed' | 'machine_crashed' | 'machine_halted'
+  | 'open_elsewhere' | 'machine_failed' | 'machine_too_slow' | 'machine_crashed' | 'machine_halted'
 
 // Action buttons trigger an in-place handler (emitted by the overlay) instead of
 // navigating. The consumer wires the concrete handler for each key.
-export type EndStateActionKey = 'reconnect' | 'endSession' | 'continue'
+export type EndStateActionKey = 'reconnect' | 'endSession' | 'continue' | 'retry'
 
 // A single end-state button. Discriminated on `kind`: a 'route' button
 // navigates via <router-link>; an 'action' button emits its actionKey for the
@@ -284,6 +294,14 @@ export function useEndStateConfig() {
       title: t('endState.machine_failed.title'),
       body: t('endState.machine_failed.body', { detail: machineDetail ?? '' }),
       primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'ScenarioLauncher' } }
+    }),
+    // A slow or busy computer: the same machine may start once it has room.
+    machine_too_slow: () => ({
+      icon: 'fas fa-laptop',
+      tone: 'warning',
+      title: t('endState.machine_too_slow.title'),
+      body: t('endState.machine_too_slow.body'),
+      primary: { kind: 'action', label: t('endState.machine_too_slow.primary'), actionKey: 'retry' }
     }),
     // A machine in this browser that died: its worker ran out of memory, or
     // its kernel failed. A reload rebuilds the run at its step.

@@ -210,7 +210,7 @@ describe('a lab run of several machines in the browser', () => {
     expect(((exec.mock.calls[0] as unknown[])[2] as { timeout: number }).timeout).toBeGreaterThan(180_000)
 
     await vi.advanceTimersByTimeAsync(1_000)
-    expect(onEnd).toHaveBeenCalledOnce()
+    expect(onEnd).toHaveBeenCalledExactlyOnceWith('boot_too_slow', 'the machine did not start within 180 s')
     expect(stop).toHaveBeenCalled()
   })
 

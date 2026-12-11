@@ -92,7 +92,7 @@
           <!-- What became of a machine in this browser: open in another tab,
                unable to boot, dead. First: nothing else can be done here. -->
           <template v-if="endedBanner" #console-overlay>
-            <EndStateBanner :config="endedBanner" data-testid="local-machine-banner" />
+            <EndStateBanner :config="endedBanner" :busy="controls?.isResuming" data-testid="local-machine-banner" @action="startAgain" />
           </template>
           <!-- A run whose terminal is gone but which is not over takes the same
                slot: Resume builds it a new terminal at the step. -->
@@ -183,7 +183,7 @@ const props = defineProps<{
   /** Why the run or its terminal is over, '' while it goes on. */
   endReason?: TerminalPanelProps['endReason']
   /** What the console's bar lets the learner do to the machine; nothing by default. */
-  controls?: { stop: boolean, isStopping: boolean, destroy: boolean, isDestroying: boolean }
+  controls?: { stop: boolean, isStopping: boolean, destroy: boolean, isDestroying: boolean, isResuming: boolean }
   /** The run waits for Resume: paused, or its terminal gone and to rebuild. */
   pause?: { kind: 'paused' | 'rebuild', isResuming: boolean } | null
   /** What can be done of the run's launch: its successor being asked, and whether it can be cancelled. */
@@ -292,9 +292,15 @@ function pasteText(command: string) {
 // What ended this page's part in the run: another tab has its machine
 // (ocf-core serves it to one), or the machine could not boot or died.
 const { getEndStateConfig } = useEndStateConfig()
-const endedBanner = computed(() => props.run.ended
+const endedBanner = computed(() => props.run.ended && !props.launch?.asked
   ? getEndStateConfig(props.run.ended.reason, { machineDetail: props.run.ended.detail })
   : null)
+
+// A launch that failed starts over, its lab untouched; a run under way goes on from its step.
+function startAgain() {
+  if (props.run.preparation && props.run.phase !== 'replay') emit('retry-launch')
+  else emit('resume')
+}
 
 const isBuilding = computed(() => props.run.isBuilding || !!props.launch?.asked)
 const building = computed(() => ({

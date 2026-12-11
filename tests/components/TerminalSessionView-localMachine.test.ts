@@ -59,7 +59,9 @@ vi.mock('../../src/services/domain/scenario', () => ({
   scenarioSessionService: {
     getSessionByTerminal: vi.fn().mockResolvedValue({ id: 'run-1', status: 'active', terminal_session_id: 'local-abc', session_user: 1000 }),
     abandonSession: vi.fn().mockResolvedValue(undefined),
-    resumeSession: vi.fn().mockResolvedValue({ terminal_session_id: 'local-rebuilt' })
+    resumeSession: vi.fn().mockResolvedValue({ terminal_session_id: 'local-rebuilt' }),
+    getMyScenarioSessions: vi.fn().mockResolvedValue([{ id: 'run-1', scenario_id: 'sc-1', organization_id: 'org-1', locale: 'fr', current_step: 1 }]),
+    launchScenario: vi.fn().mockResolvedValue({ terminal_session_id: 'local-new', scenario_session_id: 'run-2', status: 'provisioning' })
   }
 }))
 
@@ -230,6 +232,53 @@ describe('TerminalSessionView on a local machine', () => {
     expect(banner.text()).toContain('WebAssembly JSPI is not available')
     const { terminalService } = await import('../../src/services/domain/terminal/terminalService')
     expect(terminalService.deleteSession).toHaveBeenCalledWith('local-abc')
+  })
+
+  // A slow or busy computer: another browser would not help, closing things and trying again does.
+  it('tells a learner whose computer was too slow what to do, and starts the machine again', async () => {
+    route.sessionId = 'local-abc'
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const wrapper = mountView()
+    await flushPromises()
+
+    await agentEnds('boot_too_slow', 'the machine did not start within 180 s')
+    const banner = wrapper.find('[data-testid="local-machine-banner"]')
+    expect(banner.text()).toContain('The machine could not start')
+    expect(banner.text()).toContain('Your computer took too long to start this lab\'s machines.')
+    expect(banner.text()).not.toMatch(/180 s|Chrome/)
+    expect(log).toHaveBeenCalledWith(expect.any(String), 'the machine did not start within 180 s')
+    const { terminalService } = await import('../../src/services/domain/terminal/terminalService')
+    expect(terminalService.deleteSession).toHaveBeenCalledWith('local-abc')
+
+    await banner.get('button').trigger('click')
+    await flushPromises()
+    expect(scenarioSessionService.resumeSession).toHaveBeenCalledWith('run-1')
+    expect(mockRouterReplace).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'local-rebuilt' } })
+    log.mockRestore()
+  })
+
+  it('launches the lab again when it is the launch that was too slow', async () => {
+    route.sessionId = 'local-abc'
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(scenarioSessionService.getSessionByTerminal).mockResolvedValue({
+      id: 'run-1', status: 'setup_failed', terminal_session_id: 'local-abc', scenario_text: { title: 'Lab' },
+      preparation: { elapsed_seconds: 200, machines: [{ name: '', terminal_session_id: 'local-abc', state: 'failed' }] }
+    } as never)
+    const wrapper = mountView()
+    await flushPromises()
+    await agentEnds('boot_too_slow', 'the machine did not start within 180 s')
+
+    let answer!: (run: object) => void
+    vi.mocked(scenarioSessionService.launchScenario).mockReturnValueOnce(new Promise(r => { answer = r }) as never)
+    await wrapper.get('[data-testid="local-machine-banner"] button').trigger('click')
+    await flushPromises()
+    // The new launch shows at once, in the banner's place.
+    expect(wrapper.find('[data-testid="local-machine-banner"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="lab-preparation"]').exists()).toBe(true)
+    answer({ terminal_session_id: 'local-new', scenario_session_id: 'run-2', status: 'provisioning' })
+    await flushPromises()
+    expect(scenarioSessionService.resumeSession).not.toHaveBeenCalled()
+    expect(mockRouterReplace).toHaveBeenCalledWith(expect.objectContaining({ params: { sessionId: 'local-new' } }))
   })
 
   it('says the machine stopped for lack of memory when it dies', async () => {

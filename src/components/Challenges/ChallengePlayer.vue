@@ -71,7 +71,7 @@ const emit = defineEmits<{
   completed: [info: ScenarioSessionInfo]
   // Why the run cannot go on: its time is up, its setup failed, another tab
   // has its machine, or the machine was lost with a reload or died.
-  ended: [why: 'expired' | 'setup_failed' | 'other_tab' | 'lost' | 'machine']
+  ended: [why: 'expired' | 'setup_failed' | 'other_tab' | 'lost' | 'machine' | 'too_slow']
   refused: [why: LocalMachineUnavailable]
 }>()
 
@@ -130,7 +130,9 @@ Object.assign(labRun, { id: props.run.run, status: 'provisioning', phase: 'termi
 // Until the run is read, what its launch prepares.
 const { asked, title: preparationTitle, note: preparationNote } = useChallengeLaunch(() => props.title, () => (labRun.info ? null : props.askedAt))
 watch(() => labRun.ended, end => {
-  if (end) finish(() => emit('ended', end.reason === 'open_elsewhere' ? 'other_tab' : 'machine'))
+  if (!end) return
+  const why = end.reason === 'open_elsewhere' ? 'other_tab' : end.reason === 'machine_too_slow' ? 'too_slow' : 'machine'
+  finish(() => emit('ended', why))
 })
 
 const headline = computed(() => ({ title: props.title, minutes: props.minutes, hook: props.hook, alert: labRun.info?.scenario_text?.intro_text }))
