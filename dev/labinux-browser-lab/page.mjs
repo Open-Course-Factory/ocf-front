@@ -6,6 +6,7 @@
 // INTERNET=1: the desktop and the machine `client` are cabled to the internet too, and that cable is cut and plugged
 // back; INTERNET=cut: the desktop's is cut before the page loads. RELAY: the internet relay's URL, if one runs.
 // FAILS: a machine whose setup fails; the run stops there, on what the page says of it.
+// TEMPLATE_LAYER: the layer prepared from the template of the desktop and of `client`, as ocf-core gives it (JSON).
 // SLOW: the page's download speed in Mbit/s, to see Linux load.
 // SETUP: a command run on the desktop's machine while the lab is prepared. CHROMIUM_ARGS: the browser's, separated by |.
 import { chromium } from '@playwright/test'
@@ -47,6 +48,7 @@ const run = () => ({
     allow_rewiring: true,
     machines: NAMES.map((name, order) => ({
       name, order, kind: order ? 'client' : 'server', x: order * 220, y: 0, terminal_session_id: terminalOf(name), memory_mib: 1024, layers: [name === BROKEN ? 'missing' : 'network'], nics: nicsOf(name),
+      ...(process.env.TEMPLATE_LAYER && [DESKTOP, 'client'].includes(name) ? { template_layer: JSON.parse(process.env.TEMPLATE_LAYER) } : {}),
       ...(process.env.RELAY ? { relay: { urls: [process.env.RELAY], token: 'harness' } } : {}),
       ...(name === DESKTOP ? { display: 'desktop', apps: ['python'], console: { kind: 'in_page_desktop' } } : { display: 'terminal', console: { kind: 'in_page' } })
     })),
