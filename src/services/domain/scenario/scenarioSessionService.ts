@@ -210,7 +210,6 @@ export interface MachineRelay {
   token: string
 }
 
-/** runtime, capabilities and the run's terminal's console route: describeRun reads them. */
 /** How the launch or the rebuild of a run is going (ocf-core dto.RunPreparation). */
 export interface RunPreparation {
   /** Since the run's machines were created; absent in the first second. */
@@ -232,7 +231,7 @@ export interface LaunchPreparation {
   machines: {
     /** Its hostname for a lab of one machine; absent without one. */
     name?: string
-    /** The machine's order in the lab, which gives its colour; absent, its place here. */
+    /** The machine's order in the lab, which gives its colour; absent for 0, the main one. */
     order?: number
     /** Shown as a desktop. */
     desktop?: boolean
@@ -241,6 +240,7 @@ export interface LaunchPreparation {
   switches?: string[]
 }
 
+/** runtime, capabilities and the run's terminal's console route: describeRun reads them. */
 export interface ScenarioSessionInfo extends RunDescriptorFields {
   id: string
   scenario_id: string
