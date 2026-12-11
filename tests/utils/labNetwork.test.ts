@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import {
   numberedHostnames, machineSlotsLeft, templatePorts, freePorts, parseVlanList, formatVlanList,
-  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary, machineColor, machineTextColor, labLayout
+  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary, machineColor, machineTextColor, labLayout, cableEnds
 } from '../../src/utils/labNetwork'
 
 type Rgb = number[]
@@ -79,26 +79,28 @@ describe('lab network', () => {
       ['machine:m1', 'machine', { x: 200, y: 40 }],
       ['switch:s1', 'switch', { x: 100, y: 200 }]
     ])
-    expect(nodes[0].data).toMatchObject({ name: 'router', kind: 'router', main: true, ports: ['eth0', 'eth1'] })
-    expect(nodes[1].data).toMatchObject({ main: false, ports: ['eth0'] })
-    expect(toFlowEdges(cables, machines, switches)).toEqual([
+    expect(nodes[0].data).toMatchObject({ name: 'router', kind: 'router', main: true })
+    expect(nodes[0].data.ends.map(end => end.id)).toEqual(['eth0', 'eth1'])
+    expect(nodes[1].data).toMatchObject({ main: false, ends: [{ id: 'eth0', side: 'left' }] })
+    expect(toFlowEdges(cables, machines)).toEqual([
       expect.objectContaining({ id: 'cable:c1', source: 'machine:m0', sourceHandle: 'eth1', target: 'switch:s1' })
     ])
   })
 
   it('draws a cable in its machine\'s colour', () => {
-    const [cable] = toFlowEdges([{ ...cables[0], machine_id: 'm1' }], machines, switches)
+    const [cable] = toFlowEdges([{ ...cables[0], machine_id: 'm1' }], machines)
     expect(cable.data.color).toBe(machineColor({ order: 1 }))
   })
 
   it('plugs a cable into the side of the switch that faces its machine', () => {
-    const sideFor = (at: { x: number, y: number }) =>
-      toFlowEdges(cables, [{ ...machines[0], ...at }], switches)[0].targetHandle
+    const endAt = (at: { x: number, y: number }) =>
+      toFlowNodes([{ ...machines[0], ...at }], switches, templates, cables)[1].data.ends
     // The switch is at (100, 200).
-    expect(sideFor({ x: 100, y: 0 })).toBe('top')
-    expect(sideFor({ x: 100, y: 400 })).toBe('bottom')
-    expect(sideFor({ x: -200, y: 220 })).toBe('left')
-    expect(sideFor({ x: 400, y: 180 })).toBe('right')
+    expect(endAt({ x: 100, y: 0 })).toEqual([{ id: 'c1', side: 'top' }])
+    expect(endAt({ x: 100, y: 400 })).toEqual([{ id: 'c1', side: 'bottom' }])
+    expect(endAt({ x: -200, y: 220 })).toEqual([{ id: 'c1', side: 'left' }])
+    expect(endAt({ x: 400, y: 180 })).toEqual([{ id: 'c1', side: 'right' }])
+    expect(toFlowEdges(cables, machines)[0].targetHandle).toBe('c1')
   })
 
   it('puts a new machine after the last one', () => {
@@ -173,12 +175,32 @@ describe('lab network drawing: layout and colours', () => {
     const nodes = toFlowNodes(machines, switches, templates, cables)
     expect(nodes[0].data).toMatchObject({ color: machineColor({ order: 0 }), textColor: machineTextColor({ order: 0 }), subtitle: 'debian' })
     expect(nodes[1].data).toMatchObject({ color: machineColor({ order: 1 }), textColor: machineTextColor({ order: 1 }), subtitle: '' })
-    expect(nodes[2].data).toMatchObject({ portsInUse: 1 })
-    expect(toFlowEdges(cables, machines, switches)[0]).toMatchObject({ type: 'cable', data: { port: 'eth1' } })
+    expect(nodes[2].data).toMatchObject({ ends: [{ id: 'c1' }] })
+    expect(toFlowEdges(cables, machines)[0]).toMatchObject({ type: 'cable', data: { port: 'eth1' } })
   })
   it('puts a cabled port on the side of its machine that faces the switch, a free one on the left', () => {
     // router (0,0) is cabled on eth1 to lan (100,200), below it.
     const [router] = toFlowNodes(machines, switches, templates, cables)
-    expect(router.data.portSides).toEqual({ eth0: 'left', eth1: 'bottom' })
+    expect(router.data.ends).toEqual([{ id: 'eth0', side: 'left' }, { id: 'eth1', side: 'bottom' }])
+  })
+
+  it('plugs each end on the side its author chose, the other end staying automatic', () => {
+    const sideOf = (chosen: object) => {
+      const [router, , lan] = toFlowNodes(machines, switches, templates, [{ ...cables[0], ...chosen }])
+      return [router.data.ends.find(e => e.id === 'eth1')!.side, lan.data.ends[0].side]
+    }
+    expect(sideOf({ machine_side: 'right', switch_side: '' })).toEqual(['right', 'top'])
+    expect(sideOf({ machine_side: '', switch_side: 'left' })).toEqual(['bottom', 'left'])
+  })
+
+  it('orders the cables of one side as their other ends are, so they do not cross at the card', () => {
+    const at = { x: 0, y: 0 }
+    const ends = cableEnds(at, [
+      { id: 'free' }, { id: 'low', side: 'right', toward: { x: 400, y: 300 } }, { id: 'high', toward: { x: 400, y: -50 } },
+      { id: 'east', side: 'top', toward: { x: 90, y: 0 } }, { id: 'west', side: 'top', toward: { x: -90, y: 0 } }
+    ])
+    expect(ends.filter(e => e.side === 'right').map(e => e.id)).toEqual(['high', 'low'])
+    expect(ends.filter(e => e.side === 'top').map(e => e.id)).toEqual(['west', 'east'])
+    expect(ends.filter(e => e.side === 'left').map(e => e.id)).toEqual(['free'])
   })
 })

@@ -81,7 +81,7 @@ describe('LabEditorWorkspace', () => {
   it('draws the lab\'s machines with their template\'s ports, and its switches', async () => {
     const canvas = await showDrawing(await mountTab())
     expect(canvas.props('nodes').map((n: any) => n.data.name)).toEqual(['router', 'lan'])
-    expect(canvas.props('nodes')[0].data).toMatchObject({ kind: 'router', main: true, ports: ['eth0', 'eth1'] })
+    expect(canvas.props('nodes')[0].data).toMatchObject({ kind: 'router', main: true, ends: [{ id: 'eth0', side: 'left' }, { id: 'eth1', side: 'bottom' }] })
     expect(canvas.props('readonly')).toBe(false)
   })
 

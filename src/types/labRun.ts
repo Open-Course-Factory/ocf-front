@@ -1,3 +1,4 @@
+import type { CableSide } from './labNetwork'
 import type { ConsoleRoute } from './runRuntime'
 import type { TemplateLayer } from '../services/domain/terminal/labinuxBoot'
 import type { MachineRelay } from '../services/domain/scenario/scenarioSessionService'
@@ -65,6 +66,9 @@ export interface RunLabCable {
   switch: string
   vlan?: number
   tagged_vlans?: number[]
+  /** The side of each device's card its end is drawn on, as the author chose; absent, the one facing the other device. */
+  machine_side?: CableSide
+  switch_side?: CableSide
   /** Whether the cable is plugged in now; an older ocf-core leaves it out. */
   connected?: boolean
 }

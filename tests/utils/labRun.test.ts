@@ -25,8 +25,8 @@ describe('a lab run\'s drawing', () => {
   it('draws each machine with its cabled ports and the step\'s machine marked, no main badge', () => {
     const { nodes } = runLabFlow(lab, { openMachine: 'web', cut: new Set() })
     expect(nodes.map(n => n.id)).toEqual(['machine:router', 'machine:web', 'switch:lan'])
-    expect(nodes[0].data).toMatchObject({ name: 'router', kind: 'router', main: false, ports: ['eth1'], highlighted: false })
-    expect(nodes[1].data).toMatchObject({ name: 'web', main: false, ports: ['eth0'], highlighted: true })
+    expect(nodes[0].data).toMatchObject({ name: 'router', kind: 'router', main: false, ends: [{ id: 'eth1', side: expect.any(String) }], highlighted: false })
+    expect(nodes[1].data).toMatchObject({ name: 'web', main: false, ends: [{ id: 'eth0', side: expect.any(String) }], highlighted: true })
   })
 
   it('marks the main machine when the step names none', () => {
@@ -56,12 +56,18 @@ describe('a lab run\'s drawing', () => {
     const { nodes } = runLabFlow(stacked, { openMachine: '', cut: new Set() })
     expect(new Set(nodes.map(n => `${n.position.x},${n.position.y}`)).size).toBe(nodes.length)
   })
-  it('colours each machine by its order, counts each switch\'s cables, and draws cables as curves into the facing side', () => {
+  it('colours each machine by its order, counts each switch\'s cables, and draws cables as curves, each into its own place on the switch', () => {
     const { nodes, edges } = runLabFlow(lab, { openMachine: '', cut: new Set() })
     expect(nodes[0].data).toMatchObject({ color: machineColor({ order: 0 }), textColor: machineTextColor({ order: 0 }) })
     expect(nodes[1].data).toMatchObject({ color: machineColor({ order: 1 }), textColor: machineTextColor({ order: 1 }) })
-    expect(nodes[2].data).toMatchObject({ portsInUse: lab.cables.filter(c => c.switch === 'lan').length })
-    expect(edges[0]).toMatchObject({ type: 'cable', data: { port: 'eth1' }, targetHandle: expect.stringMatching(/^(top|right|bottom|left)$/) })
+    expect(edges[0]).toMatchObject({ type: 'cable', data: { port: 'eth1' }, targetHandle: 'router:eth1' })
+    expect(nodes[2].data.ends.map(end => end.id).sort()).toEqual(['router:eth1', 'web:eth0'])
+  })
+  it('plugs each cable on the sides the lab\'s author chose', () => {
+    const chosen = { ...lab, cables: [{ ...lab.cables[0], machine_side: 'top' as const, switch_side: 'bottom' as const }, lab.cables[1]] }
+    const { nodes } = runLabFlow(chosen, { openMachine: '', cut: new Set() })
+    expect(nodes[0].data.ends).toEqual([{ id: 'eth1', side: 'top' }])
+    expect(nodes[2].data.ends).toContainEqual({ id: 'router:eth1', side: 'bottom' })
   })
   it('says what each machine runs: distribution, vCPU and memory, as far as the run reports them', () => {
     expect(runMachineDetail({ distribution: 'debian', size: 'XS', vcpu: 0.5, memory_mb: 512 })).toBe('debian · 0.5 vCPU · 512 MiB')

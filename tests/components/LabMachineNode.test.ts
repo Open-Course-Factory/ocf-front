@@ -9,7 +9,7 @@ import { createTestI18n } from '../helpers/entityModalHelper'
 import LabMachineNode from '../../src/components/LabNetwork/LabMachineNode.vue'
 
 const HandleStub = defineComponent({ name: 'Handle', props: ['id', 'position'], setup: () => () => h('span') })
-const data = { id: 'm0', name: 'router', kind: 'router', main: true, ports: ['eth0'] }
+const data = { id: 'm0', name: 'router', kind: 'router', main: true, ends: [{ id: 'eth0', side: 'left' }] }
 
 describe('LabMachineNode', () => {
   it('marks the main machine in its card\'s corner, its name alone underneath', () => {
@@ -24,5 +24,12 @@ describe('LabMachineNode', () => {
     const art = (kind: string) => mountKind(kind).get('.ocf-device-art').attributes('data-art')
     expect(['server', 'client', 'router', 'storage', 'firewall', 'unknown'].map(art))
       .toEqual(['screen', 'screen', 'router', 'storage', 'firewall', 'screen'])
+  })
+
+  it('spreads the ports of one side evenly along it', () => {
+    const ends = [{ id: 'eth0', side: 'left' }, { id: 'eth1', side: 'top' }, { id: 'eth2', side: 'left' }] as const
+    const wrapper = mount(LabMachineNode, { props: { data: { ...data, ends: [...ends] } }, global: { plugins: [createTestI18n()], stubs: { Handle: HandleStub } } })
+    const places = wrapper.findAllComponents(HandleStub).map(handle => [handle.props('id'), handle.props('position'), handle.attributes('style')])
+    expect(places).toEqual([['eth0', 'left', expect.stringMatching(/top: 33/)], ['eth1', 'top', 'left: 50%;'], ['eth2', 'left', expect.stringMatching(/top: 66/)]])
   })
 })

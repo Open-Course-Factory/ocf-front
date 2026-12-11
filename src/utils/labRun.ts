@@ -3,7 +3,7 @@
  * editor's canvas, built from the run's names instead of the lab's ids.
  */
 import type { RunLab, RunLabMachine } from '../types/labRun'
-import { labLayout, machineColor, machineNodeId, machineTextColor, portSides, sideFacing, switchNodeId, vlanSummary } from './labNetwork'
+import { cableEnds, labLayout, machineColor, machineNodeId, machineTextColor, switchNodeId, vlanSummary } from './labNetwork'
 
 /** A cable's key on the run: a machine's port takes one cable. */
 export const cableKey = (machine: string, port: string) => `${machine}:${port}`
@@ -106,8 +106,7 @@ export function runLabFlow(lab: RunLab, { openMachine, cut }: { openMachine: str
           kind: machine.kind,
           // "Main" is the author's word, never shown to the learner.
           main: false,
-          ports: cabled.map(c => c.port),
-          portSides: portSides(machine, cabled.map(c => c.port), cabled.map(c => ({ port: c.port, toward: switchAt.get(c.switch) }))),
+          ends: cableEnds(machine, cabled.map(c => ({ id: c.port, side: c.machine_side, toward: switchAt.get(c.switch) }))),
           highlighted: machine.name === openName,
           color: machineColor(machine),
           textColor: machineTextColor(machine),
@@ -119,19 +118,24 @@ export function runLabFlow(lab: RunLab, { openMachine, cut }: { openMachine: str
       id: switchNodeId(sw.name),
       type: 'switch',
       position: { x: sw.x, y: sw.y },
-      data: { id: sw.name, name: sw.name, kind: sw.kind, portsInUse: lab.cables.filter(c => c.switch === sw.name).length }
+      data: {
+        id: sw.name,
+        name: sw.name,
+        kind: sw.kind,
+        ends: cableEnds(sw, lab.cables.filter(c => c.switch === sw.name)
+          .map(c => ({ id: cableKey(c.machine, c.port), side: c.switch_side, toward: machineAt.get(c.machine) })))
+      }
     }))
   ]
   const edges = lab.cables.map(cable => {
     const key = cableKey(cable.machine, cable.port)
     const machine = machineAt.get(cable.machine)
-    const sw = switchAt.get(cable.switch)
     return {
       id: `cable:${key}`,
       source: machineNodeId(cable.machine),
       sourceHandle: cable.port,
       target: switchNodeId(cable.switch),
-      targetHandle: machine && sw ? sideFacing(machine, sw) : 'left',
+      targetHandle: key,
       type: 'cable',
       label: vlanSummary(cable) || undefined,
       class: cut.has(key) ? 'is-cut' : '',

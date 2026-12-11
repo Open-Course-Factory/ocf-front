@@ -1,8 +1,8 @@
 <!--
   A machine on a lab's network drawing: a card with its kind's picture
   (LabDeviceArt), its
-  name in the machine's own colour and its distribution under it, and one
-  handle per port on the card's side to drag a cable from.
+  name in the machine's own colour and its distribution under it, and its
+  ports (LabCableEnds), to draw a cable from.
 -->
 <template>
   <div
@@ -17,16 +17,7 @@
       <span v-if="data.main" class="node-main-badge" :title="t('labNetwork.mainHint')" :aria-label="t('labNetwork.main')">
         <i class="fas fa-star" aria-hidden="true"></i>
       </span>
-      <Handle
-        v-for="handle in handles"
-        :id="handle.port"
-        :key="handle.port"
-        type="source"
-        :position="handle.side"
-        :title="handle.port"
-        :style="handle.style"
-        :data-testid="`lab-port-${data.name}-${handle.port}`"
-      />
+      <LabCableEnds :node="machineNodeId(data.id)" :device="data.name" type="source" :ends="data.ends" />
     </div>
     <span class="title node-name">{{ data.name }}</span>
     <span v-if="data.subtitle" class="node-subtitle">{{ data.subtitle }}</span>
@@ -34,30 +25,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { Handle, Position } from '@vue-flow/core'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
+import { machineNodeId, type CableEnd } from '../../utils/labNetwork'
+import LabCableEnds from './LabCableEnds.vue'
 import LabDeviceArt from './LabDeviceArt.vue'
 
-const props = defineProps<{
+defineProps<{
   // color, textColor: the machine's own and its name's (utils/labNetwork); subtitle: its distribution.
-  // portSides: each port's side, facing its switch. highlighted: the machine open on a run's drawing.
+  // ends: its ports (utils/labNetwork cableEnds). highlighted: the machine open on a run's drawing.
   data: {
-    id: string, name: string, kind: string, main: boolean, ports: string[]
-    portSides?: Record<string, `${Position}`>, color?: string, textColor?: string, subtitle?: string, highlighted?: boolean
+    id: string, name: string, kind: string, main: boolean, ends: CableEnd[]
+    color?: string, textColor?: string, subtitle?: string, highlighted?: boolean
   }
   selected?: boolean
 }>()
 const { t } = useLabNetworkI18n()
-
-// Each port on its side of the card, the ports of one side spread evenly.
-const handles = computed(() => {
-  const side = (port: string) => (props.data.portSides?.[port] ?? 'left') as Position
-  return props.data.ports.map(port => {
-    const along = props.data.ports.filter(p => side(p) === side(port))
-    const at = `${((along.indexOf(port) + 1) * 100) / (along.length + 1)}%`
-    const vertical = side(port) === Position.Left || side(port) === Position.Right
-    return { port, side: side(port), style: vertical ? { top: at } : { left: at } }
-  })
-})
 </script>

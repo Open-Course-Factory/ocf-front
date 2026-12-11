@@ -240,7 +240,7 @@ const equipmentSwitches = computed(() => network.switches.value.map(sw => ({
   cables: network.cables.value.filter(c => c.switch_id === sw.id).map(c => ({ label: `${nameOfMachine(c.machine_id)} ${c.port}`, up: true }))
 })))
 const nodes = computed(() => toFlowNodes(shown.value.machines, shown.value.switches, templatesById.value, network.cables.value))
-const edges = computed(() => toFlowEdges(network.cables.value, shown.value.machines, shown.value.switches))
+const edges = computed(() => toFlowEdges(network.cables.value, shown.value.machines))
 
 // The machine whose tab is open, by id so a rename keeps it open; the main
 // one until the author or a step opens another.

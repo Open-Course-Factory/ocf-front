@@ -2,7 +2,7 @@
  * The rules of a lab's network drawing. ocf-core's lab topology hooks hold
  * the same ones on save (one cable per port, VLAN range, names): change both.
  */
-import type { LabCable, LabMachine, LabSwitch } from '../types/labNetwork'
+import type { CableSide, LabCable, LabMachine, LabSwitch } from '../types/labNetwork'
 import { CANONICAL_SIZE_CATALOG } from './quotaFormatters'
 
 export const MIN_VLAN = 1
@@ -113,13 +113,12 @@ export const switchNodeId = (id: string) => `switch:${id}`
 export const cableEdgeId = (id: string) => `cable:${id}`
 
 export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templates: Record<string, PortedTemplate>, cables: LabCable[] = []) {
+  const machineById = new Map(machines.map(m => [m.id, m]))
   const switchById = new Map(switches.map(sw => [sw.id, sw]))
   return [
     ...machines.map(machine => {
       const template = templates[machine.machine_template_id]
-      const ports = templatePorts(template)
-      const sides = portSides(machine, ports, cables.filter(c => c.machine_id === machine.id)
-        .map(c => ({ port: c.port, toward: switchById.get(c.switch_id) })))
+      const cableOn = new Map(cables.filter(c => c.machine_id === machine.id).map(c => [c.port, c]))
       return {
         id: machineNodeId(machine.id),
         type: 'machine',
@@ -129,8 +128,10 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
           name: machine.name,
           kind: template?.kind ?? 'server',
           main: machine.order === 0,
-          ports,
-          portSides: sides,
+          ends: cableEnds(machine, templatePorts(template).map(port => {
+            const cable = cableOn.get(port)
+            return { id: port, side: cable?.machine_side, toward: cable && switchById.get(cable.switch_id) }
+          })),
           color: machineColor(machine),
           textColor: machineTextColor(machine),
           subtitle: templateDistribution(template)
@@ -141,19 +142,39 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
       id: switchNodeId(sw.id),
       type: 'switch',
       position: { x: sw.x, y: sw.y },
-      data: { id: sw.id, name: sw.name, kind: sw.kind, portsInUse: cables.filter(c => c.switch_id === sw.id).length }
+      data: {
+        id: sw.id,
+        name: sw.name,
+        kind: sw.kind,
+        ends: cableEnds(sw, cables.filter(c => c.switch_id === sw.id)
+          .map(c => ({ id: c.id, side: c.switch_side, toward: machineById.get(c.machine_id) })))
+      }
     }))
   ]
 }
 
+/** The sides of a device's card a cable plugs into (ocf-core's models.CableSides). */
+export const CABLE_SIDES: CableSide[] = ['left', 'right', 'top', 'bottom']
+
+/** A cable's end on a device's card: a machine's port, or the cable on a switch. */
+export interface CableEnd {
+  id: string
+  side: CableSide
+}
+
 /**
- * Each port's side on its machine's card: a cabled port faces its switch, so
- * the cable runs straight; a free one waits on the left.
+ * The cable ends of a device, each on the side its author chose, else the one
+ * facing the device at the cable's other end (`toward`); a port without a
+ * cable waits on the left. Those of one side come in the order of their other
+ * ends, so two cables do not cross as they leave the card.
  */
-export function portSides(machine: Point, ports: string[], cabled: { port: string, toward?: Point }[]): Record<string, SwitchSide> {
-  const sides: Record<string, SwitchSide> = Object.fromEntries(ports.map(port => [port, 'left' as SwitchSide]))
-  for (const { port, toward } of cabled) if (toward) sides[port] = sideFacing(toward, machine)
-  return sides
+export function cableEnds(device: Point, ends: { id: string, side?: CableSide | '', toward?: Point }[]): CableEnd[] {
+  const sided = ends.map(end => ({ ...end, side: end.side || (end.toward ? sideFacing(end.toward, device) : 'left') }))
+  return CABLE_SIDES.flatMap(side => {
+    const along = side === 'left' || side === 'right' ? 'y' : 'x'
+    const place = (end: { toward?: Point }) => end.toward?.[along] ?? Number.MAX_VALUE
+    return sided.filter(end => end.side === side).sort((a, b) => place(a) - place(b)).map(({ id }) => ({ id, side }))
+  })
 }
 
 /** The edges with the active part's cables marked (`is-active`), as its selection. */
@@ -170,28 +191,24 @@ export function vlanSummary(cable: { vlan?: number, tagged_vlans?: number[] }): 
   return cable.tagged_vlans?.length ? `trunk ${formatVlanList(cable.tagged_vlans)}` : ''
 }
 
-export type SwitchSide = 'top' | 'right' | 'bottom' | 'left'
-
-/** The side of a switch that faces a machine: cables arrive from where they come. */
-export function sideFacing(machine: Point, sw: Point): SwitchSide {
-  const dx = machine.x - sw.x
-  const dy = machine.y - sw.y
+/** The side of a device that faces another: a cable left automatic arrives from where it comes. */
+export function sideFacing(other: Point, device: Point): CableSide {
+  const dx = other.x - device.x
+  const dy = other.y - device.y
   if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? 'left' : 'right'
   return dy < 0 ? 'top' : 'bottom'
 }
 
-export function toFlowEdges(cables: LabCable[], machines: LabMachine[], switches: LabSwitch[]) {
+export function toFlowEdges(cables: LabCable[], machines: LabMachine[]) {
   const machineById = new Map(machines.map(m => [m.id, m]))
-  const switchById = new Map(switches.map(s => [s.id, s]))
   return cables.map(cable => {
     const machine = machineById.get(cable.machine_id)
-    const sw = switchById.get(cable.switch_id)
     return {
       id: cableEdgeId(cable.id),
       source: machineNodeId(cable.machine_id),
       sourceHandle: cable.port,
       target: switchNodeId(cable.switch_id),
-      targetHandle: machine && sw ? sideFacing(machine, sw) : 'left',
+      targetHandle: cable.id,
       // A smooth curve, its port named near the machine (LabCableEdge).
       type: 'cable',
       label: vlanSummary(cable) || undefined,
