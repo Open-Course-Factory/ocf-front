@@ -72,6 +72,8 @@ test.beforeAll(async () => {
     // A challenge plays a public lab of no organization (POST /challenges refuses others).
     is_public: true,
     machine: 'local',
+    // The browser runs Debian only.
+    os_type: 'deb',
     steps: [
       {
         title: 'Créer le fichier',
