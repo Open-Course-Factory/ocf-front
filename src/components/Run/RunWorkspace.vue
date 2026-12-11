@@ -135,6 +135,7 @@
       :quiz-target="quizInPanel ? undefined : '#labinux-quiz-main'"
       :machine-hidden="run.machineHidden"
       :clock-started-at="clockStartedAt"
+      :machines="run.lab?.machines"
       v-on="onInstructions"
       @collapsed="panelCollapsed = $event"
     >
@@ -276,7 +277,6 @@ const pageMachineName = computed(() => (props.run.lab && props.terminal ? termin
 // Renders its slot alone: a run without a lab keeps the page's DOM as it was.
 const PassThrough = (_: unknown, { slots }: { slots: Slots }) => slots.default?.()
 
-// A lab run of several machines pastes into the console the learner has open.
 type LabWorkspaceConsoles = {
   pasteText(text: string): boolean
   network: LabRunNetworkState
@@ -285,8 +285,18 @@ type LabWorkspaceConsoles = {
   toggleCable(key: string): void
 }
 const labWorkspaceRef = ref<LabWorkspaceConsoles | null>(null)
-function pasteText(command: string) {
-  if (!labWorkspaceRef.value?.pasteText(command)) consoleRef.value?.pasteText(command)
+// A lab run of several machines types a command on the machine of its section,
+// opened for it, or else on the one the learner has open.
+async function pasteText(command: string, machine?: string) {
+  const lab = labWorkspaceRef.value
+  if (lab && machine) {
+    lab.open(machine)
+    // A machine opened for the first time: its console is there at the next render.
+    await nextTick()
+  }
+  if (lab?.pasteText(command)) return
+  // Left to the page's own console, unless the command is another machine's.
+  if (!lab || !machine || machine === pageMachineName.value) consoleRef.value?.pasteText(command)
 }
 
 // What ended this page's part in the run: another tab has its machine

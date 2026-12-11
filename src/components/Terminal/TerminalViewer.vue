@@ -865,7 +865,7 @@ function attachSocket() {
   socket.value.onmessage = createSupervisionMessageHandler({
     getState: () => supervisionState.value,
     setState: (state) => { supervisionState.value = state },
-    onTerminal: (text) => { terminal.value?.write(text) }
+    onTerminal: (text) => { terminal.value?.write(text, onShellAnswer) }
   })
 
   // Forward the learner's keystrokes to the shell as TEXT frames. Re-created on
@@ -1282,6 +1282,30 @@ onBeforeUnmount(() => {
   cleanup()
 })
 
+// A command clicked in a lab's text may open this console: typed before its
+// shell has a prompt, it would be lost or echoed twice. It waits for the first
+// output, unless the console fails first. Not a held console: there the click
+// does nothing, as the setup is still at work.
+let shellAnswered = false
+let waitingCommand = ''
+
+function pasteText(text: string) {
+  if (!shellAnswered && props.autoConnect && !error.value) {
+    waitingCommand = text
+    return
+  }
+  terminal.value?.paste(text)
+  terminal.value?.focus()
+}
+
+function onShellAnswer() {
+  shellAnswered = true
+  if (waitingCommand) pasteText(waitingCommand)
+  waitingCommand = ''
+}
+
+watch(error, failure => { if (failure) waitingCommand = '' })
+
 // Expose methods for parent component
 defineExpose({
   connect: connectToTerminal,
@@ -1289,7 +1313,7 @@ defineExpose({
   reconnect,
   isConnected: () => isConnected.value,
   getSessionId: () => displaySessionId.value,
-  pasteText: (text: string) => { terminal.value?.paste(text); terminal.value?.focus() }
+  pasteText
 })
 </script>
 

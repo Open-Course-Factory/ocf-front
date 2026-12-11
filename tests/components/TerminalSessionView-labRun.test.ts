@@ -48,7 +48,7 @@ import TerminalSessionView from '../../src/components/Pages/TerminalSessionView.
 const quizStep = ref(false)
 const PanelStub = defineComponent({
   name: 'ScenarioPanel',
-  props: ['quizTarget', 'clockStartedAt'],
+  props: ['quizTarget', 'clockStartedAt', 'machines'],
   emits: ['step-machine', 'paste-command', 'scenario-info-loaded'],
   setup: (_, { expose }) => {
     expose({ isQuizStep: quizStep, canAbandon: true })
@@ -240,6 +240,31 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     pastes.workspaceTakes = false
     wrapper.getComponent(PanelStub).vm.$emit('paste-command', 'ip a')
     expect(pastes).toMatchObject({ workspace: ['hostname'], page: ['ip a'] })
+  })
+  it('opens the machine of a command\'s section and types it there, never elsewhere', async () => {
+    run.lab = lab
+    Object.assign(pastes, { workspace: [], page: [], workspaceTakes: true })
+    network.asked = []
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.getComponent(PanelStub).props('machines')).toEqual(lab.machines)
+    const click = async (command: string, machine?: string) => {
+      wrapper.getComponent(PanelStub).vm.$emit('paste-command', command, machine)
+      await flushPromises()
+    }
+
+    await click('ip a', 'web')
+    expect(network.asked).toEqual(['open web'])
+    expect(pastes).toMatchObject({ workspace: ['ip a'], page: [] })
+
+    // The workspace leaves its page's own machine to the page.
+    pastes.workspaceTakes = false
+    await click('ip route', 'router')
+    expect(pastes.page).toEqual(['ip route'])
+
+    // The other machine has no console: its command goes nowhere.
+    await click('reboot', 'web')
+    expect(pastes.page).toEqual(['ip route'])
   })
   it('keeps a quiz in the instructions column, so the machines keep the main area', async () => {
     run.lab = lab

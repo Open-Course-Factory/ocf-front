@@ -57,6 +57,7 @@ vi.mock('../../src/services/domain/terminal/terminalService', () => ({
   }
 }))
 
+const pasted = vi.hoisted(() => [] as string[])
 vi.mock('@xterm/xterm', () => ({
   Terminal: class {
     open() {}
@@ -66,7 +67,8 @@ vi.mock('@xterm/xterm', () => ({
     onData() {}
     focus() {}
     reset() {}
-    write() {}
+    write(_: string, parsed?: () => void) { parsed?.() }
+    paste(text: string) { pasted.push(text) }
     cols = 80
     rows = 24
     element = null
@@ -144,6 +146,7 @@ function mountViewer(autoConnect: boolean) {
 describe('TerminalViewer — connecting once setup is over', () => {
   beforeEach(() => {
     FakeWebSocket.instances = []
+    pasted.length = 0
     vi.stubGlobal('WebSocket', FakeWebSocket)
     vi.stubGlobal('ResizeObserver', FakeResizeObserver)
   })
@@ -163,5 +166,36 @@ describe('TerminalViewer — connecting once setup is over', () => {
     await wrapper.setProps({ autoConnect: true })
 
     await vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1), { timeout: 5000 })
+  })
+
+  describe('a command clicked before the shell answers', () => {
+    type Viewer = { pasteText(text: string): void }
+    async function connecting() {
+      const wrapper = mountViewer(true)
+      await vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1), { timeout: 5000 })
+      return { viewer: wrapper.vm as unknown as Viewer, socket: FakeWebSocket.instances[0] }
+    }
+
+    it('waits for the prompt, then is written once', async () => {
+      const { viewer, socket } = await connecting()
+      viewer.pasteText('ip a')
+      socket.onopen!()
+      expect(pasted).toEqual([])
+      socket.onmessage!({ data: 'root@web:~# ' })
+      socket.onmessage!({ data: 'more' })
+      expect(pasted).toEqual(['ip a'])
+      viewer.pasteText('pwd')
+      expect(pasted).toEqual(['ip a', 'pwd'])
+    })
+
+    it('is dropped when the console cannot be reached: it never comes back later', async () => {
+      const { viewer, socket } = await connecting()
+      viewer.pasteText('ip a')
+      socket.onerror!(new Event('error'))
+      await flushPromises()
+      socket.onopen!()
+      socket.onmessage!({ data: 'root@web:~# ' })
+      expect(pasted).toEqual([])
+    })
   })
 })
