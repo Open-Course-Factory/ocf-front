@@ -72,8 +72,6 @@ test.beforeAll(async () => {
     // A challenge plays a public lab of no organization (POST /challenges refuses others).
     is_public: true,
     machine: 'local',
-    // The browser runs Debian only.
-    os_type: 'deb',
     steps: [
       {
         title: 'Créer le fichier',
@@ -145,6 +143,16 @@ test('a visitor without an account plays a challenge in the browser and gets the
   await expect(stepTitle).toHaveText('Créer le fichier', { timeout: 180_000 });
   await expect(page.getByTestId('scenario-provisioning-overlay')).toBeHidden();
   await waitForLiveTerminal(page, 60_000);
+
+  await test.step('on a phone, the console stays on top and the steps follow it', async () => {
+    const screen = page.viewportSize()!;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(async () => {
+      const [console_, step] = [await page.locator('.xterm').boundingBox(), await stepTitle.boundingBox()];
+      return !!console_ && !!step && console_.y + console_.height <= step.y && console_.width <= 390;
+    }).toBe(true);
+    await page.setViewportSize(screen);
+  });
 
   await page.getByTestId('scenario-verify-btn').click();
   await expect(page.getByTestId('scenario-verify-result')).toHaveClass(/failed/, { timeout: 60_000 });

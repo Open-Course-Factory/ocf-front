@@ -112,7 +112,8 @@ export async function importScenario(
       difficulty: 'beginner',
       estimated_time: '10m',
       instance_type: 'xs',
-      os_type: 'apk',
+      // The browser runs Debian only.
+      os_type: seed.machine === 'local' ? 'deb' : 'apk',
       ...seed,
     },
   });

@@ -288,9 +288,9 @@ test('a reload rebuilds the run at its step on a new machine, and a second tab s
   await waitForLiveTerminal(page, 120_000);
 
   // A second tab on the run is told the first one has it. Opening the run's
-  // address in a new tab is the learner's own way there: no menu leads to it.
+  // address in a new tab is the learner's own way there: no menu leads to it,
+  // and the tab shares the first one's sign-in.
   const second = await context.newPage();
-  await login(second, LEARNER_EMAIL, PASSWORD);
   await second.goto(page.url());
   await expect(second.getByText('Ouvert dans un autre onglet')).toBeVisible({ timeout: 60_000 });
   await second.close();
