@@ -62,6 +62,13 @@ INTERNET=cut node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots      # the de
 With `INTERNET`, `apt` needs a Debian mirror: vite's, which asks `VITE_E2E_PROXY_TARGET` (ocf-core, or any
 server that answers 204) whether the machine may. `RELAY` names an internet relay, if one runs.
 
+It also prints the preparation screen's lines as they change, and shoots it once every machine is in
+its setup (`preparation-*.png`):
+
+```sh
+SLOW=20 FAILS=client node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots   # 20 Mbit/s; client's setup fails: the run stops there
+```
+
 Given the front's URL instead of vite's port, it drives a built front, under nginx's own headers (the
 desktop page's security policy):
 

@@ -455,8 +455,9 @@ export class ScenarioMock {
     );
 
     await page.route(`**/api/v1/scenario-sessions/${MOCK_SESSION_ID}/abandon`, (route) => {
-      if (this.sessionStatus !== 'active') {
-        return route.fulfill(json({ error: 'session is not active' }, 500));
+      // ocf-core's OpenSessionStatuses.
+      if (!['active', 'provisioning', 'setup_failed'].includes(this.sessionStatus)) {
+        return route.fulfill(json({ error: 'session is not open' }, 500));
       }
       this.sessionStatus = 'abandoned';
       return route.fulfill(json({ status: 'abandoned' }));

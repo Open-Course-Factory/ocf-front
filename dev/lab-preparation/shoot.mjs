@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 
 const [port = '4106', out = '.'] = process.argv.slice(2)
 const scenarios = ['incus', 'browser-first', 'browser-setup', 'failed', 'single', 'ready']
-const sizes = [[1440, 900], [1366, 768]]
+const sizes = [[1366, 768], [1600, 900]]
 // Same lab, same parts, different states: these must not move.
 const sameLab = [['incus', 'failed', 'ready'], ['browser-first', 'browser-setup']]
 

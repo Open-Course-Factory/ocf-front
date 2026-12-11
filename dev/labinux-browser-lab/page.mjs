@@ -5,6 +5,8 @@
 //   [machine that fails to boot: the run stops there, on what each tab shows]
 // INTERNET=1: the desktop and the machine `client` are cabled to the internet too, and that cable is cut and plugged
 // back; INTERNET=cut: the desktop's is cut before the page loads. RELAY: the internet relay's URL, if one runs.
+// FAILS: a machine whose setup fails; the run stops there, on what the page says of it.
+// SLOW: the page's download speed in Mbit/s, to see Linux load.
 // SETUP: a command run on the desktop's machine while the lab is prepared. CHROMIUM_ARGS: the browser's, separated by |.
 import { chromium } from '@playwright/test'
 import { memory } from './memory.mjs'
@@ -28,12 +30,19 @@ const nicsOf = name => INTERNET && [DESKTOP, 'client'].includes(name)
   ? [NIC, { port: 'wan', switch: 'internet', connected: !(INTERNET === 'cut' && name === DESKTOP) }]
   : [NIC]
 let status = 'provisioning'
+// What ocf-core says of each machine's build, by name.
+const build = {}
+const launched = Date.now()
 
 const run = () => ({
   id: RUN, scenario_id: 'sc', status, provisioning_phase: status === 'provisioning' ? 'setup_script' : '', current_step: 1, started_at: new Date().toISOString(), terminal_session_id: terminalOf('serveur'),
   runtime: 'local', capabilities, console: { kind: 'in_page' }, machine_display: 'terminal',
   machine_boot: { jit: true, verbose: false, display: true, sound: false, append: '', console_hidden: true },
   scenario_text: { title: 'Un poste de travail sur le réseau' },
+  preparation: status === 'active' ? undefined : {
+    elapsed_seconds: Math.floor((Date.now() - launched) / 1000), usual_seconds: 150,
+    machines: NAMES.map(name => ({ name, terminal_session_id: terminalOf(name), state: build[name] }))
+  },
   lab: {
     allow_rewiring: true,
     machines: NAMES.map((name, order) => ({
@@ -100,7 +109,35 @@ await page.routeWebSocket(/\/scenario-sessions\/.*\/agent/, ws => {
   })
 })
 
+if (process.env.SLOW) {
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 20, uploadThroughput: -1, downloadThroughput: Number(process.env.SLOW) * 125_000 })
+}
+// The preparation screen's lines, each time one changes.
+const followPreparation = async () => {
+  for (let last = ''; status !== 'active' && !page.isClosed(); await new Promise(r => setTimeout(r, 100))) {
+    const lines = await page.getByTestId('lab-preparation-part').allInnerTexts().catch(() => [])
+    const now = lines.map(l => l.replace(/\s+\d+:\d\d\s*$/, '').replace(/\s+/g, ' ').trim()).join(' | ')
+    if (now && now !== last) {
+      console.log(`[${((Date.now() - launched) / 1000).toFixed(1)} s] ${now}`)
+      if (now.includes('Chargement de Linux') && !last) await page.screenshot({ path: `${OUT}/preparation-linux.png` })
+    }
+    last = now || last
+  }
+}
+const shootPreparation = async name => {
+  for (const [theme, width, height] of [['light', 1366, 768], ['light', 1600, 900], ['dark', 1366, 768], ['dark', 1600, 900]]) {
+    await page.evaluate(value => document.documentElement.setAttribute('data-theme', value), theme)
+    await page.setViewportSize({ width, height })
+    await page.waitForTimeout(600)
+    await page.screenshot({ path: `${OUT}/${name}-${theme}-${width}x${height}.png` })
+  }
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'))
+  await page.setViewportSize({ width: 1440, height: 900 })
+}
+
 const started = Date.now()
+const followed = followPreparation()
 await page.goto(`${FRONT}/terminal-session/${terminalOf('serveur')}`)
 await page.getByTestId('lab-run-workspace').waitFor({ timeout: 60_000 })
 const tab = async name => {
@@ -129,7 +166,20 @@ while (!agent) await page.waitForTimeout(200)
 await coveredUnderEveryTab('[data-testid="scenario-provisioning-overlay"]')
 await desktopFrame.evaluate(frame => { frame.contentWindow.labinuxSameWindow = true })
 console.log(`three machines booted and wired in ${Date.now() - started} ms; memory: ${memory()} MiB`)
-await page.screenshot({ path: `${OUT}/${DESKTOP}-0-building.png` })
+for (const name of NAMES) build[name] = 'setup'
+await page.getByText('Installation des outils du lab').first().waitFor({ timeout: 10_000 })
+await page.waitForTimeout(3000)
+await shootPreparation('preparation-setup')
+if (process.env.FAILS) {
+  for (const name of NAMES) build[name] = name === process.env.FAILS ? 'failed' : 'ready'
+  status = 'setup_failed'
+  await page.getByTestId('lab-preparation-retry').waitFor({ timeout: 10_000 })
+  await coveredUnderEveryTab('[data-testid="lab-preparation-retry"]')
+  await shootPreparation('preparation-failed')
+  await browser.close()
+  await followed
+  process.exit()
+}
 if (process.env.SETUP) await show('setup', DESKTOP, process.env.SETUP)
 for (const name of NAMES) await exec(name, `ip addr add ${ADDRESSES[name]}/24 dev eth0; touch /tmp/built`)
 status = 'active'
