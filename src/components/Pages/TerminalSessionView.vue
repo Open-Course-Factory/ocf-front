@@ -90,10 +90,10 @@
           <button
             v-if="scenarioBriefing && scenarioBriefingText"
             class="nav-briefing-btn"
-            :class="{ active: showBriefing && !preparation }"
+            :class="{ active: showBriefing && !labRun.preparation }"
             data-testid="briefing-toggle"
-            :disabled="!!preparation"
-            :aria-expanded="showBriefing && !preparation"
+            :disabled="!!labRun.preparation"
+            :aria-expanded="showBriefing && !labRun.preparation"
             @click="toggleBriefing"
           >
             <BookOpen :size="16" aria-hidden="true" />
@@ -101,10 +101,10 @@
           </button>
           <!-- A lab run of several machines stops as one: stopping any machine deletes them all. -->
           <button
-            v-if="runLab && isSessionActive"
+            v-if="labRun.lab && isSessionActive"
             :class="labRunStop.endsAttempt.value ? 'nav-abandon-btn' : 'nav-briefing-btn'"
             data-testid="lab-stop-btn"
-            :disabled="isScenarioProvisioning"
+            :disabled="labRun.isProvisioning"
             @click="askDelete(true)"
           >
             {{ labRunStop.actionLabel.value }}
@@ -124,7 +124,7 @@
       <!-- Recording info notice -->
       <!-- A runtime that records commands says so (command_history); a run
            that hides its machine has no commands to record. -->
-      <div v-if="isSessionActive && run.capabilities.command_history && !machineHidden && !recordingNoticeDismissed" class="recording-info-notice">
+      <div v-if="isSessionActive && labRun.descriptor.capabilities.command_history && !labRun.machineHidden && !recordingNoticeDismissed" class="recording-info-notice">
         <div class="recording-notice-content">
           <Video :size="16" aria-hidden="true" />
           <span>{{ t('sessionView.recordingNotice') }}</span>
@@ -139,7 +139,7 @@
       <!-- A machine in the browser lives as long as its tab: said before it
            happens, and asked again on leaving the page. A By account run the
            quota sent here says so too, in the same place, for this page. -->
-      <div v-if="isSessionActive && run.console.kind === 'in_page' && (!localMachineNoticeDismissed || showsQuotaNotice)" class="recording-info-notice local-machine-notice">
+      <div v-if="isSessionActive && labRun.descriptor.console.kind === 'in_page' && (!localMachineNoticeDismissed || showsQuotaNotice)" class="recording-info-notice local-machine-notice">
         <div class="recording-notice-content">
           <Laptop :size="16" aria-hidden="true" />
           <span v-if="showsQuotaNotice" data-testid="quota-fallback-notice">{{ t('sessionView.quotaFallbackNotice') }}</span>
@@ -154,7 +154,7 @@
            of the way. The Briefing button in the nav row reopens it. -->
       <Teleport to="body">
         <BaseModal
-          :visible="!!(scenarioBriefing && scenarioBriefingText && showBriefing && !preparation)"
+          :visible="!!(scenarioBriefing && scenarioBriefingText && showBriefing && !labRun.preparation)"
           size="large"
           :title="scenarioBriefing?.title"
           :close-label="t('sessionView.collapseBriefing')"
@@ -176,7 +176,7 @@
 
       <!-- Terminal + Scenario Panel layout (active session with scenario, or review mode) -->
       <div
-        v-if="scenarioSessionId"
+        v-if="labRun.id"
         class="terminal-session-layout"
         :class="{ resizing: isPanelResizing, 'quiz-wide': quizWide, 'quiz-terminal-open': quizWide && quizTerminalOpen, 'ocf-no-machine': consoleHidden }"
       >
@@ -186,7 +186,7 @@
         <div class="terminal-main-area">
           <div id="ocf-quiz-main" class="ocf-quiz-main"></div>
           <button
-            v-if="quizWide && !machineHidden"
+            v-if="quizWide && !labRun.machineHidden"
             type="button"
             class="ocf-quiz-terminal-bar"
             data-testid="quiz-terminal-bar"
@@ -195,7 +195,7 @@
             @click="quizTerminal = !quizTerminalOpen"
           >
             <span class="ocf-quiz-terminal-icon"><SquareTerminal :size="18" aria-hidden="true" /></span>
-            <span class="ocf-quiz-terminal-name">{{ runHostname ? `Terminal ${runHostname}` : 'Terminal' }}</span>
+            <span class="ocf-quiz-terminal-name">{{ labRun.info?.hostname ? `Terminal ${labRun.info.hostname}` : 'Terminal' }}</span>
             <span class="ocf-quiz-terminal-status" :class="{ 'ocf-quiz-terminal-status--on': quizConsoleConnected }">
               <span class="ocf-quiz-terminal-dot"></span>{{ quizConsoleConnected ? t('sessionView.connected') : t('sessionView.notConnected') }}
             </span>
@@ -204,31 +204,31 @@
           <!-- A lab run of several machines: this console under its machine's tab,
                beside the run's network. Any other run: the console alone, as ever. -->
           <component
-            :is="runLab ? LabRunWorkspace : PassThrough"
-            :ref="(el: unknown) => labWorkspaceRef = runLab ? el as LabWorkspaceConsoles : null"
-            v-bind="runLab ? { lab: runLab, scenarioSessionId, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld, covered: consoleOverlaid, labTitle: scenarioBriefing?.title, capabilities: run.capabilities } : {}"
+            :is="labRun.lab ? LabRunWorkspace : PassThrough"
+            :ref="(el: unknown) => labWorkspaceRef = labRun.lab ? el as LabWorkspaceConsoles : null"
+            v-bind="labRun.lab ? { lab: labRun.lab, scenarioSessionId: labRun.id, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: labRun.consoleHeld, covered: consoleOverlaid, labTitle: scenarioBriefing?.title, capabilities: labRun.descriptor.capabilities } : {}"
           >
             <TerminalSessionPanel
               ref="scenarioTerminalRef"
               :session-info="sessionInfo"
-              :title="runLab ? pageMachineName : scenarioBriefing?.title"
-              :window-label="runLab ? labMachineWindowLabel(pageMachineName, scenarioBriefing?.title ?? '') : undefined"
+              :title="labRun.lab ? pageMachineName : scenarioBriefing?.title"
+              :window-label="labRun.lab ? labMachineWindowLabel(pageMachineName, scenarioBriefing?.title ?? '') : undefined"
               :is-active="isSessionActive"
               :is-recording="isRecording"
               :end-reason="terminalEndReason"
-              :has-scenario="terminalHadScenario"
-              :scenario-session-id="scenarioSessionId"
+              :has-scenario="!!labRun.id"
+              :scenario-session-id="labRun.id"
               :scenario-flags-enabled="showsValidatedFlags(scenarioBriefing)"
               :scenario-crash-traps="scenarioBriefing?.crash_traps ?? false"
-              :show-exposed-ports="run.capabilities.exposed_ports && (scenarioBriefing?.port_exposure_allowed ?? false)"
-              :console-route="run.console"
-              :show-history="run.capabilities.command_history"
-              :desktop="desktopRun"
-              :show-stop-button="!runLab"
+              :show-exposed-ports="labRun.descriptor.capabilities.exposed_ports && (scenarioBriefing?.port_exposure_allowed ?? false)"
+              :console-route="labRun.descriptor.console"
+              :show-history="labRun.descriptor.capabilities.command_history"
+              :desktop="labRun.desktop"
+              :show-stop-button="!labRun.lab"
               :is-stopping="isStopping"
-              :can-stop="!isScenarioProvisioning"
-              :hold-console="consoleHeld"
-              :show-destroy-button="isPersistent && !runLab"
+              :can-stop="!labRun.isProvisioning"
+              :hold-console="labRun.consoleHeld"
+              :show-destroy-button="isPersistent && !labRun.lab"
               :is-destroying="isDeleting"
               @stop="stopSession"
               @destroy="askDelete"
@@ -279,9 +279,9 @@
                    until it is over. -->
               <template v-else-if="showsBuild" #console-overlay>
                 <ScenarioProvisioningOverlay
-                  :phase="scenarioProvisioningPhase"
-                  :preparation="relaunchPreparation ?? preparation ?? undefined"
-                  :cancellable="!!preparation && !isAskingLaunch && scenarioProvisioningPhase !== 'replay'"
+                  :phase="labRun.phase"
+                  :preparation="relaunchPreparation ?? labRun.preparation ?? undefined"
+                  :cancellable="!!labRun.preparation && !isAskingLaunch && labRun.phase !== 'replay'"
                   @cancel="cancelLaunch"
                   @retry="retryLaunch"
                 />
@@ -292,20 +292,20 @@
         <PanelResizeHandle v-show="!scenarioPanelCollapsed" :resizing="isPanelResizing" @start="startPanelResize" />
         <ScenarioPanel
           ref="scenarioPanelRef"
-          :scenario-session-id="scenarioSessionId"
+          :scenario-session-id="labRun.id"
           :is-active="isSessionActive"
-          :session-status="scenarioSessionStatus"
+          :session-status="labRun.status"
           :style="scenarioPanelCollapsed ? undefined : scenarioPanelStyle"
-          :quiz-target="runLab ? undefined : '#ocf-quiz-main'"
-          :machine-hidden="machineHidden"
-          :lab-machines="labMachineNames"
+          :quiz-target="labRun.lab ? undefined : '#ocf-quiz-main'"
+          :machine-hidden="labRun.machineHidden"
+          :lab-machines="labRun.machineNames"
           :clock-started-at="clockStartedAt"
           @session-completed="handleScenarioCompleted"
           @session-abandoned="handleScenarioAbandoned"
           @session-abandon-failed="handleScenarioAbandonFailed"
           @paste-command="handlePasteCommand"
           @scenario-info-loaded="handleScenarioInfoLoaded"
-          @session-status="onPanelStatus"
+          @session-status="labRun.follow"
           @step-machine="stepMachine = $event"
           @collapsed="scenarioPanelCollapsed = $event"
           @flag-validated="scenarioTerminalRef?.refreshFlags()"
@@ -320,7 +320,7 @@
           :is-active="isSessionActive"
           :is-recording="isRecording"
           :end-reason="terminalEndReason"
-          :has-scenario="terminalHadScenario"
+          :has-scenario="!!labRun.id"
           :show-stop-button="isPersistent"
           :is-stopping="isStopping"
           :show-destroy-button="true"
@@ -379,7 +379,7 @@
     <!-- Trash confirmation modal -->
     <BaseModal
       :visible="showDeleteConfirm"
-      :title="confirmingStop && runLab ? labRunStop.title.value : t(confirmingStop ? 'sessionView.stopConfirmTitle' : 'sessionView.deleteConfirmTitle')"
+      :title="confirmingStop && labRun.lab ? labRunStop.title.value : t(confirmingStop ? 'sessionView.stopConfirmTitle' : 'sessionView.deleteConfirmTitle')"
       :title-icon="confirmingStop ? 'fas fa-stop' : 'fas fa-trash'"
       :error-message="deleteError"
       size="small"
@@ -418,7 +418,7 @@ import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
 import { renderKillercodaMarkdown, loadScenarioImages } from '../../utils/killercodaMarkdown'
 import { scenarioSessionService } from '../../services/domain/scenario'
-import type { ScenarioInfo, ScenarioSessionInfo } from '../../services/domain/scenario'
+import type { ScenarioInfo } from '../../services/domain/scenario'
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import { useTranslations } from '../../composables/useTranslations'
 import { useNotification } from '../../composables/useNotification'
@@ -426,23 +426,20 @@ import { useEndStateConfig, type EndStateReason } from '../../composables/useEnd
 import { useScenarioRunRecovery } from '../../composables/useScenarioRunRecovery'
 import { useResumeRejection } from '../../composables/useResumeRejection'
 import { useLabRunStop } from '../../composables/useLabRunStop'
-import { useLabPreparation, useLaunchPreparation, type AskedLaunch } from '../../composables/useLabPreparation'
+import { useLaunchPreparation, type AskedLaunch } from '../../composables/useLabPreparation'
 import { relaunchParts, type PreparedRun } from '../../utils/labPreparation'
 import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
 import SessionPausedBanner from '../Terminal/SessionPausedBanner.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
-import { describeRun } from '../../services/domain/terminal/runDescriptor'
-import type { ConsoleRoute } from '../../types/runRuntime'
 import { useCurrentUserStore } from '../../stores/currentUser'
-import { useRunRuntime } from '../../composables/useRunRuntime'
+import { useLabRun } from '../../composables/useLabRun'
 import { stopMachineOf } from '../../services/domain/terminal/localMachine'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
 import LabRunWorkspace from '../LabNetwork/LabRunWorkspace.vue'
 import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
-import { orderedMachines, terminalMachineName } from '../../utils/labRun'
+import { terminalMachineName } from '../../utils/labRun'
 import PanelResizeHandle from '../Common/PanelResizeHandle.vue'
 import { useResizablePanel } from '../../composables/useResizablePanel'
-import type { RunLab } from '../../types/labRun'
 import CommandHistory from '../Terminal/CommandHistory.vue'
 import SupervisionViewer from '../Terminal/SupervisionViewer.vue'
 import { useSupervisorSession } from '../../composables/useSupervisorSession'
@@ -655,35 +652,24 @@ function dismissLocalMachineNotice() {
 // Get session ID from route
 const sessionId = route.params.sessionId as string
 
-// What runs this page's machine, as ocf-core says: the terminal's runtime and
-// capabilities, and its console route once its run is found. Until the
-// terminal is read, describeRun answers from the session id.
-const runConsole = ref<ConsoleRoute>()
-const run = computed(() => describeRun(sessionId, {
-  runtime: sessionInfo.value?.runtime,
-  capabilities: sessionInfo.value?.capabilities,
-  console: runConsole.value
-}))
-// The machine's lifecycle, the same calls whatever runs it. A machine that
-// was replaced by an empty one (a reload) has its run rebuilt at its step.
-const runtime = useRunRuntime(() => sessionId, () => run.value, {
-  token: () => useCurrentUserStore().secretToken,
-  isActive: () => isSessionActive.value,
-  rebuild: rebuildRun,
-  reload: loadSession,
-  // As Stop does, so the budget is free and the run can be rebuilt from a browser that can run it.
-  giveBack: () => { terminalService.deleteSession(sessionId).catch(() => {}) }
+// The run this page shows. Its terminal is this page's address; its machine's
+// end is an account's: a machine replaced by an empty one (a reload) has its
+// run rebuilt at its step.
+const labRun = useLabRun({
+  terminal: () => sessionId,
+  described: () => sessionInfo.value,
+  askedAt: window.history.state?.askedAt,
+  page: {
+    token: () => useCurrentUserStore().secretToken,
+    isActive: () => isSessionActive.value,
+    rebuild: rebuildRun,
+    reload: loadSession,
+    // As Stop does, so the budget is free and the run can be rebuilt from a browser that can run it.
+    giveBack: () => { terminalService.deleteSession(sessionId).catch(() => {}) }
+  }
 })
-// A run whose scenario offers apps shows unkernel's desktop, not the console.
-const desktopRun = runtime.desktop
-// What ended this tab's part in the run: another tab has its machine
-// (ocf-core serves it to one), or the machine could not boot or died.
-const localMachineEnd = runtime.ended
-// A run whose scenario shows no machine (machine_display "none", a lab of
-// quizzes only): its console stays mounted for the run's lifecycle, hidden.
-const machineHidden = ref(false)
-const localMachineBanner = computed(() => localMachineEnd.value
-  ? getEndStateConfig(localMachineEnd.value.reason, { machineDetail: localMachineEnd.value.detail })
+const localMachineBanner = computed(() => labRun.ended
+  ? getEndStateConfig(labRun.ended.reason, { machineDetail: labRun.ended.detail })
   : null)
 
 // Supervisor mode reads the class, never the learner's own session list.
@@ -717,16 +703,12 @@ function stepStatusIcon(status: string): Component {
 // Scenario briefing (modal, opened once at the start of a run)
 const scenarioBriefing = ref<ScenarioInfo | null>(null)
 
-// A lab run of several machines (the session info's lab block), and the
-// machine its current step runs on: the workspace opens that terminal.
-const runLab = ref<RunLab | null>(null)
-// A finished lab run still has its machines until the learner ends it.
-const labCompleted = computed(() => !!runLab.value && scenarioSessionStatus.value === 'completed')
-// A lab run's machines by name, the main one first.
-const labMachineNames = computed(() => (runLab.value ? orderedMachines(runLab.value).map(m => m.name) : []))
-// The machine of the terminal this page opens on, which need not be the main one.
-const pageMachineName = computed(() => (runLab.value ? terminalMachineName(runLab.value, sessionId) : ''))
+// The machine the current step runs on: a lab run's workspace opens its terminal.
 const stepMachine = ref('')
+// A finished lab run still has its machines until the learner ends it.
+const labCompleted = computed(() => !!labRun.lab && labRun.status === 'completed')
+// The machine of the terminal this page opens on, which need not be the main one.
+const pageMachineName = computed(() => (labRun.lab ? terminalMachineName(labRun.lab, sessionId) : ''))
 // Renders its slot alone: a run without a lab keeps the page's DOM as it was.
 const PassThrough = (_: unknown, { slots }: { slots: Slots }) => slots.default?.()
 const showBriefing = ref(true)
@@ -741,7 +723,7 @@ function toggleBriefing() {
 
 function openBriefing() {
   showBriefing.value = true
-  if (scenarioSessionId.value) localStorage.removeItem('briefing-dismissed-' + scenarioSessionId.value)
+  if (labRun.id) localStorage.removeItem('briefing-dismissed-' + labRun.id)
 }
 
 // The modal's own buttons only ever close it: a second click landing while it
@@ -749,7 +731,7 @@ function openBriefing() {
 function closeBriefing() {
   showBriefing.value = false
   briefingSeen.value = true
-  if (scenarioSessionId.value) localStorage.setItem('briefing-dismissed-' + scenarioSessionId.value, '1')
+  if (labRun.id) localStorage.setItem('briefing-dismissed-' + labRun.id, '1')
   startLabClock()
 }
 
@@ -764,9 +746,9 @@ const labClockStartedAt = ref<string | null>(null)
 const labClockKey = (id: string) => 'lab-clock-start-' + id
 
 function startLabClock() {
-  if (!openedByLaunch || labClockStartedAt.value || !scenarioSessionId.value) return
+  if (!openedByLaunch || labClockStartedAt.value || !labRun.id) return
   labClockStartedAt.value = new Date().toISOString()
-  localStorage.setItem(labClockKey(scenarioSessionId.value), labClockStartedAt.value)
+  localStorage.setItem(labClockKey(labRun.id), labClockStartedAt.value)
 }
 
 // A run a trainer prepared starts its clock on the learner's first console
@@ -776,11 +758,11 @@ const preparedClockStartedAt = ref<string | null>(null)
 const preparedClockTimeouts = new Set<ReturnType<typeof setTimeout>>()
 
 function followPreparedRunClock(attempt = 0) {
-  if (attempt >= EXPIRY_REFRESH_DELAYS_MS.length || !scenarioSessionId.value) return
+  if (attempt >= EXPIRY_REFRESH_DELAYS_MS.length || !labRun.id) return
   const id = setTimeout(async () => {
     preparedClockTimeouts.delete(id)
     try {
-      const run = await scenarioSessionService.getSessionInfo(scenarioSessionId.value!)
+      const run = await scenarioSessionService.getSessionInfo(labRun.id!)
       if (run.clock_starts_on_open) return followPreparedRunClock(attempt + 1)
       preparedClockStartedAt.value = run.started_at
       warned5min = false
@@ -827,14 +809,11 @@ function handleScenarioInfoLoaded(info: ScenarioInfo) {
 }
 
 // Scenario session ID: auto-detected from terminal, or manual override via query parameter
-const scenarioSessionId = ref<string | null>(null)
-const scenarioSessionStatus = ref<string | null>(null)
 const scenarioTerminalRef = ref<InstanceType<typeof TerminalSessionPanel> | null>(null)
 const scenarioPanelRef = ref<InstanceType<typeof ScenarioPanel> | null>(null)
-const terminalHadScenario = ref(false)
 
 // Restore briefing dismissed state from localStorage when scenario session is known
-watch(scenarioSessionId, (id) => {
+watch(() => labRun.id, (id) => {
   if (id && localStorage.getItem('briefing-dismissed-' + id)) {
     showBriefing.value = false
     briefingSeen.value = true
@@ -871,20 +850,19 @@ function handleBriefingExecClick(event: MouseEvent) {
 // Allow manual override via query parameter for testing
 const queryScenarioSession = route.query.scenario_session as string | undefined
 if (queryScenarioSession) {
-  scenarioSessionId.value = queryScenarioSession
-  terminalHadScenario.value = true
+  labRun.id = queryScenarioSession
 }
 
 function startScenarioSync() {
-  if (scenarioSessionId.value || scenarioSyncInterval) return
+  if (labRun.id || scenarioSyncInterval) return
 
   scenarioSyncInterval = setInterval(async () => {
-    if (scenarioSessionId.value || !isSessionActive.value) {
+    if (labRun.id || !isSessionActive.value) {
       stopScenarioSync()
       return
     }
     await detectScenarioSession()
-    if (scenarioSessionId.value) stopScenarioSync()
+    if (labRun.id) stopScenarioSync()
   }, 10000)
 }
 
@@ -917,14 +895,14 @@ const isSessionActive = computed(() => {
 // terminal. It is what switches the page from "document that scrolls" to
 // "workspace that doesn't", so the console keeps one position for the whole
 // session. Every other state (loading, error, ended) still scrolls normally.
-const showsConsole = computed(() => !!scenarioSessionId.value || isSessionActive.value)
+const showsConsole = computed(() => !!labRun.id || isSessionActive.value)
 
 // Determine the end-of-session reason using priority resolution
 const terminalEndReason = computed<'completed' | 'abandoned' | 'expired' | 'stopped' | 'revoked' | 'setup_failed' | ''>(() => {
   // Scenario end-states take priority (may fire before terminal status updates)
-  if (scenarioSessionStatus.value === 'completed') return 'completed'
-  if (scenarioSessionStatus.value === 'abandoned') return 'abandoned'
-  if (scenarioSessionStatus.value === 'setup_failed') return 'setup_failed'
+  if (labRun.status === 'completed') return 'completed'
+  if (labRun.status === 'abandoned') return 'abandoned'
+  if (labRun.status === 'setup_failed') return 'setup_failed'
 
   // Terminal end-states only when session is no longer active
   if (isSessionActive.value) return ''
@@ -950,7 +928,7 @@ const { handleResumeRejection } = useResumeRejection()
 const activeEndBanner = computed(() => {
   const reason = terminalEndReason.value
   if (!reason) return null
-  const config = getEndStateConfig(reason as EndStateReason, { hasScenario: terminalHadScenario.value })
+  const config = getEndStateConfig(reason as EndStateReason, { hasScenario: !!labRun.id })
   if (!config) return null
   return {
     ...config,
@@ -966,40 +944,30 @@ const showsPausedBanner = computed(() => terminalEndReason.value === 'stopped' &
 
 // The terminal is gone but the run is not over: ocf-core rebuilds it on a new
 // terminal at the learner's step.
-const scenarioResumeMode = ref<ScenarioSessionInfo['resume_mode']>()
+const scenarioResumeMode = computed(() => labRun.info?.resume_mode)
 // A crash-trap run is its container, and a preview is never rebuilt: taking
 // the terminal away ends either run.
-const scenarioIsPreview = ref(false)
+const scenarioIsPreview = computed(() => !!labRun.info?.is_preview)
 
 // Who assigned the run, and its deadline, when an assignment brought it:
 // "BTS SIO 1 · Groupe B", the group alone, or the organisation for an
 // organisation-wide assignment; "4 déc. à 18:00".
-const runGroupName = ref('')
-const runParentGroupName = ref('')
-const runOrganizationName = ref('')
-const runHostname = ref('')
-const runDueAtIso = ref('')
-const runGroup = computed(() =>
-  runGroupName.value
-    ? [runParentGroupName.value, runGroupName.value].filter(Boolean).join(' · ')
-    : runOrganizationName.value)
-const runDueAt = computed(() => formatDayAtTime(runDueAtIso.value, locale.value))
+const runGroup = computed(() => {
+  const { group_name: group, parent_group_name: parent, organization_name: organization } = labRun.info ?? {}
+  return group ? [parent, group].filter(Boolean).join(' · ') : organization ?? ''
+})
+const runDueAt = computed(() => formatDayAtTime(labRun.info?.due_at ?? '', locale.value))
 const runEndsHere = computed(() => !!scenarioBriefing.value?.crash_traps || scenarioIsPreview.value)
-const labRunStop = useLabRunStop(() => runLab.value && sessionInfo.value && scenarioSessionId.value
+const labRunStop = useLabRunStop(() => labRun.lab && sessionInfo.value && labRun.id
   ? {
-      runId: scenarioSessionId.value,
+      runId: labRun.id,
       terminalSessionId: sessionInfo.value.session_id,
-      machines: labMachineNames.value,
+      machines: labRun.machineNames,
       completed: labCompleted.value,
       endsHere: runEndsHere.value
     }
   : null)
 const showsRebuildBanner = computed(() => effectiveState.value === 'deleted' && scenarioResumeMode.value === 'rebuild')
-const scenarioProvisioningPhase = ref('')
-// What the launch or the rebuild is doing on each machine, as ocf-core last
-// said; a launch that failed keeps it, with the machine that did.
-const runRead = shallowRef<ScenarioSessionInfo | null>(null)
-const preparation = useLabPreparation(runRead, window.history.state?.askedAt)
 const { rebuild, relaunch, launchAskedAt, isAskingLaunch } = useScenarioRunRecovery()
 // The same lines from the start, while Retry asks for a new launch. Kept from
 // the click: the failed run is abandoned meanwhile, and has no preparation then.
@@ -1007,28 +975,18 @@ const relaunched = shallowRef<Omit<AskedLaunch, 'startedAt'> | null>(null)
 const relaunchPreparation = useLaunchPreparation(computed(() => launchAskedAt.value !== null && relaunched.value
   ? { ...relaunched.value, startedAt: launchAskedAt.value }
   : null))
-const showsBuild = computed(() => !!preparation.value || isAskingLaunch.value || (scenarioSessionStatus.value === 'provisioning' && !!scenarioProvisioningPhase.value))
-
-// A step change made from the page is the panel's to show, with its own
-// "preparing the next step" state, and the console stays usable: once the
-// panel reports, the phase the page read no longer applies.
-let panelReportsStatus = false
-function onPanelStatus(status: string) {
-  panelReportsStatus = true
-  scenarioSessionStatus.value = status
-  scenarioProvisioningPhase.value = ''
-}
+const showsBuild = computed(() => labRun.isBuilding || isAskingLaunch.value)
 
 function retryLaunch() {
-  if (isAskingLaunch.value || !scenarioSessionId.value || !preparation.value) return
-  const { labTitle, estimateSeconds } = preparation.value
-  relaunched.value = { labTitle, estimateSeconds, parts: relaunchParts(runRead.value as PreparedRun) }
-  relaunch(scenarioSessionId.value, returnTo.value ? { returnTo: returnTo.value } : {})
+  if (isAskingLaunch.value || !labRun.id || !labRun.preparation) return
+  const { labTitle, estimateSeconds } = labRun.preparation
+  relaunched.value = { labTitle, estimateSeconds, parts: relaunchParts(labRun.info as PreparedRun) }
+  relaunch(labRun.id, returnTo.value ? { returnTo: returnTo.value } : {})
 }
 
 async function cancelLaunch() {
   // Best effort: the run may have ended by itself.
-  await scenarioSessionService.abandonSession(scenarioSessionId.value!).catch(() => {})
+  await scenarioSessionService.abandonSession(labRun.id!).catch(() => {})
   stopMachineOf(sessionId)
   router.push(returnTo.value ?? { name: 'ScenarioLauncher' })
 }
@@ -1036,10 +994,10 @@ async function cancelLaunch() {
 // The old terminal is gone: replace it in history, so Back does not lead to
 // it. The new terminal's page shows the replay.
 async function rebuildRun() {
-  if (isResuming.value || !scenarioSessionId.value) return
+  if (isResuming.value || !labRun.id) return
   isResuming.value = true
   try {
-    if (!await rebuild(scenarioSessionId.value, { replace: true })) await detectScenarioSession()
+    if (!await rebuild(labRun.id, { replace: true })) await detectScenarioSession()
   } finally {
     isResuming.value = false
   }
@@ -1056,11 +1014,6 @@ watch(consoleBanner, async (banner) => {
   pausedOverlayBannerRef.value?.focusResume()
 })
 
-// Stopping a run mid-setup fails the setup, so Stop waits for it to finish.
-const isScenarioProvisioning = computed(() => scenarioSessionStatus.value === 'provisioning')
-// No console on a machine being built, nor on those of a launch that failed.
-const consoleHeld = computed(() => isScenarioProvisioning.value || !!preparation.value)
-
 // A non-persistent terminal cannot pause: tt-backend's /stop keeps its
 // container (ocf-core #529). On a scenario run Stop takes the terminal away
 // instead, behind the delete confirm: the run is rebuilt at its step on
@@ -1068,10 +1021,11 @@ const consoleHeld = computed(() => isScenarioProvisioning.value || !!preparation
 const confirmingStop = ref(false)
 
 async function stopSession() {
-  if (!sessionInfo.value || isStopping.value || isScenarioProvisioning.value) return
+  // Stopping a run mid-setup fails the setup: Stop waits for it to finish.
+  if (!sessionInfo.value || isStopping.value || labRun.isProvisioning) return
   // A lab run of several machines has no pause either: stopping one machine
   // deletes them all (ocf-core rebuilds the lab from the start on resume).
-  if ((!isPersistent.value || runLab.value) && scenarioSessionId.value) {
+  if ((!isPersistent.value || labRun.lab) && labRun.id) {
     askDelete(true)
     return
   }
@@ -1130,8 +1084,8 @@ async function resumeSession() {
 
 // What deleting does to the run: none linked, rebuilt on resume, or ended.
 const deleteConfirmBody = computed(() => {
-  if (!scenarioSessionId.value) return t('sessionView.deleteConfirmBody')
-  if (runLab.value) return labRunStop.body.value
+  if (!labRun.id) return t('sessionView.deleteConfirmBody')
+  if (labRun.lab) return labRunStop.body.value
   if (confirmingStop.value) {
     return t(runEndsHere.value ? 'sessionView.stopConfirmBodyEnds' : 'sessionView.stopConfirmBodyRebuild')
   }
@@ -1154,10 +1108,10 @@ async function deleteSession() {
   isDeleting.value = true
   try {
     // The abandon endpoint deletes the run's terminal itself.
-    if (confirmingStop.value && runLab.value) {
+    if (confirmingStop.value && labRun.lab) {
       await labRunStop.stop()
     } else if (confirmingStop.value && runEndsHere.value) {
-      await scenarioSessionService.abandonSession(scenarioSessionId.value!)
+      await scenarioSessionService.abandonSession(labRun.id!)
     } else {
       await terminalService.deleteSession(sessionInfo.value.session_id)
     }
@@ -1226,14 +1180,14 @@ async function loadSession() {
     }
 
     // Auto-detect linked scenario session (unless already set via query parameter or loading)
-    if (!scenarioSessionId.value) {
+    if (!labRun.id) {
       await detectScenarioSession()
     } else {
       await rereadRunIfGone(state)
     }
 
     // Start polling for scenario if none was detected yet
-    if (!scenarioSessionId.value && state === 'running') {
+    if (!labRun.id && state === 'running') {
       startScenarioSync()
     }
   } catch (err: any) {
@@ -1257,31 +1211,16 @@ async function detectScenarioSession() {
     // still rebuildable, on its old one: find the run by its id — a lookup
     // that merely failed finds it here still — and say so.
     let replayFailed = false
-    const replaying = showsBuild.value && scenarioProvisioningPhase.value === 'replay'
+    const replaying = showsBuild.value && labRun.phase === 'replay'
     if (replaying && scenarioSession?.terminal_session_id !== sessionId) {
-      scenarioSession = await scenarioSessionService.getSessionInfo(scenarioSessionId.value!)
+      scenarioSession = await scenarioSessionService.getSessionInfo(labRun.id!)
       replayFailed = scenarioSession.terminal_session_id !== sessionId
       if (replayFailed) showErrorNotification(t('sessionView.rebuildFailed'))
     }
     if (scenarioSession) {
-      runRead.value = scenarioSession
-      scenarioSessionId.value = scenarioSession.id
-      scenarioSessionStatus.value = scenarioSession.status
-      scenarioProvisioningPhase.value = panelReportsStatus ? '' : scenarioSession.provisioning_phase || ''
-      scenarioResumeMode.value = scenarioSession.resume_mode
-      scenarioIsPreview.value = !!scenarioSession.is_preview
-      runGroupName.value = scenarioSession.group_name ?? ''
-      runParentGroupName.value = scenarioSession.parent_group_name ?? ''
-      runOrganizationName.value = scenarioSession.organization_name ?? ''
-      runHostname.value = scenarioSession.hostname ?? ''
-      runDueAtIso.value = scenarioSession.due_at ?? ''
-      terminalHadScenario.value = true
+      const taken = labRun.take(scenarioSession)
       if (scenarioSession.clock_starts_on_open && !preparedClockTimeouts.size) followPreparedRunClock()
-      runLab.value = scenarioSession.lab ?? null
-      // Of a lab run, it describes the main machine only, not the whole page.
-      machineHidden.value = !runLab.value && scenarioSession.machine_display === 'none'
-      if (scenarioSession.terminal_session_id === sessionId) runConsole.value = scenarioSession.console
-      await runtime.boot(scenarioSession)
+      await taken
     }
     if (replayFailed) await refreshSessionInfo()
   } catch {
@@ -1289,7 +1228,7 @@ async function detectScenarioSession() {
   } finally {
     // Whatever this read gave, keep looking while the run is being set up: a
     // single failed lookup must not leave the build overlay up for good.
-    if (scenarioSessionStatus.value === 'provisioning') scheduleProvisioningRecheck()
+    if (labRun.isProvisioning) labRun.readAgainIn(labRun.preparation ? PREPARATION_RECHECK_MS : PROVISIONING_RECHECK_MS, detectScenarioSession)
   }
 }
 
@@ -1297,7 +1236,7 @@ async function detectScenarioSession() {
 // read the run again. Only once the backend says so: the page's own flip at
 // the end of the countdown comes before ocf-core has caught up.
 async function rereadRunIfGone(state?: string) {
-  if (state === 'deleted' && scenarioSessionId.value) await detectScenarioSession()
+  if (state === 'deleted' && labRun.id) await detectScenarioSession()
 }
 
 // A run opened mid-setup keeps Stop disabled until the setup is over; the
@@ -1305,15 +1244,6 @@ async function rereadRunIfGone(state?: string) {
 const PROVISIONING_RECHECK_MS = 5000
 // Closer while the learner watches the preparation.
 const PREPARATION_RECHECK_MS = 2000
-let provisioningRecheck: ReturnType<typeof setTimeout> | null = null
-
-function scheduleProvisioningRecheck() {
-  if (provisioningRecheck) return
-  provisioningRecheck = setTimeout(() => {
-    provisioningRecheck = null
-    detectScenarioSession()
-  }, preparation.value ? PREPARATION_RECHECK_MS : PROVISIONING_RECHECK_MS)
-}
 
 // The console closed because the platform stopped the terminal (close code
 // 4300: the learner's Stop elsewhere, an idle or TTL auto-stop). Read the
@@ -1512,13 +1442,13 @@ function handleScenarioCompleted() {
 }
 
 function handleScenarioAbandoned() {
-  scenarioSessionStatus.value = 'abandoned'
+  labRun.status = 'abandoned'
   showInfo(t('sessionView.scenarioAbandoned'), t('sessionView.scenarioAbandonedTitle'))
 }
 
 function handleScenarioAbandonFailed() {
   // Revert the optimistic abandon state — session is still active
-  scenarioSessionStatus.value = 'active'
+  labRun.status = 'active'
 }
 
 // Resizable scenario panel
@@ -1536,7 +1466,7 @@ const scenarioPanelCollapsed = ref(localStorage.getItem('scenario_panel_collapse
 // A lab run's machines need the room: unless the learner chose a width, the
 // instructions take a third of the screen at most, so the terminal keeps 80
 // columns at 1366 px.
-watch(runLab, lab => {
+watch(() => labRun.lab, lab => {
   if (lab && localStorage.getItem(PANEL_WIDTH_KEY) === null) {
     scenarioPanelWidth.value = Math.min(MAX_PANEL_WIDTH, Math.max(MIN_PANEL_WIDTH, Math.round(window.innerWidth * LAB_PANEL_SHARE)))
   }
@@ -1550,7 +1480,7 @@ const scenarioPanelStyle = computed(() => ({
 // Quiz steps: the quiz takes the main area and the console docks under it.
 // Not on a lab run of several machines: the quiz stays in the instructions
 // column, and the drawing and the machine tabs keep the main area.
-const quizWide = computed(() => !runLab.value && !!scenarioPanelRef.value?.isQuizStep)
+const quizWide = computed(() => !labRun.lab && !!scenarioPanelRef.value?.isQuizStep)
 const quizTerminal = ref(false)
 // A step that asks for the console opens with it; the learner can still fold
 // it, and nothing changes for a quiz that does not ask.
@@ -1562,8 +1492,8 @@ watch(() => scenarioPanelRef.value?.dockTerminalBesideQuiz, (dock) => {
 // A run that hides its machine still shows the console while something is
 // drawn over it: the build's progress, or the banners that carry Resume.
 const consoleOverlaid = computed(() => showsBuild.value || showsPausedBanner.value || showsRebuildBanner.value || !!localMachineBanner.value)
-const quizTerminalOpen = computed(() => showsBuild.value || (machineHidden.value ? consoleOverlaid.value : quizTerminal.value))
-const consoleHidden = computed(() => machineHidden.value && !consoleOverlaid.value)
+const quizTerminalOpen = computed(() => showsBuild.value || (labRun.machineHidden ? consoleOverlaid.value : quizTerminal.value))
+const consoleHidden = computed(() => labRun.machineHidden && !consoleOverlaid.value)
 const quizConsoleConnected = computed(() => !!scenarioTerminalRef.value?.terminalRef?.isConnected?.())
 
 onMounted(() => {
@@ -1571,20 +1501,12 @@ onMounted(() => {
   else loadSession()
 })
 
-watch(scenarioSessionId, (runId) => {
-  if (runId) runtime.start(runId)
-}, { immediate: true })
-
 onBeforeUnmount(() => {
   stopExpirationTimer()
   cancelExpiryRefreshTimeouts()
   preparedClockTimeouts.forEach(clearTimeout)
   optimisticExpired = false
   stopScenarioSync()
-  if (provisioningRecheck) {
-    clearTimeout(provisioningRecheck)
-    provisioningRecheck = null
-  }
 })
 </script>
 
