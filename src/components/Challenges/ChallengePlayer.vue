@@ -20,11 +20,12 @@
     bare-console
     fixed-panel
     audience="public"
+    :launch="{ asked, cancellable: false }"
+    :preparation-title="preparationTitle"
+    :preparation-note="preparationNote"
     :headline="headline"
     :tools="tools"
     ends-with-page
-    :preparation-title="t('challengePlayer.preparing', { title })"
-    :preparation-note="t('challengePlayer.clockNote')"
     @session-expired="finish(() => emit('ended', 'expired'))"
     @session-completed="completing = true; readInfo()"
     @hint-revealed="readPenalty"
@@ -51,13 +52,14 @@ import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import { Check } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { scenarioSessionService, type ScenarioSessionInfo } from '../../services/domain/scenario'
+import { useChallengeLaunch } from '../../composables/useChallengeLaunch'
 import { useLabRun } from '../../composables/useLabRun'
 import { onThisClock } from '../../utils/serverClock'
 import { localMachineUnavailable, runMemoryMiB, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
 import type { GuestRun } from '../../services/auth/guestRun'
 import RunWorkspace from '../Run/RunWorkspace.vue'
 
-const props = defineProps<{ run: GuestRun; title: string; hook: string; minutes: number; tools?: HTMLElement | null }>()
+const props = defineProps<{ run: GuestRun; title: string; hook: string; minutes: number; askedAt: number; tools?: HTMLElement | null }>()
 
 const emit = defineEmits<{
   // The run's time starts (its console opened): the page's clock counts from here.
@@ -76,8 +78,6 @@ const emit = defineEmits<{
 const { t } = useTranslations({
   en: {
     challengePlayer: {
-      preparing: 'Preparing the challenge "{title}"',
-      clockNote: 'The clock starts when your terminal opens.',
       machine: 'Your machine',
       doneTitle: 'Well done, challenge solved!',
       doneIn: 'Your result in {seconds} s.',
@@ -89,8 +89,6 @@ const { t } = useTranslations({
   },
   fr: {
     challengePlayer: {
-      preparing: 'Préparation du défi "{title}"',
-      clockNote: 'Le chrono part quand votre terminal s\'ouvre.',
       machine: 'Votre machine',
       doneTitle: 'Bravo, défi réussi\u00a0!',
       doneIn: 'Votre résultat s\'affiche dans {seconds}\u00a0s.',
@@ -113,6 +111,7 @@ const consoleInfo = computed(() => terminal.value
 // one that is lost ends the run.
 const labRun = useLabRun({
   terminal: () => terminal.value,
+  askedAt: props.askedAt,
   page: {
     token: () => props.run.token,
     isActive: () => true,
@@ -128,6 +127,8 @@ const labRun = useLabRun({
 })
 // Just started, before its first read.
 Object.assign(labRun, { id: props.run.run, status: 'provisioning', phase: 'terminal_creation' })
+// Until the run is read, what its launch prepares.
+const { asked, title: preparationTitle, note: preparationNote } = useChallengeLaunch(() => props.title, () => (labRun.info ? null : props.askedAt))
 watch(() => labRun.ended, end => {
   if (end) finish(() => emit('ended', end.reason === 'open_elsewhere' ? 'other_tab' : 'machine'))
 })

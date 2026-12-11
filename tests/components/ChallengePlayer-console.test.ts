@@ -32,7 +32,7 @@ const ViewerStub = {
 
 function mountPlayer() {
   return mount(ChallengePlayer, {
-    props: { run: { run: 'run-1', token: 'tok' } as never, title: 'Défi #1', hook: 'Hook.', minutes: 10 },
+    props: { run: { run: 'run-1', token: 'tok' } as never, title: 'Défi #1', hook: 'Hook.', minutes: 10, askedAt: Date.now() },
     global: {
       plugins: [createI18n({ legacy: false, locale: 'fr', fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
       stubs: { TerminalViewer: ViewerStub, ScenarioPanel: true, CommandHistory: true }

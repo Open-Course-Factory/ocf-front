@@ -46,6 +46,7 @@ vi.mock('../../src/services/domain/terminal/localMachineFit', async importOrigin
 }))
 
 import PublicChallenge from '../../src/components/Pages/PublicChallenge.vue'
+import { publicChallengeService } from '../../src/services/domain/challenges/publicChallengeService'
 import { guestRunExpired, loadGuestRun } from '../../src/services/auth/guestRun'
 
 const pasted: string[] = []
@@ -117,6 +118,42 @@ describe('a visitor\'s run of a challenge', () => {
   afterEach(() => {
     wrapper.unmount()
     vi.useRealTimers()
+  })
+
+  describe('from the click', () => {
+    const screen = () => wrapper.find('[data-testid="lab-preparation"]')
+
+    it('shows its preparation while a machine is asked for, then until the run is first read, on one clock', async () => {
+      let start!: (run: object) => void
+      vi.mocked(publicChallengeService.start).mockReturnValueOnce(new Promise(resolve => { start = resolve }) as never)
+      let read!: (run: object) => void
+      const prepared = { ...booting, preparation: { elapsed_seconds: 0, machines: [{ terminal_session_id: 'local-1', state: 'setup' }] } }
+      info(prepared)
+      service.getSessionInfo.mockReturnValueOnce(new Promise(resolve => { read = resolve }))
+      wrapper = mountPage()
+      await flushPromises()
+      await wrapper.get('[data-testid="challenge-start"]').trigger('click')
+      expect(screen().text()).toContain('Préparation du défi "Le disque est plein"')
+      await later(2000)
+      start({ session_id: 'run-1', token: 'guest-token', expires_at: '2099-01-01T00:00:00Z' })
+      await flushPromises()
+      expect(consoleOf().exists()).toBe(false)
+      expect(screen().text()).toContain('Préparation du défi "Le disque est plein"')
+      expect(screen().text()).toContain('0:02')
+      read(prepared)
+      await later(1000)
+      expect(screen().text()).toContain('0:03')
+    })
+
+    it('leaves the page as it was when no machine is free', async () => {
+      vi.mocked(publicChallengeService.start).mockRejectedValueOnce({ response: { status: 503, data: { state: 'full' } } })
+      wrapper = mountPage()
+      await flushPromises()
+      await wrapper.get('[data-testid="challenge-start"]').trigger('click')
+      await flushPromises()
+      expect(screen().exists()).toBe(false)
+      expect(wrapper.find('[data-testid="challenge-intro"]').exists()).toBe(true)
+    })
   })
 
   describe('while it starts', () => {

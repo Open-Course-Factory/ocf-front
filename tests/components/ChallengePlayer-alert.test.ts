@@ -18,7 +18,7 @@ import ChallengePlayer from '../../src/components/Challenges/ChallengePlayer.vue
 
 function mountPlayer() {
   return mount(ChallengePlayer, {
-    props: { run: { run: 'run-1', token: 'tok' } as never, title: 'Défi #1', hook: 'Rétablissez les mesures.', minutes: 10 },
+    props: { run: { run: 'run-1', token: 'tok' } as never, title: 'Défi #1', hook: 'Rétablissez les mesures.', minutes: 10, askedAt: Date.now() },
     global: {
       plugins: [createI18n({ legacy: false, locale: 'fr', fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
       stubs: {

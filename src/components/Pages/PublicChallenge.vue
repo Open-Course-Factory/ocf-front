@@ -89,6 +89,7 @@
       :title="title"
       :hook="hook"
       :minutes="levelInfo!.estimated_minutes"
+      :asked-at="askedAt"
       :tools="runTools"
       @ready="readyAt = $event"
       @solved="solvedAt = $event"
@@ -143,6 +144,8 @@
         </li>
       </ul>
     </div>
+    <!-- From the click: the player goes on with it, in the console's place. -->
+    <ScenarioProvisioningOverlay v-if="asked" fullscreen :preparation="asked" :title="preparationTitle" :note="preparationNote" />
   </PublicChallengeShell>
 </template>
 
@@ -164,11 +167,13 @@ import { recordChallengeView, sendChallengeEvent } from '../../services/domain/c
 import { warmUpLocalMachine } from '../../services/domain/terminal/localMachine'
 import { localeAskedByLink } from '../../services/core/storage'
 import PublicChallengeShell from '../Challenges/PublicChallengeShell.vue'
+import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
 import ChallengePlayer from '../Challenges/ChallengePlayer.vue'
 import ChallengeResult from '../Challenges/ChallengeResult.vue'
 import ChallengeSubscribeForm from '../Challenges/ChallengeSubscribeForm.vue'
 import BrandPill from '../UI/BrandPill.vue'
 import AdminBadge from '../Common/AdminBadge.vue'
+import { useChallengeLaunch } from '../../composables/useChallengeLaunch'
 import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
 import ChallengeLevelPicker from '../Challenges/ChallengeLevelPicker.vue'
@@ -372,7 +377,12 @@ function refuse(why: LocalMachineUnavailable) {
   sendChallengeEvent(number, 'refused', why)
 }
 
+// When the visitor clicked: the preparation's clock counts from there.
+const askedAt = ref(0)
+const { asked, title: preparationTitle, note: preparationNote } = useChallengeLaunch(() => title.value, () => (starting.value ? askedAt.value : null))
+
 async function startRun() {
+  askedAt.value = Date.now()
   starting.value = true
   sessionStorage.removeItem(RESULT_KEY)
   await endRun()
