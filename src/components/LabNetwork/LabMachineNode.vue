@@ -16,7 +16,7 @@
     <span v-if="data.main" class="node-main-badge" :title="t('labNetwork.mainHint')" :aria-label="t('labNetwork.main')">
       <i class="fas fa-star" aria-hidden="true"></i>
     </span>
-    <span class="title node-name" :title="data.name">{{ cardName(data.name) }}</span>
+    <span class="title node-name" :class="{ 'is-shortened': cardName(data.name) !== data.name }" :title="data.name">{{ cardName(data.name) }}</span>
     <span v-if="data.subtitle" class="node-subtitle">{{ data.subtitle }}</span>
     <LabCableEnds :node="machineNodeId(data.id)" :device="data.name" type="source" :ends="data.ends" />
   </div>

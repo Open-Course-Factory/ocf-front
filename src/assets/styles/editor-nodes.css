@@ -228,6 +228,11 @@
   color: var(--color-text-primary);
 }
 
+/* Its two halves need both lines whole. */
+.editor-node .node-name.is-shortened {
+  word-break: break-all;
+}
+
 .editor-node.node-machine .node-name {
   color: var(--machine-text-color, var(--color-text-primary));
 }

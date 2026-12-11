@@ -179,7 +179,7 @@ export function cableEnds(device: Point, ends: { id: string, side?: CableSide | 
 }
 
 // Two lines of a card on a drawing made small; a name may have 63 characters.
-const CARD_NAME_LENGTH = 24
+const CARD_NAME_LENGTH = 20
 
 /** A device's name as its card has room for, cut in the middle: names of one lab often differ by their end. */
 export function cardName(name: string): string {
