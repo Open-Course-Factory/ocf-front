@@ -1,6 +1,7 @@
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import axios from 'axios'
+import { withMachineSections, type NamedMachine } from './machineSections'
 
 marked.setOptions({
   breaks: true,
@@ -71,10 +72,10 @@ export function stripRepeatedTitleHeading(markdown: string, title?: string | nul
   return markdown.slice(heading[0].length).replace(/^\s*\r?\n/, '')
 }
 
-export function renderKillercodaMarkdown(markdown: string): string {
+export function renderKillercodaMarkdown(markdown: string, machines: NamedMachine[] = []): string {
   const preprocessed = preprocessKillercodaMarkdown(markdown)
   const html = marked.parse(preprocessed) as string
-  return DOMPurify.sanitize(processExecSyntax(html))
+  return DOMPurify.sanitize(withMachineSections(processExecSyntax(html), machines))
 }
 
 /**
@@ -91,8 +92,8 @@ export function renderInlineMarkdown(text: string): string {
  * title itself, so a heading repeating it is dropped. The editor's preview uses
  * this too, so what the author sees is what the learner gets.
  */
-export function renderStepMarkdown(text: string, title?: string | null): string {
-  return text ? renderKillercodaMarkdown(stripRepeatedTitleHeading(text, title)) : ''
+export function renderStepMarkdown(text: string, title?: string | null, machines?: NamedMachine[]): string {
+  return text ? renderKillercodaMarkdown(stripRepeatedTitleHeading(text, title), machines) : ''
 }
 
 let activeBlobUrls: string[] = []
