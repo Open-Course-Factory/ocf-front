@@ -164,6 +164,7 @@
             :hint-nudge-active="hintNudgeActive"
             :is-reviewing="!!reviewingStep"
             :audience="audience"
+            :machines="sectionMachines"
             @reveal-next="handleRevealNextHint"
             @toggle-hint="showHint = !showHint"
           />
@@ -329,6 +330,7 @@ import ScenarioHintPanel from './ScenarioHintPanel.vue'
 import ProvisioningPhaseList from './ProvisioningPhaseList.vue'
 import ScenarioStepSkeleton from './ScenarioStepSkeleton.vue'
 import type { ScenarioAudience } from './scenarioAudience'
+import type { NamedMachine } from '../../utils/machineSections'
 import { formatClock } from '../../utils/formatClock'
 import type {
   VerifyStepResponse,
@@ -355,17 +357,21 @@ interface Props {
   machineHidden?: boolean
   // When the clock starts, if not at the run's own start: null waits.
   clockStartedAt?: string | null
+  // The lab's machines: the instructions open a section for each one a title names.
+  machines?: NamedMachine[]
 }
 
 const props = withDefaults(defineProps<Props>(), {
   sessionStatus: null,
   audience: 'class',
-  collapsible: true
+  collapsible: true,
+  machines: () => []
 })
 
 const emit = defineEmits<{
   'session-completed': []
-  'paste-command': [command: string]
+  // machine: whose section the command is in; none, the open one.
+  'paste-command': [command: string, machine?: string]
   'scenario-info-loaded': [info: ScenarioInfo]
   'collapsed': [collapsed: boolean]
   'flag-validated': []
@@ -522,14 +528,18 @@ function say(key: 'preparingFailedBody' | 'resetStep'): string {
   return t(`${props.audience === 'public' ? 'scenarioPanelPublic' : 'scenarioPanel'}.${key}`)
 }
 
+// A challenge has no section, whatever its machines.
+const sectionMachines = computed(() => props.audience === 'public' ? [] : props.machines)
+
 // Session/step DATA, loading, review-navigation and DOM helpers live in the
 // composable; transient interaction state (verify/flag/quiz/hint) stays here.
 const session = useScenarioSession(
   () => props.scenarioSessionId,
   {
-    paste: (cmd) => emit('paste-command', cmd),
+    paste: (cmd, machine) => emit('paste-command', cmd, machine),
     scenarioInfoLoaded: (info) => emit('scenario-info-loaded', info)
-  }
+  },
+  () => sectionMachines.value
 )
 const {
   isLoading,

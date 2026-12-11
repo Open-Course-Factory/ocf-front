@@ -5,6 +5,9 @@ export interface NamedMachine extends ColoredMachine {
   name: string
 }
 
+/** The machine whose section an element of the instructions is in; none, the open one. */
+export const machineOf = (element: Element) => element.closest<HTMLElement>('[data-machine]')?.dataset.machine
+
 const TITLES = 'h1, h2, h3, h4, h5, h6'
 const levelOf = (title: Element) => Number(title.tagName[1])
 

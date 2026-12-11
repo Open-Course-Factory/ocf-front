@@ -19,18 +19,22 @@ import {
   loadScenarioImages,
   revokeScenarioImageUrls
 } from '../utils/killercodaMarkdown'
+import { machineOf, type NamedMachine } from '../utils/machineSections'
 import { isGuestRun } from '../services/auth/guestRun'
 import { scenarioSessionService } from '../services/domain/scenario'
 import type { CurrentStepResponse, ScenarioInfo } from '../services/domain/scenario'
 
 export interface ScenarioSessionEmit {
-  paste: (cmd: string) => void
+  /** machine: whose section the command is in; none, the open one. */
+  paste: (cmd: string, machine?: string) => void
   scenarioInfoLoaded: (info: ScenarioInfo) => void
 }
 
 export function useScenarioSession(
   scenarioSessionId: () => string,
-  emit: ScenarioSessionEmit
+  emit: ScenarioSessionEmit,
+  // A lab of several machines: the instructions have a section for each.
+  machines: () => NamedMachine[] = () => []
 ) {
   const { t } = useTranslations({
     en: {
@@ -80,7 +84,7 @@ export function useScenarioSession(
   // already shows.
   const renderedDisplayedStepText = computed(() => {
     const step = displayedStep.value
-    return step ? renderStepMarkdown(step.text, step.title) : ''
+    return step ? renderStepMarkdown(step.text, step.title, machines()) : ''
   })
 
   const hasProgressiveHints = computed(() => {
@@ -137,7 +141,7 @@ export function useScenarioSession(
     if (target.classList.contains('exec-command')) {
       const command = target.textContent?.trim()
       if (command) {
-        emit.paste(command)
+        emit.paste(command, machineOf(target))
       }
     }
     if (target.classList.contains('copy-command')) {
@@ -198,7 +202,7 @@ export function useScenarioSession(
         pasteBtn.innerHTML = `<i class="fas fa-terminal"></i>`
         pasteBtn.title = t('scenarioPanel.pasteToTerminal')
         pasteBtn.addEventListener('click', () => {
-          emit.paste(text)
+          emit.paste(text, machineOf(pre))
         })
         actions.appendChild(pasteBtn)
       }
@@ -228,6 +232,12 @@ export function useScenarioSession(
   // loadStepData has returned, so that refresh found nothing to work on.
   watch(stepContentRef, (element) => {
     if (element) refreshStepContent(displayedStep.value?.step_order)
+  }, { flush: 'post' })
+
+  // The same step written anew, its machines known at last: its blocks take
+  // their buttons and its images again.
+  watch([renderedDisplayedStepText, displayedStep], (_, [, before]) => {
+    if (displayedStep.value === before) refreshStepContent(before?.step_order)
   }, { flush: 'post' })
 
   // Fetch the current step's DATA. Returns the fetched step (or null on error).

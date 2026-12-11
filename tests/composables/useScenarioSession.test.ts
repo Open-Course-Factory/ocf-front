@@ -58,6 +58,7 @@ vi.mock('../../src/services/domain/scenario', () => ({
 // ---- Mock the markdown/image utils (pure-ish, but avoid DOM/image side effects) ----
 vi.mock('../../src/utils/killercodaMarkdown', () => ({
   renderKillercodaMarkdown: (md: string) => `<p>${md}</p>`,
+  renderStepMarkdown: (md: string) => `<p>${md}</p>`,
   preprocessKillercodaMarkdown: (md: string) => md,
   processExecSyntax: (html: string) => html,
   revokeScenarioImageUrls: vi.fn(),
@@ -288,7 +289,7 @@ describe('useScenarioSession', () => {
       c.handleExecClick({ target: el } as unknown as MouseEvent)
 
       expect(paste).toHaveBeenCalledTimes(1)
-      expect(paste).toHaveBeenCalledWith('ls -la')
+      expect(paste).toHaveBeenCalledWith('ls -la', undefined)
     })
 
     it('does not invoke emit.paste when the target is not an exec-command', () => {

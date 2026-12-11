@@ -58,6 +58,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import { renderKillercodaMarkdown } from '../../utils/killercodaMarkdown'
 import type { CurrentStepResponse } from '../../services/domain/scenario'
 import type { ScenarioAudience } from './scenarioAudience'
+import type { NamedMachine } from '../../utils/machineSections'
 
 const props = withDefaults(defineProps<{
   step: CurrentStepResponse | null
@@ -68,6 +69,7 @@ const props = withDefaults(defineProps<{
   hintNudgeActive: boolean
   isReviewing: boolean
   audience?: ScenarioAudience
+  machines?: NamedMachine[]
 }>(), { audience: 'class' })
 
 defineEmits<{
@@ -131,7 +133,7 @@ function revealLabel(level: number): string {
 }
 
 function renderHintMarkdown(content: string): string {
-  return renderKillercodaMarkdown(content)
+  return renderKillercodaMarkdown(content, props.machines)
 }
 </script>
 
