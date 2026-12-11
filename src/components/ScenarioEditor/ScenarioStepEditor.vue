@@ -799,6 +799,7 @@ import { isPartialScoringMode, type QuizScoringMode } from '../../services/domai
 import { TYPE_ICONS, resolveStepType, type StepType } from '../../utils/scenarioOutline'
 import { VERIFY_TEMPLATES, insertSnippet, templateLocale, type VerifyTemplate } from '../../utils/verifyTemplates'
 import StepMachinePicker from '../LabNetwork/StepMachinePicker.vue'
+import { followRenames } from '../../utils/labNetwork'
 import type { LabMachine } from '../../types/labNetwork'
 
 const { t, locale: i18nLocale } = useTranslations({
@@ -1465,6 +1466,14 @@ function resetForm() {
 }
 
 watch(() => [props.stepData, props.translation, props.locale], resetForm, { immediate: true })
+
+// A machine renamed while its step is open: the form follows, saved and typed
+// alike, so nothing is lost nor marked as changed.
+watch(() => props.machines, (machines, before) => {
+  const saved = JSON.parse(savedFormSnapshot.value)
+  followRenames([formData.value, saved], before, machines)
+  savedFormSnapshot.value = JSON.stringify(saved)
+})
 
 // Another step opens on its first tab; a save or a language switch on the same
 // step keeps the author where they were.

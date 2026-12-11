@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import {
   numberedHostnames, machineSlotsLeft, templatePorts, freePorts, parseVlanList, formatVlanList,
-  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary, machineColor, machineTextColor, labLayout, cableEnds, portLabelCorner, plugChanges
+  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary, machineColor, machineTextColor, labLayout, cableEnds, portLabelCorner, plugChanges, followRenames
 } from '../../src/utils/labNetwork'
 
 type Rgb = number[]
@@ -244,5 +244,23 @@ describe('a cable\'s end dropped on the drawing', () => {
   it('finds the first free port of each machine, none once all are cabled', () => {
     const full = [...cables, { ...cables[0], id: 'c2', machine_id: 'm1', port: 'eth0' }]
     expect(toFlowNodes(machines, switches, templates, full).slice(0, 2).map(node => node.data.freePort)).toEqual(['eth0', undefined])
+  })
+})
+
+describe('followRenames', () => {
+  const renamed = [{ ...machines[0], name: 'gateway' }, machines[1]]
+  const follow = (after: typeof machines, names: (string | undefined)[], before = machines) => {
+    const steps = names.map(machine => ({ machine }))
+    followRenames(steps, before, after)
+    return steps.map(step => step.machine)
+  }
+
+  it('gives the steps of a renamed machine its new name, and leaves the others', () => {
+    expect(follow(renamed, ['router', 'web-1', '', undefined])).toEqual(['gateway', 'web-1', '', undefined])
+  })
+
+  it('changes nothing when machines are read, added or removed', () => {
+    expect(follow(machines, ['router'], [])).toEqual(['router'])
+    expect(follow([machines[1]], ['router'])).toEqual(['router'])
   })
 })

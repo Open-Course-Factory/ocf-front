@@ -49,6 +49,31 @@ describe('ScenarioStepEditor — the machine a step runs on', () => {
     expect((wrapper.vm as any).formData.machine).toBe('')
   })
 
+  // ocf-core renames the machine in the steps that name it; the form follows.
+  it('follows a machine renamed while its step is open, without losing or marking anything', async () => {
+    const wrapper = mountEditor({ machines, step: { machine: 'web' } })
+    const form = () => (wrapper.vm as any).formData
+    const dirty = () => (wrapper.emitted('update:dirty') as boolean[][]).at(-1)![0]
+    await wrapper.setProps({ machines: [machines[0], { ...machines[1], name: 'www' }] })
+    expect(form().machine).toBe('www')
+    expect(dirty()).toBe(false)
+
+    form().title = 'Serve a page'
+    await wrapper.setProps({ machines: [machines[0], { ...machines[1], name: 'site' }] })
+    expect([form().machine, form().title, dirty()]).toEqual(['site', 'Serve a page', true])
+    form().title = 'Serve'
+    await wrapper.vm.$nextTick()
+    expect(dirty()).toBe(false)
+  })
+
+  it('keeps the machine picked but not saved yet, whichever is renamed', async () => {
+    const wrapper = mountEditor({ machines, step: { machine: 'web' } })
+    await wrapper.get('[data-testid="step-machine"]').setValue('')
+    await wrapper.setProps({ machines: [machines[0], { ...machines[1], name: 'www' }] })
+    expect((wrapper.vm as any).formData.machine).toBe('')
+    expect((wrapper.emitted('update:dirty') as boolean[][]).at(-1)).toEqual([true])
+  })
+
   it('stays as it was in a lab with one machine', () => {
     const wrapper = mountEditor({ machines: machines.slice(0, 1) })
     expect(wrapper.find('[data-testid="step-machine"]').exists()).toBe(false)

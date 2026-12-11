@@ -65,7 +65,7 @@
         :machine="currentScenario.machine || 'incus'"
         :step-key="selectedKey"
         :step-machine="editingStep?.machine || ''"
-        @machines="machines => labMachines = machines"
+        @machines="takeLabMachines"
         @update:dirty="dirty => machineScriptDirty = dirty"
       >
         <ScenarioOutline
@@ -342,7 +342,7 @@ import LabWorkbenchCenter from '../LabNetwork/LabWorkbenchCenter.vue'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import type { LabMachine } from '../../types/labNetwork'
 import type { MachineTemplate } from '../../types/machineTemplate'
-import { labSizeSummary } from '../../utils/labNetwork'
+import { followRenames, labSizeSummary } from '../../utils/labNetwork'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { scenarioPayload, scenarioSettingsFrom } from '../../utils/scenarioSettings'
 import { scenarioSaveErrorKey } from '../../utils/scenarioSaveError'
@@ -907,6 +907,10 @@ const machineTemplatesStore = useMachineTemplatesStore()
 // none with the multi-machine switches off, and the step editor stays as it was.
 const { networkTabEnabled } = useLabNetworkAccess()
 const labMachines = ref<LabMachine[]>([])
+function takeLabMachines(machines: LabMachine[]) {
+  followRenames(editingStep.value ? [...outline.value, editingStep.value] : outline.value, labMachines.value, machines)
+  labMachines.value = machines
+}
 // "Check for a learner" (the header's button): whether the lab would start for them.
 const showLaunchCheck = ref(false)
 

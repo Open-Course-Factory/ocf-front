@@ -38,6 +38,20 @@ export function numberedHostnames(base: string, count: number, taken: string[]):
   return names
 }
 
+/**
+ * Gives the steps that name a renamed machine its new name, in place, from one
+ * list of the lab's machines to the next: ocf-core has done the same to the
+ * stored ones (renameStepsMachine).
+ */
+export function followRenames(steps: { machine?: string }[], before: LabMachine[], after: LabMachine[]): void {
+  const nameOf = new Map(after.map(machine => [machine.id, machine.name]))
+  const renamed = new Map(before.map(machine => [machine.name, nameOf.get(machine.id) ?? machine.name]))
+  for (const step of steps) {
+    const name = step.machine && renamed.get(step.machine)
+    if (name) step.machine = name
+  }
+}
+
 export function machineSlotsLeft(maxMachines: number, machineCount: number): number {
   return Math.max(0, maxMachines - machineCount)
 }
