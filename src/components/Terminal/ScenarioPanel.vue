@@ -62,6 +62,7 @@
         <span class="ocf-lab-state-title">{{ t('scenarioPanel.preparingFailedTitle') }}</span>
         <span class="ocf-lab-state-text">{{ say('preparingFailedBody') }}</span>
         <button
+          v-if="isActive"
           class="ocf-lab-state-btn retry-btn"
           data-testid="scenario-step-preparing-retry"
           :disabled="isRetryingProvisioning"
@@ -997,6 +998,8 @@ const panelState = computed<PanelState>(() => {
   if (isSessionCompleted.value) return 'completed'
   if (waitingAtGate.value) return 'waiting'
   if (isTransitioning.value) return 'transitioning'
+  // Nor is its "Environment setup failed", read when the page opens on such a run.
+  if (currentStep.value?.status === 'setup_failed') return 'provisioning-error'
   if (currentStep.value) return 'step'
   return 'empty'
 })

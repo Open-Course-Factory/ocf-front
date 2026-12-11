@@ -132,6 +132,18 @@ describe('ScenarioPanel — retrying a failed step setup', () => {
     vi.useRealTimers()
   })
 
+  // ocf-core answers a placeholder in English in place of the step.
+  it('shows a failed preparation, not a step to check, when it opens on a run whose setup failed', async () => {
+    mockGetCurrentStep.mockResolvedValue({ ...STEP, title: 'Environment setup failed', status: 'setup_failed' })
+    const wrapper = mountPanel({ props: { isActive: false }, realVerify: true })
+    await flushPromises()
+    expect(wrapper.find('[data-testid="scenario-step-preparing-error"]').exists()).toBe(true)
+    expect(wrapper.get<HTMLButtonElement>('button.step-action-main').element.disabled).toBe(true)
+    expect(wrapper.text()).not.toContain('Environment setup failed')
+    // Its machine is gone: there is nothing to prepare the step on.
+    expect(wrapper.find('[data-testid="scenario-step-preparing-retry"]').exists()).toBe(false)
+  })
+
   it('tells the page the run is active again when the retry ran inline and succeeded', async () => {
     const wrapper = mountPanel()
     await flushPromises()
