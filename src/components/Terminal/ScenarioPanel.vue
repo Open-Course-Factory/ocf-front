@@ -351,8 +351,6 @@ interface Props {
   quizTarget?: string
   // The run shows no machine (a lab of quizzes only): never point at a terminal.
   machineHidden?: boolean
-  // A lab run of several machines: their names, which the abandon deletes.
-  labMachines?: string[]
   // When the clock starts, if not at the run's own start: null waits.
   clockStartedAt?: string | null
 }
@@ -365,8 +363,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   'session-completed': []
-  'session-abandoned': []
-  'session-abandon-failed': []
   'paste-command': [command: string]
   'scenario-info-loaded': [info: ScenarioInfo]
   'collapsed': [collapsed: boolean]
@@ -397,12 +393,6 @@ const { t } = useTranslations({
       step: 'Step',
       verifying: 'Verifying...',
       failed: 'Not quite right. Check the output and try again.',
-      abandonConfirm: 'This attempt ends and cannot be resumed. You can start a new attempt later.',
-      abandonConfirmLab: 'This attempt ends and cannot be resumed: the {n} machines of the lab ({names}) and everything you did on them will be deleted. You can start a new attempt later.',
-      abandonTitle: 'Abandon the attempt?',
-      confirmButtonText: 'Yes, abandon',
-      abandonError: 'Failed to abandon lab. The session is still active.',
-      cancelButtonText: 'Cancel',
       completed: 'Lab completed',
       error: 'The lab could not be loaded.',
       retry: 'Retry',
@@ -466,12 +456,6 @@ const { t } = useTranslations({
       step: 'Étape',
       verifying: 'Vérification...',
       failed: 'Pas tout à fait. Vérifiez la sortie et réessayez.',
-      abandonConfirm: 'Cette tentative prend fin et ne pourra pas être reprise. Vous pourrez recommencer une nouvelle tentative plus tard.',
-      abandonConfirmLab: 'Cette tentative prend fin et ne pourra pas être reprise : les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Vous pourrez recommencer une nouvelle tentative plus tard.',
-      abandonTitle: 'Abandonner la tentative ?',
-      confirmButtonText: 'Oui, abandonner',
-      abandonError: 'Échec de l\'abandon du lab. La session est toujours active.',
-      cancelButtonText: 'Annuler',
       completed: 'Lab terminé',
       error: 'Le lab n\'a pas pu être chargé.',
       retry: 'Réessayer',
@@ -1237,43 +1221,6 @@ async function handleSubmitFlag() {
   }
 }
 
-// Single owner of "can this scenario still be abandoned". The button itself
-// lives in the page's nav row; the rule and the API call stay here, with the
-// session state they describe.
-const canAbandon = computed(() =>
-  props.isActive && !isReviewMode.value && !isSessionCompleted.value
-)
-
-async function handleAbandon() {
-  if (!props.isActive) return
-
-  const machines = props.labMachines ?? []
-  const confirmed = await showConfirm(
-    machines.length > 1
-      ? t('scenarioPanel.abandonConfirmLab', { n: machines.length, names: machines.join(', ') })
-      : t('scenarioPanel.abandonConfirm'),
-    t('scenarioPanel.abandonTitle'),
-    {
-      type: 'warning',
-      confirmButtonText: t('scenarioPanel.confirmButtonText'),
-      cancelButtonText: t('scenarioPanel.cancelButtonText')
-    }
-  )
-
-  if (!confirmed) return
-
-  try {
-    // Emit before the API call so the parent sets the end-state before
-    // the backend stops the terminal (which closes the WebSocket)
-    emit('session-abandoned')
-    await scenarioSessionService.abandonSession(props.scenarioSessionId)
-  } catch (err: any) {
-    // Revert: re-emit to restore active state since abandon failed
-    emit('session-abandon-failed')
-    showError(err.response?.data?.error_message || err.message || t('scenarioPanel.abandonError'))
-  }
-}
-
 // Info step: acknowledgement is handled by the existing verify endpoint —
 // the backend now auto-advances info steps on verify.
 async function ackInfoStep() {
@@ -1396,11 +1343,7 @@ defineExpose({
   toggleCollapse,
   isCollapsed,
   isQuizStep,
-  dockTerminalBesideQuiz,
-  // The abandon button lives in the page's nav row now; the confirm flow and
-  // the API call stay here, with the session state they belong to.
-  abandon: handleAbandon,
-  canAbandon
+  dockTerminalBesideQuiz
 })
 </script>
 

@@ -115,11 +115,8 @@
       :audience="audience"
       :quiz-target="quizInPanel ? undefined : '#labinux-quiz-main'"
       :machine-hidden="run.machineHidden"
-      :lab-machines="run.machineNames"
       :clock-started-at="clockStartedAt"
-      @session-completed="emit('session-completed')"
-      @session-abandoned="emit('session-abandoned')"
-      @session-abandon-failed="emit('session-abandon-failed')"
+      @session-completed="onCompleted"
       @paste-command="pasteText"
       @scenario-info-loaded="onScenarioInfo"
       @session-status="run.follow"
@@ -139,6 +136,7 @@ import { ChevronDown, ChevronUp, SquareTerminal } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useEndStateConfig } from '../../composables/useEndStateConfig'
 import { useResizablePanel } from '../../composables/useResizablePanel'
+import { useRunAbandon } from '../../composables/useRunAbandon'
 import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
 import { terminalMachineName } from '../../utils/labRun'
 import { showsValidatedFlags } from '../../utils/scenarioDisplay'
@@ -329,10 +327,26 @@ const quizTerminalOpen = computed(() => isBuilding.value || (props.run.machineHi
 const consoleHidden = computed(() => props.run.machineHidden && !consoleOverlaid.value)
 const quizConsoleConnected = computed(() => !!consoleRef.value?.terminalRef?.isConnected?.())
 
+// The instructions say the run is completed before the page reads it.
+const completed = ref(false)
+function onCompleted() {
+  completed.value = true
+  emit('session-completed')
+}
+
+const canAbandon = computed(() =>
+  props.isActive && !completed.value && props.run.status !== 'completed' && props.run.status !== 'abandoned')
+const abandonRun = useRunAbandon()
+const abandon = () => abandonRun(
+  { id: props.run.id!, machines: props.run.machineNames },
+  () => emit('session-abandoned'),
+  () => emit('session-abandon-failed')
+)
+
 defineExpose({
   pasteText,
-  canAbandon: computed(() => !!panelRef.value?.canAbandon),
-  abandon: () => panelRef.value?.abandon()
+  canAbandon,
+  abandon
 })
 </script>
 
