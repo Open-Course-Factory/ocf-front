@@ -10,11 +10,12 @@ import LabInstructionsWindow from '../../src/components/Pages/LabInstructionsWin
 
 // Whether the step on screen has a command to click, as the real panel says.
 const hasCommands = ref(true)
+const hasMachineSections = ref(false)
 const Instructions = defineComponent({
   name: 'ScenarioPanel',
-  props: ['scenarioSessionId', 'isActive', 'sessionStatus', 'audience', 'collapsible', 'clockStartedAt'],
+  props: ['scenarioSessionId', 'isActive', 'sessionStatus', 'audience', 'collapsible', 'clockStartedAt', 'machines'],
   emits: ['paste-command'],
-  setup: (_, { slots, expose }) => { expose({ hasCommands }); return () => h('div', { 'data-testid': 'instructions' }, slots.banner?.()) }
+  setup: (_, { slots, expose }) => { expose({ hasCommands, hasMachineSections }); return () => h('div', { 'data-testid': 'instructions' }, slots.banner?.()) }
 })
 const machine = (name: string, order: number) => ({ name, order, kind: 'server', x: 0, y: 0, terminal_session_id: name })
 const network = {
@@ -61,6 +62,17 @@ describe('a lab\'s instructions in their own window', () => {
     expect(typed().text()).toBe('Cliquez sur une commande pour l\'écrire dans le terminal de serveur.')
     await told({ machine: null })
     expect(typed().text()).toBe('Cliquez sur une commande pour l\'écrire dans le terminal.')
+  })
+
+  it('opens a section for each machine of the lab, and says a command goes to its own', async () => {
+    await told()
+    expect(wrapper.getComponent(Instructions).props('machines')).toEqual(network.lab.machines)
+    hasMachineSections.value = true
+    await nextTick()
+    expect(typed().text()).toBe('Cliquez sur une commande pour l\'écrire dans le terminal de sa machine.')
+    hasMachineSections.value = false
+    wrapper.getComponent(Instructions).vm.$emit('paste-command', 'ip a', 'serveur')
+    expect(asked()).toEqual([['paste-command', 'ip a', 'serveur']])
   })
 
   it('says nothing of commands on a step that has none to click, and keeps the line\'s place', async () => {

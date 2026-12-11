@@ -30,12 +30,13 @@
         :audience="state.audience"
         :clock-started-at="state.clockStartedAt"
         :collapsible="false"
+        :machines="network?.lab.machines"
         v-on="relayed"
       >
         <template v-if="state.headline" #banner><RunHeadline :headline="state.headline" /></template>
       </ScenarioPanel>
       <!-- Hidden, not removed: the step above keeps its size. -->
-      <i18n-t :style="{ visibility: canTypeCommands ? 'visible' : 'hidden' }" :keypath="state.machine ? 'instructionsWindow.typedOn' : 'instructionsWindow.typed'" tag="p" scope="global" class="labinux-instructions-typed" data-testid="instructions-window-typed">
+      <i18n-t :style="{ visibility: canTypeCommands ? 'visible' : 'hidden' }" :keypath="typedKey" tag="p" scope="global" class="labinux-instructions-typed" data-testid="instructions-window-typed">
         <template #machine><b :style="{ color: state.machine?.color }">{{ state.machine?.name }}</b></template>
       </i18n-t>
     </div>
@@ -73,6 +74,7 @@ const { t } = useTranslations({
       putBack: 'Put back in the page',
       reopen: 'Reopen the lab\'s page',
       typedOn: 'Click a command to type it in {machine}\'s terminal.',
+      typedOnItsMachine: 'Click a command to type it in its machine\'s terminal.',
       typed: 'Click a command to type it in the terminal.',
       waiting: 'Waiting for the lab\'s page…',
       reloading: 'The lab\'s page is reloading.',
@@ -91,6 +93,7 @@ const { t } = useTranslations({
       putBack: 'Remettre dans la page',
       reopen: 'Rouvrir la page du lab',
       typedOn: 'Cliquez sur une commande pour l\'écrire dans le terminal de {machine}.',
+      typedOnItsMachine: 'Cliquez sur une commande pour l\'écrire dans le terminal de sa machine.',
       typed: 'Cliquez sur une commande pour l\'écrire dans le terminal.',
       waiting: 'En attente de la page du lab…',
       reloading: 'La page du lab se recharge.',
@@ -125,6 +128,12 @@ const networkTabs = computed(() => [
 
 const panelRef = ref<InstanceType<typeof ScenarioPanel> | null>(null)
 const canTypeCommands = computed(() => !!state.value?.isActive && link.value === 'linked' && !!panelRef.value?.hasCommands)
+
+// Which terminal a click types in: each section has its own.
+const typedKey = computed(() => {
+  if (panelRef.value?.hasMachineSections) return 'instructionsWindow.typedOnItsMachine'
+  return state.value?.machine ? 'instructionsWindow.typedOn' : 'instructionsWindow.typed'
+})
 
 // What the instructions say, for the page to do.
 const relayed = Object.fromEntries(

@@ -59,6 +59,12 @@ describe('ScenarioPanel, the machine a command is typed on', () => {
     expect(panel.emitted('paste-command')).toEqual([['ip route', 'routeur']])
   })
 
+  it('tells the page whether the step has sections', async () => {
+    const says = (panel: Panel) => (panel.vm as unknown as { hasMachineSections: boolean }).hasMachineSections
+    expect(says(await mountPanel())).toBe(true)
+    expect(says(await mountPanel({}))).toBe(false)
+  })
+
   it('has no section in a challenge', async () => {
     expect((await mountPanel({ machines, audience: 'public' })).find('.labinux-machine-section').exists()).toBe(false)
   })

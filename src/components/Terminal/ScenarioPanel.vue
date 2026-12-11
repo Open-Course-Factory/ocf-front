@@ -1356,8 +1356,12 @@ const dockTerminalBesideQuiz = computed(() => isQuizStep.value && !!currentStep.
 // The step on screen has a command a click types on the machine.
 const hasCommands = computed(() => panelState.value === 'step' && renderedDisplayedStepText.value.includes('class="exec-command"'))
 
+// The step types some commands on the machine of their section.
+const hasMachineSections = computed(() => renderedDisplayedStepText.value.includes('class="labinux-machine-section"'))
+
 defineExpose({
   hasCommands,
+  hasMachineSections,
   toggleCollapse,
   isCollapsed,
   isQuizStep,
