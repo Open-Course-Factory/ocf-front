@@ -2,12 +2,14 @@
 // no ocf-core: this script answers the page's API calls and is the other end of the run's agent
 // (its setup and checks, and the cables the page cuts). Needs the desktop page too (README.md).
 // Usage: node dev/labinux-browser-lab/page.mjs [port] [out dir] [machine shown as a desktop: bureau, or serveur, the main one]
+//   [machine that fails to boot: the run stops there, on what each tab shows]
 import { chromium } from '@playwright/test'
 import { memory } from './memory.mjs'
 
 const PORT = process.argv[2] || '4105'
 const OUT = process.argv[3] || '/tmp'
 const DESKTOP = process.argv[4] || 'bureau'
+const BROKEN = process.argv[5]
 
 const RUN = 'run-desktop'
 const ADDRESSES = { serveur: '10.88.0.1', bureau: '10.88.0.2', client: '10.88.0.3' }
@@ -19,14 +21,14 @@ const NIC = { port: 'eth0', switch: 'lan', connected: true }
 let status = 'provisioning'
 
 const run = () => ({
-  id: RUN, scenario_id: 'sc', status, current_step: 1, started_at: new Date().toISOString(), terminal_session_id: terminalOf('serveur'),
+  id: RUN, scenario_id: 'sc', status, provisioning_phase: status === 'provisioning' ? 'setup_script' : '', current_step: 1, started_at: new Date().toISOString(), terminal_session_id: terminalOf('serveur'),
   runtime: 'local', capabilities, console: { kind: 'in_page' }, machine_display: 'terminal',
   machine_boot: { jit: true, verbose: false, display: true, sound: false, append: '', console_hidden: true },
   scenario_text: { title: 'Un poste de travail sur le réseau' },
   lab: {
     allow_rewiring: true,
     machines: NAMES.map((name, order) => ({
-      name, order, kind: order ? 'client' : 'server', x: order * 220, y: 0, terminal_session_id: terminalOf(name), memory_mib: 1024, layers: ['network'], nics: [NIC],
+      name, order, kind: order ? 'client' : 'server', x: order * 220, y: 0, terminal_session_id: terminalOf(name), memory_mib: 1024, layers: [name === BROKEN ? 'missing' : 'network'], nics: [NIC],
       ...(name === DESKTOP ? { display: 'desktop', apps: ['python'], console: { kind: 'in_page_desktop' } } : { display: 'terminal', console: { kind: 'in_page' } })
     })),
     switches: [{ name: 'lan', kind: 'lab', x: 220, y: 180 }],
@@ -92,14 +94,32 @@ const tab = async name => {
   await page.locator('.ocf-lab-run-terminals [role="tab"]', { hasText: name }).click()
   await page.waitForTimeout(800)
 }
+const desktopFrame = page.locator('iframe.labinux-desktop-frame')
+// Under every tab: what is said of the whole lab, and no desktop over it.
+const coveredUnderEveryTab = async said => {
+  for (const name of [...NAMES, DESKTOP]) {
+    await tab(name)
+    const shown = await page.locator(said).isVisible()
+    const desktop = await desktopFrame.count() ? await desktopFrame.evaluate(f => f.style.visibility) : 'gone'
+    console.log(`${name}'s tab: ${said} ${shown ? 'shown' : 'NOT SHOWN'}, the desktop ${desktop}, "Le bureau démarre" ${await page.getByText('Le bureau démarre').isVisible() ? 'SHOWN' : 'not shown'}`)
+  }
+}
+if (BROKEN) {
+  await page.getByTestId('local-machine-banner').waitFor({ state: 'attached', timeout: 60_000 })
+  await coveredUnderEveryTab('[data-testid="local-machine-banner"]')
+  await page.screenshot({ path: `${OUT}/${DESKTOP}-broken-${BROKEN}.png` })
+  await browser.close()
+  process.exit()
+}
 await tab(DESKTOP)
 while (!agent) await page.waitForTimeout(200)
+await coveredUnderEveryTab('[data-testid="scenario-provisioning-overlay"]')
+await desktopFrame.evaluate(frame => { frame.contentWindow.labinuxSameWindow = true })
 console.log(`three machines booted and wired in ${Date.now() - started} ms; memory: ${memory()} MiB`)
 await page.screenshot({ path: `${OUT}/${DESKTOP}-0-building.png` })
 for (const name of NAMES) await exec(name, `ip addr add ${ADDRESSES[name]}/24 dev eth0; touch /tmp/built`)
 status = 'active'
 
-const desktopFrame = page.locator('iframe.labinux-desktop-frame')
 const onDesktop = (fn, arg) => desktopFrame.evaluate((frame, [body, value]) => new Function('KW', 'arg', body)(frame.contentWindow.KW, value), [`return (${fn})(KW, arg)`, arg])
 const learnerScreen = () => onDesktop(`KW => { const t = KW.windows.list().find(w => w.name === 'lab'); return t ? KW.windows.text(t.n) : '' }`)
 const typeOnDesktop = line => onDesktop(`(KW, line) => KW.windows.send(KW.windows.list().find(w => w.name === 'lab').n, line)`, `${line}\r`)
@@ -109,6 +129,12 @@ const until = async (what, test, ms = 60_000) => {
   throw new Error(`${what}: not within ${ms} ms`)
 }
 await until('the learner\'s terminal', async () => (await learnerScreen()).includes('⇒'))
+const fits = () => desktopFrame.evaluate(f => {
+  const [a, b] = [f, document.querySelector('.labinux-desktop-area')].map(el => el.getBoundingClientRect())
+  return f.style.visibility === 'visible' && ['left', 'top', 'width', 'height'].every(k => Math.abs(a[k] - b[k]) < 1) && `${a.width}x${a.height}`
+})
+await until('the desktop in its place', fits)
+console.log(`built: the desktop fills its place (${await fits()}), not reloaded: ${await desktopFrame.evaluate(f => f.contentWindow.labinuxSameWindow === true)}`)
 console.log(`memory, the desktop in use: ${memory()} MiB`)
 
 await show('the layer and the cables', DESKTOP, 'cat /usr/lib/kw-layers/*; command -v labinux-nic ping tcpdump; ip -br link')
@@ -139,7 +165,7 @@ await show('cable restored', DESKTOP, `ip link show eth0 | head -1; ping -c 3 -W
 
 // Another tab and back: the same desktop, its terminal as it was left.
 await typeOnDesktop('echo kept-$((40+2))')
-const source = await desktopFrame.evaluate(frame => { frame.contentWindow.labinuxSameWindow = true; return frame.src })
+const source = await desktopFrame.evaluate(frame => frame.src)
 const other = NAMES.find(name => name !== DESKTOP)
 await tab(other)
 console.log(`\n${other}'s tab open: the desktop is ${await desktopFrame.evaluate(f => f.style.visibility)}`)

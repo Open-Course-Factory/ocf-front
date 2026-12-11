@@ -54,4 +54,5 @@ its network layer, and the run says it has no `labinux-nic`.
 ```sh
 node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots            # the desktop is the second machine
 node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots serveur    # the main one
+node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots bureau client   # client fails to boot: what each tab says
 ```
