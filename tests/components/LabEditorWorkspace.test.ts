@@ -51,9 +51,9 @@ const CanvasStub = defineComponent({
   setup: () => () => h('div')
 })
 
-async function mountTab(canEdit = true, allowRewiring = false, inBrowser = false, extra: Record<string, unknown> = {}) {
+async function mountTab(canEdit = true, allowRewiring = false, machine = 'incus', extra: Record<string, unknown> = {}) {
   const wrapper = mount(LabEditorWorkspace, {
-    props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit, allowRewiring, inBrowser, ...extra },
+    props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit, allowRewiring, machine, ...extra },
     slots: { default: '<div data-testid="steps-view">steps</div>' },
     global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub, RouterLink: RouterLinkStub } }
   })
@@ -93,12 +93,35 @@ describe('LabEditorWorkspace', () => {
     expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('This platform allows one machine per lab')
   })
 
-  it('adds nothing to a lab that runs in the learner\'s browser, and says why', async () => {
-    const wrapper = await mountTab(true, false, true)
-    expect((await showDrawing(wrapper)).props('readonly')).toBe(true)
+  // ocf-core's answer to a lab a browser could not hold (LocalLabRunProblem).
+  const refusedInBrowser = (reason: string) => ({ response: { status: 400, data: { error: { code: 'ENT004', details: { field: 'machine', reason } } } } })
+
+  it.each(['local', 'by_account'])('lets the author build the network of a lab that runs in the learner\'s browser (%s)', async machine => {
+    post.mockResolvedValueOnce({ data: { id: 's2', scenario_id: 'lab-1', name: 'lan-2', kind: 'lab', x: 0, y: 0 } })
+    const wrapper = await mountTab(true, false, machine)
+    expect((await showDrawing(wrapper)).props('readonly')).toBe(false)
+    expect(wrapper.get('[data-testid="lab-network-status"]').text()).toBe('')
     expect(wrapper.find('[data-testid="lab-add-machines"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="lab-add-switch"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('several machines')
+    await wrapper.get('#tab-map-list').trigger('click')
+    expect(wrapper.find('[data-testid="lab-add-machines"]').exists()).toBe(true)
+    await wrapper.get('[data-testid="lab-add-switch"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('lan-2')
+  })
+
+  it('says how large a network the browser holds when ocf-core refuses one more part', async () => {
+    post.mockRejectedValueOnce(refusedInBrowser('a lab runs in the browser with at most 4 machines, 8 switches and 4 cables a machine: set it to run in containers first'))
+    const wrapper = await mountTab(true, false, 'local')
+    await wrapper.get('[data-testid="lab-add-switch"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="lab-network-status"]').text())
+      .toBe('In the browser, a lab has at most 4 machines, 8 switches and 4 cables per machine. For a larger network, choose a container in the lab settings.')
+  })
+
+  it('promises no number of machines a browser may not hold', async () => {
+    const wrapper = await mountTab(true, false, 'local')
+    await wrapper.get('[data-testid="lab-add-machines"]').trigger('click')
+    expect(wrapper.find('[data-testid="add-machines-slots"]').exists()).toBe(false)
   })
 
   it('cables the port the author drags onto a switch, and says when the port has a cable', async () => {
@@ -313,7 +336,7 @@ describe('LabEditorWorkspace', () => {
 
     it('shows the list beside the tabs for several machines, and folds it away for one', async () => {
       const several = mount(LabEditorWorkspace, {
-        props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit: true, inBrowser: false },
+        props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit: true, machine: 'incus' },
         global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub, RouterLink: RouterLinkStub } }
       })
       await flushPromises()
@@ -321,7 +344,7 @@ describe('LabEditorWorkspace', () => {
 
       get.mockImplementation(network)
       const one = mount(LabEditorWorkspace, {
-        props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit: true, inBrowser: false },
+        props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit: true, machine: 'incus' },
         global: { plugins: [createTestI18n()], stubs: { LabNetworkCanvas: CanvasStub, RouterLink: RouterLinkStub } }
       })
       await flushPromises()

@@ -1,7 +1,7 @@
 /**
  * The lab settings of a lab with a network: whether learners may cut and plug
  * back its cables, asked only with multi-machine labs on (multi_machine_labs
- * and machine_templates), and no browser machine for a lab of several machines.
+ * and machine_templates), and where a lab of several machines may run.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -20,13 +20,13 @@ vi.mock('../../src/composables/useFeatureFlags', () => ({
 
 import ScenarioEditModal from '../../src/components/ScenarioEditor/ScenarioEditModal.vue'
 
-function mountModal(scenario: Record<string, unknown> = {}, severalMachines = false) {
+function mountModal(scenario: Record<string, unknown> = {}) {
   const editingScenario = { isNew: false, entityId: 'sc-1', title: 'Lab', machine: 'incus', ...scenario }
   const wrapper = mount(ScenarioEditModal, {
     props: {
       visible: true, editingScenario, title: 'Lab settings',
       orgScopes: [], groupScopes: [], platformScopeAvailable: false, availableCreateScopes: [],
-      scopeHint: '', currentScenarioOrgLabel: null, severalMachines
+      scopeHint: '', currentScenarioOrgLabel: null
     },
     global: { plugins: [createTestI18n()], stubs: { MachineTemplatePicker: true } }
   })
@@ -50,7 +50,7 @@ describe('ScenarioEditModal — a lab with a network', () => {
   it('says under the cable setting that cutting needs a server on Incus 6.21 or later', () => {
     const { wrapper } = mountModal()
     const group = wrapper.get('[data-testid="scenario-allow-rewiring"]').element.closest('.form-group')!
-    expect(group.querySelector('.form-hint')?.textContent).toBe('Learners can cut a cable only on a server running Incus 6.21 or later.')
+    expect(group.querySelector('.form-hint')?.textContent).toBe('On a server, cutting a cable needs Incus 6.21 or later.')
   })
 
   it('asks nothing about cables while multi-machine labs are off', () => {
@@ -58,11 +58,10 @@ describe('ScenarioEditModal — a lab with a network', () => {
     const { wrapper } = mountModal()
     expect(wrapper.find('[data-testid="scenario-allow-rewiring"]').exists()).toBe(false)
   })
-  it('keeps a lab of several machines out of the learner\'s browser, and says why', () => {
-    const { wrapper } = mountModal({}, true)
-    const select = wrapper.get('#scenario-machine')
-    expect(select.get('option[value="local"]').attributes('disabled')).toBeDefined()
-    expect(select.get('option[value="by_account"]').attributes('disabled')).toBeDefined()
-    expect(wrapper.get('[data-testid="scenario-machine-several"]').text()).toContain('several machines')
+
+  it('offers the learner\'s browser to a lab of several machines as to any other', () => {
+    const select = mountModal().wrapper.get('#scenario-machine')
+    expect(select.get('option[value="local"]').attributes('disabled')).toBeUndefined()
+    expect(select.get('option[value="by_account"]').attributes('disabled')).toBeUndefined()
   })
 })

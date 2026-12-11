@@ -10,7 +10,7 @@
     :lab-organization-id="labOrganizationId"
     :can-edit="canEdit"
     :allow-rewiring="allowRewiring"
-    :in-browser="inBrowser"
+    :machine="machine"
     :step-key="stepKey"
     :step-machine="stepMachine"
     @machines="machines => emit('machines', machines)"
@@ -33,7 +33,7 @@ defineProps<{
   labOrganizationId: string | null
   canEdit: boolean
   allowRewiring?: boolean
-  inBrowser: boolean
+  machine: string
   stepKey?: string | null
   stepMachine?: string
 }>()

@@ -2,9 +2,8 @@
   The lab editor laid out as a run of the lab: its equipment on the left (the
   list, or the drawing), one window tab per machine in the centre with that
   machine's setup where a run has its terminal, and the steps on the right,
-  from the page's slot. Read only when the author may not edit the lab, when
-  ocf-core allows one machine per lab, or when the lab runs in the learner's
-  browser.
+  from the page's slot. Read only when the author may not edit the lab, or when
+  ocf-core allows one machine per lab.
 -->
 <template>
   <div class="ocf-lab-editor" data-testid="lab-editor-workspace">
@@ -123,6 +122,7 @@
       :templates="templatesFor('')"
       :taken-names="network.machines.value.map(m => m.name)"
       :slots="slots"
+      :in-browser="machine === 'local'"
       :default-main="untouchedMain?.name ?? ''"
       :lab-total="labTotal"
       @add="addMachines"
@@ -158,8 +158,9 @@ const props = defineProps<{
   canEdit: boolean
   // The lab's allow_rewiring setting: whether learners may cut cables in a run.
   allowRewiring?: boolean
-  // The lab runs in the learner's browser: one machine, no switch (ocf-core).
-  inBrowser: boolean
+  // Where the lab runs: its machine setting. ocf-core refuses a network the
+  // learner's browser could not hold.
+  machine: string
   // The selected step, and the machine it runs on ('' for the main one): its tab opens.
   stepKey?: string | null
   stepMachine?: string
@@ -190,7 +191,7 @@ onMounted(async () => {
 const mapFolded = ref(true)
 
 const onePerLab = computed(() => maxMachines.value <= 1)
-const readonly = computed(() => !props.canEdit || onePerLab.value || props.inBrowser)
+const readonly = computed(() => !props.canEdit || onePerLab.value)
 const slots = computed(() => machineSlotsLeft(maxMachines.value, network.machines.value.length))
 const hasInternet = computed(() => network.switches.value.some(s => s.kind === 'internet'))
 
@@ -328,7 +329,6 @@ const message = computed(() => {
   if (network.loading.value) return { tone: 'text-muted', text: t('labNetwork.loading') }
   if (!props.canEdit) return { tone: 'text-muted', text: t('labNetwork.readOnly') }
   if (onePerLab.value) return { tone: 'text-muted', text: t('labNetwork.oneMachineLimit') }
-  if (props.inBrowser) return { tone: 'text-muted', text: t('labNetwork.browserLab') }
   return { tone: 'text-muted', text: '' }
 })
 </script>

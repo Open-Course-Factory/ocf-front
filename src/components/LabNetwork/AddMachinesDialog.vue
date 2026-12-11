@@ -15,7 +15,8 @@
     @close="emit('cancel')"
     @confirm="emit('add', templateId, names, replaceMain)"
   >
-    <p class="form-text" data-testid="add-machines-slots">{{ t('labNetwork.slots', { count: slotsLeft }, slotsLeft) }}</p>
+    <!-- A browser holds fewer machines: ocf-core says how many when it refuses one. -->
+    <p v-if="!inBrowser" class="form-text" data-testid="add-machines-slots">{{ t('labNetwork.slots', { count: slotsLeft }, slotsLeft) }}</p>
     <p v-if="labTotal" class="form-text" data-testid="add-machines-total">{{ labTotal }}</p>
 
     <div v-if="defaultMain" class="form-group">
@@ -67,6 +68,8 @@ const props = defineProps<{
   takenNames: string[]
   // Machines the author's plan still allows in this lab.
   slots: number
+  // The lab runs in the learner's browser, and nowhere else.
+  inBrowser?: boolean
   // The lab's untouched default machine, offered for replacement; '' for none.
   defaultMain?: string
   // What the lab's machines already cost, said in sizes; '' for none.

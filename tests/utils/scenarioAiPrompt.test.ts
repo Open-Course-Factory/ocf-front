@@ -189,6 +189,14 @@ describe('the prompt in French and in English', () => {
     }
   })
 
+  it('never says a lab has one machine when several are offered', () => {
+    for (const lang of ['en', 'fr'] as const) {
+      const alone = /There is no second machine|Il n'y a pas de deuxième machine/
+      expect(buildCreatePrompt(brief, catalog, lang)).toMatch(alone)
+      expect(buildCreatePrompt(brief, catalog, lang, { multiMachine: true })).not.toMatch(alone)
+    }
+  })
+
   it('states the topology in the same terms in both languages', () => {
     const create = (l: 'en' | 'fr') => buildCreatePrompt({ ...brief, language: 'en' }, catalog, l, { multiMachine: true })
     expect(contractTokens(create('fr'))).toEqual(contractTokens(create('en')))

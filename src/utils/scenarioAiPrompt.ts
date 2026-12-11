@@ -72,7 +72,7 @@ interface PromptText {
   // `multiMachine`: whether multi-machine labs are on (the multi_machine_labs
   // switch); off, the topology and a step's machine are not advertised.
   contract: (effects: boolean, multiMachine: boolean) => string
-  rules: string
+  rules: (multiMachine: boolean) => string
   createRole: string
   improveRole: string
   labHeading: string
@@ -117,6 +117,14 @@ const EN_STEP_MACHINE = `- "machine" (string): the name of the lab machine the s
 `
 const FR_STEP_MACHINE = `- "machine" (chaîne) : le nom de la machine du lab sur laquelle s'exécutent les scripts de l'étape. À omettre pour la machine principale.
 `
+
+
+// How many machines the learner gets, with multi-machine labs off, then on.
+// The browser's sizes are ocf-core's BrowserCapabilities (runtime.go).
+const EN_ONE_MACHINE = 'The learner gets ONE Linux container (an LXC system container) and a root shell in it. There is no second machine: to teach something with several machines, run Docker inside the container (size "M" or larger, network required, and the setup script installs Docker).'
+const FR_ONE_MACHINE = 'L\'apprenant dispose d\'UN SEUL conteneur Linux (un conteneur système LXC) et d\'un shell root dans celui-ci. Il n\'y a pas de deuxième machine : pour enseigner quelque chose qui demande plusieurs machines, faites tourner Docker dans le conteneur (taille "M" ou plus, réseau requis, et Docker installé par le script de préparation).'
+const EN_MACHINES = 'The learner gets a Linux container (an LXC system container) and a root shell in it. A lab that needs several machines describes them and their network in "topology": each is a container of its own. In the learner\'s browser ("machine": "local"), every machine runs Debian, and the network is smaller: at most 4 machines, 8 switches and 4 cables per machine.'
+const FR_MACHINES = 'L\'apprenant dispose d\'un conteneur Linux (un conteneur système LXC) et d\'un shell root dans celui-ci. Un lab qui demande plusieurs machines les décrit, avec leur réseau, dans "topology" : chacune est un conteneur à part. Dans le navigateur de l\'apprenant ("machine" : "local"), toutes les machines tournent sous Debian et le réseau est plus petit : 4 machines, 8 switchs et 4 câbles par machine au plus.'
 
 const EN: PromptText = {
   languageNames: { fr: 'French', en: 'English' },
@@ -170,9 +178,9 @@ ${multiMachine ? EN_STEP_MACHINE : ''}${effects ? `- "intro_effect", "outro_effe
 - "translations" (array): this step's text in other languages: [{"locale", "title", "text_content", "hint_content"${effects ? ', "intro_text", "outro_text"' : ''}}]. At most one entry per locale. Scripts are never translated.
 
 Never include ids, "order" on steps, an organization, "is_public" or any flag value.`,
-  rules: `## How the platform runs a lab
+  rules: multiMachine => `## How the platform runs a lab
 
-The learner gets ONE Linux container (an LXC system container) and a root shell in it. There is no second machine: to teach something with several machines, run Docker inside the container (size "M" or larger, network required, and the setup script installs Docker).
+${multiMachine ? EN_MACHINES : EN_ONE_MACHINE}
 
 ### Terminal steps
 - The learner clicks Verify. The verify_script then runs as root in the container, with a 10-second limit. Exit code 0 means the step is passed; anything else means "not yet".
@@ -309,9 +317,9 @@ ${multiMachine ? FR_STEP_MACHINE : ''}${effects ? `- "intro_effect", "outro_effe
 - "translations" (tableau) : les textes de l'étape dans d'autres langues : [{"locale", "title", "text_content", "hint_content"${effects ? ', "intro_text", "outro_text"' : ''}}]. Une entrée au plus par langue. Les scripts ne se traduisent jamais.
 
 N'incluez jamais d'identifiants, d'"order" sur les étapes, d'organisation, d'"is_public" ni aucune valeur de drapeau.`,
-  rules: `## Comment la plateforme exécute un lab
+  rules: multiMachine => `## Comment la plateforme exécute un lab
 
-L'apprenant dispose d'UN SEUL conteneur Linux (un conteneur système LXC) et d'un shell root dans celui-ci. Il n'y a pas de deuxième machine : pour enseigner quelque chose qui demande plusieurs machines, faites tourner Docker dans le conteneur (taille "M" ou plus, réseau requis, et Docker installé par le script de préparation).
+${multiMachine ? FR_MACHINES : FR_ONE_MACHINE}
 
 ### Étapes terminal
 - L'apprenant clique sur Vérifier. Le verify_script s'exécute alors en root dans le conteneur, avec une limite de 10 secondes. Le code de sortie 0 signifie que l'étape est réussie ; tout autre code signifie « pas encore ».
@@ -585,7 +593,7 @@ ${brief.description.trim()}
 
 ${text.labLines(text.languageNames[brief.language], brief.language, brief.level, brief.stepCount, types.join(', '))}`,
     text.contract(options.effects ?? false, options.multiMachine ?? false),
-    text.rules,
+    text.rules(options.multiMachine ?? false),
     catalogSection(text, catalog),
     `${text.exampleHeading}
 
@@ -609,7 +617,7 @@ ${instruction.trim()}
 
 ${text.changeRules}`,
     text.contract(options.effects ?? false, options.multiMachine ?? false),
-    text.rules,
+    text.rules(options.multiMachine ?? false),
     catalogSection(text, catalog),
     `${text.currentHeading}
 

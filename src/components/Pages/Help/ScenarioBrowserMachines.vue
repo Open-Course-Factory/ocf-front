@@ -48,7 +48,7 @@
       <section class="help-section">
         <h2><i class="fas fa-chalkboard-teacher"></i> {{ t('browserMachinesHelp.trainer.title') }}</h2>
         <ul>
-          <li v-for="key in ['setting', 'plan', 'refused', 'noLiveView', 'testCheck']" :key="key">
+          <li v-for="key in ['setting', 'plan', 'refused', 'network', 'noLiveView', 'testCheck']" :key="key">
             {{ t(`browserMachinesHelp.trainer.${key}`) }}
           </li>
         </ul>
@@ -103,7 +103,7 @@ const { t } = useTranslations({
         oneTab: 'The machine runs in one tab at a time. A second tab on the same lab tells you it is open elsewhere.',
         popout: 'You can open the terminal in its own window to keep the instructions in view. It is the same shell: keep the lab\'s page open, the machine lives there.',
         away: 'If the tab stays closed for 15 minutes, the session ends and frees your plan\'s machines. You can resume the lab later: it is rebuilt at your step.',
-        network: 'The machine has no Internet access.',
+        network: 'The machine reaches the Internet only when the lab and your plan allow it.',
         browser: 'Use a recent version of Chrome, Edge or Firefox. If your browser cannot start the machine, the terminal says why.'
       },
       trainer: {
@@ -111,6 +111,7 @@ const { t } = useTranslations({
         setting: 'In the lab settings, "Where the lab runs" offers: In a container (the default), In the learner\'s browser, or Depends on the learner\'s plan.',
         plan: 'A lab runs in the browser only when the platform and the learner\'s plan allow it. Otherwise it runs in a container, from the same source.',
         refused: 'An exam or a lab with crash traps always runs in a container.',
+        network: 'A lab in the browser can have several machines, switches and cables. Its network is smaller than on a server, and every machine runs Debian.',
         noLiveView: 'The live view of the class shows these learners without their terminal: there is no live view of a machine in a browser, and no command history.',
         testCheck: '"Test this check" in the lab editor works on these labs: the editor runs the preview\'s machine while you test.'
       },
@@ -136,7 +137,7 @@ const { t } = useTranslations({
         oneTab: 'La machine tourne dans un seul onglet à la fois. Un second onglet sur le même lab vous indique qu\'il est ouvert ailleurs.',
         popout: 'Vous pouvez ouvrir le terminal dans une fenêtre séparée pour garder les consignes sous les yeux. C\'est le même shell : gardez la page du lab ouverte, la machine s\'y trouve.',
         away: 'Si l\'onglet reste fermé 15 minutes, la session se termine et libère les machines de votre abonnement. Vous pourrez reprendre le lab plus tard : il est reconstruit à votre étape.',
-        network: 'La machine n\'a pas accès à Internet.',
+        network: 'La machine n\'a accès à Internet que si le lab et votre abonnement le permettent.',
         browser: 'Utilisez une version récente de Chrome, Edge ou Firefox. Si votre navigateur ne peut pas démarrer la machine, le terminal vous dit pourquoi.'
       },
       trainer: {
@@ -144,6 +145,7 @@ const { t } = useTranslations({
         setting: 'Dans les paramètres du lab, "Où le lab s\'exécute" propose : Dans un conteneur (par défaut), Dans le navigateur de l\'apprenant, ou Selon l\'abonnement de l\'apprenant.',
         plan: 'Un lab tourne dans le navigateur seulement si la plateforme et l\'abonnement de l\'apprenant le permettent. Sinon, il tourne dans un conteneur, à partir de la même source.',
         refused: 'Un examen ou un lab à pièges de crash tourne toujours dans un conteneur.',
+        network: 'Un lab dans le navigateur peut avoir plusieurs machines, des switchs et des câbles. Son réseau est plus petit que sur un serveur, et toutes ses machines tournent sous Debian.',
         noLiveView: 'Le suivi en direct de la classe montre ces apprenants sans leur terminal : une machine dans un navigateur n\'a ni vue en direct, ni historique des commandes.',
         testCheck: '"Tester cette vérification", dans l\'éditeur de labs, fonctionne sur ces labs : l\'éditeur fait tourner la machine de l\'aperçu pendant votre test.'
       },

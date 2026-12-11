@@ -9,6 +9,7 @@
 import { ref } from 'vue'
 import axios from 'axios'
 import type { LabCable, LabMachine, LabSwitch, SwitchKind } from '../types/labNetwork'
+import { browserLabRefusal } from '../utils/browserLabRefusal'
 import { freeGridSpot, nextMachineOrder } from '../utils/labNetwork'
 
 export interface NetworkProblem {
@@ -103,7 +104,7 @@ export function useLabNetwork(scenarioId: string) {
         machines.value = [...machines.value, data]
         added++
       } catch (err) {
-        problem.value = { key: P + byStatus(err, { 403: 'planCap', 409: 'nameTaken' }) }
+        problem.value = problemOf(err, { 403: 'planCap', 409: 'nameTaken' })
         break
       }
     }
@@ -131,7 +132,7 @@ export function useLabNetwork(scenarioId: string) {
       switches.value = [...switches.value, data]
       return true
     } catch (err) {
-      problem.value = { key: P + byStatus(err, { 403: 'tooManySwitches', 409: kind === 'internet' ? 'internetTaken' : 'nameTaken' }) }
+      problem.value = problemOf(err, { 403: 'tooManySwitches', 409: kind === 'internet' ? 'internetTaken' : 'nameTaken' })
       return false
     }
   }
@@ -155,7 +156,7 @@ export function useLabNetwork(scenarioId: string) {
       cables.value = [...cables.value, data]
       return true
     } catch (err) {
-      problem.value = { key: P + byStatus(err, { 409: 'portTaken' }) }
+      problem.value = problemOf(err, { 409: 'portTaken' })
       return false
     }
   }
@@ -183,7 +184,7 @@ export function useLabNetwork(scenarioId: string) {
       list.value = list.value.map(item => (item.id === id ? { ...item, ...changes } : item))
       return true
     } catch (err) {
-      problem.value = { key: P + byStatus(err, keys) }
+      problem.value = problemOf(err, keys)
       return false
     }
   }
@@ -198,7 +199,7 @@ export function useLabNetwork(scenarioId: string) {
       alsoGone?.()
       return true
     } catch (err) {
-      problem.value = { key: P + byStatus(err, keys) }
+      problem.value = problemOf(err, keys)
       return false
     }
   }
@@ -211,7 +212,11 @@ export function useLabNetwork(scenarioId: string) {
   }
 }
 
-/** The problem key for a refusal: the action's own for its statuses, else by status. */
+/** A refusal in the author's words: the browser's limits, the action's own for its status, else by status. */
+function problemOf(err: unknown, keys: Record<number, string>): NetworkProblem {
+  return browserLabRefusal(err) ?? { key: P + byStatus(err, keys) }
+}
+
 function byStatus(err: unknown, keys: Record<number, string>): string {
   const status = statusOf(err)
   if (status && keys[status]) return keys[status]

@@ -62,7 +62,7 @@
         :lab-organization-id="currentScenario.organization_id || null"
         :can-edit="canEditScenario"
         :allow-rewiring="!!currentScenario.allow_rewiring"
-        :in-browser="(currentScenario.machine || 'incus') !== 'incus'"
+        :machine="currentScenario.machine || 'incus'"
         :step-key="selectedKey"
         :step-machine="editingStep?.machine || ''"
         @machines="machines => labMachines = machines"
@@ -198,7 +198,6 @@
       :aria-label="t('scenarioEditor.tabsLabel')"
       :readonly="!editingScenario?.isNew && !canEditScenario"
       :machine-templates="machineTemplatesStore.canAuthorTemplates"
-      :several-machines="labMachines.length > 1"
       :other-machine-displays="otherMachineDisplays"
       :locale="editingLocale"
       :default-locale="scenarioDefaultLocale"
@@ -346,6 +345,8 @@ import { labSizeSummary } from '../../utils/labNetwork'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { scenarioPayload, scenarioSettingsFrom } from '../../utils/scenarioSettings'
 import { scenarioSaveErrorKey } from '../../utils/scenarioSaveError'
+import { browserLabRefusal } from '../../utils/browserLabRefusal'
+import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import ScenarioEditorHeader from '../ScenarioEditor/ScenarioEditorHeader.vue'
 import ScenarioImportButton from '../ScenarioEditor/ScenarioImportButton.vue'
 import ScenarioAiButtons from '../ScenarioEditor/ScenarioAiButtons.vue'
@@ -364,6 +365,7 @@ const route = useRoute()
 const router = useRouter()
 
 const { t } = useScenarioEditorI18n()
+const { t: tNetwork } = useLabNetworkI18n()
 
 const scenariosStore = useScenariosStore()
 const scenarioStepsStore = useScenarioStepsStore()
@@ -1024,7 +1026,9 @@ const handleSaveScenario = async () => {
     }
   } catch (err: any) {
     const knownKey = scenarioSaveErrorKey(err)
-    modalError.value = (knownKey && t(knownKey)) ||
+    const refusal = browserLabRefusal(err)
+    modalError.value = (refusal && tNetwork(refusal.key, refusal.params ?? {})) ||
+                       (knownKey && t(knownKey)) ||
                        err.response?.data?.error_message ||
                        err.response?.data?.message ||
                        err.message ||

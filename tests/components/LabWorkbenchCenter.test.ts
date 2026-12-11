@@ -23,7 +23,7 @@ const WorkspaceStub = defineComponent({
 
 function mountCenter() {
   return mount(LabWorkbenchCenter, {
-    props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit: true, inBrowser: false, stepKey: 's1', stepMachine: 'web' },
+    props: { scenarioId: 'lab-1', labOrganizationId: 'org-1', canEdit: true, machine: 'incus', stepKey: 's1', stepMachine: 'web' },
     slots: { default: '<div data-testid="steps-view">steps</div>' },
     global: { plugins: [createTestI18n()], stubs: { LabEditorWorkspace: WorkspaceStub } }
   })
