@@ -71,6 +71,20 @@ function mountPanel(audience: 'class' | 'public') {
   })
 }
 
+describe('ScenarioPanel — whether the step has a command to click', () => {
+  it.each([
+    ['Tapez `top`, puis `climat`.', false],
+    ['Copiez `climat`{{copy}}.', false],
+    ['Lancez `climat`{{exec}}.', true]
+  ])('%s', async (text, clickable) => {
+    mockGetCurrentStep.mockResolvedValue({ ...STEP, text })
+    mockGetSessionInfo.mockResolvedValue({})
+    const wrapper = mountPanel('public')
+    await flushPromises()
+    expect((wrapper.vm as unknown as { hasCommands: boolean }).hasCommands).toBe(clickable)
+  })
+})
+
 describe('ScenarioPanel for a public challenge', () => {
   beforeEach(() => {
     vi.clearAllMocks()

@@ -5,14 +5,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import LabInstructionsWindow from '../../src/components/Pages/LabInstructionsWindow.vue'
 
+// Whether the step on screen has a command to click, as the real panel says.
+const hasCommands = ref(true)
 const Instructions = defineComponent({
   name: 'ScenarioPanel',
   props: ['scenarioSessionId', 'isActive', 'sessionStatus', 'audience', 'collapsible', 'clockStartedAt'],
   emits: ['paste-command'],
-  setup: (_, { slots }) => () => h('div', { 'data-testid': 'instructions' }, slots.banner?.())
+  setup: (_, { slots, expose }) => { expose({ hasCommands }); return () => h('div', { 'data-testid': 'instructions' }, slots.banner?.()) }
 })
 const machine = (name: string, order: number) => ({ name, order, kind: 'server', x: 0, y: 0, terminal_session_id: name })
 const network = {
@@ -36,6 +38,7 @@ const hears = (data: object) => {
 const told = (over: object = {}) => hears({ labinuxInstructions: 'state', state: JSON.stringify({ ...base, ...over }) })
 const status = () => wrapper.get('[data-testid="instructions-window-status"]').text()
 const typed = () => wrapper.find('[data-testid="instructions-window-typed"]')
+const typedShows = () => (typed().element as HTMLElement).style.visibility === 'visible'
 const asked = () => opener.postMessage.mock.calls.map(c => c[0].ask).filter(Boolean).map(ask => JSON.parse(ask))
 
 describe('a lab\'s instructions in their own window', () => {
@@ -58,6 +61,16 @@ describe('a lab\'s instructions in their own window', () => {
     expect(typed().text()).toBe('Cliquez sur une commande pour l\'écrire dans le terminal de serveur.')
     await told({ machine: null })
     expect(typed().text()).toBe('Cliquez sur une commande pour l\'écrire dans le terminal.')
+  })
+
+  it('says nothing of commands on a step that has none to click, and keeps the line\'s place', async () => {
+    await told()
+    hasCommands.value = false
+    await nextTick()
+    expect(typedShows()).toBe(false)
+    hasCommands.value = true
+    await nextTick()
+    expect(typedShows()).toBe(true)
   })
 
   it('asks the page to type a command, open a machine and cut a cable', async () => {
@@ -115,7 +128,7 @@ describe('a lab\'s instructions in their own window', () => {
   it('says where to resume a paused lab', async () => {
     await told({ pause: 'paused', isActive: false })
     expect(status()).toBe('Lab en pause. Reprenez-le depuis la page du lab.')
-    expect(typed().exists()).toBe(false)
+    expect(typedShows()).toBe(false)
   })
 
   it('shows a challenge\'s headline above its steps', async () => {

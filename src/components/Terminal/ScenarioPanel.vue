@@ -1339,7 +1339,11 @@ const isQuizStep = computed(() =>
 // terminal just showed.
 const dockTerminalBesideQuiz = computed(() => isQuizStep.value && !!currentStep.value?.show_terminal)
 
+// The step on screen has a command a click types on the machine.
+const hasCommands = computed(() => panelState.value === 'step' && renderedDisplayedStepText.value.includes('class="exec-command"'))
+
 defineExpose({
+  hasCommands,
   toggleCollapse,
   isCollapsed,
   isQuizStep,

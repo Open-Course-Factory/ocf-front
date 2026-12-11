@@ -21,6 +21,7 @@
 
     <div v-if="state" class="labinux-instructions-steps">
       <ScenarioPanel
+        ref="panelRef"
         :key="`${state.run} ${state.page}`"
         class="labinux-instructions-panel"
         :scenario-session-id="state.run"
@@ -33,7 +34,8 @@
       >
         <template v-if="state.headline" #banner><RunHeadline :headline="state.headline" /></template>
       </ScenarioPanel>
-      <i18n-t v-if="state.isActive && link === 'linked'" :keypath="state.machine ? 'instructionsWindow.typedOn' : 'instructionsWindow.typed'" tag="p" scope="global" class="labinux-instructions-typed" data-testid="instructions-window-typed">
+      <!-- Hidden, not removed: the step above keeps its size. -->
+      <i18n-t :style="{ visibility: canTypeCommands ? 'visible' : 'hidden' }" :keypath="state.machine ? 'instructionsWindow.typedOn' : 'instructionsWindow.typed'" tag="p" scope="global" class="labinux-instructions-typed" data-testid="instructions-window-typed">
         <template #machine><b :style="{ color: state.machine?.color }">{{ state.machine?.name }}</b></template>
       </i18n-t>
     </div>
@@ -120,6 +122,9 @@ const networkTabs = computed(() => [
   { key: 'drawing', label: tNetwork('labEquipment.drawing') },
   { key: 'list', label: tNetwork('labEquipment.list') }
 ])
+
+const panelRef = ref<InstanceType<typeof ScenarioPanel> | null>(null)
+const canTypeCommands = computed(() => !!state.value?.isActive && link.value === 'linked' && !!panelRef.value?.hasCommands)
 
 // What the instructions say, for the page to do.
 const relayed = Object.fromEntries(
@@ -213,11 +218,6 @@ onBeforeUnmount(() => window.removeEventListener('storage', followSettings))
   width: 100%;
   max-width: none;
   min-height: 0;
-}
-
-.labinux-instructions-steps > .labinux-instructions-panel:last-child {
-  /* The line under it keeps its place while the page is away. */
-  margin-bottom: calc(1.5 * var(--font-size-sm) + var(--spacing-sm));
 }
 
 .labinux-instructions-typed,
