@@ -132,7 +132,7 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     run.display = 'none'
     const wrapper = mountView()
     await flushPromises()
-    expect(wrapper.find('.ocf-no-machine').exists()).toBe(false)
+    expect(wrapper.find('.labinux-no-machine').exists()).toBe(false)
   })
 
   it('hands the workspace the machine the current step runs on', async () => {
@@ -181,7 +181,7 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     quizStep.value = true
     const wrapper = mountView()
     await flushPromises()
-    expect(wrapper.getComponent(PanelStub).props('quizTarget')).toBe('#ocf-quiz-main')
+    expect(wrapper.getComponent(PanelStub).props('quizTarget')).toBe('#labinux-quiz-main')
     expect(wrapper.find('.quiz-wide').exists()).toBe(true)
   })
   it('stops the whole lab from the run\'s header, naming its machines, never one machine', async () => {

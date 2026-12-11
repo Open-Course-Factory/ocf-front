@@ -68,7 +68,7 @@ describe('TerminalSessionView — a scenario that shows no machine', () => {
     run.machine_display = 'none'
     const wrapper = mountView()
     await flushPromises()
-    expect(wrapper.get('.terminal-session-layout').classes()).toContain('ocf-no-machine')
+    expect(wrapper.get('.terminal-session-layout').classes()).toContain('labinux-no-machine')
     expect(wrapper.find('[data-testid="quiz-terminal-bar"]').exists()).toBe(false)
     expect(wrapper.find('.recording-info-notice').exists()).toBe(false)
   })
@@ -78,7 +78,7 @@ describe('TerminalSessionView — a scenario that shows no machine', () => {
     Object.assign(run, { machine_display: 'none', terminalState: 'deleted', resume_mode: 'rebuild' })
     const wrapper = mountView()
     await flushPromises()
-    expect(wrapper.get('.terminal-session-layout').classes()).not.toContain('ocf-no-machine')
+    expect(wrapper.get('.terminal-session-layout').classes()).not.toContain('labinux-no-machine')
     expect(wrapper.get('.terminal-session-layout').classes()).toContain('quiz-terminal-open')
   })
 
@@ -86,7 +86,7 @@ describe('TerminalSessionView — a scenario that shows no machine', () => {
     run.machine_display = 'terminal'
     const wrapper = mountView()
     await flushPromises()
-    expect(wrapper.get('.terminal-session-layout').classes()).not.toContain('ocf-no-machine')
+    expect(wrapper.get('.terminal-session-layout').classes()).not.toContain('labinux-no-machine')
     expect(wrapper.find('[data-testid="quiz-terminal-bar"]').exists()).toBe(true)
     expect(wrapper.find('.recording-info-notice').exists()).toBe(true)
   })

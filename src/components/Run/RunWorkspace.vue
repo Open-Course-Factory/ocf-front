@@ -7,26 +7,26 @@
 <template>
   <div
     class="terminal-session-layout"
-    :class="{ 'labinux-run--fixed-panel': fixedPanel, resizing: isPanelResizing, 'quiz-wide': quizWide, 'quiz-terminal-open': quizWide && quizTerminalOpen, 'ocf-no-machine': consoleHidden }"
+    :class="{ 'labinux-run--fixed-panel': fixedPanel, resizing: isPanelResizing, 'quiz-wide': quizWide, 'quiz-terminal-open': quizWide && quizTerminalOpen, 'labinux-no-machine': consoleHidden }"
   >
     <!-- On a quiz step the quiz takes the main area (ScenarioPanel draws it
-         into #ocf-quiz-main) and the console docks under it, folded to a
+         into #labinux-quiz-main) and the console docks under it, folded to a
          bar. Only CSS folds it, so the shell stays connected. -->
     <div class="terminal-main-area">
-      <div id="ocf-quiz-main" class="ocf-quiz-main"></div>
+      <div id="labinux-quiz-main" class="labinux-quiz-main"></div>
       <button
         v-if="quizWide && !run.machineHidden"
         type="button"
-        class="ocf-quiz-terminal-bar"
+        class="labinux-quiz-terminal-bar"
         data-testid="quiz-terminal-bar"
         :aria-expanded="quizTerminalOpen"
         :title="quizTerminalOpen ? t('runWorkspace.hideTerminal') : t('runWorkspace.openTerminal')"
         @click="quizTerminal = !quizTerminalOpen"
       >
-        <span class="ocf-quiz-terminal-icon"><SquareTerminal :size="18" aria-hidden="true" /></span>
-        <span class="ocf-quiz-terminal-name">{{ run.info?.hostname ? `Terminal ${run.info.hostname}` : 'Terminal' }}</span>
-        <span class="ocf-quiz-terminal-status" :class="{ 'ocf-quiz-terminal-status--on': quizConsoleConnected }">
-          <span class="ocf-quiz-terminal-dot"></span>{{ quizConsoleConnected ? t('runWorkspace.connected') : t('runWorkspace.notConnected') }}
+        <span class="labinux-quiz-terminal-icon"><SquareTerminal :size="18" aria-hidden="true" /></span>
+        <span class="labinux-quiz-terminal-name">{{ run.info?.hostname ? `Terminal ${run.info.hostname}` : 'Terminal' }}</span>
+        <span class="labinux-quiz-terminal-status" :class="{ 'labinux-quiz-terminal-status--on': quizConsoleConnected }">
+          <span class="labinux-quiz-terminal-dot"></span>{{ quizConsoleConnected ? t('runWorkspace.connected') : t('runWorkspace.notConnected') }}
         </span>
         <component :is="quizTerminalOpen ? ChevronDown : ChevronUp" :size="16" aria-hidden="true" />
       </button>
@@ -113,7 +113,7 @@
       :style="fixedPanel || panelCollapsed ? undefined : panelStyle"
       :collapsible="!fixedPanel"
       :audience="audience"
-      :quiz-target="quizInPanel ? undefined : '#ocf-quiz-main'"
+      :quiz-target="quizInPanel ? undefined : '#labinux-quiz-main'"
       :machine-hidden="run.machineHidden"
       :lab-machines="run.machineNames"
       :clock-started-at="clockStartedAt"
@@ -366,11 +366,11 @@ defineExpose({
 
 /* Quiz step (ClassStates board): the quiz card fills the main column, the
    console docks under it as a 48px bar and opens below the bar. */
-.ocf-quiz-main {
+.labinux-quiz-main {
   display: none;
 }
 
-.quiz-wide .ocf-quiz-main {
+.quiz-wide .labinux-quiz-main {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -378,23 +378,23 @@ defineExpose({
   flex-direction: column;
 }
 
-.quiz-wide .ocf-quiz-main > :deep(.quiz-step) {
+.quiz-wide .labinux-quiz-main > :deep(.quiz-step) {
   flex: 1 1 auto;
 }
 
-.quiz-wide .ocf-quiz-main :deep(.ocf-quiz-card) {
+.quiz-wide .labinux-quiz-main :deep(.ocf-quiz-card) {
   flex: 1 1 auto;
 }
 
 /* A run that shows no machine: the console is hidden, never unmounted, and
    outside a quiz step the step panel takes the whole width. */
-.ocf-no-machine > .terminal-main-area > .terminal-session-panel,
-.ocf-no-machine > .ocf-panel-resize-handle,
-.ocf-no-machine:not(.quiz-wide) > .terminal-main-area {
+.labinux-no-machine > .terminal-main-area > .terminal-session-panel,
+.labinux-no-machine > .ocf-panel-resize-handle,
+.labinux-no-machine:not(.quiz-wide) > .terminal-main-area {
   display: none;
 }
 
-.ocf-no-machine:not(.quiz-wide) > .scenario-panel {
+.labinux-no-machine:not(.quiz-wide) > .scenario-panel {
   flex: 1 1 auto;
   width: auto !important;
   max-width: none;
@@ -405,7 +405,7 @@ defineExpose({
   display: none;
 }
 
-.quiz-terminal-open > .terminal-main-area > .ocf-quiz-main {
+.quiz-terminal-open > .terminal-main-area > .labinux-quiz-main {
   flex-basis: 50%;
 }
 
@@ -413,7 +413,7 @@ defineExpose({
   flex: 1 1 50%;
 }
 
-.ocf-quiz-terminal-bar {
+.labinux-quiz-terminal-bar {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -432,15 +432,15 @@ defineExpose({
   cursor: pointer;
 }
 
-.ocf-quiz-terminal-bar:hover {
+.labinux-quiz-terminal-bar:hover {
   border-color: var(--color-border-medium);
 }
 
-.quiz-terminal-open .ocf-quiz-terminal-bar {
+.quiz-terminal-open .labinux-quiz-terminal-bar {
   margin-bottom: 12px;
 }
 
-.ocf-quiz-terminal-icon {
+.labinux-quiz-terminal-icon {
   width: 20px;
   height: 20px;
   display: flex;
@@ -448,7 +448,7 @@ defineExpose({
   justify-content: center;
 }
 
-.ocf-quiz-terminal-status {
+.labinux-quiz-terminal-status {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
@@ -458,18 +458,18 @@ defineExpose({
   color: var(--color-text-muted);
 }
 
-.ocf-quiz-terminal-status--on {
+.labinux-quiz-terminal-status--on {
   color: var(--color-success-text);
 }
 
-.ocf-quiz-terminal-dot {
+.labinux-quiz-terminal-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--color-border-medium);
 }
 
-.ocf-quiz-terminal-status--on .ocf-quiz-terminal-dot {
+.labinux-quiz-terminal-status--on .labinux-quiz-terminal-dot {
   background: var(--color-success);
 }
 
