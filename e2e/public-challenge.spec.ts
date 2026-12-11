@@ -173,6 +173,8 @@ test('a visitor without an account plays a challenge in the browser and gets the
     await Promise.all([popup.waitForEvent('close'), popup.getByTestId('instructions-window-back').click()]);
     const token = await page.evaluate(() => JSON.parse(sessionStorage.getItem('ocf_guest_run')!).token as string);
     expect(addresses.filter((address) => address.includes(token))).toEqual([]);
+    // Nor a call for the lab itself, which ocf-core refuses a visitor.
+    expect(addresses.filter((address) => /\/scenarios\/[^/]+$/.test(new URL(address).pathname))).toEqual([]);
   });
   await expect(stepTitle).toHaveText('Lire le fichier', { timeout: 60_000 });
 
