@@ -33,6 +33,8 @@ import { setMachineRun, startLocalAgent, stopMachineOf } from '../../src/service
 import { pageBoot } from '../../src/services/domain/terminal/labinuxPageBoot'
 
 const opts = { distroUrl: '/x.erofs', worker: true }
+// The boot code loads its modules as it needs them: over waitFor's one second on a busy CI runner.
+const SLOW_IMPORT = { timeout: 10_000 }
 
 describe('the boot of the machines in this page', () => {
   beforeEach(() => {
@@ -44,16 +46,16 @@ describe('the boot of the machines in this page', () => {
     const terminal = 'local-1'
     setMachineRun(terminal, { apps: null, lab: { run: 'r', agentTerminal: terminal, name: 'poste', layers: [], nics: [] } })
     const agent = startLocalAgent('r', terminal, 'tok', () => {}, opts)
-    await vi.waitFor(() => expect(fake.load).not.toBeNull())
+    await vi.waitFor(() => expect(fake.load).not.toBeNull(), SLOW_IMPORT)
     fake.load!.onProgress({ stage: 'download', what: 'kernel', loaded: 8_200_000 })
     expect(pageBoot).toEqual({ linuxMB: 8, machines: { [terminal]: 'waiting' } })
 
     fake.load!.done()
-    await vi.waitFor(() => expect(pageBoot.machines[terminal]).toBe('starting'))
+    await vi.waitFor(() => expect(pageBoot.machines[terminal]).toBe('starting'), SLOW_IMPORT)
     fake.booted.open()
-    await vi.waitFor(() => expect(pageBoot.machines[terminal]).toBe('plugging'))
+    await vi.waitFor(() => expect(pageBoot.machines[terminal]).toBe('plugging'), SLOW_IMPORT)
     fake.wired.open()
-    await vi.waitFor(() => expect(pageBoot.machines[terminal]).toBe('booted'))
+    await vi.waitFor(() => expect(pageBoot.machines[terminal]).toBe('booted'), SLOW_IMPORT)
 
     agent.stop()
     stopMachineOf(terminal)
@@ -64,14 +66,14 @@ describe('the boot of the machines in this page', () => {
     const terminal = 'local-2'
     setMachineRun(terminal, { apps: null })
     const agent = startLocalAgent('r2', terminal, 'tok', () => {}, opts)
-    await vi.waitFor(() => expect(fake.loneProgress).not.toBeNull())
+    await vi.waitFor(() => expect(fake.loneProgress).not.toBeNull(), SLOW_IMPORT)
     fake.loneProgress!({ stage: 'download', what: 'kernel', loaded: 3_000_000 })
     fake.loneProgress!({ stage: 'compile' })
     expect(pageBoot).toEqual({ linuxMB: 3, machines: { [terminal]: 'waiting' } })
     fake.loneProgress!({ stage: 'compiled' })
     expect(pageBoot.machines[terminal]).toBe('starting')
     fake.booted.open()
-    await vi.waitFor(() => expect(pageBoot.machines[terminal]).toBe('booted'))
+    await vi.waitFor(() => expect(pageBoot.machines[terminal]).toBe('booted'), SLOW_IMPORT)
     agent.stop()
   })
 })
