@@ -50,9 +50,9 @@
           :scenario-session-id="run.id"
           :scenario-flags-enabled="!bareConsole && showsValidatedFlags(scenario)"
           :scenario-crash-traps="scenario?.crash_traps ?? false"
-          :show-exposed-ports="run.descriptor.capabilities.exposed_ports && (scenario?.port_exposure_allowed ?? false)"
+          :show-exposed-ports="!bareConsole && run.descriptor.capabilities.exposed_ports && (scenario?.port_exposure_allowed ?? false)"
           :console-route="run.descriptor.console"
-          :show-history="run.descriptor.capabilities.command_history"
+          :show-history="!bareConsole && run.descriptor.capabilities.command_history"
           :desktop="run.desktop"
           :show-stop-button="controls?.stop"
           :is-stopping="controls?.isStopping"
@@ -174,12 +174,14 @@ const props = defineProps<{
   clockStartedAt?: string | null
   /** Names the console's card; without it, the lab's title or the machine's. */
   consoleTitle?: string
-  /** The console alone: no window of its own, no session line, no list of flags under it. */
+  /** The console alone, without what needs an account (its own window, the history, the ports) nor the session line and the flags. */
   bareConsole?: boolean
   /** The instructions keep their place and width, unfolded; on a narrow screen they follow the console in the page. */
   fixedPanel?: boolean
   /** Whom the instructions speak to: a class, or anyone. */
   audience?: 'class' | 'public'
+  /** What the page calls the lab while it is prepared, when not by its own title. */
+  labTitle?: string
   /** What the page adds to the preparation's screen. */
   preparationNote?: string
 }>()
@@ -259,9 +261,13 @@ const endedBanner = computed(() => props.run.ended
   : null)
 
 const isBuilding = computed(() => props.run.isBuilding || !!props.launch?.asked)
+const shownPreparation = computed(() => {
+  const preparation = props.launch?.asked ?? props.run.preparation
+  return preparation ? { ...preparation, labTitle: props.labTitle ?? preparation.labTitle } : undefined
+})
 const building = computed(() => ({
   phase: props.run.phase,
-  preparation: props.launch?.asked ?? props.run.preparation ?? undefined,
+  preparation: shownPreparation.value,
   cancellable: !!props.run.preparation && !!props.launch?.cancellable && !props.launch.asked,
   note: props.preparationNote
 }))

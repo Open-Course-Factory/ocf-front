@@ -35,7 +35,7 @@ function mountPlayer() {
     props: { run: { run: 'run-1', token: 'tok' } as never, title: 'Défi #1', hook: 'Hook.', minutes: 10 },
     global: {
       plugins: [createI18n({ legacy: false, locale: 'fr', fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
-      stubs: { TerminalViewer: ViewerStub, ScenarioPanel: true }
+      stubs: { TerminalViewer: ViewerStub, ScenarioPanel: true, CommandHistory: true }
     }
   })
 }
@@ -80,6 +80,8 @@ describe('ChallengePlayer — the console route', () => {
     await flushPromises()
     expect(w.get('.viewer-stub').attributes('data-console')).toBe('proxied')
     expect(setMachineRun).not.toHaveBeenCalled()
+    // The history and the ports are an account's routes.
+    expect(w.findComponent({ name: 'CommandHistory' }).exists()).toBe(false)
     expect(startLocalAgent).not.toHaveBeenCalled()
   })
 })

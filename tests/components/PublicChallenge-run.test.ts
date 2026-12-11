@@ -166,6 +166,13 @@ describe('a visitor\'s run of a challenge', () => {
       expect(preparing().exists()).toBe(false)
     })
 
+    it('names the preparation after the challenge, not after its lab, and says when the clock starts', async () => {
+      await play({ ...booting, scenario_text: { title: 'defi-04-disque' }, preparation: { elapsed_seconds: 3, machines: [{ terminal_session_id: 'local-1', state: 'setup' }] } })
+      expect(preparing().text()).toContain('Préparation du lab "Le disque est plein"')
+      expect(preparing().text()).not.toContain('defi-04-disque')
+      expect(preparing().text()).toContain('Le chrono part quand votre terminal s\'ouvre.')
+    })
+
     it('says why this computer cannot run the lab\'s machine, boots nothing, and gives the run back', async () => {
       unavailable.forRun = 'memory'
       await play(booting)

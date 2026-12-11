@@ -20,6 +20,7 @@
     bare-console
     fixed-panel
     audience="public"
+    :lab-title="title"
     :preparation-note="t('challengePlayer.clockNote')"
     @session-expired="finish(() => emit('ended', 'expired'))"
     @session-completed="completing = true; readInfo()"
