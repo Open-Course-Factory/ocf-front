@@ -13,6 +13,7 @@ import { bootDesktop, desktopFrames, desktopKW, desktopShell, noWispServer } fro
 import { apiWebSocketUrl, webSocketAuthProtocols } from '../../../utils/webSocketAuth'
 import { layerDisks, machineLayers, type MachineLayers } from './labinuxBoot'
 import { pageBoot } from './labinuxPageBoot'
+import { MACHINE_START_TIMEOUT_MS, withinStartLimit } from './labinuxMachineStart'
 import type { MachineLab } from './labinuxLab'
 
 export interface LocalMachineOptions {
@@ -36,7 +37,9 @@ export interface AgentMachine {
   exec(file: string, args: readonly string[], opts: {
     user: string
     env?: Record<string, string>
-    signal: AbortSignal
+    /** How long the machine may take to take the command, which it does once it is up; unkernel's default is 30 s. */
+    timeout?: number
+    signal?: AbortSignal
     maxBuffer: number
   }): Promise<ExecResult>
 }
@@ -246,18 +249,28 @@ async function finished(machine: Machine, finish: () => Promise<void>): Promise<
   return machine
 }
 
+// Waits for a machine just created to take commands. Every later command counts
+// its own limit from a machine that is up, however slow the computer.
+async function untilUp(machine: Machine): Promise<void> {
+  await withinStartLimit(machine.exec('true', [], {
+    user: 'root',
+    timeout: MACHINE_START_TIMEOUT_MS + 1000, // after ours, which says what did not start
+    maxBuffer: EXEC_MAX_BUFFER
+  }), 'the machine')
+}
+
 // A machine as its run says, a desktop or a console, with the layers it needs.
 async function bootMachine(terminal: string, run: MachineRun, opts: LocalMachineOptions): Promise<Machine> {
   const { apps } = run
-  if (!apps) {
-    const machine = await bootConsole(terminal, run, opts)
-    return await finished(machine, () => asRoot(machine, LOCK_DOWN_SUDO))
-  }
-  // On a desktop the user keeps its sudo: the launcher installs and starts
-  // the offered apps with it, and the learner's shell is opened with it.
-  // A lab that must keep the learner from root uses the console.
-  const machine = await bootDesktop(terminal, { ...run, apps }, opts)
-  return run.templateLayer ? await finished(machine, () => asRoot(machine, GIVE_SUDO_BACK)) : machine
+  const machine = apps ? await bootDesktop(terminal, { ...run, apps }, opts) : await bootConsole(terminal, run, opts)
+  return await finished(machine, async () => {
+    await untilUp(machine)
+    // On a desktop the user keeps its sudo: the launcher installs and starts
+    // the offered apps with it, and the learner's shell is opened with it.
+    // A lab that must keep the learner from root uses the console.
+    if (!apps) await asRoot(machine, LOCK_DOWN_SUDO)
+    else if (run.templateLayer) await asRoot(machine, GIVE_SUDO_BACK)
+  })
 }
 
 // The emulator's module and its support check, loaded once: a page can start

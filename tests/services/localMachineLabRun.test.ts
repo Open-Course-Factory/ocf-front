@@ -8,6 +8,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 const bootOptions: Record<string, unknown>[] = []
 const kernels: { stop: ReturnType<typeof vi.fn>; exec: ReturnType<typeof vi.fn>; exit(e: { kind: string, reason: string }): void }[] = []
+// What the next kernel answers instead, once.
+let slowKernel: object | undefined
 vi.mock('unkernel', () => ({
   checkSupport: async () => ({ ok: true, problems: [] }),
   createKernel: async (opts: Record<string, unknown>) => {
@@ -18,8 +20,10 @@ vi.mock('unkernel', () => ({
       exit: (e: { kind: string, reason: string }) => exit(e),
       spawn: vi.fn(async () => ({ output: new ReadableStream(), write: vi.fn(), resize: vi.fn(), close: vi.fn(), ended: new Promise(() => {}) })),
       exec: vi.fn().mockResolvedValue({ stdout: 'out', stderr: '', exitCode: 0, signal: null }),
-      stop: vi.fn().mockResolvedValue(undefined)
+      stop: vi.fn().mockResolvedValue(undefined),
+      ...slowKernel
     }
+    slowKernel = undefined
     kernels.push(kernel)
     return kernel
   }
@@ -114,7 +118,7 @@ describe('a lab run of several machines in the browser', () => {
     await settle()
     expect((bootOptions[0].disks as { url: string }[]).map(d => d.url)).toEqual(['/network.erofs', '/frr over /x.erofs.erofs'])
     // The machine says whether its sudo was already taken away, with the layer: the page may have booted without it.
-    expect(kernels[0].exec.mock.calls[0][1][1]).toMatch(/^\[ -e \/usr\/lib\/kw-layers\/template \] \|\| \{ chmod u-s \/usr\/bin\/sudo.*; \}$/)
+    expect(kernels[0].exec.mock.calls[1][1][1]).toMatch(/^\[ -e \/usr\/lib\/kw-layers\/template \] \|\| \{ chmod u-s \/usr\/bin\/sudo.*; \}$/)
     agent.stop()
   })
 
@@ -124,7 +128,7 @@ describe('a lab run of several machines in the browser', () => {
     await settle()
     expect(bootOptions[0]).toMatchObject({ kernel: KERNEL, initrd: INITRD })
     expect((bootOptions[0].disks as { url: string }[]).map(d => d.url)).toEqual(['/network.erofs', '/poste over /x.erofs.erofs'])
-    expect(kernels[0].exec.mock.calls[0][1][1]).toContain('chmod u-s /usr/bin/sudo')
+    expect(kernels[0].exec.mock.calls[1][1][1]).toContain('chmod u-s /usr/bin/sudo')
     expect(wired).toEqual([])
     agent.stop()
     stopMachineOf('local-l13')
@@ -185,9 +189,29 @@ describe('a lab run of several machines in the browser', () => {
     setMachineRun('local-d12', { apps: [], layers: ['network'], templateLayer: { url: 'samba', size: 13, on: ['a', 'b'] }, lab })
     const agent = startLocalAgent('run-12', 'local-d12', 'tok', () => {}, opts)
     await settle()
-    expect(desktop.exec.mock.calls.map(c => c[1][1])).toEqual([expect.stringMatching(/^\[ ! -e \/usr\/lib\/kw-layers\/template \] \|\| \{ chmod u\+s \/usr\/bin\/sudo/)])
+    expect(desktop.exec.mock.calls.slice(1).map(c => c[1][1])).toEqual([expect.stringMatching(/^\[ ! -e \/usr\/lib\/kw-layers\/template \] \|\| \{ chmod u\+s \/usr\/bin\/sudo/)])
     agent.stop()
     stopMachineOf('local-d12')
+  })
+
+  it.each([['console', null], ['desktop', []]])('waits for a slow %s to be up before its first command, 3 minutes at most', async (kind, apps) => {
+    const exec = vi.fn((_file: string) => new Promise(() => {}))
+    const stop = vi.fn().mockResolvedValue(undefined)
+    if (apps) bootDesktop.mockResolvedValueOnce({ ...desktop, exec, stop } as never)
+    else slowKernel = { exec, stop }
+    const terminal = `local-slow-${kind}`
+    setMachineRun(terminal, { apps, layers: ['network'], templateLayer: { url: 'poste', size: 13, on: ['a', 'b'] } })
+    const onEnd = vi.fn()
+    startLocalAgent(`run-${kind}`, terminal, 'tok', onEnd, opts)
+    await vi.advanceTimersByTimeAsync(179_000)
+    expect(onEnd).not.toHaveBeenCalled()
+    expect(exec.mock.calls.map(c => c[0])).toEqual(['true'])
+    // unkernel gives up after 30 s unless it is told otherwise.
+    expect(((exec.mock.calls[0] as unknown[])[2] as { timeout: number }).timeout).toBeGreaterThan(180_000)
+
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(onEnd).toHaveBeenCalledOnce()
+    expect(stop).toHaveBeenCalled()
   })
 
   it('gives a prepared desktop alone in its lab its sudo back too, and stops it when that fails', async () => {
@@ -196,13 +220,13 @@ describe('a lab run of several machines in the browser', () => {
     setMachineRun('local-d14', prepared)
     const agent = startLocalAgent('run-14', 'local-d14', 'tok', () => {}, opts)
     await settle()
-    expect(desktop.exec.mock.calls.map(c => c[1][1])).toEqual([expect.stringContaining('chmod u+s /usr/bin/sudo')])
+    expect(desktop.exec.mock.calls.slice(1).map(c => c[1][1])).toEqual([expect.stringContaining('chmod u+s /usr/bin/sudo')])
     agent.stop()
     stopMachineOf('local-d14')
     await settle()
 
     desktop.stop.mockClear()
-    desktop.exec.mockRejectedValueOnce(new Error('no answer'))
+    desktop.exec.mockResolvedValueOnce({ exitCode: 0 }).mockRejectedValueOnce(new Error('no answer'))
     setMachineRun('local-d15', prepared)
     const onEnd = vi.fn()
     startLocalAgent('run-15', 'local-d15', 'tok', onEnd, opts)

@@ -213,7 +213,8 @@ describe('the machine of a local run', () => {
   it('takes away the passwordless sudo of the image before anything runs', async () => {
     const agent = startLocalAgent('run-e', 'local-e', 'tok', () => {}, opts)
     await settle()
-    const [file, args, execOpts] = kernels.at(-1)!.exec.mock.calls[0]
+    const [upCheck, [file, args, execOpts]] = kernels.at(-1)!.exec.mock.calls
+    expect(upCheck[0]).toBe('true')
     expect(file).toBe('sh')
     expect(args.join(' ')).toContain('NOPASSWD')
     expect(args.join(' ')).toContain('chmod u-s /usr/bin/sudo')

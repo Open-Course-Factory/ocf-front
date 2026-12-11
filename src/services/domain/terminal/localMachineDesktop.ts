@@ -7,6 +7,7 @@
 import type { ConsolePty } from './localConsoleSocket'
 import type { LocalMachineOptions, Machine, MachineRun } from './localMachine'
 import { layerInitUrl, machineLayers } from './labinuxBoot'
+import { withinStartLimit } from './labinuxMachineStart'
 
 /** The desktop's iframe of terminal's run, once it boots one. */
 export const desktopFrames = new Map<string, HTMLIFrameElement>()
@@ -112,15 +113,6 @@ export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: O
   return `/unkernel-desktop/index.html?${query}`
 }
 
-const DESKTOP_START_TIMEOUT_MS = 120_000
-
-function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`${what} did not start`)), ms))
-  ])
-}
-
 // The page, once its KW is there, and the machine it hands out.
 async function startDesktop(frame: HTMLIFrameElement): Promise<{ vm: Machine }> {
   const page = await new Promise<DesktopWindow>(resolve => {
@@ -158,7 +150,7 @@ export async function bootDesktop(terminal: string, run: MachineRun & { apps: st
   try {
     // One deadline for the page and its machine: the page's own fallbacks
     // (a worker that fails reloads it) must not keep the run waiting for good.
-    started = await withTimeout(startDesktop(frame), DESKTOP_START_TIMEOUT_MS, 'the desktop')
+    started = await withinStartLimit(startDesktop(frame), 'the desktop')
   } catch (err) {
     desktopFailures.add(terminal)
     stopAnsweringNet()
