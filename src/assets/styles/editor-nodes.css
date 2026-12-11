@@ -438,7 +438,6 @@
   white-space: pre-wrap;
 }
 
-/* Reserved: a problem appears without moving the buttons below. */
 /* What the lab adds to a machine: a script, written under its template's. */
 textarea.form-control.labinux-lab-panel-script-field {
   font-family: var(--font-family-code);
@@ -447,6 +446,7 @@ textarea.form-control.labinux-lab-panel-script-field {
   resize: vertical;
 }
 
+/* Reserved: a problem appears without moving the buttons below. */
 .ocf-lab-panel-slot {
   display: block;
   min-height: 1.5em;
