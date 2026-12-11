@@ -315,12 +315,12 @@ test('a desktop lab with the internet gets its relays by message, and one withou
   // What the desktop page receives, in its own frame.
   await page.addInitScript(() => {
     window.addEventListener('message', (e) => {
-      if (e.data?.type === 'ocf-desktop-net') (window as unknown as { ocfDesktopNet?: unknown }).ocfDesktopNet = e.data;
+      if (e.data?.type === 'labinux-desktop-net') (window as unknown as { labinuxDesktopNet?: unknown }).labinuxDesktopNet = e.data;
     });
   });
   const desktopNet = () => page.evaluate(() => {
     const frame = document.querySelector('iframe.labinux-desktop-frame') as HTMLIFrameElement | null;
-    return (frame?.contentWindow as unknown as { ocfDesktopNet?: { wisp: string[] } } | null)?.ocfDesktopNet ?? null;
+    return (frame?.contentWindow as unknown as { labinuxDesktopNet?: { wisp: string[] } } | null)?.labinuxDesktopNet ?? null;
   });
   const relayUrl = `wss://relay-${STAMP}.example.test/`;
   const pool = await (await admin!.api.post(`${API}/local-machine-relay-pools`, { headers: asAdmin, data: { name: `e2e-desktop-${STAMP}`, is_default: true } })).json();
@@ -337,7 +337,7 @@ test('a desktop lab with the internet gets its relays by message, and one withou
       await expect(card).toBeVisible({ timeout: 15_000 });
       await card.getByTestId('scenario-launch-btn').click();
       await page.waitForURL(/\/terminal-session\//, { timeout: 240_000 });
-      await expect.poll(desktopNet, { timeout: 180_000, intervals: [2_000] }).toEqual({ type: 'ocf-desktop-net', wisp: expected, mirror: expect.stringContaining('/local-machine/apt/local-') });
+      await expect.poll(desktopNet, { timeout: 180_000, intervals: [2_000] }).toEqual({ type: 'labinux-desktop-net', wisp: expected, mirror: expect.stringContaining('/local-machine/apt/local-') });
       await endLocalRuns(learner);
     }
   } finally {

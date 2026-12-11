@@ -432,7 +432,7 @@ desktop-page:
   needs: []
   variables:
     # The name local-machine-image's desktop-page job prints.
-    DESKTOP_PAGE: "0.3.0-261208-e33fa0c-d6b57ea0b258269b"
+    DESKTOP_PAGE: "0.3.0-261208-e33fa0c-22414c5cef9dee96"
   script:
     - version=$(node -p 'require("./package.json").dependencies.unkernel')
     - sha=${DESKTOP_PAGE#"$version-"}

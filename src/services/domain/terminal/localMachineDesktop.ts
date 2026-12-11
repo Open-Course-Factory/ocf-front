@@ -42,7 +42,7 @@ export function desktopShell(terminals: Pick<DesktopTerminals, 'send'>, n: numbe
   return { write: async (data: string) => terminals.send(n, data) }
 }
 
-// The desktop page's URL (ocf-desktop.patch in local-machine-image says what
+// The desktop page's URL (labinux-desktop.patch in local-machine-image says what
 // each setting does): the run's apps, the platform's image. The relays and the
 // Debian mirror come by message (answerDesktopNetRequests): the page takes
 // none from its URL. Its kernel runs in a
@@ -73,8 +73,8 @@ function desktopRelays(opts: LocalMachineOptions): string[] {
 export function answerDesktopNetRequests(frame: HTMLIFrameElement, opts: LocalMachineOptions): () => void {
   const answer = (event: MessageEvent) => {
     if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return
-    if (event.data?.type !== 'ocf-desktop-net-request') return
-    frame.contentWindow!.postMessage({ type: 'ocf-desktop-net', wisp: desktopRelays(opts), mirror: wispBackend(opts)?.routes?.['deb.debian.org'] }, window.location.origin)
+    if (event.data?.type !== 'labinux-desktop-net-request') return
+    frame.contentWindow!.postMessage({ type: 'labinux-desktop-net', wisp: desktopRelays(opts), mirror: wispBackend(opts)?.routes?.['deb.debian.org'] }, window.location.origin)
   }
   window.addEventListener('message', answer)
   return () => window.removeEventListener('message', answer)

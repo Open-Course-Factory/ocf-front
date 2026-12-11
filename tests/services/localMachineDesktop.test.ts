@@ -112,7 +112,7 @@ describe('the desktop\'s network', () => {
     const frame = { contentWindow: { postMessage } } as unknown as HTMLIFrameElement
     return { frame, postMessage }
   }
-  const ask = (source: unknown, origin = window.location.origin, data: unknown = { type: 'ocf-desktop-net-request' }) =>
+  const ask = (source: unknown, origin = window.location.origin, data: unknown = { type: 'labinux-desktop-net-request' }) =>
     window.dispatchEvent(Object.assign(new Event('message'), { data, origin, source }))
 
   it('gives the desktop the run\'s relays, each with its token, and its Debian mirror', () => {
@@ -120,7 +120,7 @@ describe('the desktop\'s network', () => {
     const net = machineNet('local-n1', 'key-n1', { urls: ['wss://relay-a.example.test/'], token: 'jwt' })
     const stop = answerDesktopNetRequests(frame, { distroUrl: '/d.erofs', worker: true, net })
     ask(frame.contentWindow)
-    expect(postMessage).toHaveBeenCalledWith({ type: 'ocf-desktop-net', wisp: ['wss://relay-a.example.test/?token=jwt'], mirror: `${window.location.origin}/local-machine/apt/local-n1/key-n1` }, window.location.origin)
+    expect(postMessage).toHaveBeenCalledWith({ type: 'labinux-desktop-net', wisp: ['wss://relay-a.example.test/?token=jwt'], mirror: `${window.location.origin}/local-machine/apt/local-n1/key-n1` }, window.location.origin)
     stop()
   })
 
@@ -128,7 +128,7 @@ describe('the desktop\'s network', () => {
     const { frame, postMessage } = desktopFrame()
     const stop = answerDesktopNetRequests(frame, { distroUrl: '/d.erofs', worker: true, net: machineNet('local-n2', 'key-n2') })
     ask(frame.contentWindow)
-    expect(postMessage).toHaveBeenCalledWith({ type: 'ocf-desktop-net', wisp: [], mirror: `${window.location.origin}/local-machine/apt/local-n2/key-n2` }, window.location.origin)
+    expect(postMessage).toHaveBeenCalledWith({ type: 'labinux-desktop-net', wisp: [], mirror: `${window.location.origin}/local-machine/apt/local-n2/key-n2` }, window.location.origin)
     stop()
   })
 
