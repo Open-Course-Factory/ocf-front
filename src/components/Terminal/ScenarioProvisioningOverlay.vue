@@ -32,7 +32,7 @@
 
     <div class="provisioning-content" :class="{ 'labinux-prep-card': preparation }">
       <!-- A run that reports its parts shows each one. -->
-      <LabPreparationPanel v-if="preparation" :preparation="preparation" @retry="emit('retry')" />
+      <LabPreparationPanel v-if="preparation" :preparation="preparation" :title="title" @retry="emit('retry')" />
 
       <!-- No phase reported yet is the terminal being created: the first one. -->
       <template v-else>
@@ -72,6 +72,8 @@ interface Props {
   fullscreen?: boolean
   // The run's parts as ocf-core reports them: replaces the phase path.
   preparation?: LabPreparation
+  // The preparation's title, when the page words its own.
+  title?: string
   // What the page adds of its own to the wait.
   note?: string
 }

@@ -204,8 +204,8 @@ const props = defineProps<{
   headline?: RunHeadlineText
   /** Leaving the page ends the run: its instructions' window goes with it. */
   endsWithPage?: boolean
-  /** What the page calls the lab while it is prepared, when not by its own title. */
-  labTitle?: string
+  /** The preparation's title, when the page words its own. */
+  preparationTitle?: string
   /** What the page adds to the preparation's screen. */
   preparationNote?: string
 }>()
@@ -297,14 +297,11 @@ const endedBanner = computed(() => props.run.ended
   : null)
 
 const isBuilding = computed(() => props.run.isBuilding || !!props.launch?.asked)
-const shownPreparation = computed(() => {
-  const preparation = props.launch?.asked ?? props.run.preparation
-  return preparation ? { ...preparation, labTitle: props.labTitle ?? preparation.labTitle } : undefined
-})
 const building = computed(() => ({
   phase: props.run.phase,
-  preparation: shownPreparation.value,
+  preparation: props.launch?.asked ?? props.run.preparation ?? undefined,
   cancellable: !!props.run.preparation && !!props.launch?.cancellable && !props.launch.asked,
+  title: props.preparationTitle,
   note: props.preparationNote
 }))
 
@@ -392,7 +389,7 @@ const openMachine = computed(() => {
 })
 const instructionsWindow = useInstructionsWindow(() => ({
   run: props.run.id ?? '',
-  title: props.labTitle ?? scenario.value?.title ?? props.run.info?.scenario_text?.title ?? '',
+  title: props.headline?.title ?? scenario.value?.title ?? props.run.info?.scenario_text?.title ?? '',
   status: props.run.status,
   isActive: props.isActive,
   pause: props.pause?.kind ?? null,

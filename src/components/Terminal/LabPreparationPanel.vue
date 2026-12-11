@@ -11,7 +11,7 @@
     <!-- One title for every state: a longer one would wrap and move the lines.
          The sentence under the lines says how the preparation ends. -->
     <header class="labinux-prep__head">
-      <h3 class="labinux-prep__title">{{ t('labPreparation.title', { title: preparation.labTitle }) }}</h3>
+      <h3 class="labinux-prep__title">{{ title ?? t('labPreparation.title', { title: preparation.labTitle }) }}</h3>
       <span class="labinux-prep__clock" :class="{ 'is-over': outcome === 'failed' }" aria-hidden="true">{{ formatClock(preparation.elapsedSeconds) }}</span>
     </header>
 
@@ -61,7 +61,11 @@ import {
   type LabPreparation, type LabPreparationPart, type MachinePart, type NetworkPart, type SystemPart
 } from '../../utils/labPreparation'
 
-const props = defineProps<{ preparation: LabPreparation }>()
+const props = defineProps<{
+  preparation: LabPreparation
+  /** The page's own words for what is prepared; without them, the lab by its title. */
+  title?: string
+}>()
 // Retry prepares the whole lab again: ocf-core stops every machine of a run whose preparation failed.
 const emit = defineEmits<{ (e: 'retry'): void }>()
 

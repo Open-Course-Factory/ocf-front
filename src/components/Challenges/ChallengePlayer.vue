@@ -20,10 +20,10 @@
     bare-console
     fixed-panel
     audience="public"
-    :lab-title="title"
     :headline="headline"
     :tools="tools"
     ends-with-page
+    :preparation-title="t('challengePlayer.preparing', { title })"
     :preparation-note="t('challengePlayer.clockNote')"
     @session-expired="finish(() => emit('ended', 'expired'))"
     @session-completed="completing = true; readInfo()"
@@ -76,6 +76,7 @@ const emit = defineEmits<{
 const { t } = useTranslations({
   en: {
     challengePlayer: {
+      preparing: 'Preparing the challenge "{title}"',
       clockNote: 'The clock starts when your terminal opens.',
       machine: 'Your machine',
       doneTitle: 'Well done, challenge solved!',
@@ -88,6 +89,7 @@ const { t } = useTranslations({
   },
   fr: {
     challengePlayer: {
+      preparing: 'Préparation du défi "{title}"',
       clockNote: 'Le chrono part quand votre terminal s\'ouvre.',
       machine: 'Votre machine',
       doneTitle: 'Bravo, défi réussi\u00a0!',
