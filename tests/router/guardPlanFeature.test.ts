@@ -16,6 +16,7 @@ const user = vi.hoisted(() => ({
   userRoles: [] as string[],
   permissions: [] as string[],
   loadUserData: vi.fn(),
+  loadPermissions: vi.fn().mockResolvedValue([]),
 }))
 
 vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => user }))

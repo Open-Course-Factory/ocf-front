@@ -14,7 +14,7 @@ const user = vi.hoisted(() => ({
   needsPasswordChange: false,
   emailVerified: true,
   userId: 'user-1',
-  userRoles: [] as string[],
+  userRoles: ['member'],
   permissions: [] as string[],
   loadUserData: vi.fn(),
 }))

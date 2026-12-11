@@ -609,14 +609,19 @@ router.beforeEach(async (to, from) => {
     }
   }
 
+  // On the first page the router runs before main.ts has loaded the user: the
+  // guards below would refuse whoever has no user saved from an earlier visit.
+  // A failed load leaves no role, which refuses the page instead of breaking
+  // navigation.
+  const readsUser = to.matched.some(({ meta }) =>
+    meta.requiresAdmin || meta.requiresFeature || meta.requiresScenarioManager || meta.requiresTemplateAuthoring);
+  if (readsUser && currentUserStore.userRoles.length === 0) {
+    await currentUserStore.loadUserData().catch(() => undefined);
+  }
+
   // Platform-operator pages. The menu hides them; a typed URL must not open
-  // them either. On a reload the router runs before main.ts has loaded the
-  // roles, so load them here rather than refuse an administrator. A failed
-  // load leaves no role, which refuses the page instead of breaking navigation.
+  // them either.
   if (to.matched.some(record => record.meta.requiresAdmin)) {
-    if (currentUserStore.userRoles.length === 0) {
-      await currentUserStore.loadUserData().catch(() => undefined);
-    }
     if (!useAdminViewMode().isAdmin.value) {
       return { name: 'TerminalSessions', query: { error: 'insufficient_permissions' } };
     }
@@ -649,6 +654,10 @@ router.beforeEach(async (to, from) => {
   // Check permissions (if route requires specific permissions)
   const requiredPermissions = to.meta.requiredPermissions as string[] | undefined;
   if (requiredPermissions && requiredPermissions.length > 0) {
+    // Not loaded yet on the first page, as the user above.
+    if (currentUserStore.permissions.length === 0) {
+      await currentUserStore.loadPermissions().catch(() => undefined);
+    }
 
     const hasAnyPermission = requiredPermissions.some(permission =>
       currentUserStore.permissions.includes(permission)
