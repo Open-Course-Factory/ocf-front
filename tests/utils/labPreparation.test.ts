@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { machineColor, machineTextColor } from '../../src/utils/labNetwork'
-import { formatClock, formatEstimate, estimateKind, partTone, preparationOutcome, preparationParts, launchParts, type LabPartState, type LabPreparationPart, type PreparedRun } from '../../src/utils/labPreparation'
+import { formatClock, formatEstimate, estimateKind, partTone, preparationOutcome, preparationParts, launchParts, relaunchParts, type LabPartState, type LabPreparationPart, type PreparedRun } from '../../src/utils/labPreparation'
 
 describe('formatClock', () => {
   it.each([
@@ -100,6 +100,17 @@ describe('preparationParts', () => {
     const parts = preparationParts(run({ poste: 'setup', routeur: 'copied' }), nothing)
     expect(brief(parts)).toEqual(['network ready', 'poste setup', 'routeur copied', 'fichiers starting'])
     expect(parts[0]).toMatchObject({ switches: ['lan-a', 'lan-b'] })
+  })
+
+  // ocf-core gives the author's colour on the card, then in the run's lab only.
+  it('keeps the colour an author chose from the launcher to the run, and when it is launched again', () => {
+    const coral = { color: machineColor({ order: 0, color: 'coral' }), textColor: machineTextColor({ order: 0, color: 'coral' }) }
+    const routeurOf = (parts: object[]) => parts.find(part => (part as { name?: string }).name === 'routeur')
+    const open = run({})
+    const colored = { ...open, lab: { ...open.lab!, machines: open.lab!.machines.map(m => (m.name === 'routeur' ? { ...m, color: 'coral' } : m)) } }
+    expect(routeurOf(launchParts({ machines: [{ name: 'poste' }, { name: 'routeur', order: 1, color: 'coral' }] }, false))).toMatchObject(coral)
+    expect(routeurOf(preparationParts(colored, nothing))).toMatchObject(coral)
+    expect(routeurOf(relaunchParts(colored))).toMatchObject(coral)
   })
 
   it('has no network line without a switch between machines', () => {
