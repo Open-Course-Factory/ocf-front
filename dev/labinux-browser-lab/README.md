@@ -55,7 +55,12 @@ its network layer, and the run says it has no `labinux-nic`.
 node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots            # the desktop is the second machine
 node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots serveur    # the main one
 node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots bureau client   # client fails to boot: what each tab says
+INTERNET=1 node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots        # the internet's cable too, cut and plugged back
+INTERNET=cut node dev/labinux-browser-lab/page.mjs 4105 /tmp/shots      # the desktop's, cut before the page loads
 ```
+
+With `INTERNET`, `apt` needs a Debian mirror: vite's, which asks `VITE_E2E_PROXY_TARGET` (ocf-core, or any
+server that answers 204) whether the machine may. `RELAY` names an internet relay, if one runs.
 
 Given the front's URL instead of vite's port, it drives a built front, under nginx's own headers (the
 desktop page's security policy):

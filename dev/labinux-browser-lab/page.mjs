@@ -3,6 +3,8 @@
 // (its setup and checks, and the cables the page cuts). Needs the desktop page too (README.md).
 // Usage: node dev/labinux-browser-lab/page.mjs [vite's port, or the front's URL] [out dir] [machine shown as a desktop: bureau, or serveur, the main one]
 //   [machine that fails to boot: the run stops there, on what each tab shows]
+// INTERNET=1: the desktop and the machine `client` are cabled to the internet too, and that cable is cut and plugged
+// back; INTERNET=cut: the desktop's is cut before the page loads. RELAY: the internet relay's URL, if one runs.
 // SETUP: a command run on the desktop's machine while the lab is prepared. CHROMIUM_ARGS: the browser's, separated by |.
 import { chromium } from '@playwright/test'
 import { memory } from './memory.mjs'
@@ -20,6 +22,11 @@ const terminalOf = name => `local-0000000${NAMES.indexOf(name)}`
 const soon = new Date(Date.now() + 3_600_000).toISOString()
 const capabilities = { supervision: false, command_history: false, exposed_ports: false, rewiring: true, packet_capture: true, persistence: false, needs_device_fit: true }
 const NIC = { port: 'eth0', switch: 'lan', connected: true }
+const INTERNET = process.env.INTERNET
+// Every cable of the lab, by machine.
+const nicsOf = name => INTERNET && [DESKTOP, 'client'].includes(name)
+  ? [NIC, { port: 'wan', switch: 'internet', connected: !(INTERNET === 'cut' && name === DESKTOP) }]
+  : [NIC]
 let status = 'provisioning'
 
 const run = () => ({
@@ -30,11 +37,12 @@ const run = () => ({
   lab: {
     allow_rewiring: true,
     machines: NAMES.map((name, order) => ({
-      name, order, kind: order ? 'client' : 'server', x: order * 220, y: 0, terminal_session_id: terminalOf(name), memory_mib: 1024, layers: [name === BROKEN ? 'missing' : 'network'], nics: [NIC],
+      name, order, kind: order ? 'client' : 'server', x: order * 220, y: 0, terminal_session_id: terminalOf(name), memory_mib: 1024, layers: [name === BROKEN ? 'missing' : 'network'], nics: nicsOf(name),
+      ...(process.env.RELAY ? { relay: { urls: [process.env.RELAY], token: 'harness' } } : {}),
       ...(name === DESKTOP ? { display: 'desktop', apps: ['python'], console: { kind: 'in_page_desktop' } } : { display: 'terminal', console: { kind: 'in_page' } })
     })),
-    switches: [{ name: 'lan', kind: 'lab', x: 220, y: 180 }],
-    cables: NAMES.map(machine => ({ machine, ...NIC }))
+    switches: [{ name: 'lan', kind: 'lab', x: 220, y: 180 }, ...(INTERNET ? [{ name: 'internet', kind: 'internet', x: 440, y: 180 }] : [])],
+    cables: NAMES.flatMap(machine => nicsOf(machine).map(nic => ({ machine, ...nic })))
   }
 })
 const step = {
@@ -49,6 +57,8 @@ const ANSWERS = [
   [/\/users\/me\/settings/, () => ({ theme: 'light', preferred_language: 'fr' })]
 ]
 
+// Why ocf-core refuses the next cable change, when it does.
+let refusal = null
 // The run's agent, as ocf-core drives it.
 let agent = null
 const pending = new Map()
@@ -77,6 +87,7 @@ page.on('pageerror', e => console.log('[pageerror]', String(e).slice(0, 300)))
 await page.route(/\/api\/v1\//, async route => {
   const { pathname } = new URL(route.request().url())
   const cable = pathname.match(/\/machines\/([^/]+)\/ports\/([^/]+)$/)
+  if (cable && refusal) return route.fulfill({ status: 403, json: { reason: refusal } })
   if (cable) await ask({ op: 'set_port', machine: cable[1], port: cable[2], connected: route.request().postDataJSON().connected })
   const answer = ANSWERS.find(([path]) => path.test(pathname))
   await route.fulfill({ json: cable ? {} : answer ? answer[1]() : { data: [] } })
@@ -165,6 +176,43 @@ await page.screenshot({ path: `${OUT}/${DESKTOP}-cut.png` })
 await cable.click()
 await page.waitForTimeout(1500)
 await show('cable restored', DESKTOP, `ip link show eth0 | head -1; ping -c 3 -W 1 ${target} | tail -2`)
+
+// The internet's cable: the desktop's from the list, the console machine's from the drawing.
+if (INTERNET) {
+  const reach = name => show(`its internet`, name, 'ip link show wan | head -1; ip -4 -br addr show wan; ip route | grep wan; rm -rf /var/lib/apt/lists/*; timeout 100 apt-get -o Acquire::Retries=0 update > /tmp/apt 2>&1; tail -2 /tmp/apt; getent hosts example.com || echo "no DNS"; timeout 8 bash -c "exec 3<>/dev/tcp/example.com/80; printf \'GET / HTTP/1.0\\r\\nHost: example.com\\r\\n\\r\\n\' >&3; head -1 <&3" 2>/dev/null || echo "no connection"')
+  const said = async () => `"${await page.getByTestId('lab-run-status').innerText()}"`
+  const inList = page.locator(`[data-testid="lab-equipment-cable"][title="${DESKTOP} wan"]`)
+  const change = async (click, what) => {
+    await click()
+    await page.waitForTimeout(1500)
+    console.log(`\n=== ${what}: ${await said()}`)
+  }
+  await reach(DESKTOP)
+  if (INTERNET !== 'cut') {
+    await change(() => inList.click(), `${DESKTOP}'s cut in the list`)
+    await page.screenshot({ path: `${OUT}/${DESKTOP}-internet-cut.png` })
+    await reach(DESKTOP)
+  }
+  refusal = 'internet_cut'
+  await change(() => inList.click(), 'plugging back refused')
+  await page.screenshot({ path: `${OUT}/${DESKTOP}-internet-refused.png` })
+  refusal = null
+  await change(() => inList.click(), `${DESKTOP}'s plugged back`)
+  await reach(DESKTOP)
+
+  await page.locator('#tab-map-drawing').click()
+  await page.waitForTimeout(1000)
+  const drawn = page.locator('.vue-flow__edge[data-id="cable:client:wan"] .vue-flow__edge-interaction')
+  await reach('client')
+  await change(() => drawn.dispatchEvent('click'), "client's cut on the drawing")
+  await page.screenshot({ path: `${OUT}/${DESKTOP}-internet-drawing.png` })
+  await reach('client')
+  await change(() => drawn.dispatchEvent('click'), "client's plugged back")
+  await reach('client')
+  await page.locator('#tab-map-list').click()
+  // The drawing squeezed the desktop: its terminal rewraps once it has its width back.
+  await page.waitForTimeout(1500)
+}
 
 // Another tab and back: the same desktop, its terminal as it was left.
 await typeOnDesktop('echo kept-$((40+2))')

@@ -38,7 +38,7 @@ function ask(request: Record<string, unknown>): Promise<Reply> {
   })
 }
 
-interface HarnessMachine { name: string, terminal: string, memoryMiB: number, nics?: LabNicSpec[], internetPort?: string, user?: number }
+interface HarnessMachine { name: string, terminal: string, memoryMiB: number, nics?: LabNicSpec[], internetPort?: string, relay?: { urls: string[], token: string }, user?: number }
 
 async function boot(run: string, machines: HarnessMachine[]) {
   const t0 = performance.now()
@@ -47,7 +47,7 @@ async function boot(run: string, machines: HarnessMachine[]) {
     setConsoleUser(m.terminal, m.user)
     // A machine without NICs is a lone machine, booted as before the lab runs.
     const lab = m.nics ? { run, agentTerminal: machines[0].terminal, name: m.name, layers: ['network'], nics: m.nics, internetPort: m.internetPort } : undefined
-    void setMachineRun(m.terminal, { apps: null, memoryMiB: m.memoryMiB, lab })
+    void setMachineRun(m.terminal, { apps: null, memoryMiB: m.memoryMiB, relay: m.relay, lab })
   }
   const ended = new Promise<string>(resolve => {
     startLocalAgent(run, machines[0].terminal, 'tok', (why, detail) => resolve(`${why}: ${detail ?? ''}`))
