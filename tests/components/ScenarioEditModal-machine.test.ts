@@ -8,7 +8,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 const get = vi.fn().mockResolvedValue({ data: { apps: ['nvim', 'python', 'postgres'] } })
 vi.mock('axios', () => ({ default: { get: (...args: unknown[]) => get(...args) } }))
 import { createTestI18n } from '../helpers/entityModalHelper'
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 
 const desktopFlag = ref(true)
 const localMachinesFlag = ref(true)
@@ -21,7 +21,9 @@ vi.mock('../../src/composables/useFeatureFlags', () => ({
 import ScenarioEditModal from '../../src/components/ScenarioEditor/ScenarioEditModal.vue'
 
 function mountModal(scenario: Record<string, unknown>) {
-  const editingScenario = { isNew: false, entityId: 'sc-1', title: 'Lab', ...scenario }
+  // Reactive, as ScenarioEditor's ref makes it: the modal writes into this object
+  // and reads it back through computeds (test-utils 2.6 no longer deep-wraps props).
+  const editingScenario = reactive<Record<string, unknown>>({ isNew: false, entityId: 'sc-1', title: 'Lab', ...scenario })
   const wrapper = mount(ScenarioEditModal, {
     props: {
       visible: true, readonly: false, editingScenario, title: 'Scenario settings',
