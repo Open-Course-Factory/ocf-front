@@ -269,7 +269,7 @@ describe('a visitor\'s run of a challenge', () => {
     it('closes the window once the challenge is solved, and cheers on the page', async () => {
       await away()
       info(solved)
-      window.dispatchEvent(new MessageEvent('message', { data: { labinuxInstructions: 'ask', ask: ['session-completed'] }, source: popup as never, origin: window.location.origin }))
+      window.dispatchEvent(new MessageEvent('message', { data: { labinuxInstructions: 'ask', ask: JSON.stringify(['session-completed']) }, source: popup as never, origin: window.location.origin }))
       await flushPromises()
       expect(wrapper.get('[data-testid="challenge-done"]').text()).toContain('Bravo')
       expect(popup.postMessage).toHaveBeenCalledWith('ocf-terminal-pop-in', window.location.origin)

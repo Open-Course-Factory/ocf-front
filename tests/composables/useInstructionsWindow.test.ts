@@ -4,7 +4,7 @@
  * and both find each other again when one of them reloads.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { defineComponent, nextTick, ref } from 'vue'
+import { defineComponent, nextTick, reactive, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { useInstructionsWindow, useLabPage, type InstructionsState } from '../../src/composables/useInstructionsWindow'
@@ -72,11 +72,11 @@ describe('the lab\'s page', () => {
 
   it('does what its window asks, and nothing another page or site does', async () => {
     page.open()
-    await hears({ labinuxInstructions: 'ask', ask: ['paste-command', 'ls'] }, popup)
+    await hears({ labinuxInstructions: 'ask', ask: JSON.stringify(['paste-command', 'ls']) }, popup)
     expect(on).toHaveBeenCalledWith('paste-command', 'ls')
     on.mockClear()
-    await hears({ labinuxInstructions: 'ask', ask: ['paste-command', 'rm'] }, other())
-    await hears({ labinuxInstructions: 'ask', ask: ['paste-command', 'rm'] }, popup, 'https://evil.example')
+    await hears({ labinuxInstructions: 'ask', ask: JSON.stringify(['paste-command', 'rm']) }, other())
+    await hears({ labinuxInstructions: 'ask', ask: JSON.stringify(['paste-command', 'rm']) }, popup, 'https://evil.example')
     expect(on).not.toHaveBeenCalled()
   })
 
@@ -162,10 +162,18 @@ describe('the instructions\' window', () => {
     expect(win.link.value).toBe('linked')
   })
 
+  it('says what a browser can carry: the lab\'s info is a live object, which no window takes', async () => {
+    await state()
+    win.ask('scenario-info-loaded', reactive({ title: 'Lab', steps: [{ order: 1 }] }))
+    const [message] = opener.postMessage.mock.calls.at(-1)!
+    expect(() => structuredClone(message)).not.toThrow()
+    expect(JSON.parse(message.ask)).toEqual(['scenario-info-loaded', { title: 'Lab', steps: [{ order: 1 }] }])
+  })
+
   it('brings the page to the front when it types a command there', async () => {
     await state()
     win.ask('paste-command', 'ls')
-    expect(opener.postMessage).toHaveBeenLastCalledWith({ labinuxInstructions: 'ask', ask: ['paste-command', 'ls'] }, window.location.origin)
+    expect(opener.postMessage).toHaveBeenLastCalledWith({ labinuxInstructions: 'ask', ask: JSON.stringify(['paste-command', 'ls']) }, window.location.origin)
     expect(opener.focus).toHaveBeenCalled()
   })
 })

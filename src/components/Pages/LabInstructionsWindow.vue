@@ -21,7 +21,7 @@
 
     <div v-if="state" class="labinux-instructions-steps">
       <ScenarioPanel
-        :key="state.run"
+        :key="`${state.run} ${state.page}`"
         class="labinux-instructions-panel"
         :scenario-session-id="state.run"
         :is-active="state.isActive && link === 'linked'"

@@ -41,6 +41,8 @@ vi.mock('../../src/stores/currentUser', () => ({
 }))
 
 const abandonSession = vi.fn()
+import { ElMessageBox } from 'element-plus'
+import { scenarioSessionService } from '../../src/services/domain/scenario'
 import TerminalSessionView from '../../src/components/Pages/TerminalSessionView.vue'
 
 const quizStep = ref(false)
@@ -152,7 +154,7 @@ describe('TerminalSessionView — a lab run of several machines', () => {
   describe('with its instructions in their own window', () => {
     const popup = { closed: false, postMessage: vi.fn(), focus: vi.fn() }
     const hears = async (ask: unknown[]) => {
-      window.dispatchEvent(new MessageEvent('message', { data: { labinuxInstructions: 'ask', ask }, source: popup as never, origin: window.location.origin }))
+      window.dispatchEvent(new MessageEvent('message', { data: { labinuxInstructions: 'ask', ask: JSON.stringify(ask) }, source: popup as never, origin: window.location.origin }))
       await flushPromises()
     }
     const said = () => JSON.parse(popup.postMessage.mock.calls.at(-1)![0].state)
@@ -177,6 +179,26 @@ describe('TerminalSessionView — a lab run of several machines', () => {
       popup.closed = true
       await vi.waitFor(() => expect(wrapper.findComponent(PanelStub).exists()).toBe(true), 1500)
       expect(wrapper.getComponent(WorkspaceStub).props('mapAway')).toBe(false)
+    })
+
+    it('abandons the lab from the bar, the instructions being away', async () => {
+      const wrapper = await away()
+      const confirm = vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm' as never)
+      await wrapper.get('[data-testid="scenario-abandon-btn"]').trigger('click')
+      await flushPromises()
+      expect(confirm.mock.calls[0][0]).toContain('the 2 machines of the lab (router, web)')
+      expect(abandonSession).toHaveBeenCalledWith('run-1')
+      expect(wrapper.find('[data-testid="scenario-abandon-btn"]').exists()).toBe(false)
+    })
+
+    it('reads the run again when the instructions move while a step is prepared: no one else watches it', async () => {
+      const wrapper = await away()
+      await hears(['session-status', 'provisioning'])
+      const reads = vi.mocked(scenarioSessionService.getSessionByTerminal).mock.calls.length
+      popup.closed = true
+      await vi.waitFor(() => expect(wrapper.findComponent(PanelStub).exists()).toBe(true), 1500)
+      await flushPromises()
+      expect(vi.mocked(scenarioSessionService.getSessionByTerminal).mock.calls.length).toBeGreaterThan(reads)
     })
 
     it('tells the window the open machine and the cables, and opens and cuts what it asks', async () => {
@@ -260,8 +282,8 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     expect(stop.text()).toBe('Stop the machines (2), keep my progress')
     expect(abandon.text()).toBe('Abandon the attempt')
     // Only the action that ends the attempt is marked as dangerous.
-    expect(stop.classes()).not.toContain('nav-abandon-btn')
-    expect(abandon.classes()).toContain('nav-abandon-btn')
+    expect(stop.classes()).not.toContain('labinux-bar-btn-danger')
+    expect(abandon.classes()).toContain('labinux-bar-btn-danger')
 
     await stop.trigger('click')
     await flushPromises()

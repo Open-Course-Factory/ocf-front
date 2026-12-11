@@ -90,7 +90,7 @@
           <span ref="runTools" class="labinux-run-tools"></span>
           <button
             v-if="scenarioBriefing && scenarioBriefingText"
-            class="nav-briefing-btn"
+            class="labinux-bar-btn"
             :class="{ active: showBriefing && !labRun.preparation }"
             data-testid="briefing-toggle"
             :title="shortBar ? t('sessionView.scenarioBriefing') : undefined"
@@ -104,7 +104,7 @@
           <!-- A lab run of several machines stops as one: stopping any machine deletes them all. -->
           <button
             v-if="labRun.lab && isSessionActive"
-            :class="labRunStop.endsAttempt.value ? 'nav-abandon-btn' : 'nav-briefing-btn'"
+            :class="labRunStop.endsAttempt.value ? 'labinux-bar-btn-danger' : 'labinux-bar-btn'"
             data-testid="lab-stop-btn"
             :title="shortBar ? labRunStop.actionLabel.value : undefined"
             :disabled="labRun.isProvisioning"
@@ -115,7 +115,7 @@
           </button>
           <button
             v-if="workspaceRef?.canAbandon"
-            class="nav-abandon-btn"
+            class="labinux-bar-btn-danger"
             data-testid="scenario-abandon-btn"
             :title="shortBar ? t('sessionView.abandonScenario') : undefined"
             @click="workspaceRef?.abandon()"
@@ -207,6 +207,7 @@
         @session-abandoned="handleScenarioAbandoned"
         @session-abandon-failed="handleScenarioAbandonFailed"
         @scenario-info-loaded="handleScenarioInfoLoaded"
+        @status-unfollowed="detectScenarioSession"
       />
 
       <!-- Terminal only (active session without scenario) -->
@@ -1301,6 +1302,7 @@ onBeforeUnmount(() => {
 })
 </script>
 
+<style scoped src="../Run/runBar.css"></style>
 <style scoped>
 .terminal-session-view {
   max-width: 100%;
@@ -1517,55 +1519,6 @@ onBeforeUnmount(() => {
 .back-link:hover {
   color: var(--color-link);
   text-decoration: underline;
-}
-
-.nav-briefing-btn,
-.nav-abandon-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-primary);
-  font: inherit;
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-}
-
-.nav-briefing-btn {
-  border: var(--border-width-thin) solid var(--color-border-medium);
-  color: var(--color-text-secondary);
-}
-
-.nav-briefing-btn:hover {
-  color: var(--color-text-primary);
-}
-
-.nav-briefing-btn.active {
-  color: var(--color-link);
-  border-color: var(--color-primary);
-}
-
-.nav-briefing-btn:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.nav-abandon-btn {
-  border: var(--border-width-thin) solid var(--color-danger-border);
-  color: var(--color-danger-text);
-}
-
-.nav-abandon-btn:hover {
-  background: var(--color-danger-bg);
-  border-color: var(--color-danger-hover);
-}
-
-.nav-abandon-btn:focus-visible {
-  outline: 2px solid var(--color-danger);
-  outline-offset: 2px;
 }
 
 .btn {

@@ -36,7 +36,7 @@ const hears = (data: object) => {
 const told = (over: object = {}) => hears({ labinuxInstructions: 'state', state: JSON.stringify({ ...base, ...over }) })
 const status = () => wrapper.get('[data-testid="instructions-window-status"]').text()
 const typed = () => wrapper.find('[data-testid="instructions-window-typed"]')
-const asked = () => opener.postMessage.mock.calls.map(c => c[0].ask).filter(Boolean)
+const asked = () => opener.postMessage.mock.calls.map(c => c[0].ask).filter(Boolean).map(ask => JSON.parse(ask))
 
 describe('a lab\'s instructions in their own window', () => {
   beforeEach(() => {
@@ -82,6 +82,15 @@ describe('a lab\'s instructions in their own window', () => {
     await told({ run: 'run-2' })
     expect(status()).toBe('Réparer le réseau')
     expect(wrapper.getComponent(Instructions).props('scenarioSessionId')).toBe('run-2')
+  })
+
+  it('loads the step again for a page that reloaded, which knows nothing of its lab yet', async () => {
+    await told({ page: 1 })
+    const first = wrapper.getComponent(Instructions).element
+    await told({ page: 1, isActive: false })
+    expect(wrapper.getComponent(Instructions).element).toBe(first)
+    await told({ page: 2 })
+    expect(wrapper.getComponent(Instructions).element).not.toBe(first)
   })
 
   it('says the page is closed, what is kept, and reopens it', async () => {

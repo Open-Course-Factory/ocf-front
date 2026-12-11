@@ -28,6 +28,7 @@
     @session-expired="finish(() => emit('ended', 'expired'))"
     @session-completed="completing = true; readInfo()"
     @hint-revealed="readPenalty"
+    @status-unfollowed="readInfo"
   >
     <!-- The lab is solved: the panel says so, and counts down to the result,
          so the jump to it does not look like a crash. -->

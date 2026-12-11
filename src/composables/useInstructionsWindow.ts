@@ -18,6 +18,8 @@ import type { RunHeadline } from '../types/runRuntime'
 /** What the page says of its run: all the window needs to draw itself. */
 export interface InstructionsState {
   run: string
+  /** This load of the page: a new one knows nothing of its lab until the instructions say it. */
+  page: number
   title: string
   status: string | null
   /** The run goes on: its steps can be answered. */
@@ -40,9 +42,10 @@ export interface InstructionsState {
 }
 
 type Ask = [name: string, ...args: unknown[]]
+// What they say travels as text: a window takes no reactive object.
 type Message =
   | { labinuxInstructions: 'hello' | 'leaving' }
-  | { labinuxInstructions: 'ask', ask: Ask }
+  | { labinuxInstructions: 'ask', ask: string }
   | { labinuxInstructions: 'state', state: string }
 
 const send = (to: Window | null, message: Message) => to?.postMessage(message, window.location.origin)
@@ -71,11 +74,12 @@ function windowFeatures(): string {
 }
 
 /** The page's side. on: does what the window asks. */
-export function useInstructionsWindow(state: () => InstructionsState, on: (...ask: Ask) => void) {
+export function useInstructionsWindow(state: () => Omit<InstructionsState, 'page'>, on: (...ask: Ask) => void) {
   const { popup, open, adopt, close } = usePopupWindow()
 
-  // As text: a window takes no reactive object, and the same text is not sent twice.
-  const said = computed(() => JSON.stringify(state()))
+  const page = Math.random()
+  // The same text is not sent twice.
+  const said = computed(() => JSON.stringify({ ...state(), page }))
   const say = () => send(popup.value, { labinuxInstructions: 'state', state: said.value })
   watch(said, say)
 
@@ -85,7 +89,7 @@ export function useInstructionsWindow(state: () => InstructionsState, on: (...as
       // Its first word, or this page reloaded under it.
       if (popup.value !== from) adopt(from)
       say()
-    } else if (data?.labinuxInstructions === 'ask' && from === popup.value) on(...data.ask as Ask)
+    } else if (data?.labinuxInstructions === 'ask' && from === popup.value) on(...JSON.parse(data.ask) as Ask)
   })
 
   // The window outlives a reload, and the new page of a run rebuilt on another
@@ -156,7 +160,7 @@ export function useLabPage() {
     state,
     link,
     ask(...ask: Ask) {
-      send(page.value, { labinuxInstructions: 'ask', ask })
+      send(page.value, { labinuxInstructions: 'ask', ask: JSON.stringify(ask) })
       // The learner goes on there; a browser may refuse.
       if (ask[0] === 'paste-command') page.value?.focus()
     },

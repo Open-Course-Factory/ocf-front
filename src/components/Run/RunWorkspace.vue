@@ -9,7 +9,8 @@
   <Teleport v-if="tools && canMoveInstructions" :to="tools">
     <button
       type="button"
-      class="labinux-instructions-btn"
+      class="labinux-bar-btn"
+      :class="{ active: isAway }"
       data-testid="instructions-window-btn"
       :aria-pressed="isAway"
       :title="t(isAway ? 'runWorkspace.instructionsBack' : 'runWorkspace.instructionsAway')"
@@ -229,6 +230,8 @@ const emit = defineEmits<{
   'session-abandon-failed': []
   'scenario-info-loaded': [info: ScenarioInfo]
   'hint-revealed': []
+  /** The run's status is no longer followed by its instructions: read it again. */
+  'status-unfollowed': []
 }>()
 
 const { t } = useTranslations({
@@ -408,6 +411,11 @@ const instructionsWindow = useInstructionsWindow(() => ({
   else if (Object.keys(onInstructions).includes(name)) onInstructions[name](...said)
 })
 const { isAway } = instructionsWindow
+// The instructions follow the setup of a step they ask for; moved meanwhile,
+// they start afresh and no one does.
+watch(isAway, () => {
+  if (props.run.isProvisioning) emit('status-unfollowed')
+})
 // Nothing to give the room to in a lab of quizzes only, nor once the page
 // shows something of its own in the instructions' place.
 const replaced = ref(false)
@@ -436,6 +444,7 @@ defineExpose({
 })
 </script>
 
+<style scoped src="./runBar.css"></style>
 <style scoped>
 .terminal-session-layout {
   display: flex;
@@ -596,47 +605,16 @@ defineExpose({
   }
 }
 
-/* As the bar's other buttons. */
-.labinux-instructions-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  min-height: 40px;
-  padding: 0 14px;
-  border: var(--border-width-thin) solid var(--color-border-medium);
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-primary);
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.labinux-instructions-btn:hover {
-  color: var(--color-text-primary);
-}
-
-.labinux-instructions-btn[aria-pressed="true"] {
-  color: var(--color-link);
-  border-color: var(--color-primary);
-}
-
-.labinux-instructions-btn:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
+/* The bar is the page's, and so is its room: the name gives way first. */
 @media (max-width: 1200px) {
-  .labinux-instructions-btn .labinux-bar-label {
+  .labinux-bar-btn .labinux-bar-label {
     display: none;
   }
 }
 
 /* A phone has one screen, and its browser stops a page in the background. */
 @media (max-width: 768px) {
-  .labinux-instructions-btn[aria-pressed="false"] {
+  .labinux-bar-btn[aria-pressed="false"] {
     display: none;
   }
 }

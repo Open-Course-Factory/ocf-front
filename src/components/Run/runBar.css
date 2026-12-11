@@ -1,0 +1,49 @@
+/* The buttons of a run's bar: the page's own, and the one its workspace puts there. */
+.labinux-bar-btn,
+.labinux-bar-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-primary);
+  font: inherit;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.labinux-bar-btn {
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  color: var(--color-text-secondary);
+}
+
+.labinux-bar-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.labinux-bar-btn.active {
+  color: var(--color-link);
+  border-color: var(--color-primary);
+}
+
+.labinux-bar-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.labinux-bar-btn-danger {
+  border: var(--border-width-thin) solid var(--color-danger-border);
+  color: var(--color-danger-text);
+}
+
+.labinux-bar-btn-danger:hover {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-hover);
+}
+
+.labinux-bar-btn-danger:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
