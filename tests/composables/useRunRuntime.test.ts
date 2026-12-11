@@ -9,30 +9,26 @@ import { mount } from '@vue/test-utils'
 import { describeRun } from '../../src/services/domain/terminal/runDescriptor'
 
 const machine = vi.hoisted(() => ({
-  agentStop: vi.fn(), start: vi.fn(), consoleUser: vi.fn(), relay: vi.fn(), stopRelay: vi.fn(), run: vi.fn(), finish: vi.fn()
+  agentStop: vi.fn(), start: vi.fn(), consoleUser: vi.fn(), relay: vi.fn(), stopRelay: vi.fn(), run: vi.fn(), finish: vi.fn(), stop: vi.fn()
 }))
 vi.mock('../../src/services/domain/terminal/localMachine', () => ({
   startLocalAgent: (...a: unknown[]) => { machine.start(...a); return { stop: machine.agentStop } },
   setConsoleUser: (...a: unknown[]) => machine.consoleUser(...a),
   setMachineRun: async (terminal: string, run: { apps: string[] | null }) => { machine.run(terminal, run); return run },
+  stopMachineOf: (...a: unknown[]) => machine.stop(...a),
   finishBrowserLabBuild: async (...a: unknown[]) => machine.finish(...a),
   serveConsoleRelay: (...a: unknown[]) => { machine.relay(...a); return machine.stopRelay }
 }))
-const deleteSession = vi.fn().mockResolvedValue({})
-vi.mock('../../src/services/domain/terminal/terminalService', () => ({
-  terminalService: { deleteSession: (...a: unknown[]) => deleteSession(...a) }
-}))
-vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => ({ secretToken: 'tok' }) }))
 
-import { useRunRuntime, type RunRuntimeHandle } from '../../src/composables/useRunRuntime'
+import { useRunRuntime, type RunPage, type RunRuntimeHandle } from '../../src/composables/useRunRuntime'
 
-const page = { isActive: () => true, rebuild: vi.fn(), reload: vi.fn() }
+const page = { token: () => 'tok', isActive: () => true, rebuild: vi.fn(), reload: vi.fn(), giveBack: vi.fn() }
 
-function useIn(terminal: string, sent: Parameters<typeof describeRun>[1] = null) {
+function useIn(terminal: string, sent: Parameters<typeof describeRun>[1] = null, settings: Partial<RunPage> = {}) {
   let handle!: RunRuntimeHandle
   const wrapper = mount(defineComponent({
     setup() {
-      handle = useRunRuntime(terminal, () => describeRun(terminal, sent), page)
+      handle = useRunRuntime(() => terminal, () => describeRun(terminal, sent), { ...page, ...settings })
       return () => h('div')
     }
   }))
@@ -61,6 +57,8 @@ describe('useRunRuntime', () => {
 
     wrapper.unmount()
     expect(machine.agentStop).toHaveBeenCalled()
+    // The learner may come back to the run in this tab: its machine stays.
+    expect(machine.stop).not.toHaveBeenCalled()
     expect(machine.stopRelay).toHaveBeenCalled()
   })
 
@@ -71,7 +69,7 @@ describe('useRunRuntime', () => {
 
     onEnd('boot_failed', 'no JSPI')
     expect(handle.ended.value).toEqual({ reason: 'machine_failed', detail: 'no JSPI' })
-    expect(deleteSession).toHaveBeenCalledWith('term-1')
+    expect(page.giveBack).toHaveBeenCalled()
     onEnd('lost')
     expect(page.rebuild).toHaveBeenCalled()
     onEnd('ended')
@@ -128,5 +126,22 @@ describe('useRunRuntime', () => {
     expect(machine.run).not.toHaveBeenCalled()
     expect(machine.start).not.toHaveBeenCalled()
     expect(handle.desktop.value).toBe(false)
+  })
+
+  it('frees the machine with the page for a run nobody comes back to, which keeps it until then', async () => {
+    const { wrapper, handle } = useIn('term-1', { runtime: 'local', console: { kind: 'in_page' } }, { freesMachine: true })
+    handle.start('run-1')
+    expect(machine.start.mock.calls[0][5]).toEqual({ keepEndedMachine: true })
+    const leaving = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(leaving)
+    expect(leaving.defaultPrevented).toBe(false)
+    wrapper.unmount()
+    expect(machine.stop).toHaveBeenCalledWith('term-1')
+  })
+
+  it('gives no way to the internet to a run that may have none', async () => {
+    const { handle } = useIn('term-1', { runtime: 'local', console: { kind: 'in_page' } }, { withoutInternet: true })
+    await handle.boot({ terminal_session_id: 'term-1', relay: { urls: ['wss://relay.example'], token: 'r' } } as never)
+    expect(machine.run.mock.calls[0][1].relay).toBeUndefined()
   })
 })

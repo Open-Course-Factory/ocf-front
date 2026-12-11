@@ -433,6 +433,7 @@ import SessionPausedBanner from '../Terminal/SessionPausedBanner.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
 import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import type { ConsoleRoute } from '../../types/runRuntime'
+import { useCurrentUserStore } from '../../stores/currentUser'
 import { useRunRuntime } from '../../composables/useRunRuntime'
 import { stopMachineOf } from '../../services/domain/terminal/localMachine'
 import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
@@ -665,10 +666,13 @@ const run = computed(() => describeRun(sessionId, {
 }))
 // The machine's lifecycle, the same calls whatever runs it. A machine that
 // was replaced by an empty one (a reload) has its run rebuilt at its step.
-const runtime = useRunRuntime(sessionId, () => run.value, {
+const runtime = useRunRuntime(() => sessionId, () => run.value, {
+  token: () => useCurrentUserStore().secretToken,
   isActive: () => isSessionActive.value,
   rebuild: rebuildRun,
-  reload: loadSession
+  reload: loadSession,
+  // As Stop does, so the budget is free and the run can be rebuilt from a browser that can run it.
+  giveBack: () => { terminalService.deleteSession(sessionId).catch(() => {}) }
 })
 // A run whose scenario offers apps shows unkernel's desktop, not the console.
 const desktopRun = runtime.desktop

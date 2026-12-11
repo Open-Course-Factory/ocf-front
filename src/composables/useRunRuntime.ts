@@ -13,20 +13,26 @@
 import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import type { EndStateReason } from './useEndStateConfig'
 import type { RunDescriptor } from '../types/runRuntime'
-import type { ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
-import { finishBrowserLabBuild, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, type AgentEnd } from '../services/domain/terminal/localMachine'
-import { terminalService } from '../services/domain/terminal/terminalService'
+import type { MachineRelay, ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
+import { finishBrowserLabBuild, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, stopMachineOf, type AgentEnd } from '../services/domain/terminal/localMachine'
 import { browserLabMachines } from '../services/domain/terminal/labinuxRunMachines'
-import { useCurrentUserStore } from '../stores/currentUser'
 
-/** What the page does when a machine's end is the page's to handle. */
+/** Whose run the page shows, and what the page does of its machine's end. */
 export interface RunPage {
+  /** What the run's agent signs in with: the account's token, or a visitor's. */
+  token(): string | null | undefined
   /** The run is live: leaving the page would take its machine away. */
   isActive(): boolean
   /** The machine was replaced by an empty one (a reload): rebuild the run at its step. */
   rebuild(): void
   /** The run ended on the server: read what became of it. */
   reload(): void
+  /** The machine cannot boot in this browser: free what the run holds on the server. */
+  giveBack(): void
+  /** Nobody comes back to this run: its machine goes with the page, unasked, and not before. */
+  freesMachine?: boolean
+  /** The run's machine never reaches the internet, whatever its lab says. */
+  withoutInternet?: boolean
 }
 
 export interface RunRuntimeHandle {
@@ -63,7 +69,7 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
   const stopRelay = serveConsoleRelay(terminal)
   // The browser asks before a reload or a close takes the machine away.
   const askBeforeLeaving = (event: BeforeUnloadEvent) => {
-    if (page.isActive() && !ended.value) event.preventDefault()
+    if (page.isActive() && !page.freesMachine && !ended.value) event.preventDefault()
   }
   window.addEventListener('beforeunload', askBeforeLeaving)
 
@@ -75,8 +81,10 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
     const reason = END_STATES[why]
     if (!reason) return page.reload()
     ended.value = { reason, detail }
-    if (why === 'boot_failed') terminalService.deleteSession(terminal).catch(() => {})
+    if (why === 'boot_failed') page.giveBack()
   }
+
+  const relayOf = ({ relay }: { relay?: MachineRelay }) => page.withoutInternet ? undefined : relay
 
   return {
     async boot(run) {
@@ -87,7 +95,7 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
       if (labMachines.length > 0) {
         for (const machine of labMachines) {
           setConsoleUser(machine.terminal, machine.sessionUser)
-          const booted = await setMachineRun(machine.terminal, machine.run)
+          const booted = await setMachineRun(machine.terminal, { ...machine.run, relay: relayOf(machine.run) })
           if (machine.terminal === terminal) desktop.value = booted.apps !== null
         }
         // Built: each machine gives up its build NIC, as Incus removes it.
@@ -105,33 +113,38 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
         memoryMiB: run.machine_memory_mib,
         cpus: run.machine_cpus,
         boot: run.machine_boot,
-        relay: run.relay
+        relay: relayOf(run)
       })
       desktop.value = booted.apps !== null
     },
     // The agent connects as soon as the run is known, not when the console
     // opens: the run's setup is built through it while the console is held.
     start(runId) {
-      if (!agent) agent = startLocalAgent(runId, terminal, useCurrentUserStore().secretToken, onAgentEnd)
+      if (agent) return
+      agent = page.freesMachine
+        ? startLocalAgent(runId, terminal, page.token(), onAgentEnd, undefined, { keepEndedMachine: true })
+        : startLocalAgent(runId, terminal, page.token(), onAgentEnd)
     },
     stop() {
       window.removeEventListener('beforeunload', askBeforeLeaving)
       stopRelay()
       agent?.stop()
+      if (page.freesMachine) stopMachineOf(terminal)
     }
   }
 }
 
-export function useRunRuntime(terminal: string, describe: () => RunDescriptor, page: RunPage): RunRuntimeHandle {
+/** terminal: the run's, '' until the page knows it. */
+export function useRunRuntime(terminal: () => string, describe: () => RunDescriptor, page: RunPage): RunRuntimeHandle {
   const desktop = ref(false)
   const ended: RunRuntimeHandle['ended'] = ref(null)
   let lifecycle = serverRun
 
   // A machine whose console is in this page is this page's to run. Read as
   // soon as the page knows, and never undone: a run does not move.
-  watch(() => describe().console.kind === 'in_page', inPage => {
-    if (inPage && lifecycle === serverRun) lifecycle = pageRun(terminal, page, desktop, ended)
-  }, { immediate: true })
+  watch(() => terminal() !== '' && describe().console.kind === 'in_page', inPage => {
+    if (inPage && lifecycle === serverRun) lifecycle = pageRun(terminal(), page, desktop, ended)
+  }, { immediate: true, flush: 'sync' })
 
   onBeforeUnmount(() => lifecycle.stop())
 
