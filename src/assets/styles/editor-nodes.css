@@ -441,6 +441,18 @@
   border: none;
 }
 
+/* A group's title reads as a field's label. */
+.ocf-lab-panel legend {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.labinux-lab-panel-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--spacing-sm);
+}
+
 .ocf-lab-panel-cables {
   margin: 0;
   padding: 0;

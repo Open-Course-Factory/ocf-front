@@ -90,6 +90,8 @@
           :machine-name="nameOfMachine(selectedCable.machine_id)"
           :switch-name="nameOfSwitch(selectedCable.switch_id)"
           :readonly="readonly"
+          :facing="facingSides(selectedCable)"
+          @sides="sides => network.plugCable(selectedCable!.id, sides)"
           @save="settings => network.updateCable(selectedCable!.id, settings)"
           @delete="removeSelected(() => network.deleteCable(selectedCable!.id))"
           @close="selection = null"
@@ -151,10 +153,10 @@ import { useLabNetwork } from '../../composables/useLabNetwork'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
-import { MAX_SWITCHES, freePorts, labLayout, labSizeSummary, machineColor, machineTextColor, templateDistribution, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, plugChanges, toFlowEdges, toFlowNodes, vlanSummary, type CableDrop } from '../../utils/labNetwork'
+import { MAX_SWITCHES, freePorts, labLayout, labSizeSummary, machineColor, machineTextColor, templateDistribution, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, plugChanges, sideFacing, toFlowEdges, toFlowNodes, vlanSummary, type CableDrop } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
-import type { LabMachine, LabSwitch, SwitchKind } from '../../types/labNetwork'
+import type { LabCable, LabMachine, LabSwitch, SwitchKind } from '../../types/labNetwork'
 
 const props = defineProps<{
   scenarioId: string
@@ -293,6 +295,14 @@ const selectedSwitch = computed(() => selection.value?.type === 'switch' ? netwo
 const selectedCable = computed(() => selection.value?.type === 'cable' ? network.cables.value.find(c => c.id === selection.value!.id) : undefined)
 const nameOfMachine = (id: string) => network.machines.value.find(m => m.id === id)?.name ?? ''
 const nameOfSwitch = (id: string) => network.switches.value.find(s => s.id === id)?.name ?? ''
+
+/** Where each end of a cable goes when left automatic. */
+function facingSides(cable: LabCable) {
+  const machine = shown.value.machines.find(m => m.id === cable.machine_id)
+  const sw = shown.value.switches.find(s => s.id === cable.switch_id)
+  if (!machine || !sw) return { machine: 'left' as const, switch: 'left' as const }
+  return { machine: sideFacing(sw, machine), switch: sideFacing(machine, sw) }
+}
 
 function plugCable(drop: CableDrop) {
   const cable = network.cables.value.find(c => c.id === drop.cable)

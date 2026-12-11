@@ -54,7 +54,7 @@ describe('LabPartPanel', () => {
 
 describe('LabCablePanel', () => {
   function mountCable(c = cable) {
-    return mount(LabCablePanel, { props: { cable: c, machineName: 'router', switchName: 'lan', readonly: false }, global: { plugins } })
+    return mount(LabCablePanel, { props: { cable: c, machineName: 'router', switchName: 'lan', facing: { machine: 'bottom' as const, switch: 'top' as const }, readonly: false }, global: { plugins } })
   }
 
   it('makes a cable an access port of a VLAN', async () => {
@@ -79,5 +79,25 @@ describe('LabCablePanel', () => {
     const wrapper = mountCable({ ...cable, tagged_vlans: [10, 20] })
     expect((wrapper.get('[data-testid="lab-cable-trunk"]').element as HTMLInputElement).checked).toBe(true)
     expect((wrapper.get('[data-testid="lab-cable-tagged"]').element as HTMLInputElement).value).toBe('10, 20')
+  })
+
+  // For who has no mouse: the drawing's own gesture is a drag.
+  it('lets each end choose its side, and says where automatic puts it', async () => {
+    const wrapper = mountCable({ ...cable, switch_side: 'left' } as any)
+    const list = (end: string) => wrapper.get<HTMLSelectElement>(`[data-testid="lab-cable-side-${end}"]`)
+    expect(wrapper.findAll('label').map(l => l.text())).toEqual(expect.arrayContaining(['Side on router', 'Side on lan']))
+    expect(list('machine').findAll('option').map(o => o.text())).toEqual(['Automatic (bottom)', 'Left', 'Right', 'Top', 'Bottom'])
+    expect([list('machine').element.value, list('switch').element.value]).toEqual(['', 'left'])
+    await list('machine').setValue('right')
+    await list('switch').setValue('')
+    expect(wrapper.emitted('sides')).toEqual([[{ machine_side: 'right' }], [{ switch_side: '' }]])
+  })
+
+  it('keeps the VLANs being typed when a side is saved', async () => {
+    const wrapper = mountCable()
+    await wrapper.get('[data-testid="lab-cable-access"]').setValue()
+    await wrapper.get('[data-testid="lab-cable-vlan"]').setValue(42)
+    await wrapper.setProps({ cable: { ...cable, machine_side: 'right' } as any })
+    expect(wrapper.get<HTMLInputElement>('[data-testid="lab-cable-vlan"]').element.value).toBe('42')
   })
 })

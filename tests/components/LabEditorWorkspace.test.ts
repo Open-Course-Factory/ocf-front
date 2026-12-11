@@ -153,6 +153,18 @@ describe('LabEditorWorkspace', () => {
     expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('This port already has a cable')
   })
 
+  it('saves the side chosen in the cable\'s panel as a drop on the drawing is', async () => {
+    patch.mockResolvedValueOnce({ status: 204 })
+    const wrapper = await mountTab()
+    const canvas = await showDrawing(wrapper)
+    canvas.vm.$emit('select', { type: 'cable', id: 'c1' })
+    await flushPromises()
+    await wrapper.get('[data-testid="lab-cable-side-switch"]').setValue('right')
+    await flushPromises()
+    expect(patch.mock.calls).toEqual([['/scenario-cables/c1', { switch_side: 'right' }]])
+    expect(canvas.props('nodes')[1].data.ends[0].side).toBe('right')
+  })
+
   it('offers the ends of the cable the author picked to be moved', async () => {
     const wrapper = await mountTab()
     const canvas = await showDrawing(wrapper)

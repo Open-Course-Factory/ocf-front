@@ -1,6 +1,6 @@
 <!--
-  The panel of a cable picked on the drawing: untagged, an access VLAN or a
-  trunk of tagged VLANs, never both; or delete it.
+  The panel of a cable picked on the drawing: the side each end is drawn on;
+  untagged, an access VLAN or a trunk of tagged VLANs, never both; delete it.
 -->
 <template>
   <aside class="ocf-lab-panel" data-testid="lab-panel-cable">
@@ -10,6 +10,24 @@
         <i class="fas fa-times" aria-hidden="true"></i>
       </button>
     </header>
+
+    <!-- Each saved as chosen, as a drop on the drawing is. -->
+    <div class="labinux-lab-panel-sides">
+      <div v-for="end in ends" :key="end.key" class="form-group">
+        <label :for="`lab-cable-${end.key}`">{{ t('labNetwork.sideOn', { device: end.device }) }}</label>
+        <select
+          :id="`lab-cable-${end.key}`"
+          class="form-control"
+          :value="cable[end.key] ?? ''"
+          :disabled="readonly"
+          :data-testid="`lab-cable-side-${end.kind}`"
+          @change="emit('sides', { [end.key]: ($event.target as HTMLSelectElement).value as CableSide | '' })"
+        >
+          <option value="">{{ t('labNetwork.sideAutomatic', { side: t(`labNetwork.side.${facing[end.kind]}`).toLowerCase() }) }}</option>
+          <option v-for="side in CABLE_SIDES" :key="side" :value="side">{{ t(`labNetwork.side.${side}`) }}</option>
+        </select>
+      </div>
+    </div>
 
     <fieldset class="form-group ocf-lab-panel-modes" :disabled="readonly">
       <legend class="form-label">{{ t('labNetwork.cableMode') }}</legend>
@@ -44,13 +62,25 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
-import { formatVlanList, parseVlanList, vlanProblem } from '../../utils/labNetwork'
-import type { LabCable } from '../../types/labNetwork'
+import { CABLE_SIDES, formatVlanList, parseVlanList, vlanProblem } from '../../utils/labNetwork'
+import type { CableSide, LabCable } from '../../types/labNetwork'
 
-const props = defineProps<{ cable: LabCable, machineName: string, switchName: string, readonly: boolean }>()
-const emit = defineEmits<{ save: [settings: { vlan: number, tagged_vlans: number[] }], delete: [], close: [] }>()
+const props = defineProps<{
+  cable: LabCable
+  machineName: string
+  switchName: string
+  // The side automatic draws each end on (utils/labNetwork sideFacing).
+  facing: { machine: CableSide, switch: CableSide }
+  readonly: boolean
+}>()
+const emit = defineEmits<{ sides: [sides: Pick<LabCable, 'machine_side' | 'switch_side'>], save: [settings: { vlan: number, tagged_vlans: number[] }], delete: [], close: [] }>()
 
 const { t } = useLabNetworkI18n()
+
+const ends = computed(() => [
+  { kind: 'machine' as const, key: 'machine_side' as const, device: props.machineName },
+  { kind: 'switch' as const, key: 'switch_side' as const, device: props.switchName }
+])
 
 const MODES = ['untagged', 'access', 'trunk'] as const
 type Mode = typeof MODES[number]
@@ -58,7 +88,9 @@ type Mode = typeof MODES[number]
 const mode = ref<Mode>('untagged')
 const vlan = ref(0)
 const tagged = ref('')
-watch(() => props.cable, cable => {
+// Not at each change of the cable: a side saved leaves the VLANs being typed.
+watch([() => props.cable.id, () => props.cable.vlan, () => formatVlanList(props.cable.tagged_vlans)], () => {
+  const { cable } = props
   mode.value = cable.vlan ? 'access' : cable.tagged_vlans.length ? 'trunk' : 'untagged'
   vlan.value = cable.vlan || 1
   tagged.value = formatVlanList(cable.tagged_vlans)
