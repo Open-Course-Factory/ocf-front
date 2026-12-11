@@ -11,6 +11,8 @@ type Exit = { kind: string; reason: string }
 const kernels: { stop: ReturnType<typeof vi.fn>; spawn: ReturnType<typeof vi.fn>; exec: ReturnType<typeof vi.fn>; exit(e: Exit): void }[] = []
 // What checkSupport says is missing, when the next boot is to fail.
 let unsupported: string[] = []
+// The kernel, which every console machine of the page shares.
+vi.mock('../../src/services/domain/terminal/labinuxKernel', () => ({ sharedKernel: async () => ({}), layerInitrd: async () => new Uint8Array() }))
 vi.mock('unkernel', () => ({
   checkSupport: async () => ({ ok: unsupported.length === 0, problems: unsupported }),
   createKernel: async (opts: unknown) => {

@@ -13,6 +13,8 @@ const newPty = () => ({
   close: vi.fn().mockResolvedValue(undefined),
   ended: new Promise(() => {})
 })
+// The kernel, which every console machine of the page shares.
+vi.mock('../../src/services/domain/terminal/labinuxKernel', () => ({ sharedKernel: async () => ({}), layerInitrd: async () => new Uint8Array() }))
 vi.mock('unkernel', () => ({
   checkSupport: async () => ({ ok: true, problems: [] }),
   createKernel: async () => ({ spawn: async () => newPty(), exec: vi.fn().mockResolvedValue({ exitCode: 0 }), stop: vi.fn().mockResolvedValue(undefined) })

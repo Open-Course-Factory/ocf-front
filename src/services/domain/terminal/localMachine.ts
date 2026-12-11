@@ -11,8 +11,8 @@ import { relayedPty, serveRelay } from './localConsoleRelay'
 import { SharedShell } from './sharedShell'
 import { bootDesktop, desktopFrames, desktopKW, desktopShell, noWispServer } from './localMachineDesktop'
 import { apiWebSocketUrl, webSocketAuthProtocols } from '../../../utils/webSocketAuth'
-import { layerDisks, machineLayers, type LayerImage, type MachineLayers } from './labinuxBoot'
-import { followBoot, pageBoot } from './labinuxPageBoot'
+import { layerDisks, machineLayers, type MachineLayers } from './labinuxBoot'
+import { pageBoot } from './labinuxPageBoot'
 import type { MachineLab } from './labinuxLab'
 
 export interface LocalMachineOptions {
@@ -231,17 +231,33 @@ async function boot(terminal: string, mirrorKey: string, given: LocalMachineOpti
   // A desktop loads its own Linux in its frame: nothing to wait for here.
   pageBoot.machines[terminal] = run.apps ? 'starting' : 'waiting'
   if (run.lab) return await bootLabMachine(terminal, run, run.lab, given)
-  const opts = { ...given, net: given.net ?? machineNet(terminal, mirrorKey, run.relay) }
-  const { apps } = run
-  if (apps) {
-    // On a desktop the user keeps its sudo: the launcher installs and starts
-    // the offered apps with it, and the learner's shell is opened with it.
-    // A lab that must keep the learner from root uses the console.
-    return await bootDesktop(terminal, { ...run, apps }, opts)
+  return await bootMachine(terminal, run, { ...given, net: given.net ?? machineNet(terminal, mirrorKey, run.relay) })
+}
+
+// Finishes a booted machine. One that fails is stopped: nobody is handed it, so
+// nobody else can.
+async function finished(machine: Machine, finish: () => Promise<void>): Promise<Machine> {
+  try {
+    await finish()
+  } catch (err) {
+    machine.stop().catch(() => {})
+    throw err
   }
-  const machine = await bootConsole(terminal, opts, run)
-  await asRoot(machine, LOCK_DOWN_SUDO)
   return machine
+}
+
+// A machine as its run says, a desktop or a console, with the layers it needs.
+async function bootMachine(terminal: string, run: MachineRun, opts: LocalMachineOptions): Promise<Machine> {
+  const { apps } = run
+  if (!apps) {
+    const machine = await bootConsole(terminal, run, opts)
+    return await finished(machine, () => asRoot(machine, LOCK_DOWN_SUDO))
+  }
+  // On a desktop the user keeps its sudo: the launcher installs and starts
+  // the offered apps with it, and the learner's shell is opened with it.
+  // A lab that must keep the learner from root uses the console.
+  const machine = await bootDesktop(terminal, { ...run, apps }, opts)
+  return run.templateLayer ? await finished(machine, () => asRoot(machine, GIVE_SUDO_BACK)) : machine
 }
 
 // The emulator's module and its support check, loaded once: a page can start
@@ -266,47 +282,35 @@ export function warmUpLocalMachine(): void {
   loadEmulator().catch(() => {})
 }
 
-// A machine of a lab run, as a desktop or a console, then plugged into the
-// run's switches; unkernel's own NIC is its build NIC (build0). Each machine
-// asks the Debian mirror as itself, with the key of the run's tab: ocf-core
-// holds one per run (MirrorAccess). Only a machine cabled to the internet gets
-// the relays.
+// A machine of a lab run, then plugged into the run's switches; unkernel's own
+// NIC is its build NIC (build0). Each machine asks the Debian mirror as itself,
+// with the key of the run's tab: ocf-core holds one per run (MirrorAccess).
+// Only a machine cabled to the internet gets the relays.
 async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab, given: LocalMachineOptions): Promise<Machine> {
   const { wireLabMachine } = await import('./labinuxLab')
-  const opts = { ...given, net: machineNet(terminal, machineOf(lab.agentTerminal, given).mirrorKey, lab.internetPort ? run.relay : undefined) }
-  const machine = run.apps
-    ? await bootDesktop(terminal, { ...run, apps: run.apps }, opts)
-    : await bootLabConsole(terminal, run, machineLayers(opts.distroUrl, run), opts)
+  const net = machineNet(terminal, machineOf(lab.agentTerminal, given).mirrorKey, lab.internetPort ? run.relay : undefined)
+  const machine = await bootMachine(terminal, run, { ...given, net })
   pageBoot.machines[terminal] = 'plugging'
-  try {
-    if (run.apps && run.templateLayer) await asRoot(machine, GIVE_SUDO_BACK)
-    // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
-    await wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab)
-  } catch (err) {
-    // Nobody is handed this machine, so nobody else can stop it.
-    machine.stop().catch(() => {})
-    throw err
-  }
-  return machine
+  // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
+  return await finished(machine, () => wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab))
 }
 
-// A lab run's console machine: the kernel compiled once for the page, its
-// layers over the base.
-async function bootLabConsole(terminal: string, run: MachineRun, layers: LayerImage[], opts: LocalMachineOptions): Promise<Machine> {
+// A console machine: the kernel compiled once for the page, its layers over the base.
+async function bootConsole(terminal: string, run: MachineRun, opts: LocalMachineOptions): Promise<Machine> {
   const [{ createKernel }, { sharedKernel, layerInitrd }] = await Promise.all([loadEmulator(), import('./labinuxKernel')])
-  const kernel = await sharedKernel()
+  const options = consoleKernelOptions(run)
+  const kernel = await sharedKernel((options.cpus ?? 1) > 1)
+  const layers = machineLayers(opts.distroUrl, run)
   pageBoot.machines[terminal] = 'starting'
-  const machine: Machine = await createKernel({
+  return await createKernel({
     kernel,
-    initrd: layers.length > 0 ? await layerInitrd() : undefined,
+    initrd: layers.length > 0 ? await layerInitrd(kernel) : undefined,
     distro: opts.distroUrl,
     worker: opts.worker,
     disks: layerDisks(layers),
     net: opts.net,
-    ...consoleKernelOptions(run)
+    ...options
   })
-  await asRoot(machine, LOCK_DOWN_SUDO)
-  return machine
 }
 
 const finishedBuilds = new Set<string>()
@@ -324,16 +328,6 @@ export async function finishBrowserLabBuild(run: string): Promise<void> {
     finishedBuilds.add(machine.boot)
     await finishLabBuild(terminal, (await machine.machine) as Machine & Parameters<typeof finishLabBuild>[1], lab)
   }))
-}
-
-async function bootConsole(terminal: string, opts: LocalMachineOptions, run: MachineRun): Promise<Machine> {
-  const started = performance.now()
-  const { createKernel } = await loadEmulator()
-  const loaded = performance.now()
-  const machine = await createKernel({ distro: opts.distroUrl, worker: opts.worker, net: opts.net, onProgress: followBoot(terminal), ...consoleKernelOptions(run) })
-  // Where a boot's time goes, for whoever tunes it: the emulator, then the kernel.
-  console.info(`[local machine] emulator ${Math.round(loaded - started)} ms, kernel boot ${Math.round(performance.now() - loaded)} ms`)
-  return machine
 }
 
 /**

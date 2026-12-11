@@ -115,7 +115,9 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
         memoryMiB: run.machine_memory_mib,
         cpus: run.machine_cpus,
         boot: run.machine_boot,
-        relay: relayOf(run)
+        relay: relayOf(run),
+        layers: run.layers,
+        templateLayer: run.template_layer
       })
       desktop.value = booted.apps !== null
     },

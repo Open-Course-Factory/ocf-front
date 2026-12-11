@@ -7,6 +7,7 @@ import axios from 'axios'
 import type { RunLab } from '../../../types/labRun'
 import type { RunDescriptorFields } from '../../../types/runRuntime'
 import { localMachineUnavailable, type LocalMachineUnavailable } from '../terminal/localMachineFit'
+import type { TemplateLayer } from '../terminal/labinuxBoot'
 
 export interface CurrentStepResponse {
   step_order: number
@@ -297,6 +298,10 @@ export interface ScenarioSessionInfo extends RunDescriptorFields {
   machine_cpus?: number
   /** How it boots: the platform's defaults with the scenario's overrides. */
   machine_boot?: MachineBoot
+  /** The image layers a machine alone boots over the base; a lab run's are with each machine (lab). */
+  layers?: string[]
+  /** The layer prepared from its template, to boot over those. */
+  template_layer?: TemplateLayer
   /** Its relays, when the lab gives the internet (machine_network) and the plan allows it. */
   relay?: MachineRelay
   /** A lab run's network and each machine's terminal; absent for a run of one machine. */

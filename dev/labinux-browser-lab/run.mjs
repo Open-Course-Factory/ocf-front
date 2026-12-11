@@ -10,7 +10,7 @@ const COUNT = Math.max(3, Number(process.argv[4] || 3))
 
 const browser = await chromium.launch({ headless: true })
 const page = await browser.newPage()
-page.on('console', m => { if (m.type() === 'error' || m.text().includes('[local machine]')) console.log('[page]', m.text()) })
+page.on('console', m => { if (m.type() === 'error') console.log('[page]', m.text()) })
 page.on('pageerror', e => console.log('[pageerror]', String(e)))
 await page.goto(`http://localhost:${PORT}/dev/labinux-browser-lab/index.html`)
 await page.waitForFunction(() => window.lab, null, { timeout: 60000 })

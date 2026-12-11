@@ -22,8 +22,9 @@ describe('labinuxBoot', () => {
     expect(machineLayers(BASE, { layers: [] }, LAYERS)).toEqual([])
   })
 
-  it('refuses a layer this page has no image for, rather than boot without it', () => {
-    expect(() => machineLayers(BASE, { layers: ['desktop'] }, LAYERS)).toThrow('desktop')
+  it('boots the base alone when this page has no image for a layer: what needs it says so', () => {
+    expect(machineLayers(BASE, { layers: ['network', 'desktop'], templateLayer: template(['aaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbb']) }, LAYERS)).toEqual([])
+    expect(machineLayers(BASE, { layers: ['network'] }, {})).toEqual([])
   })
 
   it('stacks a template\'s prepared layer last, as a disk the machine can boot without', () => {

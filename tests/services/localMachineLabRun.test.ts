@@ -118,6 +118,18 @@ describe('a lab run of several machines in the browser', () => {
     agent.stop()
   })
 
+  it('boots a machine alone in its lab as any other: the shared kernel, its layers, sudo taken away', async () => {
+    setMachineRun('local-l13', { apps: null, cpus: 1, layers: ['network'], templateLayer: { url: 'poste', size: 13, on: ['a', 'b'] } })
+    const agent = startLocalAgent('run-13', 'local-l13', 'tok', () => {}, opts)
+    await settle()
+    expect(bootOptions[0]).toMatchObject({ kernel: KERNEL, initrd: INITRD })
+    expect((bootOptions[0].disks as { url: string }[]).map(d => d.url)).toEqual(['/network.erofs', '/poste over /x.erofs.erofs'])
+    expect(kernels[0].exec.mock.calls[0][1][1]).toContain('chmod u-s /usr/bin/sudo')
+    expect(wired).toEqual([])
+    agent.stop()
+    stopMachineOf('local-l13')
+  })
+
   it('runs a request on the machine it names, and cuts a cable on the run\'s network', async () => {
     labRun('run-2', { poste: 'local-p2', routeur: 'local-r2' })
     const agent = startLocalAgent('run-2', 'local-p2', 'tok', () => {}, opts)
@@ -176,6 +188,27 @@ describe('a lab run of several machines in the browser', () => {
     expect(desktop.exec.mock.calls.map(c => c[1][1])).toEqual([expect.stringMatching(/^\[ ! -e \/usr\/lib\/kw-layers\/template \] \|\| \{ chmod u\+s \/usr\/bin\/sudo/)])
     agent.stop()
     stopMachineOf('local-d12')
+  })
+
+  it('gives a prepared desktop alone in its lab its sudo back too, and stops it when that fails', async () => {
+    desktop.exec.mockClear()
+    const prepared = { apps: [], layers: ['network'], templateLayer: { url: 'poste', size: 13, on: ['a', 'b'] } }
+    setMachineRun('local-d14', prepared)
+    const agent = startLocalAgent('run-14', 'local-d14', 'tok', () => {}, opts)
+    await settle()
+    expect(desktop.exec.mock.calls.map(c => c[1][1])).toEqual([expect.stringContaining('chmod u+s /usr/bin/sudo')])
+    agent.stop()
+    stopMachineOf('local-d14')
+    await settle()
+
+    desktop.stop.mockClear()
+    desktop.exec.mockRejectedValueOnce(new Error('no answer'))
+    setMachineRun('local-d15', prepared)
+    const onEnd = vi.fn()
+    startLocalAgent('run-15', 'local-d15', 'tok', onEnd, opts)
+    await settle()
+    expect(onEnd).toHaveBeenCalledWith('boot_failed', 'no answer')
+    expect(desktop.stop).toHaveBeenCalled()
   })
 
   it('leaves no machine running when one cannot be wired to the lab', async () => {

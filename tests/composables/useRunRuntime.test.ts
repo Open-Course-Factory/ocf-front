@@ -62,6 +62,13 @@ describe('useRunRuntime', () => {
     expect(machine.stopRelay).toHaveBeenCalled()
   })
 
+  it('gives a machine alone in its lab the layers ocf-core says it boots over the base', async () => {
+    const { handle } = useIn('term-1', { runtime: 'local', console: { kind: 'in_page' } })
+    const template_layer = { url: 'https://builds.example/s/labinux-template-a-b.erofs', size: 13, on: ['a', 'b'] }
+    await handle.boot({ terminal_session_id: 'term-1', layers: ['network'], template_layer } as never)
+    expect(machine.run.mock.calls[0][1]).toMatchObject({ layers: ['network'], templateLayer: template_layer })
+  })
+
   it('says how the agent ended, and gives back the terminal of a machine that could not boot', () => {
     const { handle } = useIn('term-1', { runtime: 'local', console: { kind: 'in_page' } })
     handle.start('run-1')

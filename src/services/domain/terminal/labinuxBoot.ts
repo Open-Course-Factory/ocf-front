@@ -61,14 +61,16 @@ const shaOf = (url: string) => /-([0-9a-f]{16})\.erofs$/.exec(url)?.[1]
  * goes on top, when there is one built over the very images this page boots: it
  * holds files that belong with theirs (dpkg's list of packages). Left out, or
  * when it cannot be opened, the machine boots without it, and ocf-core, which
- * asks the machine, runs the setup script.
+ * asks the machine, runs the setup script. None at all when this page was built
+ * without one of them: a machine that cannot do without (its lab has cables)
+ * says so when it is plugged in.
  */
 export function machineLayers(baseUrl: string, { layers: names = [], templateLayer: template }: MachineLayers, images: Record<string, LayerImage> = LAYERS): LayerImage[] {
-  const layers = names.map(name => {
-    const image = images[name]
-    if (!image) throw new Error(`no image for the lab's layer "${name}"`)
-    return image
-  })
+  if (!names.every(name => images[name])) {
+    console.warn(`[lab layers] this page has no image for one of ${names}: none is stacked`)
+    return []
+  }
+  const layers = names.map(name => images[name])
   if (!template) return layers
   const booted = [baseUrl, ...layers.map(l => l.url)].map(shaOf)
   if (booted.includes(undefined) || booted.join() !== template.on?.join()) {

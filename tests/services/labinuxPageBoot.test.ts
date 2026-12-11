@@ -5,9 +5,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 type Progress = { stage: string, what?: string, loaded?: number }
-type Load = { onProgress(p: Progress): void, done(): void }
+type Load = { smp?: boolean, onProgress(p: Progress): void, done(): void }
 const gate = () => { let open!: () => void; const opened = new Promise<void>(r => { open = r }); return { opened, open } }
-const fake = vi.hoisted(() => ({ load: null as Load | null, loneProgress: null as ((p: Progress) => void) | null, booted: null as any, wired: null as any }))
+const fake = vi.hoisted(() => ({ load: null as Load | null, booted: null as any, wired: null as any }))
 
 const kernel = {
   exited: new Promise(() => {}), spawn: vi.fn(), stop: vi.fn().mockResolvedValue(undefined),
@@ -15,11 +15,10 @@ const kernel = {
 }
 vi.mock('unkernel', () => ({
   checkSupport: async () => ({ ok: true, problems: [] }),
-  loadKernelModule: (_url: string, opts: { onProgress(p: Progress): void }) => new Promise(resolve => {
-    fake.load = { onProgress: opts.onProgress, done: () => resolve({}) }
+  loadKernelModule: (_url: string, opts: Pick<Load, 'smp' | 'onProgress'>) => new Promise(resolve => {
+    fake.load = { ...opts, done: () => resolve({}) }
   }),
-  createKernel: async (opts: { onProgress?: (p: Progress) => void }) => {
-    fake.loneProgress = opts.onProgress ?? null
+  createKernel: async () => {
     await fake.booted.opened
     return kernel
   }
@@ -47,6 +46,7 @@ describe('the boot of the machines in this page', () => {
     setMachineRun(terminal, { apps: null, lab: { run: 'r', agentTerminal: terminal, name: 'poste', nics: [] } })
     const agent = startLocalAgent('r', terminal, 'tok', () => {}, opts)
     await vi.waitFor(() => expect(fake.load).not.toBeNull(), SLOW_IMPORT)
+    expect(fake.load!.smp).toBe(false)
     fake.load!.onProgress({ stage: 'download', what: 'kernel', loaded: 8_200_000 })
     expect(pageBoot).toEqual({ linuxMB: 8, machines: { [terminal]: 'waiting' } })
 
@@ -62,16 +62,17 @@ describe('the boot of the machines in this page', () => {
     expect(pageBoot.machines).toEqual({})
   })
 
-  it('follows a machine alone, whose kernel unkernel loads itself', async () => {
+  it('follows a machine alone the same way, on the kernel for several CPUs when it has them', async () => {
     const terminal = 'local-2'
-    setMachineRun(terminal, { apps: null })
+    vi.stubGlobal('navigator', { ...navigator, hardwareConcurrency: 4 })
+    fake.load = null
+    setMachineRun(terminal, { apps: null, cpus: 2 })
     const agent = startLocalAgent('r2', terminal, 'tok', () => {}, opts)
-    await vi.waitFor(() => expect(fake.loneProgress).not.toBeNull(), SLOW_IMPORT)
-    fake.loneProgress!({ stage: 'download', what: 'kernel', loaded: 3_000_000 })
-    fake.loneProgress!({ stage: 'compile' })
+    await vi.waitFor(() => expect(fake.load?.smp).toBe(true), SLOW_IMPORT)
+    fake.load!.onProgress({ stage: 'download', what: 'kernel', loaded: 3_000_000 })
     expect(pageBoot).toEqual({ linuxMB: 3, machines: { [terminal]: 'waiting' } })
-    fake.loneProgress!({ stage: 'compiled' })
-    expect(pageBoot.machines[terminal]).toBe('starting')
+    fake.load!.done()
+    await vi.waitFor(() => expect(pageBoot.machines[terminal]).toBe('starting'), SLOW_IMPORT)
     fake.booted.open()
     await vi.waitFor(() => expect(pageBoot.machines[terminal]).toBe('booted'), SLOW_IMPORT)
     agent.stop()

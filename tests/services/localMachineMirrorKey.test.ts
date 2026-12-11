@@ -6,6 +6,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const booted: { net?: { backend: { servers: string | string[], routes: Record<string, string> } }, memoryMiB?: number }[] = []
+// The kernel, which every console machine of the page shares.
+vi.mock('../../src/services/domain/terminal/labinuxKernel', () => ({ sharedKernel: async () => ({}), layerInitrd: async () => new Uint8Array() }))
 vi.mock('unkernel', () => ({
   checkSupport: async () => ({ ok: true, problems: [] }),
   createKernel: async (spec: (typeof booted)[number]) => {
