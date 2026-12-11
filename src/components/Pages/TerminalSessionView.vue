@@ -110,10 +110,10 @@
             {{ labRunStop.actionLabel.value }}
           </button>
           <button
-            v-if="scenarioPanelRef?.canAbandon"
+            v-if="workspaceRef?.canAbandon"
             class="nav-abandon-btn"
             data-testid="scenario-abandon-btn"
-            @click="scenarioPanelRef?.abandon()"
+            @click="workspaceRef?.abandon()"
           >
             {{ t('sessionView.abandonScenario') }}
           </button>
@@ -174,143 +174,33 @@
         </BaseModal>
       </Teleport>
 
-      <!-- Terminal + Scenario Panel layout (active session with scenario, or review mode) -->
-      <div
+      <!-- The run: its machines and its instructions (active, or in review). -->
+      <RunWorkspace
         v-if="labRun.id"
-        class="terminal-session-layout"
-        :class="{ resizing: isPanelResizing, 'quiz-wide': quizWide, 'quiz-terminal-open': quizWide && quizTerminalOpen, 'ocf-no-machine': consoleHidden }"
-      >
-        <!-- On a quiz step the quiz takes the main area (ScenarioPanel draws it
-             into #ocf-quiz-main) and the console docks under it, folded to a
-             bar. Only CSS folds it, so the shell stays connected. -->
-        <div class="terminal-main-area">
-          <div id="ocf-quiz-main" class="ocf-quiz-main"></div>
-          <button
-            v-if="quizWide && !labRun.machineHidden"
-            type="button"
-            class="ocf-quiz-terminal-bar"
-            data-testid="quiz-terminal-bar"
-            :aria-expanded="quizTerminalOpen"
-            :title="quizTerminalOpen ? t('sessionView.hideTerminal') : t('sessionView.openTerminal')"
-            @click="quizTerminal = !quizTerminalOpen"
-          >
-            <span class="ocf-quiz-terminal-icon"><SquareTerminal :size="18" aria-hidden="true" /></span>
-            <span class="ocf-quiz-terminal-name">{{ labRun.info?.hostname ? `Terminal ${labRun.info.hostname}` : 'Terminal' }}</span>
-            <span class="ocf-quiz-terminal-status" :class="{ 'ocf-quiz-terminal-status--on': quizConsoleConnected }">
-              <span class="ocf-quiz-terminal-dot"></span>{{ quizConsoleConnected ? t('sessionView.connected') : t('sessionView.notConnected') }}
-            </span>
-            <component :is="quizTerminalOpen ? ChevronDown : ChevronUp" :size="16" aria-hidden="true" />
-          </button>
-          <!-- A lab run of several machines: this console under its machine's tab,
-               beside the run's network. Any other run: the console alone, as ever. -->
-          <component
-            :is="labRun.lab ? LabRunWorkspace : PassThrough"
-            :ref="(el: unknown) => labWorkspaceRef = labRun.lab ? el as LabWorkspaceConsoles : null"
-            v-bind="labRun.lab ? { lab: labRun.lab, scenarioSessionId: labRun.id, pageTerminalId: sessionId, sessionInfo, stepMachine, consoleHeld: labRun.consoleHeld, covered: consoleOverlaid, labTitle: scenarioBriefing?.title, capabilities: labRun.descriptor.capabilities } : {}"
-          >
-            <TerminalSessionPanel
-              ref="scenarioTerminalRef"
-              :session-info="sessionInfo"
-              :title="labRun.lab ? pageMachineName : scenarioBriefing?.title"
-              :window-label="labRun.lab ? labMachineWindowLabel(pageMachineName, scenarioBriefing?.title ?? '') : undefined"
-              :is-active="isSessionActive"
-              :is-recording="isRecording"
-              :end-reason="terminalEndReason"
-              :has-scenario="!!labRun.id"
-              :scenario-session-id="labRun.id"
-              :scenario-flags-enabled="showsValidatedFlags(scenarioBriefing)"
-              :scenario-crash-traps="scenarioBriefing?.crash_traps ?? false"
-              :show-exposed-ports="labRun.descriptor.capabilities.exposed_ports && (scenarioBriefing?.port_exposure_allowed ?? false)"
-              :console-route="labRun.descriptor.console"
-              :show-history="labRun.descriptor.capabilities.command_history"
-              :desktop="labRun.desktop"
-              :show-stop-button="!labRun.lab"
-              :is-stopping="isStopping"
-              :can-stop="!labRun.isProvisioning"
-              :hold-console="labRun.consoleHeld"
-              :show-destroy-button="isPersistent && !labRun.lab"
-              :is-destroying="isDeleting"
-              @stop="stopSession"
-              @destroy="askDelete"
-              @recording-detected="isRecording = true"
-              @session-warning="handleSessionWarning"
-              @session-expired="handleSessionExpired"
-              @session-stopped="handleSessionStopped"
-            >
-              <!-- A paused run: laid over its dead console rather than inserted
-                   above it, so nothing on the page moves when the run pauses. The
-                   scenario panel stays beside it, on the step Resume goes back to. -->
-              <!-- What became of a machine in this browser: open in another tab,
-                   unable to boot, dead. First: nothing else can be done here. -->
-              <template v-if="localMachineBanner" #console-overlay>
-                <div :class="['session-end-banner', 'end-banner--' + localMachineBanner.tone]" role="status" data-testid="local-machine-banner">
-                  <div class="end-banner-left">
-                    <i :class="localMachineBanner.icon" class="end-banner-icon" aria-hidden="true"></i>
-                    <div class="end-banner-text">
-                      <strong class="end-banner-title">{{ localMachineBanner.title }}</strong>
-                      <span class="end-banner-body">{{ localMachineBanner.body }}</span>
-                    </div>
-                  </div>
-                </div>
-              </template>
-              <template v-else-if="showsPausedBanner" #console-overlay>
-                <SessionPausedBanner
-                  ref="pausedOverlayBannerRef"
-                  scenario
-                  :is-resuming="isResuming"
-                  :is-deleting="isDeleting"
-                  @resume="resumeSession"
-                  @delete="askDelete"
-                />
-              </template>
-              <!-- A run whose terminal is gone but which is not over: the same
-                   slot, and Resume builds it a new terminal at the step. -->
-              <template v-else-if="showsRebuildBanner" #console-overlay>
-                <SessionPausedBanner
-                  ref="pausedOverlayBannerRef"
-                  scenario
-                  rebuild
-                  :is-resuming="isResuming"
-                  @resume="rebuildRun"
-                />
-              </template>
-              <!-- The run's environment is being built on this terminal (a launch's
-                   setup, a rebuild's replay): the console is not the learner's
-                   until it is over. -->
-              <template v-else-if="showsBuild" #console-overlay>
-                <ScenarioProvisioningOverlay
-                  :phase="labRun.phase"
-                  :preparation="relaunchPreparation ?? labRun.preparation ?? undefined"
-                  :cancellable="!!labRun.preparation && !isAskingLaunch && labRun.phase !== 'replay'"
-                  @cancel="cancelLaunch"
-                  @retry="retryLaunch"
-                />
-              </template>
-            </TerminalSessionPanel>
-          </component>
-        </div>
-        <PanelResizeHandle v-show="!scenarioPanelCollapsed" :resizing="isPanelResizing" @start="startPanelResize" />
-        <ScenarioPanel
-          ref="scenarioPanelRef"
-          :scenario-session-id="labRun.id"
-          :is-active="isSessionActive"
-          :session-status="labRun.status"
-          :style="scenarioPanelCollapsed ? undefined : scenarioPanelStyle"
-          :quiz-target="labRun.lab ? undefined : '#ocf-quiz-main'"
-          :machine-hidden="labRun.machineHidden"
-          :lab-machines="labRun.machineNames"
-          :clock-started-at="clockStartedAt"
-          @session-completed="handleScenarioCompleted"
-          @session-abandoned="handleScenarioAbandoned"
-          @session-abandon-failed="handleScenarioAbandonFailed"
-          @paste-command="handlePasteCommand"
-          @scenario-info-loaded="handleScenarioInfoLoaded"
-          @session-status="labRun.follow"
-          @step-machine="stepMachine = $event"
-          @collapsed="scenarioPanelCollapsed = $event"
-          @flag-validated="scenarioTerminalRef?.refreshFlags()"
-        />
-      </div>
+        ref="workspaceRef"
+        :run="labRun"
+        :terminal="sessionInfo"
+        :is-active="isSessionActive"
+        :is-recording="isRecording"
+        :end-reason="terminalEndReason"
+        :controls="{ stop: !labRun.lab, isStopping, destroy: isPersistent && !labRun.lab, isDestroying: isDeleting }"
+        :pause="pause"
+        :launch="{ asked: relaunchPreparation, cancellable: labRun.phase !== 'replay' }"
+        :clock-started-at="clockStartedAt"
+        @stop="stopSession"
+        @destroy="askDelete"
+        @recording-detected="isRecording = true"
+        @session-warning="handleSessionWarning"
+        @session-expired="handleSessionExpired"
+        @session-stopped="handleSessionStopped"
+        @resume="pause?.kind === 'rebuild' ? rebuildRun() : resumeSession()"
+        @cancel-launch="cancelLaunch"
+        @retry-launch="retryLaunch"
+        @session-completed="handleScenarioCompleted"
+        @session-abandoned="handleScenarioAbandoned"
+        @session-abandon-failed="handleScenarioAbandonFailed"
+        @scenario-info-loaded="handleScenarioInfoLoaded"
+      />
 
       <!-- Terminal only (active session without scenario) -->
       <div v-else-if="isSessionActive" class="terminal-standalone-area">
@@ -349,23 +239,7 @@
           @delete="askDelete"
         />
         <!-- Other end states: navigation-only banner -->
-        <div v-else-if="activeEndBanner" class="session-end-banner" :class="activeEndBanner.toneClass" role="status">
-          <div class="end-banner-left">
-            <i :class="activeEndBanner.icon" class="end-banner-icon" aria-hidden="true"></i>
-            <div class="end-banner-text">
-              <strong class="end-banner-title">{{ activeEndBanner.title }}</strong>
-              <span class="end-banner-body">{{ activeEndBanner.body }}</span>
-            </div>
-          </div>
-          <div class="end-banner-actions">
-            <router-link v-if="activeEndBanner.primary.kind === 'route'" :to="activeEndBanner.primary.route" class="end-banner-btn-primary" :class="activeEndBanner.toneClass">
-              {{ activeEndBanner.primary.label }}
-            </router-link>
-            <router-link v-if="activeEndBanner.secondary && activeEndBanner.secondary.kind === 'route'" :to="activeEndBanner.secondary.route" class="end-banner-btn-secondary">
-              {{ activeEndBanner.secondary.label }}
-            </router-link>
-          </div>
-        </div>
+        <EndStateBanner v-else-if="activeEndBanner" :config="activeEndBanner" actions />
         <div v-else class="session-expired-notice">
           <Clock :size="16" aria-hidden="true" />
           <span>{{ t('sessionView.sessionEnded') }}</span>
@@ -413,7 +287,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, computed, watch, nextTick, onMounted, onBeforeUnmount, type Component, type Slots } from 'vue'
+import { ref, shallowRef, computed, watch, nextTick, onMounted, onBeforeUnmount, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
 import { renderKillercodaMarkdown, loadScenarioImages } from '../../utils/killercodaMarkdown'
@@ -429,17 +303,12 @@ import { useLabRunStop } from '../../composables/useLabRunStop'
 import { useLaunchPreparation, type AskedLaunch } from '../../composables/useLabPreparation'
 import { relaunchParts, type PreparedRun } from '../../utils/labPreparation'
 import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
+import RunWorkspace from '../Run/RunWorkspace.vue'
+import EndStateBanner from '../Terminal/EndStateBanner.vue'
 import SessionPausedBanner from '../Terminal/SessionPausedBanner.vue'
-import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useLabRun } from '../../composables/useLabRun'
 import { stopMachineOf } from '../../services/domain/terminal/localMachine'
-import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
-import LabRunWorkspace from '../LabNetwork/LabRunWorkspace.vue'
-import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
-import { terminalMachineName } from '../../utils/labRun'
-import PanelResizeHandle from '../Common/PanelResizeHandle.vue'
-import { useResizablePanel } from '../../composables/useResizablePanel'
 import CommandHistory from '../Terminal/CommandHistory.vue'
 import SupervisionViewer from '../Terminal/SupervisionViewer.vue'
 import { useSupervisorSession } from '../../composables/useSupervisorSession'
@@ -447,10 +316,9 @@ import BaseModal from '../Modals/BaseModal.vue'
 import ThemeToggle from '../UI/ThemeToggle.vue'
 import LanguageSelector from '../UI/LanguageSelector.vue'
 import AccountMenu from '../Menus/AccountMenu.vue'
-import { ArrowLeft, BookOpen, ChevronDown, ChevronUp, Circle, CircleCheck, CirclePause, CirclePlay, Clock, GraduationCap, Laptop, Loader2, Square, SquareTerminal, Trash2, TriangleAlert, Video, X } from 'lucide-vue-next'
+import { ArrowLeft, BookOpen, Circle, CircleCheck, CirclePause, CirclePlay, Clock, GraduationCap, Laptop, Loader2, Square, Trash2, TriangleAlert, Video, X } from 'lucide-vue-next'
 import { formatDayAtTime } from '../../utils/formatters'
 import { getEffectiveSessionState } from '../../utils/sessionState'
-import { showsValidatedFlags } from '../../utils/scenarioDisplay'
 import { inAppPath } from '../../utils/inAppPath'
 
 const route = useRoute()
@@ -508,10 +376,6 @@ const { t, locale } = useTranslations({
       scenarioBriefing: 'Lab briefing',
       collapseBriefing: 'Close',
       startBriefing: 'Start',
-      openTerminal: 'Open the terminal',
-      hideTerminal: 'Hide the terminal',
-      connected: 'Connected',
-      notConnected: 'Not connected',
       briefingDuration: 'About {n} min',
       collapseScenario: 'Collapse instructions',
       expandScenario: 'Expand instructions',
@@ -570,10 +434,6 @@ const { t, locale } = useTranslations({
       scenarioBriefing: 'Briefing du lab',
       collapseBriefing: 'Fermer',
       startBriefing: 'Commencer',
-      openTerminal: 'Ouvrir le terminal',
-      hideTerminal: 'Masquer le terminal',
-      connected: 'Connecté',
-      notConnected: 'Non connecté',
       briefingDuration: 'Environ {n} min',
       collapseScenario: 'Réduire les instructions',
       expandScenario: 'Afficher les instructions',
@@ -668,10 +528,6 @@ const labRun = useLabRun({
     giveBack: () => { terminalService.deleteSession(sessionId).catch(() => {}) }
   }
 })
-const localMachineBanner = computed(() => labRun.ended
-  ? getEndStateConfig(labRun.ended.reason, { machineDetail: labRun.ended.detail })
-  : null)
-
 // Supervisor mode reads the class, never the learner's own session list.
 const {
   learnerName: supervisedLearnerName,
@@ -703,14 +559,8 @@ function stepStatusIcon(status: string): Component {
 // Scenario briefing (modal, opened once at the start of a run)
 const scenarioBriefing = ref<ScenarioInfo | null>(null)
 
-// The machine the current step runs on: a lab run's workspace opens its terminal.
-const stepMachine = ref('')
 // A finished lab run still has its machines until the learner ends it.
 const labCompleted = computed(() => !!labRun.lab && labRun.status === 'completed')
-// The machine of the terminal this page opens on, which need not be the main one.
-const pageMachineName = computed(() => (labRun.lab ? terminalMachineName(labRun.lab, sessionId) : ''))
-// Renders its slot alone: a run without a lab keeps the page's DOM as it was.
-const PassThrough = (_: unknown, { slots }: { slots: Slots }) => slots.default?.()
 const showBriefing = ref(true)
 // Once closed, the modal's button says "Close" rather than "Start".
 const briefingSeen = ref(false)
@@ -809,8 +659,7 @@ function handleScenarioInfoLoaded(info: ScenarioInfo) {
 }
 
 // Scenario session ID: auto-detected from terminal, or manual override via query parameter
-const scenarioTerminalRef = ref<InstanceType<typeof TerminalSessionPanel> | null>(null)
-const scenarioPanelRef = ref<InstanceType<typeof ScenarioPanel> | null>(null)
+const workspaceRef = ref<InstanceType<typeof RunWorkspace> | null>(null)
 
 // Restore briefing dismissed state from localStorage when scenario session is known
 watch(() => labRun.id, (id) => {
@@ -821,20 +670,12 @@ watch(() => labRun.id, (id) => {
   labClockStartedAt.value = id ? localStorage.getItem(labClockKey(id)) : null
 })
 
-// A lab run of several machines pastes into the console the learner has open.
-type LabWorkspaceConsoles = { pasteText(text: string): boolean }
-const labWorkspaceRef = ref<LabWorkspaceConsoles | null>(null)
-
-function handlePasteCommand(command: string) {
-  if (!labWorkspaceRef.value?.pasteText(command)) scenarioTerminalRef.value?.pasteText(command)
-}
-
 function handleBriefingExecClick(event: MouseEvent) {
   const target = event.target as HTMLElement
   if (target.classList.contains('exec-command')) {
     const command = target.textContent?.trim()
     if (command) {
-      handlePasteCommand(command)
+      workspaceRef.value?.pasteText(command)
     }
   }
   if (target.classList.contains('copy-command')) {
@@ -928,12 +769,7 @@ const { handleResumeRejection } = useResumeRejection()
 const activeEndBanner = computed(() => {
   const reason = terminalEndReason.value
   if (!reason) return null
-  const config = getEndStateConfig(reason as EndStateReason, { hasScenario: !!labRun.id })
-  if (!config) return null
-  return {
-    ...config,
-    toneClass: 'end-banner--' + config.tone
-  }
+  return getEndStateConfig(reason as EndStateReason, { hasScenario: !!labRun.id })
 })
 
 // Stopped persistent terminal: Resume starts it again with its disk. Ephemeral
@@ -968,6 +804,9 @@ const labRunStop = useLabRunStop(() => labRun.lab && sessionInfo.value && labRun
     }
   : null)
 const showsRebuildBanner = computed(() => effectiveState.value === 'deleted' && scenarioResumeMode.value === 'rebuild')
+const pause = computed(() => showsPausedBanner.value || showsRebuildBanner.value
+  ? { kind: showsPausedBanner.value ? 'paused' as const : 'rebuild' as const, isResuming: isResuming.value }
+  : null)
 const { rebuild, relaunch, launchAskedAt, isAskingLaunch } = useScenarioRunRecovery()
 // The same lines from the start, while Retry asks for a new launch. Kept from
 // the click: the failed run is abandoned meanwhile, and has no preparation then.
@@ -975,8 +814,6 @@ const relaunched = shallowRef<Omit<AskedLaunch, 'startedAt'> | null>(null)
 const relaunchPreparation = useLaunchPreparation(computed(() => launchAskedAt.value !== null && relaunched.value
   ? { ...relaunched.value, startedAt: launchAskedAt.value }
   : null))
-const showsBuild = computed(() => labRun.isBuilding || isAskingLaunch.value)
-
 function retryLaunch() {
   if (isAskingLaunch.value || !labRun.id || !labRun.preparation) return
   const { labTitle, estimateSeconds } = labRun.preparation
@@ -1002,17 +839,6 @@ async function rebuildRun() {
     isResuming.value = false
   }
 }
-
-// The overlay covers the console the learner was typing in: move focus to
-// Resume, or it stays in a terminal that no longer answers. Keyed by banner,
-// so a paused banner that turns into a rebuild one hands focus on too.
-const pausedOverlayBannerRef = ref<InstanceType<typeof SessionPausedBanner> | null>(null)
-const consoleBanner = computed(() => showsPausedBanner.value ? 'paused' : showsRebuildBanner.value ? 'rebuild' : '')
-watch(consoleBanner, async (banner) => {
-  if (!banner) return
-  await nextTick()
-  pausedOverlayBannerRef.value?.focusResume()
-})
 
 // A non-persistent terminal cannot pause: tt-backend's /stop keeps its
 // container (ocf-core #529). On a scenario run Stop takes the terminal away
@@ -1211,7 +1037,7 @@ async function detectScenarioSession() {
     // still rebuildable, on its old one: find the run by its id — a lookup
     // that merely failed finds it here still — and say so.
     let replayFailed = false
-    const replaying = showsBuild.value && labRun.phase === 'replay'
+    const replaying = labRun.isBuilding && labRun.phase === 'replay'
     if (replaying && scenarioSession?.terminal_session_id !== sessionId) {
       scenarioSession = await scenarioSessionService.getSessionInfo(labRun.id!)
       replayFailed = scenarioSession.terminal_session_id !== sessionId
@@ -1450,51 +1276,6 @@ function handleScenarioAbandonFailed() {
   // Revert the optimistic abandon state — session is still active
   labRun.status = 'active'
 }
-
-// Resizable scenario panel
-const PANEL_WIDTH_KEY = 'scenario-panel-width'
-const MIN_PANEL_WIDTH = 250
-const MAX_PANEL_WIDTH = 600
-const DEFAULT_PANEL_WIDTH = MAX_PANEL_WIDTH
-const LAB_PANEL_SHARE = 0.34
-
-const { panelWidth: scenarioPanelWidth, isResizing: isPanelResizing, startResize: startPanelResize } = useResizablePanel({
-  storageKey: PANEL_WIDTH_KEY, minWidth: MIN_PANEL_WIDTH, maxWidth: MAX_PANEL_WIDTH, defaultWidth: DEFAULT_PANEL_WIDTH
-})
-const scenarioPanelCollapsed = ref(localStorage.getItem('scenario_panel_collapsed') === 'true')
-
-// A lab run's machines need the room: unless the learner chose a width, the
-// instructions take a third of the screen at most, so the terminal keeps 80
-// columns at 1366 px.
-watch(() => labRun.lab, lab => {
-  if (lab && localStorage.getItem(PANEL_WIDTH_KEY) === null) {
-    scenarioPanelWidth.value = Math.min(MAX_PANEL_WIDTH, Math.max(MIN_PANEL_WIDTH, Math.round(window.innerWidth * LAB_PANEL_SHARE)))
-  }
-})
-
-const scenarioPanelStyle = computed(() => ({
-  width: `${scenarioPanelWidth.value}px`,
-  minWidth: `${scenarioPanelWidth.value}px`
-}))
-
-// Quiz steps: the quiz takes the main area and the console docks under it.
-// Not on a lab run of several machines: the quiz stays in the instructions
-// column, and the drawing and the machine tabs keep the main area.
-const quizWide = computed(() => !labRun.lab && !!scenarioPanelRef.value?.isQuizStep)
-const quizTerminal = ref(false)
-// A step that asks for the console opens with it; the learner can still fold
-// it, and nothing changes for a quiz that does not ask.
-watch(() => scenarioPanelRef.value?.dockTerminalBesideQuiz, (dock) => {
-  if (dock) quizTerminal.value = true
-})
-// The build's progress is laid over the console: while it runs, a quiz keeps
-// the console open under it, or the learner would watch an empty page.
-// A run that hides its machine still shows the console while something is
-// drawn over it: the build's progress, or the banners that carry Resume.
-const consoleOverlaid = computed(() => showsBuild.value || showsPausedBanner.value || showsRebuildBanner.value || !!localMachineBanner.value)
-const quizTerminalOpen = computed(() => showsBuild.value || (labRun.machineHidden ? consoleOverlaid.value : quizTerminal.value))
-const consoleHidden = computed(() => labRun.machineHidden && !consoleOverlaid.value)
-const quizConsoleConnected = computed(() => !!scenarioTerminalRef.value?.terminalRef?.isConnected?.())
 
 onMounted(() => {
   if (supervisorGroup) loadSupervisorMode()
@@ -1760,110 +1541,6 @@ onBeforeUnmount(() => {
   color: var(--color-warning, var(--color-text-muted));
 }
 
-/* State-aware end banner */
-.session-end-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md) var(--spacing-lg);
-  margin-bottom: var(--spacing-md);
-  border: var(--border-width-medium) solid var(--color-border);
-  border-radius: var(--border-radius-md);
-  background-color: var(--color-bg-secondary);
-}
-
-.session-end-banner.end-banner--success { border-color: var(--color-success); }
-.session-end-banner.end-banner--info { border-color: var(--color-info); }
-.session-end-banner.end-banner--warning { border-color: var(--color-warning); }
-.session-end-banner.end-banner--danger { border-color: var(--color-danger); }
-
-.end-banner-left {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  flex: 1;
-  min-width: 0;
-}
-
-.end-banner-icon {
-  font-size: var(--font-size-xl);
-  flex-shrink: 0;
-}
-
-.end-banner--success .end-banner-icon { color: var(--color-success); }
-.end-banner--info .end-banner-icon { color: var(--color-info); }
-.end-banner--warning .end-banner-icon { color: var(--color-warning); }
-.end-banner--danger .end-banner-icon { color: var(--color-danger); }
-
-.end-banner-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-}
-
-.end-banner-title {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.end-banner-body {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  line-height: var(--line-height-relaxed);
-}
-
-.end-banner-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  flex-shrink: 0;
-}
-
-.end-banner-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--spacing-xs) var(--spacing-md);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-  color: var(--color-white);
-  white-space: nowrap;
-  transition: opacity var(--transition-fast);
-}
-
-.end-banner-btn-primary:hover { opacity: 0.9; }
-
-.end-banner-btn-primary.end-banner--success { background-color: var(--color-success); }
-.end-banner-btn-primary.end-banner--info { background-color: var(--color-info); }
-.end-banner-btn-primary.end-banner--warning { background-color: var(--color-warning); }
-.end-banner-btn-primary.end-banner--danger { background-color: var(--color-danger); }
-
-.end-banner-btn-secondary {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  text-decoration: underline;
-  white-space: nowrap;
-}
-
-.end-banner-btn-secondary:hover {
-  color: var(--color-text-primary);
-}
-
-@media (max-width: 768px) {
-  .session-end-banner {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .end-banner-actions {
-    width: 100%;
-    justify-content: flex-start;
-  }
-}
-
 .recording-info-notice {
   display: flex;
   align-items: center;
@@ -1922,25 +1599,6 @@ onBeforeUnmount(() => {
   margin-top: var(--spacing-md);
 }
 
-.terminal-session-layout {
-  display: flex;
-  flex-direction: row;
-  flex: 1;
-  min-height: 0;
-  /* The board's 16 px around the console and the panel. */
-  padding: 16px;
-}
-
-.terminal-session-layout > .scenario-panel.collapsed {
-  /* Folded, the instructions lose their handle: the rail keeps the gap the
-     network column's rail has. */
-  margin-left: var(--spacing-sm);
-}
-
-.terminal-session-layout.resizing {
-  user-select: none;
-}
-
 /* While a console is on screen the page itself stops scrolling.
  *
  * A RogueLite level carries objectives, hints and a deadly-trap warning, so the
@@ -1979,129 +1637,6 @@ onBeforeUnmount(() => {
   flex-direction: column;
   flex: 1;
   min-height: 0;
-}
-
-/* No scrolling happens here in practice: TerminalSessionPanel sizes the console
-   and the panels below it to exactly this box. The overflow is a valve for the
-   one case it cannot absorb — a viewport too short even for the console's
-   minimum height — where scrolling beats clipping. */
-.terminal-main-area {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-}
-
-/* Quiz step (ClassStates board): the quiz card fills the main column, the
-   console docks under it as a 48px bar and opens below the bar. */
-.ocf-quiz-main {
-  display: none;
-}
-
-.quiz-wide .ocf-quiz-main {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.quiz-wide .ocf-quiz-main > :deep(.quiz-step) {
-  flex: 1 1 auto;
-}
-
-.quiz-wide .ocf-quiz-main :deep(.ocf-quiz-card) {
-  flex: 1 1 auto;
-}
-
-/* A run that shows no machine: the console is hidden, never unmounted, and
-   outside a quiz step the step panel takes the whole width. */
-.ocf-no-machine > .terminal-main-area > .terminal-session-panel,
-.ocf-no-machine > .ocf-panel-resize-handle,
-.ocf-no-machine:not(.quiz-wide) > .terminal-main-area {
-  display: none;
-}
-
-.ocf-no-machine:not(.quiz-wide) > .scenario-panel {
-  flex: 1 1 auto;
-  width: auto !important;
-  max-width: none;
-}
-
-/* Folded, not unmounted: the console keeps its shell for when it reopens. */
-.quiz-wide:not(.quiz-terminal-open) > .terminal-main-area > .terminal-session-panel {
-  display: none;
-}
-
-.quiz-terminal-open > .terminal-main-area > .ocf-quiz-main {
-  flex-basis: 50%;
-}
-
-.quiz-terminal-open > .terminal-main-area > .terminal-session-panel {
-  flex: 1 1 50%;
-}
-
-.ocf-quiz-terminal-bar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  margin-top: 12px;
-  padding: 0 16px;
-  background: var(--color-bg-primary);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-lg);
-  color: var(--color-text-primary);
-  font: inherit;
-  font-size: 15px;
-  font-weight: var(--font-weight-semibold);
-  text-align: left;
-  cursor: pointer;
-}
-
-.ocf-quiz-terminal-bar:hover {
-  border-color: var(--color-border-medium);
-}
-
-.quiz-terminal-open .ocf-quiz-terminal-bar {
-  margin-bottom: 12px;
-}
-
-.ocf-quiz-terminal-icon {
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ocf-quiz-terminal-status {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-normal);
-  color: var(--color-text-muted);
-}
-
-.ocf-quiz-terminal-status--on {
-  color: var(--color-success-text);
-}
-
-.ocf-quiz-terminal-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-border-medium);
-}
-
-.ocf-quiz-terminal-status--on .ocf-quiz-terminal-dot {
-  background: var(--color-success);
 }
 
 /* Scenario briefing: a reading column, not a panel. The modal scrolls; the
@@ -2253,20 +1788,4 @@ onBeforeUnmount(() => {
   border-radius: var(--border-radius-sm);
 }
 
-@media (max-width: 768px) {
-  .terminal-session-layout {
-    gap: 0;
-  }
-}
-
-/* Responsive: stack layout on mobile (scenario panel becomes full overlay) */
-@media (max-width: 480px) {
-  .terminal-session-layout {
-    position: relative;
-  }
-
-  .terminal-main-area {
-    width: 100%;
-  }
-}
 </style>
