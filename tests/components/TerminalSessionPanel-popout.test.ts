@@ -10,7 +10,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import TerminalSessionPanel from '../../src/components/Terminal/TerminalSessionPanel.vue'
-import { POP_IN_MESSAGE } from '../../src/composables/useTerminalPopout'
+import { useToast } from '../../src/composables/useToast'
+import { POP_IN_MESSAGE } from '../../src/composables/usePopupWindow'
 
 const TerminalViewerStub = {
   name: 'TerminalViewer',
@@ -113,5 +114,6 @@ describe('TerminalSessionPanel pop-out', () => {
     const wrapper = mountPanel()
     await wrapper.find('.viewer-stub').trigger('click')
     expect(wrapper.find('.viewer-stub').exists()).toBe(true)
+    expect(useToast().toasts.value.map(toast => toast.message).join()).toContain('blocked the window')
   })
 })

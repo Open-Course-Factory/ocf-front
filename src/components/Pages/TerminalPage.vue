@@ -52,7 +52,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import TerminalViewer from '../Terminal/TerminalViewer.vue'
-import { LABEL_QUERY, POP_IN_MESSAGE, POPOUT_QUERY } from '../../composables/useTerminalPopout'
+import { LABEL_QUERY, POPOUT_QUERY } from '../../composables/useTerminalPopout'
+import { POP_IN_MESSAGE } from '../../composables/usePopupWindow'
 import { describeRun } from '../../services/domain/terminal/runDescriptor'
 
 const route = useRoute()

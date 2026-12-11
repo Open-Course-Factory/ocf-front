@@ -19,11 +19,8 @@
  * See the LICENSE file for more information.
  */
 
-import { computed, onBeforeUnmount, shallowRef } from 'vue'
-
-// Sent by the page to its popup: the popup closes itself, so it can drop its
-// console and its leave-page guard first instead of prompting.
-export const POP_IN_MESSAGE = 'ocf-terminal-pop-in'
+import { computed } from 'vue'
+import { usePopupWindow } from './usePopupWindow'
 
 // Marks the terminal page as a popup that can be put back in the page.
 export const POPOUT_QUERY = 'popout'
@@ -50,43 +47,11 @@ export const TERMINAL_WINDOW_FEATURES = 'width=1000,height=600,menubar=no,toolba
  * back when that window closes, whichever side closed it.
  */
 export function useTerminalPopout() {
-  const popup = shallowRef<Window | null>(null)
-  let watcher: ReturnType<typeof setInterval> | undefined
-  let popInRequested = false
-
-  function bringBack() {
-    clearInterval(watcher)
-    popup.value = null
-    popInRequested = false
+  const { popup, open, close } = usePopupWindow()
+  return {
+    isPoppedOut: computed(() => popup.value !== null),
+    popOut: (sessionId: string, label?: string) =>
+      open(terminalWindowUrl(sessionId, true, label), `ocf-terminal-${sessionId}`, TERMINAL_WINDOW_FEATURES),
+    popIn: close
   }
-
-  function requestPopIn() {
-    popup.value?.postMessage(POP_IN_MESSAGE, window.location.origin)
-  }
-
-  // Returns false when the browser blocked the window: the console stays here.
-  function popOut(sessionId: string, label?: string): boolean {
-    const win = window.open(terminalWindowUrl(sessionId, true, label), `ocf-terminal-${sessionId}`, TERMINAL_WINDOW_FEATURES)
-    if (!win) return false
-    popup.value = win
-    popInRequested = false
-    clearInterval(watcher)
-    // No event fires on the opener when a popup closes, so poll for it. A
-    // popup still loading has no listener yet and drops the message, so a
-    // pending pop-in is sent again until the window is gone.
-    watcher = setInterval(() => {
-      if (win.closed) bringBack()
-      else if (popInRequested) requestPopIn()
-    }, 500)
-    return true
-  }
-
-  function popIn() {
-    popInRequested = true
-    requestPopIn()
-  }
-
-  onBeforeUnmount(() => clearInterval(watcher))
-
-  return { isPoppedOut: computed(() => popup.value !== null), popOut, popIn }
 }
