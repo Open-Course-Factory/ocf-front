@@ -16,7 +16,7 @@
     <span v-if="data.main" class="node-main-badge" :title="t('labNetwork.mainHint')" :aria-label="t('labNetwork.main')">
       <i class="fas fa-star" aria-hidden="true"></i>
     </span>
-    <span class="title node-name" :title="data.name">{{ data.name }}</span>
+    <span class="title node-name" :title="data.name">{{ cardName(data.name) }}</span>
     <span v-if="data.subtitle" class="node-subtitle">{{ data.subtitle }}</span>
     <LabCableEnds :node="machineNodeId(data.id)" :device="data.name" type="source" :ends="data.ends" />
   </div>
@@ -24,7 +24,7 @@
 
 <script setup lang="ts">
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
-import { machineNodeId, type CableEnd } from '../../utils/labNetwork'
+import { cardName, machineNodeId, type CableEnd } from '../../utils/labNetwork'
 import LabCableEnds from './LabCableEnds.vue'
 import LabDeviceArt from './LabDeviceArt.vue'
 

@@ -7,7 +7,7 @@
   <div class="editor-node node-switch" :class="{ 'is-selected': selected, 'is-internet': data.kind === 'internet' }" :data-testid="`lab-switch-${data.name}`">
     <i v-if="data.kind === 'internet'" class="node-card-icon fas fa-globe" aria-hidden="true"></i>
     <LabDeviceArt v-else kind="switch" :ports="shownPorts" :ports-in-use="data.ends.length" />
-    <span class="title node-name" :title="data.name">{{ data.name }}</span>
+    <span class="title node-name" :title="data.name">{{ cardName(data.name) }}</span>
     <span class="node-subtitle">{{ t('labNetwork.switchCables', { n: data.ends.length }, data.ends.length) }}</span>
     <LabCableEnds :node="switchNodeId(data.id)" :device="data.name" type="target" :ends="data.ends" />
   </div>
@@ -16,7 +16,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
-import { switchNodeId, type CableEnd } from '../../utils/labNetwork'
+import { cardName, switchNodeId, type CableEnd } from '../../utils/labNetwork'
 import LabCableEnds from './LabCableEnds.vue'
 import LabDeviceArt from './LabDeviceArt.vue'
 

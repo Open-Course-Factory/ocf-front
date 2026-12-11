@@ -177,6 +177,16 @@ export function cableEnds(device: Point, ends: { id: string, side?: CableSide | 
   })
 }
 
+// Two lines of a card on a drawing made small; a name may have 63 characters.
+const CARD_NAME_LENGTH = 24
+
+/** A device's name as its card has room for, cut in the middle: names of one lab often differ by their end. */
+export function cardName(name: string): string {
+  if (name.length <= CARD_NAME_LENGTH) return name
+  const end = CARD_NAME_LENGTH / 2 - 1
+  return `${name.slice(0, CARD_NAME_LENGTH / 2)}…${name.slice(-end)}`
+}
+
 /**
  * Where a port's name goes from the port: beside its cable, on the side the
  * cable does not turn to, so it covers neither the cable nor the card.

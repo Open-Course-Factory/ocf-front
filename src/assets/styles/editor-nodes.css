@@ -213,7 +213,7 @@
   color: var(--color-text-secondary);
 }
 
-/* A long name takes two lines, then is cut: hovering it says it whole. */
+/* A long name, shortened (cardName), takes two lines: hovering it says it whole. */
 .editor-node .node-name {
   display: -webkit-box;
   max-width: 100%;

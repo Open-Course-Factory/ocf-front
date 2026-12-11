@@ -33,4 +33,11 @@ describe('LabMachineNode', () => {
     const places = wrapper.findAllComponents(HandleStub).map(handle => [handle.props('id'), handle.props('position'), handle.attributes('style')])
     expect(places).toEqual([['eth0', 'left', expect.stringMatching(/top: 33/)], ['eth1', 'top', 'left: 50%;'], ['eth2', 'left', expect.stringMatching(/top: 66/)]])
   })
+
+  it('shortens a long name by its middle: names of one lab often differ by their end', () => {
+    const name = 'serveur-web-de-production-paris-12'
+    const label = mount(LabMachineNode, { props: { data: { ...data, name } }, global: { plugins: [createTestI18n()], stubs: { Handle: HandleStub } } }).get('.node-name')
+    expect(label.text()).toBe('serveur-web-…on-paris-12')
+    expect(label.attributes('title')).toBe(name)
+  })
 })
