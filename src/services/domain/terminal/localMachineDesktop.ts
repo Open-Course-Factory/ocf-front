@@ -43,9 +43,9 @@ export function desktopShell(terminals: Pick<DesktopTerminals, 'send'>, n: numbe
 }
 
 // The desktop page's URL (ocf-desktop.patch in local-machine-image says what
-// each setting does): the run's apps, the platform's image and Debian mirror.
-// Its Wisp servers, the relays, come by message (answerDesktopNetRequests):
-// the page takes none but its own host's from its URL. Its kernel runs in a
+// each setting does): the run's apps, the platform's image. The relays and the
+// Debian mirror come by message (answerDesktopNetRequests): the page takes
+// none from its URL. Its kernel runs in a
 // worker when the console's would. No prompt of its own on leaving: the run
 // page asks. Every boot setting is given, even a default one: the page takes
 // a setting the URL leaves out from what its Settings saved in this browser
@@ -66,15 +66,15 @@ function desktopRelays(opts: LocalMachineOptions): string[] {
 
 /**
  * Answers the desktop page in `frame` when it asks for its network once
- * loaded: the run's relays, none for a machine without the internet. Only
- * that frame, on this origin, is answered: the relays' tokens go nowhere
- * else. Returns what stops answering.
+ * loaded: the run's relays, none for a machine without the internet, and its
+ * Debian mirror. Only that frame, on this origin, is answered: the relays'
+ * tokens and the mirror's key go nowhere else. Returns what stops answering.
  */
 export function answerDesktopNetRequests(frame: HTMLIFrameElement, opts: LocalMachineOptions): () => void {
   const answer = (event: MessageEvent) => {
     if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return
     if (event.data?.type !== 'ocf-desktop-net-request') return
-    frame.contentWindow!.postMessage({ type: 'ocf-desktop-net', wisp: desktopRelays(opts) }, window.location.origin)
+    frame.contentWindow!.postMessage({ type: 'ocf-desktop-net', wisp: desktopRelays(opts), mirror: wispBackend(opts)?.routes?.['deb.debian.org'] }, window.location.origin)
   }
   window.addEventListener('message', answer)
   return () => window.removeEventListener('message', answer)
@@ -83,7 +83,6 @@ export function answerDesktopNetRequests(frame: HTMLIFrameElement, opts: LocalMa
 export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: Omit<MachineRun, 'apps'> = {}): string {
   const { memoryMiB, cpus = 1, boot, lab } = run
   const absolute = (url: string) => new URL(url, window.location.origin).href
-  const backend = wispBackend(opts)
   const flag = (on: boolean) => (on ? '1' : '0')
   const query = new URLSearchParams({
     data: '0', askleave: '0', autosuspend: '0', gl: '0', vk: '0',
@@ -109,12 +108,7 @@ export function desktopPageUrl(apps: string[], opts: LocalMachineOptions, run: O
     query.set('layerinit', absolute(layerInitUrl()))
   }
   if (memoryMiB) query.set('mem', String(memoryMiB))
-  const mirror = backend?.routes?.['deb.debian.org']
-  if (backend?.servers) {
-    if (mirror) query.set('debmirror', mirror)
-  } else {
-    query.set('net', '0')
-  }
+  if (!wispBackend(opts)?.servers) query.set('net', '0')
   return `/unkernel-desktop/index.html?${query}`
 }
 

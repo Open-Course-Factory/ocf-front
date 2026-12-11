@@ -337,7 +337,7 @@ test('a desktop lab with the internet gets its relays by message, and one withou
       await expect(card).toBeVisible({ timeout: 15_000 });
       await card.getByTestId('scenario-launch-btn').click();
       await page.waitForURL(/\/terminal-session\//, { timeout: 240_000 });
-      await expect.poll(desktopNet, { timeout: 180_000, intervals: [2_000] }).toEqual({ type: 'ocf-desktop-net', wisp: expected });
+      await expect.poll(desktopNet, { timeout: 180_000, intervals: [2_000] }).toEqual({ type: 'ocf-desktop-net', wisp: expected, mirror: expect.stringContaining('/local-machine/apt/local-') });
       await endLocalRuns(learner);
     }
   } finally {

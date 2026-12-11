@@ -15,12 +15,11 @@ import { answerDesktopNetRequests, desktopFrames, desktopPageUrl, desktopShell }
 const query = (url: string) => new URL(url, window.location.origin).searchParams
 
 describe('the desktop page URL', () => {
-  it('gives the page the run\'s apps, our image and only our Debian mirror', () => {
+  it('gives the page the run\'s apps, and our image', () => {
     const net = machineNet('local-t1', 'key-1')
     const q = query(desktopPageUrl(['python', 'nvim'], { distroUrl: '/local-machine/debian.erofs', worker: true, net }))
     expect(q.get('apps')).toBe('python,nvim')
     expect(q.get('image')).toBe(`${window.location.origin}/local-machine/debian.erofs`)
-    expect(q.get('debmirror')).toBe(`${window.location.origin}/local-machine/apt/local-t1/key-1`)
     expect(q.get('data')).toBe('0')
     expect(q.get('autosuspend')).toBe('0')
     // The kernel leaves the page's thread alone, as a console machine's does.
@@ -80,13 +79,13 @@ describe('the desktop page URL', () => {
     expect(q.get('vk')).toBe('0')
   })
 
-  // The page gets the relays by message (answerDesktopNetRequests), never in its URL.
-  it('keeps the relays out of the page\'s URL, and its network on for the mirror', () => {
+  // The page gets the relays and the mirror by message (answerDesktopNetRequests), never in its URL.
+  it('keeps the relays and the mirror out of the page\'s URL, and its network on', () => {
     const net = machineNet('local-t2', 'key-2', { urls: ['wss://relay-a.example.test/', 'wss://relay-b.example.test/'], token: 'jwt' })
     const q = query(desktopPageUrl(['python'], { distroUrl: '/d.erofs', worker: true, net }))
     expect(q.has('wisp')).toBe(false)
     expect(q.has('net')).toBe(false)
-    expect(q.get('debmirror')).toBe(`${window.location.origin}/local-machine/apt/local-t2/key-2`)
+    expect(q.has('debmirror')).toBe(false)
   })
 
   it('switches the page\'s network off without our Wisp server, mirror or not', () => {
@@ -94,7 +93,6 @@ describe('the desktop page URL', () => {
     const q = query(desktopPageUrl(['python'], { distroUrl: '/d.erofs', worker: false, net }))
     expect(q.get('net')).toBe('0')
     expect(q.get('wisp')).toBeNull()
-    expect(q.get('debmirror')).toBeNull()
     expect(q.get('worker')).toBe('0')
   })
 
@@ -105,8 +103,8 @@ describe('the desktop page URL', () => {
   })
 })
 
-// The desktop page takes only Wisp servers of its own host from its URL, so it
-// asks this page for the relays once loaded, and gets them only from here.
+// The desktop page takes no relay and no mirror from its URL: it asks this page
+// for them once loaded, and gets them only from here.
 describe('the desktop\'s network', () => {
   // The test DOM loads no iframe page: a frame with a window of its own.
   function desktopFrame() {
@@ -117,20 +115,20 @@ describe('the desktop\'s network', () => {
   const ask = (source: unknown, origin = window.location.origin, data: unknown = { type: 'ocf-desktop-net-request' }) =>
     window.dispatchEvent(Object.assign(new Event('message'), { data, origin, source }))
 
-  it('gives the desktop the run\'s relays, each with its token', () => {
+  it('gives the desktop the run\'s relays, each with its token, and its Debian mirror', () => {
     const { frame, postMessage } = desktopFrame()
     const net = machineNet('local-n1', 'key-n1', { urls: ['wss://relay-a.example.test/'], token: 'jwt' })
     const stop = answerDesktopNetRequests(frame, { distroUrl: '/d.erofs', worker: true, net })
     ask(frame.contentWindow)
-    expect(postMessage).toHaveBeenCalledWith({ type: 'ocf-desktop-net', wisp: ['wss://relay-a.example.test/?token=jwt'] }, window.location.origin)
+    expect(postMessage).toHaveBeenCalledWith({ type: 'ocf-desktop-net', wisp: ['wss://relay-a.example.test/?token=jwt'], mirror: `${window.location.origin}/local-machine/apt/local-n1/key-n1` }, window.location.origin)
     stop()
   })
 
-  it('gives no relay to a machine without the internet', () => {
+  it('gives a machine without the internet the mirror alone', () => {
     const { frame, postMessage } = desktopFrame()
     const stop = answerDesktopNetRequests(frame, { distroUrl: '/d.erofs', worker: true, net: machineNet('local-n2', 'key-n2') })
     ask(frame.contentWindow)
-    expect(postMessage).toHaveBeenCalledWith({ type: 'ocf-desktop-net', wisp: [] }, window.location.origin)
+    expect(postMessage).toHaveBeenCalledWith({ type: 'ocf-desktop-net', wisp: [], mirror: `${window.location.origin}/local-machine/apt/local-n2/key-n2` }, window.location.origin)
     stop()
   })
 
