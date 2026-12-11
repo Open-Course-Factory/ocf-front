@@ -27,6 +27,12 @@ const lab: RunLab = {
   cables: [{ machine: 'web', port: 'eth0', switch: 'lan' }]
 }
 
+const withInternet: RunLab = {
+  ...lab,
+  switches: [...lab.switches, { name: 'wan', kind: 'internet', x: 0, y: 300 }],
+  cables: [...lab.cables, { machine: 'router', port: 'eth1', switch: 'wan' }]
+}
+
 const CanvasStub = defineComponent({
   name: 'LabNetworkCanvas',
   props: ['nodes', 'edges', 'readonly', 'hint', 'forRun'],
@@ -239,19 +245,20 @@ describe('LabRunWorkspace', () => {
     const wrapper = mountWorkspace({ lab: { ...lab, allow_rewiring: false } })
     expect(wrapper.find('[data-testid="lab-equipment-cable"]').exists()).toBe(false)
   })
-  it('never offers to cut a cable to the internet, which only the platform wires', async () => {
-    const wired: RunLab = {
-      ...lab,
-      switches: [...lab.switches, { name: 'wan', kind: 'internet', x: 0, y: 300 }],
-      cables: [...lab.cables, { machine: 'router', port: 'eth1', switch: 'wan' }]
-    }
-    const wrapper = mountWorkspace({ lab: wired })
-    expect(wrapper.findAll('[data-testid="lab-equipment-cable"]').map(b => b.attributes('title'))).toEqual(['web eth0'])
-    await showDrawing(wrapper)
+  it('cuts the internet cable from the list and the drawing, as any other', async () => {
+    setLabPort.mockResolvedValue(undefined)
+    const wrapper = mountWorkspace({ lab: withInternet })
+    const button = () => wrapper.get('[data-testid="lab-equipment-cable"][title="router eth1"]')
+    await button().trigger('click')
+    await flushPromises()
+    expect(setLabPort).toHaveBeenLastCalledWith('run-1', 'router', 'eth1', false)
+    expect(button().attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-testid="lab-run-status"]').text()).toBe('Cable router eth1 cut.')
 
+    await showDrawing(wrapper)
     wrapper.getComponent(CanvasStub).vm.$emit('select', { type: 'cable', id: 'router:eth1' })
     await flushPromises()
-    expect(setLabPort).not.toHaveBeenCalled()
+    expect(setLabPort).toHaveBeenLastCalledWith('run-1', 'router', 'eth1', true)
   })
   it('pastes a command into the open tab\'s console, and leaves the main machine\'s to the page', async () => {
     const wrapper = mountWorkspace()

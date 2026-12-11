@@ -169,15 +169,9 @@ watch(() => props.stepMachine, name => open(name || machines.value[0]?.name || '
 const cut = reactive(new Set(props.lab.cables.filter(c => c.connected === false).map(c => cableKey(c.machine, c.port))))
 const flow = computed(() => runLabFlow(props.lab, { openMachine: active.value, cut }))
 
-// The cables the learner may cut: none unless the lab allows it, and never one
-// to an internet switch (ocf-core refuses those with 403).
-// The lab lets the learner rewire, and the run's runtime can.
+// The learner may cut the lab's cables, the internet's included: the lab lets
+// them rewire, and the run's runtime can.
 const rewiringAllowed = computed(() => props.lab.allow_rewiring && props.capabilities.rewiring)
-const rewirable = computed(() => {
-  if (!rewiringAllowed.value) return []
-  const internet = new Set(props.lab.switches.filter(sw => sw.kind === 'internet').map(sw => sw.name))
-  return props.lab.cables.filter(c => !internet.has(c.switch))
-})
 
 // The run's server cannot cut a cable the way a real one is cut (Incus older
 // than 6.21): the cables stay listed, greyed, and a click says why.
@@ -206,7 +200,7 @@ const equipmentSwitches = computed(() => props.lab.switches.map(sw => ({
       key: cableKey(c.machine, c.port),
       label: `${c.machine} ${c.port}`,
       up: !cut.has(cableKey(c.machine, c.port)),
-      toggleable: rewirable.value.includes(c),
+      toggleable: rewiringAllowed.value,
       disabledReason: rewiringUnsupported.value ? t('labRun.rewiringUnsupported') : undefined
     }))
 })))
@@ -218,7 +212,7 @@ const mapFolded = ref(window.innerWidth < NARROW_SCREEN_PX)
 
 function onSelect(selection: NetworkSelection) {
   if (selection?.type === 'machine') open(selection.id)
-  if (selection?.type === 'cable' && rewirable.value.some(c => cableKey(c.machine, c.port) === selection.id)) toggleCable(selection.id)
+  if (selection?.type === 'cable' && rewiringAllowed.value) toggleCable(selection.id)
 }
 
 async function toggleCable(key: string) {
