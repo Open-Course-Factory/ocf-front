@@ -42,3 +42,6 @@ test-results-video/
 
 # The local machines' Debian image for dev (fetched, never committed)
 /public/local-machine
+
+# The desktop page (CI's desktop-page job fetches it; copied by hand for dev)
+/public/unkernel-desktop

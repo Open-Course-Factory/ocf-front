@@ -415,12 +415,34 @@ include:
       disable_changelog: true
 
 # The component's dind service is unused with buildkit_endpoint: builds run on the runner's buildkitd.
-# needs: [] starts the build alongside the tests instead of after them; the
+# needs only desktop-page: the build starts alongside the tests, not after them; the
 # version tag still waits for every test, since check-version sits in the
 # release stage with no needs of its own.
 build-docker:
   services: []
+  needs: [desktop-page]
+
+# The desktop page a lab's workstation shows, into public/ so the image build
+# ships it: local-machine-image's generic package, named after the unkernel
+# version it is built from, which must be this front's, and its own sha256.
+# Runs in every pipeline: an unkernel bump without its page fails here first.
+desktop-page:
+  stage: build
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/node:${NODE_VERSION}
   needs: []
+  variables:
+    # The name local-machine-image's desktop-page job prints.
+    DESKTOP_PAGE: "0.3.0-261208-e33fa0c-d6b57ea0b258269b"
+  script:
+    - version=$(node -p 'require("./package.json").dependencies.unkernel')
+    - sha=${DESKTOP_PAGE#"$version-"}
+    - test "$sha" != "$DESKTOP_PAGE" || { echo "DESKTOP_PAGE $DESKTOP_PAGE is not built from unkernel $version"; exit 1; }
+    - 'curl -fsSL -o desktop.tar.gz -H "JOB-TOKEN: $CI_JOB_TOKEN" "$CI_API_V4_URL/projects/open-course-factory%2Flocal-machine-image/packages/generic/unkernel-desktop/$DESKTOP_PAGE/unkernel-desktop.tar.gz"'
+    - test "$(sha256sum desktop.tar.gz | cut -c1-16)" = "$sha"
+    - mkdir -p public/unkernel-desktop && tar -xzf desktop.tar.gz -C public/unkernel-desktop
+  artifacts:
+    paths: [public/unkernel-desktop/]
+    expire_in: 1 day
 
 # Image for the staging environment (deploy-to-k8s argocd/README.md, "Staging"),
 # built on each push to the staging branch. It gets its own staging- tag so it
@@ -428,7 +450,6 @@ build-docker:
 # releases.
 build-docker:staging:
   extends: build-docker
-  needs: []
   script:
     # Vite bakes these in: keep them in step with deploy-to-k8s
     # argocd/apps/environments/staging.yaml.

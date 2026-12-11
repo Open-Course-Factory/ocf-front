@@ -36,6 +36,9 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 COPY . .
 
 RUN npm run build
+# nginx.conf's CSP for the desktop page: the hashes of its inline code, and
+# the origins its machine's files come from.
+RUN node scripts/desktop-csp.mjs > desktop-csp.conf
 
 # === Runtime stage ===
 FROM nginx:1.31-alpine
@@ -48,6 +51,7 @@ ENV LOCAL_MACHINE_APP_ORIGINS="https://app.labinux.com https://ocf.labinux.com"
 
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/templates/default.conf
+COPY --from=build /app/desktop-csp.conf /etc/nginx/desktop-csp.conf
 COPY nginx/local-machine-mirror.locations nginx/local-machine-mirror-host.conf /etc/nginx/templates/
 COPY --chmod=755 nginx/start.sh /usr/local/bin/ocf-front-nginx
 
