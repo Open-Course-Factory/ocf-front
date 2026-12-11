@@ -301,7 +301,7 @@ export async function finishBrowserLabBuild(run: string): Promise<void> {
     const lab = machineRuns.get(terminal)?.told?.lab
     if (!machine || !lab || finishedBuilds.has(machine.boot)) return
     finishedBuilds.add(machine.boot)
-    await finishLabBuild((await machine.machine) as Machine & Parameters<typeof finishLabBuild>[0], lab)
+    await finishLabBuild(terminal, (await machine.machine) as Machine & Parameters<typeof finishLabBuild>[1], lab)
   }))
 }
 
@@ -580,7 +580,12 @@ async function answerRunRequest(terminal: string, own: Machine, req: AgentReques
   }
   if (req.op === 'set_port') {
     const { setLabPort } = await import('./labinuxLab')
-    return setLabPort(target, req.port ?? '', req.connected ?? true) ? { id: req.id } : { id: req.id, error: `no port ${req.port} on ${req.machine ?? 'this machine'}` }
+    try {
+      const found = await setLabPort(target, req.port ?? '', req.connected ?? true)
+      return found ? { id: req.id } : { id: req.id, error: `no port ${req.port} on ${req.machine ?? 'this machine'}` }
+    } catch (err) {
+      return { id: req.id, error: err instanceof Error ? err.message : String(err) }
+    }
   }
   const machine = target === terminal ? own : await machineOf(target, opts).machine
   return answerAgentRequest(machine, consolePtys.get(target) ?? null, req)

@@ -12,9 +12,14 @@
  * is free for the lab. Once the run is built, a machine cabled to the lab's
  * internet switch keeps it under that cable's port name; any other has it
  * taken down (unkernel cannot unplug it).
+ *
+ * That NIC's link cannot be dropped either (its driver refuses a carrier
+ * change). So on a machine cabled to the internet it stands behind a bridge in
+ * a network namespace of its own, and build0 is a veth into it, as on Incus:
+ * the far end down is a cut cable, and the port keeps its address and routes.
  */
 import { LabinuxSwitch } from './labinuxSwitch'
-import { openLabNic, type LabNic, type NicMachine } from './labinuxNic'
+import { openLabNic, type NicMachine } from './labinuxNic'
 
 export interface LabNicSpec {
   port: string
@@ -46,7 +51,14 @@ export interface LabMachineHandle extends NicMachine {
 }
 
 const switches = new Map<string, Map<string, LabinuxSwitch>>()
-const nics = new Map<string, Map<string, { nic: LabNic, sw: LabinuxSwitch, key: string }>>()
+
+/** A machine's port and the cable in it, whatever it plugs into. */
+interface LabPort {
+  setConnected(connected: boolean): Promise<void>
+  unplug(): void
+}
+// Each machine's ports, by its terminal.
+const ports = new Map<string, Map<string, LabPort>>()
 
 const WIRE_TIMEOUT_MS = 30_000
 
@@ -76,6 +88,31 @@ async function run(vm: LabMachineHandle, command: string): Promise<void> {
 }
 
 const BUILD_NIC = 'build0'
+const INTERNET_NETNS = 'labinux-internet'
+
+// build0 as a veth whose far end, `cable`, is bridged to unkernel's own NIC in
+// INTERNET_NETNS, with the address and the route unkernel gave that NIC.
+const WIRE_INTERNET = [
+  'set -e',
+  "address=$(ip -4 -o addr show dev eth0 | awk '{print $4}')",
+  "gateway=$(ip -4 route show default dev eth0 | awk '{print $3}')",
+  `ip netns add ${INTERNET_NETNS}`,
+  `ip link set eth0 netns ${INTERNET_NETNS}`,
+  `ip link add ${BUILD_NIC} type veth peer name cable netns ${INTERNET_NETNS}`,
+  `ip -n ${INTERNET_NETNS} link add bridge0 type bridge`,
+  ...['eth0', 'cable'].map(nic => `ip -n ${INTERNET_NETNS} link set ${nic} master bridge0 up`),
+  `ip -n ${INTERNET_NETNS} link set bridge0 up`,
+  `ip addr add "$address" dev ${BUILD_NIC}`,
+  `ip link set ${BUILD_NIC} up`,
+  `ip route add default via "$gateway" dev ${BUILD_NIC}`
+].join('\n')
+
+function internetPort(vm: LabMachineHandle): LabPort {
+  return {
+    setConnected: connected => run(vm, `ip -n ${INTERNET_NETNS} link set cable ${connected ? 'up' : 'down'}`),
+    unplug: () => {}
+  }
+}
 
 /**
  * Plugs a booted machine into its run's network: unkernel's own NIC moved to
@@ -83,17 +120,18 @@ const BUILD_NIC = 'build0'
  * when the machine cannot carry them.
  */
 export async function wireLabMachine(terminal: string, vm: LabMachineHandle, lab: MachineLab): Promise<void> {
+  const ofMachine = new Map<string, LabPort>()
+  ports.set(terminal, ofMachine)
+  await run(vm, lab.internetPort ? WIRE_INTERNET : `ip link set eth0 name ${BUILD_NIC}`)
+  if (lab.internetPort) ofMachine.set(lab.internetPort, internetPort(vm))
   const lanPorts = lab.nics.filter(n => n.port !== lab.internetPort)
-  // build0 routes the setup's traffic, onto the TAPs too: labinux-nic plain
-  // makes it send what they take (PROTOCOL.md).
-  const plain = lanPorts.length > 0 ? ` && /usr/local/bin/labinux-nic plain ${BUILD_NIC}` : ''
-  await run(vm, `ip link set eth0 name ${BUILD_NIC}${plain}`)
   if (lanPorts.length === 0) return
   await run(vm, 'test -x /usr/local/bin/labinux-nic').catch(() => {
     throw new Error(`${lab.name} has lab cables but no labinux-nic: its image lacks the network layer`)
   })
-  const ofMachine = new Map<string, { nic: LabNic, sw: LabinuxSwitch, key: string }>()
-  nics.set(terminal, ofMachine)
+  // build0 routes the setup's traffic, onto the TAPs too: labinux-nic plain
+  // makes it send what they take (PROTOCOL.md).
+  await run(vm, `/usr/local/bin/labinux-nic plain ${BUILD_NIC}`)
   for (const spec of lanPorts) {
     const sw = switchOf(lab.run, spec.switch)
     const key = `${terminal}:${spec.port}`
@@ -106,7 +144,13 @@ export async function wireLabMachine(terminal: string, vm: LabMachineHandle, lab
     })
     sw.plug(key, { vlan: spec.vlan, taggedVlans: spec.taggedVlans }, frame => nic.deliver(frame))
     sw.setConnected(key, spec.connected)
-    ofMachine.set(spec.port, { nic, sw, key })
+    ofMachine.set(spec.port, {
+      async setConnected(connected) {
+        sw.setConnected(key, connected)
+        nic.setCarrier(connected)
+      },
+      unplug: () => sw.unplug(key)
+    })
     // Up and without an address, as a plugged NIC: the lab's setup addresses it.
     await run(vm, `ip link set ${spec.port} up`)
   }
@@ -114,26 +158,28 @@ export async function wireLabMachine(terminal: string, vm: LabMachineHandle, lab
 
 /**
  * The run is built: a machine cabled to the internet keeps build0 under that
- * cable's port name; any other has it taken down, its addresses and routes
- * gone, as Incus removes its build NIC. Run once per machine.
+ * cable's port name, cut if its cable was (the build itself needed it); any
+ * other has it taken down, its addresses and routes gone, as Incus removes its
+ * build NIC. Run once per machine.
  */
-export async function finishLabBuild(vm: LabMachineHandle, lab: MachineLab): Promise<void> {
-  await run(vm, lab.internetPort
-    ? `ip link set ${BUILD_NIC} name ${lab.internetPort}`
-    : `ip link set ${BUILD_NIC} down && ip addr flush dev ${BUILD_NIC} && ip route flush dev ${BUILD_NIC}`)
+export async function finishLabBuild(terminal: string, vm: LabMachineHandle, lab: MachineLab): Promise<void> {
+  if (!lab.internetPort) {
+    return run(vm, `ip link set ${BUILD_NIC} down && ip addr flush dev ${BUILD_NIC} && ip route flush dev ${BUILD_NIC}`)
+  }
+  await run(vm, `ip link set ${BUILD_NIC} name ${lab.internetPort}`)
+  if (lab.nics.some(n => n.port === lab.internetPort && !n.connected)) await setLabPort(terminal, lab.internetPort, false)
 }
 
 /** Cuts (false) or restores (true) the cable of a machine's port; false when the page holds no such port. */
-export function setLabPort(terminal: string, port: string, connected: boolean): boolean {
-  const wired = nics.get(terminal)?.get(port)
+export async function setLabPort(terminal: string, port: string, connected: boolean): Promise<boolean> {
+  const wired = ports.get(terminal)?.get(port)
   if (!wired) return false
-  wired.sw.setConnected(wired.key, connected)
-  wired.nic.setCarrier(connected)
+  await wired.setConnected(connected)
   return true
 }
 
 /** Unplugs a stopped machine's ports from its run's switches. */
 export function forgetLabMachine(terminal: string): void {
-  for (const { sw, key } of nics.get(terminal)?.values() ?? []) sw.unplug(key)
-  nics.delete(terminal)
+  for (const port of ports.get(terminal)?.values() ?? []) port.unplug()
+  ports.delete(terminal)
 }

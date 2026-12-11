@@ -9,9 +9,10 @@ import { packRecords } from '../../src/services/domain/terminal/labinuxNicRecord
 
 interface FakeNic { port: string, say(bytes: Uint8Array): void, written: number[][] }
 
-function fakeMachine(execOk = true) {
+// `missing`: a program its image lacks.
+function fakeMachine(missing?: string) {
   const nics: FakeNic[] = []
-  const exec = vi.fn(async () => ({ stdout: '', stderr: '', exitCode: execOk ? 0 : 1, signal: null }))
+  const exec = vi.fn(async (_file: string, args: readonly string[]) => ({ stdout: '', stderr: '', exitCode: missing && args.join(' ').includes(missing) ? 1 : 0, signal: null }))
   const spawn = vi.fn(async (_file: string, args: string[]) => {
     let out!: ReadableStreamDefaultController<Uint8Array>
     const written: number[][] = []
@@ -56,14 +57,14 @@ describe('a browser lab run\'s network', () => {
     await wireLabMachine('t-c', a.vm, lab({ run: 'run-c', name: 'a', nics: [{ port: 'eth0', switch: 'lan', connected: true }] }))
     await wireLabMachine('t-d', b.vm, lab({ run: 'run-c', name: 'b', nics: [{ port: 'eth0', switch: 'lan', connected: true }] }))
 
-    expect(setLabPort('t-d', 'eth0', false)).toBe(true)
+    expect(await setLabPort('t-d', 'eth0', false)).toBe(true)
     await settle()
     expect(b.nics[0].written.flat()).toEqual([0, 1, 0])
     a.nics[0].say(packRecords([BROADCAST_FRAME]))
     await settle()
     expect(b.nics[0].written.flat()).toEqual([0, 1, 0])
 
-    setLabPort('t-d', 'eth0', true)
+    await setLabPort('t-d', 'eth0', true)
     a.nics[0].say(packRecords([BROADCAST_FRAME]))
     await settle()
     expect(b.nics[0].written.flat()).toEqual([0, 1, 0, 0, 1, 1, ...packRecords([BROADCAST_FRAME])])
@@ -78,11 +79,11 @@ describe('a browser lab run\'s network', () => {
     a.nics[0].say(packRecords([BROADCAST_FRAME]))
     await settle()
     expect(b.nics[0].written).toEqual([])
-    expect(setLabPort('t-s2', 'eth0', false)).toBe(false)
+    expect(await setLabPort('t-s2', 'eth0', false)).toBe(false)
   })
 
-  it('knows no port it did not wire', () => {
-    expect(setLabPort('t-none', 'eth9', false)).toBe(false)
+  it('knows no port it did not wire', async () => {
+    expect(await setLabPort('t-none', 'eth9', false)).toBe(false)
   })
 
   it('moves the machine\'s own NIC to build0 before the TAPs, so every port name, eth0 included, is the lab\'s', async () => {
@@ -90,26 +91,47 @@ describe('a browser lab run\'s network', () => {
     await wireLabMachine('t-b0', m.vm, lab({ run: 'run-b0', nics: [{ port: 'eth0', switch: 'lan', connected: true }] }))
     const order = commands(m.exec)
     expect(order[0]).toContain('ip link set eth0 name build0')
-    expect(order[0]).toContain('labinux-nic plain build0')
+    expect(order).toContain('-c /usr/local/bin/labinux-nic plain build0')
     expect(m.spawn.mock.calls[0][1].slice(0, 2)).toEqual(['tap', 'eth0'])
   })
 
   it('takes build0 down once the run is built, on a machine with no cable to the internet', async () => {
     const m = fakeMachine()
-    await finishLabBuild(m.vm, lab({ run: 'run-f1', nics: [{ port: 'eth0', switch: 'lan', connected: true }] }))
+    await finishLabBuild('t-f1', m.vm, lab({ run: 'run-f1', nics: [{ port: 'eth0', switch: 'lan', connected: true }] }))
     expect(commands(m.exec).join('; ')).toMatch(/ip link set build0 down.*ip addr flush dev build0/)
   })
 
   it('gives build0 the internet cable\'s port name once the run is built, and keeps it', async () => {
     const m = fakeMachine()
-    await finishLabBuild(m.vm, lab({ run: 'run-f2', internetPort: 'wan', nics: [{ port: 'wan', switch: 'internet', connected: true }] }))
+    await finishLabBuild('t-f2', m.vm, lab({ run: 'run-f2', internetPort: 'wan', nics: [{ port: 'wan', switch: 'internet', connected: true }] }))
     expect(commands(m.exec).join('; ')).toContain('ip link set build0 name wan')
     expect(commands(m.exec).join('; ')).not.toContain('down')
   })
 
   it('refuses a machine with lab cables but no labinux-nic, rather than boot it unplugged', async () => {
-    const m = fakeMachine(false)
+    const m = fakeMachine('labinux-nic')
     await expect(wireLabMachine('t-n', m.vm, lab({ run: 'run-n', layers: [], nics: [{ port: 'eth0', switch: 'lan', connected: true }] })))
-      .rejects.toThrow('labinux-nic')
+      .rejects.toThrow('a has lab cables but no labinux-nic')
+  })
+  it('cuts the internet cable and plugs it back as any other, on a port that keeps its address and routes', async () => {
+    const m = fakeMachine()
+    await wireLabMachine('t-i1', m.vm, lab({ run: 'run-i1', internetPort: 'wan', nics: [{ port: 'wan', switch: 'internet', connected: true }] }))
+    // The machine's own NIC has no carrier to drop: the port is a veth, cut at its far end.
+    expect(commands(m.exec)[0]).toContain('ip link add build0 type veth peer name cable netns labinux-internet')
+    await finishLabBuild('t-i1', m.vm, lab({ run: 'run-i1', internetPort: 'wan' }))
+
+    expect(await setLabPort('t-i1', 'wan', false)).toBe(true)
+    expect(commands(m.exec).at(-1)).toContain('ip -n labinux-internet link set cable down')
+    expect(await setLabPort('t-i1', 'wan', true)).toBe(true)
+    expect(commands(m.exec).at(-1)).toContain('ip -n labinux-internet link set cable up')
+  })
+  it('leaves the internet cable cut once the run is built, when it was cut before the page loaded', async () => {
+    const m = fakeMachine()
+    const spec = lab({ run: 'run-i2', internetPort: 'wan', nics: [{ port: 'wan', switch: 'internet', connected: false }] })
+    await wireLabMachine('t-i2', m.vm, spec)
+    // The build needs the Debian mirror, which is behind that cable.
+    expect(commands(m.exec).join('; ')).not.toContain('cable down')
+    await finishLabBuild('t-i2', m.vm, spec)
+    expect(commands(m.exec).at(-1)).toContain('link set cable down')
   })
 })

@@ -35,13 +35,13 @@ vi.mock('../../src/services/domain/terminal/labinuxBoot', () => ({
 }))
 const wired: { terminal: string, name: string }[] = []
 const finished: string[] = []
-const setLabPort = vi.fn(() => true)
+const setLabPort = vi.fn(async (..._: unknown[]) => true)
 vi.mock('../../src/services/domain/terminal/labinuxLab', () => ({
   wireLabMachine: async (terminal: string, _vm: unknown, lab: { name: string, layers: string[] }) => {
     if (!lab.layers.length) throw new Error(`${lab.name} cannot be wired`)
     wired.push({ terminal, name: lab.name })
   },
-  finishLabBuild: async (_vm: unknown, lab: { name: string }) => { finished.push(lab.name) },
+  finishLabBuild: async (_terminal: string, _vm: unknown, lab: { name: string }) => { finished.push(lab.name) },
   setLabPort: (...a: unknown[]) => setLabPort(...a),
   forgetLabMachine: vi.fn()
 }))
@@ -123,6 +123,12 @@ describe('a lab run of several machines in the browser', () => {
     await settle()
     expect(setLabPort).toHaveBeenCalledWith('local-r2', 'eth0', false)
     expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ id: 2 })
+
+    // A cable the machine could not cut: ocf-core hears it, rather than wait for an answer.
+    setLabPort.mockRejectedValueOnce(new Error('link set failed'))
+    socket.onmessage?.({ data: JSON.stringify({ id: 4, op: 'set_port', machine: 'routeur', port: 'eth0', connected: true }) })
+    await settle()
+    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ id: 4, error: 'link set failed' })
 
     socket.onmessage?.({ data: JSON.stringify({ id: 3, op: 'exec', machine: 'nowhere', command: ['true'] }) })
     await settle()
