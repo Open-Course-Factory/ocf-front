@@ -241,11 +241,14 @@ describe('TerminalSessionView on a local machine', () => {
     const wrapper = mountView()
     await flushPromises()
 
+    expect(wrapper.getComponent({ name: 'ScenarioPanel' }).props('isActive')).toBe(true)
     await agentEnds('boot_too_slow', 'the machine did not start within 180 s')
     const banner = wrapper.find('[data-testid="local-machine-banner"]')
     expect(banner.text()).toContain('The machine could not start')
     expect(banner.text()).toContain('Your computer took too long to start this lab\'s machines.')
     expect(banner.text()).not.toMatch(/180 s|Chrome/)
+    // The banner's is the only way on: the instructions offer none without a machine.
+    expect(wrapper.getComponent({ name: 'ScenarioPanel' }).props('isActive')).toBe(false)
     expect(log).toHaveBeenCalledWith(expect.any(String), 'the machine did not start within 180 s')
     const { terminalService } = await import('../../src/services/domain/terminal/terminalService')
     expect(terminalService.deleteSession).toHaveBeenCalledWith('local-abc')

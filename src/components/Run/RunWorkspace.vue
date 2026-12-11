@@ -127,7 +127,7 @@
       v-else-if="!isAway"
       ref="panelRef"
       :scenario-session-id="run.id"
-      :is-active="isActive"
+      :is-active="canPlay"
       :session-status="run.status"
       :style="fixedPanel || panelCollapsed ? undefined : panelStyle"
       :collapsible="!fixedPanel"
@@ -296,6 +296,9 @@ const endedBanner = computed(() => props.run.ended && !props.launch?.asked
   ? getEndStateConfig(props.run.ended.reason, { machineDetail: props.run.ended.detail })
   : null)
 
+// No machine here to work on once the banner says so: the instructions only read.
+const canPlay = computed(() => props.isActive && !props.run.ended)
+
 // A launch that failed starts over, its lab untouched; a run under way goes on from its step.
 function startAgain() {
   if (props.run.preparation && props.run.phase !== 'replay') emit('retry-launch')
@@ -397,7 +400,7 @@ const instructionsWindow = useInstructionsWindow(() => ({
   run: props.run.id ?? '',
   title: props.headline?.title ?? scenario.value?.title ?? props.run.info?.scenario_text?.title ?? '',
   status: props.run.status,
-  isActive: props.isActive,
+  isActive: canPlay.value,
   pause: props.pause?.kind ?? null,
   audience: props.audience,
   clockStartedAt: props.clockStartedAt,

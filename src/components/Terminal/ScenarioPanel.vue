@@ -60,7 +60,8 @@
       <div v-else-if="panelState === 'provisioning-error'" class="ocf-lab-state" role="alert" data-testid="scenario-step-preparing-error">
         <span class="ocf-lab-state-mark ocf-lab-state-mark--neutral"><Server :size="16" aria-hidden="true" /></span>
         <span class="ocf-lab-state-title">{{ t('scenarioPanel.preparingFailedTitle') }}</span>
-        <span class="ocf-lab-state-text">{{ say('preparingFailedBody') }}</span>
+        <!-- Without a machine, the page beside says why and what to do. -->
+        <span v-if="isActive" class="ocf-lab-state-text">{{ say('preparingFailedBody') }}</span>
         <button
           v-if="isActive"
           class="ocf-lab-state-btn retry-btn"

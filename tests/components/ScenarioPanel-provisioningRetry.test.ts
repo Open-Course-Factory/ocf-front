@@ -140,7 +140,8 @@ describe('ScenarioPanel — retrying a failed step setup', () => {
     expect(wrapper.find('[data-testid="scenario-step-preparing-error"]').exists()).toBe(true)
     expect(wrapper.get<HTMLButtonElement>('button.step-action-main').element.disabled).toBe(true)
     expect(wrapper.text()).not.toContain('Environment setup failed')
-    // Its machine is gone: there is nothing to prepare the step on.
+    // Its machine is gone: the page beside says why and what to do, not the panel.
+    expect(wrapper.text()).not.toContain('tell your trainer')
     expect(wrapper.find('[data-testid="scenario-step-preparing-retry"]').exists()).toBe(false)
   })
 
