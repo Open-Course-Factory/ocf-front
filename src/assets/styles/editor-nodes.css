@@ -345,6 +345,61 @@
   box-shadow: 0 0 0 5px var(--color-primary-bg), 0 0 0 6px var(--color-primary);
 }
 
+/* The ends of the picked cable, above the cards, at one size on screen; the
+   margin takes a finger. */
+.ocf-flow-theme.has-movable-cable .vue-flow__edge-labels {
+  z-index: 20;
+}
+
+.labinux-cable-handle {
+  width: calc(14px / var(--lab-zoom, 1));
+  height: calc(14px / var(--lab-zoom, 1));
+  box-sizing: border-box;
+  border: calc(2px / var(--lab-zoom, 1)) solid var(--lab-canvas-bg);
+  border-radius: 50%;
+  background: var(--cable-color, var(--lab-cable));
+  box-shadow: 0 0 0 calc(2px / var(--lab-zoom, 1)) var(--cable-color, var(--lab-cable));
+  cursor: grab;
+  pointer-events: all;
+  touch-action: none;
+}
+
+.labinux-cable-handle::after {
+  position: absolute;
+  inset: calc(-12px / var(--lab-zoom, 1));
+  border-radius: 50%;
+  content: '';
+}
+
+.labinux-cable-handle.is-held {
+  cursor: grabbing;
+}
+
+/* The four places an end being moved may take on a device. */
+.labinux-cable-place {
+  position: absolute;
+  z-index: 2;
+  width: calc(14px / var(--lab-zoom, 1));
+  height: calc(14px / var(--lab-zoom, 1));
+  box-sizing: border-box;
+  border: calc(2px / var(--lab-zoom, 1)) dashed var(--color-text-secondary);
+  border-radius: 50%;
+  background: var(--lab-canvas-bg);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.labinux-cable-place.is-left { top: 50%; left: 0; }
+.labinux-cable-place.is-right { top: 50%; left: 100%; }
+.labinux-cable-place.is-top { top: 0; left: 50%; }
+.labinux-cable-place.is-bottom { top: 100%; left: 50%; }
+
+.labinux-cable-place.is-over {
+  border: none;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 calc(5px / var(--lab-zoom, 1)) var(--color-primary-bg), 0 0 0 calc(7px / var(--lab-zoom, 1)) var(--color-primary);
+}
+
 /* The side panel of a machine, switch or cable picked on a lab's network. */
 .ocf-lab-panel {
   display: flex;

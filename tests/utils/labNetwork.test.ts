@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import {
   numberedHostnames, machineSlotsLeft, templatePorts, freePorts, parseVlanList, formatVlanList,
-  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary, machineColor, machineTextColor, labLayout, cableEnds, portLabelCorner
+  vlanProblem, toFlowNodes, toFlowEdges, nextMachineOrder, freeGridSpot, vlanSummary, labSizeSummary, machineColor, machineTextColor, labLayout, cableEnds, portLabelCorner, plugChanges
 } from '../../src/utils/labNetwork'
 
 type Rgb = number[]
@@ -210,5 +210,39 @@ describe('lab network drawing: layout and colours', () => {
     expect(portLabelCorner('top', port, { x: 50, y: -90 })).toEqual({ right: false, below: false })
     expect(portLabelCorner('left', port, { x: -90, y: 50 })).toEqual({ right: false, below: false })
     expect(portLabelCorner('right', port, { x: 90, y: -50 })).toEqual({ right: true, below: true })
+  })
+
+  it('writes the names of the ports at the two ends of a side outwards, so they do not cover each other', () => {
+    const port = { x: 0, y: 0 }
+    const along = (id: string, side: 'bottom' | 'left') => ({ id, among: [{ id: 'a', side }, { id: 'b', side }] })
+    expect(portLabelCorner('bottom', port, { x: -50, y: 90 }, along('a', 'bottom')).right).toBe(false)
+    expect(portLabelCorner('bottom', port, { x: -50, y: 90 }, along('b', 'bottom')).right).toBe(true)
+    expect(portLabelCorner('left', port, { x: -90, y: 50 }, along('b', 'left')).below).toBe(true)
+    expect(portLabelCorner('left', port, { x: -90, y: -50 }, along('a', 'left')).below).toBe(false)
+  })
+})
+
+describe('a cable\'s end dropped on the drawing', () => {
+  const drop = (end: 'machine' | 'switch', device: string, side: 'left' | 'top', freePort?: string) =>
+    plugChanges(cables[0], { cable: 'c1', end, device, side }, freePort)
+
+  it('changes side on the same device', () => {
+    expect(drop('machine', 'm0', 'top', 'eth0')).toEqual({ machine_side: 'top' })
+    expect(drop('switch', 's1', 'left')).toEqual({ switch_side: 'left' })
+  })
+
+  it('moves to another switch, or to another machine\'s first free port', () => {
+    expect(drop('switch', 's2', 'left')).toEqual({ switch_id: 's2', switch_side: 'left' })
+    expect(drop('machine', 'm1', 'top', 'eth0')).toEqual({ machine_id: 'm1', port: 'eth0', machine_side: 'top' })
+  })
+
+  it('changes nothing on a machine with no free port, nor where the cable already is', () => {
+    expect(drop('machine', 'm1', 'top')).toBeNull()
+    expect(plugChanges({ ...cables[0], switch_side: 'left' }, { cable: 'c1', end: 'switch', device: 's1', side: 'left' })).toBeNull()
+  })
+
+  it('finds the first free port of each machine, none once all are cabled', () => {
+    const full = [...cables, { ...cables[0], id: 'c2', machine_id: 'm1', port: 'eth0' }]
+    expect(toFlowNodes(machines, switches, templates, full).slice(0, 2).map(node => node.data.freePort)).toEqual(['eth0', undefined])
   })
 })

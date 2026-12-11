@@ -113,4 +113,11 @@ describe('LabNetworkCanvas', () => {
     expect(canvas.attributes('style')).toContain('--lab-zoom: 0.5')
     expect(canvas.classes()).toContain('is-small')
   })
+
+  it('marks the cable whose ends the author may move, never when read only', () => {
+    const edges = [{ id: 'cable:c1', source: 'machine:m0', target: 'switch:s1', data: { id: 'c1' } }, { id: 'cable:c2', source: 'machine:m1', target: 'switch:s1', data: { id: 'c2' } }]
+    const movable = (readonly: boolean) => mountCanvas(readonly, { edges, pickedCable: 'c1' }).findComponent(VueFlowStub).props('edges').map((e: any) => e.data.movable)
+    expect(movable(false)).toEqual([true, false])
+    expect(movable(true)).toEqual([false, false])
+  })
 })

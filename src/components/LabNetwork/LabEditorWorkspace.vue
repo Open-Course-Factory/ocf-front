@@ -54,7 +54,9 @@
           :edges="edges"
           :readonly="readonly"
           :active-node="activeNode"
+          :picked-cable="selectedCable?.id"
           @cable="(machineId, port, switchId) => network.addCable(machineId, port, switchId)"
+          @plug="plugCable"
           @move="(type, id, at) => network.moveNode(type, id, at)"
           @select="select"
         />
@@ -149,7 +151,7 @@ import { useLabNetwork } from '../../composables/useLabNetwork'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
-import { MAX_SWITCHES, labLayout, labSizeSummary, machineColor, machineTextColor, templateDistribution, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, toFlowEdges, toFlowNodes, vlanSummary } from '../../utils/labNetwork'
+import { MAX_SWITCHES, freePorts, labLayout, labSizeSummary, machineColor, machineTextColor, templateDistribution, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, plugChanges, toFlowEdges, toFlowNodes, vlanSummary, type CableDrop } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
 import type { LabMachine, LabSwitch, SwitchKind } from '../../types/labNetwork'
@@ -291,6 +293,15 @@ const selectedSwitch = computed(() => selection.value?.type === 'switch' ? netwo
 const selectedCable = computed(() => selection.value?.type === 'cable' ? network.cables.value.find(c => c.id === selection.value!.id) : undefined)
 const nameOfMachine = (id: string) => network.machines.value.find(m => m.id === id)?.name ?? ''
 const nameOfSwitch = (id: string) => network.switches.value.find(s => s.id === id)?.name ?? ''
+
+function plugCable(drop: CableDrop) {
+  const cable = network.cables.value.find(c => c.id === drop.cable)
+  if (!cable) return
+  const machine = network.machines.value.find(m => m.id === drop.device)
+  const [freePort] = machine ? freePorts(machine, templatesById.value[machine.machine_template_id], network.cables.value) : []
+  const changes = plugChanges(cable, drop, freePort)
+  if (changes) network.plugCable(cable.id, changes)
+}
 
 /** A machine's or a switch's cables, named from that side: "eth1 → lan · VLAN 10", "router eth1 · VLAN 10". */
 function cablesOf(side: 'machine' | 'switch', id: string) {

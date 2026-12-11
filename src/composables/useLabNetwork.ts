@@ -168,6 +168,17 @@ export function useLabNetwork(scenarioId: string) {
     return patchPart(CABLES, cables, id, changes, { 409: 'portTaken' })
   }
 
+  // Drawn at once, as the author dropped it; put back when refused.
+  async function plugCable(id: string, changes: Partial<LabCable>): Promise<boolean> {
+    const before = cables.value.find(c => c.id === id)
+    if (!before) return false
+    const draw = (cable: LabCable) => { cables.value = cables.value.map(c => (c.id === id ? cable : c)) }
+    draw({ ...before, ...changes })
+    const saved = await patchPart(CABLES, cables, id, changes, { 400: 'noSuchPort', 409: 'portTaken' })
+    if (!saved) draw(before)
+    return saved
+  }
+
   function deleteCable(id: string): Promise<boolean> {
     return deletePart(CABLES, cables, id, {})
   }
@@ -211,7 +222,7 @@ export function useLabNetwork(scenarioId: string) {
     machines, switches, cables, loading, problem,
     load, addMachines, updateMachine, deleteMachine,
     addSwitch, updateSwitch, deleteSwitch,
-    addCable, updateCable, deleteCable, moveNode
+    addCable, updateCable, plugCable, deleteCable, moveNode
   }
 }
 

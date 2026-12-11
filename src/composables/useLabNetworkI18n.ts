@@ -88,6 +88,7 @@ export function useLabNetworkI18n() {
         close: 'Close',
         mainNotDeletable: 'The main machine stays: the lab runs its steps on it by default.',
         internetSwitch: 'The Internet: a machine cabled here reaches it, if the learner\'s plan allows internet access.',
+        moveEnd: 'Drag this end to another side, or to another device.',
         cableMode: 'Port mode',
         untagged: 'Untagged',
         access: 'Access VLAN',
@@ -120,7 +121,8 @@ export function useLabNetworkI18n() {
           templateNotReadable: 'You cannot use this template.',
           tooManySwitches: 'A lab has at most 8 switches.',
           internetTaken: 'This lab already has its Internet node.',
-          portTaken: 'This port already has a cable: a port takes one cable.'
+          portTaken: 'This port already has a cable: a port takes one cable.',
+          noSuchPort: 'This machine no longer has this port. Reload the page.'
         }
       }
     },
@@ -203,6 +205,7 @@ export function useLabNetworkI18n() {
         close: 'Fermer',
         mainNotDeletable: 'La machine principale reste : le lab y exécute ses étapes par défaut.',
         internetSwitch: 'Internet : une machine câblée ici l\'atteint, si l\'abonnement de l\'apprenant inclut l\'accès à Internet.',
+        moveEnd: 'Tirez ce bout vers un autre côté, ou vers un autre équipement.',
         cableMode: 'Mode du port',
         untagged: 'Non taggé',
         access: 'VLAN d\'accès',
@@ -234,7 +237,8 @@ export function useLabNetworkI18n() {
           templateNotReadable: 'Vous ne pouvez pas utiliser ce template.',
           tooManySwitches: 'Un lab a au plus 8 switchs.',
           internetTaken: 'Ce lab a déjà son nœud Internet.',
-          portTaken: 'Ce port a déjà un câble : un port ne prend qu\'un câble.'
+          portTaken: 'Ce port a déjà un câble : un port ne prend qu\'un câble.',
+          noSuchPort: 'Cette machine n\'a plus ce port. Rechargez la page.'
         }
       }
     }

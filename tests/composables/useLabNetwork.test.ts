@@ -96,6 +96,26 @@ describe('useLabNetwork', () => {
     expect(network.problem.value).toEqual({ key: 'labNetwork.problem.portTaken' })
   })
 
+  it('moves a cable\'s end at once, and puts it back, saying why, when ocf-core refuses', async () => {
+    const network = useLabNetwork('lab-1')
+    const cable = { id: 'c1', scenario_id: 'lab-1', machine_id: 'm0', port: 'eth0', switch_id: 's1', vlan: 0, tagged_vlans: [] }
+    network.cables.value = [cable]
+    let refuse!: (err: unknown) => void
+    patch.mockReturnValueOnce(new Promise((_, reject) => { refuse = reject }))
+
+    const saved = network.plugCable('c1', { machine_id: 'm1', port: 'eth0', machine_side: 'left' })
+    expect(patch).toHaveBeenCalledExactlyOnceWith('/scenario-cables/c1', { machine_id: 'm1', port: 'eth0', machine_side: 'left' })
+    expect(network.cables.value[0]).toMatchObject({ machine_id: 'm1', machine_side: 'left' })
+    refuse({ response: { status: 409 } })
+    expect(await saved).toBe(false)
+    expect(network.cables.value).toEqual([cable])
+    expect(network.problem.value).toEqual({ key: 'labNetwork.problem.portTaken' })
+
+    patch.mockRejectedValueOnce({ response: { status: 400 } })
+    await network.plugCable('c1', { machine_id: 'm1', port: 'eth9', machine_side: 'left' })
+    expect(network.problem.value).toEqual({ key: 'labNetwork.problem.noSuchPort' })
+  })
+
   it('saves where a node was dropped', async () => {
     const network = useLabNetwork('lab-1')
     network.machines.value = [machine]

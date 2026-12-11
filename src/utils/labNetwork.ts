@@ -128,6 +128,7 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
           name: machine.name,
           kind: template?.kind ?? 'server',
           main: machine.order === 0,
+          freePort: freePorts(machine, template, cables)[0],
           ends: cableEnds(machine, templatePorts(template).map(port => {
             const cable = cableOn.get(port)
             return { id: port, side: cable?.machine_side, toward: cable && switchById.get(cable.switch_id) }
@@ -189,12 +190,38 @@ export function cardName(name: string): string {
 
 /**
  * Where a port's name goes from the port: beside its cable, on the side the
- * cable does not turn to, so it covers neither the cable nor the card.
+ * cable does not turn to, so it covers neither the cable nor the card. With
+ * several ports on one side (`among`, in order along it), the first and the
+ * last write theirs outwards, away from each other.
  */
-export function portLabelCorner(side: CableSide, port: Point, other: Point): { right: boolean, below: boolean } {
+export function portLabelCorner(side: CableSide, port: Point, other: Point, { id, among }: { id: string, among: CableEnd[] } = { id: '', among: [] }): { right: boolean, below: boolean } {
+  const along = among.filter(end => end.side === side)
+  const isFirst = along.length > 1 && along[0].id === id
+  const isLast = along.length > 1 && along[along.length - 1].id === id
+  // Towards the end of the side (right, or below) rather than its start.
+  const towardsEnd = (turnsToStart: boolean) => isLast || (!isFirst && turnsToStart)
   return side === 'top' || side === 'bottom'
-    ? { right: other.x <= port.x, below: side === 'bottom' }
-    : { right: side === 'right', below: other.y < port.y }
+    ? { right: towardsEnd(other.x <= port.x), below: side === 'bottom' }
+    : { right: side === 'right', below: towardsEnd(other.y < port.y) }
+}
+
+/** An end of a cable dropped on a side of a device: the same one, or another. */
+export interface CableDrop {
+  cable: string
+  end: 'machine' | 'switch'
+  /** The machine's or the switch's id. */
+  device: string
+  side: CableSide
+}
+
+/** What a drop changes of its cable; null for nothing. Another machine takes the cable on `freePort`, its first free one. */
+export function plugChanges(cable: LabCable, { end, device, side }: CableDrop, freePort?: string): Partial<LabCable> | null {
+  if (end === 'switch') {
+    if (device !== cable.switch_id) return { switch_id: device, switch_side: side }
+    return side === cable.switch_side ? null : { switch_side: side }
+  }
+  if (device !== cable.machine_id) return freePort ? { machine_id: device, port: freePort, machine_side: side } : null
+  return side === cable.machine_side ? null : { machine_side: side }
 }
 
 /** The edges with the active part's cables marked (`is-active`), as its selection. */

@@ -4,7 +4,7 @@
   drawn, a node dropped, something clicked); the tab saves it.
 -->
 <template>
-  <div ref="box" class="ocf-lab-canvas ocf-flow-theme" :class="{ 'is-for-run': forRun, 'is-small': zoom < SMALL_ZOOM }" :style="{ '--lab-zoom': zoom }" role="application" :aria-label="t('labNetwork.canvasLabel')" :title="hint || undefined">
+  <div ref="box" class="ocf-lab-canvas ocf-flow-theme" :class="{ 'is-for-run': forRun, 'is-small': zoom < SMALL_ZOOM, 'has-movable-cable': !readonly && pickedCable }" :style="{ '--lab-zoom': zoom }" role="application" :aria-label="t('labNetwork.canvasLabel')" :title="hint || undefined">
     <VueFlow
       :nodes="nodes"
       :edges="shownEdges"
@@ -46,7 +46,8 @@ import LabMachineNode from './LabMachineNode.vue'
 import LabSwitchNode from './LabSwitchNode.vue'
 import LabCableEdge from './LabCableEdge.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
-import { withActiveCables } from '../../utils/labNetwork'
+import { provideMovingCable, useCableMove } from '../../composables/useCableMove'
+import { withActiveCables, type CableDrop } from '../../utils/labNetwork'
 
 export type NetworkSelection = { type: 'machine' | 'switch' | 'cable', id: string } | null
 
@@ -60,17 +61,22 @@ const props = defineProps<{
   forRun?: boolean
   // The node picked or open (its "machine:" or "switch:" id): its cables stand out.
   activeNode?: string
+  // The cable picked: its ends may be dragged elsewhere.
+  pickedCable?: string
 }>()
 const emit = defineEmits<{
   cable: [machineId: string, port: string, switchId: string]
   move: [type: 'machine' | 'switch', id: string, at: { x: number, y: number }]
+  plug: [drop: CableDrop]
   select: [selection: NetworkSelection]
 }>()
 
 const { t } = useLabNetworkI18n()
 const nodeTypes = { machine: markRaw(LabMachineNode), switch: markRaw(LabSwitchNode) }
 const edgeTypes = { cable: markRaw(LabCableEdge) }
-const shownEdges = computed(() => withActiveCables(props.edges, props.activeNode))
+const shownEdges = computed(() => withActiveCables(props.edges, props.activeNode).map(edge => ({
+  ...edge, data: { ...edge.data, movable: !props.readonly && edge.data?.id === props.pickedCable }
+})))
 
 // The drawing shrinks to fit its box; its text does not (editor-nodes.css), and
 // below this scale the line under each name leaves it its room.
@@ -79,7 +85,7 @@ const zoom = ref(1)
 
 // New parts land on free cells, maybe off screen: show them all. Vue Flow
 // fits only nodes it has measured, so the fit waits for their size.
-const flow = shallowRef<Pick<VueFlowStore, 'fitView'> | null>(null)
+const flow = shallowRef<VueFlowStore | null>(null)
 let fitPending = false
 watch(() => props.nodes.length, (count, before) => {
   if (count > before) fitPending = true
@@ -104,6 +110,17 @@ function partOf(nodeId: string): { type: 'machine' | 'switch', id: string } {
   const [type, id] = nodeId.split(':')
   return { type: type as 'machine' | 'switch', id }
 }
+
+// A switch takes any cable; a machine its own, or another's on a free port.
+provideMovingCable(useCableMove({
+  toDrawing: point => flow.value!.screenToFlowCoordinate(point),
+  takes: (end, nodeId, cable) => partOf(nodeId).type === end && (
+    end === 'switch'
+    || props.edges.some(edge => edge.data.id === cable && edge.source === nodeId)
+    || !!props.nodes.find(node => node.id === nodeId)?.data.freePort
+  ),
+  dropped: drop => emit('plug', drop)
+}))
 
 // The port a cable is being drawn from, until it is dropped.
 let drawingFrom: { machineId: string, port: string } | null = null

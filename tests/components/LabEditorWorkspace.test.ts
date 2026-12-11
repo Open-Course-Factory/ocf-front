@@ -46,8 +46,8 @@ import LabEditorWorkspace from '../../src/components/LabNetwork/LabEditorWorkspa
 
 const CanvasStub = defineComponent({
   name: 'LabNetworkCanvas',
-  props: ['nodes', 'edges', 'readonly'],
-  emits: ['cable', 'move', 'select'],
+  props: ['nodes', 'edges', 'readonly', 'pickedCable'],
+  emits: ['cable', 'move', 'plug', 'select'],
   setup: () => () => h('div')
 })
 
@@ -133,6 +133,32 @@ describe('LabEditorWorkspace', () => {
 
     expect(post).toHaveBeenCalledWith('/scenario-cables', expect.objectContaining({ machine_id: 'm0', port: 'eth1', switch_id: 's1' }))
     expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('This port already has a cable')
+  })
+
+  it('moves the end of a cable the author drops on another side, and puts it back, saying why, when ocf-core refuses', async () => {
+    patch.mockResolvedValueOnce({ status: 204 })
+    const wrapper = await mountTab()
+    const canvas = await showDrawing(wrapper)
+    const endOnSwitch = () => canvas.props('nodes')[1].data.ends[0].side
+
+    canvas.vm.$emit('plug', { cable: 'c1', end: 'switch', device: 's1', side: 'left' })
+    await flushPromises()
+    expect(patch.mock.calls).toEqual([['/scenario-cables/c1', { switch_side: 'left' }]])
+    expect(endOnSwitch()).toBe('left')
+
+    patch.mockRejectedValueOnce({ response: { status: 409 } })
+    canvas.vm.$emit('plug', { cable: 'c1', end: 'switch', device: 's1', side: 'right' })
+    await flushPromises()
+    expect(endOnSwitch()).toBe('left')
+    expect(wrapper.get('[data-testid="lab-network-status"]').text()).toContain('This port already has a cable')
+  })
+
+  it('offers the ends of the cable the author picked to be moved', async () => {
+    const wrapper = await mountTab()
+    const canvas = await showDrawing(wrapper)
+    canvas.vm.$emit('select', { type: 'cable', id: 'c1' })
+    await flushPromises()
+    expect(canvas.props('pickedCable')).toBe('c1')
   })
 
   it('adds the Internet node once', async () => {
