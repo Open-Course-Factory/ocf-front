@@ -133,6 +133,9 @@ test('a visitor without an account plays a challenge in the browser and gets the
   test.skip(!admin, 'no platform admin to set the stage — set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
   test.setTimeout(300_000);
 
+  const addresses: string[] = [];
+  page.context().on('request', (request) => addresses.push(request.url()));
+  page.on('websocket', (socket) => addresses.push(socket.url()));
   await page.goto('/challenges');
   await expect(page.getByTestId('challenges-trainers')).toContainText('Vous formez');
   await expect(page.getByTestId('challenge-availability')).toHaveText(/Serveurs disponibles|Forte affluence/, { timeout: 15_000 });
@@ -159,7 +162,18 @@ test('a visitor without an account plays a challenge in the browser and gets the
 
   await typeInTerminal(page, 'echo bonjour > /tmp/bonjour.txt');
   await expect.poll(() => readTerminalText(page)).toContain('/tmp/bonjour.txt');
-  await page.getByTestId('scenario-verify-btn').click();
+
+  await test.step('from the instructions\' own window, with the visitor\'s token in no address', async () => {
+    const [popup] = await Promise.all([page.waitForEvent('popup'), page.getByTestId('instructions-window-btn').click()]);
+    const popupStep = popup.getByTestId('scenario-step-title');
+    await expect(popupStep).toHaveText('Créer le fichier', { timeout: 30_000 });
+    await expect(stepTitle).toHaveCount(0);
+    await popup.getByTestId('scenario-verify-btn').click();
+    await expect(popupStep).toHaveText('Lire le fichier', { timeout: 60_000 });
+    await Promise.all([popup.waitForEvent('close'), popup.getByTestId('instructions-window-back').click()]);
+    const token = await page.evaluate(() => JSON.parse(sessionStorage.getItem('ocf_guest_run')!).token as string);
+    expect(addresses.filter((address) => address.includes(token))).toEqual([]);
+  });
   await expect(stepTitle).toHaveText('Lire le fichier', { timeout: 60_000 });
 
   // The shell prints « copied-2 » only once cp is done (the typed line shows « $((1+1)) »).

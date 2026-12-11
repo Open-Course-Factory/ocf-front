@@ -171,7 +171,7 @@ onBeforeUnmount(() => window.removeEventListener('storage', followSettings))
 }
 
 .labinux-instructions-bar > .btn-outline-secondary {
-  border-color: var(--color-border-medium);
+  border: var(--border-width-thin) solid var(--color-border-medium);
   background: var(--color-bg-primary);
 }
 

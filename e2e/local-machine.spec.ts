@@ -282,8 +282,14 @@ test('a reload rebuilds the run at its step on a new machine, and a second tab s
   await waitForLiveTerminal(page, 60_000);
   await typeInTerminal(page, 'echo moi > /tmp/moi.txt');
 
+  // The instructions' window waits for the page, then follows it to its new machine.
+  const [instructions] = await Promise.all([page.waitForEvent('popup'), page.getByTestId('instructions-window-btn').click()]);
+  await expect(instructions.getByTestId('scenario-step-title')).toHaveText('Garder le monde', { timeout: 30_000 });
   await page.reload();
+  await expect(instructions.getByTestId('instructions-window-status')).toHaveText('La page du lab se recharge.');
   await page.waitForURL((url) => /\/terminal-session\/local-/.test(url.pathname) && !url.pathname.endsWith(first), { timeout: 120_000 });
+  await expect(instructions.getByTestId('instructions-window-status')).toHaveText(TITLE_RELOAD, { timeout: 120_000 });
+  await Promise.all([instructions.waitForEvent('close'), page.getByTestId('instructions-window-btn').click()]);
   await expect(stepTitle).toHaveText('Garder le monde', { timeout: 120_000 });
   await waitForLiveTerminal(page, 120_000);
 
