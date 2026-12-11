@@ -386,7 +386,7 @@ describe('run to rebuild', () => {
     expect(launchScenarioMock).toHaveBeenCalledWith('sc1', expect.anything())
     expect(abandonSessionMock.mock.invocationCallOrder[0])
       .toBeLessThan(launchScenarioMock.mock.invocationCallOrder[0])
-    expect(routerPushMock).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'term-fresh' }, state: { launched: true } })
+    expect(routerPushMock).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'term-fresh' }, state: { launched: true, askedAt: expect.any(Number) } })
   })
 
   it('Start over does nothing when the learner cancels', async () => {

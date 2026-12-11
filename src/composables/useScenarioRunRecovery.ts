@@ -12,7 +12,7 @@
  */
 
 import { labLaunchRefusalKey } from '../utils/labLaunchRefusal'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslations } from './useTranslations'
 import { useNotification } from './useNotification'
@@ -157,22 +157,42 @@ export function useScenarioRunRecovery() {
 
   // A launch is being asked: creating the machines takes a while. Over before
   // a refusal is explained, so the pages cover nothing of its dialog.
-  const isAskingLaunch = ref(false)
-  async function whileAsking(launchAndOpen: () => Promise<unknown>) {
-    isAskingLaunch.value = true
+  const launchAskedAt = ref<number | null>(null)
+  const isAskingLaunch = computed(() => launchAskedAt.value !== null)
+  async function whileAsking(launchAndOpen: (askedAt: number) => Promise<unknown>) {
+    const askedAt = launchAskedAt.value = Date.now()
     try {
-      await launchAndOpen()
+      await launchAndOpen(askedAt)
     } finally {
-      isAskingLaunch.value = false
+      launchAskedAt.value = null
     }
   }
 
+  // Nothing can stop ocf-core creating the machines once it is asked: a launch
+  // cancelled meanwhile is abandoned when it answers.
+  let launchCancelled = false
+  function cancelLaunch() {
+    launchCancelled = true
+  }
+
+  /** Opens the launched run; false when it was refused, or cancelled meanwhile. */
   async function launch(scenarioId: string, launchOptions: LaunchOptions): Promise<boolean> {
+    launchCancelled = false
     try {
-      await whileAsking(async () => router.push(runPageRoute(await scenarioSessionService.launchScenario(scenarioId, launchOptions))))
-      return true
+      await whileAsking(async askedAt => {
+        const result = await scenarioSessionService.launchScenario(scenarioId, launchOptions)
+        const abandon = () => scenarioSessionService.abandonSession(result.scenario_session_id).catch(() => {})
+        if (launchCancelled) return abandon()
+        await router.push(runPageRoute(result, {}, askedAt))
+        // Cancelled while the run page was loading.
+        if (launchCancelled) {
+          await abandon()
+          await router.push({ name: 'ScenarioLauncher' })
+        }
+      })
+      return !launchCancelled
     } catch (err: any) {
-      await explainRefusal(err, 'launch')
+      if (!launchCancelled) await explainRefusal(err, 'launch')
       return false
     }
   }
@@ -181,7 +201,7 @@ export function useScenarioRunRecovery() {
   // the failed run's place. Nothing was played, so nothing to confirm.
   async function relaunch(runId: string, query: Record<string, string> = {}): Promise<void> {
     try {
-      await whileAsking(async () => {
+      await whileAsking(async askedAt => {
         const run = (await scenarioSessionService.getMyScenarioSessions()).find(r => r.id === runId)
         if (!run) throw new Error('the failed run is not listed')
         // Best effort: the launch replaces a run ocf-core has closed, but is
@@ -190,7 +210,7 @@ export function useScenarioRunRecovery() {
         const result = run.is_preview
           ? await scenarioSessionService.previewScenario(run.scenario_id, { organization_id: run.organization_id, from_step_order: run.current_step })
           : await scenarioSessionService.launchScenario(run.scenario_id, { organization_id: run.organization_id, locale: run.locale })
-        return router.replace(runPageRoute(result, query))
+        return router.replace(runPageRoute(result, query, askedAt))
       })
     } catch (err: any) {
       await explainRefusal(err, 'launch')
@@ -211,5 +231,5 @@ export function useScenarioRunRecovery() {
     await restart()
   }
 
-  return { rebuild, launch, relaunch, isAskingLaunch, startOver }
+  return { rebuild, launch, cancelLaunch, relaunch, launchAskedAt, isAskingLaunch, startOver }
 }

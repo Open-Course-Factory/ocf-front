@@ -74,6 +74,8 @@ export interface MockScenarioOptions {
   launch?: 'active' | 'provision-then-active' | 'provision-then-failed';
   /** Session-info polls that stay 'provisioning' before resolving (default 2). */
   provisioningPolls?: number;
+  /** How long POST /launch takes to answer, as ocf-core's does while the machines are created. */
+  launchDelayMs?: number;
   /** Start with the whole scenario already completed (review/history specs). */
   startCompleted?: boolean;
 }
@@ -258,8 +260,8 @@ export class ScenarioMock {
   }
 
   private launcherCard() {
-    const { launch, provisioningPolls, intro_text, finish_text, ...card } = this.scenario;
-    return card;
+    const { launch, provisioningPolls, launchDelayMs, intro_text, finish_text, ...card } = this.scenario;
+    return { ...card, machine: 'incus', preparation: { usual_seconds: 30, machines: [{}] } };
   }
 
   /** Register all route handlers. Call before any navigation. */
@@ -295,7 +297,8 @@ export class ScenarioMock {
       );
     });
 
-    await page.route('**/api/v1/scenario-sessions/launch', (route) => {
+    await page.route('**/api/v1/scenario-sessions/launch', async (route) => {
+      if (this.scenario.launchDelayMs) await new Promise((r) => setTimeout(r, this.scenario.launchDelayMs));
       if (this.scenario.launch === 'active') {
         this.sessionStatus = 'active';
       } else {

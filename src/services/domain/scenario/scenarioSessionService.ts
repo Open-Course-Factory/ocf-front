@@ -213,8 +213,8 @@ export interface MachineRelay {
 /** runtime, capabilities and the run's terminal's console route: describeRun reads them. */
 /** How the launch or the rebuild of a run is going (ocf-core dto.RunPreparation). */
 export interface RunPreparation {
-  /** Since the run's machines were created. */
-  elapsed_seconds: number
+  /** Since the run's machines were created; absent in the first second. */
+  elapsed_seconds?: number
   /** The median time of this lab's latest builds; absent without any. */
   usual_seconds?: number
   machines: {
@@ -224,6 +224,21 @@ export interface RunPreparation {
     /** Absent until the build reaches the machine. */
     state?: 'setup' | 'ready' | 'copied' | 'failed'
   }[]
+}
+
+/** What a launch of the lab would prepare, the main machine first (the same type in ocf-core). */
+export interface LaunchPreparation {
+  usual_seconds?: number
+  machines: {
+    /** Its hostname for a lab of one machine; absent without one. */
+    name?: string
+    /** The machine's order in the lab, which gives its colour; absent, its place here. */
+    order?: number
+    /** Shown as a desktop. */
+    desktop?: boolean
+  }[]
+  /** The switches between the machines; absent without any. */
+  switches?: string[]
 }
 
 export interface ScenarioSessionInfo extends RunDescriptorFields {
@@ -362,6 +377,8 @@ export interface AvailableScenario extends ScenarioInfo {
   // The memory of the machine a run would get in the learner's browser;
   // absent when it would run in a container.
   local_machine_memory_mib?: number
+  // Shown while the launch is asked; absent from an older ocf-core.
+  preparation?: LaunchPreparation
   // Set by the launcher, not ocf-core: why this browser cannot run that
   // machine (localMachineUnavailable), sent with the launch.
   local_machine_unavailable?: LocalMachineUnavailable

@@ -322,16 +322,26 @@
     </template>
 
     <!-- While the launch is asked; the run page shows the rest. -->
-    <ScenarioProvisioningOverlay v-if="isAskingLaunch" phase="terminal_creation" fullscreen />
+    <ScenarioProvisioningOverlay
+      v-if="isAskingLaunch"
+      phase="terminal_creation"
+      :preparation="launchPreparation ?? undefined"
+      cancellable
+      fullscreen
+      @cancel="cancelLaunch"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, nextTick } from 'vue'
+import { ref, shallowRef, computed, onMounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { scenarioSessionService } from '../../services/domain/scenario'
 import type { AvailableScenario } from '../../services/domain/scenario'
 import { computerGiBNeeded, localMachineUnavailable, LOCAL_MACHINE_PLAIN_MIB } from '../../services/domain/terminal/localMachineFit'
+import { describeRun } from '../../services/domain/terminal/runDescriptor'
+import { useLaunchPreparation } from '../../composables/useLabPreparation'
+import { launchParts } from '../../utils/labPreparation'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useSubscriptionsStore } from '../../stores/subscriptions'
 import { useTranslations } from '../../composables/useTranslations'
@@ -358,7 +368,7 @@ const oneCpuOnly = () => !globalThis.crossOriginIsolated
 
 const route = useRoute()
 const runLabel = useScenarioRunLabel()
-const { rebuild, launch, isAskingLaunch, startOver } = useScenarioRunRecovery()
+const { rebuild, launch, cancelLaunch, launchAskedAt, isAskingLaunch, startOver } = useScenarioRunRecovery()
 const organizationsStore = useOrganizationsStore()
 const subscriptionsStore = useSubscriptionsStore()
 const currentOrgId = computed(() => organizationsStore.currentOrganization?.id || '')
@@ -869,7 +879,23 @@ function withThisBrowser(scenario: AvailableScenario): AvailableScenario {
   return { ...scenario, launchable: false, block_reason: 'local_machine_unavailable', local_machine_unavailable: unavailable }
 }
 
+// What the launch being asked prepares, from its card: the run page goes on
+// from it. None from an older ocf-core, which leaves the phases.
+const launchedCard = shallowRef<AvailableScenario | null>(null)
+const launchPreparation = useLaunchPreparation(computed(() => {
+  const card = launchedCard.value
+  if (launchAskedAt.value === null || !card?.preparation) return null
+  const inPage = describeRun(null, { runtime: card.machine }).console.kind !== 'proxied'
+  return {
+    labTitle: cardTitle(card),
+    estimateSeconds: card.preparation.usual_seconds ?? null,
+    parts: launchParts(card.preparation, inPage),
+    startedAt: launchAskedAt.value
+  }
+}))
+
 function handleLaunchScenario(scenario: any) {
+  launchedCard.value = scenario
   return whileBusy(scenario, async () => {
     const launched = await launch(scenario.id, {
       organization_id: currentOrgId.value || undefined,

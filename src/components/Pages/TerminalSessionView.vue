@@ -278,10 +278,9 @@
                    setup, a rebuild's replay): the console is not the learner's
                    until it is over. -->
               <template v-else-if="showsBuild" #console-overlay>
-                <!-- While a relaunch is asked, the launcher's screen. -->
                 <ScenarioProvisioningOverlay
-                  :phase="isAskingLaunch ? 'terminal_creation' : scenarioProvisioningPhase"
-                  :preparation="isAskingLaunch ? undefined : preparation ?? undefined"
+                  :phase="scenarioProvisioningPhase"
+                  :preparation="relaunchPreparation ?? preparation ?? undefined"
                   :cancellable="!!preparation && !isAskingLaunch && scenarioProvisioningPhase !== 'replay'"
                   @cancel="cancelLaunch"
                   @retry="retryLaunch"
@@ -427,7 +426,8 @@ import { useEndStateConfig, type EndStateReason } from '../../composables/useEnd
 import { useScenarioRunRecovery } from '../../composables/useScenarioRunRecovery'
 import { useResumeRejection } from '../../composables/useResumeRejection'
 import { useLabRunStop } from '../../composables/useLabRunStop'
-import { useLabPreparation } from '../../composables/useLabPreparation'
+import { useLabPreparation, useLaunchPreparation, type AskedLaunch } from '../../composables/useLabPreparation'
+import { relaunchParts, type PreparedRun } from '../../utils/labPreparation'
 import TerminalSessionPanel from '../Terminal/TerminalSessionPanel.vue'
 import SessionPausedBanner from '../Terminal/SessionPausedBanner.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
@@ -995,8 +995,14 @@ const scenarioProvisioningPhase = ref('')
 // What the launch or the rebuild is doing on each machine, as ocf-core last
 // said; a launch that failed keeps it, with the machine that did.
 const runRead = shallowRef<ScenarioSessionInfo | null>(null)
-const preparation = useLabPreparation(runRead)
-const { rebuild, relaunch, isAskingLaunch } = useScenarioRunRecovery()
+const preparation = useLabPreparation(runRead, window.history.state?.askedAt)
+const { rebuild, relaunch, launchAskedAt, isAskingLaunch } = useScenarioRunRecovery()
+// The same lines from the start, while Retry asks for a new launch. Kept from
+// the click: the failed run is abandoned meanwhile, and has no preparation then.
+const relaunched = shallowRef<Omit<AskedLaunch, 'startedAt'> | null>(null)
+const relaunchPreparation = useLaunchPreparation(computed(() => launchAskedAt.value !== null && relaunched.value
+  ? { ...relaunched.value, startedAt: launchAskedAt.value }
+  : null))
 const showsBuild = computed(() => !!preparation.value || isAskingLaunch.value || (scenarioSessionStatus.value === 'provisioning' && !!scenarioProvisioningPhase.value))
 
 // A step change made from the page is the panel's to show, with its own
@@ -1010,7 +1016,9 @@ function onPanelStatus(status: string) {
 }
 
 function retryLaunch() {
-  if (isAskingLaunch.value || !scenarioSessionId.value) return
+  if (isAskingLaunch.value || !scenarioSessionId.value || !preparation.value) return
+  const { labTitle, estimateSeconds } = preparation.value
+  relaunched.value = { labTitle, estimateSeconds, parts: relaunchParts(runRead.value as PreparedRun) }
   relaunch(scenarioSessionId.value, returnTo.value ? { returnTo: returnTo.value } : {})
 }
 

@@ -29,12 +29,13 @@ vi.mock('../../src/composables/useNotification', () => ({
 }))
 
 const launchScenarioMock = vi.fn()
+const abandonSessionMock = vi.fn().mockResolvedValue(undefined)
 vi.mock('../../src/services/domain/scenario', () => ({
   scenarioSessionService: {
     listScenarios: vi.fn().mockResolvedValue([]),
     getMyScenarioSessions: vi.fn().mockResolvedValue([]),
     launchScenario: (...args: any[]) => launchScenarioMock(...args),
-    abandonSession: vi.fn().mockResolvedValue(undefined),
+    abandonSession: (...args: any[]) => abandonSessionMock(...args),
   },
 }))
 
@@ -68,6 +69,7 @@ vi.mock('../../src/composables/useAdminViewMode', () => ({
 }))
 
 import ScenarioLauncher from '../../src/components/Pages/ScenarioLauncher.vue'
+import ScenarioProvisioningOverlay from '../../src/components/Terminal/ScenarioProvisioningOverlay.vue'
 
 function createTestI18n() {
   return createI18n({
@@ -80,13 +82,13 @@ function createTestI18n() {
   })
 }
 
-function mountLauncher() {
+function mountLauncher(overlay: unknown = true) {
   return mount(ScenarioLauncher, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
         AdminBadge: true,
-        ScenarioProvisioningOverlay: true,
+        ScenarioProvisioningOverlay: overlay,
         'router-link': { props: ['to'], template: '<a><slot /></a>' },
       }
     }
@@ -108,7 +110,7 @@ describe('ScenarioLauncher — a run still being built', () => {
     await (wrapper.vm as any).handleLaunchScenario(SCENARIO)
     await flushPromises()
 
-    expect(mockRouterPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'local-1' }, state: { launched: true } })
+    expect(mockRouterPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'local-1' }, state: { launched: true, askedAt: expect.any(Number) } })
   })
 
   it('opens a container\'s run page at once too, on the lab\'s preparation', async () => {
@@ -119,7 +121,7 @@ describe('ScenarioLauncher — a run still being built', () => {
     const wrapper = mountLauncher()
     await flushPromises()
     await (wrapper.vm as any).handleLaunchScenario(SCENARIO)
-    expect(mockRouterPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-2' }, state: { launched: true } })
+    expect(mockRouterPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-2' }, state: { launched: true, askedAt: expect.any(Number) } })
   })
 
   it('covers the launcher while the launch is asked, and uncovers it when it is refused', async () => {
@@ -136,5 +138,62 @@ describe('ScenarioLauncher — a run still being built', () => {
     expect(wrapper.find('scenario-provisioning-overlay-stub').exists()).toBe(false)
     expect(showErrorSpy).toHaveBeenCalledTimes(1)
     expect(mockRouterPush).not.toHaveBeenCalled()
+  })
+
+  const CARD = {
+    ...SCENARIO, title: 'Relier deux réseaux', machine: 'incus',
+    preparation: { usual_seconds: 30, machines: [{ name: 'poste' }, { name: 'routeur' }], switches: ['lan-a', 'lan-b'] }
+  }
+  const answered = { scenario_session_id: 'run-3', terminal_session_id: 'sess-3', status: 'provisioning' }
+  async function askLaunch(card: object) {
+    let answer!: (result: object) => void
+    launchScenarioMock.mockImplementation(() => new Promise(resolve => { answer = resolve }))
+    const wrapper = mountLauncher(ScenarioProvisioningOverlay)
+    await flushPromises()
+    const launch = (wrapper.vm as any).handleLaunchScenario(card)
+    await flushPromises()
+    return { wrapper, launch, answer: (result: object) => answer(result), lines: () => wrapper.findAll('[data-testid="lab-preparation-part"]').map(l => l.text().replace(/\d+:\d\d/, '').trim()) }
+  }
+
+  it('shows the lab\'s preparation from the click, before ocf-core has answered', async () => {
+    const { wrapper, launch, answer, lines } = await askLaunch(CARD)
+    expect(wrapper.get('[data-testid="lab-preparation"]').text()).toContain('Preparing the lab "Relier deux réseaux"')
+    expect(wrapper.get('[data-testid="lab-preparation-why"]').text()).toContain('30')
+    expect(lines()).toEqual(['NetworkCreating the switches lan-a and lan-b', 'posteStarting the machine', 'routeurStarting the machine'])
+    answer(answered)
+    await launch
+  })
+
+  it('shows Linux first for a lab this browser will boot', async () => {
+    const { launch, answer, lines } = await askLaunch({ ...CARD, machine: 'local' })
+    expect(lines()[0]).toContain('Loading Linux into your browser')
+    expect(lines()[2]).toContain('Waiting for Linux to load')
+    answer(answered)
+    await launch
+  })
+
+  it('cancels from the click: the run is abandoned once ocf-core has created it, and its page never opens', async () => {
+    const { wrapper, launch, answer } = await askLaunch(CARD)
+    await wrapper.get('[data-testid="provisioning-cancel"]').trigger('click')
+    expect(wrapper.get('[data-testid="provisioning-cancel"]').text()).toContain('Cancelling')
+    answer(answered)
+    await launch
+    await flushPromises()
+    expect(abandonSessionMock).toHaveBeenCalledWith('run-3')
+    expect(mockRouterPush).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-testid="lab-preparation"]').exists()).toBe(false)
+  })
+
+  it('still cancels while the run page is loading: the run is abandoned and the labs come back', async () => {
+    let arrive!: () => void
+    mockRouterPush.mockImplementationOnce(() => new Promise<void>(resolve => { arrive = resolve }))
+    const { wrapper, launch, answer } = await askLaunch(CARD)
+    answer(answered)
+    await flushPromises()
+    await wrapper.get('[data-testid="provisioning-cancel"]').trigger('click')
+    arrive()
+    await launch
+    expect(abandonSessionMock).toHaveBeenCalledWith('run-3')
+    expect(mockRouterPush).toHaveBeenLastCalledWith({ name: 'ScenarioLauncher' })
   })
 })

@@ -8,7 +8,7 @@
  * can observe; what a browser machine reads of its disk image is not, so no
  * state promises a size for it.
  */
-import type { ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
+import type { LaunchPreparation, ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
 import type { PageBoot } from '../services/domain/terminal/labinuxPageBoot'
 import { formatChallengeDuration } from './challengeDuration'
 import { machineColor } from './labNetwork'
@@ -104,6 +104,11 @@ interface PreparedMachine {
   desktop: boolean
 }
 
+// The switches between the machines: the internet is not one.
+function labSwitches({ lab }: PreparedRun): string[] {
+  return (lab?.switches ?? []).filter(sw => sw.kind !== 'internet').map(sw => sw.name)
+}
+
 function preparedMachines({ preparation, lab, hostname, console, machine_display }: PreparedRun, switches: string[]): PreparedMachine[] {
   if (!lab) {
     const desktop = console?.kind === 'in_page_desktop' || machine_display === 'desktop'
@@ -150,7 +155,7 @@ function openMachineState(machine: PreparedMachine, core: CoreState, page: PageB
  * sees of the machines it boots itself.
  */
 export function preparationParts(run: PreparedRun, page: PageBoot): LabPreparationPart[] {
-  const switches = (run.lab?.switches ?? []).filter(sw => sw.kind !== 'internet').map(sw => sw.name)
+  const switches = labSwitches(run)
   const machines = preparedMachines(run, switches)
   const closed = run.status === 'setup_failed'
   const core = new Map(run.preparation.machines.map(m => [m.terminal_session_id, m.state]))
@@ -177,4 +182,25 @@ export function preparationParts(run: PreparedRun, page: PageBoot): LabPreparati
     parts.push(state === 'plugging' ? { ...machine, state, switches: m.switches } : { ...machine, state })
   })
   return parts
+}
+
+/**
+ * The same lines before the run exists, while its launch is asked: the run
+ * page goes on from them. inPage: the machines will boot in the page.
+ */
+export function launchParts({ machines, switches = [] }: LaunchPreparation, inPage: boolean): LabPreparationPart[] {
+  const parts: LabPreparationPart[] = []
+  if (inPage && machines.some(m => !m.desktop)) parts.push({ kind: 'system', state: 'loading', loadedMB: 0 })
+  if (switches.length) parts.push({ kind: 'network', switches, state: 'starting' })
+  machines.forEach((m, i) => parts.push({
+    kind: 'machine', name: m.name, color: machineColor(m.order ?? i), state: inPage && !m.desktop ? 'waiting' : 'starting'
+  }))
+  return parts
+}
+
+/** The lines of a run's lab as it is launched again. */
+export function relaunchParts(run: PreparedRun): LabPreparationPart[] {
+  const switches = labSwitches(run)
+  const machines = preparedMachines(run, switches)
+  return launchParts({ machines, switches }, machines.some(m => m.inPage))
 }

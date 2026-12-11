@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { formatClock, formatEstimate, estimateKind, partTone, preparationOutcome, preparationParts, type LabPartState, type LabPreparationPart, type PreparedRun } from '../../src/utils/labPreparation'
+import { machineColor } from '../../src/utils/labNetwork'
+import { formatClock, formatEstimate, estimateKind, partTone, preparationOutcome, preparationParts, launchParts, type LabPartState, type LabPreparationPart, type PreparedRun } from '../../src/utils/labPreparation'
 
 describe('formatClock', () => {
   it.each([
@@ -161,5 +162,23 @@ describe('preparationParts', () => {
       .toEqual(['network ready', 'poste ready', 'routeur failed', 'fichiers failed'])
     expect(brief(preparationParts(run({ poste: 'ready', routeur: 'ready', fichiers: 'ready' }, closed), nothing)))
       .toEqual(['network ready', 'poste failed', 'routeur ready', 'fichiers ready'])
+  })
+})
+
+describe('launchParts', () => {
+  const card = { usual_seconds: 40, machines: [{ name: 'poste' }, { name: 'routeur', order: 3 }], switches: ['lan-a'] }
+
+  it('shows what a server is about to create, each machine in its colour on the run page', () => {
+    expect(launchParts(card, false)).toEqual([
+      { kind: 'network', switches: ['lan-a'], state: 'starting' },
+      { kind: 'machine', name: 'poste', color: machineColor(0), state: 'starting' },
+      { kind: 'machine', name: 'routeur', color: machineColor(3), state: 'starting' }
+    ])
+  })
+
+  it('puts Linux first for machines the page will boot, which wait for it, but not desktops', () => {
+    const machines = [{ name: 'poste' }, { name: 'bureau', desktop: true }]
+    expect(launchParts({ machines }, true)).toMatchObject([{ kind: 'system', state: 'loading', loadedMB: 0 }, { name: 'poste', state: 'waiting' }, { name: 'bureau', state: 'starting' }])
+    expect(launchParts({ machines: [{ desktop: true }] }, true)).toMatchObject([{ kind: 'machine', state: 'starting' }])
   })
 })

@@ -117,6 +117,16 @@ describe('TerminalSessionView — a run being prepared', () => {
     expect(lines()[1]).toContain('Machine ready')
   })
 
+  it('goes on from the click on the launcher, not from zero', async () => {
+    history.replaceState({ ...history.state, askedAt: Date.now() - 90_000 }, '')
+    try {
+      await open(building('setup'))
+    } finally {
+      history.replaceState({ ...history.state, askedAt: undefined }, '')
+    }
+    expect(screen().text()).toContain('1:30')
+  })
+
   it('opens the lab by itself once it is built', async () => {
     await open(building('setup'))
     fake.run = built
@@ -168,12 +178,21 @@ describe('TerminalSessionView — a run being prepared', () => {
     await open(failed())
     await wrapper.get('[data-testid="lab-preparation-retry"]').trigger('click')
     await flushPromises()
-    expect(screen().exists()).toBe(false)
-    expect(wrapper.get('[data-testid="scenario-provisioning-overlay"]').text()).toContain('Setting up your environment')
+    expect(lines()).toEqual([expect.stringContaining('Creating the switch lan'), expect.stringMatching(/^a.*Starting the machine/), expect.stringMatching(/^b.*Starting the machine/)])
     expect(wrapper.find('[data-testid="provisioning-cancel"]').exists()).toBe(false)
     refuse(new Error('refused'))
     await flushPromises()
     expect(wrapper.find('[data-testid="lab-preparation-retry"]').exists()).toBe(true)
+  })
+
+  it('keeps the lines of the launch under way when the run it replaces is read as abandoned', async () => {
+    service.launchScenario.mockImplementation(() => new Promise(() => {}))
+    await open(building('setup', 'failed'))
+    await wrapper.get('[data-testid="lab-preparation-retry"]').trigger('click')
+    fake.run = { ...built, status: 'abandoned' }
+    await read(2000)
+    expect(lines()).toHaveLength(3)
+    expect(lines()[2]).toContain('Starting the machine')
   })
 
   it('relaunches an author\'s preview as a preview, at its step, with the way back to the editor', async () => {
