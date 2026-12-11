@@ -11,8 +11,8 @@ export const scenarios: Record<string, LabPreparation> = {
     parts: [
       { kind: 'network', state: 'ready', switches: lan },
       { kind: 'machine', name: 'poste', color: machineColor(0), state: 'setup', elapsedSeconds: 12 },
-      { kind: 'machine', name: 'routeur', color: machineColor(1), state: 'copied', preinstalled: 'FRR' },
-      { kind: 'machine', name: 'fichiers', color: machineColor(2), state: 'copied', preinstalled: 'Samba' }
+      { kind: 'machine', name: 'routeur', color: machineColor(1), state: 'copied' },
+      { kind: 'machine', name: 'fichiers', color: machineColor(2), state: 'copied' }
     ]
   },
   // A browser run at its start: every machine waits for the one Linux kernel.
@@ -43,8 +43,8 @@ export const scenarios: Record<string, LabPreparation> = {
     parts: [
       { kind: 'network', state: 'ready', switches: lan },
       { kind: 'machine', name: 'poste', color: machineColor(0), state: 'ready' },
-      { kind: 'machine', name: 'routeur', color: machineColor(1), state: 'failed', failure: 'setup_failed' },
-      { kind: 'machine', name: 'fichiers', color: machineColor(2), state: 'copied', preinstalled: 'Samba' }
+      { kind: 'machine', name: 'routeur', color: machineColor(1), state: 'failed' },
+      { kind: 'machine', name: 'fichiers', color: machineColor(2), state: 'copied' }
     ]
   },
   single: {
@@ -58,8 +58,8 @@ export const scenarios: Record<string, LabPreparation> = {
     parts: [
       { kind: 'network', state: 'ready', switches: lan },
       { kind: 'machine', name: 'poste', color: machineColor(0), state: 'ready' },
-      { kind: 'machine', name: 'routeur', color: machineColor(1), state: 'copied', preinstalled: 'FRR' },
-      { kind: 'machine', name: 'fichiers', color: machineColor(2), state: 'copied', preinstalled: 'Samba' }
+      { kind: 'machine', name: 'routeur', color: machineColor(1), state: 'copied' },
+      { kind: 'machine', name: 'fichiers', color: machineColor(2), state: 'copied' }
     ]
   }
 }

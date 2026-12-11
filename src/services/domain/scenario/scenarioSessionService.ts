@@ -211,6 +211,21 @@ export interface MachineRelay {
 }
 
 /** runtime, capabilities and the run's terminal's console route: describeRun reads them. */
+/** How the launch or the rebuild of a run is going (ocf-core dto.RunPreparation). */
+export interface RunPreparation {
+  /** Since the run's machines were created. */
+  elapsed_seconds: number
+  /** The median time of this lab's latest builds; absent without any. */
+  usual_seconds?: number
+  machines: {
+    /** Absent for a run of one machine. */
+    name?: string
+    terminal_session_id: string
+    /** Absent until the build reaches the machine. */
+    state?: 'setup' | 'ready' | 'copied' | 'failed'
+  }[]
+}
+
 export interface ScenarioSessionInfo extends RunDescriptorFields {
   id: string
   scenario_id: string
@@ -247,6 +262,8 @@ export interface ScenarioSessionInfo extends RunDescriptorFields {
   terminal_session_id?: string
   grade?: number
   provisioning_phase?: string
+  /** Only while the run is launched or rebuilt, and once its launch has failed. */
+  preparation?: RunPreparation
   // How the run is resumed, as MyScenarioSession.resume_mode: 'rebuild' when
   // its container is gone and a new one is built at the current step. Absent
   // when the run cannot be resumed.

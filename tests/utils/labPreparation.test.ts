@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatClock, formatEstimate, estimateKind, partTone, preparationOutcome, type LabPartState } from '../../src/utils/labPreparation'
+import { formatClock, formatEstimate, estimateKind, partTone, preparationOutcome, preparationParts, type LabPartState, type LabPreparationPart, type PreparedRun } from '../../src/utils/labPreparation'
 
 describe('formatClock', () => {
   it.each([
@@ -65,5 +65,91 @@ describe('preparationOutcome', () => {
   it('is preparing otherwise, and while there are no parts yet', () => {
     expect(preparationOutcome([part('ready'), part('setup')])).toBe('preparing')
     expect(preparationOutcome([])).toBe('preparing')
+  })
+})
+
+describe('preparationParts', () => {
+  const sw = (name: string, kind = 'lab') => ({ name, kind, x: 0, y: 0 })
+  // Core lists the main machine, then the others by name; the lab, in its order.
+  const lab = (console?: string) => ({
+    allow_rewiring: false,
+    machines: [
+      { name: 'poste', order: 0, terminal_session_id: 't-poste' },
+      { name: 'routeur', order: 1, terminal_session_id: 't-routeur' },
+      { name: 'fichiers', order: 2, terminal_session_id: 't-fichiers' }
+    ].map(m => ({ ...m, kind: 'server', x: 0, y: 0, ...(console ? { console: { kind: console } } : {}) })),
+    switches: [sw('lan-a'), sw('sortie', 'internet'), sw('lan-b')],
+    cables: [
+      { machine: 'poste', port: 'eth0', switch: 'lan-a' },
+      { machine: 'poste', port: 'eth1', switch: 'sortie' },
+      { machine: 'routeur', port: 'eth0', switch: 'lan-a' },
+      { machine: 'routeur', port: 'eth1', switch: 'lan-b' }
+    ]
+  })
+  type States = Record<string, string | undefined>
+  const run = (states: States, over: object = {}) => ({
+    status: 'provisioning', lab: lab(),
+    preparation: { elapsed_seconds: 5, machines: ['poste', 'fichiers', 'routeur'].map(name => ({ name, terminal_session_id: `t-${name}`, state: states[name] })) },
+    ...over
+  }) as unknown as PreparedRun
+  const nothing = { linuxMB: 0, machines: {} }
+  const brief = (parts: LabPreparationPart[]) => parts.map(p => `${p.kind === 'machine' ? p.name : p.kind} ${p.state}`)
+
+  it('follows core on a server, in the lab\'s order, its switches there from the start', () => {
+    const parts = preparationParts(run({ poste: 'setup', routeur: 'copied' }), nothing)
+    expect(brief(parts)).toEqual(['network ready', 'poste setup', 'routeur copied', 'fichiers starting'])
+    expect(parts[0]).toMatchObject({ switches: ['lan-a', 'lan-b'] })
+  })
+
+  it('has no network line without a switch between machines', () => {
+    const alone = { ...lab(), switches: [sw('sortie', 'internet')] }
+    expect(brief(preparationParts(run({}, { lab: alone }), nothing))[0]).toBe('poste starting')
+  })
+
+  it('names a machine alone after its host, and leaves it unnamed without one', () => {
+    const lone = (hostname?: string) => preparationParts(run({}, {
+      lab: undefined, hostname, terminal_session_id: 't', preparation: { elapsed_seconds: 1, machines: [{ terminal_session_id: 't', state: 'setup' }] }
+    }), nothing)
+    expect(brief(lone('debian'))).toEqual(['debian setup'])
+    expect(lone()[0]).toMatchObject({ name: undefined, state: 'setup' })
+  })
+
+  it('shows Linux loading, then each machine the page boots, until core takes over', () => {
+    const inPage = { lab: lab('in_page') }
+    expect(brief(preparationParts(run({}, inPage), { linuxMB: 8, machines: { 't-poste': 'waiting' } })))
+      .toEqual(['system loading', 'network starting', 'poste waiting', 'routeur waiting', 'fichiers waiting'])
+    expect(brief(preparationParts(run({}, inPage), { linuxMB: 13, machines: { 't-poste': 'plugging', 't-routeur': 'starting', 't-fichiers': 'plugging' } })))
+      .toEqual(['system ready', 'network starting', 'poste plugging', 'routeur starting', 'fichiers starting'])
+    expect(brief(preparationParts(run({ poste: 'setup' }, inPage), { linuxMB: 13, machines: { 't-poste': 'booted', 't-routeur': 'booted', 't-fichiers': 'booted' } })))
+      .toEqual(['system ready', 'network ready', 'poste setup', 'routeur plugging', 'fichiers starting'])
+  })
+
+  it('plugs a machine into its lab switches only', () => {
+    const parts = preparationParts(run({}, { lab: lab('in_page') }), { linuxMB: 13, machines: { 't-poste': 'plugging' } })
+    expect(parts.find(p => p.kind === 'machine' && p.name === 'poste')).toMatchObject({ switches: ['lan-a'] })
+  })
+
+  it('follows the page, not core, on a machine a reload emptied', () => {
+    const parts = preparationParts(run({ poste: 'ready' }, { lab: lab('in_page') }), { linuxMB: 13, machines: { 't-poste': 'starting' } })
+    expect(brief(parts)).toContain('poste starting')
+  })
+
+  it('promises no loading of Linux for desktops, which load their own out of the page\'s sight', () => {
+    expect(brief(preparationParts(run({}, { lab: lab('in_page_desktop') }), nothing)))
+      .toEqual(['network starting', 'poste starting', 'routeur starting', 'fichiers starting'])
+  })
+
+  it('names the machine that failed, and says the others stopped with it', () => {
+    const closed = { status: 'setup_failed', lab: lab('in_page') }
+    expect(brief(preparationParts(run({ poste: 'ready', routeur: 'failed', fichiers: 'setup' }, closed), nothing)))
+      .toEqual(['system ready', 'network ready', 'poste ready', 'routeur failed', 'fichiers stopped'])
+  })
+
+  it('fails the machines left unfinished when core closed the run without naming one', () => {
+    const closed = { status: 'setup_failed' }
+    expect(brief(preparationParts(run({ poste: 'ready', routeur: 'setup' }, closed), nothing)))
+      .toEqual(['network ready', 'poste ready', 'routeur failed', 'fichiers failed'])
+    expect(brief(preparationParts(run({ poste: 'ready', routeur: 'ready', fichiers: 'ready' }, closed), nothing)))
+      .toEqual(['network ready', 'poste failed', 'routeur ready', 'fichiers ready'])
   })
 })

@@ -12,7 +12,7 @@
          The sentence under the lines says how the preparation ends. -->
     <header class="labinux-prep__head">
       <h3 class="labinux-prep__title">{{ t('labPreparation.title', { title: preparation.labTitle }) }}</h3>
-      <span class="labinux-prep__clock" aria-hidden="true">{{ formatClock(preparation.elapsedSeconds) }}</span>
+      <span class="labinux-prep__clock" :class="{ 'is-over': outcome === 'failed' }" aria-hidden="true">{{ formatClock(preparation.elapsedSeconds) }}</span>
     </header>
 
     <ul class="labinux-prep__parts">
@@ -71,6 +71,7 @@ const { t, locale } = useTranslations({
       title: 'Preparing the lab "{title}"',
       network: 'Network',
       system: 'System',
+      machine: 'Machine',
       retry: 'Retry',
       and: 'and',
       whyTitle: 'Why the wait?',
@@ -97,13 +98,10 @@ const { t, locale } = useTranslations({
         starting: 'Starting the machine',
         plugging: 'Plugging into {switches}',
         copied: 'Machine already prepared',
-        copiedWith: 'Machine already prepared, with {preinstalled} installed',
         setup: 'Installing the lab\'s tools',
-        ready: 'Machine ready'
-      },
-      failure: {
-        boot_failed: 'The machine could not start',
-        setup_failed: 'The installation stopped on an error'
+        ready: 'Machine ready',
+        failed: 'The installation stopped on an error',
+        stopped: 'Preparation stopped'
       }
     }
   },
@@ -112,6 +110,7 @@ const { t, locale } = useTranslations({
       title: 'Préparation du lab "{title}"',
       network: 'Réseau',
       system: 'Système',
+      machine: 'Machine',
       retry: 'Réessayer',
       and: 'et',
       whyTitle: 'Pourquoi attendre\u00A0?',
@@ -138,13 +137,10 @@ const { t, locale } = useTranslations({
         starting: 'Démarrage de la machine',
         plugging: 'Branchement sur {switches}',
         copied: 'Machine déjà préparée',
-        copiedWith: 'Machine déjà préparée, avec {preinstalled} installé',
         setup: 'Installation des outils du lab',
-        ready: 'Machine prête'
-      },
-      failure: {
-        boot_failed: 'La machine n\'a pas pu démarrer',
-        setup_failed: 'L\'installation s\'est arrêtée sur une erreur'
+        ready: 'Machine prête',
+        failed: 'L\'installation s\'est arrêtée sur une erreur',
+        stopped: 'Préparation arrêtée'
       }
     }
   }
@@ -170,13 +166,7 @@ function systemText(part: SystemPart): string {
 }
 
 function machineText(part: MachinePart): string {
-  const say = (key: string, values = {}) => t(`labPreparation.machineState.${key}`, values)
-  switch (part.state) {
-    case 'failed': return t(`labPreparation.failure.${part.failure}`)
-    case 'plugging': return say('plugging', { switches: list(part.switches) })
-    case 'copied': return part.preinstalled ? say('copiedWith', { preinstalled: part.preinstalled }) : say('copied')
-    default: return say(part.state)
-  }
+  return t(`labPreparation.machineState.${part.state}`, part.state === 'plugging' ? { switches: list(part.switches) } : {})
 }
 
 function partText(part: LabPreparationPart): string {
@@ -191,7 +181,7 @@ const rows = computed(() => props.preparation.parts.map(part => ({
   tone: partTone(part.state),
   icon: KIND_ICON[part.kind],
   color: part.kind === 'machine' ? part.color : undefined,
-  label: part.kind === 'machine' ? part.name : t(`labPreparation.${part.kind}`),
+  label: (part.kind === 'machine' && part.name) || t(`labPreparation.${part.kind}`),
   text: partText(part)
 })))
 
@@ -250,6 +240,11 @@ watch(() => new Map(rows.value.map(r => [r.key, r.part.state])), (now, before) =
 
 .labinux-prep__clock {
   font-size: var(--font-size-sm);
+}
+
+/* Nothing is being timed any more; its room stays, so the title does not move. */
+.labinux-prep__clock.is-over {
+  visibility: hidden;
 }
 
 .labinux-prep__parts {

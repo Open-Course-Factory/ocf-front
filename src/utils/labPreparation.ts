@@ -8,7 +8,11 @@
  * can observe; what a browser machine reads of its disk image is not, so no
  * state promises a size for it.
  */
+import type { ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
+import type { PageBoot } from '../services/domain/terminal/labinuxPageBoot'
 import { formatChallengeDuration } from './challengeDuration'
+import { machineColor } from './labNetwork'
+import { orderedMachines } from './labRun'
 
 /** The switches that link the machines. A lab without switches sends no network part. */
 export type NetworkPart = { kind: 'network', switches: string[], state: 'starting' | 'ready' }
@@ -21,15 +25,16 @@ export type SystemPart = { kind: 'system' } & (
 
 export type MachinePart = {
   kind: 'machine'
-  name: string
+  /** Absent for a machine alone whose lab gives it no hostname. */
+  name?: string
   /** utils/labNetwork machineColor(order). */
   color?: string
 } & (
   | { state: 'waiting' }                         // for the system part: it cannot boot before
-  | { state: 'starting' | 'setup' | 'ready' }
   | { state: 'plugging', switches: string[] }    // the switches it joins
-  | { state: 'copied', preinstalled?: string }   // ready without a setup; what its template brings ("FRR")
-  | { state: 'failed', failure: 'boot_failed' | 'setup_failed' }
+  | { state: 'copied' }                          // ready without a setup: its template was prepared
+  | { state: 'stopped' }                         // unfinished when another machine failed
+  | { state: 'starting' | 'setup' | 'ready' | 'failed' }
 )
 
 /** elapsedSeconds: how long the part has been in its state, shown while it runs. */
@@ -50,6 +55,7 @@ export type LabPartTone = 'waiting' | 'running' | 'done' | 'failed'
 
 export function partTone(state: LabPartState): LabPartTone {
   if (state === 'waiting' || state === 'failed') return state
+  if (state === 'stopped') return 'waiting'
   if (state === 'copied' || state === 'ready') return 'done'
   return 'running'
 }
@@ -80,4 +86,93 @@ const LONGER_MARGIN = 1.25
 export function estimateKind(estimateSeconds: number | null, elapsedSeconds: number): 'none' | 'usual' | 'longer' {
   if (estimateSeconds === null) return 'none'
   return elapsedSeconds > estimateSeconds * LONGER_MARGIN ? 'longer' : 'usual'
+}
+
+/** What of a run's info its preparation is built from. */
+export type PreparedRun = Pick<ScenarioSessionInfo, 'status' | 'hostname' | 'console' | 'machine_display' | 'lab'>
+  & Required<Pick<ScenarioSessionInfo, 'preparation'>>
+
+interface PreparedMachine {
+  name?: string
+  order: number
+  terminal: string
+  /** The lab switches it plugs into; the internet is not one. */
+  switches: string[]
+  /** The page boots it. */
+  inPage: boolean
+  /** It loads its own Linux, out of the page's sight. */
+  desktop: boolean
+}
+
+function preparedMachines({ preparation, lab, hostname, console, machine_display }: PreparedRun, switches: string[]): PreparedMachine[] {
+  if (!lab) {
+    const desktop = console?.kind === 'in_page_desktop' || machine_display === 'desktop'
+    return preparation.machines.map(m => ({
+      name: m.name ?? (hostname || undefined), order: 0, terminal: m.terminal_session_id, switches: [],
+      inPage: console?.kind.startsWith('in_page') ?? false, desktop
+    }))
+  }
+  return orderedMachines(lab).map(m => ({
+    name: m.name,
+    order: m.order,
+    terminal: m.terminal_session_id,
+    switches: switches.filter(sw => lab.cables.some(c => c.machine === m.name && c.switch === sw)),
+    inPage: m.console?.kind.startsWith('in_page') ?? false,
+    desktop: m.console?.kind === 'in_page_desktop'
+  }))
+}
+
+type MachineState = MachinePart['state']
+type CoreState = PreparedRun['preparation']['machines'][number]['state']
+
+// Once the run is closed, whatever was unfinished stays so.
+function closedMachineState(core: CoreState, someFailed: boolean): MachineState {
+  if (core === 'ready' || core === 'copied' || core === 'failed') return core
+  return someFailed ? 'stopped' : 'failed'
+}
+
+// A machine the page is still booting follows the page: after a reload it is
+// empty, whatever ocf-core last built on it.
+function openMachineState(machine: PreparedMachine, core: CoreState, page: PageBoot): MachineState {
+  if (core === 'failed') return core
+  const booting = page.machines[machine.terminal]
+  if (machine.inPage && booting !== 'booted') {
+    if (booting === 'plugging') return machine.switches.length ? 'plugging' : 'starting'
+    return booting ?? (machine.desktop ? 'starting' : 'waiting')
+  }
+  return core ?? (machine.inPage && machine.switches.length ? 'plugging' : 'starting')
+}
+
+/**
+ * The screen's lines, from what ocf-core says of the run and what the page
+ * sees of the machines it boots itself.
+ */
+export function preparationParts(run: PreparedRun, page: PageBoot): LabPreparationPart[] {
+  const switches = (run.lab?.switches ?? []).filter(sw => sw.kind !== 'internet').map(sw => sw.name)
+  const machines = preparedMachines(run, switches)
+  const closed = run.status === 'setup_failed'
+  const core = new Map(run.preparation.machines.map(m => [m.terminal_session_id, m.state]))
+  const someFailed = [...core.values()].includes('failed')
+  const states = machines.map(m => closed
+    ? closedMachineState(core.get(m.terminal), someFailed)
+    : openMachineState(m, core.get(m.terminal), page))
+  // A run closed on machines that are all built: something has to carry Retry.
+  if (closed && states.length && !states.includes('failed')) states[0] = 'failed'
+
+  const parts: LabPreparationPart[] = []
+  const loadsLinux = machines.filter(m => m.inPage && !m.desktop)
+  if (loadsLinux.length) {
+    const loaded = closed || loadsLinux.some(m => (page.machines[m.terminal] ?? 'waiting') !== 'waiting')
+    parts.push(loaded ? { kind: 'system', state: 'ready' } : { kind: 'system', state: 'loading', loadedMB: page.linuxMB })
+  }
+  if (switches.length) {
+    const cabled = closed || machines.every(m => !m.inPage || !m.switches.length || page.machines[m.terminal] === 'booted')
+    parts.push({ kind: 'network', switches, state: cabled ? 'ready' : 'starting' })
+  }
+  machines.forEach((m, i) => {
+    const machine = { kind: 'machine' as const, name: m.name, color: machineColor(m.order) }
+    const state = states[i]
+    parts.push(state === 'plugging' ? { ...machine, state, switches: m.switches } : { ...machine, state })
+  })
+  return parts
 }

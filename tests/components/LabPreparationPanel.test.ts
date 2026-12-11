@@ -18,7 +18,7 @@ function mountPanel(preparation: LabPreparation, locale: 'en' | 'fr' = 'fr') {
 }
 
 const network: LabPreparationPart = { kind: 'network', state: 'ready', switches: ['lan-a', 'lan-b'] }
-const brokenRouter: LabPreparationPart = { kind: 'machine', name: 'routeur', state: 'failed', failure: 'setup_failed' }
+const brokenRouter: LabPreparationPart = { kind: 'machine', name: 'routeur', state: 'failed' }
 
 const routing = (overrides: Partial<LabPreparation> = {}): LabPreparation => ({
   labTitle: 'Relier deux réseaux avec un routeur',
@@ -27,7 +27,7 @@ const routing = (overrides: Partial<LabPreparation> = {}): LabPreparation => ({
   parts: [
     network,
     { kind: 'machine', name: 'poste', state: 'setup', elapsedSeconds: 12 },
-    { kind: 'machine', name: 'routeur', state: 'copied', preinstalled: 'FRR' }
+    { kind: 'machine', name: 'routeur', state: 'copied' }
   ],
   ...overrides
 })
@@ -46,7 +46,7 @@ describe('LabPreparationPanel', () => {
     expect(texts(w)).toEqual([
       'Switchs lan-a et lan-b créés',
       'Installation des outils du lab',
-      'Machine déjà préparée, avec FRR installé'
+      'Machine déjà préparée'
     ])
     expect(w.text()).toContain('0:12')
   })
@@ -60,9 +60,8 @@ describe('LabPreparationPanel', () => {
       ]),
       { kind: 'system', state: 'loading', loadedMB: 8 },
       ...(['ready', 'failed'] as const).map(state => ({ kind: 'system' as const, state })),
-      ...(['waiting', 'starting', 'ready', 'copied', 'setup'] as const).map(state => ({ ...machine, state })),
-      { ...machine, state: 'plugging', switches: ['lan-a'] },
-      ...(['boot_failed', 'setup_failed'] as const).map(failure => ({ ...machine, state: 'failed' as const, failure }))
+      ...(['waiting', 'starting', 'ready', 'copied', 'setup', 'failed', 'stopped'] as const).map(state => ({ ...machine, state })),
+      { ...machine, state: 'plugging', switches: ['lan-a'] }
     ]
     for (const locale of ['fr', 'en'] as const) {
       for (const text of texts(mountPanel(routing({ parts }), locale))) {
