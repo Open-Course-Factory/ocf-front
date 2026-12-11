@@ -2,7 +2,7 @@
  * A step of a multi-machine lab names the machine its scripts run on; empty
  * is the main machine. Without lab machines the step editor is unchanged.
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createTestI18n } from '../helpers/entityModalHelper'
 import ScenarioStepEditor from '../../src/components/ScenarioEditor/ScenarioStepEditor.vue'
@@ -31,6 +31,21 @@ describe('ScenarioStepEditor — the machine a step runs on', () => {
     const wrapper = mountEditor({ machines, step: { machine: 'web' } })
     expect((wrapper.vm as any).formData.machine).toBe('web')
     await wrapper.get('[data-testid="step-machine"]').setValue('')
+    expect((wrapper.vm as any).formData.machine).toBe('')
+  })
+
+  // Lab files write it: ocf-core takes the main machine's name as well as ''.
+  it('shows the main machine when the step names it, and leaves the step as it is until the author picks', async () => {
+    // A browser shows nothing for a value no option has; happy-dom shows the first option.
+    const shown = vi.spyOn(HTMLSelectElement.prototype, 'value', 'set')
+    const wrapper = mountEditor({ machines, step: { machine: 'router' } })
+    const picker = wrapper.get<HTMLSelectElement>('[data-testid="step-machine"]')
+    expect(shown.mock.calls.filter((_, call) => (shown.mock.contexts[call] as HTMLSelectElement).id === picker.element.id)).toEqual([['']])
+    shown.mockRestore()
+    expect((wrapper.vm as any).formData.machine).toBe('router')
+    await picker.setValue('web')
+    expect((wrapper.vm as any).formData.machine).toBe('web')
+    await picker.setValue('')
     expect((wrapper.vm as any).formData.machine).toBe('')
   })
 

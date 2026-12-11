@@ -1,6 +1,8 @@
 <!--
   The machine a step's scripts run on, in a lab with several: the main one
-  (an empty value, as ocf-core reads it) or another by name.
+  (an empty value) or another by name. A step may name the main one too, as lab
+  files do and ocf-core takes it: shown as the main, stored as it is until the
+  author picks.
 -->
 <template>
   <div class="form-group ocf-step-machine">
@@ -8,7 +10,7 @@
     <select
       id="step-machine"
       class="form-control"
-      :value="modelValue"
+      :value="picked"
       :disabled="disabled"
       data-testid="step-machine"
       @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value)"
@@ -30,6 +32,7 @@ const emit = defineEmits<{ 'update:modelValue': [name: string] }>()
 const { t } = useLabNetworkI18n()
 
 const main = computed(() => props.machines.find(m => m.order === 0))
+const picked = computed(() => (props.modelValue === main.value?.name ? '' : props.modelValue))
 const others = computed(() => [...props.machines].filter(m => m.order !== 0).sort((a, b) => a.order - b.order))
 </script>
 
