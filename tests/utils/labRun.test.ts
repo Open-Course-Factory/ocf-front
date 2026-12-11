@@ -44,11 +44,9 @@ describe('a lab run\'s drawing', () => {
     expect(edges[1]).toMatchObject({ class: 'is-cut' })
     expect(edges[1].data).toEqual({ id: 'web:eth0', port: 'eth0', color: machineColor({ order: 1 }) })
   })
-  it('lays a run out tidily, switches left and machines in a column, whatever the author\'s places', () => {
+  it('shows the learner the places the lab\'s author gave', () => {
     const { nodes } = runLabFlow(lab, { openMachine: '', cut: new Set() })
-    const [router, web, lan] = nodes
-    expect(router.position.x).toBe(web.position.x)
-    expect(lan.position.x).toBeLessThan(router.position.x)
+    expect(nodes.map(n => [n.data.name, n.position])).toEqual([['router', { x: 0, y: 0 }], ['web', { x: 300, y: 0 }], ['lan', { x: 150, y: 200 }]])
   })
 
   it('lays out a run whose parts all sit at the same place', () => {

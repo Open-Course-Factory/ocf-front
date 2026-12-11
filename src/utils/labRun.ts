@@ -86,9 +86,8 @@ export function terminalMachineName(lab: RunLab, terminalId: string): string {
  * cables.
  */
 export function runLabFlow(lab: RunLab, { openMachine, cut }: { openMachine: string, cut: Set<string> }) {
-  // The tidy layout, whatever the author's places: it fits the learner's
-  // narrow column (switches left, machines in a column).
-  const { machines, switches } = labLayout({ machines: orderedMachines(lab), switches: lab.switches }, true)
+  // The author's drawing: the sides they chose for the cables go with their places.
+  const { machines, switches } = labLayout({ machines: orderedMachines(lab), switches: lab.switches })
   const openName = openMachine || machines[0]?.name
   const machineAt = new Map(machines.map(m => [m.name, m]))
   const switchAt = new Map(switches.map(sw => [sw.name, sw]))

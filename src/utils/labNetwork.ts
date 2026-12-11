@@ -284,14 +284,13 @@ const LAYOUT = { switchX: 40, machineX: 240, top: 40, machineGap: 110, switchGap
 
 /**
  * The drawing's places: the author's, unless two parts overlap (labs made
- * before the drawing, or from a file, all sit at 0,0) or `always` asks for
- * the tidy layout (a learner's narrow column). Then switches stack on the
- * left and machines in an evenly spaced column on the right.
+ * before the drawing, or from a file, all sit at 0,0). Then switches stack on
+ * the left and machines in an evenly spaced column on the right.
  */
-export function labLayout<S extends Point, M extends Point>(parts: { switches: S[], machines: M[] }, always = false): { switches: S[], machines: M[] } {
+export function labLayout<S extends Point, M extends Point>(parts: { switches: S[], machines: M[] }): { switches: S[], machines: M[] } {
   const all: Point[] = [...parts.switches, ...parts.machines]
   const overlap = all.some((a, i) => all.slice(i + 1).some(b => Math.abs(a.x - b.x) < NODE_ROOM.x && Math.abs(a.y - b.y) < NODE_ROOM.y))
-  if (!overlap && !always) return parts
+  if (!overlap) return parts
   // The switches face the middle of the machines' column.
   const middle = (parts.machines.length - 1) * LAYOUT.machineGap / 2 - (parts.switches.length - 1) * LAYOUT.switchGap / 2
   return {
