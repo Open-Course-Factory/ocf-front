@@ -67,6 +67,12 @@ describe('DesktopSlot', () => {
     await wrapper.setProps({ hold: false })
     await vi.waitFor(() => expect(frame.style.visibility).toBe('visible'))
     expect(wrapper.find('[role="status"]').exists()).toBe(false)
+
+    // A later step being prepared holds the console again: the learner keeps the desktop, as a terminal.
+    await wrapper.setProps({ hold: true })
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    expect(frame.style.visibility).toBe('visible')
+    expect(wrapper.find('[role="status"]').exists()).toBe(false)
     vi.restoreAllMocks()
   })
 
