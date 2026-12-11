@@ -21,10 +21,13 @@
 import { computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { renderStepMarkdown } from '../../utils/killercodaMarkdown'
+import type { NamedMachine } from '../../utils/machineSections'
 
 const props = defineProps<{
   title: string
   text: string
+  // The lab's machines: the instructions open a section for each one a title names.
+  machines?: NamedMachine[]
   // A step outline's translations: the one in the reader's language is shown,
   // as a learner in that language would get it.
   translations?: Array<{ locale: string; title?: string; text_content?: string }>
@@ -44,7 +47,7 @@ const shown = computed(() => {
   }
 })
 
-const html = computed(() => renderStepMarkdown(shown.value.text || '', shown.value.title))
+const html = computed(() => renderStepMarkdown(shown.value.text || '', shown.value.title, props.machines))
 </script>
 
 <style scoped>

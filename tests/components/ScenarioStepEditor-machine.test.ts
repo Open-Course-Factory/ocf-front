@@ -45,4 +45,15 @@ describe('ScenarioStepEditor — the machine a step runs on', () => {
     expect(wrapper.find('[data-testid="step-machine"]').exists()).toBe(false)
     expect((wrapper.vm as any).formData).not.toHaveProperty('machine')
   })
+
+  it('shows the sections a learner will see, and says how to write one', () => {
+    const step = { text_content: 'Intro.\n\n### On `web`\n\nServe.' }
+    const wrapper = mountEditor({ machines, step })
+    expect(wrapper.get('[data-testid="step-preview"] .labinux-machine-section').attributes('aria-label')).toBe('Machine web')
+    expect(wrapper.get('[data-testid="step-section-hint"]').text()).toContain('### On `web`')
+
+    const alone = mountEditor({ machines: machines.slice(0, 1), step })
+    expect(alone.find('.labinux-machine-section').exists()).toBe(false)
+    expect(alone.find('[data-testid="step-section-hint"]').exists()).toBe(false)
+  })
 })

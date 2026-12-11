@@ -1,0 +1,34 @@
+/* A machine's section in a step's instructions (utils/machineSections): its
+   colour on a line at the left and on its title's icon, its name written in it.
+   Shared by the learner's panel, its hints and the editor's preview. */
+.labinux-machine-section {
+  margin: var(--spacing-md) 0;
+  padding-left: var(--spacing-md);
+  border-left: 3px solid var(--machine-color);
+}
+
+.labinux-machine-section:last-child {
+  margin-bottom: 0;
+}
+
+.labinux-machine-section > :first-child > i:first-child {
+  margin-right: var(--spacing-sm);
+  color: var(--machine-color);
+}
+
+/* Over the rendered instructions' own titles and code (scenarioMarkdown.css). */
+.markdown-content .labinux-machine-section > :first-child {
+  margin-top: 0;
+}
+
+.markdown-content .labinux-machine-section > :is(h3, h4, h5, h6):first-child {
+  font-size: var(--font-size-md);
+}
+
+.markdown-content .labinux-machine-section .labinux-machine-name {
+  padding: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--machine-text-color);
+}

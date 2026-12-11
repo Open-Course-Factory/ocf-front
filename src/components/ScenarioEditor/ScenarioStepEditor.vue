@@ -175,8 +175,11 @@
                 :placeholder="t('stepEdit.textContentPlaceholder')"
               ></textarea>
             </template>
+            <p v-if="machineChoice && !readonly" class="ocf-pane-label" data-testid="step-section-hint">
+              {{ t('stepEdit.sectionHint') }} <code>{{ t('stepEdit.sectionExample', { machine: machines[1].name }) }}</code>
+            </p>
           </div>
-          <StepLearnerPreview class="ocf-content-preview" :title="previewTitle" :text="previewText" />
+          <StepLearnerPreview class="ocf-content-preview" :title="previewTitle" :text="previewText" :machines="machines" />
         </div>
 
         <!-- Hints tab -->
@@ -805,6 +808,8 @@ const { t, locale: i18nLocale } = useTranslations({
       titlePlaceholder: 'Enter step title...',
       textContent: 'Text Content',
       textContentPlaceholder: 'Enter the step instructions...',
+      sectionHint: 'To type a section\'s commands on one machine, name the machine in code in its title:',
+      sectionExample: '### On `{machine}`',
       hintContent: 'Hint Content',
       hintContentPlaceholder: 'Enter hints for the learner...',
       verifyScript: 'Verify Script',
@@ -925,6 +930,8 @@ const { t, locale: i18nLocale } = useTranslations({
       titlePlaceholder: 'Saisir le titre de l’étape...',
       textContent: 'Contenu texte',
       textContentPlaceholder: 'Saisir les instructions de l’étape...',
+      sectionHint: 'Pour écrire les commandes d\'une partie sur une machine, nommez la machine en code dans le titre\u00a0:',
+      sectionExample: '### Sur `{machine}`',
       hintContent: 'Contenu de l’indice',
       hintContentPlaceholder: 'Saisir les indices pour l’apprenant...',
       verifyScript: 'Script de vérification',
