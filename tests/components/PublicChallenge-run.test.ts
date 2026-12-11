@@ -86,6 +86,7 @@ function mountPage() {
 const info = (run: object) => service.getSessionInfo.mockResolvedValue(run)
 const later = async (ms: number) => { await vi.advanceTimersByTimeAsync(ms); await flushPromises() }
 const consoleOf = () => wrapper.findComponent(Console)
+const preparing = () => wrapper.find('[data-testid="scenario-provisioning-overlay"]')
 const instructions = () => wrapper.findComponent(Instructions)
 const clock = () => wrapper.findComponent({ name: 'ScenarioElapsedTimer' }).props()
 const said = () => wrapper.get('[data-testid="challenge-start-status"]').text()
@@ -158,11 +159,11 @@ describe('a visitor\'s run of a challenge', () => {
     it('holds the console until the lab is built, under what the boot is doing', async () => {
       await play(booting)
       expect(consoleOf().props('autoConnect')).toBe(false)
-      expect(wrapper.find('[data-testid="challenge-preparing"]').exists()).toBe(true)
+      expect(preparing().exists()).toBe(true)
       info(ready)
       await later(1000)
       expect(consoleOf().props('autoConnect')).toBe(true)
-      expect(wrapper.find('[data-testid="challenge-preparing"]').exists()).toBe(false)
+      expect(preparing().exists()).toBe(false)
     })
 
     it('says why this computer cannot run the lab\'s machine, boots nothing, and gives the run back', async () => {
@@ -243,7 +244,7 @@ describe('a visitor\'s run of a challenge', () => {
       expect(instructions().exists()).toBe(false)
       expect(clock().stoppedAt).toBe('2026-12-11T10:01:27.000Z')
       expect(consoleOf().exists()).toBe(true)
-      expect(wrapper.find('[data-testid="challenge-preparing"]').exists()).toBe(false)
+      expect(preparing().exists()).toBe(false)
       // The run's end does not take the machine away while the page cheers.
       expect(machine.start.mock.calls[0][5]).toEqual({ keepEndedMachine: true })
       expect(machine.stop).not.toHaveBeenCalled()

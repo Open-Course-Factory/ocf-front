@@ -455,9 +455,9 @@ function showResult(kept: KeptResult) {
   state.value = 'result'
 }
 
-function onEnded(why: string) {
+function onEnded(why: Ended) {
   endRun()
-  ended.value = (['expired', 'setup_failed', 'other_tab', 'lost'].includes(why) ? why : 'machine') as Ended
+  ended.value = why
   state.value = 'intro'
 }
 

@@ -3,101 +3,67 @@
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
  *
- * A guest's run of a public challenge: the machine in this tab, its console,
- * and the lab's steps. Unlike TerminalSessionView it knows no account: every
- * call goes to the run's own routes, which take the guest token (guestRun.ts).
+ * A visitor's run of a public challenge, in the same workspace as an
+ * account's: what a challenge adds is its headline and alert, its clock, the
+ * cheer once it is solved, and the end of the run when its machine goes. It
+ * knows no account: every call goes to the run's own routes, which take the
+ * guest token (guestRun.ts).
  */
 -->
 
 <template>
-  <div class="ocf-challenge-player">
-    <div class="ocf-challenge-console">
-      <!-- Mounted once the run names its terminal: the viewer opens its console by that name. -->
-      <TerminalViewer
-        v-if="consoleInfo"
-        ref="viewerRef"
-        :session-info="consoleInfo"
-        :console-route="consoleRoute"
-        :auto-connect="info?.status === 'active'"
-        use-settings-card
-        :title="machineName"
-        :icon="Terminal"
-        :full-height="false"
-        :show-session-line="false"
-        @session-expired="emit('ended', 'expired')"
-      >
-        <template #overlay>
-          <ChallengeBootOverlay v-if="booting" :phase="info?.provisioning_phase" />
-        </template>
-      </TerminalViewer>
-      <!-- Before the run names its terminal: the same card, starting. -->
-      <LabCard v-else class="ocf-challenge-console-card" :title="machineName" :icon="Terminal" label="Terminal">
-        <template #header>
-          <span class="ocf-challenge-starting"><span class="ocf-challenge-starting-dot" aria-hidden="true"></span>{{ t('challengePlayer.starting') }}</span>
-        </template>
-        <div class="ocf-challenge-console-box">
-          <ChallengeBootOverlay v-if="booting" :phase="info?.provisioning_phase" />
-        </div>
-      </LabCard>
-    </div>
-    <div class="ocf-challenge-grip" aria-hidden="true"></div>
-    <!-- Mounted with the run: while its setup runs the panel shows the step's
-         shape, then the step. Gone once the lab is completed: the page's
-         result replaces it. -->
-    <ScenarioPanel
-      v-if="info && !completing"
-      class="ocf-challenge-panel"
-      :scenario-session-id="run.run"
-      :is-active="true"
-      :session-status="info.status"
-      audience="public"
-      :collapsible="false"
-      @session-completed="completing = true; readInfo()"
-      @paste-command="viewerRef?.pasteText($event)"
-      @hint-revealed="readPenalty"
-    >
-      <template #banner>
-        <Billboard class="ocf-challenge-player-billboard">
-          <p class="ocf-billboard-title">{{ headline }} <span class="ocf-billboard-accent">{{ t('challengePlayer.minutes', { minutes }) }}</span></p>
-          <p class="ocf-billboard-text">{{ hook }}</p>
-        </Billboard>
-        <!-- The commander's whole alert, folded: the hook above is its summary. -->
-        <details v-if="alert" class="ocf-challenge-alert" data-testid="challenge-alert">
-          <summary>{{ t('challengePlayer.readAlert') }}</summary>
-          <div class="markdown-content" v-html="alert"></div>
-        </details>
-      </template>
-    </ScenarioPanel>
+  <RunWorkspace
+    :run="labRun"
+    :terminal="consoleInfo"
+    is-active
+    :console-title="machineName"
+    bare-console
+    fixed-panel
+    audience="public"
+    :preparation-note="t('challengePlayer.clockNote')"
+    @session-expired="finish(() => emit('ended', 'expired'))"
+    @session-completed="completing = true; readInfo()"
+    @hint-revealed="readPenalty"
+  >
+    <template #instructions-banner>
+      <Billboard class="ocf-challenge-player-billboard">
+        <p class="ocf-billboard-title">{{ headline }} <span class="ocf-billboard-accent">{{ t('challengePlayer.minutes', { minutes }) }}</span></p>
+        <p class="ocf-billboard-text">{{ hook }}</p>
+      </Billboard>
+      <!-- The commander's whole alert, folded: the hook above is its summary. -->
+      <details v-if="alert" class="ocf-challenge-alert" data-testid="challenge-alert">
+        <summary>{{ t('challengePlayer.readAlert') }}</summary>
+        <div class="markdown-content" v-html="alert"></div>
+      </details>
+    </template>
     <!-- The lab is solved: the panel says so, and counts down to the result,
          so the jump to it does not look like a crash. -->
-    <section v-else-if="completing" ref="doneRef" class="ocf-challenge-panel ocf-challenge-done" role="status" data-testid="challenge-done">
-      <span class="ocf-challenge-done-confetti" aria-hidden="true"><i v-for="n in 14" :key="n"></i></span>
-      <span class="ocf-challenge-done-mark" aria-hidden="true"><Check :size="44" :stroke-width="3" /></span>
-      <span class="ocf-challenge-done-title">{{ t('challengePlayer.doneTitle') }}</span>
-      <span class="ocf-challenge-done-text">{{ doneText }}</span>
-      <button type="button" class="ocf-challenge-done-go" :disabled="!solved" data-testid="challenge-done-go" @click="showResult">{{ t('challengePlayer.doneGo') }}</button>
-      <button v-if="tick" type="button" class="ocf-challenge-done-stay" data-testid="challenge-done-stay" @click="stayHere">{{ t('challengePlayer.doneStay') }}</button>
-    </section>
-  </div>
+    <template v-if="completing" #instead-of-instructions>
+      <section ref="doneRef" class="ocf-challenge-done" role="status" data-testid="challenge-done">
+        <span class="ocf-challenge-done-confetti" aria-hidden="true"><i v-for="n in 14" :key="n"></i></span>
+        <span class="ocf-challenge-done-mark" aria-hidden="true"><Check :size="44" :stroke-width="3" /></span>
+        <span class="ocf-challenge-done-title">{{ t('challengePlayer.doneTitle') }}</span>
+        <span class="ocf-challenge-done-text">{{ doneText }}</span>
+        <button type="button" class="ocf-challenge-done-go" :disabled="!solved" data-testid="challenge-done-go" @click="showResult">{{ t('challengePlayer.doneGo') }}</button>
+        <button v-if="tick" type="button" class="ocf-challenge-done-stay" data-testid="challenge-done-stay" @click="stayHere">{{ t('challengePlayer.doneStay') }}</button>
+      </section>
+    </template>
+  </RunWorkspace>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { describeRun } from '../../services/domain/terminal/runDescriptor'
-import { Check, Terminal } from 'lucide-vue-next'
+import { Check } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { scenarioSessionService, type ScenarioSessionInfo } from '../../services/domain/scenario'
-import { setConsoleUser, setMachineRun, startLocalAgent, stopMachineOf, type AgentEnd } from '../../services/domain/terminal/localMachine'
-import { browserLabMachines } from '../../services/domain/terminal/labinuxRunMachines'
+import { useLabRun } from '../../composables/useLabRun'
 import { onThisClock } from '../../utils/serverClock'
 import { localMachineUnavailable, runMemoryMiB, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
 import type { GuestRun } from '../../services/auth/guestRun'
-import TerminalViewer from '../Terminal/TerminalViewer.vue'
-import ScenarioPanel from '../Terminal/ScenarioPanel.vue'
+import RunWorkspace from '../Run/RunWorkspace.vue'
 import Billboard from '../UI/Billboard.vue'
 import { renderKillercodaMarkdown } from '../../utils/killercodaMarkdown'
-import LabCard from '../Lab/LabCard.vue'
-import ChallengeBootOverlay from './ChallengeBootOverlay.vue'
 
 const props = defineProps<{ run: GuestRun; title: string; hook: string; minutes: number }>()
 
@@ -109,16 +75,16 @@ const emit = defineEmits<{
   // What the hints revealed add to the run's time so far, from ocf-core.
   penalty: [seconds: number]
   completed: [info: ScenarioSessionInfo]
-  // Why the run cannot go on: its time is up, its setup failed, or the
-  // machine stopped (AgentEnd says how).
-  ended: [why: 'expired' | 'setup_failed' | AgentEnd]
+  // Why the run cannot go on: its time is up, its setup failed, another tab
+  // has its machine, or the machine was lost with a reload or died.
+  ended: [why: 'expired' | 'setup_failed' | 'other_tab' | 'lost' | 'machine']
   refused: [why: LocalMachineUnavailable]
 }>()
 
 const { t } = useTranslations({
   en: {
     challengePlayer: {
-      starting: 'Starting…',
+      clockNote: 'The clock starts when your terminal opens.',
       machine: 'Your machine',
       minutes: '{minutes} minutes.',
       doneTitle: 'Well done, challenge solved!',
@@ -132,7 +98,7 @@ const { t } = useTranslations({
   },
   fr: {
     challengePlayer: {
-      starting: 'Démarrage…',
+      clockNote: 'Le chrono part quand votre terminal s\'ouvre.',
       machine: 'Votre machine',
       minutes: '{minutes} minutes.',
       doneTitle: 'Bravo, défi réussi\u00a0!',
@@ -146,56 +112,73 @@ const { t } = useTranslations({
   }
 })
 
-const viewerRef = ref<InstanceType<typeof TerminalViewer> | null>(null)
-const info = ref<ScenarioSessionInfo | null>(null)
 const completing = ref(false)
-const terminal = computed(() => info.value?.terminal_session_id ?? '')
+// The run's terminal, once ocf-core names it.
+const terminal = ref('')
 const consoleInfo = computed(() => terminal.value
   ? { session_id: terminal.value, state: 'running', expires_at: props.run.expiresAt }
   : null)
-// Where the console opens, as ocf-core says: a guest's machine runs in this page.
-const consoleRoute = computed(() => describeRun(terminal.value, info.value).console)
+
+// A visitor's run: easily started again, so its machine goes with the page and
+// one that is lost ends the run.
+const labRun = useLabRun({
+  terminal: () => terminal.value,
+  page: {
+    token: () => props.run.token,
+    isActive: () => true,
+    freesMachine: true,
+    withoutInternet: true,
+    withoutDesktop: true,
+    rebuild: () => finish(() => emit('ended', 'lost')),
+    // ocf-core ending the agent may be the run completing or expiring: read it.
+    reload: () => readInfo().then(() => finish(() => emit('ended', 'expired'))),
+    // The page gives back any run that ends.
+    giveBack: () => {}
+  }
+})
+// Just started, before its first read.
+Object.assign(labRun, { id: props.run.run, status: 'provisioning', phase: 'terminal_creation' })
+watch(() => labRun.ended, end => {
+  if (end) finish(() => emit('ended', end.reason === 'open_elsewhere' ? 'other_tab' : 'machine'))
+})
 
 // The billboard's headline is a sentence: the title, closed by a full stop.
 const headline = computed(() => /[.!?…]$/.test(props.title) ? props.title : `${props.title}.`)
 
 // The card says the machine's name, as its prompt does, once ocf-core gives it.
-const machineName = computed(() => info.value?.hostname || t('challengePlayer.machine'))
-
-// The machine boots until the run is active: its console is not the visitor's
-// yet. A solved run is no longer active, and its console stays the visitor's.
-const booting = computed(() => !completing.value && info.value?.status !== 'active')
+const machineName = computed(() => labRun.info?.hostname || t('challengePlayer.machine'))
 
 // Each read is a light GET; a shorter wait opens the console sooner once setup ends.
 const POLL_MS = 1000
-let poll: ReturnType<typeof setTimeout> | null = null
-let agent: { stop(): void } | null = null
 let over = false
 let readyAt: string | null = null
 
 // Reads the run until it is ready (setup done, console opened: ready_at), and
 // once more when the panel says it is completed, for its time.
 async function readInfo() {
-  poll = null
   if (over) return
+  let run: ScenarioSessionInfo
   try {
-    info.value = await scenarioSessionService.getSessionInfo(props.run.run)
-    // The console's opening on this computer's clock, whatever its error.
-    if (info.value.ready_at) readyAt = onThisClock(info.value.ready_at, info.value.server_time, Date.now())
+    run = await scenarioSessionService.getSessionInfo(props.run.run)
   } catch {
     // A refused token (401) is the page's to show (guestRunExpired); anything else is retried.
+    return labRun.readAgainIn(POLL_MS, readInfo)
   }
-  const run = info.value
-  if (readyAt) emit('ready', readyAt)
-  emit('penalty', run?.penalty_seconds ?? 0)
-  if (run?.status === 'completed') return finish(() => celebrate(run))
-  if (run?.status === 'setup_failed') return finish(() => emit('ended', 'setup_failed'))
-  if (run?.terminal_session_id && !agent && consoleRoute.value.kind === 'in_page') {
-    const unavailable = localMachineUnavailable(runMemoryMiB(run))
-    if (unavailable) return finish(() => emit('refused', unavailable))
-    await bootMachine(run)
+  if (over) return
+  // The console's opening on this computer's clock, whatever its error.
+  if (run.ready_at) {
+    readyAt = onThisClock(run.ready_at, run.server_time, Date.now())
+    emit('ready', readyAt)
   }
-  if (completing.value || run?.status !== 'active' || !run.ready_at) poll = setTimeout(readInfo, POLL_MS)
+  emit('penalty', run.penalty_seconds ?? 0)
+  if (run.status === 'setup_failed') return finish(() => emit('ended', 'setup_failed'))
+  const unavailable = run.terminal_session_id && describeRun(run.terminal_session_id, run).console.kind === 'in_page'
+    ? localMachineUnavailable(runMemoryMiB(run)) : undefined
+  if (unavailable) return finish(() => emit('refused', unavailable))
+  terminal.value = run.terminal_session_id ?? ''
+  void labRun.take(run)
+  if (run.status === 'completed') return finish(() => celebrate(run))
+  if (completing.value || run.status !== 'active' || !run.ready_at) labRun.readAgainIn(POLL_MS, readInfo)
 }
 
 // ocf-core counts a revealed hint's penalty: the clock shows it at once.
@@ -205,28 +188,6 @@ async function readPenalty() {
   } catch {
     // The clock catches up at the next read; the result's time is ocf-core's anyway.
   }
-}
-
-async function bootMachine(run: ScenarioSessionInfo) {
-  const term = run.terminal_session_id!
-  // A challenge shows the console, whatever apps its lab offers. A lab of
-  // several machines boots them all here; the player shows the main one's.
-  const machines = browserLabMachines(run)
-  if (machines.length === 0) machines.push({ terminal: term, sessionUser: run.session_user, run: { apps: null, memoryMiB: run.machine_memory_mib, cpus: run.machine_cpus, boot: run.machine_boot } })
-  for (const machine of machines) {
-    setConsoleUser(machine.terminal, machine.sessionUser)
-    void setMachineRun(machine.terminal, machine.run)
-  }
-  // A solved run's console stays live while the panel cheers: the machine is
-  // stopped when the player goes (onBeforeUnmount).
-  agent = startLocalAgent(props.run.run, term, props.run.token, onAgentEnd, undefined, { keepEndedMachine: true })
-}
-
-// ocf-core ending the agent may be the run completing or expiring: read it.
-function onAgentEnd(why: AgentEnd) {
-  agent = null
-  if (why === 'ended') readInfo().then(() => { if (!over) finish(() => emit('ended', 'expired')) })
-  else finish(() => emit('ended', why))
 }
 
 // The run as completed, once read: the result waits for the countdown.
@@ -265,7 +226,7 @@ function showResult() {
   if (solved.value) emit('completed', solved.value)
 }
 
-const alert = computed(() => renderKillercodaMarkdown(info.value?.scenario_text?.intro_text ?? ''))
+const alert = computed(() => renderKillercodaMarkdown(labRun.info?.scenario_text?.intro_text ?? ''))
 
 const doneText = computed(() => {
   if (!solved.value) return t('challengePlayer.doneReading')
@@ -279,9 +240,10 @@ watch(completing, async (done) => {
   doneRef.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
 })
 
+// Says once how the run ended: nothing that comes after changes it.
 function finish(report: () => void) {
+  if (over) return
   over = true
-  if (poll) clearTimeout(poll)
   report()
 }
 
@@ -290,85 +252,10 @@ onMounted(readInfo)
 onBeforeUnmount(() => {
   over = true
   stopCountdown()
-  if (poll) clearTimeout(poll)
-  agent?.stop()
-  // Whatever ended the player (result, early end, a page left), its machine
-  // serves no one any more: freed here rather than left to ocf-core's close,
-  // which arrives after the agent above stopped listening.
-  stopMachineOf(terminal.value)
 })
 </script>
 
 <style scoped>
-/* The terminal card beside the lab panel, as the board: 16 px around, a
-   16 px gutter with its grip, the panel 420 px wide at most 600. It fills
-   what the window leaves under the header and no more: a taller player
-   would push the console's last rows, the prompt among them, out of sight.
-   Only a window too small for 320 px scrolls. */
-.ocf-challenge-player {
-  flex: 1 0 0;
-  display: flex;
-  min-height: 320px;
-}
-
-.ocf-challenge-console {
-  position: relative;
-  flex: 999 1 560px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.ocf-challenge-console > .ocf-lab-card {
-  flex: 1 1 0;
-}
-
-.ocf-challenge-starting {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-muted);
-}
-
-.ocf-challenge-starting-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--border-radius-full);
-  background: var(--color-border-medium);
-}
-
-.ocf-challenge-console-box {
-  position: relative;
-  flex: 1 1 auto;
-  border-radius: var(--border-radius-md);
-  background: var(--terminal-bg);
-}
-
-.ocf-challenge-grip {
-  flex: 0 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ocf-challenge-grip::before {
-  content: '';
-  width: 3px;
-  height: 40px;
-  border-radius: 2px;
-  background: var(--color-border-medium);
-}
-
-.ocf-challenge-player > .ocf-challenge-panel {
-  flex: 1 1 420px;
-  width: auto;
-  min-width: 0;
-  max-width: 600px;
-}
-
 .ocf-challenge-player-billboard {
   padding: 22px 22px 20px;
   flex-shrink: 0;
@@ -521,33 +408,6 @@ onBeforeUnmount(() => {
 
   .ocf-challenge-done-confetti {
     display: none;
-  }
-}
-
-/* A phone has no room for both side by side, and below 480 px the panel's
-   shared styles lay it over the console, which the lab page folds away but
-   this page cannot (collapsible=false). So the console sits on top and the
-   steps follow it in the page. */
-@media (max-width: 768px) {
-  .ocf-challenge-player {
-    flex-direction: column;
-  }
-
-  .ocf-challenge-console {
-    flex: 0 0 auto;
-    height: 60vh;
-    min-height: 320px;
-  }
-
-  .ocf-challenge-grip {
-    display: none;
-  }
-
-  .ocf-challenge-player > .ocf-challenge-panel {
-    position: static;
-    flex: 0 0 auto;
-    max-width: none;
-    margin-top: 16px;
   }
 }
 </style>

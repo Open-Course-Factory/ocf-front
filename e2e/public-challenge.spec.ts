@@ -141,7 +141,7 @@ test('a visitor without an account plays a challenge in the browser and gets the
 
   const stepTitle = page.getByTestId('scenario-step-title');
   await expect(stepTitle).toHaveText('Créer le fichier', { timeout: 180_000 });
-  await expect(page.getByTestId('challenge-preparing')).toBeHidden();
+  await expect(page.getByTestId('scenario-provisioning-overlay')).toBeHidden();
   await waitForLiveTerminal(page, 60_000);
 
   await page.getByTestId('scenario-verify-btn').click();

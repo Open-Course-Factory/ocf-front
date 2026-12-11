@@ -14,8 +14,10 @@ const setMachineRun = vi.fn()
 const startLocalAgent = vi.fn()
 vi.mock('../../src/services/domain/terminal/localMachine', () => ({
   setConsoleUser: vi.fn(),
-  setMachineRun: (...a: unknown[]) => setMachineRun(...a),
-  startLocalAgent: (...a: unknown[]) => startLocalAgent(...a),
+  setMachineRun: async (...a: unknown[]) => { setMachineRun(...a); return a[1] },
+  startLocalAgent: (...a: unknown[]) => { startLocalAgent(...a); return { stop: vi.fn() } },
+  serveConsoleRelay: () => () => {},
+  finishBrowserLabBuild: async () => {},
   stopMachineOf: vi.fn()
 }))
 vi.mock('../../src/services/domain/terminal/localMachineFit', async original => ({ ...await original<object>(), localMachineUnavailable: () => null }))
@@ -33,7 +35,7 @@ function mountPlayer() {
     props: { run: { run: 'run-1', token: 'tok' } as never, title: 'Défi #1', hook: 'Hook.', minutes: 10 },
     global: {
       plugins: [createI18n({ legacy: false, locale: 'fr', fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
-      stubs: { TerminalViewer: ViewerStub, LabCard: true, ChallengeBootOverlay: true, ScenarioPanel: true }
+      stubs: { TerminalViewer: ViewerStub, ScenarioPanel: true }
     }
   })
 }
@@ -43,7 +45,7 @@ describe('ChallengePlayer — the console route', () => {
   afterEach(() => { vi.useRealTimers() })
 
   it('boots the machine in this page when the run says its console is in the page', async () => {
-    getSessionInfo.mockResolvedValue({ status: 'provisioning', terminal_session_id: 'local-1', runtime: 'local', console: { kind: 'in_page' } })
+    getSessionInfo.mockResolvedValue({ id: 'run-1', status: 'provisioning', terminal_session_id: 'local-1', runtime: 'local', console: { kind: 'in_page' } })
     const w = mountPlayer()
     await flushPromises()
     expect(w.get('.viewer-stub').attributes('data-console')).toBe('in_page')
@@ -71,7 +73,7 @@ describe('ChallengePlayer — the console route', () => {
 
   it('boots nothing here for a run whose console goes through ocf-core', async () => {
     getSessionInfo.mockResolvedValue({
-      status: 'provisioning', terminal_session_id: 'sess-1', runtime: 'incus',
+      id: 'run-1', status: 'provisioning', terminal_session_id: 'sess-1', runtime: 'incus',
       console: { kind: 'proxied', url: '/api/v1/terminals/sess-1/console' }
     })
     const w = mountPlayer()

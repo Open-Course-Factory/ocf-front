@@ -22,7 +22,7 @@ function mountPlayer() {
     global: {
       plugins: [createI18n({ legacy: false, locale: 'fr', fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
       stubs: {
-        TerminalViewer: true, LabCard: true, ChallengeBootOverlay: true,
+        TerminalViewer: true,
         ScenarioPanel: { template: '<div><slot name="banner" /></div>' }
       }
     }
@@ -34,7 +34,7 @@ describe('ChallengePlayer — the alert', () => {
   afterEach(() => { vi.useRealTimers() })
 
   it('folds the whole alert under the hook', async () => {
-    getSessionInfo.mockResolvedValue({ status: 'provisioning', scenario_text: { intro_text: "# L'oxygène\n\n**Station Hélios, cycle 214.**" } })
+    getSessionInfo.mockResolvedValue({ id: 'run-1', status: 'provisioning', scenario_text: { intro_text: "# L'oxygène\n\n**Station Hélios, cycle 214.**" } })
     const w = mountPlayer()
     await flushPromises()
     const alert = w.get('[data-testid="challenge-alert"]')
@@ -44,7 +44,7 @@ describe('ChallengePlayer — the alert', () => {
   })
 
   it('shows no alert when the lab has no intro', async () => {
-    getSessionInfo.mockResolvedValue({ status: 'provisioning' })
+    getSessionInfo.mockResolvedValue({ id: 'run-1', status: 'provisioning' })
     const w = mountPlayer()
     await flushPromises()
     expect(w.find('[data-testid="challenge-alert"]').exists()).toBe(false)

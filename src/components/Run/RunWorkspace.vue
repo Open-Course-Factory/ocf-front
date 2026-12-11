@@ -7,7 +7,7 @@
 <template>
   <div
     class="terminal-session-layout"
-    :class="{ resizing: isPanelResizing, 'quiz-wide': quizWide, 'quiz-terminal-open': quizWide && quizTerminalOpen, 'ocf-no-machine': consoleHidden }"
+    :class="{ 'labinux-run--fixed-panel': fixedPanel, resizing: isPanelResizing, 'quiz-wide': quizWide, 'quiz-terminal-open': quizWide && quizTerminalOpen, 'ocf-no-machine': consoleHidden }"
   >
     <!-- On a quiz step the quiz takes the main area (ScenarioPanel draws it
          into #ocf-quiz-main) and the console docks under it, folded to a
@@ -33,6 +33,7 @@
       <!-- A lab run of several machines: this console under its machine's tab,
            beside the run's network. Any other run: the console alone, as ever. -->
       <component
+        v-if="terminal"
         :is="run.lab ? LabRunWorkspace : PassThrough"
         :ref="(el: unknown) => labWorkspaceRef = run.lab ? el as LabWorkspaceConsoles : null"
         v-bind="run.lab ? { lab: run.lab, scenarioSessionId: run.id, pageTerminalId: terminal.session_id, sessionInfo: terminal, stepMachine, consoleHeld: run.consoleHeld, covered: consoleOverlaid, labTitle: scenario?.title, capabilities: run.descriptor.capabilities } : {}"
@@ -40,14 +41,14 @@
         <TerminalSessionPanel
           ref="consoleRef"
           :session-info="terminal"
-          :title="run.lab ? pageMachineName : scenario?.title"
+          :title="consoleTitle ?? (run.lab ? pageMachineName : scenario?.title)"
           :window-label="run.lab ? labMachineWindowLabel(pageMachineName, scenario?.title ?? '') : undefined"
           :is-active="isActive"
           :is-recording="isRecording"
           :end-reason="endReason"
           has-scenario
           :scenario-session-id="run.id"
-          :scenario-flags-enabled="showsValidatedFlags(scenario)"
+          :scenario-flags-enabled="!bareConsole && showsValidatedFlags(scenario)"
           :scenario-crash-traps="scenario?.crash_traps ?? false"
           :show-exposed-ports="run.descriptor.capabilities.exposed_ports && (scenario?.port_exposure_allowed ?? false)"
           :console-route="run.descriptor.console"
@@ -59,6 +60,8 @@
           :hold-console="run.consoleHeld"
           :show-destroy-button="controls?.destroy"
           :is-destroying="controls?.isDestroying"
+          :can-pop-out="!bareConsole"
+          :show-session-line="!bareConsole"
           @stop="emit('stop')"
           @destroy="emit('destroy')"
           @recording-detected="emit('recording-detected')"
@@ -91,25 +94,26 @@
                setup, a rebuild's replay): the console is not the learner's
                until it is over. -->
           <template v-else-if="isBuilding" #console-overlay>
-            <ScenarioProvisioningOverlay
-              :phase="run.phase"
-              :preparation="launch?.asked ?? run.preparation ?? undefined"
-              :cancellable="!!run.preparation && !!launch?.cancellable && !launch.asked"
-              @cancel="emit('cancel-launch')"
-              @retry="emit('retry-launch')"
-            />
+            <ScenarioProvisioningOverlay v-bind="building" @cancel="emit('cancel-launch')" @retry="emit('retry-launch')" />
           </template>
         </TerminalSessionPanel>
       </component>
+      <!-- The run has not named its terminal yet: its preparation, in the same place. -->
+      <div v-else class="labinux-run-waiting"><ScenarioProvisioningOverlay v-bind="building" /></div>
     </div>
-    <PanelResizeHandle v-show="!panelCollapsed" :resizing="isPanelResizing" @start="startPanelResize" />
+    <div v-if="fixedPanel" class="labinux-run-gutter" aria-hidden="true"></div>
+    <PanelResizeHandle v-else v-show="!panelCollapsed" :resizing="isPanelResizing" @start="startPanelResize" />
+    <slot v-if="$slots['instead-of-instructions']" name="instead-of-instructions" />
     <ScenarioPanel
+      v-else
       ref="panelRef"
       :scenario-session-id="run.id"
       :is-active="isActive"
       :session-status="run.status"
-      :style="panelCollapsed ? undefined : panelStyle"
-      :quiz-target="run.lab ? undefined : '#ocf-quiz-main'"
+      :style="fixedPanel || panelCollapsed ? undefined : panelStyle"
+      :collapsible="!fixedPanel"
+      :audience="audience"
+      :quiz-target="quizInPanel ? undefined : '#ocf-quiz-main'"
       :machine-hidden="run.machineHidden"
       :lab-machines="run.machineNames"
       :clock-started-at="clockStartedAt"
@@ -122,7 +126,10 @@
       @step-machine="stepMachine = $event"
       @collapsed="panelCollapsed = $event"
       @flag-validated="consoleRef?.refreshFlags()"
-    />
+      @hint-revealed="emit('hint-revealed')"
+    >
+      <template #banner><slot name="instructions-banner" /></template>
+    </ScenarioPanel>
   </div>
 </template>
 
@@ -150,8 +157,8 @@ type TerminalPanelProps = InstanceType<typeof TerminalSessionPanel>['$props']
 
 const props = defineProps<{
   run: LabRun
-  /** The record of the terminal this page opens on. */
-  terminal: TerminalPanelProps['sessionInfo']
+  /** The record of the terminal this page opens on, null until the run names it. */
+  terminal: TerminalPanelProps['sessionInfo'] | null
   /** The run goes on: its steps can be answered. */
   isActive: boolean
   isRecording?: boolean
@@ -165,6 +172,23 @@ const props = defineProps<{
   launch?: { asked: LabPreparation | null, cancellable: boolean }
   /** When the instructions' clock starts, if not at the run's own start: null waits. */
   clockStartedAt?: string | null
+  /** Names the console's card; without it, the lab's title or the machine's. */
+  consoleTitle?: string
+  /** The console alone: no window of its own, no session line, no list of flags under it. */
+  bareConsole?: boolean
+  /** The instructions keep their place and width, unfolded; on a narrow screen they follow the console in the page. */
+  fixedPanel?: boolean
+  /** Whom the instructions speak to: a class, or anyone. */
+  audience?: 'class' | 'public'
+  /** What the page adds to the preparation's screen. */
+  preparationNote?: string
+}>()
+
+defineSlots<{
+  /** Above the steps, in the instructions. */
+  'instructions-banner'?(): unknown
+  /** Takes the instructions' place while the page gives it. */
+  'instead-of-instructions'?(): unknown
 }>()
 
 const emit = defineEmits<{
@@ -181,6 +205,7 @@ const emit = defineEmits<{
   'session-abandoned': []
   'session-abandon-failed': []
   'scenario-info-loaded': [info: ScenarioInfo]
+  'hint-revealed': []
 }>()
 
 const { t } = useTranslations({
@@ -215,7 +240,7 @@ function onScenarioInfo(info: ScenarioInfo) {
 // The machine the current step runs on: a lab of several opens its terminal.
 const stepMachine = ref('')
 // The machine of the terminal this page opens on, which need not be the main one.
-const pageMachineName = computed(() => (props.run.lab ? terminalMachineName(props.run.lab, props.terminal.session_id) : ''))
+const pageMachineName = computed(() => (props.run.lab && props.terminal ? terminalMachineName(props.run.lab, props.terminal.session_id) : ''))
 // Renders its slot alone: a run without a lab keeps the page's DOM as it was.
 const PassThrough = (_: unknown, { slots }: { slots: Slots }) => slots.default?.()
 
@@ -234,6 +259,12 @@ const endedBanner = computed(() => props.run.ended
   : null)
 
 const isBuilding = computed(() => props.run.isBuilding || !!props.launch?.asked)
+const building = computed(() => ({
+  phase: props.run.phase,
+  preparation: props.launch?.asked ?? props.run.preparation ?? undefined,
+  cancellable: !!props.run.preparation && !!props.launch?.cancellable && !props.launch.asked,
+  note: props.preparationNote
+}))
 
 // The banner covers the console the learner was typing in: move focus to
 // Resume, or it stays in a terminal that no longer answers. Keyed by kind,
@@ -273,8 +304,10 @@ const panelStyle = computed(() => ({
 
 // Quiz steps: the quiz takes the main area and the console docks under it.
 // Not on a lab run of several machines: the quiz stays in the instructions
-// column, and the drawing and the machine tabs keep the main area.
-const quizWide = computed(() => !props.run.lab && !!panelRef.value?.isQuizStep)
+// column, and the drawing and the machine tabs keep the main area. Nor beside
+// a fixed panel, which is where everything is answered.
+const quizInPanel = computed(() => !!props.run.lab || props.fixedPanel)
+const quizWide = computed(() => !quizInPanel.value && !!panelRef.value?.isQuizStep)
 const quizTerminal = ref(false)
 // A step that asks for the console opens with it; the learner can still fold
 // it, and nothing changes for a quiz that does not ask.
@@ -454,6 +487,77 @@ defineExpose({
 
   .terminal-main-area {
     width: 100%;
+  }
+}
+
+.labinux-run-waiting {
+  position: relative;
+  flex: 1;
+}
+
+/* A fixed panel: the page gives the margins, and the console takes the room.
+   Only a window too small for 320 px scrolls: a taller workspace would push
+   the console's last rows, the prompt among them, out of sight. */
+.labinux-run--fixed-panel {
+  flex: 1 0 0;
+  min-height: 320px;
+  padding: 0;
+}
+
+.labinux-run--fixed-panel > .terminal-main-area {
+  flex: 999 1 560px;
+}
+
+.labinux-run--fixed-panel > :deep(:last-child) {
+  flex: 1 1 420px;
+  width: auto;
+  min-width: 0;
+  max-width: 600px;
+}
+
+/* Nothing under the console: no gap for it either. */
+.labinux-run--fixed-panel :deep(.sub-panels:empty) {
+  display: none;
+}
+
+.labinux-run-gutter {
+  flex: 0 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.labinux-run-gutter::before {
+  content: '';
+  width: 3px;
+  height: 40px;
+  border-radius: 2px;
+  background: var(--color-border-medium);
+}
+
+/* A phone has no room for both side by side, and below 480 px the panel's
+   shared styles lay it over the console, which a panel that does not fold
+   would hide for good. So the console sits on top and the steps follow it. */
+@media (max-width: 768px) {
+  .labinux-run--fixed-panel {
+    flex-direction: column;
+  }
+
+  .labinux-run--fixed-panel > .terminal-main-area {
+    flex: 0 0 auto;
+    height: 60vh;
+    min-height: 320px;
+  }
+
+  .labinux-run-gutter {
+    display: none;
+  }
+
+  .labinux-run--fixed-panel > :deep(:last-child) {
+    position: static;
+    flex: 0 0 auto;
+    max-width: none;
+    margin-top: 16px;
   }
 }
 </style>

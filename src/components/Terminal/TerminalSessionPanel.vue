@@ -66,7 +66,8 @@
         :can-stop="canStop"
         :show-destroy-button="showDestroyButton"
         :is-destroying="isDestroying"
-        pop-mode="out"
+        :pop-mode="canPopOut ? 'out' : undefined"
+        :show-session-line="showSessionLine"
         @pop="popOutConsole"
         @stop="$emit('stop')"
         @destroy="$emit('destroy')"
@@ -161,6 +162,9 @@ interface Props {
   // Names the popped-out window (labMachineWindowLabel). Without it the
   // window shows the session id.
   windowLabel?: string
+  // The console's window is a page of the app, which needs an account.
+  canPopOut?: boolean
+  showSessionLine?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -178,7 +182,9 @@ const props = withDefaults(defineProps<Props>(), {
   endReason: '',
   hasScenario: false,
   holdConsole: false,
-  desktop: false
+  desktop: false,
+  canPopOut: true,
+  showSessionLine: true
 })
 
 defineEmits<{

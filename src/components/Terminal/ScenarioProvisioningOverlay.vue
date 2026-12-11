@@ -41,6 +41,8 @@
         <ProvisioningPhaseList :phase="phase" :phases="phase === 'replay' ? REBUILD_PHASES : undefined" />
       </template>
 
+      <p v-if="note" class="labinux-provisioning-note">{{ note }}</p>
+
       <button
         v-if="cancellable"
         class="btn btn-cancel"
@@ -70,6 +72,8 @@ interface Props {
   fullscreen?: boolean
   // The run's parts as ocf-core reports them: replaces the phase path.
   preparation?: LabPreparation
+  // What the page adds of its own to the wait.
+  note?: string
 }
 
 interface Emits {
@@ -245,6 +249,13 @@ const { t } = useTranslations({
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+}
+
+.labinux-provisioning-note {
+  margin: var(--spacing-md) 0 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
 }
 
 .provisioning-content .btn {

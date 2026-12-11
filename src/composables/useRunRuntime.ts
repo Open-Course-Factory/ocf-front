@@ -33,6 +33,8 @@ export interface RunPage {
   freesMachine?: boolean
   /** The run's machine never reaches the internet, whatever its lab says. */
   withoutInternet?: boolean
+  /** The run shows its console, whatever desktop its lab has. */
+  withoutDesktop?: boolean
 }
 
 export interface RunRuntimeHandle {
@@ -109,7 +111,7 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
       // What the machine was booted with decides, not this read: a scenario
       // edited since keeps its machine until the run is rebuilt.
       const booted = await setMachineRun(terminal, {
-        apps: run.machine_display === 'desktop' ? run.machine_apps ?? [] : null,
+        apps: run.machine_display === 'desktop' && !page.withoutDesktop ? run.machine_apps ?? [] : null,
         memoryMiB: run.machine_memory_mib,
         cpus: run.machine_cpus,
         boot: run.machine_boot,
