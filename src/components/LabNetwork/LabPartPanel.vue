@@ -1,7 +1,7 @@
 <!--
   The panel of a machine or a switch picked on the drawing: rename it, give a
-  machine another template or a script of this lab's own, delete it. The main machine and the Internet node
-  say why they cannot go.
+  machine a colour, another template or a script of this lab's own, delete it.
+  The main machine and the Internet node say why they cannot go.
 -->
 <template>
   <aside class="ocf-lab-panel" :data-testid="`lab-panel-${kind}`">
@@ -22,6 +22,8 @@
       </div>
       <span class="ocf-lab-panel-slot" :class="nameOk ? 'form-text' : 'text-danger'">{{ nameOk ? '' : t('labNetwork.nameProblem') }}</span>
     </div>
+
+    <LabMachineColour v-if="kind === 'machine'" :order="part.order ?? 0" :color="part.color" :readonly="readonly" @pick="color => emit('color', color)" />
 
     <div v-if="kind === 'machine'" class="form-group">
       <label for="lab-part-template">{{ t('labNetwork.template') }}</label>
@@ -100,9 +102,11 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import LabMachineColour from './LabMachineColour.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { canEditTemplate, cannotRunInBrowser, hostnameAllowed } from '../../utils/machineTemplateRules'
+import type { MachineColorKey } from '../../utils/labNetwork'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
 // What the lab adds to the machine, as written so far: the page keeps it until it is saved.
@@ -110,7 +114,7 @@ const labScript = defineModel<string>('labScript', { default: '' })
 const props = withDefaults(defineProps<{
   kind: 'machine' | 'switch'
   // A machine (order, machine_template_id) or a switch (kind).
-  part: { name: string, order?: number, machine_template_id?: string, setup_script?: string, kind?: string }
+  part: { name: string, order?: number, color?: string, machine_template_id?: string, setup_script?: string, kind?: string }
   // The templates the machine may move to (templatesForLab).
   templates?: MachineTemplate[]
   // Its cables, each with the words that name it ("eth1 → lan · VLAN 10").
@@ -125,6 +129,7 @@ const props = withDefaults(defineProps<{
 }>(), { closable: true, machine: 'incus' })
 const emit = defineEmits<{
   rename: [name: string]
+  color: [color: MachineColorKey | '']
   'change-template': [templateId: string]
   'save-script': []
   delete: []
@@ -137,9 +142,10 @@ const { t: tm } = useMachineTemplateI18n()
 
 const name = ref('')
 const templateId = ref('')
-watch(() => props.part, part => {
-  name.value = part.name
-  templateId.value = part.machine_template_id ?? ''
+// Not at each change of the part: a colour saved leaves the name being typed.
+watch([() => props.part.name, () => props.part.machine_template_id], ([partName, partTemplate]) => {
+  name.value = partName
+  templateId.value = partTemplate ?? ''
 }, { immediate: true })
 
 // The machine's own template stays, whatever it is: only a move is judged.

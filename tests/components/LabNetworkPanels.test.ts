@@ -29,6 +29,31 @@ describe('LabPartPanel', () => {
     expect(wrapper.emitted('change-template')![0]).toEqual(['t2'])
   })
 
+  it('gives a machine one of six colours, or none of its own', async () => {
+    const part = { name: 'web', order: 1, machine_template_id: 't1', color: 'green' }
+    const wrapper = mount(LabPartPanel, { props: { kind: 'machine', part, templates, readonly: false }, global: { plugins } })
+    const choices = wrapper.findAll<HTMLInputElement>('[data-testid="lab-part-colour"] input')
+    expect(choices.map(c => [c.element.value, c.attributes('aria-label') ?? c.element.closest('label')!.textContent!.trim()])).toEqual([
+      ['', 'Automatic'], ['purple', 'Purple'], ['blue', 'Turquoise'], ['orange', 'Orange'], ['green', 'Green'], ['coral', 'Coral'], ['indigo', 'Blue']
+    ])
+    expect(choices.filter(c => c.element.checked).map(c => c.element.value)).toEqual(['green'])
+    expect(wrapper.get('[data-testid="lab-part-colour-said"]').text()).toBe('Green')
+
+    await choices[5].setValue()
+    await choices[0].setValue()
+    expect(wrapper.emitted('color')).toEqual([['coral'], ['']])
+    await wrapper.setProps({ part: { ...part, color: '' } })
+    expect(wrapper.get('[data-testid="lab-part-colour-said"]').text()).toBe('By the machine\'s place in the list.')
+  })
+
+  it('keeps the name being typed when a colour is saved', async () => {
+    const part = { name: 'web', order: 1, machine_template_id: 't1' }
+    const wrapper = mount(LabPartPanel, { props: { kind: 'machine', part, templates, readonly: false }, global: { plugins } })
+    await wrapper.get('[data-testid="lab-part-name"]').setValue('web-2')
+    await wrapper.setProps({ part: { ...part, color: 'coral' } })
+    expect(wrapper.get<HTMLInputElement>('[data-testid="lab-part-name"]').element.value).toBe('web-2')
+  })
+
   it('keeps the main machine, and says why', () => {
     const wrapper = mount(LabPartPanel, { props: { kind: 'machine', part: { name: 'router', order: 0, machine_template_id: 't1' }, templates, readonly: false }, global: { plugins } })
     expect(wrapper.find('[data-testid="lab-part-delete"]').exists()).toBe(false)

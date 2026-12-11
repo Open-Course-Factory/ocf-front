@@ -173,6 +173,17 @@ describe('LabEditorWorkspace', () => {
     expect(canvas.props('pickedCable')).toBe('c1')
   })
 
+  it('gives a machine the colour its author picks, on its tab, in the list and on the drawing', async () => {
+    patch.mockResolvedValueOnce({ status: 204 })
+    const wrapper = await mountTab()
+    await wrapper.get('[data-testid="lab-part-colour"] input[value="coral"]').setValue()
+    await flushPromises()
+    expect(patch.mock.calls).toEqual([['/scenario-machines/m0', { color: 'coral' }]])
+    expect(wrapper.get('#tab-machine-m0').attributes('style')).toContain('--tab-color: var(--color-accent-coral)')
+    expect(wrapper.get('[data-testid="lab-equipment-machine"]').attributes('style')).toContain('--machine-color: var(--color-accent-coral)')
+    expect((await showDrawing(wrapper)).props('nodes')[0].data.color).toBe('var(--color-accent-coral)')
+  })
+
   it('adds the Internet node once', async () => {
     post.mockResolvedValueOnce({ data: { id: 's2', scenario_id: 'lab-1', name: 'internet', kind: 'internet', x: 0, y: 0 } })
     const wrapper = await mountTab()

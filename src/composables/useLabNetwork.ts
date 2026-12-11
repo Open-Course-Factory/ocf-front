@@ -18,7 +18,7 @@ export interface NetworkProblem {
 }
 
 type Point = { x: number, y: number }
-type MachineChange = 'rename' | 'template' | 'script'
+type MachineChange = 'rename' | 'color' | 'template' | 'script'
 
 const MACHINES = '/scenario-machines'
 const SWITCHES = '/scenario-switches'
@@ -30,6 +30,7 @@ const P = 'labNetwork.problem.'
 
 const MACHINE_REFUSALS: Record<MachineChange, Record<number, string>> = {
   rename: { 409: 'nameTaken' },
+  color: {},
   template: { 403: 'templateNotReadable', 409: 'templateDropsCabledPort' },
   script: {}
 }

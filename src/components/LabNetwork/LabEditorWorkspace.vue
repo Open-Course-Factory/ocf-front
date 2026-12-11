@@ -108,6 +108,7 @@
           :closable="false"
           @select-cable="id => selection = { type: 'cable', id }"
           @rename="name => network.updateMachine(openedMachine!.id, { name }, 'rename')"
+          @color="color => network.updateMachine(openedMachine!.id, { color }, 'color')"
           @change-template="id => network.updateMachine(openedMachine!.id, { machine_template_id: id }, 'template')"
           :lab-script="scriptOf(openedMachine)"
           @update:lab-script="script => scriptDrafts[openedMachine!.id] = script"
