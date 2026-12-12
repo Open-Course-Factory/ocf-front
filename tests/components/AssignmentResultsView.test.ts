@@ -102,6 +102,20 @@ describe('AssignmentResultsView', () => {
     expect(row.text()).toContain('2')          // total_hints_used
   })
 
+  it('marks a result checked in the learner\'s browser as self-reported, and says when the quota sent the run there', () => {
+    const wrapper = mountView({ results: [
+      makeResult({ session_id: 's1', runtime: 'local', self_reported: true, machine_reason: 'quota' }),
+      makeResult({ session_id: 's2', runtime: 'incus', self_reported: false })
+    ] })
+    const [browser, server] = wrapper.findAll('.results-table tbody tr')
+    const mark = browser.get('[data-testid="result-self-reported"]')
+    expect(mark.text()).toBe('Self-reported')
+    expect(mark.attributes('title')).toBe('Checked in the learner\'s own browser, not on a server: the learner could change the result.')
+    expect(browser.get('[data-testid="result-quota"]').text()).toBe('In the browser: machine quota full')
+    expect(server.find('[data-testid="result-self-reported"]').exists()).toBe(false)
+    expect(server.find('[data-testid="result-quota"]').exists()).toBe(false)
+  })
+
   it('shows the loading spinner and no table while loading', () => {
     const wrapper = mountView({ loading: true, results: [] })
     expect(wrapper.find('.loading-state').exists()).toBe(true)

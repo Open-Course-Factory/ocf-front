@@ -82,4 +82,9 @@ export interface ScenarioResultItem {
   // until the teacher allows a retake (which sets retake_allowed_at).
   exam_locked?: boolean
   retake_allowed_at?: string | null
+  // Where the run ran ('incus' | 'local'), why when the quota moved it, and
+  // whether its results are the learner's own word (checked on their machine).
+  runtime?: string
+  machine_reason?: string
+  self_reported?: boolean
 }

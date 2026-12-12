@@ -78,6 +78,11 @@
                   total: result.total_correct_possible
                 }) }}
               </div>
+              <!-- ocf-core says which results the learner's own machine reported, and why the run went there. -->
+              <div v-if="result.self_reported" class="correct-count-sub" :title="t('groupScenarios.selfReportedTitle')" data-testid="result-self-reported">
+                <i class="fas fa-laptop" aria-hidden="true"></i> {{ t('groupScenarios.selfReported') }}
+              </div>
+              <div v-if="result.machine_reason === 'quota'" class="correct-count-sub" data-testid="result-quota">{{ t('groupScenarios.quotaMoved') }}</div>
             </td>
             <td>
               <div class="progress-cell">
@@ -169,6 +174,9 @@ const { t } = useTranslations({
       actions: 'Actions',
       notGraded: 'N/A',
       correctCount: '{correct}/{total} correct',
+      selfReported: 'Self-reported',
+      selfReportedTitle: 'Checked in the learner\'s own browser, not on a server: the learner could change the result.',
+      quotaMoved: 'In the browser: machine quota full',
       viewDetails: 'Details',
       exportStudent: 'Export this learner',
       allowRetake: 'Allow another attempt',
@@ -200,6 +208,9 @@ const { t } = useTranslations({
       actions: 'Actions',
       notGraded: 'N/A',
       correctCount: '{correct}/{total} correctes',
+      selfReported: 'Auto-déclaré',
+      selfReportedTitle: 'Vérifié dans le navigateur de l\'apprenant, pas sur un serveur\u00a0: l\'apprenant pouvait modifier le résultat.',
+      quotaMoved: 'Dans le navigateur\u00a0: quota de machines plein',
       viewDetails: 'Détails',
       exportStudent: 'Exporter cet apprenant',
       allowRetake: 'Autoriser une nouvelle tentative',
