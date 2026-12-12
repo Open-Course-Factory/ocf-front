@@ -50,6 +50,9 @@ describe('machine template rules', () => {
   it('runs where its kind says, and in the browser when it is ready for it', () => {
     expect(templateRuntimes({ instance_kind: 'vm', browser_ready: false })).toEqual(['vm'])
     expect(templateRuntimes({ instance_kind: 'container', browser_ready: true })).toEqual(['container', 'browser'])
+    // ocf-core's refusal wins over the author's box.
+    expect(templateRuntimes({ instance_kind: 'container', browser_ready: true, browser_refusal: 'browser_image' })).toEqual(['container'])
+    expect(templateRuntimes({ instance_kind: 'container', browser_ready: false, browser_refusal: '' })).toEqual(['container', 'browser'])
   })
   it('sizes a template by its distribution and required features, and says nothing without a catalog', () => {
     const features = [{ key: 'network', min_size_key: 'M' }, { key: 'docker', min_size_key: 'L' }]

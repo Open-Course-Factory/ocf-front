@@ -70,9 +70,9 @@ export function distributionLabel(list: { name: string, description?: string }[]
   return list.find(d => d.name === name)?.description || name
 }
 
-/** Where a template's runs can happen: its container or VM, and the browser when it is ready for it. */
-export function templateRuntimes(template: { instance_kind: InstanceKind, browser_ready: boolean }): (InstanceKind | 'browser')[] {
-  return template.browser_ready ? [template.instance_kind, 'browser'] : [template.instance_kind]
+/** Where a template's runs can happen: its container or VM, and the browser when ocf-core says it can run there. */
+export function templateRuntimes(template: { instance_kind: InstanceKind } & BrowserRunnable): (InstanceKind | 'browser')[] {
+  return browserRefusalOf(template) === '' ? [template.instance_kind, 'browser'] : [template.instance_kind]
 }
 
 /**
