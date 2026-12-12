@@ -77,6 +77,17 @@ describe('ScenarioRail', () => {
     expect(reader.findComponent({ name: 'ScenarioClassesPanel' }).exists()).toBe(true)
   })
 
+  it('gives a lab\'s machines\' sizes rather than one size, and where the lab runs', () => {
+    const rows = (props: Record<string, unknown>) => {
+      const settings = mountRail(props).get('[data-testid="rail-settings"]')
+      const labels = settings.findAll('dt').map(dt => dt.text())
+      const values = settings.findAll('dd').map(dd => dd.text())
+      return Object.fromEntries(labels.map((label, i) => [label, values[i]]))
+    }
+    expect(rows({ labSizes: '2 S + 1 M', scenario: { ...scenario, machine: 'local' } })).toMatchObject({ 'Machine sizes': '2 S + 1 M', 'Where the lab runs': 'In the learner\'s browser' })
+    expect(rows({})).toMatchObject({ Size: 'M', 'Where the lab runs': 'In a container' })
+  })
+
   it('says what an unset system or size does instead of a dash', () => {
     const text = mountRail({ scenario: { id: 'sc-2', is_public: true } }).get('[data-testid="rail-settings"]').text()
     expect(text).toContain('First compatible distribution')

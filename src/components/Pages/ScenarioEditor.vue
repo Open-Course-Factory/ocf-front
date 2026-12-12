@@ -169,6 +169,7 @@
         :health-available="health.available.value"
         :can-manage="canEditScenario"
         :org-name="currentScenarioOrgName"
+        :lab-sizes="labMachineSizes?.sizes"
         @edit-settings="openScenarioSettings"
       >
         <template v-if="canEditScenario" #library>

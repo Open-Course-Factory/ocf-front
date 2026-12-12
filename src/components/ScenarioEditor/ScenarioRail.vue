@@ -108,6 +108,8 @@ const props = defineProps<{
   healthAvailable: boolean
   canManage: boolean
   orgName: string | null
+  // A lab of several machines: their sizes counted, "2 S + 1 M"; each machine has its own.
+  labSizes?: string
 }>()
 
 const emit = defineEmits<{ 'edit-settings': [] }>()
@@ -138,6 +140,13 @@ const OS_LABELS: Record<string, string> = {
   pacman: 'Arch (pacman)'
 }
 
+// ocf-core's machine setting; unset is a container.
+const MACHINE_LABELS: Record<string, string> = {
+  incus: 'scenarioEditor.machineIncus',
+  local: 'scenarioEditor.machineLocal',
+  by_account: 'scenarioEditor.machineByAccount'
+}
+
 const settingRows = computed(() => {
   const s = props.scenario
   const flagSteps = props.steps.filter(step => step.step_type === 'flag').length
@@ -147,7 +156,10 @@ const settingRows = computed(() => {
     // ScenarioProvisioningService picks the first compatible distribution, at
     // that distribution's default size).
     { label: t('scenarioEditor.settingSystem'), value: OS_LABELS[s.os_type] || s.os_type || t('scenarioEditor.firstCompatibleSystem') },
-    { label: t('scenarioEditor.settingSize'), value: s.instance_type || t('scenarioEditor.distributionDefaultSize') },
+    props.labSizes
+      ? { label: t('scenarioEditor.settingMachineSizes'), value: props.labSizes }
+      : { label: t('scenarioEditor.settingSize'), value: s.instance_type || t('scenarioEditor.distributionDefaultSize') },
+    { label: t('scenarioEditor.machine'), value: t(MACHINE_LABELS[s.machine] ?? MACHINE_LABELS.incus) },
     { label: t('scenarioEditor.settingFeatures'), value: features.length ? features.join(', ') : t('scenarioEditor.none') },
     { label: t('scenarioEditor.settingFlags'), value: flagSteps ? t('scenarioEditor.flagSteps', { count: String(flagSteps) }) : (s.flags_enabled ? t('scenarioEditor.enabled') : t('scenarioEditor.none')) },
     { label: t('scenarioEditor.settingVisibility'), value: s.is_public ? t('scenarioEditor.visibilityPublic') : (props.orgName || t('scenarioEditor.visibilityPrivate')) }
