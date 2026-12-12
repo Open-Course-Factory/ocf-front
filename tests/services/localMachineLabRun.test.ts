@@ -290,6 +290,43 @@ describe('a lab run of several machines in the browser', () => {
     agent.stop()
   })
 
+  it('holds the lab in this browser while its machines run, and lets go with them', async () => {
+    const letGo = vi.fn()
+    const request = vi.spyOn(navigator.locks, 'request').mockImplementation((async (name: string, _opts: object, granted: (lock: Lock) => unknown) => {
+      await granted({ name, mode: 'exclusive' })
+      letGo(name)
+    }) as never)
+    labRun('run-21', { a: 'local-a21', b: 'local-b21' })
+    const agent = startLocalAgent('run-21', 'local-a21', 'tok', () => {}, opts)
+    await settle()
+    expect(kernels).toHaveLength(2)
+    expect(request).toHaveBeenCalledOnce()
+    agent.stop()
+    stopMachineOf('local-a21')
+    await settle()
+    expect(letGo).toHaveBeenCalledExactlyOnceWith('labinux-run-run-21')
+    request.mockRestore()
+  })
+
+  describe('with another tab of the browser holding the lab', () => {
+    let request: ReturnType<typeof vi.spyOn>
+    beforeEach(() => {
+      request = vi.spyOn(navigator.locks, 'request').mockImplementation((async (_name: string, _opts: object, granted: (lock: null) => unknown) => granted(null)) as never)
+    })
+    afterEach(() => request.mockRestore())
+
+    it('boots none of its machines, and says the lab is open elsewhere', async () => {
+      labRun('run-20', { a: 'local-a20', b: 'local-b20' })
+      const onEnd = vi.fn()
+      startLocalAgent('run-20', 'local-a20', 'tok', onEnd, opts)
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(kernels).toHaveLength(0)
+      expect(FakeWebSocket.instances).toHaveLength(0)
+      expect(onEnd).toHaveBeenCalledExactlyOnceWith('other_tab')
+      expect(request).toHaveBeenCalledWith('labinux-run-run-20', { ifAvailable: true }, expect.any(Function))
+    })
+  })
+
   it('stops another run\'s machines, never this run\'s', async () => {
     labRun('run-3', { a: 'local-a3', b: 'local-b3' })
     const first = startLocalAgent('run-3', 'local-a3', 'tok', () => {}, opts)

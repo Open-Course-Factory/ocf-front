@@ -28,3 +28,13 @@ globalThis.BroadcastChannel = class extends SharedBroadcastChannel {
     super(`${testFileScope}:${name}`)
   }
 }
+
+// Node's own Web Locks wait on timers that a test may fake: here a lock is
+// granted at once, and a test that needs another tab holding one says so.
+Object.defineProperty(navigator, 'locks', {
+  configurable: true,
+  value: {
+    request: (name: string, ...rest: [object, (lock: Lock) => unknown] | [(lock: Lock) => unknown]) =>
+      Promise.resolve(rest.at(-1) as (lock: Lock) => unknown).then(granted => granted({ name, mode: 'exclusive' }))
+  }
+})
