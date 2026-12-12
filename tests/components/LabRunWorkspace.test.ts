@@ -207,6 +207,12 @@ describe('LabRunWorkspace', () => {
     expect(web.attributes('data-history')).toBe('true')
   })
 
+  it('says under the equipment list how to cut a cable, when the lab allows it, and that machines open otherwise', () => {
+    expect(mountWorkspace().get('[data-testid="lab-equipment-hint"]').text()).toBe('Click a cable to cut it or plug it back in. A cut cable shows dashed.')
+    const readOnly = mountWorkspace({ capabilities: { ...SERVER_CAPABILITIES, rewiring: false } })
+    expect(readOnly.get('[data-testid="lab-equipment-hint"]').text()).toBe('Click a machine to open its terminal.')
+  })
+
   it('cuts and plugs back a cable from its switch\'s row, so none needs pointing at on the drawing', async () => {
     setLabPort.mockResolvedValue(undefined)
     const wrapper = mountWorkspace()

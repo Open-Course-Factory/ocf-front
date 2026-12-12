@@ -69,6 +69,8 @@
       </ul>
     </template>
 
+    <!-- What a click on the list does, as the drawing says it. -->
+    <p v-if="hint" class="labinux-equipment-hint" data-testid="lab-equipment-hint">{{ hint }}</p>
     <footer class="ocf-equipment-foot" data-testid="lab-equipment-footer">
       <span><span class="ocf-equipment-dot" aria-hidden="true"></span>{{ t('labEquipment.linksUp', { n: linksUp }) }}</span>
       <span>{{ t('labEquipment.switchCount', { n: switches.length }) }}</span>
@@ -91,6 +93,7 @@ const props = defineProps<{
   switches: EquipmentSwitch[]
   // The machine picked or open: its row stands out.
   activeKey?: string
+  hint?: string
 }>()
 
 const emit = defineEmits<{ 'toggle-cable': [key: string] }>()
@@ -237,6 +240,12 @@ button.ocf-equipment-port:focus-visible {
   border-color: var(--color-success);
   background: var(--color-success-bg);
   color: var(--color-text-primary);
+}
+
+.labinux-equipment-hint {
+  margin: var(--spacing-xs) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 
 .ocf-equipment-foot {

@@ -10,6 +10,7 @@
     :machines="equipmentMachines"
     :switches="equipmentSwitches"
     :active-key="network.active"
+    :hint="hint"
     @toggle-cable="key => emit('toggle-cable', key)"
   >
     <template #machine="{ machine }">
