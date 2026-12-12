@@ -515,7 +515,7 @@ const { t } = useTranslations({
       trainingIdentitySave: 'Save the details',
       trainingIdentitySaved: 'Details saved',
       serverRunsTitle: 'Where learners\' labs run',
-      serverRunsLabel: 'Run every lab of this organization on its servers',
+      serverRunsLabel: 'Run every lab of this organization on the servers',
       serverRunsHelp: 'A lab set to run in the browser is then refused, and a lab that depends on the plan runs on the servers. Tick it when results must be checked on a server, for an exam or a certification.',
       serverRunsSaved: 'Setting saved',
       serverRunsError: 'The setting could not be saved',

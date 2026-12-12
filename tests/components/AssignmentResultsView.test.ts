@@ -111,7 +111,7 @@ describe('AssignmentResultsView', () => {
     const mark = browser.get('[data-testid="result-self-reported"]')
     expect(mark.text()).toBe('Self-reported')
     expect(mark.attributes('title')).toBe('Checked in the learner\'s own browser, not on a server: the learner could change the result.')
-    expect(browser.get('[data-testid="result-quota"]').text()).toBe('In the browser: machine quota full')
+    expect(browser.get('[data-testid="result-quota"]').text()).toBe('Started in the browser, as the machine quota was full.')
     expect(server.find('[data-testid="result-self-reported"]').exists()).toBe(false)
     expect(server.find('[data-testid="result-quota"]').exists()).toBe(false)
   })

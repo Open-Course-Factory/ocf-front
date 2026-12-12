@@ -45,6 +45,6 @@ describe('useScenarioRunRecovery, continuing a browser run on the servers', () =
   it('says a lab that runs in the browser only cannot go on the servers', async () => {
     continueOnServers.mockRejectedValue(refusal(422, { reason: 'local_machine_unavailable' }))
     expect(await use().continueOnServers('run-1')).toBe(false)
-    expect(showError).toHaveBeenCalledWith('This lab runs in the browser only: it cannot go on on the servers.')
+    expect(showError).toHaveBeenCalledWith('This lab runs in the browser only: it cannot continue on the servers.')
   })
 })
