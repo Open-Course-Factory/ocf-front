@@ -253,9 +253,9 @@ const isDeleteAdminGranted = computed(() => {
                     <p>{{ currentCourse.title }}</p>
                 </div>
 
-                <div v-if="currentCourse.subtitle" class="info-section">
+                <div v-if="currentCourse.subtitles" class="info-section">
                     <h3>{{ t('courseDetails.subtitle') }}</h3>
-                    <p>{{ currentCourse.subtitle }}</p>
+                    <p>{{ currentCourse.subtitles }}</p>
                 </div>
 
                 <div v-if="currentCourse.description" class="info-section">
