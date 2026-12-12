@@ -53,9 +53,10 @@
 <script setup lang="ts">
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { scenarioSessionService, pollProvisioningStatus, type TestVerifyResponse } from '../../services/domain/scenario/scenarioSessionService'
+import { scenarioSessionService, pollProvisioningStatus, type ScenarioSessionInfo, type TestVerifyResponse } from '../../services/domain/scenario/scenarioSessionService'
 import { testVerifyRefusalKey } from '../../utils/scenarioPreview'
 import { hostLocalRun } from '../../services/domain/terminal/localMachine'
+import { tellBrowserRun } from '../../services/domain/terminal/labinuxRunMachines'
 import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import type { RunDescriptorFields } from '../../types/runRuntime'
 import { useCurrentUserStore } from '../../stores/currentUser'
@@ -131,11 +132,16 @@ const abort = new AbortController()
 // machine: this tab does, while the author tests, so its build and the check
 // have somewhere to run.
 const releases: (() => void)[] = []
-function hostIfInPage(runId: string, run: RunDescriptorFields & { terminal_session_id?: string }) {
-  const terminalId = run.terminal_session_id
-  if (terminalId && describeRun(terminalId, run).console.kind === 'in_page') {
-    releases.push(hostLocalRun(runId, terminalId, useCurrentUserStore().secretToken))
-  }
+const inPage = (run: RunDescriptorFields & { terminal_session_id?: string }) =>
+  !!run.terminal_session_id && describeRun(run.terminal_session_id, run).console.kind === 'in_page'
+
+function hostIfInPage(runId: string, info: ScenarioSessionInfo) {
+  if (!inPage(info)) return
+  // Every machine of the run boots here, a lab's included. Nobody sees them:
+  // consoles, whatever desktop the lab has (a run page open in this tab has
+  // already said; its word stays).
+  void tellBrowserRun(info, { withoutDesktop: true })
+  releases.push(hostLocalRun(runId, info.terminal_session_id!, useCurrentUserStore().secretToken))
 }
 
 onBeforeUnmount(() => {
@@ -178,7 +184,7 @@ async function runTest() {
   let preview
   try {
     preview = await findPreview()
-    if (preview) hostIfInPage(preview.id, preview)
+    if (preview && inPage(preview)) hostIfInPage(preview.id, await scenarioSessionService.getSessionInfo(preview.id))
     if (preview?.status === 'provisioning') await waitUntilReady(preview.id)
   } catch {
     errorKey.value = 'errorFailed'

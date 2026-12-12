@@ -22,9 +22,11 @@ vi.mock('axios', () => ({
   }
 }))
 
-const host = vi.hoisted(() => ({ run: vi.fn(), release: vi.fn() }))
+const host = vi.hoisted(() => ({ run: vi.fn(), release: vi.fn(), told: vi.fn() }))
 vi.mock('../../src/services/domain/terminal/localMachine', () => ({
-  hostLocalRun: (...args: unknown[]) => { host.run(...args); return host.release }
+  hostLocalRun: (...args: unknown[]) => { host.run(...args); return host.release },
+  setConsoleUser: vi.fn(),
+  setMachineRun: async (terminal: string, run: object) => { host.told(terminal, run); return run }
 }))
 vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => ({ secretToken: 'tok' }) }))
 
@@ -49,6 +51,7 @@ beforeEach(() => {
   getMock.mockReset()
   postMock.mockReset()
   host.run.mockReset()
+  host.told.mockReset()
   host.release.mockReset()
 })
 
@@ -130,7 +133,8 @@ describe('VerifyScriptTester', () => {
   // A preview on a machine in the author's browser has no run page open: this
   // tab runs its machine, so its build and the check have somewhere to run.
   it('runs the machine of a local preview in this tab, and lets it go on leaving', async () => {
-    getMock.mockResolvedValue({ data: [{ ...preview, terminal_session_id: 'local-p' }] })
+    const found = { ...preview, terminal_session_id: 'local-p' }
+    getMock.mockImplementation(async (url: string) => ({ data: url.endsWith('/info') ? found : [found] }))
     postMock.mockResolvedValue({ data: { passed: true, exit_code: 0, output: '', duration_ms: 7 } })
     const wrapper = mountTester()
 
@@ -142,6 +146,24 @@ describe('VerifyScriptTester', () => {
 
     wrapper.unmount()
     expect(host.release).toHaveBeenCalled()
+  })
+
+  it('runs every machine of a local lab preview in this tab, each as a console', async () => {
+    const lab = {
+      allow_rewiring: false, switches: [], cables: [],
+      machines: [
+        { name: 'poste', order: 0, kind: 'client', x: 0, y: 0, terminal_session_id: 'local-p', console: { kind: 'in_page_desktop' }, apps: ['firefox'] },
+        { name: 'serveur', order: 1, kind: 'server', x: 0, y: 0, terminal_session_id: 'local-s' }
+      ]
+    }
+    getMock.mockResolvedValue({ data: { id: 'ss-new', status: 'active', terminal_session_id: 'local-p', lab } })
+    postMock.mockResolvedValue({ data: { passed: true, exit_code: 0, output: '', duration_ms: 7 } })
+    const wrapper = mountTester()
+
+    await wrapper.setProps({ startedPreviewId: 'ss-new' })
+    await flushPromises()
+    expect(host.run).toHaveBeenCalledWith('ss-new', 'local-p', 'tok')
+    expect(host.told.mock.calls.map(([terminal, run]) => [terminal, run.apps, run.lab.name])).toEqual([['local-p', null, 'poste'], ['local-s', null, 'serveur']])
   })
 
   it('runs the machine of the local preview the page started, before waiting for its build', async () => {

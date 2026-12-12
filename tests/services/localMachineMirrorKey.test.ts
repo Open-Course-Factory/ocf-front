@@ -88,10 +88,11 @@ describe("the Debian mirror's key", () => {
     second.stop()
   })
 
-  // The scenario editor testing a check on a preview: nobody there reads the
-  // run's apps, and its machine must boot all the same.
-  it('boots a hosted run\'s machine without being told its apps', async () => {
+  // The scenario editor testing a check on a preview: it tells the run's
+  // machines (tellBrowserRun), and this tab runs them with no run page.
+  it('boots a hosted run\'s machine once the page has told it', async () => {
     const release = hostLocalRun('run-h', 'local-h', 'tok')
+    setMachineRun('local-h', { apps: null })
     await vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1))
     expect(booted).toHaveLength(1)
     release()

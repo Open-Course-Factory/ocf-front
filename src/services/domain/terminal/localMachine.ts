@@ -838,17 +838,14 @@ export function startLocalAgent(
 const hostedRuns = new Map<string, { agent: { stop(): void }; holders: number }>()
 
 /**
- * Runs the machine of a local run in this tab, for a page other than its run
- * page: the scenario editor testing a check on a preview. One agent per run
- * whoever holds it; it stops when the last holder lets go, or when ocf-core
- * ends it. Returns the release.
+ * Runs the machines of a local run in this tab, for a page other than its run
+ * page: the scenario editor testing a check on a preview. The page tells them
+ * first (tellBrowserRun). One agent per run whoever holds it; it stops when
+ * the last holder lets go, or when ocf-core ends it. Returns the release.
  */
 export function hostLocalRun(runId: string, terminal: string, token: string | null | undefined): () => void {
   let hosted = hostedRuns.get(runId)
   if (!hosted) {
-    // Nobody sees this machine: a console one, whatever apps the run offers.
-    // (A run page open in this tab has already said; its word stays.)
-    void setMachineRun(terminal, { apps: null })
     const agent = startLocalAgent(runId, terminal, token, () => hostedRuns.delete(runId))
     hosted = { agent, holders: 0 }
     hostedRuns.set(runId, hosted)
