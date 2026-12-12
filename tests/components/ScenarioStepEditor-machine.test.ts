@@ -74,6 +74,18 @@ describe('ScenarioStepEditor — the machine a step runs on', () => {
     expect((wrapper.emitted('update:dirty') as boolean[][]).at(-1)).toEqual([true])
   })
 
+  it('says above the check which one machine it runs on', async () => {
+    const wrapper = mountEditor({ machines, step: { machine: 'web' } })
+    await wrapper.get('#tab-verify').trigger('click')
+    expect(wrapper.get('[data-testid="step-verify-machine"]').text()).toBe('This check runs on web only, the machine the step runs on.')
+    await wrapper.get('[data-testid="step-machine"]').setValue('')
+    expect(wrapper.get('[data-testid="step-verify-machine"]').text()).toBe('This check runs on router only, the machine the step runs on.')
+
+    const alone = mountEditor({ machines: machines.slice(0, 1) })
+    await alone.get('#tab-verify').trigger('click')
+    expect(alone.find('[data-testid="step-verify-machine"]').exists()).toBe(false)
+  })
+
   it('stays as it was in a lab with one machine', () => {
     const wrapper = mountEditor({ machines: machines.slice(0, 1) })
     expect(wrapper.find('[data-testid="step-machine"]').exists()).toBe(false)

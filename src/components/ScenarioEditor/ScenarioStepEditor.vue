@@ -168,6 +168,10 @@
             </template>
             <template v-else>
               <label for="step-text-content" class="ocf-pane-label">{{ t('stepEdit.markdown') }}</label>
+              <!-- Above the Markdown, where a narrow column still shows it. -->
+              <p v-if="machineChoice && !readonly" class="ocf-pane-label" data-testid="step-section-hint">
+                {{ t('stepEdit.sectionHint') }} <code>{{ t('stepEdit.sectionExample', { machine: machines[1].name }) }}</code>
+              </p>
               <textarea
                 id="step-text-content"
                 v-model="formData.text_content"
@@ -175,9 +179,6 @@
                 :placeholder="t('stepEdit.textContentPlaceholder')"
               ></textarea>
             </template>
-            <p v-if="machineChoice && !readonly" class="ocf-pane-label" data-testid="step-section-hint">
-              {{ t('stepEdit.sectionHint') }} <code>{{ t('stepEdit.sectionExample', { machine: machines[1].name }) }}</code>
-            </p>
           </div>
           <StepLearnerPreview class="ocf-content-preview" :title="previewTitle" :text="previewText" :machines="machines" />
         </div>
@@ -244,6 +245,9 @@
                 </button>
               </DropdownMenu>
             </div>
+            <p v-if="machineChoice" class="form-text" data-testid="step-verify-machine">
+              <i18n-t keypath="stepEdit.verifyRunsOn" scope="global"><template #machine><code>{{ stepMachineName }}</code></template></i18n-t>
+            </p>
             <textarea
               id="step-verify-script"
               ref="verifyScriptRef"
@@ -814,6 +818,7 @@ const { t, locale: i18nLocale } = useTranslations({
       hintContent: 'Hint Content',
       hintContentPlaceholder: 'Enter hints for the learner...',
       verifyScript: 'Verify Script',
+      verifyRunsOn: 'This check runs on {machine} only, the machine the step runs on.',
       verifyScriptPlaceholder: '#!/bin/bash\n# Script to verify step completion...',
       insertTemplate: 'Insert a template',
       backgroundScript: 'Background Script',
@@ -936,6 +941,7 @@ const { t, locale: i18nLocale } = useTranslations({
       hintContent: 'Contenu de l’indice',
       hintContentPlaceholder: 'Saisir les indices pour l’apprenant...',
       verifyScript: 'Script de vérification',
+      verifyRunsOn: 'Cette vérification s\'exécute sur {machine} seulement, la machine de l\'étape.',
       verifyScriptPlaceholder: '#!/bin/bash\n# Script pour vérifier la complétion de l’étape...',
       insertTemplate: 'Insérer un modèle',
       backgroundScript: 'Script d’arrière-plan',
@@ -1115,6 +1121,8 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const machineChoice = computed(() => props.machines.length > 1)
+// The machine the step's scripts run on, by name: '' is the main one.
+const stepMachineName = computed(() => formData.value.machine || props.machines.find(m => m.order === 0)?.name || '')
 
 const emit = defineEmits<{
   (e: 'save', data: any): void
@@ -1950,6 +1958,11 @@ const handleSaveTranslation = () => {
    and the title gets its own row, its type and actions on the row under it. */
 @container step-column (max-width: 720px) {
   .ocf-step-header {
+    flex-wrap: wrap;
+  }
+
+  /* Every tab in view, on two rows if need be, rather than scrolled sideways. */
+  .ocf-step-tabs :deep(.tab-strip) {
     flex-wrap: wrap;
   }
 
