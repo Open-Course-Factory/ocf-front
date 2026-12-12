@@ -76,6 +76,7 @@ const endStateTranslations = {
       },
       backToSessions: 'Back to Sessions',
       backToScenarios: 'Back to Labs',
+      continueOnServers: 'Continue on the servers',
       expiredScenario: 'Your terminal session has reached its time limit. You can relaunch the lab from the lab list.',
       stoppedScenario: 'This terminal session has been stopped. You can relaunch the lab from the lab list.'
     }
@@ -147,6 +148,7 @@ const endStateTranslations = {
       },
       backToSessions: 'Retour aux sessions',
       backToScenarios: 'Retour aux labs',
+      continueOnServers: 'Continuer sur les serveurs',
       expiredScenario: 'Votre session terminal a atteint sa limite de temps. Vous pouvez relancer le lab depuis la liste des labs.',
       stoppedScenario: 'Cette session terminal a été arrêtée. Vous pouvez relancer le lab depuis la liste des labs.'
     }
@@ -158,7 +160,7 @@ export type EndStateReason = 'completed' | 'abandoned' | 'expired' | 'stopped' |
 
 // Action buttons trigger an in-place handler (emitted by the overlay) instead of
 // navigating. The consumer wires the concrete handler for each key.
-export type EndStateActionKey = 'reconnect' | 'endSession' | 'continue' | 'retry'
+export type EndStateActionKey = 'reconnect' | 'endSession' | 'continue' | 'retry' | 'continueOnServers'
 
 // A single end-state button. Discriminated on `kind`: a 'route' button
 // navigates via <router-link>; an 'action' button emits its actionKey for the
@@ -183,10 +185,14 @@ export interface EndStateOptions {
   canContinue?: boolean
   // What the browser said when a machine in it could not start.
   machineDetail?: string
+  // A browser run that could not start may go on on the servers, in the same attempt.
+  canContinueOnServers?: boolean
 }
 
 export function useEndStateConfig() {
   const { t } = useTranslations(endStateTranslations)
+
+  const onServers = (): EndStateButton => ({ kind: 'action', label: t('endState.continueOnServers'), actionKey: 'continueOnServers' })
 
   const configs: Record<EndStateReason, (options: EndStateOptions) => EndStateConfig> = {
     // Completing a run does not stop its machine: while it runs, the learner
@@ -288,20 +294,22 @@ export function useEndStateConfig() {
     }),
     // A machine in this browser that could not boot (plan rule 7): the
     // browser's own reason, and the run's terminal is given back.
-    machine_failed: ({ machineDetail }) => ({
+    machine_failed: ({ machineDetail, canContinueOnServers }) => ({
       icon: 'fas fa-laptop',
       tone: 'danger',
       title: t('endState.machine_failed.title'),
       body: t('endState.machine_failed.body', { detail: machineDetail ?? '' }),
-      primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'ScenarioLauncher' } }
+      primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'ScenarioLauncher' } },
+      secondary: canContinueOnServers ? onServers() : undefined
     }),
     // A slow or busy computer: the same machine may start once it has room.
-    machine_too_slow: () => ({
+    machine_too_slow: ({ canContinueOnServers }) => ({
       icon: 'fas fa-laptop',
       tone: 'warning',
       title: t('endState.machine_too_slow.title'),
       body: t('endState.machine_too_slow.body'),
-      primary: { kind: 'action', label: t('endState.machine_too_slow.primary'), actionKey: 'retry' }
+      primary: { kind: 'action', label: t('endState.machine_too_slow.primary'), actionKey: 'retry' },
+      secondary: canContinueOnServers ? onServers() : undefined
     }),
     // A machine in this browser that died: its worker ran out of memory, or
     // its kernel failed. A reload rebuilds the run at its step.

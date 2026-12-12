@@ -61,7 +61,8 @@ vi.mock('../../src/services/domain/scenario', () => ({
     abandonSession: vi.fn().mockResolvedValue(undefined),
     resumeSession: vi.fn().mockResolvedValue({ terminal_session_id: 'local-rebuilt' }),
     getMyScenarioSessions: vi.fn().mockResolvedValue([{ id: 'run-1', scenario_id: 'sc-1', organization_id: 'org-1', locale: 'fr', current_step: 1 }]),
-    launchScenario: vi.fn().mockResolvedValue({ terminal_session_id: 'local-new', scenario_session_id: 'run-2', status: 'provisioning' })
+    launchScenario: vi.fn().mockResolvedValue({ terminal_session_id: 'local-new', scenario_session_id: 'run-2', status: 'provisioning' }),
+    continueOnServers: vi.fn().mockResolvedValue({ terminal_session_id: 'sess-srv', scenario_session_id: 'run-1', machine: 'incus', status: 'provisioning' })
   }
 }))
 
@@ -258,6 +259,21 @@ describe('TerminalSessionView on a local machine', () => {
     expect(scenarioSessionService.resumeSession).toHaveBeenCalledWith('run-1')
     expect(mockRouterReplace).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'local-rebuilt' } })
     log.mockRestore()
+  })
+
+  it.each([['too slow', 'boot_too_slow'], ['failed', 'boot_failed']])('offers to go on on the servers when the machine was %s, and opens the run there', async (_, why) => {
+    route.sessionId = 'local-abc'
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const wrapper = mountView()
+    await flushPromises()
+    await agentEnds(why, 'no room')
+
+    const button = wrapper.get('[data-testid="local-machine-banner"] [data-testid="end-banner-secondary"]')
+    expect(button.text()).toBe('Continue on the servers')
+    await button.trigger('click')
+    await flushPromises()
+    expect(scenarioSessionService.continueOnServers).toHaveBeenCalledWith('run-1')
+    expect(mockRouterReplace).toHaveBeenCalledWith(expect.objectContaining({ params: { sessionId: 'sess-srv' } }))
   })
 
   it('launches the lab again when it is the launch that was too slow', async () => {

@@ -92,7 +92,7 @@
           <!-- What became of a machine in this browser: open in another tab,
                unable to boot, dead. First: nothing else can be done here. -->
           <template v-if="endedBanner" #console-overlay>
-            <EndStateBanner :config="endedBanner" :busy="controls?.isResuming" data-testid="local-machine-banner" @action="startAgain" />
+            <EndStateBanner :config="endedBanner" :busy="controls?.isResuming" data-testid="local-machine-banner" @action="onBannerAction" />
           </template>
           <!-- A run whose terminal is gone but which is not over takes the same
                slot: Resume builds it a new terminal at the step. -->
@@ -148,7 +148,7 @@
 import { computed, nextTick, onBeforeUpdate, ref, watch, type Slots } from 'vue'
 import { ChevronDown, ChevronUp, Minimize2, SquareArrowOutUpRight, SquareTerminal } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
-import { useEndStateConfig } from '../../composables/useEndStateConfig'
+import { useEndStateConfig, type EndStateActionKey } from '../../composables/useEndStateConfig'
 import { useResizablePanel } from '../../composables/useResizablePanel'
 import { useRunAbandon } from '../../composables/useRunAbandon'
 import { labMachineWindowLabel } from '../../composables/useTerminalPopout'
@@ -226,6 +226,7 @@ const emit = defineEmits<{
   resume: []
   'cancel-launch': []
   'retry-launch': []
+  'continue-on-servers': []
   'session-completed': []
   'session-abandoned': []
   'session-abandon-failed': []
@@ -303,15 +304,17 @@ async function pasteText(command: string, machine?: string) {
 // (ocf-core serves it to one), or the machine could not boot or died.
 const { getEndStateConfig } = useEndStateConfig()
 const endedBanner = computed(() => props.run.ended && !props.launch?.asked
-  ? getEndStateConfig(props.run.ended.reason, { machineDetail: props.run.ended.detail })
+  ? getEndStateConfig(props.run.ended.reason, { machineDetail: props.run.ended.detail, canContinueOnServers: true })
   : null)
 
 // No machine here to work on once the banner says so: the instructions only read.
 const canPlay = computed(() => props.isActive && !props.run.ended)
 
 // A launch that failed starts over, its lab untouched; a run under way goes on from its step.
-function startAgain() {
-  if (props.run.preparation && props.run.phase !== 'replay') emit('retry-launch')
+// Or the run goes on on the servers (a lab that runs in the browser only is refused there).
+function onBannerAction(key: EndStateActionKey) {
+  if (key === 'continueOnServers') emit('continue-on-servers')
+  else if (props.run.preparation && props.run.phase !== 'replay') emit('retry-launch')
   else emit('resume')
 }
 

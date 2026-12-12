@@ -203,6 +203,7 @@
         @resume="pause?.kind === 'paused' ? resumeSession() : rebuildRun()"
         @cancel-launch="cancelLaunch"
         @retry-launch="retryLaunch"
+        @continue-on-servers="continueOnServers"
         @session-completed="handleScenarioCompleted"
         @session-abandoned="handleScenarioAbandoned"
         @session-abandon-failed="handleScenarioAbandonFailed"
@@ -822,7 +823,7 @@ const showsRebuildBanner = computed(() => effectiveState.value === 'deleted' && 
 const pause = computed(() => showsPausedBanner.value || showsRebuildBanner.value
   ? { kind: showsPausedBanner.value ? 'paused' as const : 'rebuild' as const, isResuming: isResuming.value }
   : null)
-const { rebuild, relaunch, launchAskedAt, isAskingLaunch } = useScenarioRunRecovery()
+const { rebuild, relaunch, continueOnServers: moveToServers, launchAskedAt, isAskingLaunch } = useScenarioRunRecovery()
 // The same lines from the start, while Retry asks for a new launch. Kept from
 // the click: the failed run is abandoned meanwhile, and has no preparation then.
 const relaunched = shallowRef<Omit<AskedLaunch, 'startedAt'> | null>(null)
@@ -845,6 +846,17 @@ async function cancelLaunch() {
 
 // The old terminal is gone: replace it in history, so Back does not lead to
 // it. The new terminal's page shows the replay.
+// A browser run that could not start here goes on on the servers, in the same attempt.
+async function continueOnServers() {
+  if (isResuming.value || !labRun.id) return
+  isResuming.value = true
+  try {
+    await moveToServers(labRun.id, returnTo.value ? { returnTo: returnTo.value } : {})
+  } finally {
+    isResuming.value = false
+  }
+}
+
 async function rebuildRun() {
   if (isResuming.value || !labRun.id) return
   isResuming.value = true

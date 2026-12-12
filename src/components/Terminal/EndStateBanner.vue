@@ -11,7 +11,7 @@
         <span class="end-banner-body">{{ config.body }}</span>
       </div>
     </div>
-    <div v-if="actions || config.primary.kind === 'action'" class="end-banner-actions">
+    <div v-if="actions || config.primary.kind === 'action' || config.secondary?.kind === 'action'" class="end-banner-actions">
       <button v-if="config.primary.kind === 'action'" type="button" class="end-banner-btn-primary" :class="`end-banner--${config.tone}`" :disabled="busy" @click="emit('action', config.primary.actionKey)">
         {{ config.primary.label }}
       </button>
@@ -21,6 +21,9 @@
       <router-link v-if="config.secondary && config.secondary.kind === 'route'" :to="config.secondary.route" class="end-banner-btn-secondary">
         {{ config.secondary.label }}
       </router-link>
+      <button v-if="config.secondary && config.secondary.kind === 'action'" type="button" class="end-banner-btn-secondary" :disabled="busy" data-testid="end-banner-secondary" @click="emit('action', config.secondary.actionKey)">
+        {{ config.secondary.label }}
+      </button>
     </div>
   </div>
 </template>
