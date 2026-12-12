@@ -12,6 +12,6 @@ describe('SessionCountdown', () => {
     const expiresAt = new Date(Date.now() + 30 * 60_000).toISOString()
     const wrapper = mount(SessionCountdown, { props: { expiresAt }, global: { plugins: [createTestI18n()] } })
     await wrapper.vm.$nextTick()
-    expect(wrapper.text()).toMatch(/^Time left\s+(29|30)m$/)
+    expect(wrapper.text()).toMatch(/^(29|30)m left$/)
   })
 })
