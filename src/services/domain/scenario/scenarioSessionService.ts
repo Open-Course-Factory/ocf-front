@@ -560,6 +560,12 @@ export const scenarioSessionService = {
     return response.data
   },
 
+  /** Moves a run from the learner's browser to the servers, in the same attempt (ocf-core ContinueOnServers). */
+  async continueOnServers(sessionId: string): Promise<LaunchScenarioResponse> {
+    const response = await axios.post(`/scenario-sessions/${sessionId}/continue-on-servers`, undefined, { timeout: 180000 })
+    return response.data
+  },
+
   async abandonSession(sessionId: string): Promise<void> {
     await axios.post(`/scenario-sessions/${sessionId}/abandon`)
   },
