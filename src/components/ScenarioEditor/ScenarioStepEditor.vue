@@ -803,7 +803,7 @@ import { isPartialScoringMode, type QuizScoringMode } from '../../services/domai
 import { TYPE_ICONS, resolveStepType, type StepType } from '../../utils/scenarioOutline'
 import { VERIFY_TEMPLATES, insertSnippet, templateLocale, type VerifyTemplate } from '../../utils/verifyTemplates'
 import StepMachinePicker from '../LabNetwork/StepMachinePicker.vue'
-import { followRenames } from '../../utils/labNetwork'
+import { followRenames, mainMachine } from '../../utils/labNetwork'
 import type { LabMachine } from '../../types/labNetwork'
 
 const { t, locale: i18nLocale } = useTranslations({
@@ -1122,7 +1122,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const machineChoice = computed(() => props.machines.length > 1)
 // The machine the step's scripts run on, by name: '' is the main one.
-const stepMachineName = computed(() => formData.value.machine || props.machines.find(m => m.order === 0)?.name || '')
+const stepMachineName = computed(() => formData.value.machine || mainMachine(props.machines)?.name || '')
 
 const emit = defineEmits<{
   (e: 'save', data: any): void

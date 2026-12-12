@@ -343,7 +343,7 @@ import LabWorkbenchCenter from '../LabNetwork/LabWorkbenchCenter.vue'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import type { LabMachine } from '../../types/labNetwork'
 import type { MachineTemplate } from '../../types/machineTemplate'
-import { followRenames, labSizeSummary } from '../../utils/labNetwork'
+import { followRenames, isMainMachine, labSizeSummary } from '../../utils/labNetwork'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { stopHostedRuns } from '../../services/domain/terminal/localMachine'
 import { scenarioPayload, scenarioSettingsFrom } from '../../utils/scenarioSettings'
@@ -925,7 +925,7 @@ const labMachineSizes = computed(() => {
   const templates = Object.fromEntries((machineTemplatesStore.entities as MachineTemplate[]).map(tp => [tp.id!, tp]))
   return { count: machines.length, sizes: labSizeSummary(machines, templates) }
 })
-const otherMachineDisplays = computed(() => labMachines.value.filter(m => m.order !== 0).map(machine => {
+const otherMachineDisplays = computed(() => labMachines.value.filter(m => !isMainMachine(m)).map(machine => {
   const template = (machineTemplatesStore.entities as MachineTemplate[]).find(tp => tp.id === machine.machine_template_id)
   return template ? template.machine_display || 'terminal' : undefined
 }))
