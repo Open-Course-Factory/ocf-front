@@ -62,6 +62,16 @@ describe('useCableMove', () => {
     expect(dropped).not.toHaveBeenCalled()
   })
 
+  it('drops only the second cable when a second grab starts before the first lets go', () => {
+    const { grabEnd } = start()
+    under('switch:s1')
+    grabEnd('c1', 'switch', grab)
+    grabEnd('c2', 'switch', grab)
+    pointer('pointermove', 195, 130)
+    pointer('pointerup', 195, 130)
+    expect(dropped).toHaveBeenCalledExactlyOnceWith({ cable: 'c2', end: 'switch', device: 's1', side: 'right' })
+  })
+
   it('lets go when the browser takes the pointer away, or the drawing closes', () => {
     const { move, grabEnd } = start()
     under('switch:s1')

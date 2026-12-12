@@ -49,6 +49,7 @@ export function useCableMove({ toDrawing, takes, dropped }: CableMoveOptions) {
   }
 
   function grabEnd(cable: string, end: CableEndKind, from: Pick<PointerEvent, 'clientX' | 'clientY'>) {
+    letGo()
     const listening = new AbortController()
     letGo = () => {
       listening.abort()
