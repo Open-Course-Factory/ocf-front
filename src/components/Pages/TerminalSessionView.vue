@@ -106,7 +106,7 @@
             v-if="labRun.lab && isSessionActive"
             :class="labRunStop.endsAttempt.value ? 'labinux-bar-btn-danger' : 'labinux-bar-btn'"
             data-testid="lab-stop-btn"
-            :title="shortBar ? labRunStop.actionLabel.value : undefined"
+            :title="shortBar ? `${labRunStop.actionLabel.value}. ${labRunStop.hint.value}` : labRunStop.hint.value"
             :disabled="labRun.isProvisioning"
             @click="askDelete(true)"
           >
@@ -117,7 +117,7 @@
             v-if="workspaceRef?.canAbandon"
             class="labinux-bar-btn-danger"
             data-testid="scenario-abandon-btn"
-            :title="shortBar ? t('sessionView.abandonScenario') : undefined"
+            :title="shortBar ? `${t('sessionView.abandonScenario')}. ${t('sessionView.abandonHint')}` : t('sessionView.abandonHint')"
             @click="workspaceRef?.abandon()"
           >
             <CircleX :size="16" class="labinux-bar-icon" aria-hidden="true" />
@@ -362,6 +362,7 @@ const { t, locale } = useTranslations({
       supervisedNotRunning: 'This terminal is not running.',
       back: 'Back',
       abandonScenario: 'Abandon the attempt',
+      abandonHint: 'This attempt ends and cannot be resumed. You can start a new attempt later.',
       dueAt: 'Due {date}',
       errorLoading: 'Unable to load session information.',
       errorNotFound: 'Session not found.',
@@ -420,6 +421,7 @@ const { t, locale } = useTranslations({
       supervisedNotRunning: 'Ce terminal n\'est pas démarré.',
       back: 'Retour',
       abandonScenario: 'Abandonner la tentative',
+      abandonHint: 'Cette tentative prend fin et ne pourra pas être reprise. Vous pourrez commencer une nouvelle tentative plus tard.',
       dueAt: 'À rendre le {date}',
       errorLoading: 'Impossible de charger les informations de la session.',
       errorNotFound: 'Session introuvable.',

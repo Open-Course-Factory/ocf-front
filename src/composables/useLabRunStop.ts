@@ -30,7 +30,10 @@ export function useLabRunStop(run: MaybeRefOrGetter<LabRunToStop | null>) {
         endLab: 'End the lab',
         endLabBody: 'The {n} machines of the lab ({names}) will be deleted. Your result is kept.',
         stopLabBodyRebuild: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. Your progress is kept: when you resume, the machines are rebuilt at the step you reached.',
-        stopLabBodyEnds: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. This run ends: it cannot be resumed.'
+        stopLabBodyEnds: 'The {n} machines of the lab ({names}) and everything you did on them will be deleted. This run ends: it cannot be resumed.',
+        hintKeeps: 'Your machines are deleted. The steps you have validated are kept, and the lab is rebuilt at your step when you resume.',
+        hintEnds: 'Your machines are deleted and this run ends: it cannot be resumed.',
+        hintCompleted: 'Your machines are deleted. Your result is kept.'
       }
     },
     fr: {
@@ -41,7 +44,10 @@ export function useLabRunStop(run: MaybeRefOrGetter<LabRunToStop | null>) {
         endLab: 'Terminer le lab',
         endLabBody: 'Les {n} machines du lab ({names}) seront supprimées. Votre résultat est conservé.',
         stopLabBodyRebuild: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Votre progression est conservée : quand vous reprendrez, les machines seront recréées à l\'étape où vous en êtes.',
-        stopLabBodyEnds: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Cette session prend fin : elle ne pourra pas être reprise.'
+        stopLabBodyEnds: 'Les {n} machines du lab ({names}) et tout ce que vous y avez fait seront supprimés. Cette session prend fin : elle ne pourra pas être reprise.',
+        hintKeeps: 'Vos machines sont supprimées. Les étapes déjà validées sont conservées, et le lab est reconstruit à votre étape quand vous reprenez.',
+        hintEnds: 'Vos machines sont supprimées et cette session prend fin\u00a0: elle ne pourra pas être reprise.',
+        hintCompleted: 'Vos machines sont supprimées. Votre résultat est conservé.'
       }
     }
   })
@@ -57,6 +63,12 @@ export function useLabRunStop(run: MaybeRefOrGetter<LabRunToStop | null>) {
   const actionLabel = computed(() => {
     if (toValue(run)?.completed) return t('labRunStop.endLab')
     return t(endsAttempt.value ? 'labRunStop.stopLab' : 'labRunStop.stopKeepingProgress', { n: machines.value.n })
+  })
+
+  /** What the stop keeps and what it ends, for the button's tooltip. */
+  const hint = computed(() => {
+    if (toValue(run)?.completed) return t('labRunStop.hintCompleted')
+    return t(endsAttempt.value ? 'labRunStop.hintEnds' : 'labRunStop.hintKeeps')
   })
 
   const title = computed(() => t('labRunStop.stopLabTitle'))
@@ -81,5 +93,5 @@ export function useLabRunStop(run: MaybeRefOrGetter<LabRunToStop | null>) {
     }
   }
 
-  return { actionLabel, endsAttempt, title, body, stop }
+  return { actionLabel, endsAttempt, hint, title, body, stop }
 }
