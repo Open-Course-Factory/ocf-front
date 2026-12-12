@@ -146,7 +146,7 @@ Lab fields:
 - "flags_enabled" (boolean): true when the lab has flag steps.
 - "crash_traps" (boolean): leave false.
 - "port_exposure_allowed" (boolean): true only if the learner must publish a web port.
-- "machine" (string): leave out — the lab runs in a container. "local" runs it in the learner's browser: every machine runs Debian, at most 4 machines, 8 switches and 4 cables per machine; the internet only through an internet switch, when the learner's plan allows it.
+- "machine" (string): leave out — the lab runs in a container. "local" runs it in the learner's browser: a browser lab stays small, and the platform refuses a larger one and names its limits; the internet only through an internet switch, when the learner's plan allows it.
 - "session_user" (integer uid): leave out — the learner is then root. Set it (e.g. 1000) only when the lesson is about permissions, and create that user in setup_script.
 - "intro_text" (markdown): shown before step 1.
 - "finish_text" (markdown): shown after the last step.
@@ -285,7 +285,7 @@ Champs du lab :
 - "flags_enabled" (booléen) : true si le lab comporte des étapes à drapeau.
 - "crash_traps" (booléen) : laissez false.
 - "port_exposure_allowed" (booléen) : true uniquement si l'apprenant doit publier un port web.
-- "machine" (chaîne) : à omettre — le lab s'exécute alors dans un conteneur. "local" l'exécute dans le navigateur de l'apprenant : toutes les machines tournent sous Debian, avec au plus 4 machines, 8 switchs et 4 câbles par machine ; internet seulement par un switch internet, si l'abonnement de l'apprenant le permet.
+- "machine" (chaîne) : à omettre — le lab s'exécute alors dans un conteneur. "local" l'exécute dans le navigateur de l'apprenant : un lab dans le navigateur reste petit, et la plateforme refuse un lab plus grand en donnant ses limites ; internet seulement par un switch internet, si l'abonnement de l'apprenant le permet.
 - "session_user" (uid entier) : à omettre — l'apprenant est alors root. Ne le renseignez (par exemple 1000) que si la leçon porte sur les permissions, et créez cet utilisateur dans setup_script.
 - "intro_text" (markdown) : affiché avant l'étape 1.
 - "finish_text" (markdown) : affiché après la dernière étape.

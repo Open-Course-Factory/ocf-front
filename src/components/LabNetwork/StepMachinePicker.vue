@@ -26,14 +26,15 @@
 import { computed } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import type { LabMachine } from '../../types/labNetwork'
+import { isMainMachine, mainMachine } from '../../utils/labNetwork'
 
 const props = defineProps<{ modelValue?: string, machines: LabMachine[], disabled?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [name: string] }>()
 const { t } = useLabNetworkI18n()
 
-const main = computed(() => props.machines.find(m => m.order === 0))
+const main = computed(() => mainMachine(props.machines))
 const picked = computed(() => (props.modelValue === main.value?.name ? '' : props.modelValue))
-const others = computed(() => [...props.machines].filter(m => m.order !== 0).sort((a, b) => a.order - b.order))
+const others = computed(() => [...props.machines].filter(m => !isMainMachine(m)).sort((a, b) => a.order - b.order))
 </script>
 
 <style scoped>

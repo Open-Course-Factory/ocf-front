@@ -109,9 +109,10 @@ describe('AssignmentResultsView', () => {
     ] })
     const [browser, server] = wrapper.findAll('.results-table tbody tr')
     const mark = browser.get('[data-testid="result-self-reported"]')
-    expect(mark.text()).toBe('Self-reported')
-    expect(mark.attributes('title')).toBe('Checked in the learner\'s own browser, not on a server: the learner could change the result.')
-    expect(browser.get('[data-testid="result-quota"]').text()).toBe('In the browser: machine quota full')
+    // The reason is read out, not left to a tooltip a keyboard never opens.
+    expect(mark.text()).toBe('Self-reported Checked in the learner\'s own browser, not on a server: the learner could change the result.')
+    expect(mark.get('.ocf-sr-only').text()).toBe('Checked in the learner\'s own browser, not on a server: the learner could change the result.')
+    expect(browser.get('[data-testid="result-quota"]').text()).toBe('Started in the browser, as the machine quota was full.')
     expect(server.find('[data-testid="result-self-reported"]').exists()).toBe(false)
     expect(server.find('[data-testid="result-quota"]').exists()).toBe(false)
   })

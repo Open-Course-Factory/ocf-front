@@ -109,7 +109,7 @@ import LabMachineColour from './LabMachineColour.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { canEditTemplate, cannotRunInBrowser, hostnameAllowed } from '../../utils/machineTemplateRules'
-import type { MachineColorKey } from '../../utils/labNetwork'
+import { isMainMachine, type MachineColorKey } from '../../utils/labNetwork'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
 // What the lab adds to the machine, as written so far: the page keeps it until it is saved.
@@ -155,7 +155,7 @@ watch([() => props.part.name, () => props.part.machine_template_id], ([partName,
 const notInBrowser = computed(() => templateId.value !== props.part.machine_template_id &&
   cannotRunInBrowser(props.templates?.find(tp => tp.id === templateId.value), props.machine))
 
-const main = computed(() => props.kind === 'machine' && props.part.order === 0)
+const main = computed(() => props.kind === 'machine' && isMainMachine(props.part))
 const nameChanged = computed(() => name.value !== props.part.name)
 // Machine and switch names are DNS labels on ocf-core's side too (LabMachineNameProblem).
 const nameOk = computed(() => !!name.value && hostnameAllowed(name.value))

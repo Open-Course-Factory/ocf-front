@@ -131,7 +131,7 @@ describe('ScenarioLauncher — server not allowed', () => {
     listScenariosMock.mockResolvedValue([{ ...BLOCKED, block_reason: 'servers_required' }])
     const wrapper = mountLauncher()
     await flushPromises()
-    expect(wrapper.text()).toContain('Your organization runs its labs on its servers only, and this lab runs in the browser.')
+    expect(wrapper.text()).toContain('Your organization runs its labs on the servers only, and this lab runs in the browser.')
     expect(wrapper.text()).toContain('Ask your trainer.')
   })
 })

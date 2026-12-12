@@ -10,7 +10,7 @@ import { ref } from 'vue'
 import axios from 'axios'
 import type { LabCable, LabMachine, LabSwitch, SwitchKind } from '../types/labNetwork'
 import { browserLabRefusal } from '../utils/browserLabRefusal'
-import { freeGridSpot, nextMachineOrder } from '../utils/labNetwork'
+import { freeGridSpot, mainMachine, nextMachineOrder } from '../utils/labNetwork'
 
 export interface NetworkProblem {
   key: string
@@ -89,7 +89,7 @@ export function useLabNetwork(scenarioId: string) {
   async function addMachines(templateId: string, names: string[], options: { replaceMain?: boolean } = {}): Promise<number> {
     problem.value = null
     let added = 0
-    const main = options.replaceMain ? machines.value.find(m => m.order === 0) : undefined
+    const main = options.replaceMain ? mainMachine(machines.value) : undefined
     if (main && names.length) {
       const replaced = await updateMachine(main.id, { name: names[0], machine_template_id: templateId }, 'template')
       if (!replaced) return 0

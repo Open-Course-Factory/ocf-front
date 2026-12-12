@@ -99,16 +99,33 @@ const hex = (digest: ArrayBuffer) => Array.from(new Uint8Array(digest), b => b.t
  * runs the setup script.
  * ponytail: checked here, then read again by the disk; a signed URL closes that window.
  */
-export async function checkedTemplateLayer<T extends MachineLayers>(run: T): Promise<T> {
+export async function checkedTemplateLayer<T extends MachineLayers>(run: T, startBy?: number): Promise<T> {
   const layer = run.templateLayer
   if (!layer) return run
   const expected = (layer.sha256 || shaOf(layer.url) || '').toLowerCase()
-  try {
-    const response = await fetch(layer.url, { cache: 'force-cache' })
-    if (expected && response.ok && hex(await crypto.subtle.digest('SHA-256', await response.arrayBuffer())).startsWith(expected)) return run
-  } catch {
-    // Unreadable: the disk could not open it either.
-  }
+  if (expected && await isBuiltLayer(layer.url, expected, startBy)) return run
   console.warn(`[lab layers] prepared layer left out: ${layer.url} is not the layer built (sha256 ${expected || 'unknown'})`)
   return { ...run, templateLayer: undefined }
+}
+
+// Each layer read once for the page, by URL and the hash it should have: the
+// machines of a lab that share a template share its download. A read that
+// failed (network, an HTTP error, the machine's start limit) is not kept.
+const layerChecks = new Map<string, Promise<boolean>>()
+
+function isBuiltLayer(url: string, expected: string, startBy?: number): Promise<boolean> {
+  const key = `${url} ${expected}`
+  let check = layerChecks.get(key)
+  if (!check) {
+    check = (async () => {
+      // The server's bytes, as the disk reads them: the layer is served immutable, a cached copy may be stale.
+      const response = await fetch(url, { cache: 'no-cache', signal: startBy ? AbortSignal.timeout(Math.max(0, startBy - Date.now())) : undefined })
+      if (!response.ok) throw new Error(`layer ${url}: HTTP ${response.status}`)
+      return hex(await crypto.subtle.digest('SHA-256', await response.arrayBuffer())).startsWith(expected)
+    })()
+    layerChecks.set(key, check)
+    check.catch(() => layerChecks.delete(key))
+  }
+  // Unreadable: the disk could not open it either.
+  return check.catch(() => false)
 }

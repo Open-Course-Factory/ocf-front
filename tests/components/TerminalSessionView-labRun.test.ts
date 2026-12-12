@@ -320,9 +320,9 @@ describe('TerminalSessionView — a lab run of several machines', () => {
     const wrapper = mountView()
     await flushPromises()
     expect(wrapper.get('[data-testid="lab-stop-btn"]').attributes('title'))
-      .toBe('Your machines are deleted. The steps you have validated are kept, and the lab is rebuilt at your step when you resume.')
+      .toBe('Your machines will be deleted. The steps you have validated will be kept, and the lab will be rebuilt at your step when you resume.')
     expect(wrapper.get('[data-testid="scenario-abandon-btn"]').attributes('title'))
-      .toBe('This attempt ends and cannot be resumed. You can start a new attempt later.')
+      .toBe('This attempt will end and cannot be resumed. You can start a new attempt later.')
   })
 
   it('names the console after its machine, not after the lab', async () => {

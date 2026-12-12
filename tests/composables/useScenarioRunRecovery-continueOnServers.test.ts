@@ -34,17 +34,17 @@ describe('useScenarioRunRecovery, continuing a browser run on the servers', () =
     expect(replace).toHaveBeenCalledWith(expect.objectContaining({ params: { sessionId: 'sess-srv' } }))
   })
 
-  it('says the servers are full and the browser run is untouched when the budget is used up', async () => {
+  it('says the learner\'s own plan has no room left, as a launch does', async () => {
     continueOnServers.mockRejectedValue(refusal(403, { source: 'budget', reason: 'budget_exhausted', error_message: 'budget' }))
     expect(await use().continueOnServers('run-1')).toBe(false)
     await flushPromises()
-    expect(showError).toHaveBeenCalledWith('The servers have no room for your lab right now. Your lab in the browser is as you left it.')
+    expect(showError).toHaveBeenCalledWith('Your plan\'s machines are all in use right now. Stop another terminal or try again in a moment.')
     expect(replace).not.toHaveBeenCalled()
   })
 
   it('says a lab that runs in the browser only cannot go on the servers', async () => {
     continueOnServers.mockRejectedValue(refusal(422, { reason: 'local_machine_unavailable' }))
     expect(await use().continueOnServers('run-1')).toBe(false)
-    expect(showError).toHaveBeenCalledWith('This lab runs in the browser only: it cannot go on on the servers.')
+    expect(showError).toHaveBeenCalledWith('This lab runs in the browser only: it cannot continue on the servers.')
   })
 })

@@ -15,7 +15,7 @@
       <button
         type="button"
         class="btn btn-outline-danger"
-        :class="{ 'ocf-mt-test-stop--hidden': !sessionId }"
+        :class="{ 'labinux-mt-test-stop--hidden': !sessionId }"
         :disabled="!sessionId"
         data-testid="template-test-stop"
         @click="emit('stop')"
@@ -36,7 +36,7 @@
 
     <div v-if="setup" class="labinux-mt-test-setup">
       <p class="form-label" :class="setupStatus.tone" data-testid="template-setup-status">{{ setupStatus.text }}</p>
-      <pre v-if="setup.output" class="labinux-mt-test-output" :class="{ 'ocf-mt-test-output--failed': setupFailed }" data-testid="template-setup-output">{{ setup.output }}</pre>
+      <pre v-if="setup.output" class="labinux-mt-test-output" :class="{ 'labinux-mt-test-output--failed': setupFailed }" data-testid="template-setup-output">{{ setup.output }}</pre>
     </div>
     <!-- What the editor shows under the test terminal: the template's builds. -->
     <slot />
@@ -92,7 +92,7 @@ const setupStatus = computed(() => {
   gap: var(--spacing-md);
 }
 
-.ocf-mt-test-stop--hidden {
+.labinux-mt-test-stop--hidden {
   visibility: hidden;
 }
 
@@ -111,7 +111,7 @@ const setupStatus = computed(() => {
   color: var(--color-text-secondary);
 }
 
-.ocf-mt-test-output--failed {
+.labinux-mt-test-output--failed {
   border-left: 3px solid var(--color-danger);
 }
 

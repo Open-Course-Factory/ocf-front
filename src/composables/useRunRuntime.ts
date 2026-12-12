@@ -14,8 +14,8 @@ import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import type { EndStateReason } from './useEndStateConfig'
 import type { RunDescriptor } from '../types/runRuntime'
 import type { ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
-import { finishBrowserLabBuild, serveConsoleRelay, startLocalAgent, stopMachineOf, type AgentEnd } from '../services/domain/terminal/localMachine'
-import { tellBrowserRun } from '../services/domain/terminal/labinuxRunMachines'
+import { serveConsoleRelay, startLocalAgent, stopMachineOf, type AgentEnd } from '../services/domain/terminal/localMachine'
+import { browserRunBuilt, tellBrowserRun } from '../services/domain/terminal/labinuxRunMachines'
 
 /** Whose run the page shows, and what the page does of its machine's end. */
 export interface RunPage {
@@ -98,10 +98,7 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
       // keeps its machines until the run is rebuilt.
       const booted = await tellBrowserRun(run, page)
       if (booted) desktop.value = booted.apps !== null
-      // Built: each machine of a lab gives up its build NIC, as Incus removes it.
-      if (run.lab && run.status !== 'provisioning') {
-        finishBrowserLabBuild(run.id).catch(err => console.error('[lab network] build NIC not given up:', err))
-      }
+      if (run.status !== 'provisioning') browserRunBuilt(run)
     },
     // The agent connects as soon as the run is known, not when the console
     // opens: the run's setup is built through it while the console is held.

@@ -363,7 +363,7 @@ const { t, locale } = useTranslations({
       supervisedNotRunning: 'This terminal is not running.',
       back: 'Back',
       abandonScenario: 'Abandon the attempt',
-      abandonHint: 'This attempt ends and cannot be resumed. You can start a new attempt later.',
+      abandonHint: 'This attempt will end and cannot be resumed. You can start a new attempt later.',
       dueAt: 'Due {date}',
       errorLoading: 'Unable to load session information.',
       errorNotFound: 'Session not found.',
@@ -423,7 +423,7 @@ const { t, locale } = useTranslations({
       supervisedNotRunning: 'Ce terminal n\'est pas démarré.',
       back: 'Retour',
       abandonScenario: 'Abandonner la tentative',
-      abandonHint: 'Cette tentative prend fin et ne pourra pas être reprise. Vous pourrez commencer une nouvelle tentative plus tard.',
+      abandonHint: 'Cette tentative prendra fin et ne pourra pas être reprise. Vous pourrez commencer une nouvelle tentative plus tard.',
       dueAt: 'À rendre le {date}',
       errorLoading: 'Impossible de charger les informations de la session.',
       errorNotFound: 'Session introuvable.',
@@ -844,8 +844,6 @@ async function cancelLaunch() {
   router.push(returnTo.value ?? { name: 'ScenarioLauncher' })
 }
 
-// The old terminal is gone: replace it in history, so Back does not lead to
-// it. The new terminal's page shows the replay.
 // A browser run that could not start here goes on on the servers, in the same attempt.
 async function continueOnServers() {
   if (isResuming.value || !labRun.id) return
@@ -857,6 +855,8 @@ async function continueOnServers() {
   }
 }
 
+// The old terminal is gone: replace it in history, so Back does not lead to
+// it. The new terminal's page shows the replay.
 async function rebuildRun() {
   if (isResuming.value || !labRun.id) return
   isResuming.value = true

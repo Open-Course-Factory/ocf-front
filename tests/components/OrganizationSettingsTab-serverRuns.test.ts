@@ -1,5 +1,5 @@
 /**
- * An organization that keeps its learners' labs on its servers
+ * An organization that keeps its learners' labs on the servers
  * (require_server_runs): a manager sets it, and a lab in the browser is then
  * refused at launch (422 servers_required).
  */

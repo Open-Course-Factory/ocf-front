@@ -232,8 +232,10 @@ class OpenElsewhere extends Error {}
 
 // This tab's hold on each run it runs machines of (Web Locks): a second tab of
 // the run boots none, and learns it before ocf-core could say so, which it can
-// only once a machine is up. Not re-entrant, so one per run, let go with the
-// run's last machine. A browser without Web Locks relies on ocf-core alone.
+// only once a machine is up. Not re-entrant, so one per run. Let go with the
+// run's agent, as ocf-core's "open elsewhere" is a connected agent: a tab that
+// left the run's page keeps its machines for a while, not the run. A browser
+// without Web Locks relies on ocf-core alone.
 const runLocks = new Map<string, Promise<() => void>>()
 
 function holdRun(run: string): Promise<() => void> {
@@ -252,8 +254,7 @@ function holdRun(run: string): Promise<() => void> {
   return hold
 }
 
-function letGoOfRunIfDone(run: string) {
-  if ([...held.keys()].some(t => runOf(t) === run)) return
+function letGoOfRun(run: string) {
   runLocks.get(run)?.then(release => release(), () => {})
   runLocks.delete(run)
 }
@@ -303,7 +304,7 @@ async function untilUp(machine: Machine, startBy?: number): Promise<void> {
 
 // A machine as its run says, a desktop or a console, with the layers it needs.
 async function bootMachine(terminal: string, told: MachineRun, opts: LocalMachineOptions): Promise<Machine> {
-  const run = await checkedTemplateLayer(told)
+  const run = await checkedTemplateLayer(told, opts.startBy)
   const { apps } = run
   const machine = apps ? await bootDesktop(terminal, { ...run, apps }, opts) : await bootConsole(terminal, run, opts)
   return await finished(machine, async () => {
@@ -344,7 +345,10 @@ export function warmUpLocalMachine(): void {
 // Only a machine cabled to the internet gets the relays.
 async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab, given: LocalMachineOptions): Promise<Machine> {
   const { wireLabMachine } = await import('./labinuxLab')
-  const net = machineNet(terminal, machineOf(lab.agentTerminal, given).mirrorKey, lab.internetPort ? run.relay : undefined)
+  // The key of the run's tab, which its main machine chose: never a reason to boot that machine from here.
+  const mirrorKey = held.get(lab.agentTerminal)?.mirrorKey
+  if (!mirrorKey) throw new Error(`the lab's main machine (${lab.agentTerminal}) is not running in this tab`)
+  const net = machineNet(terminal, mirrorKey, lab.internetPort ? run.relay : undefined)
   const machine = await bootMachine(terminal, run, { ...given, net })
   pageBoot.machines[terminal] = 'plugging'
   // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
@@ -474,11 +478,7 @@ function machineOf(terminal: string, opts: LocalMachineOptions): HeldMachine {
   // A failed boot is retried by the next console, not cached.
   booting.machine.then(
     () => { if (held.get(terminal) === booting) pageBoot.machines[terminal] = 'booted' },
-    () => {
-      if (held.get(terminal) !== booting) return
-      held.delete(terminal)
-      letGoOfRunIfDone(runOf(terminal))
-    }
+    () => { if (held.get(terminal) === booting) held.delete(terminal) }
   )
   held.set(terminal, booting)
   return booting
@@ -499,7 +499,6 @@ function stopHeldMachine(terminal: string) {
   held.delete(machine.terminal)
   delete pageBoot.machines[machine.terminal]
   consolePtys.delete(machine.terminal)
-  letGoOfRunIfDone(runOf(machine.terminal))
 }
 
 // The terminals of the machines of terminal's run, terminal's own first.
@@ -747,10 +746,15 @@ export function startLocalAgent(
   let otherTabAnswers = 0
   let watchingExit = false
 
+  // The run this agent holds in this tab, once its machines are told.
+  let heldRun: string | null = null
+  const letGo = () => { if (heldRun) letGoOfRun(heldRun) }
+
   const end = (...why: Parameters<typeof onEnd>) => {
     stopped = true
     if (retry) clearTimeout(retry)
     socket?.close()
+    letGo()
     if (why[0] !== 'ended' || !keepEndedMachine) stopMachineOf(terminal)
     onEnd(...why)
   }
@@ -759,14 +763,17 @@ export function startLocalAgent(
     // The page tells a lab run's machines together (tellBrowserRun): once this
     // one is told, so are the others, which boot beside it, not once it is up.
     await machineRunEntry(terminal).run
+    heldRun = runOf(terminal)
     const machines = runTerminals(terminal).map(t => machineOf(t, opts))
     const { boot, mirrorKey } = machines[0]
     let vm: Machine
     let others: Machine[]
     try {
+      // Machines this tab still holds from an earlier visit boot nothing: the run is held again here.
+      await holdRun(heldRun)
       ;[vm, ...others] = await Promise.all(machines.map(m => m.machine))
     } catch (err) {
-      if (stopped) return
+      if (stopped) return letGo()
       // As when ocf-core says so: a reloaded tab may come before the old one has let go.
       if (err instanceof OpenElsewhere) {
         if (++otherTabAnswers < OTHER_TAB_BELIEVED_AFTER) retry = setTimeout(connect, AGENT_RETRY_MS)
@@ -776,7 +783,8 @@ export function startLocalAgent(
       end(err instanceof MachineTooSlow ? 'boot_too_slow' : 'boot_failed', err instanceof Error ? err.message : String(err))
       return
     }
-    if (stopped) return
+    // Stopped while the run was being held: let go of it again.
+    if (stopped) return letGo()
     if (!watchingExit) {
       watchingExit = true
       // A worker that runs out of memory, a kernel panic, or `poweroff`, on
@@ -831,12 +839,16 @@ export function startLocalAgent(
       stopped = true
       if (retry) clearTimeout(retry)
       socket?.close()
+      letGo()
     }
   }
 }
 
 // Runs hosted by this tab outside their run page, with how many hold each.
 const hostedRuns = new Map<string, { agent: { stop(): void }; holders: number }>()
+// Their main terminals, whose machines stay between two holders (two check
+// testers of the editor) until the page stops them (stopHostedRuns).
+const hostedTerminals = new Set<string>()
 
 /**
  * Runs the machines of a local run in this tab, for a page other than its run
@@ -847,6 +859,7 @@ const hostedRuns = new Map<string, { agent: { stop(): void }; holders: number }>
 export function hostLocalRun(runId: string, terminal: string, token: string | null | undefined): () => void {
   let hosted = hostedRuns.get(runId)
   if (!hosted) {
+    hostedTerminals.add(terminal)
     const agent = startLocalAgent(runId, terminal, token, () => hostedRuns.delete(runId))
     hosted = { agent, holders: 0 }
     hostedRuns.set(runId, hosted)
@@ -862,4 +875,12 @@ export function hostLocalRun(runId: string, terminal: string, token: string | nu
       hostedRuns.delete(runId)
     }
   }
+}
+
+/** Stops every run this tab hosts for a page other than its run page, machines included: that page is leaving. */
+export function stopHostedRuns(): void {
+  for (const hosted of hostedRuns.values()) hosted.agent.stop()
+  hostedRuns.clear()
+  for (const terminal of hostedTerminals) stopMachineOf(terminal)
+  hostedTerminals.clear()
 }

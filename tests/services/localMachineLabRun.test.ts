@@ -319,6 +319,14 @@ describe('a lab run of several machines in the browser', () => {
     agent.stop()
   })
 
+  it('boots no machine of a lab whose main machine this tab does not hold, rather than boot the main one unasked', async () => {
+    labRun('run-26', { main: 'local-m26', other: 'local-o26' })
+    setConsoleUser('local-o26', undefined)
+    openLocalConsole('local-o26', 80, 24, undefined, opts).onopen = () => {}
+    await settle()
+    expect(kernels).toHaveLength(0)
+  })
+
   it('tells ocf-core which machine\'s console opened', async () => {
     labRun('run-8', { poste: 'local-p8', routeur: 'local-r8' })
     const agent = startLocalAgent('run-8', 'local-p8', 'tok', () => {}, opts)
@@ -347,7 +355,9 @@ describe('a lab run of several machines in the browser', () => {
     expect(kernels[1].stop).toHaveBeenCalled()
   })
 
-  it('holds the lab in this browser while its machines run, and lets go with them', async () => {
+  // ocf-core's "open elsewhere" is a connected agent: the lock goes with it,
+  // so another tab may take the lab once this one has left the run's page.
+  it('holds the lab in this browser while its page\'s agent runs, and lets go with the agent', async () => {
     const letGo = vi.fn()
     const request = vi.spyOn(navigator.locks, 'request').mockImplementation((async (name: string, _opts: object, granted: (lock: Lock) => unknown) => {
       await granted({ name, mode: 'exclusive' })
@@ -359,9 +369,10 @@ describe('a lab run of several machines in the browser', () => {
     expect(kernels).toHaveLength(2)
     expect(request).toHaveBeenCalledOnce()
     agent.stop()
-    stopMachineOf('local-a21')
     await settle()
     expect(letGo).toHaveBeenCalledExactlyOnceWith('labinux-run-run-21')
+    expect(kernels.map(k => k.stop.mock.calls.length)).toEqual([0, 0])
+    stopMachineOf('local-a21')
     request.mockRestore()
   })
 

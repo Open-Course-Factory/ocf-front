@@ -5,7 +5,7 @@
  * it shows a desktop, its memory and console user.
  */
 import type { ScenarioSessionInfo } from '../scenario/scenarioSessionService'
-import { setConsoleUser, setMachineRun, type MachineRun } from './localMachine'
+import { finishBrowserLabBuild, setConsoleUser, setMachineRun, type MachineRun } from './localMachine'
 
 export interface BrowserLabMachine {
   terminal: string
@@ -89,4 +89,14 @@ export function tellBrowserRun(info: ScenarioSessionInfo, limits: BrowserRunLimi
     }) }
   })
   return told.find(m => m.terminal === info.terminal_session_id)?.booted ?? Promise.resolve(undefined)
+}
+
+/**
+ * The run is built (ocf-core's status has left provisioning): each machine of
+ * a lab gives up its build NIC, as Incus removes it, whoever hosts the run:
+ * its page, or the editor testing a check on it.
+ */
+export function browserRunBuilt(info: Pick<ScenarioSessionInfo, 'id' | 'lab'>): void {
+  if (!info.lab) return
+  finishBrowserLabBuild(info.id).catch(err => console.error('[lab network] build NIC not given up:', err))
 }

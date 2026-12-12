@@ -28,7 +28,7 @@
         v-for="choice in choices"
         :key="choice"
         class="radio-label labinux-mt-inuse-choice"
-        :class="{ 'ocf-mt-inuse-choice--disabled': choice === 'all' && !canApplyToAll }"
+        :class="{ 'labinux-mt-inuse-choice--disabled': choice === 'all' && !canApplyToAll }"
       >
         <input
           v-model="mode"
@@ -127,7 +127,7 @@ const { t } = useTranslations({
   cursor: pointer;
 }
 
-.ocf-mt-inuse-choice--disabled {
+.labinux-mt-inuse-choice--disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }

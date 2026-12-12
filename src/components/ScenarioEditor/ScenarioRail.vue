@@ -97,7 +97,7 @@ import { featureList } from '../../utils/featureList'
 import { computed, ref } from 'vue'
 import ScenarioClassesPanel from './ScenarioClassesPanel.vue'
 import TabStrip from '../Common/TabStrip.vue'
-import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
+import { MACHINE_SETTING_KEYS, useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
 import { useScenarioHealthSentence, type ScenarioHealthFinding } from '../../composables/useScenarioHealthSentence'
 import type { OutlineStep } from '../../utils/scenarioOutline'
 
@@ -140,13 +140,6 @@ const OS_LABELS: Record<string, string> = {
   pacman: 'Arch (pacman)'
 }
 
-// ocf-core's machine setting; unset is a container.
-const MACHINE_LABELS: Record<string, string> = {
-  incus: 'scenarioEditor.machineIncus',
-  local: 'scenarioEditor.machineLocal',
-  by_account: 'scenarioEditor.machineByAccount'
-}
-
 const settingRows = computed(() => {
   const s = props.scenario
   const flagSteps = props.steps.filter(step => step.step_type === 'flag').length
@@ -159,7 +152,7 @@ const settingRows = computed(() => {
     props.labSizes
       ? { label: t('scenarioEditor.settingMachineSizes'), value: props.labSizes }
       : { label: t('scenarioEditor.settingSize'), value: s.instance_type || t('scenarioEditor.distributionDefaultSize') },
-    { label: t('scenarioEditor.machine'), value: t(MACHINE_LABELS[s.machine] ?? MACHINE_LABELS.incus) },
+    { label: t('scenarioEditor.machine'), value: t(MACHINE_SETTING_KEYS[s.machine as keyof typeof MACHINE_SETTING_KEYS] ?? MACHINE_SETTING_KEYS.incus) },
     { label: t('scenarioEditor.settingFeatures'), value: features.length ? features.join(', ') : t('scenarioEditor.none') },
     { label: t('scenarioEditor.settingFlags'), value: flagSteps ? t('scenarioEditor.flagSteps', { count: String(flagSteps) }) : (s.flags_enabled ? t('scenarioEditor.enabled') : t('scenarioEditor.none')) },
     { label: t('scenarioEditor.settingVisibility'), value: s.is_public ? t('scenarioEditor.visibilityPublic') : (props.orgName || t('scenarioEditor.visibilityPrivate')) }

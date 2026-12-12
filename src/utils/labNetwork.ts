@@ -9,6 +9,10 @@ export const MIN_VLAN = 1
 export const MAX_VLAN = 4094
 export const MAX_SWITCHES = 8
 
+/** A lab's main machine, where its steps run by default: the first one (ocf-core's order 0). */
+export const isMainMachine = (machine: { order?: number }) => machine.order === 0
+export const mainMachine = <T extends { order?: number }>(machines: T[]): T | undefined => machines.find(isMainMachine)
+
 interface PortedTemplate {
   kind?: string
   ports?: { name: string }[] | null
@@ -141,7 +145,7 @@ export function toFlowNodes(machines: LabMachine[], switches: LabSwitch[], templ
           id: machine.id,
           name: machine.name,
           kind: template?.kind ?? 'server',
-          main: machine.order === 0,
+          main: isMainMachine(machine),
           freePort: freePorts(machine, template, cables)[0],
           ends: cableEnds(machine, templatePorts(template).map(port => {
             const cable = cableOn.get(port)
