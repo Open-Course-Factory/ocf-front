@@ -844,8 +844,6 @@ async function cancelLaunch() {
   router.push(returnTo.value ?? { name: 'ScenarioLauncher' })
 }
 
-// The old terminal is gone: replace it in history, so Back does not lead to
-// it. The new terminal's page shows the replay.
 // A browser run that could not start here goes on on the servers, in the same attempt.
 async function continueOnServers() {
   if (isResuming.value || !labRun.id) return
@@ -857,6 +855,8 @@ async function continueOnServers() {
   }
 }
 
+// The old terminal is gone: replace it in history, so Back does not lead to
+// it. The new terminal's page shows the replay.
 async function rebuildRun() {
   if (isResuming.value || !labRun.id) return
   isResuming.value = true
