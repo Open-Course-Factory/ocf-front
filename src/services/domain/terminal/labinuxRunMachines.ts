@@ -78,7 +78,8 @@ export interface BrowserRunLimits {
  * telling decides (setMachineRun).
  */
 export function tellBrowserRun(info: ScenarioSessionInfo, limits: BrowserRunLimits = {}): Promise<MachineRun | undefined> {
-  const machines = info.lab ? browserLabMachines(info) : [loneMachine(info)]
+  const lab = browserLabMachines(info)
+  const machines = lab.length ? lab : [loneMachine(info)]
   const told = machines.map(({ terminal, run, sessionUser }) => {
     setConsoleUser(terminal, sessionUser)
     return { terminal, booted: setMachineRun(terminal, {

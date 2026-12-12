@@ -119,6 +119,12 @@ describe('useRunRuntime', () => {
     expect(machine.run.mock.calls.map(c => c[0])).toEqual(['local-p', 'local-r'])
   })
 
+  it('boots the run\'s own machine when its lab block lists no machine', async () => {
+    const { handle } = useIn('local-p', { runtime: 'local', console: { kind: 'in_page' } })
+    await handle.boot({ id: 'run-9', status: 'provisioning', terminal_session_id: 'local-p', lab: { allow_rewiring: false, switches: [], cables: [], machines: [] } } as never)
+    expect(machine.run.mock.calls.map(c => c[0])).toEqual(['local-p'])
+  })
+
   it('shows the page\'s own machine of a lab run as a desktop when its console is one, whatever the other machines show', async () => {
     const run = (shown: Record<string, string>) => ({
       id: 'run-9', status: 'provisioning', terminal_session_id: 'local-p',
