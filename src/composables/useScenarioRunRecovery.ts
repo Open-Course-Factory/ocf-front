@@ -49,7 +49,6 @@ export function useScenarioRunRecovery() {
         examAlreadySubmitted: 'Exam already submitted',
         launchError: 'The lab could not be launched. Please try again.',
         localMachineUnavailable: 'This lab runs in your browser, and this browser or device cannot start its machine. Use a computer with Chrome or Edge 137 or later, or Firefox 153 or later.',
-        serversFull: 'The servers have no room for your lab right now. Your lab in the browser is as you left it.',
         browserOnly: 'This lab runs in the browser only: it cannot go on on the servers.',
         localMachineBusy: 'A lab is already running in your browser. Finish it before you launch another one.',
         multiMachineLabsOff: 'Labs with several machines are not available on this platform. Ask your trainer.',
@@ -76,7 +75,6 @@ export function useScenarioRunRecovery() {
         examAlreadySubmitted: 'Examen déjà rendu',
         launchError: 'Le lab n\'a pas pu être lancé. Veuillez réessayer.',
         localMachineUnavailable: 'Ce lab tourne dans votre navigateur, et ce navigateur ou cet appareil ne peut pas lancer sa machine. Utilisez un ordinateur avec Chrome ou Edge 137 ou plus récent, ou Firefox 153 ou plus récent.',
-        serversFull: 'Les serveurs n\'ont pas de place pour votre lab en ce moment. Votre lab dans le navigateur reste tel que vous l\'avez laissé.',
         browserOnly: 'Ce lab tourne seulement dans le navigateur\u00a0: il ne peut pas continuer sur les serveurs.',
         localMachineBusy: 'Un lab tourne déjà dans votre navigateur. Terminez-le avant d\'en lancer un autre.',
         multiMachineLabsOff: 'Les labs à plusieurs machines ne sont pas disponibles sur cette plateforme. Demandez à votre formateur.',
@@ -241,15 +239,16 @@ export function useScenarioRunRecovery() {
 
   /**
    * Moves a browser run that cannot start here to the servers, in the same
-   * attempt, and opens its new terminal. false when refused: the browser run
-   * is untouched, and the refusal is explained.
+   * attempt, and opens its new terminal. false when refused, and the refusal
+   * is explained.
    */
   async function continueOnServers(runId: string, query: Record<string, string> = {}): Promise<boolean> {
     try {
       await router.replace(runPageRoute(await scenarioSessionService.continueOnServers(runId), query))
       return true
     } catch (err: any) {
-      if (isQuotaFullRejection(err)) showError(t('runRecovery.serversFull'))
+      const budget = budgetRefusalMessage(err)
+      if (budget) showError(budget)
       else if (err?.response?.data?.reason === 'local_machine_unavailable') showError(t('runRecovery.browserOnly'))
       else await explainRefusal(err, 'resume')
       return false
