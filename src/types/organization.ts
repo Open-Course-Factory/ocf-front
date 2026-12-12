@@ -23,6 +23,8 @@ export interface Organization extends BaseEntity {
   max_members: number
   is_active: boolean
   incus_ui_enabled?: boolean
+  /** Keeps the learners' labs on the servers: a lab in the browser is refused (ocf-core Organization.RequireServerRuns). */
+  require_server_runs?: boolean
   metadata?: Record<string, any>
   allowed_backends?: string[] | null
   default_backend?: string

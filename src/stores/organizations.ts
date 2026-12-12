@@ -251,6 +251,10 @@ export const useOrganizationsStore = defineStore('organizations', () => {
     return await base.updateEntity(apiEndpoint, id, identity)
   }
 
+  const updateRequireServerRuns = async (id: string, required: boolean) => {
+    return await base.updateEntity(apiEndpoint, id, { require_server_runs: required })
+  }
+
   // Delete organization
   const deleteOrganization = async (id: string) => {
     return await base.deleteEntity(apiEndpoint, id)
@@ -405,6 +409,7 @@ export const useOrganizationsStore = defineStore('organizations', () => {
     convertToTeamOrganization,
     updateRetentionDays,
     updateTrainingIdentity,
+    updateRequireServerRuns,
     getOrganizationBackendConfig,
     updateOrganizationBackendConfig,
     setCurrentOrganization,

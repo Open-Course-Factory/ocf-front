@@ -111,6 +111,21 @@
       </button>
     </div>
 
+    <div class="ocf-settings-section">
+      <h4>
+        <i class="fas fa-server"></i>
+        {{ t('settings.serverRunsTitle') }}
+      </h4>
+      <label class="checkbox-row">
+        <input v-model="requireServerRuns" type="checkbox" :disabled="isSavingServerRuns" data-test="require-server-runs" @change="saveRequireServerRuns" />
+        {{ t('settings.serverRunsLabel') }}
+      </label>
+      <p class="form-help-text">
+        <i class="fas fa-info-circle"></i>
+        {{ t('settings.serverRunsHelp') }}
+      </p>
+    </div>
+
     <!-- AI assistant: the organization's own bring-your-own-key config,
          replacing the scenario editor's manual copy-prompt/paste-answer
          flow with a direct call when switched on. Reaching the Settings
@@ -499,6 +514,11 @@ const { t } = useTranslations({
       declarationNumberLabel: 'Training declaration number (NDA)',
       trainingIdentitySave: 'Save the details',
       trainingIdentitySaved: 'Details saved',
+      serverRunsTitle: 'Where learners\' labs run',
+      serverRunsLabel: 'Run every lab of this organization on its servers',
+      serverRunsHelp: 'A lab set to run in the browser is then refused, and a lab that depends on the plan runs on the servers. Tick it when results must be checked on a server, for an exam or a certification.',
+      serverRunsSaved: 'Setting saved',
+      serverRunsError: 'The setting could not be saved',
       trainingIdentityError: 'Could not save the details',
       retentionTitle: 'Data retention',
       retentionDescription: 'When a member is offboarded, their account is kept for this many days, then erased.',
@@ -564,6 +584,11 @@ const { t } = useTranslations({
       declarationNumberLabel: 'Numéro de déclaration d\'activité (NDA)',
       trainingIdentitySave: 'Enregistrer les informations',
       trainingIdentitySaved: 'Informations enregistrées',
+      serverRunsTitle: 'Où tournent les labs des apprenants',
+      serverRunsLabel: 'Faire tourner tous les labs de cette organisation sur les serveurs',
+      serverRunsHelp: 'Un lab réglé pour tourner dans le navigateur est alors refusé, et un lab qui dépend de l\'abonnement tourne sur les serveurs. Cochez cette case quand les résultats doivent être vérifiés sur un serveur, pour un examen ou une certification.',
+      serverRunsSaved: 'Réglage enregistré',
+      serverRunsError: 'Le réglage n\'a pas pu être enregistré',
       trainingIdentityError: 'Impossible d\'enregistrer les informations',
       retentionTitle: 'Conservation des données',
       retentionDescription: 'Quand un membre est désinscrit, son compte est conservé pendant ce nombre de jours, puis effacé.',
@@ -607,6 +632,26 @@ const saveRetention = async () => {
     toast.error(err.response?.data?.error_message || err.message || t('settings.retentionError'))
   } finally {
     isSavingRetention.value = false
+  }
+}
+
+const requireServerRuns = ref(!!props.organization?.require_server_runs)
+const isSavingServerRuns = ref(false)
+watch(() => props.organization?.require_server_runs, required => { requireServerRuns.value = !!required })
+
+// Saved at once, as the box is ticked; put back when refused.
+const saveRequireServerRuns = async () => {
+  const required = requireServerRuns.value
+  isSavingServerRuns.value = true
+  try {
+    await organizationsStore.updateRequireServerRuns(props.organizationId, required)
+    toast.success(t('settings.serverRunsSaved'))
+    emit('updated')
+  } catch (err: any) {
+    requireServerRuns.value = !required
+    toast.error(err.response?.data?.error_message || err.message || t('settings.serverRunsError'))
+  } finally {
+    isSavingServerRuns.value = false
   }
 }
 
