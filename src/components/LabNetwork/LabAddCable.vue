@@ -17,7 +17,7 @@
         <i class="fas fa-plus" aria-hidden="true"></i> {{ t('labNetwork.add') }}
       </button>
     </div>
-    <span class="form-text">{{ ports.length ? '' : t('labNetwork.addCableNoPort') }}</span>
+    <span class="ocf-lab-panel-slot form-text">{{ ports.length ? '' : t('labNetwork.addCableNoPort') }}</span>
   </div>
 </template>
 

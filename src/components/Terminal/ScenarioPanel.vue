@@ -153,7 +153,7 @@
           @click="handleExecClick"
           @scroll="checkStepFade"
         >
-          <p v-if="hasMachineSections" class="labinux-machine-sections-hint" data-testid="machine-sections-hint">{{ t('scenarioPanel.machineSectionsHint') }}</p>
+          <p v-if="hasMachineSections && hasCommands" class="labinux-machine-sections-hint" data-testid="machine-sections-hint">{{ t('scenarioPanel.machineSectionsHint') }}</p>
           <div v-if="displayedStep!.text" class="step-text markdown-content" v-html="renderedDisplayedStepText"></div>
 
           <ScenarioHintPanel

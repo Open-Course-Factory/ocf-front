@@ -223,7 +223,7 @@ export function useLabNetworkI18n() {
         addCable: 'Ajouter un câble',
         addCablePort: 'Port à câbler',
         addCableSwitch: 'Switch où le brancher',
-        addCableNoPort: 'Aucune machine n\'a de port libre. Ajoutez des ports à un modèle pour ajouter un câble.',
+        addCableNoPort: 'Aucune machine n\'a de port libre. Ajoutez des ports à un template de machine pour ajouter un câble.',
         name: 'Nom',
         rename: 'Renommer',
         colour: 'Couleur',

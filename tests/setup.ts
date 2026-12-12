@@ -29,8 +29,8 @@ globalThis.BroadcastChannel = class extends SharedBroadcastChannel {
   }
 }
 
-// Node's own Web Locks wait on timers that a test may fake: here a lock is
-// granted at once, and a test that needs another tab holding one says so.
+// Node's own Web Locks never granted a lock in tests that fake timers: here
+// a lock is granted at once, and a test that needs another tab holding one says so.
 Object.defineProperty(navigator, 'locks', {
   configurable: true,
   value: {
