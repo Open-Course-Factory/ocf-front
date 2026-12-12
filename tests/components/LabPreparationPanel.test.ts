@@ -76,6 +76,11 @@ describe('LabPreparationPanel', () => {
     expect(texts(w)).toEqual(['Chargement de Linux dans votre navigateur : 8 Mo'])
   })
 
+  it('gives no amount before the browser has read any of Linux', () => {
+    const w = mountPanel(routing({ parts: [{ kind: 'system', state: 'loading', loadedMB: 0 }] }))
+    expect(texts(w)).toEqual(['Chargement de Linux dans votre navigateur'])
+  })
+
   it('gives the reason for the wait and the usual time', () => {
     expect(why(mountPanel(routing(), 'en'))).toBe(
       'Why the wait? Each machine is a real Linux system, installed for you before the first step. This lab usually takes about 30 s to prepare.')

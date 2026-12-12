@@ -94,6 +94,7 @@ const { t, locale } = useTranslations({
       },
       systemState: {
         loading: 'Loading Linux into your browser: {loadedMB}\u00A0MB',
+        loadingStarted: 'Loading Linux into your browser',
         ready: 'Linux loaded into your browser',
         failed: 'Linux could not be loaded into your browser'
       },
@@ -133,6 +134,7 @@ const { t, locale } = useTranslations({
       },
       systemState: {
         loading: 'Chargement de Linux dans votre navigateur\u00A0: {loadedMB}\u00A0Mo',
+        loadingStarted: 'Chargement de Linux dans votre navigateur',
         ready: 'Linux chargé dans votre navigateur',
         failed: 'Le chargement de Linux s\'est arrêté sur une erreur'
       },
@@ -165,8 +167,10 @@ function networkText(part: NetworkPart): string {
   return t(`labPreparation.networkState.${count}.${part.state}`, { switches: list(part.switches) })
 }
 
+// The download is compressed, so there is no total to show: no amount until some is read.
 function systemText(part: SystemPart): string {
-  return t(`labPreparation.systemState.${part.state}`, part.state === 'loading' ? { loadedMB: part.loadedMB } : {})
+  if (part.state !== 'loading') return t(`labPreparation.systemState.${part.state}`)
+  return part.loadedMB ? t('labPreparation.systemState.loading', { loadedMB: part.loadedMB }) : t('labPreparation.systemState.loadingStarted')
 }
 
 function machineText(part: MachinePart): string {
