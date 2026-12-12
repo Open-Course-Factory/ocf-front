@@ -149,7 +149,7 @@
         <div class="recording-notice-content">
           <Laptop :size="16" aria-hidden="true" />
           <span v-if="showsQuotaNotice" data-testid="quota-fallback-notice">{{ t('sessionView.quotaFallbackNotice') }}</span>
-          <span v-if="!localMachineNoticeDismissed">{{ t('sessionView.localMachineNotice') }}</span>
+          <span v-if="!localMachineNoticeDismissed">{{ labRun.machineNames.length > 1 ? t('sessionView.localMachinesNotice', { n: labRun.machineNames.length }) : t('sessionView.localMachineNotice') }}</span>
         </div>
         <button class="recording-notice-dismiss" @click="dismissLocalMachineNotice" :aria-label="t('sessionView.dismissLocalMachineNotice')">
           {{ t('sessionView.gotIt') }}
@@ -389,7 +389,8 @@ const { t, locale } = useTranslations({
       collapseScenario: 'Collapse instructions',
       expandScenario: 'Expand instructions',
       recordingNotice: 'Your terminal commands are recorded for security and learning purposes.',
-      localMachineNotice: 'This machine runs in your browser. If you reload or close this tab, it is rebuilt at your current step, and what you did in this step is lost.',
+      localMachineNotice: 'This machine runs in your browser. If you reload or close this tab, it is rebuilt at your current step. The steps you have already validated are kept, but what you did in this step is lost.',
+      localMachinesNotice: 'These {n} machines run in your browser. If you reload or close this tab, they are rebuilt at your current step. The steps you have already validated are kept, but what you did in this step is lost.',
       learnMore: 'Learn more',
       gotIt: 'Got it',
       dismissNotice: 'Dismiss recording notice',
@@ -448,7 +449,8 @@ const { t, locale } = useTranslations({
       collapseScenario: 'Réduire les instructions',
       expandScenario: 'Afficher les instructions',
       recordingNotice: 'Vos commandes terminal sont enregistrées à des fins de sécurité et d\'apprentissage.',
-      localMachineNotice: 'Cette machine tourne dans votre navigateur. Si vous rechargez ou fermez cet onglet, elle est reconstruite à l\'étape en cours, et ce que vous avez fait dans cette étape est perdu.',
+      localMachineNotice: 'Cette machine tourne dans votre navigateur. Si vous rechargez ou fermez cet onglet, elle est reconstruite à l\'étape en cours. Les étapes déjà validées sont conservées, mais ce que vous avez fait dans cette étape est perdu.',
+      localMachinesNotice: 'Ces {n} machines tournent dans votre navigateur. Si vous rechargez ou fermez cet onglet, elles sont reconstruites à l\'étape en cours. Les étapes déjà validées sont conservées, mais ce que vous avez fait dans cette étape est perdu.',
       learnMore: 'En savoir plus',
       gotIt: 'Compris',
       dismissNotice: 'Fermer la notification d\'enregistrement',

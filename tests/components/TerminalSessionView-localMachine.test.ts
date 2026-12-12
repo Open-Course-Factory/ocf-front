@@ -350,6 +350,23 @@ describe('TerminalSessionView on a local machine', () => {
     next.unmount()
   })
 
+  it('says a reload keeps the steps already validated, and speaks of every machine of a lab', async () => {
+    route.sessionId = 'local-abc'
+    const single = mountView()
+    await flushPromises()
+    expect(single.get('.local-machine-notice').text()).toContain('This machine runs in your browser.')
+    expect(single.get('.local-machine-notice').text()).toContain('The steps you have already validated are kept')
+    single.unmount()
+
+    const machines = ['poste', 'routeur', 'serveur'].map((name, order) => ({ name, order, kind: 'client', x: 0, y: 0, terminal_session_id: order ? `local-${name}` : 'local-abc' }))
+    vi.mocked(scenarioSessionService.getSessionByTerminal).mockResolvedValueOnce({
+      id: 'run-1', status: 'active', terminal_session_id: 'local-abc', lab: { allow_rewiring: false, switches: [], cables: [], machines }
+    } as never)
+    const lab = mountView()
+    await flushPromises()
+    expect(lab.get('.local-machine-notice').text()).toContain('These 3 machines run in your browser.')
+  })
+
   it('warns that a reload restarts the machine, and asks before leaving the page', async () => {
     route.sessionId = 'local-abc'
     const wrapper = mountView()
