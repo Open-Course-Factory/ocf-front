@@ -745,13 +745,15 @@ export function startLocalAgent(
   }
 
   const connect = async () => {
-    const { boot, machine, mirrorKey } = machineOf(terminal, opts)
+    // The page tells a lab run's machines together (tellBrowserRun): once this
+    // one is told, so are the others, which boot beside it, not once it is up.
+    await machineRunEntry(terminal).run
+    const machines = runTerminals(terminal).map(t => machineOf(t, opts))
+    const { boot, mirrorKey } = machines[0]
     let vm: Machine
     let others: Machine[]
     try {
-      vm = await machine
-      // A lab run's other machines boot with it: the run is built on all of them.
-      others = await Promise.all(runTerminals(terminal).slice(1).map(t => machineOf(t, opts).machine))
+      ;[vm, ...others] = await Promise.all(machines.map(m => m.machine))
     } catch (err) {
       if (stopped) return
       // As when ocf-core says so: a reloaded tab may come before the old one has let go.

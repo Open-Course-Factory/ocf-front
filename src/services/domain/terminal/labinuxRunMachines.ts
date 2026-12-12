@@ -5,7 +5,7 @@
  * it shows a desktop, its memory and console user.
  */
 import type { ScenarioSessionInfo } from '../scenario/scenarioSessionService'
-import type { MachineRun } from './localMachine'
+import { setConsoleUser, setMachineRun, type MachineRun } from './localMachine'
 
 export interface BrowserLabMachine {
   terminal: string
@@ -45,4 +45,47 @@ export function browserLabMachines(info: ScenarioSessionInfo): BrowserLabMachine
       }
     }
   })
+}
+
+/** A run's machine when it is the only one: what the run's own fields say. */
+function loneMachine(info: ScenarioSessionInfo): BrowserLabMachine {
+  return {
+    terminal: info.terminal_session_id ?? '',
+    sessionUser: info.session_user,
+    run: {
+      apps: info.machine_display === 'desktop' ? info.machine_apps ?? [] : null,
+      memoryMiB: info.machine_memory_mib,
+      cpus: info.machine_cpus,
+      boot: info.machine_boot,
+      relay: info.relay,
+      layers: info.layers,
+      templateLayer: info.template_layer
+    }
+  }
+}
+
+/** What a page holds back from a run's machines, whatever the lab says. */
+export interface BrowserRunLimits {
+  withoutInternet?: boolean
+  withoutDesktop?: boolean
+}
+
+/**
+ * Tells this tab what each machine of a run in the browser boots as, and its
+ * console's user, in one pass with no wait between: the run's agent reads the
+ * run's machines as soon as its own is told, and boots them side by side.
+ * Resolves to what the run's own machine was booted as, which an earlier
+ * telling decides (setMachineRun).
+ */
+export function tellBrowserRun(info: ScenarioSessionInfo, limits: BrowserRunLimits = {}): Promise<MachineRun | undefined> {
+  const machines = info.lab ? browserLabMachines(info) : [loneMachine(info)]
+  const told = machines.map(({ terminal, run, sessionUser }) => {
+    setConsoleUser(terminal, sessionUser)
+    return { terminal, booted: setMachineRun(terminal, {
+      ...run,
+      apps: limits.withoutDesktop ? null : run.apps,
+      relay: limits.withoutInternet ? undefined : run.relay
+    }) }
+  })
+  return told.find(m => m.terminal === info.terminal_session_id)?.booted ?? Promise.resolve(undefined)
 }

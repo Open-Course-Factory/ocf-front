@@ -290,6 +290,21 @@ describe('a lab run of several machines in the browser', () => {
     agent.stop()
   })
 
+  it('boots the lab\'s other machines beside its main one, not once it is up, and stops them all when it is too slow', async () => {
+    const stopMain = vi.fn().mockResolvedValue(undefined)
+    slowKernel = { exec: vi.fn(() => new Promise(() => {})), stop: stopMain }
+    const onEnd = vi.fn()
+    // As the run page does: its agent starts as soon as the run is known, before the machines are told.
+    startLocalAgent('run-22', 'local-a22', 'tok', onEnd, opts)
+    labRun('run-22', { a: 'local-a22', b: 'local-b22' })
+    await settle()
+    expect(kernels).toHaveLength(2)
+    await vi.advanceTimersByTimeAsync(180_000)
+    expect(onEnd).toHaveBeenCalledExactlyOnceWith('boot_too_slow', 'the machine did not start within 180 s')
+    expect(stopMain).toHaveBeenCalled()
+    expect(kernels[1].stop).toHaveBeenCalled()
+  })
+
   it('holds the lab in this browser while its machines run, and lets go with them', async () => {
     const letGo = vi.fn()
     const request = vi.spyOn(navigator.locks, 'request').mockImplementation((async (name: string, _opts: object, granted: (lock: Lock) => unknown) => {

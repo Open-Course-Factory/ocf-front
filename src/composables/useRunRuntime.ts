@@ -13,9 +13,9 @@
 import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import type { EndStateReason } from './useEndStateConfig'
 import type { RunDescriptor } from '../types/runRuntime'
-import type { MachineRelay, ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
-import { finishBrowserLabBuild, serveConsoleRelay, setConsoleUser, setMachineRun, startLocalAgent, stopMachineOf, type AgentEnd } from '../services/domain/terminal/localMachine'
-import { browserLabMachines } from '../services/domain/terminal/labinuxRunMachines'
+import type { ScenarioSessionInfo } from '../services/domain/scenario/scenarioSessionService'
+import { finishBrowserLabBuild, serveConsoleRelay, startLocalAgent, stopMachineOf, type AgentEnd } from '../services/domain/terminal/localMachine'
+import { tellBrowserRun } from '../services/domain/terminal/labinuxRunMachines'
 
 /** Whose run the page shows, and what the page does of its machine's end. */
 export interface RunPage {
@@ -89,40 +89,19 @@ function pageRun(terminal: string, page: RunPage, desktop: Ref<boolean>, ended: 
     if (why === 'boot_failed' || why === 'boot_too_slow') page.giveBack()
   }
 
-  const relayOf = ({ relay }: { relay?: MachineRelay }) => page.withoutInternet ? undefined : relay
-
   return {
     async boot(run) {
       if (run.terminal_session_id !== terminal) return
-      // A lab run of several machines: each one boots in this page, the
-      // agent builds the run on all of them, and each tab opens its console.
-      const labMachines = browserLabMachines(run)
-      if (labMachines.length > 0) {
-        for (const machine of labMachines) {
-          setConsoleUser(machine.terminal, machine.sessionUser)
-          const booted = await setMachineRun(machine.terminal, { ...machine.run, relay: relayOf(machine.run) })
-          if (machine.terminal === terminal) desktop.value = booted.apps !== null
-        }
-        // Built: each machine gives up its build NIC, as Incus removes it.
-        if (run.status !== 'provisioning') {
-          finishBrowserLabBuild(run.id).catch(err => console.error('[lab network] build NIC not given up:', err))
-        }
-        return
+      // Each machine of the run boots in this page, the agent builds the run
+      // on all of them, and each opens its console as the run's user. What a
+      // machine was booted with decides, not this read: a lab edited since
+      // keeps its machines until the run is rebuilt.
+      const booted = await tellBrowserRun(run, page)
+      if (booted) desktop.value = booted.apps !== null
+      // Built: each machine of a lab gives up its build NIC, as Incus removes it.
+      if (run.lab && run.status !== 'provisioning') {
+        finishBrowserLabBuild(run.id).catch(err => console.error('[lab network] build NIC not given up:', err))
       }
-      // The machine opens its console itself, as the run's user.
-      setConsoleUser(terminal, run.session_user)
-      // What the machine was booted with decides, not this read: a scenario
-      // edited since keeps its machine until the run is rebuilt.
-      const booted = await setMachineRun(terminal, {
-        apps: run.machine_display === 'desktop' && !page.withoutDesktop ? run.machine_apps ?? [] : null,
-        memoryMiB: run.machine_memory_mib,
-        cpus: run.machine_cpus,
-        boot: run.machine_boot,
-        relay: relayOf(run),
-        layers: run.layers,
-        templateLayer: run.template_layer
-      })
-      desktop.value = booted.apps !== null
     },
     // The agent connects as soon as the run is known, not when the console
     // opens: the run's setup is built through it while the console is held.
