@@ -6,6 +6,7 @@
 import kernelUrl from 'unkernel/unkernel.wasm?url'
 import { layerInitUrl, withLayerInit } from './labinuxBoot'
 import { linuxRead } from './labinuxPageBoot'
+import { MACHINE_START_TIMEOUT_MS, withinStartLimit } from './labinuxMachineStart'
 
 const kernels = new Map<boolean, Promise<WebAssembly.Module>>()
 let initrd: Promise<Uint8Array> | null = null
@@ -15,8 +16,11 @@ export function sharedKernel(severalCpus: boolean): Promise<WebAssembly.Module> 
   const known = kernels.get(severalCpus)
   if (known) return known
   // Its URL holds its hash: no need to ask the server again whether it changed.
-  const kernel = import('unkernel').then(({ loadKernelModule }) =>
-    loadKernelModule(kernelUrl, { smp: severalCpus, onProgress: linuxRead, fetch: { cache: 'default' } }))
+  // A download that stalls is given up with the machine's start, so the next
+  // boot (Retry) downloads again rather than wait on the same one.
+  // ponytail: not aborted, it may still finish in the background; pass a signal if loadKernelModule takes one.
+  const kernel = withinStartLimit(import('unkernel').then(({ loadKernelModule }) =>
+    loadKernelModule(kernelUrl, { smp: severalCpus, onProgress: linuxRead, fetch: { cache: 'default' } })), 'the kernel')
   kernels.set(severalCpus, kernel)
   // A failed load is tried again by the next boot, not remembered.
   kernel.catch(() => kernels.delete(severalCpus))
@@ -28,7 +32,8 @@ export function layerInitrd(kernel: WebAssembly.Module): Promise<Uint8Array> {
   if (!initrd) {
     initrd = (async () => {
       const [bundled] = WebAssembly.Module.customSections(kernel, 'unkernel.initrd')
-      const response = await fetch(layerInitUrl())
+      // Given up with the machine's start, as the kernel's download is.
+      const response = await fetch(layerInitUrl(), { signal: AbortSignal.timeout(MACHINE_START_TIMEOUT_MS) })
       if (!response.ok) throw new Error(`layer init: HTTP ${response.status}`)
       return withLayerInit(bundled, new Uint8Array(await response.arrayBuffer()))
     })()
