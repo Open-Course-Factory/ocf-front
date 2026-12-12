@@ -49,7 +49,7 @@ describe('LabEquipmentList', () => {
     const wrapper = mountList()
     const cables = wrapper.findAll('[data-testid="lab-equipment-switch"] .ocf-equipment-port')
     expect(cables.map(c => c.text())).toEqual(['router eth1 (plugged in)', 'web eth0 (cut)'])
-    expect(cables.map(c => c.find('.visually-hidden').text())).toEqual(['(plugged in)', '(cut)'])
+    expect(cables.map(c => c.find('.ocf-sr-only').text())).toEqual(['(plugged in)', '(cut)'])
     expect(cables.map(c => c.find('i').classes())).toEqual([expect.arrayContaining(['fa-plug']), expect.arrayContaining(['fa-link-slash'])])
   })
 })

@@ -56,10 +56,10 @@
                   :aria-pressed="!cable.up"
                   data-testid="lab-equipment-cable"
                   @click="emit('toggle-cable', cable.key!)"
-                ><i class="fas" :class="cable.up ? 'fa-plug' : 'fa-link-slash'" aria-hidden="true"></i> {{ cable.label }}</button>
+                ><i class="fas fa-fw" :class="cable.up ? 'fa-plug' : 'fa-link-slash'" aria-hidden="true"></i> {{ cable.label }}</button>
                 <span v-else class="ocf-equipment-port" :class="{ 'is-up': cable.up }" :title="cable.label">
-                  <i class="fas" :class="cable.up ? 'fa-plug' : 'fa-link-slash'" aria-hidden="true"></i> {{ cable.label }}
-                  <span class="visually-hidden">{{ t(cable.up ? 'labEquipment.pluggedIn' : 'labEquipment.cut') }}</span>
+                  <i class="fas fa-fw" :class="cable.up ? 'fa-plug' : 'fa-link-slash'" aria-hidden="true"></i> {{ cable.label }}
+                  <span class="ocf-sr-only">{{ t(cable.up ? 'labEquipment.pluggedIn' : 'labEquipment.cut') }}</span>
                 </span>
               </template>
             </span>
