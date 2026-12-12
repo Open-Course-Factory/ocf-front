@@ -103,17 +103,17 @@ export const useCoursesStore = defineStore('courses', () => {
     const fieldList = buildFieldList([
         field('name', t('courses.name')).input().visible().creatable().updatable(),
         field('format', t('courses.format')).input().visible().readonly(),
-        field('authorEmail', t('courses.authorEmail')).input().visible().creatable().updatable(),
+        field('author_email', t('courses.authorEmail')).input().visible().creatable().updatable(),
         field('category', t('courses.category')).input().visible().creatable().updatable(),
         field('version', t('courses.version')).input().visible().creatable().updatable(),
         field('title', t('courses.title')).input().visible().creatable().updatable(),
-        field('subTitle', t('courses.subTitle')).input().visible().creatable().updatable(),
+        field('subtitles', t('courses.subTitle')).input().visible().creatable().updatable(),
         field('header', t('courses.header')).input().visible().creatable().updatable(),
         field('footer', t('courses.footer')).input().visible().creatable().updatable(),
         field('logo', t('courses.logo')).input().visible().creatable().updatable(),
         field('description', t('courses.description')).input().visible().creatable().updatable(),
         field('prelude', t('courses.prelude')).input().visible().creatable().updatable(),
-        field('learningObjectives', t('courses.learningObjectives')).input().visible().creatable().updatable(),
+        field('learning_objectives', t('courses.learningObjectives')).input().visible().creatable().updatable(),
         field('chapters', t('courses.chapters')).type('subentity').visible().readonly(),
     ])
 
