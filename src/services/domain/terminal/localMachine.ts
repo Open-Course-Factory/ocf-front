@@ -232,8 +232,10 @@ class OpenElsewhere extends Error {}
 
 // This tab's hold on each run it runs machines of (Web Locks): a second tab of
 // the run boots none, and learns it before ocf-core could say so, which it can
-// only once a machine is up. Not re-entrant, so one per run, let go with the
-// run's last machine. A browser without Web Locks relies on ocf-core alone.
+// only once a machine is up. Not re-entrant, so one per run. Let go with the
+// run's agent, as ocf-core's "open elsewhere" is a connected agent: a tab that
+// left the run's page keeps its machines for a while, not the run. A browser
+// without Web Locks relies on ocf-core alone.
 const runLocks = new Map<string, Promise<() => void>>()
 
 function holdRun(run: string): Promise<() => void> {
@@ -252,8 +254,7 @@ function holdRun(run: string): Promise<() => void> {
   return hold
 }
 
-function letGoOfRunIfDone(run: string) {
-  if ([...held.keys()].some(t => runOf(t) === run)) return
+function letGoOfRun(run: string) {
   runLocks.get(run)?.then(release => release(), () => {})
   runLocks.delete(run)
 }
@@ -474,11 +475,7 @@ function machineOf(terminal: string, opts: LocalMachineOptions): HeldMachine {
   // A failed boot is retried by the next console, not cached.
   booting.machine.then(
     () => { if (held.get(terminal) === booting) pageBoot.machines[terminal] = 'booted' },
-    () => {
-      if (held.get(terminal) !== booting) return
-      held.delete(terminal)
-      letGoOfRunIfDone(runOf(terminal))
-    }
+    () => { if (held.get(terminal) === booting) held.delete(terminal) }
   )
   held.set(terminal, booting)
   return booting
@@ -499,7 +496,6 @@ function stopHeldMachine(terminal: string) {
   held.delete(machine.terminal)
   delete pageBoot.machines[machine.terminal]
   consolePtys.delete(machine.terminal)
-  letGoOfRunIfDone(runOf(machine.terminal))
 }
 
 // The terminals of the machines of terminal's run, terminal's own first.
@@ -747,10 +743,15 @@ export function startLocalAgent(
   let otherTabAnswers = 0
   let watchingExit = false
 
+  // The run this agent holds in this tab, once its machines are told.
+  let heldRun: string | null = null
+  const letGo = () => { if (heldRun) letGoOfRun(heldRun) }
+
   const end = (...why: Parameters<typeof onEnd>) => {
     stopped = true
     if (retry) clearTimeout(retry)
     socket?.close()
+    letGo()
     if (why[0] !== 'ended' || !keepEndedMachine) stopMachineOf(terminal)
     onEnd(...why)
   }
@@ -759,14 +760,17 @@ export function startLocalAgent(
     // The page tells a lab run's machines together (tellBrowserRun): once this
     // one is told, so are the others, which boot beside it, not once it is up.
     await machineRunEntry(terminal).run
+    heldRun = runOf(terminal)
     const machines = runTerminals(terminal).map(t => machineOf(t, opts))
     const { boot, mirrorKey } = machines[0]
     let vm: Machine
     let others: Machine[]
     try {
+      // Machines this tab still holds from an earlier visit boot nothing: the run is held again here.
+      await holdRun(heldRun)
       ;[vm, ...others] = await Promise.all(machines.map(m => m.machine))
     } catch (err) {
-      if (stopped) return
+      if (stopped) return letGo()
       // As when ocf-core says so: a reloaded tab may come before the old one has let go.
       if (err instanceof OpenElsewhere) {
         if (++otherTabAnswers < OTHER_TAB_BELIEVED_AFTER) retry = setTimeout(connect, AGENT_RETRY_MS)
@@ -776,7 +780,8 @@ export function startLocalAgent(
       end(err instanceof MachineTooSlow ? 'boot_too_slow' : 'boot_failed', err instanceof Error ? err.message : String(err))
       return
     }
-    if (stopped) return
+    // Stopped while the run was being held: let go of it again.
+    if (stopped) return letGo()
     if (!watchingExit) {
       watchingExit = true
       // A worker that runs out of memory, a kernel panic, or `poweroff`, on
@@ -831,6 +836,7 @@ export function startLocalAgent(
       stopped = true
       if (retry) clearTimeout(retry)
       socket?.close()
+      letGo()
     }
   }
 }

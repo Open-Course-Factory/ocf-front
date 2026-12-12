@@ -347,7 +347,9 @@ describe('a lab run of several machines in the browser', () => {
     expect(kernels[1].stop).toHaveBeenCalled()
   })
 
-  it('holds the lab in this browser while its machines run, and lets go with them', async () => {
+  // ocf-core's "open elsewhere" is a connected agent: the lock goes with it,
+  // so another tab may take the lab once this one has left the run's page.
+  it('holds the lab in this browser while its page\'s agent runs, and lets go with the agent', async () => {
     const letGo = vi.fn()
     const request = vi.spyOn(navigator.locks, 'request').mockImplementation((async (name: string, _opts: object, granted: (lock: Lock) => unknown) => {
       await granted({ name, mode: 'exclusive' })
@@ -359,9 +361,10 @@ describe('a lab run of several machines in the browser', () => {
     expect(kernels).toHaveLength(2)
     expect(request).toHaveBeenCalledOnce()
     agent.stop()
-    stopMachineOf('local-a21')
     await settle()
     expect(letGo).toHaveBeenCalledExactlyOnceWith('labinux-run-run-21')
+    expect(kernels.map(k => k.stop.mock.calls.length)).toEqual([0, 0])
+    stopMachineOf('local-a21')
     request.mockRestore()
   })
 
