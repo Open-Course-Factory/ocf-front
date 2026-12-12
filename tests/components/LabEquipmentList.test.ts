@@ -1,7 +1,7 @@
 /**
  * A lab's equipment as a list: its machines, each in its own colour with a
- * line about it, its switches with one square per cable (green when plugged
- * in), and how many links are up.
+ * line about it, its switches with each cable by name (plugged in or cut),
+ * and how many links are up.
  */
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -36,12 +36,20 @@ describe('LabEquipmentList', () => {
     expect(wrapper.get('[data-testid="lab-equipment-machines-title"]').text()).toContain('2')
   })
 
-  it('shows a switch\'s cables as squares, plugged ones lit, and counts the links up', () => {
+  it('shows a switch\'s cables, plugged ones lit, and counts the links up', () => {
     const wrapper = mountList()
-    const squares = wrapper.findAll('[data-testid="lab-equipment-switch"] .ocf-equipment-port')
-    expect(squares.map(s => s.classes().includes('is-up'))).toEqual([true, false])
-    expect(squares[0].attributes('title')).toBe('router eth1')
+    const cables = wrapper.findAll('[data-testid="lab-equipment-switch"] .ocf-equipment-port')
+    expect(cables.map(s => s.classes().includes('is-up'))).toEqual([true, false])
+    expect(cables[0].attributes('title')).toBe('router eth1')
     expect(wrapper.get('[data-testid="lab-equipment-footer"]').text()).toContain('1')
     expect(wrapper.find('[data-testid="add"]').exists()).toBe(true)
+  })
+
+  it('names each cable on the switch and says plugged or cut with an icon, not by colour alone', () => {
+    const wrapper = mountList()
+    const cables = wrapper.findAll('[data-testid="lab-equipment-switch"] .ocf-equipment-port')
+    expect(cables.map(c => c.text())).toEqual(['router eth1 (plugged in)', 'web eth0 (cut)'])
+    expect(cables.map(c => c.find('.visually-hidden').text())).toEqual(['(plugged in)', '(cut)'])
+    expect(cables.map(c => c.find('i').classes())).toEqual([expect.arrayContaining(['fa-plug']), expect.arrayContaining(['fa-link-slash'])])
   })
 })

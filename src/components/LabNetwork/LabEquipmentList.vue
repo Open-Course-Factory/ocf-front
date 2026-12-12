@@ -1,7 +1,7 @@
 <!--
   A lab's equipment as a list, beside or instead of its drawing: the machines,
   each in its own colour (utils/labNetwork machineColor) with a line about it,
-  then the switches, one square per cable, lit when plugged in. The page puts
+  then the switches, each cable by name, plugged in or cut. The page puts
   its own actions in the slots: the header's, and each machine's.
 -->
 <template>
@@ -56,8 +56,11 @@
                   :aria-pressed="!cable.up"
                   data-testid="lab-equipment-cable"
                   @click="emit('toggle-cable', cable.key!)"
-                ></button>
-                <span v-else class="ocf-equipment-port" :class="{ 'is-up': cable.up }" :title="cable.label"></span>
+                ><i class="fas" :class="cable.up ? 'fa-plug' : 'fa-link-slash'" aria-hidden="true"></i> {{ cable.label }}</button>
+                <span v-else class="ocf-equipment-port" :class="{ 'is-up': cable.up }" :title="cable.label">
+                  <i class="fas" :class="cable.up ? 'fa-plug' : 'fa-link-slash'" aria-hidden="true"></i> {{ cable.label }}
+                  <span class="visually-hidden">{{ t(cable.up ? 'labEquipment.pluggedIn' : 'labEquipment.cut') }}</span>
+                </span>
               </template>
             </span>
           </span>
@@ -201,18 +204,22 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
   margin-top: 3px;
 }
 
+/* A cable by name, its state by an icon and its border as well as its colour:
+   plugged in is filled, cut is dashed (as on the drawing). */
 .ocf-equipment-port {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--color-border-medium);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 var(--spacing-xs);
+  border: 1px dashed var(--color-border-medium);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
 }
 
 button.ocf-equipment-port {
-  width: 14px;
-  height: 14px;
-  padding: 0;
-  border: none;
   cursor: pointer;
 }
 
@@ -226,7 +233,10 @@ button.ocf-equipment-port:focus-visible {
 }
 
 .ocf-equipment-port.is-up {
-  background: var(--color-success);
+  border-style: solid;
+  border-color: var(--color-success);
+  background: var(--color-success-bg);
+  color: var(--color-text-primary);
 }
 
 .ocf-equipment-foot {

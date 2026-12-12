@@ -21,7 +21,9 @@ export function useLabNetworkI18n() {
         openDesktop: 'Open the desktop of {name}',
         editMachine: 'Set up {name}',
         cutCable: 'Cut the cable {cable}',
-        plugCable: 'Plug the cable {cable} back in'
+        plugCable: 'Plug the cable {cable} back in',
+        pluggedIn: '(plugged in)',
+        cut: '(cut)'
       },
       labRun: {
         terminals: 'The lab\'s machines',
@@ -154,7 +156,9 @@ export function useLabNetworkI18n() {
         openDesktop: 'Ouvrir le bureau de {name}',
         editMachine: 'Configurer {name}',
         cutCable: 'Couper le câble {cable}',
-        plugCable: 'Rebrancher le câble {cable}'
+        plugCable: 'Rebrancher le câble {cable}',
+        pluggedIn: '(branché)',
+        cut: '(coupé)'
       },
       labRun: {
         terminals: 'Les machines du lab',
