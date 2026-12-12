@@ -13,6 +13,10 @@ describe('browserLabRefusal', () => {
     expect(browserLabRefusal(refusal({ reason_key: 'browser_image' }))).toEqual({ key: 'labNetwork.problem.browserImage' })
   })
 
+  it('names a machine the browser cannot run: a virtual machine, or one with extra disks', () => {
+    expect(browserLabRefusal(refusal({ reason_key: 'browser_vm_or_disks' }))).toEqual({ key: 'labNetwork.problem.browserVmOrDisks' })
+  })
+
   it('leaves every other refusal to its own message', () => {
     expect(browserLabRefusal(refusal({}))).toBeNull()
     expect(browserLabRefusal(refusal({ reason_key: 'browser_limits' }))).toBeNull()
