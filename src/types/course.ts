@@ -11,7 +11,7 @@ export interface Course extends BaseEntity {
   name: string
   version: string
   title: string
-  subtitle?: string
+  subtitles?: string
   header?: string
   footer?: string
   description?: string
