@@ -65,6 +65,11 @@ describe('ScenarioPanel, the machine a command is typed on', () => {
     expect(says(await mountPanel({}))).toBe(false)
   })
 
+  it('says above a step with sections that a click types a command on its machine', async () => {
+    expect((await mountPanel()).get('[data-testid="machine-sections-hint"]').text()).toBe('Click a command to type it in its machine\'s terminal.')
+    expect((await mountPanel({})).find('[data-testid="machine-sections-hint"]').exists()).toBe(false)
+  })
+
   it('has no section in a challenge', async () => {
     expect((await mountPanel({ machines, audience: 'public' })).find('.labinux-machine-section').exists()).toBe(false)
   })

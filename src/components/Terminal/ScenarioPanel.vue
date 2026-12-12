@@ -153,6 +153,7 @@
           @click="handleExecClick"
           @scroll="checkStepFade"
         >
+          <p v-if="hasMachineSections" class="labinux-machine-sections-hint" data-testid="machine-sections-hint">{{ t('scenarioPanel.machineSectionsHint') }}</p>
           <div v-if="displayedStep!.text" class="step-text markdown-content" v-html="renderedDisplayedStepText"></div>
 
           <ScenarioHintPanel
@@ -430,6 +431,7 @@ const { t } = useTranslations({
       resetFailed: 'Could not rebuild this step. Try again in a moment.',
       resetStepTitle: 'Rebuild this step if you have made it impossible to finish',
       reviewingStep: 'Reviewing step {step}',
+      machineSectionsHint: 'Click a command to type it in its machine\'s terminal.',
       backToCurrent: 'Back to current step',
       sessionCompleted: 'Lab Completed',
       sessionAbandoned: 'Lab Abandoned',
@@ -491,6 +493,7 @@ const { t } = useTranslations({
       resetFailed: 'Reconstruction impossible. Réessayez dans un instant.',
       resetStepTitle: 'Reconstruire cette étape si vous l\'avez rendue impossible à terminer',
       reviewingStep: 'Révision de l\'étape {step}',
+      machineSectionsHint: 'Cliquez sur une commande pour l\'écrire dans le terminal de sa machine.',
       backToCurrent: 'Retour à l\'étape en cours',
       sessionCompleted: 'Lab terminé',
       sessionAbandoned: 'Lab abandonné',

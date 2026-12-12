@@ -16,9 +16,14 @@
   color: var(--machine-color);
 }
 
-/* Over the rendered instructions' own titles and code (scenarioMarkdown.css). */
+/* Over the rendered instructions' own titles and code (scenarioMarkdown.css).
+   A section's title stays in view while its commands scroll under it. */
 .markdown-content .labinux-machine-section > :first-child {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   margin-top: 0;
+  background: var(--color-bg-primary);
 }
 
 .markdown-content .labinux-machine-section > :is(h3, h4, h5, h6):first-child {
@@ -31,4 +36,11 @@
   font-family: inherit;
   font-size: inherit;
   color: var(--machine-text-color);
+}
+
+/* Said above a step with sections, where the learner reads it before a click. */
+.labinux-machine-sections-hint {
+  margin: 0 0 var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }

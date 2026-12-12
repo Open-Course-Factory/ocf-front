@@ -64,12 +64,13 @@ describe('a lab\'s instructions in their own window', () => {
     expect(typed().text()).toBe('Cliquez sur une commande pour l\'écrire dans le terminal.')
   })
 
-  it('opens a section for each machine of the lab, and says a command goes to its own', async () => {
+  it('opens a section for each machine of the lab, and leaves the instructions to say where a command goes', async () => {
     await told()
     expect(wrapper.getComponent(Instructions).props('machines')).toEqual(network.lab.machines)
     hasMachineSections.value = true
     await nextTick()
-    expect(typed().text()).toBe('Cliquez sur une commande pour l\'écrire dans le terminal de sa machine.')
+    // The instructions say it above the step, as on the page: the line keeps its place.
+    expect(typedShows()).toBe(false)
     hasMachineSections.value = false
     wrapper.getComponent(Instructions).vm.$emit('paste-command', 'ip a', 'serveur')
     expect(asked()).toEqual([['paste-command', 'ip a', 'serveur']])
