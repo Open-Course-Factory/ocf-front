@@ -59,6 +59,8 @@ export interface MachineTemplate {
   kind: TemplateKind
   instance_kind: InstanceKind
   browser_ready: boolean
+  /** Why its machine cannot run in the browser, as ocf-core judges it: '', 'browser_image' or 'browser_vm_or_disks'. Read only. */
+  browser_refusal?: string
   ports: TemplatePort[]
   disks: TemplateDisk[]
   frozen_at?: string | null

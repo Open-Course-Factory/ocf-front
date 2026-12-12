@@ -60,6 +60,7 @@ import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { numberedHostnames } from '../../utils/labNetwork'
 import { cannotRunInBrowser, hostnameAllowed } from '../../utils/machineTemplateRules'
+import { notInBrowserMessageKey } from '../../utils/browserLabRefusal'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
 const props = withDefaults(defineProps<{
@@ -87,7 +88,11 @@ const { t } = useLabNetworkI18n()
 const { t: tTemplates } = useMachineTemplateI18n()
 
 const templateId = ref((props.templates.find(tp => !cannotRunInBrowser(tp, props.machine)) ?? props.templates[0])?.id ?? '')
-const notInBrowser = computed(() => cannotRunInBrowser(props.templates.find(tp => tp.id === templateId.value), props.machine))
+// The template picked when it cannot run in the browser; undefined otherwise.
+const templateNotInBrowser = computed(() => {
+  const picked = props.templates.find(tp => tp.id === templateId.value)
+  return cannotRunInBrowser(picked, props.machine) ? picked : undefined
+})
 const count = ref(1)
 const hostname = ref('')
 
@@ -101,13 +106,13 @@ const candidates = computed(() => numberedHostnames(hostname.value, Math.max(1, 
 const hostnameOk = computed(() => !!hostname.value && candidates.value.every(name => hostnameAllowed(name)))
 
 const problem = computed(() => {
-  if (notInBrowser.value) return tTemplates('machineTemplates.pickerNotBrowserReady')
+  if (templateNotInBrowser.value) return tTemplates(notInBrowserMessageKey(templateNotInBrowser.value))
   return hostnameOk.value ? '' : t('labNetwork.nameProblem')
 })
 
 /** The machines to add, or none while the choice is not valid. */
 const names = computed(() => {
-  const valid = templateId.value && !notInBrowser.value && hostnameOk.value && Number.isInteger(count.value) && count.value >= 1 && count.value <= slotsLeft.value
+  const valid = templateId.value && !templateNotInBrowser.value && hostnameOk.value && Number.isInteger(count.value) && count.value >= 1 && count.value <= slotsLeft.value
   return valid ? candidates.value : []
 })
 </script>
