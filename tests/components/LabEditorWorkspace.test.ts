@@ -34,6 +34,10 @@ vi.mock('axios', () => ({
   }
 }))
 vi.mock('element-plus', () => ({ ElNotification: vi.fn() }))
+const confirm = vi.fn()
+vi.mock('../../src/composables/useNotification', () => ({
+  useNotification: () => ({ showConfirm: (...a: unknown[]) => confirm(...a), showError: vi.fn(), showSuccess: vi.fn() })
+}))
 const multiMachineLabs = ref(true)
 vi.mock('../../src/composables/useFeatureFlags', () => ({
   useFeatureFlags: () => ({ createReactiveFlag: (name: string) => computed(() => name !== 'multi_machine_labs' || multiMachineLabs.value) })
@@ -200,6 +204,30 @@ describe('LabEditorWorkspace', () => {
     const wrapper = await mountTab()
     await wrapper.get('[data-testid="lab-add-switch"]').trigger('click')
     expect(post).toHaveBeenCalledWith('/scenario-switches', expect.objectContaining({ kind: 'lab', name: 'lan-2' }))
+  })
+
+  it('asks before deleting a switch, naming the cables that go with it, and keeps it on a no', async () => {
+    confirm.mockResolvedValueOnce(false)
+    const wrapper = await mountTab()
+    ;(await showDrawing(wrapper)).vm.$emit('select', { type: 'switch', id: 's1' })
+    await flushPromises()
+    await wrapper.get('[data-testid="lab-part-delete"]').trigger('click')
+    await flushPromises()
+    expect(confirm.mock.calls[0][0]).toBe('You are about to delete the switch lan, with its cables: router eth1 · VLAN 10. This cannot be undone.')
+    expect(wrapper.find('[data-testid="lab-panel-switch"]').exists()).toBe(true)
+    expect((await showDrawing(wrapper)).props('nodes').map((n: any) => n.data.name)).toEqual(['router', 'lan'])
+  })
+
+  it('deletes a cable once the author says yes, naming both its ends', async () => {
+    confirm.mockResolvedValueOnce(true)
+    const wrapper = await mountTab()
+    ;(await showDrawing(wrapper)).vm.$emit('select', { type: 'cable', id: 'c1' })
+    await flushPromises()
+    await wrapper.get('[data-testid="lab-cable-delete"]').trigger('click')
+    await flushPromises()
+    expect(confirm.mock.calls[0][0]).toBe('You are about to delete the cable router eth1 → lan. This cannot be undone.')
+    expect(wrapper.find('[data-testid="lab-panel-cable"]').exists()).toBe(false)
+    expect((await showDrawing(wrapper)).props('edges')).toEqual([])
   })
 
   it('opens the panel of the machine the author picks', async () => {

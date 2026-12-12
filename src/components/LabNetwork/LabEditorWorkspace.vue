@@ -81,7 +81,7 @@
           :readonly="readonly"
           @select-cable="id => selection = { type: 'cable', id }"
           @rename="name => network.updateSwitch(selectedSwitch!.id, { name })"
-          @delete="removeSelected(() => network.deleteSwitch(selectedSwitch!.id))"
+          @delete="confirmDelete({ kind: 'switch', name: selectedSwitch!.name, cables: cablesOf('switch', selectedSwitch!.id) }, () => network.deleteSwitch(selectedSwitch!.id))"
           @close="selection = null"
         />
         <LabCablePanel
@@ -93,7 +93,7 @@
           :facing="facingSides(selectedCable)"
           @sides="sides => network.plugCable(selectedCable!.id, sides)"
           @save="settings => network.updateCable(selectedCable!.id, settings)"
-          @delete="removeSelected(() => network.deleteCable(selectedCable!.id))"
+          @delete="confirmDelete({ kind: 'cable', name: cableName(selectedCable!) }, () => network.deleteCable(selectedCable!.id))"
           @close="selection = null"
         />
         <LabPartPanel
@@ -113,7 +113,7 @@
           :lab-script="scriptOf(openedMachine)"
           @update:lab-script="script => scriptDrafts[openedMachine!.id] = script"
           @save-script="saveScript(openedMachine!)"
-          @delete="network.deleteMachine(openedMachine!.id)"
+          @delete="confirmDelete({ kind: 'machine', name: openedMachine!.name, cables: cablesOf('machine', openedMachine!.id), labScript: scriptOf(openedMachine!) }, () => network.deleteMachine(openedMachine!.id))"
         />
       </div>
       <!-- Each machine's template may add extra disks, which the organization's quota holds. -->
@@ -153,6 +153,7 @@ import AddMachinesDialog from './AddMachinesDialog.vue'
 import { useLabNetwork } from '../../composables/useLabNetwork'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
+import { useNotification } from '../../composables/useNotification'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { MAX_SWITCHES, freePorts, labLayout, labSizeSummary, machineColor, machineTextColor, templateDistribution, machineNodeId, switchNodeId, machineSlotsLeft, numberedHostnames, plugChanges, sideFacing, toFlowEdges, toFlowNodes, vlanSummary, type CableDrop } from '../../utils/labNetwork'
 import { templatesForLab } from '../../utils/machineTemplateRules'
@@ -179,6 +180,7 @@ const props = defineProps<{
 const emit = defineEmits<{ machines: [machines: LabMachine[]], 'update:dirty': [dirty: boolean] }>()
 
 const { t } = useLabNetworkI18n()
+const { showConfirm } = useNotification()
 const network = useLabNetwork(props.scenarioId)
 const templatesStore = useMachineTemplatesStore()
 const { maxMachines } = useLabNetworkAccess()
@@ -324,8 +326,27 @@ function cablesOf(side: 'machine' | 'switch', id: string) {
     })
 }
 
-async function removeSelected(remove: () => Promise<boolean>) {
-  if (await remove()) selection.value = null
+const cableName = (cable: LabCable) => `${nameOfMachine(cable.machine_id)} ${cable.port} → ${nameOfSwitch(cable.switch_id)}`
+
+interface PartToDelete {
+  kind: 'machine' | 'switch' | 'cable'
+  name: string
+  cables?: { label: string }[]
+  labScript?: string
+}
+/** Nothing in the editor undoes a delete: the author says yes to what goes with the part, by name. */
+async function confirmDelete({ kind, name, cables = [], labScript }: PartToDelete, remove: () => Promise<boolean>) {
+  const what = [
+    labScript ? t('labNetwork.deleteWithScript') : '',
+    cables.length ? t('labNetwork.deleteWithCables', { cables: cables.map(c => c.label).join(', ') }) : ''
+  ].filter(Boolean).join(t('labNetwork.deleteAnd'))
+  const part = t(`labNetwork.deletePart.${kind}`, { name })
+  const confirmed = await showConfirm(
+    what ? t('labNetwork.deleteConfirmWith', { part, what }) : t('labNetwork.deleteConfirm', { part }),
+    t('labNetwork.deleteTitle', { name }),
+    { type: 'warning', confirmButtonText: t('labNetwork.delete') }
+  )
+  if (confirmed && await remove()) selection.value = null
 }
 
 const adding = ref(false)
