@@ -303,7 +303,7 @@ async function untilUp(machine: Machine, startBy?: number): Promise<void> {
 
 // A machine as its run says, a desktop or a console, with the layers it needs.
 async function bootMachine(terminal: string, told: MachineRun, opts: LocalMachineOptions): Promise<Machine> {
-  const run = await checkedTemplateLayer(told)
+  const run = await checkedTemplateLayer(told, opts.startBy)
   const { apps } = run
   const machine = apps ? await bootDesktop(terminal, { ...run, apps }, opts) : await bootConsole(terminal, run, opts)
   return await finished(machine, async () => {

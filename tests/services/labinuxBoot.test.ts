@@ -67,5 +67,21 @@ describe('labinuxBoot', () => {
       expect((await checkedTemplateLayer(named(ABC.slice(0, 16)))).templateLayer).toBeDefined()
       expect((await checkedTemplateLayer(named('0'.repeat(16)))).templateLayer).toBeUndefined()
     })
+
+    it('is left out, unread, when nothing says what its bytes should be', async () => {
+      vi.stubGlobal('fetch', served)
+      const unnamed = { apps: null, templateLayer: { url: 'https://builds.example/s/layer.erofs', size: 3, on: null } }
+      expect((await checkedTemplateLayer(unnamed)).templateLayer).toBeUndefined()
+      expect(served).not.toHaveBeenCalled()
+    })
+
+    it('is read once for the machines that share it, from the server and not a stale cached copy', async () => {
+      vi.stubGlobal('fetch', served)
+      const shared = { apps: null, templateLayer: { url: `https://builds.example/s/labinux-template-web-${ABC.slice(0, 16)}.erofs`, size: 3, on: null, sha256: ABC } }
+      const [a, b] = await Promise.all([checkedTemplateLayer(shared), checkedTemplateLayer(shared)])
+      expect([a.templateLayer, b.templateLayer]).toEqual([shared.templateLayer, shared.templateLayer])
+      expect(served).toHaveBeenCalledOnce()
+      expect(served).toHaveBeenCalledWith(shared.templateLayer.url, expect.objectContaining({ cache: 'no-cache' }))
+    })
   })
 })
