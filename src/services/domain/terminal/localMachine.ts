@@ -345,7 +345,10 @@ export function warmUpLocalMachine(): void {
 // Only a machine cabled to the internet gets the relays.
 async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab, given: LocalMachineOptions): Promise<Machine> {
   const { wireLabMachine } = await import('./labinuxLab')
-  const net = machineNet(terminal, machineOf(lab.agentTerminal, given).mirrorKey, lab.internetPort ? run.relay : undefined)
+  // The key of the run's tab, which its main machine chose: never a reason to boot that machine from here.
+  const mirrorKey = held.get(lab.agentTerminal)?.mirrorKey
+  if (!mirrorKey) throw new Error(`the lab's main machine (${lab.agentTerminal}) is not running in this tab`)
+  const net = machineNet(terminal, mirrorKey, lab.internetPort ? run.relay : undefined)
   const machine = await bootMachine(terminal, run, { ...given, net })
   pageBoot.machines[terminal] = 'plugging'
   // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.

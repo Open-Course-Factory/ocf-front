@@ -319,6 +319,14 @@ describe('a lab run of several machines in the browser', () => {
     agent.stop()
   })
 
+  it('boots no machine of a lab whose main machine this tab does not hold, rather than boot the main one unasked', async () => {
+    labRun('run-26', { main: 'local-m26', other: 'local-o26' })
+    setConsoleUser('local-o26', undefined)
+    openLocalConsole('local-o26', 80, 24, undefined, opts).onopen = () => {}
+    await settle()
+    expect(kernels).toHaveLength(0)
+  })
+
   it('tells ocf-core which machine\'s console opened', async () => {
     labRun('run-8', { poste: 'local-p8', routeur: 'local-r8' })
     const agent = startLocalAgent('run-8', 'local-p8', 'tok', () => {}, opts)
