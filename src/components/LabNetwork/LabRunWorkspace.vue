@@ -7,7 +7,7 @@
   their consoles when their tab is first opened.
 -->
 <template>
-  <div class="ocf-lab-run" :class="{ 'is-map-away': mapAway }" data-testid="lab-run-workspace">
+  <div class="labinux-lab-run" :class="{ 'is-map-away': mapAway }" data-testid="lab-run-workspace">
     <LabMapPanel v-if="!mapAway" v-model:folded="mapFolded">
       <template #list>
         <LabRunNetwork view="list" :network="network" @open="open" @toggle-cable="toggleCable" />
@@ -17,28 +17,28 @@
       </template>
       <template #footer>
         <!-- Reserved: what the last cable click did, or why it did not. -->
-        <p class="ocf-lab-run-status" :class="status.tone" role="status" data-testid="lab-run-status">{{ status.text }}</p>
+        <p class="labinux-lab-run-status" :class="status.tone" role="status" data-testid="lab-run-status">{{ status.text }}</p>
       </template>
     </LabMapPanel>
 
-    <section class="ocf-lab-run-terminals">
+    <section class="labinux-lab-run-terminals">
       <!-- One bar for the terminals: a tab per machine, joined to its console
            like a window's, and the open console's tools on the right. -->
-      <div class="ocf-lab-run-bar">
+      <div class="labinux-lab-run-bar">
         <TabStrip variant="window" :model-value="tabKey(active)" :tabs="tabs" :aria-label="t('labRun.terminals')" @update:model-value="key => open(nameOf(key))" />
         <div
           v-for="machine in machines"
           :id="toolsId(machine.terminal_session_id)"
           :key="machine.name"
           v-show="active === machine.name"
-          class="ocf-lab-run-tools"
+          class="labinux-lab-run-tools"
         ></div>
       </div>
-      <div v-show="covered || active === pageMachine" :id="`panel-${tabKey(pageMachine)}`" role="tabpanel" class="ocf-lab-run-console">
+      <div v-show="covered || active === pageMachine" :id="`panel-${tabKey(pageMachine)}`" role="tabpanel" class="labinux-lab-run-console">
         <slot />
       </div>
       <template v-for="machine in otherMachines" :key="machine.name">
-        <div v-if="opened.has(machine.name)" v-show="!covered && active === machine.name" :id="`panel-${tabKey(machine.name)}`" role="tabpanel" class="ocf-lab-run-console">
+        <div v-if="opened.has(machine.name)" v-show="!covered && active === machine.name" :id="`panel-${tabKey(machine.name)}`" role="tabpanel" class="labinux-lab-run-console">
           <TerminalSessionPanel
             :ref="panel => consoles[machine.name] = panel as unknown as Console | null"
             :session-info="{ ...sessionInfo, session_id: machine.terminal_session_id }"
@@ -193,7 +193,7 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
 </script>
 
 <style scoped>
-.ocf-lab-run {
+.labinux-lab-run {
   display: grid;
   /* The map column carries its own width. */
   grid-template-columns: auto minmax(0, 1fr);
@@ -204,18 +204,18 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
 }
 
 /* The terminals alone. */
-.ocf-lab-run.is-map-away {
+.labinux-lab-run.is-map-away {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.ocf-lab-run-status {
+.labinux-lab-run-status {
   min-height: 1.5em;
   margin: 0;
   padding: var(--spacing-xs) var(--spacing-sm);
   font-size: var(--font-size-sm);
 }
 
-.ocf-lab-run-bar {
+.labinux-lab-run-bar {
   display: flex;
   flex-wrap: wrap-reverse;
   align-items: flex-end;
@@ -225,7 +225,7 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
 }
 
 /* One line of tools; on a narrow column they go above the tabs, whole. */
-.ocf-lab-run-tools {
+.labinux-lab-run-tools {
   display: flex;
   flex-wrap: nowrap;
   white-space: nowrap;
@@ -236,14 +236,14 @@ const PROBLEMS: Record<number, string> = { 400: 'invalid', 403: 'forbidden', 404
   font-size: var(--font-size-sm);
 }
 
-.ocf-lab-run-terminals {
+.labinux-lab-run-terminals {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
 }
 
-.ocf-lab-run-console {
+.labinux-lab-run-console {
   display: flex;
   flex-direction: column;
   flex: 1;

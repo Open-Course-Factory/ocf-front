@@ -4,19 +4,19 @@
   Asked again every few seconds while a server is still building.
 -->
 <template>
-  <section class="ocf-mt-builds" data-testid="template-builds">
+  <section class="labinux-mt-builds" data-testid="template-builds">
     <h3 class="form-label">{{ t('machineTemplates.builds') }}</h3>
     <p v-if="!setupScript.trim()" class="form-text" data-testid="template-builds-nothing">{{ t('machineTemplates.buildsNothing') }}</p>
     <!-- Reserved: a line that is always there, so a load or a problem never moves the list. -->
     <p v-else-if="!builds.length || failed" class="form-text" :class="{ 'text-danger': failed }">
       {{ failed ? t('machineTemplates.buildsLoadError') : t('machineTemplates.buildsLoading') }}
     </p>
-    <ul v-if="setupScript.trim()" class="ocf-mt-builds-list">
+    <ul v-if="setupScript.trim()" class="labinux-mt-builds-list">
       <li v-for="build in builds" :key="build.backend" data-testid="template-build">
-        <span class="ocf-mt-build-backend">{{ build.backend }}</span>
+        <span class="labinux-mt-build-backend">{{ build.backend }}</span>
         <span class="badge" :class="BADGES[build.status]">{{ t(`machineTemplates.buildStatus.${build.status}`) }}</span>
         <span v-if="build.message" class="form-text">{{ build.message }}</span>
-        <details v-if="build.output" class="ocf-mt-build-output" data-testid="template-build-output">
+        <details v-if="build.output" class="labinux-mt-build-output" data-testid="template-build-output">
           <summary>{{ t('machineTemplates.buildOutput') }}</summary>
           <pre>{{ build.output }}</pre>
         </details>
@@ -77,7 +77,7 @@ onBeforeUnmount(stop)
 </script>
 
 <style scoped>
-.ocf-mt-builds-list {
+.labinux-mt-builds-list {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
@@ -86,23 +86,23 @@ onBeforeUnmount(stop)
   list-style: none;
 }
 
-.ocf-mt-builds-list li {
+.labinux-mt-builds-list li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-sm);
 }
 
-.ocf-mt-build-backend {
+.labinux-mt-build-backend {
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
 
-.ocf-mt-build-output {
+.labinux-mt-build-output {
   flex-basis: 100%;
 }
 
-.ocf-mt-build-output pre {
+.labinux-mt-build-output pre {
   max-height: 240px;
   margin: var(--spacing-xs) 0 0;
   padding: var(--spacing-sm);

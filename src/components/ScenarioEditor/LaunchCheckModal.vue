@@ -36,9 +36,9 @@
     </div>
 
     <!-- Reserved: the verdict replaces the hint, never pushes the fields. -->
-    <div class="ocf-launch-check-result" role="status" data-testid="launch-check-result">
+    <div class="labinux-launch-check-result" role="status" data-testid="launch-check-result">
       <template v-if="result">
-        <p class="ocf-launch-check-verdict" :class="result.can_launch ? 'is-yes' : 'is-no'">
+        <p class="labinux-launch-check-verdict" :class="result.can_launch ? 'is-yes' : 'is-no'">
           <i :class="result.can_launch ? 'fas fa-circle-check' : 'fas fa-circle-xmark'" aria-hidden="true"></i>
           {{ t(result.can_launch ? 'launchCheckModal.yes' : 'launchCheckModal.no', { name: learnerName(result.user_id) }) }}
         </p>
@@ -183,27 +183,27 @@ function refusal(err: any): string {
 </script>
 
 <style scoped>
-.ocf-launch-check-result {
+.labinux-launch-check-result {
   min-height: 4.5rem;
   margin-top: var(--spacing-md);
 }
 
-.ocf-launch-check-result p {
+.labinux-launch-check-result p {
   margin: 0 0 var(--spacing-xs);
 }
 
-.ocf-launch-check-verdict {
+.labinux-launch-check-verdict {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
   font-weight: var(--font-weight-semibold);
 }
 
-.ocf-launch-check-verdict.is-yes {
+.labinux-launch-check-verdict.is-yes {
   color: var(--color-success);
 }
 
-.ocf-launch-check-verdict.is-no {
+.labinux-launch-check-verdict.is-no {
   color: var(--color-danger);
 }
 </style>

@@ -5,7 +5,7 @@
   author picks.
 -->
 <template>
-  <div class="form-group ocf-step-machine">
+  <div class="form-group labinux-step-machine">
     <label for="step-machine">{{ t('labNetwork.stepMachine') }}</label>
     <select
       id="step-machine"
@@ -37,7 +37,7 @@ const others = computed(() => [...props.machines].filter(m => m.order !== 0).sor
 </script>
 
 <style scoped>
-.ocf-step-machine {
+.labinux-step-machine {
   max-width: 22rem;
 }
 </style>

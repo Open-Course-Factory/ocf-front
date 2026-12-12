@@ -7,8 +7,8 @@
   track that may give it less.
 -->
 <template>
-  <div class="ocf-lab-map-column" :class="{ 'is-open': !folded, 'is-resizing': isResizing }">
-    <aside ref="panel" class="ocf-lab-map" :style="folded ? undefined : { width: `${width}px` }">
+  <div class="labinux-lab-map-column" :class="{ 'is-open': !folded, 'is-resizing': isResizing }">
+    <aside ref="panel" class="labinux-lab-map" :style="folded ? undefined : { width: `${width}px` }">
       <div class="labinux-lab-map-bar">
         <button
           type="button"
@@ -69,22 +69,22 @@ const startResize = (event: MouseEvent) => shown.value.startResize(event, panel.
 </script>
 
 <style scoped>
-.ocf-lab-map-column {
+.labinux-lab-map-column {
   display: flex;
   min-height: 0;
 }
 
-.ocf-lab-map-column.is-open {
+.labinux-lab-map-column.is-open {
   /* Open, its handle is the gutter, as the instructions' handle is: the
      page's column gap would leave a strip between handle and terminal. */
   margin-right: calc(-1 * var(--spacing-sm));
 }
 
-.ocf-lab-map-column.is-resizing {
+.labinux-lab-map-column.is-resizing {
   user-select: none;
 }
 
-.ocf-lab-map {
+.labinux-lab-map {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -104,7 +104,7 @@ const startResize = (event: MouseEvent) => shown.value.startResize(event, panel.
   margin: var(--spacing-xs);
 }
 
-.ocf-lab-map-column.is-open .labinux-lab-map-bar {
+.labinux-lab-map-column.is-open .labinux-lab-map-bar {
   border-bottom: 2px solid var(--color-border);
 }
 
@@ -114,8 +114,8 @@ const startResize = (event: MouseEvent) => shown.value.startResize(event, panel.
 }
 
 /* The list or the drawing: the whole column. */
-.ocf-lab-map > :deep(.ocf-lab-canvas),
-.ocf-lab-map > :deep(.ocf-equipment) {
+.labinux-lab-map > :deep(.labinux-lab-canvas),
+.labinux-lab-map > :deep(.labinux-equipment) {
   flex: 1;
 }
 </style>

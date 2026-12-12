@@ -3,13 +3,13 @@
   templates and the public ones, by category.
 -->
 <template>
-  <div class="ocf-catalogue-page">
-    <header class="ocf-catalogue-header">
+  <div class="labinux-catalogue-page">
+    <header class="labinux-catalogue-header">
       <h1>{{ t('machineCatalogue.pageTitle') }}</h1>
       <p class="text-muted">{{ t('machineCatalogue.pageIntro') }}</p>
     </header>
 
-    <div class="ocf-catalogue-filters">
+    <div class="labinux-catalogue-filters">
       <div class="form-group">
         <label for="catalogue-search">{{ t('machineCatalogue.search') }}</label>
         <input
@@ -40,28 +40,28 @@
       :description="t('machineCatalogue.emptyDescription')"
     />
 
-    <section v-for="group in shownGroups" :key="group.id" class="ocf-template-group" data-testid="catalogue-group">
+    <section v-for="group in shownGroups" :key="group.id" class="labinux-template-group" data-testid="catalogue-group">
       <h2>{{ categoryLabel(group, locale) || t('machineCatalogue.uncategorised') }}</h2>
-      <div class="ocf-template-grid">
+      <div class="labinux-template-grid">
         <article
           v-for="template in group.templates"
           :key="template.id"
-          class="entity-card ocf-template-card"
+          class="entity-card labinux-template-card"
           :data-testid="`catalogue-card-${template.name}`"
         >
-          <div class="ocf-template-card-head">
+          <div class="labinux-template-card-head">
             <i class="fas fa-server" aria-hidden="true"></i>
             <strong>{{ template.title || template.name }}</strong>
           </div>
-          <p v-if="template.description" class="ocf-template-card-desc">{{ template.description }}</p>
-          <dl class="ocf-catalogue-facts">
+          <p v-if="template.description" class="labinux-template-card-desc">{{ template.description }}</p>
+          <dl class="labinux-catalogue-facts">
             <dt>{{ t('machineCatalogue.distribution') }}</dt>
             <dd>{{ distributionLabel(distributions, distributionOf(template)) || '—' }}</dd>
             <dt>{{ t('machineCatalogue.size') }}</dt>
             <dd>{{ sizeLabel(template) }}</dd>
             <template v-if="featureList(template.required_features).length">
               <dt>{{ t('machineCatalogue.features') }}</dt>
-              <dd class="ocf-template-card-badges">
+              <dd class="labinux-template-card-badges">
                 <span v-for="feature in featureList(template.required_features)" :key="feature" class="badge badge-secondary">{{ featureName(feature) }}</span>
               </dd>
             </template>
@@ -70,7 +70,7 @@
             variant="primary"
             size="sm"
             icon="fas fa-play"
-            class="ocf-catalogue-start"
+            class="labinux-catalogue-start"
             :loading="startingId === template.id"
             :disabled="!!startingId || refusal(template) !== ''"
             :data-testid="`catalogue-start-${template.name}`"
@@ -79,7 +79,7 @@
             {{ t('machineCatalogue.start') }}
           </Button>
           <!-- Reserved: the line is always there, so the message never moves the card. -->
-          <p class="ocf-catalogue-status" :class="{ 'text-danger': refusal(template) }" role="status">
+          <p class="labinux-catalogue-status" :class="{ 'text-danger': refusal(template) }" role="status">
             {{ startingId === template.id ? t('machineCatalogue.preparing', { clock: formatClock(setupElapsedSeconds * 1000) }) : refusal(template) }}
           </p>
         </article>
@@ -101,7 +101,7 @@
     >
       <div v-if="setupFailure" data-testid="catalogue-setup-failed">
         <p>{{ t('machineCatalogue.setupFailed', { code: setupFailure.exitCode }) }}</p>
-        <pre v-if="setupFailure.output" class="ocf-catalogue-setup-output">{{ setupFailure.output }}</pre>
+        <pre v-if="setupFailure.output" class="labinux-catalogue-setup-output">{{ setupFailure.output }}</pre>
       </div>
     </BaseModal>
 
@@ -324,27 +324,27 @@ Promise.allSettled([
 </script>
 
 <style scoped>
-.ocf-catalogue-page {
+.labinux-catalogue-page {
   padding: var(--spacing-lg);
 }
 
-.ocf-catalogue-header h1 {
+.labinux-catalogue-header h1 {
   margin: 0 0 var(--spacing-xs);
   font-size: var(--font-size-2xl);
   color: var(--color-text-primary);
 }
 
-.ocf-catalogue-filters {
+.labinux-catalogue-filters {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-md);
 }
 
-.ocf-catalogue-filters .form-group {
+.labinux-catalogue-filters .form-group {
   min-width: 14rem;
 }
 
-.ocf-catalogue-facts {
+.labinux-catalogue-facts {
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: var(--spacing-xs) var(--spacing-sm);
@@ -352,22 +352,22 @@ Promise.allSettled([
   font-size: var(--font-size-sm);
 }
 
-.ocf-catalogue-facts dt {
+.labinux-catalogue-facts dt {
   color: var(--color-text-muted);
   font-weight: var(--font-weight-normal);
 }
 
-.ocf-catalogue-facts dd {
+.labinux-catalogue-facts dd {
   margin: 0;
   color: var(--color-text-primary);
 }
 
-.ocf-catalogue-start {
+.labinux-catalogue-start {
   align-self: flex-start;
   margin-top: auto;
 }
 
-.ocf-catalogue-setup-output {
+.labinux-catalogue-setup-output {
   max-height: 10rem;
   overflow: auto;
   margin: 0 0 var(--spacing-sm);
@@ -378,7 +378,7 @@ Promise.allSettled([
   white-space: pre-wrap;
 }
 
-.ocf-catalogue-status {
+.labinux-catalogue-status {
   /* Two lines, the message's length. */
   min-height: calc(2em * var(--line-height-normal));
   margin: 0;

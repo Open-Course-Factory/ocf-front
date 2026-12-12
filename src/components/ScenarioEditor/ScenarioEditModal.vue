@@ -362,11 +362,11 @@
       <!-- Which languages this scenario is offered in. Declaring one is what
            turns on the translation editor; a scenario that names only its own
            language behaves exactly as it always has. -->
-      <div class="form-group ocf-checkbox-list">
+      <div class="form-group labinux-checkbox-list">
         <label>{{ t('scenarioEditor.languages') }}</label>
-        <p class="ocf-checkbox-list-hint">{{ t('scenarioEditor.languagesHint') }}</p>
-        <div class="ocf-checkbox-list-options">
-          <label v-for="code in SUPPORTED_LOCALES" :key="code" class="ocf-checkbox-list-option">
+        <p class="labinux-checkbox-list-hint">{{ t('scenarioEditor.languagesHint') }}</p>
+        <div class="labinux-checkbox-list-options">
+          <label v-for="code in SUPPORTED_LOCALES" :key="code" class="labinux-checkbox-list-option">
             <input
               type="checkbox"
               :value="code"
@@ -391,7 +391,7 @@
               {{ languageName(code) }}
             </option>
           </select>
-          <p class="ocf-checkbox-list-hint">{{ t('scenarioEditor.defaultLocaleHint') }}</p>
+          <p class="labinux-checkbox-list-hint">{{ t('scenarioEditor.defaultLocaleHint') }}</p>
         </div>
       </div>
 
@@ -862,7 +862,7 @@ watch(() => props.visible, (vis) => {
 
 /* Read only, the settings still read as content, not as a greyed-out form. */
 .ocf-scn-fields:disabled .form-control,
-.ocf-scn-fields:disabled :deep(:where(.ocf-machine-display-fields) .form-control) {
+.ocf-scn-fields:disabled :deep(:where(.labinux-machine-display-fields) .form-control) {
   opacity: 1;
   color: var(--color-text-primary);
   background: var(--color-bg-secondary);
@@ -871,7 +871,7 @@ watch(() => props.visible, (vis) => {
 
 /* An empty field read only is empty, not an invitation to type an example. */
 .ocf-scn-fields:disabled .form-control::placeholder,
-.ocf-scn-fields:disabled :deep(:where(.ocf-machine-display-fields) .form-control::placeholder) {
+.ocf-scn-fields:disabled :deep(:where(.labinux-machine-display-fields) .form-control::placeholder) {
   color: transparent;
 }
 
@@ -959,21 +959,21 @@ watch(() => props.visible, (vis) => {
    the inline rules' specificity, so the global select rule still sets the
    chevron and its padding. */
 .form-group,
-:deep(:where(.ocf-machine-display-fields) .form-group) {
+:deep(:where(.labinux-machine-display-fields) .form-group) {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
 .form-group label,
-:deep(:where(.ocf-machine-display-fields) .form-group label) {
+:deep(:where(.labinux-machine-display-fields) .form-group label) {
   font-weight: 600;
   font-size: 0.875rem;
   color: var(--color-text-primary);
 }
 
 .form-control,
-:deep(:where(.ocf-machine-display-fields) .form-control) {
+:deep(:where(.labinux-machine-display-fields) .form-control) {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 4px;
@@ -985,14 +985,14 @@ watch(() => props.visible, (vis) => {
 }
 
 .form-control:focus,
-:deep(:where(.ocf-machine-display-fields) .form-control:focus) {
+:deep(:where(.labinux-machine-display-fields) .form-control:focus) {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
 }
 
 .form-control::placeholder,
-:deep(:where(.ocf-machine-display-fields) .form-control::placeholder) {
+:deep(:where(.labinux-machine-display-fields) .form-control::placeholder) {
   color: var(--color-text-secondary);
   opacity: 0.6;
 }

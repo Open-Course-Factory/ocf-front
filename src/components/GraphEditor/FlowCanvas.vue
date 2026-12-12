@@ -1,7 +1,7 @@
 <template>
   <div
     ref="canvasRef"
-    class="flow-canvas ocf-flow-theme"
+    class="flow-canvas labinux-flow-theme"
     role="application"
     :aria-label="t('flowCanvas.ariaLabel')"
   >
@@ -609,7 +609,7 @@ defineExpose({
   max-width: 300px;
 }
 
-/* The Vue Flow theme is shared: .ocf-flow-theme in editor-nodes.css. */
+/* The Vue Flow theme is shared: .labinux-flow-theme in editor-nodes.css. */
 
 /* Drop-target highlight: when dragging a node from the library over an edge,
    the edge that would be split lights up so the author has clear feedback. */

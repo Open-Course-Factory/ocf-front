@@ -15,7 +15,7 @@
     </select>
     <span class="form-text">{{ t('machineTemplates.pickerHint') }}</span>
 
-    <div v-if="chosen" class="ocf-mt-picker-links">
+    <div v-if="chosen" class="labinux-mt-picker-links">
       <span class="text-muted">{{ t('machineTemplates.runsIn', { where: templateRuntimes(chosen).map(r => t(`machineTemplates.runtime.${r}`)).join(', ') }) }}</span>
       <router-link v-if="editable" :to="`/machine-templates/${chosen.id}`" target="_blank" data-testid="lab-template-edit">
         {{ t('machineTemplates.editTemplate') }}
@@ -65,7 +65,7 @@ watch(chosen, template => emit('chosen', template), { immediate: true })
 </script>
 
 <style scoped>
-.ocf-mt-picker-links {
+.labinux-mt-picker-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

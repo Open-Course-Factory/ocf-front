@@ -26,7 +26,7 @@
     </div>
 
     <h3 class="form-label">{{ t('machineTemplates.summary') }}</h3>
-    <ul class="ocf-mt-summary" data-testid="template-summary">
+    <ul class="labinux-mt-summary" data-testid="template-summary">
       <li>{{ draft.title || draft.name }} · {{ t(`machineTemplates.kind.${draft.kind}`) }}</li>
       <li>{{ runtimes }}</li>
       <li>{{ line('distribution', distributionLabel(distributions, draft.compatible_instance_types?.[0]?.instance_type) || '-') }}</li>
@@ -62,7 +62,7 @@ const runtimes = computed(() =>
 </script>
 
 <style scoped>
-.ocf-mt-summary {
+.labinux-mt-summary {
   margin: 0;
   padding-left: var(--spacing-lg);
   color: var(--color-text-primary);

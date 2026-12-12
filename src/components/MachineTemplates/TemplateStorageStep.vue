@@ -7,7 +7,7 @@
     <p class="form-text">{{ t('machineTemplates.disksHint', { max: MAX_DISKS, maxGb: MAX_DISK_GB }) }}</p>
     <!-- A template not yet saved is created in the current organization. -->
     <OrgDiskQuotaLine :organization-id="draft.organization_id ?? currentOrganizationId" />
-    <p v-if="!draft.disks.length" class="ocf-checkbox-list-hint">{{ t('machineTemplates.disksNone') }}</p>
+    <p v-if="!draft.disks.length" class="labinux-checkbox-list-hint">{{ t('machineTemplates.disksNone') }}</p>
 
     <div v-for="(disk, index) in draft.disks" :key="index" class="list-item-card" :data-testid="`template-disk-${index}`">
       <div class="item-info">
@@ -34,7 +34,7 @@
             <input :id="`template-disk-path-${index}`" v-model="disk.path" type="text" class="form-control" placeholder="/srv/data" />
           </div>
         </div>
-      <span class="text-danger ocf-mt-disk-problem" :data-testid="`template-disk-problem-${index}`">{{ problemText(disk) }}</span>
+      <span class="text-danger labinux-mt-disk-problem" :data-testid="`template-disk-problem-${index}`">{{ problemText(disk) }}</span>
       </div>
       <div class="item-actions">
         <button type="button" class="btn btn-sm btn-outline-danger" @click="draft.disks.splice(index, 1)">
@@ -77,7 +77,7 @@ function problemText(disk: TemplateDisk): string {
 
 <style scoped>
 /* Reserved: a disk's problem appears without moving the rows below. */
-.ocf-mt-disk-problem {
+.labinux-mt-disk-problem {
   display: block;
   min-height: 1.5em;
 }

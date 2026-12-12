@@ -6,7 +6,7 @@
 <template>
   <div class="form-group" data-testid="lab-add-cable">
     <span class="form-label">{{ t('labNetwork.addCable') }}</span>
-    <div class="ocf-lab-panel-row">
+    <div class="labinux-lab-panel-row">
       <select v-model="portKey" class="form-control" :aria-label="t('labNetwork.addCablePort')" :disabled="!ports.length" data-testid="lab-add-cable-port">
         <option v-for="port in ports" :key="keyOf(port)" :value="keyOf(port)">{{ port.label }}</option>
       </select>
@@ -17,7 +17,7 @@
         <i class="fas fa-plus" aria-hidden="true"></i> {{ t('labNetwork.add') }}
       </button>
     </div>
-    <span class="ocf-lab-panel-slot form-text">{{ ports.length ? '' : t('labNetwork.addCableNoPort') }}</span>
+    <span class="labinux-lab-panel-slot form-text">{{ ports.length ? '' : t('labNetwork.addCableNoPort') }}</span>
   </div>
 </template>
 

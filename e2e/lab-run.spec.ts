@@ -124,7 +124,7 @@ test('a learner plays a lab of two machines: one terminal per machine, the step\
 
   const workspace = page.getByTestId('lab-run-workspace');
   await expect(workspace).toBeVisible({ timeout: 120_000 });
-  const machineTabs = workspace.locator('.ocf-lab-run-terminals');
+  const machineTabs = workspace.locator('.labinux-lab-run-terminals');
   await expect(machineTabs.getByRole('tab')).toHaveText([/router/, /web/]);
   // At 1366 px the map starts folded, so the terminal keeps its width; the
   // learner opens it.

@@ -6,7 +6,7 @@
 <template>
   <div>
     <p class="text-muted">{{ t('unusedTemplates.intro') }}</p>
-    <p class="text-danger ocf-mt-unused-error" role="alert">{{ actionError }}</p>
+    <p class="text-danger labinux-mt-unused-error" role="alert">{{ actionError }}</p>
     <EntityTable
       :columns="columns"
       :rows="rows"
@@ -161,7 +161,7 @@ store.loadUnusedTemplates()
 </script>
 
 <style scoped>
-.ocf-mt-unused-error {
+.labinux-mt-unused-error {
   /* Reserved: an error never moves the table below it. */
   min-height: calc(1em * var(--line-height-normal));
   margin: 0;

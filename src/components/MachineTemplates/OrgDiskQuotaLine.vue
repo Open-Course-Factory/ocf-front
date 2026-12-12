@@ -5,7 +5,7 @@
   answer comes, and stays empty when there is none to read.
 -->
 <template>
-  <p class="form-text ocf-org-disk-quota" data-testid="org-disk-quota">
+  <p class="form-text labinux-org-disk-quota" data-testid="org-disk-quota">
     <template v-if="quota">
       <i class="fas fa-hdd" aria-hidden="true"></i>
       {{ t('orgDiskQuota.line', { used: quota.disk_used_gb, quota: quota.disk_quota_gb }) }}
@@ -38,7 +38,7 @@ watch(() => props.organizationId, async (orgId) => {
 
 <style scoped>
 /* Reserved: the line arrives without moving what follows. */
-.ocf-org-disk-quota {
+.labinux-org-disk-quota {
   min-height: 1.5em;
 }
 </style>

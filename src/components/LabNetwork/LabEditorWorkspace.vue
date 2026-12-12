@@ -6,7 +6,7 @@
   ocf-core allows one machine per lab.
 -->
 <template>
-  <div class="ocf-lab-editor" :class="{ 'is-map-folded': mapFolded }" data-testid="lab-editor-workspace">
+  <div class="labinux-lab-editor" :class="{ 'is-map-folded': mapFolded }" data-testid="lab-editor-workspace">
     <LabMapPanel v-model:folded="mapFolded">
       <template #list>
         <LabEquipmentList :machines="equipmentMachines" :switches="equipmentSwitches" :active-key="openedId">
@@ -62,7 +62,7 @@
         />
       </template>
       <template #footer>
-        <p class="form-text ocf-lab-editor-rewiring" data-testid="lab-network-rewiring">
+        <p class="form-text labinux-lab-editor-rewiring" data-testid="lab-network-rewiring">
           <i class="fas fa-plug" aria-hidden="true"></i>
           {{ allowRewiring ? t('labNetwork.rewiringOn') : t('labNetwork.rewiringOff') }}
         </p>
@@ -70,9 +70,9 @@
     </LabMapPanel>
 
     <!-- Where a run has its terminals: one window tab per machine, its setup under it. -->
-    <section class="ocf-lab-editor-machines">
-      <TabStrip variant="window" class="ocf-lab-editor-bar" :model-value="selection?.type === 'switch' ? '' : tabKey(openedId)" :tabs="tabs" :aria-label="t('labRun.terminals')" @update:model-value="key => openMachine(idOf(key))" />
-      <div :id="`panel-${tabKey(openedId)}`" role="tabpanel" class="ocf-lab-editor-setup">
+    <section class="labinux-lab-editor-machines">
+      <TabStrip variant="window" class="labinux-lab-editor-bar" :model-value="selection?.type === 'switch' ? '' : tabKey(openedId)" :tabs="tabs" :aria-label="t('labRun.terminals')" @update:model-value="key => openMachine(idOf(key))" />
+      <div :id="`panel-${tabKey(openedId)}`" role="tabpanel" class="labinux-lab-editor-setup">
         <LabPartPanel
           v-if="selectedSwitch"
           kind="switch"
@@ -123,10 +123,10 @@
       <!-- Each machine's template may add extra disks, which the organization's quota holds. -->
       <OrgDiskQuotaLine :organization-id="labOrganizationId" />
       <!-- Reserved: the hint or the last problem, never a jump in the layout. -->
-      <p class="ocf-lab-editor-status" :class="message.tone" role="status" data-testid="lab-network-status">{{ message.text }}</p>
+      <p class="labinux-lab-editor-status" :class="message.tone" role="status" data-testid="lab-network-status">{{ message.text }}</p>
     </section>
 
-    <section class="ocf-lab-editor-steps">
+    <section class="labinux-lab-editor-steps">
       <slot />
     </section>
 
@@ -402,7 +402,7 @@ const message = computed(() => {
 
 <style scoped>
 /* The run's columns (LabRunWorkspace): equipment, machines, steps. */
-.ocf-lab-editor {
+.labinux-lab-editor {
   display: grid;
   /* The map column takes the width it asks for out of what the machines and
      the steps can spare: each keeps a usable minimum. A page too narrow for
@@ -415,41 +415,41 @@ const message = computed(() => {
   padding: var(--spacing-sm);
 }
 
-.ocf-lab-editor.is-map-folded {
+.labinux-lab-editor.is-map-folded {
   grid-template-columns: auto minmax(260px, 0.75fr) minmax(320px, 1.25fr);
 }
 
-.ocf-lab-editor-status {
+.labinux-lab-editor-status {
   min-height: 1.5em;
   margin: var(--spacing-xs) 0 0;
   font-size: var(--font-size-sm);
 }
 
-.ocf-lab-editor-rewiring {
+.labinux-lab-editor-rewiring {
   margin: 0;
   padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-sm);
 }
 
-.ocf-lab-editor-machines,
-.ocf-lab-editor-steps {
+.labinux-lab-editor-machines,
+.labinux-lab-editor-steps {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
 }
 
-.ocf-lab-editor-bar {
+.labinux-lab-editor-bar {
   flex-wrap: wrap;
   border-bottom: var(--border-width-thin) solid var(--color-border-light);
 }
 
 /* A narrow column puts the tabs on two lines, never a name. */
-.ocf-lab-editor-bar :deep(.tab-strip__btn) {
+.labinux-lab-editor-bar :deep(.tab-strip__btn) {
   white-space: nowrap;
 }
 
 /* The tab's window: joined to the open tab, as a run's console is. */
-.ocf-lab-editor-setup {
+.labinux-lab-editor-setup {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -458,11 +458,11 @@ const message = computed(() => {
   border-radius: 0 0 var(--border-radius-md) var(--border-radius-md);
 }
 
-.ocf-lab-editor-setup > .ocf-lab-panel {
+.labinux-lab-editor-setup > .labinux-lab-panel {
   border-left: none;
 }
 
-.ocf-lab-editor-steps {
+.labinux-lab-editor-steps {
   border: var(--border-width-thin) solid var(--color-border-light);
   border-radius: var(--border-radius-md);
   overflow: hidden;

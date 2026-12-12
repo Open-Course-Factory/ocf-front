@@ -3,8 +3,8 @@
   untagged, an access VLAN or a trunk of tagged VLANs, never both; delete it.
 -->
 <template>
-  <aside class="ocf-lab-panel" data-testid="lab-panel-cable">
-    <header class="ocf-lab-panel-head">
+  <aside class="labinux-lab-panel" data-testid="lab-panel-cable">
+    <header class="labinux-lab-panel-head">
       <strong>{{ t('labNetwork.cable') }}: {{ machineName }} {{ cable.port }} → {{ switchName }}</strong>
       <button type="button" class="btn btn-sm btn-link" :aria-label="t('labNetwork.close')" @click="emit('close')">
         <i class="fas fa-times" aria-hidden="true"></i>
@@ -29,7 +29,7 @@
       </div>
     </div>
 
-    <fieldset class="form-group ocf-lab-panel-modes" :disabled="readonly">
+    <fieldset class="form-group labinux-lab-panel-modes" :disabled="readonly">
       <legend class="form-label">{{ t('labNetwork.cableMode') }}</legend>
       <label v-for="option in MODES" :key="option" class="radio-label">
         <input v-model="mode" type="radio" name="lab-cable-mode" :value="option" :data-testid="`lab-cable-${option}`" />
@@ -46,9 +46,9 @@
       <input id="lab-cable-tagged" v-model="tagged" type="text" class="form-control" :disabled="readonly" data-testid="lab-cable-tagged" />
       <span class="form-text">{{ t('labNetwork.taggedVlansHint') }}</span>
     </div>
-    <span class="ocf-lab-panel-slot text-danger">{{ problem }}</span>
+    <span class="labinux-lab-panel-slot text-danger">{{ problem }}</span>
 
-    <div v-if="!readonly" class="ocf-lab-panel-row">
+    <div v-if="!readonly" class="labinux-lab-panel-row">
       <button type="button" class="btn btn-sm btn-primary" :disabled="!!problem || !changed" data-testid="lab-cable-save" @click="emit('save', settings!)">
         {{ t('labNetwork.save') }}
       </button>

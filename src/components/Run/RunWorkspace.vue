@@ -523,7 +523,7 @@ defineExpose({
 /* A run that shows no machine: the console is hidden, never unmounted, and
    outside a quiz step the step panel takes the whole width. */
 .labinux-no-machine > .terminal-main-area > .terminal-session-panel,
-.labinux-no-machine > .ocf-panel-resize-handle,
+.labinux-no-machine > .labinux-panel-resize-handle,
 .labinux-no-machine:not(.quiz-wide) > .terminal-main-area {
   display: none;
 }

@@ -207,7 +207,7 @@ describe('MachineTemplateEditor', () => {
       : catalog(url, template)))
     const wrapper = await mountEditor(undefined, { keepCatalog: true })
 
-    expect(wrapper.find('fieldset.ocf-mt-fields').exists()).toBe(false)
+    expect(wrapper.find('fieldset.labinux-mt-fields').exists()).toBe(false)
     expect(wrapper.find('[data-testid="template-save"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="template-load-error"]').exists()).toBe(true)
 
@@ -260,7 +260,7 @@ describe('MachineTemplateEditor', () => {
     expect(wrapper.find('[data-testid="template-readonly"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="template-copy-and-edit"]').attributes('href')).toBe('/machine-templates/new?from=t1')
     expect(wrapper.find('[data-testid="template-save"]').exists()).toBe(false)
-    expect(wrapper.find('fieldset.ocf-mt-fields').attributes('disabled')).toBeDefined()
+    expect(wrapper.find('fieldset.labinux-mt-fields').attributes('disabled')).toBeDefined()
   })
   it('sums a template up under the catalog\'s names', async () => {
     const wrapper = await mountEditor({ ...template, instance_type: 's' })

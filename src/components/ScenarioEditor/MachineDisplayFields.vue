@@ -5,7 +5,7 @@
   fields do.
 -->
 <template>
-  <div class="ocf-machine-display-fields">
+  <div class="labinux-machine-display-fields">
     <div class="form-group">
       <label for="scenario-machine-display">{{ t('scenarioEditor.machineDisplay') }}</label>
       <select id="scenario-machine-display" v-model="machineDisplay" class="form-control" data-testid="scenario-machine-display">
@@ -21,11 +21,11 @@
 
     <!-- What the desktop offers to install, from the platform's list: a
          work machine shows only what the lab needs. -->
-    <div v-if="inBrowser && machineDisplay === 'desktop'" class="form-group ocf-checkbox-list">
+    <div v-if="inBrowser && machineDisplay === 'desktop'" class="form-group labinux-checkbox-list">
       <label>{{ t('scenarioEditor.machineApps') }}</label>
-      <p class="ocf-checkbox-list-hint">{{ t('scenarioEditor.machineAppsHint') }}</p>
-      <div class="ocf-checkbox-list-options">
-        <label v-for="app in allowedMachineApps" :key="app" class="ocf-checkbox-list-option">
+      <p class="labinux-checkbox-list-hint">{{ t('scenarioEditor.machineAppsHint') }}</p>
+      <div class="labinux-checkbox-list-options">
+        <label v-for="app in allowedMachineApps" :key="app" class="labinux-checkbox-list-option">
           <input
             type="checkbox"
             :checked="offeredMachineApps.includes(app)"
@@ -158,7 +158,7 @@ function setMachineBootChoice(key: MachineBootFlag, choice: BootChoice) {
 
 <style scoped src="./labSettings.css"></style>
 <style scoped>
-.ocf-machine-display-fields {
+.labinux-machine-display-fields {
   display: flex;
   flex-direction: column;
   gap: 1rem;
