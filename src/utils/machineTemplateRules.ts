@@ -70,9 +70,9 @@ export function distributionLabel(list: { name: string, description?: string }[]
   return list.find(d => d.name === name)?.description || name
 }
 
-/** Where a template's runs can happen: its container or VM, and the browser when it is ready for it. */
-export function templateRuntimes(template: { instance_kind: InstanceKind, browser_ready: boolean }): (InstanceKind | 'browser')[] {
-  return template.browser_ready ? [template.instance_kind, 'browser'] : [template.instance_kind]
+/** Where a template's runs can happen: its container or VM, and the browser when ocf-core says it can run there. */
+export function templateRuntimes(template: { instance_kind: InstanceKind } & BrowserRunnable): (InstanceKind | 'browser')[] {
+  return browserRefusalOf(template) === '' ? [template.instance_kind, 'browser'] : [template.instance_kind]
 }
 
 /**
@@ -102,12 +102,25 @@ export function canEditTemplate(template: { can_manage?: boolean, frozen_at?: st
   return !template.frozen_at && template.can_manage === true
 }
 
+type BrowserRunnable = { browser_ready: boolean, browser_refusal?: string }
+
+/**
+ * Why a template's machine cannot run in the learner's browser, as ocf-core
+ * says (browser_refusal, its LabNetwork.RefusedBy): 'browser_image',
+ * 'browser_vm_or_disks', '' when it can.
+ */
+export function browserRefusalOf(template: BrowserRunnable): string {
+  // ponytail: browser_ready only for an older ocf-core that sends no browser_refusal; drop it once every core sends it.
+  if (template.browser_refusal === undefined) return template.browser_ready ? '' : 'not_browser_ready'
+  return template.browser_refusal
+}
+
 /**
  * A template that cannot run where the lab does: in the learner's browser,
  * always (local) or when their plan says so (by_account).
  */
-export function cannotRunInBrowser(template: { browser_ready: boolean } | undefined, labMachine: string): boolean {
-  return labMachine !== 'incus' && !!template && !template.browser_ready
+export function cannotRunInBrowser(template: BrowserRunnable | undefined, labMachine: string): boolean {
+  return labMachine !== 'incus' && !!template && browserRefusalOf(template) !== ''
 }
 
 /**

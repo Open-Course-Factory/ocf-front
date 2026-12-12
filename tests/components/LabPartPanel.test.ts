@@ -56,6 +56,15 @@ describe('LabPartPanel', () => {
     expect(change(inContainer).attributes('disabled')).toBeUndefined()
   })
 
+  it('says in ocf-core\'s words why a template cannot run in the browser', async () => {
+    const vm = { ...template, id: 't-vm', title: 'VM', browser_ready: true, browser_refusal: 'browser_vm_or_disks' }
+    const ready = { ...template, id: 't-ready', title: 'Ready', browser_ready: false, browser_refusal: '' }
+    const wrapper = mountPanel({ templates: [vm, ready], template: ready, part: { name: 'web', order: 1, machine_template_id: 't-ready' }, machine: 'local' })
+    expect(wrapper.text()).not.toContain('In the browser')
+    await wrapper.get('[data-testid="lab-part-template"]').setValue('t-vm')
+    expect(wrapper.text()).toContain('In the browser, a machine cannot be a virtual machine or have extra disks.')
+  })
+
   describe('what the lab adds to the machine', () => {
     const field = (w: ReturnType<typeof mountPanel>) => w.find('[data-testid="lab-part-lab-script"]')
     const save = (w: ReturnType<typeof mountPanel>) => w.get('[data-testid="lab-part-save-script"]')

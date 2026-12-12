@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { blockDiskAllowed, diskProblem, canAddDisk, smallestSizeKey, distributionsForKind, templateRuntimes, templateSizeKey, canEditTemplate, templatesForLab } from '../../src/utils/machineTemplateRules'
+import { blockDiskAllowed, diskProblem, canAddDisk, smallestSizeKey, distributionsForKind, templateRuntimes, templateSizeKey, canEditTemplate, templatesForLab, cannotRunInBrowser, browserRefusalOf } from '../../src/utils/machineTemplateRules'
 
 const sizes = [
   { key: 'XS', sort_order: 0 },
@@ -50,6 +50,9 @@ describe('machine template rules', () => {
   it('runs where its kind says, and in the browser when it is ready for it', () => {
     expect(templateRuntimes({ instance_kind: 'vm', browser_ready: false })).toEqual(['vm'])
     expect(templateRuntimes({ instance_kind: 'container', browser_ready: true })).toEqual(['container', 'browser'])
+    // ocf-core's refusal wins over the author's box.
+    expect(templateRuntimes({ instance_kind: 'container', browser_ready: true, browser_refusal: 'browser_image' })).toEqual(['container'])
+    expect(templateRuntimes({ instance_kind: 'container', browser_ready: false, browser_refusal: '' })).toEqual(['container', 'browser'])
   })
   it('sizes a template by its distribution and required features, and says nothing without a catalog', () => {
     const features = [{ key: 'network', min_size_key: 'M' }, { key: 'docker', min_size_key: 'L' }]
@@ -74,5 +77,18 @@ describe('machine template rules', () => {
     ]
     expect(templatesForLab(list, 'org-1', 'current').map(t => t.id)).toEqual(['own-org', 'public', 'current'])
     expect(templatesForLab(list, null, '').map(t => t.id)).toEqual(['public'])
+  })
+
+  // ocf-core's browser rule (browser_refusal, LabNetwork.RefusedBy): '' runs in the browser.
+  it('reads whether a template runs in the browser from ocf-core\'s refusal, not from the author\'s box', () => {
+    expect(cannotRunInBrowser({ browser_ready: false, browser_refusal: '' }, 'local')).toBe(false)
+    expect(cannotRunInBrowser({ browser_ready: true, browser_refusal: 'browser_vm_or_disks' }, 'by_account')).toBe(true)
+    expect(cannotRunInBrowser({ browser_ready: true, browser_refusal: 'browser_image' }, 'incus')).toBe(false)
+    expect(browserRefusalOf({ browser_ready: true, browser_refusal: 'browser_image' })).toBe('browser_image')
+  })
+
+  it('falls back on the author\'s box with an older ocf-core that sends no refusal', () => {
+    expect(cannotRunInBrowser({ browser_ready: false }, 'local')).toBe(true)
+    expect(cannotRunInBrowser({ browser_ready: true }, 'local')).toBe(false)
   })
 })

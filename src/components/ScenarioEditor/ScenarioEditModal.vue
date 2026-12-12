@@ -506,7 +506,7 @@
           <option v-if="localMachinesEnabled || model.machine === 'by_account'" value="by_account" :disabled="!localMachinesEnabled || templateBlocksBrowser">{{ t(MACHINE_SETTING_KEYS.by_account) }}</option>
         </select>
         <span class="form-hint">{{ t('scenarioEditor.machineHint') }}</span>
-        <span v-if="templateBlocksBrowser" class="form-hint" data-testid="scenario-machine-template-not-browser">{{ tTemplates('machineTemplates.pickerNotBrowserReady') }}</span>
+        <span v-if="templateBlocksBrowser" class="form-hint" data-testid="scenario-machine-template-not-browser">{{ tTemplates(notInBrowserMessageKey(chosenTemplate!)) }}</span>
         <span v-if="!localMachinesEnabled" class="form-hint" data-testid="scenario-machine-off">{{ t('scenarioEditor.machineOff') }}</span>
       </div>
 
@@ -576,6 +576,9 @@ import LexiconEditor from './LexiconEditor.vue'
 import MessageEditor from './MessageEditor.vue'
 import { useScenarioLexicon, languageName, type ScenarioLexicon } from '../../composables/useScenarioLexicon'
 import { MACHINE_SETTING_KEYS, useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
+import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
+import { browserRefusalOf } from '../../utils/machineTemplateRules'
+import { notInBrowserMessageKey } from '../../utils/browserLabRefusal'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import MachineDisplayFields from './MachineDisplayFields.vue'
@@ -733,9 +736,11 @@ const { networkTabEnabled } = useLabNetworkAccess()
 // Where runs go stays the lab's policy; a template that cannot run in the
 // browser greys those choices out (ocf-core checks the same pair on save).
 const { t: tTemplates } = useMachineTemplateI18n()
+// The words of ocf-core's browser refusals (labNetwork.problem.*).
+useLabNetworkI18n()
 const chosenTemplate = ref<MachineTemplate | null>(null)
 const templateBlocksBrowser = computed(() =>
-  props.machineTemplates && !!chosenTemplate.value && !chosenTemplate.value.browser_ready)
+  props.machineTemplates && !!chosenTemplate.value && browserRefusalOf(chosenTemplate.value) !== '')
 
 // What each machine of the lab shows, the main one first, from its template or
 // from the lab's own field without templates.

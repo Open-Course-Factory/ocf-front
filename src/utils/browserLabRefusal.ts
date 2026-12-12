@@ -1,4 +1,5 @@
 import type { NetworkProblem } from '../composables/useLabNetwork'
+import { browserRefusalOf } from './machineTemplateRules'
 
 /**
  * What to say when ocf-core refuses a lab its browser run could not hold: too
@@ -21,4 +22,12 @@ export function browserLabRefusal(err: any): NetworkProblem | null {
 const BROWSER_REFUSALS: Record<string, string> = {
   browser_image: 'labNetwork.problem.browserImage',
   browser_vm_or_disks: 'labNetwork.problem.browserVmOrDisks'
+}
+
+/**
+ * The words for why a template's machine cannot run in the browser: those of
+ * ocf-core's reason (browser_refusal), else the general ones.
+ */
+export function notInBrowserMessageKey(template: Parameters<typeof browserRefusalOf>[0]): string {
+  return BROWSER_REFUSALS[browserRefusalOf(template)] ?? 'machineTemplates.pickerNotBrowserReady'
 }
