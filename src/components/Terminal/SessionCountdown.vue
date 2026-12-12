@@ -11,7 +11,8 @@
 <template>
   <span v-if="expiresAt" class="session-countdown" :class="urgencyClass" :title="t('countdown.tooltip')">
     <Clock :size="14" class="countdown-icon" :class="{ 'countdown-pulse': urgency === 'danger' }" aria-hidden="true" />
-    {{ formattedTime }}
+    <!-- Named: the run's other clock, beside it, is the time already spent. -->
+    {{ t('countdown.label') }} {{ formattedTime }}
   </span>
 </template>
 
@@ -35,12 +36,14 @@ const emit = defineEmits<{
 const { t } = useTranslations({
   en: {
     countdown: {
-      tooltip: 'Time remaining in this session'
+      tooltip: 'Time remaining in this session',
+      label: 'Time left'
     }
   },
   fr: {
     countdown: {
-      tooltip: 'Temps restant dans cette session'
+      tooltip: 'Temps restant dans cette session',
+      label: 'Temps restant'
     }
   }
 })
