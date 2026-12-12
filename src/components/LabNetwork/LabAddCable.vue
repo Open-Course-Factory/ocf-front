@@ -1,0 +1,58 @@
+<!--
+  Adds a cable from two lists, a free port and a switch: the way to cable a lab
+  with the keyboard, and to cable a switch that has no cable yet, where the
+  drawing offers nothing to click.
+-->
+<template>
+  <div class="form-group" data-testid="lab-add-cable">
+    <span class="form-label">{{ t('labNetwork.addCable') }}</span>
+    <div class="labinux-add-cable-row">
+      <select v-model="portKey" class="form-control" :aria-label="t('labNetwork.addCablePort')" :disabled="!ports.length" data-testid="lab-add-cable-port">
+        <option v-for="port in ports" :key="keyOf(port)" :value="keyOf(port)">{{ port.label }}</option>
+      </select>
+      <select v-model="switchId" class="form-control" :aria-label="t('labNetwork.addCableSwitch')" :disabled="!switches.length" data-testid="lab-add-cable-switch">
+        <option v-for="sw in switches" :key="sw.id" :value="sw.id">{{ sw.name }}</option>
+      </select>
+      <button type="button" class="btn btn-sm btn-outline-primary" :disabled="!chosenPort || !switchId" data-testid="lab-add-cable-submit" @click="add">
+        <i class="fas fa-plus" aria-hidden="true"></i> {{ t('labNetwork.add') }}
+      </button>
+    </div>
+    <span class="form-text">{{ ports.length ? '' : t('labNetwork.addCableNoPort') }}</span>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watchEffect } from 'vue'
+import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
+
+export interface FreePort { machineId: string, port: string, label: string }
+
+const props = defineProps<{
+  ports: FreePort[]
+  switches: { id: string, name: string }[]
+}>()
+const emit = defineEmits<{ add: [machineId: string, port: string, switchId: string] }>()
+const { t } = useLabNetworkI18n()
+
+const keyOf = (port: FreePort) => `${port.machineId}/${port.port}`
+const portKey = ref('')
+const switchId = ref('')
+// The first of each list, until the author picks another; again when a pick leaves the list.
+watchEffect(() => {
+  if (!props.ports.some(p => keyOf(p) === portKey.value)) portKey.value = props.ports[0] ? keyOf(props.ports[0]) : ''
+  if (!props.switches.some(s => s.id === switchId.value)) switchId.value = props.switches[0]?.id ?? ''
+})
+const chosenPort = computed(() => props.ports.find(p => keyOf(p) === portKey.value))
+
+function add() {
+  if (chosenPort.value) emit('add', chosenPort.value.machineId, chosenPort.value.port, switchId.value)
+}
+</script>
+
+<style scoped>
+.labinux-add-cable-row {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: center;
+}
+</style>

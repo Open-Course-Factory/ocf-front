@@ -230,6 +230,19 @@ describe('LabEditorWorkspace', () => {
     expect((await showDrawing(wrapper)).props('edges')).toEqual([])
   })
 
+  it('cables a free port to a switch from two lists, without the drawing', async () => {
+    post.mockResolvedValueOnce({ data: { id: 'c2', scenario_id: 'lab-1', machine_id: 'm0', port: 'eth0', switch_id: 's1', vlan: 0, tagged_vlans: [] } })
+    const wrapper = await mountTab()
+    ;(await showDrawing(wrapper)).vm.$emit('select', { type: 'switch', id: 's1' })
+    await flushPromises()
+    const form = wrapper.get('[data-testid="lab-add-cable"]')
+    expect(form.findAll('[data-testid="lab-add-cable-port"] option').map(o => o.text())).toEqual(['router eth0'])
+    expect(form.findAll('[data-testid="lab-add-cable-switch"] option').map(o => o.text())).toEqual(['lan'])
+    await form.get('[data-testid="lab-add-cable-submit"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('[data-testid="lab-part-cable"]').map(c => c.text())).toEqual(['router eth1 · VLAN 10', 'router eth0'])
+  })
+
   it('opens the panel of the machine the author picks', async () => {
     const wrapper = await mountTab()
     ;(await showDrawing(wrapper)).vm.$emit('select', { type: 'machine', id: 'm0' })

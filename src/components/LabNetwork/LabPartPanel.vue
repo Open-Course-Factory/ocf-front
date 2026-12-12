@@ -92,6 +92,9 @@
       </ul>
     </div>
 
+    <!-- The page's own tools for this part, such as adding a cable. -->
+    <slot />
+
     <p v-if="main" class="form-text">{{ t('labNetwork.mainNotDeletable') }}</p>
     <p v-if="part.kind === 'internet'" class="form-text">{{ t('labNetwork.internetSwitch') }}</p>
     <button v-if="!readonly && !main" type="button" class="btn btn-sm btn-outline-danger" data-testid="lab-part-delete" @click="emit('delete')">

@@ -83,7 +83,9 @@
           @rename="name => network.updateSwitch(selectedSwitch!.id, { name })"
           @delete="confirmDelete({ kind: 'switch', name: selectedSwitch!.name, cables: cablesOf('switch', selectedSwitch!.id) }, () => network.deleteSwitch(selectedSwitch!.id))"
           @close="selection = null"
-        />
+       >
+          <LabAddCable v-if="!readonly" :ports="freePortsOf(network.machines.value)" :switches="[selectedSwitch]" @add="(machineId, port, switchId) => network.addCable(machineId, port, switchId)" />
+        </LabPartPanel>
         <LabCablePanel
           v-else-if="selectedCable"
           :cable="selectedCable"
@@ -114,7 +116,9 @@
           @update:lab-script="script => scriptDrafts[openedMachine!.id] = script"
           @save-script="saveScript(openedMachine!)"
           @delete="confirmDelete({ kind: 'machine', name: openedMachine!.name, cables: cablesOf('machine', openedMachine!.id), labScript: scriptOf(openedMachine!) }, () => network.deleteMachine(openedMachine!.id))"
-        />
+       >
+          <LabAddCable v-if="!readonly" :ports="freePortsOf([openedMachine])" :switches="network.switches.value" @add="(machineId, port, switchId) => network.addCable(machineId, port, switchId)" />
+        </LabPartPanel>
       </div>
       <!-- Each machine's template may add extra disks, which the organization's quota holds. -->
       <OrgDiskQuotaLine :organization-id="labOrganizationId" />
@@ -149,6 +153,7 @@ import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'
 import LabPartPanel from './LabPartPanel.vue'
 import LabEquipmentList from './LabEquipmentList.vue'
 import LabCablePanel from './LabCablePanel.vue'
+import LabAddCable, { type FreePort } from './LabAddCable.vue'
 import AddMachinesDialog from './AddMachinesDialog.vue'
 import { useLabNetwork } from '../../composables/useLabNetwork'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
@@ -315,6 +320,10 @@ function plugCable(drop: CableDrop) {
   const changes = plugChanges(cable, drop, freePort)
   if (changes) network.plugCable(cable.id, changes)
 }
+
+/** The machines' ports with no cable, named "router eth1". */
+const freePortsOf = (machines: LabMachine[]): FreePort[] => machines.flatMap(m =>
+  freePorts(m, templatesById.value[m.machine_template_id], network.cables.value).map(port => ({ machineId: m.id, port, label: `${m.name} ${port}` })))
 
 /** A machine's or a switch's cables, named from that side: "eth1 → lan · VLAN 10", "router eth1 · VLAN 10". */
 function cablesOf(side: 'machine' | 'switch', id: string) {
