@@ -30,8 +30,10 @@ vi.mock('unkernel', () => ({
 }))
 const KERNEL = { compiled: true }
 const INITRD = Uint8Array.of(7)
+// The kernel's download, which a test may stall, once.
+let kernelDownload: () => Promise<unknown> = async () => KERNEL
 vi.mock('../../src/services/domain/terminal/labinuxKernel', () => ({
-  sharedKernel: async () => KERNEL,
+  sharedKernel: () => kernelDownload(),
   layerInitrd: async () => INITRD
 }))
 vi.mock('../../src/services/domain/terminal/labinuxBoot', () => ({
@@ -212,6 +214,28 @@ describe('a lab run of several machines in the browser', () => {
     await vi.advanceTimersByTimeAsync(1_000)
     expect(onEnd).toHaveBeenCalledExactlyOnceWith('boot_too_slow', 'the machine did not start within 180 s')
     expect(stop).toHaveBeenCalled()
+  })
+
+  it('gives a desktop 3 minutes in all, its page and its machine together', async () => {
+    const exec = vi.fn((_file: string) => new Promise(() => {}))
+    const stop = vi.fn().mockResolvedValue(undefined)
+    bootDesktop.mockImplementationOnce(() => new Promise(started => setTimeout(() => started({ ...desktop, exec, stop }), 100_000)) as never)
+    setMachineRun('local-d23', { apps: [], layers: ['network'] })
+    const onEnd = vi.fn()
+    startLocalAgent('run-23', 'local-d23', 'tok', onEnd, opts)
+    await vi.advanceTimersByTimeAsync(180_000)
+    expect(onEnd).toHaveBeenCalledExactlyOnceWith('boot_too_slow', 'the machine did not start within 180 s')
+    expect(stop).toHaveBeenCalled()
+  })
+
+  it('says the computer is too slow when the kernel\'s download stalls, rather than wait for good', async () => {
+    kernelDownload = () => new Promise(() => {})
+    setMachineRun('local-k24', { apps: null, layers: ['network'] })
+    const onEnd = vi.fn()
+    startLocalAgent('run-24', 'local-k24', 'tok', onEnd, opts)
+    await vi.advanceTimersByTimeAsync(180_000)
+    kernelDownload = async () => KERNEL
+    expect(onEnd).toHaveBeenCalledExactlyOnceWith('boot_too_slow', 'the machine did not start within 180 s')
   })
 
   it('gives a prepared desktop alone in its lab its sudo back too, and stops it when that fails', async () => {

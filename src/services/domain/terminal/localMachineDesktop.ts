@@ -150,7 +150,7 @@ export async function bootDesktop(terminal: string, run: MachineRun & { apps: st
   try {
     // One deadline for the page and its machine: the page's own fallbacks
     // (a worker that fails reloads it) must not keep the run waiting for good.
-    started = await withinStartLimit(startDesktop(frame), 'the desktop')
+    started = await withinStartLimit(startDesktop(frame), 'the desktop', opts.startBy)
   } catch (err) {
     desktopFailures.add(terminal)
     stopAnsweringNet()

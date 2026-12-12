@@ -23,6 +23,8 @@ export interface LocalMachineOptions {
   worker: boolean
   /** The guest's network. None by default: the guest has no eth0. */
   net?: NetSpec
+  /** When the machine must be up (ms), set once per boot for all its stages (withinStartLimit). */
+  startBy?: number
 }
 
 interface ExecResult {
@@ -265,8 +267,16 @@ async function boot(terminal: string, mirrorKey: string, given: LocalMachineOpti
   }
   // A desktop loads its own Linux in its frame: nothing to wait for here.
   pageBoot.machines[terminal] = run.apps ? 'starting' : 'waiting'
-  if (run.lab) return await bootLabMachine(terminal, run, run.lab, given)
-  return await bootMachine(terminal, run, { ...given, net: given.net ?? machineNet(terminal, mirrorKey, run.relay) })
+  // One limit for the whole start, downloads included: a stage that misses
+  // it fails, and a machine that comes up too late is stopped.
+  const opts = { ...given, startBy: Date.now() + MACHINE_START_TIMEOUT_MS }
+  const booting = run.lab
+    ? bootLabMachine(terminal, run, run.lab, opts)
+    : bootMachine(terminal, run, { ...opts, net: given.net ?? machineNet(terminal, mirrorKey, run.relay) })
+  return await withinStartLimit(booting, 'the machine', opts.startBy).catch(err => {
+    booting.then(machine => machine.stop(), () => {})
+    throw err
+  })
 }
 
 // Finishes a booted machine. One that fails is stopped: nobody is handed it, so
@@ -283,12 +293,12 @@ async function finished(machine: Machine, finish: () => Promise<void>): Promise<
 
 // Waits for a machine just created to take commands. Every later command counts
 // its own limit from a machine that is up, however slow the computer.
-async function untilUp(machine: Machine): Promise<void> {
+async function untilUp(machine: Machine, startBy?: number): Promise<void> {
   await withinStartLimit(machine.exec('true', [], {
     user: 'root',
     timeout: MACHINE_START_TIMEOUT_MS + 1000, // after ours, which says what did not start
     maxBuffer: EXEC_MAX_BUFFER
-  }), 'the machine')
+  }), 'the machine', startBy)
 }
 
 // A machine as its run says, a desktop or a console, with the layers it needs.
@@ -296,7 +306,7 @@ async function bootMachine(terminal: string, run: MachineRun, opts: LocalMachine
   const { apps } = run
   const machine = apps ? await bootDesktop(terminal, { ...run, apps }, opts) : await bootConsole(terminal, run, opts)
   return await finished(machine, async () => {
-    await untilUp(machine)
+    await untilUp(machine, opts.startBy)
     // On a desktop the user keeps its sudo: the launcher installs and starts
     // the offered apps with it, and the learner's shell is opened with it.
     // A lab that must keep the learner from root uses the console.
@@ -337,7 +347,7 @@ async function bootLabMachine(terminal: string, run: MachineRun, lab: MachineLab
   const machine = await bootMachine(terminal, run, { ...given, net })
   pageBoot.machines[terminal] = 'plugging'
   // Machine types spawn with a terminal only; unkernel's also runs labinux-nic without one.
-  return await finished(machine, () => wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab))
+  return await finished(machine, () => withinStartLimit(wireLabMachine(terminal, machine as Machine & Parameters<typeof wireLabMachine>[1], lab), 'the lab network', given.startBy))
 }
 
 // A console machine: the kernel compiled once for the page, its layers over the base.
