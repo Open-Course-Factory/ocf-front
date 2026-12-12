@@ -5,6 +5,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+const kernels: { stop: ReturnType<typeof vi.fn> }[] = []
 const booted: { net?: { backend: { servers: string | string[], routes: Record<string, string> } }, memoryMiB?: number }[] = []
 // The kernel, which every console machine of the page shares.
 vi.mock('../../src/services/domain/terminal/labinuxKernel', () => ({ sharedKernel: async () => ({}), layerInitrd: async () => new Uint8Array() }))
@@ -12,7 +13,9 @@ vi.mock('unkernel', () => ({
   checkSupport: async () => ({ ok: true, problems: [] }),
   createKernel: async (spec: (typeof booted)[number]) => {
     booted.push(spec)
-    return { spawn: vi.fn(), exec: vi.fn().mockResolvedValue({ exitCode: 0 }), stop: vi.fn().mockResolvedValue(undefined) }
+    const kernel = { spawn: vi.fn(), exec: vi.fn().mockResolvedValue({ exitCode: 0 }), stop: vi.fn().mockResolvedValue(undefined) }
+    kernels.push(kernel)
+    return kernel
   }
 }))
 
@@ -30,7 +33,7 @@ class FakeWebSocket {
   open() { this.readyState = 1; this.onopen?.() }
 }
 
-import { startLocalAgent, setMachineRun, hostLocalRun } from '../../src/services/domain/terminal/localMachine'
+import { startLocalAgent, setMachineRun, hostLocalRun, stopHostedRuns } from '../../src/services/domain/terminal/localMachine'
 
 // These runs are console ones.
 for (const terminal of ['local-k1', 'local-k2', 'local-k3']) setMachineRun(terminal, { apps: null })
@@ -96,6 +99,21 @@ describe("the Debian mirror's key", () => {
     await vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1))
     expect(booted).toHaveLength(1)
     release()
+  })
+
+  // Each check tester of the editor holds the run while it shows; the editor
+  // page stops its machines when it leaves.
+  it('keeps a hosted run\'s machine from one tester to the next, and stops it with the editor', async () => {
+    setMachineRun('local-e', { apps: null })
+    hostLocalRun('run-e', 'local-e', 'tok')()
+    const again = hostLocalRun('run-e', 'local-e', 'tok')
+    await vi.waitFor(() => expect(booted).toHaveLength(1))
+    again()
+    const kernel = await vi.waitFor(() => booted.length && kernels.at(-1)!)
+    expect(kernel.stop).not.toHaveBeenCalled()
+    stopHostedRuns()
+    await settle()
+    expect(kernel.stop).toHaveBeenCalled()
   })
 
   it('boots a console machine with the memory ocf-core gives the run', async () => {

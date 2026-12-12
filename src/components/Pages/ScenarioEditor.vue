@@ -304,7 +304,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
 import { useScenariosStore } from '../../stores/scenarios'
@@ -345,6 +345,7 @@ import type { LabMachine } from '../../types/labNetwork'
 import type { MachineTemplate } from '../../types/machineTemplate'
 import { followRenames, labSizeSummary } from '../../utils/labNetwork'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
+import { stopHostedRuns } from '../../services/domain/terminal/localMachine'
 import { scenarioPayload, scenarioSettingsFrom } from '../../utils/scenarioSettings'
 import { scenarioSaveErrorKey } from '../../utils/scenarioSaveError'
 import { browserLabRefusal } from '../../utils/browserLabRefusal'
@@ -903,6 +904,9 @@ const scopeHint = computed(() => {
 })
 
 const machineTemplatesStore = useMachineTemplatesStore()
+// The check testers run a browser preview's machines in this tab, from one
+// step to the next: they stop with the editor, and the preview is free for its own page.
+onBeforeUnmount(stopHostedRuns)
 
 // The machines a step may name, as the lab's workspace reads and edits them;
 // none with the multi-machine switches off, and the step editor stays as it was.

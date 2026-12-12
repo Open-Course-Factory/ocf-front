@@ -843,6 +843,9 @@ export function startLocalAgent(
 
 // Runs hosted by this tab outside their run page, with how many hold each.
 const hostedRuns = new Map<string, { agent: { stop(): void }; holders: number }>()
+// Their main terminals, whose machines stay between two holders (two check
+// testers of the editor) until the page stops them (stopHostedRuns).
+const hostedTerminals = new Set<string>()
 
 /**
  * Runs the machines of a local run in this tab, for a page other than its run
@@ -853,6 +856,7 @@ const hostedRuns = new Map<string, { agent: { stop(): void }; holders: number }>
 export function hostLocalRun(runId: string, terminal: string, token: string | null | undefined): () => void {
   let hosted = hostedRuns.get(runId)
   if (!hosted) {
+    hostedTerminals.add(terminal)
     const agent = startLocalAgent(runId, terminal, token, () => hostedRuns.delete(runId))
     hosted = { agent, holders: 0 }
     hostedRuns.set(runId, hosted)
@@ -868,4 +872,12 @@ export function hostLocalRun(runId: string, terminal: string, token: string | nu
       hostedRuns.delete(runId)
     }
   }
+}
+
+/** Stops every run this tab hosts for a page other than its run page, machines included: that page is leaving. */
+export function stopHostedRuns(): void {
+  for (const hosted of hostedRuns.values()) hosted.agent.stop()
+  hostedRuns.clear()
+  for (const terminal of hostedTerminals) stopMachineOf(terminal)
+  hostedTerminals.clear()
 }
