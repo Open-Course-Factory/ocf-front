@@ -73,7 +73,8 @@ function reportWith(overrides: Partial<ParticipationReport> = {}): Participation
           grade: 90,
           steps_completed: 5,
           steps_total: 5,
-          verify_attempts: 7
+          verify_attempts: 7,
+          self_reported: true
         }]
       },
       { user_id: 'u-2', name: 'Sam Silent', email: 'sam@example.org', has_left: true, commands: 0, days: [], scenarios: [] }
@@ -123,6 +124,12 @@ describe('ClassParticipationPage', () => {
     expect(wrapper.find('[data-test="participation-scenario"]').text()).toContain('Docker basics')
     // 08:05 UTC is 09:05 in Paris, whatever timezone the test machine is in.
     expect(row.find('[data-test="participation-day"]').text()).toMatch(/09:05.*17:30/)
+  })
+
+  it('says when a lab\'s results were checked in the learner\'s own browser', async () => {
+    const wrapper = mountPage()
+    await generate(wrapper)
+    expect(wrapper.get('[data-test="participation-scenario"]').text()).toContain('self-reported (checked in the learner\'s own browser)')
   })
 
   it('writes dates day first in English, as everywhere else in the app', async () => {

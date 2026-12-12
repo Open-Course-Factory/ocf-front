@@ -354,6 +354,8 @@ export interface ScenarioParticipation {
   steps_completed: number
   steps_total: number
   verify_attempts: number
+  /** Checked on the learner's own machine (a run in their browser): their word. */
+  self_reported?: boolean
 }
 
 export interface LearnerParticipation {

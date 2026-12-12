@@ -82,6 +82,7 @@ const { t, te, locale } = useTranslations({
       steps: '{completed}/{total} steps',
       grade: 'grade {grade}',
       verifyAttempts: 'checks: {count}',
+      selfReported: 'self-reported (checked in the learner\'s own browser)',
       status: {
         provisioning: 'starting',
         active: 'in progress',
@@ -141,6 +142,7 @@ const { t, te, locale } = useTranslations({
       steps: '{completed}/{total} étapes',
       grade: 'note {grade}',
       verifyAttempts: 'vérifications : {count}',
+      selfReported: 'auto-déclaré (vérifié dans le navigateur de l\'apprenant)',
       status: {
         provisioning: 'en démarrage',
         active: 'en cours',
@@ -463,7 +465,7 @@ function statusLabel(status: string): string {
                 <td><strong>{{ scenario.title }}</strong> ({{ statusLabel(scenario.status) }})</td>
                 <td>
                   {{ t('classParticipation.steps', { completed: scenario.steps_completed, total: scenario.steps_total }) }}<template v-if="scenario.grade != null">, {{ t('classParticipation.grade', { grade: scenario.grade }) }}</template>,
-                  {{ t('classParticipation.verifyAttempts', { count: scenario.verify_attempts }) }}
+                  {{ t('classParticipation.verifyAttempts', { count: scenario.verify_attempts }) }}<template v-if="scenario.self_reported">, {{ t('classParticipation.selfReported') }}</template>
                 </td>
               </tr>
             </template>
