@@ -129,7 +129,8 @@ describe('a lab run of several machines in the browser', () => {
     vi.stubGlobal('fetch', async () => new Response('overwritten'))
     setMachineRun('local-t25', { apps: null, layers: ['network'], templateLayer: { url: 'frr', size: 13, on: ['a', 'b'], sha256: '0'.repeat(64) } })
     const agent = startLocalAgent('run-25', 'local-t25', 'tok', () => {}, opts)
-    await settle()
+    // The hash is the browser's own work, not a timer's: waited for.
+    await vi.waitFor(() => expect(bootOptions).toHaveLength(1))
     expect((bootOptions[0].disks as { url: string }[]).map(d => d.url)).toEqual(['/network.erofs'])
     agent.stop()
     vi.unstubAllGlobals()
