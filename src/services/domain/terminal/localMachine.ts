@@ -11,7 +11,7 @@ import { relayedPty, serveRelay } from './localConsoleRelay'
 import { SharedShell } from './sharedShell'
 import { bootDesktop, desktopFrames, desktopKW, desktopShell, noWispServer } from './localMachineDesktop'
 import { apiWebSocketUrl, webSocketAuthProtocols } from '../../../utils/webSocketAuth'
-import { layerDisks, machineLayers, type MachineLayers } from './labinuxBoot'
+import { checkedTemplateLayer, layerDisks, machineLayers, type MachineLayers } from './labinuxBoot'
 import { pageBoot } from './labinuxPageBoot'
 import { MACHINE_START_TIMEOUT_MS, MachineTooSlow, withinStartLimit } from './labinuxMachineStart'
 import type { MachineLab } from './labinuxLab'
@@ -302,7 +302,8 @@ async function untilUp(machine: Machine, startBy?: number): Promise<void> {
 }
 
 // A machine as its run says, a desktop or a console, with the layers it needs.
-async function bootMachine(terminal: string, run: MachineRun, opts: LocalMachineOptions): Promise<Machine> {
+async function bootMachine(terminal: string, told: MachineRun, opts: LocalMachineOptions): Promise<Machine> {
+  const run = await checkedTemplateLayer(told)
   const { apps } = run
   const machine = apps ? await bootDesktop(terminal, { ...run, apps }, opts) : await bootConsole(terminal, run, opts)
   return await finished(machine, async () => {

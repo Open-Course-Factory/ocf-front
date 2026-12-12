@@ -3,8 +3,8 @@
  * needs stacked over it as read-only disks, and the init that stacks them,
  * appended to the kernel's own initramfs.
  */
-import { describe, it, expect } from 'vitest'
-import { layerDisks, machineLayers, withLayerInit } from '../../src/services/domain/terminal/labinuxBoot'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { checkedTemplateLayer, layerDisks, machineLayers, withLayerInit } from '../../src/services/domain/terminal/labinuxBoot'
 
 const BASE = 'https://img.example/debian-labs-aaaaaaaaaaaaaaaa.erofs'
 const LAYERS = { network: { url: 'https://img.example/debian-layer-network-bbbbbbbbbbbbbbbb.erofs', size: 2101248 } }
@@ -41,5 +41,29 @@ describe('labinuxBoot', () => {
     }
     // Images without their hash in their name, as a developer's: nothing says the layer fits.
     expect(machineLayers('/local-machine/debian.erofs', { layers: ['network'], templateLayer: template(['', 'bbbbbbbbbbbbbbbb']) }, LAYERS)).toEqual([LAYERS.network])
+  })
+
+  describe('a prepared layer that ocf-core gives a SHA-256', () => {
+    // sha256("abc")
+    const ABC = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
+    const served = vi.fn(async () => new Response('abc'))
+    afterEach(() => { vi.unstubAllGlobals(); served.mockClear() })
+    const run = (sha256?: string) => ({ apps: null, layers: ['network'], templateLayer: { ...template(['aaaaaaaaaaaaaaaa']), sha256 } })
+
+    it('is left out when its bytes are not those ocf-core built: the machine boots without it', async () => {
+      vi.stubGlobal('fetch', served)
+      expect((await checkedTemplateLayer(run('0'.repeat(64)))).templateLayer).toBeUndefined()
+    })
+
+    it('is kept when its bytes are those ocf-core built', async () => {
+      vi.stubGlobal('fetch', served)
+      expect((await checkedTemplateLayer(run(ABC))).templateLayer?.url).toBe(template([]).url)
+    })
+
+    it('is taken as it is, unread, when ocf-core gives no SHA-256', async () => {
+      vi.stubGlobal('fetch', served)
+      expect((await checkedTemplateLayer(run())).templateLayer?.url).toBe(template([]).url)
+      expect(served).not.toHaveBeenCalled()
+    })
   })
 })

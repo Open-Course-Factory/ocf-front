@@ -36,7 +36,8 @@ vi.mock('../../src/services/domain/terminal/labinuxKernel', () => ({
   sharedKernel: () => kernelDownload(),
   layerInitrd: async () => INITRD
 }))
-vi.mock('../../src/services/domain/terminal/labinuxBoot', () => ({
+vi.mock('../../src/services/domain/terminal/labinuxBoot', async original => ({
+  ...await original<object>(),
   machineLayers: (base: string, { layers: names = [], templateLayer: template }: { layers?: string[], templateLayer?: { url: string } }) => [...names, ...template ? [`${template.url} over ${base}`] : []],
   layerDisks: (names: string[]) => names.map(name => ({ kind: 'http', url: `/${name}.erofs`, readOnly: true, prefetch: 1 }))
 }))
@@ -122,6 +123,17 @@ describe('a lab run of several machines in the browser', () => {
     // The machine says whether its sudo was already taken away, with the layer: the page may have booted without it.
     expect(kernels[0].exec.mock.calls[1][1][1]).toMatch(/^\[ -e \/usr\/lib\/kw-layers\/template \] \|\| \{ chmod u-s \/usr\/bin\/sudo.*; \}$/)
     agent.stop()
+  })
+
+  it('boots without its template\'s prepared layer when its bytes are not those ocf-core built', async () => {
+    vi.stubGlobal('fetch', async () => new Response('overwritten'))
+    setMachineRun('local-t25', { apps: null, layers: ['network'], templateLayer: { url: 'frr', size: 13, on: ['a', 'b'], sha256: '0'.repeat(64) } })
+    const agent = startLocalAgent('run-25', 'local-t25', 'tok', () => {}, opts)
+    await settle()
+    expect((bootOptions[0].disks as { url: string }[]).map(d => d.url)).toEqual(['/network.erofs'])
+    agent.stop()
+    vi.unstubAllGlobals()
+    vi.stubGlobal('WebSocket', FakeWebSocket)
   })
 
   it('boots a machine alone in its lab as any other: the shared kernel, its layers, sudo taken away', async () => {

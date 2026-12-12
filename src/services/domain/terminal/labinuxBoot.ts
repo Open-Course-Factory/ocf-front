@@ -32,6 +32,8 @@ export interface TemplateLayer {
   url: string
   size: number
   on: string[] | null
+  /** The SHA-256 (hex) of the layer as built; absent from an older ocf-core. */
+  sha256?: string
 }
 
 // Pinned at build time, as the base is. Each layer fits one base only: its
@@ -83,4 +85,27 @@ export function machineLayers(baseUrl: string, { layers: names = [], templateLay
 /** The disks of a machine's layers (machineLayers). */
 export function layerDisks(layers: readonly LayerImage[]): DiskSpec[] {
   return layers.map(({ url, size, optional }) => ({ kind: 'http', url, readOnly: true, prefetch: size, optional }))
+}
+
+const hex = (digest: ArrayBuffer) => Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
+
+/**
+ * The run as it boots, without its template's layer when that layer's bytes
+ * are not those ocf-core built (its sha256): the layer's URL is public and its
+ * bucket writable by the builds. The machine boots without it, as without any
+ * layer it cannot open, and ocf-core runs the setup script. A layer without a
+ * sha256 (an older ocf-core) is taken as it is.
+ * ponytail: checked here, then read again by the disk; a signed URL closes that window.
+ */
+export async function checkedTemplateLayer<T extends MachineLayers>(run: T): Promise<T> {
+  const layer = run.templateLayer
+  if (!layer?.sha256) return run
+  try {
+    const response = await fetch(layer.url, { cache: 'force-cache' })
+    if (response.ok && hex(await crypto.subtle.digest('SHA-256', await response.arrayBuffer())) === layer.sha256.toLowerCase()) return run
+  } catch {
+    // Unreadable: the disk could not open it either.
+  }
+  console.warn(`[lab layers] prepared layer left out: ${layer.url} is not the layer built (sha256 ${layer.sha256})`)
+  return { ...run, templateLayer: undefined }
 }
