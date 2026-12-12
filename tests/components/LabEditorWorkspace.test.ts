@@ -236,6 +236,8 @@ describe('LabEditorWorkspace', () => {
     ;(await showDrawing(wrapper)).vm.$emit('select', { type: 'switch', id: 's1' })
     await flushPromises()
     const form = wrapper.get('[data-testid="lab-add-cable"]')
+    // A group a screen reader names: its two lists belong to "Add a cable".
+    expect([form.element.tagName, form.get('legend').text()]).toEqual(['FIELDSET', 'Add a cable'])
     expect(form.findAll('[data-testid="lab-add-cable-port"] option').map(o => o.text())).toEqual(['router eth0'])
     expect(form.findAll('[data-testid="lab-add-cable-switch"] option').map(o => o.text())).toEqual(['lan'])
     await form.get('[data-testid="lab-add-cable-submit"]').trigger('click')

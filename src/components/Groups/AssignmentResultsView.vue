@@ -81,6 +81,7 @@
               <!-- ocf-core says which results the learner's own machine reported, and why the run went there. -->
               <div v-if="result.self_reported" class="correct-count-sub" :title="t('groupScenarios.selfReportedTitle')" data-testid="result-self-reported">
                 <i class="fas fa-laptop" aria-hidden="true"></i> {{ t('groupScenarios.selfReported') }}
+                <span class="ocf-sr-only">{{ t('groupScenarios.selfReportedTitle') }}</span>
               </div>
               <div v-if="result.machine_reason === 'quota'" class="correct-count-sub" data-testid="result-quota">{{ t('groupScenarios.quotaMoved') }}</div>
             </td>

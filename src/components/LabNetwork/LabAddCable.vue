@@ -4,8 +4,8 @@
   drawing offers nothing to click.
 -->
 <template>
-  <div class="form-group" data-testid="lab-add-cable">
-    <span class="form-label">{{ t('labNetwork.addCable') }}</span>
+  <fieldset class="form-group labinux-add-cable" data-testid="lab-add-cable">
+    <legend class="form-label">{{ t('labNetwork.addCable') }}</legend>
     <div class="ocf-lab-panel-row">
       <select v-model="portKey" class="form-control" :aria-label="t('labNetwork.addCablePort')" :disabled="!ports.length" data-testid="lab-add-cable-port">
         <option v-for="port in ports" :key="keyOf(port)" :value="keyOf(port)">{{ port.label }}</option>
@@ -18,7 +18,7 @@
       </button>
     </div>
     <span class="ocf-lab-panel-slot form-text">{{ ports.length ? '' : t('labNetwork.addCableNoPort') }}</span>
-  </div>
+  </fieldset>
 </template>
 
 <script setup lang="ts">
@@ -49,3 +49,12 @@ function add() {
 }
 </script>
 
+<style scoped>
+/* A fieldset only to name the group: it draws nothing of its own. */
+.labinux-add-cable {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+</style>
