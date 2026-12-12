@@ -11,6 +11,13 @@
 
 import { useTranslations } from './useTranslations'
 
+/** The words of each of ocf-core's machine settings (Scenario.Machine): where a lab runs. */
+export const MACHINE_SETTING_KEYS = {
+  incus: 'scenarioEditor.machineIncus',
+  local: 'scenarioEditor.machineLocal',
+  by_account: 'scenarioEditor.machineByAccount'
+} as const
+
 export function useScenarioEditorI18n() {
   return useTranslations({
   en: {

@@ -501,9 +501,9 @@
       <div v-if="localMachinesEnabled || model.machine !== 'incus'" class="form-group">
         <label for="scenario-machine">{{ t('scenarioEditor.machine') }}</label>
         <select id="scenario-machine" v-model="model.machine" class="form-control">
-          <option value="incus">{{ t('scenarioEditor.machineIncus') }}</option>
-          <option v-if="localMachinesEnabled || model.machine === 'local'" value="local" :disabled="!localMachinesEnabled || templateBlocksBrowser">{{ t('scenarioEditor.machineLocal') }}</option>
-          <option v-if="localMachinesEnabled || model.machine === 'by_account'" value="by_account" :disabled="!localMachinesEnabled || templateBlocksBrowser">{{ t('scenarioEditor.machineByAccount') }}</option>
+          <option value="incus">{{ t(MACHINE_SETTING_KEYS.incus) }}</option>
+          <option v-if="localMachinesEnabled || model.machine === 'local'" value="local" :disabled="!localMachinesEnabled || templateBlocksBrowser">{{ t(MACHINE_SETTING_KEYS.local) }}</option>
+          <option v-if="localMachinesEnabled || model.machine === 'by_account'" value="by_account" :disabled="!localMachinesEnabled || templateBlocksBrowser">{{ t(MACHINE_SETTING_KEYS.by_account) }}</option>
         </select>
         <span class="form-hint">{{ t('scenarioEditor.machineHint') }}</span>
         <span v-if="templateBlocksBrowser" class="form-hint" data-testid="scenario-machine-template-not-browser">{{ tTemplates('machineTemplates.pickerNotBrowserReady') }}</span>
@@ -575,7 +575,7 @@ import TranslationPane from './TranslationPane.vue'
 import LexiconEditor from './LexiconEditor.vue'
 import MessageEditor from './MessageEditor.vue'
 import { useScenarioLexicon, languageName, type ScenarioLexicon } from '../../composables/useScenarioLexicon'
-import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
+import { MACHINE_SETTING_KEYS, useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import MachineDisplayFields from './MachineDisplayFields.vue'
