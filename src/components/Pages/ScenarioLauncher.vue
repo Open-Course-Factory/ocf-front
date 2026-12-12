@@ -420,6 +420,7 @@ const { t } = useTranslations({
       unavailableDevice: 'This lab runs in your browser, and the browser on this phone or tablet cannot start its machine.',
       unavailableDeviceHint: 'Use a computer.',
       unavailableNeedsContainer: 'This lab must run on a server, and it is set to run in the browser.',
+      unavailableServersRequired: 'Your organization runs its labs on its servers only, and this lab runs in the browser.',
       unavailableDesktop: 'This lab needs its Linux desktop, which cannot open for you: the lab would run on a server, or desktops are switched off on this platform.',
       unavailableAskTrainer: 'Ask your trainer.',
       quotaFallback: 'Your machine quota is full: this lab will run in your browser. For a more reliable machine, stop another session first.',
@@ -483,6 +484,7 @@ const { t } = useTranslations({
       unavailableDevice: 'Ce lab tourne dans votre navigateur, et le navigateur de ce téléphone ou de cette tablette ne peut pas lancer sa machine.',
       unavailableDeviceHint: 'Utilisez un ordinateur.',
       unavailableNeedsContainer: 'Ce lab doit tourner sur un serveur, et il est réglé pour tourner dans le navigateur.',
+      unavailableServersRequired: 'Votre organisation fait tourner ses labs sur ses serveurs seulement, et ce lab tourne dans le navigateur.',
       unavailableDesktop: 'Ce lab a besoin de son bureau Linux, qui ne peut pas s\'ouvrir pour vous\u00a0: le lab tournerait sur un serveur, ou les bureaux sont désactivés sur cette plateforme.',
       unavailableAskTrainer: 'Demandez à votre formateur.',
       quotaFallback: 'Votre quota de machines est plein : ce lab tournera dans votre navigateur. Pour une machine plus fiable, arrêtez d\'abord une autre session.',
@@ -749,6 +751,7 @@ function getBlockReasonIcon(scenario: any): string {
       return scenario.local_machine_unavailable === 'memory' ? 'fas fa-memory' : 'fas fa-laptop'
     case 'needs_container':
     case 'desktop_unavailable':
+    case 'servers_required':
       return 'fas fa-server'
     case 'plan':
       return 'fas fa-lock'
@@ -789,6 +792,8 @@ function getUnavailableReason(scenario: any): string {
       return t(scenario.local_machine_unavailable === 'device' ? 'launcher.unavailableDevice' : 'launcher.unavailableBrowser')
     case 'needs_container':
       return t('launcher.unavailableNeedsContainer')
+    case 'servers_required':
+      return t('launcher.unavailableServersRequired')
     case 'desktop_unavailable':
       return t('launcher.unavailableDesktop')
     case 'exam_already_submitted':
@@ -825,6 +830,7 @@ function getUnavailableHint(scenario: any): string {
       return t(scenario.local_machine_unavailable === 'device' ? 'launcher.unavailableDeviceHint' : 'launcher.unavailableBrowserHint')
     case 'needs_container':
     case 'desktop_unavailable':
+    case 'servers_required':
     case 'declared_image_unavailable':
       return t('launcher.unavailableAskTrainer')
     case 'exam_already_submitted':

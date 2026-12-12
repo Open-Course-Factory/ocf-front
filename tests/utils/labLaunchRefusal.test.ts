@@ -22,6 +22,10 @@ describe('labLaunchRefusalKey', () => {
     expect(labLaunchRefusalKey(refusal(422, { reason: 'desktop_unavailable' }))).toBe('runRecovery.desktopUnavailable')
   })
 
+  it('names a browser lab refused by an organization that requires servers', () => {
+    expect(labLaunchRefusalKey(refusal(422, { reason: 'servers_required' }))).toBe('runRecovery.serversRequired')
+  })
+
   it('leaves every other refusal to the existing messages', () => {
     expect(labLaunchRefusalKey(refusal(422, { reason: 'local_machine_unavailable' }))).toBe('')
     expect(labLaunchRefusalKey(refusal(403, { reason: 'not_in_plan' }))).toBe('')

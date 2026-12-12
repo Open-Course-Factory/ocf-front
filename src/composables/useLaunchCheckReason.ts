@@ -19,7 +19,7 @@ export type { LaunchCheckResult }
 const REASONS = [
   'scenario_archived', 'no_access', 'session_blocked', 'no_plan', 'subscription_past_due',
   'exam_already_submitted', 'server_conflict', 'local_machine_unavailable', 'needs_container',
-  'desktop_unavailable', 'server_not_allowed', 'no_distribution', 'declared_image_unavailable',
+  'desktop_unavailable', 'servers_required', 'server_not_allowed', 'no_distribution', 'declared_image_unavailable',
   'multi_machine_labs_off', 'too_many_machines', 'not_in_plan', 'session_exists', 'budget_exhausted',
   'disk_quota_exceeded'
 ]
@@ -39,6 +39,7 @@ export function useLaunchCheckReason() {
           local_machine_unavailable: 'The learner\'s browser cannot run this lab\'s machine.',
           needs_container: 'This lab needs a container, and none is available for this learner.',
           desktop_unavailable: 'This lab needs its desktop, which cannot open for this learner: the lab would run on a server, or desktops are off on this platform.',
+          servers_required: 'The organization runs its labs on its servers only, and this lab would run in the learner\'s browser.',
           server_not_allowed: 'The learner\'s plan or organization does not allow the server this lab runs on.',
           no_distribution: 'No image in the catalogue fits this lab.',
           declared_image_unavailable: 'The image this lab declares is not installed on its server.',
@@ -69,6 +70,7 @@ export function useLaunchCheckReason() {
           local_machine_unavailable: 'Le navigateur de l\'apprenant ne peut pas lancer la machine de ce lab.',
           needs_container: 'Ce lab a besoin d\'un conteneur, et aucun n\'est disponible pour cet apprenant.',
           desktop_unavailable: 'Ce lab a besoin de son bureau, qui ne peut pas s\'ouvrir pour cet apprenant\u00a0: le lab tournerait sur un serveur, ou les bureaux sont désactivés sur cette plateforme.',
+          servers_required: 'L\'organisation fait tourner ses labs sur ses serveurs seulement, et ce lab tournerait dans le navigateur de l\'apprenant.',
           server_not_allowed: 'L\'offre ou l\'organisation de l\'apprenant n\'autorise pas le serveur de ce lab.',
           no_distribution: 'Aucune image du catalogue ne convient à ce lab.',
           declared_image_unavailable: 'L\'image que déclare ce lab n\'est pas installée sur son serveur.',

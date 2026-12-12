@@ -126,4 +126,12 @@ describe('ScenarioLauncher — server not allowed', () => {
     expect(wrapper.text()).toContain('This lab needs its Linux desktop, which cannot open for you: the lab would run on a server, or desktops are switched off on this platform.')
     expect(wrapper.text()).toContain('Ask your trainer.')
   })
+
+  it('says the organization runs its labs on servers only, for a lab in the browser', async () => {
+    listScenariosMock.mockResolvedValue([{ ...BLOCKED, block_reason: 'servers_required' }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Your organization runs its labs on its servers only, and this lab runs in the browser.')
+    expect(wrapper.text()).toContain('Ask your trainer.')
+  })
 })

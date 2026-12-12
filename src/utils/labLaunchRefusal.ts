@@ -8,7 +8,8 @@
  * message shows it as {why}. A lab whose extra disks the organization has no
  * room left for (403 disk_quota_exceeded) comes with its numbers, which the
  * message shows as {requested}, {used} and {quota}. A lab that needs its
- * desktop is refused (422 desktop_unavailable) where none can be shown.
+ * desktop is refused (422 desktop_unavailable) where none can be shown, and
+ * a browser lab in an organization that requires servers (422 servers_required).
  */
 export function labLaunchRefusalKey(err: any): string {
   const status = err?.response?.status
@@ -18,6 +19,7 @@ export function labLaunchRefusalKey(err: any): string {
   if (status === 403 && reason === 'disk_quota_exceeded') return 'runRecovery.diskQuotaExceeded'
   if (status === 429) return 'runRecovery.labStarting'
   if (status === 422 && reason === 'desktop_unavailable') return 'runRecovery.desktopUnavailable'
+  if (status === 422 && reason === 'servers_required') return 'runRecovery.serversRequired'
   if (status === 422 && !reason) return 'runRecovery.cannotStart'
   return ''
 }
