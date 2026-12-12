@@ -36,8 +36,10 @@ vi.mock('../../src/services/domain/terminal/labinuxKernel', () => ({
   sharedKernel: () => kernelDownload(),
   layerInitrd: async () => INITRD
 }))
-vi.mock('../../src/services/domain/terminal/labinuxBoot', async original => ({
-  ...await original<object>(),
+// The check of a prepared layer's bytes: let through, but by the test that checks it.
+let checkLayer = async (run: unknown) => run
+vi.mock('../../src/services/domain/terminal/labinuxBoot', () => ({
+  checkedTemplateLayer: (run: unknown) => checkLayer(run),
   machineLayers: (base: string, { layers: names = [], templateLayer: template }: { layers?: string[], templateLayer?: { url: string } }) => [...names, ...template ? [`${template.url} over ${base}`] : []],
   layerDisks: (names: string[]) => names.map(name => ({ kind: 'http', url: `/${name}.erofs`, readOnly: true, prefetch: 1 }))
 }))
@@ -126,6 +128,8 @@ describe('a lab run of several machines in the browser', () => {
   })
 
   it('boots without its template\'s prepared layer when its bytes are not those ocf-core built', async () => {
+    const real = await vi.importActual<typeof import('../../src/services/domain/terminal/labinuxBoot')>('../../src/services/domain/terminal/labinuxBoot')
+    checkLayer = real.checkedTemplateLayer as typeof checkLayer
     vi.stubGlobal('fetch', async () => new Response('overwritten'))
     setMachineRun('local-t25', { apps: null, layers: ['network'], templateLayer: { url: 'frr', size: 13, on: ['a', 'b'], sha256: '0'.repeat(64) } })
     const agent = startLocalAgent('run-25', 'local-t25', 'tok', () => {}, opts)
@@ -133,6 +137,7 @@ describe('a lab run of several machines in the browser', () => {
     await vi.waitFor(() => expect(bootOptions).toHaveLength(1))
     expect((bootOptions[0].disks as { url: string }[]).map(d => d.url)).toEqual(['/network.erofs'])
     agent.stop()
+    checkLayer = async run => run
     vi.unstubAllGlobals()
     vi.stubGlobal('WebSocket', FakeWebSocket)
   })

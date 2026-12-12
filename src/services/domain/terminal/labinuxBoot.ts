@@ -91,21 +91,24 @@ const hex = (digest: ArrayBuffer) => Array.from(new Uint8Array(digest), b => b.t
 
 /**
  * The run as it boots, without its template's layer when that layer's bytes
- * are not those ocf-core built (its sha256): the layer's URL is public and its
- * bucket writable by the builds. The machine boots without it, as without any
- * layer it cannot open, and ocf-core runs the setup script. A layer without a
- * sha256 (an older ocf-core) is taken as it is.
+ * are not those built: the layer's URL is public and its bucket writable by
+ * the builds. Checked against the full SHA-256 ocf-core gives, or, for a
+ * layer built before it gave one, against the start of it that the file name
+ * holds (labinux-template-<recipe>-<sha16>.erofs). Never used unread. The
+ * machine boots without it, as without any layer it cannot open, and ocf-core
+ * runs the setup script.
  * ponytail: checked here, then read again by the disk; a signed URL closes that window.
  */
 export async function checkedTemplateLayer<T extends MachineLayers>(run: T): Promise<T> {
   const layer = run.templateLayer
-  if (!layer?.sha256) return run
+  if (!layer) return run
+  const expected = (layer.sha256 || shaOf(layer.url) || '').toLowerCase()
   try {
     const response = await fetch(layer.url, { cache: 'force-cache' })
-    if (response.ok && hex(await crypto.subtle.digest('SHA-256', await response.arrayBuffer())) === layer.sha256.toLowerCase()) return run
+    if (expected && response.ok && hex(await crypto.subtle.digest('SHA-256', await response.arrayBuffer())).startsWith(expected)) return run
   } catch {
     // Unreadable: the disk could not open it either.
   }
-  console.warn(`[lab layers] prepared layer left out: ${layer.url} is not the layer built (sha256 ${layer.sha256})`)
+  console.warn(`[lab layers] prepared layer left out: ${layer.url} is not the layer built (sha256 ${expected || 'unknown'})`)
   return { ...run, templateLayer: undefined }
 }

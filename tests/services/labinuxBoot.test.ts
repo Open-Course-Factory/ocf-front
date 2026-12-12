@@ -60,10 +60,12 @@ describe('labinuxBoot', () => {
       expect((await checkedTemplateLayer(run(ABC))).templateLayer?.url).toBe(template([]).url)
     })
 
-    it('is taken as it is, unread, when ocf-core gives no SHA-256', async () => {
+    // Layers built before ocf-core gave the field: their file name holds the start of their SHA-256.
+    it('is checked against the start of the SHA-256 its file name holds, when ocf-core gives none', async () => {
       vi.stubGlobal('fetch', served)
-      expect((await checkedTemplateLayer(run())).templateLayer?.url).toBe(template([]).url)
-      expect(served).not.toHaveBeenCalled()
+      const named = (sha16: string) => ({ apps: null, templateLayer: { url: `https://builds.example/s/labinux-template-frr-${sha16}.erofs`, size: 3, on: null } })
+      expect((await checkedTemplateLayer(named(ABC.slice(0, 16)))).templateLayer).toBeDefined()
+      expect((await checkedTemplateLayer(named('0'.repeat(16)))).templateLayer).toBeUndefined()
     })
   })
 })
