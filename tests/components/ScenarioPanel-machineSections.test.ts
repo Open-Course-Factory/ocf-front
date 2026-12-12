@@ -66,7 +66,7 @@ describe('ScenarioPanel, the machine a command is typed on', () => {
   })
 
   it('says above a step with sections that a click types a command on its machine', async () => {
-    expect((await mountPanel()).get('[data-testid="machine-sections-hint"]').text()).toBe('Click a command to type it in its machine\'s terminal.')
+    expect((await mountPanel()).get('[data-testid="machine-sections-hint"]').text()).toBe('Click a command to type it in its machine\'s terminal, then press Enter.')
     expect((await mountPanel({})).find('[data-testid="machine-sections-hint"]').exists()).toBe(false)
   })
 

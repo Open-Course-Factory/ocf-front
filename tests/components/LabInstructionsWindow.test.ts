@@ -59,9 +59,9 @@ describe('a lab\'s instructions in their own window', () => {
     await told()
     expect(status()).toBe('Réparer le réseau')
     expect(wrapper.getComponent(Instructions).props()).toMatchObject({ scenarioSessionId: 'run-1', isActive: true, collapsible: false })
-    expect(typed().text()).toBe('Cliquez sur une commande pour l\'écrire dans le terminal de serveur.')
+    expect(typed().text()).toBe('Cliquez sur une commande pour l\'écrire dans le terminal de serveur, puis appuyez sur Entrée.')
     await told({ machine: null })
-    expect(typed().text()).toBe('Cliquez sur une commande pour l\'écrire dans le terminal.')
+    expect(typed().text()).toBe('Cliquez sur une commande pour l\'écrire dans le terminal, puis appuyez sur Entrée.')
   })
 
   it('opens a section for each machine of the lab, and leaves the instructions to say where a command goes', async () => {
