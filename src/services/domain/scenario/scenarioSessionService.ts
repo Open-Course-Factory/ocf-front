@@ -308,6 +308,8 @@ export interface ScenarioSessionInfo extends RunDescriptorFields {
   relay?: MachineRelay
   /** A lab run's network and each machine's terminal; absent for a run of one machine. */
   lab?: RunLab
+  /** A browser run that cannot start may go on on the servers (POST continue-on-servers); false or absent, it may not. */
+  can_continue_on_servers?: boolean
   /**
    * The scenario's prose in the language this session is being played in.
    *

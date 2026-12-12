@@ -264,6 +264,8 @@ describe('TerminalSessionView on a local machine', () => {
   it.each([['too slow', 'boot_too_slow'], ['failed', 'boot_failed']])('offers to go on on the servers when the machine was %s, and opens the run there', async (_, why) => {
     route.sessionId = 'local-abc'
     vi.spyOn(console, 'error').mockImplementation(() => {})
+    // ocf-core says the lab may run on the servers too.
+    vi.mocked(scenarioSessionService.getSessionByTerminal).mockResolvedValue({ id: 'run-1', status: 'active', terminal_session_id: 'local-abc', session_user: 1000, can_continue_on_servers: true } as never)
     const wrapper = mountView()
     await flushPromises()
     await agentEnds(why, 'no room')
@@ -274,6 +276,16 @@ describe('TerminalSessionView on a local machine', () => {
     await flushPromises()
     expect(scenarioSessionService.continueOnServers).toHaveBeenCalledWith('run-1')
     expect(mockRouterReplace).toHaveBeenCalledWith(expect.objectContaining({ params: { sessionId: 'sess-srv' } }))
+  })
+
+  it('offers no move to the servers for a lab that runs in the browser only', async () => {
+    route.sessionId = 'local-abc'
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(scenarioSessionService.getSessionByTerminal).mockResolvedValue({ id: 'run-1', status: 'active', terminal_session_id: 'local-abc', session_user: 1000 } as never)
+    const wrapper = mountView()
+    await flushPromises()
+    await agentEnds('boot_too_slow', 'too slow')
+    expect(wrapper.get('[data-testid="local-machine-banner"]').find('[data-testid="end-banner-secondary"]').exists()).toBe(false)
   })
 
   it('launches the lab again when it is the launch that was too slow', async () => {

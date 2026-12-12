@@ -304,14 +304,14 @@ async function pasteText(command: string, machine?: string) {
 // (ocf-core serves it to one), or the machine could not boot or died.
 const { getEndStateConfig } = useEndStateConfig()
 const endedBanner = computed(() => props.run.ended && !props.launch?.asked
-  ? getEndStateConfig(props.run.ended.reason, { machineDetail: props.run.ended.detail, canContinueOnServers: true })
+  ? getEndStateConfig(props.run.ended.reason, { machineDetail: props.run.ended.detail, canContinueOnServers: !!props.run.info?.can_continue_on_servers })
   : null)
 
 // No machine here to work on once the banner says so: the instructions only read.
 const canPlay = computed(() => props.isActive && !props.run.ended)
 
 // A launch that failed starts over, its lab untouched; a run under way goes on from its step.
-// Or the run goes on on the servers (a lab that runs in the browser only is refused there).
+// Or the run goes on on the servers, where ocf-core says it may (can_continue_on_servers).
 function onBannerAction(key: EndStateActionKey) {
   if (key === 'continueOnServers') emit('continue-on-servers')
   else if (props.run.preparation && props.run.phase !== 'replay') emit('retry-launch')
