@@ -22,11 +22,12 @@ vi.mock('axios', () => ({
   }
 }))
 
-const host = vi.hoisted(() => ({ run: vi.fn(), release: vi.fn(), told: vi.fn() }))
+const host = vi.hoisted(() => ({ run: vi.fn(), release: vi.fn(), told: vi.fn(), built: vi.fn() }))
 vi.mock('../../src/services/domain/terminal/localMachine', () => ({
   hostLocalRun: (...args: unknown[]) => { host.run(...args); return host.release },
   setConsoleUser: vi.fn(),
-  setMachineRun: async (terminal: string, run: object) => { host.told(terminal, run); return run }
+  setMachineRun: async (terminal: string, run: object) => { host.told(terminal, run); return run },
+  finishBrowserLabBuild: async (run: string) => host.built(run)
 }))
 vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => ({ secretToken: 'tok' }) }))
 
@@ -52,6 +53,7 @@ beforeEach(() => {
   postMock.mockReset()
   host.run.mockReset()
   host.told.mockReset()
+  host.built.mockReset()
   host.release.mockReset()
 })
 
@@ -156,14 +158,17 @@ describe('VerifyScriptTester', () => {
         { name: 'serveur', order: 1, kind: 'server', x: 0, y: 0, terminal_session_id: 'local-s' }
       ]
     }
-    getMock.mockResolvedValue({ data: { id: 'ss-new', status: 'active', terminal_session_id: 'local-p', lab } })
+    const found = { ...preview, id: 'ss-new', terminal_session_id: 'local-p' }
+    getMock.mockImplementation(async (url: string) => ({ data: url.endsWith('/info') ? { ...found, lab } : [found] }))
     postMock.mockResolvedValue({ data: { passed: true, exit_code: 0, output: '', duration_ms: 7 } })
     const wrapper = mountTester()
 
-    await wrapper.setProps({ startedPreviewId: 'ss-new' })
+    await wrapper.get('[data-testid="verify-test-run"]').trigger('click')
     await flushPromises()
     expect(host.run).toHaveBeenCalledWith('ss-new', 'local-p', 'tok')
     expect(host.told.mock.calls.map(([terminal, run]) => [terminal, run.apps, run.lab.name])).toEqual([['local-p', null, 'poste'], ['local-s', null, 'serveur']])
+    // Built, each machine gives up its build NIC, as on a learner's run: the check runs on the same network.
+    expect(host.built).toHaveBeenCalledWith('ss-new')
   })
 
   it('runs the machine of the local preview the page started, before waiting for its build', async () => {
