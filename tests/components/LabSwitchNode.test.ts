@@ -20,13 +20,13 @@ describe('LabSwitchNode', () => {
   })
 
   it('shows a light per port, lit where a cable is plugged, eight ports at least', () => {
-    const lights = (cables: number) => node(cables).findAll('.ocf-switch-port').map(port => port.classes('is-lit'))
+    const lights = (cables: number) => node(cables).findAll('.labinux-switch-port').map(port => port.classes('is-lit'))
     expect(lights(2)).toEqual([true, true, false, false, false, false, false, false])
     expect(lights(10)).toEqual(Array(10).fill(true))
   })
 
   it('places its lights at whole, even steps, so they all look alike at any zoom', () => {
-    const xs = node(3).findAll('.ocf-switch-port').map(port => Number(port.attributes('x')))
+    const xs = node(3).findAll('.labinux-switch-port').map(port => Number(port.attributes('x')))
     const steps = xs.slice(1).map((x, i) => x - xs[i])
     expect(xs.every(Number.isInteger)).toBe(true)
     expect(new Set(steps).size).toBe(1)

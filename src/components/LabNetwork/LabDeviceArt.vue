@@ -10,7 +10,7 @@
   (https://github.com/gregbell/unlab), Copyright (c) 2026 Greg Bell, MIT licence.
 -->
 <template>
-  <svg class="ocf-device-art" :data-art="art" viewBox="0 0 56 36" width="56" height="36" aria-hidden="true">
+  <svg class="labinux-device-art" :data-art="art" viewBox="0 0 56 36" width="56" height="36" aria-hidden="true">
     <template v-if="art === 'switch'">
       <polygon class="art-lid" points="7,9 49,9 53,13 3,13" />
       <rect class="art-shell" x="3" y="13" width="50" height="13" rx="2" />
@@ -18,7 +18,7 @@
       <rect
         v-for="(isLit, port) in lights"
         :key="port"
-        class="ocf-switch-port"
+        class="labinux-switch-port"
         :class="{ 'is-lit': isLit }"
         :x="PORTS_FROM + port * portStep"
         y="17"
@@ -89,7 +89,7 @@ const portStep = computed(() => Math.max(2, Math.floor(PORTS_ROOM / Math.max(1, 
 </script>
 
 <style scoped>
-.ocf-device-art {
+.labinux-device-art {
   display: block;
   color: var(--machine-color, var(--color-primary));
 }
@@ -108,11 +108,11 @@ const portStep = computed(() => Math.max(2, Math.floor(PORTS_ROOM / Math.max(1, 
 
 .art-screen,
 .art-slot,
-.ocf-switch-port {
+.labinux-switch-port {
   fill: var(--color-bg-dark);
 }
 
-.ocf-switch-port.is-lit {
+.labinux-switch-port.is-lit {
   fill: var(--color-success);
 }
 

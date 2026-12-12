@@ -4,9 +4,9 @@
   this only shows it.
 -->
 <template>
-  <div v-if="organization" class="alert alert-info ocf-classes-elsewhere" data-test="classes-elsewhere">
+  <div v-if="organization" class="alert alert-info labinux-classes-elsewhere" data-test="classes-elsewhere">
     <i class="fas fa-chalkboard" aria-hidden="true"></i>
-    <span class="ocf-classes-elsewhere-text">
+    <span class="labinux-classes-elsewhere-text">
       {{ t('classesElsewhere.message', { organization: organization.display_name || organization.name }) }}
     </span>
     <button
@@ -45,14 +45,14 @@ const { t } = useTranslations({
 </script>
 
 <style scoped>
-.ocf-classes-elsewhere {
+.labinux-classes-elsewhere {
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
   flex-wrap: wrap;
 }
 
-.ocf-classes-elsewhere-text {
+.labinux-classes-elsewhere-text {
   flex: 1;
 }
 </style>

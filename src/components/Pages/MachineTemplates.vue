@@ -3,8 +3,8 @@
   their organizations' templates, filtered by kind.
 -->
 <template>
-  <div class="ocf-mt-page">
-    <header class="ocf-mt-page-header">
+  <div class="labinux-mt-page">
+    <header class="labinux-mt-page-header">
       <div>
         <h1>{{ t('machineTemplates.pageTitle') }}</h1>
         <p class="text-muted">{{ t('machineTemplates.pageIntro') }}</p>
@@ -16,15 +16,15 @@
 
     <TabStrip v-model="activeTab" :tabs="tabs" :aria-label="t('machineTemplates.pageTitle')" />
 
-    <div v-if="activeTab === 'library'" id="panel-library" class="ocf-mt-panel" role="tabpanel" aria-labelledby="tab-library">
-      <div class="form-group ocf-mt-filter">
+    <div v-if="activeTab === 'library'" id="panel-library" class="labinux-mt-panel" role="tabpanel" aria-labelledby="tab-library">
+      <div class="form-group labinux-mt-filter">
         <label for="template-kind-filter">{{ t('machineTemplates.filterKind') }}</label>
         <select id="template-kind-filter" v-model="kindFilter" class="form-control" data-testid="template-kind-filter">
           <option value="">{{ t('machineTemplates.allKinds') }}</option>
           <option v-for="k in TEMPLATE_KINDS" :key="k" :value="k">{{ t(`machineTemplates.kind.${k}`) }}</option>
         </select>
         <!-- Each lab carries its own template: listed only on request. -->
-        <label class="checkbox-label ocf-mt-show-lab-owned">
+        <label class="checkbox-label labinux-mt-show-lab-owned">
           <input v-model="showLabOwned" type="checkbox" data-testid="template-show-lab-owned" />
           {{ t('machineTemplates.showLabOwned') }}
         </label>
@@ -39,25 +39,25 @@
         :description="t('machineTemplates.emptyDescription')"
       />
 
-      <section v-for="group in ready ? groups : []" :key="group.key" class="ocf-template-group" :data-testid="`template-group-${group.key}`">
+      <section v-for="group in ready ? groups : []" :key="group.key" class="labinux-template-group" :data-testid="`template-group-${group.key}`">
         <h2>{{ group.label }}</h2>
-        <div v-for="category in groupByCategory(group.templates, categoriesStore.orderedCategories)" :key="category.id" class="ocf-mt-category" data-testid="template-category">
+        <div v-for="category in groupByCategory(group.templates, categoriesStore.orderedCategories)" :key="category.id" class="labinux-mt-category" data-testid="template-category">
           <h3>{{ categoryLabel(category, locale) || t('machineTemplates.uncategorised') }}</h3>
-          <div class="ocf-template-grid">
-            <div v-for="template in category.templates" :key="template.id" class="ocf-mt-card-wrap">
+          <div class="labinux-template-grid">
+            <div v-for="template in category.templates" :key="template.id" class="labinux-mt-card-wrap">
               <router-link
                 :to="`/machine-templates/${template.id}`"
-                class="entity-card ocf-template-card"
+                class="entity-card labinux-template-card"
                 :data-testid="`template-card-${template.name}`"
               >
-                <div class="ocf-template-card-head">
+                <div class="labinux-template-card-head">
                   <i :class="TEMPLATE_KIND_ICONS[template.kind] || 'fas fa-server'" aria-hidden="true"></i>
                   <strong>{{ template.title || template.name }}</strong>
                   <span v-if="template.frozen_at" class="badge badge-secondary">{{ t('machineTemplates.frozen') }}</span>
                   <span v-if="template.builds?.some(b => b.status === 'ready')" class="badge badge-success" data-testid="template-prebuilt">{{ t('machineTemplates.prebuilt') }}</span>
                 </div>
-                <p v-if="template.description" class="ocf-template-card-desc">{{ template.description }}</p>
-                <div class="ocf-template-card-badges">
+                <p v-if="template.description" class="labinux-template-card-desc">{{ template.description }}</p>
+                <div class="labinux-template-card-badges">
                   <span class="text-muted">{{ t(`machineTemplates.kind.${template.kind}`) }}</span>
                   <span v-if="template.compatible_instance_types?.length" class="text-muted">· {{ distributionLabel(distributions, template.compatible_instance_types[0].instance_type) }}</span>
                   <span class="text-muted">· {{ t('machineTemplates.runsInLabel') }}</span>
@@ -65,7 +65,7 @@
                     {{ t(`machineTemplates.runtime.${runtime}`) }}
                   </span>
                 </div>
-                <span v-if="template.used_by_labs != null" class="ocf-template-card-desc" data-testid="template-used-by">
+                <span v-if="template.used_by_labs != null" class="labinux-template-card-desc" data-testid="template-used-by">
                   {{ t('machineTemplates.usedBy', { count: template.used_by_labs }, template.used_by_labs) }}
                 </span>
               </router-link>
@@ -74,7 +74,7 @@
               <button
                 v-if="canEditTemplate(template) && !template.is_public"
                 type="button"
-                class="btn btn-sm btn-link text-danger ocf-mt-card-delete"
+                class="btn btn-sm btn-link text-danger labinux-mt-card-delete"
                 :title="t('machineTemplates.delete')"
                 :aria-label="t('machineTemplates.delete')"
                 :data-testid="`template-delete-${template.name}`"
@@ -90,7 +90,7 @@
     <MachineTemplateUnusedList
       v-else
       id="panel-unused"
-      class="ocf-mt-panel"
+      class="labinux-mt-panel"
       role="tabpanel"
       aria-labelledby="tab-unused"
       :distributions="distributions"
@@ -188,11 +188,11 @@ Promise.allSettled([
 </script>
 
 <style scoped>
-.ocf-mt-page {
+.labinux-mt-page {
   padding: var(--spacing-lg);
 }
 
-.ocf-mt-page-header {
+.labinux-mt-page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -200,45 +200,45 @@ Promise.allSettled([
   margin-bottom: var(--spacing-lg);
 }
 
-.ocf-mt-page-header h1 {
+.labinux-mt-page-header h1 {
   margin: 0 0 var(--spacing-xs);
   font-size: var(--font-size-2xl);
   color: var(--color-text-primary);
 }
 
-.ocf-mt-panel {
+.labinux-mt-panel {
   margin-top: var(--spacing-md);
 }
 
-.ocf-mt-filter {
+.labinux-mt-filter {
   max-width: 16rem;
 }
 
-.ocf-mt-show-lab-owned {
+.labinux-mt-show-lab-owned {
   margin-top: var(--spacing-sm);
 }
 
-.ocf-mt-category h3 {
+.labinux-mt-category h3 {
   font-size: var(--font-size-base);
   color: var(--color-text-secondary);
   margin: var(--spacing-md) 0 var(--spacing-sm);
 }
 
-.ocf-mt-card-wrap {
+.labinux-mt-card-wrap {
   position: relative;
   display: flex;
 }
 
-.ocf-mt-card-wrap > .ocf-template-card {
+.labinux-mt-card-wrap > .labinux-template-card {
   flex: 1;
 }
 
 /* Room for the delete button laid over the corner. */
-.ocf-mt-card-wrap .ocf-template-card-head {
+.labinux-mt-card-wrap .labinux-template-card-head {
   padding-right: var(--spacing-xl);
 }
 
-.ocf-mt-card-delete {
+.labinux-mt-card-delete {
   position: absolute;
   top: var(--spacing-sm);
   right: var(--spacing-sm);

@@ -4,17 +4,17 @@
   other; an existing one, or a copy, shows the same steps as tabs.
 -->
 <template>
-  <div class="ocf-mt-editor">
-    <header class="ocf-mt-editor-header">
+  <div class="labinux-mt-editor">
+    <header class="labinux-mt-editor-header">
       <router-link to="/machine-templates" class="btn btn-link">
         <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ t('machineTemplates.backToList') }}
       </router-link>
       <h1>{{ isNew ? t('machineTemplates.createTitle') : (draft.title || t('machineTemplates.editTitle')) }}</h1>
     </header>
 
-    <div v-if="readonlyReason" class="alert alert-info ocf-mt-readonly" data-testid="template-readonly">
+    <div v-if="readonlyReason" class="alert alert-info labinux-mt-readonly" data-testid="template-readonly">
       <span>{{ readonlyReason }}</span>
-      <div class="ocf-mt-readonly-actions">
+      <div class="labinux-mt-readonly-actions">
         <button v-if="canUnlockPublic" type="button" class="btn btn-sm btn-outline-secondary" data-testid="template-edit-public" @click="publicUnlocked = true">
           {{ t('machineTemplates.editPublic') }} <AdminBadge icon-only />
         </button>
@@ -24,9 +24,9 @@
       </div>
     </div>
 
-    <div class="ocf-mt-editor-body">
-      <section class="ocf-mt-recipe">
-        <ol v-if="isWizard" class="ocf-mt-progress" data-testid="template-wizard-progress">
+    <div class="labinux-mt-editor-body">
+      <section class="labinux-mt-recipe">
+        <ol v-if="isWizard" class="labinux-mt-progress" data-testid="template-wizard-progress">
           <li v-for="(s, index) in steps" :key="s.key" :class="{ active: index === stepIndex, done: index < stepIndex }">
             {{ index + 1 }}. {{ s.label }}
           </li>
@@ -36,13 +36,13 @@
         <div v-if="!loaded" class="loading" data-testid="template-loading"><i class="fas fa-spinner ocf-spin" aria-hidden="true"></i></div>
         <!-- A template that did not load gets no form: a save would write its
              blank fields over the real one. -->
-        <div v-else-if="loadFailed" class="alert alert-danger ocf-mt-readonly" role="alert" data-testid="template-load-error">
+        <div v-else-if="loadFailed" class="alert alert-danger labinux-mt-readonly" role="alert" data-testid="template-load-error">
           <span>{{ t('machineTemplates.templateLoadError') }}</span>
           <button type="button" class="btn btn-sm btn-outline-primary" data-testid="template-load-retry" @click="reload(route.query.from as string | undefined)">
             {{ t('machineTemplates.retry') }}
           </button>
         </div>
-        <fieldset v-else class="ocf-mt-fields" :disabled="!!readonlyReason" :id="`panel-${activeStep}`" role="tabpanel">
+        <fieldset v-else class="labinux-mt-fields" :disabled="!!readonlyReason" :id="`panel-${activeStep}`" role="tabpanel">
           <TemplateBaseStep v-if="activeStep === 'base'" :draft="draft" :distributions="distributions" :catalog-failed="distributionsFailed" />
           <TemplateFeaturesStep v-else-if="activeStep === 'features'" :draft="draft" :features="features" :sizes="sizes" :distribution="chosenDistribution" />
           <TemplateStorageStep v-else-if="activeStep === 'storage'" :draft="draft" />
@@ -52,16 +52,16 @@
         </fieldset>
 
         <!-- Reserved: the line is always there, so a message never moves the buttons. -->
-        <p class="ocf-mt-status" :class="status.tone" role="status" data-testid="template-status">
+        <p class="labinux-mt-status" :class="status.tone" role="status" data-testid="template-status">
           <span v-if="saveError" data-testid="template-save-error">{{ saveError }}</span>
           <template v-else>{{ status.text }}</template>
         </p>
 
-        <div class="form-actions ocf-mt-actions">
+        <div class="form-actions labinux-mt-actions">
           <button
             v-if="!isNew && !readonlyReason && !loadFailed"
             type="button"
-            class="btn btn-outline-danger ocf-mt-delete"
+            class="btn btn-outline-danger labinux-mt-delete"
             data-testid="template-delete"
             @click="confirmingDelete = true"
           >
@@ -422,30 +422,30 @@ function testBoot() {
 </script>
 
 <style scoped>
-.ocf-mt-editor {
+.labinux-mt-editor {
   padding: var(--spacing-lg);
 }
 
-.ocf-mt-editor-header h1 {
+.labinux-mt-editor-header h1 {
   margin: var(--spacing-sm) 0 var(--spacing-lg);
   font-size: var(--font-size-2xl);
   color: var(--color-text-primary);
 }
 
-.ocf-mt-readonly {
+.labinux-mt-readonly {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-md);
 }
 
-.ocf-mt-readonly-actions {
+.labinux-mt-readonly-actions {
   display: flex;
   flex-shrink: 0;
   gap: var(--spacing-sm);
 }
 
-.ocf-mt-editor-body {
+.labinux-mt-editor-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--spacing-xl);
@@ -453,12 +453,12 @@ function testBoot() {
 }
 
 @media (max-width: 1100px) {
-  .ocf-mt-editor-body {
+  .labinux-mt-editor-body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.ocf-mt-progress {
+.labinux-mt-progress {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-sm);
@@ -467,7 +467,7 @@ function testBoot() {
   list-style: none;
 }
 
-.ocf-mt-progress li {
+.labinux-mt-progress li {
   padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--border-radius-full);
   background: var(--color-bg-tertiary);
@@ -475,35 +475,35 @@ function testBoot() {
   font-size: var(--font-size-sm);
 }
 
-.ocf-mt-progress li.active {
+.labinux-mt-progress li.active {
   background: var(--color-primary);
   color: var(--color-white);
 }
 
-.ocf-mt-progress li.done {
+.labinux-mt-progress li.done {
   color: var(--color-text-primary);
 }
 
-.ocf-mt-fields {
+.labinux-mt-fields {
   min-width: 0;
   margin: var(--spacing-md) 0 0;
   padding: 0;
   border: none;
 }
 
-.ocf-mt-status {
+.labinux-mt-status {
   min-height: 1.5em;
   margin: var(--spacing-sm) 0 0;
 }
 
-.ocf-mt-actions {
+.labinux-mt-actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--spacing-sm);
 }
 
 /* Away from Save, on the far left. */
-.ocf-mt-delete {
+.labinux-mt-delete {
   margin-right: auto;
 }
 </style>

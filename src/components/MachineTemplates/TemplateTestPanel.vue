@@ -5,8 +5,8 @@
   The terminal shows once the setup is over; until then, how long it has run.
 -->
 <template>
-  <section class="ocf-mt-test" data-testid="template-test-panel">
-    <div class="ocf-mt-test-bar">
+  <section class="labinux-mt-test" data-testid="template-test-panel">
+    <div class="labinux-mt-test-bar">
       <button type="button" class="btn btn-primary" :disabled="disabled || booting" data-testid="template-test-boot" @click="emit('boot')">
         <i :class="booting ? 'fas fa-spinner ocf-spin' : 'fas fa-play'" aria-hidden="true"></i>
         {{ booting ? t('machineTemplates.testBooting') : t('machineTemplates.testBoot') }}
@@ -15,7 +15,7 @@
       <button
         type="button"
         class="btn btn-outline-danger"
-        :class="{ 'ocf-mt-test-stop--hidden': !sessionId }"
+        :class="{ 'labinux-mt-test-stop--hidden': !sessionId }"
         :disabled="!sessionId"
         data-testid="template-test-stop"
         @click="emit('stop')"
@@ -25,18 +25,18 @@
       <span class="form-text">{{ t('machineTemplates.testBootHint') }}</span>
     </div>
     <!-- Reserved: an error never moves the terminal below it. -->
-    <p class="text-danger ocf-mt-test-error" role="alert">{{ error }}</p>
+    <p class="text-danger labinux-mt-test-error" role="alert">{{ error }}</p>
 
-    <div class="ocf-mt-test-terminal">
+    <div class="labinux-mt-test-terminal">
       <TerminalViewer v-if="sessionId" :key="sessionId" :session-id="sessionId" />
-      <p v-else-if="booting" class="ocf-mt-test-preparing" data-testid="template-test-preparing">
+      <p v-else-if="booting" class="labinux-mt-test-preparing" data-testid="template-test-preparing">
         <i class="fas fa-spinner ocf-spin" aria-hidden="true"></i> {{ t('machineTemplates.testPreparing', { clock: formatClock(elapsedSeconds * 1000) }) }}
       </p>
     </div>
 
-    <div v-if="setup" class="ocf-mt-test-setup">
+    <div v-if="setup" class="labinux-mt-test-setup">
       <p class="form-label" :class="setupStatus.tone" data-testid="template-setup-status">{{ setupStatus.text }}</p>
-      <pre v-if="setup.output" class="ocf-mt-test-output" :class="{ 'ocf-mt-test-output--failed': setupFailed }" data-testid="template-setup-output">{{ setup.output }}</pre>
+      <pre v-if="setup.output" class="labinux-mt-test-output" :class="{ 'labinux-mt-test-output--failed': setupFailed }" data-testid="template-setup-output">{{ setup.output }}</pre>
     </div>
     <!-- What the editor shows under the test terminal: the template's builds. -->
     <slot />
@@ -79,29 +79,29 @@ const setupStatus = computed(() => {
 </script>
 
 <style scoped>
-.ocf-mt-test {
+.labinux-mt-test {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
   min-width: 0;
 }
 
-.ocf-mt-test-bar {
+.labinux-mt-test-bar {
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
 }
 
-.ocf-mt-test-stop--hidden {
+.labinux-mt-test-stop--hidden {
   visibility: hidden;
 }
 
-.ocf-mt-test-error {
+.labinux-mt-test-error {
   min-height: 1.5em;
   margin: 0;
 }
 
-.ocf-mt-test-preparing {
+.labinux-mt-test-preparing {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -111,11 +111,11 @@ const setupStatus = computed(() => {
   color: var(--color-text-secondary);
 }
 
-.ocf-mt-test-output--failed {
+.labinux-mt-test-output--failed {
   border-left: 3px solid var(--color-danger);
 }
 
-.ocf-mt-test-output {
+.labinux-mt-test-output {
   max-height: 240px;
   margin: 0;
   padding: var(--spacing-sm);
@@ -128,7 +128,7 @@ const setupStatus = computed(() => {
 }
 
 /* Reserved height: the terminal appears without moving the output below it. */
-.ocf-mt-test-terminal {
+.labinux-mt-test-terminal {
   height: 360px;
   border: var(--border-width-thin) solid var(--color-border-light);
   border-radius: var(--border-radius-md);

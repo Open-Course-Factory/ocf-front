@@ -348,7 +348,7 @@ describe('LabEditorWorkspace', () => {
   })
   it('adds machines, a switch and Internet from the equipment list\'s header, each button named', async () => {
     const wrapper = await mountTab()
-    const header = wrapper.get('[data-testid="lab-equipment"] .ocf-equipment-head')
+    const header = wrapper.get('[data-testid="lab-equipment"] .labinux-equipment-head')
     expect(header.get('[data-testid="lab-add-machines"]').text()).toBe('Add')
     expect(header.get('[data-testid="lab-add-machines"]').attributes('aria-label')).toBe('Add machines')
     expect(header.get('[data-testid="lab-add-switch"]').attributes('aria-label')).toBe('Add switch')
@@ -389,8 +389,8 @@ describe('LabEditorWorkspace', () => {
     beforeEach(() => {
       get.mockImplementation((url: string) => url.startsWith('/scenario-machines') ? Promise.resolve({ data: { data: two } }) : network(url))
     })
-    const tabNames = (wrapper: VueWrapper) => wrapper.findAll('.ocf-lab-editor-machines [role="tab"]').map(tab => tab.text())
-    const openTab = (wrapper: VueWrapper) => wrapper.get('.ocf-lab-editor-machines [aria-selected="true"]').text()
+    const tabNames = (wrapper: VueWrapper) => wrapper.findAll('.labinux-lab-editor-machines [role="tab"]').map(tab => tab.text())
+    const openTab = (wrapper: VueWrapper) => wrapper.get('.labinux-lab-editor-machines [aria-selected="true"]').text()
 
     it('saves what the lab adds to each machine, and keeps what is not saved yet while the author looks elsewhere', async () => {
       const wrapper = await mountTab()
@@ -468,7 +468,7 @@ describe('LabEditorWorkspace', () => {
       })
       await flushPromises()
       expect(one.get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('false')
-      expect(one.findAll('.ocf-lab-editor-machines [role="tab"]').map(tab => tab.text())).toEqual(['router'])
+      expect(one.findAll('.labinux-lab-editor-machines [role="tab"]').map(tab => tab.text())).toEqual(['router'])
     })
 
     it('gives the page the lab\'s machines, for the steps that name one', async () => {
@@ -481,7 +481,7 @@ describe('LabEditorWorkspace', () => {
       const wrapper = await mountTab()
       await wrapper.get('[data-testid="lab-equipment-switch"] button').trigger('click')
       expect(wrapper.find('[data-testid="lab-panel-switch"]').exists()).toBe(true)
-      expect(wrapper.find('.ocf-lab-editor-machines [aria-selected="true"]').exists()).toBe(false)
+      expect(wrapper.find('.labinux-lab-editor-machines [aria-selected="true"]').exists()).toBe(false)
 
       await wrapper.get('[data-testid="lab-panel-switch"] .btn-link').trigger('click')
       expect(openTab(wrapper)).toBe('router')

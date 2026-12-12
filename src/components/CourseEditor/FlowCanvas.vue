@@ -1,5 +1,5 @@
 <template>
-  <div class="flow-canvas ocf-flow-theme">
+  <div class="flow-canvas labinux-flow-theme">
     <VueFlow
       v-model:nodes="nodesData"
       v-model:edges="edgesData"
@@ -290,5 +290,5 @@ const handleConnect = (connection: any) => {
   max-width: 300px;
 }
 
-/* The Vue Flow theme is shared: .ocf-flow-theme in editor-nodes.css. */
+/* The Vue Flow theme is shared: .labinux-flow-theme in editor-nodes.css. */
 </style>

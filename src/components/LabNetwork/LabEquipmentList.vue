@@ -5,50 +5,50 @@
   its own actions in the slots: the header's, and each machine's.
 -->
 <template>
-  <section class="ocf-equipment" data-testid="lab-equipment">
-    <header class="ocf-equipment-head">
-      <h3 class="ocf-equipment-title">{{ t('labEquipment.title') }}</h3>
-      <div class="ocf-equipment-actions"><slot name="actions" /></div>
+  <section class="labinux-equipment" data-testid="lab-equipment">
+    <header class="labinux-equipment-head">
+      <h3 class="labinux-equipment-title">{{ t('labEquipment.title') }}</h3>
+      <div class="labinux-equipment-actions"><slot name="actions" /></div>
     </header>
 
-    <h4 class="ocf-equipment-section" data-testid="lab-equipment-machines-title">
-      {{ t('labEquipment.machines') }} <span class="ocf-equipment-count">{{ machines.length }}</span>
+    <h4 class="labinux-equipment-section" data-testid="lab-equipment-machines-title">
+      {{ t('labEquipment.machines') }} <span class="labinux-equipment-count">{{ machines.length }}</span>
     </h4>
-    <ul class="ocf-equipment-rows">
+    <ul class="labinux-equipment-rows">
       <li
         v-for="machine in machines"
         :key="machine.key"
-        class="ocf-equipment-row"
+        class="labinux-equipment-row"
         :class="{ 'is-active': machine.key === activeKey }"
         :style="{ '--machine-color': machine.color, '--machine-text-color': machine.textColor }"
         data-testid="lab-equipment-machine"
       >
-        <i class="fas fa-desktop ocf-equipment-icon" aria-hidden="true"></i>
-        <span class="ocf-equipment-text">
-          <span class="ocf-equipment-name">{{ machine.name }}</span>
-          <span v-if="machine.detail" class="ocf-equipment-detail">{{ machine.detail }}</span>
+        <i class="fas fa-desktop labinux-equipment-icon" aria-hidden="true"></i>
+        <span class="labinux-equipment-text">
+          <span class="labinux-equipment-name">{{ machine.name }}</span>
+          <span v-if="machine.detail" class="labinux-equipment-detail">{{ machine.detail }}</span>
         </span>
         <slot name="machine" :machine="machine" />
       </li>
     </ul>
 
     <template v-if="switches.length">
-      <h4 class="ocf-equipment-section">
-        {{ t('labEquipment.switches') }} <span class="ocf-equipment-count">{{ switches.length }}</span>
+      <h4 class="labinux-equipment-section">
+        {{ t('labEquipment.switches') }} <span class="labinux-equipment-count">{{ switches.length }}</span>
       </h4>
-      <ul class="ocf-equipment-rows">
-        <li v-for="sw in switches" :key="sw.key" class="ocf-equipment-row" data-testid="lab-equipment-switch">
-          <i :class="sw.kind === 'internet' ? 'fa-globe' : 'fa-network-wired'" class="fas ocf-equipment-icon" aria-hidden="true"></i>
-          <span class="ocf-equipment-text">
-            <span class="ocf-equipment-name">{{ sw.name }}</span>
-            <span class="ocf-equipment-ports" :aria-label="t('labEquipment.cables', { up: upCount(sw), total: sw.cables.length })">
+      <ul class="labinux-equipment-rows">
+        <li v-for="sw in switches" :key="sw.key" class="labinux-equipment-row" data-testid="lab-equipment-switch">
+          <i :class="sw.kind === 'internet' ? 'fa-globe' : 'fa-network-wired'" class="fas labinux-equipment-icon" aria-hidden="true"></i>
+          <span class="labinux-equipment-text">
+            <span class="labinux-equipment-name">{{ sw.name }}</span>
+            <span class="labinux-equipment-ports" :aria-label="t('labEquipment.cables', { up: upCount(sw), total: sw.cables.length })">
               <template v-for="cable in sw.cables" :key="cable.label">
                 <!-- A cable the learner may cut or plug back: pressed while cut.
                      Greyed when it cannot be cut now, still focusable so its title reads. -->
                 <button
                   v-if="cable.toggleable"
                   type="button"
-                  class="ocf-equipment-port"
+                  class="labinux-equipment-port"
                   :class="{ 'is-up': cable.up }"
                   :title="cable.disabledReason ?? cable.label"
                   :aria-disabled="cable.disabledReason ? 'true' : undefined"
@@ -57,7 +57,7 @@
                   data-testid="lab-equipment-cable"
                   @click="emit('toggle-cable', cable.key!)"
                 ><i class="fas fa-fw" :class="cable.up ? 'fa-plug' : 'fa-link-slash'" aria-hidden="true"></i> {{ cable.label }}</button>
-                <span v-else class="ocf-equipment-port" :class="{ 'is-up': cable.up }" :title="cable.label">
+                <span v-else class="labinux-equipment-port" :class="{ 'is-up': cable.up }" :title="cable.label">
                   <i class="fas fa-fw" :class="cable.up ? 'fa-plug' : 'fa-link-slash'" aria-hidden="true"></i> {{ cable.label }}
                   <span class="ocf-sr-only">{{ t(cable.up ? 'labEquipment.pluggedIn' : 'labEquipment.cut') }}</span>
                 </span>
@@ -71,8 +71,8 @@
 
     <!-- What a click on the list does, as the drawing says it. -->
     <p v-if="hint" class="labinux-equipment-hint" data-testid="lab-equipment-hint">{{ hint }}</p>
-    <footer class="ocf-equipment-foot" data-testid="lab-equipment-footer">
-      <span><span class="ocf-equipment-dot" aria-hidden="true"></span>{{ t('labEquipment.linksUp', { n: linksUp }) }}</span>
+    <footer class="labinux-equipment-foot" data-testid="lab-equipment-footer">
+      <span><span class="labinux-equipment-dot" aria-hidden="true"></span>{{ t('labEquipment.linksUp', { n: linksUp }) }}</span>
       <span>{{ t('labEquipment.switchCount', { n: switches.length }) }}</span>
     </footer>
   </section>
@@ -104,7 +104,7 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
 </script>
 
 <style scoped>
-.ocf-equipment {
+.labinux-equipment {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
@@ -114,7 +114,7 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
   background: var(--color-bg-secondary);
 }
 
-.ocf-equipment-head {
+.labinux-equipment-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -122,19 +122,19 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
   gap: var(--spacing-sm);
 }
 
-.ocf-equipment-title {
+.labinux-equipment-title {
   margin: 0;
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
 }
 
-.ocf-equipment-actions {
+.labinux-equipment-actions {
   display: flex;
   gap: var(--spacing-xs);
 }
 
-.ocf-equipment-section {
+.labinux-equipment-section {
   margin: var(--spacing-sm) 0 0;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
@@ -143,12 +143,12 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
   color: var(--color-text-muted);
 }
 
-.ocf-equipment-count {
+.labinux-equipment-count {
   margin-left: var(--spacing-xs);
   color: var(--color-text-secondary);
 }
 
-.ocf-equipment-rows {
+.labinux-equipment-rows {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
@@ -157,7 +157,7 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
   list-style: none;
 }
 
-.ocf-equipment-row {
+.labinux-equipment-row {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
@@ -167,12 +167,12 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
   background: var(--color-bg-primary);
 }
 
-.ocf-equipment-row.is-active {
+.labinux-equipment-row.is-active {
   border-color: var(--color-purple);
   box-shadow: 0 0 0 2px var(--color-purple-bg);
 }
 
-.ocf-equipment-icon {
+.labinux-equipment-icon {
   flex: 0 0 auto;
   width: 1.5rem;
   text-align: center;
@@ -180,14 +180,14 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
   color: var(--machine-color, var(--color-text-secondary));
 }
 
-.ocf-equipment-text {
+.labinux-equipment-text {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
 }
 
-.ocf-equipment-name {
+.labinux-equipment-name {
   font-weight: var(--font-weight-bold);
   color: var(--machine-text-color, var(--color-text-primary));
   overflow: hidden;
@@ -195,12 +195,12 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
   white-space: nowrap;
 }
 
-.ocf-equipment-detail {
+.labinux-equipment-detail {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
-.ocf-equipment-ports {
+.labinux-equipment-ports {
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
@@ -209,7 +209,7 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
 
 /* A cable by name, its state by an icon and its border as well as its colour:
    plugged in is filled, cut is dashed (as on the drawing). */
-.ocf-equipment-port {
+.labinux-equipment-port {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -222,20 +222,20 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
   line-height: 1.6;
 }
 
-button.ocf-equipment-port {
+button.labinux-equipment-port {
   cursor: pointer;
 }
 
-button.ocf-equipment-port[aria-disabled="true"] {
+button.labinux-equipment-port[aria-disabled="true"] {
   opacity: 0.4;
   cursor: not-allowed;
 }
-button.ocf-equipment-port:focus-visible {
+button.labinux-equipment-port:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 1px;
 }
 
-.ocf-equipment-port.is-up {
+.labinux-equipment-port.is-up {
   border-style: solid;
   border-color: var(--color-success);
   background: var(--color-success-bg);
@@ -248,7 +248,7 @@ button.ocf-equipment-port:focus-visible {
   color: var(--color-text-secondary);
 }
 
-.ocf-equipment-foot {
+.labinux-equipment-foot {
   display: flex;
   justify-content: space-between;
   margin-top: auto;
@@ -257,7 +257,7 @@ button.ocf-equipment-port:focus-visible {
   color: var(--color-text-muted);
 }
 
-.ocf-equipment-dot {
+.labinux-equipment-dot {
   display: inline-block;
   width: 8px;
   height: 8px;

@@ -22,7 +22,7 @@ describe('LabMachineNode', () => {
 
   it('draws each kind of machine as its own device, a desk machine as a screen', () => {
     const mountKind = (kind: string) => mount(LabMachineNode, { props: { data: { ...data, kind } }, global: { plugins: [createTestI18n()], stubs: { Handle: HandleStub } } })
-    const art = (kind: string) => mountKind(kind).get('.ocf-device-art').attributes('data-art')
+    const art = (kind: string) => mountKind(kind).get('.labinux-device-art').attributes('data-art')
     expect(['server', 'client', 'router', 'storage', 'firewall', 'unknown'].map(art))
       .toEqual(['screen', 'screen', 'router', 'storage', 'firewall', 'screen'])
   })

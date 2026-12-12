@@ -21,7 +21,7 @@
       <textarea
         id="template-setup-script"
         v-model="draft.setup_script"
-        class="form-control ocf-mt-script"
+        class="form-control labinux-mt-script"
         rows="14"
         spellcheck="false"
         data-testid="template-setup-script"
@@ -42,7 +42,7 @@ const draft = computed(() => props.draft)
 </script>
 
 <style scoped>
-.ocf-mt-script {
+.labinux-mt-script {
   font-family: var(--font-family-code);
   font-size: var(--font-size-sm);
   tab-size: 4;

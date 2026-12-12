@@ -19,7 +19,7 @@
     <slot />
   </LabEditorWorkspace>
   <!-- display: contents keeps the steps view laid out by the page, as before. -->
-  <div v-else class="ocf-workbench-steps">
+  <div v-else class="labinux-workbench-steps">
     <slot />
   </div>
 </template>
@@ -44,7 +44,7 @@ const { networkTabEnabled } = useLabNetworkAccess()
 </script>
 
 <style scoped>
-.ocf-workbench-steps {
+.labinux-workbench-steps {
   display: contents;
 }
 </style>

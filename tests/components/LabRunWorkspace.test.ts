@@ -87,7 +87,7 @@ describe('LabRunWorkspace', () => {
   it('opens one tab per machine, the main one first and selected, on the page\'s own console', () => {
     const wrapper = mountWorkspace()
     // Each tab says its machine, then its state for screen readers.
-    expect(wrapper.findAll('.ocf-lab-run-terminals [role="tab"]').map(t => t.text().split(' ')[0])).toEqual(['router', 'web'])
+    expect(wrapper.findAll('.labinux-lab-run-terminals [role="tab"]').map(t => t.text().split(' ')[0])).toEqual(['router', 'web'])
     expect(wrapper.get('[data-testid="page-console"]').isVisible()).toBe(true)
     // Another machine's console waits until its tab is opened.
     expect(wrapper.find('[data-testid="console-term-web"]').exists()).toBe(false)
@@ -181,7 +181,7 @@ describe('LabRunWorkspace', () => {
   it('opens another machine\'s console on the route ocf-core gives it, with history when the runtime keeps one', async () => {
     const machines = lab.machines.map(m => m.name === 'web' ? { ...m, console: { kind: 'in_page' as const } } : m)
     const wrapper = mountWorkspace({ lab: { ...lab, machines }, capabilities: { ...SERVER_CAPABILITIES, command_history: false } })
-    await wrapper.findAll('.ocf-lab-run-terminals [role="tab"]')[1].trigger('click')
+    await wrapper.findAll('.labinux-lab-run-terminals [role="tab"]')[1].trigger('click')
     const web = wrapper.get('[data-testid="console-term-web"]')
     expect(web.attributes('data-console')).toBe('in_page')
     expect(web.attributes('data-history')).toBe('false')
@@ -191,7 +191,7 @@ describe('LabRunWorkspace', () => {
     const machines = [...lab.machines.map(m => ({ ...m, console: { kind: 'in_page' as const } })),
       { name: 'bureau', order: 2, kind: 'client', x: 0, y: 0, terminal_session_id: 'term-bureau', console: { kind: 'in_page_desktop' as const } }]
     const wrapper = mountWorkspace({ lab: { ...lab, machines } })
-    const tabs = wrapper.findAll('.ocf-lab-run-terminals [role="tab"]')
+    const tabs = wrapper.findAll('.labinux-lab-run-terminals [role="tab"]')
     await wrapper.get('button[title="Open the desktop of bureau"]').trigger('click')
     await tabs[1].trigger('click')
     expect(wrapper.get('[data-testid="console-term-bureau"]').attributes('data-desktop')).toBe('true')
@@ -201,7 +201,7 @@ describe('LabRunWorkspace', () => {
 
   it('opens another machine\'s console through ocf-core when the run names no route', async () => {
     const wrapper = mountWorkspace()
-    await wrapper.findAll('.ocf-lab-run-terminals [role="tab"]')[1].trigger('click')
+    await wrapper.findAll('.labinux-lab-run-terminals [role="tab"]')[1].trigger('click')
     const web = wrapper.get('[data-testid="console-term-web"]')
     expect(web.attributes('data-console')).toBe('proxied')
     expect(web.attributes('data-history')).toBe('true')
@@ -267,7 +267,7 @@ describe('LabRunWorkspace', () => {
     expect(setLabPort).toHaveBeenLastCalledWith('run-1', 'router', 'eth1', true)
   })
   it('marks the internet in the list with the drawing\'s globe, not a switch', () => {
-    const icons = mountWorkspace({ lab: withInternet }).findAll('[data-testid="lab-equipment-switch"] .ocf-equipment-icon')
+    const icons = mountWorkspace({ lab: withInternet }).findAll('[data-testid="lab-equipment-switch"] .labinux-equipment-icon')
     expect(icons.map(i => i.classes().find(c => c === 'fa-globe' || c === 'fa-network-wired'))).toEqual(['fa-network-wired', 'fa-globe'])
   })
   it('says why the internet cable cannot be plugged back in, and leaves it cut', async () => {
@@ -308,7 +308,7 @@ describe('LabRunWorkspace', () => {
     await fold.trigger('click')
     expect(wrapper.get('[data-testid="lab-run-map-fold"]').attributes('aria-expanded')).toBe('false')
     expect(wrapper.findComponent(CanvasStub).exists()).toBe(false)
-    expect(wrapper.find('.ocf-panel-resize-handle').exists()).toBe(false)
+    expect(wrapper.find('.labinux-panel-resize-handle').exists()).toBe(false)
 
     await wrapper.get('[data-testid="lab-run-map-fold"]').trigger('click')
     expect(wrapper.findComponent(CanvasStub).exists()).toBe(true)
@@ -316,10 +316,10 @@ describe('LabRunWorkspace', () => {
   it('sizes the map by dragging its right edge, and keeps that width for the next run', async () => {
     localStorage.removeItem('lab-map-width')
     const wrapper = mountWorkspace()
-    const map = () => wrapper.get('.ocf-lab-map').attributes('style')
+    const map = () => wrapper.get('.labinux-lab-map').attributes('style')
     const start = parseInt(/width: (\d+)px/.exec(map() ?? '')![1])
 
-    await wrapper.get('.ocf-panel-resize-handle').trigger('mousedown', { clientX: 300 })
+    await wrapper.get('.labinux-panel-resize-handle').trigger('mousedown', { clientX: 300 })
     document.dispatchEvent(new MouseEvent('mousemove', { clientX: 340 }))
     document.dispatchEvent(new MouseEvent('mouseup'))
     await flushPromises()
@@ -331,9 +331,9 @@ describe('LabRunWorkspace', () => {
   it('drags the map from the width it shows, when the page gives it less than it asked for', async () => {
     localStorage.setItem('lab-map-width', '400')
     const wrapper = mountWorkspace()
-    const map = wrapper.get('.ocf-lab-map').element as HTMLElement
+    const map = wrapper.get('.labinux-lab-map').element as HTMLElement
     vi.spyOn(map, 'offsetWidth', 'get').mockReturnValue(300)
-    await wrapper.get('.ocf-lab-map-column .ocf-panel-resize-handle').trigger('mousedown', { clientX: 300 })
+    await wrapper.get('.labinux-lab-map-column .labinux-panel-resize-handle').trigger('mousedown', { clientX: 300 })
     document.dispatchEvent(new MouseEvent('mousemove', { clientX: 320 }))
     await flushPromises()
     expect(map.style.width).toBe('320px')
@@ -344,13 +344,13 @@ describe('LabRunWorkspace', () => {
     localStorage.removeItem('lab-map-width')
     localStorage.removeItem('lab-map-drawing-width')
     const wrapper = mountWorkspace()
-    const width = () => parseInt(/width: (\d+)px/.exec(wrapper.get('.ocf-lab-map').attributes('style') ?? '')![1])
+    const width = () => parseInt(/width: (\d+)px/.exec(wrapper.get('.labinux-lab-map').attributes('style') ?? '')![1])
     const list = width()
 
     await showDrawing(wrapper)
     expect(width()).toBe(Math.round(window.innerWidth / 2))
 
-    await wrapper.get('.ocf-panel-resize-handle').trigger('mousedown', { clientX: 500 })
+    await wrapper.get('.labinux-panel-resize-handle').trigger('mousedown', { clientX: 500 })
     document.dispatchEvent(new MouseEvent('mousemove', { clientX: 450 }))
     document.dispatchEvent(new MouseEvent('mouseup'))
     await flushPromises()
@@ -379,7 +379,7 @@ describe('LabRunWorkspace', () => {
   it('lists the lab\'s equipment beside the drawing, each machine\'s terminal one click away', async () => {
     const wrapper = mountWorkspace()
     const rows = wrapper.findAll('[data-testid="lab-equipment-machine"]')
-    expect(rows.map(r => r.find('.ocf-equipment-name').text())).toEqual(['router', 'web'])
+    expect(rows.map(r => r.find('.labinux-equipment-name').text())).toEqual(['router', 'web'])
 
     await wrapper.get('[data-testid="lab-equipment-open-web"]').trigger('click')
     expect(wrapper.get('#tab-machine-web').attributes('aria-selected')).toBe('true')
@@ -406,10 +406,10 @@ describe('LabRunWorkspace', () => {
   })
   it('names each machine\'s tab in its colour with a status dot, the open console\'s tools in the same bar', async () => {
     const wrapper = mountWorkspace({ lab: { ...lab, cables: [{ machine: 'web', port: 'eth0', switch: 'lan', connected: false }] } })
-    const tabs = wrapper.findAll('.ocf-lab-run-terminals [role="tab"]')
+    const tabs = wrapper.findAll('.labinux-lab-run-terminals [role="tab"]')
     expect(tabs[0].attributes('style')).toContain('--tab-color')
     expect(tabs.map(t => t.find('.tab-strip__dot').classes().find(c => c.startsWith('is-')))).toEqual(['is-on', 'is-cut'])
-    const tools = wrapper.findAll('.ocf-lab-run-bar .ocf-lab-run-tools')
+    const tools = wrapper.findAll('.labinux-lab-run-bar .labinux-lab-run-tools')
     expect(tools.map(d => [d.attributes('id'), d.isVisible()])).toEqual([['lab-tools-term-router', true], ['lab-tools-term-web', false]])
   })
 })

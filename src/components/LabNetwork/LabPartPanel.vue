@@ -4,8 +4,8 @@
   The main machine and the Internet node say why they cannot go.
 -->
 <template>
-  <aside class="ocf-lab-panel" :data-testid="`lab-panel-${kind}`">
-    <header v-if="closable" class="ocf-lab-panel-head">
+  <aside class="labinux-lab-panel" :data-testid="`lab-panel-${kind}`">
+    <header v-if="closable" class="labinux-lab-panel-head">
       <strong>{{ kind === 'machine' ? t('labNetwork.machine') : t('labNetwork.switch') }}</strong>
       <button type="button" class="btn btn-sm btn-link" :aria-label="t('labNetwork.close')" @click="emit('close')">
         <i class="fas fa-times" aria-hidden="true"></i>
@@ -14,20 +14,20 @@
 
     <div class="form-group">
       <label for="lab-part-name">{{ t('labNetwork.name') }}</label>
-      <div class="ocf-lab-panel-row">
+      <div class="labinux-lab-panel-row">
         <input id="lab-part-name" v-model.trim="name" type="text" maxlength="63" class="form-control" :disabled="readonly" data-testid="lab-part-name" />
         <button v-if="!readonly" type="button" class="btn btn-sm btn-outline-primary" :disabled="!nameChanged || !nameOk" data-testid="lab-part-rename" @click="emit('rename', name)">
           {{ t('labNetwork.rename') }}
         </button>
       </div>
-      <span class="ocf-lab-panel-slot" :class="nameOk ? 'form-text' : 'text-danger'">{{ nameOk ? '' : t('labNetwork.nameProblem') }}</span>
+      <span class="labinux-lab-panel-slot" :class="nameOk ? 'form-text' : 'text-danger'">{{ nameOk ? '' : t('labNetwork.nameProblem') }}</span>
     </div>
 
     <LabMachineColour v-if="kind === 'machine'" :order="part.order ?? 0" :color="part.color" :readonly="readonly" @pick="color => emit('color', color)" />
 
     <div v-if="kind === 'machine'" class="form-group">
       <label for="lab-part-template">{{ t('labNetwork.template') }}</label>
-      <div class="ocf-lab-panel-row">
+      <div class="labinux-lab-panel-row">
         <select id="lab-part-template" v-model="templateId" class="form-control" :disabled="readonly" data-testid="lab-part-template">
           <option v-for="template in templates" :key="template.id" :value="template.id">{{ template.title || template.name }}</option>
         </select>
@@ -35,13 +35,13 @@
           {{ t('labNetwork.changeTemplate') }}
         </button>
       </div>
-      <span class="ocf-lab-panel-slot text-danger">{{ templateNotInBrowser ? tm(notInBrowserMessageKey(templateNotInBrowser)) : '' }}</span>
+      <span class="labinux-lab-panel-slot text-danger">{{ templateNotInBrowser ? tm(notInBrowserMessageKey(templateNotInBrowser)) : '' }}</span>
     </div>
 
     <!-- What the template gives the machine: changed in the template itself,
          in a new browser tab, so the lab being edited stays as it is. -->
     <template v-if="kind === 'machine' && template">
-      <dl class="ocf-lab-panel-facts">
+      <dl class="labinux-lab-panel-facts">
         <dt>{{ tm('machineTemplates.smallestSize') }}</dt>
         <dd data-testid="lab-part-size">{{ template.instance_type?.toUpperCase() }}</dd>
         <dt>{{ tm('machineTemplates.ports') }}</dt>
@@ -49,9 +49,9 @@
       </dl>
       <!-- The script is what sets the machine up: read here, changed in the
            template, in a new browser tab so the lab being edited stays as it is. -->
-      <div class="ocf-lab-panel-script-head">
+      <div class="labinux-lab-panel-script-head">
         <span class="form-label">{{ tm('machineTemplates.setupScript') }}</span>
-        <span v-if="!readonly" class="ocf-lab-panel-links">
+        <span v-if="!readonly" class="labinux-lab-panel-links">
           <router-link v-if="canEditTemplate(template)" :to="`/machine-templates/${template.id}`" target="_blank" data-testid="lab-part-edit-template">
             {{ tm('machineTemplates.editTemplate') }}
           </router-link>
@@ -60,7 +60,7 @@
           </router-link>
         </span>
       </div>
-      <pre v-if="template.setup_script" class="ocf-lab-panel-script" data-testid="lab-part-setup-script">{{ template.setup_script }}</pre>
+      <pre v-if="template.setup_script" class="labinux-lab-panel-script" data-testid="lab-part-setup-script">{{ template.setup_script }}</pre>
       <p v-else class="form-text" data-testid="lab-part-setup-script">{{ tm('machineTemplates.setupNone') }}</p>
     </template>
 
@@ -85,7 +85,7 @@
          node may cover it. -->
     <div v-if="cables?.length" class="form-group">
       <span class="form-label">{{ t('labNetwork.cables') }}</span>
-      <ul class="ocf-lab-panel-cables">
+      <ul class="labinux-lab-panel-cables">
         <li v-for="cable in cables" :key="cable.id">
           <button type="button" class="btn btn-sm btn-link" data-testid="lab-part-cable" @click="emit('select-cable', cable.id)">{{ cable.label }}</button>
         </li>

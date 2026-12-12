@@ -143,7 +143,7 @@ const followed = followPreparation()
 await page.goto(`${FRONT}/terminal-session/${terminalOf('serveur')}`)
 await page.getByTestId('lab-run-workspace').waitFor({ timeout: 60_000 })
 const tab = async name => {
-  await page.locator('.ocf-lab-run-terminals [role="tab"]', { hasText: name }).click()
+  await page.locator('.labinux-lab-run-terminals [role="tab"]', { hasText: name }).click()
   await page.waitForTimeout(800)
 }
 const desktopFrame = page.locator('iframe.labinux-desktop-frame')

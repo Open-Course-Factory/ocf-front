@@ -106,7 +106,7 @@ describe('LabNetworkCanvas', () => {
 
   it('keeps its text at one size on screen however small the drawing gets, and hides the second lines then', async () => {
     const wrapper = mountCanvas()
-    const canvas = wrapper.get('.ocf-lab-canvas')
+    const canvas = wrapper.get('.labinux-lab-canvas')
     expect(canvas.classes()).not.toContain('is-small')
     wrapper.findComponent(VueFlowStub).vm.$emit('viewport-change', { x: 0, y: 0, zoom: 0.5 })
     await flushPromises()

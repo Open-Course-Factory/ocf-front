@@ -17,7 +17,7 @@
   >
     <div v-if="inUse" data-testid="template-delete-in-use">
       <p>{{ t('deleteTemplate.inUse', { count: labCount }, labCount) }}</p>
-      <ul class="ocf-mt-delete-labs">
+      <ul class="labinux-mt-delete-labs">
         <li v-for="lab in inUse.labs" :key="lab.id">
           <router-link :to="`/lab-editor?scenarioId=${lab.id}`">{{ lab.title }}</router-link>
         </li>
@@ -94,7 +94,7 @@ const { t } = useTranslations({
 </script>
 
 <style scoped>
-.ocf-mt-delete-labs {
+.labinux-mt-delete-labs {
   margin: 0 0 var(--spacing-md);
   padding-left: var(--spacing-lg);
 }

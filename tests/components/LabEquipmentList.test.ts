@@ -29,7 +29,7 @@ describe('LabEquipmentList', () => {
   it('lists the machines in their colours, with their line and their action', () => {
     const wrapper = mountList()
     const rows = wrapper.findAll('[data-testid="lab-equipment-machine"]')
-    expect(rows.map(r => r.find('.ocf-equipment-name').text())).toEqual(['router', 'web'])
+    expect(rows.map(r => r.find('.labinux-equipment-name').text())).toEqual(['router', 'web'])
     expect(rows[0].text()).toContain('debian · S')
     expect(rows[0].attributes('style')).toContain('--machine-color: var(--color-purple); --machine-text-color: indigo')
     expect(wrapper.find('[data-testid="open-m1"]').exists()).toBe(true)
@@ -38,7 +38,7 @@ describe('LabEquipmentList', () => {
 
   it('shows a switch\'s cables, plugged ones lit, and counts the links up', () => {
     const wrapper = mountList()
-    const cables = wrapper.findAll('[data-testid="lab-equipment-switch"] .ocf-equipment-port')
+    const cables = wrapper.findAll('[data-testid="lab-equipment-switch"] .labinux-equipment-port')
     expect(cables.map(s => s.classes().includes('is-up'))).toEqual([true, false])
     expect(cables[0].attributes('title')).toBe('router eth1')
     expect(wrapper.get('[data-testid="lab-equipment-footer"]').text()).toContain('1')
@@ -47,7 +47,7 @@ describe('LabEquipmentList', () => {
 
   it('names each cable on the switch and says plugged or cut with an icon, not by colour alone', () => {
     const wrapper = mountList()
-    const cables = wrapper.findAll('[data-testid="lab-equipment-switch"] .ocf-equipment-port')
+    const cables = wrapper.findAll('[data-testid="lab-equipment-switch"] .labinux-equipment-port')
     expect(cables.map(c => c.text())).toEqual(['router eth1 (plugged in)', 'web eth0 (cut)'])
     expect(cables.map(c => c.find('.ocf-sr-only').text())).toEqual(['(plugged in)', '(cut)'])
     expect(cables.map(c => c.find('i').classes())).toEqual([expect.arrayContaining(['fa-plug']), expect.arrayContaining(['fa-link-slash'])])

@@ -23,16 +23,16 @@
   >
     <p class="form-text">{{ prepared ? t('prepareClass.progressHint') : t('prepareClass.checkHint') }}</p>
     <!-- Reserved: the count replaces nothing and moves nothing when it appears. -->
-    <p class="ocf-prepare-class-summary" data-testid="prepare-class-summary">
+    <p class="labinux-prepare-class-summary" data-testid="prepare-class-summary">
       {{ prepared ? t('prepareClass.summary', { ready: readyCount, total: preparations.length }) : '' }}
     </p>
-    <ul class="ocf-prepare-class-list" data-testid="prepare-class-list">
-      <li v-for="row in rows" :key="row.userId" class="ocf-prepare-class-row">
-        <span class="ocf-prepare-class-name">{{ row.name }}</span>
+    <ul class="labinux-prepare-class-list" data-testid="prepare-class-list">
+      <li v-for="row in rows" :key="row.userId" class="labinux-prepare-class-row">
+        <span class="labinux-prepare-class-name">{{ row.name }}</span>
         <span class="badge" :class="row.badge">{{ row.label }}</span>
-        <span v-if="row.why" class="ocf-prepare-class-why">{{ row.why }}</span>
+        <span v-if="row.why" class="labinux-prepare-class-why">{{ row.why }}</span>
       </li>
-      <li v-if="rows.length === 0 && !problem && !loading" class="ocf-prepare-class-row">{{ t('prepareClass.noLearners') }}</li>
+      <li v-if="rows.length === 0 && !problem && !loading" class="labinux-prepare-class-row">{{ t('prepareClass.noLearners') }}</li>
     </ul>
   </BaseModal>
 </template>
@@ -247,13 +247,13 @@ onBeforeUnmount(stopPolling)
 </script>
 
 <style scoped>
-.ocf-prepare-class-summary {
+.labinux-prepare-class-summary {
   min-height: 1.5rem;
   margin: var(--spacing-sm) 0;
   font-weight: var(--font-weight-semibold);
 }
 
-.ocf-prepare-class-list {
+.labinux-prepare-class-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -261,7 +261,7 @@ onBeforeUnmount(stopPolling)
   overflow-y: auto;
 }
 
-.ocf-prepare-class-row {
+.labinux-prepare-class-row {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: var(--spacing-xs) var(--spacing-sm);
@@ -270,7 +270,7 @@ onBeforeUnmount(stopPolling)
   border-bottom: 1px solid var(--color-border);
 }
 
-.ocf-prepare-class-why {
+.labinux-prepare-class-why {
   grid-column: 1 / -1;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);

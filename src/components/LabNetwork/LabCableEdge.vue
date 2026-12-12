@@ -7,8 +7,8 @@
 <template>
   <BaseEdge :id="id" :path="curve[0]" :style="{ ...style, '--cable-color': data?.color }" />
   <EdgeLabelRenderer>
-    <span v-if="data?.port" class="ocf-cable-port" :style="portPlace">{{ data.port }}</span>
-    <span v-if="label" class="ocf-cable-vlan" :style="placed({ x: curve[1], y: curve[2] })">{{ label }}</span>
+    <span v-if="data?.port" class="labinux-cable-port" :style="portPlace">{{ data.port }}</span>
+    <span v-if="label" class="labinux-cable-vlan" :style="placed({ x: curve[1], y: curve[2] })">{{ label }}</span>
     <template v-if="data?.movable">
       <span
         v-for="(end, kind) in ends"

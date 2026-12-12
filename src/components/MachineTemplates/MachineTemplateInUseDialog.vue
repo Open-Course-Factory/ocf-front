@@ -15,20 +15,20 @@
     @confirm="emit('choose', mode)"
   >
     <p>{{ t('templateInUse.intro') }}</p>
-    <ul class="ocf-mt-inuse-labs" data-testid="template-in-use-labs">
+    <ul class="labinux-mt-inuse-labs" data-testid="template-in-use-labs">
       <li v-for="lab in inUse.labs" :key="lab.id">{{ lab.title }}</li>
-      <li v-if="inUse.other_count > 0" class="ocf-mt-inuse-others">
+      <li v-if="inUse.other_count > 0" class="labinux-mt-inuse-others">
         {{ t('templateInUse.others', { count: inUse.other_count }, inUse.other_count) }}
       </li>
     </ul>
 
-    <fieldset class="ocf-mt-inuse-choices">
+    <fieldset class="labinux-mt-inuse-choices">
       <legend class="form-label">{{ t('templateInUse.question') }}</legend>
       <label
         v-for="choice in choices"
         :key="choice"
-        class="radio-label ocf-mt-inuse-choice"
-        :class="{ 'ocf-mt-inuse-choice--disabled': choice === 'all' && !canApplyToAll }"
+        class="radio-label labinux-mt-inuse-choice"
+        :class="{ 'labinux-mt-inuse-choice--disabled': choice === 'all' && !canApplyToAll }"
       >
         <input
           v-model="mode"
@@ -100,18 +100,18 @@ const { t } = useTranslations({
 </script>
 
 <style scoped>
-.ocf-mt-inuse-labs {
+.labinux-mt-inuse-labs {
   margin: 0 0 var(--spacing-lg);
   padding-left: var(--spacing-lg);
   color: var(--color-text-primary);
 }
 
-.ocf-mt-inuse-others {
+.labinux-mt-inuse-others {
   color: var(--color-text-secondary);
   font-style: italic;
 }
 
-.ocf-mt-inuse-choices {
+.labinux-mt-inuse-choices {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
@@ -120,19 +120,19 @@ const { t } = useTranslations({
   border: none;
 }
 
-.ocf-mt-inuse-choice {
+.labinux-mt-inuse-choice {
   display: flex;
   gap: var(--spacing-sm);
   align-items: flex-start;
   cursor: pointer;
 }
 
-.ocf-mt-inuse-choice--disabled {
+.labinux-mt-inuse-choice--disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-.ocf-mt-inuse-choice > span {
+.labinux-mt-inuse-choice > span {
   display: flex;
   flex-direction: column;
 }

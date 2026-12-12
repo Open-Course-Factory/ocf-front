@@ -47,7 +47,7 @@
     </div>
 
     <!-- Reserved: the preview or the problem, never a jump in the dialog. -->
-    <p class="ocf-add-machines-names" :class="problem ? 'text-danger' : 'form-text'" data-testid="add-machines-names">
+    <p class="labinux-add-machines-names" :class="problem ? 'text-danger' : 'form-text'" data-testid="add-machines-names">
       {{ problem || (candidates.length ? t('labNetwork.names', { names: candidates.join(', ') }) : '') }}
     </p>
   </BaseModal>
@@ -118,7 +118,7 @@ const names = computed(() => {
 </script>
 
 <style scoped>
-.ocf-add-machines-names {
+.labinux-add-machines-names {
   min-height: 3em;
   margin: 0;
 }

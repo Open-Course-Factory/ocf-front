@@ -4,7 +4,7 @@
   drawn, a node dropped, something clicked); the tab saves it.
 -->
 <template>
-  <div ref="box" class="ocf-lab-canvas ocf-flow-theme" :class="{ 'is-for-run': forRun, 'is-small': zoom < SMALL_ZOOM, 'has-movable-cable': !readonly && pickedCable }" :style="{ '--lab-zoom': zoom }" role="application" :aria-label="t('labNetwork.canvasLabel')" :title="hint || undefined">
+  <div ref="box" class="labinux-lab-canvas labinux-flow-theme" :class="{ 'is-for-run': forRun, 'is-small': zoom < SMALL_ZOOM, 'has-movable-cable': !readonly && pickedCable }" :style="{ '--lab-zoom': zoom }" role="application" :aria-label="t('labNetwork.canvasLabel')" :title="hint || undefined">
     <VueFlow
       :nodes="nodes"
       :edges="shownEdges"
@@ -33,7 +33,7 @@
       <Background :gap="19" />
       <Controls v-if="!forRun" :show-interactive="false" />
     </VueFlow>
-    <p v-if="!nodes.length" class="ocf-lab-canvas-empty">{{ t('labNetwork.empty') }}</p>
+    <p v-if="!nodes.length" class="labinux-lab-canvas-empty">{{ t('labNetwork.empty') }}</p>
   </div>
 </template>
 
@@ -190,7 +190,7 @@ onBeforeUnmount(() => resizes?.disconnect())
 </style>
 
 <style scoped>
-.ocf-lab-canvas {
+.labinux-lab-canvas {
   position: relative;
   width: 100%;
   height: 100%;
@@ -198,11 +198,11 @@ onBeforeUnmount(() => resizes?.disconnect())
   background: var(--color-background);
 }
 
-.ocf-lab-canvas.is-for-run {
+.labinux-lab-canvas.is-for-run {
   min-height: 240px;
 }
 
-.ocf-lab-canvas-empty {
+.labinux-lab-canvas-empty {
   position: absolute;
   top: 50%;
   left: 50%;
