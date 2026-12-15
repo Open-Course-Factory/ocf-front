@@ -74,6 +74,11 @@
             <h4>{{ t('browserMachinesHelp.next.creation.title') }}</h4>
             <p>{{ t('browserMachinesHelp.next.creation.description') }}</p>
           </router-link>
+          <router-link :to="`${helpRoutePrefix}/account/third-party-notices`" class="next-step-card">
+            <i class="fas fa-balance-scale"></i>
+            <h4>{{ t('browserMachinesHelp.next.notices.title') }}</h4>
+            <p>{{ t('browserMachinesHelp.next.notices.description') }}</p>
+          </router-link>
         </div>
       </section>
     </div>
@@ -122,7 +127,8 @@ const { t } = useTranslations({
       nextSteps: 'Next steps',
       next: {
         gettingStarted: { title: 'Getting started with labs', description: 'Launch a lab, follow its steps and verify your work.' },
-        creation: { title: 'Creating labs', description: 'The lab editor, its steps and their scripts.' }
+        creation: { title: 'Creating labs', description: 'The lab editor, its steps and their scripts.' },
+        notices: { title: 'Third-party software', description: 'The Linux kernel and the free software these machines run, and where to find their source code.' }
       }
     }
   },
@@ -156,7 +162,8 @@ const { t } = useTranslations({
       nextSteps: 'Prochaines étapes',
       next: {
         gettingStarted: { title: 'Premiers pas avec les labs', description: 'Lancer un lab, suivre ses étapes et vérifier votre travail.' },
-        creation: { title: 'Création de labs', description: 'L\'éditeur de labs, ses étapes et leurs scripts.' }
+        creation: { title: 'Création de labs', description: 'L\'éditeur de labs, ses étapes et leurs scripts.' },
+        notices: { title: 'Logiciels tiers', description: 'Le noyau Linux et les logiciels libres que ces machines font tourner, et où trouver leur code source.' }
       }
     }
   }

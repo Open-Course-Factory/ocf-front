@@ -1,0 +1,164 @@
+<!--
+  The notices the licences of the software adapted or shipped in the front ask
+  for: unlab's MIT notice (labinuxSwitch, labinuxNic, labinuxNicRecords,
+  LabDeviceArt), unkernel's MIT notice, and the offer of the source of the GPL
+  kernel the page sends to the browser (unkernel.wasm). Licence texts stay in
+  English: they are the legal text, not a translation of it.
+-->
+<template>
+  <div class="help-article">
+    <div class="help-nav">
+      <router-link :to="helpMainRoute" class="back-link">
+        <i class="fas fa-arrow-left"></i>
+        {{ t('thirdPartyHelp.back') }}
+      </router-link>
+    </div>
+
+    <div class="article-header">
+      <h1><i class="fas fa-balance-scale"></i> {{ t('thirdPartyHelp.title') }}</h1>
+      <p class="article-description">{{ t('thirdPartyHelp.intro') }}</p>
+    </div>
+
+    <div class="article-content">
+      <section class="help-section">
+        <h2><i class="fas fa-network-wired"></i> unlab</h2>
+        <p>{{ t('thirdPartyHelp.unlab.what') }}</p>
+        <p><a href="https://github.com/gregbell/unlab" target="_blank" rel="noopener">https://github.com/gregbell/unlab</a></p>
+        <pre class="code-example"><code>{{ mitLicence(UNLAB_COPYRIGHT) }}</code></pre>
+      </section>
+
+      <section class="help-section">
+        <h2><i class="fas fa-microchip"></i> unkernel</h2>
+        <p>{{ t('thirdPartyHelp.unkernel.what', { version: unkernelVersion }) }}</p>
+        <p>
+          {{ t('thirdPartyHelp.unkernel.thirdParty') }}
+          <a :href="`${UPSTREAM}/blob/${tag}/THIRD-PARTY.md`" target="_blank" rel="noopener">THIRD-PARTY.md</a>
+        </p>
+        <pre class="code-example"><code>{{ mitLicence(UNKERNEL_COPYRIGHT) }}</code></pre>
+      </section>
+
+      <section class="help-section">
+        <h2><i class="fab fa-linux"></i> {{ t('thirdPartyHelp.kernel.title') }}</h2>
+        <p>{{ t('thirdPartyHelp.kernel.what') }}</p>
+        <p>{{ t('thirdPartyHelp.kernel.offer', { version: unkernelVersion, tag }) }}</p>
+        <ul>
+          <li><a :href="`${MIRROR}/-/tree/${tag}`" target="_blank" rel="noopener">{{ MIRROR }}/-/tree/{{ tag }}</a></li>
+          <li><a :href="`${UPSTREAM}/tree/${tag}`" target="_blank" rel="noopener">{{ UPSTREAM }}/tree/{{ tag }}</a></li>
+        </ul>
+        <p>
+          {{ t('thirdPartyHelp.kernel.byMail') }}
+          <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a>
+        </p>
+        <p>
+          {{ t('thirdPartyHelp.kernel.licence') }}
+          <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" target="_blank" rel="noopener">GNU GPL v2</a>
+        </p>
+      </section>
+
+      <section class="help-section">
+        <h2><i class="fab fa-debian"></i> {{ t('thirdPartyHelp.debian.title') }}</h2>
+        <p>{{ t('thirdPartyHelp.debian.what') }}</p>
+        <p>
+          {{ t('thirdPartyHelp.debian.notice') }}
+          <a :href="DEBIAN_NOTICE" target="_blank" rel="noopener">NOTICE</a>
+        </p>
+      </section>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { version as unkernelVersion } from 'unkernel/package.json'
+import { useTranslations } from '../../../composables/useTranslations'
+import { SUPPORT_EMAIL } from '../../../config/contact'
+
+const MIRROR = 'https://usine.solution-libre.fr/open-course-factory/unkernel'
+const UPSTREAM = 'https://github.com/pithings/unkernel'
+const DEBIAN_NOTICE = 'https://usine.solution-libre.fr/open-course-factory/local-machine-image/-/blob/main/NOTICE'
+// unkernel tags each release v<version>, on GitHub and on our mirror alike.
+const tag = `v${unkernelVersion}`
+
+const UNLAB_COPYRIGHT = 'Copyright (c) 2026 Greg Bell'
+const UNKERNEL_COPYRIGHT = 'Copyright (c) 2026 Pooya Parsa <pooya@pi0.io>'
+const mitLicence = (copyright: string) => `MIT License
+
+${copyright}
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`
+
+const route = useRoute()
+const helpMainRoute = computed(() => route.path.startsWith('/help-public') ? '/help-public' : '/help')
+
+const { t } = useTranslations({
+  en: {
+    thirdPartyHelp: {
+      back: 'Back to help',
+      title: 'Third-party software',
+      intro: 'Labinux uses free software written by others. This page lists it, with its licence and where to find its source code.',
+      unlab: {
+        what: 'unlab, by Greg Bell, runs several machines in a browser and links them with cables and switches. Labinux adapted three of its parts for the labs whose machines run in your browser: the switch, the network card on the page\'s side, and the drawings of the switch and the screen.'
+      },
+      unkernel: {
+        what: 'unkernel, by Pooya Parsa, runs a Linux machine in a browser tab. Its JavaScript code and its page are under the MIT licence. Labinux uses version {version}.',
+        thirdParty: 'unkernel lists everything else it carries, with the licence of each part, in its file'
+      },
+      kernel: {
+        title: 'The Linux kernel of the machines in your browser',
+        what: 'When a machine starts in your browser, this site sends your browser the file unkernel.wasm. This file holds the Linux kernel and BusyBox, both under the GNU General Public License, version 2 (GPL-2.0).',
+        offer: 'You can get the complete source code of this file, for version {version} of unkernel: the Linux source published on kernel.org, the patches in the kernel/patches/linux folder, and the build scripts. It is in our copy of the unkernel project, at tag {tag}, and in the original project on GitHub:',
+        byMail: 'If you cannot download it, write to us and we will send it to you:',
+        licence: 'The text of the licence:'
+      },
+      debian: {
+        title: 'The Debian system of the machines in your browser',
+        what: 'The machines in your browser run Debian. Each of its packages keeps its own licence: inside the machine, you can read it in /usr/share/doc/<package>/copyright.',
+        notice: 'The local-machine-image project says where to find the source code of this system, in its file'
+      }
+    }
+  },
+  fr: {
+    thirdPartyHelp: {
+      back: 'Retour à l\'aide',
+      title: 'Logiciels tiers',
+      intro: 'Labinux utilise des logiciels libres écrits par d\'autres. Cette page les présente, avec leur licence et l\'endroit où trouver leur code source.',
+      unlab: {
+        what: 'unlab, de Greg Bell, fait tourner plusieurs machines dans un navigateur et les relie par des câbles et des switchs. Labinux en a repris trois parties pour les labs dont les machines tournent dans votre navigateur : le switch, la carte réseau côté page, et les dessins du switch et de l\'écran.'
+      },
+      unkernel: {
+        what: 'unkernel, de Pooya Parsa, fait tourner une machine Linux dans un onglet du navigateur. Son code JavaScript et sa page sont sous licence MIT. Labinux utilise la version {version}.',
+        thirdParty: 'unkernel présente tout ce qu\'il contient d\'autre, avec la licence de chaque élément, dans son fichier'
+      },
+      kernel: {
+        title: 'Le noyau Linux des machines de votre navigateur',
+        what: 'Quand une machine démarre dans votre navigateur, ce site envoie à votre navigateur le fichier unkernel.wasm. Ce fichier contient le noyau Linux et BusyBox, tous deux sous licence publique générale GNU, version 2 (GPL-2.0).',
+        offer: 'Vous pouvez obtenir le code source complet de ce fichier, pour la version {version} d\'unkernel : le code source de Linux publié sur kernel.org, les patches du dossier kernel/patches/linux et les scripts de build. Vous le trouvez dans notre copie du projet unkernel, au tag {tag}, et dans le projet d\'origine sur GitHub :',
+        byMail: 'Si vous ne pouvez pas le télécharger, écrivez-nous et nous vous l\'enverrons :',
+        licence: 'Le texte de la licence :'
+      },
+      debian: {
+        title: 'Le système Debian des machines de votre navigateur',
+        what: 'Les machines de votre navigateur tournent sous Debian. Chacun de ses paquets garde sa propre licence : dans la machine, vous la lisez dans /usr/share/doc/<paquet>/copyright.',
+        notice: 'Le projet local-machine-image indique où trouver le code source de ce système, dans son fichier'
+      }
+    }
+  }
+})
+</script>

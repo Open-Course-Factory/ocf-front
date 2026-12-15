@@ -111,6 +111,19 @@ export function registerAccountHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Pour les intégrateurs : chaque endpoint de l\'API avec son rôle de plateforme et sa règle d\'accès, généré depuis l\'API en service.'
         },
         icon: 'fas fa-lock'
+      },
+      {
+        route: 'account/third-party-notices',
+        component: () => import('../components/Pages/Help/ThirdPartyNotices.vue'),
+        title: {
+          en: 'Third-party software',
+          fr: 'Logiciels tiers'
+        },
+        description: {
+          en: 'The free software Labinux uses, its licences, and where to find its source code.',
+          fr: 'Les logiciels libres que Labinux utilise, leurs licences et l\'endroit où trouver leur code source.'
+        },
+        icon: 'fas fa-balance-scale'
       }
     ]
   })
