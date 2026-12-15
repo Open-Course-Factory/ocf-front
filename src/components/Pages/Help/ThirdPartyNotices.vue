@@ -46,6 +46,10 @@
           <li>{{ t('thirdPartyHelp.gpl.virgl', SHIPPED) }}</li>
           <li>{{ t('thirdPartyHelp.gpl.naga') }}</li>
         </ul>
+        <p>
+          {{ t('thirdPartyHelp.gpl.partNotices') }}
+          <a href="/licenses/unkernel-third-party.txt" target="_blank" rel="noopener">unkernel-third-party.txt</a>
+        </p>
         <p>{{ t('thirdPartyHelp.gpl.offer', { version: unkernelVersion, tag }) }}</p>
         <ul>
           <li><a :href="`${MIRROR}/-/tree/${tag}`" target="_blank" rel="noopener">{{ MIRROR }}/-/tree/{{ tag }}</a></li>
@@ -57,7 +61,7 @@
         </p>
         <p>
           {{ t('thirdPartyHelp.gpl.licence') }}
-          <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" target="_blank" rel="noopener">GNU GPL v2</a>
+          <a href="/licenses/GPL-2.0.txt" target="_blank" rel="noopener">GPL-2.0.txt</a>
         </p>
       </section>
 
@@ -133,11 +137,12 @@ const { t } = useTranslations({
         title: 'The GPL software of the machines in your browser',
         what: 'When a machine starts in your browser, this site sends your browser three programs under the GNU General Public License (GPL):',
         kernel: 'unkernel.wasm: the Linux kernel {linux} and BusyBox {busybox}, under GPL-2.0. The Linux source is the stable tag published on kernel.org, with the patches in the kernel/patches/linux folder. BusyBox comes from Alpine Linux\'s busybox-static package (source on busybox.net).',
-        virgl: 'virgl.mjs and virgl.wasm: the 3D graphics renderer, under GPL-2.0-or-later. It is virglrenderer {virgl}, with the patches in the gl/patches/virglrenderer folder, compiled to WebAssembly by Emscripten {emscripten} with unkernel\'s code in the gl/wasm folder. Its parts keep their own licences (MIT, BSD, Apache-2.0), which THIRD-PARTY.md lists with their notices.',
+        virgl: 'virgl.mjs and virgl.wasm: the 3D graphics renderer, under GPL-2.0-or-later. It is virglrenderer {virgl}, with the patches in the gl/patches/virglrenderer folder, compiled to WebAssembly by Emscripten {emscripten} with unkernel\'s code in the gl/wasm folder. Its parts keep their own licences: MIT, BSD and Apache-2.0.',
         naga: 'kwvk-naga.wasm: unkernel\'s Vulkan shader translator, in the vk/naga folder, under GPL-2.0-or-later. It is compiled with the Rust crates locked in vk/naga/Cargo.lock, under MIT or Apache-2.0.',
+        partNotices: 'The copyright notices and licence texts of these parts, as unkernel gives them in its THIRD-PARTY.md file:',
         offer: 'You can get the complete source code of these files, for version {version} of unkernel, with the build scripts. It is in our copy of the unkernel project, at tag {tag}, and in the original project on GitHub:',
         byMail: 'If you cannot download it, write to us and we will send it to you:',
-        licence: 'The text of the licence:'
+        licence: 'The text of the GPL-2.0 licence, which applies to all three programs:'
       },
       debian: {
         title: 'The Debian system of the machines in your browser',
@@ -162,11 +167,12 @@ const { t } = useTranslations({
         title: 'Les logiciels sous GPL des machines de votre navigateur',
         what: 'Quand une machine démarre dans votre navigateur, ce site envoie à votre navigateur trois programmes sous licence publique générale GNU (GPL) :',
         kernel: 'unkernel.wasm : le noyau Linux {linux} et BusyBox {busybox}, sous GPL-2.0. Le code source de Linux est le tag stable publié sur kernel.org, avec les patches du dossier kernel/patches/linux. BusyBox vient du paquet busybox-static d\'Alpine Linux (code source sur busybox.net).',
-        virgl: 'virgl.mjs et virgl.wasm : le moteur de rendu 3D, sous GPL-2.0-or-later. C\'est virglrenderer {virgl}, avec les patches du dossier gl/patches/virglrenderer, compilé en WebAssembly par Emscripten {emscripten} avec le code d\'unkernel du dossier gl/wasm. Ses parties gardent leur propre licence (MIT, BSD, Apache-2.0) : THIRD-PARTY.md les liste avec leurs mentions.',
+        virgl: 'virgl.mjs et virgl.wasm : le moteur de rendu 3D, sous GPL-2.0-or-later. C\'est virglrenderer {virgl}, avec les patches du dossier gl/patches/virglrenderer, compilé en WebAssembly par Emscripten {emscripten} avec le code d\'unkernel du dossier gl/wasm. Ses parties gardent leur propre licence : MIT, BSD et Apache-2.0.',
         naga: 'kwvk-naga.wasm : le traducteur de shaders Vulkan d\'unkernel, dans le dossier vk/naga, sous GPL-2.0-or-later. Il est compilé avec les crates Rust fixées dans vk/naga/Cargo.lock, sous licence MIT ou Apache-2.0.',
+        partNotices: 'Les mentions de copyright et les textes de licence de ces parties, tels qu\'unkernel les donne dans son fichier THIRD-PARTY.md :',
         offer: 'Vous pouvez obtenir le code source complet de ces fichiers, pour la version {version} d\'unkernel, avec les scripts de build. Vous le trouvez dans notre copie du projet unkernel, au tag {tag}, et dans le projet d\'origine sur GitHub :',
         byMail: 'Si vous ne pouvez pas le télécharger, écrivez-nous et nous vous l\'enverrons :',
-        licence: 'Le texte de la licence :'
+        licence: 'Le texte de la licence GPL-2.0, qui s\'applique aux trois programmes :'
       },
       debian: {
         title: 'Le système Debian des machines de votre navigateur',
