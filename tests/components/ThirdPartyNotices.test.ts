@@ -51,4 +51,8 @@ describe('third-party notices — GPL programs', () => {
     expect(links).toContain(served)
     expect(readFileSync(path.join('public', served), 'utf-8')).toBe(readFileSync(path.join(unkernelDir, original), 'utf-8'))
   })
+
+  it('links the licence list the desktop page ships with its own bundle', () => {
+    expect(mountPage().findAll('a').map(a => a.attributes('href'))).toContain('/unkernel-desktop/licenses.md')
+  })
 })

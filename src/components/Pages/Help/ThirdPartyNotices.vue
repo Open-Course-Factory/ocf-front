@@ -31,11 +31,15 @@
       <section class="help-section">
         <h2><i class="fas fa-microchip"></i> unkernel</h2>
         <p>{{ t('thirdPartyHelp.unkernel.what', { version: unkernelVersion }) }}</p>
+        <pre class="code-example"><code>{{ mitLicence(UNKERNEL_COPYRIGHT) }}</code></pre>
         <p>
           {{ t('thirdPartyHelp.unkernel.thirdParty') }}
           <a :href="`${UPSTREAM}/blob/${tag}/THIRD-PARTY.md`" target="_blank" rel="noopener">THIRD-PARTY.md</a>
         </p>
-        <pre class="code-example"><code>{{ mitLicence(UNKERNEL_COPYRIGHT) }}</code></pre>
+        <p>
+          {{ t('thirdPartyHelp.unkernel.desktop') }}
+          <a href="/unkernel-desktop/licenses.md" target="_blank" rel="noopener">licenses.md</a>
+        </p>
       </section>
 
       <section class="help-section">
@@ -130,8 +134,9 @@ const { t } = useTranslations({
         what: 'unlab, by Greg Bell, runs several machines in a browser and links them with cables and switches. Labinux adapted three of its parts for the labs whose machines run in your browser: the switch, the network card on the page\'s side, and the drawings of the switch and the screen.'
       },
       unkernel: {
-        what: 'unkernel, by Pooya Parsa, runs a Linux machine in a browser tab. Its JavaScript code and its page are under the MIT licence. Labinux uses version {version}.',
-        thirdParty: 'unkernel lists everything else it carries, with the licence of each part, in its file'
+        what: 'unkernel, by Pooya Parsa, runs a Linux machine in a browser tab. Its own code is under GPL-2.0-or-later, except its SDK and its page, which are under the MIT licence. Labinux uses version {version}. The JavaScript of this site includes its SDK, under the MIT licence below. The section on GPL software, further down, covers the rest.',
+        thirdParty: 'unkernel lists everything else it carries, with the licence of each part, in its file',
+        desktop: 'The desktop some labs show is unkernel\'s page. This file gives the licences of the software in it (wland, wterm, React, the Geist fonts):'
       },
       gpl: {
         title: 'The GPL software of the machines in your browser',
@@ -160,8 +165,9 @@ const { t } = useTranslations({
         what: 'unlab, de Greg Bell, fait tourner plusieurs machines dans un navigateur et les relie par des câbles et des switchs. Labinux en a repris trois parties pour les labs dont les machines tournent dans votre navigateur : le switch, la carte réseau côté page, et les dessins du switch et de l\'écran.'
       },
       unkernel: {
-        what: 'unkernel, de Pooya Parsa, fait tourner une machine Linux dans un onglet du navigateur. Son code JavaScript et sa page sont sous licence MIT. Labinux utilise la version {version}.',
-        thirdParty: 'unkernel présente tout ce qu\'il contient d\'autre, avec la licence de chaque élément, dans son fichier'
+        what: 'unkernel, de Pooya Parsa, fait tourner une machine Linux dans un onglet du navigateur. Son propre code est sous GPL-2.0-or-later, sauf son SDK et sa page, qui sont sous licence MIT. Labinux utilise la version {version}. Le JavaScript de ce site contient son SDK, sous la licence MIT ci-dessous. La section sur les logiciels sous GPL, plus bas, couvre le reste.',
+        thirdParty: 'unkernel présente tout ce qu\'il contient d\'autre, avec la licence de chaque élément, dans son fichier',
+        desktop: 'Le bureau que montrent certains labs est la page d\'unkernel. Ce fichier donne les licences des logiciels qu\'elle contient (wland, wterm, React, les polices Geist) :'
       },
       gpl: {
         title: 'Les logiciels sous GPL des machines de votre navigateur',
