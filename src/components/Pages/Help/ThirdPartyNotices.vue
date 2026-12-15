@@ -2,8 +2,9 @@
   The notices the licences of the software adapted or shipped in the front ask
   for: unlab's MIT notice (labinuxSwitch, labinuxNic, labinuxNicRecords,
   LabDeviceArt), unkernel's MIT notice, and the offer of the source of the GPL
-  kernel the page sends to the browser (unkernel.wasm). Licence texts stay in
-  English: they are the legal text, not a translation of it.
+  programs the page sends to the browser (unkernel.wasm, virgl, kwvk-naga).
+  Licence texts stay in English: they are the legal text, not a translation of
+  it.
 -->
 <template>
   <div class="help-article">
@@ -38,19 +39,24 @@
       </section>
 
       <section class="help-section">
-        <h2><i class="fab fa-linux"></i> {{ t('thirdPartyHelp.kernel.title') }}</h2>
-        <p>{{ t('thirdPartyHelp.kernel.what') }}</p>
-        <p>{{ t('thirdPartyHelp.kernel.offer', { version: unkernelVersion, tag }) }}</p>
+        <h2><i class="fab fa-linux"></i> {{ t('thirdPartyHelp.gpl.title') }}</h2>
+        <p>{{ t('thirdPartyHelp.gpl.what') }}</p>
+        <ul>
+          <li>{{ t('thirdPartyHelp.gpl.kernel', SHIPPED) }}</li>
+          <li>{{ t('thirdPartyHelp.gpl.virgl', SHIPPED) }}</li>
+          <li>{{ t('thirdPartyHelp.gpl.naga') }}</li>
+        </ul>
+        <p>{{ t('thirdPartyHelp.gpl.offer', { version: unkernelVersion, tag }) }}</p>
         <ul>
           <li><a :href="`${MIRROR}/-/tree/${tag}`" target="_blank" rel="noopener">{{ MIRROR }}/-/tree/{{ tag }}</a></li>
           <li><a :href="`${UPSTREAM}/tree/${tag}`" target="_blank" rel="noopener">{{ UPSTREAM }}/tree/{{ tag }}</a></li>
         </ul>
         <p>
-          {{ t('thirdPartyHelp.kernel.byMail') }}
+          {{ t('thirdPartyHelp.gpl.byMail') }}
           <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a>
         </p>
         <p>
-          {{ t('thirdPartyHelp.kernel.licence') }}
+          {{ t('thirdPartyHelp.gpl.licence') }}
           <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" target="_blank" rel="noopener">GNU GPL v2</a>
         </p>
       </section>
@@ -79,6 +85,9 @@ const UPSTREAM = 'https://github.com/pithings/unkernel'
 const DEBIAN_NOTICE = 'https://usine.solution-libre.fr/open-course-factory/local-machine-image/-/blob/main/NOTICE'
 // unkernel tags each release v<version>, on GitHub and on our mirror alike.
 const tag = `v${unkernelVersion}`
+// What unkernel's THIRD-PARTY.md gives for this version; its test fails when
+// a bump of unkernel changes one.
+const SHIPPED = { linux: '7.3', busybox: '1.37.0', virgl: '1.3.0', emscripten: '6.0.13' }
 
 const UNLAB_COPYRIGHT = 'Copyright (c) 2026 Greg Bell'
 const UNKERNEL_COPYRIGHT = 'Copyright (c) 2026 Pooya Parsa <pooya@pi0.io>'
@@ -120,10 +129,13 @@ const { t } = useTranslations({
         what: 'unkernel, by Pooya Parsa, runs a Linux machine in a browser tab. Its JavaScript code and its page are under the MIT licence. Labinux uses version {version}.',
         thirdParty: 'unkernel lists everything else it carries, with the licence of each part, in its file'
       },
-      kernel: {
-        title: 'The Linux kernel of the machines in your browser',
-        what: 'When a machine starts in your browser, this site sends your browser the file unkernel.wasm. This file holds the Linux kernel and BusyBox, both under the GNU General Public License, version 2 (GPL-2.0).',
-        offer: 'You can get the complete source code of this file, for version {version} of unkernel: the Linux source published on kernel.org, the patches in the kernel/patches/linux folder, and the build scripts. It is in our copy of the unkernel project, at tag {tag}, and in the original project on GitHub:',
+      gpl: {
+        title: 'The GPL software of the machines in your browser',
+        what: 'When a machine starts in your browser, this site sends your browser three programs under the GNU General Public License (GPL):',
+        kernel: 'unkernel.wasm: the Linux kernel {linux} and BusyBox {busybox}, under GPL-2.0. The Linux source is the stable tag published on kernel.org, with the patches in the kernel/patches/linux folder. BusyBox comes from Alpine Linux\'s busybox-static package (source on busybox.net).',
+        virgl: 'virgl.mjs and virgl.wasm: the 3D graphics renderer, under GPL-2.0-or-later. It is virglrenderer {virgl}, with the patches in the gl/patches/virglrenderer folder, compiled to WebAssembly by Emscripten {emscripten} with unkernel\'s code in the gl/wasm folder. Its parts keep their own licences (MIT, BSD, Apache-2.0), which THIRD-PARTY.md lists with their notices.',
+        naga: 'kwvk-naga.wasm: unkernel\'s Vulkan shader translator, in the vk/naga folder, under GPL-2.0-or-later. It is compiled with the Rust crates locked in vk/naga/Cargo.lock, under MIT or Apache-2.0.',
+        offer: 'You can get the complete source code of these files, for version {version} of unkernel, with the build scripts. It is in our copy of the unkernel project, at tag {tag}, and in the original project on GitHub:',
         byMail: 'If you cannot download it, write to us and we will send it to you:',
         licence: 'The text of the licence:'
       },
@@ -146,10 +158,13 @@ const { t } = useTranslations({
         what: 'unkernel, de Pooya Parsa, fait tourner une machine Linux dans un onglet du navigateur. Son code JavaScript et sa page sont sous licence MIT. Labinux utilise la version {version}.',
         thirdParty: 'unkernel présente tout ce qu\'il contient d\'autre, avec la licence de chaque élément, dans son fichier'
       },
-      kernel: {
-        title: 'Le noyau Linux des machines de votre navigateur',
-        what: 'Quand une machine démarre dans votre navigateur, ce site envoie à votre navigateur le fichier unkernel.wasm. Ce fichier contient le noyau Linux et BusyBox, tous deux sous licence publique générale GNU, version 2 (GPL-2.0).',
-        offer: 'Vous pouvez obtenir le code source complet de ce fichier, pour la version {version} d\'unkernel : le code source de Linux publié sur kernel.org, les patches du dossier kernel/patches/linux et les scripts de build. Vous le trouvez dans notre copie du projet unkernel, au tag {tag}, et dans le projet d\'origine sur GitHub :',
+      gpl: {
+        title: 'Les logiciels sous GPL des machines de votre navigateur',
+        what: 'Quand une machine démarre dans votre navigateur, ce site envoie à votre navigateur trois programmes sous licence publique générale GNU (GPL) :',
+        kernel: 'unkernel.wasm : le noyau Linux {linux} et BusyBox {busybox}, sous GPL-2.0. Le code source de Linux est le tag stable publié sur kernel.org, avec les patches du dossier kernel/patches/linux. BusyBox vient du paquet busybox-static d\'Alpine Linux (code source sur busybox.net).',
+        virgl: 'virgl.mjs et virgl.wasm : le moteur de rendu 3D, sous GPL-2.0-or-later. C\'est virglrenderer {virgl}, avec les patches du dossier gl/patches/virglrenderer, compilé en WebAssembly par Emscripten {emscripten} avec le code d\'unkernel du dossier gl/wasm. Ses parties gardent leur propre licence (MIT, BSD, Apache-2.0) : THIRD-PARTY.md les liste avec leurs mentions.',
+        naga: 'kwvk-naga.wasm : le traducteur de shaders Vulkan d\'unkernel, dans le dossier vk/naga, sous GPL-2.0-or-later. Il est compilé avec les crates Rust fixées dans vk/naga/Cargo.lock, sous licence MIT ou Apache-2.0.',
+        offer: 'Vous pouvez obtenir le code source complet de ces fichiers, pour la version {version} d\'unkernel, avec les scripts de build. Vous le trouvez dans notre copie du projet unkernel, au tag {tag}, et dans le projet d\'origine sur GitHub :',
         byMail: 'Si vous ne pouvez pas le télécharger, écrivez-nous et nous vous l\'enverrons :',
         licence: 'Le texte de la licence :'
       },
