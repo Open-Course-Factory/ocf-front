@@ -1,7 +1,9 @@
-// Adapted from unlab (https://github.com/gregbell/unlab), Copyright (c) 2026
-// Greg Bell, MIT licence (src/runtime/fabric.ts: learning per VLAN, access and
-// trunk ports, tags put on and taken off at the port).
-//
+/*! labinuxSwitch: adapted from unlab (https://github.com/gregbell/unlab),
+ * src/runtime/fabric.ts: learning per VLAN, access and trunk ports, tags put
+ * on and taken off at the port. Copyright (c) 2026 Greg Bell, MIT licence.
+ * The full MIT licence text: Help, "Third-party software"
+ * (/help-public/account/third-party-notices). */
+
 // One switch of a lab whose machines run in the learner's browser. Every
 // cable goes from a machine's port to a switch, never from switch to switch,
 // so unlab's cable queues, spanning tree and storm control have nothing to

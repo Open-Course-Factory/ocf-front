@@ -1,6 +1,8 @@
-// Adapted from unlab (https://github.com/gregbell/unlab), Copyright (c) 2026
-// Greg Bell, MIT licence (src/runtime/tap.ts and nic-pipe.ts).
-//
+/*! labinuxNicRecords: adapted from unlab (https://github.com/gregbell/unlab),
+ * src/runtime/tap.ts and nic-pipe.ts. Copyright (c) 2026 Greg Bell, MIT
+ * licence. The full MIT licence text: Help, "Third-party software"
+ * (/help-public/account/third-party-notices). */
+
 // The records a lab NIC's helper (labinux-nic, in the guest) reads on its
 // stdin and writes on its stdout: a 16-bit big-endian length, then that many
 // bytes (local-machine-image labinux-nic/PROTOCOL.md). An Ethernet frame is

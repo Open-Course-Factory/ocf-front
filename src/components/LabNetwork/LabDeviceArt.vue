@@ -5,9 +5,6 @@
   56×36 grid, so every part scales alike and a light never lands between two
   screen pixels differently from its neighbours. Accents take the machine's
   colour (--machine-color).
-
-  The switch and the screen are adapted from unlab
-  (https://github.com/gregbell/unlab), Copyright (c) 2026 Greg Bell, MIT licence.
 -->
 <template>
   <svg class="labinux-device-art" :data-art="art" viewBox="0 0 56 36" width="56" height="36" aria-hidden="true">
@@ -67,6 +64,10 @@
 </template>
 
 <script setup lang="ts">
+/*! LabDeviceArt: the switch and the screen are adapted from unlab
+ * (https://github.com/gregbell/unlab). Copyright (c) 2026 Greg Bell, MIT
+ * licence. The full MIT licence text: Help, "Third-party software"
+ * (/help-public/account/third-party-notices). */
 import { computed } from 'vue'
 
 const props = defineProps<{
