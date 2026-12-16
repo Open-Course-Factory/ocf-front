@@ -6,6 +6,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { mount, RouterLinkStub } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
+import { createPinia } from 'pinia'
 import { readFileSync } from 'fs'
 import { createRequire } from 'module'
 import path from 'path'
@@ -21,7 +22,7 @@ const unkernelDir = path.dirname(createRequire(import.meta.url).resolve('unkerne
 const thirdParty = readFileSync(path.join(unkernelDir, 'THIRD-PARTY.md'), 'utf-8')
 const mountPage = () => mount(ThirdPartyNotices, {
   global: {
-    plugins: [createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
+    plugins: [createPinia(), createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
     stubs: { RouterLink: RouterLinkStub }
   }
 })

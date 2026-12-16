@@ -7,88 +7,73 @@
   it.
 -->
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('thirdPartyHelp.back') }}
-      </router-link>
-    </div>
+  <HelpArticle :title="t('thirdPartyHelp.title')" :intro="t('thirdPartyHelp.intro')">
+    <section class="help-section">
+      <h2>unlab</h2>
+      <p>{{ t('thirdPartyHelp.unlab.what') }}</p>
+      <p><a href="https://github.com/gregbell/unlab" target="_blank" rel="noopener">https://github.com/gregbell/unlab</a></p>
+      <pre class="code-example"><code>{{ mitLicence(UNLAB_COPYRIGHT) }}</code></pre>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-balance-scale"></i> {{ t('thirdPartyHelp.title') }}</h1>
-      <p class="article-description">{{ t('thirdPartyHelp.intro') }}</p>
-    </div>
+    <section class="help-section">
+      <h2>unkernel</h2>
+      <p>{{ t('thirdPartyHelp.unkernel.what', { version: unkernelVersion }) }}</p>
+      <pre class="code-example"><code>{{ mitLicence(UNKERNEL_COPYRIGHT) }}</code></pre>
+      <p>
+        {{ t('thirdPartyHelp.unkernel.thirdParty') }}
+        <a :href="`${UPSTREAM}/blob/${tag}/THIRD-PARTY.md`" target="_blank" rel="noopener">THIRD-PARTY.md</a>
+      </p>
+      <p>
+        {{ t('thirdPartyHelp.unkernel.desktop') }}
+        <a href="/unkernel-desktop/licenses.md" target="_blank" rel="noopener">licenses.md</a>
+      </p>
+    </section>
 
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-network-wired"></i> unlab</h2>
-        <p>{{ t('thirdPartyHelp.unlab.what') }}</p>
-        <p><a href="https://github.com/gregbell/unlab" target="_blank" rel="noopener">https://github.com/gregbell/unlab</a></p>
-        <pre class="code-example"><code>{{ mitLicence(UNLAB_COPYRIGHT) }}</code></pre>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('thirdPartyHelp.gpl.title') }}</h2>
+      <p>{{ t('thirdPartyHelp.gpl.what') }}</p>
+      <ul>
+        <li>{{ t('thirdPartyHelp.gpl.kernel', SHIPPED) }}</li>
+        <li>{{ t('thirdPartyHelp.gpl.virgl', SHIPPED) }}</li>
+        <li>{{ t('thirdPartyHelp.gpl.naga') }}</li>
+      </ul>
+      <p>
+        {{ t('thirdPartyHelp.gpl.partNotices') }}
+        <a href="/licenses/unkernel-third-party.txt" target="_blank" rel="noopener">unkernel-third-party.txt</a>
+      </p>
+      <p>{{ t('thirdPartyHelp.gpl.offer', { version: unkernelVersion, tag }) }}</p>
+      <ul>
+        <li><a :href="`${UPSTREAM}/tree/${tag}`" target="_blank" rel="noopener">{{ UPSTREAM }}/tree/{{ tag }}</a></li>
+      </ul>
+      <p>
+        {{ t('thirdPartyHelp.gpl.byMail') }}
+        <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a>
+      </p>
+      <p>
+        {{ t('thirdPartyHelp.gpl.licence') }}
+        <a href="/licenses/GPL-2.0.txt" target="_blank" rel="noopener">GPL-2.0.txt</a>
+      </p>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-microchip"></i> unkernel</h2>
-        <p>{{ t('thirdPartyHelp.unkernel.what', { version: unkernelVersion }) }}</p>
-        <pre class="code-example"><code>{{ mitLicence(UNKERNEL_COPYRIGHT) }}</code></pre>
-        <p>
-          {{ t('thirdPartyHelp.unkernel.thirdParty') }}
-          <a :href="`${UPSTREAM}/blob/${tag}/THIRD-PARTY.md`" target="_blank" rel="noopener">THIRD-PARTY.md</a>
-        </p>
-        <p>
-          {{ t('thirdPartyHelp.unkernel.desktop') }}
-          <a href="/unkernel-desktop/licenses.md" target="_blank" rel="noopener">licenses.md</a>
-        </p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fab fa-linux"></i> {{ t('thirdPartyHelp.gpl.title') }}</h2>
-        <p>{{ t('thirdPartyHelp.gpl.what') }}</p>
-        <ul>
-          <li>{{ t('thirdPartyHelp.gpl.kernel', SHIPPED) }}</li>
-          <li>{{ t('thirdPartyHelp.gpl.virgl', SHIPPED) }}</li>
-          <li>{{ t('thirdPartyHelp.gpl.naga') }}</li>
-        </ul>
-        <p>
-          {{ t('thirdPartyHelp.gpl.partNotices') }}
-          <a href="/licenses/unkernel-third-party.txt" target="_blank" rel="noopener">unkernel-third-party.txt</a>
-        </p>
-        <p>{{ t('thirdPartyHelp.gpl.offer', { version: unkernelVersion, tag }) }}</p>
-        <ul>
-          <li><a :href="`${UPSTREAM}/tree/${tag}`" target="_blank" rel="noopener">{{ UPSTREAM }}/tree/{{ tag }}</a></li>
-        </ul>
-        <p>
-          {{ t('thirdPartyHelp.gpl.byMail') }}
-          <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a>
-        </p>
-        <p>
-          {{ t('thirdPartyHelp.gpl.licence') }}
-          <a href="/licenses/GPL-2.0.txt" target="_blank" rel="noopener">GPL-2.0.txt</a>
-        </p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fab fa-debian"></i> {{ t('thirdPartyHelp.debian.title') }}</h2>
-        <p>{{ t('thirdPartyHelp.debian.what') }}</p>
-        <p>{{ t('thirdPartyHelp.debian.source') }}</p>
-        <ul>
-          <li><a href="https://deb.debian.org/debian" target="_blank" rel="noopener">https://deb.debian.org/debian</a></li>
-          <li><a href="https://snapshot.debian.org" target="_blank" rel="noopener">https://snapshot.debian.org</a></li>
-        </ul>
-        <p>
-          {{ t('thirdPartyHelp.debian.ours') }}
-          <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a>
-        </p>
-      </section>
-    </div>
-  </div>
+    <section class="help-section">
+      <h2>{{ t('thirdPartyHelp.debian.title') }}</h2>
+      <p>{{ t('thirdPartyHelp.debian.what') }}</p>
+      <p>{{ t('thirdPartyHelp.debian.source') }}</p>
+      <ul>
+        <li><a href="https://deb.debian.org/debian" target="_blank" rel="noopener">https://deb.debian.org/debian</a></li>
+        <li><a href="https://snapshot.debian.org" target="_blank" rel="noopener">https://snapshot.debian.org</a></li>
+      </ul>
+      <p>
+        {{ t('thirdPartyHelp.debian.ours') }}
+        <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a>
+      </p>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import { version as unkernelVersion } from 'unkernel/package.json'
+import HelpArticle from './HelpArticle.vue'
 import { useTranslations } from '../../../composables/useTranslations'
 import { SUPPORT_EMAIL } from '../../../config/contact'
 
@@ -123,13 +108,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`
 
-const route = useRoute()
-const helpMainRoute = computed(() => route.path.startsWith('/help-public') ? '/help-public' : '/help')
-
 const { t } = useTranslations({
   en: {
     thirdPartyHelp: {
-      back: 'Back to help',
       title: 'Third-party software',
       intro: 'Labinux uses free software written by others. This page lists it, with its licence and where to find its source code.',
       unlab: {
@@ -161,7 +142,6 @@ const { t } = useTranslations({
   },
   fr: {
     thirdPartyHelp: {
-      back: 'Retour à l\'aide',
       title: 'Logiciels tiers',
       intro: 'Labinux utilise des logiciels libres écrits par d\'autres. Cette page les présente, avec leur licence et l\'endroit où trouver leur code source.',
       unlab: {
