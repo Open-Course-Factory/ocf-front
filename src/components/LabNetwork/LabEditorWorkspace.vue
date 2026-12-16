@@ -155,6 +155,7 @@ import LabEquipmentList from './LabEquipmentList.vue'
 import LabCablePanel from './LabCablePanel.vue'
 import LabAddCable, { type FreePort } from './LabAddCable.vue'
 import AddMachinesDialog from './AddMachinesDialog.vue'
+import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useLabNetwork } from '../../composables/useLabNetwork'
 import { useLabNetworkAccess } from '../../composables/useLabNetworkAccess'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
@@ -214,8 +215,9 @@ const hasInternet = computed(() => network.switches.value.some(s => s.kind === '
 
 const templatesById = computed(() =>
   Object.fromEntries((templatesStore.entities as MachineTemplate[]).map(tp => [tp.id!, tp])))
+const desktopOn = useFeatureFlags().createReactiveFlag('local_machine_desktop')
 const templatesFor = (currentId: string) =>
-  templatesForLab(templatesStore.entities as MachineTemplate[], props.labOrganizationId, currentId)
+  templatesForLab(templatesStore.entities as MachineTemplate[], props.labOrganizationId, currentId, desktopOn.value)
 
 // Overlapping parts on load (a lab from a file, or made before the drawing)
 // are laid out once: an author who may edit the lab keeps the new places, a

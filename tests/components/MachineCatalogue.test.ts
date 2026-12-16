@@ -37,6 +37,8 @@ const categories = [
 let boots: unknown[] = []
 const readyBoot = { boot_id: 'b1', status: 'ready', elapsed_seconds: 3, terminal_session_id: 'sess-42', setup_output: '', setup_exit_code: null, setup_from_build: false }
 
+// The platform switches that are off.
+let flagsOff: string[] = []
 const { mockGet, mockPost, mockPush } = vi.hoisted(() => ({ mockGet: vi.fn(), mockPost: vi.fn(), mockPush: vi.fn() }))
 vi.mock('axios', () => ({
   default: {
@@ -53,7 +55,7 @@ vi.mock('../../src/composables/useNotification', () => ({
   useNotification: () => ({ showError: mockShowError, showConfirm: vi.fn(() => Promise.resolve(false)) })
 }))
 vi.mock('../../src/composables/useFeatureFlags', () => ({
-  useFeatureFlags: () => ({ createReactiveFlag: () => computed(() => true) })
+  useFeatureFlags: () => ({ createReactiveFlag: (key: string) => computed(() => !flagsOff.includes(key)) })
 }))
 vi.mock('../../src/stores/organizations', () => ({
   useOrganizationsStore: () => ({ currentOrganization: { id: 'org-1' }, userOrganizations: [{ id: 'org-1', name: 'Shared org' }] })
@@ -85,6 +87,7 @@ describe('MachineCatalogue page', () => {
     vi.useRealTimers()
     setActivePinia(createPinia())
     boots = [readyBoot]
+    flagsOff = []
     mockGet.mockImplementation((url: string) => Promise.resolve({ data:
       url.startsWith('/machine-template-categories') ? { data: categories, totalPages: 1 }
         : url.startsWith('/terminals/distributions') ? [{ name: 'debian-12', description: 'Debian Bookworm' }]
@@ -106,6 +109,16 @@ describe('MachineCatalogue page', () => {
     expect(web).toContain('M · 2 vCPU, 4GB')
     expect(web).toContain('Docker engine')
     expect(web).toContain('nginx ready')
+  })
+  it('does not offer a desktop machine while the platform shows no desktop', async () => {
+    flagsOff = ['local_machine_desktop']
+    mockGet.mockImplementation((url: string) => Promise.resolve({ data: url.startsWith('/terminals/') || url.includes('start-options') ? []
+      : url.startsWith('/machine-template-categories') ? { data: categories, totalPages: 1 }
+        : { data: [templates[0], { ...templates[1], machine_display: 'desktop' }], totalPages: 1 } }))
+    const wrapper = await mountPage()
+
+    expect(wrapper.find('[data-testid="catalogue-card-debian-web"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="catalogue-card-pg"]').exists()).toBe(false)
   })
   it('opens the session a started machine gets, organization included', async () => {
     mockPost.mockResolvedValue({ data: { session_id: 'sess-42', console_url: '', expires_at: '', status: 'running', boot_id: 'b1' } })
