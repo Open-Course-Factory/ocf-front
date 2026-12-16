@@ -27,7 +27,7 @@
     :intro="t('help.scenarios.creation.intro')"
     :next="[
       { route: 'labs/getting-started', title: t('help.scenarios.gettingStarted.title'), why: t('help.scenarios.creation.nextSteps.gettingStarted') },
-      { route: 'groups/management', title: t('help.groups.management.title'), why: t('help.scenarios.creation.nextSteps.classes') }
+      { route: 'groups/management', title: t('help.organizations.groups.title'), why: t('help.scenarios.creation.nextSteps.classes') }
     ]"
   >
     <section class="help-section">
