@@ -56,7 +56,6 @@
         </p>
         <p>{{ t('thirdPartyHelp.gpl.offer', { version: unkernelVersion, tag }) }}</p>
         <ul>
-          <li><a :href="`${MIRROR}/-/tree/${tag}`" target="_blank" rel="noopener">{{ MIRROR }}/-/tree/{{ tag }}</a></li>
           <li><a :href="`${UPSTREAM}/tree/${tag}`" target="_blank" rel="noopener">{{ UPSTREAM }}/tree/{{ tag }}</a></li>
         </ul>
         <p>
@@ -72,9 +71,14 @@
       <section class="help-section">
         <h2><i class="fab fa-debian"></i> {{ t('thirdPartyHelp.debian.title') }}</h2>
         <p>{{ t('thirdPartyHelp.debian.what') }}</p>
+        <p>{{ t('thirdPartyHelp.debian.source') }}</p>
+        <ul>
+          <li><a href="https://deb.debian.org/debian" target="_blank" rel="noopener">https://deb.debian.org/debian</a></li>
+          <li><a href="https://snapshot.debian.org" target="_blank" rel="noopener">https://snapshot.debian.org</a></li>
+        </ul>
         <p>
-          {{ t('thirdPartyHelp.debian.notice') }}
-          <a :href="DEBIAN_NOTICE" target="_blank" rel="noopener">NOTICE</a>
+          {{ t('thirdPartyHelp.debian.ours') }}
+          <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a>
         </p>
       </section>
     </div>
@@ -88,10 +92,8 @@ import { version as unkernelVersion } from 'unkernel/package.json'
 import { useTranslations } from '../../../composables/useTranslations'
 import { SUPPORT_EMAIL } from '../../../config/contact'
 
-const MIRROR = 'https://usine.solution-libre.fr/open-course-factory/unkernel'
 const UPSTREAM = 'https://github.com/pithings/unkernel'
-const DEBIAN_NOTICE = 'https://usine.solution-libre.fr/open-course-factory/local-machine-image/-/blob/main/NOTICE'
-// unkernel tags each release v<version>, on GitHub and on our mirror alike.
+// unkernel tags each release v<version> on GitHub.
 const tag = `v${unkernelVersion}`
 // What unkernel's THIRD-PARTY.md gives for this version; its test fails when
 // a bump of unkernel changes one.
@@ -145,14 +147,15 @@ const { t } = useTranslations({
         virgl: 'virgl.mjs and virgl.wasm: the 3D graphics renderer, under GPL-2.0-or-later. It is virglrenderer {virgl}, with the patches in the gl/patches/virglrenderer folder, compiled to WebAssembly by Emscripten {emscripten} with unkernel\'s code in the gl/wasm folder. Its parts keep their own licences: MIT, BSD and Apache-2.0.',
         naga: 'kwvk-naga.wasm: unkernel\'s Vulkan shader translator, in the vk/naga folder, under GPL-2.0-or-later. It is compiled with the Rust crates locked in vk/naga/Cargo.lock, under MIT or Apache-2.0.',
         partNotices: 'The copyright notices and licence texts of these parts, as unkernel gives them in its THIRD-PARTY.md file:',
-        offer: 'You can get the complete source code of these files, for version {version} of unkernel, with the build scripts. It is in our copy of the unkernel project, at tag {tag}, and in the original project on GitHub:',
+        offer: 'You can get the complete source code of these files, for version {version} of unkernel, with the build scripts. It is in the unkernel project on GitHub, at tag {tag}:',
         byMail: 'If you cannot download it, write to us and we will send it to you:',
         licence: 'The text of the GPL-2.0 licence, which applies to all three programs:'
       },
       debian: {
         title: 'The Debian system of the machines in your browser',
         what: 'The machines in your browser run Debian. Each of its packages keeps its own licence: inside the machine, you can read it in /usr/share/doc/<package>/copyright.',
-        notice: 'The local-machine-image project says where to find the source code of this system, in its file'
+        source: 'Their source code is in the Debian archive. For the exact versions these machines use, see snapshot.debian.org:',
+        ours: 'We have made small changes to some of unkernel\'s files in this system. Write to us and we will send you their source code:'
       }
     }
   },
@@ -176,14 +179,15 @@ const { t } = useTranslations({
         virgl: 'virgl.mjs et virgl.wasm : le moteur de rendu 3D, sous GPL-2.0-or-later. C\'est virglrenderer {virgl}, avec les patches du dossier gl/patches/virglrenderer, compilé en WebAssembly par Emscripten {emscripten} avec le code d\'unkernel du dossier gl/wasm. Ses parties gardent leur propre licence : MIT, BSD et Apache-2.0.',
         naga: 'kwvk-naga.wasm : le traducteur de shaders Vulkan d\'unkernel, dans le dossier vk/naga, sous GPL-2.0-or-later. Il est compilé avec les crates Rust fixées dans vk/naga/Cargo.lock, sous licence MIT ou Apache-2.0.',
         partNotices: 'Les mentions de copyright et les textes de licence de ces parties, tels qu\'unkernel les donne dans son fichier THIRD-PARTY.md :',
-        offer: 'Vous pouvez obtenir le code source complet de ces fichiers, pour la version {version} d\'unkernel, avec les scripts de build. Vous le trouvez dans notre copie du projet unkernel, au tag {tag}, et dans le projet d\'origine sur GitHub :',
+        offer: 'Vous pouvez obtenir le code source complet de ces fichiers, pour la version {version} d\'unkernel, avec les scripts de build. Il se trouve dans le projet unkernel sur GitHub, au tag {tag} :',
         byMail: 'Si vous ne pouvez pas le télécharger, écrivez-nous et nous vous l\'enverrons :',
         licence: 'Le texte de la licence GPL-2.0, qui s\'applique aux trois programmes :'
       },
       debian: {
         title: 'Le système Debian des machines de votre navigateur',
         what: 'Les machines de votre navigateur tournent sous Debian. Chacun de ses paquets garde sa propre licence : dans la machine, vous la lisez dans /usr/share/doc/<paquet>/copyright.',
-        notice: 'Le projet local-machine-image indique où trouver le code source de ce système, dans son fichier'
+        source: 'Leur code source se trouve dans l\'archive Debian. Pour les versions exactes de ces machines, voir snapshot.debian.org :',
+        ours: 'Nous avons légèrement modifié certains fichiers d\'unkernel dans ce système. Écrivez-nous et nous vous enverrons leur code source :'
       }
     }
   }
