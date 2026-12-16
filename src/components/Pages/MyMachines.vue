@@ -66,7 +66,7 @@
                   :key="system.name"
                   :title="system.name"
                   :description="system.description"
-                  :facts="system.is_global ? '' : t('myMachines.dedicated')"
+                  :facts="!system.is_global && backendsStore.hasMultipleBackends ? t('myMachines.dedicated') : ''"
                   :icon="distributionIcon(system)"
                   :color="distributionColor(system)"
                   :selected="!template && starter?.selectedDistribution?.name === system.name"
@@ -172,6 +172,7 @@ import { terminalService } from '../../services/domain/terminal'
 import { useMachineTemplateCategoriesStore } from '../../stores/machineTemplateCategories'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
+import { useTerminalBackendsStore } from '../../stores/terminalBackends'
 import { useUserSettingsStore } from '../../stores/userSettings'
 import type { MachineTemplate, MachineTemplateStartOption } from '../../types/machineTemplate'
 import type { CatalogFeature, Distribution, StartingMachine } from '../../types/terminal'
@@ -269,6 +270,7 @@ const templatesStore = useMachineTemplatesStore()
 const categoriesStore = useMachineTemplateCategoriesStore()
 const organizationsStore = useOrganizationsStore()
 const userSettingsStore = useUserSettingsStore()
+const backendsStore = useTerminalBackendsStore()
 const { createReactiveFlag } = useFeatureFlags()
 const templatesOn = createReactiveFlag('machine_templates')
 const desktopOn = createReactiveFlag('local_machine_desktop')

@@ -325,7 +325,18 @@ async function loadDistributions() {
   }
 }
 
-async function selectDistribution(dist: Distribution) {
+// Bumped on every choice: an answer for another distribution, or for the
+// organization the user just left, must not overwrite the current one.
+// Whoever waited for the overtaken one waits for the newest instead.
+let optionsRequest = 0
+let newestOptions: Promise<void> = Promise.resolve()
+
+function selectDistribution(dist: Distribution): Promise<void> {
+  newestOptions = loadOptions(dist, ++optionsRequest)
+  return newestOptions
+}
+
+async function loadOptions(dist: Distribution, request: number): Promise<void> {
   selectedDistribution.value = dist
   selectedSize.value = null
   enabledFeatures.value = {}
@@ -334,8 +345,7 @@ async function selectDistribution(dist: Distribution) {
   loadingOptions.value = true
   try {
     const options = await terminalService.getSessionOptions(dist.name, props.backendId, props.organizationId)
-    // Another distribution was picked while this answer was on its way.
-    if (selectedDistribution.value !== dist) return
+    if (request !== optionsRequest) return newestOptions
     sessionOptions.value = options
     // Auto-select only a *launchable* size (plan-allowed AND not exhausted).
     // When the budget is unknown remaining_count is 0 but the size is still
@@ -370,7 +380,7 @@ async function selectDistribution(dist: Distribution) {
   } catch (e) {
     console.error('Failed to load session options:', e)
   } finally {
-    if (selectedDistribution.value === dist) loadingOptions.value = false
+    if (request === optionsRequest) loadingOptions.value = false
   }
 }
 
@@ -378,10 +388,11 @@ async function selectDistribution(dist: Distribution) {
 // machine was started, paused or deleted.
 async function refreshBudget() {
   const dist = selectedDistribution.value
+  const request = optionsRequest
   if (!dist) return
   try {
     const options = await terminalService.getSessionOptions(dist.name, props.backendId, props.organizationId)
-    if (selectedDistribution.value !== dist) return
+    if (request !== optionsRequest) return
     sessionOptions.value = options
     selectedSize.value = options.allowed_sizes.find(s => s.key === selectedSize.value?.key) ?? null
   } catch (e) {
@@ -460,6 +471,8 @@ async function restoreLastConfig() {
     return
   }
   await selectDistribution(dist)
+  // The user picked another one meanwhile.
+  if (selectedDistribution.value?.name !== dist.name) return
   // Restore the size only if it can still be started. `allowed` alone is not
   // that question — every size above the distribution's floor carries
   // `allowed: true`, and the budget appears as `remaining_count`. Matching on

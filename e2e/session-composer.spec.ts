@@ -369,3 +369,38 @@ test.describe('Session Composer — hostname pre-fill', () => {
     await expect(hostnameInput).toHaveValue(expectedHostname);
   });
 });
+
+// ---------------------------------------------------------------------------
+// 8. Starting a machine
+// ---------------------------------------------------------------------------
+test.describe('My machines — starting one', () => {
+  test('a started machine joins the running ones, opens from there, and goes once deleted', async ({ page }) => {
+    test.setTimeout(300_000);
+    await login(page, TRAINER_EMAIL, TEST_PASSWORD);
+    await gotoMyMachines(page);
+    const orgId = await activeOrgId(page);
+    const { options } = await selectDistribution(page, orgId);
+    test.skip(!visibleSizes(options).some((s) => isLaunchable(options, s)), 'no size can be started in this org');
+
+    const name = `e2e-start-${Date.now()}`;
+    await page.locator('button.collapsible-header').first().click();
+    await page.locator('input#terminalName').fill(name);
+    await page.locator('.launch-button').click();
+    const acknowledge = page.getByRole('button', { name: /J'ai compris|I understand/i });
+    if (await acknowledge.isVisible({ timeout: 2_000 }).catch(() => false)) await acknowledge.click();
+
+    const row = page.locator('.labinux-running-row', { hasText: name });
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    await expect(page).toHaveURL(/\/my-machines/);
+    const open = row.locator('[data-testid^="open-"]');
+    await expect(open).toBeEnabled({ timeout: 240_000 });
+
+    await open.click();
+    await expect(page).toHaveURL(/\/terminal-session\//);
+    await page.goBack();
+
+    await row.locator('[data-testid^="delete-"]').click();
+    await page.getByTestId('confirm-delete-cta').click();
+    await expect(row).toHaveCount(0, { timeout: 60_000 });
+  });
+});
