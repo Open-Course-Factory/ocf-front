@@ -72,6 +72,45 @@ export function registerScenariosHelp(store: ReturnType<typeof useHelpRegistrySt
           fr: 'Les labs dont la machine démarre dans l\'onglet de votre navigateur.'
         },
         featureFlag: 'local_machines'
+      },
+      {
+        route: 'labs/several-machines',
+        component: () => import('../components/Pages/Help/LabNetworkRun.vue'),
+        title: {
+          en: 'Using a lab with several machines',
+          fr: 'Utiliser un lab à plusieurs machines'
+        },
+        description: {
+          en: 'Move between machines, read the network drawing, cut a cable.',
+          fr: 'Passer d\'une machine à l\'autre, lire le schéma du réseau, couper un câble.'
+        },
+        featureFlag: 'multi_machine_labs'
+      },
+      {
+        route: 'labs/several-machines-creation',
+        component: () => import('../components/Pages/Help/LabNetworkCreation.vue'),
+        title: {
+          en: 'Building a lab with several machines',
+          fr: 'Créer un lab à plusieurs machines'
+        },
+        description: {
+          en: 'For trainers: machines, switches, cables and VLANs in the lab editor.',
+          fr: 'Pour les formateurs : les machines, les switchs, les câbles et les VLAN dans l\'éditeur de labs.'
+        },
+        featureFlag: 'multi_machine_labs'
+      },
+      {
+        route: 'labs/machine-templates',
+        component: () => import('../components/Pages/Help/LabMachineTemplates.vue'),
+        title: {
+          en: 'Machine templates',
+          fr: 'Les templates de machines'
+        },
+        description: {
+          en: 'Start a ready-made machine, or prepare one for your labs.',
+          fr: 'Démarrer une machine toute prête, ou en préparer une pour vos labs.'
+        },
+        featureFlag: 'machine_templates'
       }
     ]
   })

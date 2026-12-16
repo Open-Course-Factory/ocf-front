@@ -65,7 +65,10 @@ describe('HelpArticle', () => {
 
     expect(texts(article, '[data-testid="help-siblings"] h2')).toEqual(['Dans la rubrique Labs'])
     expect(article.findAll('[data-testid="help-siblings"] a').map(a => a.attributes('href')))
-      .toEqual(['/help/labs/creation', '/help/labs/browser-machines'])
+      .toEqual([
+        '/help/labs/creation', '/help/labs/browser-machines',
+        '/help/labs/several-machines', '/help/labs/several-machines-creation', '/help/labs/machine-templates'
+      ])
   })
 
   it('keeps a visitor inside the public help', async () => {
