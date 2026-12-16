@@ -206,12 +206,12 @@ describe('the machine templates entry', () => {
 describe('the machines section', () => {
   const machinesCategory = (menu: Menu) => menu.find('[data-category="machines"]')
 
-  it('offers the machine catalogue to every member, and holds the templates entry instead of the labs', async () => {
+  it('offers my machines and their history to every member, and holds the templates entry instead of the labs', async () => {
     canAccessScenarioEditor.value = false
 
     const menu = await mountMenu()
 
-    expect(machinesCategory(menu).find('a[href="/machine-catalogue"]').exists()).toBe(true)
+    expect(machinesCategory(menu).findAll('a').map(a => a.attributes('href')).slice(0, 2)).toEqual(['/my-machines', '/terminal-sessions'])
     const labs = menu.find('[data-category="scenarios"]')
     expect(labs.findAll('.nav-menu-item').some(item => item.text() === 'Machine Templates')).toBe(false)
   })
@@ -222,7 +222,7 @@ describe('the machines section', () => {
     const menu = await mountMenu()
 
     expect(menu.findAll('.nav-menu-item').some(item => item.text() === 'Machine Templates')).toBe(false)
-    expect(linkTo(menu, '/machine-catalogue').exists()).toBe(true)
+    expect(linkTo(menu, '/my-machines').exists()).toBe(true)
   })
 
   it('holds the greyed templates entry for a teacher who cannot build templates here', async () => {
@@ -232,20 +232,21 @@ describe('the machines section', () => {
     expect(machinesCategory(menu).findAll('.nav-menu-item').some(item => item.text() === 'Machine Templates')).toBe(true)
   })
 
-  it('leaves the catalogue out while terminal management is off, as session creation is', async () => {
+  it('leaves my machines and their history out while terminal management is off', async () => {
     disabledFlags.value = ['terminal_management']
 
     const menu = await mountMenu()
 
-    expect(linkTo(menu, '/machine-catalogue').exists()).toBe(false)
+    expect(linkTo(menu, '/my-machines').exists()).toBe(false)
   })
 
-  it('is absent while the platform switch for machine templates is off', async () => {
+  it('keeps my machines while the platform switch for machine templates is off, without the templates', async () => {
     disabledFlags.value = ['machine_templates']
 
     const menu = await mountMenu()
 
-    expect(machinesCategory(menu).exists()).toBe(false)
+    expect(linkTo(menu, '/my-machines').exists()).toBe(true)
+    expect(machinesCategory(menu).text()).not.toContain('Machine Templates')
   })
 })
 

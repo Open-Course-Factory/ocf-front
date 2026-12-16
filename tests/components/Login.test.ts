@@ -106,6 +106,7 @@ vi.mock('../../src/composables/useFeatureFlags', () => ({
 }))
 
 vi.mock('../../src/composables/useLandingPage', () => ({
+  DEFAULT_LANDING_PAGE: '/my-machines',
   resolveLandingPage: vi.fn().mockResolvedValue('/landing-page')
 }))
 

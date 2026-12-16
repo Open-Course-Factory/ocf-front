@@ -66,7 +66,7 @@
             <i :class="isSyncing ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'"></i>
             {{ isSyncing ? t('terminalMySessions.buttonSyncing') : t('terminalMySessions.buttonSync') }}
           </button>
-          <router-link to="/terminal-creation" class="btn btn-primary">
+          <router-link to="/my-machines" class="btn btn-primary">
             <i class="fas fa-plus"></i>
             {{ t('terminalMySessions.buttonNewSession') }}
           </router-link>
@@ -139,7 +139,7 @@
         <div v-if="activeSessions.length === 0" class="empty-active-section">
           <i class="fas fa-check-circle"></i>
           <span>{{ t('terminalMySessions.noActiveSessions') }}</span>
-          <router-link v-if="!isGroupMode" to="/terminal-creation" class="btn btn-primary btn-sm">
+          <router-link v-if="!isGroupMode" to="/my-machines" class="btn btn-primary btn-sm">
             <i class="fas fa-plus"></i>
             {{ t('terminalMySessions.buttonNewSession') }}
           </router-link>
@@ -152,7 +152,7 @@
               <div class="header-left">
                 <!-- Terminal name with inline edit -->
                 <div v-if="!editingNames.has(session.id)" class="session-title-display">
-                  <h5 class="session-name">{{ getTerminalDisplayName(session) }}</h5>
+                  <h5 class="session-name">{{ terminalDisplayName(session) }}</h5>
                   <button
                     v-if="canEditName(session)"
                     class="btn-icon btn-edit-name"
@@ -261,7 +261,7 @@
                      refuse it, so in class view the card carries no controls and the
                      context bar routes to supervision instead. -->
                 <div v-if="!isGroupMode" class="card-actions-compact">
-                  <LabRunActions v-if="session.lab_terminals" :terminals="session.lab_terminals" :run="runOf(session)" @stopped="loadSessions" />
+                  <LabRunActions v-if="session.lab_terminals" :terminals="session.lab_terminals" :run="findLabRun(myRuns, session)" @stopped="loadSessions" />
                   <!-- Open-in-page: available for running AND stopped sessions
                        (stopped → user can review command history in the detail view).
                        Only hidden once the session reaches 'deleted' (no container, no history left to inspect). -->
@@ -289,7 +289,7 @@
                     v-if="getEffectiveSessionState(session) === 'stopped'"
                     class="btn-icon btn-play"
                     :data-testid="'btn-start-' + session.session_id"
-                    @click="handleStartSession(session.session_id)"
+                    @click="resume(session.session_id)"
                     :disabled="!!transitioning[session.session_id]"
                     :title="t('terminalMySessions.tooltipStart')"
                   >
@@ -307,7 +307,7 @@
                     v-if="getEffectiveSessionState(session) === 'running' && !session.lab_terminals"
                     class="btn-icon btn-stop"
                     :data-testid="'btn-stop-' + session.session_id"
-                    @click="handleStopSession(session.session_id)"
+                    @click="stop(session.session_id)"
                     :disabled="!isSessionPersistent(session) || !!transitioning[session.session_id]"
                     :title="isSessionPersistent(session) ? t('terminalMySessions.tooltipStop') : t('terminalMySessions.tooltipStopEphemeral')"
                   >
@@ -319,7 +319,7 @@
                     v-if="getEffectiveSessionState(session) !== 'deleted' && !session.lab_terminals"
                     class="btn-icon btn-trash"
                     :data-testid="'btn-trash-' + session.session_id"
-                    @click="askDeleteSession(session.session_id)"
+                    @click="askDelete(session.session_id)"
                     :disabled="!!transitioning[session.session_id]"
                     :title="t('terminalMySessions.tooltipDelete')"
                   >
@@ -392,7 +392,7 @@
                   <div class="header-left">
                     <!-- Terminal name with inline edit -->
                     <div v-if="!editingNames.has(session.id)" class="session-title-display">
-                      <h5 class="session-name">{{ getTerminalDisplayName(session) }}</h5>
+                      <h5 class="session-name">{{ terminalDisplayName(session) }}</h5>
                       <button
                         v-if="canEditName(session)"
                         class="btn-icon btn-edit-name"
@@ -516,7 +516,7 @@
         <i class="fas fa-terminal fa-3x"></i>
         <h4>{{ t('terminalMySessions.noActiveSessions') }}</h4>
         <p>{{ t('terminalMySessions.noActiveSessionsDesc') }}</p>
-        <router-link to="/terminal-creation" class="btn btn-primary">
+        <router-link to="/my-machines" class="btn btn-primary">
           <i class="fas fa-plus"></i>
           {{ t('terminalMySessions.createNewSession') }}
         </router-link>
@@ -594,41 +594,12 @@
       </div>
     </BaseModal>
 
-    <!-- Trash confirmation modal -->
-    <BaseModal
-      :visible="showDeleteConfirmModal"
-      :title="t('terminalMySessions.confirmDeleteTitle')"
-      title-icon="fas fa-trash"
-      size="small"
-      @close="cancelDeleteSession"
-    >
-      <p>{{ t('terminalMySessions.confirmDeleteBody') }}</p>
-      <div class="alert alert-danger delete-warning" data-testid="delete-warning">
-        <i class="fas fa-exclamation-triangle"></i>
-        <span>{{ t('terminalMySessions.confirmDeleteWarning') }}</span>
-      </div>
-
-      <template #footer>
-        <button
-          class="btn btn-danger"
-          data-testid="confirm-delete-cta"
-          @click="confirmDeleteSession"
-          :disabled="!!deleteInProgress"
-        >
-          <i class="fas fa-trash"></i>
-          {{ t('terminalMySessions.confirmDeleteConfirmCta') }}
-        </button>
-        <button
-          class="btn btn-secondary"
-          data-testid="cancel-delete-cta"
-          @click="cancelDeleteSession"
-          :disabled="!!deleteInProgress"
-        >
-          <i class="fas fa-times"></i>
-          {{ t('terminalMySessions.confirmDeleteCancelCta') }}
-        </button>
-      </template>
-    </BaseModal>
+    <SessionDeleteModal
+      :visible="!!pendingDelete"
+      :deleting="deleting"
+      @confirm="confirmDelete"
+      @cancel="cancelDelete"
+    />
   </div>
 </template>
 
@@ -644,24 +615,24 @@ import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useClassGroupsStore } from '../../stores/classGroups'
 import { useGroupMemberNames } from '../../composables/useGroupMemberNames'
 import { extractErrorMessage } from '../../utils/formatters'
-import { useResumeRejection } from '../../composables/useResumeRejection'
+import { useSessionActions } from '../../composables/useSessionActions'
 import { getEffectiveSessionState, sessionHasNetwork, type EffectiveSessionState, type SessionLifecycleFields } from '../../utils/sessionState'
 import { labMachineWindowLabel, terminalWindowUrl, TERMINAL_WINDOW_FEATURES } from '../../composables/useTerminalPopout'
 import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import type { RunDescriptorFields } from '../../types/runRuntime'
-import { groupLabRunTerminals, terminalTitle } from '../../utils/labRun'
+import { findLabRun, groupLabRunTerminals, terminalDisplayName, terminalTitle } from '../../utils/labRun'
 import { sizeSummary } from '../../utils/labNetwork'
 import { scenarioSessionService, type MyScenarioSession } from '../../services/domain/scenario'
 import LabRunActions from '../Terminal/LabRunActions.vue'
+import SessionDeleteModal from '../Terminal/SessionDeleteModal.vue'
 
-const { showConfirm, showError } = useNotification()
+const { showConfirm } = useNotification()
 
 // A console behind ocf-core's proxy opens in any tab, and can be shared and
 // synced; one in its run's page lives there only.
 function consoleOpensAnywhere(session: RunDescriptorFields & { session_id: string }): boolean {
   return describeRun(session.session_id, session).console.kind === 'proxied'
 }
-const { handleResumeRejection } = useResumeRejection()
 const { formatDateTime: formatDateTimeTz } = useFormatters()
 const { isEnabled } = useFeatureFlags()
 const groupStore = useClassGroupsStore()
@@ -669,14 +640,14 @@ const { loadRoster, nameFor } = useGroupMemberNames()
 const { t } = useTranslations({
   en: {
     terminalMySessions: {
-      title: 'Terminal Sessions',
+      title: 'History',
       lastSync: 'Last sync',
       activeSessions: 'Active Sessions',
       inactiveSessions: 'Inactive Sessions',
       buttonSync: 'Sync All',
       buttonSyncing: 'Syncing...',
       buttonRefresh: 'Refresh',
-      buttonNewSession: 'New Session',
+      buttonNewSession: 'New machine',
       buttonHideAllInactive: 'Hide All Inactive',
       buttonShowHidden: 'Show Hidden',
       filterByGroup: 'Filter by group',
@@ -749,16 +720,6 @@ const { t } = useTranslations({
       durationHours: '{h}h {m}min',
       durationMinutes: '{m}min',
       durationSoon: 'less than a minute',
-      confirmDeleteTitle: 'Delete this session?',
-      confirmDeleteBody: 'This will permanently delete the terminal session.',
-      confirmDeleteWarning: 'The disk and command history will be lost and cannot be recovered.',
-      confirmDeleteConfirmCta: 'Delete permanently',
-      confirmDeleteCancelCta: 'Cancel',
-      errorStarting: 'Error starting the session',
-      errorDeleting: 'Error deleting the session',
-      stopFailed: 'Stop failed',
-      startFailed: 'Resume failed',
-      deleteFailed: 'Delete failed',
       noActiveSessions: 'No active sessions',
       noActiveSessionsDesc: 'You have no active terminal sessions at the moment.',
       createNewSession: 'Create a new session',
@@ -798,14 +759,14 @@ const { t } = useTranslations({
   },
   fr: {
     terminalMySessions: {
-      title: 'Sessions Terminal',
+      title: 'Historique',
       lastSync: 'Dernière sync',
       activeSessions: 'Sessions Actives',
       inactiveSessions: 'Sessions Inactives',
       buttonSync: 'Tout synchroniser',
       buttonSyncing: 'Synchronisation...',
       buttonRefresh: 'Actualiser',
-      buttonNewSession: 'Nouvelle Session',
+      buttonNewSession: 'Nouvelle machine',
       buttonHideAllInactive: 'Masquer toutes les inactives',
       buttonShowHidden: 'Afficher les masquées',
       filterByGroup: 'Filtrer par groupe',
@@ -878,16 +839,6 @@ const { t } = useTranslations({
       durationHours: '{h}h {m}min',
       durationMinutes: '{m}min',
       durationSoon: 'moins d\'une minute',
-      confirmDeleteTitle: 'Supprimer cette session ?',
-      confirmDeleteBody: 'Cette action supprimera définitivement la session terminal.',
-      confirmDeleteWarning: 'Le disque et l\'historique des commandes seront perdus et ne pourront pas être récupérés.',
-      confirmDeleteConfirmCta: 'Supprimer définitivement',
-      confirmDeleteCancelCta: 'Annuler',
-      errorStarting: 'Erreur lors du démarrage de la session',
-      errorDeleting: 'Erreur lors de la suppression de la session',
-      stopFailed: 'Échec de la mise en pause',
-      startFailed: 'Échec de la reprise',
-      deleteFailed: 'Échec de la suppression',
       noActiveSessions: 'Aucune session active',
       noActiveSessionsDesc: 'Vous n\'avez aucune session terminal active pour le moment.',
       createNewSession: 'Créer une nouvelle session',
@@ -964,13 +915,10 @@ const savingNames = ref(new Set<string>())
 const openDropdowns = ref(new Set<string>())
 const dropdownRefs = ref(new Map<string, HTMLElement>())
 
-// Per-session transition state ('starting' | 'stopping' | null)
-const transitioning = ref<Record<string, 'starting' | 'stopping' | null>>({})
-
-// Trash confirmation modal state
-const showDeleteConfirmModal = ref(false)
-const sessionPendingDelete = ref<string | null>(null)
-const deleteInProgress = ref(false)
+const { transitioning, pendingDelete, deleting, stop, resume, askDelete, cancelDelete, confirmDelete } = useSessionActions({
+  reload: loadSessions,
+  organizationOf: id => sessions.value.find((s: any) => s.session_id === id)?.organization_id
+})
 
 // Tick to refresh the auto-delete countdown every minute
 const countdownTick = ref(0)
@@ -1143,11 +1091,6 @@ async function loadMyRuns(): Promise<MyScenarioSession[]> {
   }
 }
 
-// A run names its main terminal, which may be any machine of the entry.
-function runOf(entry: { lab_terminals?: { session_id: string }[] }) {
-  return myRuns.value.find(run => entry.lab_terminals?.some(terminal => terminal.session_id === run.terminal_session_id))
-}
-
 async function loadSessions() {
   if (isLoading.value) return
 
@@ -1190,103 +1133,6 @@ async function loadSessions() {
     }
   } finally {
     isLoading.value = false
-  }
-}
-
-async function handleStopSession(sessionId: string) {
-  if (!sessionId) {
-    console.error('Session ID manquant')
-    return
-  }
-
-  transitioning.value = { ...transitioning.value, [sessionId]: 'stopping' }
-  try {
-    // Service throws on non-2xx (axios default). Only on success do we refresh
-    // local state from the server so the UI reflects truth.
-    await terminalService.stopSession(sessionId)
-    await loadSessions()
-  } catch (err: any) {
-    console.error('Erreur lors de l\'arrêt:', err)
-    const message = err.response?.data?.error_message || t('terminalMySessions.stopFailed')
-    showError(message, t('terminalMySessions.stopFailed'))
-    // Do NOT mutate the local session state here — the row stays as it was.
-    // On 409 (conflict), backend reality may have drifted; refetch so the UI
-    // catches up (e.g., another tab already stopped/started this session).
-    if (err.response?.status === 409) {
-      await loadSessions()
-    }
-  } finally {
-    const next = { ...transitioning.value }
-    delete next[sessionId]
-    transitioning.value = next
-  }
-}
-
-async function handleStartSession(sessionId: string) {
-  if (!sessionId) {
-    console.error('Session ID manquant')
-    return
-  }
-
-  transitioning.value = { ...transitioning.value, [sessionId]: 'starting' }
-  try {
-    // Service throws on non-2xx (axios default). Only on success do we refresh
-    // local state from the server so the UI reflects truth.
-    await terminalService.startSession(sessionId)
-    await loadSessions()
-  } catch (err: any) {
-    console.error('Erreur lors du démarrage:', err)
-    await handleResumeRejection(err, {
-      organizationId: sessions.value.find((s: any) => s.session_id === sessionId)?.organization_id,
-      fallbackMessage: t('terminalMySessions.startFailed'),
-      title: t('terminalMySessions.startFailed')
-    })
-    // Do NOT mutate the local session state here — the row stays as it was.
-    // On 409, refetch to catch up to backend reality.
-    if (err.response?.status === 409) {
-      await loadSessions()
-    }
-  } finally {
-    const next = { ...transitioning.value }
-    delete next[sessionId]
-    transitioning.value = next
-  }
-}
-
-function askDeleteSession(sessionId: string) {
-  sessionPendingDelete.value = sessionId
-  showDeleteConfirmModal.value = true
-}
-
-function cancelDeleteSession() {
-  if (deleteInProgress.value) return
-  showDeleteConfirmModal.value = false
-  sessionPendingDelete.value = null
-}
-
-async function confirmDeleteSession() {
-  const sessionId = sessionPendingDelete.value
-  if (!sessionId) return
-
-  deleteInProgress.value = true
-  try {
-    // Service throws on non-2xx. Only flip local state and dismiss the modal
-    // after a confirmed success.
-    await terminalService.deleteSession(sessionId)
-    showDeleteConfirmModal.value = false
-    sessionPendingDelete.value = null
-    await loadSessions()
-  } catch (err: any) {
-    console.error('Erreur lors de la suppression:', err)
-    const message = err.response?.data?.error_message || t('terminalMySessions.deleteFailed')
-    showError(message, t('terminalMySessions.deleteFailed'))
-    // Do NOT mutate local state and do NOT close the modal — leave the user
-    // to either retry or cancel. On 409, refetch in case backend state shifted.
-    if (err.response?.status === 409) {
-      await loadSessions()
-    }
-  } finally {
-    deleteInProgress.value = false
   }
 }
 
@@ -1555,15 +1401,6 @@ function getInstanceName(prefix: string) {
 }
 
 // Fonctions pour gérer les noms de terminaux
-function getTerminalDisplayName(session: any): string {
-  if (session.name && session.name.trim()) {
-    return terminalTitle(session)
-  }
-  // Fallback: show "Terminal {prefix}" using first 8 chars of session_id
-  const prefix = session.session_id ? session.session_id.substring(0, 8) : 'unknown'
-  return `Terminal ${prefix}`
-}
-
 // Renaming PATCHes the terminal, which only its owner may do.
 // A lab run is named after its lab.
 function canEditName(session: any): boolean {
@@ -2211,18 +2048,6 @@ async function hideAllInactiveSessions() {
 
 .idle-countdown i {
   color: var(--color-warning);
-}
-
-/* Delete confirmation warning block inside the modal */
-.delete-warning {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
-}
-
-.delete-warning i {
-  flex-shrink: 0;
-  margin-top: 2px;
 }
 
 /* iframe code textarea - specific style for modal content */

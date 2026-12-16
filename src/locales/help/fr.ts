@@ -76,27 +76,27 @@ export const helpFr = {
     terminals: {
       gettingStarted: {
         title: "Premiers pas avec les terminaux",
-        intro: "Une session terminal est une vraie machine Linux qui tourne dans votre navigateur. Rien à installer : choisissez un environnement, une taille, cliquez sur Créer, et vous êtes devant un prompt une trentaine de secondes plus tard.",
+        intro: "Une machine Labinux est une vraie machine Linux qui s'ouvre dans votre navigateur. Il n'y a rien à installer : choisissez un système, une taille, cliquez sur Démarrer, et vous avez un prompt une trentaine de secondes plus tard.",
         what: {
           title: "Ce que vous obtenez",
           description: "Chaque session est un conteneur isolé, avec son propre disque, son propre compte root et, si votre offre le permet, son propre accès internet. Elle vit pendant une durée fixe, affichée en compte à rebours dans l'en-tête, puis elle est arrêtée et ses ressources libérées."
         },
         open: {
-          title: "Ouvrir le composeur de session",
-          description: "Dans le menu de gauche, ouvrez Terminaux puis cliquez sur Créer une session. Tout se passe sur cette seule page : l'environnement, la taille, les options et le bouton Créer.",
-          button: "Créer une session",
-          shot: "Le composeur de session : les cartes d'environnement, les ressources restantes, les pastilles de taille, puis Options avancées, Mon utilisation et le bouton Créer."
+          title: "Ouvrir Mes machines",
+          description: "Dans le menu de gauche, ouvrez Machines puis cliquez sur Mes machines. Vos machines en cours et en pause sont en haut. En dessous, vous choisissez une machine à démarrer : ses réglages s'affichent à côté. Sur un téléphone, les deux parties sont dans deux onglets, et les réglages s'ouvrent quand vous touchez une machine.",
+          button: "Ouvrir Mes machines",
+          shot: "Mes machines : les machines en cours et en pause, puis les systèmes vierges et les machines prêtes à l'emploi, avec les réglages de la machine choisie à droite."
         },
         environment: {
-          title: "1. Choisir un environnement",
-          description: "Les cartes en haut sont les distributions disponibles pour vous : Alpine, Debian, Ubuntu, GameShell, et les images fournies par votre organisation. Cliquez sur l'une d'elles pour la sélectionner. La description sous le nom dit ce qu'elle contient.",
-          dedicated: "Un petit badge serveur dans le coin d'une carte signale un environnement qui n'existe que sur un serveur ; il se comporte exactement comme les autres."
+          title: "1. Choisir une machine",
+          description: "Les systèmes vierges sont les distributions disponibles pour vous, par exemple Alpine, Debian ou Ubuntu. Les machines prêtes à l'emploi ont déjà leurs logiciels installés. Cherchez une machine par son nom, ou affichez un seul type de machine avec les filtres.",
+          dedicated: "La mention « Dédié à ce serveur » signale un système qui n'existe que sur un serveur. Il fonctionne exactement comme les autres."
         },
         size: {
           title: "2. Choisir une taille",
-          description: "La ligne Ressources liste les tailles, de XS à XL. Survolez une pastille pour voir ses vCPU et sa RAM. Une étoile marque la taille recommandée pour l'environnement choisi ; elle est sélectionnée pour vous si vous pouvez la lancer, sinon c'est la plus grande taille que vous pouvez lancer.",
-          budget: "Au-dessus des pastilles, deux lignes disent ce que vous pouvez encore lancer : vos vCPU et votre RAM restants, puis la même chose exprimée en sessions, par exemple « 1 XL ou 1 L ou 2 M ». Le badge ×n de chaque pastille est le nombre de sessions de cette taille que vous pouvez démarrer maintenant. Votre offre vous donne un budget de CPU et de RAM partagé, pas un nombre fixe de sessions : une grosse session consomme le budget de plusieurs petites.",
-          locked: "Un cadenas sur une pastille signifie que la taille n'est pas incluse dans votre offre ; survolez-la pour connaître la raison. Sur une offre personnelle vous pouvez tout de même la cliquer pour lire ses caractéristiques, et le lien Débloquer plus de puissance mène à la page des offres.",
+          description: "Pour un système vierge, vous choisissez la taille, de XS à XL. Le nombre de vCPU et la mémoire s'affichent sous les tailles. La taille conseillée pour ce système est déjà choisie si vous pouvez la démarrer, sinon c'est la plus grande que vous pouvez démarrer. Une machine prête à l'emploi a déjà sa taille.",
+          budget: "En haut de la page, vous lisez les vCPU et la mémoire qu'il vous reste. Le nombre ×n sous chaque taille dit combien de machines de cette taille vous pouvez encore lancer. Votre offre vous donne un budget de CPU et de mémoire partagé, pas un nombre fixe de machines : une grosse machine consomme le budget de plusieurs petites.",
+          locked: "Un cadenas sur une taille signifie que votre offre ne l'inclut pas. Vous pouvez tout de même cliquer dessus pour lire ses caractéristiques, et le lien Débloquer plus de puissance mène à la page des offres.",
           seat: "Si vous utilisez un siège attribué par votre organisation ou votre classe, les tailles que votre offre ne couvre pas ne sont tout simplement pas affichées.",
           useCases: {
             title: "À quoi sert chaque taille",
@@ -109,12 +109,12 @@ export const helpFr = {
         },
         features: {
           title: "3. Options additionnelles",
-          description: "Certains environnements proposent des fonctionnalités supplémentaires une fois la taille choisie, sous forme de puces sous les tailles (par exemple Docker). Cochez celles dont vous avez besoin. Une puce cadenassée n'est pas disponible dans votre offre ou demande une taille plus grande ; survolez-la pour savoir lequel des deux."
+          description: "Certains systèmes proposent des fonctionnalités supplémentaires, par exemple Docker. Elles sont dans les Options avancées. Celles que vous ne pouvez pas cocher disent pourquoi : votre offre ne les inclut pas, ou elles demandent une taille plus grande."
         },
         advanced: {
           title: "4. Options avancées (facultatif)",
-          description: "Le bloc Options avancées est replié par défaut. Vous pouvez créer une session sans jamais l'ouvrir. À l'intérieur :",
-          name: "Nom du terminal — le nom de la session dans votre liste. Laissé vide, il devient environnement-taille-date, par exemple debian-m-260918.",
+          description: "Les Options avancées sont repliées. Une ligne sous leur titre rappelle les choix en cours, par exemple « Avec internet · travail effacé à la fin ». Vous pouvez démarrer une machine sans jamais les ouvrir. À l'intérieur :",
+          name: "Nom de la machine — son nom dans votre liste. Laissé vide, il devient système-taille-date, par exemple debian-m-260918.",
           hostname: "Nom d'hôte — le nom affiché dans le prompt (root{'@'}nomdhote). Minuscules, chiffres et tirets.",
           exerciseRef: "Référence d'exercice — une étiquette libre comme « TP 3 - Bases Docker », conservée avec la session et visible dans vos exports d'historique.",
           packages: "Paquets de démarrage — une liste séparée par des virgules, installée au démarrage du terminal en plus de ce que l'image contient déjà. Elle demande que l'accès internet soit activé.",
@@ -122,9 +122,9 @@ export const helpFr = {
           persistence: "Conserver mon travail entre les sessions — affiché seulement si votre offre autorise les sessions persistantes. Tout effacer à la fin : le conteneur est supprimé peu après l'arrêt. Conserver mon travail : le disque est gardé pour reprendre la session plus tard."
         },
         create: {
-          title: "5. Créer la session",
-          description: "Le badge en haut à droite du panneau indique Prêt à lancer dès qu'un environnement et une taille sont choisis. Cliquez sur Créer une session. Une barre de progression suit la demande, puis la vue de session s'ouvre.",
-          recording: "La toute première fois que vous créez une session, une fenêtre Enregistrement des commandes vous explique que les commandes tapées sont enregistrées, que les formateurs et administrateurs peuvent les consulter, et que vous pouvez exporter ou supprimer cet historique à tout moment. Ne tapez pas de mots de passe ni de jetons dans un terminal. Cliquez sur J'ai compris : la fenêtre ne revient plus."
+          title: "5. Démarrer la machine",
+          description: "Cliquez sur Démarrer. La machine apparaît en haut de la page, en préparation. Quand elle est en cours, cliquez sur Ouvrir. Vous pouvez aussi en démarrer une autre pendant ce temps.",
+          recording: "La toute première fois que vous démarrez une machine, une fenêtre Enregistrement des commandes vous explique que les commandes tapées sont enregistrées, que les formateurs et administrateurs peuvent les consulter, et que vous pouvez exporter ou supprimer cet historique à tout moment. Ne tapez pas de mots de passe ni de jetons dans un terminal. Cliquez sur J'ai compris : la fenêtre ne revient plus."
         },
         session: {
           title: "La vue de session",
@@ -132,7 +132,7 @@ export const helpFr = {
           shot: "Une session en cours : le bandeau d'enregistrement, l'en-tête avec l'état de connexion, l'indicateur internet, le temps restant et le bouton Détruire, puis le panneau Historique des commandes.",
           header: "L'en-tête affiche le nom de la session, l'état de connexion (Connecté, Connexion…, Déconnecté), un globe quand l'accès internet est activé, une puce Ports sur les sessions avec accès internet (voir la page URL publique pour un port), et le temps restant.",
           banner: "Le bandeau bleu rappelle que les commandes sont enregistrées ; En savoir plus ouvre la politique de confidentialité. Compris le masque définitivement.",
-          stop: "Arrêter — seulement sur les sessions créées avec Conserver mon travail. Le conteneur s'arrête et son disque est gardé ; vous reprenez plus tard depuis Mes sessions.",
+          stop: "Arrêter — seulement sur les sessions créées avec Conserver mon travail. Le conteneur s'arrête et son disque est gardé ; vous reprenez plus tard depuis Mes machines.",
           destroy: "Détruire — termine la session pour de bon. Le conteneur, son disque et son historique de commandes sont supprimés après confirmation.",
           history: "Historique des commandes — le panneau sous le terminal liste ce que vous avez tapé, tel qu'enregistré. Il reste consultable après la fin de la session."
         },
@@ -142,7 +142,7 @@ export const helpFr = {
           tenMin: "10 minutes restantes — pour information.",
           fiveMin: "5 minutes restantes — sauvegardez votre travail.",
           oneMin: "Moins d'une minute.",
-          ended: "Une fois la session expirée, le terminal est remplacé par un message et l'historique des commandes reste disponible en dessous. Démarrez une nouvelle session depuis Terminaux › Créer une session."
+          ended: "Une fois la session expirée, le terminal est remplacé par un message et l'historique des commandes reste disponible en dessous. Démarrez une nouvelle machine depuis Machines › Mes machines."
         },
         nextSteps: {
           managing: "Voir vos sessions, les reprendre, les arrêter, les détruire, et lire votre utilisation.",
@@ -153,13 +153,13 @@ export const helpFr = {
 
       managingSessions: {
         title: "Gérer vos sessions",
-        intro: "La page Mes sessions liste tous les terminaux qui vous appartiennent, en cours ou non, et c'est là que vous en reprenez, arrêtez, détruisez ou partagez un. Le panneau Mon utilisation vous dit quelle part de votre offre est consommée.",
+        intro: "La page Mes machines montre vos machines en cours et en pause : vous pouvez les ouvrir, les reprendre, les mettre en pause ou les supprimer. La page Historique liste toutes vos sessions, terminées ou non, avec les actions moins courantes : renommer, partager, masquer.",
         list: {
-          title: "La page Mes sessions",
-          description: "Ouvrez Terminaux › Mes sessions. Les sessions en cours viennent d'abord, sous Sessions actives ; les sessions arrêtées ou expirées sont repliées sous Sessions inactives.",
-          shot: "Mes sessions : une session active avec son nom, son environnement, sa taille, l'indicateur internet, sa date de création et ses boutons d'action ; les sessions inactives sont repliées dessous.",
+          title: "La page Historique",
+          description: "Ouvrez Machines › Historique. Les sessions en cours viennent d'abord, sous Sessions actives ; les sessions supprimées ou expirées sont repliées sous Sessions inactives.",
+          shot: "L'historique : une session active avec son nom, son environnement, sa taille, l'indicateur internet, sa date de création et ses boutons d'action ; les sessions inactives sont repliées dessous.",
           sync: "Tout synchroniser demande au serveur de terminaux l'état réel de chaque session et met la liste à jour. Utilisez-le quand une carte semble fausse.",
-          newSession: "Nouvelle session ouvre le composeur de session.",
+          newSession: "Nouvelle machine ouvre la page Mes machines.",
           hide: "Masquer toutes les inactives retire de la page les sessions terminées ; Afficher les masquées les ramène. Masquer est purement visuel : rien n'est supprimé.",
           classView: "Si vous gérez une classe, le sélecteur Mes sessions vous permet de voir les sessions de vos apprenants. Cette vue est en lecture seule ; la supervision se fait depuis la page de la classe."
         },
@@ -181,19 +181,19 @@ export const helpFr = {
         },
         lifecycle: {
           title: "Éphémère ou persistante",
-          description: "Le choix se fait à la création de la session, dans Options avancées › Conserver mon travail entre les sessions, et il décide de ce que veut dire Arrêter.",
+          description: "Le choix se fait au démarrage de la machine, dans Options avancées › Conserver mon travail entre les sessions, et il décide de ce que veut dire Arrêter.",
           ephemeral: "Éphémère (Tout effacer à la fin) — le mode par défaut. Le conteneur est supprimé peu après la fin de la session, que vous l'ayez détruite ou qu'elle ait expiré. Rien n'est conservé, sauf l'historique des commandes.",
           persistent: "Persistante (Conserver mon travail) — demande une offre qui l'autorise. Arrêter garde le disque et libère le CPU et la RAM de la machine sur votre quota ; la carte affiche Arrêté et Hors quota avec un compte à rebours, et Reprendre ramène la même machine avec vos fichiers — si votre quota a de la place pour elle. Quand le compte à rebours atteint zéro, la session est supprimée comme les autres.",
           expired: "Les deux modes ont une durée limite, avec des avertissements à 10, 5 et 1 minutes. Quand elle est atteinte, une session éphémère expire et seul son historique de commandes subsiste ; une session persistante est arrêtée automatiquement, disque conservé, et la date de sa carte se lit Arrêt automatique le plutôt qu'Expire le."
         },
         usage: {
           title: "Le panneau Mon utilisation",
-          description: "Sur la page Créer une session, le bloc Mon utilisation (replié, avec un badge qui compte vos sessions en cours) montre ce que votre offre vous donne et ce qu'il en reste. L'icône de rafraîchissement le recharge.",
+          description: "Sur la page de votre abonnement, le bloc Mon utilisation montre ce que votre offre vous donne et ce qu'il en reste. L'icône de rafraîchissement le recharge.",
           plan: "Offre — le nom de l'offre en vigueur et sa provenance : personnelle, ou fournie par votre organisation.",
           capacity: "Capacité — le total de CPU et de RAM de l'offre, et la durée maximale d'une session.",
           remaining: "Capacité restante — le même budget exprimé en sessions, par exemple « ≈ 1 XL ou 2 L ou 4 M ». Chaque session en cours, quelle que soit sa taille, est prise sur ce budget unique ; une session arrêtée n'y prend rien. S'il affiche Plus de capacité, arrêtez ou détruisez une session en cours pour en libérer.",
           bars: "Barres CPU et RAM — utilisé sur total. En dessous, chaque machine avec sa taille et une étiquette : Compte dans le quota pour une machine en cours, En pause — hors quota (disque conservé) pour une machine arrêtée.",
-          composer: "La même information apparaît en raccourci dans le composeur lui-même : la ligne des vCPU et RAM restants, la ligne « Vous pouvez lancer … » et les badges ×n des pastilles de taille. Si la capacité ne peut pas être calculée à cet instant, le panneau le dit au lieu d'afficher un chiffre faux ; vous pouvez tout de même démarrer une session."
+          composer: "La même information apparaît en raccourci sur la page Mes machines : les vCPU et la mémoire restants en haut, et le nombre ×n sous chaque taille. Si la capacité ne peut pas être calculée à cet instant, la page le dit au lieu d'afficher un chiffre faux ; vous pouvez tout de même démarrer une machine."
         },
         history: {
           title: "Historique des commandes",
@@ -203,7 +203,7 @@ export const helpFr = {
           delete: "Supprimer tout l'historique efface les commandes enregistrées de la session après confirmation. C'est irréversible."
         },
         nextSteps: {
-          gettingStarted: "Créer une session : environnement, taille, options.",
+          gettingStarted: "Démarrer une machine : système, taille, options.",
           troubleshooting: "Une session qui ne démarre pas, un terminal noir, un bouton grisé.",
           scenarios: "Lancer un exercice guidé au-dessus d'un terminal."
         }
@@ -216,7 +216,7 @@ export const helpFr = {
           title: "La session ne démarre pas",
           budget: {
             title: "« Vous avez atteint la limite de sessions de votre forfait »",
-            description: "Vos sessions en cours consomment déjà tout le budget CPU et RAM de votre offre. Le message vous dit ce que vous pouvez encore lancer, s'il reste quelque chose. Arrêtez ou détruisez une session depuis Mes sessions, ou choisissez une taille plus petite. Une session persistante à l'état Arrêté ne compte pas."
+            description: "Vos sessions en cours consomment déjà tout le budget CPU et RAM de votre offre. Le message vous dit ce que vous pouvez encore lancer, s'il reste quelque chose. Arrêtez ou détruisez une session depuis Mes machines, ou choisissez une taille plus petite. Une session persistante à l'état Arrêté ne compte pas."
           },
           locked: {
             title: "Une taille ou une option affiche un cadenas",
@@ -263,7 +263,7 @@ export const helpFr = {
         },
         wrongState: {
           title: "Une carte affiche un état faux",
-          description: "La liste est une vue en cache. Cliquez sur Tout synchroniser dans Mes sessions, ou sur Sync dans le menu ⋮ de la carte, pour récupérer l'état réel auprès du serveur de terminaux."
+          description: "La liste est une vue en cache. Cliquez sur Tout synchroniser dans l'Historique, ou sur Sync dans le menu ⋮ de la carte, pour récupérer l'état réel auprès du serveur de terminaux."
         },
         support: {
           title: "Demander de l'aide",
@@ -276,7 +276,7 @@ export const helpFr = {
         },
         nextSteps: {
           gettingStarted: "Comment une session se crée, étape par étape.",
-          managing: "La page Mes sessions et le panneau Mon utilisation."
+          managing: "Les pages Mes machines et Historique, et le panneau Mon utilisation."
         }
       },
 
@@ -1269,7 +1269,7 @@ export const helpFr = {
         launch: {
           title: "Lancer",
           description: "Cliquez sur [[Lancer]]. Un écran de préparation suit les trois phases : création de votre terminal, installation et configuration de l'environnement, préparation de la première étape. Cela prend en général moins d'une minute ; [[Annuler]] reste disponible si vous changez d'avis.",
-          budget: "Une session de lab est une session terminal : elle compte sur le même budget CPU et RAM que les sessions que vous créez à la main, et apparaît dans Mes sessions.",
+          budget: "Une session de lab est une session terminal : elle compte sur le même budget CPU et RAM que les sessions que vous créez à la main, et apparaît dans Mes machines.",
           existing: "Si une exécution de ce lab est déjà en cours, la carte indique Lab en cours et son bouton devient [[Reprendre]]. Une exécution terminée transforme le bouton en [[Relancer]], à côté de [[Revoir]]."
         },
         player: {

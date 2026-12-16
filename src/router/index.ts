@@ -42,7 +42,6 @@ import CourseEditor from '../components/Pages/CourseEditor.vue';
 import User from '../components/Pages/User.vue';
 import Generations from '../components/Pages/Generations.vue';
 import Themes from '../components/Pages/Themes.vue';
-import TerminalCreation from '../components/Pages/TerminalCreation.vue';
 import TerminalMySessions from '../components/Pages/TerminalMySessions.vue';
 import UserTerminalKeys from '../components/Pages/UserTerminalKeys.vue';
 import ClassGroups from '../components/Pages/ClassGroups.vue';
@@ -211,7 +210,6 @@ const basicRoutes = [
       //{ path: 'dashboard', name: 'Dashboard', component: Dashboard, meta: { requiresAuth: true } },
       { path: 'courses', name: 'Courses', component: Courses, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'course-editor', name: 'CourseEditor', component: CourseEditor, meta: { requiresAuth: true, requiresFeature: 'course_conception', collapseNav: true } },
-      { path: 'machine-catalogue', name: 'MachineCatalogue', component: () => import('../components/Pages/MachineCatalogue.vue'), meta: { requiresAuth: true, requiresFeature: ['machine_templates', 'terminal_management'] } },
       { path: 'machine-templates', name: 'MachineTemplates', component: () => import('../components/Pages/MachineTemplates.vue'), meta: { requiresAuth: true, requiresTemplateAuthoring: true } },
       { path: 'machine-templates/:id', name: 'MachineTemplateEditor', component: () => import('../components/Pages/MachineTemplateEditor.vue'), meta: { requiresAuth: true, requiresTemplateAuthoring: true, collapseNav: true, keepMounted: true } },
       { path: 'lab-editor', name: 'ScenarioEditor', component: () => import('../components/Pages/ScenarioEditor.vue'), meta: { requiresAuth: true, requiresFeature: 'scenario_conception', requiresScenarioManager: true, collapseNav: true } },
@@ -221,7 +219,10 @@ const basicRoutes = [
       { path: 'schedules', name: 'Schedules', component: Schedules, meta: { requiresAuth: true } },
       { path: 'themes', name: 'Themes', component: Themes, meta: { requiresAuth: true } },
       { path: 'generations', name: 'Generations', component: Generations, meta: { requiresAuth: true } },
-      { path: 'terminal-creation', name: 'TerminalCreation', component: TerminalCreation, meta: { requiresAuth: true, requiresFeature: 'terminal_management' } },
+      { path: 'my-machines', name: 'MyMachines', component: () => import('../components/Pages/MyMachines.vue'), meta: { requiresAuth: true, requiresFeature: 'terminal_management' } },
+      // Bookmarks and links in old e-mails: one page now starts any machine.
+      { path: 'terminal-creation', redirect: '/my-machines' },
+      { path: 'machine-catalogue', redirect: '/my-machines' },
       { path: 'terminal-sessions', name: 'TerminalSessions', component: TerminalMySessions, meta: { requiresAuth: true } },
       { path: 'labs', name: 'ScenarioLauncher', component: () => import('../components/Pages/ScenarioLauncher.vue'), meta: { requiresAuth: true } },
       { path: 'my-labs', name: 'MyScenarios', component: () => import('../components/Pages/MyScenarios.vue'), meta: { requiresAuth: true } },
@@ -582,7 +583,7 @@ router.beforeEach(async (to, from) => {
   // Redirect authenticated users away from login/register pages (but allow password reset)
   if (to.name === 'Login' || to.name === 'Register') {
     if (currentUserStore.isAuthenticated) {
-      return { path: '/terminal-sessions' };
+      return { name: 'MyMachines' };
     }
   }
 

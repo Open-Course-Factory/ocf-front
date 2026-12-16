@@ -269,14 +269,17 @@ Session creation was refactored from a simple instance-type picker to a multi-st
 
 **Key components:**
 
-- `src/components/Terminal/SessionComposer.vue` — the primary new component. Handles distribution selection, size pills, and feature toggles in a single unified UI inside a `<fieldset>`. Fetches its own data on mount.
+- `src/components/Pages/MyMachines.vue` (`/my-machines`) — the one page that lists running machines and starts any machine: blank systems and ready-made templates, with the settings beside. `/terminal-creation` and `/machine-catalogue` redirect to it; `/terminal-sessions` is the full history. Under 768px its three parts are three views (`data-view`).
+  - `RunningMachines.vue` — the list at the top; `useSessionActions()` (pause, resume, delete) is shared with the history page
+  - `TemplateSettings.vue` + `useTemplateStart()` — a ready-made machine: start, then follow its setup script
+
+- `src/components/Terminal/SessionComposer.vue` — the size picker of a blank system, and the owner of the choice: distributions, size, features, remaining budget. It draws the sizes only; the page draws the distributions and `SessionFeatureChips` the features, from what it exposes.
   - Props: `backendId?`, `organizationId?`, `disabled?`, `isAssignedSubscription?`
-  - Exposed (via `defineExpose`): `isReady`, `selectedDistribution`, `selectedSize`, `enabledFeatures`, `loadingOptions`, `loadDistributions()`, `saveLastConfig()`
   - Persists last-used config to `localStorage` key `ocf-last-session-config` and auto-restores on next mount
   - Watches `organizationId` prop — re-fetches session options when org context changes (different plan)
   - Plan gating: locked sizes/features show a lock icon; `isAssignedSubscription=true` hides locked sizes entirely (learners can't upgrade); a "Unlock more power" CTA links to `/subscription-plans` for personal plans
 
-- `src/components/Terminal/TerminalStarter.vue` — embeds `SessionComposer` via a template ref (`composerRef`). Reads `composerRef.isReady`, `composerRef.selectedDistribution`, `composerRef.selectedSize`, and `composerRef.enabledFeatures` to build the `StartComposedSessionData` payload. Passes `organization_id` to the composed session request.
+- `src/components/Terminal/TerminalStarter.vue` — the settings of a blank system. Embeds `SessionComposer` via a template ref (`composerRef`) to build the `StartComposedSessionData` payload, and passes on to the page what the composer exposes. Passes `organization_id` to the composed session request. Only the size shows; everything else is in `TerminalAdvancedOptions`, folded, with a line that sums up the current choices.
 
 - `src/components/Pages/ScenarioLauncher.vue` — org-scoped scenario browser. Lists available scenarios filtered by current org context (`organizationsStore.currentOrganization`). Handles launch, relaunch, and resume flows. Uses `ScenarioProvisioningOverlay` during provisioning with polling via `pollProvisioningStatus`.
 
@@ -308,8 +311,8 @@ startComposedSession(data: StartComposedSessionData): Promise<{ session_id, cons
 - `organization_id` is included in `StartComposedSessionData` when the user has an active org context
 - `isAssignedSubscription` is derived in `TerminalStarter` from `subscription_type === 'assigned' || !!subscription_batch_id`; when true, locked sizes are hidden from `SessionComposer` (learners can't choose unavailable sizes, unlike personal-plan users who see them grayed out with an upgrade link)
 
-**Distribution icon mapping (in `SessionComposer`):**
-Icons use FontAwesome 6 brand icons (`fab fa-ubuntu`, `fab fa-debian`, etc.) matched by substring of the distribution name. Brand colors (e.g., Ubuntu orange `#E95420`) are applied via inline `style`. Unknown distributions fall back to `fab fa-linux`. Dedicated (non-global) distributions show a server badge and a left blue border.
+**Distribution icon mapping (in `src/utils/distributionBrand.ts`):**
+Icons use FontAwesome 6 brand icons (`fab fa-ubuntu`, `fab fa-debian`, etc.) matched by substring of the distribution name. Brand colors (e.g., Ubuntu orange `#E95420`) are applied via inline `style`. Unknown distributions fall back to `fab fa-linux`. Dedicated (non-global) distributions say so on their tile.
 
 ## Documentation Index
 

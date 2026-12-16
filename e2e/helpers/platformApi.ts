@@ -166,11 +166,11 @@ function capacityIndex(key: string): number {
   return idx === -1 ? CAPACITY_DESCENDING.length : idx;
 }
 
-/** Sizes the composer renders, largest first (min_size ones don't exist for the distro). */
+/** Sizes the composer renders, smallest first (min_size ones don't exist for the distro). */
 export function visibleSizes(options: ApiSessionOptions): ApiSizeOption[] {
   return options.allowed_sizes
     .filter((s) => s.reason !== 'min_size')
-    .sort((a, b) => capacityIndex(a.key) - capacityIndex(b.key));
+    .sort((a, b) => capacityIndex(b.key) - capacityIndex(a.key));
 }
 
 /**
@@ -185,7 +185,7 @@ export function isLaunchable(options: ApiSessionOptions, size: ApiSizeOption): b
 
 /** The size the composer is expected to preselect: the largest launchable one. */
 export function expectedPreselectedSize(options: ApiSessionOptions): ApiSizeOption | undefined {
-  return visibleSizes(options).find((s) => isLaunchable(options, s));
+  return visibleSizes(options).reverse().find((s) => isLaunchable(options, s));
 }
 
 /**

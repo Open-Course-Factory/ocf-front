@@ -15,7 +15,7 @@ import {
 } from './helpers/platformApi';
 
 /**
- * SessionComposer (the /terminal-creation picker) against the live dev stack.
+ * SessionComposer (the /my-machines picker) against the live dev stack.
  *
  * Expectations come from `GET /terminals/session-options` for the org context
  * the UI actually resolved, never from a hardcoded plan roster: which sizes are
@@ -26,6 +26,7 @@ import {
  */
 
 const TEST_PASSWORD = 'OcfTest2026!';
+const SYSTEM_TILE = '[data-testid="blank-systems"] .labinux-machine-tile';
 const TRAINER_EMAIL = 'marc@test.ocf';
 
 let session: ApiSession;
@@ -51,15 +52,15 @@ async function dismissVerificationBanner(page: Page) {
   }
 }
 
-async function gotoTerminalCreation(page: Page) {
-  await page.goto('/terminal-creation');
+async function gotoMyMachines(page: Page) {
+  await page.goto('/my-machines');
   await dismissVerificationBanner(page);
-  await page.waitForSelector('.distribution-card', { timeout: 20_000 });
+  await page.waitForSelector(SYSTEM_TILE, { timeout: 20_000 });
   // The org context and the backend list resolve after mount, and each one
-  // makes TerminalStarter reload the distributions — which swaps the cards back
+  // makes the page reload the distributions — which swaps the tiles back
   // to skeletons for a moment. Let that second load land before touching them.
   await page.waitForTimeout(1_500);
-  await expect(page.locator('.skeleton-grid')).toHaveCount(0);
+  await expect(page.locator('.labinux-my-machines-skeleton')).toHaveCount(0);
 }
 
 /**
@@ -86,7 +87,7 @@ async function selectDistribution(
   orgId: string,
   index = 0
 ): Promise<{ name: string; options: ApiSessionOptions }> {
-  const card = page.locator('.distribution-card').nth(index);
+  const card = page.locator(SYSTEM_TILE).nth(index);
   const name = (await card.locator('strong').innerText()).trim();
   await card.click({ force: true });
   await page.locator('.size-strip').waitFor({ state: 'visible', timeout: 20_000 });
@@ -94,7 +95,7 @@ async function selectDistribution(
   return { name, options };
 }
 
-/** Size keys as rendered on the pills, in DOM order (largest first). */
+/** Size keys as rendered on the pills, in DOM order (smallest first). */
 async function renderedSizeKeys(page: Page): Promise<string[]> {
   const texts = await page.locator('.size-pill').allInnerTexts();
   return texts.map((t) => t.trim().split(/\s+/)[0].toUpperCase());
@@ -118,14 +119,14 @@ async function selectedSizeKey(page: Page): Promise<string> {
 test.describe('Session Composer — rendering', () => {
   test('renders one card per distribution the backend offers', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
 
     const expected = (await getDistributions(session)).map((d) => d.name).sort();
 
     await expect
       .poll(
         async () =>
-          (await page.locator('.distribution-card strong').allInnerTexts())
+          (await page.locator(`${SYSTEM_TILE} strong`).allInnerTexts())
             .map((n) => n.trim())
             .sort(),
         { timeout: 15_000 }
@@ -144,10 +145,10 @@ test.describe('Session Composer — rendering', () => {
       await route.continue().catch(() => undefined);
     });
 
-    await page.goto('/terminal-creation');
-    await expect(page.locator('.skeleton-card').first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('.distribution-card').first()).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator('.skeleton-card')).toHaveCount(0);
+    await page.goto('/my-machines');
+    await expect(page.locator('.labinux-my-machines-skeleton').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator(SYSTEM_TILE).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('.labinux-my-machines-skeleton')).toHaveCount(0);
   });
 });
 
@@ -155,9 +156,9 @@ test.describe('Session Composer — rendering', () => {
 // 2. Distribution selection
 // ---------------------------------------------------------------------------
 test.describe('Session Composer — distribution selection', () => {
-  test('a selected distribution shows its size pills, largest first', async ({ page }) => {
+  test('a selected distribution shows its size pills, smallest first', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
     const orgId = await activeOrgId(page);
 
     const { options } = await selectDistribution(page, orgId);
@@ -168,7 +169,7 @@ test.describe('Session Composer — distribution selection', () => {
 
   test('clicking a distribution preselects the largest launchable size', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
     const orgId = await activeOrgId(page);
 
     const { name, options } = await selectDistribution(page, orgId);
@@ -182,13 +183,13 @@ test.describe('Session Composer — distribution selection', () => {
 
   test('the clicked distribution card is the only one marked selected', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
     const orgId = await activeOrgId(page);
 
     const { name } = await selectDistribution(page, orgId);
 
-    await expect(page.locator('.distribution-card.selected')).toHaveCount(1);
-    await expect(page.locator('.distribution-card.selected strong')).toHaveText(name);
+    await expect(page.locator(`${SYSTEM_TILE}[aria-pressed="true"]`)).toHaveCount(1);
+    await expect(page.locator(`${SYSTEM_TILE}[aria-pressed="true"] strong`)).toHaveText(name);
   });
 });
 
@@ -198,14 +199,14 @@ test.describe('Session Composer — distribution selection', () => {
 test.describe('Session Composer — size selection', () => {
   test('selecting a size shows that size\'s specs', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
     const orgId = await activeOrgId(page);
 
     const { name, options } = await selectDistribution(page, orgId);
     const sizes = visibleSizes(options);
     test.skip(sizes.length === 0, `"${name}" exposes no size in this org`);
 
-    const target = sizes[sizes.length - 1];
+    const target = sizes[0];
     await (await pillFor(page, target.key)).click({ force: true });
 
     expect(await selectedSizeKey(page)).toBe(target.key.toUpperCase());
@@ -214,7 +215,7 @@ test.describe('Session Composer — size selection', () => {
 
   test('each size pill carries its remaining-capacity badge', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
     const orgId = await activeOrgId(page);
 
     const { options } = await selectDistribution(page, orgId);
@@ -233,7 +234,7 @@ test.describe('Session Composer — size selection', () => {
 
   test('a plan-locked size is shown as locked, inspectable, and not launchable', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
     const orgId = await activeOrgId(page);
 
     const { name, options } = await selectDistribution(page, orgId);
@@ -262,19 +263,15 @@ test.describe('Session Composer — size selection', () => {
 test.describe('Session Composer — features', () => {
   test('feature chips list the plan features the launcher does not own', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
     const orgId = await activeOrgId(page);
 
     const { options } = await selectDistribution(page, orgId);
     const expected = chipFeatures(options);
 
-    if (expected.length === 0) {
-      // `persistence` and `network` are rendered by TerminalAdvancedOptions as
-      // dedicated toggles — the composer must never duplicate them as chips.
-      await expect(page.locator('.feature-strip')).not.toBeVisible();
-      return;
-    }
-
+    // They are in the folded advanced options. `persistence` and `network` have
+    // their own controls there: the chips must never duplicate them.
+    await page.locator('button.collapsible-header').first().click();
     await expect(page.locator('.feature-chip')).toHaveCount(expected.length);
     for (const feature of expected) {
       await expect(page.locator('.feature-chip', { hasText: feature.name })).toBeVisible();
@@ -288,15 +285,15 @@ test.describe('Session Composer — features', () => {
 test.describe('Session Composer — reset on distribution change', () => {
   test('changing distribution drops the manual size choice for the new default', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
     const orgId = await activeOrgId(page);
 
-    const cardCount = await page.locator('.distribution-card').count();
+    const cardCount = await page.locator(SYSTEM_TILE).count();
     test.skip(cardCount < 2, 'only one distribution available — nothing to switch to');
 
     const first = await selectDistribution(page, orgId, 0);
     const firstSizes = visibleSizes(first.options);
-    const smallest = firstSizes[firstSizes.length - 1];
+    const smallest = firstSizes[0];
     const preselected = expectedPreselectedSize(first.options);
     test.skip(
       !preselected || !smallest || smallest.key === preselected.key,
@@ -310,7 +307,7 @@ test.describe('Session Composer — reset on distribution change', () => {
     const secondPreselected = expectedPreselectedSize(second.options);
     test.skip(!secondPreselected, `no launchable size for "${second.name}" in this org`);
 
-    await expect(page.locator('.distribution-card.selected strong')).toHaveText(second.name);
+    await expect(page.locator(`${SYSTEM_TILE}[aria-pressed="true"] strong`)).toHaveText(second.name);
     expect(await selectedSizeKey(page)).toBe(secondPreselected!.key.toUpperCase());
   });
 });
@@ -323,15 +320,15 @@ test.describe('Session Composer — launch button', () => {
   // chosen" state left to test the button against.
   test('a distribution is preselected on arrival', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
 
-    await expect(page.locator('.distribution-card.selected')).toHaveCount(1);
+    await expect(page.locator(`${SYSTEM_TILE}[aria-pressed="true"]`)).toHaveCount(1);
     await expect(page.locator('.size-strip')).toBeVisible();
   });
 
   test('launch is enabled once a launchable size is selected', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
     const orgId = await activeOrgId(page);
 
     const { name, options } = await selectDistribution(page, orgId);
@@ -352,12 +349,12 @@ test.describe('Session Composer — launch button', () => {
 test.describe('Session Composer — hostname pre-fill', () => {
   test('selecting a distribution pre-fills the hostname field', async ({ page }) => {
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
-    await gotoTerminalCreation(page);
+    await gotoMyMachines(page);
     const orgId = await activeOrgId(page);
 
     const { name } = await selectDistribution(page, orgId);
 
-    await page.locator('button.collapsible-header', { hasText: /Advanced Options|Options Avanc/i })
+    await page.locator('button.collapsible-header', { hasText: /Advanced options|Options avanc/i })
       .first()
       .click({ force: true });
 

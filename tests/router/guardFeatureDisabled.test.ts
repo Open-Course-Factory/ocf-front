@@ -68,12 +68,17 @@ describe('the disabled-feature guard', () => {
 
     expect(router.currentRoute.value.name).toBe('Login')
   })
-  // The catalogue starts terminal sessions: it needs what session creation needs.
-  it('keeps the machine catalogue closed while terminal management is off', async () => {
+  it('keeps my machines closed while terminal management is off', async () => {
     flags.off = ['terminal_management']
 
-    await router.push('/machine-catalogue').catch(() => undefined)
+    await router.push('/my-machines').catch(() => undefined)
 
     expect(router.currentRoute.value.query).toMatchObject({ error: 'feature_disabled', feature: 'terminal_management' })
+  })
+
+  it.each(['/terminal-creation', '/machine-catalogue'])('sends the former %s to my machines', async (former) => {
+    await router.push(former).catch(() => undefined)
+
+    expect(router.currentRoute.value.path).toBe('/my-machines')
   })
 })

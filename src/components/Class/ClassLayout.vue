@@ -40,6 +40,7 @@ import { userService, type User } from '../../services/domain/user'
 import type { ClassGroup } from '../../types'
 import type { Organization } from '../../types/organization'
 import AdminBadge from '../Common/AdminBadge.vue'
+import { DEFAULT_LANDING_PAGE } from '../../composables/useLandingPage'
 
 // The refresh rate the "Mes classes" console promises for the same counters.
 // Asking for data no older than that reuses the console's own request instead
@@ -328,7 +329,7 @@ function enforcePageAccess(): void {
 
 onMounted(async () => {
   if (!isEnabled('class_groups')) {
-    router.push('/terminal-sessions')
+    router.push(DEFAULT_LANDING_PAGE)
     return
   }
 

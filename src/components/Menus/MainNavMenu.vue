@@ -112,7 +112,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CirclePlus, CreditCard, FileText, Flag, FlaskConical, Gauge, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, ShoppingCart, Tags, Terminal, Users, UsersRound, Wrench } from 'lucide-vue-next'
+import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, Flag, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, ShoppingCart, Tags, Users, UsersRound, Wrench } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -357,28 +357,6 @@ const menuCategories = computed((): MenuCategory[] => [
     ]
   },
   {
-    key: 'terminals',
-    label: t('navigation.terminals'),
-    icon: Terminal,
-    allowedRoles: ['administrator', 'member'],
-    featureFlag: 'terminal_management',
-    routePrefixes: ['/terminal-session'],
-    items: [
-      {
-        route: '/terminal-creation',
-        label: t('navigation.createSession'),
-        title: t('navigation.createNewTerminalSession'),
-        icon: CirclePlus
-      },
-      {
-        route: '/terminal-sessions',
-        label: t('navigation.mySessions'),
-        title: t('navigation.manageAllTerminalSessions'),
-        icon: Terminal
-      }
-    ]
-  },
-  {
     key: 'scenarios',
     label: t('navigation.scenarios'),
     icon: FlaskConical,
@@ -412,14 +390,20 @@ const menuCategories = computed((): MenuCategory[] => [
     label: t('navigation.machines'),
     icon: Server,
     allowedRoles: ['administrator', 'member'],
-    featureFlag: 'machine_templates',
+    routePrefixes: ['/terminal-session'],
     items: [
       {
-        route: '/machine-catalogue',
-        label: t('navigation.machineCatalogue'),
-        title: t('navigation.machineCatalogueTitle'),
+        route: '/my-machines',
+        label: t('navigation.myMachines'),
+        title: t('navigation.myMachinesTitle'),
         icon: LayoutGrid,
-        // It starts terminal sessions, as session creation does.
+        featureFlag: 'terminal_management'
+      },
+      {
+        route: '/terminal-sessions',
+        label: t('navigation.machineHistory'),
+        title: t('navigation.machineHistoryTitle'),
+        icon: History,
         featureFlag: 'terminal_management'
       },
       // Only for those who build templates somewhere; greyed, with the store's
@@ -429,6 +413,7 @@ const menuCategories = computed((): MenuCategory[] => [
         label: t('navigation.machineTemplates'),
         title: t('navigation.machineTemplatesTitle'),
         icon: Wrench,
+        featureFlag: 'machine_templates',
         requiresScenarioManager: true,
         disabled: !machineTemplatesStore.canAuthorTemplates,
         disabledTooltip: machineTemplatesStore.authoringDeniedReason

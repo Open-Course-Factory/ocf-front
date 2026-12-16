@@ -1,0 +1,676 @@
+<!--
+  "My machines": what the member has running or paused, then one place to start
+  any machine, a blank system or a ready-made template, with its settings
+  beside. On a small screen the three parts are three views, one at a time.
+-->
+<template>
+  <div class="labinux-my-machines" :data-view="view">
+    <header class="labinux-my-machines-header">
+      <h1>{{ t('myMachines.title') }}</h1>
+      <!-- Reserved: the line is always there, so the answer moves nothing. -->
+      <p>{{ starter?.remainingResourcesLabel }}</p>
+    </header>
+
+    <SegmentedControl
+      class="labinux-my-machines-views"
+      :model-value="view === 'running' ? 'running' : 'start'"
+      :options="viewOptions"
+      :label="t('myMachines.views')"
+      @update:model-value="view = $event as View"
+    />
+
+    <RunningMachines
+      ref="running"
+      class="labinux-my-machines-running"
+      :starting="starting"
+      :preparing="preparing"
+      :distributions="distributions"
+      @changed="refreshBudget"
+    />
+
+    <section class="labinux-my-machines-start" :aria-label="t('myMachines.startTitle')">
+      <h2>{{ t('myMachines.startTitle') }}</h2>
+      <div class="labinux-my-machines-columns">
+        <div class="labinux-my-machines-choice">
+          <template v-if="templatesOn">
+            <div class="labinux-my-machines-filters">
+              <input v-model="search" type="search" class="form-control" :aria-label="t('myMachines.search')" :placeholder="t('myMachines.search')" />
+              <select v-model="type" class="form-control labinux-my-machines-type-select" :aria-label="t('myMachines.type')">
+                <option v-for="option in types" :key="option.value" :value="option.value">{{ option.label }}</option>
+              </select>
+            </div>
+            <div class="labinux-my-machines-types" role="group" aria-labelledby="my-machines-type">
+              <span id="my-machines-type">{{ t('myMachines.type') }}</span>
+              <button
+                v-for="option in types"
+                :key="option.value"
+                type="button"
+                :aria-pressed="type === option.value"
+                data-testid="machine-type"
+                @click="type = option.value"
+              >{{ option.label }} <small>{{ option.count }}</small></button>
+            </div>
+          </template>
+
+          <p v-if="loadError" class="text-danger" role="alert">{{ loadError }}</p>
+
+          <div v-if="!ready" class="labinux-my-machines-tiles" aria-busy="true">
+            <div v-for="i in 4" :key="i" class="labinux-my-machines-skeleton"></div>
+          </div>
+          <template v-else>
+            <div v-if="shownSystems.length" class="labinux-my-machines-group" data-testid="blank-systems">
+              <h3>{{ t('myMachines.systems') }}</h3>
+              <div class="labinux-my-machines-tiles is-narrow">
+                <MachineTile
+                  v-for="system in shownSystems"
+                  :key="system.name"
+                  :title="system.name"
+                  :description="system.description"
+                  :facts="system.is_global ? '' : t('myMachines.dedicated')"
+                  :icon="distributionIcon(system)"
+                  :color="distributionColor(system)"
+                  :selected="!template && starter?.selectedDistribution?.name === system.name"
+                  :data-testid="`machine-tile-${system.name}`"
+                  @click="pickSystem(system)"
+                />
+              </div>
+            </div>
+            <div v-if="shownTemplates.length" class="labinux-my-machines-group" data-testid="ready-machines">
+              <h3>{{ t('myMachines.templates') }}</h3>
+              <div class="labinux-my-machines-tiles">
+                <MachineTile
+                  v-for="item in shownTemplates"
+                  :key="item.id"
+                  :title="item.title || item.name"
+                  :description="item.description"
+                  :facts="factsOf(item)"
+                  :icon="TEMPLATE_KIND_ICONS[item.kind] || 'fas fa-server'"
+                  :selected="template?.id === item.id"
+                  :refusal="refusalOf(item)"
+                  :data-testid="`machine-tile-${item.name}`"
+                  @click="pickTemplate(item)"
+                />
+              </div>
+            </div>
+            <EmptyState
+              v-if="!shownSystems.length && !shownTemplates.length"
+              icon-class="fas fa-server"
+              :title="t('myMachines.emptyTitle')"
+              :description="distributions.length ? t('myMachines.emptyFilter') : t('myMachines.emptyServer')"
+              :action-text="distributions.length ? '' : t('myMachines.retry')"
+              @action="starter?.reloadDistributions()"
+            />
+          </template>
+        </div>
+
+        <aside class="labinux-my-machines-settings" :aria-label="t('myMachines.settings')">
+          <!-- Kept mounted: it holds the systems and the budget the page shows. -->
+          <TerminalStarter
+            v-show="!template"
+            ref="starter"
+            :busy="!!starting"
+            @starting="onStarting"
+            @session-started="onStarted"
+            @start-failed="starting = null"
+            @back="view = 'start'"
+          />
+          <TemplateSettings
+            v-if="template"
+            :template="template"
+            :system="systemOf(template)"
+            :size="sizeLabel(template)"
+            :features="featureList(template.required_features).map(featureName)"
+            :remaining="starter?.remainingOf(sizeKeyOf(template))"
+            :refusal="refusalOf(template)"
+            :starting="startingTemplateId === template.id"
+            :busy="!!starting"
+            @start="startChosenTemplate"
+            @back="view = 'start'"
+          />
+        </aside>
+      </div>
+    </section>
+
+    <!-- The machine is up even when its setup failed: the member decides
+         whether to open it. -->
+    <BaseModal
+      :visible="!!setupFailure"
+      :title="t('myMachines.setupFailedTitle')"
+      title-icon="fas fa-triangle-exclamation"
+      size="medium"
+      :show-default-footer="true"
+      :confirm-text="t('myMachines.openAnyway')"
+      :cancel-text="t('myMachines.close')"
+      @confirm="router.push({ name: 'TerminalSessionView', params: { sessionId: setupFailure!.sessionId } })"
+      @close="setupFailure = null"
+    >
+      <div v-if="setupFailure" data-testid="setup-failed">
+        <p>{{ t('myMachines.setupFailed', { code: setupFailure.exitCode }) }}</p>
+        <pre v-if="setupFailure.output" class="labinux-my-machines-setup-output">{{ setupFailure.output }}</pre>
+      </div>
+    </BaseModal>
+
+    <RecordingAcknowledgementModal :visible="nameAwaitingNotice !== null" @acknowledged="onNoticeRead" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import EmptyState from '../Common/EmptyState.vue'
+import BaseModal from '../Modals/BaseModal.vue'
+import MachineTile from '../Terminal/MachineTile.vue'
+import RecordingAcknowledgementModal from '../Terminal/RecordingAcknowledgementModal.vue'
+import RunningMachines from '../Terminal/RunningMachines.vue'
+import TemplateSettings from '../Terminal/TemplateSettings.vue'
+import TerminalStarter from '../Terminal/TerminalStarter.vue'
+import SegmentedControl from '../UI/SegmentedControl.vue'
+import { useFeatureFlags } from '../../composables/useFeatureFlags'
+import { useTemplateStart } from '../../composables/useTemplateStart'
+import { useTranslations } from '../../composables/useTranslations'
+import { terminalService } from '../../services/domain/terminal'
+import { useMachineTemplateCategoriesStore } from '../../stores/machineTemplateCategories'
+import { useMachineTemplatesStore } from '../../stores/machineTemplates'
+import { useOrganizationsStore } from '../../stores/organizations'
+import { useUserSettingsStore } from '../../stores/userSettings'
+import type { MachineTemplate, MachineTemplateStartOption } from '../../types/machineTemplate'
+import type { CatalogFeature, Distribution, StartingMachine } from '../../types/terminal'
+import { distributionColor, distributionIcon } from '../../utils/distributionBrand'
+import { featureList } from '../../utils/featureList'
+import { formatMcpuAsVcpu } from '../../utils/formatters'
+import { catalogueTemplates, categoryLabel, groupByCategory } from '../../utils/machineTemplateCatalogue'
+import { distributionLabel, TEMPLATE_KIND_ICONS } from '../../utils/machineTemplateRules'
+
+const { t, te, locale } = useTranslations({
+  en: {
+    myMachines: {
+      title: 'My machines',
+      views: 'What to show',
+      viewStart: 'Start',
+      viewRunning: 'Running ({n})',
+      startTitle: 'Start a machine',
+      search: 'Search for a machine',
+      type: 'Type of machine',
+      all: 'All',
+      systems: 'Blank systems',
+      templates: 'Ready-made machines',
+      uncategorised: 'Uncategorised',
+      dedicated: 'Dedicated to this server',
+      settings: 'Settings of the chosen machine',
+      retry: 'Retry',
+      refusal: {
+        budget_exhausted: 'Your resource budget is fully used by your machines: stop one to start this machine.',
+        size_over_plan: 'This machine needs a larger size than your plan allows.',
+        no_distribution: 'No server offers this machine\'s distribution.',
+        offline: 'The server for this machine is offline. Try again later.',
+        server_not_allowed: 'The server for this machine is not available to you.',
+        declared_image_unavailable: 'The image this machine is built on is not on any server you can use.',
+        min_size: 'This machine\'s distribution needs a larger size than the template asks for.',
+        plan_disabled: 'An option this machine needs is not in your plan.',
+        not_supported: 'An option this machine needs is not offered on its distribution.',
+        size_too_small: 'An option this machine needs requires a larger size.',
+        unknown_feature: 'An option this machine needs no longer exists.',
+        other: 'This machine cannot start for now.'
+      },
+      setupFailedTitle: 'The setup script failed',
+      setupFailed: 'Exit code {code}: the machine may not be ready. Here is what the script printed.',
+      close: 'Close',
+      openAnyway: 'Open the machine anyway',
+      emptyTitle: 'No machine to start',
+      emptyFilter: 'No machine matches. Change the search or the type.',
+      emptyServer: 'No system is available right now.',
+      loadError: 'The ready-made machines could not be loaded.'
+    }
+  },
+  fr: {
+    myMachines: {
+      title: 'Mes machines',
+      views: 'Affichage',
+      viewStart: 'Démarrer',
+      viewRunning: 'En cours ({n})',
+      startTitle: 'Démarrer une machine',
+      search: 'Rechercher une machine',
+      type: 'Type de machine',
+      all: 'Tous',
+      systems: 'Systèmes vierges',
+      templates: 'Machines prêtes à l\'emploi',
+      uncategorised: 'Sans catégorie',
+      dedicated: 'Dédié à ce serveur',
+      settings: 'Réglages de la machine choisie',
+      retry: 'Réessayer',
+      refusal: {
+        budget_exhausted: 'Votre budget de ressources est entièrement utilisé par vos machines en cours : arrêtez-en une pour démarrer cette machine.',
+        size_over_plan: 'Cette machine demande une taille plus grande que ce que permet votre offre.',
+        no_distribution: 'Aucun serveur ne propose la distribution de cette machine.',
+        offline: 'Le serveur de cette machine est hors ligne. Réessayez plus tard.',
+        server_not_allowed: 'Le serveur de cette machine ne vous est pas accessible.',
+        declared_image_unavailable: 'L\'image de cette machine n\'est sur aucun serveur auquel vous avez accès.',
+        min_size: 'La distribution de cette machine demande une taille plus grande que celle du template.',
+        plan_disabled: 'Une option dont cette machine a besoin n\'est pas incluse dans votre offre.',
+        not_supported: 'Une option dont cette machine a besoin n\'est pas proposée sur sa distribution.',
+        size_too_small: 'Une option dont cette machine a besoin demande une taille plus grande.',
+        unknown_feature: 'Une option dont cette machine a besoin n\'existe plus.',
+        other: 'Cette machine ne peut pas démarrer pour l\'instant.'
+      },
+      setupFailedTitle: 'Le script de préparation a échoué',
+      setupFailed: 'Code de sortie {code}\u00A0: la machine n\'est peut-être pas prête. Voici ce que le script a affiché.',
+      close: 'Fermer',
+      openAnyway: 'Ouvrir la machine quand même',
+      emptyTitle: 'Aucune machine à démarrer',
+      emptyFilter: 'Aucune machine ne correspond. Changez la recherche ou le type.',
+      emptyServer: 'Aucun système n\'est disponible pour le moment.',
+      loadError: 'Les machines prêtes à l\'emploi n\'ont pas pu être chargées.'
+    }
+  }
+})
+
+const router = useRouter()
+const templatesStore = useMachineTemplatesStore()
+const categoriesStore = useMachineTemplateCategoriesStore()
+const organizationsStore = useOrganizationsStore()
+const userSettingsStore = useUserSettingsStore()
+const { createReactiveFlag } = useFeatureFlags()
+const templatesOn = createReactiveFlag('machine_templates')
+const desktopOn = createReactiveFlag('local_machine_desktop')
+const organizationId = computed(() => organizationsStore.currentOrganization?.id || '')
+
+const starter = ref<InstanceType<typeof TerminalStarter>>()
+const running = ref<InstanceType<typeof RunningMachines>>()
+
+// The part a small screen shows; a large one shows them all.
+type View = 'start' | 'settings' | 'running'
+const view = ref<View>('start')
+const viewOptions = computed(() => [
+  { value: 'start', label: t('myMachines.viewStart'), text: t('myMachines.viewStart') },
+  { value: 'running', label: t('myMachines.viewRunning', { n: running.value?.count ?? 0 }), text: t('myMachines.viewRunning', { n: running.value?.count ?? 0 }) }
+])
+
+// --- What can be started ---
+
+const ALL = 'all'
+const SYSTEMS = 'systems'
+const search = ref('')
+// ALL, SYSTEMS, or a template category's id ('' for the templates without one).
+const type = ref(ALL)
+
+const distributions = computed<Distribution[]>(() => starter.value?.distributions ?? [])
+// Every distribution, whatever server is chosen: a template may run elsewhere.
+const allDistributions = ref<Distribution[]>([])
+const features = ref<CatalogFeature[]>([])
+// ocf-core's verdict on each template a start would give, by template id.
+const startOptions = ref<Map<string, MachineTemplateStartOption>>(new Map())
+const templatesReady = ref(false)
+const loadError = ref('')
+// Nothing shows until everything has answered, so no tile moves under the reader.
+const ready = computed(() => !starter.value?.loadingDistributions && (templatesReady.value || !templatesOn.value))
+
+const templateGroups = (searched: string) => templatesOn.value && templatesReady.value
+  ? groupByCategory(catalogueTemplates(templatesStore.entities as MachineTemplate[], {
+      organizationId: organizationId.value, search: searched, desktopOn: desktopOn.value
+    }), categoriesStore.orderedCategories)
+  : []
+
+const foundSystems = computed(() => {
+  const searched = search.value.trim().toLowerCase()
+  return distributions.value.filter(d => `${d.name} ${d.description}`.toLowerCase().includes(searched))
+})
+const foundGroups = computed(() => templateGroups(search.value))
+
+// Every type that holds a machine, whatever the search: the buttons never move.
+const types = computed(() => {
+  const countIn = (id: string) => foundGroups.value.find(group => group.id === id)?.templates.length ?? 0
+  const categories = templateGroups('').map(group => ({
+    value: group.id, label: categoryLabel(group, locale.value) || t('myMachines.uncategorised'), count: countIn(group.id)
+  }))
+  const inTemplates = categories.reduce((sum, category) => sum + category.count, 0)
+  return [
+    { value: ALL, label: t('myMachines.all'), count: foundSystems.value.length + inTemplates },
+    { value: SYSTEMS, label: t('myMachines.systems'), count: foundSystems.value.length },
+    ...categories
+  ]
+})
+
+const shownSystems = computed(() => [ALL, SYSTEMS].includes(type.value) ? foundSystems.value : [])
+const shownTemplates = computed(() => foundGroups.value
+  .filter(group => type.value === ALL || group.id === type.value)
+  .flatMap(group => group.templates))
+
+const systemOf = (item: MachineTemplate) => distributionLabel(allDistributions.value, item.compatible_instance_types?.[0]?.instance_type)
+const featureName = (key: string) => features.value.find(f => f.key === key)?.name || key
+
+// The size a start resolves; the one the template asks for when ocf-core gave
+// no verdict, or when the template resolves on no server.
+const sizeKeyOf = (item: MachineTemplate) => startOptions.value.get(item.id!)?.size_key || item.instance_type
+
+function sizeLabel(item: MachineTemplate): string {
+  const key = sizeKeyOf(item).toUpperCase()
+  const option = startOptions.value.get(item.id!)
+  if (!option?.size_key) return key
+  const { cpu_mcpu: mcpu, memory } = option.size
+  return `${key} · ${mcpu ? `${formatMcpuAsVcpu(mcpu)} vCPU, ` : ''}${memory}`
+}
+
+function factsOf(item: MachineTemplate): string {
+  const category = item.category && categoryLabel(item.category, locale.value)
+  return [category, systemOf(item), sizeKeyOf(item).toUpperCase()].filter(Boolean).join(' · ')
+}
+
+// Why ocf-core would refuse a start of the template; '' when it would not, or
+// when its verdict is unknown (the start then answers for itself).
+function refusalOf(item: MachineTemplate): string {
+  const option = startOptions.value.get(item.id!)
+  if (!option || option.allowed) return ''
+  const key = `myMachines.refusal.${option.reason}`
+  return te(key) ? t(key) : t('myMachines.refusal.other')
+}
+
+// --- The machine chosen ---
+
+const templateId = ref('')
+// None: the chosen machine is the blank system of the settings panel.
+const template = computed(() => templateGroups('').flatMap(group => group.templates).find(item => item.id === templateId.value))
+
+function pickSystem(system: Distribution) {
+  templateId.value = ''
+  view.value = 'settings'
+  if (starter.value?.selectedDistribution?.name !== system.name) starter.value?.selectDistribution(system)
+}
+
+function pickTemplate(item: MachineTemplate) {
+  templateId.value = item.id!
+  view.value = 'settings'
+}
+
+// --- Starting it ---
+
+const { preparing, setupFailure, startTemplate } = useTemplateStart()
+const starting = ref<StartingMachine | null>(null)
+const startingTemplateId = ref('')
+// The name of the machine whose start waits for the recording notice to be read.
+const nameAwaitingNotice = ref<string | null>(null)
+
+function onStarting(machine: StartingMachine) {
+  starting.value = machine
+  view.value = 'running'
+}
+
+// The row in preparation goes once the list holds the machine itself.
+async function onStarted() {
+  await running.value?.reload()
+  starting.value = null
+  refreshBudget()
+}
+
+async function startChosenTemplate(name: string) {
+  const chosen = template.value
+  if (!chosen) return
+  if (!userSettingsStore.settings.recording_acknowledged_at) {
+    nameAwaitingNotice.value = name
+    return
+  }
+  startingTemplateId.value = chosen.id!
+  onStarting({ name: name || chosen.title || chosen.name, system: systemOf(chosen), size: sizeKeyOf(chosen) })
+  if (await startTemplate(chosen, name, organizationId.value || undefined)) await onStarted()
+  starting.value = null
+  startingTemplateId.value = ''
+}
+
+function onNoticeRead() {
+  const name = nameAwaitingNotice.value ?? ''
+  nameAwaitingNotice.value = null
+  startChosenTemplate(name)
+}
+
+async function loadStartOptions() {
+  const list = await templatesStore.loadStartOptions(organizationId.value || undefined)
+  startOptions.value = new Map(list.map(option => [option.template_id, option]))
+}
+
+function refreshBudget() {
+  starter.value?.refreshBudget()
+  if (templatesOn.value) loadStartOptions().catch(() => undefined)
+}
+
+// A missing category list leaves the templates in alphabetical order, a missing
+// distribution or feature list shows their keys: not worth an error.
+async function loadTemplates() {
+  await Promise.allSettled([
+    templatesStore.loadTemplates().catch(() => { loadError.value = t('myMachines.loadError') }),
+    categoriesStore.loadCategories(),
+    loadStartOptions(),
+    terminalService.getDistributions().then(list => { allDistributions.value = list }),
+    terminalService.getCatalogFeatures().then(list => { features.value = list })
+  ])
+  templatesReady.value = true
+}
+
+// The switches may answer after the page shows.
+watch(templatesOn, on => { if (on && !templatesReady.value) loadTemplates() }, { immediate: true })
+// Another organization has another budget, and other types of machines.
+watch(organizationId, () => {
+  type.value = ALL
+  if (templatesOn.value) loadStartOptions().catch(() => undefined)
+})
+</script>
+
+<style scoped>
+.labinux-my-machines {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: var(--spacing-lg) var(--spacing-sm) var(--spacing-2xl);
+}
+
+.labinux-my-machines-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--spacing-xs) var(--spacing-lg);
+}
+
+.labinux-my-machines-header h1 {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  color: var(--color-text-primary);
+}
+
+.labinux-my-machines-header p {
+  min-height: calc(1em * var(--line-height-normal));
+  margin: 0;
+  font-size: var(--font-size-control);
+  color: var(--color-text-muted);
+}
+
+.labinux-my-machines-views {
+  display: none;
+}
+
+.labinux-my-machines-start > h2 {
+  margin: 0 0 14px;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.labinux-my-machines-columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-lg);
+}
+
+.labinux-my-machines-choice {
+  flex: 2 1 440px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.labinux-my-machines-settings {
+  flex: 1 1 320px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 20px;
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-xl);
+}
+
+.labinux-my-machines-filters .form-control {
+  min-height: 44px;
+  max-width: none;
+}
+
+.labinux-my-machines-filters .labinux-my-machines-type-select {
+  display: none;
+}
+
+.labinux-my-machines-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.labinux-my-machines-types > span,
+.labinux-my-machines-group h3 {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.labinux-my-machines-types button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  border-radius: var(--border-radius-pill);
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.labinux-my-machines-types button:hover {
+  border-color: var(--color-primary);
+}
+
+.labinux-my-machines-types button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.labinux-my-machines-types button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.labinux-my-machines-types small {
+  font-size: inherit;
+  font-weight: var(--font-weight-normal);
+}
+
+.labinux-my-machines-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.labinux-my-machines-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 10px;
+}
+
+.labinux-my-machines-tiles.is-narrow {
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+}
+
+.labinux-my-machines-skeleton {
+  height: 68px;
+  border-radius: var(--border-radius-lg);
+  background: var(--color-bg-tertiary);
+}
+
+.labinux-my-machines-setup-output {
+  max-height: 10rem;
+  overflow: auto;
+  margin: 0 0 var(--spacing-sm);
+  padding: var(--spacing-sm);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  white-space: pre-wrap;
+}
+
+/* A small screen shows one part at a time: the list, the settings of the
+   machine tapped, or the running machines. */
+@media (max-width: 768px) {
+  .labinux-my-machines {
+    gap: 12px;
+    padding: var(--spacing-md) 0;
+  }
+
+  .labinux-my-machines-views {
+    display: flex;
+  }
+
+  .labinux-my-machines-views :deep(.ocf-segmented-option) {
+    flex: 1;
+    height: 44px;
+  }
+
+  .labinux-my-machines[data-view="start"] .labinux-my-machines-running,
+  .labinux-my-machines[data-view="start"] .labinux-my-machines-settings,
+  .labinux-my-machines[data-view="running"] .labinux-my-machines-start,
+  .labinux-my-machines[data-view="settings"] > :not(.labinux-my-machines-start),
+  .labinux-my-machines[data-view="settings"] .labinux-my-machines-choice,
+  .labinux-my-machines-start > h2,
+  .labinux-my-machines-types {
+    display: none;
+  }
+
+  .labinux-my-machines-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-sm);
+  }
+
+  .labinux-my-machines-filters .labinux-my-machines-type-select {
+    display: block;
+  }
+
+  .labinux-my-machines-choice {
+    flex-basis: 100%;
+    gap: 12px;
+  }
+
+  .labinux-my-machines-group {
+    gap: 0;
+    overflow: hidden;
+    background: var(--color-bg-primary);
+    border: var(--border-width-thin) solid var(--color-border-light);
+    border-radius: var(--border-radius-lg);
+  }
+
+  .labinux-my-machines-group h3 {
+    padding: 10px 14px;
+  }
+
+  .labinux-my-machines-group .labinux-my-machines-tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .labinux-my-machines-settings {
+    flex-basis: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+}
+</style>

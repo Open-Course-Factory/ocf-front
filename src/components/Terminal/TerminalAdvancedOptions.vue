@@ -10,10 +10,14 @@
     <button
       type="button"
       class="collapsible-header"
+      :aria-expanded="isExpanded"
       @click="isExpanded = !isExpanded"
     >
-      <i class="fas" :class="isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
-      {{ t('terminalStarter.advancedOptions') }}
+      <i class="fas" :class="isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'" aria-hidden="true"></i>
+      <span>
+        {{ t('terminalStarter.advancedOptions') }}
+        <small class="advanced-summary" data-testid="advanced-summary">{{ summary }}</small>
+      </span>
     </button>
     <div v-show="isExpanded" class="collapsible-content">
       <!-- Backend Selector -->
@@ -44,192 +48,196 @@
         </small>
       </FormGroup>
 
-      <FormGroup
-        :label="t('terminalStarter.hostnameLabel')"
-        id="hostname"
-        :help-text="t('terminalStarter.hostnameHelp')"
-      >
-        <input
+      <template v-if="!nameOnly">
+        <FormGroup
+          :label="t('terminalStarter.hostnameLabel')"
           id="hostname"
-          :value="hostname"
-          type="text"
-          maxlength="63"
-          :placeholder="t('terminalStarter.hostnamePlaceholder')"
-          :disabled="disabled"
-          @input="handleHostnameInput"
-        />
-        <small v-if="hostname.length > 0" class="char-count">
-          {{ hostname.length }}/63
-        </small>
-      </FormGroup>
-
-      <FormGroup
-        :label="t('terminalStarter.exerciseRefLabel')"
-        id="exerciseRef"
-        :help-text="t('terminalStarter.exerciseRefHelp')"
-      >
-        <input
-          id="exerciseRef"
-          :value="exerciseRef"
-          type="text"
-          maxlength="255"
-          :placeholder="t('terminalStarter.exerciseRefPlaceholder')"
-          :disabled="disabled"
-          @input="handleExerciseRefInput"
-        />
-        <small v-if="exerciseRef.length > 0" class="char-count">
-          {{ exerciseRef.length }}/255
-        </small>
-      </FormGroup>
-
-      <FormGroup
-        :label="t('terminalStarter.packagesLabel')"
-        id="packages"
-        :help-text="t('terminalStarter.packagesHelp')"
-      >
-        <template #label-suffix>
-          <span
-            v-if="!networkEnabled"
-            class="packages-network-warning"
-            data-testid="packages-network-required-hint"
-            :title="t('terminalStarter.packagesRequireNetwork')"
-          >
-            <i class="fas fa-lock"></i> {{ t('terminalStarter.packagesNetworkRequiredShort') }}
-          </span>
-        </template>
-        <input
-          id="packages"
-          :value="packages"
-          type="text"
-          maxlength="500"
-          :placeholder="t('terminalStarter.packagesPlaceholder')"
-          :disabled="disabled || !networkEnabled"
-          @input="handlePackagesInput"
-        />
-        <div v-if="defaultPackages.length > 0" class="default-packages">
-          <small class="default-packages-label">{{ t('terminalStarter.preInstalled') }}</small>
-          <span v-for="pkg in defaultPackages" :key="pkg" class="package-badge">{{ pkg }}</span>
-        </div>
-      </FormGroup>
-
-      <!--
-        Network (internet egress) toggle. Always rendered. When the active plan
-        allows network it defaults ON (the parent owns the default); the user can
-        toggle it off. When the plan does NOT allow network, the controls are
-        disabled and forced OFF with a locked reason hint (mirrors the
-        persistence forced-ephemeral pattern). Custom startup packages require
-        network ON (enforced server-side), so the packages input above is
-        disabled while network is off.
-      -->
-      <fieldset
-        class="persistence-toggle"
-        data-testid="network-toggle"
-      >
-        <legend class="persistence-legend">
-          <i class="fas fa-globe"></i>
-          {{ t('terminalStarter.networkLabel') }}
-        </legend>
-        <div class="persistence-options" :class="{ 'is-disabled': !networkPlanEnabled }">
-          <label class="persistence-option">
-            <input
-              type="radio"
-              name="network-mode"
-              value="off"
-              :checked="!effectiveNetworkEnabled"
-              :disabled="disabled || !networkPlanEnabled"
-              data-testid="network-off"
-              @change="emit('update:networkEnabled', false)"
-            />
-            <span class="persistence-option-label">{{ t('terminalStarter.networkOff') }}</span>
-          </label>
-          <label class="persistence-option">
-            <input
-              type="radio"
-              name="network-mode"
-              value="on"
-              :checked="effectiveNetworkEnabled"
-              :disabled="disabled || !networkPlanEnabled"
-              data-testid="network-on"
-              @change="emit('update:networkEnabled', true)"
-            />
-            <span class="persistence-option-label">{{ t('terminalStarter.networkOn') }}</span>
-          </label>
-        </div>
-        <p v-if="!networkPlanEnabled" class="persistence-hint persistence-hint-locked" data-testid="network-locked-hint">
-          <i class="fas fa-lock"></i>
-          {{ t('terminalStarter.networkPlanDisabledHint') }}
-        </p>
-        <p v-else class="persistence-hint" data-testid="network-hint">
-          {{ effectiveNetworkEnabled
-            ? t('terminalStarter.networkOnHint')
-            : t('terminalStarter.networkOffHint') }}
-        </p>
-      </fieldset>
-
-      <!--
-        Persistence toggle. Only rendered when the active subscription plan
-        actually supports persistent sessions. Translation keys live under
-        terminalStarter.* (shared with the legacy inline location — kept stable
-        to minimise churn for downstream tooling / tests).
-      -->
-      <fieldset
-        v-if="persistencePlanEnabled"
-        class="persistence-toggle"
-        data-testid="persistence-toggle"
-      >
-        <legend class="persistence-legend">
-          <i class="fas fa-database"></i>
-          {{ t('terminalStarter.persistenceLabel') }}
-        </legend>
-        <div class="persistence-options" :class="{ 'is-disabled': forcedEphemeral }">
-          <label class="persistence-option">
-            <input
-              type="radio"
-              name="persistence-mode"
-              value="ephemeral"
-              :checked="persistenceMode === 'ephemeral'"
-              :disabled="forcedEphemeral || disabled"
-              data-testid="persistence-ephemeral"
-              @change="emit('update:persistenceMode', 'ephemeral')"
-            />
-            <span class="persistence-option-label">{{ t('terminalStarter.persistenceEphemeral') }}</span>
-          </label>
-          <label class="persistence-option">
-            <input
-              type="radio"
-              name="persistence-mode"
-              value="persistent"
-              :checked="persistenceMode === 'persistent'"
-              :disabled="forcedEphemeral || disabled"
-              data-testid="persistence-persistent"
-              @change="emit('update:persistenceMode', 'persistent')"
-            />
-            <span class="persistence-option-label">{{ t('terminalStarter.persistencePersistent') }}</span>
-          </label>
-        </div>
-        <p v-if="forcedEphemeral" class="persistence-hint persistence-hint-locked" data-testid="persistence-locked-hint">
-          <i class="fas fa-lock"></i>
-          {{ t('terminalStarter.crashTrapsForcesEphemeral') }}
-        </p>
-        <p v-else class="persistence-hint" data-testid="persistence-hint">
-          {{ persistenceMode === 'persistent'
-            ? t('terminalStarter.persistencePersistentHint')
-            : t('terminalStarter.persistenceEphemeralHint') }}
-        </p>
-      </fieldset>
-
-      <div class="form-actions">
-        <Button
-          type="button"
-          variant="secondary"
-          icon="fas fa-undo"
-          size="sm"
-          :disabled="disabled"
-          @click="$emit('reset')"
+          :help-text="t('terminalStarter.hostnameHelp')"
         >
-          {{ t('terminalStarter.buttonReset') }}
-        </Button>
-      </div>
+          <input
+            id="hostname"
+            :value="hostname"
+            type="text"
+            maxlength="63"
+            :placeholder="t('terminalStarter.hostnamePlaceholder')"
+            :disabled="disabled"
+            @input="handleHostnameInput"
+          />
+          <small v-if="hostname.length > 0" class="char-count">
+            {{ hostname.length }}/63
+          </small>
+        </FormGroup>
+
+        <FormGroup
+          :label="t('terminalStarter.exerciseRefLabel')"
+          id="exerciseRef"
+          :help-text="t('terminalStarter.exerciseRefHelp')"
+        >
+          <input
+            id="exerciseRef"
+            :value="exerciseRef"
+            type="text"
+            maxlength="255"
+            :placeholder="t('terminalStarter.exerciseRefPlaceholder')"
+            :disabled="disabled"
+            @input="handleExerciseRefInput"
+          />
+          <small v-if="exerciseRef.length > 0" class="char-count">
+            {{ exerciseRef.length }}/255
+          </small>
+        </FormGroup>
+
+        <FormGroup
+          :label="t('terminalStarter.packagesLabel')"
+          id="packages"
+          :help-text="t('terminalStarter.packagesHelp')"
+        >
+          <template #label-suffix>
+            <span
+              v-if="!networkEnabled"
+              class="packages-network-warning"
+              data-testid="packages-network-required-hint"
+              :title="t('terminalStarter.packagesRequireNetwork')"
+            >
+              <i class="fas fa-lock"></i> {{ t('terminalStarter.packagesNetworkRequiredShort') }}
+            </span>
+          </template>
+          <input
+            id="packages"
+            :value="packages"
+            type="text"
+            maxlength="500"
+            :placeholder="t('terminalStarter.packagesPlaceholder')"
+            :disabled="disabled || !networkEnabled"
+            @input="handlePackagesInput"
+          />
+          <div v-if="defaultPackages.length > 0" class="default-packages">
+            <small class="default-packages-label">{{ t('terminalStarter.preInstalled') }}</small>
+            <span v-for="pkg in defaultPackages" :key="pkg" class="package-badge">{{ pkg }}</span>
+          </div>
+        </FormGroup>
+
+        <slot name="features" />
+
+        <!--
+          Network (internet egress) toggle. Always rendered. When the active plan
+          allows network it defaults ON (the parent owns the default); the user can
+          toggle it off. When the plan does NOT allow network, the controls are
+          disabled and forced OFF with a locked reason hint (mirrors the
+          persistence forced-ephemeral pattern). Custom startup packages require
+          network ON (enforced server-side), so the packages input above is
+          disabled while network is off.
+        -->
+        <fieldset
+          class="persistence-toggle"
+          data-testid="network-toggle"
+        >
+          <legend class="persistence-legend">
+            <i class="fas fa-globe"></i>
+            {{ t('terminalStarter.networkLabel') }}
+          </legend>
+          <div class="persistence-options" :class="{ 'is-disabled': !networkPlanEnabled }">
+            <label class="persistence-option">
+              <input
+                type="radio"
+                name="network-mode"
+                value="off"
+                :checked="!effectiveNetworkEnabled"
+                :disabled="disabled || !networkPlanEnabled"
+                data-testid="network-off"
+                @change="emit('update:networkEnabled', false)"
+              />
+              <span class="persistence-option-label">{{ t('terminalStarter.networkOff') }}</span>
+            </label>
+            <label class="persistence-option">
+              <input
+                type="radio"
+                name="network-mode"
+                value="on"
+                :checked="effectiveNetworkEnabled"
+                :disabled="disabled || !networkPlanEnabled"
+                data-testid="network-on"
+                @change="emit('update:networkEnabled', true)"
+              />
+              <span class="persistence-option-label">{{ t('terminalStarter.networkOn') }}</span>
+            </label>
+          </div>
+          <p v-if="!networkPlanEnabled" class="persistence-hint persistence-hint-locked" data-testid="network-locked-hint">
+            <i class="fas fa-lock"></i>
+            {{ t('terminalStarter.networkPlanDisabledHint') }}
+          </p>
+          <p v-else class="persistence-hint" data-testid="network-hint">
+            {{ effectiveNetworkEnabled
+              ? t('terminalStarter.networkOnHint')
+              : t('terminalStarter.networkOffHint') }}
+          </p>
+        </fieldset>
+
+        <!--
+          Persistence toggle. Only rendered when the active subscription plan
+          actually supports persistent sessions. Translation keys live under
+          terminalStarter.* (shared with the legacy inline location — kept stable
+          to minimise churn for downstream tooling / tests).
+        -->
+        <fieldset
+          v-if="persistencePlanEnabled"
+          class="persistence-toggle"
+          data-testid="persistence-toggle"
+        >
+          <legend class="persistence-legend">
+            <i class="fas fa-database"></i>
+            {{ t('terminalStarter.persistenceLabel') }}
+          </legend>
+          <div class="persistence-options" :class="{ 'is-disabled': forcedEphemeral }">
+            <label class="persistence-option">
+              <input
+                type="radio"
+                name="persistence-mode"
+                value="ephemeral"
+                :checked="persistenceMode === 'ephemeral'"
+                :disabled="forcedEphemeral || disabled"
+                data-testid="persistence-ephemeral"
+                @change="emit('update:persistenceMode', 'ephemeral')"
+              />
+              <span class="persistence-option-label">{{ t('terminalStarter.persistenceEphemeral') }}</span>
+            </label>
+            <label class="persistence-option">
+              <input
+                type="radio"
+                name="persistence-mode"
+                value="persistent"
+                :checked="persistenceMode === 'persistent'"
+                :disabled="forcedEphemeral || disabled"
+                data-testid="persistence-persistent"
+                @change="emit('update:persistenceMode', 'persistent')"
+              />
+              <span class="persistence-option-label">{{ t('terminalStarter.persistencePersistent') }}</span>
+            </label>
+          </div>
+          <p v-if="forcedEphemeral" class="persistence-hint persistence-hint-locked" data-testid="persistence-locked-hint">
+            <i class="fas fa-lock"></i>
+            {{ t('terminalStarter.crashTrapsForcesEphemeral') }}
+          </p>
+          <p v-else class="persistence-hint" data-testid="persistence-hint">
+            {{ persistenceMode === 'persistent'
+              ? t('terminalStarter.persistencePersistentHint')
+              : t('terminalStarter.persistenceEphemeralHint') }}
+          </p>
+        </fieldset>
+
+        <div class="form-actions">
+          <Button
+            type="button"
+            variant="secondary"
+            icon="fas fa-undo"
+            size="sm"
+            :disabled="disabled"
+            @click="$emit('reset')"
+          >
+            {{ t('terminalStarter.buttonReset') }}
+          </Button>
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -261,7 +269,9 @@ interface Props {
    * Falls back to the generic localized placeholder when blank.
    */
   namePlaceholder?: string
-  /** Whether the active plan allows network (internet egress) access. */
+  /** A ready-made machine: its template decides everything but the name. */
+  nameOnly?: boolean
+  /** Whether the active plan allows Whether the active plan allows network (internet egress) access. */
   networkPlanEnabled?: boolean
   /** Current network (internet egress) selection. Opt-in — defaults to off. */
   networkEnabled?: boolean
@@ -286,6 +296,7 @@ const props = withDefaults(defineProps<Props>(), {
   selectedBackendId: '',
   showBackendSelector: false,
   namePlaceholder: '',
+  nameOnly: false,
   networkPlanEnabled: false,
   networkEnabled: false,
   persistencePlanEnabled: false,
@@ -307,67 +318,77 @@ const emit = defineEmits<{
 const { t } = useTranslations({
   en: {
     terminalStarter: {
-      advancedOptions: 'Advanced Options',
-      nameOptional: 'Terminal Name (Optional)',
-      namePlaceholder: 'My terminal...',
-      nameHelp: 'Give your terminal a custom name to easily find it. Maximum 255 characters.',
+      advancedOptions: 'Advanced options',
+      summaryName: 'Machine name',
+      summaryNetworkOn: 'With internet',
+      summaryNetworkOff: 'No internet',
+      summaryPersistent: 'work kept',
+      summaryEphemeral: 'work erased at the end',
+      nameOptional: 'Machine name (optional)',
+      namePlaceholder: 'My machine...',
+      nameHelp: 'Give your machine a name to easily find it. Maximum 255 characters.',
       exerciseRefLabel: 'Exercise Reference',
       exerciseRefPlaceholder: 'e.g., Lab 3 - Docker Basics',
-      exerciseRefHelp: 'Optional tag to identify this terminal session (visible in history exports)',
+      exerciseRefHelp: 'Optional tag to identify this machine (visible in history exports)',
       buttonReset: 'Reset',
-      hostnameLabel: 'Container Hostname (Optional)',
+      hostnameLabel: 'Hostname (optional)',
       hostnamePlaceholder: 'e.g., webserver',
-      hostnameHelp: "Custom hostname for the terminal prompt (root{'@'}hostname). Lowercase, alphanumeric and hyphens, max 63 chars.",
-      packagesLabel: 'Startup Packages (Optional)',
+      hostnameHelp: "Custom hostname for the prompt (root{'@'}hostname). Lowercase, alphanumeric and hyphens, max 63 chars.",
+      packagesLabel: 'Startup packages (optional)',
       packagesPlaceholder: 'e.g., git, curl, vim, htop',
-      packagesHelp: 'Comma-separated list of packages to install when the terminal starts. These are installed on top of the defaults. Requires internet access (enabled above).',
+      packagesHelp: 'Comma-separated list of packages to install when the machine starts. These are installed on top of the defaults. Requires internet access (below).',
       packagesRequireNetwork: 'Enable internet access below to install startup packages.',
       packagesNetworkRequiredShort: 'internet required',
       preInstalled: 'Pre-installed:',
       networkLabel: 'Internet access',
       networkOff: 'No internet',
       networkOn: 'Allow internet',
-      networkOffHint: 'The terminal has no internet access. You cannot download packages or clone external repositories.',
-      networkOnHint: 'The terminal can reach the internet — download packages, clone repositories, and fetch external resources.',
+      networkOffHint: 'The machine has no internet access. You cannot download packages or clone external repositories.',
+      networkOnHint: 'The machine can reach the internet — download packages, clone repositories, and fetch external resources.',
       networkPlanDisabledHint: "Internet access isn't included in your plan.",
       persistenceLabel: 'Save my work between sessions',
       persistenceEphemeral: 'Discard when done',
       persistencePersistent: 'Keep my work',
-      persistenceEphemeralHint: 'The container is removed shortly after stop. No saved state.',
-      persistencePersistentHint: 'The container disk is preserved for resumption (subject to your plan limits).',
+      persistenceEphemeralHint: 'The machine is removed shortly after stop. No saved state.',
+      persistencePersistentHint: 'The machine\'s disk is preserved for resumption (subject to your plan limits).',
       crashTrapsForcesEphemeral: 'This lab forces ephemeral sessions — your work is reset between attempts.'
     }
   },
   fr: {
     terminalStarter: {
-      advancedOptions: 'Options Avancées',
-      nameOptional: 'Nom du Terminal (Optionnel)',
-      namePlaceholder: 'Mon terminal...',
-      nameHelp: 'Donnez un nom personnalisé à votre terminal pour le retrouver facilement. Maximum 255 caractères.',
+      advancedOptions: 'Options avancées',
+      summaryName: 'Nom de la machine',
+      summaryNetworkOn: 'Avec internet',
+      summaryNetworkOff: 'Sans internet',
+      summaryPersistent: 'travail conservé',
+      summaryEphemeral: 'travail effacé à la fin',
+      nameOptional: 'Nom de la machine (facultatif)',
+      namePlaceholder: 'Ma machine...',
+      nameHelp: 'Donnez un nom à votre machine pour la retrouver facilement. Maximum 255 caractères.',
       exerciseRefLabel: 'Référence d\'exercice',
       exerciseRefPlaceholder: 'ex. TP 3 - Bases Docker',
-      exerciseRefHelp: 'Tag optionnel pour identifier cette session terminal (visible dans les exports)',
+      exerciseRefHelp: 'Tag optionnel pour identifier cette machine (visible dans les exports)',
       buttonReset: 'Réinitialiser',
-      hostnameLabel: 'Nom d\'hôte (Optionnel)',
+      hostnameLabel: 'Nom d\'hôte (facultatif)',
       hostnamePlaceholder: 'ex. webserver',
       hostnameHelp: "Nom d'hôte personnalisé pour le prompt (root{'@'}hostname). Minuscules, alphanumérique et tirets, 63 caractères max.",
-      packagesLabel: 'Paquets de démarrage (Optionnel)',
+      packagesLabel: 'Paquets de démarrage (facultatif)',
       packagesPlaceholder: 'ex. git, curl, vim, htop',
-      packagesHelp: 'Liste de paquets séparés par des virgules à installer au démarrage du terminal. Installés en plus des paquets par défaut. Nécessite l\'accès internet (activé ci-dessus).',
+      packagesHelp: 'Liste de paquets séparés par des virgules à installer au démarrage de la machine. Installés en plus des paquets par défaut. Nécessite l\'accès internet (ci-dessous).',
       packagesRequireNetwork: 'Activez l\'accès internet ci-dessous pour installer des paquets de démarrage.',
       packagesNetworkRequiredShort: 'internet requis',
       preInstalled: 'Pré-installés :',
       networkLabel: 'Accès internet',
       networkOff: 'Sans internet',
       networkOn: 'Autoriser internet',
-      networkOffHint: 'Le terminal n\'a pas d\'accès internet. Vous ne pouvez ni installer de paquets ni cloner de dépôts externes.',
-      networkOnHint: 'Le terminal peut accéder à internet — installer des paquets, cloner des dépôts et récupérer des ressources externes.',
+      networkOffHint: 'La machine n\'a pas d\'accès internet. Vous ne pouvez ni installer de paquets ni cloner de dépôts externes.',
+      networkOnHint: 'La machine peut accéder à internet — installer des paquets, cloner des dépôts et récupérer des ressources externes.',
       networkPlanDisabledHint: 'L\'accès internet n\'est pas inclus dans votre offre.',
       persistenceLabel: 'Conserver mon travail entre les sessions',
       persistenceEphemeral: 'Tout effacer à la fin',
       persistencePersistent: 'Conserver mon travail',
-      persistenceEphemeralHint: 'Le conteneur est supprimé peu après l\'arrêt. Aucun état conservé.',
-      persistencePersistentHint: 'Le disque du conteneur est conservé pour reprise (selon les limites de votre plan).',
+      persistenceEphemeralHint: 'La machine est supprimée peu après l\'arrêt. Aucun état conservé.',
+      persistencePersistentHint: 'Le disque de la machine est conservé pour reprise (selon les limites de votre plan).',
       crashTrapsForcesEphemeral: 'Ce lab impose des sessions éphémères — votre travail est réinitialisé entre les tentatives.'
     }
   }
@@ -388,6 +409,18 @@ const effectiveNamePlaceholder = computed(() =>
 const effectiveNetworkEnabled = computed(() =>
   props.networkPlanEnabled && props.networkEnabled
 )
+
+// What the folded options hold, so nobody loses their work to a choice they
+// never saw.
+const summary = computed(() => {
+  if (props.nameOnly) return t('terminalStarter.summaryName')
+  return [
+    effectiveNetworkEnabled.value ? t('terminalStarter.summaryNetworkOn') : t('terminalStarter.summaryNetworkOff'),
+    props.persistencePlanEnabled && props.persistenceMode === 'persistent'
+      ? t('terminalStarter.summaryPersistent')
+      : t('terminalStarter.summaryEphemeral')
+  ].join(' · ')
+})
 
 function handleInput(event: Event) {
   const target = event.target as HTMLInputElement
@@ -412,42 +445,40 @@ function handlePackagesInput(event: Event) {
 
 <style scoped>
 .collapsible-section {
-  margin-top: var(--spacing-lg);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  overflow: hidden;
-  background: var(--color-bg-secondary);
+  border-top: var(--border-width-thin) solid var(--color-border-light);
 }
 
 .collapsible-header {
   width: 100%;
-  padding: var(--spacing-md) var(--spacing-lg);
-  background: var(--color-bg-secondary);
+  min-height: 44px;
+  padding: var(--spacing-md) 0 0;
+  background: none;
   border: none;
   text-align: left;
   font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-md);
-  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  color: var(--color-link);
   cursor: pointer;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--spacing-sm);
-  transition: background-color var(--transition-fast);
-}
-
-.collapsible-header:hover {
-  background: var(--color-bg-tertiary);
 }
 
 .collapsible-header i {
-  color: var(--color-primary);
-  transition: transform var(--transition-fast);
+  flex: none;
+  width: 0.9em;
+  font-size: var(--font-size-xs);
+}
+
+.advanced-summary {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-muted);
 }
 
 .collapsible-content {
-  padding: var(--spacing-lg);
-  background: var(--color-bg-primary);
-  border-top: var(--border-width-thin) solid var(--color-border-light);
+  padding-top: var(--spacing-md);
 }
 
 .form-actions {
@@ -577,15 +608,6 @@ function handlePackagesInput(event: Event) {
 }
 
 @media (max-width: 768px) {
-  .collapsible-header {
-    font-size: var(--font-size-sm);
-    padding: var(--spacing-sm) var(--spacing-md);
-  }
-
-  .collapsible-content {
-    padding: var(--spacing-md);
-  }
-
   .form-actions {
     flex-direction: column;
   }

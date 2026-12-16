@@ -61,6 +61,8 @@ function mountComposer(backendId: string) {
   })
 }
 
+const offered = (wrapper: ReturnType<typeof mountComposer>) => wrapper.vm.distributions.map(d => d.name)
+
 describe('SessionComposer — switching servers', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -73,19 +75,19 @@ describe('SessionComposer — switching servers', () => {
   it('lists the new server’s distributions as soon as the server changes', async () => {
     const wrapper = mountComposer('server-a')
     await settle()
-    expect(wrapper.text()).toContain('Dedicated')
+    expect(offered(wrapper)).toContain('Dedicated')
 
     await wrapper.setProps({ backendId: 'server-b' })
     await settle()
 
     expect(mockGetDistributions).toHaveBeenLastCalledWith('server-b')
-    expect(wrapper.text()).not.toContain('Dedicated')
+    expect(offered(wrapper)).not.toContain('Dedicated')
   })
 
   it('drops a selected distribution the new server does not offer', async () => {
     const wrapper = mountComposer('server-a')
     await settle()
-    await wrapper.findAll('.distribution-card').find(c => c.text().includes('Dedicated'))!.trigger('click')
+    await wrapper.vm.selectDistribution(dedicated)
     await settle()
 
     await wrapper.setProps({ backendId: 'server-b' })
@@ -107,6 +109,6 @@ describe('SessionComposer — switching servers', () => {
     releaseServerA()
     await settle()
 
-    expect(wrapper.text()).not.toContain('Dedicated')
+    expect(offered(wrapper)).not.toContain('Dedicated')
   })
 })

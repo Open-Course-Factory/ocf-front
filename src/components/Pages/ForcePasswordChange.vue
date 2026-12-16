@@ -55,6 +55,7 @@ import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useTranslations } from '../../composables/useTranslations'
+import { DEFAULT_LANDING_PAGE } from '../../composables/useLandingPage'
 
 const { t } = useTranslations({
   en: {
@@ -123,7 +124,7 @@ async function handleSubmit() {
     })
 
     userStore.clearForcePasswordChange()
-    router.push({ path: '/terminal-sessions' })
+    router.push({ path: DEFAULT_LANDING_PAGE })
   } catch (err: any) {
     error.value = err.response?.data?.error ||
                   err.response?.data?.error_message ||

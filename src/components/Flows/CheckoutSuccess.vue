@@ -219,7 +219,7 @@ const planDetails = computed(() => {
 // terminal, which every plan covers.
 const nextStep = computed(() => planAllowsClassrooms.value === true
   ? { key: 'organization', icon: 'fas fa-building', to: '/organizations?create=1' }
-  : { key: 'terminal', icon: 'fas fa-terminal', to: '/terminal-creation' })
+  : { key: 'terminal', icon: 'fas fa-terminal', to: '/my-machines' })
 
 // Drives the reassuring copy the just-paid user reads: 'polling' while we wait
 // for the Stripe webhook to sync the subscription, 'activated' once it lands,

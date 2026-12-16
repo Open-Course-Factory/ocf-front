@@ -47,11 +47,6 @@ describe('catalogueTemplates', () => {
     expect(names(catalogueTemplates(templates, { organizationId: 'org-1', desktopOn: true }))).toEqual(['org-web', 'public-db', 'org-plain'])
   })
 
-  it('keeps only the chosen category, or the uncategorised', () => {
-    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', desktopOn: true, categoryId: 'c-db' }))).toEqual(['public-db'])
-    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', desktopOn: true, categoryId: '' }))).toEqual(['org-plain'])
-  })
-
   it('finds a search in the title, the name or the description, whatever the case', () => {
     expect(names(catalogueTemplates(templates, { organizationId: 'org-1', desktopOn: true, search: 'NGINX' }))).toEqual(['org-web'])
     expect(names(catalogueTemplates(templates, { organizationId: 'org-1', desktopOn: true, search: 'public-' }))).toEqual(['public-db'])

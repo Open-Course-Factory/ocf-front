@@ -40,12 +40,13 @@ test.afterAll(async () => {
   await learner?.api.dispose();
 });
 
-/** Launch a plain session from the composer and land in the session view. */
+const SYSTEM_TILE = '[data-testid="blank-systems"] .labinux-machine-tile';
+
+/** Launch a plain session from My machines and open its session view. */
 async function startPlainSession(page: Page): Promise<string> {
-  await navigateViaMenuCategory(page, 'terminals', '/terminal-creation');
-  await page.waitForSelector('.distribution-card', { timeout: 20_000 });
+  await navigateViaMenuCategory(page, 'machines', '/my-machines');
+  await page.waitForSelector(SYSTEM_TILE, { timeout: 20_000 });
   await page.waitForTimeout(1_500);
-  await expect(page.locator('.skeleton-grid')).toHaveCount(0);
 
   // Not every distribution supports the network feature (alpine-xs does not),
   // and the ocf-base profile is NIC-less: only a session started with network
@@ -53,7 +54,7 @@ async function startPlainSession(page: Page): Promise<string> {
   // Plain distributions first: a scenario image such as Gameshell runs its
   // own shell, and the liveness probe needs a real one. Debian/Ubuntu before
   // Alpine: they ship an interpreter the test server can run on.
-  const cards = page.locator('.distribution-card');
+  const cards = page.locator(SYSTEM_TILE);
   const names = (await cards.locator('strong').allInnerTexts()).map((n) => n.trim().toLowerCase());
   const order = names
     .map((name, i) => ({ i, rank: /debian|ubuntu/.test(name) ? 0 : /alpine/.test(name) ? 1 : 2 }))
@@ -69,7 +70,7 @@ async function startPlainSession(page: Page): Promise<string> {
     if (!(await launch.isEnabled())) {
       await page.locator('.size-pill').first().click({ force: true });
     }
-    const advanced = page.locator('button.collapsible-header', { hasText: /Advanced Options|Options Avanc/i });
+    const advanced = page.locator('button.collapsible-header', { hasText: /Advanced options|Options avanc/i });
     if (!(await networkOn.isVisible().catch(() => false))) await advanced.click();
     networkAllowed = await expect(networkOn).toBeEnabled({ timeout: 5_000 }).then(() => true).catch(() => false);
   }
@@ -78,15 +79,19 @@ async function startPlainSession(page: Page): Promise<string> {
   await expect(launch).toBeEnabled({ timeout: 10_000 });
   await launch.click();
 
+  // The machine joins the running ones, newest first: open it from there.
   const errorToast = page.locator('.ocf-toast');
+  const startingRow = page.getByTestId('starting-machine');
+  await startingRow.waitFor({ state: 'visible', timeout: 20_000 });
   await Promise.race([
-    page.waitForURL(/\/terminal-session\//, { timeout: 240_000 }),
+    startingRow.waitFor({ state: 'detached', timeout: 240_000 }),
     errorToast.waitFor({ state: 'visible', timeout: 240_000 }),
   ]);
-  if (!/\/terminal-session\//.test(page.url())) {
-    const toastText = (await errorToast.innerText().catch(() => '')) || 'launch refused';
-    test.skip(true, `launch refused by the backend (likely host capacity): ${toastText.slice(0, 120)}`);
+  if (await errorToast.isVisible()) {
+    test.skip(true, `launch refused by the backend (likely host capacity): ${(await errorToast.innerText()).slice(0, 120)}`);
   }
+  await page.locator('[data-testid^="open-"]').first().click();
+  await page.waitForURL(/\/terminal-session\//);
   await waitForLiveTerminal(page);
   return page.url().split('/terminal-session/')[1].split(/[?#]/)[0];
 }

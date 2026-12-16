@@ -29,12 +29,13 @@ import { useI18n } from 'vue-i18n'
 import { useUserSettingsStore } from '../../stores/userSettings'
 import { useToast } from '../../composables/useToast'
 import SettingsCard from '../UI/SettingsCard.vue'
+import { DEFAULT_LANDING_PAGE } from '../../composables/useLandingPage'
 
 const { t } = useI18n()
 const settingsStore = useUserSettingsStore()
 const toast = useToast()
 
-const defaultPage = () => settingsStore.availablePages[0]?.value || '/terminal-sessions'
+const defaultPage = () => settingsStore.availablePages[0]?.value || DEFAULT_LANDING_PAGE
 
 const localSettings = ref({
   default_landing_page: settingsStore.settings.default_landing_page || defaultPage()

@@ -27,7 +27,7 @@ vi.mock('../../src/composables/useLocale', () => ({
   }),
 }))
 vi.mock('../../src/composables/useLandingPage', () => ({
-  resolveLandingPage: vi.fn().mockResolvedValue('/terminal-sessions'),
+  resolveLandingPage: vi.fn().mockResolvedValue('/my-machines'),
 }))
 
 import { COMPANY } from '../../src/config/company'

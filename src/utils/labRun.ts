@@ -65,6 +65,16 @@ export function terminalTitle(terminal: { name?: string, lab_machine?: string, l
     : name
 }
 
+/** The name a list shows: the terminal's own, or the start of its id without one. */
+export function terminalDisplayName(terminal: Parameters<typeof terminalTitle>[0] & { session_id?: string }): string {
+  return terminal.name?.trim() ? terminalTitle(terminal) : `Terminal ${terminal.session_id?.substring(0, 8) ?? 'unknown'}`
+}
+
+/** The run of a grouped list entry: a run names its main terminal, which may be any machine of the entry. */
+export function findLabRun<R extends { terminal_session_id?: string }>(runs: R[], entry: { lab_terminals?: { session_id: string }[] }): R | undefined {
+  return runs.find(run => entry.lab_terminals?.some(terminal => terminal.session_id === run.terminal_session_id))
+}
+
 export function orderedMachines(lab: RunLab): RunLabMachine[] {
   return [...lab.machines].sort((a, b) => a.order - b.order)
 }

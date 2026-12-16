@@ -119,7 +119,7 @@ describe('SessionComposer — what is offered before the user chooses', () => {
 
     // Debian leads the preference order and runs on XS, so it wins outright.
     expect(mockGetSessionOptions).toHaveBeenCalledWith('Debian', undefined, undefined)
-    expect(wrapper.find('.distribution-card.selected').text()).toContain('Debian')
+    expect(wrapper.vm.selectedDistribution?.name).toBe('Debian')
     // And a size is picked too, so "Create" is reachable without a single click.
     expect(wrapper.find('.size-pill.selected').text()).toContain('XS')
   })
@@ -133,7 +133,7 @@ describe('SessionComposer — what is offered before the user chooses', () => {
 
     const asked = mockGetSessionOptions.mock.calls.map(c => c[0])
     expect(asked[asked.length - 1]).toBe('Debian')
-    expect(wrapper.find('.distribution-card.selected').text()).toContain('Debian')
+    expect(wrapper.vm.selectedDistribution?.name).toBe('Debian')
     expect(wrapper.find('.size-pill.selected').exists()).toBe(true)
   })
 
@@ -160,8 +160,7 @@ describe('SessionComposer — what is offered before the user chooses', () => {
     const wrapper = mountComposer()
     await settle()
 
-    expect(wrapper.html()).not.toContain('Terminal Effects')
-    expect(wrapper.findAll('.feature-chip').length).toBe(0)
+    expect(wrapper.vm.availableFeatures).toEqual([])
   })
 
   it('prefers Debian whatever case the catalogue spells it in', async () => {
@@ -178,6 +177,6 @@ describe('SessionComposer — what is offered before the user chooses', () => {
     const wrapper = mountComposer()
     await settle()
 
-    expect(wrapper.find('.distribution-card.selected').text()).toContain('debian')
+    expect(wrapper.vm.selectedDistribution?.name).toBe('debian')
   })
 })

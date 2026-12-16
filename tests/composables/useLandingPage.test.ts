@@ -1,7 +1,7 @@
 /**
  * A teacher's day starts on their classes (issue #309).
  *
- * Landing was hard-wired to /terminal-sessions for anyone without an explicit
+ * Landing was hard-wired to one page for anyone without an explicit
  * preference, which is the learner's page: a trainer had to navigate to their
  * classes on every single login. Somebody who owns or manages at least one
  * class now lands on the console instead — but an explicit choice always wins,
@@ -117,8 +117,8 @@ describe('resolveLandingPage', () => {
     expect(await landingPageFor({ classes: oneClass })).toBe('/my-classes')
   })
 
-  it('sends a user who manages nothing to their terminal sessions', async () => {
-    expect(await landingPageFor({ classes: [] })).toBe('/terminal-sessions')
+  it('sends a user who manages nothing to their machines', async () => {
+    expect(await landingPageFor({ classes: [] })).toBe('/my-machines')
   })
 
   describe('organization scoping', () => {
@@ -127,7 +127,7 @@ describe('resolveLandingPage', () => {
       // show the empty state — the very page this check exists to avoid.
       const page = await landingPageFor({ classes: [classIn(OTHER_ORG.id)] })
 
-      expect(page).toBe('/terminal-sessions')
+      expect(page).toBe('/my-machines')
     })
 
     it('lands on the console when only one of the classes is in the active org', async () => {
@@ -153,13 +153,13 @@ describe('resolveLandingPage', () => {
       expect(loadOrganizations).not.toHaveBeenCalled()
     })
 
-    it('falls back to terminal sessions when the organizations cannot be loaded', async () => {
+    it('falls back to their machines when the organizations cannot be loaded', async () => {
       currentOrganization = null
       organizationLoadFails = true
 
       const page = await landingPageFor({ classes: oneClass })
 
-      expect(page).toBe('/terminal-sessions')
+      expect(page).toBe('/my-machines')
     })
 
     it('does not probe the classes at all when there is no organization to scope to', async () => {
@@ -180,12 +180,12 @@ describe('resolveLandingPage', () => {
       expect(page).toBe('/my-classes')
     })
 
-    it('sends a teacher whose classes carry no organization to their sessions', async () => {
+    it('sends a teacher whose classes carry no organization to their machines', async () => {
       const classWithoutOrg = { ...classIn(ACTIVE_ORG.id), organization_id: undefined }
 
       const page = await landingPageFor({ classes: [classWithoutOrg] })
 
-      expect(page).toBe('/terminal-sessions')
+      expect(page).toBe('/my-machines')
     })
   })
 
@@ -212,7 +212,7 @@ describe('resolveLandingPage', () => {
       classes: oneClass,
     })
 
-    expect(page).toBe('/terminal-sessions')
+    expect(page).toBe('/my-machines')
   })
 
   it('leaves the console out entirely when the class_groups flag is off', async () => {
@@ -220,12 +220,12 @@ describe('resolveLandingPage', () => {
 
     const page = await landingPageFor({ classes: oneClass })
 
-    expect(page).toBe('/terminal-sessions')
+    expect(page).toBe('/my-machines')
     expect(mockGet).not.toHaveBeenCalledWith('/teacher/groups')
   })
 
-  it('falls back to terminal sessions when the class probe fails', async () => {
-    expect(await landingPageFor({ classesFail: true })).toBe('/terminal-sessions')
+  it('falls back to their machines when the class probe fails', async () => {
+    expect(await landingPageFor({ classesFail: true })).toBe('/my-machines')
   })
 
   it('probes the classes once, so the console it lands on reuses the answer', async () => {

@@ -76,7 +76,7 @@ describe('TerminalAdvancedOptions', () => {
 
     it('names the section and points the chevron down only while it is open', async () => {
       const header = wrapper.find('.collapsible-header')
-      expect(header.text()).toContain('Advanced Options')
+      expect(header.text()).toContain('Advanced options')
       expect(header.find('i').classes()).toContain('fa-chevron-right')
 
       await header.trigger('click')
@@ -114,6 +114,26 @@ describe('TerminalAdvancedOptions', () => {
     it('emits reset from the reset button', async () => {
       await wrapper.find('.form-actions button').trigger('click')
       expect(wrapper.emitted('reset')).toHaveLength(1)
+    })
+  })
+
+  describe('what the folded section tells', () => {
+    const summary = (w: ReturnType<typeof mountComponent>) => w.get('[data-testid="advanced-summary"]').text()
+
+    it('says whether the work is kept, so nobody loses it to a hidden choice', () => {
+      expect(summary(mountComponent({ networkPlanEnabled: true, networkEnabled: true, persistencePlanEnabled: true, persistenceMode: 'persistent' })))
+        .toBe('With internet · work kept')
+      expect(summary(mountComponent({ persistencePlanEnabled: true, persistenceMode: 'ephemeral' }))).toBe('No internet · work erased at the end')
+    })
+
+    it('says the work is erased on a plan that cannot keep it, whatever the mode says', () => {
+      expect(summary(mountComponent({ persistencePlanEnabled: false, persistenceMode: 'persistent' }))).toContain('work erased')
+    })
+
+    it('offers the name alone for a ready-made machine', () => {
+      const w = mountComponent({ nameOnly: true })
+      expect(summary(w)).toBe('Machine name')
+      expect(w.findAll('input').map(i => i.attributes('id'))).toEqual(['terminalName'])
     })
   })
 

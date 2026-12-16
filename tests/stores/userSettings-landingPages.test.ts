@@ -91,7 +91,7 @@ describe('userSettings — default landing page options', () => {
     expect(labelOf(pages, '/my-classes')).toBe('My classes')
     expect(labelOf(pages, '/class-groups')).toBe('Groups')
     expect(labelOf(pages, '/courses')).toBe('Courses')
-    expect(labelOf(pages, '/terminal-sessions')).toBe('Terminal sessions')
+    expect(labelOf(pages, '/terminal-sessions')).toBe('Session history')
     expect(labelOf(pages, '/subscription-dashboard')).toBe('Subscription dashboard')
   })
 
@@ -101,7 +101,7 @@ describe('userSettings — default landing page options', () => {
     expect(labelOf(pages, '/my-classes')).toBe('Mes classes')
     expect(labelOf(pages, '/class-groups')).toBe('Groupes')
     expect(labelOf(pages, '/courses')).toBe('Cours')
-    expect(labelOf(pages, '/terminal-sessions')).toBe('Sessions de terminal')
+    expect(labelOf(pages, '/terminal-sessions')).toBe('Historique des sessions')
     expect(labelOf(pages, '/subscription-dashboard')).toBe('Tableau de bord d\'abonnement')
   })
 
@@ -111,6 +111,7 @@ describe('userSettings — default landing page options', () => {
 
     expect(routes).toContain('/courses')
     expect(routes).toContain('/subscription-dashboard')
+    expect(routes).toContain('/my-machines')
     expect(routes).toContain('/terminal-sessions')
   })
 })

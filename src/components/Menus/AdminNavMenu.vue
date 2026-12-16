@@ -52,6 +52,7 @@ import type { MenuCategory } from '../../composables/useMenuCategories'
 import NavMenuShell from './NavMenuShell.vue'
 import NavCategory from './NavCategory.vue'
 import NavMenuItem from './NavMenuItem.vue'
+import { DEFAULT_LANDING_PAGE } from '../../composables/useLandingPage'
 
 const props = withDefaults(defineProps<{
   isMenuCollapsed?: boolean
@@ -392,6 +393,6 @@ const {
 )
 
 function goBack() {
-  router.push('/terminal-sessions')
+  router.push(DEFAULT_LANDING_PAGE)
 }
 </script>
