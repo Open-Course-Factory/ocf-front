@@ -35,6 +35,7 @@
     <section class="help-section">
       <h2>{{ t('machineTemplatesHelp.catalogue.title') }}</h2>
       <p v-for="key in ['where', 'start', 'refused', 'learner']" :key="key"><HelpMarkedText :text="t(`machineTemplatesHelp.catalogue.${key}`)" /></p>
+      <HelpScreenshot name="machine-catalogue" :caption="t('machineTemplatesHelp.catalogue.shot')" />
     </section>
 
     <section class="help-section">
@@ -53,6 +54,7 @@
     <section class="help-section">
       <h2>{{ t('machineTemplatesHelp.test.title') }}</h2>
       <p v-for="key in ['boot', 'result']" :key="key"><HelpMarkedText :text="t(`machineTemplatesHelp.test.${key}`)" /></p>
+      <HelpScreenshot name="machine-template-editor" :caption="t('machineTemplatesHelp.test.shot')" />
     </section>
 
     <section class="help-section">
@@ -78,6 +80,7 @@
 <script setup lang="ts">
 import HelpArticle from './HelpArticle.vue'
 import HelpMarkedText from './HelpMarkedText'
+import HelpScreenshot from './HelpScreenshot.vue'
 import { useTranslations } from '../../../composables/useTranslations'
 
 // The editor's six steps, in its order.
@@ -93,7 +96,8 @@ const { t } = useTranslations({
         where: 'In the Machines menu, [[Machine catalogue]] lists the ready-made machines you can start. Find one by its name or its category.',
         start: 'Click [[Start]]: the machine opens as a terminal session. It uses your plan\'s resources, like any other session.',
         refused: 'If a machine cannot start, its card says why: for example, your plan does not allow its size.',
-        learner: 'Learners only see the public machines. The setup script of an organization\'s machine could hold the answers to a lab.'
+        learner: 'Learners only see the public machines. The setup script of an organization\'s machine could hold the answers to a lab.',
+        shot: 'The machine catalogue: each card gives the distribution and the size of a machine.'
       },
       create: {
         title: 'Create a template',
@@ -128,7 +132,8 @@ const { t } = useTranslations({
       test: {
         title: 'Test the machine',
         boot: '[[Test boot]] saves your changes, then starts the machine beside the editor, on your own plan.',
-        result: 'The editor tells you whether the setup script succeeded. If it failed, read what it printed, fix the script and test again. Click [[Stop]] when you are done.'
+        result: 'The editor tells you whether the setup script succeeded. If it failed, read what it printed, fix the script and test again. Click [[Stop]] when you are done.',
+        shot: 'The "Setup and test" step: the script on the left, the test machine on the right.'
       },
       prebuild: {
         title: 'Make a machine start faster',
@@ -169,7 +174,8 @@ const { t } = useTranslations({
         where: 'Dans le menu Machines, le [[Catalogue de machines]] présente les machines toutes prêtes que vous pouvez démarrer. Cherchez-les par nom ou par catégorie.',
         start: 'Cliquez sur [[Démarrer]]\u00a0: la machine s\'ouvre dans une session de terminal. Elle utilise les ressources de votre abonnement, comme les autres sessions.',
         refused: 'Si une machine ne peut pas démarrer, sa carte vous dit pourquoi\u00a0: par exemple, votre abonnement ne permet pas sa taille.',
-        learner: 'Les apprenants voient seulement les machines publiques. Le script de préparation d\'une machine de l\'organisation pourrait contenir les réponses d\'un lab.'
+        learner: 'Les apprenants voient seulement les machines publiques. Le script de préparation d\'une machine de l\'organisation pourrait contenir les réponses d\'un lab.',
+        shot: 'Le catalogue de machines\u00a0: chaque carte donne la distribution et la taille d\'une machine.'
       },
       create: {
         title: 'Créer un template',
@@ -204,7 +210,8 @@ const { t } = useTranslations({
       test: {
         title: 'Tester la machine',
         boot: '[[Tester le démarrage]] enregistre vos modifications, puis démarre la machine à côté de l\'éditeur, avec votre propre abonnement.',
-        result: 'L\'éditeur vous dit si le script de préparation a réussi. S\'il a échoué, lisez ce qu\'il a affiché, corrigez-le et testez de nouveau. Cliquez sur [[Arrêter]] quand vous avez terminé.'
+        result: 'L\'éditeur vous dit si le script de préparation a réussi. S\'il a échoué, lisez ce qu\'il a affiché, corrigez-le et testez de nouveau. Cliquez sur [[Arrêter]] quand vous avez terminé.',
+        shot: 'L\'étape "Préparation et test"\u00a0: le script à gauche, la machine de test à droite.'
       },
       prebuild: {
         title: 'Faire démarrer une machine plus vite',

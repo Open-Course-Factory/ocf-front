@@ -43,6 +43,7 @@
     <section class="help-section">
       <h2>{{ t('labNetworkCreationHelp.build.title') }}</h2>
       <p>{{ t('labNetworkCreationHelp.build.layout') }}</p>
+      <HelpScreenshot name="lab-network-editor" :caption="t('labNetworkCreationHelp.build.shot')" />
       <div v-for="(step, index) in STEPS" :key="step" class="step-card">
         <div class="step-number">{{ index + 1 }}</div>
         <div class="step-content">
@@ -88,6 +89,7 @@
 <script setup lang="ts">
 import HelpArticle from './HelpArticle.vue'
 import HelpMarkedText from './HelpMarkedText'
+import HelpScreenshot from './HelpScreenshot.vue'
 import { useTranslations } from '../../../composables/useTranslations'
 
 const STEPS = ['machines', 'switches', 'cables', 'internet']
@@ -106,9 +108,10 @@ const { t } = useTranslations({
       build: {
         title: 'Build the network',
         layout: 'Open your lab in the lab editor. The equipment and the drawing are on the left, the settings of the open machine in the middle, and the steps on the right. If the left panel is folded, click its arrow.',
+        shot: 'The lab editor: the drawing on the left, the settings of the machine "poste" in the middle, the steps on the right. The star marks the main machine.',
         machines: {
           name: 'Add the machines',
-          text: 'Click [[Add]], choose a machine template, how many machines you want and their hostname. In a new lab, the first machine you add can replace the default one.'
+          text: 'In the [[Equipment]] tab, click [[Add]], choose a machine template, how many machines you want and their hostname. In a new lab, the first machine you add can replace the default one.'
         },
         switches: {
           name: 'Add the switches',
@@ -145,7 +148,7 @@ const { t } = useTranslations({
       check: {
         title: 'Check the lab before your class',
         size: 'All the machines run together, so the learner\'s plan must have room for the sum of their sizes.',
-        learner: 'Click [[Check for a learner]], then choose a class and a learner. The editor tells you whether the lab would start for them, without starting it.'
+        learner: 'Click [[Check]], at the top of the editor, then choose a class and a learner. The editor tells you whether the lab would start for them, without starting it.'
       },
       limits: {
         title: 'Limits',
@@ -181,9 +184,10 @@ const { t } = useTranslations({
       build: {
         title: 'Construire le réseau',
         layout: 'Ouvrez votre lab dans l\'éditeur de labs. Les équipements et le schéma sont à gauche, les réglages de la machine ouverte au centre, et les étapes à droite. Si le panneau de gauche est replié, cliquez sur sa flèche.',
+        shot: 'L\'éditeur de labs\u00a0: le schéma à gauche, les réglages de la machine "poste" au centre, les étapes à droite. L\'étoile indique la machine principale.',
         machines: {
           name: 'Ajouter les machines',
-          text: 'Cliquez sur [[Ajouter]], puis choisissez un template de machine, le nombre de machines et leur nom d\'hôte. Dans un nouveau lab, la première machine ajoutée peut remplacer la machine par défaut.'
+          text: 'Dans l\'onglet [[Équipements]], cliquez sur [[Ajouter]], puis choisissez un template de machine, le nombre de machines et leur nom d\'hôte. Dans un nouveau lab, la première machine ajoutée peut remplacer la machine par défaut.'
         },
         switches: {
           name: 'Ajouter les switchs',
@@ -220,7 +224,7 @@ const { t } = useTranslations({
       check: {
         title: 'Vérifier le lab avant votre cours',
         size: 'Toutes les machines tournent en même temps\u00a0: l\'abonnement de l\'apprenant doit donc avoir assez de place pour la somme de leurs tailles.',
-        learner: 'Cliquez sur [[Vérifier pour un apprenant]], puis choisissez une classe et un apprenant. L\'éditeur vous dit si le lab démarrerait pour lui, sans le démarrer.'
+        learner: 'Cliquez sur [[Vérifier]], en haut de l\'éditeur, puis choisissez une classe et un apprenant. L\'éditeur vous dit si le lab démarrerait pour lui, sans le démarrer.'
       },
       limits: {
         title: 'Les limites',
