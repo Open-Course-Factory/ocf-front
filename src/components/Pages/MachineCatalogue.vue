@@ -116,6 +116,7 @@ import EmptyState from '../Common/EmptyState.vue'
 import Button from '../UI/Button.vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import RecordingAcknowledgementModal from '../Terminal/RecordingAcknowledgementModal.vue'
+import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useTranslations } from '../../composables/useTranslations'
 import { useComposedStartRejection } from '../../composables/useComposedStartRejection'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
@@ -238,10 +239,12 @@ const distributions = ref<Distribution[]>([])
 // ocf-core's verdict on each template a start would give, by template id.
 const startOptions = ref<Map<string, MachineTemplateStartOption>>(new Map())
 const features = ref<CatalogFeature[]>([])
+const desktopOn = useFeatureFlags().createReactiveFlag('local_machine_desktop')
 const groups = computed(() => groupByCategory(catalogueTemplates(store.entities as MachineTemplate[], {
   organizationId: organizationId.value,
   categoryId: categoryId.value,
-  search: search.value
+  search: search.value,
+  desktopOn: desktopOn.value
 }), categoriesStore.orderedCategories))
 
 const shownGroups = computed(() => (ready.value ? groups.value : []))

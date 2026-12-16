@@ -48,6 +48,7 @@ interface CatalogueTemplate {
   is_public?: boolean
   lab_owned?: boolean
   frozen_at?: string | null
+  machine_display?: string
 }
 
 export interface CatalogueFilter {
@@ -55,6 +56,8 @@ export interface CatalogueFilter {
   /** The category to keep: '' keeps the uncategorised; absent or null keeps them all. */
   categoryId?: string | null
   search?: string
+  /** Whether the platform shows desktops (local_machine_desktop). */
+  desktopOn: boolean
 }
 
 /**
@@ -64,7 +67,7 @@ export interface CatalogueFilter {
  */
 export function catalogueTemplates<T extends CatalogueTemplate>(templates: T[], filter: CatalogueFilter): T[] {
   const search = filter.search?.trim().toLowerCase() ?? ''
-  return templatesForLab(templates, filter.organizationId, '')
+  return templatesForLab(templates, filter.organizationId, '', filter.desktopOn)
     .filter(t => filter.categoryId == null || (t.category?.id ?? '') === filter.categoryId)
     .filter(t => !search || [t.title, t.name, t.description].some(text => text?.toLowerCase().includes(search)))
 }

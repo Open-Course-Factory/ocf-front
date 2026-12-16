@@ -75,8 +75,17 @@ describe('machine template rules', () => {
       { id: 'other-lab', organization_id: 'org-1', lab_owned: true },
       { id: 'current', organization_id: 'org-1', lab_owned: true, frozen_at: '2026-12-01T00:00:00Z' }
     ]
-    expect(templatesForLab(list, 'org-1', 'current').map(t => t.id)).toEqual(['own-org', 'public', 'current'])
-    expect(templatesForLab(list, null, '').map(t => t.id)).toEqual(['public'])
+    expect(templatesForLab(list, 'org-1', 'current', true).map(t => t.id)).toEqual(['own-org', 'public', 'current'])
+    expect(templatesForLab(list, null, '', true).map(t => t.id)).toEqual(['public'])
+  })
+  it('offers a desktop template only while the platform shows desktops, or to the lab already on it', () => {
+    const list = [
+      { id: 'terminal', is_public: true, machine_display: 'terminal' as const },
+      { id: 'desktop', is_public: true, machine_display: 'desktop' as const }
+    ]
+    expect(templatesForLab(list, 'org-1', '', true).map(t => t.id)).toEqual(['terminal', 'desktop'])
+    expect(templatesForLab(list, 'org-1', '', false).map(t => t.id)).toEqual(['terminal'])
+    expect(templatesForLab(list, 'org-1', 'desktop', false).map(t => t.id)).toEqual(['terminal', 'desktop'])
   })
 
   // ocf-core's browser rule (browser_refusal, LabNetwork.RefusedBy): '' runs in the browser.

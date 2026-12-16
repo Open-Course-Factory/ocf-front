@@ -128,14 +128,17 @@ export function cannotRunInBrowser(template: BrowserRunnable | undefined, labMac
  * (not frozen) and not another lab's own. ocf-core refuses the rest on save
  * (its rule for where a lab moves to). The lab's current template stays
  * listed whatever it is, so the picker always shows what the lab runs on.
+ * A desktop template is offered only while the platform shows desktops
+ * (desktopOn), as ocf-core starts one (StartableMachineTemplates).
  */
-export function templatesForLab<T extends { id?: string, organization_id?: string | null, is_public?: boolean, frozen_at?: string | null, lab_owned?: boolean }>(
+export function templatesForLab<T extends { id?: string, organization_id?: string | null, is_public?: boolean, frozen_at?: string | null, lab_owned?: boolean, machine_display?: string }>(
   templates: T[],
   labOrganizationId: string | null | undefined,
-  currentId: string
+  currentId: string,
+  desktopOn: boolean
 ): T[] {
   return templates.filter(t => t.id === currentId || (
-    !t.frozen_at && !t.lab_owned && (t.is_public || (!!labOrganizationId && t.organization_id === labOrganizationId))
+    !t.frozen_at && !t.lab_owned && (desktopOn || t.machine_display !== 'desktop') && (t.is_public || (!!labOrganizationId && t.organization_id === labOrganizationId))
   ))
 }
 

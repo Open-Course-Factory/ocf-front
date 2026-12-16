@@ -30,6 +30,7 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
+import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import { canEditTemplate, templateRuntimes, templatesForLab } from '../../utils/machineTemplateRules'
 import type { MachineTemplate } from '../../types/machineTemplate'
@@ -50,8 +51,9 @@ const emit = defineEmits<{
 const { t } = useMachineTemplateI18n()
 const store = useMachineTemplatesStore()
 
+const desktopOn = useFeatureFlags().createReactiveFlag('local_machine_desktop')
 const templates = computed(() =>
-  templatesForLab(store.entities as MachineTemplate[], props.labOrganizationId, props.modelValue))
+  templatesForLab(store.entities as MachineTemplate[], props.labOrganizationId, props.modelValue, desktopOn.value))
 const chosen = computed(() => templates.value.find(tp => tp.id === props.modelValue) ?? null)
 const editable = computed(() => !!chosen.value && canEditTemplate(chosen.value))
 

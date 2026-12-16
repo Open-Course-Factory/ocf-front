@@ -44,21 +44,21 @@ describe('catalogueTemplates', () => {
   const names = (list: { name: string }[]) => list.map(t => t.name)
 
   it('offers the current organization\'s templates and the public ones, never a lab\'s own or a frozen one', () => {
-    expect(names(catalogueTemplates(templates, { organizationId: 'org-1' }))).toEqual(['org-web', 'public-db', 'org-plain'])
+    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', desktopOn: true }))).toEqual(['org-web', 'public-db', 'org-plain'])
   })
 
   it('keeps only the chosen category, or the uncategorised', () => {
-    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', categoryId: 'c-db' }))).toEqual(['public-db'])
-    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', categoryId: '' }))).toEqual(['org-plain'])
+    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', desktopOn: true, categoryId: 'c-db' }))).toEqual(['public-db'])
+    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', desktopOn: true, categoryId: '' }))).toEqual(['org-plain'])
   })
 
   it('finds a search in the title, the name or the description, whatever the case', () => {
-    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', search: 'NGINX' }))).toEqual(['org-web'])
-    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', search: 'public-' }))).toEqual(['public-db'])
+    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', desktopOn: true, search: 'NGINX' }))).toEqual(['org-web'])
+    expect(names(catalogueTemplates(templates, { organizationId: 'org-1', desktopOn: true, search: 'public-' }))).toEqual(['public-db'])
   })
 
   it('offers only the public templates outside any organization', () => {
-    expect(names(catalogueTemplates(templates, { organizationId: '' }))).toEqual(['public-db'])
+    expect(names(catalogueTemplates(templates, { organizationId: '', desktopOn: true }))).toEqual(['public-db'])
   })
 })
 
