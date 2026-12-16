@@ -116,6 +116,7 @@ import { useCurrentUserStore } from '../../stores/currentUser'
 import { useTranslations } from '../../composables/useTranslations'
 import ResendVerificationEmail from '../Auth/ResendVerificationEmail.vue'
 import { inAppPath } from '../../utils/inAppPath'
+import { DEFAULT_LANDING_PAGE } from '../../composables/useLandingPage'
 
 const { t } = useTranslations({
   en: {
@@ -307,7 +308,7 @@ function redirectAfterVerification() {
   if (redirectTimer) {
     clearInterval(redirectTimer)
   }
-  router.push(inAppPath(route.query.redirect) ?? '/terminal-sessions')
+  router.push(inAppPath(route.query.redirect) ?? DEFAULT_LANDING_PAGE)
 }
 
 const startRedirectCountdown = () => {

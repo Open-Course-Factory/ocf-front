@@ -6,6 +6,7 @@
 import { ref } from 'vue'
 import { useRouter, type RouteLocationNormalizedLoaded } from 'vue-router'
 import { useUserSettingsStore } from '../stores/userSettings'
+import { DEFAULT_LANDING_PAGE } from './useLandingPage'
 
 const previousRoute = ref<string | null>(null)
 
@@ -23,9 +24,9 @@ export function useSettingsNavigation() {
     if (previousRoute.value) {
       router.push(previousRoute.value)
     } else {
-      // Use the user's default landing page from settings, or terminal sessions as fallback
+      // Use the user's default landing page from settings, or the common one as fallback
       const settingsStore = useUserSettingsStore()
-      const defaultPage = settingsStore.settings.default_landing_page || '/terminal-sessions'
+      const defaultPage = settingsStore.settings.default_landing_page || DEFAULT_LANDING_PAGE
       router.push(defaultPage)
     }
   }

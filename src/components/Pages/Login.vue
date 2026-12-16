@@ -81,7 +81,7 @@ import { useUserSettingsStore } from '../../stores/userSettings.ts';
 import { useLocale } from '../../composables/useLocale';
 import { useTheme } from '../../composables/useTheme';
 import { useFeatureFlags } from '../../composables/useFeatureFlags';
-import { resolveLandingPage } from '../../composables/useLandingPage';
+import { DEFAULT_LANDING_PAGE, resolveLandingPage } from '../../composables/useLandingPage';
 import { useTranslations } from '../../composables/useTranslations';
 import { inAppPath } from '../../utils/inAppPath';
 
@@ -193,7 +193,7 @@ async function redirect() {
       window.location.href = targetPage;
     } catch (error) {
       console.error('Error during redirect:', error);
-      window.location.href = '/terminal-sessions';
+      window.location.href = DEFAULT_LANDING_PAGE;
     }
   }
 }

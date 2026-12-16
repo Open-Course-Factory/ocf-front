@@ -583,7 +583,7 @@ router.beforeEach(async (to, from) => {
   // Redirect authenticated users away from login/register pages (but allow password reset)
   if (to.name === 'Login' || to.name === 'Register') {
     if (currentUserStore.isAuthenticated) {
-      return { path: '/terminal-sessions' };
+      return { name: 'MyMachines' };
     }
   }
 

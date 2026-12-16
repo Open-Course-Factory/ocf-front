@@ -72,7 +72,8 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
                 pages: {
                     courses: "Courses",
                     subscriptionDashboard: "Subscription dashboard",
-                    terminalSessions: "Terminal sessions",
+                    myMachines: "My machines",
+                    terminalSessions: "Session history",
                     classGroups: "Groups",
                     myClasses: "My classes"
                 },
@@ -121,7 +122,8 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
                     modalWarning: "This action is permanent and cannot be undone.",
                     willDelete: "Will be permanently deleted:",
                     willDeleteItems: {
-                        terminalSessions: "Terminal sessions",
+                        myMachines: "My machines",
+                        terminalSessions: "Session history",
                         sshKeys: "SSH keys",
                         scenarioHistory: "Lab history and progress",
                         memberships: "Group and organization memberships"
@@ -175,7 +177,8 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
                 pages: {
                     courses: "Cours",
                     subscriptionDashboard: "Tableau de bord d'abonnement",
-                    terminalSessions: "Sessions de terminal",
+                    myMachines: "Mes machines",
+                    terminalSessions: "Historique des sessions",
                     classGroups: "Groupes",
                     myClasses: "Mes classes"
                 },
@@ -224,7 +227,8 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
                     modalWarning: "Cette action est permanente et irréversible.",
                     willDelete: "Seront supprimés définitivement :",
                     willDeleteItems: {
-                        terminalSessions: "Sessions de terminal",
+                        myMachines: "Mes machines",
+                        terminalSessions: "Historique des sessions",
                         sshKeys: "Clés SSH",
                         scenarioHistory: "Historique et progression des labs",
                         memberships: "Appartenances aux groupes et organisations"
@@ -277,6 +281,7 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
     const allPages = [
         { value: '/courses', labelKey: 'userSettings.pages.courses', featureFlag: 'course_conception' },
         { value: '/subscription-dashboard', labelKey: 'userSettings.pages.subscriptionDashboard' },
+        { value: '/my-machines', labelKey: 'userSettings.pages.myMachines', featureFlag: 'terminal_management' },
         { value: '/terminal-sessions', labelKey: 'userSettings.pages.terminalSessions', featureFlag: 'terminal_management' },
         { value: '/class-groups', labelKey: 'userSettings.pages.classGroups', featureFlag: 'class_groups' },
         { value: '/my-classes', labelKey: 'userSettings.pages.myClasses', featureFlag: 'class_groups' }

@@ -1,7 +1,7 @@
 /**
  * When the router guard bounces an already-verified user to /verify-email,
  * the page sends them on to `?redirect=` — but only when it names a path
- * inside the app; anything else goes to My Sessions.
+ * inside the app; anything else goes to My machines.
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
@@ -54,8 +54,8 @@ describe('VerifyEmail — destination for an already-verified user', () => {
     'javascript:alert(1)',
     '//example.com',
     'https://example.com'
-  ])('goes to My Sessions when redirect is %j', async (redirect) => {
+  ])('goes to My machines when redirect is %j', async (redirect) => {
     await arriveWithRedirect(redirect)
-    expect(mockPush).toHaveBeenCalledWith('/terminal-sessions')
+    expect(mockPush).toHaveBeenCalledWith('/my-machines')
   })
 })
