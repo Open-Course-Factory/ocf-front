@@ -61,6 +61,15 @@ export const QUIZ_SCENARIO = 'versionnage-et-intgration-continue-contrle-de-conn
 /** Not one of the live GameShell learners, so the class wall keeps its ten tiles. */
 export const QUIZ_LEARNER = LEARNERS[LEARNERS.length - 1];
 const ASSIGNED_SCENARIOS = ['gameshell-basics-unix-shell-adventure', 'linux-rogue-lite', QUIZ_SCENARIO];
+/**
+ * The lab with several machines is the challenges repo's `reseau-routage-deux-lans`, seeded into
+ * the fixture's organization so the trainer may edit it (`OCF_SEED_ORG=<org id> ./seed-scenario.sh
+ * reseau-routage-deux-lans`), after its templates (`./seed-templates.sh`).
+ */
+export const NETWORK_LAB_TITLE = 'Relier deux réseaux avec un routeur';
+/** Not a live GameShell learner either, so their run of the network lab leaves the class wall alone. */
+export const NETWORK_LEARNER = LEARNERS[LEARNERS.length - 2];
+const ROUTER_TEMPLATE = 'frr-router';
 
 function auth(session: ApiSession) {
   return { Authorization: `Bearer ${session.token}` };
@@ -198,25 +207,37 @@ async function ensureOwnScenarios(trainer: ApiSession, orgId: string): Promise<v
  * A host that refuses the launch (capacity, no Incus) leaves the id undefined
  * and the screens that need it are skipped, not failed.
  */
-async function ensureLearnerSessions(orgId: string): Promise<string[]> {
+async function ensureLearnerSessions(scenario: any | undefined, orgId: string): Promise<string[]> {
   const terminals: string[] = [];
   for (const learner of LEARNERS.slice(0, LIVE_LEARNERS)) {
-    const terminalId = await ensureScenarioTerminal(learner.email, LIVE_SCENARIO, orgId);
+    const terminalId = await ensureScenarioTerminal(learner.email, scenario, orgId);
     if (!terminalId) return terminals;
     terminals.push(terminalId);
   }
   return terminals;
 }
 
+/** The platform switches and the plan setting that show machine templates and labs with several machines. */
+async function ensureMachineFeatures(admin: ApiSession, orgPlanId: string): Promise<void> {
+  const patch = async (path: string, data: unknown) => {
+    const res = await admin.api.patch(`${API_BASE}${path}`, { headers: auth(admin), data });
+    if (!res.ok()) throw new Error(`PATCH ${path} failed: ${res.status()} ${await res.text()}`);
+  };
+  for (const key of ['machine_templates', 'multi_machine_labs']) {
+    const flag = rows(await getJson(admin, `/features?key=${key}`)).find((f) => f.key === key);
+    if (flag && !flag.enabled) await patch(`/features/${flag.id}`, { enabled: true });
+  }
+  await patch(`/subscription-plans/${orgPlanId}`, { machine_templates_enabled: true });
+}
+
 /** The learner's open session on that scenario, or a new one; undefined when the scenario or the host is missing. */
-async function ensureScenarioTerminal(email: string, scenarioName: string, orgId: string): Promise<string | undefined> {
+async function ensureScenarioTerminal(email: string, scenario: any | undefined, orgId: string): Promise<string | undefined> {
+  if (!scenario) {
+    console.warn(`docs fixture: the scenario ${email} should be on is not in the catalogue — its screens will be skipped`);
+    return undefined;
+  }
   const session = await apiLogin(email, DOCS_PASSWORD);
   try {
-    const scenario = rows(await getJson(session, '/scenarios')).find((s) => s.name === scenarioName);
-    if (!scenario) {
-      console.warn(`docs fixture: scenario ${scenarioName} is not in the catalogue — its screens will be skipped`);
-      return undefined;
-    }
     const open = (await getMyScenarioSessions(session)).find(
       (s) => s.scenario_id === scenario.id && OPEN_STATUSES.has(s.status)
     );
@@ -230,7 +251,7 @@ async function ensureScenarioTerminal(email: string, scenarioName: string, orgId
     const terminalId =
       reusable?.terminal_session_id ??
       (await launchScenarioSession(session, scenario.id, orgId, locale))?.terminal_session_id;
-    if (!terminalId) console.warn(`docs fixture: no live session for ${email} on ${scenarioName} — its screens will be skipped`);
+    if (!terminalId) console.warn(`docs fixture: no live session for ${email} on ${scenario.name} — its screens will be skipped`);
     return terminalId;
   } finally {
     await session.api.dispose();
@@ -288,10 +309,17 @@ export interface DocsFixture {
   trainerTerminalId?: string;
   /** QUIZ_LEARNER's session on the quiz scenario, same caveat. */
   quizTerminalId?: string;
+  /** NETWORK_LEARNER's run of the lab with several machines, same caveat. */
+  networkTerminalId?: string;
+  /** The public router template, when the starter templates are seeded. */
+  routerTemplateId?: string;
 }
 
-/** `withSessions` false: no terminal is launched, for runs that photograph nothing live. */
-export async function ensureDocsFixture(withSessions = true): Promise<DocsFixture> {
+/** What a screen needs running: the class and the single terminals, or the lab with several machines. */
+export type LiveSet = 'class' | 'network';
+
+/** Only the terminals the photographed screens need are launched. */
+export async function ensureDocsFixture(live: ReadonlySet<LiveSet>): Promise<DocsFixture> {
   const admin = await apiLogin(ADMIN_EMAIL, ADMIN_PASSWORD);
   const plans = await getCatalogPlans(admin);
   const planId = (name: string) => {
@@ -306,8 +334,19 @@ export async function ensureDocsFixture(withSessions = true): Promise<DocsFixtur
   const classId = await ensureClass(trainer, orgId);
   await ensureAssignments(trainer, classId);
   await ensureOwnScenarios(trainer, orgId);
-  const learnerTerminalIds = withSessions ? await ensureLearnerSessions(orgId) : [];
-  const trainerTerminalId = withSessions ? await ensureTrainerTerminal(trainer, orgId) : undefined;
-  const quizTerminalId = withSessions ? await ensureScenarioTerminal(QUIZ_LEARNER.email, QUIZ_SCENARIO, orgId) : undefined;
-  return { orgId, classId, learnerTerminalId: learnerTerminalIds[0], learnerTerminalIds, trainerTerminalId, quizTerminalId };
+  await ensureMachineFeatures(admin, planId(ORG_PLAN));
+  const networkLab = rows(await getJson(trainer, `/organizations/${orgId}/scenarios`)).find((s) => s.title === NETWORK_LAB_TITLE);
+  if (networkLab && !rows(await getJson(trainer, `/scenario-assignments?group_id=${classId}`)).some((a) => a.scenario_id === networkLab.id)) {
+    await createGroupAssignment(trainer, networkLab.id, classId);
+  }
+  const routerTemplateId = rows(await getJson(trainer, '/machine-templates?size=200')).find((tpl) => tpl.name === ROUTER_TEMPLATE)?.id;
+  const networkTerminalId = networkLab && live.has('network')
+    ? await ensureScenarioTerminal(NETWORK_LEARNER.email, networkLab, orgId) : undefined;
+  const withClass = live.has('class');
+  const catalogue = rows(await getJson(trainer, '/scenarios'));
+  const catalogued = (name: string) => catalogue.find((s) => s.name === name);
+  const learnerTerminalIds = withClass ? await ensureLearnerSessions(catalogued(LIVE_SCENARIO), orgId) : [];
+  const trainerTerminalId = withClass ? await ensureTrainerTerminal(trainer, orgId) : undefined;
+  const quizTerminalId = withClass ? await ensureScenarioTerminal(QUIZ_LEARNER.email, catalogued(QUIZ_SCENARIO), orgId) : undefined;
+  return { orgId, classId, learnerTerminalId: learnerTerminalIds[0], learnerTerminalIds, trainerTerminalId, quizTerminalId, networkTerminalId, routerTemplateId };
 }
