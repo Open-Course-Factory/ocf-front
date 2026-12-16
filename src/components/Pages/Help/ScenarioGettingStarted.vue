@@ -30,7 +30,7 @@
       { route: 'labs/creation', title: t('help.scenarios.creation.title'), why: t(`${k}.nextSteps.creation`) }
     ]"
   >
-    <template #intro><Marked :text="t(`${k}.intro`)" /></template>
+    <template #intro><HelpMarkedText :text="t(`${k}.intro`)" /></template>
 
     <section class="help-section">
       <h2>{{ t(`${k}.catalogue.title`) }}</h2>
@@ -41,13 +41,13 @@
       </router-link>
       <HelpScreenshot name="learner-scenarios" :caption="t(`${k}.catalogue.shot`)" />
       <ul>
-        <li v-for="key in ['card', 'language', 'unavailable']" :key="key"><Marked :text="t(`${k}.catalogue.${key}`)" /></li>
+        <li v-for="key in ['card', 'language', 'unavailable']" :key="key"><HelpMarkedText :text="t(`${k}.catalogue.${key}`)" /></li>
       </ul>
     </section>
 
     <section class="help-section">
       <h2>{{ t(`${k}.launch.title`) }}</h2>
-      <p v-for="key in ['description', 'budget', 'existing']" :key="key"><Marked :text="t(`${k}.launch.${key}`)" /></p>
+      <p v-for="key in ['description', 'budget', 'existing']" :key="key"><HelpMarkedText :text="t(`${k}.launch.${key}`)" /></p>
     </section>
 
     <section class="help-section">
@@ -55,12 +55,12 @@
       <p>{{ t(`${k}.player.description`) }}</p>
       <HelpScreenshot name="learner-scenario-player" :caption="t(`${k}.player.shot`)" />
       <ul>
-        <li v-for="key in ['briefing', 'terminal', 'panel']" :key="key"><Marked :text="t(`${k}.player.${key}`)" /></li>
+        <li v-for="key in ['briefing', 'terminal', 'panel']" :key="key"><HelpMarkedText :text="t(`${k}.player.${key}`)" /></li>
       </ul>
       <!-- The one irreversible action on the page: the only warning box. -->
       <div class="ocf-help-callout" role="note">
         <TriangleAlert :size="20" aria-hidden="true" />
-        <p><Marked :text="t(`${k}.player.abandon`)" strong /></p>
+        <p><HelpMarkedText :text="t(`${k}.player.abandon`)" strong /></p>
       </div>
     </section>
 
@@ -70,7 +70,7 @@
         <div class="step-number" :class="`ocf-help-chip-${row.tone}`"><component :is="row.icon" :size="20" aria-hidden="true" /></div>
         <div class="step-content">
           <h3>{{ t(`${k}.stepTypes.${row.key}.name`) }}</h3>
-          <p><Marked :text="t(`${k}.stepTypes.${row.key}.text`)" /></p>
+          <p><HelpMarkedText :text="t(`${k}.stepTypes.${row.key}.text`)" /></p>
         </div>
       </div>
     </section>
@@ -81,7 +81,7 @@
         <div class="step-number" :class="`ocf-help-chip-${row.tone}`"><component :is="row.icon" :size="20" aria-hidden="true" /></div>
         <div class="step-content">
           <h3>{{ t(`${k}.stuck.${row.key}.name`) }}</h3>
-          <p><Marked :text="t(`${k}.stuck.${row.key}.text`)" /></p>
+          <p><HelpMarkedText :text="t(`${k}.stuck.${row.key}.text`)" /></p>
         </div>
       </div>
     </section>
@@ -91,7 +91,7 @@
       <div v-for="ending in endings" :key="ending.key" class="step-card">
         <div class="step-content">
           <span class="badge" :class="ending.badge">{{ t(`${k}.endings.${ending.key}.name`) }}</span>
-          <p><Marked :text="t(`${k}.endings.${ending.key}.text`)" /></p>
+          <p><HelpMarkedText :text="t(`${k}.endings.${ending.key}.text`)" /></p>
         </div>
       </div>
     </section>
@@ -100,34 +100,23 @@
       <h2>{{ t(`${k}.history.title`) }}</h2>
       <p>{{ t(`${k}.history.description`) }}</p>
       <ul>
-        <li v-for="key in ['resume', 'review']" :key="key"><Marked :text="t(`${k}.history.${key}`)" /></li>
+        <li v-for="key in ['resume', 'review']" :key="key"><HelpMarkedText :text="t(`${k}.history.${key}`)" /></li>
       </ul>
     </section>
   </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { h, type FunctionalComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BookOpen, CircleX, Flag, FlaskConical, History, Lightbulb, ListChecks, SquareTerminal, TriangleAlert } from 'lucide-vue-next'
 import HelpArticle from './HelpArticle.vue'
 import HelpScreenshot from './HelpScreenshot.vue'
-import UiLabel from '../../UI/UiLabel.vue'
+import HelpMarkedText from './HelpMarkedText'
 import { useHelpAudience } from '../../../composables/useHelpAudience'
 
 const { t } = useI18n()
 const { isPublic } = useHelpAudience()
 const k = 'help.scenarios.gettingStarted'
-
-// [[Name]] in a translation marks a name the reader will look for on screen: a
-// label, or bold inside the warning box, as on the board.
-const Marked: FunctionalComponent<{ text: string; strong?: boolean }> = ({ text, strong }) =>
-  text.split(/(\[\[[^\]]+\]\])/).filter(Boolean).map(part => {
-    if (!part.startsWith('[[')) return part
-    const name = part.slice(2, -2)
-    return strong ? h('strong', name) : h(UiLabel, () => name)
-  })
-Marked.props = { text: { type: String, required: true }, strong: Boolean }
 
 const stepTypes = [
   { key: 'terminal', icon: SquareTerminal, tone: 'step' },
