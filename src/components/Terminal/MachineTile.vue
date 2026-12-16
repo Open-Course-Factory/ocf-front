@@ -106,7 +106,7 @@ defineProps<{
 
 /* On a small screen the tiles are the rows of one list, and a row opens the
    machine's settings. */
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
   .labinux-machine-tile,
   .labinux-machine-tile[aria-pressed="true"] {
     align-items: center;

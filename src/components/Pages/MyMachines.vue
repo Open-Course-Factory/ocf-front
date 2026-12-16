@@ -4,7 +4,7 @@
   beside. On a small screen the three parts are three views, one at a time.
 -->
 <template>
-  <div class="labinux-my-machines" :data-view="view">
+  <div ref="page" class="labinux-my-machines" :data-view="view">
     <header class="labinux-my-machines-header">
       <h1>{{ t('myMachines.title') }}</h1>
       <!-- Reserved: the line is always there, so the answer moves nothing. -->
@@ -39,7 +39,7 @@
                 <option v-for="option in types" :key="option.value" :value="option.value">{{ option.label }}</option>
               </select>
             </div>
-            <div class="labinux-my-machines-types" role="group" aria-labelledby="my-machines-type">
+            <div class="labinux-my-machines-types labinux-filter-chips" role="group" aria-labelledby="my-machines-type">
               <span id="my-machines-type">{{ t('myMachines.type') }}</span>
               <button
                 v-for="option in types"
@@ -110,7 +110,7 @@
             ref="starter"
             :busy="!!starting"
             @starting="onStarting"
-            @session-started="onStarted"
+            @session-started="open"
             @start-failed="starting = null"
             @back="view = 'start'"
           />
@@ -141,7 +141,7 @@
       :show-default-footer="true"
       :confirm-text="t('myMachines.openAnyway')"
       :cancel-text="t('myMachines.close')"
-      @confirm="router.push({ name: 'TerminalSessionView', params: { sessionId: setupFailure!.sessionId } })"
+      @confirm="open(setupFailure!.sessionId)"
       @close="setupFailure = null"
     >
       <div v-if="setupFailure" data-testid="setup-failed">
@@ -279,9 +279,14 @@ const organizationId = computed(() => organizationsStore.currentOrganization?.id
 const starter = ref<InstanceType<typeof TerminalStarter>>()
 const running = ref<InstanceType<typeof RunningMachines>>()
 
+// Where the settings no longer fit beside the list: the stylesheet's own limit.
+const SMALL_SCREEN = '(max-width: 1100px)'
 // The part a small screen shows; a large one shows them all.
 type View = 'start' | 'settings' | 'running'
 const view = ref<View>('start')
+const page = ref<HTMLElement>()
+// A part opens at its top, wherever the reader had scrolled the one before.
+watch(view, () => { if (window.matchMedia?.(SMALL_SCREEN).matches) page.value?.scrollIntoView() }, { flush: 'post' })
 const viewOptions = computed(() => [
   { value: 'start', label: t('myMachines.viewStart'), text: t('myMachines.viewStart') },
   { value: 'running', label: t('myMachines.viewRunning', { n: running.value?.count ?? 0 }), text: t('myMachines.viewRunning', { n: running.value?.count ?? 0 }) }
@@ -385,7 +390,16 @@ function pickTemplate(item: MachineTemplate) {
 
 // --- Starting it ---
 
-const { preparing, setupFailure, startTemplate } = useTemplateStart()
+function open(sessionId: string) {
+  router.push({ name: 'TerminalSessionView', params: { sessionId } })
+}
+
+// A member may start a second machine while the first is prepared: only the
+// last one opens by itself.
+let lastStarted = ''
+const { preparing, setupFailure, startTemplate } = useTemplateStart(sessionId => {
+  if (sessionId === lastStarted) open(sessionId)
+})
 const starting = ref<StartingMachine | null>(null)
 const startingTemplateId = ref('')
 // The name of the machine whose start waits for the recording notice to be read.
@@ -394,13 +408,6 @@ const nameAwaitingNotice = ref<string | null>(null)
 function onStarting(machine: StartingMachine) {
   starting.value = machine
   view.value = 'running'
-}
-
-// The row in preparation goes once the list holds the machine itself.
-async function onStarted() {
-  await running.value?.reload()
-  starting.value = null
-  refreshBudget()
 }
 
 async function startChosenTemplate(name: string) {
@@ -412,7 +419,13 @@ async function startChosenTemplate(name: string) {
   }
   startingTemplateId.value = chosen.id!
   onStarting({ name: name || chosen.title || chosen.name, system: systemOf(chosen), size: sizeKeyOf(chosen) })
-  if (await startTemplate(chosen, name, organizationId.value || undefined)) await onStarted()
+  const sessionId = await startTemplate(chosen, name, organizationId.value || undefined)
+  if (sessionId) {
+    lastStarted = sessionId
+    // The row in preparation goes once the list holds the machine itself.
+    await running.value?.reload()
+    refreshBudget()
+  }
   starting.value = null
   startingTemplateId.value = ''
 }
@@ -529,12 +542,6 @@ watch(organizationId, () => {
   display: none;
 }
 
-.labinux-my-machines-types {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-sm);
-}
-
 .labinux-my-machines-types > span,
 .labinux-my-machines-group h3 {
   flex-basis: 100%;
@@ -542,38 +549,6 @@ watch(organizationId, () => {
   font-size: var(--font-size-control);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
-}
-
-.labinux-my-machines-types button {
-  min-height: 44px;
-  padding: 0 14px;
-  border: var(--border-width-thin) solid var(--color-border-medium);
-  border-radius: var(--border-radius-pill);
-  background: var(--color-bg-primary);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-}
-
-.labinux-my-machines-types button:hover {
-  border-color: var(--color-primary);
-}
-
-.labinux-my-machines-types button:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.labinux-my-machines-types button[aria-pressed="true"] {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-white);
-}
-
-.labinux-my-machines-types small {
-  font-size: inherit;
-  font-weight: var(--font-weight-normal);
 }
 
 .labinux-my-machines-group {
@@ -609,9 +584,9 @@ watch(organizationId, () => {
   white-space: pre-wrap;
 }
 
-/* A small screen shows one part at a time: the list, the settings of the
+/* SMALL_SCREEN. It shows one part at a time: the list, the settings of the
    machine tapped, or the running machines. */
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
   .labinux-my-machines {
     gap: 12px;
     padding: var(--spacing-md) 0;

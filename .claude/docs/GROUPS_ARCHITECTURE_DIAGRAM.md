@@ -25,7 +25,7 @@ App.vue
 │       │   └── Entity.vue (generic wrapper)
 │       │       └── Members list with CRUD
 │       │
-│       └── TerminalMySessions.vue (MODIFIED)
+│       └── MachineHistory.vue (MODIFIED)
 │           ├── Terminal filter (new)
 │           │   └── "Shared with My Groups" filter
 │           └── Terminal share badge (new)
@@ -108,7 +108,7 @@ Show "User added as member"
 
 ### Terminal Sharing with Group
 ```
-User in TerminalMySessions
+User in MachineHistory
     ↓
 Clicks "Share" on a terminal
     ↓
@@ -134,7 +134,7 @@ Store updates (terminalSharesStore.create())
     ↓
 Show "Terminal shared with Group XYZ"
     ↓
-In TerminalMySessions, show group badge on terminal card
+In MachineHistory, show group badge on terminal card
 ```
 
 ### Group Member Viewing Flow
@@ -253,7 +253,7 @@ Based on result, enable/disable UI buttons
 │ ├── Computed: isFormValid                          │
 │ └── Methods: handleSubmit, generateSlug            │
 │                                                      │
-│ TerminalMySessions.vue                              │
+│ MachineHistory.vue                              │
 │ ├── Computed: filteredTerminals, groupShares       │
 │ ├── State: selectedFilter, memberPage              │
 │ └── Methods: getTerminalShares, navigateDetail    │

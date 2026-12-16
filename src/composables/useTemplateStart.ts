@@ -13,7 +13,8 @@ export interface SetupFailure {
   output: string
 }
 
-export function useTemplateStart() {
+/** `onReady` is told each machine whose setup is over and went well, or had none. */
+export function useTemplateStart(onReady: (sessionId: string) => void) {
   const store = useMachineTemplatesStore()
   const { handleComposedStartRejection } = useComposedStartRejection()
 
@@ -30,9 +31,13 @@ export function useTemplateStart() {
       const boot = await store.waitForBoot(templateId, bootId, leaving.signal, b => {
         preparing.value = { ...preparing.value, [sessionId]: b.elapsed_seconds }
       })
+      // No answer: the page is gone.
+      if (!boot) return
       // null: no script, or a copy of the template's ready build.
-      if (boot?.setup_exit_code) {
+      if (boot.setup_exit_code) {
         setupFailure.value = { sessionId, exitCode: boot.setup_exit_code, output: boot.setup_output }
+      } else {
+        onReady(sessionId)
       }
     } catch (err) {
       // The machine is up whatever its setup says: it can be opened.
@@ -43,19 +48,19 @@ export function useTemplateStart() {
     }
   }
 
-  /** Whether the machine started; a refusal has been explained to the user. */
-  async function startTemplate(template: MachineTemplate, name: string, organizationId: string | undefined): Promise<boolean> {
+  /** The started machine's session; undefined when refused, which has been explained to the user. */
+  async function startTemplate(template: MachineTemplate, name: string, organizationId: string | undefined): Promise<string | undefined> {
     try {
       const session = await store.startSession(template.id!, { ...(name && { name }), organization_id: organizationId })
       preparing.value = { ...preparing.value, [session.session_id]: 0 }
       followSetup(template.id!, session.session_id, session.boot_id)
-      return true
+      return session.session_id
     } catch (err) {
       await handleComposedStartRejection(err, {
         distribution: template.compatible_instance_types?.[0]?.instance_type,
         organizationId
       })
-      return false
+      return undefined
     }
   }
 

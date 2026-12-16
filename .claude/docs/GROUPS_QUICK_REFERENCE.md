@@ -34,7 +34,7 @@ Step 3: src/components/Forms/GroupForm.vue           (NEW - 250-350 LOC)
 Step 4: src/composables/useGroupMembers.ts           (NEW - 200-300 LOC)
 Step 5: src/composables/useTerminalShare.ts          (MODIFY - add group sharing)
         src/components/Modals/TerminalShareModal.vue (MODIFY - add group tab)
-Step 6: src/components/Pages/TerminalMySessions.vue (MODIFY - add group filter)
+Step 6: src/components/Pages/MachineHistory.vue (MODIFY - add group filter)
 Step 7: src/components/Pages/Entity.vue              (MODIFY - group enhancements)
 ```
 
@@ -50,7 +50,7 @@ High      │  6  │ 3  │  1  │  (GroupDetails, Entity enhancements)
           ├─────┼────┼─────┤
 Medium    │  2  │ 4  │  5  │  (Route, useGroupMembers, Terminal Share)
           ├─────┼────┼─────┤
-Low       │  -  │ 7  │  -  │  (TerminalMySessions filtering)
+Low       │  -  │ 7  │  -  │  (MachineHistory filtering)
           └─────┴────┴─────┘
 ```
 
@@ -129,7 +129,7 @@ src/router/index.ts
 ├── Add: GroupDetails import
 └── Add: Route for /class-groups/:id
 
-src/components/Pages/TerminalMySessions.vue
+src/components/Pages/MachineHistory.vue
 ├── Add: Group filter dropdown/buttons
 ├── Add: getTerminalSharesForGroup() call
 └── Add: Group share display badges
@@ -391,7 +391,7 @@ POST /terminal-shares
 
 ### Step 6: Terminal Filtering
 ```
-✓ Filter buttons appear in TerminalMySessions
+✓ Filter buttons appear in MachineHistory
 ✓ "Shared with My Groups" filter works
 ✓ Filtered list shows only group shares
 ✓ Badge count matches filtered list
@@ -516,7 +516,7 @@ GroupForm.vue          250-350 LOC  (new)
 useGroupMembers        200-300 LOC  (new)
 Entity.vue            +100-200 LOC  (modify)
 TerminalShare         +100-150 LOC  (modify)
-TerminalMySessions    +100-150 LOC  (modify)
+MachineHistory    +100-150 LOC  (modify)
 TerminalShareModal    + 50-100 LOC  (modify)
 Router                 + 10 LOC     (modify)
 ────────────────────────────────────

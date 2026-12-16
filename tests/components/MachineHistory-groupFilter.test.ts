@@ -73,7 +73,7 @@ vi.mock('../../src/services/domain/terminal', () => ({
   }
 }))
 
-import TerminalMySessions from '../../src/components/Pages/TerminalMySessions.vue'
+import MachineHistory from '../../src/components/Pages/MachineHistory.vue'
 
 const GROUP_MEMBERS = [
   { id: 'gm-1', user_id: 'user-karim', role: 'member', user: { id: 'user-karim', email: 'karim@test.ocf', display_name: 'Karim Belkacem' } },
@@ -131,7 +131,7 @@ function createTestI18n() {
 
 function mountPage() {
   setActivePinia(createPinia())
-  return mount(TerminalMySessions, {
+  return mount(MachineHistory, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
@@ -151,7 +151,7 @@ function mountPage() {
 
 /** Picks the class named by `label` in the group filter and waits for the reload. */
 async function selectGroup(wrapper: ReturnType<typeof mountPage>, value: string) {
-  const select = wrapper.find('.group-filter-select')
+  const select = wrapper.find('[data-testid="group-filter"]')
   await select.setValue(value)
   await flushPromises()
 }
@@ -160,7 +160,7 @@ function sessionRequests() {
   return mockAxiosGet.mock.calls.filter(([url]) => url === '/terminals/user-sessions')
 }
 
-describe('TerminalMySessions — class-group filter', () => {
+describe('MachineHistory — class-group filter', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -176,7 +176,7 @@ describe('TerminalMySessions — class-group filter', () => {
     expect(lastRequest?.[1]?.params).toMatchObject({ group_id: 'group-1' })
 
     // Cards are ordered by recency, which is not what this test is about.
-    const badges = wrapper.findAll('.learner-badge').map(badge => badge.text())
+    const badges = wrapper.findAll('[data-testid^="machine-"] small').map(line => line.text().split(' · ')[0])
     expect(badges).toHaveLength(2)
     expect(badges).toContain('Karim Belkacem')
     // No display_name on this member — the username is the next best label.
@@ -210,7 +210,7 @@ describe('TerminalMySessions — class-group filter', () => {
     const denied = wrapper.find('[data-testid="group-access-denied"]')
     expect(denied.exists()).toBe(true)
     expect(denied.text()).toContain('not a manager')
-    expect(wrapper.find('.session-card').exists()).toBe(false)
+    expect(wrapper.find('[data-testid^="machine-"]').exists()).toBe(false)
     // The generic dismissible alert must not double up on the refusal.
     expect(wrapper.find('.error-alert-stub').exists()).toBe(false)
   })
@@ -228,7 +228,7 @@ describe('TerminalMySessions — class-group filter', () => {
 
     expect(wrapper.find('[data-testid="group-access-denied"]').exists()).toBe(false)
     expect(sessionRequests().at(-1)?.[1]?.params).not.toHaveProperty('group_id')
-    expect(wrapper.find('.session-card').exists()).toBe(true)
+    expect(wrapper.find('[data-testid^="machine-"]').exists()).toBe(true)
   })
 
   it('distinguishes an empty class from an empty personal listing', async () => {
@@ -252,16 +252,16 @@ describe('TerminalMySessions — class-group filter', () => {
 
     const wrapper = mountPage()
     await flushPromises()
-    expect(wrapper.find('[data-testid="btn-stop-sess-1"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="btn-trash-sess-1"]').exists()).toBe(true)
-    expect(wrapper.find('.btn-edit-name').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="pause-sess-1"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="delete-sess-1"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="more-sess-1"]').exists()).toBe(true)
 
     await selectGroup(wrapper, 'group-1')
 
-    expect(wrapper.find('[data-testid="btn-stop-sess-1"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="btn-trash-sess-1"]').exists()).toBe(false)
-    expect(wrapper.find('.btn-edit-name').exists()).toBe(false)
-    expect(wrapper.find('.dropdown-container').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="pause-sess-1"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="delete-sess-1"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="more-sess-1"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="open-sess-1"]').exists()).toBe(false)
   })
 
   it('points the teacher at the live page of the selected class', async () => {
@@ -282,14 +282,14 @@ describe('TerminalMySessions — class-group filter', () => {
     const wrapper = mountPage()
     await flushPromises()
     await selectGroup(wrapper, 'group-1')
-    expect(wrapper.find('.learner-badge').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Karim Belkacem')
 
-    await selectGroup(wrapper, 'all')
+    await selectGroup(wrapper, '')
 
     expect(sessionRequests().at(-1)?.[1]?.params).not.toHaveProperty('group_id')
-    expect(wrapper.find('.learner-badge').exists()).toBe(false)
+    expect(wrapper.get('[data-testid^="machine-"]').text()).not.toContain('Karim Belkacem')
     expect(wrapper.find('[data-testid="group-context-bar"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="btn-stop-sess-1"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="pause-sess-1"]').exists()).toBe(true)
   })
 
   it('labels sessions by id rather than failing when the roster cannot be read', async () => {
@@ -303,8 +303,8 @@ describe('TerminalMySessions — class-group filter', () => {
     await flushPromises()
     await selectGroup(wrapper, 'group-1')
 
-    expect(wrapper.find('.session-card').exists()).toBe(true)
-    expect(wrapper.find('.learner-badge').text()).toContain('user-karim')
+    expect(wrapper.find('[data-testid^="machine-"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid^="machine-"]').text()).toContain('user-karim')
   })
 
   it('keeps the last selected class when the user switches quickly', async () => {
@@ -322,14 +322,14 @@ describe('TerminalMySessions — class-group filter', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    await wrapper.find('.group-filter-select').setValue('group-1')
-    await wrapper.find('.group-filter-select').setValue('group-2')
+    await wrapper.find('[data-testid="group-filter"]').setValue('group-1')
+    await wrapper.find('[data-testid="group-filter"]').setValue('group-2')
     await flushPromises()
 
     // The first class's roster lands late; it must not relabel the second class.
     resolveFirstRoster({ data: GROUP_MEMBERS })
     await flushPromises()
 
-    expect(wrapper.find('.learner-badge').text()).toContain('Second class name')
+    expect(wrapper.get('[data-testid^="machine-"]').text()).toContain('Second class name')
   })
 })

@@ -374,7 +374,7 @@ test.describe('Session Composer — hostname pre-fill', () => {
 // 8. Starting a machine
 // ---------------------------------------------------------------------------
 test.describe('My machines — starting one', () => {
-  test('a started machine joins the running ones, opens from there, and goes once deleted', async ({ page }) => {
+  test('a started machine opens once ready, stays among the running ones, and goes once deleted', async ({ page }) => {
     test.setTimeout(300_000);
     await login(page, TRAINER_EMAIL, TEST_PASSWORD);
     await gotoMyMachines(page);
@@ -389,16 +389,10 @@ test.describe('My machines — starting one', () => {
     const acknowledge = page.getByRole('button', { name: /J'ai compris|I understand/i });
     if (await acknowledge.isVisible({ timeout: 2_000 }).catch(() => false)) await acknowledge.click();
 
-    const row = page.locator('.labinux-running-row', { hasText: name });
-    await expect(row).toBeVisible({ timeout: 20_000 });
-    await expect(page).toHaveURL(/\/my-machines/);
-    const open = row.locator('[data-testid^="open-"]');
-    await expect(open).toBeEnabled({ timeout: 240_000 });
-
-    await open.click();
-    await expect(page).toHaveURL(/\/terminal-session\//);
+    await page.waitForURL(/\/terminal-session\//, { timeout: 240_000 });
     await page.goBack();
 
+    const row = page.locator('.labinux-machine-row', { hasText: name });
     await row.locator('[data-testid^="delete-"]').click();
     await page.getByTestId('confirm-delete-cta').click();
     await expect(row).toHaveCount(0, { timeout: 60_000 });

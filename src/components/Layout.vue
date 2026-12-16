@@ -146,6 +146,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  /* A phone's address bar covers the bottom of 100vh. */
+  height: 100dvh;
 }
 
 .wrapper {
@@ -161,6 +163,7 @@ onUnmounted(() => {
   top: calc(60px + var(--impersonation-banner-height, 0px));
   left: 0;
   height: calc(100vh - 60px - var(--impersonation-banner-height, 0px));
+  height: calc(100dvh - 60px - var(--impersonation-banner-height, 0px));
   width: 250px; /* Adjust width as needed */
   overflow-y: auto; /* Allow scrolling within the menu */
   background-color: var(--color-bg-dark);

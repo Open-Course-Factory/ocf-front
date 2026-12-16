@@ -74,7 +74,7 @@ vi.mock('../../src/stores/classGroups', () => ({
 }))
 
 import axios from 'axios'
-import TerminalMySessions from '../../src/components/Pages/TerminalMySessions.vue'
+import MachineHistory from '../../src/components/Pages/MachineHistory.vue'
 
 function createTestI18n() {
   return createI18n({
@@ -113,7 +113,7 @@ function mountPage(sessions: SessionFixture[], runs: RunFixture[] = []) {
     Promise.resolve({ data: url === '/scenario-sessions/my' ? runs : sessions }))
   ;(axios.post as any).mockResolvedValue({ data: {} })
   ;(axios.delete as any).mockResolvedValue({ data: {} })
-  return mount(TerminalMySessions, {
+  return mount(MachineHistory, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
@@ -128,7 +128,7 @@ function mountPage(sessions: SessionFixture[], runs: RunFixture[] = []) {
   })
 }
 
-describe('TerminalMySessions — a lab run of several machines', () => {
+describe('MachineHistory — a lab run of several machines', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('shows one entry, with its machines and one Stop, for a lab run\'s terminals', async () => {
@@ -139,9 +139,9 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     ])
     await flushPromises()
 
-    expect(wrapper.findAll('.session-name').map(n => n.text())).toEqual(['Routing lab', 'Other'])
-    expect(wrapper.findAll('[data-testid^="btn-trash-term-"]').map(b => b.attributes('data-testid')))
-      .toEqual(['btn-trash-term-other'])
+    expect(wrapper.findAll('[data-testid^="machine-term-"] strong').map(n => n.text())).toEqual(['Routing lab', 'Other'])
+    expect(wrapper.findAll('[data-testid^="delete-term-"]').map(b => b.attributes('data-testid')))
+      .toEqual(['delete-term-other'])
   })
   it('shows no internal prefix, and names a lab run after its lab', async () => {
     const wrapper = mountPage([
@@ -151,7 +151,7 @@ describe('TerminalMySessions — a lab run of several machines', () => {
       { id: 't', session_id: 'term-t', state: 'stopped', name: 'template-test-FRR router' }
     ])
     await flushPromises()
-    expect(wrapper.findAll('.session-name').map(n => n.text())).toEqual(['Routing lab', 'Firewall basics', 'FRR router'])
+    expect(wrapper.findAll('[data-testid^="machine-term-"] strong').map(n => n.text())).toEqual(['Routing lab', 'Firewall basics', 'FRR router'])
   })
   it('stops the whole lab from its entry, naming its machines, main one first', async () => {
     const wrapper = mountPage([
@@ -159,8 +159,8 @@ describe('TerminalMySessions — a lab run of several machines', () => {
       { id: 'w', session_id: 'term-web', state: 'running', persistence_mode: 'persistent', name: 'Routing lab · web', lab_run_id: 'lr-1', lab_machine: 'web' }
     ], [{ id: 'run-1', status: 'active', terminal_session_id: 'term-web' }])
     await flushPromises()
-    expect(wrapper.find('[data-testid="btn-stop-term-router"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid^="btn-trash-term-"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="pause-term-router"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid^="delete-term-"]').exists()).toBe(false)
 
     await wrapper.get('[data-testid="lab-run-stop"]').trigger('click')
     await flushPromises()
@@ -179,7 +179,7 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     ], [{ id: 'run-1', status: 'active', terminal_session_id: 'term-web' }])
     await flushPromises()
 
-    const pageLinks = wrapper.findAll('.session-card .router-link-stub')
+    const pageLinks = wrapper.findAll('[data-testid^="machine-"] .router-link-stub')
     expect(pageLinks.map(link => link.attributes('data-to-session'))).toEqual(['term-web'])
     expect(pageLinks[0].attributes('data-testid')).toBe('lab-run-open')
   })
@@ -214,10 +214,9 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     await consoles[1].trigger('click')
     expect(open.mock.calls[0][0]).toContain('term-web')
 
-    const card = wrapper.get('.session-card')
-    expect(card.find('.btn-edit-name').exists()).toBe(false)
-    expect(card.find('.dropdown-container').exists()).toBe(false)
-    expect(card.findAll('.card-actions-compact > button').map(b => b.attributes('data-testid'))).toEqual(['lab-run-stop'])
+    const card = wrapper.get('[data-testid^="machine-"]')
+    expect(card.find('[data-testid^="more-"]').exists()).toBe(false)
+    expect(card.findAll('.labinux-machine-row-actions > button').map(b => b.attributes('data-testid'))).toEqual(['lab-run-stop'])
     open.mockRestore()
   })
   it('names a machine\'s console window after the machine and its lab', async () => {
@@ -257,9 +256,8 @@ describe('TerminalMySessions — a lab run of several machines', () => {
     ])
     await flushPromises()
 
-    const card = wrapper.get('.session-card')
-    expect(card.get('[data-testid="lab-run-sizes"]').text()).toBe('3 machines · 1 XS + 2 S')
-    expect(card.find('.size-badge:not([data-testid="lab-run-sizes"])').exists()).toBe(false)
+    const card = wrapper.get('[data-testid^="machine-"]')
+    expect(card.get('small').text()).toBe('3 machines · 1 XS + 2 S')
     expect(card.text()).not.toContain('alpine')
   })
 })

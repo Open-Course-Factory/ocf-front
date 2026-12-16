@@ -60,9 +60,10 @@ export function useFormatters() {
    */
   const formatDateTime = (
     dateString: string | null | undefined,
-    fallback: string = '-'
+    fallback: string = '-',
+    style?: Intl.DateTimeFormatOptions
   ): string => {
-    return baseFormatDateTime(dateString, userLocale.value, fallback, userTimezone.value)
+    return baseFormatDateTime(dateString, userLocale.value, fallback, userTimezone.value, style)
   }
 
   /**

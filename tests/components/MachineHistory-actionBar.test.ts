@@ -1,6 +1,6 @@
 /**
- * Tests for the 3-button action bar (Play / Stop / Trash) on the
- * TerminalMySessions page. Focuses on user-visible behavior:
+ * Tests for the actions of each machine (resume, pause, delete, and the menu
+ * of the less common ones) on the MachineHistory page. Focuses on user-visible behavior:
  *   - Which buttons appear for each session state
  *   - Trash confirmation actually triggers terminalService.deleteSession
  *   - Cancelling the trash confirmation does NOT call deleteSession
@@ -78,7 +78,7 @@ vi.mock('../../src/stores/classGroups', () => ({
 }))
 
 import axios from 'axios'
-import TerminalMySessions from '../../src/components/Pages/TerminalMySessions.vue'
+import MachineHistory from '../../src/components/Pages/MachineHistory.vue'
 
 function createTestI18n() {
   return createI18n({
@@ -102,6 +102,7 @@ type SessionFixture = {
   // persistence_mode='persistent' enables the Stop button; default
   // (undefined) treats the session as ephemeral and disables Stop.
   persistence_mode?: 'ephemeral' | 'persistent'
+  runtime?: 'local'
 }
 
 function mountPage(sessions: SessionFixture[]) {
@@ -109,7 +110,7 @@ function mountPage(sessions: SessionFixture[]) {
   ;(axios.get as any).mockResolvedValue({ data: sessions })
   ;(axios.post as any).mockResolvedValue({ data: {} })
   ;(axios.delete as any).mockResolvedValue({ data: {} })
-  return mount(TerminalMySessions, {
+  return mount(MachineHistory, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
@@ -124,73 +125,128 @@ function mountPage(sessions: SessionFixture[]) {
   })
 }
 
-describe('TerminalMySessions — 3-button action bar', () => {
+describe('MachineHistory — actions of a machine', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
   describe('button visibility per state', () => {
-    it('running → shows Stop and Trash, hides Play', async () => {
+    it('running → pause and delete, no resume', async () => {
       const wrapper = mountPage([
-        { id: 'a', session_id: 'sess-running', state: 'running' }
+        { id: 'a', session_id: 'sess-running', state: 'running', persistence_mode: 'persistent' }
       ])
       await flushPromises()
 
-      expect(wrapper.find('[data-testid="btn-start-sess-running"]').exists()).toBe(false)
-      expect(wrapper.find('[data-testid="btn-stop-sess-running"]').exists()).toBe(true)
-      expect(wrapper.find('[data-testid="btn-trash-sess-running"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="resume-sess-running"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="pause-sess-running"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="delete-sess-running"]').exists()).toBe(true)
     })
 
-    it('stopped → shows Play and Trash, hides Stop', async () => {
+    it('paused → resume and delete, no pause', async () => {
       const wrapper = mountPage([
         { id: 'b', session_id: 'sess-stopped', state: 'stopped' }
       ])
       await flushPromises()
 
-      expect(wrapper.find('[data-testid="btn-start-sess-stopped"]').exists()).toBe(true)
-      expect(wrapper.find('[data-testid="btn-stop-sess-stopped"]').exists()).toBe(false)
-      expect(wrapper.find('[data-testid="btn-trash-sess-stopped"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="resume-sess-stopped"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="pause-sess-stopped"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="delete-sess-stopped"]').exists()).toBe(true)
     })
 
-    it('deleted → all primary actions hidden (session lives in inactive list)', async () => {
+    it('deleted → its commands only', async () => {
       const wrapper = mountPage([
         { id: 'c', session_id: 'sess-deleted', state: 'deleted' }
       ])
       await flushPromises()
 
-      expect(wrapper.find('[data-testid="btn-start-sess-deleted"]').exists()).toBe(false)
-      expect(wrapper.find('[data-testid="btn-stop-sess-deleted"]').exists()).toBe(false)
-      expect(wrapper.find('[data-testid="btn-trash-sess-deleted"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="resume-sess-deleted"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="pause-sess-deleted"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="delete-sess-deleted"]').exists()).toBe(false)
     })
   })
 
   // A machine in the learner's browser lives in its run page: no standalone
   // terminal tab to open, no link or embed code to share, nothing to sync.
-  it('local machine → opens in its run page only, with no tab, link, embed or sync', async () => {
+  const menuOf = async (wrapper: ReturnType<typeof mountPage>, id: string) => {
+    const menu = wrapper.get(`[data-testid="more-${id}"]`)
+    await menu.get('button').trigger('click')
+    return menu.findAll('.ocf-dropdown-item').map(item => item.attributes('data-testid'))
+  }
+  const FUTURE = new Date(Date.now() + 3_600_000).toISOString()
+
+  it('local machine → opens in its run page only, with no window, link, embed or sync', async () => {
     const wrapper = mountPage([
-      { id: 'l', session_id: 'local-abc', state: 'running', expires_at: new Date(Date.now() + 3_600_000).toISOString() },
-      { id: 'i', session_id: 'sess-incus', state: 'running', expires_at: new Date(Date.now() + 3_600_000).toISOString() }
+      { id: 'l', session_id: 'local-abc', state: 'running', expires_at: FUTURE },
+      { id: 'i', session_id: 'sess-incus', state: 'running', expires_at: FUTURE }
     ])
     await flushPromises()
 
-    const local = wrapper.find('[data-testid="btn-trash-local-abc"]').element.closest('.card-actions-compact')!
-    const incus = wrapper.find('[data-testid="btn-trash-sess-incus"]').element.closest('.card-actions-compact')!
-    expect(local.querySelector('.fa-external-link-alt')).toBeNull()
-    expect(local.querySelector('.dropdown-container')).toBeNull()
-    expect(local.querySelector('.btn-view')).not.toBeNull()
-    expect(incus.querySelector('.fa-external-link-alt')).not.toBeNull()
-    expect(incus.querySelector('.dropdown-container')).not.toBeNull()
+    expect(wrapper.find('[data-testid="open-local-abc"]').exists()).toBe(true)
+    expect(await menuOf(wrapper, 'local-abc')).toEqual(['rename'])
+    expect(await menuOf(wrapper, 'sess-incus')).toEqual(['rename', 'new-window', 'copy-link', 'copy-iframe', 'sync'])
   })
 
   it('reads where the machine runs from ocf-core, not from the session id', async () => {
-    const wrapper = mountPage([
-      { id: 'b', session_id: 'sess-browser', runtime: 'local', state: 'running', expires_at: new Date(Date.now() + 3_600_000).toISOString() }
-    ])
+    const wrapper = mountPage([{ id: 'b', session_id: 'sess-browser', runtime: 'local', state: 'running', expires_at: FUTURE }])
     await flushPromises()
 
-    const actions = wrapper.find('[data-testid="btn-trash-sess-browser"]').element.closest('.card-actions-compact')!
-    expect(actions.querySelector('.fa-external-link-alt')).toBeNull()
-    expect(actions.querySelector('.dropdown-container')).toBeNull()
+    expect(await menuOf(wrapper, 'sess-browser')).toEqual(['rename'])
+  })
+
+  it('renames a machine from its menu', async () => {
+    const wrapper = mountPage([{ id: 'a', session_id: 's-1', name: 'Old', state: 'running', expires_at: FUTURE }])
+    await flushPromises()
+    await menuOf(wrapper, 's-1')
+    await wrapper.get('[data-testid="rename"]').trigger('click')
+    await wrapper.get('.labinux-history-rename input').setValue(' New ')
+    await wrapper.get('.labinux-history-rename').trigger('submit')
+    await flushPromises()
+
+    expect(axios.patch).toHaveBeenCalledWith('/terminals/a', { name: 'New' })
+    expect(wrapper.find('.labinux-history-rename').exists()).toBe(false)
+  })
+
+  it('finds a machine by name and by state, each state with how many it holds', async () => {
+    const wrapper = mountPage([
+      { id: 'a', session_id: 's-1', name: 'Web one', state: 'running', expires_at: FUTURE },
+      { id: 'b', session_id: 's-2', name: 'Web two', state: 'stopped' },
+      { id: 'c', session_id: 's-3', name: 'Router', state: 'deleted' }
+    ])
+    await flushPromises()
+    const names = () => wrapper.findAll('[data-testid^="machine-s-"] strong').map(n => n.text())
+    const counts = () => wrapper.findAll('[data-testid^="state-"] small').map(n => n.text())
+
+    expect(counts()).toEqual(['3', '1', '1', '1'])
+    await wrapper.get('input[type="search"]').setValue('web')
+    expect(names()).toEqual(['Web one', 'Web two'])
+    expect(counts()).toEqual(['2', '1', '1', '0'])
+    await wrapper.get('[data-testid="state-stopped"]').trigger('click')
+    expect(names()).toEqual(['Web two'])
+    await wrapper.get('[data-testid="state-ended"]').trigger('click')
+    expect(wrapper.text()).toContain('No machine matches')
+  })
+
+  it('shows twenty machines, and the next ones on demand', async () => {
+    const wrapper = mountPage(Array.from({ length: 25 }, (_, n) => ({ id: `i${n}`, session_id: `s-${n}`, state: 'deleted' as const })))
+    await flushPromises()
+    const rows = () => wrapper.findAll('[data-testid^="machine-s-"]').length
+
+    expect(rows()).toBe(20)
+    await wrapper.get('.labinux-history-more').trigger('click')
+    expect(rows()).toBe(25)
+  })
+
+  it('hides the ended machines, and those alone', async () => {
+    const wrapper = mountPage([
+      { id: 'a', session_id: 's-1', state: 'running', expires_at: FUTURE },
+      { id: 'b', session_id: 's-2', state: 'deleted' }
+    ])
+    await flushPromises()
+    await wrapper.get('[data-testid="list-actions"] button').trigger('click')
+    await wrapper.get('[data-testid="hide-ended"]').trigger('click')
+    await flushPromises()
+
+    expect((axios.post as any).mock.calls.map((c: any[]) => c[0])).toEqual(['/terminals/b/hide'])
   })
 
   describe('missing state field (post MR !239: legacy `status` parallel field was removed)', () => {
@@ -203,9 +259,9 @@ describe('TerminalMySessions — 3-button action bar', () => {
       // Without a `state` value, getEffectiveSessionState falls through to
       // 'deleted'. The legacy `status` fallback was removed in MR !239, so
       // there is nothing left to rescue the row.
-      expect(wrapper.find('[data-testid="btn-stop-sess-no-state"]').exists()).toBe(false)
-      expect(wrapper.find('[data-testid="btn-start-sess-no-state"]').exists()).toBe(false)
-      expect(wrapper.find('[data-testid="btn-trash-sess-no-state"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="pause-sess-no-state"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="resume-sess-no-state"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="delete-sess-no-state"]').exists()).toBe(false)
     })
   })
 
@@ -217,9 +273,9 @@ describe('TerminalMySessions — 3-button action bar', () => {
       ])
       await flushPromises()
 
-      expect(wrapper.find('[data-testid="btn-stop-sess-stale-running"]').exists()).toBe(false)
-      expect(wrapper.find('[data-testid="btn-start-sess-stale-running"]').exists()).toBe(false)
-      expect(wrapper.find('[data-testid="btn-trash-sess-stale-running"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="pause-sess-stale-running"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="resume-sess-stale-running"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="delete-sess-stale-running"]').exists()).toBe(false)
     })
   })
 
@@ -230,7 +286,7 @@ describe('TerminalMySessions — 3-button action bar', () => {
       ])
       await flushPromises()
 
-      await wrapper.find('[data-testid="btn-trash-sess-running"]').trigger('click')
+      await wrapper.find('[data-testid="delete-sess-running"]').trigger('click')
 
       // Modal opens
       expect(wrapper.find('[data-testid="confirm-delete-cta"]').exists()).toBe(true)
@@ -247,7 +303,7 @@ describe('TerminalMySessions — 3-button action bar', () => {
       ])
       await flushPromises()
 
-      await wrapper.find('[data-testid="btn-trash-sess-running"]').trigger('click')
+      await wrapper.find('[data-testid="delete-sess-running"]').trigger('click')
       await wrapper.find('[data-testid="cancel-delete-cta"]').trigger('click')
       await flushPromises()
 
@@ -263,7 +319,7 @@ describe('TerminalMySessions — 3-button action bar', () => {
       ])
       await flushPromises()
 
-      await wrapper.find('[data-testid="btn-trash-sess-running"]').trigger('click')
+      await wrapper.find('[data-testid="delete-sess-running"]').trigger('click')
       await wrapper.find('[data-testid="confirm-delete-cta"]').trigger('click')
       await flushPromises()
 
@@ -282,7 +338,7 @@ describe('TerminalMySessions — 3-button action bar', () => {
       ])
       await flushPromises()
 
-      await wrapper.find('[data-testid="btn-stop-sess-running"]').trigger('click')
+      await wrapper.find('[data-testid="pause-sess-running"]').trigger('click')
       await flushPromises()
 
       expect(mockStopSession).toHaveBeenCalledWith('sess-running')
@@ -297,7 +353,7 @@ describe('TerminalMySessions — 3-button action bar', () => {
       ])
       await flushPromises()
 
-      await wrapper.find('[data-testid="btn-start-sess-stopped"]').trigger('click')
+      await wrapper.find('[data-testid="resume-sess-stopped"]').trigger('click')
       await flushPromises()
 
       expect(mockStartSession).toHaveBeenCalledWith('sess-stopped')
@@ -306,48 +362,12 @@ describe('TerminalMySessions — 3-button action bar', () => {
     })
   })
 
-  // Stop on an ephemeral session is meaningless — there is no persistent disk
-  // to preserve, so the affordance is rendered but disabled (grayed) with a
-  // tooltip explaining "use Destroy instead". The button must stay visible
-  // (NOT hidden) so the user can hover-discover the tooltip.
-  describe('Stop button is disabled (not hidden) for ephemeral sessions', () => {
-    it('running ephemeral session → Stop button visible but disabled', async () => {
-      const wrapper = mountPage([
-        // No persistence_mode set → defaults to ephemeral semantics
-        { id: 'eph', session_id: 'sess-eph', state: 'running' }
-      ])
-      await flushPromises()
+  it('offers no pause to a machine whose disk is not kept', async () => {
+    const wrapper = mountPage([{ id: 'e', session_id: 'sess-eph', state: 'running', persistence_mode: 'ephemeral' }])
+    await flushPromises()
 
-      const stopBtn = wrapper.find('[data-testid="btn-stop-sess-eph"]')
-      expect(stopBtn.exists()).toBe(true)
-      expect((stopBtn.element as HTMLButtonElement).disabled).toBe(true)
-    })
-
-    it('running ephemeral session → clicking disabled Stop does NOT call stopSession', async () => {
-      const wrapper = mountPage([
-        { id: 'eph2', session_id: 'sess-eph2', state: 'running', persistence_mode: 'ephemeral' }
-      ])
-      await flushPromises()
-
-      // Trigger the click — disabled buttons do not fire DOM events in real
-      // browsers, but JSDOM dispatches them anyway. The handler's no-op via
-      // :disabled is what we're asserting, not the platform's gating.
-      await wrapper.find('[data-testid="btn-stop-sess-eph2"]').trigger('click')
-      await flushPromises()
-
-      expect(mockStopSession).not.toHaveBeenCalled()
-    })
-
-    it('running persistent session → Stop button visible AND enabled', async () => {
-      const wrapper = mountPage([
-        { id: 'per', session_id: 'sess-per', state: 'running', persistence_mode: 'persistent' }
-      ])
-      await flushPromises()
-
-      const stopBtn = wrapper.find('[data-testid="btn-stop-sess-per"]')
-      expect(stopBtn.exists()).toBe(true)
-      expect((stopBtn.element as HTMLButtonElement).disabled).toBe(false)
-    })
+    expect(wrapper.find('[data-testid="pause-sess-eph"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="delete-sess-eph"]').exists()).toBe(true)
   })
 
   // The handlers must NOT optimistically flip the visible state when the
@@ -367,19 +387,19 @@ describe('TerminalMySessions — 3-button action bar', () => {
       ])
       await flushPromises()
 
-      await wrapper.find('[data-testid="btn-stop-sess-running"]').trigger('click')
+      await wrapper.find('[data-testid="pause-sess-running"]').trigger('click')
       await flushPromises()
 
       // No optimistic flip: Stop button is still there, Play is not.
-      expect(wrapper.find('[data-testid="btn-stop-sess-running"]').exists()).toBe(true)
-      expect(wrapper.find('[data-testid="btn-start-sess-running"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="pause-sess-running"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="resume-sess-running"]').exists()).toBe(false)
 
       // User-visible error notification fired with backend message.
       expect(mockShowError).toHaveBeenCalledTimes(1)
       expect(mockShowError.mock.calls[0][0]).toBe('session is provisioning')
 
       // Stop button is enabled again (transitioning cleared).
-      const stopBtn = wrapper.find('[data-testid="btn-stop-sess-running"]').element as HTMLButtonElement
+      const stopBtn = wrapper.find('[data-testid="pause-sess-running"]').element as HTMLButtonElement
       expect(stopBtn.disabled).toBe(false)
     })
 
@@ -390,17 +410,17 @@ describe('TerminalMySessions — 3-button action bar', () => {
       ])
       await flushPromises()
 
-      await wrapper.find('[data-testid="btn-start-sess-stopped"]').trigger('click')
+      await wrapper.find('[data-testid="resume-sess-stopped"]').trigger('click')
       await flushPromises()
 
       // No optimistic flip: Play button still there, Stop not.
-      expect(wrapper.find('[data-testid="btn-start-sess-stopped"]').exists()).toBe(true)
-      expect(wrapper.find('[data-testid="btn-stop-sess-stopped"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="resume-sess-stopped"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="pause-sess-stopped"]').exists()).toBe(false)
 
       expect(mockShowError).toHaveBeenCalledTimes(1)
       expect(mockShowError.mock.calls[0][0]).toBe('capacity exhausted')
 
-      const playBtn = wrapper.find('[data-testid="btn-start-sess-stopped"]').element as HTMLButtonElement
+      const playBtn = wrapper.find('[data-testid="resume-sess-stopped"]').element as HTMLButtonElement
       expect(playBtn.disabled).toBe(false)
     })
 
@@ -411,13 +431,13 @@ describe('TerminalMySessions — 3-button action bar', () => {
       ])
       await flushPromises()
 
-      await wrapper.find('[data-testid="btn-trash-sess-running"]').trigger('click')
+      await wrapper.find('[data-testid="delete-sess-running"]').trigger('click')
       await wrapper.find('[data-testid="confirm-delete-cta"]').trigger('click')
       await flushPromises()
 
       // Row is still here in its previous state (modal stays open so the user
       // can either retry or cancel; the action was NOT optimistically applied).
-      expect(wrapper.find('[data-testid="btn-trash-sess-running"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="delete-sess-running"]').exists()).toBe(true)
       expect(wrapper.find('[data-testid="confirm-delete-cta"]').exists()).toBe(true)
 
       expect(mockShowError).toHaveBeenCalledTimes(1)
@@ -426,25 +446,28 @@ describe('TerminalMySessions — 3-button action bar', () => {
   })
 })
 
-// The clock date on a row means two things: an ephemeral session is destroyed
-// at that time ("Expires on"), a persistent one is only put to sleep
-// ("Auto-stops on"). A stopped session shows no date — the moment has passed.
-describe('TerminalMySessions — expiry date wording', () => {
+// The date of a running machine means two things: an ephemeral one is erased
+// then, a persistent one only goes to sleep. A paused one shows no date: the
+// moment has passed.
+describe('MachineHistory — what the end date says', () => {
   const FUTURE = new Date(Date.now() + 3_600_000).toISOString()
   const PAST = new Date(Date.now() - 3_600_000).toISOString()
 
   it.each([
-    ['ephemeral', 'Expires on'],
-    ['persistent', 'Auto-stops on'],
-  ] as const)('%s running session', async (persistence_mode, title) => {
+    ['ephemeral', 'erased on'],
+    ['persistent', 'paused on'],
+  ] as const)('%s running machine', async (persistence_mode, wording) => {
     const wrapper = mountPage([{ id: 'a', session_id: 's-1', state: 'running', persistence_mode, expires_at: FUTURE }])
     await flushPromises()
-    expect(wrapper.find('[data-test="session-expiry-s-1"]').attributes('title')).toBe(title)
+    expect(wrapper.get('[data-testid="machine-s-1"]').text()).toContain(`${wording} ${FUTURE}`)
   })
 
-  it('stopped persistent session: no stale date', async () => {
-    const wrapper = mountPage([{ id: 'c', session_id: 's-stop', state: 'stopped', persistence_mode: 'persistent', expires_at: PAST }])
+  it('paused machine: how long its work is kept, no stale date', async () => {
+    const wrapper = mountPage([{ id: 'c', session_id: 's-stop', state: 'stopped', persistence_mode: 'persistent', expires_at: PAST,
+      idle_until: new Date(Date.now() + 50.5 * 3_600_000).toISOString() }])
     await flushPromises()
-    expect(wrapper.find('[data-test="session-expiry-s-stop"]').exists()).toBe(false)
+    const row = wrapper.get('[data-testid="machine-s-stop"]').text()
+    expect(row).toContain('deleted in 2 d 2 h')
+    expect(row).not.toContain(PAST)
   })
 })

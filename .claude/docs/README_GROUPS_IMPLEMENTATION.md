@@ -238,7 +238,7 @@ src/composables/useGroupMembers.ts             (NEW - Step 4)
 src/router/index.ts                            (MODIFY - Step 2)
 src/composables/useTerminalShare.ts            (MODIFY - Step 5)
 src/components/Modals/TerminalShareModal.vue   (MODIFY - Step 5)
-src/components/Pages/TerminalMySessions.vue    (MODIFY - Step 6)
+src/components/Pages/MachineHistory.vue    (MODIFY - Step 6)
 src/components/Pages/Entity.vue                (MODIFY - Step 7)
 ```
 

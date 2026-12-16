@@ -161,11 +161,13 @@ export function formatDateTime(
   dateString: string | null | undefined,
   locale: string,
   fallback: string = '-',
-  timezone?: string
+  timezone?: string,
+  /** Such as { dateStyle: 'short', timeStyle: 'short' }, which leaves the seconds out. */
+  style: Intl.DateTimeFormatOptions = {}
 ): string {
   if (!dateString) return fallback
   try {
-    const options: Intl.DateTimeFormatOptions = timezone ? { timeZone: timezone } : {}
+    const options: Intl.DateTimeFormatOptions = timezone ? { ...style, timeZone: timezone } : style
     return new Date(dateString).toLocaleString(locale, options)
   } catch (e) {
     return dateString
