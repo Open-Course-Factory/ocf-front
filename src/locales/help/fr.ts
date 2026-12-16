@@ -1348,7 +1348,7 @@ export const helpFr = {
         intro: "En tant que formateur, vous concevez vos labs dans l'Éditeur de labs : un nœud lab, des étapes enchaînées l'une après l'autre, et pour chaque étape le texte que l'apprenant lit et les scripts qui la préparent et la vérifient. Cette page parcourt l'éditeur et les outils d'import, d'archivage et de santé autour de lui.",
         access: {
           title: "Qui peut ouvrir l'éditeur",
-          description: "Labs › Éditeur de labs est accessible aux gestionnaires et propriétaires d'une organisation ou d'une classe, et aux administrateurs de la plateforme. Un apprenant qui suit le lien est renvoyé vers ses sessions.",
+          description: "Labs › Éditeur de labs est accessible aux formateurs, gestionnaires et propriétaires d'une organisation, aux personnes qui gèrent une classe, et aux administrateurs de la plateforme. Un apprenant qui suit le lien est renvoyé vers ses sessions.",
           shot: "Le catalogue vu par un formateur : les labs de l'organisation, prêts à lancer, avec le sélecteur de langue sur celui qui est multilingue."
         },
         layout: {
@@ -1356,17 +1356,26 @@ export const helpFr = {
           description: "La page a trois colonnes. À gauche, le plan : une carte qui résume le lab (cliquez-la pour ouvrir ses réglages), puis les étapes en liste numérotée. Au centre, l'étape choisie, modifiée sur place : son titre, ses onglets, et à côté du Markdown, ce que lira l'apprenant. À droite, les contrôles, les réglages du lab en clair et les classes auxquelles il est assigné ; sur un écran étroit, cette colonne se replie en icônes.",
           header: "La barre du haut contient le sélecteur de lab (vos labs d'abord, puis ceux de la plateforme), Créer un lab, l'organisation, si le lab est prêt à jouer, si l'étape ouverte est enregistrée, Importer (une archive KillerCoda, un fichier JSON, ou Créer avec l'IA), Exporter, Améliorer avec l'IA, un menu ⋯ avec copie, archivage et suppression, et Jouer comme apprenant.",
           readOnly: "Un lab que vous ne pouvez pas modifier (un lab de la plateforme, ou celui d'une autre organisation) s'ouvre en lecture seule : ses étapes s'affichent telles que l'apprenant les lit, sans leurs scripts ni leurs réponses. Dupliquer dans mon organisation en crée une copie modifiable dans une de vos organisations ou classes, et l'ouvre.",
-          shot: "L'éditeur sur un lab de l'organisation : le plan à gauche, l'étape ouverte au centre avec son Markdown et ce que lit l'apprenant, les contrôles repliés à droite."
+          shot: "L'éditeur sur un lab de l'organisation : le plan à gauche, l'étape ouverte au centre avec son Markdown et ce que lit l'apprenant, les contrôles repliés à droite.",
+          machines: {
+            description: "La page a trois colonnes. À gauche, les équipements du lab et leur schéma : ce panneau est replié quand le lab n'a qu'une machine. Au centre, un onglet par machine avec ses réglages : son nom, son template et ses scripts. À droite, une carte qui résume le lab (cliquez-la pour ouvrir ses réglages), la liste des étapes, et sous elle l'étape choisie, modifiée sur place : son titre, ses onglets, et à côté du Markdown, ce que lira l'apprenant. Tout à droite, des icônes ouvrent les contrôles, les réglages du lab, ses classes et la bibliothèque d'étapes.",
+            shot: "L'éditeur sur un lab à une machine : les équipements repliés à gauche, les réglages de la machine au centre, la liste des étapes et l'étape ouverte à droite."
+          }
         },
         scenario: {
           title: "Créer un lab",
-          description: "Cliquez sur Créer un lab. La fenêtre du lab a des onglets :",
+          description: "Cliquez sur Créer un lab. Remplissez les onglets Général et Contenu, puis enregistrez : les autres onglets apparaissent ensuite.",
           general: "Général — nom, titre, difficulté, durée estimée, description, et Emplacement de création : une organisation, une de vos classes (le lab lui est alors attribué automatiquement), ou la plateforme pour les administrateurs.",
           content: "Contenu — des textes en Markdown : l'introduction affichée avant la première étape (le briefing), le texte de fin, les objectifs et les prérequis.",
           setup: "Installation — le script d'installation global, exécuté une fois à la création du terminal de l'apprenant, avant l'étape 1. Servez-vous-en pour installer des paquets et disposer des fichiers.",
-          options: "Options — la taille de machine sur laquelle le lab tourne, le nom d'hôte du conteneur, le type d'OS, et trois interrupteurs : Activer les drapeaux CTF, Activer les pièges de crash (mode challenge : tous les flags sont déployés au départ et un plantage remet la progression à zéro), et Public, qui propose le lab à tous les utilisateurs.",
-          languages: "Langues — la langue dans laquelle le lab est écrit, et les autres langues dans lesquelles vous le proposez. Cocher une seconde langue active l'éditeur de traduction : un sélecteur de langue apparaît dans la barre du haut et dans chaque fenêtre, avec un indicateur de couverture, et vous traduisez titres et textes langue par langue. Les scripts sont communs à toutes les langues.",
-          vocabulary: "Vocabulaire — disponible une fois le lab enregistré. Il nomme les objets auxquels un script fait référence (un fichier, un répertoire, un service) pour qu'un seul script fonctionne dans toutes les langues : traduisez les noms ici, pas les scripts."
+          options: "Options — la taille de machine sur laquelle le lab tourne, le nom d'hôte et le type d'OS. On y trouve aussi les réglages du lab : les drapeaux CTF, les pièges de crash (tous les flags sont déployés au départ et un plantage remet la progression à zéro), et le droit pour l'apprenant de publier un port.",
+          languages: "Langues, dans l'onglet Options — les langues dans lesquelles vous proposez le lab, et sa langue par défaut. Cocher une seconde langue active l'éditeur de traduction : un sélecteur de langue apparaît dans la barre du haut et dans chaque fenêtre, avec un indicateur de couverture, et vous traduisez titres et textes langue par langue. Les scripts sont communs à toutes les langues.",
+          vocabulary: "Vocabulaire — les noms des objets auxquels un script fait référence (un fichier, un répertoire, un service), pour qu'un seul script fonctionne dans toutes les langues : traduisez les noms ici, pas les scripts.",
+          messages: "Messages — les phrases qu'affichent les vérifications du lab, à relire et à traduire au même endroit.",
+          machines: {
+            setup: "Le script d'installation n'est pas dans cette fenêtre. Écrivez-le dans l'éditeur, sur l'onglet de la machine : le script du template sert à tous les labs qui l'utilisent, et Ce que ce lab ajoute à cette machine ne sert qu'à celui-ci.",
+            options: "Options — le template de la machine principale, qui fixe sa distribution, sa taille et son nom d'hôte. On y trouve aussi les réglages du lab : les drapeaux CTF, les pièges de crash (tous les flags sont déployés au départ et un plantage remet la progression à zéro), le droit pour l'apprenant de publier un port, et celui de couper des câbles."
+          }
         },
         ai: {
           title: "Écrire un lab avec votre IA",

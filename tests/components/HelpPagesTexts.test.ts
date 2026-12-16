@@ -1,15 +1,18 @@
 /**
  * Over every page the help registers: each text exists in French and in
- * English, and no [[label]] mark reaches the reader.
+ * English, with the platform's switches on or off, and no [[label]] mark
+ * reaches the reader.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createRouter, createMemoryHistory } from 'vue-router'
 
-vi.mock('../../src/composables/useFeatureFlags', () => ({
-  useFeatureFlags: () => ({ isEnabled: () => true })
-}))
+const switches = vi.hoisted(() => ({ on: true }))
+vi.mock('../../src/composables/useFeatureFlags', async () => {
+  const { computed } = await import('vue')
+  return { useFeatureFlags: () => ({ isEnabled: () => switches.on, createReactiveFlag: () => computed(() => switches.on) }) }
+})
 
 import i18n from '../../src/i18n'
 import { helpEn } from '../../src/locales/help/en'
@@ -29,8 +32,9 @@ beforeEach(() => {
   registerAllHelp()
 })
 
-describe.each(['fr', 'en'] as const)('every help page in %s', locale => {
+describe.each([['fr', true], ['fr', false], ['en', true], ['en', false]] as const)('every help page in %s, switches on: %s', (locale, on) => {
   it.each(pages.map(page => [page.route, page] as const))('%s has all its texts', async (route, page) => {
+    switches.on = on
     const missing: string[] = []
     i18n.global.locale.value = locale
     i18n.global.setMissingHandler((_, key) => { missing.push(key) })
