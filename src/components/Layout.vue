@@ -230,13 +230,13 @@ onUnmounted(() => {
 }
 
 .ocf-nav :deep(.nav-category),
-.ocf-nav :deep(.my-classes-entry),
+.ocf-nav :deep(.ocf-nav-direct-entry),
 .ocf-nav :deep(.admin-direct-link) {
   margin: 0 0 4px;
 }
 
 .ocf-nav :deep(.category-header),
-.ocf-nav :deep(.my-classes-header),
+.ocf-nav :deep(.ocf-nav-direct-link),
 .ocf-nav :deep(.admin-link),
 .ocf-nav :deep(.menu-nav > ul > .nav-menu-item-wrapper > .nav-menu-item) {
   min-height: 44px;
@@ -253,7 +253,7 @@ onUnmounted(() => {
 }
 
 .ocf-nav :deep(.category-header:hover),
-.ocf-nav :deep(.my-classes-header:hover),
+.ocf-nav :deep(.ocf-nav-direct-link:hover),
 .ocf-nav :deep(.admin-link:hover),
 .ocf-nav :deep(.menu-nav > ul > .nav-menu-item-wrapper > .nav-menu-item:hover) {
   background: var(--color-bg-tertiary);
@@ -263,7 +263,7 @@ onUnmounted(() => {
 
 .ocf-nav :deep(.category-header.has-active-item),
 .ocf-nav :deep(.category-header.active),
-.ocf-nav :deep(.my-classes-header.is-section-active) {
+.ocf-nav :deep(.ocf-nav-direct-link.is-section-active) {
   border: 0;
   background: var(--color-primary-bg);
   color: var(--color-link);
@@ -448,7 +448,7 @@ onUnmounted(() => {
 }
 
 .ocf-rail :deep(.nav-category),
-.ocf-rail :deep(.my-classes-entry),
+.ocf-rail :deep(.ocf-nav-direct-entry),
 .ocf-rail :deep(.admin-direct-link),
 .ocf-rail :deep(.menu-nav > ul > .nav-menu-item-wrapper),
 .ocf-rail :deep(.menu-header h1) {
@@ -458,7 +458,7 @@ onUnmounted(() => {
 }
 
 .ocf-rail :deep(.category-header),
-.ocf-rail :deep(.my-classes-header),
+.ocf-rail :deep(.ocf-nav-direct-link),
 .ocf-rail :deep(.admin-link),
 .ocf-rail :deep(.menu-bottom-toggle),
 .ocf-rail :deep(.menu-nav > ul > .nav-menu-item-wrapper > .nav-menu-item),
@@ -482,7 +482,7 @@ onUnmounted(() => {
 }
 
 .ocf-rail :deep(.category-header:hover),
-.ocf-rail :deep(.my-classes-header:hover),
+.ocf-rail :deep(.ocf-nav-direct-link:hover),
 .ocf-rail :deep(.admin-link:hover),
 .ocf-rail :deep(.menu-bottom-toggle:hover),
 .ocf-rail :deep(.menu-nav > ul > .nav-menu-item-wrapper > .nav-menu-item:hover),
@@ -501,7 +501,7 @@ onUnmounted(() => {
 }
 
 .ocf-rail :deep(.category-header.has-active-item),
-.ocf-rail :deep(.my-classes-header.is-section-active) {
+.ocf-rail :deep(.ocf-nav-direct-link.is-section-active) {
   border: 0;
   background: var(--color-primary-bg);
   color: var(--color-link);

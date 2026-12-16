@@ -29,6 +29,7 @@
 /* Without a colour of its own, a link-button (<a class="btn">) would take a:hover's link colour. */
 .btn:hover {
   color: var(--color-text-primary);
+  text-decoration: none;
 }
 
 .btn:focus-visible {
@@ -73,6 +74,16 @@
 .btn-secondary:hover:not(:disabled) {
   color: var(--color-white);
   background-color: var(--color-secondary-hover);
+}
+
+.btn.btn-neutral {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  border: var(--border-width-thin) solid var(--color-border-medium);
+}
+
+.btn.btn-neutral:hover:not(:disabled) {
+  background-color: var(--color-bg-tertiary);
 }
 
 .btn-danger {
@@ -426,6 +437,38 @@ button.ocf-btn-outline:disabled {
 .badge-secondary {
   background-color: var(--color-secondary);
   color: var(--color-white);
+}
+
+/* Soft badges: a tinted pill with its own border, for a status read beside
+   text (a run's ending, an access rule) rather than shouted. */
+.badge-soft-success {
+  background-color: var(--color-success-bg);
+  color: var(--color-success-text);
+  border: var(--border-width-thin) solid var(--color-success-border);
+}
+
+.badge-soft-warning {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border: var(--border-width-thin) solid var(--color-warning-border);
+}
+
+.badge-soft-danger {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  border: var(--border-width-thin) solid var(--color-danger-border);
+}
+
+.badge-soft-info {
+  background-color: var(--color-primary-bg);
+  color: var(--color-link);
+  border: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.badge-soft-neutral {
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  border: var(--border-width-thin) solid var(--color-border-medium);
 }
 
 /* === LISTS === */

@@ -22,141 +22,116 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
+  <HelpArticle
+    :title="t('help.scenarios.gettingStarted.title')"
+    :next="[
+      { route: 'terminals/getting-started', title: t('help.terminals.gettingStarted.title'), why: t(`${k}.nextSteps.terminals`) },
+      { route: 'terminals/managing-sessions', title: t('help.terminals.managingSessions.title'), why: t(`${k}.nextSteps.managing`) },
+      { route: 'labs/creation', title: t('help.scenarios.creation.title'), why: t(`${k}.nextSteps.creation`) }
+    ]"
+  >
+    <template #intro><HelpMarkedText :text="t(`${k}.intro`)" /></template>
+
+    <section class="help-section">
+      <h2>{{ t(`${k}.catalogue.title`) }}</h2>
+      <p>{{ t(`${k}.catalogue.description`) }}</p>
+      <router-link v-if="!isPublic" to="/labs" class="btn btn-primary">
+        <FlaskConical :size="18" aria-hidden="true" />
+        {{ t(`${k}.open`) }}
       </router-link>
-    </div>
+      <HelpScreenshot name="learner-scenarios" :caption="t(`${k}.catalogue.shot`)" />
+      <ul>
+        <li v-for="key in ['card', 'language', 'unavailable']" :key="key"><HelpMarkedText :text="t(`${k}.catalogue.${key}`)" /></li>
+      </ul>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-play-circle"></i> {{ t('help.scenarios.gettingStarted.title') }}</h1>
-      <p class="article-description">{{ t('help.scenarios.gettingStarted.intro') }}</p>
-    </div>
+    <section class="help-section">
+      <h2>{{ t(`${k}.launch.title`) }}</h2>
+      <p v-for="key in ['description', 'budget', 'existing']" :key="key"><HelpMarkedText :text="t(`${k}.launch.${key}`)" /></p>
+    </section>
 
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-list"></i> {{ t('help.scenarios.gettingStarted.catalogue.title') }}</h2>
-        <p>{{ t('help.scenarios.gettingStarted.catalogue.description') }}</p>
-        <router-link to="/labs" class="btn btn-primary">
-          <i class="fas fa-flask"></i>
-          {{ t('help.scenarios.gettingStarted.catalogue.title') }}
-        </router-link>
-        <HelpScreenshot name="learner-scenarios" :caption="t('help.scenarios.gettingStarted.catalogue.shot')" />
-        <ul>
-          <li v-for="key in ['card', 'language', 'unavailable']" :key="key">
-            {{ t(`help.scenarios.gettingStarted.catalogue.${key}`) }}
-          </li>
-        </ul>
-      </section>
+    <section class="help-section">
+      <h2>{{ t(`${k}.player.title`) }}</h2>
+      <p>{{ t(`${k}.player.description`) }}</p>
+      <HelpScreenshot name="learner-scenario-player" :caption="t(`${k}.player.shot`)" />
+      <ul>
+        <li v-for="key in ['briefing', 'terminal', 'panel']" :key="key"><HelpMarkedText :text="t(`${k}.player.${key}`)" /></li>
+      </ul>
+      <!-- The one irreversible action on the page: the only warning box. -->
+      <div class="ocf-help-callout" role="note">
+        <TriangleAlert :size="20" aria-hidden="true" />
+        <p><HelpMarkedText :text="t(`${k}.player.abandon`)" strong /></p>
+      </div>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-rocket"></i> {{ t('help.scenarios.gettingStarted.launch.title') }}</h2>
-        <p>{{ t('help.scenarios.gettingStarted.launch.description') }}</p>
-        <p>{{ t('help.scenarios.gettingStarted.launch.budget') }}</p>
-        <p>{{ t('help.scenarios.gettingStarted.launch.existing') }}</p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-columns"></i> {{ t('help.scenarios.gettingStarted.player.title') }}</h2>
-        <p>{{ t('help.scenarios.gettingStarted.player.description') }}</p>
-        <HelpScreenshot name="learner-scenario-player" :caption="t('help.scenarios.gettingStarted.player.shot')" />
-        <ul>
-          <li v-for="key in ['briefing', 'terminal', 'panel', 'abandon']" :key="key">
-            {{ t(`help.scenarios.gettingStarted.player.${key}`) }}
-          </li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-shoe-prints"></i> {{ t('help.scenarios.gettingStarted.stepTypes.title') }}</h2>
-        <div v-for="(icon, key) in stepTypeIcons" :key="key" class="step-card">
-          <div class="step-number"><i :class="icon"></i></div>
-          <div class="step-content"><p>{{ t(`help.scenarios.gettingStarted.stepTypes.${key}`) }}</p></div>
+    <section class="help-section">
+      <h2>{{ t(`${k}.stepTypes.title`) }}</h2>
+      <div v-for="row in stepTypes" :key="row.key" class="step-card">
+        <div class="step-number" :class="`ocf-help-chip-${row.tone}`"><component :is="row.icon" :size="20" aria-hidden="true" /></div>
+        <div class="step-content">
+          <h3>{{ t(`${k}.stepTypes.${row.key}.name`) }}</h3>
+          <p><HelpMarkedText :text="t(`${k}.stepTypes.${row.key}.text`)" /></p>
         </div>
-        <HelpScreenshot name="learner-quiz" :caption="t('help.scenarios.gettingStarted.stepTypes.quizShot')" />
-      </section>
+      </div>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-lightbulb"></i> {{ t('help.scenarios.gettingStarted.help.title') }}</h2>
-        <ul>
-          <li v-for="key in ['hints', 'reset', 'preparing', 'crashTraps']" :key="key">
-            {{ t(`help.scenarios.gettingStarted.help.${key}`) }}
-          </li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-flag-checkered"></i> {{ t('help.scenarios.gettingStarted.endings.title') }}</h2>
-        <ul>
-          <li v-for="key in ['completed', 'abandoned', 'expired']" :key="key">
-            {{ t(`help.scenarios.gettingStarted.endings.${key}`) }}
-          </li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-history"></i> {{ t('help.scenarios.gettingStarted.history.title') }}</h2>
-        <p>{{ t('help.scenarios.gettingStarted.history.description') }}</p>
-        <router-link to="/my-labs" class="btn btn-outline">
-          <i class="fas fa-history"></i>
-          {{ t('help.scenarios.gettingStarted.history.title') }}
-        </router-link>
-        <HelpScreenshot name="learner-my-scenarios" :caption="t('help.scenarios.gettingStarted.history.shot')" />
-        <ul>
-          <li v-for="key in ['resume', 'review', 'abandon']" :key="key">
-            {{ t(`help.scenarios.gettingStarted.history.${key}`) }}
-          </li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/terminals/getting-started`" class="next-step-card">
-            <i class="fas fa-terminal"></i>
-            <h4>{{ t('help.terminals.gettingStarted.title') }}</h4>
-            <p>{{ t('help.scenarios.gettingStarted.nextSteps.terminals') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/terminals/managing-sessions`" class="next-step-card">
-            <i class="fas fa-cogs"></i>
-            <h4>{{ t('help.terminals.managingSessions.title') }}</h4>
-            <p>{{ t('help.scenarios.gettingStarted.nextSteps.managing') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/labs/creation`" class="next-step-card">
-            <i class="fas fa-plus-circle"></i>
-            <h4>{{ t('help.scenarios.creation.title') }}</h4>
-            <p>{{ t('help.scenarios.gettingStarted.nextSteps.creation') }}</p>
-          </router-link>
+    <section class="help-section">
+      <h2>{{ t(`${k}.stuck.title`) }}</h2>
+      <div v-for="row in stuckRows" :key="row.key" class="step-card">
+        <div class="step-number" :class="`ocf-help-chip-${row.tone}`"><component :is="row.icon" :size="20" aria-hidden="true" /></div>
+        <div class="step-content">
+          <h3>{{ t(`${k}.stuck.${row.key}.name`) }}</h3>
+          <p><HelpMarkedText :text="t(`${k}.stuck.${row.key}.text`)" /></p>
         </div>
-      </section>
-    </div>
-  </div>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h2>{{ t(`${k}.endings.title`) }}</h2>
+      <div v-for="ending in endings" :key="ending.key" class="step-card">
+        <div class="step-content">
+          <span class="badge" :class="ending.badge">{{ t(`${k}.endings.${ending.key}.name`) }}</span>
+          <p><HelpMarkedText :text="t(`${k}.endings.${ending.key}.text`)" /></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h2>{{ t(`${k}.history.title`) }}</h2>
+      <p>{{ t(`${k}.history.description`) }}</p>
+      <ul>
+        <li v-for="key in ['resume', 'review']" :key="key"><HelpMarkedText :text="t(`${k}.history.${key}`)" /></li>
+      </ul>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { BookOpen, CircleX, Flag, FlaskConical, History, Lightbulb, ListChecks, SquareTerminal, TriangleAlert } from 'lucide-vue-next'
+import HelpArticle from './HelpArticle.vue'
 import HelpScreenshot from './HelpScreenshot.vue'
+import HelpMarkedText from './HelpMarkedText'
+import { useHelpAudience } from '../../../composables/useHelpAudience'
 
 const { t } = useI18n()
-const route = useRoute()
+const { isPublic } = useHelpAudience()
+const k = 'help.scenarios.gettingStarted'
 
-// Determine the correct help routes based on current path
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-
-const stepTypeIcons = {
-  terminal: 'fas fa-terminal',
-  info: 'fas fa-book-open',
-  flag: 'fas fa-flag',
-  quiz: 'fas fa-question'
-}
+const stepTypes = [
+  { key: 'terminal', icon: SquareTerminal, tone: 'step' },
+  { key: 'info', icon: BookOpen, tone: 'neutral' },
+  { key: 'flag', icon: Flag, tone: 'neutral' },
+  { key: 'quiz', icon: ListChecks, tone: 'info' }
+]
+const stuckRows = [
+  { key: 'hints', icon: Lightbulb, tone: 'warning' },
+  { key: 'reset', icon: History, tone: 'neutral' },
+  { key: 'preparing', icon: CircleX, tone: 'neutral' }
+]
+const endings = [
+  { key: 'completed', badge: 'badge-soft-success' },
+  { key: 'abandoned', badge: 'badge-soft-neutral' },
+  { key: 'expired', badge: 'badge-soft-warning' }
+]
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-</style>

@@ -19,6 +19,7 @@
  * See the LICENSE file for more information.
  */
 
+import { BookOpen } from 'lucide-vue-next'
 import type { useHelpRegistryStore } from '../stores/helpRegistry'
 
 export function registerCoursesHelp(store: ReturnType<typeof useHelpRegistryStore>) {
@@ -29,37 +30,35 @@ export function registerCoursesHelp(store: ReturnType<typeof useHelpRegistryStor
       fr: 'Cours'
     },
     description: {
-      en: 'Master the course creation and management system',
-      fr: 'Maîtrisez le système de création et gestion de cours'
+      en: 'Design a course and write its content.',
+      fr: 'Concevoir un cours et rédiger son contenu.'
     },
-    icon: 'fas fa-graduation-cap',
+    icon: BookOpen,
     featureFlag: 'course_conception',
     items: [
       {
         route: 'courses/structure',
         component: () => import('../components/Pages/Help/CourseStructure.vue'),
         title: {
-          en: 'Course Structure',
-          fr: 'Structure des Cours'
+          en: 'Course structure',
+          fr: 'Structure des cours'
         },
         description: {
-          en: 'Understanding the hierarchical organization of educational content in Labinux',
-          fr: 'Comprendre l\'organisation hiérarchique des contenus pédagogiques dans Labinux'
-        },
-        icon: 'fas fa-sitemap'
+          en: 'How course content is organised.',
+          fr: 'Comment les contenus pédagogiques sont organisés.'
+        }
       },
       {
         route: 'courses/content',
         component: () => import('../components/Pages/Help/CourseContent.vue'),
         title: {
-          en: 'Content Creation',
-          fr: 'Création de Contenu'
+          en: 'Content creation',
+          fr: 'Création de contenu'
         },
         description: {
-          en: 'Guide for effectively writing and structuring educational content',
-          fr: 'Guide pour rédiger et structurer efficacement le contenu pédagogique'
-        },
-        icon: 'fas fa-edit'
+          en: 'Writing and structuring course content.',
+          fr: 'Rédiger et structurer le contenu pédagogique.'
+        }
       }
     ]
   })

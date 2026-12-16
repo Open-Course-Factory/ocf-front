@@ -22,163 +22,133 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
-      </router-link>
-    </div>
+  <HelpArticle
+    :title="t('helpClasses.members.title')"
+    :intro="t('helpClasses.members.intro')"
+    :next="[
+      { route: 'classes/labs', title: t('helpClasses.members.next.scenarios.title'), why: t('helpClasses.members.next.scenarios.description') },
+      { route: 'organizations/bulk-import', title: t('helpClasses.members.next.import.title'), why: t('helpClasses.members.next.import.description') },
+      { route: 'classes/settings', title: t('helpClasses.members.next.settings.title'), why: t('helpClasses.members.next.settings.description') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('helpClasses.members.page.title') }}</h2>
+      <p>{{ t('helpClasses.members.page.p1') }}</p>
+      <HelpScreenshot name="class-members" :caption="t('helpClasses.members.page.caption')" />
+      <ul>
+        <li v-html="t('helpClasses.members.page.card')"></li>
+        <li v-html="t('helpClasses.members.page.role')"></li>
+        <li v-html="t('helpClasses.members.page.remove')"></li>
+        <li v-html="t('helpClasses.members.page.launch')"></li>
+      </ul>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-user-plus"></i> {{ t('helpClasses.members.title') }}</h1>
-      <p class="article-description">{{ t('helpClasses.members.intro') }}</p>
-    </div>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.members.one.title') }}</h2>
+      <p>{{ t('helpClasses.members.one.p1') }}</p>
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.members.one.step1.title') }}</h4>
+          <p>{{ t('helpClasses.members.one.step1.description') }}</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.members.one.step2.title') }}</h4>
+          <p>{{ t('helpClasses.members.one.step2.description') }}</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.members.one.step3.title') }}</h4>
+          <p>{{ t('helpClasses.members.one.step3.description') }}</p>
+        </div>
+      </div>
+      <div class="help-section warning">
+        <div class="warning-content">
+          <p>{{ t('helpClasses.members.one.limits') }}</p>
+        </div>
+      </div>
+    </section>
 
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-users"></i> {{ t('helpClasses.members.page.title') }}</h2>
-        <p>{{ t('helpClasses.members.page.p1') }}</p>
-        <HelpScreenshot name="class-members" :caption="t('helpClasses.members.page.caption')" />
-        <ul>
-          <li v-html="t('helpClasses.members.page.card')"></li>
-          <li v-html="t('helpClasses.members.page.role')"></li>
-          <li v-html="t('helpClasses.members.page.remove')"></li>
-          <li v-html="t('helpClasses.members.page.launch')"></li>
-        </ul>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.members.csv.title') }}</h2>
+      <p>{{ t('helpClasses.members.csv.p1') }}</p>
+      <HelpScreenshot name="organization-import" :caption="t('helpClasses.members.csv.caption')" />
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.members.csv.step1.title') }}</h4>
+          <p v-html="t('helpClasses.members.csv.step1.description')"></p>
+          <div class="code-example"><code>email,name<br>marie.dupont@univ-labinux.example,DUPONT Marie<br>jean.martin@univ-labinux.example,MARTIN Jean</code></div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.members.csv.step2.title') }}</h4>
+          <ul>
+            <li v-html="t('helpClasses.members.csv.step2.target')"></li>
+            <li v-html="t('helpClasses.members.csv.step2.verified')"></li>
+            <li v-html="t('helpClasses.members.csv.step2.update')"></li>
+          </ul>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.members.csv.step3.title') }}</h4>
+          <p>{{ t('helpClasses.members.csv.step3.description') }}</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.members.csv.step4.title') }}</h4>
+          <p>{{ t('helpClasses.members.csv.step4.description') }}</p>
+        </div>
+      </div>
+      <p>
+        <router-link :to="`${helpRoot}/organizations/bulk-import`" class="btn btn-outline">
+          <FileSpreadsheet :size="16" aria-hidden="true" />
+          {{ t('helpClasses.members.csv.button') }}
+        </router-link>
+      </p>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-user"></i> {{ t('helpClasses.members.one.title') }}</h2>
-        <p>{{ t('helpClasses.members.one.p1') }}</p>
-        <div class="step-card">
-          <div class="step-number">1</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.members.one.step1.title') }}</h4>
-            <p>{{ t('helpClasses.members.one.step1.description') }}</p>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-number">2</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.members.one.step2.title') }}</h4>
-            <p>{{ t('helpClasses.members.one.step2.description') }}</p>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-number">3</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.members.one.step3.title') }}</h4>
-            <p>{{ t('helpClasses.members.one.step3.description') }}</p>
-          </div>
-        </div>
-        <div class="help-section warning ocf-help-inset">
-          <div class="warning-content">
-            <p>{{ t('helpClasses.members.one.limits') }}</p>
-          </div>
-        </div>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.members.passwords.title') }}</h2>
+      <p>{{ t('helpClasses.members.passwords.p1') }}</p>
+      <ol>
+        <li>{{ t('helpClasses.members.passwords.s1') }}</li>
+        <li>{{ t('helpClasses.members.passwords.s2') }}</li>
+        <li>{{ t('helpClasses.members.passwords.s3') }}</li>
+      </ol>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-file-import"></i> {{ t('helpClasses.members.csv.title') }}</h2>
-        <p>{{ t('helpClasses.members.csv.p1') }}</p>
-        <HelpScreenshot name="organization-import" :caption="t('helpClasses.members.csv.caption')" />
-        <div class="step-card">
-          <div class="step-number">1</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.members.csv.step1.title') }}</h4>
-            <p v-html="t('helpClasses.members.csv.step1.description')"></p>
-            <div class="code-example"><code>email,name<br>marie.dupont@univ-labinux.example,DUPONT Marie<br>jean.martin@univ-labinux.example,MARTIN Jean</code></div>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-number">2</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.members.csv.step2.title') }}</h4>
-            <ul>
-              <li v-html="t('helpClasses.members.csv.step2.target')"></li>
-              <li v-html="t('helpClasses.members.csv.step2.verified')"></li>
-              <li v-html="t('helpClasses.members.csv.step2.update')"></li>
-            </ul>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-number">3</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.members.csv.step3.title') }}</h4>
-            <p>{{ t('helpClasses.members.csv.step3.description') }}</p>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-number">4</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.members.csv.step4.title') }}</h4>
-            <p>{{ t('helpClasses.members.csv.step4.description') }}</p>
-          </div>
-        </div>
-        <p>
-          <router-link :to="`${helpRoutePrefix}/organizations/bulk-import`" class="btn btn-outline">
-            <i class="fas fa-file-csv"></i>
-            {{ t('helpClasses.members.csv.button') }}
-          </router-link>
-        </p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-key"></i> {{ t('helpClasses.members.passwords.title') }}</h2>
-        <p>{{ t('helpClasses.members.passwords.p1') }}</p>
-        <ol>
-          <li>{{ t('helpClasses.members.passwords.s1') }}</li>
-          <li>{{ t('helpClasses.members.passwords.s2') }}</li>
-          <li>{{ t('helpClasses.members.passwords.s3') }}</li>
-        </ol>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-user-tag"></i> {{ t('helpClasses.members.roles.title') }}</h2>
-        <ul>
-          <li v-html="t('helpClasses.members.roles.member')"></li>
-          <li v-html="t('helpClasses.members.roles.manager')"></li>
-          <li v-html="t('helpClasses.members.roles.owner')"></li>
-        </ul>
-        <p>{{ t('helpClasses.members.roles.subgroups') }}</p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/classes/labs`" class="next-step-card">
-            <i class="fas fa-clipboard-list"></i>
-            <h4>{{ t('helpClasses.members.next.scenarios.title') }}</h4>
-            <p>{{ t('helpClasses.members.next.scenarios.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/organizations/bulk-import`" class="next-step-card">
-            <i class="fas fa-file-import"></i>
-            <h4>{{ t('helpClasses.members.next.import.title') }}</h4>
-            <p>{{ t('helpClasses.members.next.import.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/classes/settings`" class="next-step-card">
-            <i class="fas fa-cog"></i>
-            <h4>{{ t('helpClasses.members.next.settings.title') }}</h4>
-            <p>{{ t('helpClasses.members.next.settings.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.members.roles.title') }}</h2>
+      <ul>
+        <li v-html="t('helpClasses.members.roles.member')"></li>
+        <li v-html="t('helpClasses.members.roles.manager')"></li>
+        <li v-html="t('helpClasses.members.roles.owner')"></li>
+      </ul>
+      <p>{{ t('helpClasses.members.roles.subgroups') }}</p>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import { useTranslations } from '../../../composables/useTranslations'
 import HelpScreenshot from './HelpScreenshot.vue'
+import { FileSpreadsheet } from 'lucide-vue-next'
+import HelpArticle from './HelpArticle.vue'
+import { useHelpAudience } from '../../../composables/useHelpAudience'
 
-const route = useRoute()
-
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+const { helpRoot } = useHelpAudience()
 
 const { t } = useTranslations({
   en: {
@@ -337,11 +307,3 @@ const { t } = useTranslations({
   }
 })
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-.ocf-help-inset {
-  margin-top: 16px;
-  margin-bottom: 0;
-}
-</style>

@@ -20,7 +20,7 @@
  */
 
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, type Component } from 'vue'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 
 export interface BilingualText {
@@ -32,7 +32,6 @@ export interface HelpItem {
   route: string
   title: BilingualText
   description: BilingualText
-  icon: string
   component?: () => Promise<any>
   /** Listed only while this platform switch is on. */
   featureFlag?: string
@@ -42,7 +41,7 @@ export interface HelpSection {
   id: string
   title: BilingualText
   description: BilingualText
-  icon: string
+  icon: Component
   featureFlag?: string
   items: HelpItem[]
 }
@@ -71,36 +70,10 @@ export const useHelpRegistryStore = defineStore('helpRegistry', () => {
       .map(section => ({ ...section, items: section.items.filter(shown) }))
   })
 
-  const navItems = computed(() => {
-    const items: { route: string; label: BilingualText; title: BilingualText; icon: string; featureFlag?: string }[] = [
-      {
-        route: '/help',
-        label: { en: 'Help & Documentation', fr: 'Aide & Documentation' },
-        title: { en: 'Everything you need to get started', fr: 'Tout ce dont vous avez besoin pour démarrer' },
-        icon: 'fas fa-book'
-      }
-    ]
-
-    for (const section of sections.value) {
-      if (section.items.length > 0) {
-        items.push({
-          route: `/help/${section.items[0].route}`,
-          label: section.title,
-          title: section.description,
-          icon: section.icon,
-          ...(section.featureFlag ? { featureFlag: section.featureFlag } : {})
-        })
-      }
-    }
-
-    return items
-  })
-
   return {
     sections,
     clearSections,
     registerSection,
-    filteredSections,
-    navItems
+    filteredSections
   }
 })

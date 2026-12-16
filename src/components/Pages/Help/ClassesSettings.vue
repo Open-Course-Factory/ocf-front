@@ -22,127 +22,93 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
-      </router-link>
-    </div>
+  <HelpArticle
+    :title="t('helpClasses.settings.title')"
+    :intro="t('helpClasses.settings.intro')"
+    :next="[
+      { route: 'classes/members', title: t('helpClasses.settings.next.members.title'), why: t('helpClasses.settings.next.members.description') },
+      { route: 'organizations/overview', title: t('helpClasses.settings.next.organizations.title'), why: t('helpClasses.settings.next.organizations.description') },
+      { route: 'groups/management', title: t('helpClasses.settings.next.groups.title'), why: t('helpClasses.settings.next.groups.description') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('helpClasses.settings.page.title') }}</h2>
+      <p>{{ t('helpClasses.settings.page.p1') }}</p>
+      <HelpScreenshot name="class-settings" :caption="t('helpClasses.settings.page.caption')" />
+      <ul>
+        <li v-html="t('helpClasses.settings.page.edit')"></li>
+        <li v-html="t('helpClasses.settings.page.max')"></li>
+        <li v-html="t('helpClasses.settings.page.expires')"></li>
+        <li v-html="t('helpClasses.settings.page.info')"></li>
+      </ul>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-cog"></i> {{ t('helpClasses.settings.title') }}</h1>
-      <p class="article-description">{{ t('helpClasses.settings.intro') }}</p>
-    </div>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.settings.subgroups.title') }}</h2>
+      <p>{{ t('helpClasses.settings.subgroups.p1') }}</p>
+      <ul>
+        <li>{{ t('helpClasses.settings.subgroups.create') }}</li>
+        <li>{{ t('helpClasses.settings.subgroups.own') }}</li>
+        <li>{{ t('helpClasses.settings.subgroups.roster') }}</li>
+        <li>{{ t('helpClasses.settings.subgroups.hierarchy') }}</li>
+      </ul>
+    </section>
 
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-sliders-h"></i> {{ t('helpClasses.settings.page.title') }}</h2>
-        <p>{{ t('helpClasses.settings.page.p1') }}</p>
-        <HelpScreenshot name="class-settings" :caption="t('helpClasses.settings.page.caption')" />
-        <ul>
-          <li v-html="t('helpClasses.settings.page.edit')"></li>
-          <li v-html="t('helpClasses.settings.page.max')"></li>
-          <li v-html="t('helpClasses.settings.page.expires')"></li>
-          <li v-html="t('helpClasses.settings.page.info')"></li>
-        </ul>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.settings.archive.title') }}</h2>
+      <p>{{ t('helpClasses.settings.archive.p1') }}</p>
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.settings.archive.step1.title') }}</h4>
+          <p>{{ t('helpClasses.settings.archive.step1.description') }}</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.settings.archive.step2.title') }}</h4>
+          <p>{{ t('helpClasses.settings.archive.step2.description') }}</p>
+          <ul>
+            <li v-html="t('helpClasses.settings.archive.step2.continuing')"></li>
+            <li v-html="t('helpClasses.settings.archive.step2.left')"></li>
+            <li v-html="t('helpClasses.settings.archive.step2.locked')"></li>
+          </ul>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.settings.archive.step3.title') }}</h4>
+          <p>{{ t('helpClasses.settings.archive.step3.description') }}</p>
+        </div>
+      </div>
+      <h3>{{ t('helpClasses.settings.archive.effects.title') }}</h3>
+      <ul>
+        <li>{{ t('helpClasses.settings.archive.effects.class') }}</li>
+        <li>{{ t('helpClasses.settings.archive.effects.console') }}</li>
+        <li>{{ t('helpClasses.settings.archive.effects.continuing') }}</li>
+        <li>{{ t('helpClasses.settings.archive.effects.left') }}</li>
+        <li>{{ t('helpClasses.settings.archive.effects.restore') }}</li>
+      </ul>
+      <div class="help-section info">
+        <p>{{ t('helpClasses.settings.archive.autoExpire') }}</p>
+      </div>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-sitemap"></i> {{ t('helpClasses.settings.subgroups.title') }}</h2>
-        <p>{{ t('helpClasses.settings.subgroups.p1') }}</p>
-        <ul>
-          <li>{{ t('helpClasses.settings.subgroups.create') }}</li>
-          <li>{{ t('helpClasses.settings.subgroups.own') }}</li>
-          <li>{{ t('helpClasses.settings.subgroups.roster') }}</li>
-          <li>{{ t('helpClasses.settings.subgroups.hierarchy') }}</li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-archive"></i> {{ t('helpClasses.settings.archive.title') }}</h2>
-        <p>{{ t('helpClasses.settings.archive.p1') }}</p>
-        <div class="step-card">
-          <div class="step-number">1</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.settings.archive.step1.title') }}</h4>
-            <p>{{ t('helpClasses.settings.archive.step1.description') }}</p>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-number">2</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.settings.archive.step2.title') }}</h4>
-            <p>{{ t('helpClasses.settings.archive.step2.description') }}</p>
-            <ul>
-              <li v-html="t('helpClasses.settings.archive.step2.continuing')"></li>
-              <li v-html="t('helpClasses.settings.archive.step2.left')"></li>
-              <li v-html="t('helpClasses.settings.archive.step2.locked')"></li>
-            </ul>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-number">3</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.settings.archive.step3.title') }}</h4>
-            <p>{{ t('helpClasses.settings.archive.step3.description') }}</p>
-          </div>
-        </div>
-        <h3>{{ t('helpClasses.settings.archive.effects.title') }}</h3>
-        <ul>
-          <li>{{ t('helpClasses.settings.archive.effects.class') }}</li>
-          <li>{{ t('helpClasses.settings.archive.effects.console') }}</li>
-          <li>{{ t('helpClasses.settings.archive.effects.continuing') }}</li>
-          <li>{{ t('helpClasses.settings.archive.effects.left') }}</li>
-          <li>{{ t('helpClasses.settings.archive.effects.restore') }}</li>
-        </ul>
-        <div class="help-section info ocf-help-inset">
-          <p>{{ t('helpClasses.settings.archive.autoExpire') }}</p>
-        </div>
-      </section>
-
-      <section class="help-section warning">
-        <h2><i class="fas fa-trash"></i> {{ t('helpClasses.settings.delete.title') }}</h2>
-        <div class="warning-content">
-          <p>{{ t('helpClasses.settings.delete.p1') }}</p>
-        </div>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/classes/members`" class="next-step-card">
-            <i class="fas fa-user-plus"></i>
-            <h4>{{ t('helpClasses.settings.next.members.title') }}</h4>
-            <p>{{ t('helpClasses.settings.next.members.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/organizations/overview`" class="next-step-card">
-            <i class="fas fa-building"></i>
-            <h4>{{ t('helpClasses.settings.next.organizations.title') }}</h4>
-            <p>{{ t('helpClasses.settings.next.organizations.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/groups/management`" class="next-step-card">
-            <i class="fas fa-sitemap"></i>
-            <h4>{{ t('helpClasses.settings.next.groups.title') }}</h4>
-            <p>{{ t('helpClasses.settings.next.groups.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section warning">
+      <h2>{{ t('helpClasses.settings.delete.title') }}</h2>
+      <div class="warning-content">
+        <p>{{ t('helpClasses.settings.delete.p1') }}</p>
+      </div>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import { useTranslations } from '../../../composables/useTranslations'
 import HelpScreenshot from './HelpScreenshot.vue'
-
-const route = useRoute()
-
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+import HelpArticle from './HelpArticle.vue'
 
 const { t } = useTranslations({
   en: {
@@ -271,21 +237,3 @@ const { t } = useTranslations({
   }
 })
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-.ocf-help-inset {
-  margin-top: 16px;
-  margin-bottom: 0;
-}
-
-.ocf-help-inset p {
-  margin: 0;
-}
-
-.help-section h3 {
-  margin: 20px 0 8px;
-  font-size: 1.05rem;
-  color: var(--color-text-primary);
-}
-</style>

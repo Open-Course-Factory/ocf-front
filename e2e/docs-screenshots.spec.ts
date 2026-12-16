@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { login } from './helpers/auth';
 import { waitForLiveTerminal, typeInTerminal } from './helpers/xterm';
 import { apiLogin } from './helpers/paymentApi';
-import { DOCS_PASSWORD, LEARNERS, QUIZ_LEARNER, TRAINER, ensureDocsFixture, type DocsFixture } from './helpers/docsFixture';
+import { DOCS_PASSWORD, LEARNERS, NETWORK_LAB_TITLE, NETWORK_LEARNER, QUIZ_LEARNER, TRAINER, ensureDocsFixture, type DocsFixture, type LiveSet } from './helpers/docsFixture';
 import { EXAMPLE_SCENARIOS } from '../src/utils/scenarioAiPrompt';
 
 /**
@@ -26,7 +26,7 @@ const OUT_DIR = 'public/help/screenshots';
 const LOCALES = ['fr', 'en'] as const;
 type Locale = (typeof LOCALES)[number];
 
-type Persona = 'public' | 'trainer' | 'learner' | 'quiz-learner' | 'admin';
+type Persona = 'public' | 'trainer' | 'learner' | 'quiz-learner' | 'network-learner' | 'admin';
 
 interface Screen {
   name: string;
@@ -39,7 +39,7 @@ interface Screen {
   /** Anything to do on the page before the shot (open a modal, pick a tab…). */
   prepare?: (page: Page) => Promise<void>;
   /** Needs running terminals: without one selected, a `SHOT=` run launches none. */
-  live?: true;
+  live?: LiveSet;
 }
 
 const API_BASE = process.env.OCF_API_URL || 'http://localhost:8080/api/v1';
@@ -50,6 +50,7 @@ const CREDENTIALS: Record<Exclude<Persona, 'public'>, { email: string; password:
   trainer: { email: TRAINER.email, password: DOCS_PASSWORD },
   learner: { email: LEARNERS[0].email, password: DOCS_PASSWORD },
   'quiz-learner': { email: QUIZ_LEARNER.email, password: DOCS_PASSWORD },
+  'network-learner': { email: NETWORK_LEARNER.email, password: DOCS_PASSWORD },
   admin: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
 };
 
@@ -61,8 +62,8 @@ const SCREENS: Screen[] = [
   // Trainer — day-to-day
   // The class first: its terminals go quiet a couple of minutes after the warm-up.
   { name: 'my-classes', path: '/my-classes', as: 'trainer' },
-  { name: 'class-live', path: (f) => `/classes/${f.classId}/live`, as: 'trainer', fullPage: true, live: true },
-  { name: 'class-wall', path: (f) => `/classes/${f.classId}/live?view=wall`, as: 'trainer', settle: 4_000, fullPage: true, live: true },
+  { name: 'class-live', path: (f) => `/classes/${f.classId}/live`, as: 'trainer', fullPage: true, live: 'class' },
+  { name: 'class-wall', path: (f) => `/classes/${f.classId}/live?view=wall`, as: 'trainer', settle: 4_000, fullPage: true, live: 'class' },
   { name: 'class-members', path: (f) => `/classes/${f.classId}/members`, as: 'trainer' },
   { name: 'class-scenarios', path: (f) => `/classes/${f.classId}/labs`, as: 'trainer' },
   {
@@ -96,7 +97,7 @@ const SCREENS: Screen[] = [
     // The session was started with the network feature, so the chip is unlocked;
     // exposing a port here is exactly what a learner does to show a web app.
     name: 'terminal-exposed-port',
-    live: true,
+    live: 'class',
     path: (f) => f.trainerTerminalId && `/terminal-session/${f.trainerTerminalId}`,
     as: 'trainer',
     prepare: async (page) => {
@@ -123,7 +124,7 @@ const SCREENS: Screen[] = [
   },
   {
     name: 'terminal-session',
-    live: true,
+    live: 'class',
     path: (f) => f.trainerTerminalId && `/terminal-session/${f.trainerTerminalId}`,
     as: 'trainer',
     prepare: async (page) => {
@@ -173,6 +174,29 @@ const SCREENS: Screen[] = [
       await page.getByTestId('scenario-ai-step-prompt').waitFor({ timeout: 10_000 });
     },
   },
+  { name: 'machine-catalogue', path: '/machine-catalogue', as: 'trainer', settle: 2_000 },
+  {
+    // A copy of the public router: the same form as a new template's, filled in.
+    name: 'machine-template-editor',
+    path: (f) => f.routerTemplateId && `/machine-templates/new?from=${f.routerTemplateId}`,
+    as: 'trainer',
+    prepare: async (page) => {
+      await page.locator('#tab-setup').click();
+      await page.waitForTimeout(800);
+    },
+  },
+  {
+    name: 'lab-network-editor',
+    path: '/lab-editor',
+    as: 'trainer',
+    prepare: async (page) => {
+      const picker = page.getByTestId('scenario-picker');
+      const lab = await picker.locator('option', { hasText: NETWORK_LAB_TITLE }).first().getAttribute('value');
+      await picker.selectOption(lab);
+      await page.getByTestId('lab-editor-workspace').waitFor({ state: 'visible', timeout: 15_000 });
+      await showNetworkDrawing(page);
+    },
+  },
   { name: 'scenarios-catalogue', path: '/labs', as: 'trainer', fullPage: true },
   { name: 'my-scenarios', path: '/my-labs', as: 'trainer' },
   { name: 'organizations', path: '/organizations', as: 'trainer' },
@@ -214,7 +238,7 @@ const SCREENS: Screen[] = [
   { name: 'learner-terminal-creation', path: '/terminal-creation', as: 'learner', fullPage: true },
   {
     name: 'learner-scenario-player',
-    live: true,
+    live: 'class',
     path: (f) => f.learnerTerminalId && `/terminal-session/${f.learnerTerminalId}`,
     as: 'learner',
     // GameShell opens on a briefing step, so the terminal may not be live yet:
@@ -231,7 +255,7 @@ const SCREENS: Screen[] = [
   {
     // A quiz step takes the whole player; one answer picked, the way a learner is mid-quiz.
     name: 'learner-quiz',
-    live: true,
+    live: 'class',
     path: (f) => f.quizTerminalId && `/terminal-session/${f.quizTerminalId}`,
     as: 'quiz-learner',
     prepare: async (page) => {
@@ -239,6 +263,21 @@ const SCREENS: Screen[] = [
       await page.getByTestId('quiz-card').waitFor({ state: 'visible', timeout: 30_000 });
       await page.getByTestId('quiz-option').nth(1).click();
       await page.waitForTimeout(500);
+    },
+  },
+
+  {
+    name: 'lab-network-run',
+    live: 'network',
+    path: (f) => f.networkTerminalId && `/terminal-session/${f.networkTerminalId}`,
+    as: 'network-learner',
+    prepare: async (page) => {
+      await page.getByTestId('lab-run-workspace').waitFor({ state: 'visible', timeout: 60_000 });
+      await acknowledgeRecordingNotice(page);
+      await showNetworkDrawing(page);
+      await waitForLiveTerminal(page, 30_000);
+      await typeInTerminal(page, 'clear && hostname && ip link');
+      await page.waitForTimeout(800);
     },
   },
 
@@ -305,6 +344,15 @@ async function openOwnScenario(page: Page): Promise<void> {
   const value = await select.locator('option', { hasText: title }).first().getAttribute('value');
   if (value) await select.selectOption(value);
   await page.getByTestId('outline-scenario-card').waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(1_500);
+}
+
+/** A lab's network drawing, narrow enough to leave the terminal or the settings their room. */
+async function showNetworkDrawing(page: Page): Promise<void> {
+  const drawing = page.locator('#tab-map-drawing');
+  // The editor opens the panel by itself once the lab is read; a run on a screen this wide leaves it folded.
+  await drawing.waitFor({ state: 'visible', timeout: 5_000 }).catch(() => page.getByTestId('lab-run-map-fold').click());
+  await drawing.click();
   await page.waitForTimeout(1_500);
 }
 
@@ -391,7 +439,7 @@ test.describe.configure({ mode: 'serial' });
 let fixture: DocsFixture;
 
 test.beforeAll(async () => {
-  fixture = await ensureDocsFixture(selected.some((s) => s.live));
+  fixture = await ensureDocsFixture(new Set(selected.flatMap((s) => s.live ?? [])));
 });
 
 /**
@@ -473,6 +521,8 @@ for (const locale of LOCALES) {
       await context.addInitScript((loc: Locale) => {
         localStorage.setItem('ocf-user-locale', loc);
         localStorage.setItem('theme', 'light');
+        // By default a lab's drawing takes half the window: too wide beside a terminal in a picture.
+        localStorage.setItem('lab-map-drawing-width', '360');
       }, locale);
       const page = await context.newPage();
 

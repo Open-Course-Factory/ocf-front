@@ -104,6 +104,11 @@ export default defineConfig({
       }
     }
   },
+  build: {
+    // Vite drops /*! */ comments when it minifies. The MIT notices of the
+    // code adapted from unlab must travel with it (Help, "Third-party software").
+    rolldownOptions: { output: { comments: { legal: true } } }
+  },
   test: {
     environment: 'happy-dom',
     // Worker threads start cheaper than forked processes (~10% less CPU here).

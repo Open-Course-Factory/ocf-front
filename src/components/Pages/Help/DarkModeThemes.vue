@@ -22,120 +22,52 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
+  <HelpArticle
+    :title="t('help.account.themes.title')"
+    :intro="t('help.account.themes.intro')"
+    :next="[
+      { route: 'account/settings', title: t('help.account.themes.nextSteps.settings.title'), why: t('help.account.themes.nextSteps.settings.description') },
+      { route: 'terminals/getting-started', title: t('help.account.themes.nextSteps.gettingStarted.title'), why: t('help.account.themes.nextSteps.gettingStarted.description') },
+      { route: 'account/subscription', title: t('help.account.themes.nextSteps.subscription.title'), why: t('help.account.themes.nextSteps.subscription.description') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('help.account.themes.selection.title') }}</h2>
+      <div class="ocf-help-cards">
+        <div v-for="(icon, mode) in modeIcons" :key="mode" class="ocf-help-card">
+          <component :is="icon" :size="20" aria-hidden="true" />
+          <h4>{{ t(`help.account.themes.selection.${mode}.title`) }}</h4>
+          <p>{{ t(`help.account.themes.selection.${mode}.description`) }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h2>{{ t('help.account.themes.whereToChange.title') }}</h2>
+      <p>{{ t('help.account.themes.whereToChange.description') }}</p>
+      <p>{{ t('help.account.themes.whereToChange.compact') }}</p>
+      <HelpScreenshot name="settings-ui" :caption="t('help.account.themes.whereToChange.screenshot')" />
+      <router-link v-if="!isPublic" to="/settings/ui" class="btn btn-primary">
+        <Palette :size="16" aria-hidden="true" />
+        {{ t('help.account.settings.ui.title') }}
       </router-link>
-    </div>
-
-    <div class="article-header">
-      <h1><i class="fas fa-palette"></i> {{ t('help.account.themes.title') }}</h1>
-      <p class="article-description">{{ t('help.account.themes.intro') }}</p>
-    </div>
-
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-adjust"></i> {{ t('help.account.themes.selection.title') }}</h2>
-        <div class="ocf-theme-grid">
-          <div v-for="(icon, mode) in modeIcons" :key="mode" class="ocf-theme-card">
-            <i :class="icon"></i>
-            <h4>{{ t(`help.account.themes.selection.${mode}.title`) }}</h4>
-            <p>{{ t(`help.account.themes.selection.${mode}.description`) }}</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-map-signs"></i> {{ t('help.account.themes.whereToChange.title') }}</h2>
-        <p>{{ t('help.account.themes.whereToChange.description') }}</p>
-        <p>{{ t('help.account.themes.whereToChange.compact') }}</p>
-        <HelpScreenshot name="settings-ui" :caption="t('help.account.themes.whereToChange.screenshot')" />
-        <router-link to="/settings/ui" class="btn btn-primary">
-          <i class="fas fa-palette"></i>
-          {{ t('help.account.settings.ui.title') }}
-        </router-link>
-        <router-link :to="`${helpRoutePrefix}/account/settings`" class="btn btn-outline">
-          <i class="fas fa-book"></i>
-          {{ t('help.account.themes.whereToChange.button') }}
-        </router-link>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-arrow-right"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/account/settings`" class="next-step-card">
-            <i class="fas fa-cog"></i>
-            <h4>{{ t('help.account.themes.nextSteps.settings.title') }}</h4>
-            <p>{{ t('help.account.themes.nextSteps.settings.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/terminals/getting-started`" class="next-step-card">
-            <i class="fas fa-terminal"></i>
-            <h4>{{ t('help.account.themes.nextSteps.gettingStarted.title') }}</h4>
-            <p>{{ t('help.account.themes.nextSteps.gettingStarted.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/account/subscription`" class="next-step-card">
-            <i class="fas fa-calendar-check"></i>
-            <h4>{{ t('help.account.themes.nextSteps.subscription.title') }}</h4>
-            <p>{{ t('help.account.themes.nextSteps.subscription.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+      <router-link :to="`${helpRoot}/account/settings`" class="btn btn-outline">
+        <Book :size="16" aria-hidden="true" />
+        {{ t('help.account.themes.whereToChange.button') }}
+      </router-link>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
 import HelpScreenshot from './HelpScreenshot.vue'
+import { Book, Moon, Palette, Sun, SunMoon } from 'lucide-vue-next'
+import HelpArticle from './HelpArticle.vue'
+import { useHelpAudience } from '../../../composables/useHelpAudience'
 
 const { t } = useI18n()
-const route = useRoute()
+const { isPublic, helpRoot } = useHelpAudience()
 
-const modeIcons = { light: 'fas fa-sun', dark: 'fas fa-moon', auto: 'fas fa-adjust' }
-
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+const modeIcons = { light: Sun, dark: Moon, auto: SunMoon }
 </script>
-
-<style scoped>
-.ocf-theme-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
-  margin: 20px 0;
-}
-
-.ocf-theme-card {
-  text-align: center;
-  padding: 24px;
-  background: var(--color-bg-secondary);
-  border: 2px solid var(--color-border-light);
-  border-radius: 8px;
-}
-
-.ocf-theme-card i {
-  font-size: 2rem;
-  color: var(--color-primary);
-  margin-bottom: 12px;
-}
-
-.ocf-theme-card h4 {
-  margin: 0 0 8px 0;
-  color: var(--color-text-primary);
-}
-
-.ocf-theme-card p {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 0.9rem;
-}
-
-.btn + .btn {
-  margin-left: 10px;
-}
-</style>

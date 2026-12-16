@@ -151,6 +151,10 @@
           <div class="dsa-row">
             <span v-for="c in badgeClasses" :key="c" :class="['badge', c]">{{ c }}</span>
           </div>
+          <h3 class="caption">UI/UiLabel.vue</h3>
+          <div class="dsa-row">
+            <UiLabel>{{ t('designSystem.badges') }}</UiLabel>
+          </div>
         </div>
       </section>
 
@@ -300,6 +304,7 @@ import ErrorAlert from '../UI/ErrorAlert.vue'
 import SettingsCard from '../UI/SettingsCard.vue'
 import AdminBadge from '../Common/AdminBadge.vue'
 import BetaBadge from '../Common/BetaBadge.vue'
+import UiLabel from '../UI/UiLabel.vue'
 import TabStrip from '../Common/TabStrip.vue'
 import DropdownMenu from '../Common/DropdownMenu.vue'
 import ClientPager from '../Common/ClientPager.vue'
@@ -417,7 +422,7 @@ const tokenGroups = [
 
 const buttonVariants = ['primary', 'secondary', 'danger', 'warning', 'info', 'outline-primary', 'outline-secondary'] as const
 const rawButtonClasses = ['btn-primary', 'btn-secondary', 'btn-danger', 'btn-success', 'btn-outline-primary', 'btn-outline-danger']
-const badgeClasses = ['badge-primary', 'badge-secondary', 'badge-success', 'badge-warning', 'badge-danger']
+const badgeClasses = ['badge-primary', 'badge-secondary', 'badge-success', 'badge-warning', 'badge-danger', 'badge-soft-success', 'badge-soft-warning', 'badge-soft-danger', 'badge-soft-info', 'badge-soft-neutral']
 
 const activeTab = ref('overview')
 const tabs = computed(() => [

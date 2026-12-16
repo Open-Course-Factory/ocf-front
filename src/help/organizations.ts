@@ -19,33 +19,33 @@
  * See the LICENSE file for more information.
  */
 
+import { Building2 } from 'lucide-vue-next'
 import type { useHelpRegistryStore } from '../stores/helpRegistry'
 
 export function registerOrganizationsHelp(store: ReturnType<typeof useHelpRegistryStore>) {
   store.registerSection({
     id: 'organizations',
     title: {
-      en: 'Organizations',
+      en: 'Organisations',
       fr: 'Organisations'
     },
     description: {
-      en: 'Personal and team organizations, members and roles, plans, bulk import and learner seats',
-      fr: 'Organisations personnelles et d\'équipe, membres et rôles, forfaits, importation groupée et sièges apprenant'
+      en: 'Personal and team organisations, members and roles, bulk import and learner seats.',
+      fr: 'Organisations personnelles et d\'équipe, membres et rôles, import groupé et sièges apprenant.'
     },
-    icon: 'fas fa-building',
+    icon: Building2,
     items: [
       {
         route: 'organizations/overview',
         component: () => import('../components/Pages/Help/AccountOrganizations.vue'),
         title: {
-          en: 'Organizations',
+          en: 'Organisations',
           fr: 'Organisations'
         },
         description: {
-          en: 'Personal versus team organization, switching between them, who can create one, the members and their roles, and which plan an organization runs under.',
-          fr: 'Organisation personnelle ou d\'équipe, passer de l\'une à l\'autre, qui peut en créer une, les membres et leurs rôles, et sous quel forfait une organisation fonctionne.'
-        },
-        icon: 'fas fa-building'
+          en: 'Personal or team organisation, switching between them, the members.',
+          fr: 'Organisation personnelle ou d\'équipe, passer de l\'une à l\'autre, les membres.'
+        }
       },
       {
         route: 'groups/management',
@@ -55,10 +55,9 @@ export function registerOrganizationsHelp(store: ReturnType<typeof useHelpRegist
           fr: 'Groupes et hiérarchie'
         },
         description: {
-          en: 'A class is a group. The organization-wide Groups page, the hierarchy tree, and sub-groups — teaching itself lives in the Classes section.',
-          fr: 'Une classe est un groupe. La page Groupes à l\'échelle de l\'organisation, l\'arbre de hiérarchie et les sous-groupes — l\'enseignement lui-même est dans la section Classes.'
-        },
-        icon: 'fas fa-users'
+          en: 'A class is a group. The Groups page and sub-groups.',
+          fr: 'Une classe est un groupe. La page Groupes et les sous-groupes.'
+        }
       },
       {
         route: 'organizations/bulk-import',
@@ -68,23 +67,21 @@ export function registerOrganizationsHelp(store: ReturnType<typeof useHelpRegist
           fr: 'Importation groupée'
         },
         description: {
-          en: 'Create the accounts, classes and memberships of a whole cohort from three CSV files: formats, options, dry run, credentials.',
-          fr: 'Créez les comptes, les classes et les adhésions d\'une cohorte entière à partir de trois fichiers CSV : formats, options, simulation, identifiants.'
-        },
-        icon: 'fas fa-file-import'
+          en: 'The accounts, classes and memberships of a cohort from three CSV files.',
+          fr: 'Les comptes, les classes et les adhésions d\'une cohorte depuis trois fichiers CSV.'
+        }
       },
       {
         route: 'licenses/bulk-purchase',
         component: () => import('../components/Pages/Help/BulkLicenses.vue'),
         title: {
-          en: 'Bulk licenses',
+          en: 'Bulk licences',
           fr: 'Licences en volume'
         },
         description: {
-          en: 'Learner seats bought in packs: quoting by class size and duration, assigning a seat to a learner, revoking it.',
-          fr: 'Des sièges apprenant achetés par lots : devis selon la taille de la classe et la durée, attribution d\'un siège à un apprenant, révocation.'
-        },
-        icon: 'fas fa-id-badge'
+          en: 'Learner seats bought in packs, and how to assign them.',
+          fr: 'Des sièges apprenant achetés par lots, et leur attribution.'
+        }
       }
     ]
   })

@@ -22,106 +22,75 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
+  <HelpArticle
+    :title="t('help.organizations.bulkLicenses.title')"
+    :intro="t('help.organizations.bulkLicenses.intro')"
+    :next="[
+      { route: 'organizations/overview', title: t('help.organizations.bulkLicenses.nextSteps.organizations.title'), why: t('help.organizations.bulkLicenses.nextSteps.organizations.description') },
+      { route: 'account/subscription', title: t('help.organizations.bulkLicenses.nextSteps.subscription.title'), why: t('help.organizations.bulkLicenses.nextSteps.subscription.description') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('help.organizations.bulkLicenses.what.title') }}</h2>
+      <p>{{ t('help.organizations.bulkLicenses.what.description') }}</p>
+      <p>{{ t('help.organizations.bulkLicenses.what.eligibility') }}</p>
+    </section>
+
+    <section class="help-section">
+      <h2>{{ t('help.organizations.bulkLicenses.purchase.title') }}</h2>
+      <p>{{ t('help.organizations.bulkLicenses.purchase.description') }}</p>
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>{{ t('help.organizations.bulkLicenses.purchase.step1.title') }}</h4>
+          <p>{{ t('help.organizations.bulkLicenses.purchase.step1.description') }}</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>{{ t('help.organizations.bulkLicenses.purchase.step2.title') }}</h4>
+          <p>{{ t('help.organizations.bulkLicenses.purchase.step2.description') }}</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>{{ t('help.organizations.bulkLicenses.purchase.step3.title') }}</h4>
+          <p>{{ t('help.organizations.bulkLicenses.purchase.step3.description') }}</p>
+        </div>
+      </div>
+      <p>{{ t('help.organizations.bulkLicenses.purchase.after') }}</p>
+      <router-link v-if="!isPublic" to="/bulk-license-purchase" class="btn btn-outline">
+        <ShoppingCart :size="16" aria-hidden="true" />
+        {{ t('help.organizations.bulkLicenses.purchase.title') }}
       </router-link>
-    </div>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-id-badge"></i> {{ t('help.organizations.bulkLicenses.title') }}</h1>
-      <p class="article-description">{{ t('help.organizations.bulkLicenses.intro') }}</p>
-    </div>
-
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-info-circle"></i> {{ t('help.organizations.bulkLicenses.what.title') }}</h2>
-        <p>{{ t('help.organizations.bulkLicenses.what.description') }}</p>
-        <p>{{ t('help.organizations.bulkLicenses.what.eligibility') }}</p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-shopping-cart"></i> {{ t('help.organizations.bulkLicenses.purchase.title') }}</h2>
-        <p>{{ t('help.organizations.bulkLicenses.purchase.description') }}</p>
-        <div class="step-card">
-          <div class="step-number">1</div>
-          <div class="step-content">
-            <h4>{{ t('help.organizations.bulkLicenses.purchase.step1.title') }}</h4>
-            <p>{{ t('help.organizations.bulkLicenses.purchase.step1.description') }}</p>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-number">2</div>
-          <div class="step-content">
-            <h4>{{ t('help.organizations.bulkLicenses.purchase.step2.title') }}</h4>
-            <p>{{ t('help.organizations.bulkLicenses.purchase.step2.description') }}</p>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-number">3</div>
-          <div class="step-content">
-            <h4>{{ t('help.organizations.bulkLicenses.purchase.step3.title') }}</h4>
-            <p>{{ t('help.organizations.bulkLicenses.purchase.step3.description') }}</p>
-          </div>
-        </div>
-        <p>{{ t('help.organizations.bulkLicenses.purchase.after') }}</p>
-        <router-link v-if="!isPublicHelp" to="/bulk-license-purchase" class="btn btn-outline">
-          <i class="fas fa-shopping-cart"></i>
-          {{ t('help.organizations.bulkLicenses.purchase.title') }}
-        </router-link>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-layer-group"></i> {{ t('help.organizations.bulkLicenses.manage.title') }}</h2>
-        <p>{{ t('help.organizations.bulkLicenses.manage.description') }}</p>
-        <ul>
-          <li v-html="t('help.organizations.bulkLicenses.manage.batch')"></li>
-          <li v-html="t('help.organizations.bulkLicenses.manage.assign')"></li>
-          <li v-html="t('help.organizations.bulkLicenses.manage.revoke')"></li>
-          <li v-html="t('help.organizations.bulkLicenses.manage.add')"></li>
-          <li v-html="t('help.organizations.bulkLicenses.manage.delete')"></li>
-        </ul>
-        <router-link v-if="!isPublicHelp" to="/license-management" class="btn btn-outline">
-          <i class="fas fa-layer-group"></i>
-          {{ t('help.organizations.bulkLicenses.manage.title') }}
-        </router-link>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/organizations/overview`" class="next-step-card">
-            <i class="fas fa-building"></i>
-            <h4>{{ t('help.organizations.bulkLicenses.nextSteps.organizations.title') }}</h4>
-            <p>{{ t('help.organizations.bulkLicenses.nextSteps.organizations.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/account/subscription`" class="next-step-card">
-            <i class="fas fa-credit-card"></i>
-            <h4>{{ t('help.organizations.bulkLicenses.nextSteps.subscription.title') }}</h4>
-            <p>{{ t('help.organizations.bulkLicenses.nextSteps.subscription.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section">
+      <h2>{{ t('help.organizations.bulkLicenses.manage.title') }}</h2>
+      <p>{{ t('help.organizations.bulkLicenses.manage.description') }}</p>
+      <ul>
+        <li v-html="t('help.organizations.bulkLicenses.manage.batch')"></li>
+        <li v-html="t('help.organizations.bulkLicenses.manage.assign')"></li>
+        <li v-html="t('help.organizations.bulkLicenses.manage.revoke')"></li>
+        <li v-html="t('help.organizations.bulkLicenses.manage.add')"></li>
+        <li v-html="t('help.organizations.bulkLicenses.manage.delete')"></li>
+      </ul>
+      <router-link v-if="!isPublic" to="/license-management" class="btn btn-outline">
+        <Layers :size="16" aria-hidden="true" />
+        {{ t('help.organizations.bulkLicenses.manage.title') }}
+      </router-link>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { Layers, ShoppingCart } from 'lucide-vue-next'
+import HelpArticle from './HelpArticle.vue'
+import { useHelpAudience } from '../../../composables/useHelpAudience'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
 
 const { t } = useI18n()
-const route = useRoute()
-
-// Determine the correct help routes based on current path
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+const { isPublic } = useHelpAudience()
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-</style>

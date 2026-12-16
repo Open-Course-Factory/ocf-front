@@ -248,3 +248,33 @@ describe('the machines section', () => {
     expect(machinesCategory(menu).exists()).toBe(false)
   })
 })
+
+describe('the help entry', () => {
+  it.each([
+    ['en', 'Help'],
+    ['fr', 'Aide'],
+  ])('is one link to the help home, last in the menu, named in %s', async (locale, name) => {
+    const menu = await mountMenu({ locale })
+
+    const help = linkTo(menu, '/help')
+    expect(help.text()).toBe(name)
+    expect(menu.find('.menu-top').findAll('a').at(-1)!.attributes('href')).toBe('/help')
+    expect(menu.find('a[href^="/help/"]').exists()).toBe(false)
+  })
+
+  it('is absent when the help is switched off', async () => {
+    disabledFlags.value = ['help_documentation']
+
+    const menu = await mountMenu()
+
+    expect(linkTo(menu, '/help').exists()).toBe(false)
+  })
+
+  it('stays lit on every help page', async () => {
+    const onArticle = await mountMenu({ at: '/help/labs/getting-started' })
+    const elsewhere = await mountMenu({ at: '/labs' })
+
+    expect(linkTo(onArticle, '/help').classes()).toContain('is-section-active')
+    expect(linkTo(elsewhere, '/help').classes()).not.toContain('is-section-active')
+  })
+})

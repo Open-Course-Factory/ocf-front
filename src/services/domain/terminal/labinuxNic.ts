@@ -1,6 +1,8 @@
-// Adapted from unlab (https://github.com/gregbell/unlab), Copyright (c) 2026
-// Greg Bell, MIT licence (src/runtime/tap.ts).
-//
+/*! labinuxNic: adapted from unlab (https://github.com/gregbell/unlab),
+ * src/runtime/tap.ts. Copyright (c) 2026 Greg Bell, MIT licence.
+ * The full MIT licence text: Help, "Third-party software"
+ * (/help-public/account/third-party-notices). */
+
 // The page's side of a lab NIC on a machine that runs in the learner's
 // browser: labinux-nic (the image's network layer) holds a TAP device named
 // after the lab's port in the guest, and its frames and carrier orders cross

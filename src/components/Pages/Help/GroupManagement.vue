@@ -22,89 +22,58 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
+  <HelpArticle
+    :title="t('help.organizations.groups.title')"
+    :intro="t('help.organizations.groups.intro')"
+    :next="[
+      { route: 'classes/overview', title: t('help.organizations.groups.nextSteps.overview.title'), why: t('help.organizations.groups.nextSteps.overview.description') },
+      { route: 'classes/settings', title: t('help.organizations.groups.nextSteps.settings.title'), why: t('help.organizations.groups.nextSteps.settings.description') }
+    ]"
+  >
+    <section class="help-section info">
+      <h2>{{ t('help.organizations.groups.classes.title') }}</h2>
+      <p>{{ t('help.organizations.groups.classes.description') }}</p>
+      <router-link :to="`${helpRoot}/classes/overview`" class="btn btn-primary">
+        <Presentation :size="16" aria-hidden="true" />
+        {{ t('help.organizations.groups.classes.button') }}
       </router-link>
-    </div>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-sitemap"></i> {{ t('help.organizations.groups.title') }}</h1>
-      <p class="article-description">{{ t('help.organizations.groups.intro') }}</p>
-    </div>
+    <section class="help-section">
+      <h2>{{ t('help.organizations.groups.list.title') }}</h2>
+      <p>{{ t('help.organizations.groups.list.description') }}</p>
+      <ul>
+        <li>{{ t('help.organizations.groups.list.card') }}</li>
+        <li>{{ t('help.organizations.groups.list.open') }}</li>
+        <li>{{ t('help.organizations.groups.list.scope') }}</li>
+        <li>{{ t('help.organizations.groups.list.access') }}</li>
+      </ul>
+    </section>
 
-    <div class="article-content">
-      <section class="help-section info">
-        <h2><i class="fas fa-chalkboard-teacher"></i> {{ t('help.organizations.groups.classes.title') }}</h2>
-        <p>{{ t('help.organizations.groups.classes.description') }}</p>
-        <router-link :to="`${helpRoutePrefix}/classes/overview`" class="btn btn-primary">
-          <i class="fas fa-chalkboard-teacher"></i>
-          {{ t('help.organizations.groups.classes.button') }}
-        </router-link>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('help.organizations.groups.hierarchy.title') }}</h2>
+      <p>{{ t('help.organizations.groups.hierarchy.description') }}</p>
+      <ul>
+        <li>{{ t('help.organizations.groups.hierarchy.tree') }}</li>
+        <li>{{ t('help.organizations.groups.hierarchy.counts') }}</li>
+        <li>{{ t('help.organizations.groups.hierarchy.move') }}</li>
+        <li>{{ t('help.organizations.groups.hierarchy.details') }}</li>
+      </ul>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-th-large"></i> {{ t('help.organizations.groups.list.title') }}</h2>
-        <p>{{ t('help.organizations.groups.list.description') }}</p>
-        <ul>
-          <li>{{ t('help.organizations.groups.list.card') }}</li>
-          <li>{{ t('help.organizations.groups.list.open') }}</li>
-          <li>{{ t('help.organizations.groups.list.scope') }}</li>
-          <li>{{ t('help.organizations.groups.list.access') }}</li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-project-diagram"></i> {{ t('help.organizations.groups.hierarchy.title') }}</h2>
-        <p>{{ t('help.organizations.groups.hierarchy.description') }}</p>
-        <ul>
-          <li>{{ t('help.organizations.groups.hierarchy.tree') }}</li>
-          <li>{{ t('help.organizations.groups.hierarchy.counts') }}</li>
-          <li>{{ t('help.organizations.groups.hierarchy.move') }}</li>
-          <li>{{ t('help.organizations.groups.hierarchy.details') }}</li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-code-branch"></i> {{ t('help.organizations.groups.subgroups.title') }}</h2>
-        <p>{{ t('help.organizations.groups.subgroups.description') }}</p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/classes/overview`" class="next-step-card">
-            <i class="fas fa-chalkboard-teacher"></i>
-            <h4>{{ t('help.organizations.groups.nextSteps.overview.title') }}</h4>
-            <p>{{ t('help.organizations.groups.nextSteps.overview.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/classes/settings`" class="next-step-card">
-            <i class="fas fa-cog"></i>
-            <h4>{{ t('help.organizations.groups.nextSteps.settings.title') }}</h4>
-            <p>{{ t('help.organizations.groups.nextSteps.settings.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section">
+      <h2>{{ t('help.organizations.groups.subgroups.title') }}</h2>
+      <p>{{ t('help.organizations.groups.subgroups.description') }}</p>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { Presentation } from 'lucide-vue-next'
+import HelpArticle from './HelpArticle.vue'
+import { useHelpAudience } from '../../../composables/useHelpAudience'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
 
 const { t } = useI18n()
-const route = useRoute()
-
-// Determine the correct help routes based on current path
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+const { helpRoot } = useHelpAudience()
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-</style>

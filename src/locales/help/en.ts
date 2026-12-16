@@ -72,10 +72,6 @@ export const helpEn = {
       }
     },
 
-    navigation: {
-      backToHelp: "Back to Help Center",
-      nextSteps: "Next Steps"
-    },
 
     terminals: {
       gettingStarted: {
@@ -1260,63 +1256,90 @@ export const helpEn = {
     scenarios: {
       gettingStarted: {
         title: "Getting started with labs",
-        intro: "A lab is a guided exercise: a real Linux machine on one side, instructions on the other, and a Verify button that checks your work step after step. This page follows a lab from the catalogue to your history.",
+        intro: "A lab is a guided exercise: a real Linux machine on one side, instructions on the other, and a [[Verify]] button that checks your work step after step. This page follows a lab from the catalogue to your history.",
+        open: "Open the catalogue",
         catalogue: {
           title: "The Labs catalogue",
           description: "Open Labs › Labs. Each card is a lab you can run: the ones assigned to you by your class or organisation, and public ones. The search box filters by title.",
           shot: "The catalogue: three lab cards with their difficulty, duration, image and size badges, and a Launch button on each.",
           card: "A card shows the difficulty (Beginner, Intermediate, Advanced), the estimated duration, the image it runs on and the machine size it needs. Hover a badge for details.",
-          language: "A lab offered in several languages shows a Language selector above its button. Choose before launching: the machine is built in that language and cannot be rebuilt afterwards.",
-          unavailable: "A greyed card with an Unavailable notice cannot be launched right now, and says why: the size it needs is not in your plan, your running sessions use all your capacity, the server is offline, or no compatible image exists. The notice's second line tells you what would unblock it."
+          language: "A lab offered in several languages shows a [[Language]] selector above its button. Choose before launching: the machine is built in that language and cannot be rebuilt afterwards.",
+          unavailable: "A greyed card with an Unavailable notice cannot be launched right now, and says why. The notice’s second line tells you what would unblock it."
         },
         launch: {
           title: "Launching",
-          description: "Click Launch. A full-screen overlay follows the three preparation phases: creating your terminal, installing packages and configuring the environment, preparing the first step. It usually takes under a minute; Cancel is available if you change your mind.",
-          budget: "A lab session is a terminal session: it counts against the same CPU and RAM budget as the sessions you create by hand, and appears in My sessions like any other.",
-          existing: "If you already have a run of this lab in progress, the card says Lab in progress and its button becomes Resume. A finished run turns the button into Relaunch, next to Review."
+          description: "Click [[Launch]]. A preparation screen follows the three phases: creating your terminal, installing and configuring the environment, preparing the first step. It usually takes under a minute; [[Cancel]] is available if you change your mind.",
+          budget: "A lab session is a terminal session: it counts against the same CPU and RAM budget as the sessions you create by hand, and appears in My sessions.",
+          existing: "If a run of this lab is already in progress, the card says Lab in progress and its button becomes [[Resume]]. A finished run turns the button into [[Relaunch]], next to [[Review]]."
         },
         player: {
           title: "The player",
-          description: "Once ready, you land on the session view in lab mode: the terminal on the left, the step panel on the right, and a resizable divider between them.",
+          description: "Once ready, you land on the player: the terminal on the left, the step panel on the right, and a resizable divider between them.",
           shot: "The player: the terminal on the left with its Stop and Destroy buttons, the step panel on the right with Verify and Reset step, the progress dots at the bottom, and the Lab briefing button in the top bar.",
-          briefing: "The Lab briefing card at the top is the lab's introduction. Close it with the button under it; the Lab briefing toggle in the top bar brings it back.",
-          terminal: "The terminal behaves exactly like a standalone session: recording notice, connection status, remaining time, Stop (persistent sessions only) and Destroy. Under it, Command history, and Flags found when the lab uses flags.",
-          panel: "The step panel shows the current step's title and instructions. Some commands in the instructions are clickable: a click pastes the command into the terminal. At the bottom, Step n / total and one dot per step show where you are; earlier steps can be reopened to reread them, then Back to current step.",
-          abandon: "Abandon the attempt, top right, ends the run for good after a confirmation. The session is kept in your history as Abandoned; you can start a fresh run from the catalogue."
+          briefing: "[[Lab briefing]], in the top bar, reopens the lab’s introduction.",
+          terminal: "The terminal behaves like a standalone session: connection status, remaining time, [[Stop]] (persistent sessions only) and [[Destroy]]. Under it, the command history, and the flags found when the lab uses flags.",
+          panel: "The step panel shows the current step’s instructions. Clicking a command in them pastes it into the terminal. At the bottom, one dot per step shows where you are.",
+          abandon: "[[Abandon the attempt]], top right, ends the run for good, after a confirmation. The session stays in your history as Abandoned."
         },
         stepTypes: {
           title: "The four kinds of step",
-          terminal: "Terminal — do something in the machine, then click Verify. A script checks the result; if it is not right yet, the panel says so and you try again.",
-          info: "Reading — text only, no exercise. Click I've read this, next to move on.",
-          flag: "Flag — the step asks for an answer: a token hidden somewhere in the machine, or a word you work out. Type it in the field and Submit. Validated flags appear in the Flags found panel under the terminal.",
-          quiz: "Quiz — one or more questions: multiple choice, multi-answer, true/false or free text. Answer them all, then Submit my answers. Depending on the lab, you see either just your score, or the correct answers with an explanation. In the second case, Try the quiz again lets you start over; in the first, your answers are final. Then Next step or Finish the lab.",
-          quizShot: "A quiz step: the current question, with one answer picked. The numbers at the top move from one question to another."
+          terminal: {
+            name: "Terminal",
+            text: "Do something in the machine, then click [[Verify]]. A script checks the result; if it is not right yet, the panel says so and you try again."
+          },
+          info: {
+            name: "Reading",
+            text: "Text only, no exercise. Click [[I've read this, next]] to move on."
+          },
+          flag: {
+            name: "Flag",
+            text: "The step asks for an answer: a token hidden in the machine, or a word you work out. Type it, then [[Submit]]."
+          },
+          quiz: {
+            name: "Quiz",
+            text: "One or more questions. Answer them all, then [[Submit my answers]]. Depending on the lab, you see either just your score, or the correct answers with an explanation. In the second case, [[Try the quiz again]] lets you start over; in the first, your answers are final."
+          }
         },
-        help: {
+        stuck: {
           title: "When you are stuck",
-          hints: "Hints, when the step has some, are revealed one level at a time with Show Hint 1, Show Hint 2… The counter reads Hints: used/total. Your trainer can see how many hints you used.",
-          reset: "Reset step rebuilds the machine for the current step only, keeping what earlier steps did. Use it when you have made the step impossible to finish (a deleted file, a broken service). It asks for a confirmation.",
-          preparing: "Between two steps the panel may show Preparing the next step… while it installs what the step needs. If it fails, the panel says so plainly: it is not part of the exercise. Click Restart preparation; if it keeps failing, tell your trainer.",
-          crashTraps: "Some challenge labs arm crash traps: a crashed container ends the run and resets your progress. A real pause can be resumed: Stop on a plan that keeps your work, or an automatic stop when idle. On a plan without persistence, stopping ends the run. The lab's briefing says so."
+          hints: {
+            name: "Hints",
+            text: "They are revealed one level at a time with [[Show Hint]]. Your trainer can see how many hints you used."
+          },
+          reset: {
+            name: "Reset step",
+            text: "[[Reset step]] rebuilds the machine for the current step only, keeping what earlier steps did. Useful when you deleted a file or broke a service."
+          },
+          preparing: {
+            name: "A preparation that fails",
+            text: "It is not part of the exercise: click [[Restart preparation]]. If it keeps failing, tell your trainer."
+          }
         },
         endings: {
           title: "How a run ends",
-          completed: "Completed — after the last step, the panel shows Lab completed with your results: steps done and time spent. The terminal stays open until it expires or you destroy it.",
-          abandoned: "Abandoned — you abandoned the attempt, in the player or in your history.",
-          expired: "Expired — the terminal reached its time limit before the last step. Launch the lab again to start over."
+          completed: {
+            name: "Completed",
+            text: "After the last step, the panel shows your results: steps completed and time spent."
+          },
+          abandoned: {
+            name: "Abandoned",
+            text: "You clicked [[Abandon the attempt]], in the player or in your history."
+          },
+          expired: {
+            name: "Expired",
+            text: "The terminal reached its time limit before the last step. Launch the lab again to start over."
+          }
         },
         history: {
           title: "Your lab history",
-          description: "Labs › Lab history lists every run, grouped by lab, with tabs All, Active, Completed and Abandoned. A card shows the progress (steps validated / total), the start date and, when the lab grades, your grade.",
-          shot: "Lab history: two runs of the same lab, one Active with Resume and Abandon, one Abandoned with Review.",
-          resume: "Resume reopens the player of an active run.",
-          review: "Review opens a finished run read-only: the terminal is gone, but the steps and your command history are still there.",
-          abandon: "Abandon ends an active run without opening it. This cannot be undone."
+          description: "Labs › Lab history lists all your runs, grouped by lab. A card shows the progress, the start date and, when the lab is graded, your grade.",
+          resume: "[[Resume]] reopens the player of an active run.",
+          review: "[[Review]] opens a finished run read-only: the terminal is gone, but the steps and your command history are still there."
         },
         nextSteps: {
-          terminals: "How the terminal under a lab works.",
-          managing: "Where a lab session appears among your other sessions.",
-          creation: "For trainers: build your own labs."
+          terminals: "how the terminal under a lab works",
+          managing: "where a lab session appears among your other sessions",
+          creation: "for trainers, building your own labs"
         }
       },
 

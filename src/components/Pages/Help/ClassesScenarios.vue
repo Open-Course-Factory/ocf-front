@@ -22,126 +22,92 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
-      </router-link>
-    </div>
-
-    <div class="article-header">
-      <h1><i class="fas fa-clipboard-list"></i> {{ t('helpClasses.scenarios.title') }}</h1>
-      <p class="article-description">{{ t('helpClasses.scenarios.intro') }}</p>
-    </div>
-
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-plus-circle"></i> {{ t('helpClasses.scenarios.assign.title') }}</h2>
-        <p>{{ t('helpClasses.scenarios.assign.p1') }}</p>
-        <HelpScreenshot name="class-scenarios" :caption="t('helpClasses.scenarios.assign.caption')" />
-        <div class="step-card">
-          <div class="step-number">1</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.scenarios.assign.step1.title') }}</h4>
-            <p v-html="t('helpClasses.scenarios.assign.step1.description')"></p>
-          </div>
+  <HelpArticle
+    :title="t('helpClasses.scenarios.title')"
+    :intro="t('helpClasses.scenarios.intro')"
+    :next="[
+      { route: 'classes/live', title: t('helpClasses.scenarios.next.live.title'), why: t('helpClasses.scenarios.next.live.description') },
+      { route: 'classes/results', title: t('helpClasses.scenarios.next.results.title'), why: t('helpClasses.scenarios.next.results.description') },
+      { route: 'labs/creation', title: t('helpClasses.scenarios.next.creation.title'), why: t('helpClasses.scenarios.next.creation.description') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('helpClasses.scenarios.assign.title') }}</h2>
+      <p>{{ t('helpClasses.scenarios.assign.p1') }}</p>
+      <HelpScreenshot name="class-scenarios" :caption="t('helpClasses.scenarios.assign.caption')" />
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.scenarios.assign.step1.title') }}</h4>
+          <p v-html="t('helpClasses.scenarios.assign.step1.description')"></p>
         </div>
-        <div class="step-card">
-          <div class="step-number">2</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.scenarios.assign.step2.title') }}</h4>
-            <p>{{ t('helpClasses.scenarios.assign.step2.description') }}</p>
-          </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.scenarios.assign.step2.title') }}</h4>
+          <p>{{ t('helpClasses.scenarios.assign.step2.description') }}</p>
         </div>
-        <div class="step-card">
-          <div class="step-number">3</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.scenarios.assign.step3.title') }}</h4>
-            <p>{{ t('helpClasses.scenarios.assign.step3.description') }}</p>
-          </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.scenarios.assign.step3.title') }}</h4>
+          <p>{{ t('helpClasses.scenarios.assign.step3.description') }}</p>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-id-card"></i> {{ t('helpClasses.scenarios.card.title') }}</h2>
-        <p>{{ t('helpClasses.scenarios.card.p1') }}</p>
-        <ul>
-          <li v-html="t('helpClasses.scenarios.card.results')"></li>
-          <li v-html="t('helpClasses.scenarios.card.bulkStart')"></li>
-          <li v-html="t('helpClasses.scenarios.card.reset')"></li>
-          <li v-html="t('helpClasses.scenarios.card.export')"></li>
-          <li v-html="t('helpClasses.scenarios.card.remove')"></li>
-        </ul>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.scenarios.card.title') }}</h2>
+      <p>{{ t('helpClasses.scenarios.card.p1') }}</p>
+      <ul>
+        <li v-html="t('helpClasses.scenarios.card.results')"></li>
+        <li v-html="t('helpClasses.scenarios.card.bulkStart')"></li>
+        <li v-html="t('helpClasses.scenarios.card.reset')"></li>
+        <li v-html="t('helpClasses.scenarios.card.export')"></li>
+        <li v-html="t('helpClasses.scenarios.card.remove')"></li>
+      </ul>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-play"></i> {{ t('helpClasses.scenarios.bulk.title') }}</h2>
-        <p>{{ t('helpClasses.scenarios.bulk.p1') }}</p>
-        <ul>
-          <li>{{ t('helpClasses.scenarios.bulk.learnersOnly') }}</li>
-          <li>{{ t('helpClasses.scenarios.bulk.replaces') }}</li>
-          <li>{{ t('helpClasses.scenarios.bulk.duration') }}</li>
-          <li>{{ t('helpClasses.scenarios.bulk.result') }}</li>
-        </ul>
-        <div class="help-section warning ocf-help-inset">
-          <div class="warning-content">
-            <p>{{ t('helpClasses.scenarios.bulk.quota') }}</p>
-          </div>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.scenarios.bulk.title') }}</h2>
+      <p>{{ t('helpClasses.scenarios.bulk.p1') }}</p>
+      <ul>
+        <li>{{ t('helpClasses.scenarios.bulk.learnersOnly') }}</li>
+        <li>{{ t('helpClasses.scenarios.bulk.replaces') }}</li>
+        <li>{{ t('helpClasses.scenarios.bulk.duration') }}</li>
+        <li>{{ t('helpClasses.scenarios.bulk.result') }}</li>
+      </ul>
+      <div class="help-section warning">
+        <div class="warning-content">
+          <p>{{ t('helpClasses.scenarios.bulk.quota') }}</p>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-user-graduate"></i> {{ t('helpClasses.scenarios.learner.title') }}</h2>
-        <p>{{ t('helpClasses.scenarios.learner.p1') }}</p>
-        <HelpScreenshot name="learner-scenarios" :caption="t('helpClasses.scenarios.learner.caption')" />
-        <ul>
-          <li>{{ t('helpClasses.scenarios.learner.window') }}</li>
-          <li>{{ t('helpClasses.scenarios.learner.context') }}</li>
-          <li>{{ t('helpClasses.scenarios.learner.resume') }}</li>
-        </ul>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.scenarios.learner.title') }}</h2>
+      <p>{{ t('helpClasses.scenarios.learner.p1') }}</p>
+      <HelpScreenshot name="learner-scenarios" :caption="t('helpClasses.scenarios.learner.caption')" />
+      <ul>
+        <li>{{ t('helpClasses.scenarios.learner.window') }}</li>
+        <li>{{ t('helpClasses.scenarios.learner.context') }}</li>
+        <li>{{ t('helpClasses.scenarios.learner.resume') }}</li>
+      </ul>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-file-import"></i> {{ t('helpClasses.scenarios.import.title') }}</h2>
-        <p>{{ t('helpClasses.scenarios.import.p1') }}</p>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/classes/live`" class="next-step-card">
-            <i class="fas fa-play"></i>
-            <h4>{{ t('helpClasses.scenarios.next.live.title') }}</h4>
-            <p>{{ t('helpClasses.scenarios.next.live.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/classes/results`" class="next-step-card">
-            <i class="fas fa-chart-bar"></i>
-            <h4>{{ t('helpClasses.scenarios.next.results.title') }}</h4>
-            <p>{{ t('helpClasses.scenarios.next.results.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/labs/creation`" class="next-step-card">
-            <i class="fas fa-pen"></i>
-            <h4>{{ t('helpClasses.scenarios.next.creation.title') }}</h4>
-            <p>{{ t('helpClasses.scenarios.next.creation.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.scenarios.import.title') }}</h2>
+      <p>{{ t('helpClasses.scenarios.import.p1') }}</p>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import { useTranslations } from '../../../composables/useTranslations'
 import HelpScreenshot from './HelpScreenshot.vue'
-
-const route = useRoute()
-
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+import HelpArticle from './HelpArticle.vue'
 
 const { t } = useTranslations({
   en: {
@@ -266,11 +232,3 @@ const { t } = useTranslations({
   }
 })
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-.ocf-help-inset {
-  margin-top: 16px;
-  margin-bottom: 0;
-}
-</style>

@@ -55,8 +55,8 @@ export function registerHelpRoutes(router: Router) {
       })
 
       // Public route
-      router.addRoute({
-        path: `/help-public/${item.route}`,
+      router.addRoute('HelpPublicLayout', {
+        path: item.route,
         name: `HelpPublic_${item.route.replace(/\//g, '_')}`,
         component: item.component,
         meta: { requiresAuth: false }

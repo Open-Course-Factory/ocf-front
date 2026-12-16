@@ -22,117 +22,83 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('help.navigation.backToHelp') }}
-      </router-link>
-    </div>
+  <HelpArticle
+    :title="t('helpClasses.results.title')"
+    :intro="t('helpClasses.results.intro')"
+    :next="[
+      { route: 'classes/live', title: t('helpClasses.results.next.live.title'), why: t('helpClasses.results.next.live.description') },
+      { route: 'classes/settings', title: t('helpClasses.results.next.settings.title'), why: t('helpClasses.results.next.settings.description') },
+      { route: 'labs/getting-started', title: t('helpClasses.results.next.scenarios.title'), why: t('helpClasses.results.next.scenarios.description') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('helpClasses.results.analytics.title') }}</h2>
+      <p>{{ t('helpClasses.results.analytics.p1') }}</p>
+      <HelpScreenshot name="class-analytics" :caption="t('helpClasses.results.analytics.caption')" />
+      <ul>
+        <li v-html="t('helpClasses.results.analytics.tiles')"></li>
+        <li v-html="t('helpClasses.results.analytics.table')"></li>
+        <li v-html="t('helpClasses.results.analytics.export')"></li>
+      </ul>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-chart-bar"></i> {{ t('helpClasses.results.title') }}</h1>
-      <p class="article-description">{{ t('helpClasses.results.intro') }}</p>
-    </div>
-
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-chart-pie"></i> {{ t('helpClasses.results.analytics.title') }}</h2>
-        <p>{{ t('helpClasses.results.analytics.p1') }}</p>
-        <HelpScreenshot name="class-analytics" :caption="t('helpClasses.results.analytics.caption')" />
-        <ul>
-          <li v-html="t('helpClasses.results.analytics.tiles')"></li>
-          <li v-html="t('helpClasses.results.analytics.table')"></li>
-          <li v-html="t('helpClasses.results.analytics.export')"></li>
-        </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-user-check"></i> {{ t('helpClasses.results.learners.title') }}</h2>
-        <p>{{ t('helpClasses.results.learners.p1') }}</p>
-        <div class="step-card">
-          <div class="step-number">1</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.results.learners.step1.title') }}</h4>
-            <p>{{ t('helpClasses.results.learners.step1.description') }}</p>
-          </div>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.results.learners.title') }}</h2>
+      <p>{{ t('helpClasses.results.learners.p1') }}</p>
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.results.learners.step1.title') }}</h4>
+          <p>{{ t('helpClasses.results.learners.step1.description') }}</p>
         </div>
-        <div class="step-card">
-          <div class="step-number">2</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.results.learners.step2.title') }}</h4>
-            <p>{{ t('helpClasses.results.learners.step2.description') }}</p>
-          </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.results.learners.step2.title') }}</h4>
+          <p>{{ t('helpClasses.results.learners.step2.description') }}</p>
         </div>
-        <div class="step-card">
-          <div class="step-number">3</div>
-          <div class="step-content">
-            <h4>{{ t('helpClasses.results.learners.step3.title') }}</h4>
-            <ul>
-              <li v-html="t('helpClasses.results.learners.step3.steps')"></li>
-              <li v-html="t('helpClasses.results.learners.step3.commands')"></li>
-            </ul>
-          </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>{{ t('helpClasses.results.learners.step3.title') }}</h4>
+          <ul>
+            <li v-html="t('helpClasses.results.learners.step3.steps')"></li>
+            <li v-html="t('helpClasses.results.learners.step3.commands')"></li>
+          </ul>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-file-csv"></i> {{ t('helpClasses.results.csv.title') }}</h2>
-        <ul>
-          <li v-html="t('helpClasses.results.csv.analytics')"></li>
-          <li v-html="t('helpClasses.results.csv.results')"></li>
-          <li v-html="t('helpClasses.results.csv.commands')"></li>
-        </ul>
-      </section>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.results.csv.title') }}</h2>
+      <ul>
+        <li v-html="t('helpClasses.results.csv.analytics')"></li>
+        <li v-html="t('helpClasses.results.csv.results')"></li>
+        <li v-html="t('helpClasses.results.csv.commands')"></li>
+      </ul>
+    </section>
 
-      <section class="help-section">
-        <h2><i class="fas fa-history"></i> {{ t('helpClasses.results.replay.title') }}</h2>
-        <p>{{ t('helpClasses.results.replay.p1') }}</p>
-        <ul>
-          <li>{{ t('helpClasses.results.replay.search') }}</li>
-          <li>{{ t('helpClasses.results.replay.stopped') }}</li>
-          <li>{{ t('helpClasses.results.replay.breakdown') }}</li>
-        </ul>
-        <div class="help-section info ocf-help-inset">
-          <p>{{ t('helpClasses.results.replay.notice') }}</p>
-        </div>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('help.navigation.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/classes/live`" class="next-step-card">
-            <i class="fas fa-play"></i>
-            <h4>{{ t('helpClasses.results.next.live.title') }}</h4>
-            <p>{{ t('helpClasses.results.next.live.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/classes/settings`" class="next-step-card">
-            <i class="fas fa-cog"></i>
-            <h4>{{ t('helpClasses.results.next.settings.title') }}</h4>
-            <p>{{ t('helpClasses.results.next.settings.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/labs/getting-started`" class="next-step-card">
-            <i class="fas fa-play-circle"></i>
-            <h4>{{ t('helpClasses.results.next.scenarios.title') }}</h4>
-            <p>{{ t('helpClasses.results.next.scenarios.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="help-section">
+      <h2>{{ t('helpClasses.results.replay.title') }}</h2>
+      <p>{{ t('helpClasses.results.replay.p1') }}</p>
+      <ul>
+        <li>{{ t('helpClasses.results.replay.search') }}</li>
+        <li>{{ t('helpClasses.results.replay.stopped') }}</li>
+        <li>{{ t('helpClasses.results.replay.breakdown') }}</li>
+      </ul>
+      <div class="help-section info">
+        <p>{{ t('helpClasses.results.replay.notice') }}</p>
+      </div>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import { useTranslations } from '../../../composables/useTranslations'
 import HelpScreenshot from './HelpScreenshot.vue'
-
-const route = useRoute()
-
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+import HelpArticle from './HelpArticle.vue'
 
 const { t } = useTranslations({
   en: {
@@ -241,15 +207,3 @@ const { t } = useTranslations({
   }
 })
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-.ocf-help-inset {
-  margin-top: 16px;
-  margin-bottom: 0;
-}
-
-.ocf-help-inset p {
-  margin: 0;
-}
-</style>

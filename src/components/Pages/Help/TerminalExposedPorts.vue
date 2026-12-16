@@ -22,95 +22,63 @@
 -->
 
 <template>
-  <div class="help-article">
-    <div class="help-nav">
-      <router-link :to="helpMainRoute" class="back-link">
-        <i class="fas fa-arrow-left"></i>
-        {{ t('exposedPortsHelp.back') }}
-      </router-link>
-    </div>
+  <HelpArticle
+    :title="t('exposedPortsHelp.title')"
+    :intro="t('exposedPortsHelp.intro')"
+    :next="[
+      { route: 'terminals/getting-started', title: t('exposedPortsHelp.next.gettingStarted.title'), why: t('exposedPortsHelp.next.gettingStarted.description') },
+      { route: 'terminals/troubleshooting', title: t('exposedPortsHelp.next.troubleshooting.title'), why: t('exposedPortsHelp.next.troubleshooting.description') }
+    ]"
+  >
+    <section class="help-section">
+      <h2>{{ t('exposedPortsHelp.requirements.title') }}</h2>
+      <ul>
+        <li v-for="key in ['network', 'plan', 'scenario']" :key="key">
+          {{ t(`exposedPortsHelp.requirements.${key}`) }}
+        </li>
+      </ul>
+    </section>
 
-    <div class="article-header">
-      <h1><i class="fas fa-plug"></i> {{ t('exposedPortsHelp.title') }}</h1>
-      <p class="article-description">{{ t('exposedPortsHelp.intro') }}</p>
-    </div>
+    <section class="help-section">
+      <h2>{{ t('exposedPortsHelp.expose.title') }}</h2>
+      <div v-for="(key, index) in ['listen', 'open', 'port', 'url']" :key="key" class="step-card">
+        <div class="step-number">{{ index + 1 }}</div>
+        <div class="step-content"><p>{{ t(`exposedPortsHelp.expose.${key}`) }}</p></div>
+      </div>
+      <HelpScreenshot name="terminal-exposed-port" :caption="t('exposedPortsHelp.expose.shot')" />
+    </section>
 
-    <div class="article-content">
-      <section class="help-section">
-        <h2><i class="fas fa-check-circle"></i> {{ t('exposedPortsHelp.requirements.title') }}</h2>
+    <section class="help-section">
+      <h2>{{ t('exposedPortsHelp.lifetime.title') }}</h2>
+      <ul>
+        <li v-for="key in ['ttl', 'session', 'stop', 'several']" :key="key">
+          {{ t(`exposedPortsHelp.lifetime.${key}`) }}
+        </li>
+      </ul>
+    </section>
+
+    <section class="help-section warning">
+      <h2>{{ t('exposedPortsHelp.caution.title') }}</h2>
+      <div class="warning-content">
         <ul>
-          <li v-for="key in ['network', 'plan', 'scenario']" :key="key">
-            {{ t(`exposedPortsHelp.requirements.${key}`) }}
+          <li v-for="key in ['public', 'recording']" :key="key">
+            {{ t(`exposedPortsHelp.caution.${key}`) }}
           </li>
         </ul>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-share-square"></i> {{ t('exposedPortsHelp.expose.title') }}</h2>
-        <div v-for="(key, index) in ['listen', 'open', 'port', 'url']" :key="key" class="step-card">
-          <div class="step-number">{{ index + 1 }}</div>
-          <div class="step-content"><p>{{ t(`exposedPortsHelp.expose.${key}`) }}</p></div>
-        </div>
-        <HelpScreenshot name="terminal-exposed-port" :caption="t('exposedPortsHelp.expose.shot')" />
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-hourglass-half"></i> {{ t('exposedPortsHelp.lifetime.title') }}</h2>
-        <ul>
-          <li v-for="key in ['ttl', 'session', 'stop', 'several']" :key="key">
-            {{ t(`exposedPortsHelp.lifetime.${key}`) }}
-          </li>
-        </ul>
-      </section>
-
-      <section class="help-section warning">
-        <h2><i class="fas fa-exclamation-triangle"></i> {{ t('exposedPortsHelp.caution.title') }}</h2>
-        <div class="warning-content">
-          <ul>
-            <li v-for="key in ['public', 'recording']" :key="key">
-              {{ t(`exposedPortsHelp.caution.${key}`) }}
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="help-section">
-        <h2><i class="fas fa-question-circle"></i> {{ t('exposedPortsHelp.nextSteps') }}</h2>
-        <div class="next-steps">
-          <router-link :to="`${helpRoutePrefix}/terminals/getting-started`" class="next-step-card">
-            <i class="fas fa-play-circle"></i>
-            <h4>{{ t('exposedPortsHelp.next.gettingStarted.title') }}</h4>
-            <p>{{ t('exposedPortsHelp.next.gettingStarted.description') }}</p>
-          </router-link>
-          <router-link :to="`${helpRoutePrefix}/terminals/troubleshooting`" class="next-step-card">
-            <i class="fas fa-wrench"></i>
-            <h4>{{ t('exposedPortsHelp.next.troubleshooting.title') }}</h4>
-            <p>{{ t('exposedPortsHelp.next.troubleshooting.description') }}</p>
-          </router-link>
-        </div>
-      </section>
-    </div>
-  </div>
+      </div>
+    </section>
+  </HelpArticle>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import { useTranslations } from '../../../composables/useTranslations'
 import HelpScreenshot from './HelpScreenshot.vue'
-
-const route = useRoute()
-
-// Determine the correct help routes based on current path
-const isPublicHelp = computed(() => route.path.startsWith('/help-public'))
-const helpMainRoute = computed(() => isPublicHelp.value ? '/help-public' : '/help')
-const helpRoutePrefix = computed(() => isPublicHelp.value ? '/help-public' : '/help')
+import HelpArticle from './HelpArticle.vue'
 
 const { t } = useTranslations({
   en: {
     exposedPortsHelp: {
       back: 'Back to Help Center',
-      nextSteps: 'Next steps',
       title: 'Show your work at a public URL',
       intro: 'A program listening on a port inside your session — a web page, an API, a dashboard — can be published at a public URL for a while, so that you, your trainer or anyone with the link can open it in a browser.',
       requirements: {
@@ -148,7 +116,6 @@ const { t } = useTranslations({
   fr: {
     exposedPortsHelp: {
       back: 'Retour au Centre d\'Aide',
-      nextSteps: 'Prochaines étapes',
       title: 'Montrer votre travail sur une URL publique',
       intro: 'Un programme qui écoute sur un port dans votre session — une page web, une API, un tableau de bord — peut être publié un moment sur une URL publique, pour que vous, votre formateur ou toute personne qui a le lien puisse l\'ouvrir dans un navigateur.',
       requirements: {
@@ -185,7 +152,3 @@ const { t } = useTranslations({
   }
 })
 </script>
-
-<style scoped>
-/* Page-specific styles only - common help article styles are in help-article.css */
-</style>
