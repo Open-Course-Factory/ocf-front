@@ -7,167 +7,75 @@
 
 <template>
   <div class="session-composer">
-    <!-- Step 1: Distribution Selection -->
-    <fieldset class="composer-step">
-      <legend>{{ t('sessionComposer.stepDistribution') }}</legend>
+    <span id="session-composer-size" class="config-label">{{ t('sessionComposer.size') }}</span>
 
-      <!-- Skeleton during load -->
-      <div v-if="loadingDistributions" class="skeleton-grid">
-        <div v-for="i in 3" :key="i" class="skeleton-card" />
-      </div>
-
-      <!-- Distribution cards -->
-      <div v-else-if="distributions.length" class="distribution-grid">
+    <div v-if="loadingOptions || loadingDistributions" class="skeleton-sizes">
+      <div v-for="i in 5" :key="i" class="skeleton-pill" />
+    </div>
+    <div v-else-if="sessionOptions" class="size-strip">
+      <div class="size-pills" role="group" aria-labelledby="session-composer-size">
         <button
-          v-for="dist in sortedDistributions"
-          :key="dist.name"
+          v-for="size in visibleSizes"
+          :key="size.key"
           type="button"
-          class="distribution-card"
-          :class="{ selected: selectedDistribution?.name === dist.name, dedicated: !dist.is_global }"
+          class="size-pill"
+          :class="{
+            selected: selectedSize?.key === size.key,
+            disabled: !size.allowed,
+            exhausted: isExhausted(size)
+          }"
           :disabled="disabled"
-          @click="selectDistribution(dist)"
+          :aria-pressed="selectedSize?.key === size.key"
+          :aria-disabled="!size.allowed || isExhausted(size)"
+          :title="getSizeUseCase(size.key) + ' — ' + getEffectiveCpuLabel(size) + ', ' + size.memory + (!size.allowed ? ' — ' + reasonText(size.reason) : '')"
+          @click="selectSize(size)"
         >
-          <div class="dist-icon">
-            <i :class="getDistIcon(dist)" :style="getDistIconColor(dist)" />
-          </div>
-          <div class="dist-info">
-            <strong>{{ dist.name }}</strong>
-            <small>{{ dist.description }}</small>
-          </div>
-          <span v-if="!dist.is_global" class="dist-dedicated-badge" :title="t('sessionComposer.dedicatedEnv')">
-            <i class="fas fa-server"></i>
-          </span>
-        </button>
-      </div>
-
-      <!-- Empty state -->
-      <div v-else class="empty-state">
-        <p>{{ t('sessionComposer.noDistributions') }}</p>
-        <button type="button" class="btn-retry" @click="loadDistributions">
-          {{ t('sessionComposer.retry') }}
-        </button>
-      </div>
-
-      <!-- Size + Features (inside the environment fieldset) -->
-      <div v-if="selectedDistribution" class="config-row">
-        <hr class="config-divider" />
-
-        <!-- Size pills -->
-        <div v-if="loadingOptions" class="skeleton-sizes">
-          <div v-for="i in 4" :key="i" class="skeleton-pill" />
-        </div>
-        <div v-else-if="sessionOptions" class="size-strip">
-          <i class="fas fa-microchip config-icon"></i>
-          <span class="config-label">{{ t('sessionComposer.size') }}</span>
-          <p v-if="remainingResourcesLabel" class="budget-resources">
-            <i class="fas fa-server budget-summary-icon"></i>
-            {{ remainingResourcesLabel }}
-          </p>
-          <!-- No budget could be computed: say so instead of a misleading count. -->
-          <p v-if="budgetUnknown" class="budget-summary">
-            <i class="fas fa-circle-question budget-summary-icon"></i>
-            {{ t('sessionComposer.budgetUnknown') }}
-          </p>
-          <!-- Budget summary line — hidden when budget exhausted (handled by empty string). -->
-          <p v-else-if="budgetSummary" class="budget-summary">
-            <i class="fas fa-bolt budget-summary-icon"></i>
-            {{ t('sessionComposer.youCanSpawn', { summary: budgetSummary }) }}
-          </p>
-          <p v-else class="budget-summary budget-summary-exhausted">
-            <i class="fas fa-exclamation-triangle budget-summary-icon"></i>
-            {{ t('sessionComposer.budgetAllExhausted') }}
-          </p>
-          <div class="size-pills">
-            <button
-              v-for="size in visibleSizes"
-              :key="size.key"
-              type="button"
-              class="size-pill"
-              :class="{
-                selected: selectedSize?.key === size.key,
-                disabled: !size.allowed,
-                exhausted: isExhausted(size)
-              }"
-              :disabled="disabled"
-              :aria-disabled="!size.allowed || isExhausted(size)"
-              :title="getSizeUseCase(size.key) + ' — ' + getEffectiveCpuLabel(size) + ', ' + size.memory + (!size.allowed ? ' — ' + getReasonText(size.reason) : '')"
-              @click="selectSize(size)"
-            >
-              {{ size.key.toUpperCase() }}
-              <i v-if="size.key === selectedDistribution?.default_size_key" class="fas fa-star pill-recommended" :title="t('sessionComposer.recommended')"></i>
-              <!-- No badge when the budget is unknown: "×0" would read as
-                   exhausted, which is precisely what it does not mean. -->
-              <span
-                v-if="!budgetUnknown"
-                class="pill-badge"
-                :class="{ 'pill-badge-zero': size.remaining_count === 0 }"
-                :title="t('sessionComposer.remainingBadge', { n: size.remaining_count })"
-              >×{{ size.remaining_count }}</span>
-              <i v-if="!size.allowed" class="fas fa-lock pill-lock" />
-            </button>
-          </div>
-          <span v-if="selectedSize" class="size-detail">
-            {{ getSizeUseCase(selectedSize.key) }} · {{ getEffectiveCpuLabel(selectedSize) }}, {{ selectedSize.memory }}
-          </span>
-          <!-- Specs-only hint: shown when the selected size can't be launched
-               (plan-locked or budget-exhausted) so the user knows they're just
-               inspecting it. -->
+          {{ size.key.toUpperCase() }}
+          <i v-if="!size.allowed" class="fas fa-lock pill-lock" aria-hidden="true" />
+          <!-- No badge when the budget is unknown: "×0" would read as
+               exhausted, which is precisely what it does not mean. -->
           <span
-            v-if="selectedSizeBlockedReason"
-            class="size-unavailable-hint"
-            data-test="size-unavailable-hint"
-          >
-            <i class="fas fa-eye"></i>
-            {{ selectedSizeBlockedReason === 'plan'
-              ? getReasonText(selectedSize?.reason)
-              : t('sessionComposer.reasonBudgetExhausted') }}
-            — {{ t('sessionComposer.specsOnly') }}
-          </span>
-        </div>
-
-        <!-- Feature toggles inline -->
-        <div v-if="selectedSize && availableFeatures.length > 0" class="feature-strip">
-          <i class="fas fa-puzzle-piece config-icon"></i>
-          <span class="config-label">{{ t('sessionComposer.stepFeatures') }}</span>
-          <div class="feature-chips">
-            <label
-              v-for="feature in availableFeatures"
-              :key="feature.key"
-              class="feature-chip"
-              :class="{ active: enabledFeatures[feature.key], disabled: !feature.allowed }"
-              :title="!feature.allowed ? getReasonText(feature.reason) : feature.description"
-            >
-              <input
-                type="checkbox"
-                :checked="enabledFeatures[feature.key]"
-                :disabled="!feature.allowed || disabled"
-                @change="toggleFeature(feature.key, ($event.target as HTMLInputElement).checked)"
-              />
-              <i v-if="!feature.allowed" class="fas fa-lock" />
-              <span class="feature-chip-text">
-                <span>{{ feature.name }}</span>
-                <small v-if="feature.description" class="feature-chip-desc">{{ feature.description }}</small>
-              </span>
-            </label>
-          </div>
-        </div>
-
+            v-if="!budgetUnknown"
+            class="pill-badge"
+            :title="t('sessionComposer.remainingBadge', { n: size.remaining_count })"
+          >×{{ size.remaining_count }}</span>
+        </button>
       </div>
+      <span v-if="selectedSize" class="size-detail">
+        {{ getSizeUseCase(selectedSize.key) }} · {{ getEffectiveCpuLabel(selectedSize) }}, {{ selectedSize.memory }}
+      </span>
+      <!-- Shown when the selected size can't be launched (plan-locked or out
+           of budget), so the user knows they are only reading its specs. -->
+      <span v-if="selectedSizeBlockedReason" class="size-unavailable-hint" data-test="size-unavailable-hint">
+        <i class="fas fa-eye" aria-hidden="true"></i>
+        {{ selectedSizeBlockedReason === 'plan' ? reasonText(selectedSize?.reason) : reasonText('budget_cpu_exceeded') }}
+        — {{ t('sessionComposer.specsOnly') }}
+      </span>
+      <!-- No budget could be computed: say so instead of a misleading count. -->
+      <p v-if="budgetUnknown" class="budget-summary">
+        <i class="fas fa-circle-question" aria-hidden="true"></i>
+        {{ t('sessionComposer.budgetUnknown') }}
+      </p>
+      <p v-else-if="budgetExhausted" class="budget-summary budget-summary-exhausted">
+        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+        {{ t('sessionComposer.budgetAllExhausted') }}
+      </p>
+    </div>
 
-      <!-- Unlock more power CTA (floating bottom-right, only for personal plans with locked items) -->
-      <router-link v-if="hasLockedItems && !isAssignedSubscription" to="/subscription-plans" class="unlock-link">
-        <i class="fas fa-bolt"></i>
-        {{ t('sessionComposer.unlockMore') }}
-      </router-link>
-    </fieldset>
+    <!-- Only for personal plans with locked items: a learner cannot upgrade. -->
+    <router-link v-if="hasLockedItems && !isAssignedSubscription" to="/subscription-plans" class="unlock-link">
+      <i class="fas fa-bolt" aria-hidden="true"></i>
+      {{ t('sessionComposer.unlockMore') }}
+    </router-link>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
+import { useSessionOptionReason } from '../../composables/useSessionOptionReason'
 import { terminalService } from '../../services/domain/terminal'
-import { summarizeRemaining, capacityRank, formatMemoryMb, pickLargestSelectableSize } from '../../utils/quotaFormatters'
+import { capacityRank, formatMemoryMb, pickLargestSelectableSize } from '../../utils/quotaFormatters'
 import { formatMcpuAsVcpu, effectiveCpuMcpu } from '../../utils/formatters'
 import type { Distribution, SessionOptionSize, SessionOptionFeature, SessionOptionsResponse } from '../../types/terminal'
 
@@ -181,80 +89,38 @@ const props = defineProps<{
 const { t } = useTranslations({
   en: {
     sessionComposer: {
-      subtitle: 'Pick your environment and click Create — your terminal will be ready in about 30 seconds.',
-      stepDistribution: 'Start your terminal',
-      stepSize: 'Select resources',
-      stepFeatures: 'Additional options',
-      summary: 'Session summary',
-      distribution: 'Environment',
-      size: 'Resources',
-      features: 'Features',
-      noDistributions: 'No environments available.',
-      dedicatedEnv: 'Dedicated to this server',
-      retry: 'Retry',
-      requiresUpgrade: 'Requires plan upgrade',
-      belowMinSize: 'Below minimum for this environment',
-      notInPlan: 'Not available in your plan',
-      notSupported: 'Not supported by this environment',
-      sizeTooSmall: 'Requires a larger size',
-      unavailable: 'Unavailable',
-      recommended: 'Recommended',
+      size: 'Size',
       useCaseXS: 'Light practice, basic CLI',
       useCaseS: 'Standard exercises',
       useCaseM: 'Development environment',
       useCaseL: 'Multi-service, Docker',
       useCaseXL: 'Heavy workloads, clusters',
       unlockMore: 'Unlock more power',
-      youCanSpawn: 'You can spawn {summary}',
       remainingResources: 'You have {cpu} and {mem} of RAM remaining',
-      or: 'OR',
       remainingBadge: '{n} remaining',
-      budgetUnknown: 'Remaining capacity unavailable right now — you can still start a session.',
-      reasonPlanRestriction: 'Restricted by your plan',
-      reasonBudgetExhausted: 'No capacity left for this size right now — pick a smaller size or stop a session',
-      budgetAllExhausted: 'No capacity left — stop a session to free up resources.',
+      budgetUnknown: 'Remaining capacity unavailable right now — you can still start a machine.',
+      budgetAllExhausted: 'No capacity left — stop a machine to free up resources.',
       specsOnly: 'viewing specs only',
     }
   },
   fr: {
     sessionComposer: {
-      subtitle: 'Choisissez votre environnement et cliquez sur Cr\u00e9er \u2014 votre terminal sera pr\u00eat en 30 secondes environ.',
-      stepDistribution: 'D\u00e9marrer votre terminal',
-      stepSize: 'S\u00e9lectionnez les ressources',
-      stepFeatures: 'Options suppl\u00e9mentaires',
-      summary: 'R\u00e9sum\u00e9 de la session',
-      distribution: 'Environnement',
-      size: 'Ressources',
-      features: 'Fonctionnalit\u00e9s',
-      noDistributions: 'Aucun environnement disponible.',
-      dedicatedEnv: 'D\u00e9di\u00e9 \u00e0 ce serveur',
-      retry: 'R\u00e9essayer',
-      requiresUpgrade: 'N\u00e9cessite un plan sup\u00e9rieur',
-      belowMinSize: 'En dessous du minimum pour cet environnement',
-      notInPlan: 'Non disponible dans votre plan',
-      notSupported: 'Non support\u00e9 par cet environnement',
-      sizeTooSmall: 'N\u00e9cessite une taille sup\u00e9rieure',
-      unavailable: 'Indisponible',
-      recommended: 'Recommand\u00e9',
+      size: 'Taille',
       useCaseXS: 'Pratique l\u00e9g\u00e8re, CLI basique',
       useCaseS: 'Exercices standards',
       useCaseM: 'Environnement de d\u00e9veloppement',
       useCaseL: 'Multi-service, Docker',
       useCaseXL: 'Charges lourdes, clusters',
       unlockMore: 'D\u00e9bloquer plus de puissance',
-      youCanSpawn: 'Vous pouvez lancer {summary}',
       remainingResources: 'Il vous reste {cpu} et {mem} de RAM',
-      or: 'OU',
       remainingBadge: '{n} restant(s)',
-      budgetUnknown: 'Capacit\u00e9 restante indisponible pour le moment \u2014 vous pouvez tout de m\u00eame lancer une session.',
-      reasonPlanRestriction: 'Restreint par votre forfait',
-      reasonBudgetExhausted: 'Plus de capacit\u00e9 pour cette taille \u2014 choisissez une taille plus petite ou arr\u00eatez une session',
-      budgetAllExhausted: 'Plus de capacit\u00e9 disponible \u2014 arr\u00eatez une session pour lib\u00e9rer des ressources.',
+      budgetUnknown: 'Capacit\u00e9 restante indisponible pour le moment \u2014 vous pouvez tout de m\u00eame démarrer une machine.',
+      budgetAllExhausted: 'Plus de capacit\u00e9 disponible \u2014 arrêtez une machine pour lib\u00e9rer des ressources.',
       specsOnly: 'aper\u00e7u des caract\u00e9ristiques uniquement',
     }
   }
 })
-
+const { reasonText } = useSessionOptionReason()
 
 // Last session config persistence
 const LAST_CONFIG_KEY = 'ocf-last-session-config'
@@ -341,9 +207,6 @@ const selectedSizeBlockedReason = computed<'plan' | 'exhausted' | null>(() => {
   return size.allowed ? 'exhausted' : 'plan'
 })
 
-// Capacity-descending order (xl > l > m > s > xs) is provided by
-// `capacityRank` from `utils/quotaFormatters.ts` — single source of truth.
-
 const visibleSizes = computed(() => {
   if (!sessionOptions.value) return []
   // Always exclude sizes below distribution minimum — they don't exist for this distro
@@ -352,19 +215,17 @@ const visibleSizes = computed(() => {
     // Hide locked sizes for org-managed plans (students can't upgrade)
     sizes = sizes.filter(s => s.allowed)
   }
-  // Sort descending by capacity (xl, l, m, s, xs) so the largest available
-  // size is visually first.
-  return [...sizes].sort((a, b) => capacityRank(a.key) - capacityRank(b.key))
+  // Smallest first, as sizes are read (XS, S, M, L, XL).
+  return [...sizes].sort((a, b) => capacityRank(b.key) - capacityRank(a.key))
 })
 
-// Top-line size-count summary of remaining capacity.
-const budgetSummary = computed(() => {
-  if (!sessionOptions.value) return ''
-  return summarizeRemaining(sessionOptions.value.allowed_sizes, t('sessionComposer.or'))
-})
+// No size can be started any more, whatever the plan allows.
+const budgetExhausted = computed(() =>
+  !!sessionOptions.value && !budgetUnknown.value && sessionOptions.value.allowed_sizes.every(s => !s.remaining_count)
+)
 
 // Raw remaining CPU/RAM the user still has against the plan budget.
-// Shown above the size-count summary so they can see why a size is exhausted.
+// The page shows it, so they can see why a size is exhausted.
 const remainingResourcesLabel = computed(() => {
   const quota = sessionOptions.value?.quota
   if (!quota) return ''
@@ -437,6 +298,7 @@ async function loadDistributions() {
       selectedDistribution.value = null
       selectedSize.value = null
       sessionOptions.value = null
+      loadingOptions.value = false
     }
     if (distributions.value.length === 0) return
     // Auto-restore last used config if available
@@ -471,7 +333,10 @@ async function selectDistribution(dist: Distribution) {
 
   loadingOptions.value = true
   try {
-    sessionOptions.value = await terminalService.getSessionOptions(dist.name, props.backendId, props.organizationId)
+    const options = await terminalService.getSessionOptions(dist.name, props.backendId, props.organizationId)
+    // Another distribution was picked while this answer was on its way.
+    if (selectedDistribution.value !== dist) return
+    sessionOptions.value = options
     // Auto-select only a *launchable* size (plan-allowed AND not exhausted).
     // When the budget is unknown remaining_count is 0 but the size is still
     // launchable, so `isLaunchable` (which honors quota.scope) is the gate.
@@ -505,8 +370,30 @@ async function selectDistribution(dist: Distribution) {
   } catch (e) {
     console.error('Failed to load session options:', e)
   } finally {
-    loadingOptions.value = false
+    if (selectedDistribution.value === dist) loadingOptions.value = false
   }
+}
+
+// Reads what is left to start again, keeping the user's choices: for after a
+// machine was started, paused or deleted.
+async function refreshBudget() {
+  const dist = selectedDistribution.value
+  if (!dist) return
+  try {
+    const options = await terminalService.getSessionOptions(dist.name, props.backendId, props.organizationId)
+    if (selectedDistribution.value !== dist) return
+    sessionOptions.value = options
+    selectedSize.value = options.allowed_sizes.find(s => s.key === selectedSize.value?.key) ?? null
+  } catch (e) {
+    // The counts stay as they were; ocf-core still decides on the start.
+    console.error('Failed to refresh session options:', e)
+  }
+}
+
+// How many more machines of a size the budget holds; undefined when unknown.
+function remainingOf(sizeKey: string): number | undefined {
+  if (budgetUnknown.value) return undefined
+  return sessionOptions.value?.allowed_sizes.find(s => s.key.toLowerCase() === sizeKey.toLowerCase())?.remaining_count
 }
 
 function selectSize(size: SessionOptionSize) {
@@ -596,77 +483,20 @@ async function restoreLastConfig() {
   }
 }
 
-// FontAwesome brand icons by distribution name, then os_type fallback, then generic
-// Icons from FontAwesome 6.7.2 (loaded via CDN in index.html)
-// Distributions without a specific icon fall back to generic Linux penguin
-const DIST_ICONS: Record<string, string> = {
-  ubuntu: 'fab fa-ubuntu',
-  debian: 'fab fa-debian',
-  fedora: 'fab fa-fedora',
-  redhat: 'fab fa-redhat',
-  suse: 'fab fa-suse',
-}
-const OS_TYPE_ICONS: Record<string, string> = {
-  rpm: 'fab fa-redhat',
-}
-// Brand colors per distribution (applied even when using fallback icon)
-const DIST_COLORS: Record<string, string> = {
-  ubuntu: '#E95420',
-  debian: '#A80030',
-  fedora: '#51A2DA',
-  redhat: '#EE0000',
-  almalinux: '#0F4266',
-  rocky: '#10B981',
-  suse: '#73BA25',
-  alpine: '#0D597F',
-}
-
-function getDistIcon(dist: Distribution): string {
-  // Match by name (check if any key is a substring of the dist name)
-  const nameLower = dist.name.toLowerCase()
-  for (const [key, icon] of Object.entries(DIST_ICONS)) {
-    if (nameLower.includes(key)) return icon
-  }
-  // Fallback to os_type
-  if (dist.os_type && OS_TYPE_ICONS[dist.os_type]) return OS_TYPE_ICONS[dist.os_type]
-  // Generic Linux
-  return 'fab fa-linux'
-}
-
-function getDistIconColor(dist: Distribution): Record<string, string> {
-  const nameLower = dist.name.toLowerCase()
-  for (const [key, color] of Object.entries(DIST_COLORS)) {
-    if (nameLower.includes(key)) return { color }
-  }
-  return {}
-}
-
-function getReasonText(reason?: string): string {
-  switch (reason) {
-    case 'plan_limit': return t('sessionComposer.requiresUpgrade')
-    case 'min_size': return t('sessionComposer.belowMinSize')
-    case 'plan': return t('sessionComposer.notInPlan')
-    case 'plan_disabled': return t('sessionComposer.notInPlan')
-    case 'plan_restriction': return t('sessionComposer.reasonPlanRestriction')
-    case 'not_supported': return t('sessionComposer.notSupported')
-    case 'size_too_small': return t('sessionComposer.sizeTooSmall')
-    // The backend reports the granular cause (CPU vs memory) so it can act on
-    // it, but the user only needs to know "the size won't fit right now" —
-    // both reasons collapse to the same customer-facing message to keep the UX
-    // in size-count language (see memory entry `feedback_quota_ux_size_count.md`).
-    case 'budget_cpu_exceeded':
-    case 'budget_memory_exceeded':
-      return t('sessionComposer.reasonBudgetExhausted')
-    default: return t('sessionComposer.unavailable')
-  }
-}
-
 // Expose for parent
 defineExpose({
+  distributions: sortedDistributions,
+  loadingDistributions,
+  selectDistribution,
   selectedDistribution,
   selectedSize,
+  availableFeatures,
   enabledFeatures,
+  toggleFeature,
   networkAllowed,
+  remainingResourcesLabel,
+  remainingOf,
+  refreshBudget,
   // Ready to launch only when a *launchable* size is selected. An exhausted or
   // plan-locked size can be selected (to view its specs) but must keep the
   // parent's Start button disabled.
@@ -702,53 +532,31 @@ watch(() => props.organizationId, () => {
 </script>
 
 <style scoped>
-.session-composer {
+.session-composer,
+.size-strip {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: var(--spacing-sm);
 }
 
-/* Steps */
-.composer-step {
-  position: relative;
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  padding: var(--spacing-sm) var(--spacing-md);
-  margin: 0;
-}
-
-.composer-step legend {
+.config-label {
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-md);
   color: var(--color-text-primary);
-  padding: 0 var(--spacing-sm);
 }
 
-/* Skeleton loading */
-.skeleton-grid {
+/* The skeleton and the pills share one grid, so the answer moves nothing. */
+.skeleton-sizes,
+.size-pills {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--spacing-sm);
-}
-
-.skeleton-card {
-  height: 80px;
-  background: var(--color-bg-tertiary);
-  border-radius: var(--border-radius-md);
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-}
-
-.skeleton-sizes {
-  display: flex;
-  gap: var(--spacing-sm);
-  flex-wrap: wrap;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .skeleton-pill {
-  width: 120px;
-  height: 64px;
+  height: 52px;
   background: var(--color-bg-tertiary);
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-lg);
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 
@@ -757,398 +565,83 @@ watch(() => props.organizationId, () => {
   50% { opacity: 0.5; }
 }
 
-/* Distribution grid */
-.distribution-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--spacing-sm);
-}
-
-.distribution-card {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  background: var(--color-bg-secondary);
-  border: var(--border-width-medium) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  padding: var(--spacing-md);
-  cursor: pointer;
-  transition: all var(--transition-base);
-  text-align: left;
-  width: 100%;
-}
-
-.distribution-card:hover:not(:disabled) {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
-}
-
-.distribution-card.selected {
-  border-color: var(--color-primary);
-  background: var(--color-primary-bg);
-}
-
-.distribution-card.dedicated {
-  border-left: 3px solid var(--color-info, #4299e1);
-}
-
-.distribution-card.dedicated.selected {
-  border-left-color: var(--color-primary);
-}
-
-.distribution-card:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.dist-dedicated-badge {
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  font-size: 9px;
-  color: var(--color-info, #4299e1);
-}
-
-.dist-icon {
-  font-size: var(--font-size-2xl);
-  color: var(--color-text-secondary);
-  flex-shrink: 0;
-}
-
-.distribution-card.selected .dist-icon {
-  color: var(--color-primary);
-}
-
-.dist-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.dist-info strong {
-  font-size: var(--font-size-base);
-  color: var(--color-text-primary);
-}
-
-.dist-info small {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  line-height: 1.3;
-}
-
-/* Empty state */
-.empty-state {
-  text-align: center;
-  padding: var(--spacing-xl) var(--spacing-md);
-  color: var(--color-text-muted);
-}
-
-.btn-retry {
-  margin-top: var(--spacing-sm);
-  padding: var(--spacing-xs) var(--spacing-md);
-  background: var(--color-primary);
-  color: var(--color-white);
-  border: none;
-  border-radius: var(--border-radius-md);
-  cursor: pointer;
-  font-size: var(--font-size-sm);
-  transition: background var(--transition-fast);
-}
-
-.btn-retry:hover {
-  background: var(--color-primary-hover);
-}
-
-/* Config row: size + features inline */
-.config-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  margin-top: var(--spacing-xs);
-}
-
-.config-divider {
-  border: none;
-  border-top: 1px solid var(--color-border-light);
-  margin: var(--spacing-xs) 0;
-}
-
-.config-icon {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  width: 16px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.config-label {
-  font-size: var(--font-size-xs, 11px);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.unlock-link {
-  position: absolute;
-  bottom: var(--spacing-sm, 8px);
-  right: var(--spacing-md, 16px);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--font-size-xs, 12px);
-  color: var(--color-primary);
-  text-decoration: none;
-  font-weight: var(--font-weight-semibold);
-  transition: opacity 0.15s;
-}
-
-.unlock-link:hover {
-  opacity: 0.8;
-}
-
-.unlock-link .fa-bolt {
-  color: var(--color-warning, #f6ad55);
-}
-
-/* Size pills — compact horizontal strip */
-.size-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.size-pills {
-  display: flex;
-  gap: 4px;
-}
-
 .size-pill {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 6px 14px;
+  min-height: 52px;
+  padding: 0;
   border: 2px solid var(--color-border-light);
-  border-radius: var(--border-radius-full, 999px);
-  background: var(--color-bg-secondary);
-  font-weight: var(--font-weight-bold);
-  font-size: var(--font-size-sm);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-bg-primary);
   color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
   cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
 }
 
 .size-pill:hover:not(.disabled):not(.exhausted):not(:disabled) {
+  border-color: var(--color-border-medium);
+}
+
+.size-pill.selected,
+.size-pill.selected:hover:not(:disabled) {
   border-color: var(--color-primary);
+  background: var(--color-primary-bg);
 }
 
-.size-pill.selected {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: white;
+.size-pill:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
-/* Locked / exhausted pills stay clickable (so the user can inspect their specs)
- * but remain visually dimmed to signal they can't be launched. */
-.size-pill.disabled {
-  opacity: 0.4;
-}
-
+/* Locked and exhausted sizes stay clickable, so their specs can be read, but
+   look as unavailable as they are. */
+.size-pill.disabled,
 .size-pill.exhausted {
-  opacity: 0.5;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-muted);
 }
 
-/* Budget summary line shown above the size pills */
-.budget-summary {
-  width: 100%;
-  margin: 0;
-  padding: 4px 8px;
-  font-size: var(--font-size-xs, 12px);
-  color: var(--color-text-secondary);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.budget-resources {
-  width: 100%;
-  margin: 0;
-  padding: 4px 8px;
-  font-size: var(--font-size-xs, 12px);
-  color: var(--color-text-primary);
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.budget-summary-icon {
-  color: var(--color-primary);
-  font-size: 11px;
-}
-
-.budget-summary-exhausted {
-  color: var(--color-warning-text, var(--color-warning));
-}
-
-.budget-summary-exhausted .budget-summary-icon {
-  color: var(--color-warning);
-}
-
-/* Per-pill "×N remaining" badge — small, dimmed when zero */
 .pill-badge {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 4px;
-  padding: 1px 6px;
-  border-radius: var(--border-radius-full, 999px);
-  background: var(--color-bg-tertiary, var(--color-surface-variant));
-  color: var(--color-text-secondary);
-  font-size: 10px;
-  font-weight: var(--font-weight-semibold);
-  line-height: 1.2;
-}
-
-.size-pill.selected .pill-badge {
-  /* On the strong-primary background of a selected pill, a translucent white
-   * overlay reads cleanly in both light and dark themes. */
-  background: var(--overlay-white-25);
-  color: var(--color-white, #fff);
-}
-
-.pill-badge-zero {
-  opacity: 0.55;
-}
-
-.pill-recommended {
-  font-size: 7px;
-  color: var(--color-warning, #f6ad55);
-}
-
-.size-pill.selected .pill-recommended {
-  color: var(--color-warning, #f6ad55);
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
 }
 
 .pill-lock {
+  position: absolute;
+  top: 4px;
+  right: 4px;
   font-size: 9px;
-  margin-left: 3px;
-  color: var(--color-warning);
 }
 
 .size-detail {
-  font-size: var(--font-size-xs, 11px);
-  color: var(--color-text-muted);
-}
-
-.size-unavailable-hint {
-  width: 100%;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--font-size-xs, 11px);
-  color: var(--color-warning-text, var(--color-warning));
-}
-
-.size-unavailable-hint i {
-  color: var(--color-warning);
-  font-size: 11px;
-}
-
-/* Feature chips — compact inline toggles */
-.feature-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.feature-chips {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.feature-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border: 2px solid var(--color-border-light);
-  border-radius: var(--border-radius-full, 999px);
-  background: var(--color-bg-secondary);
   font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: all 0.15s ease;
-  user-select: none;
-}
-
-.feature-chip input[type="checkbox"] {
-  display: none;
-}
-
-.feature-chip:hover:not(.disabled) {
-  border-color: var(--color-primary);
-}
-
-.feature-chip.active {
-  border-color: var(--color-primary);
-  background: var(--color-primary-bg);
-  color: var(--color-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
-.feature-chip.disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.feature-chip .fa-lock {
-  font-size: 9px;
-  color: var(--color-warning);
-}
-
-.feature-chip-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
-
-.feature-chip-desc {
-  font-size: var(--font-size-xs, 10px);
   color: var(--color-text-muted);
-  font-weight: var(--font-weight-normal);
 }
 
-.feature-chip.active .feature-chip-desc {
-  color: var(--color-primary);
-  opacity: 0.7;
+.size-unavailable-hint,
+.budget-summary {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
-
-.btn-repeat:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.size-unavailable-hint,
+.budget-summary-exhausted {
+  color: var(--color-warning-text);
 }
 
+.unlock-link {
+  align-self: flex-start;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-link);
+  text-decoration: none;
+}
 
-/* Responsive */
-@media (max-width: 768px) {
-  .distribution-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .size-pills {
-    flex-wrap: wrap;
-  }
-
-  .feature-chips {
-    flex-wrap: wrap;
-  }
+.unlock-link:hover {
+  text-decoration: underline;
 }
 </style>

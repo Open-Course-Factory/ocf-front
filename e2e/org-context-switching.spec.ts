@@ -215,13 +215,13 @@ test.describe('Usage limits update on org switch', () => {
     await loginFresh(page, PRIMARY_USER, TEST_PASSWORD);
 
     await switchToOrg(page, orgDisplayName(capped!.org));
-    await page.goto('/terminal-creation');
+    await page.goto('/subscription-dashboard');
     const cappedLimits = await readUsageLimits(page);
     expect(cappedLimits).toContain('vCPU');
     await expect(page.locator('[data-test="cpu-bar-fill"]')).toBeVisible();
 
     await switchToOrg(page, orgDisplayName(uncapped!.org));
-    await page.goto('/terminal-creation');
+    await page.goto('/subscription-dashboard');
     const uncappedLimits = await readUsageLimits(page);
 
     // With no budget to report there is no bar to fill — the panel says the

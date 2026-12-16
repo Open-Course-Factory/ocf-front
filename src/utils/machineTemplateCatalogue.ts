@@ -53,21 +53,17 @@ interface CatalogueTemplate {
 
 export interface CatalogueFilter {
   organizationId: string | null | undefined
-  /** The category to keep: '' keeps the uncategorised; absent or null keeps them all. */
-  categoryId?: string | null
   search?: string
   /** Whether the platform shows desktops (local_machine_desktop). */
   desktopOn: boolean
 }
 
 /**
- * The templates a member can start from the catalogue, narrowed by the chosen
- * category and the search. Which ones an organization may use is the rule a
+ * The templates a member can start, narrowed by the search. Which ones an organization may use is the rule a
  * lab's template picker follows (templatesForLab): the same, with no current one.
  */
 export function catalogueTemplates<T extends CatalogueTemplate>(templates: T[], filter: CatalogueFilter): T[] {
   const search = filter.search?.trim().toLowerCase() ?? ''
   return templatesForLab(templates, filter.organizationId, '', filter.desktopOn)
-    .filter(t => filter.categoryId == null || (t.category?.id ?? '') === filter.categoryId)
     .filter(t => !search || [t.title, t.name, t.description].some(text => text?.toLowerCase().includes(search)))
 }

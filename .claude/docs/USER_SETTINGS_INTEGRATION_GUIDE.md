@@ -898,7 +898,7 @@ async function afterLogin() {
 - `/courses` - Course list
 - `/subscription-dashboard` - Subscription dashboard
 - `/terminal-sessions` - Terminal sessions
-- `/terminal-creation` - Create new terminal
+- `/my-machines` - Running machines, and starting one
 - `/subscription-plans` - Subscription plans
 
 ### Languages

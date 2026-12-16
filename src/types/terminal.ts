@@ -303,6 +303,13 @@ export interface TemplateSessionStarted extends ComposedSessionStarted {
   boot_id: string
 }
 
+/** A machine whose start was asked for and not answered yet. */
+export interface StartingMachine {
+  name: string
+  system: string
+  size: string
+}
+
 /**
  * Request body for POST /terminals/start-composed-session
  */

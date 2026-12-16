@@ -76,27 +76,27 @@ export const helpEn = {
     terminals: {
       gettingStarted: {
         title: "Getting started with terminals",
-        intro: "A terminal session is a real Linux machine that runs in your browser. Nothing to install: pick an environment, a size, click Create, and you are at a shell prompt about thirty seconds later.",
+        intro: "A Labinux machine is a real Linux machine that opens in your browser. Nothing to install: pick a system, a size, click Start, and you are at a shell prompt about thirty seconds later.",
         what: {
           title: "What you get",
           description: "Each session is an isolated container with its own disk, its own root account and, if your plan allows it, its own internet access. It lives for a fixed duration shown as a countdown in the session header, then it is stopped and its resources are freed."
         },
         open: {
-          title: "Open the session composer",
-          description: "In the left menu, open Terminals and click Create a session. Everything happens on this one page: the environment, the size, the options and the Create button.",
-          button: "Create a session",
-          shot: "The session composer: environment cards, remaining resources, size pills, then Advanced options, My usage and the Create button."
+          title: "Open My machines",
+          description: "In the left menu, open Machines and click My machines. Your running and paused machines are at the top. Below, you choose a machine to start: its settings show beside the list. On a phone, the two parts are in two tabs, and the settings open when you tap a machine.",
+          button: "Open My machines",
+          shot: "My machines: the running and paused machines, then the blank systems and the ready-made machines, with the settings of the chosen machine on the right."
         },
         environment: {
-          title: "1. Choose an environment",
-          description: "The cards at the top are the distributions available to you: Alpine, Debian, Ubuntu, GameShell, and any image your organisation provides. Click one to select it. The description under the name says what is inside.",
-          dedicated: "A small server badge in the corner of a card marks an environment that only exists on one server; it behaves exactly like the others."
+          title: "1. Choose a machine",
+          description: "The blank systems are the distributions available to you, such as Alpine, Debian or Ubuntu. The ready-made machines come with their software installed. Search for a machine by name, or show one type of machine with the filters.",
+          dedicated: "\"Dedicated to this server\" marks a system that only exists on one server; it behaves exactly like the others."
         },
         size: {
           title: "2. Choose a size",
-          description: "The Resources strip lists the sizes, from XS to XL. Hover a pill to see its vCPU and RAM. A star marks the size recommended for the environment you picked; it is selected for you when you can launch it, otherwise the largest size you can launch is.",
-          budget: "Above the pills, two lines tell you what you can still launch: your remaining vCPU and RAM, and the same figure expressed in sessions, for example \"1 XL or 1 L or 2 M\". The ×n badge on each pill is how many sessions of that size you could start right now. Your plan gives you a shared budget of CPU and RAM, not a fixed number of sessions: a big session uses the budget of several small ones.",
-          locked: "A padlock on a pill means the size is not included in your plan; hover it for the reason. On a personal plan you can still click it to read its specs, and the Unlock more power link takes you to the plans page.",
+          description: "For a blank system, you choose the size, from XS to XL. Its vCPU and memory show under the sizes. The size recommended for the system is already selected when you can start it, otherwise the largest one you can start is. A ready-made machine comes with its size.",
+          budget: "At the top of the page, you read the vCPU and memory you have left. The ×n under each size is how many machines of that size you can still launch. Your plan gives you a shared budget of CPU and memory, not a fixed number of machines: a big machine uses the budget of several small ones.",
+          locked: "A padlock on a size means your plan does not include it. You can still click it to read its specs, and the Unlock more power link takes you to the plans page.",
           seat: "If you use a seat assigned by your organisation or your class, the sizes your plan does not cover are simply not shown.",
           useCases: {
             title: "What each size is for",
@@ -109,12 +109,12 @@ export const helpEn = {
         },
         features: {
           title: "3. Additional options",
-          description: "Some environments offer extra features once a size is selected, shown as chips under the sizes (for example Docker). Tick the ones you need. A padlocked chip is not available in your plan or needs a bigger size; hover it to know which."
+          description: "Some systems offer extra features, for example Docker. They are in the Advanced options. The ones you cannot tick say why: your plan does not include them, or they need a bigger size."
         },
         advanced: {
           title: "4. Advanced options (optional)",
-          description: "The Advanced options block is folded by default. You can create a session without ever opening it. Inside:",
-          name: "Terminal name — how the session appears in your list. Left empty, it becomes environment-size-date, for example debian-m-260918.",
+          description: "The Advanced options are folded. A line under their title reminds you of the current choices, for example \"With internet · work erased at the end\". You can start a machine without ever opening them. Inside:",
+          name: "Machine name — how the machine appears in your list. Left empty, it becomes system-size-date, for example debian-m-260918.",
           hostname: "Hostname — the name shown in the prompt (root{'@'}hostname). Lowercase letters, digits and hyphens.",
           exerciseRef: "Exercise reference — a free tag such as \"Lab 3 - Docker basics\", kept with the session and visible in your command history exports.",
           packages: "Startup packages — a comma-separated list installed when the terminal starts, on top of what the image already has. It needs internet access to be on.",
@@ -122,9 +122,9 @@ export const helpEn = {
           persistence: "Save my work between sessions — shown only if your plan allows persistent sessions. Discard when done: the container is removed shortly after it stops. Keep my work: the disk is preserved so you can resume the session later."
         },
         create: {
-          title: "5. Create the session",
-          description: "The badge at the top right of the panel reads Ready to launch once an environment and a size are selected. Click Create a session. A progress bar shows the request, then the session view opens.",
-          recording: "The very first time you create a session, a Command recording dialog explains that the commands you type are recorded, that trainers and administrators can read them, and that you can export or delete this history at any time. Do not type passwords or tokens in a terminal. Click I understand: the dialog does not come back."
+          title: "5. Start the machine",
+          description: "Click Start. The machine appears at the top of the page, in preparation. Once it is running, click Open. You can also start another one in the meantime.",
+          recording: "The very first time you start a machine, a Command recording dialog explains that the commands you type are recorded, that trainers and administrators can read them, and that you can export or delete this history at any time. Do not type passwords or tokens in a terminal. Click I understand: the dialog does not come back."
         },
         session: {
           title: "The session view",
@@ -132,7 +132,7 @@ export const helpEn = {
           shot: "A running session: the recording banner, the header with the connection status, the internet indicator, the remaining time and the Destroy button, then the command history panel.",
           header: "The header shows the session name, the connection status (Connected, Connecting, Disconnected), a globe when internet access is on, a Ports chip on sessions with internet access (see the Public URL for a port page), and the time left.",
           banner: "The blue banner reminds you that commands are recorded; Learn more opens the privacy policy. Got it hides it for good.",
-          stop: "Stop — only on sessions created with Keep my work. It stops the container and keeps its disk; you resume it later from My sessions.",
+          stop: "Stop — only on sessions created with Keep my work. It stops the container and keeps its disk; you resume it later from My machines.",
           destroy: "Destroy — ends the session for good. The container, its disk and its command history are deleted after a confirmation.",
           history: "Command history — the panel under the terminal lists what you typed, as it is recorded. It stays readable after the session ends."
         },
@@ -142,7 +142,7 @@ export const helpEn = {
           tenMin: "10 minutes left — informational.",
           fiveMin: "5 minutes left — save your work.",
           oneMin: "Less than a minute left.",
-          ended: "When the session has expired, the terminal is replaced by a message and the command history stays available below it. Start a new session from Terminals › Create a session."
+          ended: "When the session has expired, the terminal is replaced by a message and the command history stays available below it. Start a new machine from Machines › My machines."
         },
         nextSteps: {
           managing: "See your sessions, resume, stop and destroy them, and read your usage.",
@@ -153,13 +153,13 @@ export const helpEn = {
 
       managingSessions: {
         title: "Managing your sessions",
-        intro: "The My sessions page lists every terminal you own, running or not, and is where you resume, stop, destroy or share one. The My usage panel tells you how much of your plan is in use.",
+        intro: "The My machines page shows your running and paused machines: you can open, resume, pause or delete them. The History page lists every session you own, ended or not, with the less common actions: rename, share, hide.",
         list: {
-          title: "The My sessions page",
-          description: "Open Terminals › My sessions. Running sessions come first under Active sessions; stopped and expired ones are folded under Inactive sessions.",
-          shot: "My sessions: one active session with its name, environment, size, internet indicator, creation date and action buttons; inactive sessions are folded below.",
+          title: "The History page",
+          description: "Open Machines › History. Running sessions come first under Active sessions; deleted and expired ones are folded under Inactive sessions.",
+          shot: "The history: one active session with its name, environment, size, internet indicator, creation date and action buttons; inactive sessions are folded below.",
           sync: "Sync all asks the terminal server for the real state of every session and updates the list. Use it when a card looks wrong.",
-          newSession: "New session opens the session composer.",
+          newSession: "New machine opens the My machines page.",
           hide: "Hide all inactive removes ended sessions from the page; Show hidden brings them back. Hiding is cosmetic: nothing is deleted.",
           classView: "If you manage a class, the My sessions selector lets you view your learners' sessions. That view is read-only; supervision happens from the class page."
         },
@@ -181,19 +181,19 @@ export const helpEn = {
         },
         lifecycle: {
           title: "Ephemeral or persistent",
-          description: "The choice is made when you create the session, in Advanced options › Save my work between sessions, and it decides what Stop means.",
+          description: "The choice is made when you start the machine, in Advanced options › Save my work between sessions, and it decides what Stop means.",
           ephemeral: "Ephemeral (Discard when done) — the default. The container is removed shortly after the session ends, whether you destroyed it or it expired. Nothing is kept except the command history.",
           persistent: "Persistent (Keep my work) — needs a plan that allows it. Stop keeps the disk and frees the machine's CPU and RAM from your quota; the card shows Stopped and Not using quota with a countdown, and Resume brings the same machine back with your files — as long as your quota has room for it. When the countdown reaches zero the session is deleted like any other.",
           expired: "Both modes have a time limit, with warnings at 10, 5 and 1 minutes. When it is reached, an ephemeral session expires and only its command history remains; a persistent session is auto-stopped, its disk kept, and the card's date reads Auto-stops on rather than Expires on."
         },
         usage: {
           title: "The My usage panel",
-          description: "On the Create a session page, the My usage block (folded, with a badge counting your running sessions) shows what your plan gives you and what is left. The refresh icon reloads it.",
+          description: "On your subscription page, the My usage block shows what your plan gives you and what is left. The refresh icon reloads it.",
           plan: "Plan — the name of the plan in effect and where it comes from: personal, or provided by your organisation.",
           capacity: "Capacity — the total CPU and RAM of the plan, and the maximum duration of a session.",
           remaining: "Remaining capacity — the same budget expressed in sessions, for example \"≈ 1 XL or 2 L or 4 M\". Every running session, whatever its size, is taken from this one shared budget; a stopped session takes nothing from it. If it reads No capacity left, stop or destroy a running session to free some.",
           bars: "CPU and RAM bars — used versus total. Below, every machine with its size and a label: Uses quota for a running machine, Paused — not using quota (disk kept) for a stopped one.",
-          composer: "The same information appears in short form in the composer itself: the remaining vCPU and RAM line, the \"You can spawn …\" line and the ×n badges on the size pills. If capacity cannot be computed right now, the panel says so rather than showing a wrong number; you can still start a session."
+          composer: "The same information appears in short form on the My machines page: the vCPU and memory left at the top, and the ×n under each size. If capacity cannot be computed right now, the page says so rather than showing a wrong number; you can still start a machine."
         },
         history: {
           title: "Command history",
@@ -203,7 +203,7 @@ export const helpEn = {
           delete: "Delete all removes the recorded commands of the session after a confirmation. This cannot be undone."
         },
         nextSteps: {
-          gettingStarted: "Create a session: environment, size, options.",
+          gettingStarted: "Start a machine: system, size, options.",
           troubleshooting: "A session that will not start, a black terminal, a greyed button.",
           scenarios: "Launch a guided exercise on top of a terminal."
         }
@@ -216,7 +216,7 @@ export const helpEn = {
           title: "The session will not start",
           budget: {
             title: "\"You've reached your plan's session limit\"",
-            description: "Your running sessions already use the whole CPU and RAM budget of your plan. The message tells you what you can still launch, if anything. Stop or destroy a session from My sessions, or pick a smaller size. Remember that a persistent session in the Stopped state does not count."
+            description: "Your running sessions already use the whole CPU and RAM budget of your plan. The message tells you what you can still launch, if anything. Stop or destroy a session from My machines, or pick a smaller size. Remember that a persistent session in the Stopped state does not count."
           },
           locked: {
             title: "A size or an option shows a padlock",
@@ -263,7 +263,7 @@ export const helpEn = {
         },
         wrongState: {
           title: "A card shows the wrong state",
-          description: "The list is a cached view. Click Sync all on My sessions, or Sync in the ⋮ menu of the card, to fetch the real state from the terminal server."
+          description: "The list is a cached view. Click Sync all on the History page, or Sync in the ⋮ menu of the card, to fetch the real state from the terminal server."
         },
         support: {
           title: "Asking for help",
@@ -276,7 +276,7 @@ export const helpEn = {
         },
         nextSteps: {
           gettingStarted: "How a session is created, step by step.",
-          managing: "The My sessions page and the My usage panel."
+          managing: "The My machines and History pages, and the My usage panel."
         }
       },
 
@@ -1269,7 +1269,7 @@ export const helpEn = {
         launch: {
           title: "Launching",
           description: "Click [[Launch]]. A preparation screen follows the three phases: creating your terminal, installing and configuring the environment, preparing the first step. It usually takes under a minute; [[Cancel]] is available if you change your mind.",
-          budget: "A lab session is a terminal session: it counts against the same CPU and RAM budget as the sessions you create by hand, and appears in My sessions.",
+          budget: "A lab session is a terminal session: it counts against the same CPU and RAM budget as the sessions you create by hand, and appears in My machines.",
           existing: "If a run of this lab is already in progress, the card says Lab in progress and its button becomes [[Resume]]. A finished run turns the button into [[Relaunch]], next to [[Review]]."
         },
         player: {

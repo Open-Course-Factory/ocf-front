@@ -116,15 +116,14 @@ const SCREENS: Screen[] = [
   },
   { name: 'class-settings', path: (f) => `/classes/${f.classId}/settings`, as: 'trainer' },
   { name: 'terminal-sessions', path: '/terminal-sessions', as: 'trainer' },
-  { name: 'terminal-creation', path: '/terminal-creation', as: 'trainer', fullPage: true },
+  { name: 'my-machines', path: '/my-machines', as: 'trainer', fullPage: true },
   {
     name: 'terminal-advanced-options',
-    path: '/terminal-creation',
+    path: '/my-machines',
     as: 'trainer',
     fullPage: true,
     prepare: async (page) => {
-      await page.locator('.collapsible-header', { hasText: /options avanc|advanced options/i }).click();
-      await expandUsagePanel(page);
+      await page.locator('.collapsible-header', { hasText: /options avanc|advanced options/i }).first().click();
     },
   },
   {
@@ -182,7 +181,15 @@ const SCREENS: Screen[] = [
       await page.getByTestId('scenario-ai-step-prompt').waitFor({ timeout: 10_000 });
     },
   },
-  { name: 'machine-catalogue', path: '/machine-catalogue', as: 'trainer', settle: 2_000 },
+  {
+    name: 'my-machines-template',
+    path: '/my-machines',
+    as: 'trainer',
+    settle: 2_000,
+    prepare: async (page) => {
+      await page.getByTestId('ready-machines').locator('.labinux-machine-tile').first().click();
+    },
+  },
   {
     // A copy of the public router: the same form as a new template's, filled in.
     name: 'machine-template-editor',
@@ -243,7 +250,7 @@ const SCREENS: Screen[] = [
   { name: 'learner-scenarios', path: '/labs', as: 'learner', fullPage: true },
   { name: 'learner-my-scenarios', path: '/my-labs', as: 'learner' },
   { name: 'learner-terminal-sessions', path: '/terminal-sessions', as: 'learner' },
-  { name: 'learner-terminal-creation', path: '/terminal-creation', as: 'learner', fullPage: true },
+  { name: 'learner-my-machines', path: '/my-machines', as: 'learner', fullPage: true },
   {
     name: 'learner-scenario-player',
     live: 'class',

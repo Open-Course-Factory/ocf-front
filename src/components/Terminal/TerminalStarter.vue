@@ -8,101 +8,64 @@
 -->
 
 <template>
-  <div class="terminal-starter">
-    <!-- Debug info en mode développement -->
-    <div v-if="showDebug" class="debug-panel">
-      <h4>Debug Info</h4>
-      <p>isStarting: {{ isStarting }}</p>
-      <p>composerReady: {{ composerRef?.isReady }}</p>
-      <p>selectedDistribution: {{ composerRef?.selectedDistribution?.name }}</p>
-      <p>selectedSize: {{ composerRef?.selectedSize?.key }}</p>
-      <p>currentSubscription: {{ !!currentSubscription }}</p>
-    </div>
+  <MachineSettingsPanel
+    :title="composerRef?.selectedDistribution?.name"
+    :description="t('terminalStarter.blankMachine', { system: composerRef?.selectedDistribution?.description || composerRef?.selectedDistribution?.name || '' })"
+    :loading="isStarting || !!composerRef?.loadingOptions"
+    :disabled="!isFormValid || busy"
+    :remaining="composerRef?.selectedSize?.remaining_count"
+    :message="capacityMessage"
+    @start="startNewSession"
+    @back="emit('back')"
+  >
+    <SessionComposer
+      ref="composerRef"
+      :backend-id="selectedBackendId || undefined"
+      :organization-id="selectedOrganizationId || undefined"
+      :disabled="isStarting"
+      :is-assigned-subscription="isAssigned"
+    />
 
-    <!-- Panneau de démarrage -->
-    <SettingsCard :title="t('terminals.startNewSession')">
-      <template #headerActions>
-        <div class="header-actions-group">
-          <!-- Compact Capacity Check -->
-          <div v-if="composerRef?.selectedDistribution" class="capacity-check-inline" :class="`status-${capacityStatusLevel}`">
-            <i :class="capacityStatusIcon"></i>
-            <span class="capacity-text">{{ capacityStatusText }}</span>
-          </div>
-
-        </div>
+    <TerminalAdvancedOptions
+      v-model="nameInput"
+      :exercise-ref="exerciseRef"
+      :hostname="hostnameInput"
+      :packages="packagesInput"
+      :default-packages="selectedInstanceDefaultPackages"
+      :disabled="isStarting"
+      :show-backend-selector="backendsStore.hasMultipleBackends"
+      :backends="backends"
+      :selected-backend-id="selectedBackendId"
+      :name-placeholder="prefilledName"
+      :network-plan-enabled="!!composerRef?.networkAllowed"
+      :network-enabled="networkEnabled"
+      :persistence-plan-enabled="persistentSessionsEnabled"
+      :persistence-mode="persistenceMode"
+      :forced-ephemeral="forcedEphemeral"
+      @update:exercise-ref="exerciseRef = $event"
+      @update:hostname="handleHostnameUpdate($event)"
+      @update:packages="packagesInput = $event"
+      @update:selected-backend-id="selectedBackendId = $event"
+      @update:network-enabled="setNetworkEnabled($event)"
+      @update:persistence-mode="setPersistenceMode($event)"
+      @reset="resetForm"
+    >
+      <template #features>
+        <SessionFeatureChips
+          v-if="composerRef?.availableFeatures?.length"
+          :features="composerRef.availableFeatures"
+          :enabled="composerRef.enabledFeatures"
+          :disabled="isStarting"
+          @toggle="composerRef.toggleFeature"
+        />
       </template>
-
-      <!-- Session Composer: Distribution / Size / Features -->
-      <SessionComposer
-        ref="composerRef"
-        :backend-id="selectedBackendId || undefined"
-        :organization-id="selectedOrganizationId || undefined"
-        :disabled="isStarting"
-        :is-assigned-subscription="isAssigned"
-      />
-
-      <!-- Progress indicator -->
-      <div v-if="isStarting" class="progress-container">
-        <div class="progress">
-          <div class="progress-bar progress-bar-striped progress-bar-animated"
-               role="progressbar"
-               style="width: 100%">
-          </div>
-        </div>
-        <p class="status-text">{{ startStatus }}</p>
-      </div>
-
-      <!-- Advanced Options (now hosts the persistence-mode toggle) -->
-      <TerminalAdvancedOptions
-        v-model="nameInput"
-        :exercise-ref="exerciseRef"
-        :hostname="hostnameInput"
-        :packages="packagesInput"
-        :default-packages="selectedInstanceDefaultPackages"
-        :disabled="isStarting"
-        :show-backend-selector="backendsStore.hasMultipleBackends"
-        :backends="backends"
-        :selected-backend-id="selectedBackendId"
-        :name-placeholder="prefilledName"
-        :network-plan-enabled="!!composerRef?.networkAllowed"
-        :network-enabled="networkEnabled"
-        :persistence-plan-enabled="persistentSessionsEnabled"
-        :persistence-mode="persistenceMode"
-        :forced-ephemeral="forcedEphemeral"
-        @update:exercise-ref="exerciseRef = $event"
-        @update:hostname="handleHostnameUpdate($event)"
-        @update:packages="packagesInput = $event"
-        @update:selected-backend-id="selectedBackendId = $event"
-        @update:network-enabled="setNetworkEnabled($event)"
-        @update:persistence-mode="setPersistenceMode($event)"
-        @reset="resetForm"
-      />
-
-      <!-- Usage & Quota -->
-      <TerminalUsagePanel :organization-id="storeOrgId || undefined" />
-
-      <!-- Launch CTA -->
-      <div class="launch-section">
-        <Button
-          type="button"
-          variant="primary"
-          size="lg"
-          class="launch-button"
-          :icon="isStarting ? 'fas fa-spinner fa-spin' : composerRef?.loadingOptions ? 'fas fa-spinner fa-spin' : 'fas fa-rocket'"
-          :disabled="!isFormValid || isStarting || !!composerRef?.loadingOptions"
-          :loading="isStarting || !!composerRef?.loadingOptions"
-          @click="startNewSession"
-        >
-          {{ isStarting ? t('terminalStarter.buttonStarting') : composerRef?.loadingOptions ? t('terminalStarter.loadingOptions') : t('terminalStarter.launchTerminal') }}
-        </Button>
-      </div>
-    </SettingsCard>
+    </TerminalAdvancedOptions>
 
     <RecordingAcknowledgementModal
       :visible="showRecordingAcknowledgement"
       @acknowledged="handleRecordingAcknowledgement()"
     />
-  </div>
+  </MachineSettingsPanel>
 </template>
 
 <script setup lang="ts">
@@ -120,13 +83,12 @@ import { useNotification } from '../../composables/useNotification'
 import { useTranslations } from '../../composables/useTranslations'
 import { useComposedStartRejection } from '../../composables/useComposedStartRejection'
 
-import SettingsCard from '../UI/SettingsCard.vue'
-import Button from '../UI/Button.vue'
+import MachineSettingsPanel from './MachineSettingsPanel.vue'
+import SessionFeatureChips from './SessionFeatureChips.vue'
 import SessionComposer from './SessionComposer.vue'
 import TerminalAdvancedOptions from './TerminalAdvancedOptions.vue'
-import TerminalUsagePanel from './TerminalUsagePanel.vue'
 import RecordingAcknowledgementModal from './RecordingAcknowledgementModal.vue'
-import type { StartComposedSessionData } from '../../types/terminal'
+import type { Distribution, StartComposedSessionData, StartingMachine } from '../../types/terminal'
 import { isAssignedSubscription } from '../../utils/subscriptionHelpers'
 
 // Props
@@ -135,12 +97,20 @@ interface ActiveScenarioLike {
 }
 const props = withDefaults(defineProps<{
   activeScenario?: ActiveScenarioLike | null
+  /** Another machine is on its way: one start at a time. */
+  busy?: boolean
 }>(), {
-  activeScenario: null
+  activeScenario: null,
+  busy: false
 })
 
 // Emit events
-const emit = defineEmits(['session-started'])
+const emit = defineEmits<{
+  starting: [machine: StartingMachine]
+  'session-started': [sessionId: string]
+  'start-failed': []
+  back: []
+}>()
 
 // Stores
 const subscriptionsStore = useSubscriptionsStore()
@@ -151,62 +121,22 @@ const userSettingsStore = useUserSettingsStore()
 // i18n setup
 const { t } = useTranslations({
   en: {
-    terminals: {
-      startNewSession: 'Start New Session'
-    },
     terminalStarter: {
-      launchTerminal: 'Create session',
-      loadingOptions: 'Loading options...',
-      buttonStarting: 'Starting...',
-      readyToLaunch: 'Ready to Launch',
-      capacityIssue: 'Capacity Issue',
-      capacityTight: 'Tight capacity — launch not guaranteed',
-      checkingCapacity: 'Checking...',
-      startingSession: 'Starting terminal session...',
-      sendingRequest: 'Sending request to server...',
-      sessionCreated: 'Session created, initializing terminal...',
+      blankMachine: 'A blank {system}. You choose its size and its options.',
+      capacityIssue: 'The server is full for this size: the start may fail.',
+      capacityTight: 'The server is almost full: the start may fail.',
       errorValidationInstance: 'Please select a machine type',
-      errorInstanceNotAvailable: 'The selected machine is not available with your current plan. Please choose another machine or upgrade your plan.',
-      errorInstanceNotAvailableOrg: 'The selected machine is not available with your organization\'s plan. You can upgrade to a personal plan, or contact your organization administrator.',
-      errorInstanceNotAvailableTitle: 'Machine Not Available',
-      errorInstanceRestrictedMessage: 'Machine "{name}" requires sizes: {required}\nYour plan allows: {allowed}\n\nPlease choose another machine or upgrade your plan.',
-      errorInstanceRestrictedMessageOrg: 'Machine "{name}" requires sizes: {required}\nYour organization\'s plan allows: {allowed}\n\nYou can upgrade to a personal plan for more, or contact your organization administrator.',
-      errorUpgradePromptTitle: 'Upgrade Plan',
       errorStarting: 'Startup Error',
-      errorServerCapacityMessage: 'The server does not have enough resources to create a new terminal session. Please try again in a few minutes or stop an existing terminal.',
-      loadingInstanceTypes: 'Loading machine types...',
-      noInstanceTypesForBackend: 'No machine types available for this server.',
-      commandHistory: 'Command History',
       termsAcceptance: "J'accepte les conditions d'utilisation du service terminal.",
     }
   },
   fr: {
-    terminals: {
-      startNewSession: 'Démarrer une Nouvelle Session'
-    },
     terminalStarter: {
-      launchTerminal: 'Créer une session',
-      loadingOptions: 'Chargement des options...',
-      buttonStarting: 'Démarrage...',
-      readyToLaunch: 'Prêt à Lancer',
-      capacityIssue: 'Problème de Capacité',
-      capacityTight: 'Capacité limitée — lancement non garanti',
-      checkingCapacity: 'Vérification...',
-      startingSession: 'Démarrage de la session terminal...',
-      sendingRequest: 'Envoi de la requête au serveur...',
-      sessionCreated: 'Session créée, initialisation du terminal...',
+      blankMachine: 'Un {system} vierge. Vous choisissez sa taille et ses options.',
+      capacityIssue: 'Le serveur est plein pour cette taille\u00A0: le démarrage peut échouer.',
+      capacityTight: 'Le serveur est presque plein\u00A0: le démarrage peut échouer.',
       errorValidationInstance: 'Veuillez sélectionner un type de machine',
-      errorInstanceNotAvailable: 'La machine sélectionnée n\'est pas disponible avec votre plan actuel. Veuillez choisir une autre machine ou mettre à niveau votre plan.',
-      errorInstanceNotAvailableOrg: 'La machine sélectionnée n\'est pas disponible avec le plan de votre organisation. Vous pouvez souscrire un plan personnel, ou contacter l\'administrateur de votre organisation.',
-      errorInstanceNotAvailableTitle: 'Machine non disponible',
-      errorInstanceRestrictedMessage: 'La machine "{name}" nécessite les tailles: {required}\nVotre plan autorise: {allowed}\n\nVeuillez choisir une autre machine ou mettre à niveau votre plan.',
-      errorInstanceRestrictedMessageOrg: 'La machine "{name}" nécessite les tailles: {required}\nLe plan de votre organisation autorise: {allowed}\n\nVous pouvez souscrire un plan personnel pour en avoir plus, ou contacter l\'administrateur de votre organisation.',
-      errorUpgradePromptTitle: 'Mettre à niveau le plan',
       errorStarting: 'Erreur de démarrage',
-      errorServerCapacityMessage: 'Le serveur n\'a pas suffisamment de ressources pour créer une nouvelle session terminal. Veuillez réessayer dans quelques minutes ou arrêter un terminal existant.',
-      loadingInstanceTypes: 'Chargement des types de machines...',
-      noInstanceTypesForBackend: 'Aucun type de machine disponible sur ce serveur.',
-      commandHistory: 'Historique des commandes',
       termsAcceptance: "J'accepte les conditions d'utilisation du service terminal.",
     }
   }
@@ -215,20 +145,13 @@ const { t } = useTranslations({
 const { showError: showErrorNotification } = useNotification()
 const { handleComposedStartRejection } = useComposedStartRejection()
 
-// Panel state
-const showDebug = ref(false)
-
 // Application state
 const isStarting = ref(false)
-const startStatus = ref('')
 
 // Recording acknowledgement: recording always happens (RGPD Art. 6.1.f — legitimate interest).
 // The modal informs the user; it does not gate recording.
 const showRecordingAcknowledgement = ref(false)
 const recordingAcknowledged = computed(() => !!userSettingsStore.settings.recording_acknowledged_at)
-
-// Session information
-const sessionInfo = ref<any>(null)
 
 // Session Composer ref
 const composerRef = ref<InstanceType<typeof SessionComposer>>()
@@ -358,37 +281,12 @@ const capacityHint = computed<'ok' | 'warning' | 'critical' | 'unknown'>(() => {
   return capacityCheck.value?.status ?? 'unknown'
 })
 
-const capacityStatusLevel = computed(() => {
-  if (!composerRef.value?.selectedDistribution) return 'neutral'
-  const hint = capacityHint.value
-  if (hint === 'unknown') return 'checking'
-  if (hint === 'critical') return 'error'
-  if (hint === 'warning') return 'warning'
-  return 'ok'
-})
-
-const capacityStatusIcon = computed(() => {
-  switch (capacityStatusLevel.value) {
-    case 'ok':
-      return 'fas fa-check-circle'
-    case 'warning':
-      return 'fas fa-exclamation-triangle'
-    case 'error':
-      return 'fas fa-exclamation-circle'
-    case 'checking':
-      return 'fas fa-spinner fa-spin'
-    default:
-      return 'fas fa-info-circle'
-  }
-})
-
-const capacityStatusText = computed(() => {
-  if (!composerRef.value?.selectedDistribution) return ''
-  const hint = capacityHint.value
-  if (hint === 'unknown') return t('terminalStarter.checkingCapacity')
-  if (hint === 'critical') return t('terminalStarter.capacityIssue')
-  if (hint === 'warning') return t('terminalStarter.capacityTight')
-  return t('terminalStarter.readyToLaunch')
+// The host is full, or nearly: the launch may still go through, so the button
+// stays live.
+const capacityMessage = computed(() => {
+  if (capacityHint.value === 'critical') return t('terminalStarter.capacityIssue')
+  if (capacityHint.value === 'warning') return t('terminalStarter.capacityTight')
+  return ''
 })
 
 // Persistence toggle: visible only when the user's plan supports persistent sessions.
@@ -540,7 +438,8 @@ async function startNewSession() {
   }
 
   isStarting.value = true
-  startStatus.value = t('terminalStarter.startingSession')
+  const name = nameInput.value.trim() || prefilledName.value
+  emit('starting', { name, system: composer.selectedDistribution.name, size: composer.selectedSize.key })
 
   try {
     // Packages require network ON (server-enforced). When network is off the
@@ -558,12 +457,6 @@ async function startNewSession() {
       ? (forcedEphemeral.value ? 'ephemeral' : persistenceMode.value)
       : undefined
 
-    // If the user left the name field blank, send the contextual prefilled
-    // name (distroSlug-size-date) so tt-backend persists it instead of
-    // autogenerating one. Trimmed user input always wins.
-    const trimmedName = nameInput.value.trim()
-    const effectiveName = trimmedName || prefilledName.value
-
     const sessionData: StartComposedSessionData = {
       distribution: composer.selectedDistribution.name,
       size: composer.selectedSize.key,
@@ -572,7 +465,7 @@ async function startNewSession() {
       features: { ...composer.enabledFeatures, network: networkEnabled.value },
       terms: t('terminalStarter.termsAcceptance'),
       recording_enabled: 1,
-      ...(effectiveName && { name: effectiveName }),
+      ...(name && { name }),
       ...(hostnameInput.value.trim() && { hostname: hostnameInput.value.trim() }),
       ...(backendsStore.selectedBackendId && { backend: backendsStore.selectedBackendId }),
       ...(selectedOrganizationId.value && { organization_id: selectedOrganizationId.value }),
@@ -580,33 +473,15 @@ async function startNewSession() {
       ...(effectivePersistenceMode && { persistence_mode: effectivePersistenceMode })
     }
 
-    startStatus.value = t('terminalStarter.sendingRequest')
-
     const response = await terminalService.startComposedSession(sessionData)
-
-    sessionInfo.value = {
-      session_id: response.session_id,
-      console_url: response.console_url,
-      expires_at: response.expires_at,
-      status: response.status,
-      // Mirror the network toggle the user just submitted so the post-create
-      // viewer's status bar shows the correct internet-access state. The backend
-      // omits composed_features for no-network sessions (omitempty), so we only
-      // set it when network was enabled; sessionHasNetwork() reads it the same
-      // way it reads the API value on the list/detail pages.
-      ...(networkEnabled.value && { composed_features: JSON.stringify({ network: true }) })
-    }
-
-    startStatus.value = t('terminalStarter.sessionCreated')
 
     // Save last config for "repeat last session" feature
     composerRef.value?.saveLastConfig()
 
-    // Emit event — parent redirects to session view
-    emit('session-started', sessionInfo.value.session_id)
-
+    emit('session-started', response.session_id)
   } catch (error: any) {
     console.error('Error starting session:', error)
+    emit('start-failed')
     await handleComposedStartRejection(error, {
       distribution: composer.selectedDistribution?.name,
       backendId: backendsStore.selectedBackendId || undefined,
@@ -615,7 +490,6 @@ async function startNewSession() {
     })
   } finally {
     isStarting.value = false
-    startStatus.value = ''
   }
 }
 
@@ -678,194 +552,15 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   cleanup()
 })
+
+defineExpose({
+  distributions: computed(() => composerRef.value?.distributions ?? []),
+  loadingDistributions: computed(() => composerRef.value?.loadingDistributions ?? true),
+  selectedDistribution: computed(() => composerRef.value?.selectedDistribution ?? null),
+  selectDistribution: (distribution: Distribution) => composerRef.value?.selectDistribution(distribution),
+  reloadDistributions: () => composerRef.value?.loadDistributions(),
+  remainingResourcesLabel: computed(() => composerRef.value?.remainingResourcesLabel ?? ''),
+  remainingOf: (sizeKey: string) => composerRef.value?.remainingOf(sizeKey),
+  refreshBudget: () => composerRef.value?.refreshBudget()
+})
 </script>
-
-<style scoped>
-.terminal-starter {
-  max-width: 100%;
-  margin: 0 auto;
-}
-
-.debug-panel {
-  background: var(--color-bg-secondary);
-  border: var(--border-width-thin) solid var(--color-border-medium);
-  border-radius: var(--border-radius-md);
-  padding: var(--spacing-md);
-  margin-bottom: var(--spacing-lg);
-  font-family: var(--font-family-monospace);
-  font-size: var(--font-size-sm);
-}
-
-.debug-panel h4 {
-  margin-top: 0;
-  color: var(--color-text-secondary);
-}
-
-.header-actions-group {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-}
-
-.session-count-badge {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  background-color: var(--color-info-bg);
-  color: var(--color-info-text);
-}
-
-.session-count-badge i {
-  color: var(--color-info);
-}
-
-.capacity-check-inline {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  transition: all var(--transition-fast);
-}
-
-.capacity-check-inline.status-ok {
-  background-color: var(--color-success-bg);
-  color: var(--color-success-text);
-}
-
-.capacity-check-inline.status-ok i {
-  color: var(--color-success);
-}
-
-.capacity-check-inline.status-warning {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning-text);
-}
-
-.capacity-check-inline.status-warning i {
-  color: var(--color-warning);
-}
-
-.capacity-check-inline.status-error {
-  background-color: var(--color-danger-bg);
-  color: var(--color-danger-text);
-}
-
-.capacity-check-inline.status-error i {
-  color: var(--color-danger);
-}
-
-.capacity-check-inline.status-checking {
-  background-color: var(--color-info-bg);
-  color: var(--color-info-text);
-}
-
-.capacity-check-inline.status-checking i {
-  color: var(--color-info);
-}
-
-.capacity-check-inline .capacity-text {
-  white-space: nowrap;
-}
-
-.instance-types-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-xl) var(--spacing-md);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-md);
-}
-
-.instance-types-loading i {
-  color: var(--color-primary);
-  font-size: var(--font-size-lg);
-}
-
-.progress-container {
-  margin-top: var(--spacing-lg);
-}
-
-.progress {
-  height: 20px;
-  background-color: var(--color-gray-200);
-  border-radius: var(--border-radius-lg);
-  overflow: hidden;
-}
-
-.progress-bar {
-  height: 100%;
-  background-color: var(--color-primary);
-  transition: width var(--transition-slow);
-}
-
-.progress-bar-striped {
-  background-image: linear-gradient(45deg, rgba(255,255,255,.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.15) 50%, rgba(255,255,255,.15) 75%, transparent 75%, transparent);
-  background-size: 1rem 1rem;
-}
-
-.progress-bar-animated {
-  animation: progress-bar-stripes 1s linear infinite;
-}
-
-@keyframes progress-bar-stripes {
-  from {
-    background-position: 1rem 0;
-  }
-  to {
-    background-position: 0 0;
-  }
-}
-
-.status-text {
-  text-align: center;
-  margin-top: var(--spacing-sm);
-  font-style: italic;
-  color: var(--color-text-muted);
-}
-
-/* Launch CTA */
-.launch-section {
-  margin-top: var(--spacing-lg);
-  padding-top: var(--spacing-lg);
-  border-top: var(--border-width-thin) solid var(--color-border-light);
-  display: flex;
-  justify-content: center;
-}
-
-.launch-button {
-  width: 100%;
-  max-width: 400px;
-  font-size: var(--font-size-lg);
-}
-
-.command-history-panel {
-  margin-top: var(--spacing-lg);
-}
-
-/* Persistence-toggle styles relocated to TerminalAdvancedOptions alongside the markup. */
-
-@media (max-width: 768px) {
-  .header-actions-group {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--spacing-sm);
-    width: 100%;
-  }
-
-  .session-count-badge {
-    justify-content: center;
-  }
-
-  .capacity-check-inline {
-    justify-content: center;
-  }
-}
-</style>

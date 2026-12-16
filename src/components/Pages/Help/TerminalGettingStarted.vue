@@ -39,11 +39,11 @@
     <section class="help-section">
       <h2>{{ t('help.terminals.gettingStarted.open.title') }}</h2>
       <p>{{ t('help.terminals.gettingStarted.open.description') }}</p>
-      <router-link v-if="!isPublic" to="/terminal-creation" class="btn btn-primary">
+      <router-link v-if="!isPublic" to="/my-machines" class="btn btn-primary">
         <Plus :size="16" aria-hidden="true" />
         {{ t('help.terminals.gettingStarted.open.button') }}
       </router-link>
-      <HelpScreenshot name="terminal-creation" :caption="t('help.terminals.gettingStarted.open.shot')" />
+      <HelpScreenshot name="my-machines" :caption="t('help.terminals.gettingStarted.open.shot')" />
     </section>
 
     <section class="help-section">

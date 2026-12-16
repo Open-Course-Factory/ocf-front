@@ -157,7 +157,7 @@ router.beforeEach(async (to) => {
 | `/chapters` | `course_conception` |
 | `/sections` | `course_conception` |
 | `/pages` | `course_conception` |
-| `/terminal-creation` | `terminal_management` |
+| `/my-machines` | `terminal_management` |
 
 ## Admin Interface
 
@@ -265,7 +265,7 @@ try {
 ### Deep Link Protection
 
 - [ ] Direct URL to `/courses` redirects when `course_conception` disabled
-- [ ] Bookmark to `/terminal-creation` blocked when `terminal_management` off
+- [ ] Bookmark to `/my-machines` blocked when `terminal_management` off
 - [ ] Error message shown on redirect
 - [ ] Protected routes accessible when flags enabled
 

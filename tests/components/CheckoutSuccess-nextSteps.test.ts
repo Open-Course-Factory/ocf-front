@@ -86,7 +86,7 @@ describe('CheckoutSuccess — next steps follow the plan just bought', () => {
     const wrapper = mountSuccess()
     await vi.advanceTimersByTimeAsync(0); await nextTick()
 
-    expect(wrapper.find('[data-test="primary-next-step"]').attributes('href')).toBe('/terminal-creation')
+    expect(wrapper.find('[data-test="primary-next-step"]').attributes('href')).toBe('/my-machines')
     expect(hrefs(wrapper)).not.toContain('/courses')
     wrapper.unmount()
   })

@@ -118,20 +118,14 @@ describe('SessionComposer — budget mode', () => {
     expect(badgeTexts).toContain('×50')
   })
 
-  it('shows the "You can spawn …" summary line above the pills in budget mode', async () => {
+  it('states what is left of the budget, and how many more machines of a size it holds', async () => {
     mockGetSessionOptions.mockResolvedValue({
       distribution: ubuntu,
-      allowed_sizes: [
-        size('l', { remaining_count: 3 }),
-        size('m', { remaining_count: 6 }),
-        size('s', { remaining_count: 12 }),
-      ],
+      allowed_sizes: [size('m', { remaining_count: 6 }), size('s', { remaining_count: 12 })],
       allowed_features: [],
       quota: {
-        max_cpu: 8, max_memory_mb: 16384,
-        used_cpu: 0, used_memory_mb: 0,
-        remaining_cpu: 8, remaining_memory_mb: 16384,
-        scope: 'user'
+        max_cpu: 8000, max_memory_mb: 16384, used_cpu: 0, used_memory_mb: 0,
+        remaining_cpu: 8000, remaining_memory_mb: 16384, scope: 'user'
       }
     })
 
@@ -140,11 +134,32 @@ describe('SessionComposer — budget mode', () => {
     await flushPromises()
     await flushPromises()
 
-    const summary = wrapper.find('.budget-summary')
-    expect(summary.exists()).toBe(true)
-    expect(summary.text()).toContain('3 L')
-    expect(summary.text()).toContain('6 M')
-    expect(summary.text()).toContain('12 S')
+    expect(wrapper.vm.remainingResourcesLabel).toBe('You have 8 vCPU and 16 GiB of RAM remaining')
+    expect(wrapper.vm.remainingOf('M')).toBe(6)
+  })
+
+  it('reads the budget again without losing the chosen size', async () => {
+    const answer = (left: number) => ({
+      distribution: ubuntu,
+      allowed_sizes: [size('s', { remaining_count: left + 1 }), size('m', { remaining_count: left })],
+      allowed_features: [],
+      quota: {
+        max_cpu: 8000, max_memory_mb: 16384, used_cpu: 0, used_memory_mb: 0,
+        remaining_cpu: 8000, remaining_memory_mb: 16384, scope: 'user'
+      }
+    })
+    mockGetSessionOptions.mockResolvedValue(answer(3))
+    const wrapper = mountComposer()
+    await flushPromises()
+    await flushPromises()
+    await flushPromises()
+    await wrapper.findAll('.size-pill').find(p => p.text().startsWith('S'))!.trigger('click')
+
+    mockGetSessionOptions.mockResolvedValue(answer(2))
+    await wrapper.vm.refreshBudget()
+
+    expect(wrapper.vm.selectedSize?.key).toBe('s')
+    expect(wrapper.vm.selectedSize?.remaining_count).toBe(3)
   })
 
   it('shows the "budget exhausted" hint when every remaining_count is zero', async () => {
@@ -248,7 +263,7 @@ describe('SessionComposer — budget mode', () => {
     expect(wrapper.find('[data-test="size-unavailable-hint"]').exists()).toBe(true)
   })
 
-  it('orders pills descending by capacity in budget mode (XL first)', async () => {
+  it('orders pills by size, smallest first', async () => {
     mockGetSessionOptions.mockResolvedValue({
       distribution: ubuntu,
       allowed_sizes: [
@@ -278,6 +293,6 @@ describe('SessionComposer — budget mode', () => {
       const txt = p.text().trim()
       return txt.split(/\s/)[0]
     })
-    expect(labels).toEqual(['XL', 'L', 'M', 'S', 'XS'])
+    expect(labels).toEqual(['XS', 'S', 'M', 'L', 'XL'])
   })
 })

@@ -66,7 +66,7 @@
             <i :class="isSyncing ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'"></i>
             {{ isSyncing ? t('terminalMySessions.buttonSyncing') : t('terminalMySessions.buttonSync') }}
           </button>
-          <router-link to="/terminal-creation" class="btn btn-primary">
+          <router-link to="/my-machines" class="btn btn-primary">
             <i class="fas fa-plus"></i>
             {{ t('terminalMySessions.buttonNewSession') }}
           </router-link>
@@ -139,7 +139,7 @@
         <div v-if="activeSessions.length === 0" class="empty-active-section">
           <i class="fas fa-check-circle"></i>
           <span>{{ t('terminalMySessions.noActiveSessions') }}</span>
-          <router-link v-if="!isGroupMode" to="/terminal-creation" class="btn btn-primary btn-sm">
+          <router-link v-if="!isGroupMode" to="/my-machines" class="btn btn-primary btn-sm">
             <i class="fas fa-plus"></i>
             {{ t('terminalMySessions.buttonNewSession') }}
           </router-link>
@@ -152,7 +152,7 @@
               <div class="header-left">
                 <!-- Terminal name with inline edit -->
                 <div v-if="!editingNames.has(session.id)" class="session-title-display">
-                  <h5 class="session-name">{{ getTerminalDisplayName(session) }}</h5>
+                  <h5 class="session-name">{{ terminalDisplayName(session) }}</h5>
                   <button
                     v-if="canEditName(session)"
                     class="btn-icon btn-edit-name"
@@ -261,7 +261,7 @@
                      refuse it, so in class view the card carries no controls and the
                      context bar routes to supervision instead. -->
                 <div v-if="!isGroupMode" class="card-actions-compact">
-                  <LabRunActions v-if="session.lab_terminals" :terminals="session.lab_terminals" :run="runOf(session)" @stopped="loadSessions" />
+                  <LabRunActions v-if="session.lab_terminals" :terminals="session.lab_terminals" :run="findLabRun(myRuns, session)" @stopped="loadSessions" />
                   <!-- Open-in-page: available for running AND stopped sessions
                        (stopped → user can review command history in the detail view).
                        Only hidden once the session reaches 'deleted' (no container, no history left to inspect). -->
@@ -392,7 +392,7 @@
                   <div class="header-left">
                     <!-- Terminal name with inline edit -->
                     <div v-if="!editingNames.has(session.id)" class="session-title-display">
-                      <h5 class="session-name">{{ getTerminalDisplayName(session) }}</h5>
+                      <h5 class="session-name">{{ terminalDisplayName(session) }}</h5>
                       <button
                         v-if="canEditName(session)"
                         class="btn-icon btn-edit-name"
@@ -516,7 +516,7 @@
         <i class="fas fa-terminal fa-3x"></i>
         <h4>{{ t('terminalMySessions.noActiveSessions') }}</h4>
         <p>{{ t('terminalMySessions.noActiveSessionsDesc') }}</p>
-        <router-link to="/terminal-creation" class="btn btn-primary">
+        <router-link to="/my-machines" class="btn btn-primary">
           <i class="fas fa-plus"></i>
           {{ t('terminalMySessions.createNewSession') }}
         </router-link>
@@ -620,7 +620,7 @@ import { getEffectiveSessionState, sessionHasNetwork, type EffectiveSessionState
 import { labMachineWindowLabel, terminalWindowUrl, TERMINAL_WINDOW_FEATURES } from '../../composables/useTerminalPopout'
 import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import type { RunDescriptorFields } from '../../types/runRuntime'
-import { groupLabRunTerminals, terminalTitle } from '../../utils/labRun'
+import { findLabRun, groupLabRunTerminals, terminalDisplayName, terminalTitle } from '../../utils/labRun'
 import { sizeSummary } from '../../utils/labNetwork'
 import { scenarioSessionService, type MyScenarioSession } from '../../services/domain/scenario'
 import LabRunActions from '../Terminal/LabRunActions.vue'
@@ -640,14 +640,14 @@ const { loadRoster, nameFor } = useGroupMemberNames()
 const { t } = useTranslations({
   en: {
     terminalMySessions: {
-      title: 'Terminal Sessions',
+      title: 'History',
       lastSync: 'Last sync',
       activeSessions: 'Active Sessions',
       inactiveSessions: 'Inactive Sessions',
       buttonSync: 'Sync All',
       buttonSyncing: 'Syncing...',
       buttonRefresh: 'Refresh',
-      buttonNewSession: 'New Session',
+      buttonNewSession: 'New machine',
       buttonHideAllInactive: 'Hide All Inactive',
       buttonShowHidden: 'Show Hidden',
       filterByGroup: 'Filter by group',
@@ -759,14 +759,14 @@ const { t } = useTranslations({
   },
   fr: {
     terminalMySessions: {
-      title: 'Sessions Terminal',
+      title: 'Historique',
       lastSync: 'Dernière sync',
       activeSessions: 'Sessions Actives',
       inactiveSessions: 'Sessions Inactives',
       buttonSync: 'Tout synchroniser',
       buttonSyncing: 'Synchronisation...',
       buttonRefresh: 'Actualiser',
-      buttonNewSession: 'Nouvelle Session',
+      buttonNewSession: 'Nouvelle machine',
       buttonHideAllInactive: 'Masquer toutes les inactives',
       buttonShowHidden: 'Afficher les masquées',
       filterByGroup: 'Filtrer par groupe',
@@ -1091,11 +1091,6 @@ async function loadMyRuns(): Promise<MyScenarioSession[]> {
   }
 }
 
-// A run names its main terminal, which may be any machine of the entry.
-function runOf(entry: { lab_terminals?: { session_id: string }[] }) {
-  return myRuns.value.find(run => entry.lab_terminals?.some(terminal => terminal.session_id === run.terminal_session_id))
-}
-
 async function loadSessions() {
   if (isLoading.value) return
 
@@ -1406,15 +1401,6 @@ function getInstanceName(prefix: string) {
 }
 
 // Fonctions pour gérer les noms de terminaux
-function getTerminalDisplayName(session: any): string {
-  if (session.name && session.name.trim()) {
-    return terminalTitle(session)
-  }
-  // Fallback: show "Terminal {prefix}" using first 8 chars of session_id
-  const prefix = session.session_id ? session.session_id.substring(0, 8) : 'unknown'
-  return `Terminal ${prefix}`
-}
-
 // Renaming PATCHes the terminal, which only its owner may do.
 // A lab run is named after its lab.
 function canEditName(session: any): boolean {

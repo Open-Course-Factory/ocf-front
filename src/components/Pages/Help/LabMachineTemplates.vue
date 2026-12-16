@@ -35,7 +35,7 @@
     <section class="help-section">
       <h2>{{ t('machineTemplatesHelp.catalogue.title') }}</h2>
       <p v-for="key in ['where', 'start', 'refused', 'learner']" :key="key"><HelpMarkedText :text="t(`machineTemplatesHelp.catalogue.${key}`)" /></p>
-      <HelpScreenshot name="machine-catalogue" :caption="t('machineTemplatesHelp.catalogue.shot')" />
+      <HelpScreenshot name="my-machines-template" :caption="t('machineTemplatesHelp.catalogue.shot')" />
     </section>
 
     <section class="help-section">
@@ -92,12 +92,12 @@ const { t } = useTranslations({
       title: 'Machine templates',
       intro: 'A template describes a machine: its distribution, its setup script, its disks and its network ports. You prepare it once, then use it in your labs.',
       catalogue: {
-        title: 'Start a machine from the catalogue',
-        where: 'In the Machines menu, [[Machine catalogue]] lists the ready-made machines you can start. Find one by its name or its category.',
-        start: 'Click [[Start]]: the machine opens as a terminal session. It uses your plan\'s resources, like any other session.',
-        refused: 'If a machine cannot start, its card says why: for example, your plan does not allow its size.',
+        title: 'Start a ready-made machine',
+        where: 'In the Machines menu, [[My machines]] lists the ready-made machines you can start, below the blank systems. Find one by its name or its type.',
+        start: 'Click the machine, then [[Start]]. It joins your running machines at the top of the page: click [[Open]] once it is ready. It uses your plan\'s resources, like any other machine.',
+        refused: 'If a machine cannot start, its settings say why: for example, your plan does not allow its size.',
         learner: 'Learners only see the public machines. The setup script of an organization\'s machine could hold the answers to a lab.',
-        shot: 'The machine catalogue: each card gives the distribution and the size of a machine.'
+        shot: 'My machines: a ready-made machine is chosen, and its settings give its system and its size.'
       },
       create: {
         title: 'Create a template',
@@ -170,12 +170,12 @@ const { t } = useTranslations({
       title: 'Les templates de machines',
       intro: 'Un template décrit une machine\u00a0: sa distribution, son script de préparation, ses disques et ses ports réseau. Vous le préparez une fois, puis vous l\'utilisez dans vos labs.',
       catalogue: {
-        title: 'Démarrer une machine du catalogue',
-        where: 'Dans le menu Machines, le [[Catalogue de machines]] présente les machines toutes prêtes que vous pouvez démarrer. Cherchez-les par nom ou par catégorie.',
-        start: 'Cliquez sur [[Démarrer]]\u00a0: la machine s\'ouvre dans une session de terminal. Elle utilise les ressources de votre abonnement, comme les autres sessions.',
-        refused: 'Si une machine ne peut pas démarrer, sa carte vous dit pourquoi\u00a0: par exemple, votre abonnement ne permet pas sa taille.',
+        title: 'Démarrer une machine prête à l\'emploi',
+        where: 'Dans le menu Machines, la page [[Mes machines]] présente les machines prêtes à l\'emploi que vous pouvez démarrer, sous les systèmes vierges. Cherchez-les par nom ou par type.',
+        start: 'Cliquez sur la machine, puis sur [[Démarrer]]. Elle rejoint vos machines en cours, en haut de la page\u00a0: cliquez sur [[Ouvrir]] quand elle est prête. Elle utilise les ressources de votre abonnement, comme les autres machines.',
+        refused: 'Si une machine ne peut pas démarrer, ses réglages vous disent pourquoi\u00a0: par exemple, votre abonnement ne permet pas sa taille.',
         learner: 'Les apprenants voient seulement les machines publiques. Le script de préparation d\'une machine de l\'organisation pourrait contenir les réponses d\'un lab.',
-        shot: 'Le catalogue de machines\u00a0: chaque carte donne la distribution et la taille d\'une machine.'
+        shot: 'Mes machines\u00a0: une machine prête à l\'emploi est choisie, et ses réglages donnent son système et sa taille.'
       },
       create: {
         title: 'Créer un template',
