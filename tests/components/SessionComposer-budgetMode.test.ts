@@ -138,6 +138,29 @@ describe('SessionComposer — budget mode', () => {
     expect(wrapper.vm.remainingOf('M')).toBe(6)
   })
 
+  it('counts in the organization chosen last, whichever answer comes first', async () => {
+    const quota = {
+      max_cpu: 8000, max_memory_mb: 16384, used_cpu: 0, used_memory_mb: 0,
+      remaining_cpu: 8000, remaining_memory_mb: 16384, scope: 'user'
+    }
+    const answers: Record<string, (left: number) => void> = {}
+    mockGetSessionOptions.mockImplementation((_name: string, _backend: string, org: string) => new Promise(resolve => {
+      answers[org ?? 'none'] = left => resolve({
+        distribution: ubuntu, allowed_sizes: [size('m', { remaining_count: left })], allowed_features: [], quota
+      })
+    }))
+    const wrapper = mountComposer()
+    await flushPromises()
+    await wrapper.setProps({ organizationId: 'org-1' })
+
+    answers.none(1)
+    await flushPromises()
+    answers['org-1'](10)
+    await flushPromises()
+
+    expect(wrapper.vm.selectedSize?.remaining_count).toBe(10)
+  })
+
   it('reads the budget again without losing the chosen size', async () => {
     const answer = (left: number) => ({
       distribution: ubuntu,

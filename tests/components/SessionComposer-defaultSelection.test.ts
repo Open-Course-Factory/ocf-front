@@ -154,6 +154,21 @@ describe('SessionComposer — what is offered before the user chooses', () => {
     expect(asked[asked.length - 1]).toBe('Debian')
   })
 
+  it('stays on the preferred distribution when the organization arrives while its sizes load', async () => {
+    mockGetDistributions.mockResolvedValue([debian, alpine])
+    let answerFirst!: () => void
+    mockGetSessionOptions.mockImplementationOnce(() => new Promise(resolve => { answerFirst = () => resolve(freePlanOptions(debian)) }))
+    const wrapper = mountComposer()
+    await flushPromises()
+    await wrapper.setProps({ organizationId: 'org-1' })
+    answerFirst()
+    await settle()
+
+    expect(wrapper.vm.selectedDistribution?.name).toBe('Debian')
+    expect(wrapper.vm.selectedSize?.key).toBe('xs')
+    expect(mockGetSessionOptions.mock.calls.map(c => c[0])).not.toContain('Alpine')
+  })
+
   it('does not offer terminal effects as a session option', async () => {
     mockGetDistributions.mockResolvedValue([debian])
 
