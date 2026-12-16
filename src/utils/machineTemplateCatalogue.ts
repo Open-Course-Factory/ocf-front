@@ -38,6 +38,24 @@ export function groupByCategory<T extends { category?: CategoryRef | null }>(
     a.name.localeCompare(b.name))
 }
 
+/** Whether a template answers a search, by its title, name or description. */
+export function matchesSearch(template: { name: string, title?: string, description?: string }, search: string): boolean {
+  const searched = search.trim().toLowerCase()
+  return !searched || [template.title, template.name, template.description].some(text => text?.toLowerCase().includes(searched))
+}
+
+/**
+ * A filter per category that holds a template, with how many the search finds.
+ * `all` gives the filters and `found` the counts, so a search moves none of them.
+ */
+export function categoryFilters<T>(all: CategoryGroup<T>[], found: CategoryGroup<T>[], locale: string, uncategorised: string) {
+  return all.map(group => ({
+    value: group.id,
+    label: categoryLabel(group, locale) || uncategorised,
+    count: found.find(({ id }) => id === group.id)?.templates.length ?? 0
+  }))
+}
+
 interface CatalogueTemplate {
   id?: string
   name: string
@@ -63,7 +81,6 @@ export interface CatalogueFilter {
  * lab's template picker follows (templatesForLab): the same, with no current one.
  */
 export function catalogueTemplates<T extends CatalogueTemplate>(templates: T[], filter: CatalogueFilter): T[] {
-  const search = filter.search?.trim().toLowerCase() ?? ''
   return templatesForLab(templates, filter.organizationId, '', filter.desktopOn)
-    .filter(t => !search || [t.title, t.name, t.description].some(text => text?.toLowerCase().includes(search)))
+    .filter(t => matchesSearch(t, filter.search ?? ''))
 }

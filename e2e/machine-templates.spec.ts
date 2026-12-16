@@ -169,7 +169,7 @@ test.describe('Machine templates', () => {
   test('saving a template a lab uses freezes the current version for that lab', async ({ page }) => {
     await openTemplatesPage(page);
 
-    await page.getByTestId(`template-card-e2e-router-${STAMP}`).click();
+    await page.getByTestId(`template-open-e2e-router-${STAMP}`).click();
     await page.getByTestId('template-title').fill(`${IN_USE_TITLE}, OSPF`);
     await page.getByTestId('template-save').click();
 
@@ -233,7 +233,7 @@ test.describe('Machine templates', () => {
     templateIds.push((await created.json()).id);
 
     await openTemplatesPage(page);
-    await page.getByTestId(`template-card-e2e-boot-${STAMP}`).click();
+    await page.getByTestId(`template-open-e2e-boot-${STAMP}`).click();
     const booted = page.waitForResponse(r => r.url().endsWith('/test-boot') && r.request().method() === 'POST', { timeout: 240_000 });
     await page.getByTestId('template-test-boot').click();
     const response = await booted;

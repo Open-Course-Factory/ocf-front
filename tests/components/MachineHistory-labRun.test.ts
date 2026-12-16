@@ -120,7 +120,7 @@ function mountPage(sessions: SessionFixture[], runs: RunFixture[] = []) {
         // Avoid pulling vue-router into the test setup
         'router-link': {
           props: ['to'],
-          template: '<a class="router-link-stub" :data-to-session="to?.params?.sessionId"><slot /></a>'
+          template: '<a class="router-link-stub" :data-to="to"><slot /></a>'
         },
         ErrorAlert: true
       }
@@ -180,7 +180,7 @@ describe('MachineHistory — a lab run of several machines', () => {
     await flushPromises()
 
     const pageLinks = wrapper.findAll('[data-testid^="machine-"] .router-link-stub')
-    expect(pageLinks.map(link => link.attributes('data-to-session'))).toEqual(['term-web'])
+    expect(pageLinks.map(link => link.attributes('data-to'))).toEqual(['/terminal-session/term-web'])
     expect(pageLinks[0].attributes('data-testid')).toBe('lab-run-open')
   })
   it('ends a finished lab through its run, keeping the result', async () => {
@@ -216,7 +216,7 @@ describe('MachineHistory — a lab run of several machines', () => {
 
     const card = wrapper.get('[data-testid^="machine-"]')
     expect(card.find('[data-testid^="more-"]').exists()).toBe(false)
-    expect(card.findAll('.labinux-machine-row-actions > button').map(b => b.attributes('data-testid'))).toEqual(['lab-run-stop'])
+    expect(card.findAll('.labinux-list-row-actions > button').map(b => b.attributes('data-testid'))).toEqual(['lab-run-stop'])
     open.mockRestore()
   })
   it('names a machine\'s console window after the machine and its lab', async () => {

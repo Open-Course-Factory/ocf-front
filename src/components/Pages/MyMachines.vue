@@ -5,11 +5,10 @@
 -->
 <template>
   <div ref="page" class="labinux-my-machines" :data-view="view">
-    <header class="labinux-my-machines-header">
-      <h1>{{ t('myMachines.title') }}</h1>
+    <PageHeader :title="t('myMachines.title')">
       <!-- Reserved: the line is always there, so the answer moves nothing. -->
-      <p>{{ starter?.remainingResourcesLabel }}</p>
-    </header>
+      <p class="labinux-my-machines-left">{{ starter?.remainingResourcesLabel }}</p>
+    </PageHeader>
 
     <SegmentedControl
       class="labinux-my-machines-views"
@@ -39,17 +38,7 @@
                 <option v-for="option in types" :key="option.value" :value="option.value">{{ option.label }}</option>
               </select>
             </div>
-            <div class="labinux-my-machines-types labinux-filter-chips" role="group" aria-labelledby="my-machines-type">
-              <span id="my-machines-type">{{ t('myMachines.type') }}</span>
-              <button
-                v-for="option in types"
-                :key="option.value"
-                type="button"
-                :aria-pressed="type === option.value"
-                data-testid="machine-type"
-                @click="type = option.value"
-              >{{ option.label }} <small>{{ option.count }}</small></button>
-            </div>
+            <FilterChips v-model="type" class="labinux-my-machines-types" :options="types" :label="t('myMachines.type')" show-label />
           </template>
 
           <p v-if="loadError" class="text-danger" role="alert">{{ loadError }}</p>
@@ -158,6 +147,8 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import EmptyState from '../Common/EmptyState.vue'
+import FilterChips from '../Common/FilterChips.vue'
+import PageHeader from '../Common/PageHeader.vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import MachineTile from '../Terminal/MachineTile.vue'
 import RecordingAcknowledgementModal from '../Terminal/RecordingAcknowledgementModal.vue'
@@ -179,7 +170,7 @@ import type { CatalogFeature, Distribution, StartingMachine } from '../../types/
 import { distributionColor, distributionIcon } from '../../utils/distributionBrand'
 import { featureList } from '../../utils/featureList'
 import { formatMcpuAsVcpu } from '../../utils/formatters'
-import { catalogueTemplates, categoryLabel, groupByCategory } from '../../utils/machineTemplateCatalogue'
+import { catalogueTemplates, categoryFilters, categoryLabel, groupByCategory } from '../../utils/machineTemplateCatalogue'
 import { distributionLabel, TEMPLATE_KIND_ICONS } from '../../utils/machineTemplateRules'
 
 const { t, te, locale } = useTranslations({
@@ -325,10 +316,7 @@ const foundGroups = computed(() => templateGroups(search.value))
 
 // Every type that holds a machine, whatever the search: the buttons never move.
 const types = computed(() => {
-  const countIn = (id: string) => foundGroups.value.find(group => group.id === id)?.templates.length ?? 0
-  const categories = templateGroups('').map(group => ({
-    value: group.id, label: categoryLabel(group, locale.value) || t('myMachines.uncategorised'), count: countIn(group.id)
-  }))
+  const categories = categoryFilters(templateGroups(''), foundGroups.value, locale.value, t('myMachines.uncategorised'))
   const inTemplates = categories.reduce((sum, category) => sum + category.count, 0)
   return [
     { value: ALL, label: t('myMachines.all'), count: foundSystems.value.length + inTemplates },
@@ -476,21 +464,7 @@ watch(organizationId, () => {
   padding: var(--spacing-lg) var(--spacing-sm) var(--spacing-2xl);
 }
 
-.labinux-my-machines-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--spacing-xs) var(--spacing-lg);
-}
-
-.labinux-my-machines-header h1 {
-  margin: 0;
-  font-size: var(--font-size-2xl);
-  color: var(--color-text-primary);
-}
-
-.labinux-my-machines-header p {
+.labinux-my-machines-left {
   min-height: calc(1em * var(--line-height-normal));
   margin: 0;
   font-size: var(--font-size-control);
@@ -542,9 +516,7 @@ watch(organizationId, () => {
   display: none;
 }
 
-.labinux-my-machines-types > span,
 .labinux-my-machines-group h3 {
-  flex-basis: 100%;
   margin: 0;
   font-size: var(--font-size-control);
   font-weight: var(--font-weight-semibold);
@@ -607,7 +579,7 @@ watch(organizationId, () => {
   .labinux-my-machines[data-view="settings"] > :not(.labinux-my-machines-start),
   .labinux-my-machines[data-view="settings"] .labinux-my-machines-choice,
   .labinux-my-machines-start > h2,
-  .labinux-my-machines-types {
+  .labinux-my-machines-filters + .labinux-my-machines-types {
     display: none;
   }
 

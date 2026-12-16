@@ -6,7 +6,12 @@
 -->
 
 <template>
+  <router-link v-if="to" :to="to" :class="['btn', `btn-${variant}`, `btn-${size}`]">
+    <i v-if="icon" :class="icon" aria-hidden="true"></i>
+    <span class="btn-text"><slot></slot></span>
+  </router-link>
   <button
+    v-else
     :type="type"
     :disabled="disabled || loading"
     :class="['btn', `btn-${variant}`, `btn-${size}`, { 'btn-loading': loading }]"
@@ -23,10 +28,12 @@
 <script setup lang="ts">
 defineProps<{
   type?: 'button' | 'submit' | 'reset'
-  variant?: 'primary' | 'secondary' | 'danger' | 'warning' | 'info' | 'outline-primary' | 'outline-secondary'
+  variant?: 'primary' | 'secondary' | 'danger' | 'warning' | 'info' | 'outline-primary' | 'outline-secondary' | 'ghost' | 'ghost-danger'
   size?: 'sm' | 'md' | 'lg'
   icon?: string
   disabled?: boolean
+  /** Where it leads: a button that opens a page is a link, drawn as a button. */
+  to?: string
   loading?: boolean
 }>()
 
@@ -131,6 +138,27 @@ export default {
 .btn-danger:hover:not(:disabled):not(.btn-loading) {
   background-color: var(--color-danger-hover);
   border-color: var(--color-danger-hover);
+}
+
+/* Reads as a word, beside a main button. */
+.btn-ghost,
+.btn-ghost-danger {
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  font-size: var(--font-size-control);
+  color: var(--color-text-secondary);
+}
+
+.btn-ghost-danger {
+  color: var(--color-danger-text);
+}
+
+.btn-ghost:hover:not(:disabled):not(.btn-loading),
+.btn-ghost-danger:hover:not(:disabled):not(.btn-loading) {
+  text-decoration: underline;
+  box-shadow: none;
+  transform: none;
 }
 
 .btn-warning {

@@ -214,15 +214,15 @@ describe('MachineHistory — actions of a machine', () => {
     ])
     await flushPromises()
     const names = () => wrapper.findAll('[data-testid^="machine-s-"] strong').map(n => n.text())
-    const counts = () => wrapper.findAll('[data-testid^="state-"] small').map(n => n.text())
+    const counts = () => wrapper.findAll('[data-testid^="filter-"] small').map(n => n.text())
 
     expect(counts()).toEqual(['3', '1', '1', '1'])
     await wrapper.get('input[type="search"]').setValue('web')
     expect(names()).toEqual(['Web one', 'Web two'])
     expect(counts()).toEqual(['2', '1', '1', '0'])
-    await wrapper.get('[data-testid="state-stopped"]').trigger('click')
+    await wrapper.get('[data-testid="filter-stopped"]').trigger('click')
     expect(names()).toEqual(['Web two'])
-    await wrapper.get('[data-testid="state-ended"]').trigger('click')
+    await wrapper.get('[data-testid="filter-ended"]').trigger('click')
     expect(wrapper.text()).toContain('No machine matches')
   })
 
@@ -232,7 +232,7 @@ describe('MachineHistory — actions of a machine', () => {
     const rows = () => wrapper.findAll('[data-testid^="machine-s-"]').length
 
     expect(rows()).toBe(20)
-    await wrapper.get('.labinux-history-more').trigger('click')
+    await wrapper.get('.labinux-row-list-more').trigger('click')
     expect(rows()).toBe(25)
   })
 
