@@ -7,15 +7,18 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createRouter, createMemoryHistory } from 'vue-router'
 
-vi.mock('../../src/composables/useFeatureFlags', () => ({
-  useFeatureFlags: () => ({ isEnabled: () => true })
-}))
+const switches = vi.hoisted(() => ({ on: true }))
+vi.mock('../../src/composables/useFeatureFlags', async () => {
+  const { computed } = await import('vue')
+  return { useFeatureFlags: () => ({ isEnabled: () => switches.on, createReactiveFlag: () => computed(() => switches.on) }) }
+})
 
 import i18n from '../../src/i18n'
 import { helpFr } from '../../src/locales/help/fr'
 import { registerAllHelp } from '../../src/help'
 import AccountBilling from '../../src/components/Pages/Help/AccountBilling.vue'
 import ScenarioGettingStarted from '../../src/components/Pages/Help/ScenarioGettingStarted.vue'
+import ScenarioCreation from '../../src/components/Pages/Help/ScenarioCreation.vue'
 
 async function mountBilling(root: '/help' | '/help-public') {
   i18n.global.locale.value = 'fr'
@@ -32,6 +35,7 @@ const appLinks = (wrapper: Awaited<ReturnType<typeof mountBilling>>) =>
 i18n.global.mergeLocaleMessage('fr', helpFr)
 
 beforeEach(() => {
+  switches.on = true
   setActivePinia(createPinia())
   registerAllHelp()
 })
@@ -76,5 +80,35 @@ describe('getting started with labs', () => {
     expect(page.get('[role="note"] strong').text()).toBe('Abandonner la tentative')
     expect(page.find('[role="note"] .ocf-ui-label').exists()).toBe(false)
     expect(page.findAll('.step-card .badge').map(badge => badge.text())).toEqual(['Terminée', 'Abandonnée', 'Expirée'])
+  })
+})
+
+describe('creating labs', () => {
+  async function mountCreation() {
+    i18n.global.locale.value = 'fr'
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)*', component: { template: '<div />' } }] })
+    await router.push('/help/labs/creation')
+    const wrapper = mount(ScenarioCreation, { global: { plugins: [router, i18n] } })
+    await flushPromises()
+    return wrapper
+  }
+  const pictures = (page: Awaited<ReturnType<typeof mountCreation>>) =>
+    page.findAll('img').map(img => img.attributes('src')!.split('/').at(-1)).filter(name => /editor|verify|library/.test(name!))
+
+  it('describes the editor without machine settings while the switches are off', async () => {
+    switches.on = false
+    const page = await mountCreation()
+
+    expect(page.text()).toContain('À gauche, le plan')
+    expect(page.text()).toContain('Installation — le script')
+    expect(pictures(page)).toEqual(['scenario-editor.png', 'scenario-step-library.png', 'scenario-verify-checks.png'])
+  })
+
+  it('describes the editor with the lab\'s machines once labs may have several', async () => {
+    const page = await mountCreation()
+
+    expect(page.text()).toContain('À gauche, les équipements')
+    expect(page.text()).not.toContain('Installation — le script')
+    expect(pictures(page)).toEqual(['scenario-editor-machines.png', 'scenario-step-library-machines.png', 'scenario-verify-checks-machines.png'])
   })
 })

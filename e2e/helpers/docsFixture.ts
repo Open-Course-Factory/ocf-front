@@ -217,17 +217,19 @@ async function ensureLearnerSessions(scenario: any | undefined, orgId: string): 
   return terminals;
 }
 
-/** The platform switches and the plan setting that show machine templates and labs with several machines. */
-async function ensureMachineFeatures(admin: ApiSession, orgPlanId: string): Promise<void> {
-  const patch = async (path: string, data: unknown) => {
-    const res = await admin.api.patch(`${API_BASE}${path}`, { headers: auth(admin), data });
-    if (!res.ok()) throw new Error(`PATCH ${path} failed: ${res.status()} ${await res.text()}`);
-  };
+async function patchJson(session: ApiSession, path: string, data: unknown): Promise<void> {
+  const res = await session.api.patch(`${API_BASE}${path}`, { headers: auth(session), data });
+  if (!res.ok()) throw new Error(`PATCH ${path} failed: ${res.status()} ${await res.text()}`);
+}
+
+/** The platform switches that show machine templates and labs with several machines. */
+export async function setMachineSwitches(enabled: boolean): Promise<void> {
+  const admin = await apiLogin(ADMIN_EMAIL, ADMIN_PASSWORD);
   for (const key of ['machine_templates', 'multi_machine_labs']) {
     const flag = rows(await getJson(admin, `/features?key=${key}`)).find((f) => f.key === key);
-    if (flag && !flag.enabled) await patch(`/features/${flag.id}`, { enabled: true });
+    if (flag && flag.enabled !== enabled) await patchJson(admin, `/features/${flag.id}`, { enabled });
   }
-  await patch(`/subscription-plans/${orgPlanId}`, { machine_templates_enabled: true });
+  await admin.api.dispose();
 }
 
 /** The learner's open session on that scenario, or a new one; undefined when the scenario or the host is missing. */
@@ -334,7 +336,8 @@ export async function ensureDocsFixture(live: ReadonlySet<LiveSet>): Promise<Doc
   const classId = await ensureClass(trainer, orgId);
   await ensureAssignments(trainer, classId);
   await ensureOwnScenarios(trainer, orgId);
-  await ensureMachineFeatures(admin, planId(ORG_PLAN));
+  await setMachineSwitches(true);
+  await patchJson(admin, `/subscription-plans/${planId(ORG_PLAN)}`, { machine_templates_enabled: true });
   const networkLab = rows(await getJson(trainer, `/organizations/${orgId}/scenarios`)).find((s) => s.title === NETWORK_LAB_TITLE);
   if (networkLab && !rows(await getJson(trainer, `/scenario-assignments?group_id=${classId}`)).some((a) => a.scenario_id === networkLab.id)) {
     await createGroupAssignment(trainer, networkLab.id, classId);

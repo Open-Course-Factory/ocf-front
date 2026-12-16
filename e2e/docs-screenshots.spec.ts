@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { login } from './helpers/auth';
 import { waitForLiveTerminal, typeInTerminal } from './helpers/xterm';
 import { apiLogin } from './helpers/paymentApi';
-import { DOCS_PASSWORD, LEARNERS, NETWORK_LAB_TITLE, NETWORK_LEARNER, QUIZ_LEARNER, TRAINER, ensureDocsFixture, type DocsFixture, type LiveSet } from './helpers/docsFixture';
+import { DOCS_PASSWORD, LEARNERS, NETWORK_LAB_TITLE, NETWORK_LEARNER, QUIZ_LEARNER, TRAINER, ensureDocsFixture, setMachineSwitches, type DocsFixture, type LiveSet } from './helpers/docsFixture';
 import { EXAMPLE_SCENARIOS } from '../src/utils/scenarioAiPrompt';
 
 /**
@@ -40,6 +40,8 @@ interface Screen {
   prepare?: (page: Page) => Promise<void>;
   /** Needs running terminals: without one selected, a `SHOT=` run launches none. */
   live?: LiveSet;
+  /** Photographed as on a platform whose machine switches are off. */
+  machinesOff?: true;
 }
 
 const API_BASE = process.env.OCF_API_URL || 'http://localhost:8080/api/v1';
@@ -53,6 +55,38 @@ const CREDENTIALS: Record<Exclude<Persona, 'public'>, { email: string; password:
   'network-learner': { email: NETWORK_LEARNER.email, password: DOCS_PASSWORD },
   admin: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
 };
+
+/** The lab editor, which gains each machine's settings with the machine switches: the help shows the one its reader has. */
+const EDITOR_SCREENS: Screen[] = [
+  { name: 'scenario-editor', path: '/lab-editor', as: 'trainer', prepare: openOwnScenario },
+  {
+    name: 'scenario-verify-checks',
+    path: '/lab-editor',
+    as: 'trainer',
+    prepare: async (page) => {
+      await openOwnScenario(page);
+      await page.locator('#tab-verify').click();
+      await page.getByTestId('verify-template-menu').click();
+      await page.waitForTimeout(500);
+    },
+  },
+  {
+    name: 'scenario-step-library',
+    path: '/lab-editor',
+    as: 'trainer',
+    prepare: async (page) => {
+      await openOwnScenario(page);
+      await page.getByTestId('rail-strip-library').click();
+      await page.locator('[data-testid^="step-library-scenario-"]', { hasText: /gameshell/i }).first().click();
+      const picks = page.locator('[data-testid^="step-library-pick-"]');
+      await picks.nth(1).waitFor({ state: 'visible', timeout: 10_000 });
+      await picks.nth(1).check();
+      await picks.nth(2).check();
+      await page.locator('[data-testid^="step-library-preview-"]').nth(2).click();
+      await page.waitForTimeout(800);
+    },
+  },
+];
 
 const SCREENS: Screen[] = [
   // Public
@@ -135,34 +169,8 @@ const SCREENS: Screen[] = [
       await page.waitForTimeout(800);
     },
   },
-  { name: 'scenario-editor', path: '/lab-editor', as: 'trainer', prepare: openOwnScenario },
-  {
-    name: 'scenario-verify-checks',
-    path: '/lab-editor',
-    as: 'trainer',
-    prepare: async (page) => {
-      await openOwnScenario(page);
-      await page.locator('#tab-verify').click();
-      await page.getByTestId('verify-template-menu').click();
-      await page.waitForTimeout(500);
-    },
-  },
-  {
-    name: 'scenario-step-library',
-    path: '/lab-editor',
-    as: 'trainer',
-    prepare: async (page) => {
-      await openOwnScenario(page);
-      await page.getByTestId('rail-strip-library').click();
-      await page.locator('[data-testid^="step-library-scenario-"]', { hasText: /gameshell/i }).first().click();
-      const picks = page.locator('[data-testid^="step-library-pick-"]');
-      await picks.nth(1).waitFor({ state: 'visible', timeout: 10_000 });
-      await picks.nth(1).check();
-      await picks.nth(2).check();
-      await page.locator('[data-testid^="step-library-preview-"]').nth(2).click();
-      await page.waitForTimeout(800);
-    },
-  },
+  ...EDITOR_SCREENS.map((s) => ({ ...s, machinesOff: true as const })),
+  ...EDITOR_SCREENS.map((s) => ({ ...s, name: `${s.name}-machines` })),
   { name: 'scenario-ai-create', path: '/lab-editor', as: 'trainer', prepare: (page) => openAiCreate(page) },
   {
     name: 'scenario-ai-prompt',
@@ -439,6 +447,8 @@ test.describe.configure({ mode: 'serial' });
 let fixture: DocsFixture;
 
 test.beforeAll(async () => {
+  // Ten machines started one after the other on a cold host.
+  test.setTimeout(600_000);
   fixture = await ensureDocsFixture(new Set(selected.flatMap((s) => s.live ?? [])));
 });
 
@@ -540,6 +550,7 @@ for (const locale of LOCALES) {
           continue;
         }
         try {
+          if (screen.machinesOff) await setMachineSwitches(false);
           await page.goto(path, { waitUntil: 'networkidle', timeout: 30_000 });
           await page.waitForTimeout(screen.settle ?? 1_000);
           await screen.prepare?.(page);
@@ -551,6 +562,8 @@ for (const locale of LOCALES) {
           });
         } catch (e) {
           failures.push(`${screen.name} (${path}): ${(e as Error).message.split('\n')[0]}`);
+        } finally {
+          if (screen.machinesOff) await setMachineSwitches(true);
         }
       }
       await context.close();

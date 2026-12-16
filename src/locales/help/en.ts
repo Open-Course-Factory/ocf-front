@@ -1348,7 +1348,7 @@ export const helpEn = {
         intro: "As a trainer you build labs in the Lab Editor: a lab node, steps chained one after the other, and for each step the text the learner reads and the scripts that prepare and check it. This page walks the editor and the import, archive and health tools around it.",
         access: {
           title: "Who can open the editor",
-          description: "Labs › Lab Editor is available to managers and owners of an organisation or a class, and to platform administrators. A learner who follows the link is sent back to their sessions.",
+          description: "Labs › Lab Editor is available to teachers, managers and owners of an organisation, to people who manage a class, and to platform administrators. A learner who follows the link is sent back to their sessions.",
           shot: "The catalogue as a trainer sees it: the labs of the organisation, ready to launch, with the language selector on the multilingual one."
         },
         layout: {
@@ -1356,17 +1356,26 @@ export const helpEn = {
           description: "The page has three columns. Left, the outline: a card summing up the lab (click it to open its settings), then the steps as a numbered list. Centre, the step you selected, edited in place: its title, its tabs, and beside the Markdown, what the learner will read. Right, the checks, the lab's settings in plain words, and the classes it is assigned to; on a narrow screen this column folds into icons.",
           header: "The top bar holds the lab selector (your labs first, then the platform's), Create a lab, the organisation, whether the lab is ready to play, whether the open step is saved, Import (a KillerCoda archive, a JSON file, or Create with AI), Export, Improve with AI, a ⋯ menu with copy, archive and delete, and Play as learner.",
           readOnly: "A lab you may not edit (a platform lab, or one from another organisation) opens read-only: its steps show as the learner reads them, without their scripts or answers. Duplicate into my organization makes an editable copy in an organisation or class of yours, and opens it.",
-          shot: "The editor on one of the organisation's labs: the outline on the left, the open step in the centre with its Markdown and what the learner reads, the controls folded on the right."
+          shot: "The editor on one of the organisation's labs: the outline on the left, the open step in the centre with its Markdown and what the learner reads, the controls folded on the right.",
+          machines: {
+            description: "The page has three columns. Left, the lab's equipment and its drawing: this panel is folded when the lab has one machine. Centre, one tab per machine with its settings: its name, its template and its scripts. Right, a card summing up the lab (click it to open its settings), the list of steps, and below it the step you selected, edited in place: its title, its tabs, and beside the Markdown, what the learner will read. At the far right, icons open the checks, the lab's settings, its classes and the step library.",
+            shot: "The editor on a lab with one machine: the equipment folded on the left, the machine's settings in the centre, the list of steps and the open step on the right."
+          }
         },
         scenario: {
           title: "Create a lab",
-          description: "Click Create a lab. The lab dialog has tabs:",
+          description: "Click Create a lab. Fill in the General and Content tabs, then save: the other tabs appear afterwards.",
           general: "General — name, title, difficulty, estimated time, description, and Where to create: an organisation, one of your classes (the lab is then assigned to that class automatically), or the platform for administrators.",
           content: "Content — Markdown texts: the introduction shown before the first step (the briefing), the completion text, the objectives and the prerequisites.",
           setup: "Setup — the global setup script, run once when the learner's terminal is created, before step 1. Use it to install packages and lay out files.",
-          options: "Options — the machine size the lab runs at, the container hostname, the OS type, and three switches: Enable CTF flags, Enable crash traps (challenge mode: every flag is deployed at start and a crash resets progress), and Public, which offers the lab to every user.",
-          languages: "Languages — the language the lab is written in, and the other languages you offer it in. Ticking a second language turns on the translation editor: a language selector appears in the top bar and in each dialog, with a coverage indicator, and you translate titles and texts language by language. Scripts are shared by all languages.",
-          vocabulary: "Vocabulary — available once the lab is saved. It names the objects a script refers to (a file, a directory, a service) so that one script works in every language: translate the names here, not the scripts."
+          options: "Options — the machine size the lab runs at, the hostname and the OS type. It also holds the lab's settings: CTF flags, crash traps (every flag is deployed at start and a crash resets progress), and whether the learner may publish a port.",
+          languages: "Languages, in the Options tab — the languages you offer the lab in, and its default language. Ticking a second language turns on the translation editor: a language selector appears in the top bar and in each dialog, with a coverage indicator, and you translate titles and texts language by language. Scripts are shared by all languages.",
+          vocabulary: "Vocabulary — the names of the objects a script refers to (a file, a directory, a service), so that one script works in every language: translate the names here, not the scripts.",
+          messages: "Messages — the sentences the lab's checks print, to reread and translate in one place.",
+          machines: {
+            setup: "The setup script is not in this dialog. Write it in the editor, on the machine's tab: the template's script serves every lab that uses it, and What this lab adds to this machine serves only this one.",
+            options: "Options — the template of the main machine, which sets its distribution, its size and its hostname. It also holds the lab's settings: CTF flags, crash traps (every flag is deployed at start and a crash resets progress), whether the learner may publish a port, and whether they may cut cables."
+          }
         },
         ai: {
           title: "Write a lab with your AI",

@@ -42,20 +42,22 @@
 
     <section class="help-section">
       <h2>{{ t('help.scenarios.creation.layout.title') }}</h2>
-      <p>{{ t('help.scenarios.creation.layout.description') }}</p>
+      <p>{{ editorText('layout', 'description') }}</p>
       <p>{{ t('help.scenarios.creation.layout.header') }}</p>
       <p>{{ t('help.scenarios.creation.layout.readOnly') }}</p>
-      <HelpScreenshot name="scenario-editor" :caption="t('help.scenarios.creation.layout.shot')" />
+      <HelpScreenshot :name="editorShot('scenario-editor')" :caption="editorText('layout', 'shot')" />
     </section>
 
     <section class="help-section">
       <h2>{{ t('help.scenarios.creation.scenario.title') }}</h2>
       <p>{{ t('help.scenarios.creation.scenario.description') }}</p>
       <ul>
-        <li v-for="key in ['general', 'content', 'setup', 'options', 'languages', 'vocabulary']" :key="key">
-          {{ t(`help.scenarios.creation.scenario.${key}`) }}
-        </li>
+        <li v-for="key in ['general', 'content']" :key="key">{{ t(`help.scenarios.creation.scenario.${key}`) }}</li>
+        <li v-if="!labsHaveMachines">{{ t('help.scenarios.creation.scenario.setup') }}</li>
+        <li>{{ editorText('scenario', 'options') }}</li>
+        <li v-for="key in ['languages', 'vocabulary', 'messages']" :key="key">{{ t(`help.scenarios.creation.scenario.${key}`) }}</li>
       </ul>
+      <p v-if="labsHaveMachines">{{ t('help.scenarios.creation.scenario.machines.setup') }}</p>
     </section>
 
     <section class="help-section">
@@ -76,7 +78,7 @@
         <div class="step-number"><component :is="icon" :size="20" aria-hidden="true" /></div>
         <div class="step-content"><p>{{ t(`help.scenarios.creation.steps.${key}`) }}</p></div>
       </div>
-      <HelpScreenshot name="scenario-step-library" :caption="t('help.scenarios.creation.steps.libraryShot')" />
+      <HelpScreenshot :name="editorShot('scenario-step-library')" :caption="t('help.scenarios.creation.steps.libraryShot')" />
     </section>
 
     <section class="help-section">
@@ -86,7 +88,7 @@
           {{ t(`help.scenarios.creation.stepDialog.${key}`) }}
         </li>
       </ul>
-      <HelpScreenshot name="scenario-verify-checks" :caption="t('help.scenarios.creation.stepDialog.verifyShot')" />
+      <HelpScreenshot :name="editorShot('scenario-verify-checks')" :caption="t('help.scenarios.creation.stepDialog.verifyShot')" />
     </section>
 
     <section class="help-section">
@@ -140,9 +142,17 @@ import HelpScreenshot from './HelpScreenshot.vue'
 import { BookOpen, Flag, ListChecks, SquareTerminal, Workflow } from 'lucide-vue-next'
 import HelpArticle from './HelpArticle.vue'
 import { useHelpAudience } from '../../../composables/useHelpAudience'
+import { useLabNetworkAccess } from '../../../composables/useLabNetworkAccess'
 
 const { t } = useI18n()
 const { isPublic } = useHelpAudience()
+
+// The editor gains each machine's settings once labs may have several: the page
+// describes, and shows, the one the reader has.
+const { networkTabEnabled: labsHaveMachines } = useLabNetworkAccess()
+const editorText = (section: 'layout' | 'scenario', key: string) =>
+  t(`help.scenarios.creation.${section}.${labsHaveMachines.value ? 'machines.' : ''}${key}`)
+const editorShot = (name: string) => labsHaveMachines.value ? `${name}-machines` : name
 
 const stepTypeIcons = {
   terminal: SquareTerminal,
