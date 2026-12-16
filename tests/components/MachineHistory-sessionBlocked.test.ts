@@ -77,7 +77,7 @@ vi.mock('../../src/stores/classGroups', () => ({
 
 import axios from 'axios'
 import { setTabHidden } from '../helpers/tabVisibility'
-import TerminalMySessions from '../../src/components/Pages/TerminalMySessions.vue'
+import MachineHistory from '../../src/components/Pages/MachineHistory.vue'
 
 function createTestI18n() {
   return createI18n({
@@ -108,7 +108,7 @@ function mountPage(sessions: SessionFixture[]) {
   ;(axios.get as any).mockResolvedValue({ data: sessions })
   ;(axios.post as any).mockResolvedValue({ data: {} })
   ;(axios.delete as any).mockResolvedValue({ data: {} })
-  return mount(TerminalMySessions, {
+  return mount(MachineHistory, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
@@ -123,7 +123,7 @@ function mountPage(sessions: SessionFixture[]) {
   })
 }
 
-describe('TerminalMySessions — a blocked learner resumes', () => {
+describe('MachineHistory — a blocked learner resumes', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -140,7 +140,7 @@ describe('TerminalMySessions — a blocked learner resumes', () => {
     ])
     await flushPromises()
 
-    await wrapper.find('[data-testid="btn-start-sess-stopped"]').trigger('click')
+    await wrapper.find('[data-testid="resume-sess-stopped"]').trigger('click')
     await flushPromises()
 
     expect(mockShowError).toHaveBeenCalledTimes(1)
@@ -151,7 +151,7 @@ describe('TerminalMySessions — a blocked learner resumes', () => {
   })
 })
 
-describe('TerminalMySessions — session polling follows tab visibility', () => {
+describe('MachineHistory — session polling follows tab visibility', () => {
   const sessionListCalls = () =>
     (axios.get as any).mock.calls.filter((c: any[]) => c[0] === '/terminals/user-sessions').length
 

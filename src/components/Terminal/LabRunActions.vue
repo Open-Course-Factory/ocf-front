@@ -5,22 +5,21 @@
 
 <template>
   <router-link
-    class="btn-icon btn-view"
+    class="btn btn-primary"
     data-testid="lab-run-open"
     :to="{ name: 'TerminalSessionView', params: { sessionId: mainTerminalId } }"
-    :title="t('labRunActions.open')"
   >
-    <i class="fas fa-desktop"></i>
+    {{ t('labRunActions.open') }}
   </router-link>
   <button
     type="button"
-    class="btn-icon btn-trash"
+    class="labinux-text-action is-danger"
     data-testid="lab-run-stop"
     :title="labRunStop.actionLabel.value"
     :aria-label="labRunStop.actionLabel.value"
     @click="askStop"
   >
-    <i class="fas fa-stop"></i>
+    {{ t('labRunActions.stopCta') }}
   </button>
 
   <BaseModal
@@ -62,8 +61,8 @@ const props = defineProps<{
 const emit = defineEmits<{ stopped: [] }>()
 
 const { t } = useTranslations({
-  en: { labRunActions: { open: 'Open the lab', stopCta: 'Stop', cancelCta: 'Cancel', stopError: 'Failed to stop the lab.' } },
-  fr: { labRunActions: { open: 'Ouvrir le lab', stopCta: 'Arrêter', cancelCta: 'Annuler', stopError: 'Impossible d\'arrêter le lab.' } }
+  en: { labRunActions: { open: 'Open', stopCta: 'Stop', cancelCta: 'Cancel', stopError: 'Failed to stop the lab.' } },
+  fr: { labRunActions: { open: 'Ouvrir', stopCta: 'Arrêter', cancelCta: 'Annuler', stopError: 'Impossible d\'arrêter le lab.' } }
 })
 
 // The run page opens on the run's main terminal; without the run, any machine opens it.

@@ -94,7 +94,7 @@ const { t } = useTranslations({
       catalogue: {
         title: 'Start a ready-made machine',
         where: 'In the Machines menu, [[My machines]] lists the ready-made machines you can start, below the blank systems. Find one by its name or its type.',
-        start: 'Click the machine, then [[Start]]. It joins your running machines at the top of the page: click [[Open]] once it is ready. It uses your plan\'s resources, like any other machine.',
+        start: 'Click the machine, then [[Start]]. It opens by itself once it is ready. It uses your plan\'s resources, like any other machine.',
         refused: 'If a machine cannot start, its settings say why: for example, your plan does not allow its size.',
         learner: 'Learners only see the public machines. The setup script of an organization\'s machine could hold the answers to a lab.',
         shot: 'My machines: a ready-made machine is chosen, and its settings give its system and its size.'
@@ -172,7 +172,7 @@ const { t } = useTranslations({
       catalogue: {
         title: 'Démarrer une machine prête à l\'emploi',
         where: 'Dans le menu Machines, la page [[Mes machines]] présente les machines prêtes à l\'emploi que vous pouvez démarrer, sous les systèmes vierges. Cherchez-les par nom ou par type.',
-        start: 'Cliquez sur la machine, puis sur [[Démarrer]]. Elle rejoint vos machines en cours, en haut de la page\u00a0: cliquez sur [[Ouvrir]] quand elle est prête. Elle utilise les ressources de votre abonnement, comme les autres machines.',
+        start: 'Cliquez sur la machine, puis sur [[Démarrer]]. Elle s\'ouvre toute seule quand elle est prête. Elle utilise les ressources de votre abonnement, comme les autres machines.',
         refused: 'Si une machine ne peut pas démarrer, ses réglages vous disent pourquoi\u00a0: par exemple, votre abonnement ne permet pas sa taille.',
         learner: 'Les apprenants voient seulement les machines publiques. Le script de préparation d\'une machine de l\'organisation pourrait contenir les réponses d\'un lab.',
         shot: 'Mes machines\u00a0: une machine prête à l\'emploi est choisie, et ses réglages donnent son système et sa taille.'

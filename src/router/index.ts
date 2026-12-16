@@ -42,7 +42,6 @@ import CourseEditor from '../components/Pages/CourseEditor.vue';
 import User from '../components/Pages/User.vue';
 import Generations from '../components/Pages/Generations.vue';
 import Themes from '../components/Pages/Themes.vue';
-import TerminalMySessions from '../components/Pages/TerminalMySessions.vue';
 import UserTerminalKeys from '../components/Pages/UserTerminalKeys.vue';
 import ClassGroups from '../components/Pages/ClassGroups.vue';
 import GroupMembers from '../components/Pages/GroupMembers.vue';
@@ -223,7 +222,7 @@ const basicRoutes = [
       // Bookmarks and links in old e-mails: one page now starts any machine.
       { path: 'terminal-creation', redirect: '/my-machines' },
       { path: 'machine-catalogue', redirect: '/my-machines' },
-      { path: 'terminal-sessions', name: 'TerminalSessions', component: TerminalMySessions, meta: { requiresAuth: true } },
+      { path: 'terminal-sessions', name: 'TerminalSessions', component: () => import('../components/Pages/MachineHistory.vue'), meta: { requiresAuth: true } },
       { path: 'labs', name: 'ScenarioLauncher', component: () => import('../components/Pages/ScenarioLauncher.vue'), meta: { requiresAuth: true } },
       { path: 'my-labs', name: 'MyScenarios', component: () => import('../components/Pages/MyScenarios.vue'), meta: { requiresAuth: true } },
       { path: 'terminal-session/:sessionId', name: 'TerminalSessionView', component: () => import('../components/Pages/TerminalSessionView.vue'), meta: { requiresAuth: true, collapseNav: true, labPage: true } },

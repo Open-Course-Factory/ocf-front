@@ -123,7 +123,7 @@ export const helpEn = {
         },
         create: {
           title: "5. Start the machine",
-          description: "Click Start. The machine appears at the top of the page, in preparation. Once it is running, click Open. You can also start another one in the meantime.",
+          description: "Click Start. The machine appears at the top of the page, in preparation, then opens by itself once it is ready.",
           recording: "The very first time you start a machine, a Command recording dialog explains that the commands you type are recorded, that trainers and administrators can read them, and that you can export or delete this history at any time. Do not type passwords or tokens in a terminal. Click I understand: the dialog does not come back."
         },
         session: {
@@ -156,35 +156,35 @@ export const helpEn = {
         intro: "The My machines page shows your running and paused machines: you can open, resume, pause or delete them. The History page lists every session you own, ended or not, with the less common actions: rename, share, hide.",
         list: {
           title: "The History page",
-          description: "Open Machines › History. Running sessions come first under Active sessions; deleted and expired ones are folded under Inactive sessions.",
-          shot: "The history: one active session with its name, environment, size, internet indicator, creation date and action buttons; inactive sessions are folded below.",
-          sync: "Sync all asks the terminal server for the real state of every session and updates the list. Use it when a card looks wrong.",
-          newSession: "New machine opens the My machines page.",
-          hide: "Hide all inactive removes ended sessions from the page; Show hidden brings them back. Hiding is cosmetic: nothing is deleted.",
-          classView: "If you manage a class, the My sessions selector lets you view your learners' sessions. That view is read-only; supervision happens from the class page."
+          description: "Open Machines › History. Running and paused machines come first, then the ended ones, newest to oldest. Search for a machine by name, or show one state with the filters.",
+          shot: "The history: each row gives a machine's state, name, system, size and dates, with its actions on the right.",
+          sync: "Manage the list › Sync everything asks the server for the real state of every machine and updates the list. Use it when a row looks wrong.",
+          newSession: "Start a machine opens the My machines page.",
+          hide: "Manage the list › Hide the ended ones takes them off the page; Show the hidden ones brings them back. Hiding deletes nothing.",
+          classView: "If you manage a class, choose it in the My machines selector to see your learners' machines. That view is read-only; supervision happens from the class page."
         },
         card: {
-          title: "What a session card shows",
-          description: "Each card is one session. From left to right:",
-          name: "The name, with a pencil to rename it in place.",
-          meta: "The environment, the size (XS…XL), a globe or a crossed circle for internet access on or off, and the expiry date for a running session.",
-          state: "A state badge: Running, Stopped or Deleted. A stopped persistent session also shows Auto-deletes in … : how long its disk is kept before it is removed for good.",
+          title: "What a row shows",
+          description: "Each row is one machine. From left to right:",
+          name: "Its name. To change it, open the ⋮ menu and click Rename.",
+          meta: "Its system, its size (XS…XL), the word internet when it has access, when it was started, and when it will be erased or paused.",
+          state: "Its state: Running, Paused or Ended. A paused machine also shows how long until it is deleted with its disk.",
           actions: {
-            title: "Action buttons",
-            open: "Screen icon — open the session in the page, with the command history. Available for running and stopped sessions.",
-            popup: "External-link icon — open the terminal alone in a new tab. Running sessions only.",
-            resume: "Play — resume a stopped session, disk and history intact. Resuming needs free quota: if your running machines already use it all, stop one first.",
-            stop: "Stop — stop a running session and keep its disk. The button is greyed on an ephemeral session, with a tooltip saying why: there is no disk to keep, use Destroy. On a lab run's page Stop is offered even so: after a confirmation it deletes the environment, and the run can be rebuilt at its step later, or ends for a crash-trap or preview run.",
-            destroy: "Trash — destroy the session after a confirmation. The disk and the command history are lost.",
-            more: "The ⋮ menu of a running session offers Copy link, Copy iframe code (to embed the terminal in a page of yours) and Sync."
+            title: "The actions",
+            open: "Open — go back into the machine, with the command history. For an ended machine, See the commands shows what you typed in it.",
+            popup: "⋮ › Open in a new window — the terminal alone, in its own window. Running machines only.",
+            resume: "Resume — restart a paused machine, disk and history intact. It needs room in your budget: if your running machines already use it all, stop one first.",
+            stop: "Pause — stop a machine and keep its disk. It only shows when the machine keeps your work. For a lab, Stop deletes its machines after a confirmation; you can resume it at the same step later, except for a crash-trap lab or a preview.",
+            destroy: "Delete — destroy the machine after a confirmation. The disk and the command history are lost.",
+            more: "⋮ › Copy the link, Copy the code to embed it (to place the terminal in a page of yours) and Sync, for a running machine; Hide, for an ended one."
           }
         },
         lifecycle: {
           title: "Ephemeral or persistent",
           description: "The choice is made when you start the machine, in Advanced options › Save my work between sessions, and it decides what Stop means.",
           ephemeral: "Ephemeral (Discard when done) — the default. The container is removed shortly after the session ends, whether you destroyed it or it expired. Nothing is kept except the command history.",
-          persistent: "Persistent (Keep my work) — needs a plan that allows it. Stop keeps the disk and frees the machine's CPU and RAM from your quota; the card shows Stopped and Not using quota with a countdown, and Resume brings the same machine back with your files — as long as your quota has room for it. When the countdown reaches zero the session is deleted like any other.",
-          expired: "Both modes have a time limit, with warnings at 10, 5 and 1 minutes. When it is reached, an ephemeral session expires and only its command history remains; a persistent session is auto-stopped, its disk kept, and the card's date reads Auto-stops on rather than Expires on."
+          persistent: "Persistent (Keep my work) — needs a plan that allows it. Pausing keeps the disk and frees the machine's CPU and memory from your budget. Resume brings the same machine back with your files, as long as your budget has room for it. The row says how long until the machine is deleted if you do not resume it.",
+          expired: "Both modes have a time limit, with warnings at 10, 5 and 1 minutes. When it is reached, an ephemeral machine is erased and only its command history remains; a persistent one is paused, its disk kept."
         },
         usage: {
           title: "The My usage panel",
@@ -263,7 +263,7 @@ export const helpEn = {
         },
         wrongState: {
           title: "A card shows the wrong state",
-          description: "The list is a cached view. Click Sync all on the History page, or Sync in the ⋮ menu of the card, to fetch the real state from the terminal server."
+          description: "The list is a cached view. On the History page, click Manage the list then Sync everything, or Sync in the ⋮ menu of the machine, to fetch the real state from the terminal server."
         },
         support: {
           title: "Asking for help",

@@ -123,7 +123,7 @@ export const helpFr = {
         },
         create: {
           title: "5. Démarrer la machine",
-          description: "Cliquez sur Démarrer. La machine apparaît en haut de la page, en préparation. Quand elle est en cours, cliquez sur Ouvrir. Vous pouvez aussi en démarrer une autre pendant ce temps.",
+          description: "Cliquez sur Démarrer. La machine apparaît en haut de la page, en préparation, puis elle s'ouvre toute seule quand elle est prête.",
           recording: "La toute première fois que vous démarrez une machine, une fenêtre Enregistrement des commandes vous explique que les commandes tapées sont enregistrées, que les formateurs et administrateurs peuvent les consulter, et que vous pouvez exporter ou supprimer cet historique à tout moment. Ne tapez pas de mots de passe ni de jetons dans un terminal. Cliquez sur J'ai compris : la fenêtre ne revient plus."
         },
         session: {
@@ -156,35 +156,35 @@ export const helpFr = {
         intro: "La page Mes machines montre vos machines en cours et en pause : vous pouvez les ouvrir, les reprendre, les mettre en pause ou les supprimer. La page Historique liste toutes vos sessions, terminées ou non, avec les actions moins courantes : renommer, partager, masquer.",
         list: {
           title: "La page Historique",
-          description: "Ouvrez Machines › Historique. Les sessions en cours viennent d'abord, sous Sessions actives ; les sessions supprimées ou expirées sont repliées sous Sessions inactives.",
-          shot: "L'historique : une session active avec son nom, son environnement, sa taille, l'indicateur internet, sa date de création et ses boutons d'action ; les sessions inactives sont repliées dessous.",
-          sync: "Tout synchroniser demande au serveur de terminaux l'état réel de chaque session et met la liste à jour. Utilisez-le quand une carte semble fausse.",
-          newSession: "Nouvelle machine ouvre la page Mes machines.",
-          hide: "Masquer toutes les inactives retire de la page les sessions terminées ; Afficher les masquées les ramène. Masquer est purement visuel : rien n'est supprimé.",
-          classView: "Si vous gérez une classe, le sélecteur Mes sessions vous permet de voir les sessions de vos apprenants. Cette vue est en lecture seule ; la supervision se fait depuis la page de la classe."
+          description: "Ouvrez Machines › Historique. Les machines en cours et en pause viennent d'abord, puis les machines terminées, de la plus récente à la plus ancienne. Cherchez une machine par son nom, ou affichez un seul état avec les filtres.",
+          shot: "L'historique : chaque ligne donne l'état d'une machine, son nom, son système, sa taille et ses dates, avec ses actions à droite.",
+          sync: "Gérer la liste › Tout synchroniser demande au serveur l'état réel de chaque machine et met la liste à jour. Utilisez-le quand une ligne semble fausse.",
+          newSession: "Démarrer une machine ouvre la page Mes machines.",
+          hide: "Gérer la liste › Masquer les terminées retire ces machines de la page ; Afficher les masquées les ramène. Masquer ne supprime rien.",
+          classView: "Si vous gérez une classe, choisissez-la dans la liste Mes machines pour voir les machines de vos apprenants. Cette vue est en lecture seule ; la supervision se fait depuis la page de la classe."
         },
         card: {
-          title: "Ce que montre une carte de session",
-          description: "Chaque carte est une session. De gauche à droite :",
-          name: "Le nom, avec un crayon pour le renommer sur place.",
-          meta: "L'environnement, la taille (XS…XL), un globe ou un cercle barré pour l'accès internet activé ou non, et la date d'expiration pour une session en cours.",
-          state: "Un badge d'état : En cours, Arrêté ou Supprimé. Une session persistante arrêtée affiche aussi Suppression automatique dans … : le temps pendant lequel son disque est conservé avant d'être supprimé définitivement.",
+          title: "Ce que montre une ligne",
+          description: "Chaque ligne est une machine. De gauche à droite :",
+          name: "Son nom. Pour le changer, ouvrez le menu ⋮ puis cliquez sur Renommer.",
+          meta: "Son système, sa taille (XS…XL), la mention internet si elle y a accès, la date de démarrage, et la date à laquelle elle sera effacée ou mise en pause.",
+          state: "Son état : En cours, En pause ou Terminée. Une machine en pause affiche aussi dans combien de temps elle sera supprimée avec son disque.",
           actions: {
-            title: "Les boutons d'action",
-            open: "Icône écran — ouvrir la session dans la page, avec l'historique des commandes. Disponible pour les sessions en cours et arrêtées.",
-            popup: "Icône lien externe — ouvrir le terminal seul dans un nouvel onglet. Sessions en cours uniquement.",
-            resume: "Lecture — reprendre une session arrêtée, disque et historique intacts. La reprise demande du quota libre : si vos machines en cours l'utilisent déjà entièrement, arrêtez-en une d'abord.",
-            stop: "Stop — arrêter une session en cours en gardant son disque. Le bouton est grisé sur une session éphémère, avec une infobulle qui explique pourquoi : il n'y a pas de disque à garder, utilisez Détruire. Sur la page d'un lab, Stop est proposé malgré tout : après confirmation, il supprime l'environnement, et l'exécution pourra être reconstruite plus tard à son étape, ou se termine pour un lab à pièges ou un aperçu.",
-            destroy: "Corbeille — détruire la session après confirmation. Le disque et l'historique des commandes sont perdus.",
-            more: "Le menu ⋮ d'une session en cours propose Copier le lien, Copier le code iframe (pour intégrer le terminal dans une page à vous) et Sync."
+            title: "Les actions",
+            open: "Ouvrir — revenir dans la machine, avec l'historique des commandes. Pour une machine terminée, Voir les commandes montre ce que vous y avez tapé.",
+            popup: "⋮ › Ouvrir dans une nouvelle fenêtre — le terminal seul, dans sa propre fenêtre. Machines en cours uniquement.",
+            resume: "Reprendre — redémarrer une machine en pause, avec son disque et son historique. Il faut assez de place dans votre budget : si vos machines en cours l'utilisent déjà entièrement, arrêtez-en une d'abord.",
+            stop: "Mettre en pause — arrêter une machine en gardant son disque. L'action n'apparaît que si la machine conserve votre travail. Pour un lab, Arrêter supprime ses machines après confirmation ; vous pourrez le reprendre plus tard à la même étape, sauf pour un lab à pièges ou un aperçu.",
+            destroy: "Supprimer — détruire la machine après confirmation. Le disque et l'historique des commandes sont perdus.",
+            more: "⋮ › Copier le lien, Copier le code d'intégration (pour placer le terminal dans une page à vous) et Synchroniser, pour une machine en cours ; Masquer, pour une machine terminée."
           }
         },
         lifecycle: {
           title: "Éphémère ou persistante",
           description: "Le choix se fait au démarrage de la machine, dans Options avancées › Conserver mon travail entre les sessions, et il décide de ce que veut dire Arrêter.",
           ephemeral: "Éphémère (Tout effacer à la fin) — le mode par défaut. Le conteneur est supprimé peu après la fin de la session, que vous l'ayez détruite ou qu'elle ait expiré. Rien n'est conservé, sauf l'historique des commandes.",
-          persistent: "Persistante (Conserver mon travail) — demande une offre qui l'autorise. Arrêter garde le disque et libère le CPU et la RAM de la machine sur votre quota ; la carte affiche Arrêté et Hors quota avec un compte à rebours, et Reprendre ramène la même machine avec vos fichiers — si votre quota a de la place pour elle. Quand le compte à rebours atteint zéro, la session est supprimée comme les autres.",
-          expired: "Les deux modes ont une durée limite, avec des avertissements à 10, 5 et 1 minutes. Quand elle est atteinte, une session éphémère expire et seul son historique de commandes subsiste ; une session persistante est arrêtée automatiquement, disque conservé, et la date de sa carte se lit Arrêt automatique le plutôt qu'Expire le."
+          persistent: "Persistante (Conserver mon travail) — demande une offre qui l'autorise. La mise en pause garde le disque et libère le CPU et la mémoire de la machine dans votre budget. Reprendre ramène la même machine avec vos fichiers, si votre budget a de la place pour elle. La ligne dit dans combien de temps la machine sera supprimée si vous ne la reprenez pas.",
+          expired: "Les deux modes ont une durée limite, avec des avertissements à 10, 5 et 1 minutes. Quand elle est atteinte, une machine éphémère est effacée et seul son historique de commandes reste ; une machine persistante est mise en pause, disque conservé."
         },
         usage: {
           title: "Le panneau Mon utilisation",
@@ -263,7 +263,7 @@ export const helpFr = {
         },
         wrongState: {
           title: "Une carte affiche un état faux",
-          description: "La liste est une vue en cache. Cliquez sur Tout synchroniser dans l'Historique, ou sur Sync dans le menu ⋮ de la carte, pour récupérer l'état réel auprès du serveur de terminaux."
+          description: "La liste est une vue en cache. Dans l'Historique, cliquez sur Gérer la liste puis Tout synchroniser, ou sur Synchroniser dans le menu ⋮ de la machine, pour récupérer l'état réel auprès du serveur de terminaux."
         },
         support: {
           title: "Demander de l'aide",

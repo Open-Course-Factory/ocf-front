@@ -269,8 +269,8 @@ Session creation was refactored from a simple instance-type picker to a multi-st
 
 **Key components:**
 
-- `src/components/Pages/MyMachines.vue` (`/my-machines`) — the one page that lists running machines and starts any machine: blank systems and ready-made templates, with the settings beside. `/terminal-creation` and `/machine-catalogue` redirect to it; `/terminal-sessions` is the full history. Under 768px its three parts are three views (`data-view`).
-  - `RunningMachines.vue` — the list at the top; `useSessionActions()` (pause, resume, delete) is shared with the history page
+- `src/components/Pages/MyMachines.vue` (`/my-machines`) — the one page that lists running machines and starts any machine: blank systems and ready-made templates, with the settings beside. `/terminal-creation` and `/machine-catalogue` redirect to it; `/terminal-sessions` (`MachineHistory.vue`) is the full history. Under 1100px its three parts are three views (`data-view`).
+  - `RunningMachines.vue` — the list at the top. It shares `MachineRow.vue` (one machine and its actions), `useMachineDetails()` and `useSessionActions()` with the history page
   - `TemplateSettings.vue` + `useTemplateStart()` — a ready-made machine: start, then follow its setup script
 
 - `src/components/Terminal/SessionComposer.vue` — the size picker of a blank system, and the owner of the choice: distributions, size, features, remaining budget. It draws the sizes only; the page draws the distributions and `SessionFeatureChips` the features, from what it exposes.

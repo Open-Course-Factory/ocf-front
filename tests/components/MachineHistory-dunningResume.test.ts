@@ -76,7 +76,7 @@ vi.mock('../../src/stores/classGroups', () => ({
 }))
 
 import axios from 'axios'
-import TerminalMySessions from '../../src/components/Pages/TerminalMySessions.vue'
+import MachineHistory from '../../src/components/Pages/MachineHistory.vue'
 import { useDunningRejection } from '../../src/composables/useDunningRejection'
 
 const testI18n = () =>
@@ -104,7 +104,7 @@ function mountPage() {
     data: [{ id: 'b', session_id: 'sess-stopped', state: 'stopped', persistence_mode: 'persistent' }]
   })
   ;(axios.post as any).mockResolvedValue({ data: {} })
-  return mount(TerminalMySessions, {
+  return mount(MachineHistory, {
     global: {
       plugins: [testI18n()],
       stubs: {
@@ -123,14 +123,14 @@ async function resumeRejectedWithError(err: any) {
   mockStartSession.mockRejectedValueOnce(err)
   const wrapper = mountPage()
   await flushPromises()
-  await wrapper.find('[data-testid="btn-start-sess-stopped"]').trigger('click')
+  await wrapper.find('[data-testid="resume-sess-stopped"]').trigger('click')
   await flushPromises()
   return wrapper
 }
 
 const shownErrors = () => mockShowError.mock.calls.map((c) => c.map(String).join(' '))
 
-describe('TerminalMySessions — resume rejections', () => {
+describe('MachineHistory — resume rejections', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockShowConfirm.mockResolvedValue(true)

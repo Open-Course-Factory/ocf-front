@@ -1,6 +1,6 @@
 /**
  * Tests for DropdownMenu — a generic design-system overflow menu (SSOT for the
- * ~4 hand-rolled row dropdowns, e.g. TerminalMySessions.vue). Owns the
+ * ~4 hand-rolled row dropdowns, e.g. MachineHistory.vue). Owns the
  * open/close + outside-click logic ONE time so consumers don't re-implement it.
  *
  * Contract:
