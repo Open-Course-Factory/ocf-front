@@ -51,6 +51,7 @@ describe('the help search', () => {
 
   it('says nothing matched, and gives every page back when the search is cleared', async () => {
     const help = await mountHelp()
+    const everyPage = pageTitles(help)
 
     await search(help, 'xylophone')
 
@@ -58,7 +59,8 @@ describe('the help search', () => {
     expect(help.text()).toContain('Aucune page ne parle de "xylophone"')
     await help.findAll('button').find(b => b.text() === 'Effacer la recherche')!.trigger('click')
 
-    expect(pageTitles(help)).toHaveLength(26)
+    expect(everyPage).not.toEqual([])
+    expect(pageTitles(help)).toEqual(everyPage)
     expect((help.get('input[type="search"]').element as HTMLInputElement).value).toBe('')
   })
 })
