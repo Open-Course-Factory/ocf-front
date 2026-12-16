@@ -706,6 +706,22 @@ import ProgressBar from '../Common/ProgressBar.vue'
 </template>
 ```
 
+### Lists, filters and page headers
+
+Every page that lists machines is made of these, and any other list can be. All of them are on the design system page (`/debug/design-system`, `DesignSystemAudit.vue`): **add a shared component there in the change that creates it.**
+
+| Component | For |
+|---|---|
+| `Common/PageHeader.vue` | The page's title (`title`, `intro`) and, in its slot, what the page offers first. |
+| `Common/FilterChips.vue` | One filter on among several, each with its count (`v-model`, `options: { value, label, count }[]`, `label`, `show-label`). |
+| `Common/RowList.vue` | The frame of a list of rows. `more-label` adds the button that shows the rest (`@more`). Each row becomes a card under 768px. |
+| `Common/ListRow.vue` | One row: `title`, `description`, `details`, and the slots `lead` (an icon, a state), `badges`, `extra`, `actions`. `lead-on-top` gives a word its own line on a small screen. |
+| `Terminal/MachineRow.vue` | A `ListRow` for a machine: its state and its actions. |
+| `Terminal/MachineTile.vue` | One machine to choose from. |
+| `Terminal/MachineSettingsPanel.vue` | The settings beside a choice, with a start button always in view. |
+
+`UI/Button.vue` has two variants for a row's lesser actions, `ghost` and `ghost-danger`, and `to` makes it a link drawn as a button: never write `<router-link class="btn …">` for it.
+
 ### Dropdown Menu
 
 `src/components/Common/DropdownMenu.vue` — the SSOT for row/overflow menus (replaces the ~4 hand-rolled dropdowns, e.g. in `MachineHistory.vue`). Owns the open/close + outside-click logic **once** so consumers don't re-implement it.

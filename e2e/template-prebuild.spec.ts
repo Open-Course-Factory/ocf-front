@@ -112,10 +112,10 @@ test('a teacher follows each terminal server\'s build of a prebuilt template', a
   await login(page, TEACHER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'machines', '/machine-templates');
-  const card = page.locator('.labinux-template-card').filter({ hasText: TITLE });
+  const card = page.locator('.labinux-list-row').filter({ hasText: TITLE });
   await expect(card.getByTestId('template-prebuilt')).toHaveText('Préconstruit');
 
-  await card.click();
+  await card.getByRole('link').click();
   const panel = page.getByTestId('template-builds');
   await expect(panel.getByTestId('template-build')).toHaveCount(3);
   await expect(panel).toContainText('En construction');

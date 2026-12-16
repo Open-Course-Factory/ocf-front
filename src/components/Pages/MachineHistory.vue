@@ -5,13 +5,9 @@
 -->
 <template>
   <div class="labinux-history">
-    <header class="labinux-history-header">
-      <h1>{{ t('machineHistory.title') }}</h1>
-      <router-link to="/my-machines" class="btn btn-primary">
-        <Plus :size="18" aria-hidden="true" />
-        {{ t('machineHistory.start') }}
-      </router-link>
-    </header>
+    <PageHeader :title="t('machineHistory.title')">
+      <Button to="/my-machines" variant="primary"><Plus :size="18" aria-hidden="true" /> {{ t('machineHistory.start') }}</Button>
+    </PageHeader>
 
     <div class="labinux-history-tools">
       <input
@@ -59,25 +55,18 @@
     <template v-else>
       <div v-if="isGroupMode" class="labinux-history-notice is-inline" data-testid="group-context-bar">
         <p><strong>{{ groupName }}</strong> · {{ t('machineHistory.readOnly') }}</p>
-        <router-link class="btn btn-secondary btn-sm" data-testid="supervise-class" :to="`/classes/${groupId}/live`">
-          {{ t('machineHistory.supervise') }}
-        </router-link>
+        <Button variant="secondary" size="sm" data-testid="supervise-class" :to="`/classes/${groupId}/live`">{{ t('machineHistory.supervise') }}</Button>
       </div>
 
-      <div class="labinux-filter-chips" role="group" :aria-label="t('machineHistory.state')">
-        <button
-          v-for="option in stateOptions"
-          :key="option.value"
-          type="button"
-          :aria-pressed="state === option.value"
-          :data-testid="`state-${option.value}`"
-          @click="state = option.value"
-        >{{ option.label }} <small>{{ option.count }}</small></button>
-      </div>
+      <FilterChips v-model="state" :options="stateOptions" :label="t('machineHistory.state')" />
 
       <ErrorAlert :message="error" @dismiss="loadSessions" />
 
-      <div v-if="shownMachines.length" class="labinux-history-list">
+      <RowList
+        v-if="shownMachines.length"
+        :more-label="foundMachines.length > shownMachines.length ? t('machineHistory.showMore', { n: foundMachines.length - shownMachines.length }) : ''"
+        @more="shownCount += PAGE_SIZE"
+      >
         <MachineRow
           v-for="machine in shownMachines"
           :key="machine.session_id"
@@ -168,11 +157,7 @@
             </DropdownMenu>
           </template>
         </MachineRow>
-
-        <button v-if="foundMachines.length > shownMachines.length" type="button" class="labinux-history-more" @click="shownCount += PAGE_SIZE">
-          {{ t('machineHistory.showMore', { n: foundMachines.length - shownMachines.length }) }}
-        </button>
-      </div>
+      </RowList>
 
       <p v-else-if="!loaded" class="labinux-history-loading" aria-busy="true">{{ t('machineHistory.loading') }}</p>
       <EmptyState
@@ -210,6 +195,9 @@ import axios from 'axios'
 import { Plus } from 'lucide-vue-next'
 import DropdownMenu from '../Common/DropdownMenu.vue'
 import EmptyState from '../Common/EmptyState.vue'
+import FilterChips from '../Common/FilterChips.vue'
+import PageHeader from '../Common/PageHeader.vue'
+import RowList from '../Common/RowList.vue'
 import LabRunActions from '../Terminal/LabRunActions.vue'
 import MachineRow, { type MachineRowState } from '../Terminal/MachineRow.vue'
 import SessionDeleteModal from '../Terminal/SessionDeleteModal.vue'
@@ -439,7 +427,7 @@ function detailsOf(machine: Machine): string {
 
 type StateFilter = 'all' | 'running' | 'stopped' | 'ended'
 const search = ref('')
-const state = ref<StateFilter>('all')
+const state = ref<string>('all')
 const shownCount = ref(PAGE_SIZE)
 watch([search, state, groupId], () => { shownCount.value = PAGE_SIZE })
 
@@ -453,7 +441,7 @@ const countOf = (filter: StateFilter) => inState(filter).length
 const stateOptions = computed(() => (['all', 'running', 'stopped', 'ended'] as const).map(value => ({
   value, label: t(`machineHistory.${value}`), count: countOf(value)
 })))
-const foundMachines = computed(() => inState(state.value))
+const foundMachines = computed(() => inState(state.value as StateFilter))
 const shownMachines = computed(() => foundMachines.value.slice(0, shownCount.value))
 
 // --- Acting on one ---
@@ -590,20 +578,6 @@ onMounted(() => {
   padding: var(--spacing-lg) var(--spacing-sm) var(--spacing-2xl);
 }
 
-.labinux-history-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-sm) var(--spacing-lg);
-}
-
-.labinux-history-header h1 {
-  margin: 0;
-  font-size: var(--font-size-2xl);
-  color: var(--color-text-primary);
-}
-
 .labinux-history-tools {
   display: flex;
   flex-wrap: wrap;
@@ -624,12 +598,6 @@ onMounted(() => {
 
 .labinux-history-tools :deep(.btn) {
   min-height: 44px;
-}
-
-.labinux-history-list {
-  background: var(--color-bg-primary);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-lg);
 }
 
 .labinux-history-consoles {
@@ -665,18 +633,6 @@ onMounted(() => {
 .labinux-history-rename .form-control {
   flex: 1 1 160px;
   width: auto;
-}
-
-.labinux-history-more {
-  width: 100%;
-  min-height: 44px;
-  border: 0;
-  border-top: var(--border-width-thin) solid var(--color-border-light);
-  background: none;
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-link);
-  cursor: pointer;
 }
 
 .labinux-history-loading {
@@ -716,14 +672,6 @@ onMounted(() => {
   .labinux-history {
     gap: 12px;
     padding: var(--spacing-md) 0;
-  }
-
-  .labinux-history-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    background: none;
-    border: 0;
   }
 }
 </style>

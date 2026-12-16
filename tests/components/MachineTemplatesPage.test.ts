@@ -123,12 +123,26 @@ describe('MachineTemplates page', () => {
     expect(wrapper.get('[data-testid="template-card-alpine-build"]').find('[data-testid="template-prebuilt"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="template-card-debian-web"]').find('[data-testid="template-prebuilt"]').exists()).toBe(false)
   })
-  it('files each organization\'s templates by category in display order, the uncategorised last', async () => {
-    const wrapper = await mountPage()
+  const listed = (wrapper: Awaited<ReturnType<typeof mountPage>>) =>
+    wrapper.findAll('[data-testid^="template-card-"] strong').map(name => name.text())
 
-    const group = wrapper.get('[data-testid="template-group-org-1"]')
-    expect(group.findAll('h3').map(h => h.text())).toEqual(['Web', 'Database', 'Uncategorised'])
-    expect(group.findAll('[data-testid="template-category"]')[2].text()).toContain('Building')
+  it('lists the templates by category in display order, the uncategorised last', async () => {
+    expect(listed(await mountPage())).toEqual(['Web server', 'Cache', 'Building'])
+  })
+  it('filters by type, each with how many the search finds', async () => {
+    const wrapper = await mountPage()
+    const types = () => wrapper.findAll('.labinux-filter-chips button').map(b => b.text().replace(/\s+/g, ' '))
+
+    expect(types()).toEqual(['All 3', 'Web 1', 'Database 1', 'Uncategorised 1'])
+    await wrapper.get('[data-testid="filter-c-db"]').trigger('click')
+    expect(listed(wrapper)).toEqual(['Cache'])
+
+    await wrapper.get('[data-testid="filter-all"]').trigger('click')
+    await wrapper.get('[data-testid="template-search"]').setValue('server')
+    expect(listed(wrapper)).toEqual(['Web server'])
+    expect(types()).toEqual(['All 1', 'Web 1', 'Database 0', 'Uncategorised 0'])
+    await wrapper.get('[data-testid="template-search"]').setValue('nothing like it')
+    expect(wrapper.text()).toContain('No template matches')
   })
   it('shows no template until the categories are in, so the groups never move', async () => {
     let answerCategories!: (value: unknown) => void
@@ -137,10 +151,10 @@ describe('MachineTemplates page', () => {
       : catalog(url))
     const wrapper = await mountPage()
 
-    expect(wrapper.findAll('[data-testid="template-category"]')).toHaveLength(0)
+    expect(wrapper.findAll('[data-testid^="template-card-"]')).toHaveLength(0)
     answerCategories({ data: { data: [{ id: 'c-web', name: 'Web', display_order: 1 }], totalPages: 1 } })
     await flushPromises()
-    expect(wrapper.findAll('[data-testid="template-group-org-1"] h3')[0].text()).toBe('Web')
+    expect(wrapper.findAll('[data-testid^="template-card-"]')).toHaveLength(3)
   })
   it('says how many labs run on each library template', async () => {
     const wrapper = await mountPage()

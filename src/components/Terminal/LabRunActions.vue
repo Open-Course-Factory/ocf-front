@@ -4,23 +4,16 @@
 -->
 
 <template>
-  <router-link
-    class="btn btn-primary"
-    data-testid="lab-run-open"
-    :to="{ name: 'TerminalSessionView', params: { sessionId: mainTerminalId } }"
-  >
-    {{ t('labRunActions.open') }}
-  </router-link>
-  <button
-    type="button"
-    class="labinux-text-action is-danger"
+  <Button variant="primary" data-testid="lab-run-open" :to="`/terminal-session/${mainTerminalId}`">{{ t('labRunActions.open') }}</Button>
+  <Button
+    variant="ghost-danger"
     data-testid="lab-run-stop"
     :title="labRunStop.actionLabel.value"
     :aria-label="labRunStop.actionLabel.value"
     @click="askStop"
   >
     {{ t('labRunActions.stopCta') }}
-  </button>
+  </Button>
 
   <BaseModal
     :visible="confirming"
@@ -50,6 +43,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import { useLabRunStop } from '../../composables/useLabRunStop'
 import type { MyScenarioSession } from '../../services/domain/scenario'
 import BaseModal from '../Modals/BaseModal.vue'
+import Button from '../UI/Button.vue'
 
 const props = defineProps<{
   /** The run's terminals, one per machine. */

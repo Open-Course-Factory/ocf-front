@@ -160,7 +160,7 @@ describe('My machines', () => {
 
     it('filters by type of machine, each with how many it holds', async () => {
       const page = await mountPage()
-      const types = () => page.findAll('[data-testid="machine-type"]')
+      const types = () => page.findAll('.labinux-filter-chips button')
 
       expect(types().map(b => b.text().replace(/\s+/g, ' '))).toEqual(['All 6', 'Blank systems 2', 'Web 1', 'Database 1', 'Uncategorised 2'])
       await types()[2].trigger('click')
@@ -352,7 +352,7 @@ describe('My machines', () => {
       const names = () => page.findAll('[data-testid^="machine-s"] strong').map(n => n.text())
 
       expect(names()).toEqual(['Machine 4', 'Machine 3', 'Machine 2'])
-      await page.get('.labinux-running-more').trigger('click')
+      await page.get('.labinux-row-list-more').trigger('click')
       expect(names()).toHaveLength(4)
     })
 

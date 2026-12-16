@@ -3,14 +3,11 @@
   actions. The page adds its own actions through the `more` slot.
 -->
 <template>
-  <div class="labinux-machine-row" :data-testid="`machine-${sessionId}`">
-    <span class="labinux-machine-row-state" :class="`is-${state}`">{{ stateLabel }}</span>
-    <span class="labinux-machine-row-text">
-      <slot name="title"><strong>{{ title }}</strong></slot>
-      <small>{{ details }}</small>
-      <slot name="extra" />
-    </span>
-    <span v-if="!readonly" class="labinux-machine-row-actions">
+  <ListRow lead-on-top :title="title" :details="details" :data-testid="`machine-${sessionId}`">
+    <template #lead><span class="labinux-machine-row-state" :class="`is-${state}`">{{ stateLabel }}</span></template>
+    <template v-if="$slots.title" #title><slot name="title" /></template>
+    <template #extra><slot name="extra" /></template>
+    <template v-if="!readonly" #actions>
       <slot name="actions">
         <Button
           v-if="state === 'stopped'"
@@ -26,30 +23,29 @@
           :data-testid="`open-${sessionId}`"
           @click="emit('open')"
         >{{ state === 'ended' ? t('machineRow.review') : t('machineRow.open') }}</Button>
-        <button
+        <Button
           v-if="state === 'running' && persistent"
-          type="button"
-          class="labinux-text-action"
+          variant="ghost"
           :disabled="busy"
           :data-testid="`pause-${sessionId}`"
           @click="emit('pause')"
-        >{{ t('machineRow.pause') }}</button>
-        <button
+        >{{ t('machineRow.pause') }}</Button>
+        <Button
           v-if="state !== 'ended'"
-          type="button"
-          class="labinux-text-action is-danger"
+          variant="ghost-danger"
           :disabled="busy"
           :data-testid="`delete-${sessionId}`"
           @click="emit('delete')"
-        >{{ t('machineRow.delete') }}</button>
+        >{{ t('machineRow.delete') }}</Button>
         <slot name="more" />
       </slot>
-    </span>
-  </div>
+    </template>
+  </ListRow>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import ListRow from '../Common/ListRow.vue'
 import Button from '../UI/Button.vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { formatClock } from '../../utils/formatClock'
@@ -108,21 +104,9 @@ const stateLabel = computed(() => {
 </script>
 
 <style scoped>
-.labinux-machine-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-sm) var(--spacing-md);
-  min-height: 68px;
-  padding: 12px var(--spacing-md);
-}
-
-.labinux-machine-row + .labinux-machine-row {
-  border-top: var(--border-width-thin) solid var(--color-border-light);
-}
-
 .labinux-machine-row-state {
-  flex: 0 0 160px;
+  display: inline-block;
+  width: 160px;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
@@ -150,57 +134,5 @@ const stateLabel = computed(() => {
 .labinux-machine-row-state.is-ended::before {
   background: none;
   box-shadow: inset 0 0 0 2px currentcolor;
-}
-
-.labinux-machine-row-text {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-
-.labinux-machine-row-text strong {
-  display: block;
-  overflow-wrap: anywhere;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.labinux-machine-row-text small {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.labinux-machine-row-actions {
-  display: flex;
-  align-items: center;
-  margin-left: auto;
-  gap: var(--spacing-sm);
-}
-
-/* On a small screen each machine is a card, its main action the widest. */
-@media (max-width: 768px) {
-  .labinux-machine-row,
-  .labinux-machine-row + .labinux-machine-row {
-    flex-flow: column nowrap;
-    align-items: stretch;
-    background: var(--color-bg-primary);
-    border: var(--border-width-thin) solid var(--color-border-light);
-    border-radius: var(--border-radius-lg);
-  }
-
-  .labinux-machine-row-state,
-  .labinux-machine-row-text {
-    flex: none;
-  }
-
-  .labinux-machine-row-actions {
-    flex-wrap: wrap;
-    margin-left: 0;
-  }
-
-  .labinux-machine-row-actions :deep(.btn) {
-    flex: 1;
-    justify-content: center;
-    min-height: 44px;
-  }
 }
 </style>

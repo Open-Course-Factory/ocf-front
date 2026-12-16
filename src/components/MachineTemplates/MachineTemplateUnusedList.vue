@@ -7,41 +7,28 @@
   <div>
     <p class="text-muted">{{ t('unusedTemplates.intro') }}</p>
     <p class="text-danger labinux-mt-unused-error" role="alert">{{ actionError }}</p>
-    <EntityTable
-      :columns="columns"
-      :rows="rows"
-      :loading="loading"
-      :error="loadError"
-      :initial-sort="{ key: 'last_used_at', dir: 'asc' }"
-      empty-icon="fa-broom"
-      :empty-text="t('unusedTemplates.empty')"
-    >
-      <template #cell-used_by_labs>
-        <span class="badge badge-warning">{{ t('unusedTemplates.unusedBadge') }}</span>
-      </template>
-      <template #row-actions="{ row }">
-        <template v-if="row.can_manage">
-          <button
+    <p v-if="loadError" class="text-danger" role="alert">{{ loadError }}</p>
+    <EmptyState v-else-if="!loading && !rows.length" icon-class="fas fa-broom" :title="t('unusedTemplates.empty')" :description="t('unusedTemplates.emptyDescription')" />
+    <RowList v-else-if="rows.length">
+      <ListRow
+        v-for="row in rows"
+        :key="row.id"
+        :title="row.title || row.name"
+        :details="detailsOf(row)"
+        :data-testid="`template-unused-${row.name}`"
+      >
+        <template v-if="row.can_manage" #actions>
+          <Button
             v-if="row.lab_owned && !row.frozen_at"
-            type="button"
-            class="btn btn-sm btn-outline-primary"
-            :disabled="promoting === row.id"
+            variant="outline-primary"
+            :loading="promoting === row.id"
             :data-testid="`template-promote-${row.name}`"
             @click="promote(row)"
-          >
-            <i class="fas fa-book" aria-hidden="true"></i> {{ t('unusedTemplates.promote') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-link text-danger"
-            :data-testid="`template-unused-delete-${row.name}`"
-            @click="deleting = row"
-          >
-            <i class="fas fa-trash" aria-hidden="true"></i> {{ t('unusedTemplates.delete') }}
-          </button>
+          >{{ t('unusedTemplates.promote') }}</Button>
+          <Button variant="ghost-danger" :data-testid="`template-unused-delete-${row.name}`" @click="deleting = row">{{ t('unusedTemplates.delete') }}</Button>
         </template>
-      </template>
-    </EntityTable>
+      </ListRow>
+    </RowList>
 
     <MachineTemplateDeleteDialog
       v-if="deleting?.id"
@@ -55,15 +42,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import EntityTable from '../Generic/EntityTable.vue'
+import EmptyState from '../Common/EmptyState.vue'
+import ListRow from '../Common/ListRow.vue'
+import RowList from '../Common/RowList.vue'
+import Button from '../UI/Button.vue'
 import MachineTemplateDeleteDialog from './MachineTemplateDeleteDialog.vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { distributionLabel } from '../../utils/machineTemplateRules'
 import { formatRelativeDate } from '../../utils/formatters'
-import type { TableColumn } from '../../utils/tableColumns'
 import type { MachineTemplate } from '../../types/machineTemplate'
 
 const props = defineProps<{ distributions: { name: string, description?: string }[] }>()
@@ -74,15 +63,12 @@ const { t } = useTranslations({
   en: {
     unusedTemplates: {
       intro: 'No lab runs on these templates any more. Move a lab\'s own machine into the library to reuse it, or delete what nobody needs.',
-      name: 'Template',
-      distribution: 'Distribution',
-      lastUsed: 'Last used',
-      status: 'Status',
+      lastUsed: 'last used: {date}',
       never: 'never',
-      unusedBadge: 'Used by no lab',
       promote: 'Add to the library',
       delete: 'Delete',
       empty: 'Every template is in use.',
+      emptyDescription: 'A template shows here once no lab runs on it.',
       loadError: 'The unused templates could not be loaded.',
       promoteError: 'The template could not be added to the library.',
       promoteFrozen: 'A frozen copy stays with the labs that ran on it: copy it to put a version in the library.'
@@ -91,15 +77,12 @@ const { t } = useTranslations({
   fr: {
     unusedTemplates: {
       intro: 'Plus aucun lab ne tourne sur ces templates. Ajoutez la machine d\'un lab à la bibliothèque pour la réutiliser, ou supprimez ce dont personne n\'a besoin.',
-      name: 'Template',
-      distribution: 'Distribution',
-      lastUsed: 'Dernière utilisation',
-      status: 'État',
+      lastUsed: 'dernière utilisation\u00A0: {date}',
       never: 'jamais',
-      unusedBadge: 'Utilisé par aucun lab',
       promote: 'Ajouter à la bibliothèque',
       delete: 'Supprimer',
       empty: 'Tous les templates sont utilisés.',
+      emptyDescription: 'Un template apparaît ici quand plus aucun lab ne l\'utilise.',
       loadError: 'Les templates non utilisés n\'ont pas pu être chargés.',
       promoteError: 'Le template n\'a pas pu être ajouté à la bibliothèque.',
       promoteFrozen: 'Une copie figée reste aux labs qui ont tourné dessus : copiez-la pour en mettre une version dans la bibliothèque.'
@@ -116,23 +99,15 @@ const actionError = ref('')
 const promoting = ref('')
 const deleting = ref<MachineTemplate | null>(null)
 
-const columns = computed<TableColumn<MachineTemplate>[]>(() => [
-  { key: 'title', label: t('unusedTemplates.name'), sortable: true, format: (_, row) => row.title || row.name },
-  {
-    key: 'distribution',
-    label: t('unusedTemplates.distribution'),
-    format: (_, row) => distributionLabel(props.distributions, row.compatible_instance_types?.[0]?.instance_type)
-  },
-  {
-    key: 'last_used_at',
-    label: t('unusedTemplates.lastUsed'),
-    sortable: true,
-    // Never run sorts before the oldest use: the first to clear.
-    sortValue: row => (row.last_used_at ? new Date(row.last_used_at).getTime() : 0),
-    format: value => formatRelativeDate(value, locale.value) || t('unusedTemplates.never')
-  },
-  { key: 'used_by_labs', label: t('unusedTemplates.status') }
-])
+const usedAt = (row: MachineTemplate) => (row.last_used_at ? new Date(row.last_used_at).getTime() : 0)
+
+function detailsOf(row: MachineTemplate): string {
+  const date = formatRelativeDate(row.last_used_at, locale.value) || t('unusedTemplates.never')
+  return [
+    distributionLabel(props.distributions, row.compatible_instance_types?.[0]?.instance_type),
+    t('unusedTemplates.lastUsed', { date })
+  ].filter(Boolean).join(' · ')
+}
 
 function forget(id: string) {
   rows.value = rows.value.filter(row => row.id !== id)
@@ -155,15 +130,18 @@ async function promote(row: MachineTemplate) {
 }
 
 store.loadUnusedTemplates()
-  .then(list => { rows.value = list })
+  .then(list => { rows.value = [...list].sort((a, b) => usedAt(a) - usedAt(b)) })
   .catch(() => { loadError.value = t('unusedTemplates.loadError') })
   .finally(() => { loading.value = false })
 </script>
 
 <style scoped>
+p {
+  margin: 0;
+}
+
 .labinux-mt-unused-error {
   /* Reserved: an error never moves the table below it. */
   min-height: calc(1em * var(--line-height-normal));
-  margin: 0;
 }
 </style>

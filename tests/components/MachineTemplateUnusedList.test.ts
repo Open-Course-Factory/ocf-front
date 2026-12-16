@@ -53,11 +53,10 @@ describe('MachineTemplateUnusedList', () => {
     const wrapper = await mountList()
 
     expect(mockGet.mock.calls[0][0]).toContain('unused=true')
-    const rows = wrapper.findAll('tbody tr')
-    expect(rows.map(r => r.find('td').text())).toEqual(['Never run', 'Old web server', 'DNS lab machine'])
+    const rows = wrapper.findAll('.labinux-list-row')
+    expect(rows.map(r => r.find('strong').text())).toEqual(['Never run', 'Old web server', 'DNS lab machine'])
     expect(rows[0].text()).toContain('never')
     expect(rows[1].text()).toContain('Debian 12 Bookworm')
-    expect(rows[1].text()).toContain('Used by no lab')
   })
   it('offers the library move and the delete only on what the user manages', async () => {
     const wrapper = await mountList()

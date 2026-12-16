@@ -12,7 +12,7 @@
 
     <ErrorAlert :message="error" @dismiss="reload" />
 
-    <div class="labinux-running-list">
+    <RowList :more-label="moreLabel" @more="showAll = !showAll">
       <MachineRow
         v-if="starting"
         session-id="starting"
@@ -45,11 +45,7 @@
 
       <p v-if="loaded && !starting && !machines.length" class="labinux-running-empty">{{ t('runningMachines.empty') }}</p>
       <p v-else-if="!loaded" class="labinux-running-empty" aria-busy="true">{{ t('runningMachines.loading') }}</p>
-
-      <button v-if="machines.length > SHOWN_FIRST" type="button" class="labinux-running-more" :aria-expanded="showAll" @click="showAll = !showAll">
-        {{ showAll ? t('runningMachines.showLess') : t('runningMachines.showMore', { n: machines.length - SHOWN_FIRST }) }}
-      </button>
-    </div>
+    </RowList>
 
     <SessionDeleteModal :visible="!!pendingDelete" :deleting="deleting" @confirm="confirmDelete" @cancel="cancelDelete" />
   </section>
@@ -59,6 +55,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
+import RowList from '../Common/RowList.vue'
 import ErrorAlert from '../UI/ErrorAlert.vue'
 import LabRunActions from './LabRunActions.vue'
 import MachineRow, { type MachineRowState } from './MachineRow.vue'
@@ -122,6 +119,11 @@ const machines = computed<Machine[]>(() => groupLabRunTerminals(sessions.value)
   .filter(session => ['running', 'stopped'].includes(getEffectiveSessionState(session)))
   .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime()))
 const shownMachines = computed(() => showAll.value ? machines.value : machines.value.slice(0, SHOWN_FIRST))
+
+const moreLabel = computed(() => {
+  if (machines.value.length <= SHOWN_FIRST) return ''
+  return showAll.value ? t('runningMachines.showLess') : t('runningMachines.showMore', { n: machines.value.length - SHOWN_FIRST })
+})
 
 async function reload() {
   error.value = ''
@@ -190,39 +192,10 @@ defineExpose({ reload, count: computed(() => machines.value.length) })
   color: var(--color-link);
 }
 
-.labinux-running-list {
-  background: var(--color-bg-primary);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-lg);
-}
-
 .labinux-running-empty {
   margin: 0;
   padding: 20px var(--spacing-md);
   font-size: var(--font-size-control);
   color: var(--color-text-muted);
-}
-
-.labinux-running-more {
-  width: 100%;
-  min-height: 44px;
-  border: 0;
-  border-top: var(--border-width-thin) solid var(--color-border-light);
-  background: none;
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-link);
-  cursor: pointer;
-}
-
-/* On a small screen each machine is its own card. */
-@media (max-width: 768px) {
-  .labinux-running-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    background: none;
-    border: 0;
-  }
 }
 </style>

@@ -174,14 +174,6 @@
             <div class="card-header"><h3>{{ t('designSystem.cardTitle') }}</h3></div>
             <div class="card-body"><p>{{ t('designSystem.cardBody') }}</p></div>
           </div>
-          <h3 class="caption">.labinux-template-card</h3>
-          <div class="labinux-template-grid">
-            <article class="entity-card labinux-template-card">
-              <div class="labinux-template-card-head"><i class="fas fa-server"></i><strong>{{ t('designSystem.cardTitle') }}</strong></div>
-              <p class="labinux-template-card-desc">{{ t('designSystem.cardBody') }}</p>
-              <div class="labinux-template-card-badges"><span class="badge badge-primary">{{ t('designSystem.cardTitle') }}</span></div>
-            </article>
-          </div>
         </div>
       </section>
 
@@ -200,7 +192,42 @@
         </div>
       </section>
 
-      <!-- 9. Tables -->
+      <!-- 9. Lists of machines, and of what is like them -->
+      <section class="audit-section audit-section--wide">
+        <h2 class="section-title">{{ t('designSystem.lists') }}</h2>
+        <div class="section-body">
+          <h3 class="caption">Common/PageHeader.vue</h3>
+          <PageHeader :title="t('designSystem.cardTitle')" :intro="t('designSystem.cardBody')">
+            <Button variant="primary">{{ t('designSystem.create') }}</Button>
+          </PageHeader>
+          <h3 class="caption">Common/FilterChips.vue</h3>
+          <FilterChips v-model="filter" :options="filters" :label="t('designSystem.choice')" show-label />
+          <h3 class="caption">Common/RowList.vue, Common/ListRow.vue</h3>
+          <RowList :more-label="t('designSystem.more')">
+            <ListRow :title="t('designSystem.cardTitle')" :description="t('designSystem.cardBody')" details="Debian · S">
+              <template #lead><i class="fas fa-server" aria-hidden="true"></i></template>
+              <template #badges><span class="badge badge-success">badge-success</span></template>
+              <template #actions>
+                <Button variant="outline-primary">{{ t('designSystem.edit') }}</Button>
+                <Button variant="ghost-danger">{{ t('designSystem.delete') }}</Button>
+              </template>
+            </ListRow>
+          </RowList>
+          <h3 class="caption">Terminal/MachineRow.vue</h3>
+          <RowList>
+            <MachineRow v-for="state in machineStates" :key="state" :session-id="`dsa-${state}`" :state="state" :title="t('designSystem.cardTitle')" details="Debian · S" persistent />
+          </RowList>
+          <h3 class="caption">Terminal/MachineTile.vue</h3>
+          <div class="dsa-row">
+            <MachineTile title="Debian" description="Trixie" icon="fab fa-debian" selected />
+            <MachineTile title="Ubuntu" description="22.04 LTS" icon="fab fa-ubuntu" :selected="false" :refusal="t('designSystem.disabled')" />
+          </div>
+          <h3 class="caption">Terminal/MachineSettingsPanel.vue</h3>
+          <MachineSettingsPanel title="Debian" :description="t('designSystem.cardBody')" :remaining="3" />
+        </div>
+      </section>
+
+      <!-- 10. Tables -->
       <section class="audit-section audit-section--wide">
         <h2 class="section-title">{{ t('designSystem.tables') }}</h2>
         <div class="section-body">
@@ -220,7 +247,7 @@
         </div>
       </section>
 
-      <!-- 10. Pagination and progress -->
+      <!-- 11. Pagination and progress -->
       <section class="audit-section">
         <h2 class="section-title">{{ t('designSystem.progress') }}</h2>
         <div class="section-body">
@@ -246,7 +273,7 @@
         </div>
       </section>
 
-      <!-- 11. Empty states -->
+      <!-- 12. Empty states -->
       <section class="audit-section">
         <h2 class="section-title">{{ t('designSystem.empty') }}</h2>
         <div class="section-body">
@@ -266,7 +293,7 @@
         </div>
       </section>
 
-      <!-- 12. Modal -->
+      <!-- 13. Modal -->
       <section class="audit-section">
         <h2 class="section-title">{{ t('designSystem.modal') }}</h2>
         <div class="section-body">
@@ -307,6 +334,13 @@ import BetaBadge from '../Common/BetaBadge.vue'
 import UiLabel from '../UI/UiLabel.vue'
 import TabStrip from '../Common/TabStrip.vue'
 import DropdownMenu from '../Common/DropdownMenu.vue'
+import FilterChips from '../Common/FilterChips.vue'
+import ListRow from '../Common/ListRow.vue'
+import PageHeader from '../Common/PageHeader.vue'
+import RowList from '../Common/RowList.vue'
+import MachineRow from '../Terminal/MachineRow.vue'
+import MachineSettingsPanel from '../Terminal/MachineSettingsPanel.vue'
+import MachineTile from '../Terminal/MachineTile.vue'
 import ClientPager from '../Common/ClientPager.vue'
 import ProgressBar from '../Common/ProgressBar.vue'
 import EmptyState from '../Common/EmptyState.vue'
@@ -348,14 +382,15 @@ const { t } = useTranslations({
       tabOverview: 'Overview',
       tabMembers: 'Members',
       tabSettings: 'Settings',
-      tables: '9. Tables',
+      lists: '9. Lists',
+      tables: '10. Tables',
       role: 'Role',
-      progress: '10. Pagination and progress',
-      empty: '11. Empty states',
+      progress: '11. Pagination and progress',
+      empty: '12. Empty states',
       emptyTitle: 'No lab yet',
       emptyText: 'Create your first lab to see it here.',
       create: 'Create',
-      modal: '12. Modal',
+      modal: '13. Modal',
       confirm: 'Confirm',
       cancel: 'Cancel'
     }
@@ -394,14 +429,15 @@ const { t } = useTranslations({
       tabOverview: 'Aperçu',
       tabMembers: 'Membres',
       tabSettings: 'Paramètres',
-      tables: '9. Tableaux',
+      lists: '9. Listes',
+      tables: '10. Tableaux',
       role: 'Rôle',
-      progress: '10. Pagination et progression',
-      empty: '11. États vides',
+      progress: '11. Pagination et progression',
+      empty: '12. États vides',
       emptyTitle: 'Aucun lab pour l’instant',
       emptyText: 'Créez votre premier lab pour le voir ici.',
       create: 'Créer',
-      modal: '12. Fenêtre modale',
+      modal: '13. Fenêtre modale',
       confirm: 'Confirmer',
       cancel: 'Annuler'
     }
@@ -420,10 +456,13 @@ const tokenGroups = [
   { prefix: '--font-size-', prop: 'font-size', label: 'typography' }
 ].map(group => ({ ...group, tokens: declaredTokens.filter(token => token.startsWith(group.prefix)) }))
 
-const buttonVariants = ['primary', 'secondary', 'danger', 'warning', 'info', 'outline-primary', 'outline-secondary'] as const
+const buttonVariants = ['primary', 'secondary', 'danger', 'warning', 'info', 'outline-primary', 'outline-secondary', 'ghost', 'ghost-danger'] as const
 const rawButtonClasses = ['btn-primary', 'btn-secondary', 'btn-danger', 'btn-success', 'btn-outline-primary', 'btn-outline-danger']
 const badgeClasses = ['badge-primary', 'badge-secondary', 'badge-success', 'badge-warning', 'badge-danger', 'badge-soft-success', 'badge-soft-warning', 'badge-soft-danger', 'badge-soft-info', 'badge-soft-neutral']
 
+const machineStates = ['running', 'stopped', 'preparing', 'ended'] as const
+const filter = ref('all')
+const filters = [{ value: 'all', label: 'Linux', count: 3 }, { value: 'debian', label: 'Debian', count: 1 }, { value: 'ubuntu', label: 'Ubuntu', count: 2 }]
 const activeTab = ref('overview')
 const tabs = computed(() => [
   { key: 'overview', label: t('designSystem.tabOverview'), icon: 'fas fa-eye' },
