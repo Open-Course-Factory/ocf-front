@@ -79,19 +79,15 @@ async function startPlainSession(page: Page): Promise<string> {
   await expect(launch).toBeEnabled({ timeout: 10_000 });
   await launch.click();
 
-  // The machine joins the running ones, newest first: open it from there.
   const errorToast = page.locator('.ocf-toast');
-  const startingRow = page.getByTestId('starting-machine');
-  await startingRow.waitFor({ state: 'visible', timeout: 20_000 });
   await Promise.race([
-    startingRow.waitFor({ state: 'detached', timeout: 240_000 }),
+    page.waitForURL(/\/terminal-session\//, { timeout: 240_000 }),
     errorToast.waitFor({ state: 'visible', timeout: 240_000 }),
   ]);
-  if (await errorToast.isVisible()) {
-    test.skip(true, `launch refused by the backend (likely host capacity): ${(await errorToast.innerText()).slice(0, 120)}`);
+  if (!/\/terminal-session\//.test(page.url())) {
+    const toastText = (await errorToast.innerText().catch(() => '')) || 'launch refused';
+    test.skip(true, `launch refused by the backend (likely host capacity): ${toastText.slice(0, 120)}`);
   }
-  await page.locator('[data-testid^="open-"]').first().click();
-  await page.waitForURL(/\/terminal-session\//);
   await waitForLiveTerminal(page);
   return page.url().split('/terminal-session/')[1].split(/[?#]/)[0];
 }

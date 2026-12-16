@@ -235,7 +235,7 @@ describe('My machines', () => {
       })
     })
 
-    it('adds it to the running machines, organization and name included, without leaving the page', async () => {
+    it('adds it to the running machines, organization and name included, then opens it', async () => {
       const page = await mountPage()
       await tile(page, 'debian-web').trigger('click')
       await panel(page).get('input#terminalName').setValue('  Demo  ')
@@ -244,14 +244,11 @@ describe('My machines', () => {
 
       expect(mockPost).toHaveBeenCalledWith('/machine-templates/t1/start-session', { name: 'Demo', organization_id: 'org-1' })
       expect(page.get('[data-testid="machine-sess-42"]').text()).toContain('debian-12 · M')
-      expect(mockPush).not.toHaveBeenCalled()
       expect(mockRefreshBudget).toHaveBeenCalled()
-
-      await page.get('[data-testid="open-sess-42"]').trigger('click')
       expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-42' } })
     })
 
-    it('says how long it has been prepared while its setup runs, then lets it be opened', async () => {
+    it('says how long it has been prepared while its setup runs, then opens it', async () => {
       vi.useFakeTimers()
       boots = [{ ...readyBoot, status: 'running_setup', elapsed_seconds: 72 }, readyBoot]
       const page = await mountPage()
@@ -262,8 +259,27 @@ describe('My machines', () => {
       expect(row.get('[data-testid="open-sess-42"]').attributes('disabled')).toBeDefined()
 
       await vi.advanceTimersByTimeAsync(2000)
-      expect(row.text()).toContain('Running')
-      expect(row.get('[data-testid="open-sess-42"]').attributes('disabled')).toBeUndefined()
+      expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-42' } })
+    })
+
+    it('opens the machine started last, not one the member started before it', async () => {
+      vi.useFakeTimers()
+      const slow = { ...readyBoot, status: 'running_setup' }
+      mockGet.mockImplementation((url: string) => Promise.resolve({ data:
+        url.includes('t1/boots/') ? (boots.shift() ?? readyBoot)
+          : url.includes('t3/boots/') ? slow
+            : url.startsWith('/terminals/user-sessions') ? sessions
+              : url.startsWith('/terminals/') || url.includes('start-options') ? []
+                : { data: url.startsWith('/machine-template-categories') ? categories : templates, totalPages: 1 } }))
+      boots = [slow]
+      const page = await mountPage()
+      await startMachine(page, 'debian-web')
+      mockPost.mockResolvedValue({ data: { session_id: 'sess-43', boot_id: 'b2' } })
+      await startMachine(page, 'scratch')
+
+      await vi.advanceTimersByTimeAsync(4000)
+      expect(mockPush).not.toHaveBeenCalled()
+      page.unmount()
     })
 
     it('stops reading the setup once the member leaves the page', async () => {
@@ -287,6 +303,7 @@ describe('My machines', () => {
       const failure = page.get('[data-testid="setup-failed"]')
       expect(failure.text()).toContain('Exit code 2')
       expect(failure.text()).toContain('nginx-extras not found')
+      expect(mockPush).not.toHaveBeenCalled()
       await page.get('[data-test="confirm"]').trigger('click')
       expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-42' } })
     })
@@ -303,7 +320,7 @@ describe('My machines', () => {
   })
 
   describe('starting a blank system', () => {
-    it('shows it in preparation until the list holds it', async () => {
+    it('shows it in preparation, then opens it', async () => {
       const page = await mountPage()
       const starter = page.findComponent(TerminalStarterStub)
 
@@ -312,11 +329,9 @@ describe('My machines', () => {
       expect(page.get('[data-testid="starting-machine"]').text()).toContain('debian-s')
       expect(starter.props('busy')).toBe(true)
 
-      sessions = [{ session_id: 'sess-9', name: 'debian-s', state: 'running' }]
       starter.vm.$emit('session-started', 'sess-9')
       await flushPromises()
-      expect(page.find('[data-testid="starting-machine"]').exists()).toBe(false)
-      expect(page.find('[data-testid="machine-sess-9"]').exists()).toBe(true)
+      expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-9' } })
     })
 
     it('drops the row when the start is refused', async () => {

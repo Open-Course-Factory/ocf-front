@@ -558,3 +558,68 @@ a.labinux-template-card:hover {
     padding: var(--spacing-lg);
   }
 }
+
+/* Filters side by side, one pressed, each with how many it holds. */
+.labinux-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.labinux-filter-chips button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  border-radius: var(--border-radius-pill);
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.labinux-filter-chips button:hover {
+  border-color: var(--color-primary);
+}
+
+.labinux-filter-chips button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.labinux-filter-chips button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.labinux-filter-chips small {
+  font-size: inherit;
+  font-weight: var(--font-weight-normal);
+}
+
+/* An action that reads as a word beside a row's main button. */
+.labinux-text-action {
+  min-height: 44px;
+  padding: 0 12px;
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.labinux-text-action.is-danger {
+  color: var(--color-danger-text);
+}
+
+.labinux-text-action:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.labinux-text-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

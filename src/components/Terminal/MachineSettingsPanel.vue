@@ -88,10 +88,15 @@ const remainingText = computed(() => props.remaining ? t('machineSettingsPanel.r
   color: var(--color-text-secondary);
 }
 
+/* Always in view, however long the settings or short the screen. */
 .launch-section {
+  position: sticky;
+  bottom: 0;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
+  padding-top: var(--spacing-sm);
+  background: var(--color-bg-primary);
 }
 
 .launch-button {
@@ -110,7 +115,7 @@ const remainingText = computed(() => props.remaining ? t('machineSettingsPanel.r
   color: var(--color-warning-text);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
   /* As tall as the screen under the top bar, so the button is at its bottom. */
   .labinux-machine-panel {
     min-height: calc(100dvh - 110px);
@@ -139,14 +144,19 @@ const remainingText = computed(() => props.remaining ? t('machineSettingsPanel.r
   }
 
   .launch-section {
-    position: sticky;
-    bottom: 0;
     flex-direction: column-reverse;
     margin-top: auto;
     /* The feedback button floats over the right end. */
-    padding: var(--spacing-sm) 44px var(--spacing-sm) 0;
+    padding: var(--spacing-sm) 124px var(--spacing-sm) 0;
     background: var(--color-bg-secondary);
     border-top: var(--border-width-thin) solid var(--color-border-light);
+  }
+}
+
+/* There the feedback button is its icon alone. */
+@media (max-width: 768px) {
+  .launch-section {
+    padding-right: 44px;
   }
 }
 </style>
