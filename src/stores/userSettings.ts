@@ -27,6 +27,7 @@ import { createAsyncWrapper } from '../utils/asyncWrapper'
 import { useStoreTranslations } from '../composables/useTranslations'
 import { COMMON_TIMEZONES } from '../utils/formatters'
 import { USER_SETTINGS_STORE_ID } from './userSettingsId'
+import { useAdminViewMode } from '../composables/useAdminViewMode'
 
 export interface UserSettings {
     id?: string
@@ -266,6 +267,7 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
     })
 
     const { isEnabled } = useFeatureFlags()
+    const { isAdmin } = useAdminViewMode()
 
     // State
     const settings = ref<UserSettings>({})
@@ -276,10 +278,10 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
     const withAsync = createAsyncWrapper({ isLoading, error })
 
     // Landing pages the user may choose from. Each feature flag mirrors the one
-    // gating the corresponding category in MainNavMenu, so the picker never
+    // gating the corresponding category in MainNavMenu, and adminOnly its role, so the picker never
     // offers a page the navigation has hidden.
     const allPages = [
-        { value: '/courses', labelKey: 'userSettings.pages.courses', featureFlag: 'course_conception' },
+        { value: '/courses', labelKey: 'userSettings.pages.courses', featureFlag: 'course_conception', adminOnly: true },
         { value: '/subscription-dashboard', labelKey: 'userSettings.pages.subscriptionDashboard' },
         { value: '/my-machines', labelKey: 'userSettings.pages.myMachines', featureFlag: 'terminal_management' },
         { value: '/terminal-sessions', labelKey: 'userSettings.pages.terminalSessions', featureFlag: 'terminal_management' },
@@ -290,6 +292,7 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
     const availablePages = computed(() => {
         return allPages
             .filter(page => !page.featureFlag || isEnabled(page.featureFlag))
+            .filter(page => !page.adminOnly || isAdmin.value)
             .map(page => ({ value: page.value, label: t(page.labelKey) }))
     })
 

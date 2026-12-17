@@ -22,6 +22,7 @@
             :key="category.key"
             :categoryKey="category.key"
             :label="category.label"
+            :adminOnly="!category.allowedRoles.includes('member')"
             :icon="category.icon"
             :expanded="expandedCategories[category.key]"
             :hasActiveItem="isCategoryActive[category.key]"
@@ -70,6 +71,7 @@
             :key="category.key"
             :categoryKey="category.key"
             :label="category.label"
+            :adminOnly="!category.allowedRoles.includes('member')"
             :icon="category.icon"
             :expanded="expandedCategories[category.key]"
             :hasActiveItem="isCategoryActive[category.key]"
@@ -294,7 +296,9 @@ const menuCategories = computed((): MenuCategory[] => [
     key: 'courses',
     label: t('navigation.courseDesign'),
     icon: BookOpen,
-    allowedRoles: ['administrator', 'member'],
+    // ocf-core gives courses, chapters and the rest of this category to no
+    // member: every page in it would answer them with a refusal.
+    allowedRoles: ['administrator'],
     featureFlag: 'course_conception',
     items: [
       {

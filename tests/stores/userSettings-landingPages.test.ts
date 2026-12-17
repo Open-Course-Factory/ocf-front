@@ -40,13 +40,15 @@ vi.mock('../../src/utils/asyncWrapper', () => ({
 // Translations are NOT mocked: the labels are user-facing text and the point of
 // half these assertions is that they exist in both locales.
 import i18n from '../../src/i18n'
+import { useCurrentUserStore } from '../../src/stores/currentUser'
 import { useUserSettingsStore } from '../../src/stores/userSettings'
 
-function landingPagesFor(locale: 'en' | 'fr', flags: string[]) {
+function landingPagesFor(locale: 'en' | 'fr', flags: string[], roles = ['administrator']) {
   enabledFlags.clear()
   flags.forEach((flag) => enabledFlags.add(flag))
   i18n.global.locale.value = locale
   setActivePinia(createPinia())
+  useCurrentUserStore().userRoles = roles
 
   return useUserSettingsStore().availablePages
 }
@@ -83,6 +85,13 @@ describe('userSettings — default landing page options', () => {
     const pages = landingPagesFor('en', ['course_conception', 'terminal_management'])
 
     expect(pages.map((page) => page.value)).not.toContain('/my-classes')
+  })
+
+  // The server gives courses to administrators alone.
+  it('offers the courses to administrators only', () => {
+    const pages = landingPagesFor('en', ['course_conception'], ['member'])
+
+    expect(pages.map((page) => page.value)).not.toContain('/courses')
   })
 
   it('labels every offered page in English', () => {

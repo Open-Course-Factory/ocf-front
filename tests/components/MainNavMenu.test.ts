@@ -15,6 +15,7 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { computed, ref } from 'vue'
 
+const roles = ref<string[]>(['member'])
 const disabledFlags = ref<string[]>([])
 const permissions = ref<string[]>([])
 const canAccessScenarioEditor = ref(false)
@@ -25,7 +26,7 @@ vi.mock('../../src/composables/useFeatureFlags', () => ({
   useFeatureFlags: () => ({
     createReactiveFlag: (name: string) => computed(() => !disabledFlags.value.includes(name)),
     waitForInitialization: () => Promise.resolve(),
-    getCurrentActor: () => ({ roles: ['member'] }),
+    getCurrentActor: () => ({ roles: roles.value }),
   }),
 }))
 vi.mock('../../src/composables/usePermissions', () => ({
@@ -71,11 +72,24 @@ const groupsHeader = (menu: Menu) => groupsCategory(menu).find('[role="button"]'
 beforeEach(() => {
   pinia = createPinia()
   setActivePinia(pinia)
+  roles.value = ['member']
   disabledFlags.value = []
   permissions.value = ['view_groups']
   canAccessScenarioEditor.value = true
   canRunClassrooms.value = true
   deniedReason.value = null
+})
+
+describe('the course design entry', () => {
+  // The server refuses every page of it to anyone else.
+  it('is an administrator\'s alone, and says so', async () => {
+    expect((await mountMenu()).find('[data-category="courses"]').exists()).toBe(false)
+
+    roles.value = ['administrator']
+    const courses = (await mountMenu()).find('[data-category="courses"]')
+
+    expect(courses.find('.admin-badge').exists()).toBe(true)
+  })
 })
 
 describe('the scenario editor entry', () => {
