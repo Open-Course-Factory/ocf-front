@@ -8,9 +8,11 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import { getSavedLocale, saveLocale } from '../../src/services/core/storage'
 
-vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => ({ isAuthenticated: false }) }))
+let userRoles: string[] = []
+vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => ({ isAuthenticated: false, userRoles }) }))
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
+import { useAdminViewMode } from '../../src/composables/useAdminViewMode'
 import TopMenu from '../../src/components/Menus/TopMenu.vue'
 
 function mountTopMenu() {
@@ -27,6 +29,8 @@ describe('TopMenu', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     localStorage.clear()
+    userRoles = []
+    useAdminViewMode().resetViewMode()
     saveLocale('fr')
     document.documentElement.removeAttribute('data-theme')
   })
@@ -64,5 +68,28 @@ describe('TopMenu', () => {
     await wrapper.find('[data-testid="feedback-open"]').trigger('click')
 
     expect(wrapper.findComponent({ name: 'FeedbackModal' }).props('visible')).toBe(true)
+  })
+
+  it('tells an administrator that the user view is on, and leaves it on a click', async () => {
+    userRoles = ['administrator']
+    const wrapper = mountTopMenu()
+    expect(wrapper.find('[data-testid="leave-user-view"]').exists()).toBe(false)
+
+    useAdminViewMode().setViewAsStandardUser(true)
+    await wrapper.vm.$nextTick()
+    const marker = wrapper.get('[data-testid="leave-user-view"]')
+    expect(marker.text()).toBe('Vue utilisateur')
+
+    await marker.trigger('click')
+
+    expect(useAdminViewMode().viewAsStandardUser.value).toBe(false)
+    expect(wrapper.find('[data-testid="leave-user-view"]').exists()).toBe(false)
+  })
+
+  it('says nothing of it to a member whose browser kept the setting', () => {
+    userRoles = ['member']
+    useAdminViewMode().setViewAsStandardUser(true)
+
+    expect(mountTopMenu().find('[data-testid="leave-user-view"]').exists()).toBe(false)
   })
 })
