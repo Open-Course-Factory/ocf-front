@@ -292,11 +292,15 @@ async function setPublished(lab: ScenarioAssignment, request: (groupId: string, 
 }
 
 .labinux-results h2 {
-  flex: 1 1 240px;
   margin: 0;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
+}
+
+/* Beside its button, the title takes the room left. */
+.labinux-results-head h2 {
+  flex: 1 1 240px;
 }
 
 .labinux-results-records {
