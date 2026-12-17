@@ -1,23 +1,30 @@
 <template>
-  <div class="feedback-button-wrapper">
+  <div>
     <button
-      class="feedback-button"
+      type="button"
+      class="labinux-feedback-button"
       :title="t('feedback.tooltip')"
+      :aria-label="t('feedback.tooltip')"
+      data-testid="feedback-open"
       @click="showModal = true"
     >
-      <i class="fas fa-comment-dots"></i>
-      <span class="feedback-label">{{ t('feedback.label') }}</span>
+      <MessageSquare :size="18" aria-hidden="true" />
+      <span class="labinux-feedback-label">{{ t('feedback.label') }}</span>
     </button>
 
-    <FeedbackModal
-      :visible="showModal"
-      @close="showModal = false"
-    />
+    <!-- Out of the app bar, whose stacking order would hold it. -->
+    <Teleport to="body">
+      <FeedbackModal
+        :visible="showModal"
+        @close="showModal = false"
+      />
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { MessageSquare } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import FeedbackModal from './FeedbackModal.vue'
 
@@ -40,55 +47,30 @@ const { t } = useTranslations({
 </script>
 
 <style scoped>
-.feedback-button-wrapper {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 1020;
-}
-
-.feedback-button {
-  display: flex;
+.labinux-feedback-button {
+  min-width: 40px;
+  height: 40px;
+  display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background-color: var(--color-primary);
-  color: var(--color-white);
-  border: none;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: 0 10px;
+  border: 0;
   border-radius: var(--border-radius-lg);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  box-shadow: var(--shadow-md);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-.feedback-button:hover {
-  transform: scale(1.05);
-  box-shadow: var(--shadow-lg);
-  background-color: var(--color-primary-hover);
-}
-
-.feedback-button:active {
-  transform: scale(0.98);
-}
-
-.feedback-button i {
-  font-size: var(--font-size-md);
+.labinux-feedback-button:hover {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
 }
 
 @media (max-width: 768px) {
-  .feedback-button-wrapper {
-    bottom: 16px;
-    right: 16px;
-  }
-
-  .feedback-button {
-    padding: var(--spacing-xs) var(--spacing-sm);
-    font-size: var(--font-size-xs);
-  }
-
-  .feedback-label {
+  .labinux-feedback-label {
     display: none;
   }
 }

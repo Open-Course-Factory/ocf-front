@@ -267,7 +267,7 @@ export const helpEn = {
         },
         support: {
           title: "Asking for help",
-          description: "If none of this works, use the Feedback button at the bottom right of every page, or contact your trainer or administrator. Give them:",
+          description: "If none of this works, use the Feedback button at the top right of the application, or contact your trainer or administrator. Give them:",
           items: {
             session: "the session ID shown under the terminal (Session: …),",
             when: "what you did and the exact message on screen,",

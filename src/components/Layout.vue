@@ -34,9 +34,6 @@
         <router-view :key="pageKey" />
       </div>
     </div>
-    <!-- Not on a lab page: it covered the panel's footer, which the boards
-         keep clear. -->
-    <FeedbackButton v-if="!isLabPage" />
     </div>
   </div>
 </template>
@@ -49,7 +46,6 @@ import MainNavMenu from './Menus/MainNavMenu.vue'
 import PreferencesNavMenu from './Menus/PreferencesNavMenu.vue'
 import TopMenu from './Menus/TopMenu.vue'
 import ImpersonationBanner from './UI/ImpersonationBanner.vue'
-import FeedbackButton from './Feedback/FeedbackButton.vue'
 import EmailVerificationBanner from './Auth/EmailVerificationBanner.vue'
 import { useUserSettingsStore } from '../stores/userSettings'
 import { useLocale } from '../composables/useLocale'

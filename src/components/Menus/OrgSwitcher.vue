@@ -262,4 +262,13 @@ function switchOrganization(id: string) {
   flex-shrink: 0;
   color: var(--color-link);
 }
+
+/* No room beside the account menu on a phone: the list opens inside it. */
+@media (max-width: 768px) {
+  .org-switcher-flyout {
+    position: static;
+    margin: 0 12px 8px;
+    box-shadow: none;
+  }
+}
 </style>
