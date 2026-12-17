@@ -42,7 +42,7 @@
       <p v-if="note" role="status" data-testid="learner-note">{{ note }}</p>
     </template>
 
-    <div class="labinux-learner-panel-step">
+    <div v-if="row.lab || row.state === 'away'" class="labinux-learner-panel-step">
       <strong>{{ stepTitle }}</strong>
       <span v-if="row.lab">{{ row.lab.scenario_title }} · {{ t('learnerPanel.facts', { failed: t('learnerPanel.failed', { n: row.lab.failed_attempts }, row.lab.failed_attempts), hints: t('learnerPanel.hints', { n: row.lab.hints_used }, row.lab.hints_used) }) }}</span>
     </div>
@@ -209,7 +209,9 @@ const shownTerminal = computed(() =>
   machineTabs.value.some(tab => tab.key === pickedMachine.value) ? pickedMachine.value : props.row.terminalId ?? ''
 )
 
-const leftOpen = computed(() => props.row.state === 'away' && props.row.lab?.status === 'in_progress' && props.row.lab.session_status !== 'abandoned')
+/** Not on the lab the row is about: absent, or on something else. */
+const offTheLab = computed(() => ['away', 'elsewhere'].includes(props.row.state))
+const leftOpen = computed(() => offTheLab.value && props.row.lab?.status === 'in_progress' && props.row.lab.session_status !== 'abandoned')
 
 const noScreen = computed(() => {
   if (props.row.terminalId) return t('learnerPanel.offPlan')
@@ -247,10 +249,10 @@ async function validateStep() {
   }
 }
 
-// --- Starting a lab for an absent learner ----------------------------------------
+// --- Starting a lab for a learner who is on none ----------------------------------------
 
 /** Never over a lab they left open: it picks up where it was. */
-const startable = computed(() => props.row.state === 'away' && !leftOpen.value ? props.row.unopened : [])
+const startable = computed(() => offTheLab.value && !leftOpen.value ? props.row.unopened : [])
 const labToStart = ref('')
 watch(startable, labs => {
   if (!labs.some(lab => lab.scenario_id === labToStart.value)) labToStart.value = labs[0]?.scenario_id ?? ''

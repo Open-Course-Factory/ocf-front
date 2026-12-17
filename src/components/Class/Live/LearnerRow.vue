@@ -143,7 +143,8 @@ const why = computed(() => {
   background: var(--color-success);
 }
 
-.labinux-learner-row-bar.is-away span {
+.labinux-learner-row-bar.is-away span,
+.labinux-learner-row-bar.is-elsewhere span {
   background: var(--color-text-disabled);
 }
 

@@ -36,7 +36,7 @@
       <p>{{ t('helpClasses.live.learners.p1') }}</p>
       <HelpScreenshot name="class-live" :caption="t('helpClasses.live.learners.caption')" />
       <ul>
-        <li v-for="state in ['help', 'waiting', 'away', 'working', 'done']" :key="state" v-html="t(`helpClasses.live.learners.${state}`)"></li>
+        <li v-for="state in ['help', 'waiting', 'away', 'elsewhere', 'working', 'done']" :key="state" v-html="t(`helpClasses.live.learners.${state}`)"></li>
       </ul>
       <p>{{ t('helpClasses.live.learners.order') }}</p>
       <div class="help-section info">
@@ -99,7 +99,8 @@ const { t } = useTranslations({
           caption: 'The Live page: where the class is, the learners, and the chosen one with their screen.',
           help: '<strong>To help</strong>: three failed checks on the step, or nothing done in the lab for ten minutes. Also a learner whose machine could not start.',
           waiting: '<strong>Waiting</strong>: they finished the last open step and wait for you to open the next one.',
-          away: '<strong>Absent</strong>: on no lab. If they left one, the row says at which step.',
+          away: '<strong>Absent</strong>: on no lab of the class. If they left one, the row says at which step.',
+          elsewhere: '<strong>Elsewhere</strong>: they work on a lab that is not assigned to the class, or on a machine without a lab. You see their screen as usual.',
           working: '<strong>Working</strong>: they are on a lab and moving on.',
           done: '<strong>Finished</strong>: with the time it took and the grade, if there is one.',
           order: 'The buttons above the list keep one state only. The page refreshes every 30 seconds; the rows stay still while your mouse is on them.',
@@ -152,7 +153,8 @@ const { t } = useTranslations({
           caption: 'La page En direct\u00a0: où en est la classe, les apprenants, et celui que vous avez choisi avec son écran.',
           help: '<strong>À aider</strong>\u00a0: trois essais ratés sur l\'étape, ou rien de fait dans le lab depuis dix minutes. C\'est aussi le cas d\'un apprenant dont la machine n\'a pas pu démarrer.',
           waiting: '<strong>En attente</strong>\u00a0: il a fini la dernière étape ouverte et attend que vous ouvriez la suivante.',
-          away: '<strong>Absent</strong>\u00a0: il n\'est sur aucun lab. S\'il en a quitté un, la ligne dit à quelle étape.',
+          away: '<strong>Absent</strong>\u00a0: il n\'est sur aucun lab de la classe. S\'il en a quitté un, la ligne dit à quelle étape.',
+          elsewhere: '<strong>Ailleurs</strong>\u00a0: il travaille sur un lab qui n\'est pas assigné à la classe, ou sur une machine sans lab. Vous voyez son écran comme d\'habitude.',
           working: '<strong>Avance</strong>\u00a0: il est sur un lab et progresse.',
           done: '<strong>Terminé</strong>\u00a0: avec le temps qu\'il a mis et sa note, s\'il y en a une.',
           order: 'Les boutons au-dessus de la liste ne gardent qu\'un état. La page s\'actualise toutes les 30 secondes\u00a0; les lignes ne bougent pas tant que votre souris est dessus.',

@@ -334,6 +334,9 @@ export interface LearnerLiveProgress {
   connected: boolean
   // The live session the "watch" action targets. Absent when not connected.
   terminal_session_id?: string
+  // The lab their live machine runs, assigned to the class or not. Absent when
+  // not connected, and on a machine started without a lab.
+  current_lab?: { scenario_id: string, title: string }
   // Most recent SCENARIO interaction (verify, hint, quiz, step completion),
   // not keystrokes: ocf-core stores no per-command timestamp.
   last_activity_at?: string

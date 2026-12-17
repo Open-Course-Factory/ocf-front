@@ -76,6 +76,7 @@ const { t } = useTranslations({
       waiting: 'Waiting',
       working: 'Working',
       done: 'Finished',
+      elsewhere: 'Elsewhere',
       away: 'Absent',
       display: 'Display',
       list: 'List',
@@ -102,6 +103,7 @@ const { t } = useTranslations({
       waiting: 'En attente',
       working: 'Avancent',
       done: 'Terminé',
+      elsewhere: 'Ailleurs',
       away: 'Absents',
       display: 'Affichage',
       list: 'Liste',
@@ -170,7 +172,7 @@ watch(labId, () => { filter.value = 'all' })
 const { labs, chosenLab, rows, missing, counts, tracks } = useClassLive(learners, labId)
 const atWork = computed(() => learners.value.filter(learner => learner.assignments.some(lab => lab.present)).length)
 
-const FILTER_ORDER: LearnerState[] = ['help', 'waiting', 'working', 'done', 'away']
+const FILTER_ORDER: LearnerState[] = ['help', 'waiting', 'working', 'done', 'elsewhere', 'away']
 const filters = computed(() => [
   { value: 'all', label: t('classLive.all'), count: rows.value.length },
   ...FILTER_ORDER.map(state => ({ value: state, label: t(`classLive.${state}`), count: counts.value[state] }))

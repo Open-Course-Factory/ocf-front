@@ -34,7 +34,9 @@ describe('useLearnerWords', () => {
     ['3 min sur l\'étape', row('working', { current_step_elapsed_seconds: 190 })],
     ['La machine se prépare', row('working', { session_status: 'provisioning' })],
     ['A fini en 48 min, note 81 %', row('done', { status: 'completed', grade: 81.2, started_at: '2026-12-17T09:00:00Z', completed_at: '2026-12-17T09:48:30Z' })],
-    ['N\'est sur aucun lab', row('away', null)],
+    ['N\'est sur aucun lab de la classe', row('away', null)],
+    ['Sur le lab «\u00a0Docker\u00a0»', row('elsewhere', null, { elsewhereOn: 'Docker' })],
+    ['Sur une machine, sans lab', row('elsewhere', null)],
     ['A quitté le lab à l\'étape 4', row('away', { session_status: 'active' })],
     ['A abandonné le lab à l\'étape 4', row('away', { session_status: 'abandoned' })]
   ])('says "%s"', (expected, learner) => {
