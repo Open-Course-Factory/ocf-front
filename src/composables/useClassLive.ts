@@ -16,7 +16,7 @@ import type { LearnerAssignmentProgress, LearnerLiveProgress } from '../services
 export const ALL_LABS = 'all'
 
 /** In the order the trainer goes round: who to look at first comes first. */
-export const LEARNER_STATES = ['help', 'waiting', 'away', 'working', 'done'] as const
+export const LEARNER_STATES = ['help', 'waiting', 'away', 'elsewhere', 'working', 'done'] as const
 export type LearnerState = typeof LEARNER_STATES[number]
 
 export interface LiveLab {
@@ -35,8 +35,10 @@ export interface LiveRow {
   userId: string
   name: string
   state: LearnerState
-  /** The lab the state is about; null for a learner who opened none. */
+  /** The lab the state is about; null for a learner who opened none, or is on something else. */
   lab: LearnerAssignmentProgress | null
+  /** For a learner elsewhere, the lab they are on; absent on a machine without a lab. */
+  elsewhereOn?: string
   lastActivityAt?: string
   /** The machine to look at: the lab's, or whatever they have running. */
   terminalId?: string
@@ -70,12 +72,29 @@ function currentLab(learner: LearnerLiveProgress): LearnerAssignmentProgress | n
     ?? null
 }
 
-function rowOnAllLabs(learner: LearnerLiveProgress): Pick<LiveRow, 'state' | 'lab'> {
+type Standing = Pick<LiveRow, 'state' | 'lab' | 'elsewhereOn'>
+
+function standingOnAllLabs(learner: LearnerLiveProgress): Standing {
   const lab = currentLab(learner)
   if (lab) return { state: stateOn(lab), lab }
+  // Still on a lab of the class they have finished.
+  const finished = learner.assignments.find(entry => entry.status === 'completed' && entry.scenario_id === learner.current_lab?.scenario_id)
+  if (finished) return { state: 'done', lab: finished }
   const last = [...learner.assignments].reverse().find(isOpened) ?? null
   const allDone = last !== null && learner.assignments.every(entry => entry.status === 'completed')
-  return { state: allDone ? 'done' : 'away', lab: last }
+  if (allDone) return { state: 'done', lab: last }
+  if (learner.connected) return { state: 'elsewhere', lab: null, elsewhereOn: learner.current_lab?.title }
+  return { state: 'away', lab: last }
+}
+
+/** Off the chosen lab but at work on something else is not absent. */
+function standingOnLab(learner: LearnerLiveProgress, lab: LearnerAssignmentProgress): Standing {
+  const state = stateOn(lab)
+  if (state !== 'away') return { state, lab }
+  const other = currentLab(learner)
+  return other || learner.connected
+    ? { state: 'elsewhere', lab, elsewhereOn: other?.scenario_title ?? learner.current_lab?.title }
+    : { state, lab }
 }
 
 export function useClassLive(learners: Ref<LearnerLiveProgress[]>, chosenLabId: Ref<string>) {
@@ -113,11 +132,11 @@ export function useClassLive(learners: Ref<LearnerLiveProgress[]>, chosenLabId: 
         unopened: learner.assignments.filter(lab => !isOpened(lab))
       }
       if (!chosenLab.value) {
-        const { state, lab } = rowOnAllLabs(learner)
-        return [{ ...common, state, lab, terminalId: lab?.terminal_session_id ?? learner.terminal_session_id }]
+        const standing = standingOnAllLabs(learner)
+        return [{ ...common, ...standing, terminalId: standing.lab?.terminal_session_id ?? learner.terminal_session_id }]
       }
       const lab = openedChosenLab(learner)
-      return lab ? [{ ...common, state: stateOn(lab), lab, terminalId: lab.terminal_session_id }] : []
+      return lab ? [{ ...common, ...standingOnLab(learner, lab), terminalId: lab.terminal_session_id }] : []
     })
     .sort(inRoundOrder))
 

@@ -65,6 +65,32 @@ describe('useClassLive', () => {
   })
 
   // Two machines running: ocf-core names the one opened last.
+  it('tells a learner who works on something else from an absent one', () => {
+    const working = (name: string, current_lab: LearnerLiveProgress['current_lab'], ...labs: LearnerAssignmentProgress[]) =>
+      ({ ...learner(name, ...labs), connected: true, terminal_session_id: `m-${name}`, current_lab })
+    const view = live([
+      working('PublicLab', { scenario_id: 'sc-public', title: 'Docker' }, lab()),
+      working('LeftForIt', { scenario_id: 'sc-public', title: 'Docker' }, on(2, { present: false })),
+      working('FreeMachine', undefined, lab()),
+      working('StillOnFinished', { scenario_id: 'sc-shell', title: 'Shell basics' }, lab({ status: 'completed' }), network(lab())),
+      learner('Nowhere', lab())
+    ])
+
+    expect(Object.fromEntries(view.rows.value.map(row => [row.name, [row.state, row.elsewhereOn, row.terminalId]]))).toEqual({
+      PublicLab: ['elsewhere', 'Docker', 'm-PublicLab'],
+      LeftForIt: ['elsewhere', 'Docker', 'm-LeftForIt'],
+      FreeMachine: ['elsewhere', undefined, 'm-FreeMachine'],
+      StillOnFinished: ['done', undefined, 'm-StillOnFinished'],
+      Nowhere: ['away', undefined, undefined]
+    })
+  })
+
+  it('on one lab, says which other lab of the class a learner went to', () => {
+    const view = live([learner('Moved', on(2, { present: false }), network(on(1)))], 'shell')
+
+    expect(view.rows.value[0]).toMatchObject({ state: 'elsewhere', elsewhereOn: 'Two networks' })
+  })
+
   it('with two labs under way, takes the one whose machine was opened last', () => {
     const both = learner('Both', on(1, { terminal_session_id: 'm-old' }), network(on(1, { terminal_session_id: 'm-new' })))
     both.terminal_session_id = 'm-new'
@@ -89,7 +115,7 @@ describe('useClassLive', () => {
   it('counts each state', () => {
     const view = live([learner('A', on(1)), learner('B', on(1)), learner('C', lab())])
 
-    expect(view.counts.value).toEqual({ help: 0, waiting: 0, away: 1, working: 2, done: 0 })
+    expect(view.counts.value).toEqual({ help: 0, waiting: 0, away: 1, elsewhere: 0, working: 2, done: 0 })
   })
 
   it('lists the labs of the class with how many are on each', () => {

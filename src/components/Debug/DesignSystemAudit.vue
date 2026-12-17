@@ -476,11 +476,11 @@ const badgeClasses = ['badge-primary', 'badge-secondary', 'badge-success', 'badg
 const machineStates = ['running', 'stopped', 'preparing', 'ended'] as const
 // A class being followed: one learner in each state, and where the lab stands.
 const learnerRows: LiveRow[] = LEARNER_STATES.map((state, i) => ({
-  userId: state, name: `Alice ${i + 1}`, state, unopened: [],
+  userId: state, name: `Alice ${i + 1}`, state, unopened: [], elsewhereOn: 'Linux',
   lab: {
     assignment_id: 'a', scenario_id: 's', scenario_title: 'Lab', status: state === 'done' ? 'completed' : 'in_progress',
     current_step: i + 1, current_step_number: i + 2, current_step_elapsed_seconds: 600, total_steps: 8, hints_used: 0,
-    failed_attempts: 4, waiting_at_gate: state === 'waiting', present: state !== 'away', needs_help: state === 'help'
+    failed_attempts: 4, waiting_at_gate: state === 'waiting', present: state !== 'away' && state !== 'elsewhere', needs_help: state === 'help'
   }
 }))
 const labTrack = {

@@ -13,7 +13,7 @@ import type { LearnerAssignmentProgress } from '../services/domain/scenario/teac
 /** From this many failed checks, the reason names them (ocf-core's LearnerStuckAttempts). */
 const NAMED_ATTEMPTS = 3
 
-const TONES = { help: 'danger', waiting: 'warning', away: 'muted', working: 'success', done: 'success' } as const
+const TONES = { help: 'danger', waiting: 'warning', away: 'muted', elsewhere: 'muted', working: 'success', done: 'success' } as const
 
 /** "14 min", "1 h 05". */
 export function spokenMinutes(seconds: number): string {
@@ -27,7 +27,7 @@ export function useLearnerWords() {
   const { t } = useTranslations({
     en: {
       learnerWords: {
-        state: { help: 'To help', waiting: 'Waiting', away: 'Absent', working: 'Working', done: 'Finished' },
+        state: { help: 'To help', waiting: 'Waiting', away: 'Absent', elsewhere: 'Elsewhere', working: 'Working', done: 'Finished' },
         stuck: '{time} on the step, {n} failed checks',
         silent: 'Nothing for {time}',
         setupFailed: 'The machine could not start',
@@ -38,7 +38,9 @@ export function useLearnerWords() {
         finished: 'Finished',
         finishedIn: 'Finished in {time}',
         grade: 'grade {grade}%',
-        noLab: 'On no lab',
+        noLab: 'On no lab of the class',
+        onOtherLab: 'On the lab "{title}"',
+        onMachine: 'On a machine, without a lab',
         leftAt: 'Left the lab at step {step}',
         gaveUp: 'Gave up the lab at step {step}',
         step: 'Step {step}/{total}',
@@ -48,7 +50,7 @@ export function useLearnerWords() {
     },
     fr: {
       learnerWords: {
-        state: { help: 'À aider', waiting: 'En attente', away: 'Absent', working: 'Avance', done: 'Terminé' },
+        state: { help: 'À aider', waiting: 'En attente', away: 'Absent', elsewhere: 'Ailleurs', working: 'Avance', done: 'Terminé' },
         stuck: '{time} sur l\'étape, {n} essais ratés',
         silent: 'Rien depuis {time}',
         setupFailed: 'La machine n\'a pas pu démarrer',
@@ -59,7 +61,9 @@ export function useLearnerWords() {
         finished: 'A fini le lab',
         finishedIn: 'A fini en {time}',
         grade: 'note {grade} %',
-        noLab: 'N\'est sur aucun lab',
+        noLab: 'N\'est sur aucun lab de la classe',
+        onOtherLab: 'Sur le lab «\u00a0{title}\u00a0»',
+        onMachine: 'Sur une machine, sans lab',
         leftAt: 'A quitté le lab à l\'étape {step}',
         gaveUp: 'A abandonné le lab à l\'étape {step}',
         step: 'Étape {step}/{total}',
@@ -93,6 +97,7 @@ export function useLearnerWords() {
   /** Why the learner is in their state. `now` is when the rows were read. */
   function reason(row: LiveRow, now: number): string {
     const lab = row.lab
+    if (row.state === 'elsewhere') return row.elsewhereOn ? w('onOtherLab', { title: row.elsewhereOn }) : w('onMachine')
     if (!lab) return w('noLab')
     switch (row.state) {
       case 'help': return stuck(lab, row.lastActivityAt, now)
