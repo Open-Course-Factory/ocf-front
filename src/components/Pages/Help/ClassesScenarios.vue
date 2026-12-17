@@ -66,6 +66,7 @@
         <li v-html="t('helpClasses.scenarios.course.move')"></li>
         <li v-html="t('helpClasses.scenarios.course.hide')"></li>
       </ul>
+      <p>{{ t('helpClasses.scenarios.course.fold') }}</p>
     </section>
 
     <section class="help-section">
@@ -148,7 +149,8 @@ const { t } = useTranslations({
           p1: 'A class that follows several courses can file each lab under its course. The course is a name you choose: the labs that share it are shown together.',
           create: '<strong>New course</strong>: give it a name, then tick its labs.',
           move: '<strong>Change course</strong>, in the menu of a lab: choose another course, or leave the name empty to put it in none.',
-          hide: '<strong>Hide all</strong> or <strong>Show all</strong>: for every lab of the course at once.'
+          hide: '<strong>Hide all</strong> or <strong>Show all</strong>: for every lab of the course at once.',
+          fold: 'Click the name of a course to fold it. This browser remembers the folded ones.'
         },
         card: {
           title: 'Each assigned lab',
@@ -216,7 +218,8 @@ const { t } = useTranslations({
           p1: 'Une classe qui suit plusieurs cours peut ranger chaque lab dans le sien. Le cours est un nom que vous choisissez\u00a0: les labs qui portent le même nom sont affichés ensemble.',
           create: '<strong>Nouveau cours</strong>\u00a0: donnez-lui un nom, puis cochez ses labs.',
           move: '<strong>Changer de cours</strong>, dans le menu d\'un lab\u00a0: choisissez un autre cours, ou laissez le nom vide pour ne le ranger dans aucun.',
-          hide: '<strong>Tout masquer</strong> ou <strong>Tout montrer</strong>\u00a0: pour tous les labs du cours en une fois.'
+          hide: '<strong>Tout masquer</strong> ou <strong>Tout montrer</strong>\u00a0: pour tous les labs du cours en une fois.',
+          fold: 'Cliquez sur le nom d\'un cours pour le replier. Ce navigateur retient ceux que vous avez repliés.'
         },
         card: {
           title: 'Chaque lab assigné',

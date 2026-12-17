@@ -23,7 +23,9 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
+import { ChevronDown } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
+import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
 import { downloadCsv, downloadJSON, downloadBlob } from '../../utils/download'
@@ -398,6 +400,10 @@ const courseLabChoices = computed(() =>
   assignments.value.map(assignment => ({ id: assignment.id, title: titleOf(assignment), course: courseOf(assignment) }))
 )
 
+const { isFolded, toggleFold } = useFoldedCourses(props.groupId)
+/** Without a course there is no heading, so nothing to unfold the list with. */
+const isShut = (course: string) => courseNames.value.length > 0 && isFolded(course)
+
 /** The course being named, and its labs; a new one has none yet: they are picked. */
 const namedCourse = ref<{ title: string, current: string, labs: ScenarioAssignment[], optional?: boolean } | null>(null)
 const courseBusy = ref(false)
@@ -648,7 +654,11 @@ onMounted(() => {
     <section v-for="course in courses" v-else :key="course.name" class="labinux-course" :aria-label="course.name || t(courseNames.length ? 'groupScenarios.noCourse' : 'groupScenarios.labs')" data-testid="course">
       <div class="labinux-course-head">
         <div>
-          <h3 v-if="courseNames.length">{{ course.name || t('groupScenarios.noCourse') }}</h3>
+          <h3 v-if="courseNames.length">
+            <button type="button" class="labinux-course-fold" :aria-expanded="!isShut(course.name)" data-testid="fold-course" @click="toggleFold(course.name)">
+              <ChevronDown :size="18" aria-hidden="true" />{{ course.name || t('groupScenarios.noCourse') }}
+            </button>
+          </h3>
           <small>{{ t('groupScenarios.courseLabs', { n: course.labs.length }, course.labs.length) }}, {{ t('groupScenarios.courseVisible', { n: course.visible }, course.visible) }}</small>
         </div>
         <template v-if="canEditGroup">
@@ -656,7 +666,7 @@ onMounted(() => {
           <Button v-if="course.name" variant="ghost" :disabled="courseBusy" data-testid="rename-course" @click="namedCourse = { title: t('groupScenarios.renameCourseTitle', { course: course.name }), current: course.name, labs: course.labs }">{{ t('groupScenarios.renameCourse') }}</Button>
         </template>
       </div>
-      <RowList>
+      <RowList v-if="!isShut(course.name)">
         <AssignmentRow
           v-for="assignment in course.labs"
           :key="assignment.id"
@@ -849,7 +859,34 @@ onMounted(() => {
 
 .labinux-course-head {
   padding: 10px var(--spacing-md);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.labinux-course-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.labinux-course-fold svg {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.labinux-course-fold[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+
+.labinux-course-fold:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .labinux-course-head h3 {
@@ -866,6 +903,8 @@ onMounted(() => {
 
 .labinux-course :deep(.labinux-row-list) {
   border: 0;
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
 }
 
 /* Each lab is its own card there: no frame around them. */
@@ -877,6 +916,9 @@ onMounted(() => {
 
   .labinux-course-head {
     padding-inline: 0;
+  }
+
+  .labinux-course :deep(.labinux-row-list) {
     border: 0;
   }
 }

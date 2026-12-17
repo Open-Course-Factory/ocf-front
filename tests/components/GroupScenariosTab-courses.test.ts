@@ -43,6 +43,7 @@ async function save(wrapper: Tab, name: string) {
 describe('the labs of a class, by course', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
+    localStorage.clear()
     vi.clearAllMocks()
     api.getAssignmentsProgress.mockResolvedValue([])
     api.setAssignmentCourse.mockResolvedValue(undefined)
@@ -91,6 +92,33 @@ describe('the labs of a class, by course', () => {
     expect(api.setAssignmentCourse.mock.calls.map(([id]) => id)).toEqual(['routing', 'firewall'])
     expect(showError).toHaveBeenCalledOnce()
     expect(shown(wrapper)).toEqual([['Linux', 'shell'], ['Réseau avancé', 'routing'], ['Réseaux', 'firewall']])
+  })
+
+  it('folds a course, and finds it folded on the next visit', async () => {
+    const labs = [lab('shell', 'Linux'), lab('routing', 'Réseaux')]
+    const wrapper = await openTab(labs)
+    const heading = (page: Tab) => page.findAll('[data-testid="fold-course"]')[0]
+    expect(heading(wrapper).attributes('aria-expanded')).toBe('true')
+
+    await heading(wrapper).trigger('click')
+    expect(shown(wrapper)).toEqual([['Linux'], ['Réseaux', 'routing']])
+
+    const again = await openTab(labs)
+    expect(heading(again).attributes('aria-expanded')).toBe('false')
+    await heading(again).trigger('click')
+    expect(shown(again)).toEqual([['Linux', 'shell'], ['Réseaux', 'routing']])
+  })
+
+  it('shows the labs left in no course, even folded, once there is no course to unfold', async () => {
+    localStorage.setItem('labinux-folded-courses-g1', '[""]')
+
+    expect(shown(await openTab([lab('shell', '')]))).toEqual([['no heading', 'shell']])
+  })
+
+  it('opens every course when what was kept is unreadable', async () => {
+    localStorage.setItem('labinux-folded-courses-g1', '{oops')
+
+    expect(shown(await openTab([lab('shell', 'Linux')]))).toEqual([['Linux', 'shell']])
   })
 
   it('hides a whole course, then shows it again', async () => {
