@@ -563,6 +563,7 @@ const basicRoutes = [
       }
     ],
   },
+  { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('../components/Pages/NotFound.vue'), meta: { requiresAuth: false } },
 ];
 
 const router = createRouter({

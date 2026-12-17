@@ -208,4 +208,18 @@ describe('Entity.vue — list load & pagination (characterization)', () => {
     expect(childCall).toBeTruthy()
     expect(childCall[1]).toEqual({ params: { size: 100 } })
   })
+
+  it.each([
+    [403, 'You do not have access to this page', false],
+    [500, 'This list could not be loaded', true],
+  ])('on a %i, says why there is no list instead of calling it empty', async (status, title, mayAdd) => {
+    ;(axios.get as any).mockRejectedValue({ response: { status } })
+
+    const wrapper = mountEntity(makeThemesStore())
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="entity-load-failure"] empty-state-stub').attributes('title')).toBe(title)
+    expect(wrapper.findAll('empty-state-stub')).toHaveLength(1)
+    expect(wrapper.find('[data-test="entity-add"]').exists()).toBe(mayAdd)
+  })
 })

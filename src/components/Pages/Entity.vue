@@ -323,6 +323,15 @@
 
       <!-- On what the list shows, not on the last load's count: an entity
            added since (the first one) is shown, so the list is not empty. -->
+      <div v-else-if="isListEmpty && loadFailure" data-test="entity-load-failure">
+        <EmptyState
+          :icon-class="loadFailure === 'forbidden' ? 'fas fa-lock' : 'fas fa-triangle-exclamation'"
+          :title="t(`entityLoad.${loadFailure}Title`)"
+          :description="t(`entityLoad.${loadFailure}Description`)"
+          :action-text="loadFailure === 'failed' ? t('entityLoad.retry') : undefined"
+          @action="loadEntities"
+        />
+      </div>
       <div v-else-if="isListEmpty && hasActiveFilters">
         <p class="no-results">
           <i class="fas fa-search"></i>
@@ -381,6 +390,13 @@ const { t } = useTranslations({
       clear: 'Clear search',
       noMatches: 'Nothing on this page matches your search.',
       scopeNote: '{count} match(es) on page {page}. The search covers the page you are on.'
+    },
+    entityLoad: {
+      forbiddenTitle: 'You do not have access to this page',
+      forbiddenDescription: 'Your account is not allowed to see this list. If you need it, ask your administrator.',
+      failedTitle: 'This list could not be loaded',
+      failedDescription: 'Check your connection, then try again.',
+      retry: 'Try again'
     }
   },
   fr: {
@@ -389,6 +405,13 @@ const { t } = useTranslations({
       clear: 'Effacer la recherche',
       noMatches: 'Aucun élément de cette page ne correspond à votre recherche.',
       scopeNote: '{count} résultat(s) sur la page {page}. La recherche porte sur la page affichée.'
+    },
+    entityLoad: {
+      forbiddenTitle: "Vous n'avez pas accès à cette page",
+      forbiddenDescription: "Votre compte n'a pas le droit de voir cette liste. Si vous en avez besoin, demandez à votre administrateur.",
+      failedTitle: "Impossible de charger cette liste",
+      failedDescription: 'Vérifiez votre connexion, puis réessayez.',
+      retry: 'Réessayer'
     }
   }
 });
@@ -420,6 +443,8 @@ const nextCursor = ref<string | null>(null);
 const pageSize = ref(20);
 const totalItems = ref(0);
 const isLoadingEntities = ref(false);
+// Why the list could not be read: an empty list would say there is nothing.
+const loadFailure = ref<'forbidden' | 'failed' | null>(null);
 const hasNextPage = ref(false);
 const hasPreviousPage = ref(false);
 const pageHistory = ref<Array<{ cursor: string | null, count: number }>>([{ cursor: null, count: 0 }]);
@@ -599,7 +624,7 @@ const storeFlag = (name: string) => {
   const value = unref((props.entityStore as any)[name]);
   return value !== false;
 };
-const canCreate = computed(() => storeFlag('allowCreation'));
+const canCreate = computed(() => storeFlag('allowCreation') && loadFailure.value !== 'forbidden');
 const canDelete = computed(() => storeFlag('allowDeletion'));
 
 // Archiving (see baseStore.archivable). Absent means not archivable.
@@ -967,6 +992,7 @@ onBeforeMount(() => {
 
 async function getEntitiesWithCursor(entityName: string, store: any, cursor: string | null = null, size: number = 20, filters: Record<string, string> = {}) {
   isLoadingEntities.value = true;
+  loadFailure.value = null;
   try {
     let result: { data: any[], nextCursor: string | null, hasMore: boolean, total: number };
 
@@ -1011,6 +1037,7 @@ async function getEntitiesWithCursor(entityName: string, store: any, cursor: str
     return result;
   } catch (error: any) {
     console.error('Error while getting ' + entityName, error);
+    loadFailure.value = error?.response?.status === 403 ? 'forbidden' : 'failed';
     store.entities = [];
     store.selectDatas = [];
     totalItems.value = 0;

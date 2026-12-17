@@ -96,12 +96,12 @@ async function initializeApp() {
 
     // The router already started resolving the entry URL when it was
     // installed above — BEFORE the dynamic help routes existed. A direct
-    // load of /help/* or /help-public/* therefore resolves to no-match and,
-    // with no catch-all route, renders an empty page (#171's second life).
+    // load of /help/* or /help-public/* therefore resolves to the catch-all
+    // (#171's second life).
     // Re-resolve the entry URL once the initial navigation settles; no-op
-    // when the route matched (vue-router's documented addRoute pattern).
+    // when the address really leads nowhere (vue-router's documented addRoute pattern).
     router.isReady().then(() => {
-      if (router.currentRoute.value.matched.length === 0) {
+      if (router.currentRoute.value.name === 'NotFound') {
         router.replace(router.currentRoute.value.fullPath).catch(() => {})
       }
     })
