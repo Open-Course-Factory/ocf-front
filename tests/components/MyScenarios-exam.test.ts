@@ -5,6 +5,7 @@
  * A handed-in exam (exam_locked) offers no Start over.
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -71,7 +72,7 @@ function mountPage(locale: 'en' | 'fr' = 'en') {
         missingWarn: false,
         fallbackWarn: false,
       })],
-      stubs: {
+      stubs: { ...openMenus,
         ProgressBar: true,
         'router-link': { props: ['to'], template: '<a class="router-link-stub" :data-to="JSON.stringify(to)"><slot /></a>' },
       }

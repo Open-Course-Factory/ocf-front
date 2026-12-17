@@ -2,6 +2,7 @@
  * The managers' view of the templates no lab runs on: the oldest use first,
  * so a manager clears what nobody has run for months.
  */
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
@@ -36,7 +37,7 @@ import MachineTemplateUnusedList from '../../src/components/MachineTemplates/Mac
 async function mountList() {
   const wrapper = mount(MachineTemplateUnusedList, {
     props: { distributions: [{ name: 'debian-12', description: 'Debian 12 Bookworm' }] },
-    global: { plugins: [createTestI18n()], stubs: { RouterLink: true, MachineTemplateDeleteDialog: true } }
+    global: { plugins: [createTestI18n()], stubs: { ...openMenus, RouterLink: true, MachineTemplateDeleteDialog: true } }
   })
   await flushPromises()
   return wrapper

@@ -174,8 +174,8 @@ export const helpEn = {
             open: "Open — go back into the machine, with the command history. For an ended machine, See the commands shows what you typed in it.",
             popup: "⋮ › Open in a new window — the terminal alone, in its own window. Running machines only.",
             resume: "Resume — restart a paused machine, disk and history intact. It needs room in your budget: if your running machines already use it all, stop one first.",
-            stop: "Pause — stop a machine and keep its disk. It only shows when the machine keeps your work. For a lab, Stop deletes its machines after a confirmation; you can resume it at the same step later, except for a crash-trap lab or a preview.",
-            destroy: "Delete — destroy the machine after a confirmation. The disk and the command history are lost.",
+            stop: "⋮ › Pause — stop a machine and keep its disk. It only shows when the machine keeps your work. For a lab, ⋮ › Stop the lab deletes its machines after a confirmation; you can resume it at the same step later, except for a crash-trap lab or a preview.",
+            destroy: "⋮ › Delete — destroy the machine after a confirmation. The disk and the command history are lost.",
             more: "⋮ › Copy the link, Copy the code to embed it (to place the terminal in a page of yours) and Sync, for a running machine; Hide, for an ended one."
           }
         },

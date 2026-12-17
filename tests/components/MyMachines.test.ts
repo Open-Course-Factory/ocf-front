@@ -2,6 +2,7 @@
  * "My machines": what the member has running or paused, and one place to start
  * any machine, a blank system or a ready-made template.
  */
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
@@ -96,7 +97,7 @@ const TerminalStarterStub = defineComponent({
 
 async function mountPage() {
   const wrapper = mount(MyMachines, {
-    global: { plugins: [createTestI18n()], stubs: {
+    global: { plugins: [createTestI18n()], stubs: { ...openMenus,
       RouterLink: { props: ['to'], template: '<a><slot /></a>' },
       TerminalStarter: TerminalStarterStub,
       BaseModal: {

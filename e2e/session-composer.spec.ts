@@ -393,6 +393,7 @@ test.describe('My machines — starting one', () => {
     await page.goBack();
 
     const row = page.locator('.labinux-list-row', { hasText: name });
+    await row.locator('[data-testid^="more-"] button').first().click();
     await row.locator('[data-testid^="delete-"]').click();
     await page.getByTestId('confirm-delete-cta').click();
     await expect(row).toHaveCount(0, { timeout: 60_000 });

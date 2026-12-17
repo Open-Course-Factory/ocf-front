@@ -7,6 +7,7 @@
  *  - 403 with a quota `source` (e.g. 'organization') — localized limit copy.
  *  - 403 { source: 'budget', reason: 'budget_exhausted' } — quota-full copy (guard).
  */
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -107,7 +108,7 @@ function mountPage() {
   return mount(MachineHistory, {
     global: {
       plugins: [testI18n()],
-      stubs: {
+      stubs: { ...openMenus,
         'router-link': { props: ['to'], template: '<a class="router-link-stub"><slot /></a>' },
         ErrorAlert: true
       }

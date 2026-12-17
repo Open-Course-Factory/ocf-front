@@ -5,6 +5,7 @@
  * 403 { error_message: "session_start_blocked", scope, reason }. The page shows
  * the scope and the trainer's reason, not the raw code.
  */
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -111,7 +112,7 @@ function mountPage(sessions: SessionFixture[]) {
   return mount(MachineHistory, {
     global: {
       plugins: [createTestI18n()],
-      stubs: {
+      stubs: { ...openMenus,
         // Avoid pulling vue-router into the test setup
         'router-link': {
           props: ['to'],

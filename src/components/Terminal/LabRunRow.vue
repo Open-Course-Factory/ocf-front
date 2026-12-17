@@ -1,19 +1,25 @@
 <!--
-  A lab run's actions on the session list, acting on the whole lab: its
+  A lab run in a list of machines. Its actions act on the whole lab: its
   machines go together, so none of them is stopped or deleted alone.
 -->
 
 <template>
-  <Button variant="primary" data-testid="lab-run-open" :to="`/terminal-session/${mainTerminalId}`">{{ t('labRunActions.open') }}</Button>
-  <Button
-    variant="ghost-danger"
-    data-testid="lab-run-stop"
-    :title="labRunStop.actionLabel.value"
-    :aria-label="labRunStop.actionLabel.value"
-    @click="askStop"
+  <MachineRow
+    :session-id="terminals[0].session_id"
+    :state="state"
+    :title="title"
+    :details="details"
+    :readonly="readonly"
+    opens-paused
+    :to="`/terminal-session/${mainTerminalId}`"
   >
-    {{ t('labRunActions.stopCta') }}
-  </Button>
+    <template #extra><slot name="extra" /></template>
+    <template #menu>
+      <button type="button" class="ocf-dropdown-item ocf-dropdown-item--danger" data-testid="lab-run-stop" @click="askStop">
+        {{ labRunStop.actionLabel.value }}
+      </button>
+    </template>
+  </MachineRow>
 
   <BaseModal
     :visible="confirming"
@@ -27,11 +33,11 @@
     <template #footer>
       <button class="btn btn-danger" data-testid="lab-run-stop-confirm" :disabled="stopping" @click="stop">
         <i :class="stopping ? 'fas fa-spinner fa-spin' : 'fas fa-stop'" aria-hidden="true"></i>
-        {{ t('labRunActions.stopCta') }}
+        {{ t('labRunRow.stopCta') }}
       </button>
       <button class="btn btn-secondary" :disabled="stopping" @click="cancelStop">
         <i class="fas fa-times" aria-hidden="true"></i>
-        {{ t('labRunActions.cancelCta') }}
+        {{ t('labRunRow.cancelCta') }}
       </button>
     </template>
   </BaseModal>
@@ -43,20 +49,25 @@ import { useTranslations } from '../../composables/useTranslations'
 import { useLabRunStop } from '../../composables/useLabRunStop'
 import type { MyScenarioSession } from '../../services/domain/scenario'
 import BaseModal from '../Modals/BaseModal.vue'
-import Button from '../UI/Button.vue'
+import MachineRow, { type MachineRowState } from './MachineRow.vue'
 
 const props = defineProps<{
   /** The run's terminals, one per machine. */
   terminals: { session_id: string, lab_machine?: string }[]
   /** The learner's run of the lab, when the list could join it. */
   run?: MyScenarioSession
+  state: MachineRowState
+  title: string
+  details: string
+  /** Someone else's lab: no action. */
+  readonly?: boolean
 }>()
 
 const emit = defineEmits<{ stopped: [] }>()
 
 const { t } = useTranslations({
-  en: { labRunActions: { open: 'Open', stopCta: 'Stop', cancelCta: 'Cancel', stopError: 'Failed to stop the lab.' } },
-  fr: { labRunActions: { open: 'Ouvrir', stopCta: 'Arrêter', cancelCta: 'Annuler', stopError: 'Impossible d\'arrêter le lab.' } }
+  en: { labRunRow: { stopCta: 'Stop', cancelCta: 'Cancel', stopError: 'Failed to stop the lab.' } },
+  fr: { labRunRow: { stopCta: 'Arrêter', cancelCta: 'Annuler', stopError: 'Impossible d\'arrêter le lab.' } }
 })
 
 // The run page opens on the run's main terminal; without the run, any machine opens it.
@@ -98,7 +109,7 @@ async function stop() {
     emit('stopped')
   } catch (err: any) {
     // Said in the dialog, which stays open, as on the run page.
-    stopError.value = err.response?.data?.error_message || t('labRunActions.stopError')
+    stopError.value = err.response?.data?.error_message || t('labRunRow.stopError')
   } finally {
     stopping.value = false
   }

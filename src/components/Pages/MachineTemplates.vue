@@ -55,17 +55,16 @@
               <span v-if="template.frozen_at" class="badge badge-secondary">{{ t('machineTemplates.frozen') }}</span>
               <span v-if="template.builds?.some(b => b.status === 'ready')" class="badge badge-success" data-testid="template-prebuilt">{{ t('machineTemplates.prebuilt') }}</span>
             </template>
-            <template #actions>
+            <template #action>
               <Button :to="`/machine-templates/${template.id}`" variant="outline-primary" :data-testid="`template-open-${template.name}`">
                 {{ canEditTemplate(template) ? t('machineTemplates.edit') : t('machineTemplates.view') }}
               </Button>
-              <!-- Public templates are deleted from the editor, after unlocking. -->
-              <Button
-                v-if="canEditTemplate(template) && !template.is_public"
-                variant="ghost-danger"
-                :data-testid="`template-delete-${template.name}`"
-                @click="deleting = template"
-              >{{ t('machineTemplates.deleteShort') }}</Button>
+            </template>
+            <!-- Public templates are deleted from the editor, after unlocking. -->
+            <template v-if="canEditTemplate(template) && !template.is_public" #menu>
+              <button type="button" class="ocf-dropdown-item ocf-dropdown-item--danger" :data-testid="`template-delete-${template.name}`" @click="deleting = template">
+                {{ t('machineTemplates.deleteShort') }}
+              </button>
             </template>
           </ListRow>
         </RowList>
