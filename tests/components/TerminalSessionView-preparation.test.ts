@@ -211,7 +211,7 @@ describe('TerminalSessionView — a run being prepared', () => {
     await wrapper.get('[data-testid="provisioning-cancel"]').trigger('click')
     await flushPromises()
     expect(service.abandonSession).toHaveBeenCalledWith('run-1')
-    expect(router.push).toHaveBeenCalledWith({ name: 'ScenarioLauncher' })
+    expect(router.push).toHaveBeenCalledWith({ name: 'MyLabs' })
   })
 
   it('offers no Cancel on a rebuild, which would lose the learner\'s progress', async () => {

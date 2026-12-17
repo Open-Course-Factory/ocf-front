@@ -7,7 +7,9 @@ import type { RouteRecordRaw } from 'vue-router'
  */
 const RENAMED_PATHS: Array<[from: string, to: string]> = [
   ['/scenarios', '/labs'],
-  ['/my-scenarios', '/my-labs'],
+  // The history is told on each lab now.
+  ['/my-scenarios', '/labs'],
+  ['/my-labs', '/labs'],
   ['/scenario-editor', '/lab-editor'],
   ['/classes/:id/scenarios', '/classes/:id/labs'],
   ['/admin/scenarios', '/admin/labs'],

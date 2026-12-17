@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { login, switchToOrg } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, startLab, findLab } from './helpers/ui';
 import {
   apiLogin,
   importScenario,
@@ -121,9 +121,9 @@ async function launchNonPersistent(page: Page, title: string): Promise<string> {
   await switchToOrg(page, orgDisplayName(personalOrg));
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
-  const card = page.getByTestId('scenario-card').filter({ hasText: title });
+  const card = await findLab(page, title);
   await expect(card).toBeVisible({ timeout: 15_000 });
-  await card.getByTestId('scenario-launch-btn').or(card.getByTestId('scenario-relaunch-btn')).click();
+  await startLab(card);
 
   const errorToast = page.locator('.ocf-toast');
   await Promise.race([
@@ -227,7 +227,7 @@ test('learner stops a non-persistent crash-trap run, which ends it for good', as
 
   // From the launcher, the scenario starts over: no resume of the ended run.
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
-  const card = page.getByTestId('scenario-card').filter({ hasText: CRASH_TRAPS_TITLE });
+  const card = await findLab(page, CRASH_TRAPS_TITLE);
   await expect(card.getByTestId('scenario-launch-btn').or(card.getByTestId('scenario-relaunch-btn'))).toBeVisible({
     timeout: 15_000,
   });

@@ -12,6 +12,7 @@
  * something blocks it, so the card always says what it can do.
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -77,20 +78,21 @@ vi.mock('../../src/stores/subscriptions', () => ({
 // pull in the router and the membership stores; a learner's view is tested here.
 vi.mock('../../src/composables/useScenarioEditorAccess', async () => {
   const { ref } = await import('vue')
-  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false) }) }
+  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false), canExportScenario: () => false }) }
 })
 vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({
   default: { template: '<button />' }
 }))
 
+vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ learnsHere: false }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({
   useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } })
 }))
 
-import ScenarioLauncher from '../../src/components/Pages/ScenarioLauncher.vue'
+import MyLabs from '../../src/components/Pages/MyLabs.vue'
 
 function mountLauncher(locale: 'en' | 'fr' = 'en') {
-  return mount(ScenarioLauncher, {
+  return mount(MyLabs, {
     global: {
       plugins: [createI18n({
         legacy: false,
@@ -101,6 +103,7 @@ function mountLauncher(locale: 'en' | 'fr' = 'en') {
         fallbackWarn: false,
       })],
       stubs: {
+        ...openMenus,
         AdminBadge: true,
         ScenarioProvisioningOverlay: true,
         // Expose the target so the tests can check where Resume leads.
@@ -127,7 +130,7 @@ const DEAD_RUN = {
   started_at: new Date().toISOString(),
 }
 
-describe('ScenarioLauncher — a run whose terminal is gone', () => {
+describe('MyLabs — a run whose terminal is gone', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     listScenariosMock.mockResolvedValue([SCENARIO])
@@ -240,7 +243,7 @@ describe('paused run', () => {
     const wrapper = mountLauncher()
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="scenario-card"]').text()).toMatch(/step 4\b/i)
+    expect(wrapper.find('[data-testid="scenario-card"]').text()).toContain('step 4')
   })
 
   it('shows the paused state in French', async () => {
@@ -265,7 +268,7 @@ describe('paused run', () => {
     const resume = wrapper.find('[data-testid="scenario-resume-btn"]')
     expect(resume.exists()).toBe(true)
     const to = JSON.parse(resume.attributes('data-to') as string)
-    expect(to).toEqual({ name: 'TerminalSessionView', params: { sessionId: 'term-1' } })
+    expect(to).toBe('/terminal-session/term-1')
     // A paused run is not a past run: no relaunch offered in its place.
     expect(wrapper.find('[data-testid="scenario-relaunch-btn"]').exists()).toBe(false)
   })
@@ -279,7 +282,7 @@ describe('paused run', () => {
 
     expect(wrapper.find('[data-testid="scenario-paused-badge"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="scenario-resume-btn"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="scenario-card"]').text()).toContain('Lab in progress')
+    expect(wrapper.find('[data-testid="scenario-card"]').text()).toContain('In progress')
   })
 })
 

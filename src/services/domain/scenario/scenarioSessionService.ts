@@ -398,7 +398,23 @@ export interface AvailableScenario extends ScenarioInfo {
   // The scenario's own setting (Scenario.Machine): a By account lab that this
   // browser cannot run goes to a container, a Local one cannot start.
   machine_setting?: 'incus' | 'local' | 'by_account'
+  step_count?: number
+  machine_count?: number
+  /** Visible only because the caller administers the platform. */
+  admin_only?: boolean
+  // The open assignments that bring the lab to the caller, one per class; none
+  // for a lab only the public catalogue offers.
+  assignments?: LabAssignment[]
   [key: string]: any
+}
+
+export interface LabAssignment {
+  /** Absent for an assignment to the whole organization. */
+  group_id?: string
+  group_name?: string
+  /** "" files the lab under no course. */
+  course_name: string
+  deadline?: string
 }
 
 export interface ScenarioInfo {

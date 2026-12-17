@@ -17,9 +17,22 @@
               <span class="menu-text category-title">{{ t('navigation.myClasses') }}</span>
             </router-link>
           </li>
+          <template v-for="category in filteredTopCategories" :key="category.key">
+          <!-- One page to offer: nothing to unfold. -->
+          <li v-if="pageAlone(category)" class="ocf-nav-direct-entry" :data-category="category.key">
+            <router-link
+              :to="category.items[0].route"
+              class="category-header ocf-nav-direct-link"
+              :class="{ 'is-section-active': isCategoryActive[category.key] }"
+              :title="isMenuCollapsed ? category.items[0].title : ''"
+              @click="handleMenuItemClick()"
+            >
+              <component :is="category.icon" class="nav-lucide" :size="20" :stroke-width="2" aria-hidden="true" />
+              <span class="menu-text category-title">{{ category.items[0].label }}</span>
+            </router-link>
+          </li>
           <NavCategory
-            v-for="category in filteredTopCategories"
-            :key="category.key"
+            v-else
             :categoryKey="category.key"
             :label="category.label"
             :adminOnly="!category.allowedRoles.includes('member')"
@@ -46,6 +59,7 @@
               @click="handleMenuItemClick"
             />
           </NavCategory>
+          </template>
           <li v-if="helpDocumentationEnabled" class="ocf-nav-direct-entry">
             <router-link
               to="/help"
@@ -117,7 +131,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, Flag, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, ShoppingCart, Tags, Users, UsersRound, Wrench } from 'lucide-vue-next'
+import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, ShoppingCart, Tags, Users, UsersRound, Wrench } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -143,6 +157,7 @@ import { useFeatureFlags } from '../../composables/useFeatureFlags';
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess';
 import { usePermissions } from '../../composables/usePermissions';
 import { usePermissionsStore } from '../../stores/permissions';
+import { useLearnsHere } from '../../composables/useLearnsHere';
 import { useMachineTemplatesStore } from '../../stores/machineTemplates';
 import { useMenuCategories } from '../../composables/useMenuCategories';
 import { useTranslations } from '../../composables/useTranslations';
@@ -223,6 +238,11 @@ const { hasPermission } = usePermissions();
 
 // Scenario editor access (manager / org-owner / admin gating, #213)
 const { canAccessScenarioEditor } = useScenarioEditorAccess();
+
+// A learner's menu is their labs, their machines, the help.
+const { learnsHere } = useLearnsHere()
+const TRAINER_CATEGORIES = new Set(['groups', 'organizations'])
+const TRAINER_PAGES = new Set(['/lab-editor', '/terminal-sessions', '/machine-templates'])
 
 // Create reactive computed values for each flag we need to check
 const courseConceptionEnabled = createReactiveFlag('course_conception')
@@ -372,15 +392,9 @@ const menuCategories = computed((): MenuCategory[] => [
     items: [
       {
         route: '/labs',
-        label: t('navigation.scenarios'),
-        title: t('navigation.scenariosTitle'),
+        label: t('navigation.myLabs'),
+        title: t('navigation.myLabsTitle'),
         icon: List
-      },
-      {
-        route: '/my-labs',
-        label: t('navigation.scenarioHistory'),
-        title: t('navigation.scenarioHistoryTitle'),
-        icon: Flag
       },
       {
         route: '/lab-editor',
@@ -543,6 +557,7 @@ const filteredCategories = computed(() => {
 
   return menuCategories.value
     .filter(category => {
+      if (learnsHere.value && TRAINER_CATEGORIES.has(category.key)) return false
       // Hide organizations menu for personal organizations
       if (category.key === 'organizations' && isPersonalOrganizationContext.value) {
         return false
@@ -604,6 +619,7 @@ const filteredCategories = computed(() => {
         disabled,
         disabledTooltip,
         items: category.items.filter(item => {
+          if (learnsHere.value && TRAINER_PAGES.has(item.route)) return false
           // Hide items marked as not for assigned-only users
           if (item.hideForAssignedOnly && hasOnlyAssignedSubscription.value) {
             return false
@@ -643,6 +659,8 @@ const showMyClasses = computed(() => groupsCategory.value !== undefined)
 // page cannot silently unlight the entry.
 const isInMyClassesSection = computed(() => route.meta.navParent === 'my-classes')
 const isInHelp = computed(() => route.path.startsWith('/help'))
+
+const pageAlone = (category: MenuCategory) => !category.disabled && category.items.length === 1 && !category.items[0].disabled
 
 const bottomCategoryKeys = new Set(['subscription', 'admin'])
 

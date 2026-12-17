@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { login } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, findLab } from './helpers/ui';
 import { apiLogin, importScenario, deleteScenarioById, cleanupScenarioSession, getMyScenarioSessions, endLocalRuns, type ApiSession } from './helpers/scenarioApi';
 import { adminSession } from './helpers/freshUsers';
 
@@ -175,7 +175,7 @@ test('a lab that offers apps shows the desktop, with only those apps to install'
   await login(page, LEARNER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
-  const card = page.getByTestId('scenario-card').filter({ hasText: TITLE });
+  const card = await findLab(page, TITLE);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('scenario-launch-btn').click();
   await page.waitForURL(/\/terminal-session\//, { timeout: 240_000 });
@@ -262,7 +262,7 @@ test('a reload rebuilds a desktop run at its step on a new desktop, and a second
   await login(page, LEARNER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
-  const card = page.getByTestId('scenario-card').filter({ hasText: TITLE_RELOAD });
+  const card = await findLab(page, TITLE_RELOAD);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('scenario-launch-btn').click();
   await page.waitForURL(/\/terminal-session\//, { timeout: 240_000 });
@@ -333,7 +333,7 @@ test('a desktop lab with the internet gets its relays by message, and one withou
       [TITLE_OFFLINE, []],
     ] as const) {
       await navigateViaMenuCategory(page, 'scenarios', '/labs');
-      const card = page.getByTestId('scenario-card').filter({ hasText: title });
+      const card = await findLab(page, title);
       await expect(card).toBeVisible({ timeout: 15_000 });
       await card.getByTestId('scenario-launch-btn').click();
       await page.waitForURL(/\/terminal-session\//, { timeout: 240_000 });

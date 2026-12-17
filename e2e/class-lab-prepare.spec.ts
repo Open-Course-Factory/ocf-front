@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { login, loginFresh, switchToOrg } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, findLab } from './helpers/ui';
 import {
   apiLogin,
   importScenario,
@@ -178,7 +178,7 @@ test('the prepared run\'s clock starts when its learner opens it, not when it wa
   await dismissVerificationBanner(page);
   await switchToOrg(page, orgName);
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
-  const card = page.getByTestId('scenario-card').filter({ hasText: LAB_TITLE });
+  const card = await findLab(page, LAB_TITLE);
   const openedAt = Date.now();
   await card.getByTestId('scenario-resume-btn').click();
   await page.waitForURL(/\/terminal-session\//, { timeout: 60_000 });

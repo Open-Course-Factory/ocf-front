@@ -841,7 +841,7 @@ async function cancelLaunch() {
   // Best effort: the run may have ended by itself.
   await scenarioSessionService.abandonSession(labRun.id!).catch(() => {})
   stopMachineOf(sessionId)
-  router.push(returnTo.value ?? { name: 'ScenarioLauncher' })
+  router.push(returnTo.value ?? { name: 'MyLabs' })
 }
 
 // A browser run that could not start here goes on on the servers, in the same attempt.

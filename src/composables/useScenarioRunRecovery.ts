@@ -193,7 +193,7 @@ export function useScenarioRunRecovery() {
         // Cancelled while the run page was loading.
         if (launchCancelled) {
           await abandon()
-          await router.push({ name: 'ScenarioLauncher' })
+          await router.push({ name: 'MyLabs' })
         }
       })
       return !launchCancelled

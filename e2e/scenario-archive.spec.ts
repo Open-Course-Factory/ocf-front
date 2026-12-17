@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { loginFresh } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, revisitLabs } from './helpers/ui';
 import {
   apiLogin,
   importScenario,
@@ -52,24 +52,6 @@ let libraryScenarioId: string | null = null;
 /** The learner's launcher card for a title, however many other cards are up. */
 function scenarioCard(page: Page, title: string) {
   return page.getByTestId('scenario-card').filter({ hasText: title });
-}
-
-/**
- * Re-enter the launcher the way a learner would after doing something else, so
- * the page refetches its scenario list. Specs never page.goto() inside the
- * product, and a reload would not show WHERE the user went.
- *
- * Each hop waits for its page: clicked back to back, the router cancels the
- * still-pending lazy /my-scenarios navigation, the /scenarios click is then a
- * duplicate of the current route, and the launcher never remounts — the stale
- * list still shows an archived card.
- */
-async function revisitLauncher(page: Page): Promise<void> {
-  await navigateViaMenuCategory(page, 'scenarios', '/my-labs');
-  await expect(page).toHaveURL(/\/my-labs$/);
-  await navigateViaMenuCategory(page, 'scenarios', '/labs');
-  await expect(page).toHaveURL(/\/labs$/);
-  await expect(page.locator('.loading-section')).toHaveCount(0, { timeout: 15_000 });
 }
 
 test.beforeAll(async () => {
@@ -127,7 +109,7 @@ test('archiving takes a scenario out of the learner catalogue, restoring puts it
 
   await archiveScenario(trainer, catalogueScenarioId!);
 
-  await revisitLauncher(page);
+  await revisitLabs(page);
   await expect(
     scenarioCard(page, CATALOGUE_TITLE),
     'an archived scenario must no longer be offered, assigned or not'
@@ -135,7 +117,7 @@ test('archiving takes a scenario out of the learner catalogue, restoring puts it
 
   await unarchiveScenario(trainer, catalogueScenarioId!);
 
-  await revisitLauncher(page);
+  await revisitLabs(page);
   await expect(
     scenarioCard(page, CATALOGUE_TITLE),
     'restoring puts the scenario back in service'

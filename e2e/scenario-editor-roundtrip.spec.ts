@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { login, loginFresh, switchToOrg } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, findLab } from './helpers/ui';
 import { addStep, fillStepAndSave, openStep, outlineTitles, saveStep, settleLabMachine } from './helpers/scenarioEditor';
 import {
   apiLogin,
@@ -157,7 +157,7 @@ test('the learner plays the authored scenario through to completion', async ({ p
   await switchToOrg(page, orgName);
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
-  const card = page.getByTestId('scenario-card').filter({ hasText: SCENARIO_TITLE });
+  const card = await findLab(page, SCENARIO_TITLE);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('scenario-launch-btn').click();
 

@@ -6,6 +6,7 @@
  * goes to a container.
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -62,17 +63,18 @@ vi.mock('../../src/stores/subscriptions', () => ({
 // pull in the router and the membership stores; a learner's view is tested here.
 vi.mock('../../src/composables/useScenarioEditorAccess', async () => {
   const { ref } = await import('vue')
-  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false) }) }
+  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false), canExportScenario: () => false }) }
 })
 vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({
   default: { template: '<button />' }
 }))
 
+vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ learnsHere: false }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({
   useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } })
 }))
 
-import ScenarioLauncher from '../../src/components/Pages/ScenarioLauncher.vue'
+import MyLabs from '../../src/components/Pages/MyLabs.vue'
 
 function createTestI18n() {
   return createI18n({
@@ -86,10 +88,11 @@ function createTestI18n() {
 }
 
 function mountLauncher() {
-  return mount(ScenarioLauncher, {
+  return mount(MyLabs, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
+        ...openMenus,
         AdminBadge: true,
         ScenarioProvisioningOverlay: true,
         'router-link': { props: ['to'], template: '<a><slot /></a>' },
@@ -114,7 +117,7 @@ function setJspi(on: boolean) {
   }
 }
 
-describe('ScenarioLauncher — the computer\'s memory', () => {
+describe('MyLabs — the computer\'s memory', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     setJspi(true)
@@ -160,7 +163,7 @@ describe('ScenarioLauncher — the computer\'s memory', () => {
   })
 })
 
-describe('ScenarioLauncher — the browser\'s CPUs', () => {
+describe('MyLabs — the browser\'s CPUs', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.unstubAllGlobals()
@@ -185,17 +188,9 @@ describe('ScenarioLauncher — the browser\'s CPUs', () => {
     await flushPromises()
     expect(wrapper.find('[data-testid="scenario-one-cpu-badge"]').exists()).toBe(false)
   })
-
-  it('shows the size once, next to the memory badge', async () => {
-    vi.stubGlobal('crossOriginIsolated', true)
-    listScenariosMock.mockResolvedValue([{ ...SMALL, resolved_size: 'S', instance_type: 'S' }])
-    const wrapper = mountLauncher()
-    await flushPromises()
-    expect(wrapper.findAll('.os-badge').filter(b => b.text() === 'S')).toHaveLength(1)
-  })
 })
 
-describe('ScenarioLauncher — a browser that cannot run the machine', () => {
+describe('MyLabs — a browser that cannot run the machine', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     setJspi(false)
@@ -237,7 +232,7 @@ describe('ScenarioLauncher — a browser that cannot run the machine', () => {
   })
 })
 
-describe('ScenarioLauncher — where a By account lab runs', () => {
+describe('MyLabs — where a By account lab runs', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     setJspi(true)

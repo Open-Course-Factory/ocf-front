@@ -41,7 +41,10 @@ vi.mock('../../src/composables/useClassroomEntitlement', () => ({
 
 import i18n from '../../src/i18n'
 import MainNavMenu from '../../src/components/Menus/MainNavMenu.vue'
+import { useCurrentUserStore } from '../../src/stores/currentUser'
+import { useOrganizationsStore } from '../../src/stores/organizations'
 import { usePermissionsStore } from '../../src/stores/permissions'
+import { useUserMembershipsStore } from '../../src/stores/userMemberships'
 
 let pinia: Pinia
 
@@ -275,6 +278,34 @@ describe('the machines section', () => {
 
     expect(linkTo(menu, '/my-machines').exists()).toBe(true)
     expect(machinesCategory(menu).text()).not.toContain('Machine Templates')
+  })
+})
+
+describe('a learner\'s menu', () => {
+  const inTeam = (role: string) => {
+    const organizations = useOrganizationsStore()
+    organizations.entities.push({ id: 'team', name: 'team', display_name: 'Team', owner_user_id: 'someone', organization_type: 'team', is_active: true } as never)
+    useUserMembershipsStore().$patch({ isLoaded: true, orgMemberships: [{ organization_id: 'team', role }], groupMemberships: [{ group_id: 'g', role: 'member' }] } as never)
+  }
+  const offered = (menu: Menu) => menu.find('.menu-top').findAll('a').map(link => link.attributes('href'))
+
+  it('is their labs, their machines and the help, each one click away', async () => {
+    inTeam('member')
+
+    const menu = await mountMenu({ locale: 'fr' })
+
+    expect(offered(menu)).toEqual(['/labs', '/my-machines', '/help'])
+    expect(linkTo(menu, '/labs').text()).toBe('Mes labs')
+  })
+
+  it.each([
+    ['a teacher of the organization', () => inTeam('teacher')],
+    ['a member who runs a class', () => { inTeam('member'); useUserMembershipsStore().$patch({ groupMemberships: [{ group_id: 'g', role: 'manager' }] } as never) }],
+    ['an administrator', () => { inTeam('member'); useCurrentUserStore().$patch({ userRoles: ['administrator'] } as never) }]
+  ])('is not the menu of %s', async (_who, arrange) => {
+    arrange()
+
+    expect(offered(await mountMenu())).toEqual(expect.arrayContaining(['/my-classes', '/lab-editor', '/terminal-sessions', '/organizations']))
   })
 })
 

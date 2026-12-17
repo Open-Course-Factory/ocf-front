@@ -226,7 +226,6 @@ const SCREENS: Screen[] = [
     },
   },
   { name: 'scenarios-catalogue', path: '/labs', as: 'trainer', fullPage: true },
-  { name: 'my-scenarios', path: '/my-labs', as: 'trainer' },
   { name: 'organizations', path: '/organizations', as: 'trainer' },
   { name: 'organization-detail', path: (f) => `/organizations/${f.orgId}`, as: 'trainer', fullPage: true },
   { name: 'organization-members', path: (f) => `/organizations/${f.orgId}?tab=members`, as: 'trainer', fullPage: true },
@@ -261,7 +260,6 @@ const SCREENS: Screen[] = [
 
   // Learner
   { name: 'learner-scenarios', path: '/labs', as: 'learner', fullPage: true },
-  { name: 'learner-my-scenarios', path: '/my-labs', as: 'learner' },
   { name: 'learner-terminal-sessions', path: '/terminal-sessions', as: 'learner' },
   { name: 'learner-my-machines', path: '/my-machines', as: 'learner', fullPage: true },
   {

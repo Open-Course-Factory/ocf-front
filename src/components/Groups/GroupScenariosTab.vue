@@ -24,6 +24,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
+import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
 import { downloadCsv, downloadJSON, downloadBlob } from '../../utils/download'
@@ -43,6 +44,7 @@ import AssignmentRow from './AssignmentRow.vue'
 import CourseModal from './modals/CourseModal.vue'
 import DropdownMenu from '../Common/DropdownMenu.vue'
 import EmptyState from '../Common/EmptyState.vue'
+import FoldSection from '../Common/FoldSection.vue'
 import RowList from '../Common/RowList.vue'
 import Button from '../UI/Button.vue'
 import { useAssignmentResults } from '../../composables/useAssignmentResults'
@@ -398,6 +400,8 @@ const courseLabChoices = computed(() =>
   assignments.value.map(assignment => ({ id: assignment.id, title: titleOf(assignment), course: courseOf(assignment) }))
 )
 
+const { isFolded, toggleFold } = useFoldedCourses(props.groupId)
+
 /** The course being named, and its labs; a new one has none yet: they are picked. */
 const namedCourse = ref<{ title: string, current: string, labs: ScenarioAssignment[], optional?: boolean } | null>(null)
 const courseBusy = ref(false)
@@ -645,17 +649,21 @@ onMounted(() => {
 
     <EmptyState v-else-if="assignments.length === 0" icon-class="fas fa-flask" :title="t('groupScenarios.noLabTitle')" :description="t('groupScenarios.noLabText')" />
 
-    <section v-for="course in courses" v-else :key="course.name" class="labinux-course" :aria-label="course.name || t(courseNames.length ? 'groupScenarios.noCourse' : 'groupScenarios.labs')" data-testid="course">
-      <div class="labinux-course-head">
-        <div>
-          <h3 v-if="courseNames.length">{{ course.name || t('groupScenarios.noCourse') }}</h3>
-          <small>{{ t('groupScenarios.courseLabs', { n: course.labs.length }, course.labs.length) }}, {{ t('groupScenarios.courseVisible', { n: course.visible }, course.visible) }}</small>
-        </div>
-        <template v-if="canEditGroup">
-          <Button variant="ghost" :disabled="courseBusy" data-testid="toggle-course" @click="setCourseVisible(course.labs, course.visible === 0)">{{ course.visible ? t('groupScenarios.hideAll') : t('groupScenarios.showAll') }}</Button>
-          <Button v-if="course.name" variant="ghost" :disabled="courseBusy" data-testid="rename-course" @click="namedCourse = { title: t('groupScenarios.renameCourseTitle', { course: course.name }), current: course.name, labs: course.labs }">{{ t('groupScenarios.renameCourse') }}</Button>
-        </template>
-      </div>
+    <FoldSection
+      v-for="course in courses"
+      v-else
+      :key="course.name"
+      :title="course.name || t(courseNames.length ? 'groupScenarios.noCourse' : 'groupScenarios.labs')"
+      :meta="`${t('groupScenarios.courseLabs', { n: course.labs.length }, course.labs.length)}, ${t('groupScenarios.courseVisible', { n: course.visible }, course.visible)}`"
+      :folded="isFolded(course.name)"
+      :untitled="!courseNames.length"
+      data-testid="course"
+      @toggle="toggleFold(course.name)"
+    >
+      <template v-if="canEditGroup" #actions>
+        <Button variant="ghost" :disabled="courseBusy" data-testid="toggle-course" @click="setCourseVisible(course.labs, course.visible === 0)">{{ course.visible ? t('groupScenarios.hideAll') : t('groupScenarios.showAll') }}</Button>
+        <Button v-if="course.name" variant="ghost" :disabled="courseBusy" data-testid="rename-course" @click="namedCourse = { title: t('groupScenarios.renameCourseTitle', { course: course.name }), current: course.name, labs: course.labs }">{{ t('groupScenarios.renameCourse') }}</Button>
+      </template>
       <RowList>
         <AssignmentRow
           v-for="assignment in course.labs"
@@ -679,7 +687,7 @@ onMounted(() => {
           @export-archive="handleExportArchive(assignment)"
         />
       </RowList>
-    </section>
+    </FoldSection>
 
     <CourseModal
       :visible="!!namedCourse"
@@ -820,65 +828,19 @@ onMounted(() => {
   gap: 14px;
 }
 
-.labinux-class-labs-head,
-.labinux-course-head {
+.labinux-class-labs-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-xs) var(--spacing-md);
 }
 
-.labinux-class-labs-head h2,
-.labinux-course-head > div {
+.labinux-class-labs-head h2 {
   flex: 1 1 240px;
   margin: 0;
-}
-
-.labinux-class-labs-head h2 {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
-}
-
-/* The course's name and its labs read as one frame. */
-.labinux-course {
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-lg);
-  background: var(--color-bg-primary);
-}
-
-.labinux-course-head {
-  padding: 10px var(--spacing-md);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-}
-
-.labinux-course-head h3 {
-  margin: 0;
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.labinux-course-head small {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.labinux-course :deep(.labinux-row-list) {
-  border: 0;
-}
-
-/* Each lab is its own card there: no frame around them. */
-@media (max-width: 768px) {
-  .labinux-course {
-    border: 0;
-    background: none;
-  }
-
-  .labinux-course-head {
-    padding-inline: 0;
-    border: 0;
-  }
 }
 
 .loading-state {

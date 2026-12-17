@@ -252,5 +252,5 @@ test("Play on a public scenario follows the catalogue's verdict", async ({ page 
   await expect(play).toBeEnabled({ timeout: 10_000 });
   await play.click();
   await expect(page).toHaveURL(new RegExp(`/labs\\?scenario=${publicLabId}`));
-  await expect(page.locator(`[data-scenario-id="${publicLabId}"]`)).toHaveClass(/scenario-card--focused/);
+  await expect(page.locator(`[data-scenario-id="${publicLabId}"]`)).toHaveClass(/is-focused/);
 });

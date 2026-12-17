@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'fs';
 import { login, loginFresh, switchToOrg } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, findLab } from './helpers/ui';
 import {
   apiLogin,
   findOwnedTeamOrg,
@@ -155,7 +155,7 @@ test('the learner works through the whole scenario in the real container', async
   await switchToOrg(page, orgDisplayName);
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
-  const card = page.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE });
+  const card = await findLab(page, FIXTURE_TITLE);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('scenario-launch-btn').click();
 

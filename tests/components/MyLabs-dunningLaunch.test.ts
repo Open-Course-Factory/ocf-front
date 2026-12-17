@@ -4,7 +4,7 @@
  *
  * A scenario launch calls StartComposedSession server-side, so the same 402
  * dunning contract { error_code: 'subscription_past_due', source: 'dunning' }
- * surfaces on POST /scenario-sessions/start. Today ScenarioLauncher's launch
+ * surfaces on POST /scenario-sessions/start. Today MyLabs's launch
  * catch just does `showError(error_message || launchError)` — the raw backend
  * text, with no route to fix billing. Desired: a DEDICATED dunning treatment
  * offering the subscription dashboard (same contract as the other two flows),
@@ -17,6 +17,7 @@
  * error toast with no dashboard redirect.
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -43,9 +44,10 @@ vi.mock('../../src/composables/useNotification', () => ({
 }))
 
 const launchScenarioMock = vi.fn()
+const listScenariosMock = vi.fn()
 vi.mock('../../src/services/domain/scenario', () => ({
   scenarioSessionService: {
-    listScenarios: vi.fn().mockResolvedValue([]),
+    listScenarios: (...args: any[]) => listScenariosMock(...args),
     getMyScenarioSessions: vi.fn().mockResolvedValue([]),
     launchScenario: (...args: any[]) => launchScenarioMock(...args),
     abandonSession: vi.fn().mockResolvedValue(undefined),
@@ -71,17 +73,18 @@ vi.mock('../../src/stores/subscriptions', () => ({
 // pull in the router and the membership stores; a learner's view is tested here.
 vi.mock('../../src/composables/useScenarioEditorAccess', async () => {
   const { ref } = await import('vue')
-  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false) }) }
+  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false), canExportScenario: () => false }) }
 })
 vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({
   default: { template: '<button />' }
 }))
 
+vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ learnsHere: false }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({
   useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } })
 }))
 
-import ScenarioLauncher from '../../src/components/Pages/ScenarioLauncher.vue'
+import MyLabs from '../../src/components/Pages/MyLabs.vue'
 
 function createTestI18n() {
   return createI18n({
@@ -95,10 +98,11 @@ function createTestI18n() {
 }
 
 function mountLauncher() {
-  return mount(ScenarioLauncher, {
+  return mount(MyLabs, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
+        ...openMenus,
         AdminBadge: true,
         ScenarioProvisioningOverlay: true,
         'router-link': { props: ['to'], template: '<a><slot /></a>' },
@@ -107,11 +111,13 @@ function mountLauncher() {
   })
 }
 
-const SCENARIO = { id: 'sc1', name: 'Intro', launchable: true }
+const SCENARIO = { id: 'sc1', name: 'Intro', title: 'Intro', launchable: true }
+listScenariosMock.mockResolvedValue([SCENARIO])
 
-describe('ScenarioLauncher — dunning (past-due) launch handling', () => {
+describe('MyLabs — dunning (past-due) launch handling', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    listScenariosMock.mockResolvedValue([SCENARIO])
     showConfirmSpy.mockResolvedValue(true)
   })
 
@@ -130,7 +136,7 @@ describe('ScenarioLauncher — dunning (past-due) launch handling', () => {
     const wrapper = mountLauncher()
     await flushPromises()
 
-    await (wrapper.vm as any).handleLaunchScenario(SCENARIO)
+    await wrapper.get('[data-testid="scenario-launch-btn"]').trigger('click')
     await flushPromises()
 
     // Dedicated dunning treatment routes to the dashboard to settle billing.
@@ -147,7 +153,7 @@ describe('ScenarioLauncher — dunning (past-due) launch handling', () => {
     showConfirmSpy.mockImplementation(() => new Promise(resolve => { answer = resolve }))
     const wrapper = mountLauncher()
     await flushPromises()
-    const launch = (wrapper.vm as any).handleLaunchScenario(SCENARIO)
+    const launch = wrapper.get('[data-testid="scenario-launch-btn"]').trigger('click')
     await flushPromises()
     expect(showConfirmSpy).toHaveBeenCalled()
     expect(wrapper.find('scenario-provisioning-overlay-stub').exists()).toBe(false)
@@ -166,7 +172,7 @@ describe('ScenarioLauncher — dunning (past-due) launch handling', () => {
     const wrapper = mountLauncher()
     await flushPromises()
 
-    await (wrapper.vm as any).handleLaunchScenario(SCENARIO)
+    await wrapper.get('[data-testid="scenario-launch-btn"]').trigger('click')
     await flushPromises()
 
     expect(showErrorSpy).toHaveBeenCalledTimes(1)

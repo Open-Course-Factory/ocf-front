@@ -166,7 +166,7 @@ describe('useEndStateConfig — run_over (crash-trap permadeath)', () => {
     expect(config.primary).toEqual({
       kind: 'route',
       label: 'Relaunch the lab',
-      route: { name: 'ScenarioLauncher' }
+      route: { name: 'MyLabs' }
     })
     // A destroyed run is not a success, and not a platform error either.
     expect(config.tone).not.toBe('success')
@@ -193,7 +193,7 @@ describe('useEndStateConfig — completed (continue on a live machine)', () => {
     const config = getConfig('completed', 'en', { canContinue: true })
 
     expect(config.primary).toEqual({ kind: 'action', label: 'Continue experimenting', actionKey: 'continue' })
-    expect(config.secondary).toEqual({ kind: 'route', label: 'View My Labs', route: { name: 'MyScenarios' } })
+    expect(config.secondary).toEqual({ kind: 'route', label: 'View My Labs', route: { name: 'MyLabs' } })
   })
 
   it('French: Continue label is localized', () => {
@@ -205,7 +205,7 @@ describe('useEndStateConfig — completed (continue on a live machine)', () => {
   it('without a live machine, keeps the navigation-only buttons', () => {
     const config = getConfig('completed', 'en')
 
-    expect(config.primary).toEqual({ kind: 'route', label: 'View My Labs', route: { name: 'MyScenarios' } })
+    expect(config.primary).toEqual({ kind: 'route', label: 'View My Labs', route: { name: 'MyLabs' } })
     expect(config.secondary).toEqual({ kind: 'route', label: 'Back to Sessions', route: { name: 'TerminalSessions' } })
   })
 })

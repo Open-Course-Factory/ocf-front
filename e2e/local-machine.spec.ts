@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { login } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, findLab } from './helpers/ui';
 import {
   apiLogin,
   importScenario,
@@ -81,7 +81,7 @@ async function setPlanLocalMachines(setting: string): Promise<void> {
 
 async function launch(page: Page, title: string): Promise<string> {
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
-  const card = page.getByTestId('scenario-card').filter({ hasText: title });
+  const card = await findLab(page, title);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('scenario-launch-btn').click();
   await page.waitForURL(/\/terminal-session\//, { timeout: 240_000 });

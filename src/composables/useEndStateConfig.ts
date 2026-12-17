@@ -204,9 +204,9 @@ export function useEndStateConfig() {
       body: t('endState.completed.body'),
       primary: canContinue
         ? { kind: 'action', label: t('endState.completed.continue'), actionKey: 'continue' }
-        : { kind: 'route', label: t('endState.completed.primary'), route: { name: 'MyScenarios' } },
+        : { kind: 'route', label: t('endState.completed.primary'), route: { name: 'MyLabs' } },
       secondary: canContinue
-        ? { kind: 'route', label: t('endState.completed.primary'), route: { name: 'MyScenarios' } }
+        ? { kind: 'route', label: t('endState.completed.primary'), route: { name: 'MyLabs' } }
         : { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
     }),
     abandoned: () => ({
@@ -214,7 +214,7 @@ export function useEndStateConfig() {
       tone: 'info',
       title: t('endState.abandoned.title'),
       body: t('endState.abandoned.body'),
-      primary: { kind: 'route', label: t('endState.abandoned.primary'), route: { name: 'MyScenarios' } },
+      primary: { kind: 'route', label: t('endState.abandoned.primary'), route: { name: 'MyLabs' } },
       secondary: { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
     }),
     expired: ({ hasScenario }) => ({
@@ -225,7 +225,7 @@ export function useEndStateConfig() {
       primary: {
         kind: 'route',
         label: hasScenario ? t('endState.backToScenarios') : t('endState.expired.primary'),
-        route: { name: hasScenario ? 'ScenarioLauncher' : 'TerminalSessions' }
+        route: { name: hasScenario ? 'MyLabs' : 'TerminalSessions' }
       },
       secondary: hasScenario
         ? { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
@@ -239,7 +239,7 @@ export function useEndStateConfig() {
       primary: {
         kind: 'route',
         label: hasScenario ? t('endState.backToScenarios') : t('endState.stopped.primary'),
-        route: { name: hasScenario ? 'ScenarioLauncher' : 'TerminalSessions' }
+        route: { name: hasScenario ? 'MyLabs' : 'TerminalSessions' }
       },
       secondary: hasScenario
         ? { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
@@ -258,7 +258,7 @@ export function useEndStateConfig() {
       tone: 'danger',
       title: t('endState.setup_failed.title'),
       body: t('endState.setup_failed.body'),
-      primary: { kind: 'route', label: t('endState.setup_failed.primary'), route: { name: 'ScenarioLauncher' } },
+      primary: { kind: 'route', label: t('endState.setup_failed.primary'), route: { name: 'MyLabs' } },
       secondary: { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
     }),
     disconnected: () => ({
@@ -281,7 +281,7 @@ export function useEndStateConfig() {
       tone: 'info',
       title: t('endState.run_over.title'),
       body: t('endState.run_over.body'),
-      primary: { kind: 'route', label: t('endState.run_over.primary'), route: { name: 'ScenarioLauncher' } },
+      primary: { kind: 'route', label: t('endState.run_over.primary'), route: { name: 'MyLabs' } },
       secondary: { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
     }),
     // A run's machine in the browser serves one tab: this one stands aside.
@@ -290,7 +290,7 @@ export function useEndStateConfig() {
       tone: 'info',
       title: t('endState.open_elsewhere.title'),
       body: t('endState.open_elsewhere.body'),
-      primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'ScenarioLauncher' } }
+      primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'MyLabs' } }
     }),
     // A machine in this browser that could not boot (plan rule 7): the
     // browser's own reason, and the run's terminal is given back.
@@ -299,7 +299,7 @@ export function useEndStateConfig() {
       tone: 'danger',
       title: t('endState.machine_failed.title'),
       body: t('endState.machine_failed.body', { detail: machineDetail ?? '' }),
-      primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'ScenarioLauncher' } },
+      primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'MyLabs' } },
       secondary: canContinueOnServers ? onServers() : undefined
     }),
     // A slow or busy computer: the same machine may start once it has room.
@@ -318,14 +318,14 @@ export function useEndStateConfig() {
       tone: 'danger',
       title: t('endState.machine_crashed.title'),
       body: t('endState.machine_crashed.body'),
-      primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'ScenarioLauncher' } }
+      primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'MyLabs' } }
     }),
     machine_halted: () => ({
       icon: 'fas fa-power-off',
       tone: 'info',
       title: t('endState.machine_halted.title'),
       body: t('endState.machine_halted.body'),
-      primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'ScenarioLauncher' } }
+      primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'MyLabs' } }
     })
   }
 

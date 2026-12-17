@@ -12,6 +12,7 @@ export type {
   ScenarioInfo,
   MyScenarioSession,
   AvailableScenario,
+  LabAssignment,
   LaunchScenarioResponse,
   ValidatedFlag
 } from './scenarioSessionService'

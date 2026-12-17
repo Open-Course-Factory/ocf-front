@@ -216,6 +216,10 @@
             <StateLabel v-for="tone in (['success', 'warning', 'danger', 'muted'] as const)" :key="tone" :tone="tone">{{ tone }}</StateLabel>
             <StateLabel over>over</StateLabel>
           </div>
+          <h3 class="caption">Common/FoldSection.vue</h3>
+          <FoldSection :title="t('designSystem.cardTitle')" meta="4" :folded="foldedDemo" @toggle="foldedDemo = !foldedDemo">
+            <RowList><ListRow :title="t('designSystem.cardTitle')" details="Debian · S" /></RowList>
+          </FoldSection>
           <h3 class="caption">Class/Live/LearnerRow.vue</h3>
           <RowList>
             <LearnerRow v-for="row in learnerRows" :key="row.state" :row="row" :selected="row.state === 'waiting'" :now="0" names-lab :participant="null" />
@@ -347,6 +351,7 @@ import FilterChips from '../Common/FilterChips.vue'
 import ListRow from '../Common/ListRow.vue'
 import PageHeader from '../Common/PageHeader.vue'
 import RowList from '../Common/RowList.vue'
+import FoldSection from '../Common/FoldSection.vue'
 import LabTrack from '../Class/Live/LabTrack.vue'
 import LearnerRow from '../Class/Live/LearnerRow.vue'
 import { LEARNER_STATES, type LiveRow } from '../../composables/useClassLive'
@@ -473,6 +478,7 @@ const buttonVariants = ['primary', 'secondary', 'danger', 'warning', 'info', 'ou
 const rawButtonClasses = ['btn-primary', 'btn-secondary', 'btn-danger', 'btn-success', 'btn-outline-primary', 'btn-outline-danger']
 const badgeClasses = ['badge-primary', 'badge-secondary', 'badge-success', 'badge-warning', 'badge-danger', 'badge-soft-success', 'badge-soft-warning', 'badge-soft-danger', 'badge-soft-info', 'badge-soft-neutral']
 
+const foldedDemo = ref(false)
 const machineStates = ['running', 'stopped', 'preparing', 'ended'] as const
 // A class being followed: one learner in each state, and where the lab stands.
 const learnerRows: LiveRow[] = LEARNER_STATES.map((state, i) => ({

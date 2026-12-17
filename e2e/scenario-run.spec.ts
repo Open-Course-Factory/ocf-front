@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { login } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, findLab } from './helpers/ui';
 import {
   apiLogin,
   importScenario,
@@ -119,7 +119,7 @@ test('learner launches, follows and completes a real scenario', async ({ page })
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
   // Find our fixture card and launch it
-  const card = page.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE });
+  const card = await findLab(page, FIXTURE_TITLE);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('scenario-launch-btn').click();
 
@@ -192,10 +192,10 @@ test('learner launches, follows and completes a real scenario', async ({ page })
   await expect(page.locator('.terminal-end-state')).toHaveCount(0);
   await typeInTerminal(page, 'touch /tmp/touched-after-completion');
 
-  // Aftermath — history: the run shows up on /my-scenarios via real navigation,
+  // Aftermath — history: the lab's row says the run is over via real navigation,
   // and Review leads back into that same live machine.
-  await navigateViaMenuCategory(page, 'scenarios', '/my-labs');
-  const historyCard = page.getByTestId('lab-history-row').filter({ hasText: FIXTURE_TITLE });
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
+  const historyCard = await findLab(page, FIXTURE_TITLE);
   await expect(historyCard).toBeVisible({ timeout: 15_000 });
   await historyCard.getByTestId('scenario-review-btn').click();
   await page.waitForURL(/\/terminal-session\//, { timeout: 30_000 });

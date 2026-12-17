@@ -20,8 +20,7 @@ function destinationOf(url: string): string {
 
 describe('the lab URLs', () => {
   it.each([
-    ['/labs', 'ScenarioLauncher'],
-    ['/my-labs', 'MyScenarios'],
+    ['/labs', 'MyLabs'],
     ['/lab-editor', 'ScenarioEditor'],
     ['/classes/g-1/labs', 'ClassScenarios'],
     ['/admin/labs', 'AdminScenarios'],
@@ -35,7 +34,8 @@ describe('the lab URLs', () => {
 
   it.each([
     ['/scenarios?scenario=sc-1', '/labs?scenario=sc-1'],
-    ['/my-scenarios', '/my-labs'],
+    ['/my-scenarios', '/labs'],
+    ['/my-labs', '/labs'],
     ['/scenario-editor?scenario=sc-1', '/lab-editor?scenario=sc-1'],
     ['/classes/g-1/scenarios', '/classes/g-1/labs'],
     ['/admin/scenarios', '/admin/labs'],
