@@ -97,7 +97,7 @@ describe('the labs of a class, by course', () => {
   it('folds a course, and finds it folded on the next visit', async () => {
     const labs = [lab('shell', 'Linux'), lab('routing', 'Réseaux')]
     const wrapper = await openTab(labs)
-    const heading = (page: Tab) => page.findAll('[data-testid="fold-course"]')[0]
+    const heading = (page: Tab) => page.findAll('[data-testid="fold-section"]')[0]
     expect(heading(wrapper).attributes('aria-expanded')).toBe('true')
 
     await heading(wrapper).trigger('click')

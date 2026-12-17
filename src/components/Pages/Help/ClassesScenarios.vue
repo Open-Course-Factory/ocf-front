@@ -173,11 +173,11 @@ const { t } = useTranslations({
         },
         learner: {
           title: 'What the learner sees',
-          p1: 'On their side, the learner opens Labs in the menu. Assigned labs sit in their catalogue among the public ones:',
-          caption: 'A learner\'s lab catalogue: labs to launch, and one already started with a "Resume" button.',
+          p1: 'On their side, the learner opens My labs. The class\'s labs come first, filed by course like on your page, with their due dates; the labs open to all come after:',
+          caption: 'A learner\'s My labs page: the lab under way, then the class\'s labs by course.',
           window: 'An assigned lab is visible from its start date to its deadline. Outside that window it leaves the catalogue.',
           context: 'The learner has to be working in the class\'s organization: a lab assigned in "Université Labinux" is not listed while they are in their personal space.',
-          resume: '"Launch" builds the environment; "Resume" reopens a session already started. A lab started for the class by the trainer is already in "Resume" state.'
+          resume: '"Start" builds the environment; "Resume" reopens a session already started. A lab started for the class by the trainer is already in "Resume" state.'
         },
         import: {
           title: 'Importing a lab into the class',
@@ -242,11 +242,11 @@ const { t } = useTranslations({
         },
         learner: {
           title: 'Ce que voit l\'apprenant',
-          p1: 'De son côté, l\'apprenant ouvre Labs dans le menu. Les labs assignés figurent dans son catalogue parmi les labs publics :',
-          caption: 'Le catalogue de labs d\'un apprenant : des labs à lancer, et un déjà commencé avec un bouton « Reprendre ».',
+          p1: 'De son côté, l\'apprenant ouvre Mes labs. Les labs de la classe viennent en premier, rangés par cours comme sur votre page, avec leurs dates\u00a0; les labs ouverts à tous viennent ensuite\u00a0:',
+          caption: 'La page Mes labs d\'un apprenant\u00a0: le lab en cours, puis les labs de la classe par cours.',
           window: 'Un lab assigné est visible de sa date de début à sa date limite. Hors de cette fenêtre, il quitte le catalogue.',
           context: 'L\'apprenant doit travailler dans l\'organisation de la classe : un lab assigné dans « Université Labinux » n\'est pas listé tant qu\'il est dans son espace personnel.',
-          resume: '« Lancer » construit l\'environnement ; « Reprendre » rouvre une session déjà commencée. Un lab lancé pour la classe par le formateur est déjà en état « Reprendre ».'
+          resume: '« Commencer » construit l\'environnement ; « Reprendre » rouvre une session déjà commencée. Un lab lancé pour la classe par le formateur est déjà en état « Reprendre ».'
         },
         import: {
           title: 'Importer un lab dans la classe',

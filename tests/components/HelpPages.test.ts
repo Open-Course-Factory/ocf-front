@@ -67,7 +67,7 @@ describe('getting started with labs', () => {
     const page = await mountGettingStarted()
 
     const labels = page.findAll('.ocf-ui-label').map(label => label.text())
-    expect(labels).toEqual(expect.arrayContaining(['Vérifier', 'Lancer', 'Annuler', "J'ai lu, suivant", 'Relancer la préparation']))
+    expect(labels).toEqual(expect.arrayContaining(['Vérifier', 'Commencer', 'Annuler', "J'ai lu, suivant", 'Relancer la préparation']))
     expect(page.text()).not.toContain('[[')
   })
 

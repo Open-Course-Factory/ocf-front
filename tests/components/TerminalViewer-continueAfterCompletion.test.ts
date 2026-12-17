@@ -111,7 +111,7 @@ describe('TerminalViewer — continue after completion', () => {
 
     const overlay = wrapper.findComponent(TerminalEndStateOverlay)
     expect(overlay.exists()).toBe(true)
-    expect(overlay.props('config').primary).toMatchObject({ kind: 'route', route: { name: 'MyScenarios' } })
+    expect(overlay.props('config').primary).toMatchObject({ kind: 'route', route: { name: 'MyLabs' } })
   })
 
   it('does not offer Continue when the machine is no longer running', () => {

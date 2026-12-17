@@ -106,7 +106,7 @@ test('the scenario catalogue offers Import to a teacher', async ({ page }) => {
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
-  await expect(page.locator('.scenario-launcher h2')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.labinux-my-labs h1')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('scenario-import-btn')).toBeVisible();
 });
 
@@ -115,7 +115,7 @@ test('the scenario catalogue offers no Import to a learner', async ({ page }) =>
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
-  await expect(page.locator('.scenario-launcher h2')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.labinux-my-labs h1')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('scenario-import-btn')).toHaveCount(0);
-  await expect(page.getByTestId('scenario-export-btn')).toHaveCount(0);
+  await expect(page.getByTestId('scenario-export-json')).toHaveCount(0);
 });

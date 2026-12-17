@@ -223,8 +223,7 @@ const basicRoutes = [
       { path: 'terminal-creation', redirect: '/my-machines' },
       { path: 'machine-catalogue', redirect: '/my-machines' },
       { path: 'terminal-sessions', name: 'TerminalSessions', component: () => import('../components/Pages/MachineHistory.vue'), meta: { requiresAuth: true } },
-      { path: 'labs', name: 'ScenarioLauncher', component: () => import('../components/Pages/ScenarioLauncher.vue'), meta: { requiresAuth: true } },
-      { path: 'my-labs', name: 'MyScenarios', component: () => import('../components/Pages/MyScenarios.vue'), meta: { requiresAuth: true } },
+      { path: 'labs', name: 'MyLabs', component: () => import('../components/Pages/MyLabs.vue'), meta: { requiresAuth: true } },
       { path: 'terminal-session/:sessionId', name: 'TerminalSessionView', component: () => import('../components/Pages/TerminalSessionView.vue'), meta: { requiresAuth: true, collapseNav: true, labPage: true } },
       { path: 'user-terminal-keys', name: 'UserTerminalKeys', component: UserTerminalKeys, meta: { requiresAuth: true, isSettings: true } },
       // The teaching console lists the classes the caller owns or manages

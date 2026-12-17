@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { login, loginFresh } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, revisitLabs } from './helpers/ui';
 import {
   apiLogin,
   importScenario,
@@ -58,16 +58,6 @@ let resumableBlockReason = '';
 /** The learner's launcher card for a title, however many other cards are up. */
 function scenarioCard(page: Page, title: string) {
   return page.getByTestId('scenario-card').filter({ hasText: title });
-}
-
-/**
- * Re-enter the launcher the way a learner would after doing something else,
- * so the page refetches its scenario list. Specs never page.goto() inside the
- * product, and a reload would not show WHERE the user went.
- */
-async function revisitLauncher(page: Page): Promise<void> {
-  await navigateViaMenuCategory(page, 'scenarios', '/my-labs');
-  await navigateViaMenuCategory(page, 'scenarios', '/labs');
 }
 
 test.beforeAll(async () => {
@@ -133,7 +123,7 @@ test('the assignment window decides whether a non-public scenario reaches the le
   const assignment = await createGroupAssignment(trainer, gatedScenarioId!, groupId!);
   assignmentId = assignment.id;
 
-  await revisitLauncher(page);
+  await revisitLabs(page);
   const assigned = scenarioCard(page, GATED_TITLE);
   await expect(assigned, 'an assigned scenario must be offered').toBeVisible({ timeout: 15_000 });
   await expect(assigned.getByTestId('scenario-launch-btn')).toBeVisible();
@@ -142,7 +132,7 @@ test('the assignment window decides whether a non-public scenario reaches the le
     deadline: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
   });
 
-  await revisitLauncher(page);
+  await revisitLabs(page);
   await expect(
     scenarioCard(page, GATED_TITLE),
     'a past deadline must close the scenario again'
@@ -180,7 +170,7 @@ test('a learner with a live session is offered Resume instead of a second Launch
   }
   await expect(page.getByTestId('scenario-step-title')).toBeVisible({ timeout: 60_000 });
 
-  await revisitLauncher(page);
+  await revisitLabs(page);
   const started = scenarioCard(page, RESUMABLE_TITLE);
   await expect(started.getByTestId('scenario-resume-btn')).toBeVisible({ timeout: 15_000 });
   await expect(started.getByTestId('scenario-launch-btn')).toHaveCount(0);

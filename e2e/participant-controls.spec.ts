@@ -1,6 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { loginFresh, switchToOrg } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, findLab } from './helpers/ui';
 import {
   apiLogin,
   findOwnedTeamOrg,
@@ -93,10 +93,9 @@ async function learnerCatalogueListsFixture(browser: Browser): Promise<boolean> 
     await dismissVerificationBanner(learnerPage);
     await switchToOrg(learnerPage, orgDisplayName);
     await navigateViaMenuCategory(learnerPage, 'scenarios', '/labs');
-    await expect(learnerPage.locator('.loading-section')).toHaveCount(0, { timeout: 20_000 });
-    await expect(learnerPage.locator('.error-section')).toHaveCount(0);
-    await expect(learnerPage.locator('.scenario-grid, .empty-section').first()).toBeVisible({ timeout: 20_000 });
-    return (await learnerPage.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE }).count()) > 0;
+    await findLab(learnerPage, FIXTURE_TITLE);
+    // A lab they have played stays in their history, where nothing offers it.
+    return (await learnerPage.locator('[data-testid="lab-section"]:not([data-section="past"])').filter({ hasText: FIXTURE_TITLE }).count()) > 0;
   } finally {
     await learnerContext.close();
   }

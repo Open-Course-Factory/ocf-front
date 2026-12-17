@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { login } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, startLab, findLab } from './helpers/ui';
 import {
   apiLogin,
   importScenario,
@@ -113,10 +113,10 @@ async function launchAndPauseAtFlagStep(page: Page): Promise<{ flagBefore: strin
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
-  const card = page.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE });
+  const card = await findLab(page, FIXTURE_TITLE);
   await expect(card).toBeVisible({ timeout: 15_000 });
   // A card whose previous run was abandoned offers Relaunch instead of Launch.
-  await card.getByTestId('scenario-launch-btn').or(card.getByTestId('scenario-relaunch-btn')).click();
+  await startLab(card);
 
   const errorToast = page.locator('.ocf-toast');
   await Promise.race([
@@ -204,7 +204,7 @@ test('learner pauses a scenario run and resumes it at the same step', async ({ p
   await expectRunResumeMode('paused');
 
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
-  const pausedCard = page.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE });
+  const pausedCard = await findLab(page, FIXTURE_TITLE);
   await expect(pausedCard.getByTestId('scenario-paused-badge')).toBeVisible({ timeout: 15_000 });
 
   // Resume from the card, then restart the terminal from the paused banner.
@@ -248,7 +248,7 @@ test('learner deletes a paused run\'s terminal, rebuilds it and resumes at the s
   expect((await getScenarioSessionByTerminal(learner, terminalId))?.resume_mode).toBe('rebuild');
 
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
-  const card = page.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE });
+  const card = await findLab(page, FIXTURE_TITLE);
   await expect(card).toContainText(/Environment lost|Environnement perdu/, { timeout: 15_000 });
   await card.getByTestId('scenario-rebuild-btn').click();
 

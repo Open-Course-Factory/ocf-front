@@ -2,7 +2,8 @@
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
  *
- * Which courses of a class the reader folded, kept in this browser.
+ * Which courses the reader folded on a page (a class's labs, their own), kept
+ * in this browser.
  */
 import { ref } from 'vue'
 
@@ -15,8 +16,8 @@ function readFolded(key: string): string[] {
   }
 }
 
-export function useFoldedCourses(groupId: string) {
-  const key = `labinux-folded-courses-${groupId}`
+export function useFoldedCourses(page: string) {
+  const key = `labinux-folded-courses-${page}`
   const folded = ref(readFolded(key))
 
   const isFolded = (course: string) => folded.value.includes(course)

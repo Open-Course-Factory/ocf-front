@@ -716,6 +716,8 @@ Every page that lists machines is made of these, and any other list can be. All 
 | `Common/FilterChips.vue` | One filter on among several, each with its count (`v-model`, `options: { value, label, count }[]`, `label`, `show-label`). |
 | `Common/RowList.vue` | The frame of a list of rows. `more-label` adds the button that shows the rest (`@more`). Each row becomes a card under 768px. |
 | `Common/ListRow.vue` | One row: `title`, `description`, `details`, and the slots `lead` (an icon, a state), `badges`, `extra`, `action`, `menu`. **One button in `action`, every other action in `menu`**: the row sets the button's width, so the buttons of a list line up. `lead-on-top` gives a word its own line on a small screen. |
+| `Common/FoldSection.vue` | A titled part of a page whose title folds it, around a RowList: the labs of a course. `title`, `meta`, `folded` (`@toggle`), `untitled` when it is the page's only part; slots `badge`, `actions`. `useFoldedCourses(page)` keeps what was folded in the browser. |
+| `Labs/LabRow.vue` | A lab in a person's list ("Mes labs"): where they stand, one button that goes on, the rest in the menu. |
 | `Common/StateLabel.vue` | An item's state, a dot and a word: `tone`, and `over` for what is finished. |
 | `Class/Live/LearnerRow.vue` | A learner of a class being followed: state, reason, step. The whole row is a button (`selected`). Its words come from `useLearnerWords`, shared with the screens and the panel. |
 | `Class/Live/LabTrack.vue` | One lab as a line from its first step to its end, with how many learners are on each step (red: one needs help) and the gate. |

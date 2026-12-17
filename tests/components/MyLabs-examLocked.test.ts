@@ -6,6 +6,7 @@
  * same.
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -62,17 +63,18 @@ vi.mock('../../src/stores/subscriptions', () => ({
 // pull in the router and the membership stores; a learner's view is tested here.
 vi.mock('../../src/composables/useScenarioEditorAccess', async () => {
   const { ref } = await import('vue')
-  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false) }) }
+  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false), canExportScenario: () => false }) }
 })
 vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({
   default: { template: '<button />' }
 }))
 
+vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ learnsHere: false }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({
   useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } })
 }))
 
-import ScenarioLauncher from '../../src/components/Pages/ScenarioLauncher.vue'
+import MyLabs from '../../src/components/Pages/MyLabs.vue'
 
 function createTestI18n() {
   return createI18n({
@@ -86,10 +88,11 @@ function createTestI18n() {
 }
 
 function mountLauncher() {
-  return mount(ScenarioLauncher, {
+  return mount(MyLabs, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
+        ...openMenus,
         AdminBadge: true,
         ScenarioProvisioningOverlay: true,
         'router-link': { props: ['to'], template: '<a><slot /></a>' },
@@ -111,7 +114,7 @@ const PAST_RUN = {
   started_at: new Date().toISOString(),
 }
 
-describe('ScenarioLauncher — exam already submitted', () => {
+describe('MyLabs — exam already submitted', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     getMySessionsMock.mockResolvedValue([])
@@ -147,14 +150,15 @@ describe('ScenarioLauncher — exam already submitted', () => {
   })
 
   it('reads a 409 exam_already_submitted as "Exam already submitted"', async () => {
-    listScenariosMock.mockResolvedValue([])
+    listScenariosMock.mockResolvedValue([{ ...LOCKED, exam_locked: false, launchable: true }])
+    getMySessionsMock.mockResolvedValue([])
     launchScenarioMock.mockRejectedValue({
       response: { status: 409, data: { reason: 'exam_already_submitted', error_message: 'raw' } },
     })
     const wrapper = mountLauncher()
     await flushPromises()
 
-    await (wrapper.vm as any).handleLaunchScenario({ ...LOCKED, exam_locked: false })
+    await wrapper.get('[data-testid="scenario-launch-btn"]').trigger('click')
     await flushPromises()
 
     expect(showErrorSpy).toHaveBeenCalledWith('Exam already submitted')
@@ -165,8 +169,8 @@ describe('ScenarioLauncher — exam already submitted', () => {
     const wrapper = mountLauncher()
     await flushPromises()
 
-    const notice = wrapper.get('[data-testid="scenario-unavailable-notice"]')
-    expect(notice.text()).toContain('You have already handed in this exam')
-    expect(notice.text()).not.toContain('offline')
+    const row = wrapper.get('[data-testid="scenario-card"]')
+    expect(row.text()).toContain('Exam already submitted')
+    expect(row.text()).not.toContain('offline')
   })
 })

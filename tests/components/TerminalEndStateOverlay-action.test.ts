@@ -43,7 +43,7 @@ const routeConfig: EndStateConfig = {
   tone: 'success',
   title: 'Session Complete',
   body: 'Well done!',
-  primary: { kind: 'route', label: 'View My Scenarios', route: { name: 'MyScenarios' } },
+  primary: { kind: 'route', label: 'View My Scenarios', route: { name: 'MyLabs' } },
   secondary: { kind: 'route', label: 'Back to Sessions', route: { name: 'TerminalSessions' } }
 }
 

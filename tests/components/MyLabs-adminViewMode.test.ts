@@ -1,8 +1,10 @@
 /**
- * A lab of several machines says so on its card: "3 machines", in place of
- * one distribution and one size, which describe only its main machine.
+ * The launcher lists every lab to a platform administrator and flags the ones
+ * the role alone shows (admin_only). An administrator viewing as a standard
+ * user sees only what a standard user would.
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -59,17 +61,23 @@ vi.mock('../../src/stores/subscriptions', () => ({
 // pull in the router and the membership stores; a learner's view is tested here.
 vi.mock('../../src/composables/useScenarioEditorAccess', async () => {
   const { ref } = await import('vue')
-  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false) }) }
+  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false), canExportScenario: () => false }) }
 })
 vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({
   default: { template: '<button />' }
 }))
 
-vi.mock('../../src/composables/useAdminViewMode', () => ({
-  useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } })
-}))
+const viewAsStandardUser = { value: false }
+vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ learnsHere: false }) }))
+vi.mock('../../src/composables/useAdminViewMode', async () => {
+  const { computed } = await import('vue')
+  return { useAdminViewMode: () => ({
+    isAdmin: computed(() => true),
+    shouldFilterAsStandardUser: computed(() => viewAsStandardUser.value),
+  }) }
+})
 
-import ScenarioLauncher from '../../src/components/Pages/ScenarioLauncher.vue'
+import MyLabs from '../../src/components/Pages/MyLabs.vue'
 
 function createTestI18n() {
   return createI18n({
@@ -83,10 +91,11 @@ function createTestI18n() {
 }
 
 function mountLauncher() {
-  return mount(ScenarioLauncher, {
+  return mount(MyLabs, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
+        ...openMenus,
         AdminBadge: true,
         ScenarioProvisioningOverlay: true,
         'router-link': { props: ['to'], template: '<a><slot /></a>' },
@@ -95,39 +104,35 @@ function mountLauncher() {
   })
 }
 
-const NETWORK_LAB = {
-  id: 'sc-net', name: 'routing', title: 'Two networks', launchable: true,
-  os_type: 'apk', instance_type: 'xs', resolved_distribution: 'alpine', resolved_size: 'xs', machine_count: 3
-}
-const ONE_MACHINE = { ...NETWORK_LAB, id: 'sc-one', title: 'One machine', machine_count: 1 }
+const CARDS = [
+  { id: 'sc1', name: 'catalogue-lab', title: 'Catalogue lab', launchable: true },
+  { id: 'sc2', name: 'challenge-lab', title: 'Challenge lab', launchable: true, admin_only: true },
+]
 
-describe('ScenarioLauncher — a lab of several machines', () => {
+const shownNames = (wrapper: any) =>
+  wrapper.findAll('[data-testid="scenario-card"]').map((card: any) => card.attributes('data-scenario-name'))
+
+describe('MyLabs — admin view mode', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     getMySessionsMock.mockResolvedValue([])
+    listScenariosMock.mockResolvedValue(CARDS)
   })
 
-  it('shows how many machines the lab has, not its main machine\'s distribution and size', async () => {
-    listScenariosMock.mockResolvedValue([NETWORK_LAB, ONE_MACHINE])
+  it('shows the admin-only labs in the admin view', async () => {
+    viewAsStandardUser.value = false
     const wrapper = mountLauncher()
     await flushPromises()
-    const [network, single] = wrapper.findAll('[data-testid="scenario-card"]')
-    expect(network.get('[data-testid="lab-machine-count"]').text()).toBe('3 machines')
-    expect(network.text()).not.toContain('alpine')
-    expect(single.find('[data-testid="lab-machine-count"]').exists()).toBe(false)
-    expect(single.text()).toContain('alpine')
+    expect(shownNames(wrapper), 'the others wait folded').toEqual(['catalogue-lab'])
+    await wrapper.get('[data-section="admin"] [data-testid="fold-section"]').trigger('click')
+    expect(shownNames(wrapper)).toEqual(['catalogue-lab', 'challenge-lab'])
   })
-  it('says, in machines, why the quota cannot start the lab', async () => {
-    listScenariosMock.mockResolvedValue([NETWORK_LAB])
-    launchScenarioMock.mockRejectedValue({ response: { status: 403, data: {
-      source: 'budget', reason: 'budget_exhausted', remaining: { cpu: 1, memory_mb: 1024 },
-      lab: { machines: 5, fits: 2, size: 'S' }
-    } } })
+
+  it('hides the admin-only labs when viewing as a standard user', async () => {
+    viewAsStandardUser.value = true
     const wrapper = mountLauncher()
     await flushPromises()
-    await wrapper.get('[data-testid="scenario-launch-btn"]').trigger('click')
-    await flushPromises()
-    expect(showErrorSpy).toHaveBeenCalledWith(expect.stringContaining('room for 2 S machines; this lab needs 5'))
-    expect(wrapper.find('scenario-provisioning-overlay-stub').exists()).toBe(false)
+    expect(shownNames(wrapper)).toEqual(['catalogue-lab'])
+    expect(wrapper.find('[data-section="admin"]').exists()).toBe(false)
   })
 })

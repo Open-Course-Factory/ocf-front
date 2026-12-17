@@ -1257,20 +1257,20 @@ export const helpFr = {
       gettingStarted: {
         title: "Premiers pas avec les labs",
         intro: "Un lab est un exercice guidé : une vraie machine Linux d'un côté, les consignes de l'autre, et un bouton [[Vérifier]] qui contrôle votre travail étape après étape. Cette page suit un lab du catalogue jusqu'à votre historique.",
-        open: "Ouvrir le catalogue",
+        open: "Ouvrir Mes labs",
         catalogue: {
-          title: "Le catalogue Labs",
-          description: "Ouvrez Labs › Labs. Chaque carte est un lab que vous pouvez lancer : ceux que votre classe ou votre organisation vous a attribués, et les labs publics. Le champ de recherche filtre par titre.",
-          shot: "Le catalogue : trois cartes de lab avec leurs badges de difficulté, de durée, d'image et de taille, et un bouton Lancer sur chacune.",
-          card: "Une carte affiche la difficulté (Débutant, Intermédiaire, Avancé), la durée estimée, l'image sur laquelle il tourne et la taille de machine qu'il demande. Survolez un badge pour les détails.",
-          language: "Un lab proposé en plusieurs langues affiche un sélecteur [[Langue]] au-dessus de son bouton. Choisissez avant de lancer : la machine est construite dans cette langue et ne peut pas être reconstruite ensuite.",
-          unavailable: "Une carte grisée avec l'encart Lab indisponible ne peut pas être lancée pour l'instant, et dit pourquoi. La seconde ligne de l'encart dit ce qui débloquerait la situation."
+          title: "La page Mes labs",
+          description: "Ouvrez Mes labs. En haut, le lab que vous avez commencé, avec l'étape où vous en êtes. Ensuite viennent les labs de votre classe, rangés par cours, puis les labs ouverts à tous. Un champ de recherche et des filtres (À faire, En cours, Terminés) aident à en retrouver un.",
+          shot: "La page Mes labs : le lab en cours, puis les labs de la classe par cours, chacun avec son état et son bouton.",
+          card: "Chaque ligne dit où vous en êtes, le nombre d'étapes, la durée estimée et la date à laquelle rendre le lab. Un clic sur le nom d'un cours le replie.",
+          language: "Un lab proposé en plusieurs langues affiche un sélecteur [[Langue]]. Choisissez avant de commencer : la machine est construite dans cette langue et ne peut pas être reconstruite ensuite.",
+          unavailable: "Un lab que vous ne pouvez pas commencer pour l'instant n'a pas de bouton. Sa ligne dit pourquoi, et ce qui débloquerait la situation."
         },
         launch: {
-          title: "Lancer",
-          description: "Cliquez sur [[Lancer]]. Un écran de préparation suit les trois phases : création de votre terminal, installation et configuration de l'environnement, préparation de la première étape. Cela prend en général moins d'une minute ; [[Annuler]] reste disponible si vous changez d'avis.",
+          title: "Commencer un lab",
+          description: "Cliquez sur [[Commencer]]. Un écran de préparation suit les trois phases : création de votre terminal, installation et configuration de l'environnement, préparation de la première étape. Cela prend en général moins d'une minute ; [[Annuler]] reste disponible si vous changez d'avis.",
           budget: "Une session de lab est une session terminal : elle compte sur le même budget CPU et RAM que les sessions que vous créez à la main, et apparaît dans Mes machines.",
-          existing: "Si une exécution de ce lab est déjà en cours, la carte indique Lab en cours et son bouton devient [[Reprendre]]. Une exécution terminée transforme le bouton en [[Relancer]], à côté de [[Revoir]]."
+          existing: "Un lab commencé affiche [[Reprendre]]. Un lab terminé affiche [[Revoir]], et son menu ⋮ propose [[Refaire le lab]]."
         },
         player: {
           title: "Le lecteur",
@@ -1331,8 +1331,8 @@ export const helpFr = {
           }
         },
         history: {
-          title: "Votre historique de labs",
-          description: "Labs › Historique des labs affiche chaque lab une seule fois, avec la tentative à reprendre ou, sinon, la dernière terminée. Vous y lisez votre progression, la date de début et, quand le lab note, votre note. Les tentatives précédentes se déplient en dessous. Cherchez un lab par son nom, ou affichez seulement ceux à reprendre.",
+          title: "Vos essais précédents",
+          description: "Chaque lab n'apparaît qu'une fois, avec l'essai à reprendre ou, sinon, le dernier terminé et sa note. Son menu ⋮ affiche vos essais précédents. Les labs qui ne vous sont plus proposés restent en bas de la page, avec vos résultats.",
           resume: "[[Reprendre]] rouvre le lecteur d'une exécution active.",
           review: "[[Revoir]] ouvre une exécution terminée en lecture seule : le terminal n'est plus là, mais les étapes et votre historique de commandes y sont toujours."
         },

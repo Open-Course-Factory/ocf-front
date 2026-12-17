@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { login } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, findLab } from './helpers/ui';
 import {
   apiLogin,
   importScenario,
@@ -47,7 +47,7 @@ let blockReason = '';
  */
 async function launchFromLauncher(page: Page, title: string): Promise<boolean> {
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
-  const card = page.getByTestId('scenario-card').filter({ hasText: title });
+  const card = await findLab(page, title);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('scenario-launch-btn').click();
 
@@ -166,8 +166,8 @@ test('abandoning a run shows up as abandoned in the learner history', async ({ p
   await page.getByTestId('scenario-abandon-btn').click();
   await page.locator('.el-message-box__btns .el-button--primary').click();
 
-  await navigateViaMenuCategory(page, 'scenarios', '/my-labs');
-  const historyEntry = page.getByTestId('lab-history-row').filter({ hasText: ABANDON_TITLE });
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
+  const historyEntry = await findLab(page, ABANDON_TITLE);
   await expect(historyEntry).toBeVisible({ timeout: 30_000 });
-  await expect(historyEntry.getByTestId('lab-run-state')).toHaveText(/Abandon/);
+  await expect(historyEntry).toContainText(/vous avez abandonné|you gave up/);
 });

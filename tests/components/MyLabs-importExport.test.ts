@@ -8,6 +8,7 @@
  * catalogue is unchanged.
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -25,7 +26,7 @@ vi.mock('../../src/composables/useNotification', () => ({
 
 const canAccessScenarioEditor = ref(false)
 vi.mock('../../src/composables/useScenarioEditorAccess', () => ({
-  useScenarioEditorAccess: () => ({ canAccessScenarioEditor })
+  useScenarioEditorAccess: () => ({ canAccessScenarioEditor, canExportScenario: (lab: any) => lab.can_run ?? !!lab.can_manage })
 }))
 
 const listScenariosMock = vi.fn()
@@ -59,20 +60,22 @@ vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({
   default: { template: '<button data-testid="scenario-import-btn">Import</button>' }
 }))
 
+vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ learnsHere: false }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({
   useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } })
 }))
 
-import ScenarioLauncher from '../../src/components/Pages/ScenarioLauncher.vue'
+import MyLabs from '../../src/components/Pages/MyLabs.vue'
 
 function mountLauncher() {
-  return mount(ScenarioLauncher, {
+  return mount(MyLabs, {
     global: {
       plugins: [createI18n({
         legacy: false, locale: 'en', fallbackLocale: 'en',
         messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false,
       })],
       stubs: {
+        ...openMenus,
         AdminBadge: true,
         ScenarioProvisioningOverlay: true,
         'router-link': { template: '<a><slot /></a>' },
@@ -88,7 +91,7 @@ function card(wrapper: ReturnType<typeof mountLauncher>, name: string) {
   return wrapper.find(`[data-testid="scenario-card"][data-scenario-name="${name}"]`)
 }
 
-describe('ScenarioLauncher — import and export', () => {
+describe('MyLabs — import and export', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     listScenariosMock.mockResolvedValue([MINE, PUBLIC])
@@ -107,15 +110,15 @@ describe('ScenarioLauncher — import and export', () => {
     const wrapper = mountLauncher()
     await flushPromises()
     expect(wrapper.find('[data-testid="scenario-import-btn"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="scenario-export-btn"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="scenario-export-json"]').exists()).toBe(false)
   })
 
   it('offers Export only on the cards the user manages', async () => {
     canAccessScenarioEditor.value = true
     const wrapper = mountLauncher()
     await flushPromises()
-    expect(card(wrapper, 'my-lab').find('[data-testid="scenario-export-btn"]').exists()).toBe(true)
-    expect(card(wrapper, 'public-lab').find('[data-testid="scenario-export-btn"]').exists()).toBe(false)
+    expect(card(wrapper, 'my-lab').find('[data-testid="scenario-export-json"]').exists()).toBe(true)
+    expect(card(wrapper, 'public-lab').find('[data-testid="scenario-export-json"]').exists()).toBe(false)
   })
 
   // can_run (CanRunScenario) decides when the backend sends it: a colleague's
@@ -128,8 +131,8 @@ describe('ScenarioLauncher — import and export', () => {
     ])
     const wrapper = mountLauncher()
     await flushPromises()
-    expect(card(wrapper, 'colleague-lab').find('[data-testid="scenario-export-btn"]').exists()).toBe(true)
-    expect(card(wrapper, 'not-runnable').find('[data-testid="scenario-export-btn"]').exists()).toBe(false)
+    expect(card(wrapper, 'colleague-lab').find('[data-testid="scenario-export-json"]').exists()).toBe(true)
+    expect(card(wrapper, 'not-runnable').find('[data-testid="scenario-export-json"]').exists()).toBe(false)
   })
 
   it('downloads the managed scenario as JSON named after it', async () => {
@@ -139,7 +142,6 @@ describe('ScenarioLauncher — import and export', () => {
     await flushPromises()
 
     const mine = card(wrapper, 'my-lab')
-    await mine.find('[data-testid="scenario-export-btn"]').trigger('click')
     await mine.find('[data-testid="scenario-export-json"]').trigger('click')
     await flushPromises()
 
@@ -150,13 +152,13 @@ describe('ScenarioLauncher — import and export', () => {
 
 // The editor's Play, on a scenario its author may launch but not preview, brings
 // them to its card here: ?scenario=<id> picks it out.
-describe('ScenarioLauncher — a card asked for in the URL', () => {
+describe('MyLabs — a card asked for in the URL', () => {
   it('marks the card the editor sent the author to', async () => {
     routeQuery.scenario = MINE.id
     listScenariosMock.mockResolvedValue([MINE])
     const wrapper = mountLauncher()
     await flushPromises()
-    expect(wrapper.get(`[data-scenario-id="${MINE.id}"]`).classes()).toContain('scenario-card--focused')
+    expect(wrapper.get(`[data-scenario-id="${MINE.id}"]`).classes()).toContain('is-focused')
     delete routeQuery.scenario
   })
 })

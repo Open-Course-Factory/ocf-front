@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { login } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, findLab } from './helpers/ui';
 import {
   apiLogin,
   importScenario,
@@ -86,7 +86,7 @@ test('a challenge ships every flag into the container before the first step is s
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
-  const card = page.getByTestId('scenario-card').filter({ hasText: FIXTURE_TITLE });
+  const card = await findLab(page, FIXTURE_TITLE);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('scenario-launch-btn').click();
 

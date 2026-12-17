@@ -1,9 +1,10 @@
 /**
- * A card the backend cannot resolve says why. A server the trainer chose that
- * this learner may not use has its own words: it is neither an offline server
- * nor a scenario nothing fits.
+ * A learner who opens Labs in an organization that holds none of their classes
+ * sees none of the class's labs there. The page says where the classes are,
+ * with the switch one click away, instead of only "no labs yet".
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -49,7 +50,11 @@ vi.mock('../../src/services/domain/terminal/terminalService', () => ({
 }))
 
 vi.mock('../../src/stores/organizations', () => ({
-  useOrganizationsStore: () => ({ currentOrganization: null })
+  useOrganizationsStore: () => ({
+    currentOrganization: { id: 'org-personal', display_name: 'Lea' },
+    classesElsewhereOrganization: { id: 'org-school', display_name: 'Shared Test Org' },
+    setCurrentOrganization: vi.fn(),
+  })
 }))
 
 vi.mock('../../src/stores/subscriptions', () => ({
@@ -60,17 +65,18 @@ vi.mock('../../src/stores/subscriptions', () => ({
 // pull in the router and the membership stores; a learner's view is tested here.
 vi.mock('../../src/composables/useScenarioEditorAccess', async () => {
   const { ref } = await import('vue')
-  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false) }) }
+  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false), canExportScenario: () => false }) }
 })
 vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({
   default: { template: '<button />' }
 }))
 
+vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ learnsHere: false }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({
   useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } })
 }))
 
-import ScenarioLauncher from '../../src/components/Pages/ScenarioLauncher.vue'
+import MyLabs from '../../src/components/Pages/MyLabs.vue'
 
 function createTestI18n() {
   return createI18n({
@@ -84,10 +90,11 @@ function createTestI18n() {
 }
 
 function mountLauncher() {
-  return mount(ScenarioLauncher, {
+  return mount(MyLabs, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
+        ...openMenus,
         AdminBadge: true,
         ScenarioProvisioningOverlay: true,
         'router-link': { props: ['to'], template: '<a><slot /></a>' },
@@ -96,42 +103,17 @@ function mountLauncher() {
   })
 }
 
-const BLOCKED = { id: 'sc-srv', name: 'lab', title: 'Lab', launchable: false, block_reason: 'server_not_allowed' }
-
-describe('ScenarioLauncher — server not allowed', () => {
+describe('MyLabs — classes in another organization', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    listScenariosMock.mockResolvedValue([BLOCKED])
+    listScenariosMock.mockResolvedValue([])
     getMySessionsMock.mockResolvedValue([])
   })
 
-  it('says the chosen server is not available to the learner', async () => {
+  it('says which organization holds the classes', async () => {
     const wrapper = mountLauncher()
     await flushPromises()
-    expect(wrapper.text()).toContain('The server chosen for this lab is not available to you.')
-    expect(wrapper.text()).toContain('Ask your trainer to choose another server, or Automatic.')
-  })
 
-  it('says the lab\'s machine image is missing, not that a server is down', async () => {
-    listScenariosMock.mockResolvedValue([{ ...BLOCKED, block_reason: 'declared_image_unavailable' }])
-    const wrapper = mountLauncher()
-    await flushPromises()
-    expect(wrapper.text()).toContain('The machine image this lab needs is not available.')
-    expect(wrapper.text()).toContain('Ask your trainer.')
-  })
-  it('says a lab\'s desktop cannot open, with the two causes ocf-core does not tell apart', async () => {
-    listScenariosMock.mockResolvedValue([{ ...BLOCKED, block_reason: 'desktop_unavailable' }])
-    const wrapper = mountLauncher()
-    await flushPromises()
-    expect(wrapper.text()).toContain('This lab needs its Linux desktop, which cannot open for you: the lab would run on a server, or desktops are switched off on this platform.')
-    expect(wrapper.text()).toContain('Ask your trainer.')
-  })
-
-  it('says the organization runs its labs on servers only, for a lab in the browser', async () => {
-    listScenariosMock.mockResolvedValue([{ ...BLOCKED, block_reason: 'servers_required' }])
-    const wrapper = mountLauncher()
-    await flushPromises()
-    expect(wrapper.text()).toContain('Your organization runs its labs on the servers only, and this lab runs in the browser.')
-    expect(wrapper.text()).toContain('Ask your trainer.')
+    expect(wrapper.find('[data-test="classes-elsewhere"]').text()).toContain('Your classes are in Shared Test Org')
   })
 })

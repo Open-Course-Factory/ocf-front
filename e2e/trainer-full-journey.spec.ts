@@ -1,6 +1,6 @@
 import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { login, switchToOrg, getCurrentOrgName, closeUserMenu } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory, navigateViaSubscriptionMenu } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, navigateViaSubscriptionMenu, findLab } from './helpers/ui';
 import { demoPause } from './helpers/demo';
 import {
   apiLogin,
@@ -201,7 +201,7 @@ async function attachCsv(page: Page, index: number, name: string, content: strin
 async function launchScenario(page: Page, title: string): Promise<boolean> {
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
-  const card = page.getByTestId('scenario-card').filter({ hasText: title });
+  const card = await findLab(page, title);
   await expect(card, 'the assigned scenario must reach the learner').toBeVisible({
     timeout: 20_000,
   });

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { loginFresh } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, startLab, findLab } from './helpers/ui';
 import { typeInTerminal, readTerminalText, waitForLiveTerminal } from './helpers/xterm';
 
 /**
@@ -123,12 +123,12 @@ test('git-fondamentaux, every step: Verify refuses before the work, accepts afte
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
-  const card = page.getByTestId('scenario-card').filter({ hasText: SCENARIO }).first();
+  const card = await findLab(page, SCENARIO);
   await expect(card).toBeVisible({ timeout: 20_000 });
   const picker = card.getByTestId('scenario-language-select');
   if (await picker.count()) await picker.selectOption('fr');
   // Lancer, or Relancer when this learner has played it before.
-  await card.getByTestId('scenario-launch-btn').or(card.getByTestId('scenario-relaunch-btn')).click();
+  await startLab(card);
 
   await expect(page).toHaveURL(/\/terminal-session\//, { timeout: 900_000 });
   await waitForLiveTerminal(page, 300_000);

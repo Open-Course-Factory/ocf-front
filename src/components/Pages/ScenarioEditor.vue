@@ -475,7 +475,7 @@ watch(() => currentScenario.value?.id, async id => {
 // launched where launching lives, from its card in the catalogue.
 function play() {
   if (canPreviewScenario.value) openPreviewConfirm()
-  else if (launchableInCatalogue.value) router.push({ name: 'ScenarioLauncher', query: { scenario: currentScenario.value.id } })
+  else if (launchableInCatalogue.value) router.push({ name: 'MyLabs', query: { scenario: currentScenario.value.id } })
 }
 
 // ---- Languages ----

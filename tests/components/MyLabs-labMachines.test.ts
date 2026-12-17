@@ -1,9 +1,9 @@
 /**
- * A learner who opens Labs in an organization that holds none of their classes
- * sees none of the class's labs there. The page says where the classes are,
- * with the switch one click away, instead of only "no labs yet".
+ * A lab of several machines says so on its card: "3 machines", in place of
+ * one distribution and one size, which describe only its main machine.
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -49,11 +49,7 @@ vi.mock('../../src/services/domain/terminal/terminalService', () => ({
 }))
 
 vi.mock('../../src/stores/organizations', () => ({
-  useOrganizationsStore: () => ({
-    currentOrganization: { id: 'org-personal', display_name: 'Lea' },
-    classesElsewhereOrganization: { id: 'org-school', display_name: 'Shared Test Org' },
-    setCurrentOrganization: vi.fn(),
-  })
+  useOrganizationsStore: () => ({ currentOrganization: null })
 }))
 
 vi.mock('../../src/stores/subscriptions', () => ({
@@ -64,17 +60,18 @@ vi.mock('../../src/stores/subscriptions', () => ({
 // pull in the router and the membership stores; a learner's view is tested here.
 vi.mock('../../src/composables/useScenarioEditorAccess', async () => {
   const { ref } = await import('vue')
-  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false) }) }
+  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false), canExportScenario: () => false }) }
 })
 vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({
   default: { template: '<button />' }
 }))
 
+vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ learnsHere: false }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({
   useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } })
 }))
 
-import ScenarioLauncher from '../../src/components/Pages/ScenarioLauncher.vue'
+import MyLabs from '../../src/components/Pages/MyLabs.vue'
 
 function createTestI18n() {
   return createI18n({
@@ -88,10 +85,11 @@ function createTestI18n() {
 }
 
 function mountLauncher() {
-  return mount(ScenarioLauncher, {
+  return mount(MyLabs, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
+        ...openMenus,
         AdminBadge: true,
         ScenarioProvisioningOverlay: true,
         'router-link': { props: ['to'], template: '<a><slot /></a>' },
@@ -100,17 +98,37 @@ function mountLauncher() {
   })
 }
 
-describe('ScenarioLauncher — classes in another organization', () => {
+const NETWORK_LAB = {
+  id: 'sc-net', name: 'routing', title: 'Two networks', launchable: true,
+  os_type: 'apk', instance_type: 'xs', resolved_distribution: 'alpine', resolved_size: 'xs', machine_count: 3
+}
+const ONE_MACHINE = { ...NETWORK_LAB, id: 'sc-one', title: 'One machine', machine_count: 1 }
+
+describe('MyLabs — a lab of several machines', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    listScenariosMock.mockResolvedValue([])
     getMySessionsMock.mockResolvedValue([])
   })
 
-  it('says which organization holds the classes', async () => {
+  it('says how many machines a lab of several has', async () => {
+    listScenariosMock.mockResolvedValue([NETWORK_LAB, ONE_MACHINE])
     const wrapper = mountLauncher()
     await flushPromises()
-
-    expect(wrapper.find('[data-test="classes-elsewhere"]').text()).toContain('Your classes are in Shared Test Org')
+    const [network, single] = wrapper.findAll('[data-testid="scenario-card"]')
+    expect(network.text()).toContain('3 machines')
+    expect(single.text()).not.toMatch(/\d machine/)
+  })
+  it('says, in machines, why the quota cannot start the lab', async () => {
+    listScenariosMock.mockResolvedValue([NETWORK_LAB])
+    launchScenarioMock.mockRejectedValue({ response: { status: 403, data: {
+      source: 'budget', reason: 'budget_exhausted', remaining: { cpu: 1, memory_mb: 1024 },
+      lab: { machines: 5, fits: 2, size: 'S' }
+    } } })
+    const wrapper = mountLauncher()
+    await flushPromises()
+    await wrapper.get('[data-testid="scenario-launch-btn"]').trigger('click')
+    await flushPromises()
+    expect(showErrorSpy).toHaveBeenCalledWith(expect.stringContaining('room for 2 S machines; this lab needs 5'))
+    expect(wrapper.find('scenario-provisioning-overlay-stub').exists()).toBe(false)
   })
 })

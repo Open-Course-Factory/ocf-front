@@ -4,7 +4,7 @@
  * Copyright (C) 2023-2026 Labinux
  *
  * Shared provisioning overlay shown while a scenario environment is being prepared.
- * Used by both ScenarioLauncher and TerminalSessionView.
+ * Used by both MyLabs and TerminalSessionView.
  */
 -->
 

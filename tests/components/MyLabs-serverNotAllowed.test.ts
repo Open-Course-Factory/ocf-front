@@ -1,9 +1,10 @@
 /**
- * The launcher lists every lab to a platform administrator and flags the ones
- * the role alone shows (admin_only). An administrator viewing as a standard
- * user sees only what a standard user would.
+ * A card the backend cannot resolve says why. A server the trainer chose that
+ * this learner may not use has its own words: it is neither an offline server
+ * nor a scenario nothing fits.
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -60,22 +61,18 @@ vi.mock('../../src/stores/subscriptions', () => ({
 // pull in the router and the membership stores; a learner's view is tested here.
 vi.mock('../../src/composables/useScenarioEditorAccess', async () => {
   const { ref } = await import('vue')
-  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false) }) }
+  return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false), canExportScenario: () => false }) }
 })
 vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({
   default: { template: '<button />' }
 }))
 
-const viewAsStandardUser = { value: false }
-vi.mock('../../src/composables/useAdminViewMode', async () => {
-  const { computed } = await import('vue')
-  return { useAdminViewMode: () => ({
-    isAdmin: computed(() => true),
-    shouldFilterAsStandardUser: computed(() => viewAsStandardUser.value),
-  }) }
-})
+vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ learnsHere: false }) }))
+vi.mock('../../src/composables/useAdminViewMode', () => ({
+  useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } })
+}))
 
-import ScenarioLauncher from '../../src/components/Pages/ScenarioLauncher.vue'
+import MyLabs from '../../src/components/Pages/MyLabs.vue'
 
 function createTestI18n() {
   return createI18n({
@@ -89,10 +86,11 @@ function createTestI18n() {
 }
 
 function mountLauncher() {
-  return mount(ScenarioLauncher, {
+  return mount(MyLabs, {
     global: {
       plugins: [createTestI18n()],
       stubs: {
+        ...openMenus,
         AdminBadge: true,
         ScenarioProvisioningOverlay: true,
         'router-link': { props: ['to'], template: '<a><slot /></a>' },
@@ -101,32 +99,42 @@ function mountLauncher() {
   })
 }
 
-const CARDS = [
-  { id: 'sc1', name: 'catalogue-lab', title: 'Catalogue lab', launchable: true },
-  { id: 'sc2', name: 'challenge-lab', title: 'Challenge lab', launchable: true, admin_only: true },
-]
+const BLOCKED = { id: 'sc-srv', name: 'lab', title: 'Lab', launchable: false, block_reason: 'server_not_allowed' }
 
-const shownNames = (wrapper: any) =>
-  wrapper.findAll('[data-testid="scenario-card"]').map((card: any) => card.attributes('data-scenario-name'))
-
-describe('ScenarioLauncher — admin view mode', () => {
+describe('MyLabs — server not allowed', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    listScenariosMock.mockResolvedValue([BLOCKED])
     getMySessionsMock.mockResolvedValue([])
-    listScenariosMock.mockResolvedValue(CARDS)
   })
 
-  it('shows the admin-only labs in the admin view', async () => {
-    viewAsStandardUser.value = false
+  it('says the chosen server is not available to the learner', async () => {
     const wrapper = mountLauncher()
     await flushPromises()
-    expect(shownNames(wrapper)).toEqual(['catalogue-lab', 'challenge-lab'])
+    expect(wrapper.text()).toContain('The server chosen for this lab is not available to you.')
+    expect(wrapper.text()).toContain('Ask your trainer to choose another server, or Automatic.')
   })
 
-  it('hides the admin-only labs when viewing as a standard user', async () => {
-    viewAsStandardUser.value = true
+  it('says the lab\'s machine image is missing, not that a server is down', async () => {
+    listScenariosMock.mockResolvedValue([{ ...BLOCKED, block_reason: 'declared_image_unavailable' }])
     const wrapper = mountLauncher()
     await flushPromises()
-    expect(shownNames(wrapper)).toEqual(['catalogue-lab'])
+    expect(wrapper.text()).toContain('The machine image this lab needs is not available.')
+    expect(wrapper.text()).toContain('Ask your trainer.')
+  })
+  it('says a lab\'s desktop cannot open, with the two causes ocf-core does not tell apart', async () => {
+    listScenariosMock.mockResolvedValue([{ ...BLOCKED, block_reason: 'desktop_unavailable' }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+    expect(wrapper.text()).toContain('This lab needs its Linux desktop, which cannot open for you: the lab would run on a server, or desktops are switched off on this platform.')
+    expect(wrapper.text()).toContain('Ask your trainer.')
+  })
+
+  it('says the organization runs its labs on servers only, for a lab in the browser', async () => {
+    listScenariosMock.mockResolvedValue([{ ...BLOCKED, block_reason: 'servers_required' }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Your organization runs its labs on the servers only, and this lab runs in the browser.')
+    expect(wrapper.text()).toContain('Ask your trainer.')
   })
 })

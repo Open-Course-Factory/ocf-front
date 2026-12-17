@@ -1,4 +1,4 @@
-import { type Page, expect } from '@playwright/test';
+import { type Locator, type Page, expect } from '@playwright/test';
 import { demoPause } from './demo';
 
 /**
@@ -39,6 +39,14 @@ export async function navigateViaMenuCategory(page: Page, categoryKey: string, r
     await expect(category).toBeVisible();
   }
 
+  // A category with one page to offer is that page's link.
+  const direct = category.locator(`a.ocf-nav-direct-link[href="${route}"]`);
+  if (await direct.count()) {
+    await demoPause(page);
+    await direct.click();
+    return;
+  }
+
   const itemList = category.locator('.category-items');
   const isExpanded = await itemList
     .evaluate((el) => el.classList.contains('expanded'))
@@ -68,6 +76,33 @@ export async function navigateViaMenuCategory(page: Page, categoryKey: string, r
 
   await demoPause(page);
   await link.click();
+}
+
+/**
+ * A lab's row in "Mes labs", found with the search: the labs open to all wait
+ * in a folded section. Once the search is there, so are the labs.
+ */
+export async function findLab(page: Page, title: string): Promise<Locator> {
+  await page.locator('.labinux-my-labs-tools input[type="search"]').fill(title, { timeout: 20_000 });
+  return page.getByTestId('scenario-card').filter({ hasText: title }).first();
+}
+
+/**
+ * Starts a lab from its row in "Mes labs". Starting again is the row's button,
+ * or in its menu once the lab is finished, whose button is then Review.
+ */
+export async function startLab(row: Locator): Promise<void> {
+  await expect(row).toBeVisible({ timeout: 20_000 });
+  if ((await row.getAttribute('data-standing')) === 'done') await row.locator('.dropdown-trigger').click();
+  await row.getByTestId('scenario-launch-btn').or(row.getByTestId('scenario-relaunch-btn')).click();
+}
+
+/** Leaves "Mes labs" and comes back, so that it reads its labs again. */
+export async function revisitLabs(page: Page): Promise<void> {
+  await navigateViaMenuCategory(page, 'machines', '/my-machines');
+  await expect(page).toHaveURL(/\/my-machines$/);
+  await navigateViaMenuCategory(page, 'scenarios', '/labs');
+  await expect(page).toHaveURL(/\/labs$/);
 }
 
 export async function navigateViaSubscriptionMenu(page: Page, route: string): Promise<void> {

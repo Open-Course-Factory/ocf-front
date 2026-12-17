@@ -1257,20 +1257,20 @@ export const helpEn = {
       gettingStarted: {
         title: "Getting started with labs",
         intro: "A lab is a guided exercise: a real Linux machine on one side, instructions on the other, and a [[Verify]] button that checks your work step after step. This page follows a lab from the catalogue to your history.",
-        open: "Open the catalogue",
+        open: "Open My labs",
         catalogue: {
-          title: "The Labs catalogue",
-          description: "Open Labs › Labs. Each card is a lab you can run: the ones assigned to you by your class or organisation, and public ones. The search box filters by title.",
-          shot: "The catalogue: three lab cards with their difficulty, duration, image and size badges, and a Launch button on each.",
-          card: "A card shows the difficulty (Beginner, Intermediate, Advanced), the estimated duration, the image it runs on and the machine size it needs. Hover a badge for details.",
-          language: "A lab offered in several languages shows a [[Language]] selector above its button. Choose before launching: the machine is built in that language and cannot be rebuilt afterwards.",
-          unavailable: "A greyed card with an Unavailable notice cannot be launched right now, and says why. The notice’s second line tells you what would unblock it."
+          title: "The My labs page",
+          description: "Open My labs. At the top, the lab you have started, with the step you are on. Then come your class's labs, filed by course, then the labs open to all. A search box and filters (To do, In progress, Finished) help you find one.",
+          shot: "The My labs page: the lab under way, then the class's labs by course, each with its state and its button.",
+          card: "Each row says where you stand, the number of steps, the estimated duration and when the lab is due. Click the name of a course to fold it.",
+          language: "A lab offered in several languages shows a [[Language]] selector. Choose before starting: the machine is built in that language and cannot be rebuilt afterwards.",
+          unavailable: "A lab you cannot start right now has no button. Its row says why, and what would unblock it."
         },
         launch: {
-          title: "Launching",
-          description: "Click [[Launch]]. A preparation screen follows the three phases: creating your terminal, installing and configuring the environment, preparing the first step. It usually takes under a minute; [[Cancel]] is available if you change your mind.",
+          title: "Starting a lab",
+          description: "Click [[Start]]. A preparation screen follows the three phases: creating your terminal, installing and configuring the environment, preparing the first step. It usually takes under a minute; [[Cancel]] is available if you change your mind.",
           budget: "A lab session is a terminal session: it counts against the same CPU and RAM budget as the sessions you create by hand, and appears in My machines.",
-          existing: "If a run of this lab is already in progress, the card says Lab in progress and its button becomes [[Resume]]. A finished run turns the button into [[Relaunch]], next to [[Review]]."
+          existing: "A lab you have started shows [[Resume]]. A finished one shows [[Review]], and its ⋮ menu offers [[Start again]]."
         },
         player: {
           title: "The player",
@@ -1331,8 +1331,8 @@ export const helpEn = {
           }
         },
         history: {
-          title: "Your lab history",
-          description: "Labs › Lab history shows each lab once, with the attempt to resume or, failing that, the last completed one. You read your progress, the start date and, when the lab is graded, your grade. Earlier attempts unfold below. Search for a lab by name, or show only the ones to resume.",
+          title: "Your earlier attempts",
+          description: "Each lab appears once, with the attempt to resume or, failing that, the last finished one and its grade. Its ⋮ menu shows your earlier attempts. The labs you are no longer offered stay at the bottom of the page, with your results.",
           resume: "[[Resume]] reopens the player of an active run.",
           review: "[[Review]] opens a finished run read-only: the terminal is gone, but the steps and your command history are still there."
         },

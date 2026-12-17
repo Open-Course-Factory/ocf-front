@@ -1,0 +1,177 @@
+/**
+ * "Mes labs", in French: the lab under way first, the class's labs by course,
+ * and on each lab what was made of it. The refusals of a launch are in the
+ * MyLabs-* files.
+ */
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mount, flushPromises, type DOMWrapper } from '@vue/test-utils'
+import { createI18n } from 'vue-i18n'
+import { openMenus } from '../helpers/openMenus'
+
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), useRoute: () => ({ query: {} }) }))
+const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showConfirm: vi.fn(), showSuccess: vi.fn() }))
+vi.mock('../../src/composables/useNotification', () => ({ useNotification: () => dialogs }))
+const api = vi.hoisted(() => ({ listScenarios: vi.fn(), getMyScenarioSessions: vi.fn(), launchScenario: vi.fn(), abandonSession: vi.fn(), resumeSession: vi.fn() }))
+vi.mock('../../src/services/domain/scenario', () => ({ scenarioSessionService: api }))
+vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' } }) }))
+vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ currentSubscription: null }) }))
+vi.mock('../../src/composables/useScenarioEditorAccess', () => ({ useScenarioEditorAccess: () => ({ canAccessScenarioEditor: false, canExportScenario: () => false }) }))
+vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({ default: { template: '<button />' } }))
+vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ learnsHere: false }) }))
+vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } }) }))
+
+import MyLabs from '../../src/components/Pages/MyLabs.vue'
+
+const inClass = (group: string, course_name: string, deadline?: string) => ({ assignments: [{ group_id: group, group_name: `Classe ${group}`, course_name, deadline }] })
+const lab = (id: string, extra: object = {}) => ({ id, name: id, title: id, launchable: true, step_count: 12, estimated_time_minutes: 90, ...extra })
+const run = (scenario_id: string, extra: object = {}) => ({
+  id: `run-${scenario_id}`, scenario_id, scenario_title: scenario_id, status: 'completed', completed_at: '2026-12-10T10:00:00Z', started_at: '2026-12-09T10:00:00Z',
+  terminal_session_id: `t-${scenario_id}`, completed_steps: 3, total_steps: 12, ...extra
+})
+const underWay = (id: string, extra: object = {}) => run(id, { status: 'active', resumable: true, resume_mode: 'live', completed_at: undefined, ...extra })
+
+async function openPage(labs: object[], runs: object[] = []) {
+  api.listScenarios.mockResolvedValue(labs)
+  api.getMyScenarioSessions.mockResolvedValue(runs)
+  const wrapper = mount(MyLabs, {
+    global: {
+      plugins: [createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
+      stubs: { ...openMenus, ClassesElsewhereNotice: true, ScenarioProvisioningOverlay: true, 'router-link': { props: ['to'], template: '<a :href="to"><slot /></a>' } }
+    }
+  })
+  await flushPromises()
+  return wrapper
+}
+const textOf = (found: DOMWrapper<Element>) => found.text().replace(/\s+/g, ' ')
+
+describe('Mes labs', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    localStorage.clear()
+    dialogs.showConfirm.mockResolvedValue(true)
+    api.abandonSession.mockResolvedValue(undefined)
+    api.launchScenario.mockResolvedValue({ scenario_session_id: 'new', terminal_session_id: 't-new', status: 'active' })
+  })
+
+  it('starts with the lab under way, at its step', async () => {
+    const wrapper = await openPage([lab('GameShell', inClass('a', 'Linux'))], [underWay('GameShell')])
+
+    const current = wrapper.get('[data-testid="current-lab"]')
+    expect(textOf(current)).toContain('GameShell')
+    expect(textOf(current)).toContain('Étape 4 sur 12')
+    expect(current.get('a').attributes('href')).toBe('/terminal-session/t-GameShell')
+  })
+
+  it('shows the class\'s labs by course, and the open ones folded after them', async () => {
+    const wrapper = await openPage([lab('routing', inClass('a', 'Réseaux')), lab('shell', inClass('a', 'Linux')), lab('rogue')], [run('shell')])
+
+    const sections = wrapper.findAll('[data-testid="lab-section"]')
+    expect(sections.map(section => section.get('h3').text())).toEqual(['Linux', 'Réseaux', 'Labs ouverts à tous'])
+    expect(sections[0].text()).toContain('1 lab, 1 terminé')
+    expect(sections[1].text()).toContain('1 lab, aucun terminé')
+    expect(sections.map(section => section.findAll('[data-testid="scenario-card"]').length)).toEqual([1, 1, 0])
+    expect(wrapper.text(), 'one class needs no name').not.toContain('Classe a')
+  })
+
+  it('names the classes when there are several', async () => {
+    const wrapper = await openPage([lab('one', inClass('a', '')), lab('two', inClass('b', '')), lab('rogue')])
+
+    expect(wrapper.findAll('h2').map(title => title.text())).toEqual(['Classe a', 'Classe b', 'Autres labs'])
+    expect(wrapper.findAll('h3').map(title => title.text())).toEqual(['Labs de la classe', 'Labs de la classe', 'Labs ouverts à tous'])
+  })
+
+  it('warns of a lab due tomorrow, and dates the others', async () => {
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    const wrapper = await openPage([lab('urgent', inClass('a', '', tomorrow.toISOString())), lab('calm', inClass('a', '', '2099-01-08T12:00:00Z')), lab('done', inClass('a', '', tomorrow.toISOString()))], [run('done')])
+
+    expect(wrapper.findAll('[data-testid="lab-due-soon"]').map(badge => badge.text())).toEqual(['À rendre demain'])
+    expect(textOf(wrapper.get('[data-scenario-id="calm"]'))).toMatch(/12 étapes · environ 1 h 30 · à rendre le 08\/01\/2099/)
+  })
+
+  it.each([
+    ['a published grade', { grade: 81.4 }, 'Terminé le 10/12/2026 · note 81 %'],
+    ['an exam not graded yet', { grade: null, grade_withheld: true }, 'Rendu le 10/12/2026 · votre formateur publiera votre note']
+  ])('says of a finished lab: %s', async (_case, extra, expected) => {
+    const wrapper = await openPage([lab('exam')], [run('exam', extra)])
+
+    expect(textOf(wrapper.get('[data-testid="scenario-card"]'))).toContain(expected)
+    expect(wrapper.get('[data-testid="scenario-review-btn"]').attributes('href')).toBe('/terminal-session/t-exam')
+  })
+
+  it('tells the attempts before the one that counts, when asked', async () => {
+    const wrapper = await openPage([lab('shell')], [run('shell', { id: 'r2', grade: 60 }), run('shell', { id: 'r1', grade: 90, started_at: '2026-11-02T10:00:00Z' })])
+    expect(textOf(wrapper.get('[data-testid="scenario-card"]'))).toContain('note 60 % · meilleure note 90 %')
+    expect(wrapper.find('[data-testid="earlier-attempts"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="show-attempts"]').trigger('click')
+
+    expect(textOf(wrapper.get('[data-testid="earlier-attempts"]'))).toContain('commencé le 02/11/2026 · Terminé · note 90 %')
+  })
+
+  it.each([
+    ['paused', 'En pause', 'scenario-resume-btn'],
+    ['rebuild', 'À reconstruire', 'scenario-rebuild-btn']
+  ])('says a run is %s, and how to go on', async (resume_mode, word, button) => {
+    const wrapper = await openPage([lab('shell')], [underWay('shell', { resume_mode })])
+
+    const row = wrapper.get('[data-testid="scenario-card"]')
+    expect(row.text()).toContain(word)
+    expect(row.text()).toContain('étape 4')
+    expect(row.find(`[data-testid="${button}"]`).exists()).toBe(true)
+  })
+
+  it('keeps the labs no longer offered here, and starts them again where they were played', async () => {
+    const wrapper = await openPage([], [underWay('elsewhere', { organization_id: 'org-there', locale: 'fr' })])
+    await wrapper.get('[data-section="past"] [data-testid="fold-section"]').trigger('click')
+
+    await wrapper.get('[data-testid="scenario-start-over-btn"]').trigger('click')
+    await flushPromises()
+
+    expect(api.abandonSession).toHaveBeenCalledWith('run-elsewhere')
+    expect(api.launchScenario).toHaveBeenCalledWith('elsewhere', { organization_id: 'org-there', locale: 'fr' })
+  })
+
+  it('gives an attempt up only once confirmed', async () => {
+    dialogs.showConfirm.mockResolvedValueOnce(false)
+    const wrapper = await openPage([lab('shell')], [underWay('shell')])
+    const giveUp = () => wrapper.get('[data-testid="lab-history-abandon"]').trigger('click')
+
+    await giveUp()
+    await flushPromises()
+    expect(api.abandonSession).not.toHaveBeenCalled()
+
+    await giveUp()
+    await flushPromises()
+    expect(api.abandonSession).toHaveBeenCalledWith('run-shell')
+    expect(api.listScenarios).toHaveBeenCalledTimes(2)
+  })
+
+  it('finds a lab by its name or its standing, in a folded section too', async () => {
+    const wrapper = await openPage([lab('shell', inClass('a', 'Linux')), lab('rogue'), lab('done')], [run('done')])
+    const names = () => wrapper.findAll('[data-testid="scenario-card"]').map(row => row.attributes('data-scenario-id'))
+    expect(names()).toEqual(['shell'])
+
+    await wrapper.get('input[type="search"]').setValue('ROGUE')
+    expect(names()).toEqual(['rogue'])
+
+    await wrapper.get('input[type="search"]').setValue('')
+    await wrapper.findAll('button[aria-pressed]').find(chip => chip.text().startsWith('Terminés'))!.trigger('click')
+    expect(names()).toEqual(['done'])
+
+    await wrapper.get('input[type="search"]').setValue('nothing')
+    expect(wrapper.text()).toContain('Aucun lab ne correspond.')
+  })
+
+  it('stands without the runs, and says when the labs cannot be read', async () => {
+    api.listScenarios.mockResolvedValue([lab('shell')])
+    api.getMyScenarioSessions.mockRejectedValue(new Error('down'))
+    const wrapper = await openPage([lab('shell')])
+    expect(wrapper.findAll('[data-testid="scenario-card"]')).toHaveLength(1)
+
+    api.listScenarios.mockRejectedValueOnce(new Error('down'))
+    await (wrapper.vm as any).load()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Impossible de charger vos labs.')
+  })
+})

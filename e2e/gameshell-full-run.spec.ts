@@ -1,6 +1,6 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { closeBriefingWhenInTheWay, loginFresh } from './helpers/auth';
-import { dismissVerificationBanner, navigateViaMenuCategory } from './helpers/ui';
+import { dismissVerificationBanner, navigateViaMenuCategory, findLab } from './helpers/ui';
 import { typeInTerminal, readTerminalText, waitForLiveTerminal } from './helpers/xterm';
 import { appendFileSync, existsSync, readFileSync } from 'fs';
 import { execFileSync } from 'child_process';
@@ -920,10 +920,7 @@ test.describe('GameShell — the whole adventure, in a real container', () => {
     await dismissVerificationBanner(page);
     await navigateViaMenuCategory(page, 'scenarios', '/labs');
 
-    const card = page
-      .getByTestId('scenario-card')
-      .filter({ hasText: SCENARIO })
-      .first();
+    const card = await findLab(page, SCENARIO);
     await expect(card).toBeVisible({ timeout: 20_000 });
 
     // The card offers Lancer, Relancer or Reprendre depending on what this
