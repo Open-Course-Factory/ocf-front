@@ -27,6 +27,7 @@
 import { computed, watch } from 'vue'
 import { useSubscriptionPlansStore } from '../../stores/subscriptionPlans'
 import type { SubscriptionPlan } from '../../types'
+import { usePlanFormatters } from '../../composables/usePlanFormatters'
 
 const props = withDefaults(defineProps<{
   modelValue: string
@@ -43,13 +44,14 @@ const emit = defineEmits<{
 }>()
 
 const plansStore = useSubscriptionPlansStore()
+const { formatBillingInterval } = usePlanFormatters()
 
 const activePlans = computed(() =>
   (plansStore.entities as SubscriptionPlan[]).filter((p: SubscriptionPlan) => p.is_active)
 )
 
 const planLabel = (plan: SubscriptionPlan): string =>
-  `${plan.name} - ${plansStore.formatPrice(plan.price_amount, plan.currency)}/${plan.billing_interval}`
+  `${plan.name} - ${plansStore.formatPrice(plan.price_amount, plan.currency)}/${formatBillingInterval(plan.billing_interval)}`
 
 const selectedPlanName = computed(() => {
   if (!props.modelValue) return ''

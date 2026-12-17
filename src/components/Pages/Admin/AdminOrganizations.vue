@@ -182,10 +182,12 @@ import BaseModal from '../../Modals/BaseModal.vue'
 import AdminOrgPlanModal from '../../Modals/AdminOrgPlanModal.vue'
 import type { TableColumn } from '../../../utils/tableColumns'
 import type { Organization, OrganizationSubscription } from '../../../types'
+import { usePlanFormatters } from '../../../composables/usePlanFormatters'
 
 const organizationsStore = useOrganizationsStore()
 const backendsStore = useTerminalBackendsStore()
 const plansStore = useSubscriptionPlansStore()
+const { formatBillingInterval } = usePlanFormatters()
 
 const { t } = useTranslations({
   en: {
@@ -325,7 +327,7 @@ function getPlanDisplay(orgId: string): { name: string; price: string } | null {
 
   return {
     name: plan.name,
-    price: plansStore.formatPrice(plan.price_amount, plan.currency) + '/' + plan.billing_interval
+    price: plansStore.formatPrice(plan.price_amount, plan.currency) + '/' + formatBillingInterval(plan.billing_interval)
   }
 }
 

@@ -191,15 +191,15 @@ describe('resolveLandingPage', () => {
 
   it('honours an explicit choice over the console', async () => {
     const page = await landingPageFor({
-      settings: { default_landing_page: '/courses' },
+      settings: { default_landing_page: '/subscription-dashboard' },
       classes: oneClass,
     })
 
-    expect(page).toBe('/courses')
+    expect(page).toBe('/subscription-dashboard')
   })
 
   it('does not even ask about classes when the user chose a page', async () => {
-    await landingPageFor({ settings: { default_landing_page: '/courses' }, classes: oneClass })
+    await landingPageFor({ settings: { default_landing_page: '/subscription-dashboard' }, classes: oneClass })
 
     expect(mockGet).not.toHaveBeenCalledWith('/teacher/groups')
   })

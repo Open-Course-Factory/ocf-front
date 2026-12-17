@@ -33,6 +33,7 @@ import { extractErrorMessage } from '../../utils/formatters';
 const { t } = useTranslations({
   en: {
     billingAddresses: {
+      intro: 'Manage your billing addresses. The default address will be used for your next purchases.',
       default: 'Default',
       setDefault: 'Set as default',
       updating: 'Updating...',
@@ -41,6 +42,7 @@ const { t } = useTranslations({
   },
   fr: {
     billingAddresses: {
+      intro: "Gérez vos adresses de facturation. L'adresse par défaut sera utilisée pour vos prochains achats.",
       default: 'Défaut',
       setDefault: 'Définir par défaut',
       updating: 'Mise à jour...',
@@ -87,7 +89,7 @@ const setAsDefault = async (addressId: string) => {
             <!-- Informations utiles -->
             <div class="info-banner">
                 <i class="fas fa-info-circle"></i>
-                <span>{{ t('ui.manageBillingAddresses') }}</span>
+                <span>{{ t('billingAddresses.intro') }}</span>
             </div>
             
             <!-- Vue générique utilisant le composant Entity -->

@@ -29,21 +29,19 @@ import { useI18n } from 'vue-i18n'
 import { useUserSettingsStore } from '../../stores/userSettings'
 import { useToast } from '../../composables/useToast'
 import SettingsCard from '../UI/SettingsCard.vue'
-import { DEFAULT_LANDING_PAGE } from '../../composables/useLandingPage'
+import { resolveLandingPage } from '../../composables/useLandingPage'
 
 const { t } = useI18n()
 const settingsStore = useUserSettingsStore()
 const toast = useToast()
 
-const defaultPage = () => settingsStore.availablePages[0]?.value || DEFAULT_LANDING_PAGE
+const localSettings = ref({ default_landing_page: '' })
 
-const localSettings = ref({
-  default_landing_page: settingsStore.settings.default_landing_page || defaultPage()
-})
-
-watch(() => settingsStore.settings, (newSettings) => {
-  localSettings.value.default_landing_page = newSettings.default_landing_page || defaultPage()
-}, { deep: true })
+// What the app really opens: the stored page may be gone (or never chosen),
+// and a select holding a value it does not offer shows nothing.
+watch(() => settingsStore.settings.default_landing_page, async () => {
+  localSettings.value.default_landing_page = await resolveLandingPage()
+}, { immediate: true })
 
 async function saveSettings() {
   try {

@@ -24,7 +24,7 @@
         <component :is="kindOf(current) === 'team' ? Building2 : User" :size="20" />
       </div>
       <div class="org-details">
-        <div class="org-name" :title="nameOf(current)">{{ nameOf(current) }}</div>
+        <div class="org-name" :title="organizationName(current)">{{ organizationName(current) }}</div>
         <div class="org-type">{{ kindLabel(current) }}</div>
       </div>
       <button
@@ -60,7 +60,7 @@
             <component :is="kindOf(org) === 'team' ? Building2 : User" :size="16" />
           </div>
           <div class="org-details">
-            <div class="org-name" :title="nameOf(org)">{{ nameOf(org) }}</div>
+            <div class="org-name" :title="organizationName(org)">{{ organizationName(org) }}</div>
             <div class="org-type">{{ kindLabel(org) }}</div>
           </div>
           <Check v-if="org.id === current.id" :size="16" class="org-check" aria-hidden="true" />
@@ -75,6 +75,7 @@ import { ref, computed } from 'vue'
 import { ArrowLeftRight, Building2, Check, User } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useOrganizationsStore, isPersonalOrganizationRecord } from '../../stores/organizations'
+import { organizationName } from '../../utils/organizationName'
 
 const { t } = useTranslations({
   en: { orgSwitcher: { title: 'Organisation', switch: 'Switch Organization', personalType: 'Personal', teamType: 'Team' } },
@@ -87,6 +88,7 @@ const organizationsStore = useOrganizationsStore()
 const organizations = computed<Org[]>(() => organizationsStore.userOrganizations)
 const current = computed<Org | null>(() => organizationsStore.currentOrganization)
 
+// The stored name, whatever the language: what the tests look for.
 const nameOf = (org: Org) => org.display_name || org.name
 const kindOf = (org: Org) => (isPersonalOrganizationRecord(org) ? 'personal' : 'team')
 const kindLabel = (org: Org) => (kindOf(org) === 'team' ? t('orgSwitcher.teamType') : t('orgSwitcher.personalType'))
@@ -261,5 +263,14 @@ function switchOrganization(id: string) {
   margin-left: auto;
   flex-shrink: 0;
   color: var(--color-link);
+}
+
+/* No room beside the account menu on a phone: the list opens inside it. */
+@media (max-width: 768px) {
+  .org-switcher-flyout {
+    position: static;
+    margin: 0 12px 8px;
+    box-shadow: none;
+  }
 }
 </style>

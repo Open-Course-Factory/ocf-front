@@ -29,6 +29,7 @@ import { useStoreTranslations } from '../composables/useTranslations'
 import { field, buildFieldList } from '../utils/fieldBuilder'
 import { formatMemoryMb } from '../utils/quotaFormatters'
 import { buildSelectData } from '../utils'
+import { billingInterval } from '../composables/usePlanFormatters'
 
 export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => {
 
@@ -308,7 +309,7 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
     const getSelectDatas = (inputEntities: any[]) => {
         return buildSelectData(inputEntities, (plan) => {
             const price = formatPrice(plan.price_amount, plan.currency)
-            return `${plan.name} - ${price}/${plan.billing_interval}`
+            return `${plan.name} - ${price}/${billingInterval(plan.billing_interval, locale.value)}`
         })
     }
 

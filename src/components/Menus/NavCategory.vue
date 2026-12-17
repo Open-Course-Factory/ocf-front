@@ -14,6 +14,7 @@
       role="button">
       <component :is="icon" class="nav-lucide" :size="20" :stroke-width="2" aria-hidden="true" />
       <span class="menu-text category-title">{{ label }}</span>
+      <AdminBadge v-if="adminOnly && !collapsed" icon-only />
       <!-- A badge on the item's corner when the rail is folded, so the lock
            never pushes the icon off its centre. -->
       <span v-if="disabled" class="category-lock-icon" aria-hidden="true"><Lock :size="10" :stroke-width="2.5" /></span>
@@ -28,6 +29,7 @@
 <script setup lang="ts">
 import type { CSSProperties, Component } from 'vue'
 import { ChevronDown, Lock } from 'lucide-vue-next'
+import AdminBadge from '../Common/AdminBadge.vue'
 
 withDefaults(defineProps<{
   categoryKey: string
@@ -37,6 +39,8 @@ withDefaults(defineProps<{
   expanded?: boolean
   hasActiveItem?: boolean
   collapsed: boolean
+  /** Shown to administrators alone: says so. */
+  adminOnly?: boolean
   disabled?: boolean
   disabledTooltip?: string
   popupStyle?: CSSProperties

@@ -23,7 +23,6 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue';
-import { useI18n } from 'vue-i18n';
 import Entity from './Entity.vue';
 import ErrorAlert from '../UI/ErrorAlert.vue';
 import { usePaymentMethodsStore } from '../../stores/paymentMethods';
@@ -33,11 +32,15 @@ import { useLoadingState } from '../../composables/useLoadingState';
 import { extractErrorMessage } from '../../utils/formatters';
 import { useTranslations } from '../../composables/useTranslations';
 
-const { t: ti18n } = useI18n();
 const { t } = useTranslations({
   en: {
     paymentMethods: {
+      intro: 'Manage your payment methods. Your banking data is secured by Stripe.',
+      refresh: 'Refresh',
       refreshTitle: 'Refresh payment methods',
+      empty: 'No payment methods',
+      emptyHint: 'Add a bank card to make your purchases.',
+      expiringSoon: 'Expires soon',
       addCard: 'Add a card',
       default: 'Default',
       inactive: 'Inactive',
@@ -50,7 +53,12 @@ const { t } = useTranslations({
   },
   fr: {
     paymentMethods: {
-      refreshTitle: 'Actualiser les méthodes de paiement',
+      intro: 'Gérez vos moyens de paiement. Vos données bancaires sont sécurisées par Stripe.',
+      refresh: 'Actualiser',
+      refreshTitle: 'Actualiser les moyens de paiement',
+      empty: 'Aucun moyen de paiement',
+      emptyHint: 'Ajoutez une carte bancaire pour effectuer vos achats.',
+      expiringSoon: 'Expire bientôt',
       addCard: 'Ajouter une carte',
       default: 'Défaut',
       inactive: 'Inactive',
@@ -121,7 +129,7 @@ const addPaymentMethod = async () => {
             <div class="info-banner">
                 <div class="info-content">
                     <i class="fas fa-info-circle"></i>
-                    <span>{{ ti18n('ui.managePaymentMethods') }}</span>
+                    <span>{{ t('paymentMethods.intro') }}</span>
                 </div>
                 <button
                     class="btn btn-outline-primary btn-sm refresh-btn"
@@ -130,15 +138,15 @@ const addPaymentMethod = async () => {
                     :title="t('paymentMethods.refreshTitle')"
                 >
                     <i :class="entityStore.isLoading ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'"></i>
-                    <span v-if="!entityStore.isLoading">{{ ti18n('ui.refresh') }}</span>
+                    <span v-if="!entityStore.isLoading">{{ t('paymentMethods.refresh') }}</span>
                 </button>
             </div>
 
             <!-- Message si pas de méthodes de paiement -->
             <div v-if="entityStore.entities.length === 0 && !entityStore.isLoading" class="empty-state">
                 <i class="fas fa-credit-card fa-3x"></i>
-                <h4>{{ ti18n('ui.noPaymentMethods') }}</h4>
-                <p>{{ ti18n('ui.addCardToPurchase') }}</p>
+                <h4>{{ t('paymentMethods.empty') }}</h4>
+                <p>{{ t('paymentMethods.emptyHint') }}</p>
                 <button class="btn btn-primary" @click="addPaymentMethod">
                     <i class="fas fa-plus"></i>
                     {{ t('paymentMethods.addCard') }}
@@ -176,7 +184,7 @@ const addPaymentMethod = async () => {
                                     <!-- Alerte d'expiration -->
                                     <div v-if="entityStore.isExpiringSoon(entity)" class="expiry-warning">
                                         <i class="fas fa-exclamation-triangle"></i>
-                                        <small>{{ ti18n('ui.expiringSoon') }}</small>
+                                        <small>{{ t('paymentMethods.expiringSoon') }}</small>
                                     </div>
                                 </div>
                             </div>

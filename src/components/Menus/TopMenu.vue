@@ -35,8 +35,10 @@
       </h1>
     </div>
     <div class="right-controls">
-      <ThemeToggle />
-      <LanguageSelector />
+      <FeedbackButton />
+      <!-- On a phone these two are in the account menu: the bar has no room. -->
+      <ThemeToggle class="labinux-bar-setting" />
+      <LanguageSelector class="labinux-bar-setting" />
       <AccountMenu with-name />
     </div>
   </div>
@@ -51,6 +53,7 @@ import BetaBadge from '../Common/BetaBadge.vue';
 import LanguageSelector from '../UI/LanguageSelector.vue';
 import ThemeToggle from '../UI/ThemeToggle.vue';
 import AccountMenu from './AccountMenu.vue';
+import FeedbackButton from '../Feedback/FeedbackButton.vue';
 
 const router = useRouter();
 const settingsStore = useUserSettingsStore();
@@ -157,4 +160,25 @@ async function navigateToHome() {
   gap: var(--spacing-md);
 }
 
+@media (max-width: 768px) {
+  .top-menu {
+    padding: 0 12px;
+  }
+
+  .left-controls,
+  .right-controls {
+    gap: var(--spacing-xs);
+  }
+
+  .labinux-bar-setting {
+    display: none;
+  }
+}
+
+/* The narrowest phones: the account matters more than the badge. */
+@media (max-width: 359px) {
+  .app-title .beta-badge {
+    display: none;
+  }
+}
 </style>

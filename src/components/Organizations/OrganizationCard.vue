@@ -6,14 +6,14 @@
       </div>
       <div class="organization-info">
         <div class="organization-title-row">
-          <h4>{{ organization.display_name }}</h4>
+          <h4>{{ organizationName(organization) }}</h4>
           <span :class="['org-type-badge', organization.is_personal ? 'badge-personal' : 'badge-team']">
             <i :class="organization.is_personal ? 'fas fa-user' : 'fas fa-users'"></i>
             {{ organization.is_personal ? t('organizations.personal') : t('organizations.team') }}
           </span>
         </div>
         <p v-if="organization.description" class="organization-description">
-          {{ organization.description }}
+          {{ organizationDescription(organization) }}
         </p>
         <div class="org-type-info">
           <i class="fas fa-info-circle"></i>
@@ -85,6 +85,7 @@ import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useTranslations } from '../../composables/useTranslations'
 import type { Organization } from '../../types'
+import { organizationDescription, organizationName } from '../../utils/organizationName'
 
 interface Props {
   organization: Organization

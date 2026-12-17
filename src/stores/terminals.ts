@@ -117,18 +117,6 @@ export const useTerminalsStore = defineStore('terminals', () => {
                 stopError: 'Error stopping terminal session',
                 loadError: 'Error loading terminal sessions'
             },
-            ui: {
-                logout: 'Logout',
-                disconnect: 'Disconnect',
-                refresh: 'Refresh',
-                retry: 'Retry',
-                managePaymentMethods: 'Manage your payment methods. Your banking data is secured by Stripe.',
-                noPaymentMethods: 'No payment methods',
-                addCardToPurchase: 'Add a bank card to make your purchases.',
-                expiringSoon: 'Expires soon',
-                availablePlans: 'Available subscription plans. Contact your administrator to subscribe.',
-                manageBillingAddresses: 'Manage your billing addresses. The default address will be used for your next purchases.'
-            },
             navigation: {
                 courseDesign: 'Course Design',
                 practicalWork: 'Practical Work',
@@ -226,18 +214,6 @@ export const useTerminalsStore = defineStore('terminals', () => {
                 startError: 'Erreur lors du démarrage de la session terminal',
                 stopError: 'Erreur lors de l\'arrêt de la session terminal',
                 loadError: 'Erreur lors du chargement des sessions terminal'
-            },
-            ui: {
-                logout: 'Se déconnecter',
-                disconnect: 'Se déconnecter',
-                refresh: 'Actualiser',
-                retry: 'Réessayer',
-                managePaymentMethods: 'Gérez vos méthodes de paiement. Vos données bancaires sont sécurisées par Stripe.',
-                noPaymentMethods: 'Aucune méthode de paiement',
-                addCardToPurchase: 'Ajoutez une carte bancaire pour effectuer vos achats.',
-                expiringSoon: 'Expire bientôt',
-                availablePlans: 'Plans d\'abonnement disponibles. Contactez votre administrateur pour souscrire.',
-                manageBillingAddresses: 'Gérez vos adresses de facturation. L\'adresse par défaut sera utilisée pour vos prochains achats.'
             },
             navigation: {
                 courseDesign: 'Conception de cours',

@@ -16,6 +16,7 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createTestI18n } from '../helpers/entityModalHelper'
 import { nextTick } from 'vue'
 
 const h = vi.hoisted(() => ({
@@ -59,7 +60,7 @@ import CheckoutSuccess from '../../src/components/Flows/CheckoutSuccess.vue'
 
 function mountSuccess() {
   return mount(CheckoutSuccess, {
-    global: {
+    global: { plugins: [createTestI18n()],
       stubs: { 'router-link': { props: ['to'], template: '<a><slot /></a>' } },
     },
   })

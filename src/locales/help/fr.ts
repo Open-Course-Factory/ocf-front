@@ -267,7 +267,7 @@ export const helpFr = {
         },
         support: {
           title: "Demander de l'aide",
-          description: "Si rien de tout cela ne fonctionne, utilisez le bouton Feedback en bas à droite de chaque page, ou contactez votre formateur ou votre administrateur. Donnez-leur :",
+          description: "Si rien de tout cela ne fonctionne, utilisez le bouton Feedback en haut à droite de l'application, ou contactez votre formateur ou votre administrateur. Donnez-leur :",
           items: {
             session: "l'identifiant de session affiché sous le terminal (Session : …),",
             when: "ce que vous faisiez et le message exact à l'écran,",

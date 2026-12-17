@@ -34,6 +34,12 @@
         <span class="ocf-account-sub">@{{ currentUser.userName }}</span>
       </div>
 
+      <!-- The app bar shows these itself where it has room (TopMenu). -->
+      <div v-if="withName" class="labinux-account-tools">
+        <ThemeToggle />
+        <LanguageSelector />
+      </div>
+
       <template v-if="organizations.length">
         <OrgSwitcher @switched="open = false" />
         <router-link to="/organizations" role="menuitem" class="ocf-account-item ocf-account-item--highlighted" @click="open = false">
@@ -82,6 +88,8 @@ import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import { useVersionInfo } from '../../composables/useVersionInfo'
 import AdminBadge from '../Common/AdminBadge.vue'
 import OrgSwitcher from './OrgSwitcher.vue'
+import ThemeToggle from '../UI/ThemeToggle.vue'
+import LanguageSelector from '../UI/LanguageSelector.vue'
 
 defineProps<{
   /** The app bar shows the name and a chevron next to the initials. */
@@ -314,5 +322,32 @@ onBeforeUnmount(() => document.removeEventListener('click', closeOnOutside))
   padding: 6px 12px 2px;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+}
+
+.labinux-account-tools {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .labinux-account-tools {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: var(--border-width-thin) solid var(--color-border-light);
+  }
+
+  .ocf-account-toggle--named {
+    padding: 4px;
+  }
+
+  .ocf-account-toggle-name,
+  .ocf-account-chevron {
+    display: none;
+  }
+
+  .ocf-account-menu {
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+  }
 }
 </style>

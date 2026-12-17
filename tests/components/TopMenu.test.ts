@@ -56,4 +56,13 @@ describe('TopMenu', () => {
     const languages = wrapper.findAll('button').map(b => b.text()).filter(text => text === 'FR' || text === 'EN')
     expect(languages).toEqual(['FR', 'EN'])
   })
+
+  // It used to float over the bottom right corner, where rows have their button.
+  it('holds the feedback button, which opens the form', async () => {
+    const wrapper = mountTopMenu()
+
+    await wrapper.find('[data-testid="feedback-open"]').trigger('click')
+
+    expect(wrapper.findComponent({ name: 'FeedbackModal' }).props('visible')).toBe(true)
+  })
 })

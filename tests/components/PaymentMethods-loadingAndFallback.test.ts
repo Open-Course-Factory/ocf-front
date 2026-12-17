@@ -148,6 +148,9 @@ describe('PaymentMethods page — loading guard on the empty state (#264)', () =
     await flush(wrapper)
 
     expect(wrapper.find('.empty-state').exists()).toBe(true)
+    // Its texts once lived in another page's store: the page showed their codes.
+    expect(wrapper.text()).toContain('No payment methods')
+    expect(wrapper.text()).not.toMatch(/\b(ui|paymentMethods)\./)
   })
 })
 

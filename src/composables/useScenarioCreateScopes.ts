@@ -26,6 +26,7 @@ import { useCurrentUserStore } from '../stores/currentUser'
 import { isRoleAtLeast } from '../utils/roles'
 import { useAdminViewMode } from './useAdminViewMode'
 import { useScenarioEditorAccess } from './useScenarioEditorAccess'
+import { organizationName } from '../utils/organizationName'
 
 export type CreateScope =
   | { kind: 'platform' }
@@ -51,7 +52,7 @@ export function useScenarioCreateScopes() {
       .filter((o: any) => isAdmin.value || membershipsStore.canAuthorInOrg(o.id))
       .map((o: any) => ({
         id: o.id,
-        name: o.display_name || o.name || `Organization ${String(o.id).slice(0, 8)}`,
+        name: organizationName(o) || `Organization ${String(o.id).slice(0, 8)}`,
       })),
   )
 
@@ -101,7 +102,7 @@ export function useScenarioCreateScopes() {
     if (kind === 'platform') return { kind: 'platform' }
     if (kind === 'org') {
       const org = organizationsStore.userOrganizations.find(o => o.id === id)
-      return { kind: 'org', id, name: org?.display_name || org?.name || id }
+      return { kind: 'org', id, name: organizationName(org) || id }
     }
     if (kind === 'group') {
       const group = allGroups.value.find((g: any) => g.id === id)

@@ -79,7 +79,7 @@
             </div>
             <div v-if="planDetails.interval" class="ocf-checkout-detail">
               <dt>{{ t('checkoutSuccess.billingInterval') }}</dt>
-              <dd>{{ planDetails.interval }}</dd>
+              <dd>{{ formatBillingInterval(planDetails.interval) }}</dd>
             </div>
             <div v-if="planDetails.periodEnd" class="ocf-checkout-detail">
               <dt>{{ t('checkoutSuccess.nextBillingLabel') }}</dt>
@@ -127,6 +127,7 @@
 
 <script setup lang="ts">
 import { useFormatters } from '../../composables/useFormatters'
+import { usePlanFormatters } from '../../composables/usePlanFormatters'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSubscriptionsStore } from '../../stores/subscriptions'
@@ -270,6 +271,7 @@ function formatPrice(amount: number, currency: string = 'EUR') {
 }
 
 const { formatDate } = useFormatters()
+const { formatBillingInterval } = usePlanFormatters()
 </script>
 
 <style scoped>

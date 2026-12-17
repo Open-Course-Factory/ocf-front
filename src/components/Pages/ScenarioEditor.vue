@@ -363,6 +363,7 @@ import { scenarioTranslationService, scenarioSessionService, scenarioStepService
 import type { LocaleCoverage, StepTranslation, ScenarioTranslation } from '../../services/domain/scenario'
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import type { Size } from '../../types/terminal'
+import { organizationName } from '../../utils/organizationName'
 
 const route = useRoute()
 const router = useRouter()
@@ -417,7 +418,7 @@ const currentScenarioOrgName = computed<string | null>(() => {
   const orgId = currentScenario.value?.organization_id
   if (!orgId) return null
   const org = organizationsStore.getOrganizationById(orgId)
-  return org?.display_name || org?.name || null
+  return organizationName(org) || null
 })
 
 const currentScenarioOrgLabel = computed<string | null>(() => {

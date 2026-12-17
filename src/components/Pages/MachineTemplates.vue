@@ -111,6 +111,7 @@ import { useMachineTemplateCategoriesStore } from '../../stores/machineTemplateC
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import type { Distribution } from '../../types/terminal'
 import type { MachineTemplate } from '../../types/machineTemplate'
+import { organizationName } from '../../utils/organizationName'
 
 const { t, locale } = useMachineTemplateI18n()
 const store = useMachineTemplatesStore()
@@ -158,7 +159,7 @@ const owners = computed(() => {
       const organization = organizations.find(o => o.id === id)
       return {
         key: id || 'none',
-        label: organization?.display_name || organization?.name || t('machineTemplates.orgGroup'),
+        label: organizationName(organization) || t('machineTemplates.orgGroup'),
         templates: shown.filter(tp => !tp.is_public && (tp.organization_id || '') === id)
       }
     })
