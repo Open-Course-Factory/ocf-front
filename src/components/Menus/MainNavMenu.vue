@@ -95,7 +95,10 @@
               @click="handleMenuItemClick"
             />
           </NavCategory>
-          <li v-if="showAdminLink" class="admin-direct-link">
+        </ul>
+        <!-- Outside the folded list: an administrator must not have to look for it. -->
+        <ul v-if="showAdminLink">
+          <li class="admin-direct-link">
             <router-link
               to="/admin"
               class="admin-link"
@@ -525,7 +528,6 @@ const shouldShowGroupsMenu = computed(() => {
 
 // Catégories filtrées selon le rôle de l'utilisateur et les feature flags
 const filteredCategories = computed(() => {
-  // Use getCurrentActorRoles to respect admin view mode
   const { getCurrentActor } = useFeatureFlags();
   const actor = getCurrentActor();
   const userRolesList = actor.roles || [];

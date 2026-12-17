@@ -22,7 +22,6 @@
 import { computed, inject, provide } from 'vue'
 import { featureFlagService, isFeatureEnabled, type FeatureFlagConfig } from '../services/features'
 import { useCurrentUserStore } from '../stores/currentUser'
-import { useAdminViewMode } from './useAdminViewMode'
 
 // Feature flags context key for provide/inject
 export const FEATURE_FLAGS_KEY = Symbol('featureFlags')
@@ -31,25 +30,15 @@ export const FEATURE_FLAGS_KEY = Symbol('featureFlags')
  * Centralized helper to get current actor with all roles
  * This ensures consistent role handling across the entire application
  *
- * @returns Computed actor object with userId and all roles (respecting admin view mode)
+ * @returns Computed actor object with userId and all roles
  */
 export function getCurrentActorRoles() {
   const currentUser = useCurrentUserStore()
-  const { shouldFilterAsStandardUser } = useAdminViewMode()
 
   return computed(() => {
-    let roles = currentUser.userRoles && currentUser.userRoles.length > 0
+    const roles = currentUser.userRoles && currentUser.userRoles.length > 0
       ? currentUser.userRoles
       : ['member']
-
-    // If admin is viewing as standard user, remove 'administrator' from roles
-    if (shouldFilterAsStandardUser.value) {
-      roles = roles.filter(role => role !== 'administrator')
-      // If no 'member' role exists after filtering, add it (standard users typically have 'member')
-      if (!roles.includes('member')) {
-        roles.push('member')
-      }
-    }
 
     return {
       userId: currentUser.userId,
