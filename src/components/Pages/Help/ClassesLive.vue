@@ -135,7 +135,7 @@ const { t } = useTranslations({
           p1: 'The owner and the managers of the class, and the managers of its organization. Seeing the screens also depends on the organization\'s plan: without it, the page still says where everyone is and who needs help.'
         },
         next: {
-          results: { title: 'Results and analytics', description: 'After the session: grades, steps, command replay.' },
+          results: { title: 'The results of the class', description: 'After the session: grades, steps, the commands typed.' },
           scenarios: { title: 'Assigning labs', description: 'Start for all, reset, deadlines.' },
           terminals: { title: 'Managing terminal sessions', description: 'Your own sessions: stop, share, expiry.' }
         }
@@ -189,7 +189,7 @@ const { t } = useTranslations({
           p1: 'Le propriétaire et les gestionnaires de la classe, et les gestionnaires de son organisation. Voir les écrans dépend aussi du forfait de l\'organisation\u00a0: sans cette option, la page dit quand même où en est chacun et qui a besoin d\'aide.'
         },
         next: {
-          results: { title: 'Résultats et analytiques', description: 'Après la séance : notes, étapes, relecture des commandes.' },
+          results: { title: 'Les résultats de la classe', description: 'Après la séance\u00a0: notes, étapes, commandes tapées.' },
           scenarios: { title: 'Assigner des labs', description: 'Lancer pour tous, réinitialiser, dates limites.' },
           terminals: { title: 'Gérer les sessions terminal', description: 'Vos propres sessions : arrêt, partage, expiration.' }
         }

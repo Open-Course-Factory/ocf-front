@@ -75,7 +75,6 @@
       <ul>
         <li v-html="t('helpClasses.scenarios.card.visible')"></li>
         <li v-html="t('helpClasses.scenarios.card.bulkStart')"></li>
-        <li v-html="t('helpClasses.scenarios.card.results')"></li>
         <li v-html="t('helpClasses.scenarios.card.reset')"></li>
         <li v-html="t('helpClasses.scenarios.card.export')"></li>
         <li v-html="t('helpClasses.scenarios.card.remove')"></li>
@@ -126,10 +125,10 @@ const { t } = useTranslations({
     helpClasses: {
       scenarios: {
         title: 'Assigning labs',
-        intro: 'A lab becomes the class\'s work once it is assigned. From the Labs page of the class you choose it, frame it in time, start it for everyone and open its results.',
+        intro: 'A lab becomes the class\'s work once it is assigned. On the Prepare page of the class you choose it, frame it in time and start it for everyone.',
         assign: {
           title: 'Assigning a lab',
-          p1: 'The Labs page lists what is assigned; the "Add a lab" button adds one.',
+          p1: 'The Prepare page lists what is assigned; the "Add a lab" button adds one.',
           caption: 'The labs of a class, by course: whether learners see them, their dates, and how many learners finished.',
           step1: {
             title: 'Pick the lab',
@@ -156,7 +155,6 @@ const { t } = useTranslations({
           title: 'Each assigned lab',
           p1: 'A row says whether the learners see the lab, its dates, and how many of those who started it have finished. The other actions are in the menu at the end of the row:',
           visible: '<strong>Hide</strong> or <strong>Show</strong>: a hidden lab leaves the learners\' list. Their progress is kept.',
-          results: '<strong>View the results</strong> — one line per learner: status, grade, progress, hints used, started and completed dates, and the detail of every step (see Results and analytics).',
           bulkStart: '<strong>Start for all</strong> — opens a session for every learner at once (below).',
           reset: '<strong>Reset the sessions</strong> — abandons every active session on this lab. Learners start over from the first step. Their earlier attempts stay in the results.',
           export: '<strong>Export as JSON / for KillerCoda</strong> — the lab itself, to reuse it elsewhere.',
@@ -185,7 +183,7 @@ const { t } = useTranslations({
         },
         next: {
           live: { title: 'Following the class live', description: 'Who needs help, where everybody is, their screens.' },
-          results: { title: 'Results and analytics', description: 'Per learner, per lab, CSV exports.' },
+          results: { title: 'The results of the class', description: 'Per learner, per lab, CSV exports.' },
           creation: { title: 'Creating labs', description: 'The lab editor, step types, imports.' }
         }
       }
@@ -195,10 +193,10 @@ const { t } = useTranslations({
     helpClasses: {
       scenarios: {
         title: 'Assigner des labs',
-        intro: 'Un lab devient le travail de la classe une fois assigné. Depuis la page Labs de la classe, vous le choisissez, le cadrez dans le temps, le lancez pour tout le monde et ouvrez ses résultats.',
+        intro: 'Un lab devient le travail de la classe une fois assigné. Sur la page Préparer de la classe, vous le choisissez, vous lui donnez des dates et vous le lancez pour tout le monde.',
         assign: {
           title: 'Assigner un lab',
-          p1: 'La page Labs liste ce qui est assigné\u00a0; le bouton «\u00a0Ajouter un lab\u00a0» en ajoute un.',
+          p1: 'La page Préparer liste ce qui est assigné\u00a0; le bouton «\u00a0Ajouter un lab\u00a0» en ajoute un.',
           caption: 'Les labs d\'une classe, par cours\u00a0: si les apprenants les voient, leurs dates, et combien d\'apprenants les ont terminés.',
           step1: {
             title: 'Choisissez le lab',
@@ -225,7 +223,6 @@ const { t } = useTranslations({
           title: 'Chaque lab assigné',
           p1: 'Une ligne dit si les apprenants voient le lab, donne ses dates, et combien de ceux qui l\'ont commencé l\'ont terminé. Les autres actions sont dans le menu, au bout de la ligne\u00a0:',
           visible: '<strong>Masquer</strong> ou <strong>Montrer</strong>\u00a0: un lab masqué quitte la liste des apprenants. Leur progression est conservée.',
-          results: '<strong>Voir les résultats</strong> — une ligne par apprenant : statut, note, progression, indices utilisés, dates de début et de fin, et le détail de chaque étape (voir Résultats et analytiques).',
           bulkStart: '<strong>Démarrer pour tous</strong> — ouvre une session pour chaque apprenant en une fois (ci-dessous).',
           reset: '<strong>Remettre à zéro</strong> — abandonne toutes les sessions actives sur ce lab. Les apprenants repartent de la première étape. Leurs tentatives précédentes restent dans les résultats.',
           export: '<strong>Exporter en JSON / pour KillerCoda</strong> — le lab lui-même, pour le réutiliser ailleurs.',
@@ -254,7 +251,7 @@ const { t } = useTranslations({
         },
         next: {
           live: { title: 'Suivre la classe en direct', description: 'Qui a besoin d\'aide, où en est chacun, les écrans.' },
-          results: { title: 'Résultats et analytiques', description: 'Par apprenant, par lab, exports CSV.' },
+          results: { title: 'Les résultats de la classe', description: 'Par apprenant, par lab, exports CSV.' },
           creation: { title: 'Créer des labs', description: 'L\'éditeur de labs, les types d\'étapes, les imports.' }
         }
       }

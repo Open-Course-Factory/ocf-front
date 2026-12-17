@@ -89,8 +89,8 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
         route: 'classes/results',
         component: () => import('../components/Pages/Help/ClassesResults.vue'),
         title: {
-          en: 'Results and analytics',
-          fr: 'Résultats et analytiques'
+          en: 'The results of the class',
+          fr: 'Les résultats de la classe'
         },
         description: {
           en: 'Per-lab figures, results step by step, CSV exports.',

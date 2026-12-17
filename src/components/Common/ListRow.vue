@@ -139,6 +139,11 @@ const { t } = useTranslations({
     margin-left: 0;
   }
 
+  /* No line of buttons to keep straight there. */
+  .labinux-list-row-menu:empty {
+    display: none;
+  }
+
   .labinux-list-row-actions :deep(.btn) {
     flex: 1;
     width: auto;

@@ -24,22 +24,19 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
+import { courseOf, useAssignmentCourses } from '../../composables/useAssignmentCourses'
 import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
-import { downloadCsv, downloadJSON, downloadBlob } from '../../utils/download'
-import { buildSessionDetailCsv } from '../../utils/scenarioResultsCsv'
+import { downloadJSON, downloadBlob } from '../../utils/download'
 import { useTerminalBackendsStore } from '../../stores/terminalBackends'
 import ScenarioImportModal from '../Modals/ScenarioImportModal.vue'
-import BaseModal from '../Modals/BaseModal.vue'
 import RemoveAssignmentConfirmModal from './modals/RemoveAssignmentConfirmModal.vue'
 import ResetAssignmentModal from './modals/ResetAssignmentModal.vue'
 import ScenarioAssignmentResultModal from './modals/ScenarioAssignmentResultModal.vue'
 import AssignScenarioModal from './modals/AssignScenarioModal.vue'
 import BulkStartScenarioModal from './modals/BulkStartScenarioModal.vue'
 import PrepareClassLabModal from './modals/PrepareClassLabModal.vue'
-import AssignmentResultsView from './AssignmentResultsView.vue'
-import SessionDetailModal from './SessionDetailModal.vue'
 import AssignmentRow from './AssignmentRow.vue'
 import CourseModal from './modals/CourseModal.vue'
 import DropdownMenu from '../Common/DropdownMenu.vue'
@@ -47,8 +44,7 @@ import EmptyState from '../Common/EmptyState.vue'
 import FoldSection from '../Common/FoldSection.vue'
 import RowList from '../Common/RowList.vue'
 import Button from '../UI/Button.vue'
-import { useAssignmentResults } from '../../composables/useAssignmentResults'
-import type { ScenarioAssignment, Scenario, NoKeyUser, AssignmentResultError, ScenarioResultItem, AssignmentProgress } from '../../types/groupScenarios'
+import type { ScenarioAssignment, Scenario, NoKeyUser, AssignmentResultError, AssignmentProgress } from '../../types/groupScenarios'
 
 const props = defineProps<{
   groupId: string
@@ -79,15 +75,6 @@ const { t } = useTranslations({
       bulkStartResult: 'Started {started} sessions, skipped {skipped}',
       bulkStartLocal: '{n} learners start this lab themselves: it runs in their browser, which must be open.',
       loadError: 'Failed to load lab assignments',
-      publishResultsTitle: 'Publish the results?',
-      publishResultsBody: 'Learners will see their grade.',
-      publishResultsConfirm: 'Publish',
-      publishResultsError: 'Failed to update the results publication',
-      cancel: 'Cancel',
-      allowRetakeTitle: 'Allow another attempt?',
-      allowRetakeBody: 'The learner will be able to take the exam again. Their current attempt stays in the history.',
-      allowRetakeConfirm: 'Allow',
-      allowRetakeError: 'Failed to allow another attempt',
       assignError: 'Failed to assign lab',
       removeError: 'Failed to remove assignment',
       bulkStartError: 'Failed to start sessions',
@@ -97,32 +84,9 @@ const { t } = useTranslations({
       nowVisible: 'Lab visible to learners',
       nowHidden: 'Lab hidden from learners',
       visibilityError: 'Failed to change the lab visibility',
-      completedAt: 'Completed',
-      stepOrder: 'Step',
-      stepTitle: 'Title',
-      stepStatus: 'Status',
-      attempts: 'Attempts',
-      csvStepType: 'Step type',
-      csvQuizScore: 'Quiz score',
-      csvQuestionOrder: 'Question',
-      csvQuestionText: 'Question text',
-      csvQuestionType: 'Question type',
-      csvStudentAnswer: 'Learner answer',
-      csvCorrectAnswer: 'Correct answer',
-      csvIsCorrect: 'Correct?',
-      csvYes: 'Yes',
-      csvNo: 'No',
-      hintsUsed: 'Hints',
-      timeSpent: 'Time',
       importKillercoda: 'KillerCoda archive',
       importJson: 'JSON file',
-      exportError: 'Failed to export lab',
-      export: {
-        name: 'Name',
-        email: 'Email',
-        status: 'Status',
-        grade: 'Grade'
-      }
+      exportError: 'Failed to export lab'
     }
   },
   fr: {
@@ -147,15 +111,6 @@ const { t } = useTranslations({
       bulkStartResult: '{started} sessions démarrées, {skipped} ignorées',
       bulkStartLocal: '{n} apprenants lancent ce lab eux-mêmes : il s\'exécute dans leur navigateur, qui doit être ouvert.',
       loadError: 'Échec du chargement des assignations',
-      publishResultsTitle: 'Publier les résultats ?',
-      publishResultsBody: 'Les apprenants verront leur note.',
-      publishResultsConfirm: 'Publier',
-      publishResultsError: 'Échec de la mise à jour de la publication des résultats',
-      cancel: 'Annuler',
-      allowRetakeTitle: 'Autoriser une nouvelle tentative ?',
-      allowRetakeBody: "L'apprenant pourra repasser l'examen. Sa tentative actuelle reste dans l'historique.",
-      allowRetakeConfirm: 'Autoriser',
-      allowRetakeError: "Échec de l'autorisation d'une nouvelle tentative",
       assignError: 'Échec de l\'assignation du lab',
       removeError: 'Échec de la suppression de l\'assignation',
       bulkStartError: 'Échec du démarrage des sessions',
@@ -165,32 +120,9 @@ const { t } = useTranslations({
       nowVisible: 'Lab visible par les apprenants',
       nowHidden: 'Lab masqué aux apprenants',
       visibilityError: 'Échec du changement de visibilité du lab',
-      completedAt: 'Fin',
-      stepOrder: 'Étape',
-      stepTitle: 'Titre',
-      stepStatus: 'Statut',
-      attempts: 'Tentatives',
-      csvStepType: 'Type d\'étape',
-      csvQuizScore: 'Score quiz',
-      csvQuestionOrder: 'Question',
-      csvQuestionText: 'Énoncé',
-      csvQuestionType: 'Type de question',
-      csvStudentAnswer: 'Réponse de l\'apprenant',
-      csvCorrectAnswer: 'Bonne réponse',
-      csvIsCorrect: 'Correcte ?',
-      csvYes: 'Oui',
-      csvNo: 'Non',
-      hintsUsed: 'Indices',
-      timeSpent: 'Temps',
       importKillercoda: 'Archive KillerCoda',
       importJson: 'Fichier JSON',
-      exportError: 'Échec de l\'export du lab',
-      export: {
-        name: 'Nom',
-        email: 'Email',
-        status: 'Statut',
-        grade: 'Note'
-      }
+      exportError: 'Échec de l\'export du lab'
     }
   }
 })
@@ -224,22 +156,6 @@ const assignmentToPrepare = ref<ScenarioAssignment | null>(null)
 
 // Import modal state
 const importFormat = ref<'json' | 'archive' | null>(null)
-
-// Results view state + 30s polling + multi-select (composable-owned)
-const {
-  showResultsForAssignment,
-  scenarioResults,
-  loadingResults,
-  selectedResults,
-  handleViewResults,
-  closeResults,
-  toggleResult,
-  toggleSelectAll
-} = useAssignmentResults(() => props.groupId, () => notifyError(t('groupScenarios.loadError')))
-
-// Session detail modal state (the modal owns its own data engine + commands logic)
-const showDetailModal = ref(false)
-const selectedDetailResult = ref<ScenarioResultItem | null>(null)
 
 // Load assignments
 async function loadAssignments() {
@@ -385,17 +301,9 @@ async function handleToggleVisibility(assignment: ScenarioAssignment) {
 
 // --- The courses: the labs sharing a name -----------------------------------------
 
-const courseOf = (assignment: ScenarioAssignment) => assignment.course_name ?? ''
 const titleOf = (assignment: ScenarioAssignment) => assignment.scenario?.title ?? t('groupScenarios.labDeleted')
-const courseNames = computed(() =>
-  [...new Set(assignments.value.map(courseOf))].filter(Boolean).sort((a, b) => a.localeCompare(b))
-)
-/** In alphabetical order, the labs in no course last. */
-const courses = computed(() => [...courseNames.value, '']
-  .map(name => ({ name, labs: assignments.value.filter(assignment => courseOf(assignment) === name) }))
-  .filter(course => course.labs.length > 0)
-  .map(course => ({ ...course, visible: course.labs.filter(lab => lab.is_active).length }))
-)
+const { courseNames, courses: labsByCourse } = useAssignmentCourses(assignments)
+const courses = computed(() => labsByCourse.value.map(course => ({ ...course, visible: course.labs.filter(lab => lab.is_active).length })))
 const courseLabChoices = computed(() =>
   assignments.value.map(assignment => ({ id: assignment.id, title: titleOf(assignment), course: courseOf(assignment) }))
 )
@@ -438,46 +346,6 @@ function setCourseVisible(labs: ScenarioAssignment[], visible: boolean) {
   )
 }
 
-// Publishing asks first (learners then see their grade); hiding the results
-// again is instant, like the visibility toggle.
-const assignmentToPublish = ref<ScenarioAssignment | null>(null)
-const publishingResultsId = ref<string | null>(null)
-
-function publishResults(assignment: ScenarioAssignment) {
-  assignmentToPublish.value = null
-  return updateResultsPublication(assignment, teacherService.publishResults)
-}
-
-function hideResults(assignment: ScenarioAssignment) {
-  return updateResultsPublication(assignment, teacherService.unpublishResults)
-}
-
-async function updateResultsPublication(
-  assignment: ScenarioAssignment,
-  request: (groupId: string, scenarioId: string) => Promise<string | null>
-) {
-  publishingResultsId.value = assignment.id
-  try {
-    assignment.results_published_at = await request(props.groupId, assignment.scenario_id)
-  } catch (err: any) {
-    notifyError(err.response?.data?.error_message || t('groupScenarios.publishResultsError'))
-  } finally {
-    publishingResultsId.value = null
-  }
-}
-
-const resultToRetake = ref<ScenarioResultItem | null>(null)
-
-async function allowRetake(result: ScenarioResultItem) {
-  resultToRetake.value = null
-  try {
-    result.retake_allowed_at = await teacherService.allowRetake(props.groupId, result.session_id)
-    result.exam_locked = false
-  } catch (err: any) {
-    notifyError(err.response?.data?.error_message || t('groupScenarios.allowRetakeError'))
-  }
-}
-
 // Reset sessions
 function handleReset(assignment: ScenarioAssignment) {
   assignmentToReset.value = assignment
@@ -500,87 +368,6 @@ async function confirmReset() {
     loadProgress()
   } catch (err: any) {
     notifyError(err.response?.data?.error_message || t('groupScenarios.resetError'))
-  }
-}
-
-// Open the session-detail modal; the modal owns its own data + commands logic.
-function handleViewDetail(result: ScenarioResultItem) {
-  selectedDetailResult.value = result
-  showDetailModal.value = true
-}
-
-// Resolve the t()-backed labels for the session-detail CSV header + yes/no cells.
-function detailCsvLabels() {
-  return {
-    name: t('groupScenarios.export.name'),
-    email: t('groupScenarios.export.email'),
-    status: t('groupScenarios.export.status'),
-    grade: t('groupScenarios.export.grade'),
-    stepOrder: t('groupScenarios.stepOrder'),
-    stepTitle: t('groupScenarios.stepTitle'),
-    stepType: t('groupScenarios.csvStepType'),
-    stepStatus: t('groupScenarios.stepStatus'),
-    attempts: t('groupScenarios.attempts'),
-    quizScore: t('groupScenarios.csvQuizScore'),
-    hintsUsed: t('groupScenarios.hintsUsed'),
-    timeSpent: t('groupScenarios.timeSpent'),
-    completedAt: t('groupScenarios.completedAt'),
-    questionOrder: t('groupScenarios.csvQuestionOrder'),
-    questionText: t('groupScenarios.csvQuestionText'),
-    questionType: t('groupScenarios.csvQuestionType'),
-    studentAnswer: t('groupScenarios.csvStudentAnswer'),
-    correctAnswer: t('groupScenarios.csvCorrectAnswer'),
-    isCorrect: t('groupScenarios.csvIsCorrect'),
-    yes: t('groupScenarios.csvYes'),
-    no: t('groupScenarios.csvNo')
-  }
-}
-
-async function exportResultsCsv() {
-  if (scenarioResults.value.length === 0) return
-  try {
-    const ids = scenarioResults.value.map(r => r.session_id)
-    const detailList = await teacherService.getSessionDetailsBulk(props.groupId, ids)
-    // Zip by index — backend preserves input order per !227 contract.
-    const details = scenarioResults.value.map((result, i) => ({
-      result,
-      detail: detailList[i]
-    }))
-    const csv = buildSessionDetailCsv(details, detailCsvLabels())
-    const scenarioTitle = showResultsForAssignment.value?.scenario?.title || 'export'
-    downloadCsv(csv, `scenario-results-${scenarioTitle}.csv`)
-  } catch (err: any) {
-    notifyError(err.response?.data?.error || t('groupScenarios.exportError'))
-  }
-}
-
-async function exportSingleResult(result: ScenarioResultItem) {
-  try {
-    const detail = await teacherService.getSessionDetail(props.groupId, result.session_id)
-    const csv = buildSessionDetailCsv([{ result, detail }], detailCsvLabels())
-    const studentName = (result.user_name || result.user_id).replace(/[^a-zA-Z0-9-_]/g, '_')
-    const scenarioTitle = showResultsForAssignment.value?.scenario?.title || 'scenario'
-    downloadCsv(csv, `${scenarioTitle}-${studentName}.csv`)
-  } catch (err: any) {
-    notifyError(err.response?.data?.error || t('groupScenarios.exportError'))
-  }
-}
-
-async function exportSelectedResults() {
-  const selected = scenarioResults.value.filter(r => selectedResults.value.has(r.session_id))
-  if (selected.length === 0) return
-  try {
-    const ids = selected.map(r => r.session_id)
-    const detailList = await teacherService.getSessionDetailsBulk(props.groupId, ids)
-    const details = selected.map((result, i) => ({
-      result,
-      detail: detailList[i]
-    }))
-    const csv = buildSessionDetailCsv(details, detailCsvLabels())
-    const scenarioTitle = showResultsForAssignment.value?.scenario?.title || 'scenario'
-    downloadCsv(csv, `${scenarioTitle}-${selected.length}-students.csv`)
-  } catch (err: any) {
-    notifyError(err.response?.data?.error || t('groupScenarios.exportError'))
   }
 }
 
@@ -673,10 +460,6 @@ onMounted(() => {
           :can-edit-group="canEditGroup"
           :bulk-starting="bulkStartingId === assignment.id"
           :toggling-visibility="courseBusy || togglingVisibilityId === assignment.id"
-          :publishing-results="publishingResultsId === assignment.id"
-          @publish-results="assignmentToPublish = assignment"
-          @unpublish-results="hideResults(assignment)"
-          @view-results="handleViewResults(assignment)"
           @toggle-visibility="handleToggleVisibility(assignment)"
           @bulk-start="handleBulkStart(assignment)"
           @prepare-lab="assignmentToPrepare = assignment"
@@ -698,67 +481,6 @@ onMounted(() => {
       :labs="namedCourse && !namedCourse.labs.length ? courseLabChoices : undefined"
       @save="saveCourse"
       @close="namedCourse = null"
-    />
-
-    <!-- Student Results Modal (focused) -->
-    <BaseModal
-      :visible="!!showResultsForAssignment"
-      size="xlarge"
-      :show-close="false"
-      no-padding
-      @close="closeResults"
-    >
-      <AssignmentResultsView
-        v-if="showResultsForAssignment"
-        :assignment="showResultsForAssignment"
-        :results="scenarioResults"
-        :loading="loadingResults"
-        :selected-results="selectedResults"
-        @close="closeResults"
-        @view-detail="handleViewDetail"
-        @allow-retake="resultToRetake = $event"
-        @export-all="exportResultsCsv"
-        @export-single="exportSingleResult"
-        @export-selected="exportSelectedResults"
-        @toggle-result="toggleResult"
-        @toggle-select-all="toggleSelectAll"
-      />
-    </BaseModal>
-
-    <!-- Confirm Publish Results Modal -->
-    <BaseModal
-      :visible="!!assignmentToPublish"
-      :title="t('groupScenarios.publishResultsTitle')"
-      size="small"
-      show-default-footer
-      :confirm-text="t('groupScenarios.publishResultsConfirm')"
-      :cancel-text="t('groupScenarios.cancel')"
-      @confirm="publishResults(assignmentToPublish!)"
-      @close="assignmentToPublish = null"
-    >
-      <p data-testid="results-publish-confirm">{{ t('groupScenarios.publishResultsBody') }}</p>
-    </BaseModal>
-
-    <!-- Confirm Allow Retake Modal (above the results modal) -->
-    <BaseModal
-      :visible="!!resultToRetake"
-      :title="t('groupScenarios.allowRetakeTitle')"
-      size="small"
-      show-default-footer
-      :confirm-text="t('groupScenarios.allowRetakeConfirm')"
-      :cancel-text="t('groupScenarios.cancel')"
-      @confirm="allowRetake(resultToRetake!)"
-      @close="resultToRetake = null"
-    >
-      <p data-testid="retake-confirm">{{ t('groupScenarios.allowRetakeBody') }}</p>
-    </BaseModal>
-
-    <!-- Session Detail Modal -->
-    <SessionDetailModal
-      :visible="showDetailModal"
-      :result="selectedDetailResult"
-      :group-id="groupId"
-      @close="showDetailModal = false"
     />
 
     <!-- Assign Scenario Modal -->

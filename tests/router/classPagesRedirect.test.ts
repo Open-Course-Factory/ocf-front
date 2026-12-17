@@ -25,8 +25,8 @@ describe('old class links — where each retired tab goes', () => {
     ['scenarios', 'ClassScenarios'],
     ['live', 'ClassLive'],
     ['activity', 'ClassLive'],
-    ['analytics', 'ClassAnalytics'],
-    ['history', 'ClassAnalytics'],
+    ['analytics', 'ClassResults'],
+    ['history', 'ClassCommands'],
     ['settings', 'ClassSettings'],
   ])('sends ?tab=%s to the %s page', (tab, expectedRoute) => {
     expect(redirectFor({ tab }).name).toBe(expectedRoute)
@@ -65,10 +65,6 @@ describe('old class links — what they carry over', () => {
 
   it('asks for the wall through the retired activity key too', () => {
     expect(redirectFor({ tab: 'activity', view: 'wall' }).query).toEqual({ view: 'wall' })
-  })
-
-  it('opens the command replay section for a link to the history tab', () => {
-    expect(redirectFor({ tab: 'history' }).query).toEqual({ section: 'history' })
   })
 
   it('does not carry a view onto a page that has no representations', () => {

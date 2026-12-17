@@ -34,7 +34,7 @@
     <section class="help-section">
       <h2>{{ t('helpClasses.results.analytics.title') }}</h2>
       <p>{{ t('helpClasses.results.analytics.p1') }}</p>
-      <HelpScreenshot name="class-analytics" :caption="t('helpClasses.results.analytics.caption')" />
+      <HelpScreenshot name="class-results" :caption="t('helpClasses.results.analytics.caption')" />
       <ul>
         <li v-html="t('helpClasses.results.analytics.tiles')"></li>
         <li v-html="t('helpClasses.results.analytics.table')"></li>
@@ -104,21 +104,21 @@ const { t } = useTranslations({
   en: {
     helpClasses: {
       results: {
-        title: 'Results and analytics',
-        intro: 'After the session, two levels of reading: the class figures per lab on the Analytics page, and each learner\'s work step by step from the Labs page. Both export to CSV.',
+        title: 'The results of the class',
+        intro: 'After the session, two levels of reading: the figures of the class, lab by lab, and each learner\'s work, step by step. Both are on the Results page of the class, and export to CSV.',
         analytics: {
-          title: 'The Analytics page',
-          p1: 'The class at a glance, over every assigned lab:',
-          caption: 'The Analytics page: three totals, one line per lab, and the folded command replay underneath.',
-          tiles: '<strong>Three totals</strong> — sessions started, sessions completed, and the completion rate.',
-          table: '<strong>One line per lab</strong> — difficulty, started, completed, completion rate, average grade and average time. A lab that could not be loaded is named in a warning rather than silently missing.',
-          export: '<strong>"Export CSV"</strong> — this table, one line per lab. If some labs failed to load, the export says so before writing an incomplete file.'
+          title: 'The Results page',
+          p1: 'The labs of the class, filed by course as in Prepare: for each, how many learners have finished it.',
+          caption: 'The Results page: the labs by course, the results of each, then the records of the class.',
+          tiles: '<strong>The name of a course</strong>: the share of its labs that are finished and the average grade. Click it to fold it.',
+          table: '<strong>Each lab</strong>: how many learners have finished it, how many others have started it, the average grade and time. For an exam, "Publish the grades" shows them to the learners.',
+          export: '<strong>"Export as CSV"</strong>: one line per lab, with its course.'
         },
         learners: {
           title: 'Each learner\'s results',
-          p1: 'Grades and steps are read per lab, from the Labs page of the class.',
+          p1: 'Grades and steps are read per lab, on the Results page.',
           step1: {
-            title: 'In the menu of the lab, click "View the results"',
+            title: 'On the row of the lab, click "View the results"',
             description: 'One line per learner: status (in progress, completed, abandoned…), grade, progress, hints used, started and completed dates. Tick lines to export a selection.'
           },
           step2: {
@@ -133,13 +133,13 @@ const { t } = useTranslations({
         },
         csv: {
           title: 'The CSV exports',
-          analytics: '<strong>Analytics → Export CSV</strong>: one line per lab with the class figures.',
+          analytics: '<strong>Results → Export as CSV</strong>: one line per lab with the class figures.',
           results: '<strong>View the results → Export CSV / Export selected / Export this learner</strong>: one line per learner and per step — name, email, status, grade, step, title, type, status, attempts, hints, time, and the quiz questions with each answer marked correct or not. Ready for a spreadsheet or a gradebook.',
-          commands: '<strong>Commands</strong>: from a learner\'s session detail (that session), or from the command replay below (the whole class).'
+          commands: '<strong>Commands</strong>: from a learner\'s session detail (that session), or from the page The commands typed, below (the whole class).'
         },
         replay: {
-          title: 'The command replay',
-          p1: 'At the bottom of the Analytics page, folded by default: every command typed in the terminals of the class, with the learner and the time. It is a forensic tool — for finding out what happened in one session, not for following the class day to day (the Live page is for that).',
+          title: 'The commands typed',
+          p1: 'At the bottom of the Results page, under "Following the class": every command typed in the terminals of the class, with the learner and the time. It is a forensic tool — for finding out what happened in one session, not for following the class day to day (the Live page is for that).',
           search: 'A search box filters the commands; the table pages through them.',
           stopped: '"Include stopped sessions" widens the list to sessions that are over.',
           breakdown: 'Summary cards (total commands, active learners, sessions, average time) and a per-learner breakdown sit above the table.',
@@ -156,21 +156,21 @@ const { t } = useTranslations({
   fr: {
     helpClasses: {
       results: {
-        title: 'Résultats et analytiques',
-        intro: 'Après la séance, deux niveaux de lecture : les chiffres de la classe par lab sur la page Analytiques, et le travail de chaque apprenant étape par étape depuis la page Labs. Les deux s\'exportent en CSV.',
+        title: 'Les résultats de la classe',
+        intro: 'Après la séance, deux niveaux de lecture : les chiffres de la classe, lab par lab, et le travail de chaque apprenant, étape par étape. Les deux sont dans la page Bilan de la classe, et s\'exportent en CSV.',
         analytics: {
-          title: 'La page Analytiques',
-          p1: 'La classe d\'un coup d\'œil, sur l\'ensemble des labs assignés :',
-          caption: 'La page Analytiques : trois totaux, une ligne par lab, et la relecture des commandes repliée en dessous.',
-          tiles: '<strong>Trois totaux</strong> — sessions démarrées, sessions terminées, et le taux de complétion.',
-          table: '<strong>Une ligne par lab</strong> — difficulté, démarrées, terminées, taux de complétion, note moyenne et temps moyen. Un lab qui n\'a pas pu être chargé est nommé dans un avertissement plutôt qu\'absent en silence.',
-          export: '<strong>« Exporter CSV »</strong> — ce tableau, une ligne par lab. Si des labs n\'ont pas pu être chargés, l\'export le dit avant d\'écrire un fichier incomplet.'
+          title: 'La page Bilan',
+          p1: 'Les labs de la classe, rangés par cours comme dans Préparer\u00a0: pour chacun, combien d\'apprenants l\'ont terminé.',
+          caption: 'La page Bilan\u00a0: les labs par cours, les résultats de chacun, puis le suivi de la classe.',
+          tiles: '<strong>Le nom d\'un cours</strong>\u00a0: la part des labs terminés et la note moyenne. Un clic le replie.',
+          table: '<strong>Chaque lab</strong>\u00a0: combien d\'apprenants l\'ont terminé, combien d\'autres l\'ont commencé, la note et le temps moyens. Pour un examen, «\u00a0Publier les notes\u00a0» les montre aux apprenants.',
+          export: '<strong>«\u00a0Exporter en CSV\u00a0»</strong>\u00a0: une ligne par lab, avec son cours.'
         },
         learners: {
           title: 'Les résultats de chaque apprenant',
-          p1: 'Les notes et les étapes se lisent par lab, depuis la page Labs de la classe.',
+          p1: 'Les notes et les étapes se lisent par lab, dans la page Bilan.',
           step1: {
-            title: 'Dans le menu du lab, cliquez sur «\u00a0Voir les résultats\u00a0»',
+            title: 'Sur la ligne du lab, cliquez sur «\u00a0Voir les résultats\u00a0»',
             description: 'Une ligne par apprenant : statut (en cours, terminé, abandonné…), note, progression, indices utilisés, dates de début et de fin. Cochez des lignes pour exporter une sélection.'
           },
           step2: {
@@ -185,13 +185,13 @@ const { t } = useTranslations({
         },
         csv: {
           title: 'Les exports CSV',
-          analytics: '<strong>Analytiques → Exporter CSV</strong> : une ligne par lab avec les chiffres de la classe.',
+          analytics: '<strong>Bilan → Exporter en CSV</strong>\u00a0: une ligne par lab avec les chiffres de la classe.',
           results: '<strong>Voir les résultats → Exporter CSV / Exporter la sélection / Exporter cet apprenant</strong> : une ligne par apprenant et par étape — nom, e-mail, statut, note, étape, titre, type, statut, tentatives, indices, temps, et les questions de quiz avec chaque réponse marquée juste ou fausse. Prêt pour un tableur ou un carnet de notes.',
-          commands: '<strong>Commandes</strong> : depuis le détail de session d\'un apprenant (cette session), ou depuis la relecture des commandes ci-dessous (toute la classe).'
+          commands: '<strong>Commandes</strong> : depuis le détail de session d\'un apprenant (cette session), ou depuis la page Les commandes tapées, ci-dessous (toute la classe).'
         },
         replay: {
-          title: 'La relecture des commandes',
-          p1: 'En bas de la page Analytiques, repliée par défaut : toutes les commandes tapées dans les terminaux de la classe, avec l\'apprenant et l\'heure. C\'est un outil d\'enquête — pour comprendre ce qui s\'est passé dans une session, pas pour suivre la classe au quotidien (la page En direct est là pour ça).',
+          title: 'Les commandes tapées',
+          p1: 'En bas de la page Bilan, sous «\u00a0Le suivi de la classe\u00a0»\u00a0: toutes les commandes tapées dans les terminaux de la classe, avec l\'apprenant et l\'heure. C\'est un outil d\'enquête — pour comprendre ce qui s\'est passé dans une session, pas pour suivre la classe au quotidien (la page En direct est là pour ça).',
           search: 'Un champ de recherche filtre les commandes ; le tableau les parcourt page par page.',
           stopped: '« Inclure les sessions arrêtées » élargit la liste aux sessions terminées.',
           breakdown: 'Des cartes de synthèse (total des commandes, apprenants actifs, sessions, temps moyen) et une répartition par apprenant précèdent le tableau.',
