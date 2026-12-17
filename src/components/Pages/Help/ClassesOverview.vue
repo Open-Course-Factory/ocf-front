@@ -145,7 +145,7 @@ const { t } = useTranslations({
           caption: 'The "My classes" console: one row per class — learners connected, assigned labs and their completion, and the buttons to step in.',
           row1: '<strong>Who is there</strong> — how many learners are connected right now out of the class total, and how many have made no progress for a while (they may be stuck rather than away).',
           row2: '<strong>What is assigned</strong> — one line per assigned lab with how many learners have finished it.',
-          row3: '<strong>Where to step in</strong> — "Open the wall" opens the live terminals of the class; the icons next to it jump to Learners, Labs and Settings.',
+          row3: '<strong>Where to step in</strong> — "Follow live" opens the class while it works; the icons next to it jump to Learners, Labs and Settings.',
           row4: '<strong>Search and filters</strong> — "Active" hides archived classes in a fold at the bottom of the page; "All" lists them inline.',
           p2: 'Classes with someone connected are listed first, so the one that may need you is never below the fold.',
           button: 'Open My classes'
@@ -172,7 +172,7 @@ const { t } = useTranslations({
         pages: {
           title: 'The five pages of a class',
           p1: 'Opening a class shows a banner with its name, "x/y connected", and five pages:',
-          live: '<strong>Live</strong> — progress per learner on the watched lab, and the wall of terminals.',
+          live: '<strong>Live</strong> — the learners, those to help first, with their screens.',
           members: '<strong>Learners</strong> — the roster: add, remove, change roles, regenerate passwords.',
           scenarios: '<strong>Labs</strong> — what is assigned, start for all, results.',
           analytics: '<strong>Analytics</strong> — figures per lab, CSV export, command replay.',
@@ -211,7 +211,7 @@ const { t } = useTranslations({
           caption: 'La console « Mes classes » : une ligne par classe — apprenants connectés, labs assignés et leur avancement, et les boutons pour intervenir.',
           row1: '<strong>Qui est là</strong> — combien d\'apprenants sont connectés en ce moment sur le total de la classe, et combien n\'ont pas progressé depuis un moment (ils bloquent peut-être, plutôt qu\'ils ne sont partis).',
           row2: '<strong>Ce qui est assigné</strong> — une ligne par lab assigné, avec le nombre d\'apprenants qui l\'ont terminé.',
-          row3: '<strong>Où intervenir</strong> — « Ouvrir le mur » ouvre les terminaux en direct de la classe ; les icônes à côté mènent aux pages Apprenants, Labs et Réglages.',
+          row3: '<strong>Où intervenir</strong> — « Suivre en direct » ouvre la classe pendant qu\'elle travaille ; les icônes à côté mènent aux pages Apprenants, Labs et Réglages.',
           row4: '<strong>Recherche et filtres</strong> — « Actives » replie les classes archivées en bas de page ; « Toutes » les liste avec les autres.',
           p2: 'Les classes où quelqu\'un est connecté passent en tête : celle qui a peut-être besoin de vous n\'est jamais hors de vue.',
           button: 'Ouvrir Mes classes'
@@ -238,7 +238,7 @@ const { t } = useTranslations({
         pages: {
           title: 'Les cinq pages d\'une classe',
           p1: 'Ouvrir une classe affiche un bandeau avec son nom, « x/y connectés », et cinq pages :',
-          live: '<strong>En direct</strong> — la progression de chaque apprenant sur le lab suivi, et le mur des terminaux.',
+          live: '<strong>En direct</strong> — les apprenants, ceux à aider en premier, avec leur écran.',
           members: '<strong>Apprenants</strong> — l\'effectif : ajouter, retirer, changer les rôles, régénérer des mots de passe.',
           scenarios: '<strong>Labs</strong> — ce qui est assigné, le lancement pour tous, les résultats.',
           analytics: '<strong>Analytiques</strong> — les chiffres par lab, l\'export CSV, la relecture des commandes.',

@@ -81,8 +81,8 @@ export function registerClassesHelp(store: ReturnType<typeof useHelpRegistryStor
           fr: 'Suivre la classe en direct'
         },
         description: {
-          en: 'Who is connected, who is stuck, the wall of terminals.',
-          fr: 'Qui est connecté, qui bloque, le mur des terminaux.'
+          en: 'Who needs help, where everybody is, their screens.',
+          fr: 'Qui a besoin d\'aide, où en est chacun, les écrans.'
         }
       },
       {
