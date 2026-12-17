@@ -11,9 +11,7 @@ import { createPinia, setActivePinia } from 'pinia'
  *
  * Mocking those would only prove that `getCurrentActorRoles` reads `.value`
  * from whatever ref it was handed — the gut-check at antipattern #1 in
- * .claude/agents/tester.md. By using the real collaborators, a regression
- * in either the role-default fallback or the admin-as-standard-user filter
- * branch (useFeatureFlags.ts lines 41-52) breaks these tests.
+ * .claude/agents/tester.md.
  *
  * Boundaries we DO mock:
  *   - `axios` and downstream HTTP-using collaborators imported transitively
@@ -153,56 +151,16 @@ describe('getCurrentActorRoles (real store + real admin-view-mode)', () => {
     expect(actor.value.role).toBe('member')
   })
 
-  /**
-   * BEHAVIOR PROTECTED: Admin "view as standard user" toggle removes
-   * `administrator` from the effective roles — this is the entire purpose
-   * of the role-filtering block in useFeatureFlags.ts. Without this, an
-   * admin previewing a standard-user view would still see admin-gated
-   * flags as enabled and the toggle would be cosmetic.
-   *
-   * GUT-CHECK: If the `roles.filter(role => role !== 'administrator')`
-   * line were removed, `administrator` would survive in the output and
-   * this test fails on the `not.toContain` assertion.
-   */
-  it('strips "administrator" when admin views as standard user', () => {
-    const user = useCurrentUserStore()
-    user.userId = 'admin-1'
-    user.userRoles = ['administrator', 'member']
-
-    // Default: not viewing as standard user — admin role survives.
-    const beforeToggle = getCurrentActorRoles()
-    expect(beforeToggle.value.roles).toContain('administrator')
-
-    // Flip the real composable's toggle through its public API.
-    useAdminViewMode().setViewAsStandardUser(true)
-
-    const afterToggle = getCurrentActorRoles()
-    expect(afterToggle.value.roles).not.toContain('administrator')
-    expect(afterToggle.value.roles).toContain('member')
-  })
-
-  /**
-   * BEHAVIOR PROTECTED: An admin whose ONLY role is `administrator` and
-   * who toggles "view as standard user" must end up with `member` — they
-   * need at least one role to evaluate role-gated flags as a standard
-   * user would. Without the `if (!roles.includes('member')) push('member')`
-   * line, the filtered actor would have an empty `roles` array and behave
-   * like an unauthenticated user.
-   *
-   * GUT-CHECK: If that push were removed, `roles` would become `[]` after
-   * filtering, and `role` would degrade to the `|| 'member'` tail — but
-   * the `roles.toEqual(['member'])` assertion below fails.
-   */
-  it('adds "member" when filtering removes the only role', () => {
+  // The user view filters the data an administrator sees. It does not take the
+  // role away: the menu and the role-gated flags stay an administrator's.
+  it('keeps "administrator" when an administrator takes the user view', () => {
     const user = useCurrentUserStore()
     user.userId = 'admin-1'
     user.userRoles = ['administrator']
 
     useAdminViewMode().setViewAsStandardUser(true)
 
-    const actor = getCurrentActorRoles()
-
-    expect(actor.value.roles).toEqual(['member'])
-    expect(actor.value.role).toBe('member')
+    expect(useAdminViewMode().shouldFilterAsStandardUser.value).toBe(true)
+    expect(getCurrentActorRoles().value.roles).toEqual(['administrator'])
   })
 })

@@ -92,6 +92,20 @@ describe('the course design entry', () => {
   })
 })
 
+describe('the administration entry', () => {
+  it('is in sight of an administrator without opening "More", and of nobody else', async () => {
+    expect(linkTo(await mountMenu(), '/admin').exists()).toBe(false)
+
+    roles.value = ['administrator']
+    const menu = await mountMenu()
+
+    const folded = menu.findAll('.menu-bottom ul').filter(list => (list.element as HTMLElement).style.display === 'none')
+    expect(folded.length).toBe(1)
+    expect(folded[0].find('a[href="/admin"]').exists()).toBe(false)
+    expect(linkTo(menu, '/admin').exists()).toBe(true)
+  })
+})
+
 describe('the scenario editor entry', () => {
   it('is offered to a user who may edit scenarios', async () => {
     const menu = await mountMenu()

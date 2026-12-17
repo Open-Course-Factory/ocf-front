@@ -35,6 +35,20 @@
       </h1>
     </div>
     <div class="right-controls">
+      <!-- First of the row, which is held by its right end: it moves nothing. -->
+      <button
+        v-if="shouldFilterAsStandardUser"
+        type="button"
+        class="labinux-user-view"
+        :title="t('topMenu.leaveUserView')"
+        :aria-label="t('topMenu.leaveUserView')"
+        data-testid="leave-user-view"
+        @click="setViewAsStandardUser(false)"
+      >
+        <UserRound :size="16" aria-hidden="true" />
+        <span class="labinux-user-view-label">{{ t('topMenu.userView') }}</span>
+        <X class="labinux-user-view-leave" :size="16" aria-hidden="true" />
+      </button>
       <FeedbackButton />
       <!-- On a phone these two are in the account menu: the bar has no room. -->
       <ThemeToggle class="labinux-bar-setting" />
@@ -46,8 +60,11 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
+import { UserRound, X } from 'lucide-vue-next';
 import { useUserSettingsStore } from '../../stores/userSettings.ts';
 import { resolveLandingPage } from '../../composables/useLandingPage';
+import { useAdminViewMode } from '../../composables/useAdminViewMode';
+import { useTranslations } from '../../composables/useTranslations';
 import InstanceBrand from '../Common/InstanceBrand.vue';
 import BetaBadge from '../Common/BetaBadge.vue';
 import LanguageSelector from '../UI/LanguageSelector.vue';
@@ -57,6 +74,22 @@ import FeedbackButton from '../Feedback/FeedbackButton.vue';
 
 const router = useRouter();
 const settingsStore = useUserSettingsStore();
+const { shouldFilterAsStandardUser, setViewAsStandardUser } = useAdminViewMode();
+
+const { t } = useTranslations({
+  en: {
+    topMenu: {
+      userView: 'User view',
+      leaveUserView: 'User view: you see filtered data. Back to the admin view'
+    }
+  },
+  fr: {
+    topMenu: {
+      userView: 'Vue utilisateur',
+      leaveUserView: 'Vue utilisateur : vous voyez des données filtrées. Revenir à la vue administrateur'
+    }
+  }
+});
 
 const emit = defineEmits(['toggle-menu']);
 
@@ -160,7 +193,36 @@ async function navigateToHome() {
   gap: var(--spacing-md);
 }
 
+.labinux-user-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: var(--border-width-thin) solid var(--color-warning-border);
+  border-radius: var(--border-radius-full);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.labinux-user-view:hover {
+  border-color: var(--color-warning);
+}
+
 @media (max-width: 768px) {
+  .labinux-user-view {
+    padding: 0 8px;
+  }
+
+  .labinux-user-view-label,
+  .labinux-user-view-leave {
+    display: none;
+  }
+
   .top-menu {
     padding: 0 12px;
   }
