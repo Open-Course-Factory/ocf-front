@@ -195,7 +195,7 @@ test('learner launches, follows and completes a real scenario', async ({ page })
   // Aftermath — history: the run shows up on /my-scenarios via real navigation,
   // and Review leads back into that same live machine.
   await navigateViaMenuCategory(page, 'scenarios', '/my-labs');
-  const historyCard = page.locator('.scenario-group').filter({ hasText: FIXTURE_TITLE });
+  const historyCard = page.getByTestId('lab-history-row').filter({ hasText: FIXTURE_TITLE });
   await expect(historyCard).toBeVisible({ timeout: 15_000 });
   await historyCard.getByTestId('scenario-review-btn').click();
   await page.waitForURL(/\/terminal-session\//, { timeout: 30_000 });

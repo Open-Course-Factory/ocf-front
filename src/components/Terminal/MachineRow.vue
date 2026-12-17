@@ -4,7 +4,7 @@
 -->
 <template>
   <ListRow lead-on-top :title="title" :details="details" :data-testid="`machine-${sessionId}`">
-    <template #lead><span class="labinux-machine-row-state" :class="`is-${state}`">{{ stateLabel }}</span></template>
+    <template #lead><StateLabel :tone="TONES[state]" :over="state === 'ended'">{{ stateLabel }}</StateLabel></template>
     <template v-if="$slots.title" #title><slot name="title" /></template>
     <template #extra><slot name="extra" /></template>
     <template v-if="!readonly" #actions>
@@ -46,11 +46,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import ListRow from '../Common/ListRow.vue'
+import StateLabel from '../Common/StateLabel.vue'
 import Button from '../UI/Button.vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { formatClock } from '../../utils/formatClock'
 
 export type MachineRowState = 'running' | 'stopped' | 'preparing' | 'ended'
+
+const TONES = { running: 'success', stopped: 'muted', preparing: 'warning', ended: 'muted' } as const
 
 const props = defineProps<{
   sessionId: string
@@ -102,37 +105,3 @@ const stateLabel = computed(() => {
   return props.preparingSeconds === undefined ? label : `${label} (${formatClock(props.preparingSeconds * 1000)})`
 })
 </script>
-
-<style scoped>
-.labinux-machine-row-state {
-  display: inline-block;
-  width: 160px;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-muted);
-}
-
-.labinux-machine-row-state::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: var(--spacing-sm);
-  border-radius: 50%;
-  background: currentcolor;
-}
-
-.labinux-machine-row-state.is-running {
-  color: var(--color-success-text);
-}
-
-.labinux-machine-row-state.is-preparing {
-  color: var(--color-warning-text);
-}
-
-/* A hollow dot: told apart from a paused machine without the colour. */
-.labinux-machine-row-state.is-ended::before {
-  background: none;
-  box-shadow: inset 0 0 0 2px currentcolor;
-}
-</style>
