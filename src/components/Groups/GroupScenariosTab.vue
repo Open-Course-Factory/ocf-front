@@ -22,7 +22,7 @@
 -->
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
@@ -39,7 +39,12 @@ import BulkStartScenarioModal from './modals/BulkStartScenarioModal.vue'
 import PrepareClassLabModal from './modals/PrepareClassLabModal.vue'
 import AssignmentResultsView from './AssignmentResultsView.vue'
 import SessionDetailModal from './SessionDetailModal.vue'
-import AssignmentCard from './AssignmentCard.vue'
+import AssignmentRow from './AssignmentRow.vue'
+import CourseModal from './modals/CourseModal.vue'
+import DropdownMenu from '../Common/DropdownMenu.vue'
+import EmptyState from '../Common/EmptyState.vue'
+import RowList from '../Common/RowList.vue'
+import Button from '../UI/Button.vue'
 import { useAssignmentResults } from '../../composables/useAssignmentResults'
 import type { ScenarioAssignment, Scenario, NoKeyUser, AssignmentResultError, ScenarioResultItem, AssignmentProgress } from '../../types/groupScenarios'
 
@@ -52,9 +57,23 @@ const props = defineProps<{
 const { t } = useTranslations({
   en: {
     groupScenarios: {
-      assignedScenarios: 'Assigned Labs',
-      assignScenario: 'Assign Lab',
-      noAssignments: 'No labs assigned to this group yet.',
+      labs: 'The labs',
+      labsByCourse: 'The labs, by course',
+      addLab: 'Add a lab',
+      newCourse: 'New course',
+      importLab: 'Import a lab',
+      noLabTitle: 'No lab in this class yet',
+      noLabText: 'Add a lab: the learners find it in their list at once.',
+      noCourse: 'No course',
+      labDeleted: 'Deleted lab',
+      courseLabs: '1 lab | {n} labs',
+      courseVisible: 'none visible to the learners | 1 visible to the learners | {n} visible to the learners',
+      hideAll: 'Hide all',
+      showAll: 'Show all',
+      renameCourse: 'Rename',
+      renameCourseTitle: 'Rename the course "{course}"',
+      courseOfLab: 'Course of "{lab}"',
+      courseError: 'The course could not be saved for every lab',
       bulkStartResult: 'Started {started} sessions, skipped {skipped}',
       bulkStartLocal: '{n} learners start this lab themselves: it runs in their browser, which must be open.',
       loadError: 'Failed to load lab assignments',
@@ -93,8 +112,8 @@ const { t } = useTranslations({
       csvNo: 'No',
       hintsUsed: 'Hints',
       timeSpent: 'Time',
-      importKillercoda: 'Import KillerCoda',
-      importJson: 'Import JSON',
+      importKillercoda: 'KillerCoda archive',
+      importJson: 'JSON file',
       exportError: 'Failed to export lab',
       export: {
         name: 'Name',
@@ -106,9 +125,23 @@ const { t } = useTranslations({
   },
   fr: {
     groupScenarios: {
-      assignedScenarios: 'Labs assignés',
-      assignScenario: 'Assigner un lab',
-      noAssignments: 'Aucun lab assigné à ce groupe.',
+      labs: 'Les labs',
+      labsByCourse: 'Les labs, par cours',
+      addLab: 'Ajouter un lab',
+      newCourse: 'Nouveau cours',
+      importLab: 'Importer un lab',
+      noLabTitle: 'Cette classe n\'a pas encore de lab',
+      noLabText: 'Ajoutez un lab\u00a0: les apprenants le trouvent aussitôt dans leur liste.',
+      noCourse: 'Sans cours',
+      labDeleted: 'Lab supprimé',
+      courseLabs: '1 lab | {n} labs',
+      courseVisible: 'aucun visible par les apprenants | 1 visible par les apprenants | {n} visibles par les apprenants',
+      hideAll: 'Tout masquer',
+      showAll: 'Tout montrer',
+      renameCourse: 'Renommer',
+      renameCourseTitle: 'Renommer le cours «\u00a0{course}\u00a0»',
+      courseOfLab: 'Cours de «\u00a0{lab}\u00a0»',
+      courseError: 'Le cours n\'a pas pu être enregistré pour tous les labs',
       bulkStartResult: '{started} sessions démarrées, {skipped} ignorées',
       bulkStartLocal: '{n} apprenants lancent ce lab eux-mêmes : il s\'exécute dans leur navigateur, qui doit être ouvert.',
       loadError: 'Échec du chargement des assignations',
@@ -147,8 +180,8 @@ const { t } = useTranslations({
       csvNo: 'Non',
       hintsUsed: 'Indices',
       timeSpent: 'Temps',
-      importKillercoda: 'Importer KillerCoda',
-      importJson: 'Importer JSON',
+      importKillercoda: 'Archive KillerCoda',
+      importJson: 'Fichier JSON',
       exportError: 'Échec de l\'export du lab',
       export: {
         name: 'Nom',
@@ -168,7 +201,7 @@ const backendsStore = useTerminalBackendsStore()
 // State
 const assignments = ref<ScenarioAssignment[]>([])
 const availableScenarios = ref<Scenario[]>([])
-const isLoading = ref(false)
+const isLoading = ref(true)
 
 // Per-assignment progress (keyed by scenario_id). Nice-to-have — silent-fail.
 const progressByScenario = ref<Map<string, AssignmentProgress>>(new Map())
@@ -243,7 +276,7 @@ async function loadScenarios() {
 }
 
 // Assign scenario
-async function handleAssign(payload: { scenarioId: string; startDate: string; deadline: string; backend: string }) {
+async function handleAssign(payload: { scenarioId: string; startDate: string; deadline: string; backend: string; courseName: string }) {
   if (!payload.scenarioId) return
   try {
     await teacherService.assignScenarioToGroup(
@@ -252,7 +285,8 @@ async function handleAssign(payload: { scenarioId: string; startDate: string; de
       {
         start_date: payload.startDate || undefined,
         deadline: payload.deadline || undefined,
-        backend: payload.backend
+        backend: payload.backend,
+        course_name: payload.courseName
       }
     )
     showAssignModal.value = false
@@ -345,6 +379,59 @@ async function handleToggleVisibility(assignment: ScenarioAssignment) {
   } finally {
     togglingVisibilityId.value = null
   }
+}
+
+// --- The courses: the labs sharing a name -----------------------------------------
+
+const courseOf = (assignment: ScenarioAssignment) => assignment.course_name ?? ''
+const titleOf = (assignment: ScenarioAssignment) => assignment.scenario?.title ?? t('groupScenarios.labDeleted')
+const courseNames = computed(() =>
+  [...new Set(assignments.value.map(courseOf))].filter(Boolean).sort((a, b) => a.localeCompare(b))
+)
+/** In alphabetical order, the labs in no course last. */
+const courses = computed(() => [...courseNames.value, '']
+  .map(name => ({ name, labs: assignments.value.filter(assignment => courseOf(assignment) === name) }))
+  .filter(course => course.labs.length > 0)
+  .map(course => ({ ...course, visible: course.labs.filter(lab => lab.is_active).length }))
+)
+const courseLabChoices = computed(() =>
+  assignments.value.map(assignment => ({ id: assignment.id, title: titleOf(assignment), course: courseOf(assignment) }))
+)
+
+/** The course being named, and its labs; a new one has none yet: they are picked. */
+const namedCourse = ref<{ title: string, current: string, labs: ScenarioAssignment[], optional?: boolean } | null>(null)
+const courseBusy = ref(false)
+
+/** One request per lab; whatever was refused, the list then shows what was saved. */
+async function changeLabs(labs: ScenarioAssignment[], change: (lab: ScenarioAssignment) => Promise<void>, failure: string) {
+  courseBusy.value = true
+  const results = await Promise.allSettled(labs.map(change))
+  if (results.some(result => result.status === 'rejected')) notifyError(failure)
+  courseBusy.value = false
+}
+
+async function saveCourse(name: string, pickedIds: string[]) {
+  const { labs } = namedCourse.value!
+  namedCourse.value = null
+  await changeLabs(
+    labs.length ? labs : assignments.value.filter(assignment => pickedIds.includes(assignment.id)),
+    async lab => {
+      await teacherService.setAssignmentCourse(lab.id, name)
+      lab.course_name = name
+    },
+    t('groupScenarios.courseError')
+  )
+}
+
+function setCourseVisible(labs: ScenarioAssignment[], visible: boolean) {
+  return changeLabs(
+    labs.filter(lab => lab.is_active !== visible),
+    async lab => {
+      await teacherService.setAssignmentActive(lab.id, visible)
+      lab.is_active = visible
+    },
+    t('groupScenarios.visibilityError')
+  )
 }
 
 // Publishing asks first (learners then see their grade); hiding the results
@@ -538,56 +625,72 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="scenarios-tab">
-    <div class="tab-header">
-      <h3>{{ t('groupScenarios.assignedScenarios') }}</h3>
-      <div v-if="canEditGroup" class="tab-header-actions">
-        <button @click="openAssignModal" class="btn btn-sm btn-primary">
-          <i class="fas fa-plus"></i>
-          {{ t('groupScenarios.assignScenario') }}
-        </button>
-        <button @click="importFormat = 'archive'" class="btn btn-sm btn-primary">
-          <i class="fas fa-file-import"></i>
-          {{ t('groupScenarios.importKillercoda') }}
-        </button>
-        <button @click="importFormat = 'json'" class="btn btn-sm btn-primary">
-          <i class="fas fa-file-code"></i>
-          {{ t('groupScenarios.importJson') }}
-        </button>
-      </div>
+  <div class="labinux-class-labs">
+    <div class="labinux-class-labs-head">
+      <h2>{{ courseNames.length ? t('groupScenarios.labsByCourse') : t('groupScenarios.labs') }}</h2>
+      <template v-if="canEditGroup">
+        <Button v-if="assignments.length" variant="ghost" :disabled="courseBusy" data-testid="new-course" @click="namedCourse = { title: t('groupScenarios.newCourse'), current: '', labs: [] }">{{ t('groupScenarios.newCourse') }}</Button>
+        <DropdownMenu data-testid="import-lab">
+          <template #trigger><Button variant="ghost" aria-haspopup="menu">{{ t('groupScenarios.importLab') }}</Button></template>
+          <button type="button" class="ocf-dropdown-item" data-testid="import-archive" @click="importFormat = 'archive'">{{ t('groupScenarios.importKillercoda') }}</button>
+          <button type="button" class="ocf-dropdown-item" data-testid="import-json" @click="importFormat = 'json'">{{ t('groupScenarios.importJson') }}</button>
+        </DropdownMenu>
+        <Button variant="primary" data-testid="add-lab" @click="openAssignModal">{{ t('groupScenarios.addLab') }}</Button>
+      </template>
     </div>
 
     <div v-if="isLoading" class="loading-state" role="status">
       <i class="fas fa-spinner fa-spin"></i>
     </div>
 
-    <div v-else-if="assignments.length === 0" class="empty-state">
-      <i class="fas fa-clipboard-list"></i>
-      <p>{{ t('groupScenarios.noAssignments') }}</p>
-    </div>
+    <EmptyState v-else-if="assignments.length === 0" icon-class="fas fa-flask" :title="t('groupScenarios.noLabTitle')" :description="t('groupScenarios.noLabText')" />
 
-    <div v-else class="assignments-list">
-      <AssignmentCard
-        v-for="assignment in assignments"
-        :key="assignment.id"
-        :assignment="assignment"
-        :progress="progressByScenario.get(assignment.scenario_id) ?? null"
-        :can-edit-group="canEditGroup"
-        :bulk-starting="bulkStartingId === assignment.id"
-        :toggling-visibility="togglingVisibilityId === assignment.id"
-        :publishing-results="publishingResultsId === assignment.id"
-        @publish-results="assignmentToPublish = assignment"
-        @unpublish-results="hideResults(assignment)"
-        @view-results="handleViewResults(assignment)"
-        @toggle-visibility="handleToggleVisibility(assignment)"
-        @bulk-start="handleBulkStart(assignment)"
-        @prepare-lab="assignmentToPrepare = assignment"
-        @reset="handleReset(assignment)"
-        @remove="handleRemove(assignment)"
-        @export-json="handleExportJSON(assignment)"
-        @export-archive="handleExportArchive(assignment)"
-      />
-    </div>
+    <section v-for="course in courses" v-else :key="course.name" class="labinux-course" :aria-label="course.name || t(courseNames.length ? 'groupScenarios.noCourse' : 'groupScenarios.labs')" data-testid="course">
+      <div class="labinux-course-head">
+        <div>
+          <h3 v-if="courseNames.length">{{ course.name || t('groupScenarios.noCourse') }}</h3>
+          <small>{{ t('groupScenarios.courseLabs', { n: course.labs.length }, course.labs.length) }}, {{ t('groupScenarios.courseVisible', { n: course.visible }, course.visible) }}</small>
+        </div>
+        <template v-if="canEditGroup">
+          <Button variant="ghost" :disabled="courseBusy" data-testid="toggle-course" @click="setCourseVisible(course.labs, course.visible === 0)">{{ course.visible ? t('groupScenarios.hideAll') : t('groupScenarios.showAll') }}</Button>
+          <Button v-if="course.name" variant="ghost" :disabled="courseBusy" data-testid="rename-course" @click="namedCourse = { title: t('groupScenarios.renameCourseTitle', { course: course.name }), current: course.name, labs: course.labs }">{{ t('groupScenarios.renameCourse') }}</Button>
+        </template>
+      </div>
+      <RowList>
+        <AssignmentRow
+          v-for="assignment in course.labs"
+          :key="assignment.id"
+          :assignment="assignment"
+          :progress="progressByScenario.get(assignment.scenario_id) ?? null"
+          :can-edit-group="canEditGroup"
+          :bulk-starting="bulkStartingId === assignment.id"
+          :toggling-visibility="courseBusy || togglingVisibilityId === assignment.id"
+          :publishing-results="publishingResultsId === assignment.id"
+          @publish-results="assignmentToPublish = assignment"
+          @unpublish-results="hideResults(assignment)"
+          @view-results="handleViewResults(assignment)"
+          @toggle-visibility="handleToggleVisibility(assignment)"
+          @bulk-start="handleBulkStart(assignment)"
+          @prepare-lab="assignmentToPrepare = assignment"
+          @change-course="namedCourse = { title: t('groupScenarios.courseOfLab', { lab: titleOf(assignment) }), current: courseOf(assignment), labs: [assignment], optional: true }"
+          @reset="handleReset(assignment)"
+          @remove="handleRemove(assignment)"
+          @export-json="handleExportJSON(assignment)"
+          @export-archive="handleExportArchive(assignment)"
+        />
+      </RowList>
+    </section>
+
+    <CourseModal
+      :visible="!!namedCourse"
+      :title="namedCourse?.title ?? ''"
+      :current="namedCourse?.current ?? ''"
+      :courses="courseNames"
+      :optional="namedCourse?.optional"
+      :labs="namedCourse && !namedCourse.labs.length ? courseLabChoices : undefined"
+      @save="saveCourse"
+      @close="namedCourse = null"
+    />
 
     <!-- Student Results Modal (focused) -->
     <BaseModal
@@ -655,6 +758,7 @@ onMounted(() => {
       :visible="showAssignModal"
       :scenarios="availableScenarios"
       :backends="organizationId ? backendsStore.backends : undefined"
+      :courses="courseNames"
       @assign="handleAssign"
       @close="showAssignModal = false"
     />
@@ -710,27 +814,71 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.scenarios-tab {
-  padding: 0;
-}
-
-.tab-header {
+.labinux-class-labs {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-lg);
+  flex-direction: column;
+  gap: 14px;
 }
 
-.tab-header h3 {
+.labinux-class-labs-head,
+.labinux-course-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-md);
+}
+
+.labinux-class-labs-head h2,
+.labinux-course-head > div {
+  flex: 1 1 240px;
   margin: 0;
-  color: var(--color-text-primary);
+}
+
+.labinux-class-labs-head h2 {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
 }
 
-.tab-header-actions {
-  display: flex;
-  gap: var(--spacing-sm);
+/* The course's name and its labs read as one frame. */
+.labinux-course {
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-bg-primary);
+}
+
+.labinux-course-head {
+  padding: 10px var(--spacing-md);
+  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.labinux-course-head h3 {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.labinux-course-head small {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.labinux-course :deep(.labinux-row-list) {
+  border: 0;
+}
+
+/* Each lab is its own card there: no frame around them. */
+@media (max-width: 768px) {
+  .labinux-course {
+    border: 0;
+    background: none;
+  }
+
+  .labinux-course-head {
+    padding-inline: 0;
+    border: 0;
+  }
 }
 
 .loading-state {
@@ -740,25 +888,4 @@ onMounted(() => {
   color: var(--color-primary);
   font-size: var(--font-size-xl);
 }
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: var(--spacing-2xl);
-  color: var(--color-text-muted);
-}
-
-.empty-state i {
-  font-size: var(--font-size-3xl);
-  margin-bottom: var(--spacing-md);
-}
-
-.assignments-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-}
-
-
 </style>

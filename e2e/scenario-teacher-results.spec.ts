@@ -287,9 +287,10 @@ test('the learner session detail replays the commands typed in the container', a
   await openFixtureClass(page);
   await page.locator('.class-nav a[href$="/labs"]').click();
 
-  const assignmentCard = page.locator('.assignment-card').filter({ hasText: FIXTURE_TITLE });
-  await expect(assignmentCard).toBeVisible({ timeout: 20_000 });
-  await assignmentCard.locator('.btn-view-results').click();
+  const assignmentRow = page.locator('.labinux-assignment-row').filter({ hasText: FIXTURE_TITLE });
+  await expect(assignmentRow).toBeVisible({ timeout: 20_000 });
+  await assignmentRow.locator('.dropdown-trigger').click();
+  await assignmentRow.getByTestId('view-results').click();
 
   const resultRow = page.locator('.results-table tbody tr').first();
   await expect(resultRow).toBeVisible({ timeout: 30_000 });

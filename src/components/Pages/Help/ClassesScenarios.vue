@@ -59,11 +59,22 @@
     </section>
 
     <section class="help-section">
+      <h2>{{ t('helpClasses.scenarios.course.title') }}</h2>
+      <p>{{ t('helpClasses.scenarios.course.p1') }}</p>
+      <ul>
+        <li v-html="t('helpClasses.scenarios.course.create')"></li>
+        <li v-html="t('helpClasses.scenarios.course.move')"></li>
+        <li v-html="t('helpClasses.scenarios.course.hide')"></li>
+      </ul>
+    </section>
+
+    <section class="help-section">
       <h2>{{ t('helpClasses.scenarios.card.title') }}</h2>
       <p>{{ t('helpClasses.scenarios.card.p1') }}</p>
       <ul>
-        <li v-html="t('helpClasses.scenarios.card.results')"></li>
+        <li v-html="t('helpClasses.scenarios.card.visible')"></li>
         <li v-html="t('helpClasses.scenarios.card.bulkStart')"></li>
+        <li v-html="t('helpClasses.scenarios.card.results')"></li>
         <li v-html="t('helpClasses.scenarios.card.reset')"></li>
         <li v-html="t('helpClasses.scenarios.card.export')"></li>
         <li v-html="t('helpClasses.scenarios.card.remove')"></li>
@@ -117,8 +128,8 @@ const { t } = useTranslations({
         intro: 'A lab becomes the class\'s work once it is assigned. From the Labs page of the class you choose it, frame it in time, start it for everyone and open its results.',
         assign: {
           title: 'Assigning a lab',
-          p1: 'The Labs page lists what is assigned; the "Assign a lab" button adds one.',
-          caption: 'The labs assigned to a class: difficulty, dates, active state, how many learners finished, and the results button.',
+          p1: 'The Labs page lists what is assigned; the "Add a lab" button adds one.',
+          caption: 'The labs of a class, by course: whether learners see them, their dates, and how many learners finished.',
           step1: {
             title: 'Pick the lab',
             description: 'The list has three sections: the <strong>organization library</strong> (labs created in your organization), the <strong>group labs</strong> (imported directly into this class) and the <strong>public labs</strong> of the platform. A search box filters by title.'
@@ -129,17 +140,25 @@ const { t } = useTranslations({
           },
           step3: {
             title: 'Assign',
-            description: 'The lab appears in the list with an "Active" badge and, from now on, in the catalogue of every learner of the class.'
+            description: 'The lab appears in the list as "Visible" and, from now on, in the catalogue of every learner of the class.'
           }
+        },
+        course: {
+          title: 'Filing the labs by course',
+          p1: 'A class that follows several courses can file each lab under its course. The course is a name you choose: the labs that share it are shown together.',
+          create: '<strong>New course</strong>: give it a name, then tick its labs.',
+          move: '<strong>Change course</strong>, in the menu of a lab: choose another course, or leave the name empty to put it in none.',
+          hide: '<strong>Hide all</strong> or <strong>Show all</strong>: for every lab of the course at once.'
         },
         card: {
           title: 'Each assigned lab',
-          p1: 'A card shows the title, the difficulty, the dates, the state, and how far the class has got: "x/y done" with the average grade, or "No attempts yet". Its buttons:',
-          results: '<strong>View results</strong> — one line per learner: status, grade, progress, hints used, started and completed dates, and the detail of every step (see Results and analytics).',
+          p1: 'A row says whether the learners see the lab, its dates, and how many of those who started it have finished. The other actions are in the menu at the end of the row:',
+          visible: '<strong>Hide</strong> or <strong>Show</strong>: a hidden lab leaves the learners\' list. Their progress is kept.',
+          results: '<strong>View the results</strong> — one line per learner: status, grade, progress, hints used, started and completed dates, and the detail of every step (see Results and analytics).',
           bulkStart: '<strong>Start for all</strong> — opens a session for every learner at once (below).',
-          reset: '<strong>Reset sessions</strong> — abandons every active session on this lab. Learners start over from the first step. Their earlier attempts stay in the results.',
-          export: '<strong>Export JSON / Export KillerCoda</strong> — the lab itself, to reuse it elsewhere.',
-          remove: '<strong>Remove</strong> — unassigns the lab. It leaves the learners\' catalogue and every session still open on it is abandoned; the results stay readable.'
+          reset: '<strong>Reset the sessions</strong> — abandons every active session on this lab. Learners start over from the first step. Their earlier attempts stay in the results.',
+          export: '<strong>Export as JSON / for KillerCoda</strong> — the lab itself, to reuse it elsewhere.',
+          remove: '<strong>Remove from the class</strong> — unassigns the lab. It leaves the learners\' catalogue and every session still open on it is abandoned; the results stay readable.'
         },
         bulk: {
           title: 'Starting a lab for the whole class',
@@ -160,7 +179,7 @@ const { t } = useTranslations({
         },
         import: {
           title: 'Importing a lab into the class',
-          p1: '"Import KillerCoda" and "Import JSON" create a lab from a file and assign it to this class in one step. It then appears under "Group labs" when assigning to other classes. Writing labs has its own guide (below).'
+          p1: '"Import a lab" creates one from a JSON file or a KillerCoda archive and assigns it to this class in one step. It then appears under "Group labs" when assigning to other classes. Writing labs has its own guide (below).'
         },
         next: {
           live: { title: 'Following the class live', description: 'Who needs help, where everybody is, their screens.' },
@@ -177,8 +196,8 @@ const { t } = useTranslations({
         intro: 'Un lab devient le travail de la classe une fois assigné. Depuis la page Labs de la classe, vous le choisissez, le cadrez dans le temps, le lancez pour tout le monde et ouvrez ses résultats.',
         assign: {
           title: 'Assigner un lab',
-          p1: 'La page Labs liste ce qui est assigné ; le bouton « Assigner un lab » en ajoute un.',
-          caption: 'Les labs assignés à une classe : difficulté, dates, état actif, nombre d\'apprenants qui ont terminé, et le bouton des résultats.',
+          p1: 'La page Labs liste ce qui est assigné\u00a0; le bouton «\u00a0Ajouter un lab\u00a0» en ajoute un.',
+          caption: 'Les labs d\'une classe, par cours\u00a0: si les apprenants les voient, leurs dates, et combien d\'apprenants les ont terminés.',
           step1: {
             title: 'Choisissez le lab',
             description: 'La liste a trois sections : la <strong>bibliothèque de l\'organisation</strong> (labs créés dans votre organisation), les <strong>labs du groupe</strong> (importés directement dans cette classe) et les <strong>labs publics</strong> de la plateforme. Un champ de recherche filtre par titre.'
@@ -189,17 +208,25 @@ const { t } = useTranslations({
           },
           step3: {
             title: 'Assignez',
-            description: 'Le lab apparaît dans la liste avec un badge « Actif » et, désormais, dans le catalogue de chaque apprenant de la classe.'
+            description: 'Le lab apparaît dans la liste, marqué «\u00a0Visible\u00a0», et, désormais, dans le catalogue de chaque apprenant de la classe.'
           }
+        },
+        course: {
+          title: 'Ranger les labs par cours',
+          p1: 'Une classe qui suit plusieurs cours peut ranger chaque lab dans le sien. Le cours est un nom que vous choisissez\u00a0: les labs qui portent le même nom sont affichés ensemble.',
+          create: '<strong>Nouveau cours</strong>\u00a0: donnez-lui un nom, puis cochez ses labs.',
+          move: '<strong>Changer de cours</strong>, dans le menu d\'un lab\u00a0: choisissez un autre cours, ou laissez le nom vide pour ne le ranger dans aucun.',
+          hide: '<strong>Tout masquer</strong> ou <strong>Tout montrer</strong>\u00a0: pour tous les labs du cours en une fois.'
         },
         card: {
           title: 'Chaque lab assigné',
-          p1: 'Une carte montre le titre, la difficulté, les dates, l\'état, et où en est la classe : « x/y terminés » avec la note moyenne, ou « Aucune tentative ». Ses boutons :',
+          p1: 'Une ligne dit si les apprenants voient le lab, donne ses dates, et combien de ceux qui l\'ont commencé l\'ont terminé. Les autres actions sont dans le menu, au bout de la ligne\u00a0:',
+          visible: '<strong>Masquer</strong> ou <strong>Montrer</strong>\u00a0: un lab masqué quitte la liste des apprenants. Leur progression est conservée.',
           results: '<strong>Voir les résultats</strong> — une ligne par apprenant : statut, note, progression, indices utilisés, dates de début et de fin, et le détail de chaque étape (voir Résultats et analytiques).',
           bulkStart: '<strong>Démarrer pour tous</strong> — ouvre une session pour chaque apprenant en une fois (ci-dessous).',
-          reset: '<strong>Réinitialiser les sessions</strong> — abandonne toutes les sessions actives sur ce lab. Les apprenants repartent de la première étape. Leurs tentatives précédentes restent dans les résultats.',
-          export: '<strong>Exporter JSON / Exporter KillerCoda</strong> — le lab lui-même, pour le réutiliser ailleurs.',
-          remove: '<strong>Retirer</strong> — désassigne le lab. Il quitte le catalogue des apprenants et toute session encore ouverte dessus est abandonnée ; les résultats restent lisibles.'
+          reset: '<strong>Remettre à zéro</strong> — abandonne toutes les sessions actives sur ce lab. Les apprenants repartent de la première étape. Leurs tentatives précédentes restent dans les résultats.',
+          export: '<strong>Exporter en JSON / pour KillerCoda</strong> — le lab lui-même, pour le réutiliser ailleurs.',
+          remove: '<strong>Retirer de la classe</strong> — désassigne le lab. Il quitte le catalogue des apprenants et toute session encore ouverte dessus est abandonnée ; les résultats restent lisibles.'
         },
         bulk: {
           title: 'Lancer un lab pour toute la classe',
@@ -220,7 +247,7 @@ const { t } = useTranslations({
         },
         import: {
           title: 'Importer un lab dans la classe',
-          p1: '« Importer KillerCoda » et « Importer JSON » créent un lab à partir d\'un fichier et l\'assignent à cette classe en une étape. Il apparaît ensuite sous « Labs du groupe » quand vous assignez à d\'autres classes. L\'écriture des labs a son propre guide (ci-dessous).'
+          p1: '«\u00a0Importer un lab\u00a0» crée un lab à partir d\'un fichier JSON ou d\'une archive KillerCoda et l\'assigne à cette classe en une étape. Il apparaît ensuite sous « Labs du groupe » quand vous assignez à d\'autres classes. L\'écriture des labs a son propre guide (ci-dessous).'
         },
         next: {
           live: { title: 'Suivre la classe en direct', description: 'Qui a besoin d\'aide, où en est chacun, les écrans.' },

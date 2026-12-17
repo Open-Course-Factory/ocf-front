@@ -71,7 +71,7 @@ describe('GroupScenariosTab — class start on local machines', () => {
       skipped_users: [{ user_id: 'u1', reason: 'local_machine' }, { user_id: 'u2', reason: 'exam_already_submitted' }],
     })
     const wrapper = await mountTab({})
-    wrapper.findComponent({ name: 'AssignmentCard' }).vm.$emit('bulk-start')
+    wrapper.findComponent({ name: 'AssignmentRow' }).vm.$emit('bulk-start')
     await flushPromises()
     wrapper.findComponent({ name: 'BulkStartScenarioModal' }).vm.$emit('confirm')
     await flushPromises()
@@ -83,7 +83,7 @@ describe('GroupScenariosTab — class start on local machines', () => {
   it('says nothing more when every learner was started', async () => {
     bulkStartScenario.mockResolvedValue({ created: 2, skipped: 0 })
     const wrapper = await mountTab({})
-    wrapper.findComponent({ name: 'AssignmentCard' }).vm.$emit('bulk-start')
+    wrapper.findComponent({ name: 'AssignmentRow' }).vm.$emit('bulk-start')
     await flushPromises()
     wrapper.findComponent({ name: 'BulkStartScenarioModal' }).vm.$emit('confirm')
     await flushPromises()

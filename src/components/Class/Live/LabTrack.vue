@@ -10,8 +10,8 @@
 
 <template>
   <div class="labinux-lab-track">
-    <button v-if="pickable" type="button" class="labinux-lab-track-title is-link" @click="emit('pick')">{{ track.lab.title }}</button>
-    <strong v-else class="labinux-lab-track-title">{{ track.lab.title }}</strong>
+    <button v-if="pickable" type="button" class="labinux-lab-track-title is-link" @click="emit('pick')">{{ track.lab.title }}<small v-if="track.lab.course">{{ track.lab.course }}</small></button>
+    <strong v-else class="labinux-lab-track-title">{{ track.lab.title }}<small v-if="track.lab.course">{{ track.lab.course }}</small></strong>
     <div class="labinux-lab-track-line" role="img" :aria-label="spoken">
       <span class="labinux-lab-track-rail"></span>
       <span v-if="track.lab.stepGate" class="labinux-lab-track-gate" :style="{ left: gateAt }"></span>
@@ -89,6 +89,12 @@ const spoken = computed(() => [
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
   text-align: left;
+}
+
+.labinux-lab-track-title small {
+  display: block;
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-muted);
 }
 
 .labinux-lab-track-title.is-link {

@@ -1,7 +1,8 @@
 /**
  * Learners' grades stay withheld until the teacher publishes a class's
  * results. Publishing asks first (learners then see their grade); hiding them
- * again is immediate. The card shows the state either way, in the same slot.
+ * again is immediate. The lab's row says which it is, and its menu offers the
+ * other.
  *
  * An exam takes one attempt; from a learner's result row the teacher can allow
  * another one, after a confirmation.
@@ -74,6 +75,11 @@ async function mountTab() {
   return wrapper
 }
 
+const row = (wrapper: Awaited<ReturnType<typeof mountTab>>) => wrapper.find('.labinux-assignment-row')
+async function openMenu(wrapper: Awaited<ReturnType<typeof mountTab>>) {
+  await wrapper.find('.labinux-assignment-row .dropdown-trigger').trigger('click')
+}
+
 describe('GroupScenariosTab — publish results', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -85,8 +91,8 @@ describe('GroupScenariosTab — publish results', () => {
     publishResults.mockResolvedValue('2026-11-07T10:00:00Z')
     const wrapper = await mountTab()
 
-    expect(wrapper.find('[data-testid="results-published-badge"]').text()).toBe('Results not published')
-    expect(wrapper.find('[data-testid="results-publish"]').classes()).not.toContain('ocf-slot-reserved')
+    expect(row(wrapper).text()).toContain('grades not published')
+    await openMenu(wrapper)
     await wrapper.find('[data-testid="results-publish"]').trigger('click')
     expect(publishResults).not.toHaveBeenCalled()
     expect(wrapper.find('[data-testid="results-publish-confirm"]').text()).toBe('Learners will see their grade.')
@@ -96,23 +102,26 @@ describe('GroupScenariosTab — publish results', () => {
 
     expect(publishResults).toHaveBeenCalledWith('g1', 'scn-1')
     expect(wrapper.find('[data-testid="results-publish-confirm"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="results-published-badge"]').text()).toContain('Results published')
+    expect(row(wrapper).text()).toContain('grades published on')
+    await openMenu(wrapper)
     expect(wrapper.find('[data-testid="results-unpublish"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="results-publish"]').exists()).toBe(false)
   })
 
-  it('publishes only where grades wait for it: hidden (slot kept) without an exam quiz', async () => {
+  it('offers publishing only where grades wait for it', async () => {
     getGroupAssignments.mockResolvedValue([{ ...ASSIGNMENT, scenario_id: 'scn-2' }])
     const wrapper = await mountTab()
 
-    expect(wrapper.find('[data-testid="results-publish"]').classes()).toContain('ocf-slot-reserved')
-    expect(wrapper.find('[data-testid="results-published-badge"]').classes()).toContain('ocf-slot-reserved')
+    await openMenu(wrapper)
+    expect(wrapper.find('[data-testid="results-publish"]').exists()).toBe(false)
+    expect(row(wrapper).text()).not.toContain('grades')
   })
 
   it('cancelling the confirmation publishes nothing', async () => {
     getGroupAssignments.mockResolvedValue([{ ...ASSIGNMENT }])
     const wrapper = await mountTab()
 
+    await openMenu(wrapper)
     await wrapper.find('[data-testid="results-publish"]').trigger('click')
     await wrapper.find('.base-modal-footer .btn-secondary').trigger('click')
 
@@ -125,11 +134,13 @@ describe('GroupScenariosTab — publish results', () => {
     unpublishResults.mockResolvedValue(null)
     const wrapper = await mountTab()
 
+    await openMenu(wrapper)
     await wrapper.find('[data-testid="results-unpublish"]').trigger('click')
     await flushPromises()
 
     expect(unpublishResults).toHaveBeenCalledWith('g1', 'scn-1')
-    expect(wrapper.find('[data-testid="results-published-badge"]').text()).toBe('Results not published')
+    expect(row(wrapper).text()).toContain('grades not published')
+    await openMenu(wrapper)
     expect(wrapper.find('[data-testid="results-publish"]').exists()).toBe(true)
   })
 
@@ -138,12 +149,13 @@ describe('GroupScenariosTab — publish results', () => {
     publishResults.mockRejectedValue({ response: { data: { error_message: 'Forbidden' } } })
     const wrapper = await mountTab()
 
+    await openMenu(wrapper)
     await wrapper.find('[data-testid="results-publish"]').trigger('click')
     await wrapper.find('.base-modal-footer .btn-primary').trigger('click')
     await flushPromises()
 
     expect(notifyError).toHaveBeenCalledWith('Forbidden')
-    expect(wrapper.find('[data-testid="results-published-badge"]').text()).toBe('Results not published')
+    expect(row(wrapper).text()).toContain('grades not published')
   })
 })
 
@@ -166,7 +178,8 @@ async function openResults(row: Record<string, unknown>) {
   getGroupAssignments.mockResolvedValue([{ ...ASSIGNMENT }])
   getScenarioResults.mockResolvedValue([{ ...row }])
   const wrapper = await mountTab()
-  await wrapper.find('.btn-view-results').trigger('click')
+  await openMenu(wrapper)
+  await wrapper.find('[data-testid="view-results"]').trigger('click')
   await flushPromises()
   return wrapper
 }

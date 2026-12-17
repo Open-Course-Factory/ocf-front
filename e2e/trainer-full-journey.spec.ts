@@ -558,7 +558,7 @@ test.describe('Trainer full journey', () => {
       await expect(page).toHaveURL(/\/classes\/[^/]+\/labs$/);
 
       await demoPause(page);
-      await page.locator('.tab-header-actions button.btn-primary').first().click();
+      await page.getByTestId('add-lab').click();
 
       const modal = page.locator('.base-modal-container');
       await expect(modal).toBeVisible();
@@ -570,7 +570,7 @@ test.describe('Trainer full journey', () => {
       await modal.locator('.base-modal-footer button.btn-primary').click();
       await expect(modal).toBeHidden({ timeout: 20_000 });
 
-      await expect(page.locator('.scenarios-tab')).toContainText(SCENARIO_TITLE, {
+      await expect(page.locator('.labinux-class-labs')).toContainText(SCENARIO_TITLE, {
         timeout: 20_000,
       });
       await demoPause(page, 2);
