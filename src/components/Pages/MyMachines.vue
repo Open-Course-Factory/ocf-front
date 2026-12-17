@@ -4,7 +4,7 @@
   beside. On a small screen the three parts are three views, one at a time.
 -->
 <template>
-  <div ref="page" class="labinux-my-machines" :data-view="view">
+  <PageFrame ref="page" class="labinux-my-machines" :data-view="view">
     <PageHeader :title="t('myMachines.title')">
       <!-- Reserved: the line is always there, so the answer moves nothing. -->
       <p class="labinux-my-machines-left">{{ starter?.remainingResourcesLabel }}</p>
@@ -140,12 +140,13 @@
     </BaseModal>
 
     <RecordingAcknowledgementModal :visible="nameAwaitingNotice !== null" @acknowledged="onNoticeRead" />
-  </div>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import PageFrame from '../Common/PageFrame.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import FilterChips from '../Common/FilterChips.vue'
 import PageHeader from '../Common/PageHeader.vue'
@@ -275,9 +276,9 @@ const SMALL_SCREEN = '(max-width: 1100px)'
 // The part a small screen shows; a large one shows them all.
 type View = 'start' | 'settings' | 'running'
 const view = ref<View>('start')
-const page = ref<HTMLElement>()
+const page = ref<InstanceType<typeof PageFrame>>()
 // A part opens at its top, wherever the reader had scrolled the one before.
-watch(view, () => { if (window.matchMedia?.(SMALL_SCREEN).matches) page.value?.scrollIntoView() }, { flush: 'post' })
+watch(view, () => { if (window.matchMedia?.(SMALL_SCREEN).matches) page.value?.$el.scrollIntoView() }, { flush: 'post' })
 const viewOptions = computed(() => [
   { value: 'start', label: t('myMachines.viewStart'), text: t('myMachines.viewStart') },
   { value: 'running', label: t('myMachines.viewRunning', { n: running.value?.count ?? 0 }), text: t('myMachines.viewRunning', { n: running.value?.count ?? 0 }) }
@@ -458,10 +459,7 @@ watch(organizationId, () => {
 
 <style scoped>
 .labinux-my-machines {
-  display: flex;
-  flex-direction: column;
   gap: 28px;
-  padding: var(--spacing-lg) var(--spacing-sm) var(--spacing-2xl);
 }
 
 .labinux-my-machines-left {
@@ -561,7 +559,6 @@ watch(organizationId, () => {
 @media (max-width: 1100px) {
   .labinux-my-machines {
     gap: 12px;
-    padding: var(--spacing-md) 0;
   }
 
   .labinux-my-machines-views {

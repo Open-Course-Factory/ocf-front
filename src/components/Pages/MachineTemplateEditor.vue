@@ -4,7 +4,7 @@
   other; an existing one, or a copy, shows the same steps as tabs.
 -->
 <template>
-  <div class="labinux-mt-editor">
+  <PageFrame class="labinux-mt-editor">
     <header class="labinux-mt-editor-header">
       <router-link to="/machine-templates" class="btn btn-link">
         <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ t('machineTemplates.backToList') }}
@@ -130,12 +130,13 @@
     />
 
     <MachineTemplateInUseDialog v-if="inUse" :in-use="inUse" :can-apply-to-all="stored?.can_apply_to_all !== false" @choose="saveWithMode" @cancel="inUse = null; afterSave = null" />
-  </div>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
+import PageFrame from '../Common/PageFrame.vue'
 import TabStrip from '../Common/TabStrip.vue'
 import AdminBadge from '../Common/AdminBadge.vue'
 import BaseModal from '../Modals/BaseModal.vue'
@@ -422,8 +423,9 @@ function testBoot() {
 </script>
 
 <style scoped>
+/* Its header and its body bring their own margins. */
 .labinux-mt-editor {
-  padding: var(--spacing-lg);
+  gap: 0;
 }
 
 .labinux-mt-editor-header h1 {

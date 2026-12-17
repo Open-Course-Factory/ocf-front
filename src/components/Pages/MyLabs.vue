@@ -10,7 +10,7 @@
 -->
 
 <template>
-  <div class="labinux-my-labs">
+  <PageFrame class="labinux-my-labs">
     <PageHeader :title="t('myLabs.title')">
       <!-- Whoever may author labs may bring one in. -->
       <ScenarioImportButton v-if="canAccessScenarioEditor && !learnsHere" @imported="handleImported" />
@@ -73,12 +73,13 @@
       fullscreen
       @cancel="cancelLaunch"
     />
-  </div>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import PageFrame from '../Common/PageFrame.vue'
 import AdminBadge from '../Common/AdminBadge.vue'
 import ClassesElsewhereNotice from '../Common/ClassesElsewhereNotice.vue'
 import EmptyState from '../Common/EmptyState.vue'
@@ -371,15 +372,6 @@ function handleImported() {
 </script>
 
 <style scoped>
-.labinux-my-labs {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--spacing-lg);
-}
-
 .labinux-my-labs-current {
   display: flex;
   flex-wrap: wrap;
@@ -454,11 +446,5 @@ function handleImported() {
   height: 68px;
   border-radius: var(--border-radius-lg);
   background: var(--color-bg-tertiary);
-}
-
-@media (max-width: 768px) {
-  .labinux-my-labs {
-    padding: var(--spacing-md);
-  }
 }
 </style>

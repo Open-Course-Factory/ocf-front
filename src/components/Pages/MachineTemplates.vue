@@ -3,7 +3,7 @@
   their organizations' templates, in the rows of every list of machines.
 -->
 <template>
-  <div class="labinux-mt-page">
+  <PageFrame class="labinux-mt-page">
     <PageHeader :title="t('machineTemplates.pageTitle')" :intro="t('machineTemplates.pageIntro')">
       <Button to="/machine-templates/new" variant="primary" data-testid="template-new">
         <Plus :size="18" aria-hidden="true" /> {{ t('machineTemplates.newTemplate') }}
@@ -87,12 +87,13 @@
       @deleted="forget(deleting.id)"
       @close="deleting = null"
     />
-  </div>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Plus } from 'lucide-vue-next'
+import PageFrame from '../Common/PageFrame.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import FilterChips from '../Common/FilterChips.vue'
 import ListRow from '../Common/ListRow.vue'
@@ -198,15 +199,10 @@ Promise.allSettled([
 </script>
 
 <style scoped>
-.labinux-mt-page,
 .labinux-mt-panel {
   display: flex;
   flex-direction: column;
   gap: 18px;
-}
-
-.labinux-mt-page {
-  padding: var(--spacing-lg) var(--spacing-sm) var(--spacing-2xl);
 }
 
 .labinux-mt-tools {
@@ -235,11 +231,5 @@ Promise.allSettled([
   font-size: 24px;
   text-align: center;
   color: var(--color-link);
-}
-
-@media (max-width: 768px) {
-  .labinux-mt-page {
-    padding: var(--spacing-md) 0;
-  }
 }
 </style>

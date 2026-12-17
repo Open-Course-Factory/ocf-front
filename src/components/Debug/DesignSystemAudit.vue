@@ -24,7 +24,7 @@
 <!-- Renders the REAL shared components and classes, unstyled by this page,
      so any drift between them and the design system shows up here. -->
 <template>
-  <div class="design-system-audit">
+  <PageFrame class="design-system-audit">
     <div class="audit-header">
       <h1><i class="fas fa-palette"></i> {{ t('designSystem.title') }}</h1>
       <div class="theme-toggle">
@@ -196,6 +196,8 @@
       <section class="audit-section audit-section--wide">
         <h2 class="section-title">{{ t('designSystem.lists') }}</h2>
         <div class="section-body">
+          <h3 class="caption">Common/PageFrame.vue</h3>
+          <div class="dsa-frame"><PageFrame><div>{{ t('designSystem.pageFrame') }}</div></PageFrame></div>
           <h3 class="caption">Common/PageHeader.vue</h3>
           <PageHeader :title="t('designSystem.cardTitle')" :intro="t('designSystem.cardBody')">
             <Button variant="primary">{{ t('designSystem.create') }}</Button>
@@ -330,7 +332,7 @@
         </div>
       </section>
     </div>
-  </div>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
@@ -349,6 +351,7 @@ import TabStrip from '../Common/TabStrip.vue'
 import DropdownMenu from '../Common/DropdownMenu.vue'
 import FilterChips from '../Common/FilterChips.vue'
 import ListRow from '../Common/ListRow.vue'
+import PageFrame from '../Common/PageFrame.vue'
 import PageHeader from '../Common/PageHeader.vue'
 import RowList from '../Common/RowList.vue'
 import FoldSection from '../Common/FoldSection.vue'
@@ -393,6 +396,7 @@ const { t } = useTranslations({
       cards: '6. Cards',
       cardTitle: 'Profile',
       cardBody: 'Sample content inside the container.',
+      pageFrame: 'The root of every page: it sets the width, the margins and the room between the parts. A page never sets its own.',
       edit: 'Edit',
       delete: 'Delete',
       more: 'More actions',
@@ -440,6 +444,7 @@ const { t } = useTranslations({
       cards: '6. Cartes',
       cardTitle: 'Profil',
       cardBody: 'Exemple de contenu dans le conteneur.',
+      pageFrame: 'La racine de chaque page\u00a0: elle fixe la largeur, les marges et l\'espace entre les parties. Une page ne fixe jamais les siens.',
       edit: 'Modifier',
       delete: 'Supprimer',
       more: 'Plus d’actions',
@@ -522,12 +527,6 @@ const modalSize = ref<(typeof modalSizes)[number] | null>(null)
 
 <style scoped>
 /* Showcase layout only: shared components and classes are shown as they are. */
-.design-system-audit {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-}
-
 .audit-header {
   position: sticky;
   top: 0;
@@ -572,7 +571,6 @@ const modalSize = ref<(typeof modalSizes)[number] | null>(null)
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
   gap: var(--spacing-lg);
-  padding: var(--spacing-lg);
 }
 
 .audit-section {
@@ -610,6 +608,16 @@ const modalSize = ref<(typeof modalSizes)[number] | null>(null)
 
 .caption:first-child {
   margin-top: 0;
+}
+
+/* The tinted band is the margin the frame leaves around a page. */
+.dsa-frame {
+  background: var(--color-primary-bg);
+}
+
+.dsa-frame > div > div {
+  padding: var(--spacing-md);
+  background: var(--color-bg-primary);
 }
 
 .dsa-row {

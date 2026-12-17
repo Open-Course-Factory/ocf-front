@@ -712,6 +712,7 @@ Every page that lists machines is made of these, and any other list can be. All 
 
 | Component | For |
 |---|---|
+| `Common/PageFrame.vue` | **The root of every page.** It alone sets a page's width (all of it), its margins and the room between its parts. A page never sets a `max-width`, a margin or a padding of its own: `tests/styles/pageWidth.test.ts` fails. The pages not redesigned yet are listed there; take a page out of the list when it moves to the frame. |
 | `Common/PageHeader.vue` | The page's title (`title`, `intro`) and, in its slot, what the page offers first. |
 | `Common/FilterChips.vue` | One filter on among several, each with its count (`v-model`, `options: { value, label, count }[]`, `label`, `show-label`). |
 | `Common/RowList.vue` | The frame of a list of rows. `more-label` adds the button that shows the rest (`@more`). Each row becomes a card under 768px. |
