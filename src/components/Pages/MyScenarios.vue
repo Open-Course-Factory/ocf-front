@@ -7,227 +7,173 @@
  */
 -->
 
+<!--
+  The labs a learner has run, each once: the run to go back to, else the one
+  that counts, with its earlier attempts folded under it.
+-->
 <template>
-  <div class="my-scenarios-page">
-    <div class="page-header">
-      <h2>{{ t('myScenarios.title') }}</h2>
-    </div>
+  <div class="labinux-lab-history">
+    <PageHeader :title="t('myScenarios.title')">
+      <Button to="/labs" variant="primary">{{ t('myScenarios.browse') }}</Button>
+    </PageHeader>
 
-    <!-- Status filter tabs -->
-    <div class="filter-tabs" role="tablist">
-      <button
-        v-for="tab in statusTabs"
-        :key="tab.value"
-        class="filter-tab"
-        :class="{ active: selectedStatus === tab.value }"
-        role="tab"
-        :aria-selected="selectedStatus === tab.value"
-        @click="selectedStatus = tab.value"
+    <input
+      v-model="search"
+      type="search"
+      class="form-control labinux-lab-history-search"
+      :aria-label="t('myScenarios.search')"
+      :placeholder="t('myScenarios.search')"
+    />
+    <FilterChips v-model="state" :options="stateOptions" :label="t('myScenarios.state')" />
+
+    <ErrorAlert :message="loadError" @dismiss="loadSessions" />
+
+    <RowList
+      v-if="shownLabs.length"
+      :more-label="foundLabs.length > shownLabs.length ? t('myScenarios.showMore', { n: foundLabs.length - shownLabs.length }) : ''"
+      @more="shownCount += PAGE_SIZE"
+    >
+      <ListRow
+        v-for="{ run, earlier, bestGrade } in shownLabs"
+        :key="run.id"
+        lead-on-top
+        :title="run.scenario_title"
+        :details="detailsOf(run)"
+        data-testid="lab-history-row"
       >
-        {{ tab.label }}
-        <span class="tab-count">{{ tab.count }}</span>
-      </button>
-    </div>
-
-    <!-- Loading state -->
-    <div v-if="isLoading" class="loading-state">
-      <i class="fas fa-spinner fa-spin"></i>
-      <span>{{ t('myScenarios.loading') }}</span>
-    </div>
-
-    <!-- Error state -->
-    <div v-else-if="loadError" class="error-state">
-      <i class="fas fa-exclamation-triangle"></i>
-      <span>{{ loadError }}</span>
-      <button class="btn btn-sm btn-primary" @click="loadSessions">
-        {{ t('myScenarios.retry') }}
-      </button>
-    </div>
-
-    <!-- Empty state -->
-    <div v-else-if="groupedScenarios.length === 0" class="empty-state">
-      <i class="fas fa-flag-checkered"></i>
-      <p>{{ selectedStatus === 'all' ? t('myScenarios.empty') : t('myScenarios.emptyFiltered') }}</p>
-    </div>
-
-    <!-- Grouped by scenario -->
-    <div v-else class="scenario-groups">
-      <div v-for="group in groupedScenarios" :key="group.title" class="scenario-group">
-        <div class="group-header">
-          <h3 class="group-title">{{ group.title }}</h3>
-          <div class="group-meta">
-            <span class="attempt-count">{{ group.sessions.length }} {{ group.sessions.length === 1 ? t('myScenarios.attempts').split(' | ')[0] : t('myScenarios.attempts').split(' | ')[1] }}</span>
-            <span v-if="group.bestGrade != null" class="best-grade" :class="gradeClass(group.bestGrade)">
-              {{ t('myScenarios.bestGrade') }}: {{ Math.round(group.bestGrade) }}%
-            </span>
-          </div>
-        </div>
-        <div class="sessions-grid">
-          <div
-            v-for="session in group.sessions"
-            :key="session.id"
-            class="scenario-card"
-            :class="{ clickable: canOpen(session) }"
-            :tabindex="canOpen(session) ? 0 : undefined"
-            :role="canOpen(session) ? 'button' : undefined"
-            @click="handleCardClick(session)"
-            @keydown.enter.self="handleCardClick(session)"
-            @keydown.space.self.prevent="handleCardClick(session)"
-          >
-            <div class="card-header">
-              <span
-                class="status-badge"
-                :class="displayStatus(session)"
-                :data-testid="isPausedRun(session) ? 'scenario-paused-badge' : undefined"
-              >
-                <i :class="statusIcon(displayStatus(session))"></i>
-                {{ runLabel(session) || statusLabel(session.status) }}
-              </span>
-            </div>
-
-            <div class="card-body">
-              <!-- Progress -->
-              <div class="progress-row">
-                <span class="progress-label">{{ t('myScenarios.progress') }}</span>
-                <ProgressBar
-                  :value="progressPercent(session)"
-                  :max="100"
-                  :variant="progressVariant(session)"
-                />
-                <span class="progress-text">{{ session.completed_steps }} / {{ session.total_steps }}</span>
-              </div>
-
-              <!-- Grade (if completed) -->
-              <div
-                v-if="session.status === 'completed' && (session.grade != null || session.grade_withheld)"
-                class="grade-row"
-              >
-                <span class="grade-label">{{ t('myScenarios.grade') }}</span>
-                <span v-if="session.grade_withheld" class="ocf-grade-withheld" data-testid="grade-withheld">
-                  {{ t('myScenarios.gradeWithheld') }}
-                </span>
-                <span v-else-if="session.grade != null" class="grade-value" :class="gradeClass(session.grade)">
-                  {{ Math.round(session.grade) }}%
-                </span>
-              </div>
-
-              <!-- Timestamps -->
-              <div class="timestamps">
-                <div class="timestamp-row">
-                  <i class="fas fa-play"></i>
-                  <span>{{ formatDate(session.started_at) }}</span>
-                </div>
-                <div v-if="session.completed_at" class="timestamp-row">
-                  <i class="fas fa-check"></i>
-                  <span>{{ formatDate(session.completed_at) }}</span>
-                </div>
-                <div v-if="session.completed_at" class="timestamp-row">
-                  <i class="fas fa-clock"></i>
-                  <span>{{ t('myScenarios.duration') }}: {{ formatDuration(session.started_at, session.completed_at) }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Actions for runs the learner can go back to -->
-            <div v-if="isResumable(session)" class="card-footer">
-              <button
-                v-if="isRebuildRun(session)"
-                class="btn btn-sm btn-primary resume-btn"
-                data-testid="scenario-rebuild-btn"
-                :disabled="!!recoveringRunId"
-                @click.stop="handleRebuild(session)"
-              >
-                <i :class="recoveringRunId === session.id ? 'fas fa-spinner fa-spin' : 'fas fa-play-circle'"></i>
-                {{ t('myScenarios.rebuild') }}
-              </button>
-              <router-link
-                v-else-if="session.terminal_session_id"
-                :to="`/terminal-session/${session.terminal_session_id}`"
-                class="btn btn-sm btn-primary resume-btn"
-                @click.stop
-              >
-                <i class="fas fa-play-circle"></i>
-                {{ t('myScenarios.resume') }}
-              </router-link>
+        <template #lead>
+          <StateLabel
+            v-bind="STATE_LOOKS[runState(run)]"
+            data-testid="lab-run-state"
+          >{{ t(`myScenarios.states.${runState(run)}`) }}</StateLabel>
+        </template>
+        <template #badges>
+          <span v-if="run.grade_withheld" class="badge badge-soft-neutral" data-testid="grade-withheld">{{ t('myScenarios.gradeWithheld') }}</span>
+          <span v-else-if="run.status === 'completed' && run.grade != null" class="badge" :class="gradeBadge(run.grade)" data-testid="grade">{{ Math.round(run.grade) }}%</span>
+          <span v-if="earlier.length && bestGrade != null" class="badge" :class="gradeBadge(bestGrade)" data-testid="best-grade">
+            {{ t('myScenarios.bestGrade', { grade: Math.round(bestGrade) }) }}
+          </span>
+        </template>
+        <template #extra>
+          <span v-if="run.total_steps" class="labinux-lab-history-progress">
+            <ProgressBar :value="run.completed_steps || 0" :max="run.total_steps" :variant="run.status === 'completed' ? 'success' : 'primary'" />
+            {{ t('myScenarios.steps', { done: run.completed_steps || 0, total: run.total_steps }) }}
+          </span>
+          <ul v-if="unfolded === run.id" class="labinux-lab-history-attempts" data-testid="earlier-attempts">
+            <li v-for="attempt in earlier" :key="attempt.id">
+              {{ [t(`myScenarios.states.${runState(attempt)}`), detailsOf(attempt), gradeOf(attempt)].filter(Boolean).join(' · ') }}
+              <router-link v-if="attempt.terminal_session_id" :to="`/terminal-session/${attempt.terminal_session_id}`">{{ t('myScenarios.review') }}</router-link>
+            </li>
+          </ul>
+        </template>
+        <template #actions>
+          <template v-if="run.resumable">
+            <Button
+              v-if="isRebuildRun(run)"
+              variant="primary"
+              data-testid="scenario-rebuild-btn"
+              :loading="recoveringRunId === run.id"
+              :disabled="!!recoveringRunId"
+              @click="handleRebuild(run)"
+            >{{ t('myScenarios.rebuild') }}</Button>
+            <Button
+              v-else-if="run.terminal_session_id"
+              variant="primary"
+              data-testid="scenario-resume-btn"
+              :to="`/terminal-session/${run.terminal_session_id}`"
+            >{{ t('myScenarios.resume') }}</Button>
+            <template v-if="isPausedRun(run) || isRebuildRun(run)">
               <!-- A handed-in exam takes no new attempt; the note keeps the slot. -->
-              <span
-                v-if="(isPausedRun(session) || isRebuildRun(session)) && session.exam_locked"
-                class="btn btn-sm btn-secondary disabled"
-                aria-disabled="true"
-                data-testid="exam-locked-note"
-              >
-                <i class="fas fa-lock"></i>
-                {{ t('myScenarios.examLocked') }}
-              </span>
-              <button
-                v-else-if="isPausedRun(session) || isRebuildRun(session)"
-                class="btn btn-sm btn-secondary"
+              <Button v-if="run.exam_locked" variant="ghost" disabled data-testid="exam-locked-note">{{ t('myScenarios.examLocked') }}</Button>
+              <Button
+                v-else
+                variant="ghost"
                 data-testid="scenario-start-over-btn"
                 :disabled="!!recoveringRunId"
-                @click.stop="handleStartOver(session)"
-              >
-                <i class="fas fa-redo"></i>
-                {{ t('myScenarios.startOver') }}
-              </button>
-              <button
-                class="btn btn-sm btn-outline-danger abandon-btn"
-                @click.stop="handleAbandon(session)"
-              >
-                <i class="fas fa-times-circle"></i>
-                {{ t('myScenarios.abandon') }}
-              </button>
-            </div>
+                @click="handleStartOver(run)"
+              >{{ t('myScenarios.startOver') }}</Button>
+            </template>
+            <Button variant="ghost-danger" data-testid="lab-history-abandon" @click="handleAbandon(run)">{{ t('myScenarios.abandon') }}</Button>
+          </template>
+          <Button
+            v-else-if="run.terminal_session_id"
+            variant="outline-secondary"
+            data-testid="scenario-review-btn"
+            :to="`/terminal-session/${run.terminal_session_id}`"
+          >{{ t('myScenarios.review') }}</Button>
+          <Button
+            v-if="earlier.length"
+            variant="ghost"
+            data-testid="show-attempts"
+            :aria-expanded="unfolded === run.id"
+            @click="unfolded = unfolded === run.id ? '' : run.id"
+          >{{ t('myScenarios.earlier', { n: earlier.length }, earlier.length) }}</Button>
+        </template>
+      </ListRow>
+    </RowList>
 
-            <!-- Review action for completed/abandoned sessions -->
-            <div v-if="session.terminal_session_id && (session.status === 'completed' || session.status === 'abandoned')" class="card-footer">
-              <router-link
-                :to="{ name: 'TerminalSessionView', params: { sessionId: session.terminal_session_id } }"
-                class="btn btn-sm btn-secondary review-btn"
-                data-testid="scenario-review-btn"
-                @click.stop
-              >
-                <i class="fas fa-eye"></i>
-                {{ t('myScenarios.review') }}
-              </router-link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <p v-else-if="isLoading" class="labinux-lab-history-loading" aria-busy="true">{{ t('myScenarios.loading') }}</p>
+    <EmptyState
+      v-else-if="!loadError"
+      icon-class="fas fa-flag-checkered"
+      :title="sessions.length ? t('myScenarios.noMatchTitle') : t('myScenarios.emptyTitle')"
+      :description="sessions.length ? t('myScenarios.noMatch') : t('myScenarios.empty')"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { currentUserTimezone } from '../../composables/useFormatters'
-import { intlLocale } from '../../utils/formatters'
-import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { useTranslations } from '../../composables/useTranslations'
-import { useNotification } from '../../composables/useNotification'
-import { scenarioSessionService } from '../../services/domain/scenario'
-import type { MyScenarioSession } from '../../services/domain/scenario'
+import { computed, onMounted, ref, watch } from 'vue'
+import EmptyState from '../Common/EmptyState.vue'
+import FilterChips from '../Common/FilterChips.vue'
+import ListRow from '../Common/ListRow.vue'
+import PageHeader from '../Common/PageHeader.vue'
 import ProgressBar from '../Common/ProgressBar.vue'
+import RowList from '../Common/RowList.vue'
+import StateLabel from '../Common/StateLabel.vue'
+import Button from '../UI/Button.vue'
+import ErrorAlert from '../UI/ErrorAlert.vue'
+import { useFormatters } from '../../composables/useFormatters'
+import { useNotification } from '../../composables/useNotification'
 import { useScenarioRunLabel, isPausedRun, isEndedRun, isRebuildRun } from '../../composables/useScenarioRunLabel'
 import { useScenarioRunRecovery, isExamAlreadySubmitted } from '../../composables/useScenarioRunRecovery'
+import { useTranslations } from '../../composables/useTranslations'
+import { scenarioSessionService } from '../../services/domain/scenario'
+import type { MyScenarioSession } from '../../services/domain/scenario'
 
-const router = useRouter()
-const runLabel = useScenarioRunLabel()
-const { rebuild, launch, startOver } = useScenarioRunRecovery()
-const { showConfirm, showError } = useNotification()
+const PAGE_SIZE = 20
 
-const { t, locale } = useTranslations({
+const { t } = useTranslations({
   en: {
     myScenarios: {
-      title: 'Lab History',
-      loading: 'Loading labs...',
-      retry: 'Retry',
-      empty: 'You have not started any labs yet.',
-      emptyFiltered: 'No labs match this filter.',
-      progress: 'Progress',
-      grade: 'Grade',
-      duration: 'Duration',
-      attempts: 'attempt | attempts',
-      bestGrade: 'Best grade',
+      title: 'Lab history',
+      browse: 'Browse the labs',
+      search: 'Search for a lab',
+      state: 'State',
+      all: 'All',
+      resumable: 'To resume',
+      completed: 'Completed',
+      unfinished: 'Unfinished',
+      states: {
+        active: 'In progress',
+        provisioning: 'Being prepared',
+        paused: 'Paused',
+        lost: 'To rebuild',
+        ended: 'Ended',
+        completed: 'Completed',
+        abandoned: 'Abandoned'
+      },
+      loading: 'Loading your labs…',
+      emptyTitle: 'No lab yet',
+      empty: 'The labs you start will be listed here.',
+      noMatchTitle: 'No lab matches',
+      noMatch: 'Change the search or the state.',
+      showMore: 'Show more ({n})',
+      steps: '{done} of {total} steps',
+      startedOn: 'started on {date}',
+      duration: 'finished in {duration}',
+      earlier: '{n} earlier attempt | {n} earlier attempts',
+      bestGrade: 'Best grade: {grade}%',
       gradeWithheld: 'Results not published yet',
       examLocked: 'Exam already submitted',
       resume: 'Resume',
@@ -236,28 +182,40 @@ const { t, locale } = useTranslations({
       abandon: 'Abandon',
       review: 'Review',
       abandonConfirm: 'Abandon this lab session? This cannot be undone.',
-      abandonSuccess: 'Session abandoned.',
       abandonError: 'Failed to abandon session.',
-      all: 'All',
-      active: 'Active',
-      completed: 'Completed',
-      abandoned: 'Abandoned',
-      provisioning: 'Being prepared',
       loadError: 'Failed to load lab sessions.'
     }
   },
   fr: {
     myScenarios: {
       title: 'Historique des labs',
-      loading: 'Chargement des labs...',
-      retry: 'Réessayer',
-      empty: 'Vous n\'avez pas encore commencé de lab.',
-      emptyFiltered: 'Aucun lab ne correspond à ce filtre.',
-      progress: 'Progression',
-      grade: 'Note',
-      duration: 'Dur\u00e9e',
-      attempts: 'tentative | tentatives',
-      bestGrade: 'Meilleure note',
+      browse: 'Voir les labs',
+      search: 'Rechercher un lab',
+      state: 'État',
+      all: 'Tous',
+      resumable: 'À reprendre',
+      completed: 'Terminés',
+      unfinished: 'Non terminés',
+      states: {
+        active: 'En cours',
+        provisioning: 'En préparation',
+        paused: 'En pause',
+        lost: 'À reconstruire',
+        ended: 'Interrompu',
+        completed: 'Terminé',
+        abandoned: 'Abandonné'
+      },
+      loading: 'Chargement de vos labs…',
+      emptyTitle: 'Aucun lab pour le moment',
+      empty: 'Les labs que vous commencez apparaîtront ici.',
+      noMatchTitle: 'Aucun lab ne correspond',
+      noMatch: 'Changez la recherche ou l\'état.',
+      showMore: 'Voir plus ({n})',
+      steps: '{done} étapes sur {total}',
+      startedOn: 'commencé le {date}',
+      duration: 'terminé en {duration}',
+      earlier: '{n} tentative précédente | {n} tentatives précédentes',
+      bestGrade: 'Meilleure note\u00A0: {grade}%',
       gradeWithheld: 'Résultats pas encore publiés',
       examLocked: 'Examen déjà rendu',
       resume: 'Reprendre',
@@ -265,164 +223,20 @@ const { t, locale } = useTranslations({
       startOver: 'Recommencer',
       abandon: 'Abandonner',
       review: 'Revoir',
-      abandonConfirm: 'Abandonner cette session de lab ? Cette action est irréversible.',
-      abandonSuccess: 'Session abandonnée.',
+      abandonConfirm: 'Abandonner cette session de lab\u00A0? Cette action est irréversible.',
       abandonError: 'Impossible d\'abandonner la session.',
-      all: 'Tous',
-      active: 'Actifs',
-      completed: 'Terminés',
-      abandoned: 'Abandonnés',
-      provisioning: 'En préparation',
       loadError: 'Impossible de charger les sessions de labs.'
     }
   }
 })
+const { formatDateTime } = useFormatters()
+const { showConfirm, showError } = useNotification()
+const runLabel = useScenarioRunLabel()
+const { rebuild, launch, startOver } = useScenarioRunRecovery()
 
 const sessions = ref<MyScenarioSession[]>([])
 const isLoading = ref(true)
 const loadError = ref('')
-const selectedStatus = ref<'all' | 'active' | 'completed' | 'abandoned'>('all')
-
-const filteredSessions = computed(() => {
-  if (selectedStatus.value === 'all') return sessions.value
-  return sessions.value.filter(s => matchesStatus(s, selectedStatus.value))
-})
-
-const statusTabs = computed(() => [
-  { value: 'all' as const, label: t('myScenarios.all'), count: sessions.value.length },
-  { value: 'active' as const, label: t('myScenarios.active'), count: sessions.value.filter(s => matchesStatus(s, 'active')).length },
-  { value: 'completed' as const, label: t('myScenarios.completed'), count: sessions.value.filter(s => s.status === 'completed').length },
-  { value: 'abandoned' as const, label: t('myScenarios.abandoned'), count: sessions.value.filter(s => s.status === 'abandoned').length }
-])
-
-// "Active" lists the runs the learner can go back to, paused ones included.
-function matchesStatus(session: MyScenarioSession, status: string): boolean {
-  return status === 'active' ? isResumable(session) : session.status === status
-}
-
-function displayStatus(session: MyScenarioSession): string {
-  if (isPausedRun(session)) return 'paused'
-  if (isRebuildRun(session)) return 'lost'
-  if (isEndedRun(session)) return 'ended'
-  return session.status
-}
-
-function statusIcon(status: string): string {
-  switch (status) {
-    case 'active': return 'fas fa-play-circle'
-    case 'paused': return 'fas fa-pause-circle'
-    case 'lost': return 'fas fa-exclamation-circle'
-    case 'ended': return 'fas fa-stop-circle'
-    case 'completed': return 'fas fa-check-circle'
-    case 'abandoned': return 'fas fa-times-circle'
-    default: return 'fas fa-question-circle'
-  }
-}
-
-function statusLabel(status: string): string {
-  switch (status) {
-    case 'active': return t('myScenarios.active')
-    case 'completed': return t('myScenarios.completed')
-    case 'abandoned': return t('myScenarios.abandoned')
-    case 'provisioning': return t('myScenarios.provisioning')
-    default: return status
-  }
-}
-
-function progressPercent(session: MyScenarioSession): number {
-  if (!session.total_steps || session.total_steps === 0) return 0
-  return Math.round((session.completed_steps / session.total_steps) * 100)
-}
-
-// Map session status → a ProgressBar variant, preserving the old fill colors:
-// completed → success (green), abandoned → danger (red), else (active/in
-// progress) → primary (blue).
-function progressVariant(session: MyScenarioSession): 'primary' | 'success' | 'danger' {
-  switch (session.status) {
-    case 'completed': return 'success'
-    case 'abandoned': return 'danger'
-    default: return 'primary'
-  }
-}
-
-function gradeClass(grade: number): string {
-  if (grade >= 80) return 'grade-high'
-  if (grade >= 50) return 'grade-medium'
-  return 'grade-low'
-}
-
-function formatDate(dateStr: string): string {
-  try {
-    const date = new Date(dateStr)
-    return date.toLocaleDateString(intlLocale(locale.value), {
-      timeZone: currentUserTimezone(),
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
-  } catch {
-    return dateStr
-  }
-}
-
-function formatDuration(startedAt: string, completedAt: string): string {
-  const start = new Date(startedAt)
-  const end = new Date(completedAt)
-  const diffMs = end.getTime() - start.getTime()
-  const minutes = Math.floor(diffMs / 60000)
-  const hours = Math.floor(minutes / 60)
-  const mins = minutes % 60
-  if (hours > 0) return `${hours}h ${mins}min`
-  return `${mins}min`
-}
-
-interface ScenarioGroup {
-  title: string
-  sessions: MyScenarioSession[]
-  bestGrade: number | null
-  latestStatus: string
-}
-
-const groupedScenarios = computed<ScenarioGroup[]>(() => {
-  const groups = new Map<string, MyScenarioSession[]>()
-  for (const session of filteredSessions.value) {
-    const key = session.scenario_title
-    if (!groups.has(key)) groups.set(key, [])
-    groups.get(key)!.push(session)
-  }
-  return Array.from(groups.entries()).map(([title, sessions]) => {
-    const bestGrade = sessions.reduce((best, s) => {
-      if (!s.grade_withheld && s.grade != null && (best === null || s.grade > best)) return s.grade
-      return best
-    }, null as number | null)
-    return {
-      title,
-      sessions,
-      bestGrade,
-      latestStatus: sessions[0].status
-    }
-  })
-})
-
-// Whether the learner can go back to this run — the backend's verdict, never
-// re-derived from `status`, which stays 'active' after the terminal is gone.
-function isResumable(session: MyScenarioSession): boolean {
-  return session.resumable === true
-}
-
-// A run to rebuild has no terminal to open: its buttons say what to do, and
-// the card is not a control.
-function canOpen(session: MyScenarioSession): boolean {
-  return isResumable(session) && !isRebuildRun(session) && !!session.terminal_session_id
-}
-
-function handleCardClick(session: MyScenarioSession) {
-  if (canOpen(session)) {
-    router.push(`/terminal-session/${session.terminal_session_id}`)
-  }
-}
 
 async function loadSessions() {
   isLoading.value = true
@@ -435,9 +249,107 @@ async function loadSessions() {
     isLoading.value = false
   }
 }
+onMounted(loadSessions)
+
+// --- What a run says ---
+
+type RunState = 'active' | 'provisioning' | 'paused' | 'lost' | 'ended' | 'completed' | 'abandoned'
+const STATE_LOOKS = {
+  active: { tone: 'success' },
+  provisioning: { tone: 'warning' },
+  paused: { tone: 'muted' },
+  lost: { tone: 'warning' },
+  ended: { tone: 'muted', over: true },
+  completed: { tone: 'success', over: true },
+  abandoned: { tone: 'muted', over: true }
+} as const
+
+// Whether a run goes on is the backend's verdict (`resumable`): its `status`
+// stays 'active' after its terminal is gone.
+function runState(run: MyScenarioSession): RunState {
+  if (isPausedRun(run)) return 'paused'
+  if (isRebuildRun(run)) return 'lost'
+  if (isEndedRun(run)) return 'ended'
+  return run.status as RunState
+}
+
+const MINUTE_MS = 60_000
+
+function durationOf(run: MyScenarioSession): string {
+  if (!run.completed_at) return ''
+  const minutes = Math.floor((new Date(run.completed_at).getTime() - new Date(run.started_at).getTime()) / MINUTE_MS)
+  const duration = minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`
+  return t('myScenarios.duration', { duration })
+}
+
+function detailsOf(run: MyScenarioSession): string {
+  const date = formatDateTime(run.started_at, '', { dateStyle: 'medium', timeStyle: 'short' })
+  // The state label already says that a run is over.
+  const goesOnAt = run.resumable ? runLabel(run) : ''
+  return [goesOnAt, t('myScenarios.startedOn', { date }), durationOf(run)].filter(Boolean).join(' · ')
+}
+
+const publishedGrade = (run: MyScenarioSession) => (run.grade_withheld ? null : run.grade ?? null)
+const gradeOf = (run: MyScenarioSession) => {
+  const grade = publishedGrade(run)
+  return grade === null ? '' : `${Math.round(grade)}%`
+}
+
+function gradeBadge(grade: number): string {
+  if (grade >= 80) return 'badge-soft-success'
+  return grade >= 50 ? 'badge-soft-warning' : 'badge-soft-danger'
+}
+
+// --- The labs ---
+
+interface Lab {
+  run: MyScenarioSession
+  earlier: MyScenarioSession[]
+  bestGrade: number | null
+}
+
+// A run to go back to always has its own row: its actions are on it. A lab
+// without one shows its last completed run, else its last run.
+const labs = computed<Lab[]>(() => {
+  const byLab = new Map<string, MyScenarioSession[]>()
+  for (const run of sessions.value) byLab.set(run.scenario_id, [...(byLab.get(run.scenario_id) ?? []), run])
+  return [...byLab.values()].flatMap(runs => {
+    const grades = runs.map(publishedGrade).filter(grade => grade !== null)
+    const bestGrade = grades.length ? Math.max(...grades) : null
+    const toResume = runs.filter(run => run.resumable)
+    const rows = toResume.length ? toResume : [runs.find(run => run.status === 'completed') ?? runs[0]]
+    const earlier = runs.filter(run => !rows.includes(run))
+    return rows.map((run, index) => ({ run, bestGrade, earlier: index === 0 ? earlier : [] }))
+  })
+})
+
+type StateFilter = 'all' | 'resumable' | 'completed' | 'unfinished'
+const search = ref('')
+const state = ref('all')
+const unfolded = ref('')
+const shownCount = ref(PAGE_SIZE)
+watch([search, state], () => { shownCount.value = PAGE_SIZE })
+
+function filterOf({ run }: Lab): StateFilter {
+  if (run.resumable) return 'resumable'
+  return run.status === 'completed' ? 'completed' : 'unfinished'
+}
+
+const namedLabs = computed(() => {
+  const searched = search.value.trim().toLowerCase()
+  return labs.value.filter(({ run }) => run.scenario_title.toLowerCase().includes(searched))
+})
+const inState = (filter: string) => namedLabs.value.filter(lab => filter === 'all' || filterOf(lab) === filter)
+const stateOptions = computed(() => ['all', 'resumable', 'completed', 'unfinished'].map(value => ({
+  value, label: t(`myScenarios.${value}`), count: inState(value).length
+})))
+const foundLabs = computed(() => inState(state.value))
+const shownLabs = computed(() => foundLabs.value.slice(0, shownCount.value))
+
+// --- Going on with a run ---
 
 // The run whose Rebuild or Start over is under way: its button spins, and
-// every card's recovery buttons wait.
+// every row's recovery buttons wait.
 const recoveringRunId = ref('')
 
 async function recover(session: MyScenarioSession, action: () => Promise<unknown>) {
@@ -473,375 +385,52 @@ async function handleAbandon(session: MyScenarioSession) {
     showError(isExamAlreadySubmitted(err) ? t('myScenarios.examLocked') : t('myScenarios.abandonError'))
   }
 }
-
-onMounted(() => {
-  loadSessions()
-})
 </script>
 
 <style scoped>
-.my-scenarios-page {
-  padding: var(--spacing-lg);
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.page-header {
-  margin-bottom: var(--spacing-lg);
-}
-
-.page-header h2 {
-  margin: 0;
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-/* Filter tabs */
-.filter-tabs {
-  display: flex;
-  gap: var(--spacing-xs);
-  margin-bottom: var(--spacing-lg);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-  padding-bottom: var(--spacing-xs);
-}
-
-.filter-tab {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.filter-tab:hover {
-  color: var(--color-text-primary);
-}
-
-.filter-tab.active {
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
-}
-
-.tab-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 var(--spacing-xs);
-  border-radius: var(--border-radius-full);
-  background: var(--color-bg-tertiary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-}
-
-.filter-tab.active .tab-count {
-  background: var(--color-primary);
-  color: var(--color-white);
-}
-
-/* Loading, error, empty states */
-.loading-state,
-.error-state,
-.empty-state {
+.labinux-lab-history {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-2xl);
-  color: var(--color-text-muted);
-  text-align: center;
+  gap: 18px;
+  padding: var(--spacing-lg) var(--spacing-sm) var(--spacing-2xl);
 }
 
-.loading-state i,
-.error-state i,
-.empty-state i {
-  font-size: var(--font-size-2xl);
+.labinux-lab-history-search {
+  max-width: none;
+  min-height: 44px;
 }
 
-.error-state i {
-  color: var(--color-danger);
-}
-
-.error-state span {
-  color: var(--color-danger-text);
-}
-
-/* Scenario groups */
-.scenario-groups {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
-}
-
-.scenario-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.group-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-bottom: var(--spacing-xs);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-}
-
-.group-title {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.group-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-}
-
-.attempt-count {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.best-grade {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-}
-
-/* Sessions grid */
-.sessions-grid {
+.labinux-lab-history-progress {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: var(--spacing-md);
-}
-
-/* Scenario card */
-.scenario-card {
-  display: flex;
-  flex-direction: column;
-  background: var(--color-bg-primary);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  overflow: hidden;
-  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
-}
-
-.scenario-card.clickable {
-  cursor: pointer;
-}
-
-.scenario-card.clickable:hover {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
-}
-
-.card-header {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-bg-secondary);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-}
-
-/* Status badges */
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--border-radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.status-badge.active {
-  background: var(--color-info-bg);
-  color: var(--color-info-text);
-}
-
-.status-badge.active i {
-  color: var(--color-info);
-}
-
-.status-badge.ended {
-  background: var(--color-bg-secondary);
-  color: var(--color-text-secondary);
-}
-
-.status-badge.paused,
-.status-badge.lost {
-  background: var(--color-warning-bg);
-  color: var(--color-warning-text);
-}
-
-.status-badge.paused i,
-.status-badge.lost i {
-  color: var(--color-warning);
-}
-
-.status-badge.completed {
-  background: var(--color-success-bg);
-  color: var(--color-success-text);
-}
-
-.status-badge.completed i {
-  color: var(--color-success);
-}
-
-.status-badge.abandoned {
-  background: var(--color-danger-bg);
-  color: var(--color-danger-text);
-}
-
-.status-badge.abandoned i {
-  color: var(--color-danger);
-}
-
-/* Card body */
-.card-body {
-  padding: var(--spacing-md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  flex: 1;
-}
-
-/* Progress row */
-.progress-row {
-  display: flex;
+  grid-template-columns: minmax(0, 220px) auto;
+  justify-content: start;
   align-items: center;
   gap: var(--spacing-sm);
-}
-
-.progress-label {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
-/* Let the shared <ProgressBar> stretch across the row (colour comes from its variant). */
-.progress-row :deep(.progress) {
-  flex: 1;
-}
-
-.progress-text {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-}
-
-/* Grade row */
-.grade-row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.grade-label {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.ocf-grade-withheld {
+  margin-top: var(--spacing-xs);
   font-size: var(--font-size-sm);
-  font-style: italic;
-  color: var(--color-text-secondary);
-}
-
-.grade-value {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-}
-
-.grade-high {
-  color: var(--color-success);
-}
-
-.grade-medium {
-  color: var(--color-warning);
-}
-
-.grade-low {
-  color: var(--color-danger);
-}
-
-/* Timestamps */
-.timestamps {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.timestamp-row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
-.timestamp-row i {
-  width: 14px;
-  text-align: center;
-  font-size: 10px;
+.labinux-lab-history-attempts {
+  margin: var(--spacing-sm) 0 0;
+  padding-left: var(--spacing-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
-/* Card footer */
-.card-footer {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-top: var(--border-width-thin) solid var(--color-border-light);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
+.labinux-lab-history-attempts li {
+  padding: var(--spacing-xs) 0;
 }
 
-.resume-btn,
-.abandon-btn,
-.review-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
+.labinux-lab-history-loading {
+  margin: 0;
+  color: var(--color-text-muted);
 }
 
-.filter-tab:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.scenario-card.clickable:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-  border-color: var(--color-primary);
-}
-
-/* Responsive */
 @media (max-width: 768px) {
-  .my-scenarios-page {
-    padding: var(--spacing-md);
-  }
-
-  .sessions-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .filter-tabs {
-    overflow-x: auto;
+  .labinux-lab-history {
+    gap: 12px;
+    padding: var(--spacing-md) 0;
   }
 }
 </style>

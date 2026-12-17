@@ -213,6 +213,11 @@
               </template>
             </ListRow>
           </RowList>
+          <h3 class="caption">Common/StateLabel.vue</h3>
+          <div class="dsa-row">
+            <StateLabel v-for="tone in (['success', 'warning', 'danger', 'muted'] as const)" :key="tone" :tone="tone">{{ tone }}</StateLabel>
+            <StateLabel over>over</StateLabel>
+          </div>
           <h3 class="caption">Terminal/MachineRow.vue</h3>
           <RowList>
             <MachineRow v-for="state in machineStates" :key="state" :session-id="`dsa-${state}`" :state="state" :title="t('designSystem.cardTitle')" details="Debian · S" persistent />
@@ -338,6 +343,7 @@ import FilterChips from '../Common/FilterChips.vue'
 import ListRow from '../Common/ListRow.vue'
 import PageHeader from '../Common/PageHeader.vue'
 import RowList from '../Common/RowList.vue'
+import StateLabel from '../Common/StateLabel.vue'
 import MachineRow from '../Terminal/MachineRow.vue'
 import MachineSettingsPanel from '../Terminal/MachineSettingsPanel.vue'
 import MachineTile from '../Terminal/MachineTile.vue'

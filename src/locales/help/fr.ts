@@ -1332,7 +1332,7 @@ export const helpFr = {
         },
         history: {
           title: "Votre historique de labs",
-          description: "Labs › Historique des labs liste toutes vos exécutions, regroupées par lab. Une carte affiche la progression, la date de début et, quand le lab note, votre note.",
+          description: "Labs › Historique des labs affiche chaque lab une seule fois, avec la tentative à reprendre ou, sinon, la dernière terminée. Vous y lisez votre progression, la date de début et, quand le lab note, votre note. Les tentatives précédentes se déplient en dessous. Cherchez un lab par son nom, ou affichez seulement ceux à reprendre.",
           resume: "[[Reprendre]] rouvre le lecteur d'une exécution active.",
           review: "[[Revoir]] ouvre une exécution terminée en lecture seule : le terminal n'est plus là, mais les étapes et votre historique de commandes y sont toujours."
         },

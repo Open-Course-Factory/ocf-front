@@ -716,6 +716,7 @@ Every page that lists machines is made of these, and any other list can be. All 
 | `Common/FilterChips.vue` | One filter on among several, each with its count (`v-model`, `options: { value, label, count }[]`, `label`, `show-label`). |
 | `Common/RowList.vue` | The frame of a list of rows. `more-label` adds the button that shows the rest (`@more`). Each row becomes a card under 768px. |
 | `Common/ListRow.vue` | One row: `title`, `description`, `details`, and the slots `lead` (an icon, a state), `badges`, `extra`, `actions`. `lead-on-top` gives a word its own line on a small screen. |
+| `Common/StateLabel.vue` | An item's state, a dot and a word: `tone`, and `over` for what is finished. |
 | `Terminal/MachineRow.vue` | A `ListRow` for a machine: its state and its actions. |
 | `Terminal/MachineTile.vue` | One machine to choose from. |
 | `Terminal/MachineSettingsPanel.vue` | The settings beside a choice, with a start button always in view. |

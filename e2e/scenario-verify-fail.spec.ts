@@ -167,7 +167,7 @@ test('abandoning a run shows up as abandoned in the learner history', async ({ p
   await page.locator('.el-message-box__btns .el-button--primary').click();
 
   await navigateViaMenuCategory(page, 'scenarios', '/my-labs');
-  const historyEntry = page.locator('.scenario-group').filter({ hasText: ABANDON_TITLE });
+  const historyEntry = page.getByTestId('lab-history-row').filter({ hasText: ABANDON_TITLE });
   await expect(historyEntry).toBeVisible({ timeout: 30_000 });
-  await expect(historyEntry.locator('.status-badge.abandoned')).toBeVisible();
+  await expect(historyEntry.getByTestId('lab-run-state')).toHaveText(/Abandon/);
 });

@@ -1332,7 +1332,7 @@ export const helpEn = {
         },
         history: {
           title: "Your lab history",
-          description: "Labs › Lab history lists all your runs, grouped by lab. A card shows the progress, the start date and, when the lab is graded, your grade.",
+          description: "Labs › Lab history shows each lab once, with the attempt to resume or, failing that, the last completed one. You read your progress, the start date and, when the lab is graded, your grade. Earlier attempts unfold below. Search for a lab by name, or show only the ones to resume.",
           resume: "[[Resume]] reopens the player of an active run.",
           review: "[[Review]] opens a finished run read-only: the terminal is gone, but the steps and your command history are still there."
         },

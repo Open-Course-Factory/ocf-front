@@ -64,6 +64,7 @@ vi.mock('../../src/composables/useNotification', () => ({
   })
 }))
 
+import i18n from '../../src/i18n'
 import MyScenarios from '../../src/components/Pages/MyScenarios.vue'
 
 function mountPage(locale: 'en' | 'fr' = 'en') {
@@ -97,6 +98,8 @@ const BASE_RUN = {
   started_at: new Date().toISOString(),
 }
 
+const stateOf = (wrapper: ReturnType<typeof mountPage>) => wrapper.get('[data-testid="lab-run-state"]').text()
+
 function resumeLinks(wrapper: ReturnType<typeof mountPage>) {
   return wrapper.findAll('.router-link-stub').filter(a => /Resume|Reprendre/.test(a.text()))
 }
@@ -112,9 +115,7 @@ describe('MyScenarios — paused and non-resumable runs', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    const badge = wrapper.find('[data-testid="scenario-paused-badge"]')
-    expect(badge.exists()).toBe(true)
-    expect(badge.text()).toMatch(/Paused/)
+    expect(stateOf(wrapper)).toBe('Paused')
   })
 
   it('shows the paused state in French', async () => {
@@ -123,7 +124,7 @@ describe('MyScenarios — paused and non-resumable runs', () => {
     const wrapper = mountPage('fr')
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="scenario-paused-badge"]').text()).toMatch(/En pause/)
+    expect(stateOf(wrapper)).toBe('En pause')
   })
 
   it('still offers Resume on a paused run, into its session view', async () => {
@@ -143,7 +144,7 @@ describe('MyScenarios — paused and non-resumable runs', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="scenario-paused-badge"]').exists()).toBe(false)
+    expect(stateOf(wrapper)).not.toBe('Paused')
     expect(resumeLinks(wrapper)).toHaveLength(1)
   })
 
@@ -156,7 +157,7 @@ describe('MyScenarios — paused and non-resumable runs', () => {
     await flushPromises()
 
     expect(resumeLinks(wrapper)).toHaveLength(0)
-    expect(wrapper.find('[data-testid="scenario-paused-badge"]').exists()).toBe(false)
+    expect(stateOf(wrapper)).not.toBe('Paused')
   })
 
   it('offers no Resume on an "active" run the backend reports as not resumable', async () => {
@@ -185,9 +186,7 @@ describe('MyScenarios — an "active" run that cannot be resumed', () => {
 
   const DEAD_RUN = { ...BASE_RUN, resumable: false }
 
-  function activeTab(wrapper: ReturnType<typeof mountPage>) {
-    return wrapper.findAll('.filter-tab').find(tab => /Active|Actifs/.test(tab.text()))!
-  }
+  const toResume = (wrapper: ReturnType<typeof mountPage>) => wrapper.get('[data-testid="filter-resumable"]')
 
   it('reads as ended, not active', async () => {
     getMySessionsMock.mockResolvedValue([DEAD_RUN])
@@ -195,9 +194,7 @@ describe('MyScenarios — an "active" run that cannot be resumed', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    const badge = wrapper.find('.status-badge')
-    expect(badge.text()).toMatch(/ended/i)
-    expect(badge.text()).not.toMatch(/Active/)
+    expect(stateOf(wrapper)).toBe('Ended')
   })
 
   it('reads as ended in French', async () => {
@@ -206,23 +203,21 @@ describe('MyScenarios — an "active" run that cannot be resumed', () => {
     const wrapper = mountPage('fr')
     await flushPromises()
 
-    const badge = wrapper.find('.status-badge')
-    expect(badge.text()).toMatch(/terminée/i)
-    expect(badge.text()).not.toMatch(/Actif/)
+    expect(stateOf(wrapper)).toBe('Interrompu')
   })
 
   it('is not counted or listed under Active', async () => {
-    getMySessionsMock.mockResolvedValue([DEAD_RUN, { ...BASE_RUN, id: 'sess-2', resumable: true, resume_mode: 'live' }])
+    getMySessionsMock.mockResolvedValue([DEAD_RUN, { ...BASE_RUN, id: 'sess-2', scenario_id: 'sc2', resumable: true, resume_mode: 'live' }])
 
     const wrapper = mountPage()
     await flushPromises()
 
-    const tab = activeTab(wrapper)
-    expect(tab.find('.tab-count').text()).toBe('1')
+    const tab = toResume(wrapper)
+    expect(tab.find('small').text()).toBe('1')
 
     await tab.trigger('click')
-    expect(wrapper.findAll('.scenario-card')).toHaveLength(1)
-    expect(wrapper.find('.status-badge').text()).not.toMatch(/ended/i)
+    expect(wrapper.findAll('[data-testid="lab-history-row"]')).toHaveLength(1)
+    expect(stateOf(wrapper)).toBe('In progress')
   })
 
   it('reads a non-resumable provisioning run as ended too, as the launcher does', async () => {
@@ -231,7 +226,7 @@ describe('MyScenarios — an "active" run that cannot be resumed', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    expect(wrapper.find('.status-badge').text()).toMatch(/ended/i)
+    expect(stateOf(wrapper)).toBe('Ended')
   })
 
   it('leaves completed runs as they were', async () => {
@@ -242,10 +237,8 @@ describe('MyScenarios — an "active" run that cannot be resumed', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    expect(wrapper.find('.status-badge').text()).toMatch(/Completed/)
-    expect(wrapper.find('.status-badge').text()).not.toMatch(/ended/i)
-    const completedTab = wrapper.findAll('.filter-tab').find(tab => /Completed/.test(tab.text()))!
-    expect(completedTab.find('.tab-count').text()).toBe('1')
+    expect(stateOf(wrapper)).toBe('Completed')
+    expect(wrapper.get('[data-testid="filter-completed"]').find('small').text()).toBe('1')
   })
 })
 
@@ -270,11 +263,10 @@ describe('MyScenarios — paused badge without a usable step count', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    const badge = wrapper.find('[data-testid="scenario-paused-badge"]')
-    expect(badge.exists()).toBe(true)
-    expect(badge.text()).toMatch(/Paused/)
-    expect(badge.text()).not.toMatch(/NaN/)
-    expect(badge.text()).not.toMatch(/step/i)
+    const details = wrapper.get('[data-testid="lab-history-row"] small').text()
+    expect(details).toContain('Paused')
+    expect(details).not.toMatch(/NaN/)
+    expect(details).not.toMatch(/at step/i)
   })
 
   it('still names the step when completed_steps is a number', async () => {
@@ -283,7 +275,7 @@ describe('MyScenarios — paused badge without a usable step count', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="scenario-paused-badge"]').text()).toMatch(/step 4/)
+    expect(wrapper.get('[data-testid="lab-history-row"] small').text()).toMatch(/step 4/)
   })
 })
 
@@ -330,15 +322,15 @@ describe('MyScenarios — a run to rebuild', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    expect(wrapper.find('.status-badge').text()).toContain('Environment lost — progress kept (step 4)')
+    expect(wrapper.get('[data-testid="lab-history-row"] small').text()).toContain('Environment lost — progress kept (step 4)')
   })
 
-  it('is listed under Active: the run is not over', async () => {
+  it('is listed among the labs to resume: the run is not over', async () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    const tab = wrapper.findAll('.filter-tab').find(t => /Active/.test(t.text()))!
-    expect(tab.find('.tab-count').text()).toBe('1')
+    const tab = wrapper.get('[data-testid="filter-resumable"]')
+    expect(tab.find('small').text()).toBe('1')
   })
 
   it('offers Rebuild and resume, Start over and Abandon — no Resume into the gone terminal', async () => {
@@ -349,33 +341,8 @@ describe('MyScenarios — a run to rebuild', () => {
     expect(rebuild.exists()).toBe(true)
     expect(rebuild.text()).toBe('Rebuild and resume')
     expect(wrapper.find('[data-testid="scenario-start-over-btn"]').exists()).toBe(true)
-    expect(wrapper.find('.abandon-btn').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="lab-history-abandon"]').exists()).toBe(true)
     expect(resumeLinks(wrapper)).toHaveLength(0)
-  })
-
-  it('does not open the gone terminal when the card is clicked', async () => {
-    const wrapper = mountPage()
-    await flushPromises()
-
-    await wrapper.find('.scenario-card').trigger('click')
-    await flushPromises()
-
-    expect(routerPushMock).not.toHaveBeenCalledWith('/terminal-session/term-1')
-    expect(routerPushMock).not.toHaveBeenCalledWith(
-      expect.objectContaining({ params: expect.objectContaining({ sessionId: 'term-1' }) })
-    )
-  })
-
-  // A card that opens nothing must not present itself as a control: no
-  // pointer cursor, no tab stop, no "button" announced to a screen reader.
-  it('does not present the card of a run to rebuild as a control', async () => {
-    const wrapper = mountPage()
-    await flushPromises()
-
-    const card = wrapper.find('.scenario-card')
-    expect(card.classes()).not.toContain('clickable')
-    expect(card.attributes('tabindex')).toBeUndefined()
-    expect(card.attributes('role')).toBeUndefined()
   })
 
   it('opens the new terminal as soon as the resume answers, without waiting for the replay', async () => {
@@ -502,33 +469,53 @@ describe('MyScenarios — a run to rebuild', () => {
     expect(resumeLinks(wrapper)).toHaveLength(1)
     expect(wrapper.find('[data-testid="scenario-rebuild-btn"]').exists()).toBe(false)
   })
+})
 
-  // Enter on a button inside the card must act on that button only: it used
-  // to bubble to the card, which opened the terminal as well.
-  it('does not open the paused run\'s terminal when Enter is pressed on its Start over', async () => {
-    getMySessionsMock.mockResolvedValue([{ ...BASE_RUN, resumable: true, resume_mode: 'paused' }])
+describe('MyScenarios — one row per lab', () => {
+  beforeEach(() => vi.clearAllMocks())
+  const titles = (wrapper: ReturnType<typeof mountPage>) => wrapper.findAll('[data-testid="lab-history-row"] strong').map(n => n.text())
+  const done = (id: string, grade: number) => ({ ...BASE_RUN, id, status: 'completed', grade, terminal_session_id: `term-${id}` })
 
+  it('folds the earlier attempts under the run that counts, with the best grade', async () => {
+    getMySessionsMock.mockResolvedValue([{ ...BASE_RUN, id: 'r3', status: 'abandoned' }, done('r2', 60), done('r1', 90)])
     const wrapper = mountPage()
     await flushPromises()
-    await wrapper.find('[data-testid="scenario-start-over-btn"]').trigger('keydown', { key: 'Enter' })
-    await wrapper.find('.abandon-btn').trigger('keydown', { key: ' ' })
-    await flushPromises()
 
-    expect(routerPushMock).not.toHaveBeenCalled()
+    expect(titles(wrapper)).toEqual(['GameShell'])
+    expect(stateOf(wrapper)).toBe('Completed')
+    expect(wrapper.get('[data-testid="grade"]').text()).toBe('60%')
+    expect(wrapper.get('[data-testid="best-grade"]').text()).toContain('90%')
+    expect(wrapper.find('[data-testid="earlier-attempts"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="show-attempts"]').trigger('click')
+    const attempts = wrapper.findAll('[data-testid="earlier-attempts"] li').map(li => li.text())
+    expect(attempts).toHaveLength(2)
+    expect(attempts[0]).toContain('Abandoned')
+    expect(attempts[1]).toContain('90%')
   })
 
-  it('still opens a paused run from its card with the keyboard', async () => {
-    getMySessionsMock.mockResolvedValue([{ ...BASE_RUN, resumable: true, resume_mode: 'paused' }])
-
+  it('puts a run to go back to before a completed one, and shows each of them', async () => {
+    getMySessionsMock.mockResolvedValue([
+      done('r3', 100),
+      { ...BASE_RUN, id: 'r2', resumable: true, resume_mode: 'paused' },
+      { ...BASE_RUN, id: 'r1', resumable: true, resume_mode: 'live' }
+    ])
     const wrapper = mountPage()
     await flushPromises()
-    const card = wrapper.find('.scenario-card')
-    expect(card.attributes('tabindex')).toBe('0')
-    expect(card.attributes('role')).toBe('button')
-    await card.trigger('keydown', { key: 'Enter' })
+
+    expect(wrapper.findAll('[data-testid="lab-run-state"]').map(n => n.text())).toEqual(['Paused', 'In progress'])
+    expect(wrapper.findAll('[data-testid="show-attempts"]')).toHaveLength(1)
+  })
+
+  it('finds a lab by name, and says when none matches', async () => {
+    getMySessionsMock.mockResolvedValue([done('r1', 80), { ...done('r2', 80), scenario_id: 'sc2', scenario_title: 'Docker' }])
+    const wrapper = mountPage()
     await flushPromises()
 
-    expect(routerPushMock).toHaveBeenCalledWith('/terminal-session/term-1')
+    await wrapper.get('input[type="search"]').setValue('dock')
+    expect(titles(wrapper)).toEqual(['Docker'])
+    await wrapper.get('input[type="search"]').setValue('nothing')
+    expect(wrapper.text()).toContain('No lab matches')
   })
 })
 
@@ -542,10 +529,11 @@ describe('MyScenarios — run start time', () => {
     // 11:30 UTC is 00:30 the next day in Auckland (UTC+13).
     getMySessionsMock.mockResolvedValue([{ ...BASE_RUN, started_at: '2026-03-15T11:30:00Z' }])
 
+    i18n.global.locale.value = 'fr'
     const wrapper = mountPage('fr')
     await flushPromises()
 
-    const started = wrapper.find('.timestamp-row').text()
+    const started = wrapper.get('[data-testid="lab-history-row"] small').text()
     expect(started).toContain('16 mars 2026')
     expect(started).toContain('00:30')
   })

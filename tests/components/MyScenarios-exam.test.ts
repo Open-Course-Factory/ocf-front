@@ -104,8 +104,8 @@ describe('MyScenarios — grade withheld until the teacher publishes', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="grade-withheld"]').text()).toBe('Results not published yet')
-    expect(wrapper.find('.grade-value').exists()).toBe(false)
-    expect(wrapper.find('.best-grade').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="grade"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="best-grade"]').exists()).toBe(false)
   })
 
   it('says it in French', async () => {
@@ -124,8 +124,8 @@ describe('MyScenarios — grade withheld until the teacher publishes', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    expect(wrapper.find('.best-grade').text()).toContain('60%')
-    expect(wrapper.find('.best-grade').text()).not.toContain('95')
+    expect(wrapper.find('[data-testid="best-grade"]').text()).toContain('60%')
+    expect(wrapper.find('[data-testid="best-grade"]').text()).not.toContain('95')
   })
 
   it('still shows a published grade', async () => {
@@ -133,7 +133,7 @@ describe('MyScenarios — grade withheld until the teacher publishes', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    expect(wrapper.find('.grade-value').text()).toBe('80%')
+    expect(wrapper.find('[data-testid="grade"]').text()).toBe('80%')
     expect(wrapper.find('[data-testid="grade-withheld"]').exists()).toBe(false)
   })
 })
@@ -184,7 +184,7 @@ describe('MyScenarios — exam already submitted', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    await wrapper.find('.abandon-btn').trigger('click')
+    await wrapper.find('[data-testid="lab-history-abandon"]').trigger('click')
     await flushPromises()
     const nativeCalls = nativeConfirm.mock.calls.length + nativeAlert.mock.calls.length
     vi.unstubAllGlobals()
