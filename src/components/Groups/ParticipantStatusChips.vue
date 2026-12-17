@@ -130,6 +130,10 @@ function blockTitle(label: string, block: ParticipantBlock | null | undefined): 
   vertical-align: middle;
 }
 
+.ocf-participant-chips:empty {
+  display: none;
+}
+
 .ocf-participant-chips .badge {
   gap: var(--spacing-xs);
 }

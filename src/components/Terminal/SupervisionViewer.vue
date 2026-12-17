@@ -172,8 +172,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   expand: []
-  // Emitted when live output arrives — lets the wall highlight active tiles.
-  activity: []
 }>()
 
 const { t } = useTranslations({
@@ -430,7 +428,6 @@ function connect() {
       setState: (state) => { controlState.value = state },
       onTerminal: (text) => {
         terminal?.write(text, followCursor)
-        emit('activity')
       }
     })
 

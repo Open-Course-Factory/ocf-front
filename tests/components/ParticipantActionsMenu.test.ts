@@ -727,23 +727,16 @@ describe('ParticipantActionsMenu', () => {
   })
 
   describe('watching', () => {
-    it('on the members list, links to the wall focused on the participant and to their session page', async () => {
+    it('on the members list, links to the live page on the participant and to their session page', async () => {
       const wrapper = await mountMenu({ context: 'members' })
       await openMenu(wrapper)
 
-      expect(item(wrapper, 'watch').attributes('href')).toBe(`/classes/${GROUP_ID}/live?view=wall&focus=s-run`)
+      expect(item(wrapper, 'watch').attributes('href')).toBe(`/classes/${GROUP_ID}/live?focus=s-run`)
       expect(item(wrapper, 'open-session').attributes('href')).toBe(`/terminal-session/s-run?group=${GROUP_ID}`)
     })
 
-    it('on the wall, asks the wall to focus the participant', async () => {
-      const wrapper = await mountMenu({ context: 'wall' })
-      await clickItem(wrapper, 'watch')
-
-      expect(wrapper.emitted('watch-screen')).toEqual([['s-run']])
-    })
-
-    it('in the focused view, offers neither: the screen and the page link are already there', async () => {
-      const wrapper = await mountMenu({ context: 'focused' })
+    it('under the learner\'s screen, offers neither, and shows the actions in a row without a menu to open', async () => {
+      const wrapper = await mountMenu({ context: 'live' })
       await openMenu(wrapper)
 
       expect(item(wrapper, 'watch').exists()).toBe(false)

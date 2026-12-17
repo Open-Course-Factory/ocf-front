@@ -65,10 +65,11 @@ const props = defineProps<{
   participantRole: ParticipantRole
   viewer: ParticipantActionsViewer
   /**
-   * Where the menu sits: the members list links to the wall and the session
-   * page; a wall tile focuses itself; the focused view already shows both.
+   * Where the actions are: a ⋯ menu on a row of the members list, with the
+   * links to the learner's screen; a row of buttons under that screen in the
+   * live view, which needs no link to it.
    */
-  context: 'members' | 'wall' | 'focused'
+  context: 'members' | 'live'
   /** An action on this participant is running: the items wait. */
   busy?: boolean
   /** Accessible name of the ⋯ trigger; defaults to "Actions for <name>". */
@@ -80,7 +81,6 @@ const emit = defineEmits<{
   (e: 'set-network', userId: string, enabled: boolean): void
   (e: 'set-class-block', userId: string, change: BlockChange): void
   (e: 'set-org-block', userId: string, change: BlockChange): void
-  (e: 'watch-screen', sessionId: string): void
 }>()
 
 const slots = useSlots()
@@ -209,7 +209,7 @@ const watchLink = computed(() =>
     ? {
         name: CLASS_PAGE_NAMES.live,
         params: { id: props.groupId },
-        query: { view: 'wall', focus: runningSession.value.session_id }
+        query: { focus: runningSession.value.session_id }
       }
     : null
 )
@@ -218,11 +218,12 @@ const sessionPageLink = computed(() =>
     ? { path: `/terminal-session/${openableSession.value.session_id}`, query: { group: props.groupId } }
     : null
 )
-const canWatchOnWall = computed(() => props.context === 'wall' && !!runningSession.value)
+const inline = computed(() => props.context === 'live')
 
 const showMenu = computed(() => classActions.value || orgActions.value || !!slots.default)
 
 const participantName = computed(() => props.participant?.user_name || props.participant?.user_id || '')
+const menuLabel = computed(() => props.triggerLabel || t('participantActions.menuLabel', { name: participantName.value }))
 
 // --- Confirmations ------------------------------------------------------------
 
@@ -301,9 +302,10 @@ function unblockOrg() {
 </script>
 
 <template>
-  <DropdownMenu
+  <component
+    :is="inline ? 'div' : DropdownMenu"
     v-if="showMenu"
-    :trigger-label="triggerLabel || t('participantActions.menuLabel', { name: participantName })"
+    v-bind="inline ? { class: 'labinux-participant-actions', role: 'group', 'aria-label': menuLabel } : { triggerLabel: menuLabel }"
   >
     <slot />
 
@@ -318,17 +320,6 @@ function unblockOrg() {
         <span>{{ t('participantActions.watch') }}</span>
         <AdminBadge v-if="classBadge" icon-only />
       </router-link>
-      <button
-        v-else-if="canWatchOnWall"
-        type="button"
-        class="ocf-dropdown-item"
-        data-testid="participant-action-watch"
-        @click="emit('watch-screen', runningSession!.session_id)"
-      >
-        <i class="fas fa-eye"></i>
-        <span>{{ t('participantActions.watch') }}</span>
-        <AdminBadge v-if="classBadge" icon-only />
-      </button>
       <router-link
         v-if="sessionPageLink"
         :to="sessionPageLink"
@@ -438,7 +429,7 @@ function unblockOrg() {
       <i class="fas fa-building-lock"></i>
       <span>{{ t('participantActions.orgBlocked') }}</span>
     </div>
-  </DropdownMenu>
+  </component>
 
   <!-- Outside the menu (it closes on the click that opens the dialog), and out
        of the host: a wall tile's keys and clicks never see the dialog's. -->
@@ -483,6 +474,49 @@ function unblockOrg() {
 </template>
 
 <style scoped>
+/* In a row under the learner's screen: the menu's items as quiet buttons. */
+.labinux-participant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--spacing-xs);
+  margin: 0 -12px -8px;
+  padding-top: 6px;
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.labinux-participant-actions > :deep(.ocf-dropdown-item) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.labinux-participant-actions > :deep(.ocf-dropdown-item:hover:not(:disabled)) {
+  text-decoration: underline;
+}
+
+.labinux-participant-actions > :deep(.ocf-dropdown-item:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.labinux-participant-actions > :deep(.ocf-dropdown-item > i) {
+  display: none;
+}
+
+.labinux-participant-actions > :deep(.ocf-dropdown-item--danger) {
+  color: var(--color-danger-text);
+}
+
 .ocf-participant-actions__note {
   color: var(--color-text-secondary);
   cursor: default;

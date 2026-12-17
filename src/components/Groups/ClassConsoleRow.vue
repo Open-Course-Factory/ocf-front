@@ -20,10 +20,10 @@
     :data-stripe="stripeState"
     role="button"
     :tabindex="0"
-    :aria-label="t('myClasses.openWallOf', { name: className })"
-    @click="openWall"
-    @keydown.enter="openWall"
-    @keydown.space.prevent="openWall"
+    :aria-label="t('myClasses.followOf', { name: className })"
+    @click="open('live')"
+    @keydown.enter="open('live')"
+    @keydown.space.prevent="open('live')"
   >
     <span class="class-stripe" data-test="class-stripe" aria-hidden="true"></span>
 
@@ -96,7 +96,7 @@
     </div>
 
     <div class="class-actions">
-      <!-- A closed class has no wall left to watch; what is still wanted of it
+      <!-- A closed class has nothing left to follow; what is still wanted of it
            is what the cohort achieved. -->
       <button
         v-if="isInactive"
@@ -110,12 +110,12 @@
       <template v-else>
         <button
           type="button"
-          class="action-wall"
-          data-test="open-wall"
-          @click.stop="openWall"
+          class="action-live"
+          data-test="open-live"
+          @click.stop="open('live')"
         >
           <i class="fas fa-play" aria-hidden="true"></i>
-          <span>{{ t('myClasses.openWall') }}</span>
+          <span>{{ t('myClasses.follow') }}</span>
         </button>
         <button
           type="button"
@@ -214,8 +214,8 @@ const { t } = useTranslations({
       completionHelp: 'Learners of the class who finished this lab',
       noAssignment: 'No lab assigned',
       assignScenario: 'Assign a lab →',
-      openWallOf: 'Open the wall of {name}',
-      openWall: 'Open the wall',
+      followOf: 'Follow {name} live',
+      follow: 'Follow live',
       openAnalytics: 'Analytics',
       openMembers: 'Learners',
       openScenarios: 'Labs',
@@ -239,8 +239,8 @@ const { t } = useTranslations({
       completionHelp: 'Apprenants de la classe ayant terminé ce lab',
       noAssignment: 'Aucun lab assigné',
       assignScenario: 'Assigner un lab →',
-      openWallOf: 'Ouvrir le mur de {name}',
-      openWall: 'Ouvrir le mur',
+      followOf: 'Suivre {name} en direct',
+      follow: 'Suivre en direct',
       openAnalytics: 'Analytiques',
       openMembers: 'Apprenants',
       openScenarios: 'Labs',
@@ -356,22 +356,8 @@ function formatDeadline(deadline: string): string {
  * The row is the door to each page of a class: its buttons are links to real
  * pages, not to tabs of one.
  */
-function open(page: ClassPageKey, view?: 'wall') {
-  router.push({
-    name: CLASS_PAGE_NAMES[page],
-    params: { id: props.summary.group_id },
-    query: view ? { view } : {}
-  })
-}
-
-/**
- * The live page carries two representations since front !311 — a progression
- * table by default, the wall of tiles under `view=wall`. Both ways into it from
- * this row are named "the wall" (the button says so, the whole row's label says
- * so), so both have to ask for the wall rather than land on the table.
- */
-function openWall() {
-  open('live', 'wall')
+function open(page: ClassPageKey) {
+  router.push({ name: CLASS_PAGE_NAMES[page], params: { id: props.summary.group_id } })
 }
 </script>
 
@@ -619,7 +605,7 @@ function openWall() {
 }
 
 /* The one filled affordance of the row. */
-.action-wall {
+.action-live {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-sm);
@@ -635,7 +621,7 @@ function openWall() {
   transition: background var(--transition-base), color var(--transition-base);
 }
 
-.action-wall:hover {
+.action-live:hover {
   background: var(--color-primary);
   color: var(--color-white);
 }

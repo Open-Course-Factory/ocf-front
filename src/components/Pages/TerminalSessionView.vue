@@ -339,10 +339,10 @@ const router = useRouter()
 const returnTo = computed(() => inAppPath(route.query.returnTo))
 // Supervisor mode: a class manager opened a learner's terminal from the class.
 const supervisorGroup = typeof route.query.group === 'string' && route.query.group ? route.query.group : null
-// A named page wins: the class progress eye names its own view, the wall does not.
+// A named page wins over the class.
 const backTarget = computed(() => {
   if (returnTo.value) return returnTo.value
-  if (supervisorGroup) return `/classes/${supervisorGroup}/live?view=wall`
+  if (supervisorGroup) return `/classes/${supervisorGroup}/live?focus=${sessionId}`
   return { name: 'TerminalSessions' }
 })
 const backLabel = computed(() => {

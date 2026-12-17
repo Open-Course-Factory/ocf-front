@@ -717,6 +717,8 @@ Every page that lists machines is made of these, and any other list can be. All 
 | `Common/RowList.vue` | The frame of a list of rows. `more-label` adds the button that shows the rest (`@more`). Each row becomes a card under 768px. |
 | `Common/ListRow.vue` | One row: `title`, `description`, `details`, and the slots `lead` (an icon, a state), `badges`, `extra`, `action`, `menu`. **One button in `action`, every other action in `menu`**: the row sets the button's width, so the buttons of a list line up. `lead-on-top` gives a word its own line on a small screen. |
 | `Common/StateLabel.vue` | An item's state, a dot and a word: `tone`, and `over` for what is finished. |
+| `Class/Live/LearnerRow.vue` | A learner of a class being followed: state, reason, step. The whole row is a button (`selected`). Its words come from `useLearnerWords`, shared with the screens and the panel. |
+| `Class/Live/LabTrack.vue` | One lab as a line from its first step to its end, with how many learners are on each step (red: one needs help) and the gate. |
 | `Terminal/MachineRow.vue` | A `ListRow` for a machine: its state and its actions. |
 | `Terminal/MachineTile.vue` | One machine to choose from. |
 | `Terminal/MachineSettingsPanel.vue` | The settings beside a choice, with a start button always in view. |
