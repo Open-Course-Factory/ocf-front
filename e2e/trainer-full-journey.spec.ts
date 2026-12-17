@@ -648,7 +648,7 @@ test.describe('Trainer full journey', () => {
       // ------------------------------------------------------------------
       // Act 8 — the trainer watches: who is where, and two live screens.
       // ------------------------------------------------------------------
-      await test.step('the trainer sees the progression and the wall', async () => {
+      await test.step('the trainer sees where everybody is, and their screens', async () => {
         await openMyClassesFromSidebar(page);
 
         const row = classRow(page, CLASS_DISPLAY_NAME);
@@ -661,42 +661,27 @@ test.describe('Trainer full journey', () => {
         await row.locator('.class-name').click();
         await expect(page).toHaveURL(/\/classes\/[^/]+\/live/);
 
-        await demoPause(page);
-        await page.locator('.ocf-clv-btn', { hasText: 'Progression' }).click();
-        await expect(page).toHaveURL(/view=progress/);
-
-        const rows = page.locator('.ocf-prog-table .ocf-prog-row:not(.ocf-prog-head)');
+        const rows = page.locator('.labinux-learner-row');
         await expect(rows).toHaveCount(learners.length, { timeout: 30_000 });
-        // Two of the three are connected, and at least one has left the first
-        // step behind — the table is reporting real positions, not a default.
-        await expect(rows.locator('.ocf-prog-dot-offline')).toHaveCount(
+        // Two of the three are at work, and at least one has left the first
+        // step behind: the page reports real positions, not a default.
+        await expect(page.locator('.labinux-learner-row[data-state="away"]')).toHaveCount(
           learners.length - WORKING_LEARNERS,
           { timeout: 30_000 }
         );
-        await expect(page.locator('.ocf-prog-position-label').filter({ hasText: 'Touch a file' }))
-          .toHaveCount(1, { timeout: 60_000 });
-        await expect(page.locator('.ocf-clp-state-error')).toHaveCount(0);
+        await expect(rows.filter({ hasText: /(Étape|Step) 2\// })).toHaveCount(1, { timeout: 60_000 });
         await demoPause(page, 3); // the money shot: the class, live
 
         await demoPause(page);
-        await page.locator('.ocf-clv-btn', { hasText: 'Mur' }).click();
+        await page.getByRole('button', { name: /^(Écrans|Screens)$/ }).click();
 
-        await expect(page.locator('.live-sessions-grid')).toBeVisible({ timeout: 60_000 });
+        // One xterm root per screen — `.xterm` and not its canvases, of which
+        // xterm draws several per terminal. A screen is live, not a placeholder.
         await expect(
-          page.locator('.live-sessions-tile'),
-          'the wall must carry one tile per working learner'
+          page.locator('.labinux-screen .xterm'),
+          'one live screen per working learner'
         ).toHaveCount(WORKING_LEARNERS, { timeout: 60_000 });
-        await expect(page.locator('.live-sessions-error')).toHaveCount(0);
-
-        // A tile is a live screen, not a placeholder: each one renders its own
-        // terminal surface. Without this the wall could pass while showing two
-        // grey rectangles.
-        // One xterm root per tile — `.xterm` and not its canvases, of which
-        // xterm draws several per terminal.
-        await expect(page.locator('.live-sessions-tile .xterm')).toHaveCount(WORKING_LEARNERS, {
-          timeout: 60_000,
-        });
-        await demoPause(page, 4); // dwell on the wall — this is the closing shot
+        await demoPause(page, 4); // dwell on the screens — this is the closing shot
       });
     } finally {
       for (const context of learnerContexts) {
