@@ -25,6 +25,7 @@ import router from "../router/index"
 import { clearPersistedStores } from "../piniaPluginPersist"
 import axios from "axios"
 import { useToast } from "../composables/useToast"
+import { useAdminViewMode } from "../composables/useAdminViewMode"
 import { useStoreTranslations } from "../composables/useTranslations"
 import { useUserMembershipsStore } from "./userMemberships"
 
@@ -162,6 +163,7 @@ export const useCurrentUserStore = defineStore('currentUser', {
             this.emailVerified = false;
             this.emailVerifiedAt = null;
             this.mustChangePassword = false;
+            useAdminViewMode().resetViewMode();
             tokenService.clearTokens();
         },
 
