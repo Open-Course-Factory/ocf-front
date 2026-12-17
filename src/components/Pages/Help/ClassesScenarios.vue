@@ -163,7 +163,7 @@ const { t } = useTranslations({
           p1: '"Import KillerCoda" and "Import JSON" create a lab from a file and assign it to this class in one step. It then appears under "Group labs" when assigning to other classes. Writing labs has its own guide (below).'
         },
         next: {
-          live: { title: 'Following the class live', description: 'Progress, connections, the wall of terminals.' },
+          live: { title: 'Following the class live', description: 'Who needs help, where everybody is, their screens.' },
           results: { title: 'Results and analytics', description: 'Per learner, per lab, CSV exports.' },
           creation: { title: 'Creating labs', description: 'The lab editor, step types, imports.' }
         }
@@ -223,7 +223,7 @@ const { t } = useTranslations({
           p1: '« Importer KillerCoda » et « Importer JSON » créent un lab à partir d\'un fichier et l\'assignent à cette classe en une étape. Il apparaît ensuite sous « Labs du groupe » quand vous assignez à d\'autres classes. L\'écriture des labs a son propre guide (ci-dessous).'
         },
         next: {
-          live: { title: 'Suivre la classe en direct', description: 'Progression, connexions, le mur des terminaux.' },
+          live: { title: 'Suivre la classe en direct', description: 'Qui a besoin d\'aide, où en est chacun, les écrans.' },
           results: { title: 'Résultats et analytiques', description: 'Par apprenant, par lab, exports CSV.' },
           creation: { title: 'Créer des labs', description: 'L\'éditeur de labs, les types d\'étapes, les imports.' }
         }

@@ -32,77 +32,47 @@
     ]"
   >
     <section class="help-section">
-      <h2>{{ t('helpClasses.live.progress.title') }}</h2>
-      <p>{{ t('helpClasses.live.progress.p1') }}</p>
-      <HelpScreenshot name="class-live" :caption="t('helpClasses.live.progress.caption')" />
+      <h2>{{ t('helpClasses.live.learners.title') }}</h2>
+      <p>{{ t('helpClasses.live.learners.p1') }}</p>
+      <HelpScreenshot name="class-live" :caption="t('helpClasses.live.learners.caption')" />
       <ul>
-        <li v-html="t('helpClasses.live.progress.header')"></li>
-        <li v-html="t('helpClasses.live.progress.chart')"></li>
-        <li v-html="t('helpClasses.live.progress.presence')"></li>
-        <li v-html="t('helpClasses.live.progress.position')"></li>
-        <li v-html="t('helpClasses.live.progress.onStep')"></li>
-        <li v-html="t('helpClasses.live.progress.hints')"></li>
-        <li v-html="t('helpClasses.live.progress.eye')"></li>
+        <li v-for="state in ['help', 'waiting', 'away', 'working', 'done']" :key="state" v-html="t(`helpClasses.live.learners.${state}`)"></li>
       </ul>
-      <p>{{ t('helpClasses.live.progress.noAssignment') }}</p>
-    </section>
-
-    <section class="help-section">
-      <h2>{{ t('helpClasses.live.sort.title') }}</h2>
-      <p>{{ t('helpClasses.live.sort.p1') }}</p>
-      <ul>
-        <li v-html="t('helpClasses.live.sort.step')"></li>
-        <li v-html="t('helpClasses.live.sort.hints')"></li>
-        <li v-html="t('helpClasses.live.sort.inactivity')"></li>
-      </ul>
+      <p>{{ t('helpClasses.live.learners.order') }}</p>
       <div class="help-section info">
-        <p>{{ t('helpClasses.live.sort.idleNote') }}</p>
+        <p>{{ t('helpClasses.live.learners.idleNote') }}</p>
       </div>
     </section>
 
     <section class="help-section">
-      <h2>{{ t('helpClasses.live.wall.title') }}</h2>
-      <p>{{ t('helpClasses.live.wall.p1') }}</p>
-      <HelpScreenshot name="class-wall" :caption="t('helpClasses.live.wall.wallCaption')" />
+      <h2>{{ t('helpClasses.live.pace.title') }}</h2>
+      <p>{{ t('helpClasses.live.pace.p1') }}</p>
       <ul>
-        <li>{{ t('helpClasses.live.wall.tiles') }}</li>
-        <li>{{ t('helpClasses.live.wall.focus') }}</li>
-        <li>{{ t('helpClasses.live.wall.reorder') }}</li>
-        <li>{{ t('helpClasses.live.wall.remembered') }}</li>
+        <li v-html="t('helpClasses.live.pace.line')"></li>
+        <li v-html="t('helpClasses.live.pace.oneLab')"></li>
+        <li v-html="t('helpClasses.live.pace.hold')"></li>
       </ul>
     </section>
 
     <section class="help-section">
-      <h2>{{ t('helpClasses.live.hand.title') }}</h2>
-      <p>{{ t('helpClasses.live.hand.p1') }}</p>
-      <div class="step-card">
-        <div class="step-number">1</div>
-        <div class="step-content">
-          <h4>{{ t('helpClasses.live.hand.step1.title') }}</h4>
-          <p>{{ t('helpClasses.live.hand.step1.description') }}</p>
-        </div>
-      </div>
-      <div class="step-card">
-        <div class="step-number">2</div>
-        <div class="step-content">
-          <h4>{{ t('helpClasses.live.hand.step2.title') }}</h4>
-          <p>{{ t('helpClasses.live.hand.step2.description') }}</p>
-        </div>
-      </div>
-      <div class="step-card">
-        <div class="step-number">3</div>
-        <div class="step-content">
-          <h4>{{ t('helpClasses.live.hand.step3.title') }}</h4>
-          <p>{{ t('helpClasses.live.hand.step3.description') }}</p>
-        </div>
-      </div>
+      <h2>{{ t('helpClasses.live.act.title') }}</h2>
+      <p>{{ t('helpClasses.live.act.p1') }}</p>
+      <ul>
+        <li v-for="action in ['take', 'validate', 'steps', 'start', 'controls']" :key="action" v-html="t(`helpClasses.live.act.${action}`)"></li>
+      </ul>
       <div class="help-section warning">
         <div class="warning-content">
-          <p v-html="t('helpClasses.live.hand.shared')"></p>
+          <p v-html="t('helpClasses.live.act.shared')"></p>
         </div>
       </div>
-      <p>{{ t('helpClasses.live.hand.learnerSide') }}</p>
-      <p>{{ t('helpClasses.live.hand.otherTrainer') }}</p>
+      <p>{{ t('helpClasses.live.act.learnerSide') }}</p>
+    </section>
+
+    <section class="help-section">
+      <h2>{{ t('helpClasses.live.screens.title') }}</h2>
+      <p>{{ t('helpClasses.live.screens.p1') }}</p>
+      <HelpScreenshot name="class-wall" :caption="t('helpClasses.live.screens.caption')" />
+      <p>{{ t('helpClasses.live.screens.arrange') }}</p>
     </section>
 
     <section class="help-section">
@@ -122,59 +92,46 @@ const { t } = useTranslations({
     helpClasses: {
       live: {
         title: 'Following the class live',
-        intro: 'The Live page answers, during the session, the two questions a trainer keeps asking: where is everyone in the lab, and who needs me? It has two representations of the same class — the progress table and the wall of terminals — and lets you type in a learner\'s terminal alongside them.',
-        progress: {
-          title: 'The progress table',
-          p1: 'The default view. One row per learner on the watched lab — pick it in "Watched lab" when several are assigned:',
-          caption: 'The Live page in progress view: who is connected, the distribution per step, and one row per learner with their position.',
-          header: '<strong>"x/y connected"</strong>, and for the watched lab "ends in …" or "deadline passed" when it has a deadline.',
-          chart: '<strong>The distribution per step</strong> — a bar per step of the lab, from "Not started" to "Finished", with the number of learners on each. One glance tells you where the class is.',
-          presence: '<strong>Presence</strong> — a green dot for a learner connected to a terminal right now, a red circle otherwise.',
-          position: '<strong>Position in the lab</strong> — a dot per step, and the current one named ("S3 · The Adventure Begins"), or "Not started", or "Finished" with the grade.',
-          onStep: '<strong>On the step</strong> — how long the learner has been on their current step.',
-          hints: '<strong>Hints</strong> — how many hints they used; highlighted as soon as it is not zero.',
-          eye: '<strong>The eye</strong> — opens the wall on that learner\'s terminal. Greyed out when they have no live terminal.',
-          noAssignment: 'With no lab assigned, the table still lists the learners with their presence — enough to see who is there.'
+        intro: 'The Live page answers, during the session, the two questions a trainer keeps asking: who needs me, and where is everyone? The learners are on the left, those to help first; the one you choose opens on the right, with their screen and what you can do for them.',
+        learners: {
+          title: 'The learners, those to help first',
+          p1: 'One row per learner: their state, why they are in it, and their step. Click a row to open the learner.',
+          caption: 'The Live page: where the class is, the learners, and the chosen one with their screen.',
+          help: '<strong>To help</strong>: three failed checks on the step, or nothing done in the lab for ten minutes. Also a learner whose machine could not start.',
+          waiting: '<strong>Waiting</strong>: they finished the last open step and wait for you to open the next one.',
+          away: '<strong>Absent</strong>: on no lab. If they left one, the row says at which step.',
+          working: '<strong>Working</strong>: they are on a lab and moving on.',
+          done: '<strong>Finished</strong>: with the time it took and the grade, if there is one.',
+          order: 'The buttons above the list keep one state only. The page refreshes every 30 seconds; the rows stay still while your mouse is on them.',
+          idleNote: 'What counts is progress in the lab, not typing: a learner who has been typing for ten minutes without checking a step is "to help". That is precisely the one who may be stuck.'
         },
-        sort: {
-          title: 'Sorting: who to look at first',
-          p1: 'Three sort orders, each putting a different kind of learner at the top:',
-          step: '<strong>Step</strong> — least advanced first.',
-          hints: '<strong>Hints</strong> — most hints used first.',
-          inactivity: '<strong>Inactivity</strong> — learners with no progress for the longest time first. The rows to look at.',
-          idleNote: 'Inactivity is measured on lab progress, not on typing: a learner who has been typing for ten minutes without validating a step is "inactive" here. That is precisely the one who may be stuck.'
+        pace: {
+          title: 'Where the class is',
+          p1: 'At the top, a line for each lab under way, from its first step to its end.',
+          line: '<strong>The circles</strong> say how many learners are on each step. Red means that one of them needs help.',
+          oneLab: '<strong>The list of labs</strong> narrows the whole page to one lab. The learners who have not opened it are named under the list.',
+          hold: '<strong>"For everyone"</strong>, with a lab chosen, holds the class before a step: learners who get there wait. "Open step …" then lets them through, one step at a time.'
         },
-        wall: {
-          title: 'The wall of terminals',
-          p1: 'The second representation ("Wall" at the top right, or "Open the wall" from the console): every live terminal of the class as a tile, updating in real time.',
-          tiles: 'One tile per learner with an open terminal, named after them.',
-          focus: 'Click a tile to focus it: the terminal fills the page and the typing controls appear. "Back to the wall" returns to the tiles.',
-          reorder: 'Drag a tile, or focus one and press Ctrl + Left / Right, to arrange the wall like the room.',
-          wallCaption: 'The wall: one tile per learner with a live terminal.',
-          remembered: 'The representation you left a class on is remembered for that class; the URL keeps it too (?view=wall), so a link to the wall opens on the wall.'
+        act: {
+          title: 'Helping a learner',
+          p1: 'Their screen is read-only until you ask for the keyboard.',
+          take: '<strong>Take the keyboard</strong>: you type in their terminal. "Give it back" ends it, and so does moving to another learner.',
+          validate: '<strong>Pass the step</strong>: it counts as done and the learner moves on. Quizzes and exams are refused: the answers are the learner\'s.',
+          steps: '<strong>Go to another step</strong>: every step of their lab, with the commands they typed.',
+          start: '<strong>Start their machine</strong>: for an absent learner, opens a lab they have not started. A lab they left open is never started over.',
+          controls: '<strong>Cut internet, stop the sessions, block</strong>: for this learner alone. A confirmation says what it does to their work.',
+          shared: '<strong>The keyboard is shared, never taken.</strong> While you type, the learner can type too, and both reach the same terminal. Agree on who types.',
+          learnerSide: 'The learner sees in their terminal bar that a trainer is watching, and that a trainer is typing. Two trainers cannot type at the same time.'
         },
-        hand: {
-          title: 'Typing in a learner\'s terminal',
-          p1: 'Watching is read-only: nothing you type reaches the learner\'s shell until you ask for it.',
-          step1: {
-            title: 'Focus the learner\'s tile',
-            description: 'From the wall, or with the eye button of their row in the progress table.'
-          },
-          step2: {
-            title: 'Click "Type in the terminal"',
-            description: 'The tile shows "You are in control" and your keystrokes now go to the learner\'s shell. Show the command, fix the typo, then hand back.'
-          },
-          step3: {
-            title: 'Click "Stop typing"',
-            description: 'Your keyboard is disconnected from the terminal again. Leaving the page does the same.'
-          },
-          shared: '<strong>Control is shared, never taken.</strong> While you type, the learner keeps typing too: their keystrokes and yours land in the same shell. You do not lock them out, so agree on who types — say it out loud in the room, or in the terminal.',
-          learnerSide: 'The learner sees it: a chip in their terminal bar reads "A trainer is watching this session" as soon as you open their tile, and "A trainer is typing in your terminal" while you have the hand.',
-          otherTrainer: 'When another trainer of the class already has the hand, the tile says so ("Controlled by another trainer"); the observers count on the tile tells how many trainers are watching.'
+        screens: {
+          title: 'All the screens at once',
+          p1: '"Screens", on the right above the list, shows the terminals side by side. Click one to open the learner.',
+          caption: 'The screens of the class, with the state of each learner.',
+          arrange: 'Drag a screen, or press Ctrl + Left / Right on it, to arrange them like the room. Your choice between list and screens is kept for the class.'
         },
         access: {
-          title: 'Who can supervise',
-          p1: 'The owner and the managers of the class. Supervision also depends on the organization\'s plan: on a plan that does not include it, the wall shows "You do not have permission to supervise sessions in this group" instead of the tiles.'
+          title: 'Who can follow a class',
+          p1: 'The owner and the managers of the class, and the managers of its organization. Seeing the screens also depends on the organization\'s plan: without it, the page still says where everyone is and who needs help.'
         },
         next: {
           results: { title: 'Results and analytics', description: 'After the session: grades, steps, command replay.' },
@@ -188,59 +145,46 @@ const { t } = useTranslations({
     helpClasses: {
       live: {
         title: 'Suivre la classe en direct',
-        intro: 'La page En direct répond, pendant la séance, aux deux questions que se pose sans cesse un formateur : où en est chacun dans le lab, et qui a besoin de moi ? Elle a deux représentations de la même classe — le tableau de progression et le mur des terminaux — et vous permet d\'écrire dans le terminal d\'un apprenant à ses côtés.',
-        progress: {
-          title: 'Le tableau de progression',
-          p1: 'La vue par défaut. Une ligne par apprenant sur le lab suivi — choisissez-le dans « Lab suivi » quand plusieurs sont assignés :',
-          caption: 'La page En direct en vue Progression : qui est connecté, la répartition par étape, et une ligne par apprenant avec sa position.',
-          header: '<strong>« x/y connectés »</strong>, et pour le lab suivi « fin dans … » ou « échéance dépassée » s\'il a une date limite.',
-          chart: '<strong>La répartition par étape</strong> — une barre par étape du lab, de « Non commencé » à « Fini », avec le nombre d\'apprenants sur chacune. Un coup d\'œil suffit pour savoir où en est la classe.',
-          presence: '<strong>Présence</strong> — un point vert pour un apprenant connecté à un terminal en ce moment, un cercle rouge sinon.',
-          position: '<strong>Position dans le lab</strong> — un point par étape, et l\'étape en cours nommée (« É3 · The Adventure Begins »), ou « Non commencé », ou « Terminé » avec la note.',
-          onStep: '<strong>Sur l\'étape</strong> — depuis combien de temps l\'apprenant est sur son étape actuelle.',
-          hints: '<strong>Indices</strong> — combien d\'indices il a utilisés ; mis en évidence dès que ce n\'est pas zéro.',
-          eye: '<strong>L\'œil</strong> — ouvre le mur sur le terminal de cet apprenant. Grisé s\'il n\'a pas de terminal en cours.',
-          noAssignment: 'Sans lab assigné, le tableau liste quand même les apprenants avec leur présence — de quoi voir qui est là.'
+        intro: 'La page En direct répond, pendant la séance, aux deux questions que se pose sans cesse un formateur\u00a0: qui a besoin de moi, et où en est chacun\u00a0? Les apprenants sont à gauche, ceux à aider en premier. Celui que vous choisissez s\'ouvre à droite, avec son écran et ce que vous pouvez faire pour lui.',
+        learners: {
+          title: 'Les apprenants, ceux à aider en premier',
+          p1: 'Une ligne par apprenant\u00a0: son état, la raison et son étape. Cliquez sur une ligne pour ouvrir l\'apprenant.',
+          caption: 'La page En direct\u00a0: où en est la classe, les apprenants, et celui que vous avez choisi avec son écran.',
+          help: '<strong>À aider</strong>\u00a0: trois essais ratés sur l\'étape, ou rien de fait dans le lab depuis dix minutes. C\'est aussi le cas d\'un apprenant dont la machine n\'a pas pu démarrer.',
+          waiting: '<strong>En attente</strong>\u00a0: il a fini la dernière étape ouverte et attend que vous ouvriez la suivante.',
+          away: '<strong>Absent</strong>\u00a0: il n\'est sur aucun lab. S\'il en a quitté un, la ligne dit à quelle étape.',
+          working: '<strong>Avance</strong>\u00a0: il est sur un lab et progresse.',
+          done: '<strong>Terminé</strong>\u00a0: avec le temps qu\'il a mis et sa note, s\'il y en a une.',
+          order: 'Les boutons au-dessus de la liste ne gardent qu\'un état. La page s\'actualise toutes les 30 secondes\u00a0; les lignes ne bougent pas tant que votre souris est dessus.',
+          idleNote: 'C\'est la progression dans le lab qui compte, pas la frappe\u00a0: un apprenant qui tape depuis dix minutes sans vérifier d\'étape est «\u00a0à aider\u00a0». C\'est justement celui qui est peut-être bloqué.'
         },
-        sort: {
-          title: 'Trier : qui regarder en premier',
-          p1: 'Trois ordres de tri, chacun remontant un type d\'apprenant en tête :',
-          step: '<strong>Étape</strong> — les moins avancés d\'abord.',
-          hints: '<strong>Indices</strong> — ceux qui ont utilisé le plus d\'indices d\'abord.',
-          inactivity: '<strong>Inactivité</strong> — ceux qui n\'ont pas progressé depuis le plus longtemps d\'abord. Les lignes à regarder.',
-          idleNote: 'L\'inactivité se mesure sur la progression dans le lab, pas sur la frappe : un apprenant qui tape depuis dix minutes sans valider d\'étape est « inactif » ici. C\'est précisément celui qui bloque peut-être.'
+        pace: {
+          title: 'Où en est la classe',
+          p1: 'En haut, une ligne pour chaque lab en cours, de sa première étape à la fin.',
+          line: '<strong>Les ronds</strong> donnent le nombre d\'apprenants sur chaque étape. En rouge, l\'un d\'eux a besoin d\'aide.',
+          oneLab: '<strong>La liste des labs</strong> limite toute la page à un seul lab. Les apprenants qui ne l\'ont pas ouvert sont nommés sous la liste.',
+          hold: '<strong>«\u00a0Actions pour tous\u00a0»</strong>, quand un lab est choisi, bloque la classe avant une étape\u00a0: les apprenants qui y arrivent attendent. «\u00a0Ouvrir l\'étape…\u00a0» les laisse ensuite passer, une étape à la fois.'
         },
-        wall: {
-          title: 'Le mur des terminaux',
-          p1: 'La seconde représentation (« Mur » en haut à droite, ou « Ouvrir le mur » depuis la console) : chaque terminal en cours de la classe sous forme de tuile, mise à jour en temps réel.',
-          tiles: 'Une tuile par apprenant qui a un terminal ouvert, à son nom.',
-          focus: 'Cliquez sur une tuile pour l\'agrandir : le terminal remplit la page et les commandes d\'écriture apparaissent. « Retour au mur » revient aux tuiles.',
-          reorder: 'Glissez une tuile, ou sélectionnez-la et appuyez sur Ctrl + Gauche / Droite, pour disposer le mur comme la salle.',
-          wallCaption: 'Le mur : une tuile par apprenant qui a un terminal en cours.',
-          remembered: 'La représentation sur laquelle vous quittez une classe est retenue pour cette classe ; l\'URL la garde aussi (?view=wall), donc un lien vers le mur s\'ouvre sur le mur.'
+        act: {
+          title: 'Aider un apprenant',
+          p1: 'Vous voyez son écran, mais vous n\'y tapez rien tant que vous ne prenez pas la main.',
+          take: '<strong>Prendre la main</strong>\u00a0: vous tapez dans son terminal. «\u00a0Rendre la main\u00a0» y met fin, tout comme passer à un autre apprenant.',
+          validate: '<strong>Valider l\'étape</strong>\u00a0: elle compte comme réussie et l\'apprenant passe à la suite. C\'est refusé pour les quiz et les examens\u00a0: c\'est à l\'apprenant de répondre.',
+          steps: '<strong>Aller à une autre étape</strong>\u00a0: toutes les étapes de son lab, avec les commandes qu\'il a tapées.',
+          start: '<strong>Démarrer sa machine</strong>\u00a0: pour un apprenant absent, ouvre un lab qu\'il n\'a pas commencé. Un lab laissé ouvert n\'est jamais recommencé.',
+          controls: '<strong>Couper internet, arrêter les sessions, bloquer</strong>\u00a0: pour cet apprenant seulement. Une confirmation explique ce que devient son travail.',
+          shared: '<strong>La main est partagée, jamais prise.</strong> Pendant que vous tapez, l\'apprenant peut taper aussi, et tout arrive dans le même terminal. Mettez-vous d\'accord sur qui tape.',
+          learnerSide: 'L\'apprenant voit dans la barre de son terminal qu\'un formateur le regarde, puis qu\'un formateur tape. Deux formateurs ne peuvent pas taper en même temps.'
         },
-        hand: {
-          title: 'Écrire dans le terminal d\'un apprenant',
-          p1: 'Regarder est en lecture seule : rien de ce que vous tapez n\'atteint le shell de l\'apprenant tant que vous ne le demandez pas.',
-          step1: {
-            title: 'Agrandissez la tuile de l\'apprenant',
-            description: 'Depuis le mur, ou avec l\'œil de sa ligne dans le tableau de progression.'
-          },
-          step2: {
-            title: 'Cliquez sur « Écrire dans le terminal »',
-            description: 'La tuile affiche « Vous avez le contrôle » et vos frappes vont désormais dans le shell de l\'apprenant. Montrez la commande, corrigez la faute de frappe, puis rendez la main.'
-          },
-          step3: {
-            title: 'Cliquez sur « Arrêter d\'écrire »',
-            description: 'Votre clavier est de nouveau déconnecté du terminal. Quitter la page fait la même chose.'
-          },
-          shared: '<strong>Le contrôle est partagé, jamais pris.</strong> Pendant que vous écrivez, l\'apprenant continue d\'écrire aussi : ses frappes et les vôtres arrivent dans le même shell. Vous ne le bloquez pas, donc mettez-vous d\'accord sur qui tape — à voix haute dans la salle, ou dans le terminal.',
-          learnerSide: 'L\'apprenant le voit : une pastille dans la barre de son terminal indique « Un formateur observe cette session » dès que vous ouvrez sa tuile, et « Un formateur écrit dans votre terminal » tant que vous avez la main.',
-          otherTrainer: 'Quand un autre formateur de la classe a déjà la main, la tuile le dit (« Sous contrôle d\'un autre formateur ») ; le compteur d\'observateurs sur la tuile indique combien de formateurs regardent.'
+        screens: {
+          title: 'Tous les écrans à la fois',
+          p1: '«\u00a0Écrans\u00a0», à droite au-dessus de la liste, montre les terminaux côte à côte. Cliquez sur un écran pour ouvrir l\'apprenant.',
+          caption: 'Les écrans de la classe, avec l\'état de chaque apprenant.',
+          arrange: 'Glissez un écran, ou appuyez sur Ctrl + Gauche / Droite quand il est sélectionné, pour les disposer comme la salle. Votre choix entre liste et écrans est gardé pour la classe.'
         },
         access: {
-          title: 'Qui peut superviser',
-          p1: 'Le propriétaire et les gestionnaires de la classe. La supervision dépend aussi du forfait de l\'organisation : avec un forfait qui ne l\'inclut pas, le mur affiche « Vous n\'avez pas la permission de superviser les sessions de ce groupe » à la place des tuiles.'
+          title: 'Qui peut suivre une classe',
+          p1: 'Le propriétaire et les gestionnaires de la classe, et les gestionnaires de son organisation. Voir les écrans dépend aussi du forfait de l\'organisation\u00a0: sans cette option, la page dit quand même où en est chacun et qui a besoin d\'aide.'
         },
         next: {
           results: { title: 'Résultats et analytiques', description: 'Après la séance : notes, étapes, relecture des commandes.' },
