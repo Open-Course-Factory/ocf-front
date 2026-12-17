@@ -213,18 +213,16 @@ test.describe('Teacher creates a class', () => {
       await classRow(page, CLASS_NAME).locator('.class-name').click()
       await expect(page).toHaveURL(/\/classes\/[^/]+\/live$/)
 
-      const crumbLink = page.locator('.crumb .crumb-link')
+      const crumbLink = page.locator('.class-banner .crumb-link')
       await expect(crumbLink).toHaveText('Mes classes')
       await expect(crumbLink).toHaveAttribute('href', '/my-classes')
       await expect(page.locator('.crumb-current')).toHaveText(CLASS_NAME)
 
       await expect(page.locator('.class-nav a.cnav')).toHaveText([
-        'En direct',
+        'Préparer',
         'Apprenants',
-        'Labs',
-        'Analytiques',
-        'Participation',
-        'Réglages'
+        'En direct',
+        'Bilan'
       ])
 
       // A class page is a page OF the console, so the sidebar entry stays lit.
@@ -249,7 +247,7 @@ test.describe('Teacher creates a class', () => {
 
     await test.step('the console row counts them', async () => {
       await demoPause(page)
-      await page.locator('.crumb .crumb-link').click()
+      await page.locator('.class-banner .crumb-link').click()
       await expect(page).toHaveURL(/\/my-classes$/)
 
       const row = classRow(page, CLASS_NAME)
@@ -289,21 +287,22 @@ test.describe('Teacher creates a class', () => {
       await expect(page.locator('.labinux-learner-row')).toHaveCount(LEARNERS_WITH_LEARNERS)
     })
 
-    await test.step('scenarios, analytics and settings each render their own state', async () => {
-      await openClassPage(page, 'Labs')
+    await test.step('labs, results and settings each render their own state', async () => {
+      await openClassPage(page, 'Préparer')
       await expect(page).toHaveURL(/\/classes\/[^/]+\/labs$/)
       await expect(page.locator('.labinux-class-labs')).toContainText(
         'Cette classe n\'a pas encore de lab'
       )
 
-      await openClassPage(page, 'Analytiques')
-      await expect(page).toHaveURL(/\/classes\/[^/]+\/analytics$/)
-      await expect(page.locator('.analytics-tab')).toBeVisible()
-      // Command replay is forensic, so it stays folded — and unmounted — until asked for.
-      await expect(page.locator('.replay-toggle')).toHaveAttribute('aria-expanded', 'false')
-      await expect(page.locator('.group-command-history')).toHaveCount(0)
+      await openClassPage(page, 'Bilan')
+      await expect(page).toHaveURL(/\/classes\/[^/]+\/results$/)
+      await expect(page.locator('.labinux-results')).toContainText('Cette classe n\'a pas encore de lab')
+      // The commands are for an inquiry: on a page of their own, under the same tab.
+      await page.getByTestId('open-commands').click()
+      await expect(page.locator('.group-command-history')).toBeVisible()
+      await expect(page.locator('.class-nav a[aria-current="page"]')).toHaveText('Bilan')
 
-      await openClassPage(page, 'Réglages')
+      await page.getByTestId('class-settings').click()
       await expect(page).toHaveURL(/\/classes\/[^/]+\/settings$/)
       await expect(infoValue(page, "Nom d'affichage")).toHaveText(CLASS_NAME)
       // The roster, deliberately: this figure is what fills against "Membres

@@ -153,7 +153,7 @@ const { t } = useTranslations({
           },
           effects: {
             title: 'What archiving changes',
-            class: 'The class takes no new member, no new assignment and no new session. Existing results stay readable on the Analytics page and in the results of each lab.',
+            class: 'The class takes no new member, no new assignment and no new session. Existing results stay readable on the Results page.',
             console: 'In "My classes" it moves to the "Archived classes" fold at the bottom of the page.',
             continuing: 'Learners marked as continuing keep their account and their organization membership; they simply no longer have this class.',
             left: 'Learners marked as left cannot log in any more. Their account is erased at the end of the retention delay. Adding them again by email (CSV import or "Add member") before that reinstates them.',
@@ -215,7 +215,7 @@ const { t } = useTranslations({
           },
           effects: {
             title: 'Ce que l\'archivage change',
-            class: 'La classe n\'accepte plus de nouveau membre, de nouvelle assignation ni de nouvelle session. Les résultats existants restent lisibles sur la page Analytiques et dans les résultats de chaque lab.',
+            class: 'La classe n\'accepte plus de nouveau membre, de nouvelle assignation ni de nouvelle session. Les résultats existants restent lisibles sur la page Bilan.',
             console: 'Dans « Mes classes », elle passe dans le repli « Classes archivées » en bas de page.',
             continuing: 'Les apprenants marqués « Continue » gardent leur compte et leur appartenance à l\'organisation ; ils n\'ont simplement plus cette classe.',
             left: 'Les apprenants marqués « Parti » ne peuvent plus se connecter. Leur compte est effacé à la fin du délai de conservation. Les ajouter de nouveau par e-mail (import CSV ou « Ajouter un membre ») avant cette date les réintègre.',

@@ -113,20 +113,7 @@ const SCREENS: Screen[] = [
       await page.getByTestId('rename-course').waitFor();
     },
   },
-  {
-    name: 'class-analytics',
-    path: (f) => `/classes/${f.classId}/analytics`,
-    as: 'trainer',
-    settle: 2_500,
-    // The per-scenario analytics calls occasionally fail on a busy dev stack; the page offers a retry.
-    prepare: async (page) => {
-      const retry = page.getByRole('button', { name: /réessayer|retry/i });
-      if (await retry.isVisible().catch(() => false)) {
-        await retry.click();
-        await page.waitForTimeout(2_500);
-      }
-    },
-  },
+  { name: 'class-results', path: (f) => `/classes/${f.classId}/results`, as: 'trainer', settle: 1_500, fullPage: true },
   { name: 'class-settings', path: (f) => `/classes/${f.classId}/settings`, as: 'trainer' },
   { name: 'terminal-sessions', path: '/terminal-sessions', as: 'trainer' },
   { name: 'my-machines', path: '/my-machines', as: 'trainer', fullPage: true },

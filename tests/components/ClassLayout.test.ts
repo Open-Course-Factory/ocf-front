@@ -153,7 +153,8 @@ function createTestRouter(settingsPage = pageStub('settings')) {
           { path: 'live', name: 'ClassLive', component: pageStub('live') },
           { path: 'members', name: 'ClassMembers', component: pageStub('members') },
           { path: 'labs', name: 'ClassScenarios', component: pageStub('scenarios') },
-          { path: 'analytics', name: 'ClassAnalytics', component: pageStub('analytics') },
+          { path: 'results', name: 'ClassResults', component: pageStub('results') },
+          { path: 'commands', name: 'ClassCommands', component: pageStub('commands') },
           { path: 'participation', name: 'ClassParticipation', component: pageStub('participation') },
           { path: 'settings', name: 'ClassSettings', component: settingsPage }
         ]
@@ -183,7 +184,7 @@ function reservedLinkLabels(wrapper: Wrapper) {
   return wrapper.findAll('.cnav-reserved').map(link => link.text().trim())
 }
 
-const ALL_PAGES = ['Live', 'Learners', 'Labs', 'Analytics', 'Participation', 'Settings']
+const ALL_PAGES = ['Prepare', 'Learners', 'Live', 'Results']
 const MANAGER_PAGES = ALL_PAGES.filter(label => label !== 'Learners')
 
 describe('the class banner — what it says about the class', () => {
@@ -306,8 +307,9 @@ describe('the class banner — what it says about the class', () => {
     expect(wrapper.find('.crumb-link').text()).toBe('Mes classes')
     expect(wrapper.find('.banner-live').text()).toContain('connectés')
     expect(pageLinkLabels(wrapper)).toEqual([
-      'En direct', 'Apprenants', 'Labs', 'Analytiques', 'Participation', 'Réglages'
+      'Préparer', 'Apprenants', 'En direct', 'Bilan'
     ])
+    expect(wrapper.get('[data-testid="class-settings"]').text()).toBe('Réglages')
   })
 })
 
@@ -338,6 +340,7 @@ describe('the class banner — page links while the caller’s role loads', () =
 
     expect(pageLinkLabels(wrapper)).toEqual(ALL_PAGES)
     expect(reservedLinkLabels(wrapper)).toEqual(MANAGER_PAGES)
+    expect(wrapper.get('[data-testid="class-settings"]').classes(), 'its place, not yet the button').toContain('is-pending')
   })
 
   it('does not let a reserved slot be followed', async () => {
@@ -366,6 +369,7 @@ describe('the class banner — page links while the caller’s role loads', () =
     await flushPromises()
 
     expect(pageLinkLabels(wrapper)).toEqual(['Learners'])
+    expect(wrapper.find('[data-testid="class-settings"]').exists()).toBe(false)
   })
 
   it('reserves nothing for the class owner, whose rights the class payload already proves', async () => {
@@ -401,7 +405,20 @@ describe('the class banner — moving between pages', () => {
     const wrapper = await mountAt(createTestRouter(), '/classes/g-1/labs')
 
     const current = wrapper.findAll('.cnav').filter(l => l.attributes('aria-current') === 'page')
-    expect(current.map(l => l.text().trim())).toEqual(['Labs'])
+    expect(current.map(l => l.text().trim())).toEqual(['Prepare'])
+  })
+
+  it.each(['participation', 'commands'])('keeps the results tab lit on the %s opened from it', async page => {
+    const wrapper = await mountAt(createTestRouter(), `/classes/g-1/${page}`)
+
+    expect(wrapper.findAll('.cnav[aria-current="page"]').map(tab => tab.text())).toEqual(['Results'])
+  })
+
+  it('lights the settings button, and no tab, on the settings', async () => {
+    const wrapper = await mountAt(createTestRouter(), '/classes/g-1/settings')
+
+    expect(wrapper.findAll('.cnav[aria-current="page"]')).toHaveLength(0)
+    expect(wrapper.get('[data-testid="class-settings"]').attributes('aria-current')).toBe('page')
   })
 
   it('offers each page as a real link, reachable and followable from the keyboard', async () => {
@@ -419,7 +436,7 @@ describe('the class banner — moving between pages', () => {
     const router = createTestRouter()
     const wrapper = await mountAt(router, '/classes/g-1/live')
 
-    const settings = wrapper.findAll('.cnav').find(l => l.text().trim() === 'Settings')!
+    const settings = wrapper.get('[data-testid="class-settings"]')
     expect(settings.attributes('href')).toBe('/classes/g-1/settings')
 
     await router.push('/classes/g-1/settings')
@@ -460,10 +477,10 @@ describe('the class banner — a page the caller may not open', () => {
     axiosGet.mockResolvedValue({ data: [] })
 
     const router = createTestRouter()
-    const wrapper = await mountAt(router, '/classes/g-1/analytics')
+    const wrapper = await mountAt(router, '/classes/g-1/results')
     managedOrgs.clear()
 
-    expect(router.currentRoute.value.path).toBe('/classes/g-1/analytics')
+    expect(router.currentRoute.value.path).toBe('/classes/g-1/results')
     expect(pageLinkLabels(wrapper)).toEqual(ALL_PAGES)
     expect(reservedLinkLabels(wrapper)).toEqual([])
   })
@@ -472,9 +489,9 @@ describe('the class banner — a page the caller may not open', () => {
     axiosGet.mockResolvedValue({ data: [{ id: 'm-1', user_id: 'u-caller', role: 'manager' }] })
 
     const router = createTestRouter()
-    await mountAt(router, '/classes/g-1/analytics')
+    await mountAt(router, '/classes/g-1/results')
 
-    expect(router.currentRoute.value.path).toBe('/classes/g-1/analytics')
+    expect(router.currentRoute.value.path).toBe('/classes/g-1/results')
   })
 
   it('waits for the answer instead of bouncing a manager off their own page', async () => {

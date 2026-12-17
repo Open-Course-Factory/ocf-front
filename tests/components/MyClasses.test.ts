@@ -749,15 +749,15 @@ describe('MyClasses console', () => {
       expect(wrapper.find('[data-test="archived-fold"]').exists()).toBe(false)
     })
 
-    it('offers analytics instead of a wall, which a finished class no longer has', async () => {
+    it('offers the results instead of a wall, which a finished class no longer has', async () => {
       const wrapper = await mountConsole([classRow({ group_id: 'old', archived_at: '2026-06-30T00:00:00Z' })])
 
       const row = wrapper.find('[data-test="class-row"]')
       expect(row.find('[data-test="open-live"]').exists()).toBe(false)
 
-      await row.find('[data-test="open-analytics"]').trigger('click')
+      await row.find('[data-test="open-results"]').trigger('click')
       expect(mockPush).toHaveBeenCalledWith({
-        name: 'ClassAnalytics',
+        name: 'ClassResults',
         params: { id: 'old' },
               })
     })

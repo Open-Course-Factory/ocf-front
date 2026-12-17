@@ -170,14 +170,14 @@ const { t } = useTranslations({
           }
         },
         pages: {
-          title: 'The five pages of a class',
-          p1: 'Opening a class shows a banner with its name, "x/y connected", and five pages:',
+          title: 'The pages of a class',
+          p1: 'Opening a class shows its name, "x/y connected", and its pages:',
           live: '<strong>Live</strong> — the learners, those to help first, with their screens.',
           members: '<strong>Learners</strong> — the roster: add, remove, change roles, regenerate passwords.',
-          scenarios: '<strong>Labs</strong> — what is assigned, start for all, results.',
-          analytics: '<strong>Analytics</strong> — figures per lab, CSV export, command replay.',
-          settings: '<strong>Settings</strong> — name, size, sub-groups, archiving.',
-          p2: 'Learners who open the class only see the Learners page. The other four are for the owner and the managers.'
+          scenarios: '<strong>Prepare</strong> — the labs, by course: add, hide, start for all.',
+          analytics: '<strong>Results</strong> — how far the class got on each lab, the grades, the participation sheet, the commands typed.',
+          settings: '<strong>Settings</strong>, at the top right — name, size, sub-groups, archiving.',
+          p2: 'Learners who open the class only see the Learners page. The others are for the owner and the managers.'
         },
         next: {
           members: { title: 'Adding learners', description: 'One by one, or by CSV import.' },
@@ -236,14 +236,14 @@ const { t } = useTranslations({
           }
         },
         pages: {
-          title: 'Les cinq pages d\'une classe',
-          p1: 'Ouvrir une classe affiche un bandeau avec son nom, « x/y connectés », et cinq pages :',
+          title: 'Les pages d\'une classe',
+          p1: 'Ouvrir une classe affiche son nom, «\u00a0x/y connectés\u00a0», et ses pages\u00a0:',
           live: '<strong>En direct</strong> — les apprenants, ceux à aider en premier, avec leur écran.',
           members: '<strong>Apprenants</strong> — l\'effectif : ajouter, retirer, changer les rôles, régénérer des mots de passe.',
-          scenarios: '<strong>Labs</strong> — ce qui est assigné, le lancement pour tous, les résultats.',
-          analytics: '<strong>Analytiques</strong> — les chiffres par lab, l\'export CSV, la relecture des commandes.',
-          settings: '<strong>Réglages</strong> — nom, taille, sous-groupes, archivage.',
-          p2: 'Un apprenant qui ouvre la classe ne voit que la page Apprenants. Les quatre autres sont réservées au propriétaire et aux gestionnaires.'
+          scenarios: '<strong>Préparer</strong> — les labs, par cours\u00a0: ajouter, masquer, démarrer pour tous.',
+          analytics: '<strong>Bilan</strong> — où la classe en est de chaque lab, les notes, la feuille de participation, les commandes tapées.',
+          settings: '<strong>Réglages</strong>, en haut à droite — nom, taille, sous-groupes, archivage.',
+          p2: 'Un apprenant qui ouvre la classe ne voit que la page Apprenants. Les autres sont réservées au propriétaire et aux gestionnaires.'
         },
         next: {
           members: { title: 'Ajouter des apprenants', description: 'Un par un, ou par import CSV.' },

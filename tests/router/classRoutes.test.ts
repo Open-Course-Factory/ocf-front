@@ -28,12 +28,13 @@ function destinationOf(url: string): string {
   return router.resolve(redirect(resolved) as never).fullPath
 }
 
-describe('the six class pages', () => {
+describe('the class pages', () => {
   it.each([
     ['/classes/g-1/live', 'ClassLive'],
     ['/classes/g-1/members', 'ClassMembers'],
     ['/classes/g-1/labs', 'ClassScenarios'],
-    ['/classes/g-1/analytics', 'ClassAnalytics'],
+    ['/classes/g-1/results', 'ClassResults'],
+    ['/classes/g-1/commands', 'ClassCommands'],
     ['/classes/g-1/participation', 'ClassParticipation'],
     ['/classes/g-1/settings', 'ClassSettings'],
   ])('serves %s', (path, name) => {
@@ -46,8 +47,8 @@ describe('the six class pages', () => {
     expect(destinationOf('/classes/g-1')).toBe('/classes/g-1/live')
   })
 
-  it('shares one layout across all six, so the banner is mounted once', () => {
-    const pages = ['live', 'members', 'labs', 'analytics', 'participation', 'settings']
+  it('shares one layout across all of them, so the banner is mounted once', () => {
+    const pages = ['live', 'members', 'labs', 'results', 'commands', 'participation', 'settings']
       .map(page => router.resolve(`/classes/g-1/${page}`))
 
     const layouts = pages.map(page => page.matched.at(-2))
@@ -87,7 +88,7 @@ describe('the sidebar entry a class page belongs under', () => {
     '/classes/g-1/live',
     '/classes/g-1/members',
     '/classes/g-1/labs',
-    '/classes/g-1/analytics',
+    '/classes/g-1/results',
     '/classes/g-1/settings',
   ])('declares "Mes classes" as the parent entry of %s', path => {
     expect(router.resolve(path).meta.navParent).toBe('my-classes')
@@ -105,8 +106,10 @@ describe('links to the class page that no longer exists', () => {
     ['/class-groups/g-1?tab=scenarios', '/classes/g-1/labs'],
     ['/class-groups/g-1?tab=live', '/classes/g-1/live'],
     ['/class-groups/g-1?tab=activity', '/classes/g-1/live'],
-    ['/class-groups/g-1?tab=analytics', '/classes/g-1/analytics'],
-    ['/class-groups/g-1?tab=history', '/classes/g-1/analytics?section=history'],
+    ['/class-groups/g-1?tab=analytics', '/classes/g-1/results'],
+    ['/class-groups/g-1?tab=history', '/classes/g-1/commands'],
+    ['/classes/g-1/analytics', '/classes/g-1/results'],
+    ['/classes/g-1/analytics?section=history', '/classes/g-1/commands'],
     ['/class-groups/g-1?tab=settings', '/classes/g-1/settings'],
     ['/class-groups/g-1?tab=live&view=wall', '/classes/g-1/live?view=wall'],
     ['/class-groups/g-1', '/classes/g-1/live'],

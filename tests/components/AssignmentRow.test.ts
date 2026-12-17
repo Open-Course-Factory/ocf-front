@@ -54,7 +54,7 @@ describe('AssignmentRow', () => {
 
   it('asks for each action of its menu', async () => {
     const wrapper = mountRow()
-    for (const action of ['view-results', 'prepare-lab', 'change-course', 'reset', 'export-json', 'export-archive', 'remove']) {
+    for (const action of ['prepare-lab', 'change-course', 'reset', 'export-json', 'export-archive', 'remove']) {
       await wrapper.get('.dropdown-trigger').trigger('click')
       await wrapper.get(`[data-testid="${action}"]`).trigger('click')
       expect(wrapper.emitted(action), action).toHaveLength(1)

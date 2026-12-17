@@ -45,7 +45,7 @@ import Themes from '../components/Pages/Themes.vue';
 import UserTerminalKeys from '../components/Pages/UserTerminalKeys.vue';
 import ClassGroups from '../components/Pages/ClassGroups.vue';
 import GroupMembers from '../components/Pages/GroupMembers.vue';
-import { classPageForRetiredTab, CLASS_PAGE_NAMES } from './classPages';
+import { classPageForRetiredTab, CLASS_PAGE_NAMES, pageForAnalyticsLink } from './classPages';
 import GroupHierarchyEditor from '../components/Pages/GroupHierarchyEditor.vue';
 import Organizations from '../components/Pages/Organizations.vue';
 import OrganizationDetail from '../components/Pages/OrganizationDetail.vue';
@@ -237,7 +237,7 @@ const basicRoutes = [
       // The eight-tab class page became the five real pages below. This path
       // only exists to carry the links already in the wild to their new home.
       { path: 'class-groups/:id', redirect: to => classPageForRetiredTab(String(to.params.id), to.query) },
-      // A class is five pages sharing one banner, not one page with eight tabs.
+      // A class is several pages sharing one banner, not one page with eight tabs.
       // `navParent` keeps the sidebar's "Mes classes" entry lit on all of them:
       // they are pages OF the console, not siblings of it.
       // No classroom entitlement here, like my-classes: that asks whether the
@@ -258,7 +258,9 @@ const basicRoutes = [
           { path: 'live', name: CLASS_PAGE_NAMES.live, component: () => import('../components/Class/ClassLivePage.vue') },
           { path: 'members', name: CLASS_PAGE_NAMES.members, component: () => import('../components/Class/ClassMembersPage.vue') },
           { path: 'labs', name: CLASS_PAGE_NAMES.scenarios, component: () => import('../components/Class/ClassScenariosPage.vue') },
-          { path: 'analytics', name: CLASS_PAGE_NAMES.analytics, component: () => import('../components/Class/ClassAnalyticsPage.vue') },
+          { path: 'results', name: CLASS_PAGE_NAMES.results, component: () => import('../components/Class/ClassResultsPage.vue') },
+          { path: 'commands', name: CLASS_PAGE_NAMES.commands, component: () => import('../components/Class/ClassCommandsPage.vue') },
+          { path: 'analytics', redirect: to => pageForAnalyticsLink(String(to.params.id), to.query) },
           { path: 'participation', name: CLASS_PAGE_NAMES.participation, component: () => import('../components/Class/ClassParticipationPage.vue') },
           { path: 'settings', name: CLASS_PAGE_NAMES.settings, component: () => import('../components/Class/ClassSettingsPage.vue') }
         ]

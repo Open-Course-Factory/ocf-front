@@ -22,7 +22,7 @@
 import type { LocationQuery, RouteLocationRaw } from 'vue-router'
 
 /**
- * The six pages of a class, each its own route and its own URL.
+ * The pages of a class, each its own route and its own URL.
  *
  * Named here rather than spelled out at every call site because three things
  * have to agree on them: the banner links, the layout's access guard, and the
@@ -32,8 +32,10 @@ export const CLASS_PAGE_NAMES = {
   live: 'ClassLive',
   members: 'ClassMembers',
   scenarios: 'ClassScenarios',
-  analytics: 'ClassAnalytics',
+  results: 'ClassResults',
+  // The two records kept of the class, opened from its results.
   participation: 'ClassParticipation',
+  commands: 'ClassCommands',
   settings: 'ClassSettings',
 } as const
 
@@ -49,23 +51,18 @@ const RETIRED_TAB_DESTINATIONS: Record<string, ClassPageKey> = {
   // "Activité" had already merged into the live class tab (#310); the key
   // outlives it in bookmarks and browser history.
   activity: 'live',
-  analytics: 'analytics',
-  // Command replay is a section of the analytics page now, opened by `section`.
-  history: 'analytics',
+  analytics: 'results',
+  history: 'commands',
   settings: 'settings',
 }
 
 /**
  * Everything a link may carry through the move. `view` is the live page's own
- * representation switch (`?view=wall` opens the wall of tiles), and the retired
- * history tab keeps its destination open by asking for its section by name.
+ * representation switch (`?view=wall` opens the wall of tiles).
  */
-function forwardedQuery(page: ClassPageKey, tab: string, query: LocationQuery): Record<string, string> {
+function forwardedQuery(page: ClassPageKey, query: LocationQuery): Record<string, string> {
   if (page === 'live' && typeof query.view === 'string') {
     return { view: query.view }
-  }
-  if (tab === 'history') {
-    return { section: 'history' }
   }
   return {}
 }
@@ -84,6 +81,11 @@ export function classPageForRetiredTab(id: string, query: LocationQuery): RouteL
   return {
     name: CLASS_PAGE_NAMES[page],
     params: { id },
-    query: forwardedQuery(page, tab, query),
+    query: forwardedQuery(page, query),
   }
+}
+
+/** Where the analytics page went: its figures to the results, its command replay to a page of its own. */
+export function pageForAnalyticsLink(id: string, query: LocationQuery): RouteLocationRaw {
+  return { name: query.section === 'history' ? CLASS_PAGE_NAMES.commands : CLASS_PAGE_NAMES.results, params: { id } }
 }

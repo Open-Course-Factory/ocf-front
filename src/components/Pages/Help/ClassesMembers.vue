@@ -163,7 +163,7 @@ const { t } = useTranslations({
           card: '<strong>Each card</strong> shows the name, email, role badge, the group the member comes from ("Main group" or a sub-group) and the date they joined.',
           role: '<strong>The role selector</strong> changes a member to manager (or back). Only the owner can hand over the owner role.',
           remove: '<strong>Remove</strong> takes the learner out of the class. Their account and their organization membership are untouched.',
-          launch: '<strong>"Start a lab for the class"</strong> is a shortcut to the Labs page, where an assigned lab can be started for everyone at once.'
+          launch: '<strong>"Start a lab for the class"</strong> is a shortcut to the Prepare page, where an assigned lab can be started for everyone at once.'
         },
         one: {
           title: 'Adding a learner one by one',
@@ -240,7 +240,7 @@ const { t } = useTranslations({
           card: '<strong>Chaque carte</strong> montre le nom, l\'e-mail, le badge de rôle, le groupe d\'origine (« Groupe principal » ou un sous-groupe) et la date d\'arrivée.',
           role: '<strong>Le sélecteur de rôle</strong> passe un membre gestionnaire (ou l\'inverse). Seul le propriétaire peut céder le rôle de propriétaire.',
           remove: '<strong>Retirer</strong> sort l\'apprenant de la classe. Son compte et son appartenance à l\'organisation ne changent pas.',
-          launch: '<strong>« Lancer un lab pour la classe »</strong> est un raccourci vers la page Labs, d\'où un lab assigné se lance pour tout le monde en une fois.'
+          launch: '<strong>« Lancer un lab pour la classe »</strong> est un raccourci vers la page Préparer, d\'où un lab assigné se lance pour tout le monde en une fois.'
         },
         one: {
           title: 'Ajouter un apprenant un par un',

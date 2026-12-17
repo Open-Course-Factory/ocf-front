@@ -101,11 +101,11 @@
       <button
         v-if="isInactive"
         type="button"
-        class="action-analytics"
-        data-test="open-analytics"
-        @click.stop="open('analytics')"
+        class="action-results"
+        data-test="open-results"
+        @click.stop="open('results')"
       >
-        {{ t('myClasses.openAnalytics') }}
+        {{ t('myClasses.openResults') }}
       </button>
       <template v-else>
         <button
@@ -216,7 +216,7 @@ const { t } = useTranslations({
       assignScenario: 'Assign a lab →',
       followOf: 'Follow {name} live',
       follow: 'Follow live',
-      openAnalytics: 'Analytics',
+      openResults: 'Results',
       openMembers: 'Learners',
       openScenarios: 'Labs',
       openSettings: 'Settings'
@@ -241,7 +241,7 @@ const { t } = useTranslations({
       assignScenario: 'Assigner un lab →',
       followOf: 'Suivre {name} en direct',
       follow: 'Suivre en direct',
-      openAnalytics: 'Analytiques',
+      openResults: 'Bilan',
       openMembers: 'Apprenants',
       openScenarios: 'Labs',
       openSettings: 'Réglages'
@@ -626,7 +626,7 @@ function open(page: ClassPageKey) {
   color: var(--color-white);
 }
 
-.action-analytics {
+.action-results {
   padding: var(--spacing-sm) var(--spacing-md);
   border: var(--border-width-thin) solid var(--color-border-light);
   border-radius: var(--border-radius-md);
@@ -637,7 +637,7 @@ function open(page: ClassPageKey) {
   cursor: pointer;
 }
 
-.action-analytics:hover {
+.action-results:hover {
   background: var(--color-primary-light);
   color: var(--color-primary);
 }

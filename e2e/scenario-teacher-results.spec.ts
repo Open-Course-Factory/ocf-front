@@ -195,25 +195,29 @@ test('the learner works through the whole scenario in the real container', async
   completed = true;
 });
 
-test('the class analytics count the completion', async ({ page }) => {
+test('the class results count the completion', async ({ page }) => {
   test.skip(!completed, 'no run was completed, so there is nothing to report on');
   test.setTimeout(180_000);
 
   await openFixtureClass(page);
-  await page.locator('.class-nav a[href$="/analytics"]').click();
+  await page.locator('.class-nav a[href$="/results"]').click();
 
-  const row = page.locator('.analytics-table tbody tr').filter({ hasText: FIXTURE_TITLE });
-  await expect(row).toBeVisible({ timeout: 30_000 });
-  // Columns: scenario, difficulty, started, completed, rate, avg grade, avg time.
-  await expect(row.locator('td').nth(3)).toHaveText('1');
+  const row = page.getByTestId('results-lab').filter({ hasText: FIXTURE_TITLE });
+  await expect(row).toContainText(/Terminé par 1 apprenant sur/, { timeout: 30_000 });
 });
+
+/** The participation sheet opens from the class's results. */
+async function openParticipation(page: Page): Promise<void> {
+  await page.locator('.class-nav a[href$="/results"]').click();
+  await page.getByTestId('open-participation').click();
+}
 
 test('the participation report records the run and prints without the application around it', async ({ page }, testInfo) => {
   test.skip(!completed, 'no run was completed, so there is nothing to report on');
   test.setTimeout(180_000);
 
   await openFixtureClass(page);
-  await page.locator('.class-nav a[href$="/participation"]').click();
+  await openParticipation(page);
   await page.locator('[data-test="participation-generate"]').click();
 
   const row = page.locator('[data-test="participation-learner"]').filter({ hasText: LEARNER_EMAIL });
@@ -234,7 +238,7 @@ test('the participation report records the run and prints without the applicatio
   await page.locator('.class-nav a[href$="/members"]').click();
   // Leave for real: a click on the way back would cancel a page still loading and keep this one.
   await expect(page.locator('[data-test="participation-from"]')).toBeHidden();
-  await page.locator('.class-nav a[href$="/participation"]').click();
+  await openParticipation(page);
   await expect(page.locator('[data-test="participation-from"]')).toHaveValue(courseDay);
   await page.locator('[data-test="participation-generate"]').click();
   await expect(page.locator('[data-test="participation-day-column"]')).toHaveCount(1, { timeout: 30_000 });
@@ -285,12 +289,8 @@ test('the learner session detail replays the commands typed in the container', a
   test.setTimeout(180_000);
 
   await openFixtureClass(page);
-  await page.locator('.class-nav a[href$="/labs"]').click();
-
-  const assignmentRow = page.locator('.labinux-assignment-row').filter({ hasText: FIXTURE_TITLE });
-  await expect(assignmentRow).toBeVisible({ timeout: 20_000 });
-  await assignmentRow.locator('.dropdown-trigger').click();
-  await assignmentRow.getByTestId('view-results').click();
+  await page.locator('.class-nav a[href$="/results"]').click();
+  await page.getByTestId('results-lab').filter({ hasText: FIXTURE_TITLE }).getByTestId('view-results').click();
 
   const resultRow = page.locator('.results-table tbody tr').first();
   await expect(resultRow).toBeVisible({ timeout: 30_000 });

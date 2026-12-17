@@ -40,6 +40,7 @@ import { userService, type User } from '../../services/domain/user'
 import type { ClassGroup } from '../../types'
 import type { Organization } from '../../types/organization'
 import PageFrame from '../Common/PageFrame.vue'
+import Button from '../UI/Button.vue'
 import AdminBadge from '../Common/AdminBadge.vue'
 import { DEFAULT_LANDING_PAGE } from '../../composables/useLandingPage'
 
@@ -63,9 +64,8 @@ const { t } = useTranslations({
       navLabel: 'Class pages',
       pageLive: 'Live',
       pageMembers: 'Learners',
-      pageScenarios: 'Labs',
-      pageAnalytics: 'Analytics',
-      pageParticipation: 'Participation',
+      pageScenarios: 'Prepare',
+      pageResults: 'Results',
       pageSettings: 'Settings',
       connected: '{live}/{total} connected',
       loading: 'Loading the class…',
@@ -80,9 +80,8 @@ const { t } = useTranslations({
       navLabel: 'Pages de la classe',
       pageLive: 'En direct',
       pageMembers: 'Apprenants',
-      pageScenarios: 'Labs',
-      pageAnalytics: 'Analytiques',
-      pageParticipation: 'Participation',
+      pageScenarios: 'Préparer',
+      pageResults: 'Bilan',
       pageSettings: 'Réglages',
       connected: '{live}/{total} connectés',
       loading: 'Chargement de la classe…',
@@ -95,26 +94,29 @@ const { t } = useTranslations({
 
 interface ClassPageLink {
   name: string
-  icon: string
-  labelKey: string
+  /** Its tab; a page opened from another one has none, and keeps that tab lit. */
+  labelKey?: string
+  under?: string
   /** Only an owner, a manager or a platform admin may open it. */
   managerOnly: boolean
 }
 
 /**
- * The six pages, in the order the banner lists them.
+ * The pages of a class, in the order of the work: prepare, gather, follow, take
+ * stock.
  *
  * One declaration drives three things — which links are drawn, which pages the
  * guard below turns away, and where a turned-away caller lands. A page cannot be
  * linked and unguarded, nor guarded and unreachable.
  */
 const CLASS_PAGES: ClassPageLink[] = [
-  { name: CLASS_PAGE_NAMES.live, icon: 'fas fa-play', labelKey: 'classLayout.pageLive', managerOnly: true },
-  { name: CLASS_PAGE_NAMES.members, icon: 'fas fa-users', labelKey: 'classLayout.pageMembers', managerOnly: false },
-  { name: CLASS_PAGE_NAMES.scenarios, icon: 'fas fa-clipboard-list', labelKey: 'classLayout.pageScenarios', managerOnly: true },
-  { name: CLASS_PAGE_NAMES.analytics, icon: 'fas fa-chart-bar', labelKey: 'classLayout.pageAnalytics', managerOnly: true },
-  { name: CLASS_PAGE_NAMES.participation, icon: 'fas fa-file-alt', labelKey: 'classLayout.pageParticipation', managerOnly: true },
-  { name: CLASS_PAGE_NAMES.settings, icon: 'fas fa-cog', labelKey: 'classLayout.pageSettings', managerOnly: true }
+  { name: CLASS_PAGE_NAMES.scenarios, labelKey: 'classLayout.pageScenarios', managerOnly: true },
+  { name: CLASS_PAGE_NAMES.members, labelKey: 'classLayout.pageMembers', managerOnly: false },
+  { name: CLASS_PAGE_NAMES.live, labelKey: 'classLayout.pageLive', managerOnly: true },
+  { name: CLASS_PAGE_NAMES.results, labelKey: 'classLayout.pageResults', managerOnly: true },
+  { name: CLASS_PAGE_NAMES.participation, under: CLASS_PAGE_NAMES.results, managerOnly: true },
+  { name: CLASS_PAGE_NAMES.commands, under: CLASS_PAGE_NAMES.results, managerOnly: true },
+  { name: CLASS_PAGE_NAMES.settings, managerOnly: true }
 ]
 
 const group = ref<ClassGroup | null>(null)
@@ -172,9 +174,12 @@ const isRoleResolved = computed(() => isPlatformAdmin.value || isOwner.value || 
  */
 const bannerPages = computed(() =>
   CLASS_PAGES
-    .filter(page => !page.managerOnly || canManageClass.value || !isRoleResolved.value)
-    .map(page => ({ ...page, reserved: page.managerOnly && !canManageClass.value }))
+    .filter(page => page.labelKey && (!page.managerOnly || canManageClass.value || !isRoleResolved.value))
+    .map(page => ({ name: page.name, label: t(page.labelKey!), reserved: page.managerOnly && !canManageClass.value }))
 )
+
+/** The lit tab: the page's own, or the one it was opened from. */
+const currentTab = computed(() => CLASS_PAGES.find(page => page.name === route.name)?.under ?? route.name)
 
 /**
  * Where a caller goes when the page they asked for is not theirs to open: the
@@ -363,10 +368,9 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
   <PageFrame class="class-layout">
     <!-- The only chrome every page of a class shares. -->
     <div class="class-banner">
-      <div class="crumb">
-        <router-link to="/my-classes" class="crumb-link">{{ t('classLayout.myClasses') }}</router-link>
-        <span class="crumb-sep" aria-hidden="true">/</span>
-        <strong v-if="group" class="crumb-current">{{ group.display_name }}</strong>
+      <router-link to="/my-classes" class="crumb-link">{{ t('classLayout.myClasses') }}</router-link>
+      <div class="labinux-class-title">
+        <h1 v-if="group" class="crumb-current">{{ group.display_name }}</h1>
         <span v-else class="crumb-skeleton" :aria-label="t('classLayout.loading')"></span>
 
         <AdminBadge
@@ -380,23 +384,19 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
           <span class="banner-live-dot" aria-hidden="true"></span>
           {{ connectedLabel || connectedPlaceholder }}
         </span>
+        <!-- Its place is kept while the role is unsettled. -->
+        <Button v-if="canManageClass || !isRoleResolved" variant="ghost" :class="{ 'is-pending': !canManageClass }" :to="`/classes/${groupId}/settings`" :aria-current="route.name === CLASS_PAGE_NAMES.settings ? 'page' : undefined" data-testid="class-settings">{{ t('classLayout.pageSettings') }}</Button>
       </div>
 
       <nav class="class-nav" :aria-label="t('classLayout.navLabel')" :aria-busy="!isRoleResolved">
         <template v-for="page in bannerPages" :key="page.name">
-          <span v-if="page.reserved" class="cnav cnav-reserved">
-            <i :class="page.icon" aria-hidden="true"></i>
-            {{ t(page.labelKey) }}
-          </span>
+          <span v-if="page.reserved" class="cnav cnav-reserved">{{ page.label }}</span>
           <router-link
             v-else
             class="cnav"
             :to="{ name: page.name, params: { id: groupId } }"
-            :aria-current="route.name === page.name ? 'page' : undefined"
-          >
-            <i :class="page.icon" aria-hidden="true"></i>
-            {{ t(page.labelKey) }}
-          </router-link>
+            :aria-current="currentTab === page.name ? 'page' : undefined"
+          >{{ page.label }}</router-link>
         </template>
       </nav>
     </div>
@@ -435,20 +435,16 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
 }
 
 .class-banner {
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-  padding-bottom: var(--spacing-sm);
-}
-
-.crumb {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--font-size-md);
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .crumb-link {
-  color: var(--color-primary);
+  align-self: flex-start;
+  padding: 6px 0;
+  font-size: var(--font-size-control);
+  color: var(--color-link);
   text-decoration: none;
 }
 
@@ -456,11 +452,17 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
   text-decoration: underline;
 }
 
-.crumb-sep {
-  color: var(--color-text-muted);
+.labinux-class-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-md);
+  min-height: 44px;
 }
 
 .crumb-current {
+  margin: 0;
+  font-size: var(--font-size-2xl);
   color: var(--color-text-primary);
 }
 
@@ -485,7 +487,7 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
 }
 
 /* Reserved, not removed: the slot keeps its width while the count is unknown. */
-.banner-live.is-pending {
+.is-pending {
   visibility: hidden;
 }
 
@@ -498,39 +500,37 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
 
 .class-nav {
   display: flex;
-  gap: var(--spacing-xs);
-  margin-top: var(--spacing-sm);
   flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: var(--border-width-medium) solid var(--color-border-light);
 }
 
 .cnav {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-md);
-  border-radius: var(--border-radius-md);
+  min-height: 46px;
+  margin-bottom: calc(-1 * var(--border-width-medium));
+  padding: 0 18px;
+  border-bottom: var(--border-width-medium) solid transparent;
   color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
   text-decoration: none;
-  font-size: var(--font-size-sm);
-  transition: background-color var(--transition-base);
 }
 
 .cnav:hover {
-  background: var(--color-bg-secondary);
   color: var(--color-text-primary);
 }
 
 .cnav:focus-visible {
   outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 /* Styled off the ARIA state so what the page announces and what it looks like
    cannot drift apart. */
 .cnav[aria-current='page'] {
-  background: var(--color-primary-light);
-  color: var(--color-primary);
-  font-weight: var(--font-weight-semibold);
+  border-bottom-color: var(--color-primary);
+  color: var(--color-link);
 }
 
 /* A page whose availability is still being determined: it holds its final
@@ -539,7 +539,6 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
 .cnav-reserved:hover {
   color: var(--color-text-muted);
   opacity: 0.55;
-  background: none;
   cursor: default;
 }
 
@@ -570,11 +569,10 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
   .banner-live {
     margin-left: 0;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
   .cnav {
-    transition: none;
+    padding: 0 10px;
   }
 }
+
 </style>
