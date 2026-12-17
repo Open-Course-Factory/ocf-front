@@ -1,6 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { loginFresh, switchToOrg } from './helpers/auth';
 import { dismissVerificationBanner } from './helpers/ui';
+import { typeInTerminal } from './helpers/xterm';
+import { adminSession } from './helpers/freshUsers';
+import { ensureOrgSupervisionPlan } from './helpers/orgPlan';
 import {
   apiLogin,
   findOwnedTeamOrg,
@@ -14,18 +17,20 @@ import {
   ensureOrgMembership,
   removeOrgMembership,
   getUserId,
+  getMyScenarioSessions,
   type ApiSession,
 } from './helpers/scenarioApi';
 
 // ---------------------------------------------------------------------------
-// Tier B — a trainer opens a learner's session page from the live wall (#385).
+// Tier B — a trainer opens a learner's session page from the class (#385).
 //
 // marc teaches a class karim belongs to. karim is at work on a scenario of the
-// class; marc opens the class's live wall, focuses karim's tile, and follows
-// "Open session page" to karim's full session page in supervisor mode
+// class; marc opens the class's live page, finds karim's screen beside his row,
+// types in it, and follows "Open their page" to karim's full session page in
+// supervisor mode
 // (/terminal-session/<id>?group=<classId>): karim's screen in the supervision
 // viewer, karim's name in the header, and the run's progress. "Back to class"
-// then returns him to the wall.
+// then returns him to karim on the live page.
 //
 // The page reads the class through GET /class-groups/:id/participant-controls
 // (ocf-core #580): this spec needs a core that serves it.
@@ -48,6 +53,7 @@ let learner: ApiSession;
 let learnerId = '';
 let orgId: string | null = null;
 let orgDisplayName = '';
+let restorePlan: () => Promise<void> = async () => {};
 let groupId: string | null = null;
 let scenarioId: string | null = null;
 let assignmentId: string | null = null;
@@ -73,6 +79,9 @@ test.beforeAll(async () => {
   orgId = org.id;
   orgDisplayName = org.displayName;
   groupId = group.group_id;
+  // Seeing screens is the organisation's paid feature (orgPlan.ts).
+  const admin = await adminSession();
+  if (admin) restorePlan = await ensureOrgSupervisionPlan(admin, orgId);
 
   grantedMembership = await ensureOrgMembership(trainer, orgId, learnerId);
 
@@ -90,6 +99,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
+  await restorePlan();
   if (scenarioId) await cleanupScenarioSession(learner, scenarioId).catch(() => {});
   if (assignmentId) await deleteAssignment(trainer, assignmentId);
   if (orgId && scenarioId) await deleteScenario(trainer, orgId, scenarioId);
@@ -98,7 +108,7 @@ test.afterAll(async () => {
   await learner?.api.dispose();
 });
 
-test("the trainer opens a learner's session page from the live wall and watches it", async ({ page }) => {
+test("the trainer helps a learner from the class, then opens their session page", async ({ page }) => {
   test.skip(!groupId, `${TRAINER_EMAIL} teaches no class with learners — seed the dev personas first`);
   test.skip(!learnerTerminalId, 'the learner run could not be provisioned — likely host capacity');
   test.setTimeout(300_000);
@@ -108,19 +118,23 @@ test("the trainer opens a learner's session page from the live wall and watches 
   await expect(classRow).toBeVisible({ timeout: 20_000 });
   await classRow.click();
 
-  // The wall, and karim's tile on it: one tile per learner, named after them.
-  await page.getByRole('tab', { name: /mur|wall/i }).click();
-  const tile = page.locator(`.live-sessions-tile[data-learner-id="${learnerId}"]`);
-  await expect(tile).toBeVisible({ timeout: 60_000 });
-  const learnerName = (await tile.locator('.live-sessions-learner-name').innerText()).trim();
-  expect(learnerName, 'the wall names the learner, not their id').not.toBe(learnerId);
+  const row = page.locator(`.labinux-learner-row[data-learner-id="${learnerId}"]`);
+  await expect(row).toHaveAttribute('data-state', 'working', { timeout: 60_000 });
+  await row.click();
 
-  // Focus the tile, then follow the link to the full session page.
-  await tile.locator('.supervision-viewer').first().click();
-  const openPage = page.getByTestId('open-session-page');
-  await expect(openPage).toBeVisible({ timeout: 20_000 });
-  await openPage.click();
+  // Their screen is live, and typing in it is on request.
+  const panel = page.locator(`.labinux-learner-panel[data-learner-id="${learnerId}"]`);
+  const learnerName = (await panel.locator('h2').innerText()).trim();
+  expect(learnerName, 'the page names the learner, not their id').not.toBe(learnerId);
+  await expect(panel.locator('.xterm')).toBeVisible({ timeout: 60_000 });
+  await expect(panel.getByTestId('take-hand')).toBeEnabled({ timeout: 20_000 });
+  await panel.getByTestId('take-hand').click();
+  await expect(panel.getByTestId('take-hand')).toHaveText(/rendre la main|give it back/i);
+  await typeInTerminal(page, 'echo from-the-trainer');
+  await expect(panel.locator('.xterm-rows')).toContainText('from-the-trainer', { timeout: 20_000 });
+  await panel.getByTestId('take-hand').click();
 
+  await panel.getByTestId('open-session-page').click();
   await expect(page).toHaveURL(
     new RegExp(`/terminal-session/${learnerTerminalId}\\?group=${groupId}$`),
     { timeout: 20_000 }
@@ -129,7 +143,6 @@ test("the trainer opens a learner's session page from the live wall and watches 
   // Supervisor mode: the learner's name, their live screen, their progress.
   await expect(page.getByTestId('supervisor-learner-name')).toContainText(learnerName, { timeout: 30_000 });
   const viewer = page.locator('.supervision-viewer');
-  await expect(viewer).toBeVisible();
   await expect(viewer.locator('.xterm')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('supervisor-progress')).toContainText(FIXTURE_TITLE, { timeout: 30_000 });
 
@@ -139,10 +152,41 @@ test("the trainer opens a learner's session page from the live wall and watches 
   // The learner console (stop / delete / extend / sharing / ports) is not mounted.
   await expect(page.locator('.terminal-session-panel')).toHaveCount(0);
 
-  // The way back leads to the class's wall, not to the trainer's own sessions.
+  // The way back leads to the same learner in the class, not to the trainer's own sessions.
   await page.getByRole('link', { name: /retour à la classe|back to class/i }).click();
-  await expect(page).toHaveURL(new RegExp(`/classes/${groupId}/live\\?view=wall$`), { timeout: 20_000 });
-  await expect(page.locator(`.live-sessions-tile[data-learner-id="${learnerId}"]`)).toBeVisible({
-    timeout: 60_000,
+  await expect(page).toHaveURL(new RegExp(`/classes/${groupId}/live\\?focus=${learnerTerminalId}$`), { timeout: 20_000 });
+  await expect(panel).toBeVisible({ timeout: 60_000 });
+});
+
+test("the trainer starts the machine of a learner who has not opened the lab", async ({ page }) => {
+  test.skip(!groupId || !scenarioId, 'no class to follow');
+  test.setTimeout(300_000);
+  await cleanupScenarioSession(learner, scenarioId!);
+  await expect
+    .poll(async () => (await getMyScenarioSessions(learner)).some((s: any) => s.scenario_id === scenarioId && s.status === 'active'))
+    .toBe(false);
+  // A run given up is a lab that was opened: only a fresh lab can be started for them.
+  const fresh = await importScenario(trainer, orgId!, {
+    title: `${FIXTURE_TITLE} (untouched)`,
+    description: 'Auto-generated by supervisor-session-page.spec.ts — safe to delete.',
+    is_public: false,
+    steps: [{ title: 'Read the briefing', step_type: 'info', text_content: 'Nothing to do.' }],
   });
+  const freshAssignment = await createGroupAssignment(trainer, fresh.id, groupId!);
+  try {
+    await openClassConsole(page);
+    await page.locator('[data-test="class-row"]').filter({ hasText: FIXTURE_TITLE }).click();
+    await page.locator(`.labinux-learner-row[data-learner-id="${learnerId}"]`).click();
+    const panel = page.locator(`.labinux-learner-panel[data-learner-id="${learnerId}"]`);
+    const choice = panel.locator('select');
+    if (await choice.count()) await choice.selectOption(fresh.id);
+    await panel.getByTestId('start-machine').click();
+
+    await expect(page.locator(`.labinux-learner-row[data-learner-id="${learnerId}"]`)).toHaveAttribute('data-state', 'working', { timeout: 180_000 });
+    await expect(panel.locator('.xterm')).toBeVisible({ timeout: 60_000 });
+  } finally {
+    await cleanupScenarioSession(learner, fresh.id).catch(() => {});
+    await deleteAssignment(trainer, freshAssignment.id);
+    await deleteScenario(trainer, orgId!, fresh.id);
+  }
 });

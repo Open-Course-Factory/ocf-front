@@ -3,7 +3,7 @@
  * Copyright (C) 2023-2026 Labinux
  *
  * Shared button styles for the terminal-supervision UI (SupervisionViewer and the
- * live-session wall in GroupLiveSessionsTab), which previously each re-declared an
+ * live page of a class), which previously each re-declared an
  * identical scoped `.btn` set.
  *
  * They are namespaced `ocf-btn` on purpose: a bare `.btn` would collide with the

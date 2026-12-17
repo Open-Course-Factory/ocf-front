@@ -208,10 +208,10 @@ test.describe('Teacher creates a class', () => {
       await expect(row.locator('[data-test="assign-scenario"]')).toBeVisible()
     })
 
-    await test.step('opening the class lands on its wall, under a banner of five pages', async () => {
+    await test.step('opening the class lands on its live page, under a banner of five pages', async () => {
       await demoPause(page)
       await classRow(page, CLASS_NAME).locator('.class-name').click()
-      await expect(page).toHaveURL(/\/classes\/[^/]+\/live\?view=wall$/)
+      await expect(page).toHaveURL(/\/classes\/[^/]+\/live$/)
 
       const crumbLink = page.locator('.crumb .crumb-link')
       await expect(crumbLink).toHaveText('Mes classes')
@@ -262,42 +262,31 @@ test.describe('Teacher creates a class', () => {
       )
     })
 
-    await test.step('the progression view lists the apprenants, nobody started', async () => {
+    await test.step('the live page lists the apprenants, nobody started', async () => {
       await demoPause(page)
       await classRow(page, CLASS_NAME).locator('.class-name').click()
-      await expect(page).toHaveURL(/\/classes\/[^/]+\/live\?view=wall$/)
+      await expect(page).toHaveURL(/\/classes\/[^/]+\/live$/)
 
-      await demoPause(page)
-      await page.locator('.ocf-clv-btn', { hasText: 'Progression' }).click()
-      await expect(page).toHaveURL(/\/classes\/[^/]+\/live\?view=progress$/)
-
-      // Three rows, not four: the invigilation table follows the apprenants, and
-      // Marc watching his own class is not one of the people being watched.
-      const rows = page.locator('.ocf-prog-table .ocf-prog-row:not(.ocf-prog-head)')
+      // Three rows, not four: the page follows the apprenants, and Marc watching
+      // his own class is not one of the people being watched.
+      const rows = page.locator('.labinux-learner-row')
       await expect(rows).toHaveCount(LEARNERS_WITH_LEARNERS)
-      await expect(rows.locator('.ocf-prog-dot-offline')).toHaveCount(LEARNERS_WITH_LEARNERS)
-      await expect(rows.locator('.ocf-prog-position-label')).toHaveText(
-        new Array(LEARNERS_WITH_LEARNERS).fill('Aucune étape')
-      )
+      await expect(page.locator('.labinux-learner-row[data-state="away"]')).toHaveCount(LEARNERS_WITH_LEARNERS)
 
-      // No scenario assigned: the view says so and draws no step distribution
-      // rather than a strip of empty columns.
-      await expect(page.locator('.ocf-clp-note')).toContainText('Aucun lab assigné')
-      await expect(page.locator('.ocf-dist')).toHaveCount(0)
-      await expect(page.locator('.ocf-clp-state-error')).toHaveCount(0)
+      // No lab assigned: the page says so and draws no line.
+      await expect(page.getByTestId('pace-line')).toHaveText('Cette classe n\'a pas encore de lab.')
+      await expect(page.locator('.labinux-lab-track')).toHaveCount(0)
     })
 
-    await test.step('the wall renders its empty state and the switch goes both ways', async () => {
+    await test.step('the screens have nothing to show yet, and the switch goes both ways', async () => {
       await demoPause(page)
-      await page.locator('.ocf-clv-btn', { hasText: 'Mur' }).click()
-
-      await expect(page.locator('.live-sessions-tab')).toBeVisible()
-      await expect(page.locator('.live-sessions-state')).toContainText('Aucune session active')
-      await expect(page.locator('.live-sessions-error')).toHaveCount(0)
+      await page.getByRole('button', { name: 'Écrans' }).click()
+      await expect(page).toHaveURL(/\/live\?view=wall$/)
+      await expect(page.locator('.labinux-screen-off')).toHaveCount(LEARNERS_WITH_LEARNERS)
 
       await demoPause(page)
-      await page.locator('.ocf-clv-btn', { hasText: 'Progression' }).click()
-      await expect(page.locator('.ocf-prog-table')).toBeVisible()
+      await page.getByRole('button', { name: 'Liste' }).click()
+      await expect(page.locator('.labinux-learner-row')).toHaveCount(LEARNERS_WITH_LEARNERS)
     })
 
     await test.step('scenarios, analytics and settings each render their own state', async () => {

@@ -67,8 +67,8 @@ let assignmentId: string | null = null;
 let grantedMemberships: string[] = [];
 /** Sessions the bulk start reported creating. Owned by the bulk-start test alone. */
 let startedCount = 0;
-/** Class members holding a live session — the wall must show exactly that many tiles. */
-let membersAtWork = 0;
+/** Learners holding a live session: the live page must show exactly that many screens. */
+let learnersAtWork = 0;
 
 test.describe.configure({ mode: 'serial' });
 
@@ -267,39 +267,41 @@ test('bulk start gives every learner in the class a session of their own', async
     .toBeGreaterThanOrEqual(sessionsLanded);
 });
 
-test('the live wall shows one tile per learner at work and nothing else', async ({ page }) => {
+test("the live page shows one screen per learner at work, and not the trainer's own", async ({ page }) => {
   test.skip(!groupId, `${TRAINER_EMAIL} teaches no class with learners — seed the dev personas first`);
   test.setTimeout(600_000);
 
   // Put the class to work. The launch API rather than the bulk start above,
-  // which is broken — this test is about the wall, and it needs live sessions
+  // which is broken — this test is about the live page, and it needs live sessions
   // from wherever they legitimately come. Whoever already has one (the bulk
   // start, once it is fixed) is counted rather than launched again, and the
-  // trainer counts too: a session of his own would put him on the wall.
+  // trainer starts one too: his own must not put him among the learners.
   for (const who of [learner, secondLearner, trainer]) {
     const alreadyLive = (await getMyScenarioSessions(who)).some(
       (s: any) => s.scenario_id === scenarioId && s.status === 'active'
     );
-    if (alreadyLive || (await launchScenarioSession(who, scenarioId!, orgId!))) membersAtWork += 1;
+    const atWork = alreadyLive || (await launchScenarioSession(who, scenarioId!, orgId!));
+    if (atWork && who !== trainer) learnersAtWork += 1;
   }
-  test.skip(membersAtWork === 0, 'no session could be provisioned — likely host capacity');
+  test.skip(learnersAtWork === 0, 'no session could be provisioned — likely host capacity');
 
   await openClassConsole(page);
   const classRow = fixtureClassRow(page);
   await expect(classRow).toBeVisible({ timeout: 20_000 });
   await classRow.click();
 
-  await page.getByRole('tab', { name: /mur|wall/i }).click();
-  const tiles = page.locator('.live-sessions-tile');
-  await expect(tiles).toHaveCount(membersAtWork, { timeout: 60_000 });
+  await page.getByRole('button', { name: /^(écrans|screens)$/i }).click();
+  await expect(page.locator('.labinux-screen .xterm')).toHaveCount(learnersAtWork, { timeout: 60_000 });
 
-  const labels = await tiles.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') || ''));
-  expect(new Set(labels).size, 'one tile per person, not several for the same one').toBe(membersAtWork);
+  // One tile per person, at work or not, and the trainer is not one of them.
+  const people = await page.locator('.labinux-screen').evaluateAll((els) => els.map((el) => el.getAttribute('data-learner-id')));
+  expect(new Set(people).size).toBe(people.length);
+  expect(people).not.toContain(await getUserId(trainer));
 });
 
 test('teacher reset abandons the sessions the learners had in flight', async ({ page }) => {
   test.skip(!groupId, `${TRAINER_EMAIL} teaches no class with learners — seed the dev personas first`);
-  test.skip(membersAtWork === 0, 'no session was provisioned, so there is nothing to reset');
+  test.skip(learnersAtWork === 0, 'no session was provisioned, so there is nothing to reset');
   test.setTimeout(180_000);
 
   await openFixtureClassScenarios(page);

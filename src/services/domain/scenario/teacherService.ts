@@ -307,6 +307,15 @@ export interface LearnerAssignmentProgress {
   step_gate?: number
   // The learner finished the step before the gate and waits for its release.
   waiting_at_gate: boolean
+  // Failed checks on the current step; 0 once it is done.
+  failed_attempts: number
+  // The attempt's machine while it is live in this class.
+  terminal_session_id?: string
+  // On this lab now: its machine runs or, on a lab without one, the learner
+  // answered something lately. Decided by ocf-core, as needs_help is.
+  present: boolean
+  // Present and stuck on the step, by failed checks or by doing nothing.
+  needs_help: boolean
 }
 
 // One row of the merged class view: who the learner is, whether they are
@@ -578,8 +587,9 @@ export const teacherService = {
   },
 
   // The distribution is resolved server-side from the scenario; only the
-  // backend is the teacher's choice.
-  async bulkStartScenario(groupId: string, scenarioId: string, data: { backend?: string }): Promise<any> {
+  // backend is the teacher's choice. With user_id, for that learner alone, who
+  // must not have the lab open: for the class, the runs under way are replaced.
+  async bulkStartScenario(groupId: string, scenarioId: string, data: { backend?: string, user_id?: string }): Promise<any> {
     // Longer timeout: challenge scenarios run setup.sh for each student (~90s each, parallelized in batches)
     const response = await axios.post(
       `/teacher/groups/${groupId}/scenarios/${scenarioId}/bulk-start`,

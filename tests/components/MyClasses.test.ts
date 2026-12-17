@@ -606,18 +606,12 @@ describe('MyClasses console', () => {
       expect(mockPush).toHaveBeenCalledWith({
         name: 'ClassScenarios',
         params: { id: 'group-42' },
-        query: {},
-      })
+              })
     })
   })
 
   describe('row actions', () => {
-    // The live page holds two representations since !311 — a progression table
-    // by default, the wall of tiles under `view=wall`. Everything on this row
-    // that is called "the wall" has to ask for the wall explicitly, or it
-    // silently lands on the table instead.
-
-    it('opens the wall of the class when its row is clicked', async () => {
+    it('opens the class live when its row is clicked', async () => {
       const wrapper = await mountConsole([classRow({ group_id: 'group-42' })])
 
       await wrapper.find('[data-test="class-row"]').trigger('click')
@@ -625,11 +619,10 @@ describe('MyClasses console', () => {
       expect(mockPush).toHaveBeenCalledWith({
         name: 'ClassLive',
         params: { id: 'group-42' },
-        query: { view: 'wall' },
-      })
+              })
     })
 
-    it('opens the wall from the keyboard as well', async () => {
+    it('opens it from the keyboard as well', async () => {
       const wrapper = await mountConsole([classRow({ group_id: 'group-42' })])
 
       await wrapper.find('[data-test="class-row"]').trigger('keydown.enter')
@@ -637,11 +630,10 @@ describe('MyClasses console', () => {
       expect(mockPush).toHaveBeenCalledWith({
         name: 'ClassLive',
         params: { id: 'group-42' },
-        query: { view: 'wall' },
-      })
+              })
     })
 
-    it('opens the wall from the space bar too', async () => {
+    it('opens it from the space bar too', async () => {
       const wrapper = await mountConsole([classRow({ group_id: 'group-42' })])
 
       await wrapper.find('[data-test="class-row"]').trigger('keydown.space')
@@ -649,29 +641,27 @@ describe('MyClasses console', () => {
       expect(mockPush).toHaveBeenCalledWith({
         name: 'ClassLive',
         params: { id: 'group-42' },
-        query: { view: 'wall' },
-      })
+              })
     })
 
-    it('offers the wall as the one filled button of the row', async () => {
+    it('offers to follow it as the one filled button of the row', async () => {
       const wrapper = await mountConsole([classRow({ group_id: 'group-42' })])
 
-      await wrapper.find('[data-test="open-wall"]').trigger('click')
+      await wrapper.find('[data-test="open-live"]').trigger('click')
 
       expect(mockPush).toHaveBeenCalledWith({
         name: 'ClassLive',
         params: { id: 'group-42' },
-        query: { view: 'wall' },
-      })
+              })
     })
 
-    it('names the wall in the row label, since that is where the row goes', async () => {
+    it('says where the row goes in its label', async () => {
       const wrapper = await mountConsole([
         classRow({ group_id: 'group-42', display_name: 'DevOps 2026' }),
       ])
 
       expect(wrapper.find('[data-test="class-row"]').attributes('aria-label'))
-        .toBe('Open the wall of DevOps 2026')
+        .toBe('Follow DevOps 2026 live')
     })
 
     it('reaches the learners, scenarios and settings pages without opening the wall', async () => {
@@ -681,22 +671,19 @@ describe('MyClasses console', () => {
       expect(mockPush).toHaveBeenLastCalledWith({
         name: 'ClassMembers',
         params: { id: 'group-42' },
-        query: {},
-      })
+              })
 
       await wrapper.find('[data-test="open-scenarios"]').trigger('click')
       expect(mockPush).toHaveBeenLastCalledWith({
         name: 'ClassScenarios',
         params: { id: 'group-42' },
-        query: {},
-      })
+              })
 
       await wrapper.find('[data-test="open-settings"]').trigger('click')
       expect(mockPush).toHaveBeenLastCalledWith({
         name: 'ClassSettings',
         params: { id: 'group-42' },
-        query: {},
-      })
+              })
       expect(mockPush).toHaveBeenCalledTimes(3)
     })
   })
@@ -766,14 +753,13 @@ describe('MyClasses console', () => {
       const wrapper = await mountConsole([classRow({ group_id: 'old', archived_at: '2026-06-30T00:00:00Z' })])
 
       const row = wrapper.find('[data-test="class-row"]')
-      expect(row.find('[data-test="open-wall"]').exists()).toBe(false)
+      expect(row.find('[data-test="open-live"]').exists()).toBe(false)
 
       await row.find('[data-test="open-analytics"]').trigger('click')
       expect(mockPush).toHaveBeenCalledWith({
         name: 'ClassAnalytics',
         params: { id: 'old' },
-        query: {},
-      })
+              })
     })
   })
 

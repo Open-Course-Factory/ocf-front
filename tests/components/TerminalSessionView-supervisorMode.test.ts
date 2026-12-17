@@ -414,13 +414,13 @@ describe('TerminalSessionView — supervisor mode (?group=<classId>)', () => {
   it.each([
     ['en', 'Back to class'],
     ['fr', 'Retour à la classe']
-  ] as const)('leads back to the class live wall (%s)', async (locale, label) => {
+  ] as const)('leads back to the class, on the same learner (%s)', async (locale, label) => {
     serve()
     const wrapper = await mountView({ group: GROUP }, locale)
 
     const back = wrapper.findAllComponents(RouterLinkStub).find(link => link.text().includes(label))
     expect(back, `a router-link labelled "${label}"`).toBeDefined()
-    expect(targetOf(back!.props('to'))).toBe(`/classes/${GROUP}/live?view=wall`)
+    expect(targetOf(back!.props('to'))).toBe(`/classes/${GROUP}/live?focus=sess-test`)
     // The learner's way back is not offered to the trainer.
     expect(wrapper.text()).not.toContain(locale === 'en' ? 'Back to My Sessions' : 'Retour aux sessions')
   })

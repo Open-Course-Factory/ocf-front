@@ -216,6 +216,12 @@
             <StateLabel v-for="tone in (['success', 'warning', 'danger', 'muted'] as const)" :key="tone" :tone="tone">{{ tone }}</StateLabel>
             <StateLabel over>over</StateLabel>
           </div>
+          <h3 class="caption">Class/Live/LearnerRow.vue</h3>
+          <RowList>
+            <LearnerRow v-for="row in learnerRows" :key="row.state" :row="row" :selected="row.state === 'waiting'" :now="0" names-lab :participant="null" />
+          </RowList>
+          <h3 class="caption">Class/Live/LabTrack.vue</h3>
+          <LabTrack :track="labTrack" pickable />
           <h3 class="caption">Terminal/MachineRow.vue</h3>
           <RowList>
             <MachineRow v-for="state in machineStates" :key="state" :session-id="`dsa-${state}`" :state="state" :title="t('designSystem.cardTitle')" details="Debian · S" persistent />
@@ -341,6 +347,9 @@ import FilterChips from '../Common/FilterChips.vue'
 import ListRow from '../Common/ListRow.vue'
 import PageHeader from '../Common/PageHeader.vue'
 import RowList from '../Common/RowList.vue'
+import LabTrack from '../Class/Live/LabTrack.vue'
+import LearnerRow from '../Class/Live/LearnerRow.vue'
+import { LEARNER_STATES, type LiveRow } from '../../composables/useClassLive'
 import StateLabel from '../Common/StateLabel.vue'
 import MachineRow from '../Terminal/MachineRow.vue'
 import MachineSettingsPanel from '../Terminal/MachineSettingsPanel.vue'
@@ -465,6 +474,20 @@ const rawButtonClasses = ['btn-primary', 'btn-secondary', 'btn-danger', 'btn-suc
 const badgeClasses = ['badge-primary', 'badge-secondary', 'badge-success', 'badge-warning', 'badge-danger', 'badge-soft-success', 'badge-soft-warning', 'badge-soft-danger', 'badge-soft-info', 'badge-soft-neutral']
 
 const machineStates = ['running', 'stopped', 'preparing', 'ended'] as const
+// A class being followed: one learner in each state, and where the lab stands.
+const learnerRows: LiveRow[] = LEARNER_STATES.map((state, i) => ({
+  userId: state, name: `Alice ${i + 1}`, state, unopened: [],
+  lab: {
+    assignment_id: 'a', scenario_id: 's', scenario_title: 'Lab', status: state === 'done' ? 'completed' : 'in_progress',
+    current_step: i + 1, current_step_number: i + 2, current_step_elapsed_seconds: 600, total_steps: 8, hints_used: 0,
+    failed_attempts: 4, waiting_at_gate: state === 'waiting', present: state !== 'away', needs_help: state === 'help'
+  }
+}))
+const labTrack = {
+  lab: { id: 'a', scenarioId: 's', title: 'Lab', totalSteps: 8, stepGate: 5, present: 6 },
+  stops: [{ step: 2, count: 3, needsHelp: false }, { step: 4, count: 2, needsHelp: true }],
+  done: 1
+}
 const filter = ref('all')
 const filters = [{ value: 'all', label: 'Linux', count: 3 }, { value: 'debian', label: 'Debian', count: 1 }, { value: 'ubuntu', label: 'Ubuntu', count: 2 }]
 const activeTab = ref('overview')
