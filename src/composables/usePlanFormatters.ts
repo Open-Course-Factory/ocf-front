@@ -41,6 +41,12 @@ interface PlanBulletFields {
   machine_templates_enabled?: boolean
 }
 
+/** "month" or "year" in the reader's language; a component has it from usePlanFormatters. */
+export function billingInterval(interval: string | undefined, locale: string): string {
+  if (locale === 'fr') return interval === 'year' ? 'an' : 'mois'
+  return interval === 'year' ? 'year' : 'month'
+}
+
 export function usePlanFormatters() {
   const { locale } = useI18n()
 
@@ -110,12 +116,7 @@ export function usePlanFormatters() {
     return bullets
   }
 
-  function formatBillingInterval(interval: string | undefined): string {
-    if (locale.value === 'fr') {
-      return interval === 'year' ? 'an' : 'mois'
-    }
-    return interval === 'year' ? 'year' : 'month'
-  }
+  const formatBillingInterval = (interval: string | undefined) => billingInterval(interval, locale.value)
 
   return { formatBillingInterval, derivePlanBullets, labBullets }
 }

@@ -34,11 +34,13 @@ import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import { useTranslations } from '../../composables/useTranslations'
 import AdminBadge from '../Common/AdminBadge.vue'
 import router from '../../router/index.ts'
+import { usePlanFormatters } from '../../composables/usePlanFormatters'
 import { formatBudgetAsSizes, CANONICAL_SIZE_CATALOG } from '../../utils/quotaFormatters'
 
 const { t } = useTranslations({
     en: {
         subscriptionPlans: {
+            availablePlans: 'Available subscription plans. Contact your administrator to subscribe.',
             syncToStripe: 'Sync to Stripe',
             mirrorToStripe: 'Mirror to Stripe',
             importFromStripe: 'Import from Stripe',
@@ -69,6 +71,7 @@ const { t } = useTranslations({
     },
     fr: {
         subscriptionPlans: {
+            availablePlans: "Abonnements disponibles. Contactez votre administrateur pour souscrire.",
             syncToStripe: 'Synchroniser vers Stripe',
             mirrorToStripe: 'Répliquer vers Stripe',
             importFromStripe: 'Importer depuis Stripe',
@@ -100,6 +103,7 @@ const { t } = useTranslations({
 })
 const { showError, showSuccess } = useNotification()
 
+const { formatBillingInterval } = usePlanFormatters()
 const entityStore = useSubscriptionPlansStore()
 const subscriptionsStore = useSubscriptionsStore()
 const { isAdmin, shouldFilterAsStandardUser, shouldShowAllData } = useAdminViewMode()
@@ -388,7 +392,7 @@ const confirmImport = async () => {
             <!-- Message informatif pour les non-admins ou admins en vue utilisateur -->
             <div v-if="!isAdmin || shouldFilterAsStandardUser" class="info-banner">
                 <i class="fas fa-info-circle"></i>
-                <span>{{ t('ui.availablePlans') }}</span>
+                <span>{{ t('subscriptionPlans.availablePlans') }}</span>
             </div>
 
             <!-- Admin controls (visible uniquement en mode admin complet) -->
@@ -571,7 +575,7 @@ const confirmImport = async () => {
                             </div>
                             <div class="price-display">
                                 <strong>{{ entityStore.formatPrice(entity.price_amount, entity.currency) }}</strong>
-                                <span class="billing-period">/ {{ entity.billing_interval }}</span>
+                                <span class="billing-period">/ {{ formatBillingInterval(entity.billing_interval) }}</span>
                             </div>
                             <div class="plan-limits" v-if="entity.max_courses">
                                 <small class="text-muted">

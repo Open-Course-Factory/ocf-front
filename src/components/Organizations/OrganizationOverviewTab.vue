@@ -11,7 +11,7 @@
       </div>
       <div class="info-row">
         <span class="label">{{ t('overview.displayName') }}:</span>
-        <span class="value">{{ organization.display_name }}</span>
+        <span class="value">{{ organizationName(organization) }}</span>
       </div>
       <div class="info-row">
         <span class="label">{{ t('overview.type') }}:</span>
@@ -55,6 +55,7 @@
 <script setup lang="ts">
 import { useTranslations } from '../../composables/useTranslations'
 import type { Organization } from '../../types'
+import { organizationName } from '../../utils/organizationName'
 
 defineProps<{
   organization: Organization

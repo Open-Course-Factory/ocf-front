@@ -73,7 +73,7 @@
           <template v-if="shouldDisplayProperty(key) && !isSubEntity(value) && !isSubEntityField(key)">
             <dt class="property-label">
               <i :class="getFieldIcon(key)"></i>
-              <span>{{ t(`${translationKey}.${key}`) }}</span>
+              <span>{{ fieldLabel(key) }}</span>
             </dt>
             <dd :class="['property-value', getFieldClass(key, value)]">
               <span v-if="isBooleanField(key, value)" :class="['boolean-badge', value ? 'true' : 'false']">
@@ -92,7 +92,7 @@
           <template v-if="shouldDisplayProperty(key) && (isSubEntity(value) || isSubEntityField(key))">
             <dt class="subentity-header" colspan="2">
               <i class="fas fa-folder-open"></i>
-              {{ t(`${translationKey}.${key}`) }}
+              {{ fieldLabel(key) }}
               <span v-if="Array.isArray(value)" class="subentity-count">
                 ({{ (value as any[]).length }})
               </span>
@@ -150,6 +150,10 @@ const { t } = useI18n<{ message: Record<string, string> }>();
 const { formatDateTime, formatPrice, formatNum } = useFormatters();
 
 const translationKey = computed(() => getTranslationKey(props.entityStore.$id || 'unknown'));
+
+// The name the store gives its field; a store without one names it by key.
+const fieldLabel = (key: string | number) =>
+  props.entityStore.fieldList?.get(String(key))?.label || t(`${translationKey.value}.${key}`);
 
 interface CardBadge { key: string; label: string; type: string; icon: string; test?: string }
 

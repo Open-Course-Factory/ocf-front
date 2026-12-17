@@ -82,7 +82,7 @@ describe('ReactivateModal — reactivation summary price row (issue #265)', () =
     expect(text).toContain('12,00')
     expect(text).toContain('€')
     // The billing interval must be shown next to the price.
-    expect(text).toContain('month')
+    expect(text).toContain('mois')
   })
 
   it('renders the plan name from the nested subscription_plan', () => {

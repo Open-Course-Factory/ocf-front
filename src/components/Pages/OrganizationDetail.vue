@@ -39,7 +39,7 @@
           <div class="organization-info">
             <div class="title-row">
               <h1>
-                {{ organization.display_name }}
+                {{ organizationName(organization) }}
                 <i v-if="isRefreshing" class="fas fa-spinner fa-spin refresh-spinner" title="Refreshing..."></i>
               </h1>
               <span v-if="organization.is_personal" class="badge badge-info">
@@ -47,7 +47,7 @@
                 {{ t('organizations.personal') }}
               </span>
             </div>
-            <p v-if="organization.description" class="description">{{ organization.description }}</p>
+            <p v-if="organization.description" class="description">{{ organizationDescription(organization) }}</p>
             <div class="quick-stats">
               <span class="stat">
                 <i class="fas fa-users"></i>
@@ -207,6 +207,7 @@ import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import { useTranslations } from '../../composables/useTranslations'
 import { useTabList } from '../../composables/useTabList'
 import type { Organization, UpdateOrganizationRequest } from '../../types'
+import { organizationDescription, organizationName } from '../../utils/organizationName'
 
 const route = useRoute()
 const router = useRouter()

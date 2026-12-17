@@ -24,7 +24,7 @@
         <span class="label">{{ t('subscriptions.price') }}:</span>
         <span class="value">
           {{ formatPrice(subscription.subscription_plan.price_amount, subscription.subscription_plan.currency) }}
-          / {{ subscription.subscription_plan.billing_interval }}
+          / {{ formatBillingInterval(subscription.subscription_plan.billing_interval) }}
         </span>
       </div>
       <div class="detail-row" v-if="subscription.current_period_end">
@@ -37,6 +37,7 @@
 
 <script setup lang="ts">
 import { useFormatters } from '../../../composables/useFormatters'
+import { usePlanFormatters } from '../../../composables/usePlanFormatters'
 import { computed } from 'vue'
 import { useSubscriptionPlansStore } from '../../../stores/subscriptionPlans'
 import { useSubscriptionTranslations } from '../composables/useSubscriptionTranslations'
@@ -65,6 +66,7 @@ const subscriptionPlansStore = useSubscriptionPlansStore()
 const formatPrice = computed(() => subscriptionPlansStore.formatPrice)
 
 const { formatDate } = useFormatters()
+const { formatBillingInterval } = usePlanFormatters()
 
 </script>
 

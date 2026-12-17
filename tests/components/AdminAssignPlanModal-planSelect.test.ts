@@ -15,6 +15,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
+import { createTestI18n } from '../helpers/entityModalHelper'
 import { createPinia, setActivePinia } from 'pinia'
 
 vi.mock('../../src/composables/useTranslations', () => ({
@@ -83,7 +84,7 @@ const baseModalStub = {
 async function mountModal(planId: string | null = null) {
   const wrapper = mount(AdminAssignPlanModal, {
     props: { visible: false, planId },
-    global: { stubs: { BaseModal: baseModalStub } },
+    global: { plugins: [createTestI18n()], stubs: { BaseModal: baseModalStub } },
   })
   // populateFromProps runs in the visible false->true watcher.
   await wrapper.setProps({ visible: true })
