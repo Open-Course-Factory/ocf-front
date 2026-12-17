@@ -7,6 +7,7 @@
  *   - Backward compatibility with sessions that lack the new `state` field
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -113,7 +114,7 @@ function mountPage(sessions: SessionFixture[]) {
   return mount(MachineHistory, {
     global: {
       plugins: [createTestI18n()],
-      stubs: {
+      stubs: { ...openMenus,
         // Avoid pulling vue-router into the test setup
         'router-link': {
           props: ['to'],
@@ -169,7 +170,6 @@ describe('MachineHistory — actions of a machine', () => {
   // terminal tab to open, no link or embed code to share, nothing to sync.
   const menuOf = async (wrapper: ReturnType<typeof mountPage>, id: string) => {
     const menu = wrapper.get(`[data-testid="more-${id}"]`)
-    await menu.get('button').trigger('click')
     return menu.findAll('.ocf-dropdown-item').map(item => item.attributes('data-testid'))
   }
   const FUTURE = new Date(Date.now() + 3_600_000).toISOString()
@@ -182,15 +182,15 @@ describe('MachineHistory — actions of a machine', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="open-local-abc"]').exists()).toBe(true)
-    expect(await menuOf(wrapper, 'local-abc')).toEqual(['rename'])
-    expect(await menuOf(wrapper, 'sess-incus')).toEqual(['rename', 'new-window', 'copy-link', 'copy-iframe', 'sync'])
+    expect(await menuOf(wrapper, 'local-abc')).toEqual(['rename', 'delete-local-abc'])
+    expect(await menuOf(wrapper, 'sess-incus')).toEqual(['rename', 'new-window', 'copy-link', 'copy-iframe', 'sync', 'delete-sess-incus'])
   })
 
   it('reads where the machine runs from ocf-core, not from the session id', async () => {
     const wrapper = mountPage([{ id: 'b', session_id: 'sess-browser', runtime: 'local', state: 'running', expires_at: FUTURE }])
     await flushPromises()
 
-    expect(await menuOf(wrapper, 'sess-browser')).toEqual(['rename'])
+    expect(await menuOf(wrapper, 'sess-browser')).toEqual(['rename', 'delete-sess-browser'])
   })
 
   it('renames a machine from its menu', async () => {
@@ -242,7 +242,6 @@ describe('MachineHistory — actions of a machine', () => {
       { id: 'b', session_id: 's-2', state: 'deleted' }
     ])
     await flushPromises()
-    await wrapper.get('[data-testid="list-actions"] button').trigger('click')
     await wrapper.get('[data-testid="hide-ended"]').trigger('click')
     await flushPromises()
 

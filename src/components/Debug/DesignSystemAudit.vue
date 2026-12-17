@@ -207,10 +207,8 @@
             <ListRow :title="t('designSystem.cardTitle')" :description="t('designSystem.cardBody')" details="Debian · S">
               <template #lead><i class="fas fa-server" aria-hidden="true"></i></template>
               <template #badges><span class="badge badge-success">badge-success</span></template>
-              <template #actions>
-                <Button variant="outline-primary">{{ t('designSystem.edit') }}</Button>
-                <Button variant="ghost-danger">{{ t('designSystem.delete') }}</Button>
-              </template>
+              <template #action><Button variant="outline-primary">{{ t('designSystem.edit') }}</Button></template>
+              <template #menu><button type="button" class="ocf-dropdown-item ocf-dropdown-item--danger">{{ t('designSystem.delete') }}</button></template>
             </ListRow>
           </RowList>
           <h3 class="caption">Common/StateLabel.vue</h3>
@@ -462,7 +460,7 @@ const tokenGroups = [
   { prefix: '--font-size-', prop: 'font-size', label: 'typography' }
 ].map(group => ({ ...group, tokens: declaredTokens.filter(token => token.startsWith(group.prefix)) }))
 
-const buttonVariants = ['primary', 'secondary', 'danger', 'warning', 'info', 'outline-primary', 'outline-secondary', 'ghost', 'ghost-danger'] as const
+const buttonVariants = ['primary', 'secondary', 'danger', 'warning', 'info', 'outline-primary', 'outline-secondary', 'ghost'] as const
 const rawButtonClasses = ['btn-primary', 'btn-secondary', 'btn-danger', 'btn-success', 'btn-outline-primary', 'btn-outline-danger']
 const badgeClasses = ['badge-primary', 'badge-secondary', 'badge-success', 'badge-warning', 'badge-danger', 'badge-soft-success', 'badge-soft-warning', 'badge-soft-danger', 'badge-soft-info', 'badge-soft-neutral']
 

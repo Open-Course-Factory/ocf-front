@@ -14,6 +14,7 @@
  *   - a full return to the self view when the filter is cleared.
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -134,7 +135,7 @@ function mountPage() {
   return mount(MachineHistory, {
     global: {
       plugins: [createTestI18n()],
-      stubs: {
+      stubs: { ...openMenus,
         BaseModal: true,
         ErrorAlert: {
           props: ['message'],

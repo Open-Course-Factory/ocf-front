@@ -23,25 +23,31 @@
         role="status"
         data-testid="starting-machine"
       />
-      <MachineRow
-        v-for="machine in shownMachines"
-        :key="machine.session_id"
-        :session-id="machine.session_id"
-        :state="stateOf(machine)"
-        :title="terminalDisplayName(machine)"
-        :details="details(machine, distributions)"
-        :persistent="isPersistent(machine)"
-        :busy="!!transitioning[machine.session_id]"
-        :preparing-seconds="preparing[machine.session_id]"
-        @open="open(machine.session_id)"
-        @resume="resume(machine.session_id)"
-        @pause="stop(machine.session_id)"
-        @delete="askDelete(machine.session_id)"
-      >
-        <template v-if="machine.lab_terminals" #actions>
-          <LabRunActions :terminals="machine.lab_terminals" :run="findLabRun(labRuns, machine)" @stopped="reloadAfterChange" />
-        </template>
-      </MachineRow>
+      <template v-for="machine in shownMachines" :key="machine.session_id">
+        <LabRunRow
+          v-if="machine.lab_terminals"
+          :terminals="machine.lab_terminals"
+          :run="findLabRun(labRuns, machine)"
+          :state="stateOf(machine)"
+          :title="terminalDisplayName(machine)"
+          :details="details(machine, distributions)"
+          @stopped="reloadAfterChange"
+        />
+        <MachineRow
+          v-else
+          :session-id="machine.session_id"
+          :state="stateOf(machine)"
+          :title="terminalDisplayName(machine)"
+          :details="details(machine, distributions)"
+          :persistent="isPersistent(machine)"
+          :busy="!!transitioning[machine.session_id]"
+          :preparing-seconds="preparing[machine.session_id]"
+          :to="`/terminal-session/${machine.session_id}`"
+          @resume="resume(machine.session_id)"
+          @pause="stop(machine.session_id)"
+          @delete="askDelete(machine.session_id)"
+        />
+      </template>
 
       <p v-if="loaded && !starting && !machines.length" class="labinux-running-empty">{{ t('runningMachines.empty') }}</p>
       <p v-else-if="!loaded" class="labinux-running-empty" aria-busy="true">{{ t('runningMachines.loading') }}</p>
@@ -53,11 +59,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import axios from 'axios'
 import RowList from '../Common/RowList.vue'
 import ErrorAlert from '../UI/ErrorAlert.vue'
-import LabRunActions from './LabRunActions.vue'
+import LabRunRow from './LabRunRow.vue'
 import MachineRow, { type MachineRowState } from './MachineRow.vue'
 import SessionDeleteModal from './SessionDeleteModal.vue'
 import { isPersistent, useMachineDetails, type Machine, type MachineSession } from '../../composables/useMachineDetails'
@@ -107,7 +112,6 @@ const { t } = useTranslations({
   }
 })
 const { details } = useMachineDetails()
-const router = useRouter()
 
 const sessions = ref<MachineSession[]>([])
 const labRuns = ref<MyScenarioSession[]>([])
@@ -154,10 +158,6 @@ const { transitioning, pendingDelete, deleting, stop, resume, askDelete, cancelD
 function stateOf(machine: Machine): MachineRowState {
   if (machine.session_id in props.preparing) return 'preparing'
   return getEffectiveSessionState(machine) === 'stopped' ? 'stopped' : 'running'
-}
-
-function open(sessionId: string) {
-  router.push({ name: 'TerminalSessionView', params: { sessionId } })
 }
 
 onMounted(reload)

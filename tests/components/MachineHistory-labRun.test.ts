@@ -3,6 +3,7 @@
  * stopping or deleting any of its machines ends the whole lab, so it gets one
  * set of actions, named by the lab and its machines.
  */
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -116,7 +117,7 @@ function mountPage(sessions: SessionFixture[], runs: RunFixture[] = []) {
   return mount(MachineHistory, {
     global: {
       plugins: [createTestI18n()],
-      stubs: {
+      stubs: { ...openMenus,
         // Avoid pulling vue-router into the test setup
         'router-link': {
           props: ['to'],
@@ -181,7 +182,7 @@ describe('MachineHistory — a lab run of several machines', () => {
 
     const pageLinks = wrapper.findAll('[data-testid^="machine-"] .router-link-stub')
     expect(pageLinks.map(link => link.attributes('data-to'))).toEqual(['/terminal-session/term-web'])
-    expect(pageLinks[0].attributes('data-testid')).toBe('lab-run-open')
+    expect(pageLinks[0].attributes('data-testid')).toBe('open-term-router')
   })
   it('ends a finished lab through its run, keeping the result', async () => {
     const wrapper = mountPage([
@@ -191,7 +192,7 @@ describe('MachineHistory — a lab run of several machines', () => {
     await flushPromises()
 
     const end = wrapper.get('[data-testid="lab-run-stop"]')
-    expect(end.attributes('title')).toBe('End the lab')
+    expect(end.text()).toBe('End the lab')
     await end.trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('The 2 machines of the lab (router, web) will be deleted. Your result is kept.')
@@ -215,8 +216,7 @@ describe('MachineHistory — a lab run of several machines', () => {
     expect(open.mock.calls[0][0]).toContain('term-web')
 
     const card = wrapper.get('[data-testid^="machine-"]')
-    expect(card.find('[data-testid^="more-"]').exists()).toBe(false)
-    expect(card.findAll('.labinux-list-row-actions > button').map(b => b.attributes('data-testid'))).toEqual(['lab-run-stop'])
+    expect(card.findAll('.ocf-dropdown-item').map(b => b.attributes('data-testid'))).toEqual(['lab-run-stop'])
     open.mockRestore()
   })
   it('names a machine\'s console window after the machine and its lab', async () => {
@@ -231,6 +231,18 @@ describe('MachineHistory — a lab run of several machines', () => {
     expect(new URL(open.mock.calls[0][0] as string).searchParams.get('label')).toBe('web · Routing lab')
     open.mockRestore()
   })
+
+  it('opens a paused lab from its page, where it resumes', async () => {
+    const wrapper = mountPage([
+      { id: 'r', session_id: 'term-router', state: 'stopped', persistence_mode: 'persistent', name: 'Routing lab · router', lab_run_id: 'lr-1', lab_machine: 'router' },
+      { id: 'w', session_id: 'term-web', state: 'stopped', persistence_mode: 'persistent', name: 'Routing lab · web', lab_run_id: 'lr-1', lab_machine: 'web' }
+    ])
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid^="resume-"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="open-term-router"]').attributes('data-to')).toBe('/terminal-session/term-router')
+  })
+
   it('ends the run through abandon when ocf-core says stopping it ends it', async () => {
     const wrapper = mountPage([
       { id: 'r', session_id: 'term-router', state: 'running', name: 'Routing lab · router', lab_run_id: 'lr-1', lab_machine: 'router' },

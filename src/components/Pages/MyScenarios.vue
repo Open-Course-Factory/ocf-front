@@ -59,6 +59,17 @@
             <ProgressBar :value="run.completed_steps || 0" :max="run.total_steps" :variant="run.status === 'completed' ? 'success' : 'primary'" />
             {{ t('myScenarios.steps', { done: run.completed_steps || 0, total: run.total_steps }) }}
           </span>
+          <button
+            v-if="earlier.length"
+            type="button"
+            class="labinux-lab-history-unfold"
+            data-testid="show-attempts"
+            :aria-expanded="unfolded === run.id"
+            @click="unfolded = unfolded === run.id ? '' : run.id"
+          >
+            <ChevronRight :size="14" aria-hidden="true" />
+            {{ t('myScenarios.earlier', { n: earlier.length }, earlier.length) }}
+          </button>
           <ul v-if="unfolded === run.id" class="labinux-lab-history-attempts" data-testid="earlier-attempts">
             <li v-for="attempt in earlier" :key="attempt.id">
               {{ [t(`myScenarios.states.${runState(attempt)}`), detailsOf(attempt), gradeOf(attempt)].filter(Boolean).join(' · ') }}
@@ -66,48 +77,39 @@
             </li>
           </ul>
         </template>
-        <template #actions>
-          <template v-if="run.resumable">
-            <Button
-              v-if="isRebuildRun(run)"
-              variant="primary"
-              data-testid="scenario-rebuild-btn"
-              :loading="recoveringRunId === run.id"
-              :disabled="!!recoveringRunId"
-              @click="handleRebuild(run)"
-            >{{ t('myScenarios.rebuild') }}</Button>
-            <Button
-              v-else-if="run.terminal_session_id"
-              variant="primary"
-              data-testid="scenario-resume-btn"
-              :to="`/terminal-session/${run.terminal_session_id}`"
-            >{{ t('myScenarios.resume') }}</Button>
-            <template v-if="isPausedRun(run) || isRebuildRun(run)">
-              <!-- A handed-in exam takes no new attempt; the note keeps the slot. -->
-              <Button v-if="run.exam_locked" variant="ghost" disabled data-testid="exam-locked-note">{{ t('myScenarios.examLocked') }}</Button>
-              <Button
-                v-else
-                variant="ghost"
-                data-testid="scenario-start-over-btn"
-                :disabled="!!recoveringRunId"
-                @click="handleStartOver(run)"
-              >{{ t('myScenarios.startOver') }}</Button>
-            </template>
-            <Button variant="ghost-danger" data-testid="lab-history-abandon" @click="handleAbandon(run)">{{ t('myScenarios.abandon') }}</Button>
-          </template>
+        <template v-if="run.resumable || run.terminal_session_id" #action>
+          <Button
+            v-if="isRebuildRun(run)"
+            variant="primary"
+            data-testid="scenario-rebuild-btn"
+            :title="t('myScenarios.rebuildTitle')"
+            :loading="recoveringRunId === run.id"
+            :disabled="!!recoveringRunId"
+            @click="handleRebuild(run)"
+          >{{ t('myScenarios.rebuild') }}</Button>
           <Button
             v-else-if="run.terminal_session_id"
-            variant="outline-secondary"
-            data-testid="scenario-review-btn"
+            :variant="run.resumable ? 'primary' : 'outline-secondary'"
+            :data-testid="run.resumable ? 'scenario-resume-btn' : 'scenario-review-btn'"
             :to="`/terminal-session/${run.terminal_session_id}`"
-          >{{ t('myScenarios.review') }}</Button>
-          <Button
-            v-if="earlier.length"
-            variant="ghost"
-            data-testid="show-attempts"
-            :aria-expanded="unfolded === run.id"
-            @click="unfolded = unfolded === run.id ? '' : run.id"
-          >{{ t('myScenarios.earlier', { n: earlier.length }, earlier.length) }}</Button>
+          >{{ run.resumable ? t('myScenarios.resume') : t('myScenarios.review') }}</Button>
+        </template>
+        <template v-if="run.resumable" #menu>
+          <template v-if="isPausedRun(run) || isRebuildRun(run)">
+            <!-- A handed-in exam takes no new attempt. -->
+            <button v-if="run.exam_locked" type="button" class="ocf-dropdown-item" disabled data-testid="exam-locked-note">{{ t('myScenarios.examLocked') }}</button>
+            <button
+              v-else
+              type="button"
+              class="ocf-dropdown-item"
+              data-testid="scenario-start-over-btn"
+              :disabled="!!recoveringRunId"
+              @click="handleStartOver(run)"
+            >{{ t('myScenarios.startOver') }}</button>
+          </template>
+          <button type="button" class="ocf-dropdown-item ocf-dropdown-item--danger" data-testid="lab-history-abandon" @click="handleAbandon(run)">
+            {{ t('myScenarios.abandon') }}
+          </button>
         </template>
       </ListRow>
     </RowList>
@@ -124,6 +126,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { ChevronRight } from 'lucide-vue-next'
 import EmptyState from '../Common/EmptyState.vue'
 import FilterChips from '../Common/FilterChips.vue'
 import ListRow from '../Common/ListRow.vue'
@@ -177,7 +180,8 @@ const { t } = useTranslations({
       gradeWithheld: 'Results not published yet',
       examLocked: 'Exam already submitted',
       resume: 'Resume',
-      rebuild: 'Rebuild and resume',
+      rebuild: 'Rebuild',
+      rebuildTitle: 'Rebuild the environment and resume',
       startOver: 'Start over',
       abandon: 'Abandon',
       review: 'Review',
@@ -219,7 +223,8 @@ const { t } = useTranslations({
       gradeWithheld: 'Résultats pas encore publiés',
       examLocked: 'Examen déjà rendu',
       resume: 'Reprendre',
-      rebuild: 'Reconstruire et reprendre',
+      rebuild: 'Reconstruire',
+      rebuildTitle: 'Reconstruire l\'environnement et reprendre',
       startOver: 'Recommencer',
       abandon: 'Abandonner',
       review: 'Revoir',
@@ -411,9 +416,29 @@ async function handleAbandon(session: MyScenarioSession) {
   color: var(--color-text-muted);
 }
 
+.labinux-lab-history-unfold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: 32px;
+  margin-top: var(--spacing-xs);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-link);
+  cursor: pointer;
+}
+
+.labinux-lab-history-unfold[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
 .labinux-lab-history-attempts {
-  margin: var(--spacing-sm) 0 0;
-  padding-left: var(--spacing-md);
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: none;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }

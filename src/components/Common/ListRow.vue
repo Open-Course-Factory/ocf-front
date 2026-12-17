@@ -1,6 +1,7 @@
 <!--
   One item of a RowList: what leads it (a state, an icon), its name, what tells
-  it apart, and its actions.
+  it apart, and its actions: one Button in `action`, always as wide and in the
+  same place, and every other one as an .ocf-dropdown-item in `menu`.
 -->
 <template>
   <div class="labinux-list-row" :class="{ 'is-lead-on-top': leadOnTop }">
@@ -11,25 +12,41 @@
       <small v-if="details">{{ details }}</small>
       <slot name="extra" />
     </div>
-    <div v-if="$slots.actions" class="labinux-list-row-actions"><slot name="actions" /></div>
+    <div v-if="$slots.action || $slots.menu" class="labinux-list-row-actions">
+      <slot name="action" />
+      <!-- A row without a menu keeps its place, so the buttons stay in line. -->
+      <span class="labinux-list-row-menu">
+        <DropdownMenu v-if="$slots.menu" :trigger-label="t('listRow.more', { name: title })" :data-testid="menuTestid"><slot name="menu" /></DropdownMenu>
+      </span>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import DropdownMenu from './DropdownMenu.vue'
+import { useTranslations } from '../../composables/useTranslations'
+
 defineProps<{
   title: string
   description?: string
   details?: string
   /** On a small screen, what leads the row has a line of its own: for a word, not an icon. */
   leadOnTop?: boolean
+  menuTestid?: string
 }>()
+
+const { t } = useTranslations({
+  en: { listRow: { more: 'More actions for {name}' } },
+  fr: { listRow: { more: 'Autres actions pour {name}' } }
+})
 </script>
 
 <style scoped>
 .labinux-list-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  /* Centred on the first 44px, so nothing moves when a row unfolds. */
+  align-items: flex-start;
   gap: var(--spacing-sm) var(--spacing-md);
   min-height: 68px;
   padding: 12px var(--spacing-md);
@@ -41,6 +58,9 @@ defineProps<{
 
 .labinux-list-row-lead {
   flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .labinux-list-row-text {
@@ -73,6 +93,25 @@ defineProps<{
   margin-left: auto;
 }
 
+.labinux-list-row-actions :deep(.btn) {
+  width: 190px;
+  min-height: 44px;
+  padding-inline: var(--spacing-sm);
+}
+
+.labinux-list-row-menu {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.labinux-list-row-menu :deep(.btn-icon) {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 /* On a small screen each row is a card, its main action the widest. */
 @media (max-width: 768px) {
   .labinux-list-row,
@@ -92,15 +131,17 @@ defineProps<{
     flex: 1 1 100%;
   }
 
+  .is-lead-on-top .labinux-list-row-lead {
+    min-height: 0;
+  }
+
   .labinux-list-row-actions {
-    flex-wrap: wrap;
     margin-left: 0;
   }
 
-  .labinux-list-row-actions :deep(.btn:not(.btn-ghost):not(.btn-ghost-danger)) {
+  .labinux-list-row-actions :deep(.btn) {
     flex: 1;
-    justify-content: center;
-    min-height: 44px;
+    width: auto;
   }
 }
 </style>

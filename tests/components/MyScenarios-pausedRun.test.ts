@@ -10,6 +10,7 @@
  * show a paused run distinctly.
  */
 
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -78,7 +79,7 @@ function mountPage(locale: 'en' | 'fr' = 'en') {
         missingWarn: false,
         fallbackWarn: false,
       })],
-      stubs: {
+      stubs: { ...openMenus,
         ProgressBar: true,
         'router-link': { props: ['to'], template: '<a class="router-link-stub" :data-to="JSON.stringify(to)"><slot /></a>' },
       }
@@ -339,7 +340,7 @@ describe('MyScenarios — a run to rebuild', () => {
 
     const rebuild = wrapper.find('[data-testid="scenario-rebuild-btn"]')
     expect(rebuild.exists()).toBe(true)
-    expect(rebuild.text()).toBe('Rebuild and resume')
+    expect(rebuild.text()).toBe('Rebuild')
     expect(wrapper.find('[data-testid="scenario-start-over-btn"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="lab-history-abandon"]').exists()).toBe(true)
     expect(resumeLinks(wrapper)).toHaveLength(0)

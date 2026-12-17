@@ -28,7 +28,7 @@
 <script setup lang="ts">
 defineProps<{
   type?: 'button' | 'submit' | 'reset'
-  variant?: 'primary' | 'secondary' | 'danger' | 'warning' | 'info' | 'outline-primary' | 'outline-secondary' | 'ghost' | 'ghost-danger'
+  variant?: 'primary' | 'secondary' | 'danger' | 'warning' | 'info' | 'outline-primary' | 'outline-secondary' | 'ghost'
   size?: 'sm' | 'md' | 'lg'
   icon?: string
   disabled?: boolean
@@ -141,8 +141,7 @@ export default {
 }
 
 /* Reads as a word, beside a main button. */
-.btn-ghost,
-.btn-ghost-danger {
+.btn-ghost {
   min-height: 44px;
   padding: 0 12px;
   background: none;
@@ -150,12 +149,7 @@ export default {
   color: var(--color-text-secondary);
 }
 
-.btn-ghost-danger {
-  color: var(--color-danger-text);
-}
-
-.btn-ghost:hover:not(:disabled):not(.btn-loading),
-.btn-ghost-danger:hover:not(:disabled):not(.btn-loading) {
+.btn-ghost:hover:not(:disabled):not(.btn-loading) {
   text-decoration: underline;
   box-shadow: none;
   transform: none;

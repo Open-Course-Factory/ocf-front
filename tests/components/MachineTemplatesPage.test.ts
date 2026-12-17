@@ -2,6 +2,7 @@
  * The templates page lists the machines authors reuse. Each lab's own
  * implicit template (lab_owned) stays behind a toggle: there is one per lab.
  */
+import { openMenus } from '../helpers/openMenus'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
@@ -52,7 +53,7 @@ async function mountPage() {
   const wrapper = mount(MachineTemplates, {
     global: {
       plugins: [createTestI18n()],
-      stubs: {
+      stubs: { ...openMenus,
         RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
         BaseModal: {
           props: ['visible', 'confirmText', 'showDefaultFooter'],

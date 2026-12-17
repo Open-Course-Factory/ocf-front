@@ -174,8 +174,8 @@ export const helpFr = {
             open: "Ouvrir — revenir dans la machine, avec l'historique des commandes. Pour une machine terminée, Voir les commandes montre ce que vous y avez tapé.",
             popup: "⋮ › Ouvrir dans une nouvelle fenêtre — le terminal seul, dans sa propre fenêtre. Machines en cours uniquement.",
             resume: "Reprendre — redémarrer une machine en pause, avec son disque et son historique. Il faut assez de place dans votre budget : si vos machines en cours l'utilisent déjà entièrement, arrêtez-en une d'abord.",
-            stop: "Mettre en pause — arrêter une machine en gardant son disque. L'action n'apparaît que si la machine conserve votre travail. Pour un lab, Arrêter supprime ses machines après confirmation ; vous pourrez le reprendre plus tard à la même étape, sauf pour un lab à pièges ou un aperçu.",
-            destroy: "Supprimer — détruire la machine après confirmation. Le disque et l'historique des commandes sont perdus.",
+            stop: "⋮ › Mettre en pause — arrêter une machine en gardant son disque. L'action n'apparaît que si la machine conserve votre travail. Pour un lab, ⋮ › Arrêter le lab supprime ses machines après confirmation ; vous pourrez le reprendre plus tard à la même étape, sauf pour un lab à pièges ou un aperçu.",
+            destroy: "⋮ › Supprimer — détruire la machine après confirmation. Le disque et l'historique des commandes sont perdus.",
             more: "⋮ › Copier le lien, Copier le code d'intégration (pour placer le terminal dans une page à vous) et Synchroniser, pour une machine en cours ; Masquer, pour une machine terminée."
           }
         },

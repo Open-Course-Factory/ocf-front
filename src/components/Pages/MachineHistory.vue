@@ -67,59 +67,63 @@
         :more-label="foundMachines.length > shownMachines.length ? t('machineHistory.showMore', { n: foundMachines.length - shownMachines.length }) : ''"
         @more="shownCount += PAGE_SIZE"
       >
-        <MachineRow
-          v-for="machine in shownMachines"
-          :key="machine.session_id"
-          :session-id="machine.session_id"
-          :state="stateOf(machine)"
-          :title="terminalDisplayName(machine)"
-          :details="detailsOf(machine)"
-          :persistent="isPersistent(machine)"
-          :busy="!!transitioning[machine.session_id]"
-          :readonly="isGroupMode"
-          @open="open(machine.session_id)"
-          @resume="resume(machine.session_id)"
-          @pause="stop(machine.session_id)"
-          @delete="askDelete(machine.session_id)"
-        >
-          <template v-if="renamedId === machine.id && machine.id" #title>
-            <form class="labinux-history-rename" @submit.prevent="saveName(machine)">
-              <input
-                v-model="newName"
-                v-focus
-                type="text"
-                class="form-control"
-                maxlength="255"
-                :aria-label="t('machineHistory.newName')"
-                :disabled="savingName"
-                @keydown.esc="renamedId = ''"
-              />
-              <Button type="submit" size="sm" variant="primary" :loading="savingName">{{ t('machineHistory.save') }}</Button>
-              <Button size="sm" variant="secondary" :disabled="savingName" @click="renamedId = ''">{{ t('machineHistory.cancel') }}</Button>
-            </form>
-          </template>
-
-          <!-- Each machine of a lab run opens its own console; the run's
-               actions act on all of them. -->
-          <template v-if="machine.lab_terminals && !isGroupMode" #extra>
-            <span class="labinux-history-consoles" data-testid="lab-run-machines">
-              <button
-                v-for="terminal in machine.lab_terminals"
-                :key="terminal.session_id"
-                type="button"
-                :data-testid="`lab-machine-console-${terminal.session_id}`"
-                :disabled="stateOf(terminal) !== 'running' || !opensAnywhere(terminal)"
-                :title="t('machineHistory.openConsole', { name: terminal.lab_machine })"
-                @click="openLabConsole(terminal)"
-              >{{ terminal.lab_machine }}</button>
-            </span>
-          </template>
-          <template v-if="machine.lab_terminals && stateOf(machine) !== 'ended'" #actions>
-            <LabRunActions :terminals="machine.lab_terminals" :run="findLabRun(labRuns, machine)" @stopped="loadSessions" />
-          </template>
-
-          <template #more>
-            <DropdownMenu :trigger-label="t('machineHistory.moreActions', { name: terminalDisplayName(machine) })" :data-testid="`more-${machine.session_id}`">
+        <template v-for="machine in shownMachines" :key="machine.session_id">
+          <LabRunRow
+            v-if="machine.lab_terminals && stateOf(machine) !== 'ended'"
+            :terminals="machine.lab_terminals"
+            :run="findLabRun(labRuns, machine)"
+            :state="stateOf(machine)"
+            :title="terminalDisplayName(machine)"
+            :details="detailsOf(machine)"
+            :readonly="isGroupMode"
+            @stopped="loadSessions"
+          >
+            <!-- Each machine opens its own console; the run's actions act on all of them. -->
+            <template v-if="!isGroupMode" #extra>
+              <span class="labinux-history-consoles" data-testid="lab-run-machines">
+                <button
+                  v-for="terminal in machine.lab_terminals"
+                  :key="terminal.session_id"
+                  type="button"
+                  :data-testid="`lab-machine-console-${terminal.session_id}`"
+                  :disabled="stateOf(terminal) !== 'running' || !opensAnywhere(terminal)"
+                  :title="t('machineHistory.openConsole', { name: terminal.lab_machine })"
+                  @click="openLabConsole(terminal)"
+                >{{ terminal.lab_machine }}</button>
+              </span>
+            </template>
+          </LabRunRow>
+          <MachineRow
+            v-else
+            :session-id="machine.session_id"
+            :state="stateOf(machine)"
+            :title="terminalDisplayName(machine)"
+            :details="detailsOf(machine)"
+            :persistent="isPersistent(machine)"
+            :busy="!!transitioning[machine.session_id]"
+            :readonly="isGroupMode"
+            :to="`/terminal-session/${machine.session_id}`"
+            @resume="resume(machine.session_id)"
+            @pause="stop(machine.session_id)"
+            @delete="askDelete(machine.session_id)"
+          >
+            <template v-if="renamedId === machine.id && machine.id" #title>
+              <form class="labinux-history-rename" @submit.prevent="saveName(machine)">
+                <input
+                  v-model="newName"
+                  v-focus
+                  type="text"
+                  class="form-control"
+                  maxlength="255"
+                  :aria-label="t('machineHistory.newName')"
+                  :disabled="savingName"
+                  @keydown.esc="renamedId = ''"
+                />
+                <Button type="submit" size="sm" variant="primary" :loading="savingName">{{ t('machineHistory.save') }}</Button>
+                <Button size="sm" variant="secondary" :disabled="savingName" @click="renamedId = ''">{{ t('machineHistory.cancel') }}</Button>
+              </form>
+            </template>
+            <template #more>
               <!-- A lab run is named after its lab. -->
               <button v-if="!machine.lab_terminals" type="button" class="ocf-dropdown-item" data-testid="rename" @click="startRenaming(machine)">
                 {{ t('machineHistory.rename') }}
@@ -154,9 +158,9 @@
                 data-testid="delete-revoked"
                 @click="askDelete(machine.session_id)"
               >{{ t('machineHistory.delete') }}</button>
-            </DropdownMenu>
-          </template>
-        </MachineRow>
+            </template>
+          </MachineRow>
+        </template>
       </RowList>
 
       <p v-else-if="!loaded" class="labinux-history-loading" aria-busy="true">{{ t('machineHistory.loading') }}</p>
@@ -198,7 +202,7 @@ import EmptyState from '../Common/EmptyState.vue'
 import FilterChips from '../Common/FilterChips.vue'
 import PageHeader from '../Common/PageHeader.vue'
 import RowList from '../Common/RowList.vue'
-import LabRunActions from '../Terminal/LabRunActions.vue'
+import LabRunRow from '../Terminal/LabRunRow.vue'
 import MachineRow, { type MachineRowState } from '../Terminal/MachineRow.vue'
 import SessionDeleteModal from '../Terminal/SessionDeleteModal.vue'
 import Button from '../UI/Button.vue'
@@ -244,7 +248,6 @@ const { t } = useTranslations({
       ended: 'Ended',
       loading: 'Loading the history…',
       showMore: 'Show more ({n})',
-      moreActions: 'More actions for {name}',
       rename: 'Rename',
       newName: 'New name',
       save: 'Save',
@@ -301,7 +304,6 @@ const { t } = useTranslations({
       ended: 'Terminées',
       loading: 'Chargement de l\'historique…',
       showMore: 'Voir plus ({n})',
-      moreActions: 'Autres actions pour {name}',
       rename: 'Renommer',
       newName: 'Nouveau nom',
       save: 'Enregistrer',

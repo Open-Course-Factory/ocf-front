@@ -17,15 +17,19 @@
         :details="detailsOf(row)"
         :data-testid="`template-unused-${row.name}`"
       >
-        <template v-if="row.can_manage" #actions>
+        <template v-if="row.can_manage && row.lab_owned && !row.frozen_at" #action>
           <Button
-            v-if="row.lab_owned && !row.frozen_at"
             variant="outline-primary"
+            :title="t('unusedTemplates.promoteTitle')"
             :loading="promoting === row.id"
             :data-testid="`template-promote-${row.name}`"
             @click="promote(row)"
           >{{ t('unusedTemplates.promote') }}</Button>
-          <Button variant="ghost-danger" :data-testid="`template-unused-delete-${row.name}`" @click="deleting = row">{{ t('unusedTemplates.delete') }}</Button>
+        </template>
+        <template v-if="row.can_manage" #menu>
+          <button type="button" class="ocf-dropdown-item ocf-dropdown-item--danger" :data-testid="`template-unused-delete-${row.name}`" @click="deleting = row">
+            {{ t('unusedTemplates.delete') }}
+          </button>
         </template>
       </ListRow>
     </RowList>
@@ -65,7 +69,8 @@ const { t } = useTranslations({
       intro: 'No lab runs on these templates any more. Move a lab\'s own machine into the library to reuse it, or delete what nobody needs.',
       lastUsed: 'last used: {date}',
       never: 'never',
-      promote: 'Add to the library',
+      promote: 'Reuse',
+      promoteTitle: 'Add to the library',
       delete: 'Delete',
       empty: 'Every template is in use.',
       emptyDescription: 'A template shows here once no lab runs on it.',
@@ -79,7 +84,8 @@ const { t } = useTranslations({
       intro: 'Plus aucun lab ne tourne sur ces templates. Ajoutez la machine d\'un lab à la bibliothèque pour la réutiliser, ou supprimez ce dont personne n\'a besoin.',
       lastUsed: 'dernière utilisation\u00A0: {date}',
       never: 'jamais',
-      promote: 'Ajouter à la bibliothèque',
+      promote: 'Réutiliser',
+      promoteTitle: 'Ajouter à la bibliothèque',
       delete: 'Supprimer',
       empty: 'Tous les templates sont utilisés.',
       emptyDescription: 'Un template apparaît ici quand plus aucun lab ne l\'utilise.',

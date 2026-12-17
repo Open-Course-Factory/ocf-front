@@ -1,43 +1,45 @@
 <!--
   One machine in a list: its state, its name, what tells it apart, and its
-  actions. The page adds its own actions through the `more` slot.
+  actions. A page adds its own to the menu with `more`, or gives a whole menu
+  with `menu`.
 -->
 <template>
-  <ListRow lead-on-top :title="title" :details="details" :data-testid="`machine-${sessionId}`">
+  <ListRow lead-on-top :title="title" :details="details" :data-testid="`machine-${sessionId}`" :menu-testid="`more-${sessionId}`">
     <template #lead><StateLabel :tone="TONES[state]" :over="state === 'ended'">{{ stateLabel }}</StateLabel></template>
     <template v-if="$slots.title" #title><slot name="title" /></template>
     <template #extra><slot name="extra" /></template>
-    <template v-if="!readonly" #actions>
-      <slot name="actions">
-        <Button
-          v-if="state === 'stopped'"
-          variant="outline-primary"
-          :loading="busy"
-          :data-testid="`resume-${sessionId}`"
-          @click="emit('resume')"
-        >{{ t('machineRow.resume') }}</Button>
-        <Button
-          v-else
-          :variant="state === 'ended' ? 'outline-secondary' : 'primary'"
-          :disabled="state === 'preparing'"
-          :data-testid="`open-${sessionId}`"
-          @click="emit('open')"
-        >{{ state === 'ended' ? t('machineRow.review') : t('machineRow.open') }}</Button>
-        <Button
+    <template v-if="!readonly" #action>
+      <Button
+        v-if="state === 'stopped' && !opensPaused"
+        variant="outline-primary"
+        :loading="busy"
+        :data-testid="`resume-${sessionId}`"
+        @click="emit('resume')"
+      >{{ t('machineRow.resume') }}</Button>
+      <Button v-else-if="state === 'preparing'" variant="primary" disabled :data-testid="`open-${sessionId}`">{{ t('machineRow.open') }}</Button>
+      <Button v-else :variant="state === 'ended' ? 'outline-secondary' : 'primary'" :to="to" :data-testid="`open-${sessionId}`">
+        {{ state === 'ended' ? t('machineRow.review') : t('machineRow.open') }}
+      </Button>
+    </template>
+    <template v-if="!readonly && (state !== 'ended' || $slots.more)" #menu>
+      <slot name="menu">
+        <button
           v-if="state === 'running' && persistent"
-          variant="ghost"
+          type="button"
+          class="ocf-dropdown-item"
           :disabled="busy"
           :data-testid="`pause-${sessionId}`"
           @click="emit('pause')"
-        >{{ t('machineRow.pause') }}</Button>
-        <Button
+        >{{ t('machineRow.pause') }}</button>
+        <slot name="more" />
+        <button
           v-if="state !== 'ended'"
-          variant="ghost-danger"
+          type="button"
+          class="ocf-dropdown-item ocf-dropdown-item--danger"
           :disabled="busy"
           :data-testid="`delete-${sessionId}`"
           @click="emit('delete')"
-        >{{ t('machineRow.delete') }}</Button>
-        <slot name="more" />
+        >{{ t('machineRow.delete') }}</button>
       </slot>
     </template>
   </ListRow>
@@ -60,6 +62,10 @@ const props = defineProps<{
   state: MachineRowState
   title: string
   details: string
+  /** The page the machine opens. */
+  to?: string
+  /** A paused lab resumes from its own page: its row opens it. */
+  opensPaused?: boolean
   /** Its disk is kept when it stops: it can be paused. */
   persistent?: boolean
   /** An action on it is under way. */
@@ -69,7 +75,7 @@ const props = defineProps<{
   /** How long its setup has run, while it is prepared. */
   preparingSeconds?: number
 }>()
-const emit = defineEmits<{ open: [], resume: [], pause: [], delete: [] }>()
+const emit = defineEmits<{ resume: [], pause: [], delete: [] }>()
 
 const { t } = useTranslations({
   en: {
