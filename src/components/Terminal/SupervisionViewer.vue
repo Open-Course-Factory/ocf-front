@@ -24,7 +24,7 @@
 <template>
   <div
     class="supervision-viewer"
-    :class="{ 'supervision-viewer-compact': compact, 'supervision-viewer-maximized': isMaximized }"
+    :class="{ 'supervision-viewer-bare': inPanel, 'supervision-viewer-compact': compact, 'supervision-viewer-maximized': isMaximized }"
     :role="compact ? 'button' : undefined"
     :tabindex="compact ? 0 : undefined"
     :aria-label="compact ? t('supervisionViewer.focusAria', { name: learnerName || sessionId }) : undefined"
@@ -32,8 +32,9 @@
     @keydown.enter="onActivationKey"
     @keydown.space="onActivationKey"
   >
-    <!-- Header: learner + observer/control status + take-hand button -->
-    <div class="supervision-viewer-header">
+    <!-- Header: learner + observer/control status + take-hand button. Filling the
+         window covers the host's controls, so it always has it. -->
+    <div v-if="!bare || isMaximized" class="supervision-viewer-header">
       <div class="supervision-viewer-identity">
         <i class="fas fa-user-graduate"></i>
         <span class="supervision-viewer-name">{{ learnerName || sessionId }}</span>
@@ -87,7 +88,7 @@
           v-if="!compact"
           class="ocf-btn ocf-btn-sm"
           :class="hasControl ? 'ocf-btn-danger' : 'ocf-btn-primary'"
-          :disabled="!isConnected || controlState.ended || isControlledByOther"
+          :disabled="!hasControl && !canTakeHand"
           :title="isControlledByOther ? t('supervisionViewer.controlledByOtherTooltip') : undefined"
           @click.stop="toggleControl"
         >
@@ -119,6 +120,15 @@
         {{ t('supervisionViewer.expand') }}
       </div>
     </div>
+    <!-- The host's own controls (with bare), drawn under the screen. -->
+    <slot
+      name="controls"
+      :has-control="hasControl"
+      :can-take-hand="canTakeHand"
+      :controlled-by-other="isControlledByOther"
+      :toggle-control="toggleControl"
+      :maximize="() => { isMaximized = true }"
+    />
   </div>
 </template>
 
@@ -148,12 +158,15 @@ interface Props {
   learnerName?: string
   // Compact tile mode for the class wall: smaller, read-only, click-to-expand.
   compact?: boolean
+  // The screen alone: the host names the learner and draws the controls.
+  bare?: boolean
   autoConnect?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   learnerName: '',
   compact: false,
+  bare: false,
   autoConnect: true
 })
 
@@ -234,6 +247,12 @@ function onActivationKey(event: KeyboardEvent) {
   emit('expand')
 }
 
+// The size comes with the server's first control frame, which is also the one
+// that names this connection: before it, a request for the hand is lost.
+const canTakeHand = computed(() =>
+  isConnected.value && controlState.value.cols !== undefined && !controlState.value.ended && !isControlledByOther.value
+)
+
 function toggleControl() {
   if (hasControl.value) {
     releaseHand()
@@ -287,7 +306,8 @@ async function initTerminal() {
 // the learner's own window does: the grid fits the tile at the zoomed font, and
 // tt-backend resizes the PTY (vim and top redraw on the resize). Only once
 // tt-backend confirmed the hand: before that, it ignores a resize.
-const drivesLearnerSize = computed(() => hasControl.value && controlState.value.controlled && !props.compact)
+// In a panel it never does: the learner's window would shrink to it.
+const drivesLearnerSize = computed(() => hasControl.value && controlState.value.controlled && !props.compact && !inPanel.value)
 
 function driveLearnerSize() {
   if (!fitAddon || !terminal || !socket.value) return
@@ -336,8 +356,18 @@ function applyLearnerSize() {
 // rows out of sight. Taking the hand is how the zoom gets past that.
 function scaleToTile() {
   if (!terminal) return
-  const size = fontSizeToFit(terminal, baseFontSize() * zoomFactor())
+  const size = inPanel.value
+    ? fontSizeToFit(terminal, baseFontSize(), props.compact ? 9 : 11)
+    : fontSizeToFit(terminal, baseFontSize() * zoomFactor())
   if (size !== null && size !== terminal.options.fontSize) terminal.options.fontSize = size
+}
+
+// A panel shows a part of the screen, readable: the part where the cursor is.
+function followCursor() {
+  const view = terminalRef.value
+  const screen = view?.querySelector<HTMLElement>('.xterm-screen')
+  if (!inPanel.value || !view || !screen) return
+  view.scrollTop = (terminal.buffer.active.cursorY + 1) * screen.offsetHeight / terminal.rows - view.clientHeight
 }
 
 function baseFontSize() {
@@ -368,6 +398,9 @@ watch(drivesLearnerSize, (driving) => (driving ? refit() : applyLearnerSize()))
 // browsers keep Esc to leave it, so vim's Esc threw the trainer out (F11 still
 // gives the whole screen, and Esc does not leave that one).
 const isMaximized = ref(false)
+const inPanel = computed(() => props.bare && !isMaximized.value)
+// Driving the learner's size has its own watcher, which also runs on this change.
+watch(inPanel, () => { if (!drivesLearnerSize.value) refit() }, { flush: 'post' })
 
 // A runtime that cannot be supervised (a machine in the learner's browser:
 // ocf-core refuses it) has nothing to connect to. The class wall's list
@@ -396,7 +429,7 @@ function connect() {
       getState: () => controlState.value,
       setState: (state) => { controlState.value = state },
       onTerminal: (text) => {
-        terminal?.write(text)
+        terminal?.write(text, followCursor)
         emit('activity')
       }
     })
@@ -570,6 +603,15 @@ onBeforeUnmount(() => {
 .supervision-viewer-terminal {
   width: 100%;
   height: 100%;
+}
+
+.supervision-viewer-bare .supervision-viewer-terminal {
+  overflow: auto;
+}
+
+/* xterm's own black stops at the panel's width, under a wider screen. */
+.supervision-viewer-bare :deep(.xterm-viewport) {
+  background: none !important;
 }
 
 .supervision-viewer-overlay {

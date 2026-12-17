@@ -25,14 +25,15 @@ const MIN_FONT_SIZE = 4
 
 /**
  * The font size at which a terminal's current grid fits its element, capped at
- * maxFontSize; null while the terminal is not laid out yet.
+ * maxFontSize; null while the terminal is not laid out yet. A host that scrolls
+ * its terminal asks for a readable minFontSize instead of the whole grid.
  *
  * For a grid that cannot reflow — someone else's PTY, which vim and top address
  * by absolute row and column — so the font gives way instead of the grid. Font
  * size rather than a CSS transform: xterm then measures its own cells, and the
  * scroll area and mouse mapping stay right.
  */
-export function fontSizeToFit(terminal: Terminal, maxFontSize: number): number | null {
+export function fontSizeToFit(terminal: Terminal, maxFontSize: number, minFontSize = MIN_FONT_SIZE): number | null {
   const el = terminal.element
   const screen = el?.querySelector('.xterm-screen') as HTMLElement | null
   if (!el || !screen || !screen.offsetWidth || !screen.offsetHeight) return null
@@ -41,5 +42,5 @@ export function fontSizeToFit(terminal: Terminal, maxFontSize: number): number |
   const height = el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
   const ratio = Math.min(width / screen.offsetWidth, height / screen.offsetHeight)
   const fitted = Math.min(maxFontSize, terminal.options.fontSize! * ratio)
-  return Math.max(MIN_FONT_SIZE, Math.floor(fitted * 2) / 2)
+  return Math.max(minFontSize, Math.floor(fitted * 2) / 2)
 }
