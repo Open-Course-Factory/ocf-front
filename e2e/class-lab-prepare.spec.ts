@@ -115,13 +115,32 @@ test.afterAll(async () => {
   if (classId) expect(await deleteClassGroup(trainer, classId), `class ${CLASS_NAME} deleted`).toBe(true);
 });
 
+test('a trainer files a lab under a course, and the live page names it', async ({ page }) => {
+  await openClassLabs(page);
+  await expect(page.getByTestId('course')).toContainText(LAB_TITLE);
+
+  await page.getByTestId('new-course').click();
+  await page.locator('#labinux-course-name').fill('Linux, les bases');
+  await page.locator('.labinux-course-lab').filter({ hasText: LAB_TITLE }).click();
+  await page.getByTestId('save-course').click();
+  await expect(page.getByTestId('course').locator('h3')).toHaveText(['Linux, les bases']);
+
+  await page.reload();
+  const course = page.getByTestId('course').filter({ hasText: 'Linux, les bases' });
+  await expect(course.locator('.labinux-assignment-row')).toContainText(LAB_TITLE);
+
+  await page.locator('.class-nav a[href$="/live"]').click();
+  await page.getByTestId('live-lab').selectOption({ label: `${LAB_TITLE} (0)` });
+  await expect(page.locator('.labinux-lab-track-title')).toContainText('Linux, les bases');
+});
+
 test('a trainer prepares a lab for their class: the learner\'s run is ready before they open anything', async ({ page }) => {
   test.setTimeout(300_000);
   await openClassLabs(page);
 
-  const card = page.locator('.assignment-card').filter({ hasText: LAB_TITLE });
-  await card.locator('.dropdown-trigger').click();
-  await card.locator('[data-test="action-prepare-lab"]').click();
+  const row = page.locator('.labinux-assignment-row').filter({ hasText: LAB_TITLE });
+  await row.locator('.dropdown-trigger').click();
+  await row.getByTestId('prepare-lab').click();
 
   const list = page.getByTestId('prepare-class-list');
   await expect(list.locator('li')).toHaveCount(1);

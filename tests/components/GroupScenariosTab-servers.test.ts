@@ -68,7 +68,7 @@ describe('GroupScenariosTab — servers', () => {
     const wrapper = await mountTab()
     const dialog = () => wrapper.findComponent({ name: 'AssignScenarioModal' })
 
-    await wrapper.findAll('button').find(b => b.text().includes('Assign'))!.trigger('click')
+    await wrapper.get('[data-testid="add-lab"]').trigger('click')
     await flushPromises()
     expect(dialog().props('visible')).toBe(false)
 
@@ -80,7 +80,7 @@ describe('GroupScenariosTab — servers', () => {
 
   it('opens "start for the class" on the server the assignment names', async () => {
     const wrapper = await mountTab()
-    wrapper.findComponent({ name: 'AssignmentCard' }).vm.$emit('bulk-start')
+    wrapper.findComponent({ name: 'AssignmentRow' }).vm.$emit('bulk-start')
     releaseBackends(servers)
     await flushPromises()
     expect(useTerminalBackendsStore().selectedBackendId).toBe('spare')
@@ -89,18 +89,19 @@ describe('GroupScenariosTab — servers', () => {
   it('opens "start for the class" outside an organization without the admin-only server list', async () => {
     const wrapper = await mountTab({})
     getBackends.mockClear()
-    wrapper.findComponent({ name: 'AssignmentCard' }).vm.$emit('bulk-start')
+    wrapper.findComponent({ name: 'AssignmentRow' }).vm.$emit('bulk-start')
     await flushPromises()
     expect(getBackends).not.toHaveBeenCalled()
     expect(wrapper.findComponent({ name: 'BulkStartScenarioModal' }).props('visible')).toBe(true)
   })
 
   it.each([
-    { button: 'Import JSON', accept: '.json' },
-    { button: 'Import KillerCoda', accept: '.zip,.tar.gz,.tgz' },
+    { button: 'import-json', accept: '.json' },
+    { button: 'import-archive', accept: '.zip,.tar.gz,.tgz' },
   ])('"$button" opens the import dialog for that format', async ({ button, accept }) => {
     const wrapper = await mountTab(undefined, { ScenarioImportModal: false })
-    await wrapper.findAll('.tab-header-actions button').find(b => b.text().includes(button))!.trigger('click')
+    await wrapper.get('[data-testid="import-lab"] .dropdown-trigger').trigger('click')
+    await wrapper.get(`[data-testid="${button}"]`).trigger('click')
     expect(wrapper.findAll('input[type="file"]').map(i => i.attributes('accept'))).toEqual([accept])
   })
 })

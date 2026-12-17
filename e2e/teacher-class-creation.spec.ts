@@ -292,8 +292,8 @@ test.describe('Teacher creates a class', () => {
     await test.step('scenarios, analytics and settings each render their own state', async () => {
       await openClassPage(page, 'Labs')
       await expect(page).toHaveURL(/\/classes\/[^/]+\/labs$/)
-      await expect(page.locator('.scenarios-tab .empty-state')).toContainText(
-        'Aucun lab assigné à ce groupe.'
+      await expect(page.locator('.labinux-class-labs')).toContainText(
+        'Cette classe n\'a pas encore de lab'
       )
 
       await openClassPage(page, 'Analytiques')

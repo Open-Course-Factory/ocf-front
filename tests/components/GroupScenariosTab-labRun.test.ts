@@ -69,7 +69,7 @@ describe('GroupScenariosTab — class start on a lab of several machines', () =>
   it('tells the trainer that each learner launches the lab themselves', async () => {
     bulkStartScenario.mockRejectedValue({ response: { status: 409, data: { reason: 'lab_run_bulk_start', error: 'a lab of several machines is launched by each learner' } } })
     const wrapper = await mountTab({})
-    wrapper.findComponent({ name: 'AssignmentCard' }).vm.$emit('bulk-start')
+    wrapper.findComponent({ name: 'AssignmentRow' }).vm.$emit('bulk-start')
     await flushPromises()
     wrapper.findComponent({ name: 'BulkStartScenarioModal' }).vm.$emit('confirm')
     await flushPromises()

@@ -276,6 +276,7 @@ export interface LearnerAssignmentProgress {
   assignment_id: string
   scenario_id: string
   scenario_title: string
+  course_name?: string
   deadline?: string
   // The attempt this row describes; absent when not started.
   session_id?: string
@@ -462,14 +463,15 @@ export const teacherService = {
 
   // backend names the server the class's runs are built on; omitted or "",
   // ocf-core places each run on the least loaded allowed server.
-  async assignScenarioToGroup(groupId: string, scenarioId: string, data?: { start_date?: string; deadline?: string; backend?: string }): Promise<any> {
+  async assignScenarioToGroup(groupId: string, scenarioId: string, data?: { start_date?: string; deadline?: string; backend?: string; course_name?: string }): Promise<any> {
     const response = await axios.post('/scenario-assignments', {
       scenario_id: scenarioId,
       group_id: groupId,
       scope: 'group',
       start_date: data?.start_date || undefined,
       deadline: data?.deadline || undefined,
-      backend: data?.backend || undefined
+      backend: data?.backend || undefined,
+      course_name: data?.course_name || undefined
     })
     return response.data
   },
@@ -495,6 +497,11 @@ export const teacherService = {
 
   async removeAssignment(assignmentId: string): Promise<void> {
     await axios.delete(`/scenario-assignments/${assignmentId}`)
+  },
+
+  // Labs of a class sharing a course name make the course; "" files it under none.
+  async setAssignmentCourse(assignmentId: string, courseName: string): Promise<void> {
+    await axios.patch(`/scenario-assignments/${assignmentId}`, { course_name: courseName })
   },
 
   // Show or hide an assigned scenario for learners. An inactive assignment is

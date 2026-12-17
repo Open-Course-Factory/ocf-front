@@ -118,7 +118,7 @@ const { t } = useTranslations({
           title: 'Each learner\'s results',
           p1: 'Grades and steps are read per lab, from the Labs page of the class.',
           step1: {
-            title: 'Click "View results" on the lab',
+            title: 'In the menu of the lab, click "View the results"',
             description: 'One line per learner: status (in progress, completed, abandoned…), grade, progress, hints used, started and completed dates. Tick lines to export a selection.'
           },
           step2: {
@@ -134,7 +134,7 @@ const { t } = useTranslations({
         csv: {
           title: 'The CSV exports',
           analytics: '<strong>Analytics → Export CSV</strong>: one line per lab with the class figures.',
-          results: '<strong>View results → Export CSV / Export selected / Export this learner</strong>: one line per learner and per step — name, email, status, grade, step, title, type, status, attempts, hints, time, and the quiz questions with each answer marked correct or not. Ready for a spreadsheet or a gradebook.',
+          results: '<strong>View the results → Export CSV / Export selected / Export this learner</strong>: one line per learner and per step — name, email, status, grade, step, title, type, status, attempts, hints, time, and the quiz questions with each answer marked correct or not. Ready for a spreadsheet or a gradebook.',
           commands: '<strong>Commands</strong>: from a learner\'s session detail (that session), or from the command replay below (the whole class).'
         },
         replay: {
@@ -170,7 +170,7 @@ const { t } = useTranslations({
           title: 'Les résultats de chaque apprenant',
           p1: 'Les notes et les étapes se lisent par lab, depuis la page Labs de la classe.',
           step1: {
-            title: 'Cliquez sur « Voir les résultats » du lab',
+            title: 'Dans le menu du lab, cliquez sur «\u00a0Voir les résultats\u00a0»',
             description: 'Une ligne par apprenant : statut (en cours, terminé, abandonné…), note, progression, indices utilisés, dates de début et de fin. Cochez des lignes pour exporter une sélection.'
           },
           step2: {

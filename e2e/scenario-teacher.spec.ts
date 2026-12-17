@@ -214,11 +214,10 @@ test('bulk start gives every learner in the class a session of their own', async
   test.setTimeout(600_000);
 
   await openFixtureClassScenarios(page);
-  const assignmentCard = page.locator('.assignment-card').filter({ hasText: FIXTURE_TITLE });
-  await expect(assignmentCard).toBeVisible({ timeout: 20_000 });
+  const assignmentRow = page.locator('.labinux-assignment-row').filter({ hasText: FIXTURE_TITLE });
+  await expect(assignmentRow).toBeVisible({ timeout: 20_000 });
 
-  await assignmentCard.locator('.dropdown-trigger').click();
-  await assignmentCard.locator('[data-test="action-bulk-start"]').click();
+  await assignmentRow.getByTestId('bulk-start').click();
 
   // The distribution is the scenario's own (compatible_instance_types), so
   // the modal is a plain confirmation: nothing to pick.
@@ -305,10 +304,10 @@ test('teacher reset abandons the sessions the learners had in flight', async ({ 
   test.setTimeout(180_000);
 
   await openFixtureClassScenarios(page);
-  const assignmentCard = page.locator('.assignment-card').filter({ hasText: FIXTURE_TITLE });
-  await expect(assignmentCard).toBeVisible({ timeout: 20_000 });
-  await assignmentCard.locator('.dropdown-trigger').click();
-  await assignmentCard.locator('[data-test="action-reset"]').click();
+  const assignmentRow = page.locator('.labinux-assignment-row').filter({ hasText: FIXTURE_TITLE });
+  await expect(assignmentRow).toBeVisible({ timeout: 20_000 });
+  await assignmentRow.locator('.dropdown-trigger').click();
+  await assignmentRow.getByTestId('reset').click();
   await page.locator('.base-modal-footer .btn.btn-primary').first().click();
 
   await expect
