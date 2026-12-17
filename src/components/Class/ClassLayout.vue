@@ -39,6 +39,7 @@ import { CLASS_PAGE_NAMES } from '../../router/classPages'
 import { userService, type User } from '../../services/domain/user'
 import type { ClassGroup } from '../../types'
 import type { Organization } from '../../types/organization'
+import PageFrame from '../Common/PageFrame.vue'
 import AdminBadge from '../Common/AdminBadge.vue'
 import { DEFAULT_LANDING_PAGE } from '../../composables/useLandingPage'
 
@@ -359,7 +360,7 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
 </script>
 
 <template>
-  <div class="class-layout">
+  <PageFrame class="class-layout">
     <!-- The only chrome every page of a class shares. -->
     <div class="class-banner">
       <div class="crumb">
@@ -424,14 +425,13 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
     <div v-else-if="group" class="class-page">
       <router-view :key="groupId" />
     </div>
-  </div>
+  </PageFrame>
 </template>
 
 <style scoped>
+/* The banner and the page under it bring their own room. */
 .class-layout {
-  padding: var(--spacing-lg);
-  max-width: 1200px;
-  margin: 0 auto;
+  gap: 0;
 }
 
 .class-banner {
@@ -567,10 +567,6 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
 }
 
 @media (max-width: 768px) {
-  .class-layout {
-    padding: var(--spacing-md);
-  }
-
   .banner-live {
     margin-left: 0;
   }

@@ -4,7 +4,7 @@
   reads a class's machines here, without driving them.
 -->
 <template>
-  <div class="labinux-history">
+  <PageFrame class="labinux-history">
     <PageHeader :title="t('machineHistory.title')">
       <Button to="/my-machines" variant="primary"><Plus :size="18" aria-hidden="true" /> {{ t('machineHistory.start') }}</Button>
     </PageHeader>
@@ -189,7 +189,7 @@
     </template>
 
     <SessionDeleteModal :visible="!!pendingDelete" :deleting="deleting" @confirm="confirmDelete" @cancel="cancelDelete" />
-  </div>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
@@ -197,6 +197,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { Plus } from 'lucide-vue-next'
+import PageFrame from '../Common/PageFrame.vue'
 import DropdownMenu from '../Common/DropdownMenu.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import FilterChips from '../Common/FilterChips.vue'
@@ -573,13 +574,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.labinux-history {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: var(--spacing-lg) var(--spacing-sm) var(--spacing-2xl);
-}
-
 .labinux-history-tools {
   display: flex;
   flex-wrap: wrap;
@@ -669,11 +663,6 @@ onMounted(() => {
 @media (max-width: 768px) {
   .labinux-history-tools select.form-control {
     flex-basis: 100%;
-  }
-
-  .labinux-history {
-    gap: 12px;
-    padding: var(--spacing-md) 0;
   }
 }
 </style>

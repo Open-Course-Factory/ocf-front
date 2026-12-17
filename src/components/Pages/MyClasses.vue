@@ -10,7 +10,7 @@
 -->
 
 <template>
-  <div class="my-classes-page">
+  <PageFrame class="my-classes-page">
     <div class="page-header">
       <div>
         <h2>{{ t('myClasses.title') }}</h2>
@@ -185,7 +185,7 @@
       @submit="createClass"
       @close="showCreateModal = false"
     />
-  </div>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
@@ -204,6 +204,7 @@ import {
   isInactiveClass,
   type TeacherGroupSummary
 } from '../../services/domain/scenario/teacherService'
+import PageFrame from '../Common/PageFrame.vue'
 import ClassConsoleRow from '../Groups/ClassConsoleRow.vue'
 import ClassesElsewhereNotice from '../Common/ClassesElsewhereNotice.vue'
 import EntityModal from '../Modals/EntityModal.vue'
@@ -409,8 +410,9 @@ useVisiblePolling(() => {
 </script>
 
 <style scoped>
+/* Its parts still bring their own margins. */
 .my-classes-page {
-  padding: var(--spacing-lg);
+  gap: 0;
 }
 
 .page-header {
