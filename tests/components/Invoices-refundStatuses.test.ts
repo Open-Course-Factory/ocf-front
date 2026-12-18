@@ -83,7 +83,7 @@ import Invoices from '../../src/components/Pages/Invoices.vue'
 const EntityStub = {
   props: ['entityName', 'entityStore'],
   template:
-    '<div class="entity-stub"><div v-for="e in (entityStore && entityStore.entities) || []" :key="e.id" class="invoice-row"><slot name="actions" :entity="e" /></div></div>',
+    '<div class="entity-stub"><slot name="toolbar-extra" /><div v-for="e in (entityStore && entityStore.entities) || []" :key="e.id" class="invoice-row"><slot name="actions" :entity="e" /></div></div>',
 }
 
 function mountPage() {
