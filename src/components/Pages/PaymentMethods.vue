@@ -23,6 +23,7 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue';
+import { CreditCard } from 'lucide-vue-next';
 import Entity from './Entity.vue';
 import ErrorAlert from '../UI/ErrorAlert.vue';
 import { usePaymentMethodsStore } from '../../stores/paymentMethods';
@@ -166,7 +167,7 @@ const addPaymentMethod = async () => {
                             <div class="card-display">
                                 <!-- Icône de la carte -->
                                 <div class="card-icon">
-                                    <i :class="entityStore.getCardIcon(entity.card_brand)"></i>
+                                    <CreditCard :size="24" aria-hidden="true" />
                                 </div>
                                 
                                 <!-- Informations de la carte -->
@@ -183,23 +184,21 @@ const addPaymentMethod = async () => {
                                     
                                     <!-- Alerte d'expiration -->
                                     <div v-if="entityStore.isExpiringSoon(entity)" class="expiry-warning">
-                                        <i class="fas fa-exclamation-triangle"></i>
-                                        <small>{{ t('paymentMethods.expiringSoon') }}</small>
+                                        <span class="labinux-pill is-warning">{{ t('paymentMethods.expiringSoon') }}</span>
                                     </div>
                                 </div>
                             </div>
                             
                             <!-- Badge par défaut -->
                             <div v-if="entity.is_default" class="default-badge">
-                                <span class="badge badge-primary">
-                                    <i class="fas fa-star"></i>
+                                <span class="labinux-pill is-success">
                                     {{ t('paymentMethods.default') }}
                                 </span>
                             </div>
 
                             <!-- Badge statut -->
                             <div v-if="!entity.is_active" class="status-badge">
-                                <span class="badge badge-secondary">
+                                <span class="labinux-pill is-tag">
                                     {{ t('paymentMethods.inactive') }}
                                 </span>
                             </div>
@@ -210,11 +209,11 @@ const addPaymentMethod = async () => {
                             <!-- Bouton pour définir comme défaut -->
                             <button 
                                 v-if="!entity.is_default && entity.is_active" 
-                                class="btn btn-outline-primary btn-sm"
+                                type="button"
+                                class="labinux-btn is-small"
                                 @click="setAsDefault(entity.id)"
                                 :disabled="isSettingDefault"
                             >
-                                <i :class="isSettingDefault ? 'fas fa-spinner fa-spin' : 'fas fa-star'"></i>
                                 {{ t('paymentMethods.setDefault') }}
                             </button>
                         </div>
