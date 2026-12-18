@@ -2,30 +2,30 @@
   <div v-if="isAdmin" id="all-subscriptions" class="all-subscriptions">
     <div class="collapsible-header" @click="isExpanded = !isExpanded">
       <h3>
-        <i class="fas fa-layer-group"></i>
+        <Layers :size="16" aria-hidden="true" />
         {{ t('subscriptionPlans.advancedDetails') }}
         <AdminBadge icon-only />
       </h3>
       <button class="collapse-toggle" :aria-expanded="isExpanded">
-        <i :class="isExpanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+        <component :is="isExpanded ? ChevronUp : ChevronDown" :size="16" aria-hidden="true" />
         {{ isExpanded ? t('subscriptionPlans.hideDetails') : t('subscriptionPlans.showDetails') }}
       </button>
     </div>
 
     <div v-if="isLoading" class="loading-state">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
       <p>{{ t('subscriptionPlans.loadingSubscriptions') }}</p>
     </div>
 
     <div v-else-if="!subscriptions || subscriptions.length === 0" class="empty-state">
-      <i class="fas fa-inbox fa-2x"></i>
+      <Inbox :size="28" aria-hidden="true" />
       <p>{{ t('subscriptionPlans.noSubscriptions') }}</p>
     </div>
 
     <div v-else-if="isExpanded" class="subscriptions-list">
       <!-- Info banner for stacked subscriptions -->
       <div v-if="subscriptions.length > 1" class="stacked-info-banner">
-        <i class="fas fa-info-circle"></i>
+        <Info :size="16" aria-hidden="true" />
         <p>{{ t('subscriptionPlans.stackedSubscriptionsExplanation') }}</p>
       </div>
 
@@ -37,7 +37,7 @@
       >
         <!-- Primary badge -->
         <div v-if="subscription.is_primary" class="primary-badge">
-          <i class="fas fa-star"></i>
+          <Star :size="14" aria-hidden="true" />
           <span>{{ t('subscriptionPlans.activePlan') }}</span>
         </div>
 
@@ -46,27 +46,27 @@
             <div class="plan-name-row">
               <h4>{{ getPlanName(subscription) }}</h4>
               <span :class="['type-badge', `type-${subscription.subscription_type || 'personal'}`]">
-                <i :class="subscription.subscription_type === 'assigned' ? 'fas fa-users' : 'fas fa-user'"></i>
+                <component :is="subscription.subscription_type === 'assigned' ? Users : User" :size="14" aria-hidden="true" />
                 {{ t(`subscriptionPlans.subscriptionType_${subscription.subscription_type || 'personal'}`) }}
               </span>
             </div>
 
             <!-- Priority indicator (admin only) -->
             <div class="plan-priority" v-if="subscription.subscription_plan?.priority !== undefined">
-              <i class="fas fa-signal"></i>
+              <Signal :size="14" aria-hidden="true" />
               {{ t('subscriptionPlans.priorityLevel') }}: {{ subscription.subscription_plan.priority }}
             </div>
 
             <!-- Assigned info -->
             <div v-if="subscription.subscription_type === 'assigned' && subscription.batch_owner_name" class="assigned-info">
-              <i class="fas fa-user-circle"></i>
+              <CircleUser :size="14" aria-hidden="true" />
               <span>{{ t('subscriptionPlans.providedBy') }}: {{ subscription.batch_owner_name }}</span>
             </div>
 
             <!-- Features summary -->
             <div v-if="subscription.plan_features" class="features-summary">
               <span v-if="subscription.plan_features.session_duration_hours">
-                <i class="fas fa-clock"></i>
+                <Clock :size="14" aria-hidden="true" />
                 {{ subscription.plan_features.session_duration_hours }}h
               </span>
             </div>
@@ -74,13 +74,12 @@
 
           <div class="subscription-right">
             <span :class="['status-badge', getStatusClass(subscription.status)]">
-              <i :class="getStatusIcon(subscription.status)"></i>
               {{ getStatusText(subscription.status) }}
             </span>
 
             <!-- Fallback indicator (only when multiple subscriptions exist) -->
             <div v-if="!subscription.is_primary && subscriptions.length > 1" class="fallback-indicator">
-              <i class="fas fa-layer-group"></i>
+              <Layers :size="16" aria-hidden="true" />
               <span>{{ t('subscriptionPlans.fallbackPlan') }}</span>
             </div>
           </div>
@@ -91,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import { ChevronDown, ChevronUp, CircleUser, Clock, Inbox, Info, Layers, Loader2, Signal, Star, User, Users } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import { useSubscriptionTranslations } from '../composables/useSubscriptionTranslations'
 import { useAdminViewMode } from '../../../composables/useAdminViewMode'
@@ -99,7 +99,7 @@ import AdminBadge from '../../Common/AdminBadge.vue'
 
 const { t } = useSubscriptionTranslations()
 const { isAdmin } = useAdminViewMode()
-const { getStatusClass, getStatusIcon } = useStatusFormatters('subscription')
+const { getStatusClass } = useStatusFormatters('subscription')
 
 const isExpanded = ref(false)
 

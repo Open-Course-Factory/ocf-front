@@ -123,7 +123,7 @@ describe('TerminalUsagePanel — live usage view', () => {
     expect(wrapper.get('h2').text()).toBe('Ce que vous utilisez maintenant')
     const row = wrapper.get('[data-test="session-row"]')
     expect(row.text()).toContain('ubuntu-dev')
-    expect(row.get('[data-testid="session-time-left"]').text()).toBe('2h35')
+    expect(row.get('[data-testid="session-time-left"]').text()).toBe('2 h 35')
     const open = row.getComponent(RouterLinkStub)
     expect(open.text()).toBe('Ouvrir')
     expect(open.props('to')).toEqual({ name: 'TerminalSessionView', params: { sessionId: 'sess-1' } })
@@ -145,10 +145,10 @@ describe('TerminalUsagePanel — live usage view', () => {
     expect(cpuFill.exists()).toBe(true)
     expect(memFill.exists()).toBe(true)
 
-    const cpuStyle = cpuFill.attributes('style') || ''
-    const memStyle = memFill.attributes('style') || ''
-    expect(cpuStyle).toMatch(/width:\s*50%/)
-    expect(memStyle).toMatch(/width:\s*50%/)
+    // The shared ProgressBar says how full it is, and draws it.
+    expect(cpuFill.attributes('aria-valuenow')).toBe('50')
+    expect(memFill.attributes('aria-valuenow')).toBe('50')
+    expect(cpuFill.find('[style]').attributes('style')).toMatch(/width:\s*50%/)
   })
 
   it('never says "unlimited" — a zero axis on a resolved plan is a zero budget', async () => {

@@ -22,9 +22,8 @@
             <span class="labinux-usage-meter-label">{{ meter.label }}</span>
             <span>{{ meter.value }}</span>
           </div>
-          <div class="labinux-usage-meter" role="meter" :aria-label="meter.label" :aria-valuenow="meter.pct" aria-valuemin="0" aria-valuemax="100">
-            <div v-if="!budgetUnknown" class="labinux-usage-meter-fill" :data-test="meter.testId" :style="{ width: `${meter.pct}%` }"></div>
-          </div>
+          <!-- With no budget to report, the track stays empty. -->
+          <ProgressBar class="labinux-usage-meter" :value="budgetUnknown ? 0 : meter.pct" :aria-label="meter.label" :data-test="budgetUnknown ? undefined : meter.testId" />
         </div>
       </div>
 
@@ -60,7 +59,7 @@
               {{ session.size_key.toUpperCase() }}
               <span class="labinux-usage-detail" data-test="session-specs">{{ formatMcpuAsVcpu(session.size_cpu) }} vCPU · {{ formatMemoryMb(session.size_memory_mb) }}</span>
             </td>
-            <td data-testid="session-time-left">{{ formatTimeLeft(session.expires_at) }}</td>
+            <td data-testid="session-time-left">{{ formatTimeLeft(session.expires_at, locale) }}</td>
             <td class="is-action">
               <router-link :to="{ name: 'TerminalSessionView', params: { sessionId: session.session_id } }" class="labinux-btn is-small">
                 {{ t('terminalUsage.open') }}
@@ -79,6 +78,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
+import ProgressBar from '../Common/ProgressBar.vue'
 import { terminalService } from '../../services/domain/terminal'
 import {
   formatMemoryMb,
@@ -86,10 +86,10 @@ import {
   summarizeRemainingBudget,
   CANONICAL_SIZE_CATALOG
 } from '../../utils/quotaFormatters'
-import { formatMcpuAsVcpu } from '../../utils/formatters'
+import { formatMcpuAsVcpu, formatMinutes } from '../../utils/formatters'
 import type { MyTerminalUsageResponse } from '../../types/terminal'
 
-const { t } = useTranslations({
+const { t, locale } = useTranslations({
   en: {
     terminalUsage: {
       currentUsage: 'What you use right now',
@@ -235,13 +235,9 @@ const remainingCapacity = computed(() =>
   summarizeRemainingBudget(usage.value ?? {}, CANONICAL_SIZE_CATALOG, t('terminalUsage.or'))
 )
 
-const sessionDurationLabel = computed(() => {
-  const minutes = usage.value?.max_session_duration_minutes ?? 0
-  if (minutes <= 0) return t('terminalUsage.unlimited')
-  if (minutes % 60 === 0) return `${minutes / 60}h`
-  return `${minutes}min`
-})
-
+const sessionDurationLabel = computed(() =>
+  formatMinutes(usage.value?.max_session_duration_minutes, locale.value) || t('terminalUsage.unlimited')
+)
 
 onMounted(async () => {
   await loadUsage()
@@ -274,16 +270,7 @@ onBeforeUnmount(() => {
 }
 
 .labinux-usage-meter {
-  height: 8px;
   margin-top: 8px;
-  overflow: hidden;
-  border-radius: var(--border-radius-pill);
-  background: var(--color-border-light);
-}
-
-.labinux-usage-meter-fill {
-  height: 100%;
-  background: var(--color-primary);
 }
 
 .labinux-usage-line {
