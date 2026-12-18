@@ -45,11 +45,9 @@ import ClassGroups from '../components/Pages/ClassGroups.vue';
 import GroupMembers from '../components/Pages/GroupMembers.vue';
 import { classPageForRetiredTab, CLASS_PAGE_NAMES, pageForAnalyticsLink } from './classPages';
 import GroupHierarchyEditor from '../components/Pages/GroupHierarchyEditor.vue';
-import Organizations from '../components/Pages/Organizations.vue';
-import OrganizationDetail from '../components/Pages/OrganizationDetail.vue';
-import BulkImport from '../components/Pages/BulkImport.vue';
 import { labPathRedirects } from './labPathRedirects';
 import { accountRedirects, accountRoutes } from './accountRoutes';
+import { organizationRoutes } from './organizationRoutes';
 
 const basicRoutes = [
   // Marketing lives on www.labinux.com. A signed-in user is sent on by the guard on Login.
@@ -266,10 +264,7 @@ const basicRoutes = [
       },
       { path: 'group-members', name: 'GroupMembers', component: GroupMembers, meta: { requiresAuth: true, requiredPermissions: ['view_groups'], requiresClassroomEntitlement: true } },
 
-      // Organization routes
-      { path: 'organizations', name: 'Organizations', component: Organizations, meta: { requiresAuth: true } },
-      { path: 'organizations/:id', name: 'OrganizationDetail', component: OrganizationDetail, meta: { requiresAuth: true } },
-      { path: 'organizations/:id/import', name: 'BulkImport', component: BulkImport, meta: { requiresAuth: true } },
+      ...organizationRoutes,
       {
         path: 'infrastructure',
         name: 'Infrastructure',

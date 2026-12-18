@@ -40,7 +40,7 @@ describe('AccountNavMenu', () => {
 
   it('lists the account pages in their three groups', () => {
     const w = mountMenu()
-    expect(w.get('[data-testid="account-nav-title"]').text()).toBe('Mon compte')
+    expect(w.get('[data-testid="nav-title"]').text()).toBe('Mon compte')
     expect(w.findAll('[data-testid="account-nav-group"]').map(g => g.text())).toEqual(['Abonnement', 'Facturation', 'Profil'])
     const links = w.findAllComponents(RouterLinkStub).map(l => [l.text(), l.props('to')])
     expect(links).toEqual([

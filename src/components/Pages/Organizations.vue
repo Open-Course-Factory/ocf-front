@@ -176,7 +176,7 @@ const navigateToOrganization = (organizationId: string) => {
 }
 
 const navigateToBulkImport = (organizationId: string) => {
-  router.push({ name: 'BulkImport', params: { id: organizationId } })
+  router.push({ name: 'OrganizationMembers', params: { id: organizationId }, query: { import: '1' } })
 }
 </script>
 

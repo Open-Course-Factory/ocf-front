@@ -50,7 +50,7 @@ interface OrgScenario {
   can_run?: boolean
 }
 
-// Only mounted for org teachers and up (OrganizationDetail), who all import;
+// Only mounted for org teachers and up (the Labs page of the organisation), who all import;
 // export follows each scenario's can_run, archive and delete stay with the
 // author and org managers.
 const props = defineProps<{

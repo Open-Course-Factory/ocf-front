@@ -18,6 +18,12 @@
       :class="navClasses"
       :isMenuCollapsed="isMenuCollapsed"
     />
+    <OrganizationNavMenu
+      v-else-if="isInOrganization"
+      class="main-nav-menu"
+      :class="navClasses"
+      :isMenuCollapsed="isMenuCollapsed"
+    />
     <MainNavMenu
       v-else
       class="main-nav-menu"
@@ -44,6 +50,7 @@ import { useRoute } from 'vue-router'
 import AdminNavMenu from './Menus/AdminNavMenu.vue'
 import MainNavMenu from './Menus/MainNavMenu.vue'
 import AccountNavMenu from './Menus/AccountNavMenu.vue'
+import OrganizationNavMenu from './Menus/OrganizationNavMenu.vue'
 import TopMenu from './Menus/TopMenu.vue'
 import ImpersonationBanner from './UI/ImpersonationBanner.vue'
 import EmailVerificationBanner from './Auth/EmailVerificationBanner.vue'
@@ -75,6 +82,8 @@ const navClasses = computed(() => ({ 'ocf-nav': true, collapsed: isMenuCollapsed
 
 // Check if we're in a settings route
 const isInSettings = computed(() => route.meta.isSettings === true)
+
+const isInOrganization = computed(() => route.meta.organizationSpace === true)
 
 // Check if we're in an admin route
 const isInAdmin = computed(() =>

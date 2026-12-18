@@ -209,7 +209,7 @@ async function loadOrganizations() {
 }
 
 function goToImport(organizationId: string) {
-  router.push({ name: 'BulkImport', params: { id: organizationId } })
+  router.push({ name: 'OrganizationMembers', params: { id: organizationId }, query: { import: '1' } })
 }
 
 function goToOrganization(organizationId: string) {
