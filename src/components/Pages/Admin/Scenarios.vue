@@ -79,7 +79,6 @@ const useBadges = (labId: string) => (labUses.value.get(labId) ?? []).map(use =>
   key: `challenge-${use.number}-${use.level}`,
   label: t('scenarios.challengeUse', { number: use.number, level: t(`scenarios.levels.${use.level}`) }),
   type: 'warning',
-  icon: 'fas fa-trophy',
   test: 'challenge-lab-use'
 }))
 
