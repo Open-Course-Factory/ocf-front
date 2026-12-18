@@ -131,7 +131,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, ShoppingCart, Tags, Users, UsersRound, Wrench } from 'lucide-vue-next'
+import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, Tags, Users, UsersRound, Wrench } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -489,27 +489,20 @@ const menuCategories = computed((): MenuCategory[] => [
     allowedRoles: ['administrator', 'member'],
     items: [
       {
-        route: '/subscription-dashboard',
+        route: '/account/subscription',
         label: t('navigation.mySubscription'),
         title: t('navigation.mySubscriptionTitle'),
         icon: Gauge
       },
       {
-        route: '/subscription-plans',
+        route: '/account/plans',
         label: t('navigation.availablePlans'),
         title: t('navigation.availablePlansTitle'),
         icon: Tags,
         hideForAssignedOnly: true
       },
       {
-        route: '/bulk-license-purchase',
-        label: t('navigation.purchaseLicenses'),
-        title: t('navigation.purchaseLicensesTitle'),
-        icon: ShoppingCart,
-        hideForAssignedOnly: true
-      },
-      {
-        route: '/license-management',
+        route: '/account/places',
         label: t('navigation.manageLicenses'),
         title: t('navigation.manageLicensesTitle'),
         icon: Layers,
