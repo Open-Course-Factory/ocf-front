@@ -209,27 +209,6 @@ const priceLine = computed(() => {
 </script>
 
 <style scoped>
-.labinux-plan-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.labinux-plan-name {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: 1.375rem;
-  font-weight: var(--font-weight-bold);
-  line-height: 1.3;
-}
-
-.labinux-plan-price {
-  margin: 4px 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
-}
-
 .labinux-plan-actions {
   display: flex;
   flex-wrap: wrap;
@@ -243,14 +222,5 @@ const priceLine = computed(() => {
 .labinux-plan-more {
   width: 44px;
   height: 44px;
-}
-
-.labinux-plan-provided {
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-secondary);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
 }
 </style>

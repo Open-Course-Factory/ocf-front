@@ -6,7 +6,7 @@
       <h2 id="former-title" class="labinux-panel-title">{{ t('formerMembers.title') }}</h2>
       <p class="labinux-panel-intro">{{ t('formerMembers.intro') }}</p>
     </div>
-    <table class="labinux-table labinux-former-table">
+    <table class="labinux-panel-table">
       <tbody>
         <tr v-for="member in members" :key="member.id" data-testid="former-row">
           <td>
@@ -16,15 +16,15 @@
             </span>
           </td>
           <td>{{ member.erasure_blocked_reason || t('formerMembers.erasure', { date: formatDate(member.scheduled_erasure_at) }) }}</td>
-          <td>
-            <div v-if="canReachFormerMember(actor, member.role)" class="labinux-table-actions">
+          <td class="is-action">
+            <template v-if="canReachFormerMember(actor, member.role)">
               <button type="button" class="labinux-btn is-small" :disabled="busy === member.id" data-testid="former-reinstate" @click="reinstate(member)">
                 {{ t('formerMembers.reinstate') }}
               </button>
               <button v-if="actor.isOwner && !member.erasure_blocked_reason" type="button" class="labinux-btn is-small is-destructive" data-testid="former-erase" @click="toErase = member">
                 {{ t('formerMembers.erase') }}
               </button>
-            </div>
+            </template>
           </td>
         </tr>
       </tbody>
@@ -134,10 +134,6 @@ async function erase() {
 <style scoped>
 .labinux-former {
   gap: 12px;
-}
-
-.labinux-former-table {
-  min-width: 0;
 }
 
 .labinux-former-name {

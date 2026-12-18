@@ -575,6 +575,38 @@
   color: var(--color-text-primary);
 }
 
+/* === A plan card (Mon abonnement, an organisation's Plan et usage): the plan's
+   name and state pill, a line under it, and a note on a sunken background. === */
+.labinux-plan-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.labinux-plan-name {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1.375rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+
+.labinux-plan-price {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.labinux-plan-provided {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+}
+
 /* === A notice across the page: what needs doing, and its action. === */
 .labinux-notice {
   display: flex;

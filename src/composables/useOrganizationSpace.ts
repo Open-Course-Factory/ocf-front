@@ -10,19 +10,7 @@ import { usePermissionsStore } from '../stores/permissions'
 import { useUserMembershipsStore } from '../stores/userMemberships'
 import { useAdminViewMode } from './useAdminViewMode'
 import type { Organization } from '../types'
-
-export type OrganizationPage = 'overview' | 'members' | 'classes' | 'labs' | 'proofs' | 'plan' | 'settings'
-
-/** The route of each page; the overview keeps the name the old tabbed page had. */
-export const ORGANIZATION_PAGE_ROUTES: Record<OrganizationPage, { name: string, path: string }> = {
-  overview: { name: 'OrganizationDetail', path: '' },
-  members: { name: 'OrganizationMembers', path: 'members' },
-  classes: { name: 'OrganizationClasses', path: 'classes' },
-  labs: { name: 'OrganizationLabs', path: 'labs' },
-  proofs: { name: 'OrganizationTrainingProofs', path: 'training-proofs' },
-  plan: { name: 'OrganizationPlan', path: 'plan' },
-  settings: { name: 'OrganizationSettings', path: 'settings' },
-}
+import { ORGANIZATION_PAGE_ROUTES, type OrganizationPage } from '../router/organizationPages'
 
 // One space open at a time: the menu and the page read the same state.
 const organization = ref<Organization | null>(null)

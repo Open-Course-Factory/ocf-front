@@ -1,5 +1,5 @@
 import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
-import { ORGANIZATION_PAGE_ROUTES, type OrganizationPage } from '../composables/useOrganizationSpace'
+import { ORGANIZATION_PAGE_ROUTES, type OrganizationPage } from './organizationPages'
 
 /**
  * An organisation's space (board 457): one page per entry of its menu.

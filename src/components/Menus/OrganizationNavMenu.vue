@@ -29,7 +29,8 @@ import { useRouter } from 'vue-router'
 import NavMenuShell from './NavMenuShell.vue'
 import NavMenuItem from './NavMenuItem.vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { ORGANIZATION_PAGE_ROUTES, useOrganizationSpace, type OrganizationPage } from '../../composables/useOrganizationSpace'
+import { useOrganizationSpace } from '../../composables/useOrganizationSpace'
+import { ORGANIZATION_PAGE_ROUTES, type OrganizationPage } from '../../router/organizationPages'
 import { organizationName } from '../../utils/organizationName'
 
 defineProps<{ isMenuCollapsed?: boolean }>()

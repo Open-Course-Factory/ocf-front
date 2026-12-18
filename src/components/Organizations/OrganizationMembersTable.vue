@@ -6,7 +6,7 @@
     <input id="members-search" v-model="search" type="search" class="labinux-input labinux-members-search" :placeholder="t('membersTable.searchPlaceholder')" />
 
     <div class="labinux-table-scroll">
-      <table class="labinux-table labinux-members-table">
+      <table class="labinux-panel-table labinux-members-table">
         <thead>
           <tr>
             <th scope="col">{{ t('membersTable.member') }}</th>
@@ -33,12 +33,10 @@
             </td>
             <td>{{ classesOf(member.user_id).map(c => c.display_name || c.name).join(', ') || '—' }}</td>
             <td>{{ formatDate(member.joined_at) }}</td>
-            <td>
-              <div class="labinux-table-actions">
-                <button v-if="canActOnMember(actor, member.role)" type="button" class="labinux-btn is-small is-destructive" data-testid="member-remove" @click="toRemove = member">
-                  {{ t('membersTable.remove') }}
-                </button>
-              </div>
+            <td class="is-action">
+              <button v-if="canActOnMember(actor, member.role)" type="button" class="labinux-btn is-small is-destructive" data-testid="member-remove" @click="toRemove = member">
+                {{ t('membersTable.remove') }}
+              </button>
             </td>
           </tr>
         </tbody>

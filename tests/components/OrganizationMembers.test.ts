@@ -26,10 +26,7 @@ const space = {
   showAdminBadge: ref(false),
   isOpen: ref(true),
 }
-vi.mock('../../src/composables/useOrganizationSpace', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../src/composables/useOrganizationSpace')>()),
-  useOrganizationPage: () => space,
-}))
+vi.mock('../../src/composables/useOrganizationSpace', () => ({ useOrganizationPage: () => space }))
 
 import OrganizationMembers from '../../src/components/Pages/OrganizationMembers.vue'
 
