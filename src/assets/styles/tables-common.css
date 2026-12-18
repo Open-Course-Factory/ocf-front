@@ -261,7 +261,6 @@
 
 /* On a phone the rows become stacked blocks: no header, no data cells, the
    columns read as one line under the title, every action behind the menu. */
-.labinux-table-phone-meta,
 .labinux-table .is-phone-only {
   display: none;
 }
@@ -304,10 +303,6 @@
 
   .labinux-table td:last-child {
     padding: 12px 8px 12px 0;
-  }
-
-  .labinux-table-phone-meta {
-    display: block;
   }
 
   .labinux-table .is-phone-only {

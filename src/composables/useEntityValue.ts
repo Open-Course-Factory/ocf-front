@@ -63,10 +63,9 @@ export function useEntityValue(store: () => EntityStoreLike | undefined) {
   function display(entity: Record<string, any>, key: string): string | null {
     const value = entity?.[key]
     if (value === null || value === undefined || value === '') return null
-    if (Array.isArray(value)) return value.length ? value.map(childName).join(', ') : null
-
     const field = fieldOf(key)
     if (typeof field?.displayValue === 'function') return field.displayValue(value, entity)
+    if (Array.isArray(value)) return value.length ? value.map(childName).join(', ') : null
     if (field?.type === 'select' && Array.isArray(field.options)) {
       const match = field.options.find((opt: any) => opt.value === value)
       if (match) return match.text
