@@ -5,15 +5,8 @@
  * locally (switch statements). The dedupe batch (#268, I7) delegates these to
  * the shared useStatusFormatters('subscription') composable.
  *
- * These pins capture the CURRENT rendered class + icon so the delegation can be
- * verified against real behavior. IMPORTANT — the local getStatusIcon DIVERGES
- * from the composable on three statuses (reported to the lead before pinning):
- *   trialing : local fa-gift        vs composable fa-flask
- *   canceled : local fa-times-circle vs composable fa-ban
- *   unpaid   : local fa-credit-card  vs composable fa-exclamation-circle
- * getStatusClass is identical for every status. The three divergent-icon
- * assertions below are marked and act as a tripwire: whoever does the
- * delegation must consciously update them to the chosen icon set.
+ * These pins capture the rendered class. The status badge no longer draws a
+ * FontAwesome icon (board 458: lucide only), so only its class and text remain.
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
@@ -74,41 +67,4 @@ describe('AllSubscriptions — status class (identical to shared composable, saf
     const wrapper = await mountExpanded(status)
     expect(wrapper.find('.status-badge').classes()).toContain(expectedClass)
   })
-})
-
-describe('AllSubscriptions — status icon (CURRENT local behavior)', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-    vi.clearAllMocks()
-  })
-
-  // Non-divergent: local and composable agree — these must stay green.
-  const stableIconCases: Array<[string, string]> = [
-    ['active', 'fa-check-circle'],
-    ['past_due', 'fa-exclamation-triangle'],
-    ['incomplete', 'fa-hourglass-half'],
-    ['something-unknown', 'fa-question-circle'],
-  ]
-
-  it.each(stableIconCases)('status "%s" → icon "%s"', async (status, expectedIcon) => {
-    const wrapper = await mountExpanded(status)
-    expect(wrapper.find('.status-badge i').classes()).toContain(expectedIcon)
-  })
-
-  // Delegation done: these three now use the shared
-  // useStatusFormatters('subscription') icons. Previous local overrides were
-  // trialing fa-gift, canceled fa-times-circle, unpaid fa-credit-card.
-  const delegatedIconCases: Array<[string, string]> = [
-    ['trialing', 'fa-flask'],
-    ['canceled', 'fa-ban'],
-    ['unpaid', 'fa-exclamation-circle'],
-  ]
-
-  it.each(delegatedIconCases)(
-    'status "%s" → shared composable icon "%s"',
-    async (status, expectedIcon) => {
-      const wrapper = await mountExpanded(status)
-      expect(wrapper.find('.status-badge i').classes()).toContain(expectedIcon)
-    }
-  )
 })
