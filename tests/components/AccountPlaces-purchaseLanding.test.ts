@@ -357,3 +357,26 @@ describe('AccountPlaces — the old purchase page', () => {
     expect(wrapper.find('[data-testid="buy-dialog"]').exists()).toBe(false)
   })
 })
+
+describe('AccountPlaces — the state of a purchase follows its billing status', () => {
+  beforeEach(() => {
+    h.routeQuery.value = {}
+    h.loadBatches.mockReset()
+  })
+
+  it.each([
+    [{ status: 'active', current_period_start: '2020-01-01T00:00:00Z', current_period_end: '2020-02-01T00:00:00Z' }, 'running'],
+    [{ status: 'active', current_period_start: '2999-01-01T00:00:00Z', current_period_end: '2999-02-01T00:00:00Z' }, 'upcoming'],
+    [{ status: 'expired' }, 'ended'],
+    [{ status: 'cancelled' }, 'canceled'],
+    [{ status: 'past_due' }, 'overdue'],
+    [{ status: 'pending_payment' }, 'pending'],
+  ])('%o reads as %s', async (fields, phase) => {
+    // A monthly batch whose window has passed renews: only its status says it ended.
+    h.batches.value = [{ ...BATCH, ...fields }]
+    const wrapper = mountDashboard()
+    await nextTick()
+
+    expect(wrapper.get('[data-testid="places-state"]').text()).toBe(`licenseDashboard.phases.${phase}`)
+  })
+})

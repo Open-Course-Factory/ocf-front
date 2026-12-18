@@ -61,7 +61,7 @@
                       {{ t('batchDetails.revoke') }}
                     </button>
                     <template v-else-if="license.status === 'unassigned'">
-                      <button type="button" class="labinux-btn is-small" @click="showAssignModal = true">{{ t('batchDetails.assign') }}</button>
+                      <button type="button" class="labinux-btn is-small" data-testid="place-row-assign" @click="showAssignModal = true">{{ t('batchDetails.assign') }}</button>
                       <DropdownMenu class="labinux-menu is-wide">
                         <template #trigger="{ open }">
                           <button type="button" class="labinux-icon-btn" aria-haspopup="menu" :aria-expanded="open" :aria-label="t('batchDetails.moreActions')">
