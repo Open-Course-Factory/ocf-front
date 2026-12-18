@@ -63,6 +63,19 @@ describe('EntityCard — the title cell', () => {
     expect(archived.find('[data-testid="entity-archived-badge"]').attributes('aria-hidden')).toBe('false')
   })
 
+  it("reads a list value through the store's own formatter", async () => {
+    setActivePinia(createPinia())
+    const orgs = buildFieldList([
+      field('name', 'Nom'),
+      field('organization_ids', 'Organisations').checkboxGroup().withDisplayFormatter((ids: string[]) => ids.map(id => `org ${id}`).join(', ')),
+    ])
+    const wrapper = mount(EntityCard, {
+      props: { entity: { id: 'p1', name: 'Pool', organization_ids: ['a', 'b'] }, entityStore: { $id: 'pools', fieldList: orgs } as any },
+      global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
+    })
+    expect(wrapper.text()).toContain('org a, org b')
+  })
+
   it('draws no FontAwesome icon', async () => {
     const wrapper = mountCard({ id: 'p2', name: 'Solo', role: 'Membre' }, { archivable: true })
     await wrapper.find('[data-testid="entity-fold"]').trigger('click')

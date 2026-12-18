@@ -62,7 +62,7 @@
         >{{ t('entityCard.archived') }}</span>
       </div>
       <span v-if="secondLine" class="labinux-lead-sub">{{ secondLine }}</span>
-      <span v-if="phoneMeta" class="labinux-table-phone-meta labinux-lead-sub">{{ phoneMeta }}</span>
+      <span v-if="phoneMeta" class="labinux-lead-meta">{{ phoneMeta }}</span>
       <dl v-if="open" class="labinux-lead-details">
         <div v-for="detail in details" :key="detail.key">
           <dt>{{ detail.label }}</dt>
@@ -189,10 +189,16 @@ a.labinux-lead-name:hover {
   visibility: hidden;
 }
 
-.labinux-lead-sub {
+.labinux-lead-sub,
+.labinux-lead-meta {
   display: block;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+}
+
+/* The columns, read as one line: only on a phone, where they are hidden. */
+.labinux-lead-meta {
+  display: none;
 }
 
 .labinux-lead-details {
@@ -222,6 +228,10 @@ a.labinux-lead-name:hover {
 @media (max-width: 640px) {
   .labinux-lead-fold {
     display: none;
+  }
+
+  .labinux-lead-meta {
+    display: block;
   }
 }
 </style>
