@@ -63,9 +63,7 @@
                 <Check :size="16" :stroke-width="2.25" aria-hidden="true" />{{ bullet }}
               </li>
             </ul>
-            <a v-if="needsContact(plan)" :href="contactHref" class="labinux-btn" data-testid="plan-contact">{{ t('plans.contactUs') }}</a>
             <button
-              v-else
               type="button"
               class="labinux-btn"
               :class="{ 'is-primary': isUpgrade(plan) }"
@@ -428,11 +426,12 @@ const isAssignedUser = computed(() => {
 })
 
 // Computed
-// In rank order, as the board draws them: the current plan is outlined, not moved.
+// In rank order (the plan's priority), as the board draws them: the current
+// plan is outlined, not moved.
 const filteredPlans = computed(() =>
   [...entityStore.entities]
     .filter(p => entityStore.canViewPlan(p, isAdmin.value))
-    .sort((a, b) => (a.price_amount ?? 0) - (b.price_amount ?? 0))
+    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))
 )
 
 const currentPlanId = computed(() => {
@@ -474,11 +473,6 @@ function isUpgrade(plan: any): boolean {
   return !isCurrentPlan(plan) && plan.price_amount > (currentPlan.value?.price_amount ?? 0)
 }
 
-// A paid plan Stripe cannot charge (no price behind it) is sold by contract.
-function needsContact(plan: any): boolean {
-  return plan.price_amount > 0 && !plan.stripe_price_id
-}
-
 const contactHref = `mailto:${SUPPORT_EMAIL}`
 const contractBullets = computed(() => [t('plans.contract.contract'), t('plans.contract.limits'), t('plans.contract.invoice')])
 const { canBuyPlaces } = useSeatPurchaseEligibility()
@@ -507,7 +501,7 @@ onMounted(async () => {
   await checkCurrentSubscription()
   // A link back to a plan (a canceled checkout, a resumed subscription) opens it.
   const asked = filteredPlans.value.find((p: any) => p.id === route.query.planId)
-  if (asked && !isCurrentPlan(asked) && !needsContact(asked)) await selectPlan(asked)
+  if (asked && !isCurrentPlan(asked)) await selectPlan(asked)
 })
 
 async function loadPlans() {
@@ -780,7 +774,7 @@ async function confirmCheckout() {
 
   isSubscribing.value = true
   try {
-    const successUrl = `${window.location.origin}/account/checkout/success`
+    const successUrl = `${window.location.origin}/account/checkout/success?planId=${plan.id}`
     // Carry the picked plan through so the canceled page can offer a Retry that
     // returns the user straight to this plan instead of the bare plans list.
     const cancelUrl = `${window.location.origin}/account/checkout/canceled?planId=${plan.id}`

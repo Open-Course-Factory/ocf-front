@@ -312,7 +312,7 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
       expect(createCheckoutSession).toHaveBeenCalledTimes(1)
       const [planId, successUrl, cancelUrl, coupon] = createCheckoutSession.mock.calls[0]
       expect(planId).toBe('plan-solo')
-      expect(successUrl).toBe(`${ORIGIN}/account/checkout/success`)
+      expect(successUrl).toBe(`${ORIGIN}/account/checkout/success?planId=plan-solo`)
       // Cancel URL now carries the picked plan so the canceled page can offer a
       // Retry that returns straight to it (issue #270).
       expect(cancelUrl).toBe(`${ORIGIN}/account/checkout/canceled?planId=plan-solo`)
@@ -371,7 +371,7 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
     expect(createCheckoutSession).toHaveBeenCalledTimes(1)
     const call = createCheckoutSession.mock.calls[0]
     expect(call[0]).toBe('plan-solo')
-    expect(call[1]).toBe(`${ORIGIN}/account/checkout/success`)
+    expect(call[1]).toBe(`${ORIGIN}/account/checkout/success?planId=plan-solo`)
     // Cancel URL now carries the picked plan (issue #270).
     expect(call[2]).toBe(`${ORIGIN}/account/checkout/canceled?planId=plan-solo`)
     expect(call[4]).toBe(true)
@@ -493,15 +493,13 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
   }
 
   describe('plans sold by contract', () => {
-    it('shows a paid plan Stripe cannot charge, and the Team or School card, with a way to contact us', async () => {
-      const wrapper = mountPage([{ ...PAID_PLAN_B, stripe_price_id: null }])
+    it('shows the Team or School card, with a way to contact us', async () => {
+      const wrapper = mountPage([PAID_PLAN])
       await flushPromises()
 
-      const contacts = wrapper.findAll('[data-testid="plan-contact"]')
-      expect(contacts.map(c => c.text())).toEqual(['Contact us', 'Contact us'])
-      expect(contacts[0].attributes('href')).toMatch(/^mailto:/)
-      expect(wrapper.get('[data-testid="plan-card-contract"]').text()).toContain('Team or School')
-      expect(wrapper.find('[data-testid="plan-pick"]').exists()).toBe(false)
+      const card = wrapper.get('[data-testid="plan-card-contract"]')
+      expect(card.text()).toContain('Team or School')
+      expect(card.get('[data-testid="plan-contact"]').attributes('href')).toMatch(/^mailto:/)
     })
   })
 
