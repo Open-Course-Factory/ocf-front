@@ -215,7 +215,7 @@ import { useSeatPurchaseEligibility } from '../../composables/useSeatPurchaseEli
 import { useNotification } from '../../composables/useNotification'
 import { formatBudgetAsSizes, CANONICAL_SIZE_CATALOG } from '../../utils/quotaFormatters'
 import { formatMinutes } from '../../utils/formatters'
-import { isAssignedSubscription } from '../../utils/subscriptionHelpers'
+import { isAssignedSubscription, subscriptionState } from '../../utils/subscriptionHelpers'
 import { pollUntil } from '../../utils/pollUntil'
 
 const { formatBillingInterval, derivePlanBullets } = usePlanFormatters()
@@ -278,6 +278,7 @@ const { t, locale } = useTranslations({
       freeActivationError: 'There was an issue activating the free plan. Please try again or contact support.',
       activationErrorTitle: 'Activation Error',
       subscriptionErrorTitle: 'Subscription Error',
+      settleFirst: 'Your last payment is overdue. Update your card on My subscription, then change plans.',
       managedByOrg: 'Your plan is managed by your organization.',
       yourCurrentPlan: 'Your current plan: {plan}',
       emailNotVerified: 'Please verify your email address before subscribing to a paid plan.',
@@ -359,6 +360,7 @@ const { t, locale } = useTranslations({
       freeActivationError: "Un problème est survenu lors de l'activation du plan gratuit. Veuillez réessayer ou contacter le support.",
       activationErrorTitle: "Erreur d'activation",
       subscriptionErrorTitle: "Erreur d'abonnement",
+      settleFirst: 'Votre dernier paiement est en retard. Mettez à jour votre carte depuis Mon abonnement, puis changez de plan.',
       managedByOrg: 'Votre plan est géré par votre organisation.',
       yourCurrentPlan: 'Votre plan actuel : {plan}',
       emailNotVerified: 'Veuillez vérifier votre adresse e-mail avant de souscrire à un plan payant.',
@@ -529,6 +531,11 @@ function formatPrice(amount: number, currency: string = 'EUR') {
 
 async function selectPlan(plan: any) {
   if (!plan.is_active) return
+  // A switch bills at once, on the card whose payment just failed: settle first.
+  if (['past-due', 'unpaid'].includes(subscriptionState(subscriptionsStore.currentSubscription))) {
+    showError(t('plans.settleFirst'), t('plans.subscriptionErrorTitle'))
+    return
+  }
 
   isSubscribing.value = true
   try {
