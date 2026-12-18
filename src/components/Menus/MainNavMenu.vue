@@ -154,6 +154,7 @@ import { useSubscriptionBatchesStore } from '../../stores/subscriptionBatches.ts
 import { useOrganizationsStore } from '../../stores/organizations.ts';
 import { storeToRefs } from 'pinia';
 import { useFeatureFlags } from '../../composables/useFeatureFlags';
+import { useSeatPurchaseEligibility } from '../../composables/useSeatPurchaseEligibility';
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess';
 import { usePermissions } from '../../composables/usePermissions';
 import { usePermissionsStore } from '../../stores/permissions';
@@ -216,6 +217,8 @@ const { isPersonalOrganizationContext } = storeToRefs(organizationsStore);
 
 // Check if user has only assigned subscriptions (no personal/self-paid)
 const subscriptionsStore = useSubscriptionsStore();
+const { canBuyPlaces } = useSeatPurchaseEligibility()
+
 const hasOnlyAssignedSubscription = computed(() => {
   return isAssignedSubscription(subscriptionsStore.currentSubscription)
 });
@@ -293,6 +296,8 @@ interface MenuItem {
   icon: Component
   featureFlag?: string
   hideForAssignedOnly?: boolean
+  /** Shown to whoever may buy places, as in the account menu. */
+  requiresSeatPurchase?: boolean
   requiresScenarioManager?: boolean
   disabled?: boolean
   disabledTooltip?: string
@@ -375,6 +380,7 @@ const menuCategories = computed((): MenuCategory[] => [
         featureFlag: 'archive_generations'
       },
       {
+        // AccountKeys shows the SSH keys under this same rule: change both together.
         route: '/account/keys',
         label: t('navigation.sshKeys'),
         title: t('navigation.sshKeysTitle'),
@@ -506,7 +512,7 @@ const menuCategories = computed((): MenuCategory[] => [
         label: t('navigation.manageLicenses'),
         title: t('navigation.manageLicensesTitle'),
         icon: Layers,
-        hideForAssignedOnly: true
+        requiresSeatPurchase: true
       }
     ]
   },
@@ -617,6 +623,7 @@ const filteredCategories = computed(() => {
           if (item.hideForAssignedOnly && hasOnlyAssignedSubscription.value) {
             return false
           }
+          if (item.requiresSeatPurchase && !canBuyPlaces.value) return false
           // Hide items that require scenario-manager access (#213)
           if (item.requiresScenarioManager && !canAccessScenarioEditor.value) {
             return false
