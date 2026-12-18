@@ -29,9 +29,8 @@ import { useGroupMembers, type GroupMember } from '../../composables/useGroupMem
 import { CLASS_PAGE_NAMES } from '../../router/classPages'
 import { isRoleAtLeast } from '../../utils/roles'
 import { useFormatters } from '../../composables/useFormatters'
-import { sanitizeCSVField } from '../../utils/csv'
 import { downloadCsv } from '../../utils/download'
-import { bulkImportService, type UserCredential } from '../../services/domain/bulkImport'
+import { bulkImportService, credentialsCsv, type UserCredential } from '../../services/domain/bulkImport'
 import type { ClassGroup } from '../../types'
 import type { BlockChange } from '../../services/domain/terminal/participantControlsService'
 import BaseModal from '../Modals/BaseModal.vue'
@@ -420,12 +419,7 @@ async function confirmRegeneratePasswords() {
 }
 
 function downloadCredentialsCsv() {
-  const header = 'name,email,password\n'
-  const rows = regeneratedCredentials.value
-    // No formula guard on the password: a prefix would hand out a wrong password.
-    .map(c => `${sanitizeCSVField(c.name)},${sanitizeCSVField(c.email)},"${c.password.replace(/"/g, '""')}"`)
-    .join('\n')
-  downloadCsv(header + rows, `credentials-${props.group?.display_name || 'group'}.csv`)
+  downloadCsv(credentialsCsv(regeneratedCredentials.value), `credentials-${props.group?.display_name || 'group'}.csv`)
 }
 
 // Removing a member is one click away from every row: it asks first.

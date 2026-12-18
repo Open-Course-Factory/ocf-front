@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { sanitizeCSVField } from '../../utils/csv'
 
 export interface ImportError {
   row: number
@@ -53,10 +54,14 @@ export interface RegeneratePasswordsResponse {
   }
 }
 
-/** The generated passwords of an import, as the CSV file the person keeps. */
-export function credentialsCsv(credentials: UserCredential[]): string {
-  const rows = credentials.map(c => `${c.email},${c.password},"${c.name.replace(/"/g, '""')}"`)
-  return ['email,password,name', ...rows].join('\n')
+/**
+ * The generated passwords of an import or a regeneration, as the CSV file the
+ * person keeps. The name and the email are guarded against spreadsheet
+ * formulas; the password is only quoted, as a prefix would hand out a wrong one.
+ */
+export function credentialsCsv(credentials: Array<Pick<UserCredential, 'name' | 'email' | 'password'>>): string {
+  const rows = credentials.map(c => `${sanitizeCSVField(c.name)},${sanitizeCSVField(c.email)},"${c.password.replace(/"/g, '""')}"`)
+  return ['name,email,password', ...rows].join('\n')
 }
 
 export const bulkImportService = {

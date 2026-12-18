@@ -100,6 +100,6 @@ describe('the import dialog', () => {
     await flushPromises()
     expect(w.emitted('close')).toBeUndefined()
     inDialog('[data-testid="import-credentials"]').click()
-    expect(downloadCsv).toHaveBeenCalledWith(expect.stringContaining('a@example.com,x'), expect.stringMatching(/\.csv$/))
+    expect(downloadCsv).toHaveBeenCalledWith(expect.stringContaining('"A","a@example.com","x"'), expect.stringMatching(/\.csv$/))
   })
 })

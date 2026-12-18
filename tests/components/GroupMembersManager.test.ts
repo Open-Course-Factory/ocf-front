@@ -28,7 +28,8 @@ vi.mock('../../src/services/domain/user', () => ({
 }))
 
 // Mock bulkImportService
-vi.mock('../../src/services/domain/bulkImport', () => ({
+vi.mock('../../src/services/domain/bulkImport', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/services/domain/bulkImport')>()),
   bulkImportService: {
     regeneratePasswords: vi.fn().mockResolvedValue({
       success: true,
