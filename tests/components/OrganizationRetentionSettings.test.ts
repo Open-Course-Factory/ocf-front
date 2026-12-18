@@ -85,7 +85,7 @@ describe('OrganizationRetentionSettings retention delay', () => {
     const input = mountTab().find('[data-test="retention-days"]')
 
     expect((input.element as HTMLInputElement).value).toBe('')
-    expect(input.attributes('placeholder')).toBe('Platform default (365 days)')
+    expect(input.attributes('placeholder')).toBe('365')
   })
 
   it('shows the organization delay when it has one', () => {

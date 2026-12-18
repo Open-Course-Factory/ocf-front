@@ -18,7 +18,7 @@
           step="1"
           class="labinux-input labinux-retention-input"
           data-test="retention-days"
-          :placeholder="t('retentionSettings.placeholder', { days: PLATFORM_DEFAULT_RETENTION_DAYS })"
+          :placeholder="String(PLATFORM_DEFAULT_RETENTION_DAYS)"
           :disabled="!isOwner || isSaving"
         />
         {{ t('retentionSettings.days') }}
@@ -26,7 +26,7 @@
     </div>
     <p v-if="!isOwner" class="labinux-plan-provided" data-test="retention-owner-only">{{ t('retentionSettings.ownerOnly', { owner: ownerName }) }}</p>
     <template v-else>
-      <p class="labinux-field-help">{{ t('retentionSettings.help') }}</p>
+      <p class="labinux-field-help">{{ t('retentionSettings.help', { days: PLATFORM_DEFAULT_RETENTION_DAYS }) }}</p>
       <button type="button" class="labinux-btn is-primary labinux-settings-save" data-test="retention-save" :disabled="!isValid || !isChanged || isSaving" @click="save">
         {{ t('retentionSettings.save') }}
       </button>
@@ -53,8 +53,7 @@ const { t } = useTranslations({
       intro: 'When you archive a class, its learners leave the organisation. Labinux erases their account at the end of this delay.',
       label: 'Erase the accounts after',
       days: 'days',
-      placeholder: 'Platform default ({days} days)',
-      help: 'Leave the field empty to keep the platform default. You are the data controller: set the delay your retention policy states.',
+      help: 'Leave the field empty to keep the platform default, {days} days. You are the data controller: set the delay your retention policy states.',
       ownerOnly: 'To change this delay, ask {owner}, owner of the organisation.',
       save: 'Save',
       saved: 'The delay is saved.',
@@ -67,8 +66,7 @@ const { t } = useTranslations({
       intro: "Quand vous archivez une classe, ses apprenants quittent l'organisation. Labinux efface leur compte à la fin de ce délai.",
       label: 'Effacer les comptes après',
       days: 'jours',
-      placeholder: 'Par défaut ({days} jours)',
-      help: 'Laissez le champ vide pour garder la valeur par défaut. Vous êtes responsable du traitement : indiquez le délai de votre politique de conservation.',
+      help: 'Laissez le champ vide pour garder la valeur par défaut, {days} jours. Vous êtes responsable du traitement : indiquez le délai de votre politique de conservation.',
       ownerOnly: "Pour changer ce délai, adressez-vous à {owner}, propriétaire de l'organisation.",
       save: 'Enregistrer',
       saved: 'Le délai est enregistré.',
