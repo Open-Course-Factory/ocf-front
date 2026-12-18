@@ -660,7 +660,7 @@ export const helpFr = {
 
         whereToFind: {
           title: "Où trouver ces pages",
-          description: "Le menu du compte (Mon profil, ou Mon compte dans le menu latéral) regroupe, sous Abonnement :",
+          description: "Cliquez sur vos initiales en haut à droite, puis sur Mon profil : le menu Mon compte s'ouvre. Sous Abonnement, il regroupe :",
           dashboard: "Mon abonnement : votre plan et son état, ce que vous utilisez en ce moment, vos dernières factures.",
           plans: "Plans : les formules, en cartes ou côte à côte, pour souscrire ou changer de plan.",
           licenses: "Places pour vos apprenants : vos achats de places et le bouton pour en acheter (plan Formateur)."

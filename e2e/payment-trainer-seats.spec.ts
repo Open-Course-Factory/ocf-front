@@ -88,8 +88,8 @@ function expectedPackTotalCents(plan: any, billingUnits: number): number {
 }
 
 async function assignSeatTo(page: Page, email: string) {
-  // One unassigned row's assign action opens the search modal.
-  await page.locator('.btn-action.assign').first().click();
+  // A free place's assign action opens the search modal.
+  await page.getByTestId('place-row-assign').first().click();
   const modal = page.locator('.assignment-modal-content');
   await expect(modal).toBeVisible();
   await page.locator('#user-search').fill(email);
@@ -162,14 +162,14 @@ test.describe('Trainer seat purchase', () => {
     // ------------------------------------------------------------------
     // Act 3 — assign the four seats from the batch's detail page.
     // ------------------------------------------------------------------
-    await batchCard.locator('.btn-action.success').click();
-    await expect(page.locator('.btn-action.assign').first()).toBeVisible({ timeout: 15_000 });
+    await batchCard.getByTestId('places-view').click();
+    await expect(page.getByTestId('place-row-assign').first()).toBeVisible({ timeout: 15_000 });
 
     for (const email of STUDENT_EMAILS) {
       await assignSeatTo(page, email);
     }
 
-    await expect(page.locator('.stat-card.assigned .stat-value')).toHaveText(String(learners), {
+    await expect(page.getByText(new RegExp(`\\b${learners} (places attribuées|places assigned)`))).toBeVisible({
       timeout: 15_000,
     });
     await demoPause(page, 2); // dwell on the fully-assigned batch
@@ -193,7 +193,7 @@ test.describe('Trainer seat purchase', () => {
         await login(studentPage, STUDENT_EMAILS[0], STUDENT_PASSWORD);
         await dismissVerificationBanner(studentPage);
         await navigateViaSubscriptionMenu(studentPage, '/account/subscription');
-        await expect(studentPage.locator('.plan-name').first()).toHaveText(packPlan.name, {
+        await expect(studentPage.getByTestId('subscription-plan').locator('h2')).toContainText(packPlan.name, {
           timeout: 20_000,
         });
         await demoPause(studentPage, 2); // dwell on the student's assigned plan
