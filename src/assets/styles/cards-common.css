@@ -509,3 +509,143 @@
     padding: var(--spacing-lg);
   }
 }
+
+/* === A section of a page (board 458): a card holding a titled part of the
+   page, its title in 18 px, its parts 16 px apart. === */
+.labinux-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 24px;
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+}
+
+.labinux-panel.is-danger {
+  border-color: var(--color-danger-border);
+}
+
+.labinux-panel-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-bold);
+}
+
+.labinux-panel.is-danger .labinux-panel-title {
+  color: var(--color-danger-text);
+}
+
+/* The title of a panel with its intro under it, and its actions beside. */
+.labinux-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+
+.labinux-panel-head > :first-child {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.labinux-panel-intro {
+  margin: 2px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+}
+
+/* Facts in two or three columns: a muted term over its value. */
+.labinux-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+}
+
+.labinux-facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.labinux-facts dd {
+  margin: 2px 0 0;
+  color: var(--color-text-primary);
+}
+
+/* === A notice across the page: what needs doing, and its action. === */
+.labinux-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 18px;
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.labinux-notice > svg {
+  flex: none;
+}
+
+.labinux-notice > p {
+  flex: 1 1 360px;
+  margin: 0;
+  font-size: var(--font-size-base);
+}
+
+.labinux-notice.is-info {
+  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-bg-primary));
+  background: var(--color-primary-bg);
+  color: var(--color-link);
+}
+
+.labinux-notice.is-warning {
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.labinux-notice.is-danger {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.labinux-notice .labinux-btn {
+  border-color: currentColor;
+}
+
+/* A list of what a plan gives: a green check before each line. */
+.labinux-checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.labinux-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--color-text-primary);
+}
+
+.labinux-checklist li > svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--color-success-text);
+}
+
+@media (max-width: 640px) {
+  .labinux-facts,
+  .labinux-checklist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

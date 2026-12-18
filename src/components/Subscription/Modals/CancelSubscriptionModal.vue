@@ -1,128 +1,101 @@
+<!-- Stopping a subscription (board 458, Main "cancel"): at the end of the
+     period, or now. -->
 <template>
   <BaseModal
     :visible="visible"
-    :title="t('subscriptions.confirmCancellation')"
-    title-icon="fas fa-exclamation-triangle text-warning"
-    size="medium"
+    role="alertdialog"
+    :title="t('cancelSubscription.title', { plan: planName })"
+    size="small"
+    :is-loading="isConfirming"
+    :close-on-overlay-click="!isConfirming"
     @close="$emit('close')"
   >
-    <p>{{ t('subscriptions.cancellationWarning') }}</p>
-
-    <div class="cancellation-options">
-      <label class="radio-option">
-        <input type="radio" v-model="cancelImmediately" :value="false" />
-        <span>{{ t('subscriptions.cancelAtPeriodEnd') }}</span>
-        <small class="text-muted">{{ t('subscriptions.cancelAtPeriodEndDesc') }}</small>
+    <fieldset class="labinux-check-group">
+      <legend class="labinux-cancel-legend">{{ t('cancelSubscription.when') }}</legend>
+      <label class="labinux-choice">
+        <input v-model="cancelImmediately" type="radio" name="cancel-when" :value="false" data-testid="cancel-at-period-end" />
+        <span>
+          <strong>{{ periodEnd ? t('cancelSubscription.atPeriodEndOn', { date: periodEnd }) : t('cancelSubscription.atPeriodEnd') }}</strong>
+          <span class="labinux-choice-help">{{ t('cancelSubscription.atPeriodEndHelp') }}</span>
+        </span>
       </label>
-      <label class="radio-option">
-        <input type="radio" v-model="cancelImmediately" :value="true" />
-        <span>{{ t('subscriptions.cancelImmediately') }}</span>
-        <small class="text-muted">{{ t('subscriptions.cancelImmediatelyDesc') }}</small>
+      <label class="labinux-choice">
+        <input v-model="cancelImmediately" type="radio" name="cancel-when" :value="true" data-testid="cancel-now" />
+        <span>
+          <strong>{{ t('cancelSubscription.now') }}</strong>
+          <span class="labinux-choice-help">{{ t('cancelSubscription.nowHelp') }}</span>
+        </span>
       </label>
-    </div>
+    </fieldset>
 
     <template #footer>
-      <button
-        class="btn btn-danger"
-        @click="handleConfirm"
-        :disabled="isConfirming"
-      >
-        <i :class="isConfirming ? 'fas fa-spinner fa-spin' : 'fas fa-times'"></i>
-        {{ t('subscriptions.confirmCancel') }}
+      <button type="button" class="labinux-btn" :disabled="isConfirming" @click="$emit('close')">
+        {{ t('cancelSubscription.keep') }}
       </button>
-      <button class="btn btn-secondary" @click="$emit('close')">
-        {{ t('subscriptions.keepSubscription') }}
+      <button type="button" class="labinux-btn is-danger" :disabled="isConfirming" data-testid="cancel-confirm" @click="$emit('confirm', cancelImmediately)">
+        {{ t('cancelSubscription.stop') }}
       </button>
     </template>
   </BaseModal>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useSubscriptionTranslations } from '../composables/useSubscriptionTranslations'
+import { ref, watch } from 'vue'
 import BaseModal from '../../Modals/BaseModal.vue'
+import { useTranslations } from '../../../composables/useTranslations'
 
-const { t } = useSubscriptionTranslations()
-
-interface Props {
+const props = withDefaults(defineProps<{
   visible: boolean
+  planName: string
+  /** The end of the paid period, already formatted. */
+  periodEnd?: string
   isConfirming?: boolean
-}
+}>(), { periodEnd: '', isConfirming: false })
 
-withDefaults(defineProps<Props>(), {
-  isConfirming: false
+defineEmits<{ close: [], confirm: [cancelImmediately: boolean] }>()
+
+const { t } = useTranslations({
+  en: {
+    cancelSubscription: {
+      title: 'Stop the {plan} plan?',
+      when: 'When should the subscription stop?',
+      atPeriodEnd: 'At the end of the period',
+      atPeriodEndOn: 'At the end of the period, on {date}',
+      atPeriodEndHelp: 'You keep everything until then and pay nothing afterwards.',
+      now: 'Now',
+      nowHelp: 'Your running machines stop at once. The remaining days are not refunded.',
+      keep: 'Keep the subscription',
+      stop: 'Stop the subscription'
+    }
+  },
+  fr: {
+    cancelSubscription: {
+      title: 'Arrêter le plan {plan} ?',
+      when: "Quand l'abonnement doit-il s'arrêter ?",
+      atPeriodEnd: 'À la fin de la période',
+      atPeriodEndOn: 'À la fin de la période, le {date}',
+      atPeriodEndHelp: 'Vous gardez tout jusque-là et ne payez plus rien ensuite.',
+      now: 'Maintenant',
+      nowHelp: "Vos machines en cours s'arrêtent tout de suite. Les jours restants ne sont pas remboursés.",
+      keep: "Garder l'abonnement",
+      stop: "Arrêter l'abonnement"
+    }
+  }
 })
 
-const emit = defineEmits<{
-  close: []
-  confirm: [cancelImmediately: boolean]
-}>()
-
 const cancelImmediately = ref(false)
-
-function handleConfirm() {
-  emit('confirm', cancelImmediately.value)
-}
+// Each opening starts on the gentle choice.
+watch(() => props.visible, open => { if (open) cancelImmediately.value = false })
 </script>
 
 <style scoped>
-.cancellation-options {
-  margin: var(--spacing-lg) 0;
-}
-
-.radio-option {
-  display: block;
-  margin-bottom: var(--spacing-md);
-  cursor: pointer;
-  padding: var(--spacing-md);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  transition: background-color var(--transition-base);
-}
-
-.radio-option:hover {
-  background-color: var(--color-bg-tertiary);
-}
-
-.radio-option input {
-  margin-right: var(--spacing-sm);
-}
-
-.radio-option small {
-  display: block;
-  margin-left: 25px;
-  margin-top: var(--spacing-xs);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm) var(--spacing-md);
+.labinux-cancel-legend {
+  color: var(--color-text-secondary);
   font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  border: 1px solid transparent;
-  border-radius: var(--border-radius-md);
-  cursor: pointer;
-  transition: all var(--transition-base);
+  font-weight: var(--font-weight-normal);
 }
 
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  background-color: var(--color-secondary);
-  border-color: var(--color-secondary);
-  color: var(--color-white);
-}
-
-.text-warning {
-  color: var(--color-warning);
-}
-
-.text-muted {
-  color: var(--color-text-muted);
+.labinux-check-group {
+  gap: 8px;
 }
 </style>

@@ -260,6 +260,11 @@
   color: var(--color-danger-text);
 }
 
+.labinux-pill.is-info {
+  background: var(--color-primary-bg);
+  color: var(--color-link);
+}
+
 /* On a phone the rows become stacked blocks: no header, no data cells, the
    columns read as one line under the title, every action behind the menu. */
 .labinux-table .is-phone-only {

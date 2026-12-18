@@ -503,3 +503,34 @@ label.labinux-check {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
+
+/* A choice drawn as a card: a radio, a bold answer, what it means under it. */
+.labinux-choice {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  border-radius: var(--border-radius-lg);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+}
+
+.labinux-choice:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+.labinux-choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--color-primary);
+}
+
+.labinux-choice-help {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+}

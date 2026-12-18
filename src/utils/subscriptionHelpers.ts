@@ -59,3 +59,9 @@ export function subscriptionState(sub?: SubscriptionStateLike | null): Subscript
     default: return 'none'
   }
 }
+
+/** The end of the billing period, or '' when Stripe never filled it in (Go's zero time). */
+export function billingPeriodEnd(sub?: { current_period_end?: string | null } | null): string {
+  const end = sub?.current_period_end
+  return end && !end.startsWith('0001') ? end : ''
+}

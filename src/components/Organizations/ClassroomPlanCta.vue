@@ -9,8 +9,7 @@
   This surfaces the requirement at the point of intent instead of after payment.
 
   The entitlement itself is the BACKEND's verdict, read through
-  useClassroomEntitlement and shared with UpgradeToTeamBanner on the subscription
-  dashboard. It is not derived from a plan field here: the answer depends on the
+  useClassroomEntitlement. It is not derived from a plan field here: the answer depends on the
   plan, the organization and the caller's role in it, and every screen that tried
   to work it out locally got a different one (ocf-core#453, #460).
 -->

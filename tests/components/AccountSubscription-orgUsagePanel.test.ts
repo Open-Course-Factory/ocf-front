@@ -1,5 +1,5 @@
 /**
- * An org manager who opens the subscription dashboard directly (hard reload,
+ * An org manager who opens Mon abonnement directly (hard reload,
  * bookmark) gets the org usage panel. The dashboard and the panel ask
  * permissions.canManageOrganization, which answers from the memberships loaded
  * at startup — nothing on this page loads another snapshot (#394). On a cold
@@ -45,22 +45,18 @@ vi.mock('../../src/stores/subscriptions', () => ({
 }))
 
 import i18n from '../../src/i18n'
-import SubscriptionDashboard from '../../src/components/Pages/SubscriptionDashboard.vue'
+import AccountSubscription from '../../src/components/Pages/AccountSubscription.vue'
 import { useUserMembershipsStore } from '../../src/stores/userMemberships'
 
 const stubs = {
-  UpgradeToTeamBanner: true,
-  ErrorAlert: true,
-  ActiveSubscriptionSource: true,
   NoSubscriptionCard: true,
   AllSubscriptions: true,
   TerminalUsagePanel: true,
   RecentInvoices: true,
-  CancelSubscriptionModal: true,
-  ReactivateModal: true
+  CancelSubscriptionModal: true
 }
 
-describe('SubscriptionDashboard — org usage panel for an org manager', () => {
+describe('AccountSubscription — org usage panel for an org manager', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
   })
@@ -68,7 +64,7 @@ describe('SubscriptionDashboard — org usage panel for an org manager', () => {
   it('shows the panel once the startup memberships say the user manages the org', async () => {
     // Cold load: the boot-time membership request has not answered yet.
     const memberships = useUserMembershipsStore()
-    const wrapper = mount(SubscriptionDashboard, { global: { plugins: [i18n], stubs } })
+    const wrapper = mount(AccountSubscription, { global: { plugins: [i18n], stubs } })
     await flushPromises()
     expect(wrapper.find('.collapsible-section').exists()).toBe(false)
 
