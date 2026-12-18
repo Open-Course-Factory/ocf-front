@@ -29,6 +29,9 @@ const OLD_TO_NEW: Array<[from: string, to: string]> = [
   ['/settings/ssh-keys', '/account/keys'],
   ['/user-terminal-keys', '/account/keys'],
   ['/user', '/account/keys'],
+  ['/checkout-success', '/account/checkout/success'],
+  ['/checkout-success?session_id=cs_1', '/account/checkout/success?session_id=cs_1'],
+  ['/checkout-canceled?planId=p1', '/account/checkout/canceled?planId=p1'],
 ]
 
 describe('the account area routes', () => {
