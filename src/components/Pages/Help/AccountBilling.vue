@@ -47,7 +47,7 @@
         </li>
       </ul>
       <HelpScreenshot name="invoices" :caption="t('help.account.billing.invoices.screenshot')" />
-      <router-link v-if="!isPublic" to="/invoices" class="btn btn-outline">
+      <router-link v-if="!isPublic" to="/account/invoices" class="btn btn-outline">
         <Receipt :size="16" aria-hidden="true" />
         {{ t('help.account.billing.invoices.title') }}
       </router-link>
@@ -61,7 +61,7 @@
         <li>{{ t('help.account.billing.addresses.default') }}</li>
         <li>{{ t('help.account.billing.addresses.edit') }}</li>
       </ul>
-      <router-link v-if="!isPublic" to="/billing-addresses" class="btn btn-outline">
+      <router-link v-if="!isPublic" to="/account/billing-addresses" class="btn btn-outline">
         <MapPin :size="16" aria-hidden="true" />
         {{ t('help.account.billing.addresses.title') }}
       </router-link>
@@ -74,7 +74,7 @@
         <li>{{ t('help.account.billing.paymentMethods.add') }}</li>
         <li>{{ t('help.account.billing.paymentMethods.default') }}</li>
       </ul>
-      <router-link v-if="!isPublic" to="/payment-methods" class="btn btn-outline">
+      <router-link v-if="!isPublic" to="/account/payment-methods" class="btn btn-outline">
         <CreditCard :size="16" aria-hidden="true" />
         {{ t('help.account.billing.paymentMethods.title') }}
       </router-link>

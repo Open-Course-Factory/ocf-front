@@ -494,7 +494,7 @@ describe('run to rebuild', () => {
       expect.anything()
     )
     expect(showErrorMock).not.toHaveBeenCalled()
-    expect(routerPushMock).toHaveBeenCalledWith('/subscription-dashboard')
+    expect(routerPushMock).toHaveBeenCalledWith('/account/subscription')
   })
 
   it('explains a budget refusal of the new launch after Start over', async () => {
@@ -522,7 +522,7 @@ describe('run to rebuild', () => {
       expect.anything()
     )
     expect(showErrorMock).not.toHaveBeenCalled()
-    expect(routerPushMock).toHaveBeenCalledWith('/subscription-dashboard')
+    expect(routerPushMock).toHaveBeenCalledWith('/account/subscription')
   })
 
   it('reloads the card when another resume of the run is already under way', async () => {

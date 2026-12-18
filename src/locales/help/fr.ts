@@ -660,10 +660,10 @@ export const helpFr = {
 
         whereToFind: {
           title: "Où trouver ces pages",
-          description: "Dans le menu latéral, la rubrique Abonnement & Licences regroupe :",
-          dashboard: "Mon abonnement — votre tableau de bord : plan actif, utilisation, factures récentes.",
-          plans: "Plans disponibles — la grille des formules pour souscrire ou changer de plan.",
-          licenses: "Acheter des licences et Gérer les licences — les sièges apprenants (formule Formateur)."
+          description: "Le menu du compte (Mon profil, ou Mon compte dans le menu latéral) regroupe, sous Abonnement :",
+          dashboard: "Mon abonnement : votre plan et son état, ce que vous utilisez en ce moment, vos dernières factures.",
+          plans: "Plans : les formules, en cartes ou côte à côte, pour souscrire ou changer de plan.",
+          licenses: "Places pour vos apprenants : vos achats de places et le bouton pour en acheter (plan Formateur)."
         },
 
         subscribe: {
@@ -897,15 +897,15 @@ export const helpFr = {
 
       settings: {
         title: "Paramètres et préférences",
-        intro: "Les pages Paramètres règlent votre page d'accueil, votre langue, l'apparence, les notifications, votre mot de passe et vos clés d'accès terminal.",
+        intro: "Les pages Préférences, Sécurité et Clés d'accès de Mon compte règlent votre langue, l'apparence, votre page d'accueil, les notifications, votre mot de passe et vos clés.",
         overview: {
           title: "Accéder aux paramètres",
-          description: "Cliquez sur votre nom en haut à droite, puis sur Paramètres. Un menu latéral dédié remplace la navigation habituelle ; la flèche en haut du menu ramène à l'application.",
-          autosave: "Chaque réglage est enregistré dès que vous le changez ; une notification confirme l'enregistrement."
+          description: "Cliquez sur vos initiales en haut à droite, puis sur Mon profil. Le menu Mon compte remplace la navigation habituelle ; « Retour à l'application » vous ramène où vous étiez.",
+          autosave: "Chaque réglage de Préférences est enregistré dès que vous le changez ; « Enregistré » s'affiche en haut de la page."
         },
         navigation: {
           title: "Navigation",
-          description: "Page d'accueil par défaut : la page ouverte après connexion et quand vous cliquez sur le logo Labinux.",
+          description: "Sur Préférences, la page d'accueil est la page ouverte après connexion et quand vous cliquez sur le logo Labinux.",
           defaultPage: {
             title: "Choix proposés",
             description: "Tableau de bord d'abonnement, Sessions de terminal, Mes classes ou Groupes (selon les fonctionnalités ouvertes sur la plateforme). Sans choix explicite, un formateur qui gère des classes dans son organisation active arrive sur Mes classes ; les autres sur Sessions de terminal."
@@ -922,7 +922,7 @@ export const helpFr = {
             title: "Fuseau horaire",
             description: "Automatique (celui de votre navigateur) ou un fuseau fixe. Il sert à afficher les dates et heures : sessions, factures, historique."
           },
-          screenshot: "La page Localisation."
+          screenshot: "La page Préférences, partie Langue et affichage."
         },
         ui: {
           title: "Interface utilisateur",
@@ -935,7 +935,7 @@ export const helpFr = {
             title: "Mode compact",
             description: "Réduit les espacements pour afficher plus de contenu à l'écran."
           },
-          screenshot: "La page Interface utilisateur."
+          screenshot: "La page Préférences, partie Langue et affichage."
         },
         notifications: {
           title: "Notifications",
@@ -950,12 +950,12 @@ export const helpFr = {
           },
           deleteAccount: {
             title: "Supprimer mon compte",
-            description: "En bas de la page, la zone de danger supprime définitivement votre compte : sessions de terminal, clés SSH, historique des labs et appartenances sont effacés ; les factures et paiements sont anonymisés et conservés pour la comptabilité. Vous devez d'abord transférer la propriété des organisations et classes que vous possédez. La suppression demande de recopier un texte de confirmation."
+            description: "En bas de la page Sécurité, « Supprimer mon compte » le supprime définitivement : sessions de terminal, clés SSH, historique des labs et appartenances sont effacés ; les factures et paiements sont gardés sans votre nom pour la comptabilité. Vous devez d'abord confier les organisations et classes que vous possédez. Pour confirmer, vous tapez le mot SUPPRIMER."
           }
         },
         sshKeys: {
-          title: "Clés d'accès terminal",
-          description: "La dernière entrée du menu gère vos clés SSH pour vous connecter aux sessions depuis votre propre terminal.",
+          title: "Clés d'accès",
+          description: "La page Clés d'accès montre la clé qui ouvre vos terminaux, et vos clés SSH si vous récupérez des cours dans un dépôt Git privé.",
           linkText: "Le détail est dans le guide des clés SSH de la rubrique Terminaux.",
           button: "Guide des clés SSH"
         },
@@ -1216,29 +1216,29 @@ export const helpFr = {
         },
         purchase: {
           title: "Acheter un lot",
-          description: "« Acheter des Licences » dans le menu Abonnement, ou « Acheter plus de licences » depuis la page de gestion des licences.",
+          description: "Sur la page Places pour vos apprenants, le bouton « Acheter des places » ouvre une fenêtre.",
           step1: {
             title: "Décrivez votre classe",
-            description: "Combien d'apprenants, et pour combien de temps : de 1 à 10 jours, ou un mois."
+            description: "Indiquez le nombre d'apprenants, de 1 à 200, et la durée : de 1 à 10 jours, ou un mois."
           },
           step2: {
-            title: "Comparez ce que ça coûte",
-            description: "Chaque produit de siège qui convient est chiffré — total, quantité en sièges-mois ou apprenants-jours, et prix par apprenant. Quand plusieurs s'appliquent, le moins cher est signalé. Choisissez-en un."
+            title: "Lisez le prix",
+            description: "La fenêtre affiche le prix par apprenant et le total TTC. Quand plusieurs offres conviennent, Labinux choisit la moins chère."
           },
           step3: {
-            title: "Options, puis confirmation",
-            description: "Liez éventuellement le lot à une classe et saisissez un code promo. Le récapitulatif reprend forfait, quantité et classe ; « Finaliser l'achat » mène au paiement. Votre adresse e-mail doit être vérifiée pour acheter."
+            title: "Classe, code promo, paiement",
+            description: "Liez si vous voulez l'achat à une classe : ses membres reçoivent une place tout de suite. Saisissez un code promo si vous en avez un, puis « Continuer vers le paiement ». Votre adresse e-mail doit être vérifiée pour acheter."
           },
-          after: "Après paiement, vous arrivez sur la gestion des licences pendant que les sièges sont provisionnés — quelques secondes. S'ils tardent, la page le dit ; rien à faire."
+          after: "Après le paiement, vous revenez sur Places pour vos apprenants. Vos places arrivent dans la liste d'ici une minute. Si elles tardent, la page le dit : vous n'avez rien à refaire."
         },
         manage: {
           title: "Gérer un lot",
-          description: "« Gérer les Licences » dans le menu Abonnement liste vos lots : forfait, total, attribuées, disponibles, taux d'utilisation, date de renouvellement, statut.",
-          batch: "<strong>Voir les détails</strong> ouvre le lot : ses sièges, filtrables (tous, attribués, disponibles) et cherchables.",
-          assign: "<strong>Attribuer une licence</strong> — cherchez un utilisateur par nom ou e-mail et donnez-lui un siège. C'est immédiat.",
-          revoke: "<strong>Révoquer</strong> — reprend un siège : l'apprenant perd l'accès immédiatement et le siège redevient disponible. Plusieurs peuvent être révoqués d'un coup.",
-          add: "<strong>Ajouter</strong> — agrandit le lot.",
-          delete: "<strong>Supprimer</strong> — retire des sièges disponibles du lot (révoquez d'abord ceux qui sont attribués) ; un avoir au prorata peut suivre. Un lot annulé se supprime définitivement depuis la liste."
+          description: "La page Places pour vos apprenants liste vos achats : les places attribuées, la période et l'état (à venir, en cours, terminé, annulé).",
+          batch: "<strong>Voir</strong> ouvre un achat : ses places, attribuées ou libres, et une recherche par nom ou e-mail.",
+          assign: "<strong>Attribuer</strong> : cherchez un utilisateur par nom ou e-mail et donnez-lui une place. C'est immédiat.",
+          revoke: "<strong>Retirer</strong> : l'apprenant perd l'accès tout de suite et la place redevient libre.",
+          add: "<strong>Ajouter des places</strong> : agrandit l'achat.",
+          delete: "<strong>Supprimer cette place</strong>, sur une place libre : votre total baisse d'une place, avec un avoir au prorata. Un achat annulé se supprime depuis le menu de sa ligne."
         },
         nextSteps: {
           organizations: {

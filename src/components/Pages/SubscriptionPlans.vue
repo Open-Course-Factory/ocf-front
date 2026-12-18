@@ -206,7 +206,7 @@ const selectPlan = async (plan: any) => {
         const response = await subscriptionsStore.createCheckoutSession(plan.id, successUrl, cancelUrl)
         if (response?.free_plan) {
             showSuccess(t('subscriptions.planChangedSuccess'))
-            router.push('/subscription-dashboard')
+            router.push('/account/subscription')
         }
     } catch (error) {
         console.error('Error selecting plan:', error)

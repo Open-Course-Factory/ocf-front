@@ -74,7 +74,7 @@
           <h4>{{ t('help.account.subscription.subscribe.paid.title') }}</h4>
           <p>{{ t('help.account.subscription.subscribe.paid.description') }}</p>
           <p>{{ t('help.account.subscription.subscribe.emailVerified') }}</p>
-          <router-link v-if="!isPublic" to="/subscription-plans" class="btn btn-primary">
+          <router-link v-if="!isPublic" to="/account/plans" class="btn btn-primary">
             <Tags :size="16" aria-hidden="true" />
             {{ t('navigation.availablePlans') }}
           </router-link>
@@ -103,7 +103,7 @@
         </li>
       </ul>
       <HelpScreenshot name="subscription-dashboard" :caption="t('help.account.subscription.dashboard.screenshot')" />
-      <router-link v-if="!isPublic" to="/subscription-dashboard" class="btn btn-outline">
+      <router-link v-if="!isPublic" to="/account/subscription" class="btn btn-outline">
         <Gauge :size="16" aria-hidden="true" />
         {{ t('navigation.mySubscription') }}
       </router-link>

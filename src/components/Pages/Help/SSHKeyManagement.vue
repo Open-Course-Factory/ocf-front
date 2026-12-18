@@ -34,7 +34,7 @@
       <h2>{{ t('help.terminals.sshKeys.terminalKey.title') }}</h2>
       <p>{{ t('help.terminals.sshKeys.terminalKey.description') }}</p>
       <p>{{ t('help.terminals.sshKeys.terminalKey.page') }}</p>
-      <router-link v-if="!isPublic" to="/user-terminal-keys" class="btn btn-outline">
+      <router-link v-if="!isPublic" to="/account/keys" class="btn btn-outline">
         <KeyRound :size="16" aria-hidden="true" />
         {{ t('help.terminals.sshKeys.terminalKey.title') }}
       </router-link>

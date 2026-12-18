@@ -14,7 +14,7 @@
  * source) and the localized copy so the composed-start, resume, and
  * scenario-launch flows all render the same "settle your overdue invoice"
  * treatment. Each caller keeps its own confirm + navigation (they use different
- * notification plumbing), routing to /subscription-dashboard on confirm.
+ * notification plumbing), routing to /account/subscription on confirm.
  */
 
 import { useTranslations } from './useTranslations'

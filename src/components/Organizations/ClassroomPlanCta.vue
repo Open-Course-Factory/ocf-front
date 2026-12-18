@@ -39,7 +39,7 @@
     </button>
     <router-link
       v-else
-      to="/subscription-plans"
+      to="/account/plans"
       class="btn btn-primary"
       data-test="classroom-cta-upgrade"
     >

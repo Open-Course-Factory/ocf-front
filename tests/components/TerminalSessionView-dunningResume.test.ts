@@ -173,7 +173,7 @@ describe('TerminalSessionView — dunning (past-due) resume handling', () => {
     await clickResume(wrapper)
 
     // Dedicated dunning treatment routes the user to settle the overdue invoice.
-    expect(mockRouterPush).toHaveBeenCalledWith('/subscription-dashboard')
+    expect(mockRouterPush).toHaveBeenCalledWith('/account/subscription')
 
     // The wrong generic copy ("reached your limit of concurrent terminals")
     // must NOT leak into a plain error toast on a dunning rejection.
@@ -200,7 +200,7 @@ describe('TerminalSessionView — dunning (past-due) resume handling', () => {
 
     expect(showErrorSpy).toHaveBeenCalledTimes(1)
     expect(String(showErrorSpy.mock.calls[0][0]).toLowerCase()).toContain('organization')
-    expect(mockRouterPush).not.toHaveBeenCalledWith('/subscription-dashboard')
+    expect(mockRouterPush).not.toHaveBeenCalledWith('/account/subscription')
   })
 
   it('shows the translated fallback, not the English axios text, when the request never got a response', async () => {

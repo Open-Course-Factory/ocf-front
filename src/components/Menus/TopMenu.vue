@@ -104,7 +104,7 @@ async function navigateToHome() {
     router.push(await resolveLandingPage());
   } catch (error) {
     console.error('Error loading default landing page:', error);
-    router.push('/subscription-dashboard');
+    router.push('/account/subscription');
   }
 }
 </script>

@@ -35,7 +35,7 @@
       <h2>{{ t('help.account.settings.overview.title') }}</h2>
       <p>{{ t('help.account.settings.overview.description') }}</p>
       <p>{{ t('help.account.settings.overview.autosave') }}</p>
-      <router-link v-if="!isPublic" to="/settings/navigation" class="btn btn-primary">
+      <router-link v-if="!isPublic" to="/account/preferences" class="btn btn-primary">
         <Settings :size="16" aria-hidden="true" />
         {{ t('help.account.settings.title') }}
       </router-link>

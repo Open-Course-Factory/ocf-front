@@ -250,7 +250,7 @@ describe('TerminalStarter — dunning (past-due) rejection handling', () => {
 
     // The dialog's action target is the subscription dashboard, where the user
     // settles the overdue invoice. (Route target, not styling.)
-    expect(routerPushMock).toHaveBeenCalledWith('/subscription-dashboard')
+    expect(routerPushMock).toHaveBeenCalledWith('/account/subscription')
   })
 
   it('[guard] a 403 source=budget rejection still renders the existing budget dialog unchanged', async () => {

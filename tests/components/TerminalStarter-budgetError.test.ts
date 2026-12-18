@@ -288,7 +288,7 @@ describe('TerminalStarter — budget error handling', () => {
     expect(toast.message.toLowerCase()).toContain('free capacity')
   })
 
-  it('navigates to /subscription-dashboard when the user confirms the budget dialog', async () => {
+  it('navigates to /account/subscription when the user confirms the budget dialog', async () => {
     mockStartComposed.mockRejectedValueOnce({
       response: {
         status: 403,
@@ -306,7 +306,7 @@ describe('TerminalStarter — budget error handling', () => {
     await flushPromises()
     await launchSession(wrapper)
 
-    expect(routerPushMock).toHaveBeenCalledWith('/subscription-dashboard')
+    expect(routerPushMock).toHaveBeenCalledWith('/account/subscription')
   })
 
   it('renders the plan-restriction error toast (no budget refresh) when reason=plan_restriction', async () => {

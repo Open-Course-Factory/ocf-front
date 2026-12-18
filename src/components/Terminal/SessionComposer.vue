@@ -63,7 +63,7 @@
     </div>
 
     <!-- Only for personal plans with locked items: a learner cannot upgrade. -->
-    <router-link v-if="hasLockedItems && !isAssignedSubscription" to="/subscription-plans" class="unlock-link">
+    <router-link v-if="hasLockedItems && !isAssignedSubscription" to="/account/plans" class="unlock-link">
       <i class="fas fa-bolt" aria-hidden="true"></i>
       {{ t('sessionComposer.unlockMore') }}
     </router-link>
