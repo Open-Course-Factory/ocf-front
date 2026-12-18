@@ -222,6 +222,13 @@ export function formatElapsed(isoTime: string, nowMs: number = Date.now()): stri
   return formatCompactDuration(elapsedSeconds, '—')
 }
 
+/** The time left until an ISO 8601 deadline, on the same terms as {@link formatElapsed}. */
+export function formatTimeLeft(isoTime: string, nowMs: number = Date.now()): string {
+  const parsed = Date.parse(isoTime ?? '')
+  if (!Number.isFinite(parsed) || parsed < SANE_TIMESTAMP_FLOOR_MS) return '—'
+  return formatCompactDuration(Math.max(0, (parsed - nowMs) / 1000), '—')
+}
+
 /**
  * Canonical size catalog used by `formatBudgetAsSizes` and the admin
  * plan-editor composer.
