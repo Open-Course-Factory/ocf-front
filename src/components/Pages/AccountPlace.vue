@@ -299,8 +299,9 @@ onMounted(async () => {
     if (batchStore.batches.length === 0) await batchStore.loadBatches()
     if (!batch.value) await batchStore.loadBatch(batchId)
     if (batch.value) await loadLicenses()
-  } catch {
-    loadFailed.value = true
+  } catch (err: any) {
+    // ocf-core answers 404 for a purchase that does not exist and 403 for someone else's.
+    loadFailed.value = ![403, 404].includes(err?.response?.status)
   } finally {
     isLoading.value = false
   }
