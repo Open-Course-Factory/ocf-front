@@ -137,7 +137,7 @@ const { t, locale } = useTranslations({
   }
 })
 
-const { organizationId, organization, isOwner, isOpen } = useOrganizationPage('plan')
+const { organizationId, organization, isOwner, isOpen, load } = useOrganizationPage('plan')
 const { current, owner, load: loadMembers } = useOrganizationMembers(() => organizationId.value)
 const orgSubscriptions = useOrganizationSubscriptionsStore()
 const { derivePlanBullets } = usePlanFormatters()
@@ -194,6 +194,8 @@ function nameOf(userId: string) {
 }
 
 onMounted(async () => {
+  // Only the owner can read the owner's plan, known once the space is loaded.
+  await load()
   const id = organizationId.value
   const [sub, orgUsage, plan, sessions] = await Promise.all([
     orgSubscriptions.loadOrganizationSubscription(id).catch(() => null),

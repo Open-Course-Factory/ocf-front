@@ -21,6 +21,7 @@ const space = {
   organization: ref({ id: 'org-1', display_name: 'Solution Exemple', owner_user_id: 'claire' }),
   isOwner: ref(true),
   isOpen: ref(true),
+  load: vi.fn(async () => {}),
 }
 vi.mock('../../src/composables/useOrganizationSpace', () => ({ useOrganizationPage: () => space }))
 

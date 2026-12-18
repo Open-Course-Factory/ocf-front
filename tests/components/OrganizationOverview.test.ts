@@ -21,6 +21,7 @@ const space = {
   pages: ref(['overview', 'members', 'classes', 'labs', 'proofs', 'plan', 'settings']),
   isLoaded: ref(true),
   isOpen: ref(true),
+  load: vi.fn(async () => {}),
 }
 vi.mock('../../src/composables/useOrganizationSpace', () => ({ useOrganizationPage: () => space }))
 
@@ -115,6 +116,15 @@ describe("Vue d'ensemble", () => {
     expect(w.findAll('[data-testid="overview-class"]')).toHaveLength(1)
     expect(figures(w)).toEqual(['1 classe où vous enseignez', '2 labs partagés', '4 membres'])
     expect(w.get('[data-testid="overview-contact"]').text()).toContain("Pour obtenir un accès, rejoindre une classe ou poser une question sur l'organisation, écrivez à l'un d'eux.")
+  })
+
+  // The role arrives with the space: the page must not decide what to read before.
+  it('reads the figures of a manager whose role was not known yet when the page opened', async () => {
+    space.canManage.value = false
+    space.canTeach.value = false
+    space.load.mockImplementationOnce(async () => { space.canManage.value = true; space.canTeach.value = true })
+
+    expect(figures(await mountPage())).toEqual(['4 membres', '1 classe', '2 labs', '1 machine en marche'])
   })
 
   it('says so when the organisation cannot be read', async () => {

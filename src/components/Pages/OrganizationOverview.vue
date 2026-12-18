@@ -142,7 +142,7 @@ const { t } = useTranslations({
   }
 })
 
-const { organizationId, organization, role, canManage, canTeach, showAdminBadge, pages, isLoaded, isOpen } = useOrganizationPage('overview')
+const { organizationId, organization, role, canManage, canTeach, showAdminBadge, pages, isLoaded, isOpen, load } = useOrganizationPage('overview')
 const { current, former, classes, owner, classesOf, load: loadMembers } = useOrganizationMembers(() => organizationId.value)
 const { roleLabel } = useOrganizationRoleLabel()
 const { formatDate } = useFormatters()
@@ -186,6 +186,8 @@ const planLine = computed(() => (canManage.value && planName.value && owner.valu
   : t('organizationOverview.askThem')))
 
 onMounted(async () => {
+  // What to read depends on the person's role, known once the space is loaded.
+  await load()
   const id = organizationId.value
   const requests: Promise<unknown>[] = [loadMembers()]
   if (canTeach.value) {
