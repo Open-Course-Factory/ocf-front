@@ -1023,70 +1023,72 @@ export const helpEn = {
     organizations: {
       overview: {
         title: "Organizations",
-        intro: "An organization is where a trainer, a school or a training organization gathers its people: members and their roles, classes, a lab library, and one plan everyone works under. Your personal space is one too — the one you got with your account.",
+        intro: "An organization brings a team together around the same classes: members and their roles, classes, a lab library, and a plan to start the machines. A freelance trainer, a school or a training organization creates one to teach.",
         types: {
-          title: "Personal or team",
-          description: "Every account has a personal organization; teaching needs a team one.",
+          title: "Your personal space and your organizations",
+          description: "Your account gives you a personal space. To teach with others, you create an organization or join one.",
           personal: {
-            title: "Personal organization",
-            description: "Created with your account, for you alone. It carries your own plan (Découverte, Solo, Formateur) and your own terminals and labs. It never holds a class."
+            title: "Your personal space",
+            description: "It carries your own plan (Découverte, Solo, Formateur), your machines and your labs. It is not an organization: it holds no class, and its plan, invoices and settings are in My account."
           },
           team: {
-            title: "Team organization",
-            description: "Members with roles, classes, bulk import, a lab library, and every member's terminal sessions in one place. Sized at creation: a maximum number of groups and of members."
+            title: "An organization",
+            description: "It brings together members with their roles, classes, a lab library and the training records. The Your organizations page shows a card for each one you belong to."
           },
-          caption: "The Organizations page: the personal organization on the left, a team organization with its plan and its Import / Manage / View buttons on the right.",
-          compare: "\"Show comparison\" on the Organizations page lays the two side by side."
+          caption: "The Your organizations page: one card per organization, with your role, its members and classes, and the Open button."
         },
         switcher: {
           title: "Working in one organization at a time",
-          description: "The whole application follows the organization you are in: \"My classes\" lists its classes, the lab catalogue shows what is assigned or shared there, and the terminal sizes offered come from its plan.",
-          how: "To change: open the menu under your name, top right. The Organization section shows the current one and, when you belong to several, \"Switch organization\"."
+          description: "The whole application follows the organization you are in: \"My classes\" lists its classes, the lab catalogue shows what is assigned or shared there, and the machine sizes offered come from its plan.",
+          how: "To change it, open the menu under your name, top right. The Organization section shows the current one and, when you belong to several, \"Switch organization\"."
         },
         creating: {
-          title: "Creating a team organization",
-          description: "Creating an organization takes a plan that covers teaching — Formateur, or a School / training-organization plan. On another plan, the form is refused with a message pointing to the Formateur plan.",
+          title: "Creating an organization",
+          description: "Creating an organization takes a plan that covers teaching: Formateur, or a School or Training organization plan. On another plan, the Your organizations page explains what is missing and points to the plans.",
           step1: {
-            title: "Click \"Create an organization\"",
-            description: "On the Organizations page — top right, or in the \"Run a classroom\" banner. \"My classes\" offers the same button while you are in your personal space."
+            title: "Click \"Create an organisation\"",
+            description: "The button sits top right on the Your organizations page. \"My classes\" offers the same button while you are in your personal space."
           },
           step2: {
-            title: "Fill in the form",
-            description: "A name (the identifier: lowercase letters, digits and hyphens), a display name, a description, and the limits: maximum groups and maximum members."
+            title: "Give it a name",
+            description: "Type its name and, if you like, a description. You become its owner."
           },
           step3: {
-            title: "Open it and bring people in",
-            description: "\"Manage\" on its card opens the organization page. Add members one by one, or import a whole cohort by CSV (guide below)."
+            title: "Bring the members in",
+            description: "Labinux opens the Overview of the new organization. In Members, add people one by one, or import a whole class from a CSV file."
           },
-          button: "Open Organizations"
+          button: "Open Your organizations"
         },
         page: {
-          title: "The organization page",
-          description: "\"Manage\" on a card opens the organization on seven tabs:",
-          caption: "An organization's page: its members and groups in the header, and the tabs from Overview to Settings.",
-          overview: "<strong>Overview</strong> — identity (name, display name, type, status) and the limits: maximum and current groups and members.",
-          members: "<strong>Members</strong> — who is in the organization and with which role (below).",
-          groups: "<strong>Groups</strong> — the classes of the organization.",
-          scenarios: "<strong>Labs</strong> — the organization's library: labs created or imported here, available to every class.",
-          sessions: "<strong>Learner sessions</strong> — every member's terminal sessions: learner, name, status, created and expiry dates. Searchable, filterable by status.",
-          subscription: "<strong>Subscription</strong> — the plan the organization runs under (below).",
-          settings: "<strong>Settings</strong> — converting a personal organization to a team one, the data retention delay, and deletion (owner only)."
+          title: "An organization's space",
+          description: "\"Open\" on a card shows the organization with its own menu on the left. Each person sees only the pages their role can use:",
+          caption: "An organization's Overview: the organization's menu on the left, the figures, the classes and whom to contact.",
+          overview: "<strong>Overview</strong>: your role, a few figures, the classes and whom to contact. A manager also sees the accounts of former learners that Labinux will soon erase.",
+          members: "<strong>Members</strong>: who belongs to the organization, with which role and in which classes (below).",
+          classes: "<strong>Classes</strong>: the classes of the organization, for instructors, managers and the owner.",
+          scenarios: "<strong>Labs</strong>: the organization's library, with the labs created or imported here, which every class can use.",
+          proofs: "<strong>Training records</strong>: each class's participation reports, and the accounts Labinux will erase. Managers and the owner can open it.",
+          plan: "<strong>Plan and usage</strong>: the plan the organization uses and the machines running (below).",
+          settings: "<strong>Settings</strong>: the name, the description, the SIRET and the training declaration number, how long former learners' accounts are kept, the labs, the AI assistant, and deleting the organization, which only the owner can do."
         },
         members: {
           title: "Members and roles",
-          description: "\"Add member\" on the Members tab finds an existing account by name or email and gives it a role. The roles, from least to most:",
-          member: "<strong>Member</strong> — a learner. Works in the organization, follows assigned labs, sees no administration.",
-          teacher: "<strong>Instructor</strong> — creates and runs classes: assigns labs, follows learners live, reads results.",
-          manager: "<strong>Manager</strong> — an instructor who also administers the organization: members and their roles, bulk imports, password regeneration.",
-          owner: "<strong>Owner</strong> — everything, plus the retention delay and deleting the organization.",
-          offboarding: "A member marked as left when a class was archived shows as \"Offboarded\" with the date their account will be erased. \"Reinstate\" cancels it; \"Erase now\" does not wait for the date. Adding them again by email reinstates them too."
+          description: "In Members, a manager adds someone who already has a Labinux account: they type the email address and choose the role. The roles, from least to most:",
+          member: "<strong>Member</strong>: a learner. They follow the labs of their classes and see no administration.",
+          teacher: "<strong>Instructor</strong>: creates and runs classes, assigns labs, follows learners live and reads the results.",
+          manager: "<strong>Manager</strong>: an instructor who also administers the organization, its members and their roles, file imports and password regeneration.",
+          owner: "<strong>Owner</strong>: all of that, plus the retention delay and deleting the organization.",
+          actions: "You change a member's role or remove them only when your role is above theirs. The owner acts on every other member.",
+          import: "\"Import a file\" opens a window for managers. You pick a CSV file and the class to add the people to; Labinux checks the file first and says what the import will do. If a line is wrong, Labinux imports nothing: fix the file, then pick it again. At the end, download the passwords of the new accounts: Labinux cannot show them again.",
+          offboarding: "When you archive a class, its learners leave the organization. They show under \"Former members\", with the date Labinux will erase their account. \"Reinstate\" brings them back; \"Erase now\" does not wait for the date."
         },
         plans: {
-          title: "Which plan an organization runs under",
-          inherited: "<strong>By default, a team organization holds no plan of its own</strong>: it uses the plan of whoever is working in it. A trainer subscribes to Formateur personally, and the organizations they own follow — the card reads \"Inherited\". Nothing is bought for the organization itself.",
-          dedicated: "<strong>Schools and training organizations get a dedicated plan</strong>, set up by the platform team on a quote — the card reads \"Own plan\". Members then work under that plan whatever they hold personally.",
-          roles: "Within an organization with its own plan, the platform team can map a role to a plan: learners (members) then run on a learner seat plan while trainers keep the full plan.",
-          seats: "Learner seats can also be bought as packs and assigned one by one — see Bulk licenses."
+          title: "An organization's plan",
+          intro: "The Plan and usage page shows the plan the organization uses, what it allows, and the machines its members run right now. You do not change plan there.",
+          owner: "<strong>By default, the organization holds no plan of its own</strong>: it uses its owner's, which the owner manages in My account. If the owner changes plan, the organization changes with them.",
+          direct: "<strong>A school or a training organization can have its own plan</strong>, paid directly to Labinux on a quote. To change it, contact Labinux.",
+          roles: "In an organization with its own plan, the Labinux team can map a role to a plan: learners then work on a learner place, while instructors keep the full plan.",
+          seats: "You can also buy places for your learners and assign them one by one: see Bulk licenses."
         },
         nextSteps: {
           classes: {
@@ -1094,8 +1096,8 @@ export const helpEn = {
             description: "Teaching inside the organization"
           },
           bulkImport: {
-            title: "Bulk import",
-            description: "Accounts, groups and memberships from CSV files"
+            title: "Importing members",
+            description: "A CSV file of learners, imported from Members"
           },
           roles: {
             title: "Roles & permissions",

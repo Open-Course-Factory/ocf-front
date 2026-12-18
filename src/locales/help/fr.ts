@@ -1023,70 +1023,72 @@ export const helpFr = {
     organizations: {
       overview: {
         title: "Organisations",
-        intro: "Une organisation est l'endroit où un formateur, une école ou un organisme de formation réunit son monde : des membres et leurs rôles, des classes, une bibliothèque de labs, et un forfait sous lequel tout le monde travaille. Votre espace personnel en est une aussi — celle qui est venue avec votre compte.",
+        intro: "Une organisation réunit une équipe autour des mêmes classes : des membres et leurs rôles, des classes, une bibliothèque de labs, et un plan pour lancer les machines. Un formateur indépendant, une école ou un organisme de formation en crée une pour enseigner.",
         types: {
-          title: "Personnelle ou d'équipe",
-          description: "Chaque compte a une organisation personnelle ; enseigner demande une organisation d'équipe.",
+          title: "Votre espace personnel et vos organisations",
+          description: "Votre compte vous donne un espace personnel. Pour enseigner à plusieurs, vous créez une organisation ou vous en rejoignez une.",
           personal: {
-            title: "Organisation personnelle",
-            description: "Créée avec votre compte, pour vous seul. Elle porte votre propre forfait (Découverte, Solo, Formateur), vos propres terminaux et labs. Elle n'accueille jamais de classe."
+            title: "Votre espace personnel",
+            description: "Il porte votre propre plan (Découverte, Solo, Formateur), vos machines et vos labs. Ce n'est pas une organisation : il n'accueille aucune classe, et vous trouvez son plan, ses factures et ses réglages dans Mon compte."
           },
           team: {
-            title: "Organisation d'équipe",
-            description: "Des membres avec des rôles, des classes, l'importation groupée, une bibliothèque de labs, et les sessions terminal de tous les membres au même endroit. Dimensionnée à la création : un nombre maximum de groupes et de membres."
+            title: "Une organisation",
+            description: "Elle réunit des membres avec leurs rôles, des classes, une bibliothèque de labs et les preuves de formation. La page Vos organisations en montre une carte pour chacune de celles dont vous faites partie."
           },
-          caption: "La page Organisations : l'organisation personnelle à gauche, une organisation d'équipe avec son forfait et ses boutons Importer / Gérer / Voir à droite.",
-          compare: "« Afficher la comparaison » sur la page Organisations met les deux côte à côte."
+          caption: "La page Vos organisations : une carte par organisation, avec votre rôle, ses membres et ses classes, et le bouton Ouvrir."
         },
         switcher: {
           title: "Travailler dans une organisation à la fois",
-          description: "Toute l'application suit l'organisation dans laquelle vous êtes : « Mes classes » liste ses classes, le catalogue de labs montre ce qui y est assigné ou partagé, et les tailles de terminal proposées viennent de son forfait.",
-          how: "Pour changer : ouvrez le menu sous votre nom, en haut à droite. La section Organisation montre l'organisation courante et, quand vous appartenez à plusieurs, « Changer d'organisation »."
+          description: "Toute l'application suit l'organisation dans laquelle vous êtes : « Mes classes » liste ses classes, le catalogue de labs montre ce qui y est assigné ou partagé, et les tailles de machine proposées viennent de son plan.",
+          how: "Pour en changer, ouvrez le menu sous votre nom, en haut à droite. La section Organisation montre l'organisation courante et, quand vous appartenez à plusieurs, « Changer d'organisation »."
         },
         creating: {
-          title: "Créer une organisation d'équipe",
-          description: "Créer une organisation demande un forfait qui couvre l'enseignement — Formateur, ou un forfait École / Organisme de formation. Avec un autre forfait, le formulaire est refusé avec un message qui renvoie au forfait Formateur.",
+          title: "Créer une organisation",
+          description: "Pour créer une organisation, il faut un plan qui couvre l'enseignement : Formateur, ou un plan École ou Organisme de formation. Avec un autre plan, la page Vos organisations explique ce qui manque et vous renvoie vers les plans.",
           step1: {
             title: "Cliquez sur « Créer une organisation »",
-            description: "Sur la page Organisations — en haut à droite, ou dans le bandeau « Animer une classe ». « Mes classes » propose le même bouton tant que vous êtes dans votre espace personnel."
+            description: "Le bouton se trouve en haut à droite de la page Vos organisations. « Mes classes » propose le même bouton tant que vous êtes dans votre espace personnel."
           },
           step2: {
-            title: "Remplissez le formulaire",
-            description: "Un nom (l'identifiant : lettres minuscules, chiffres et tirets), un nom d'affichage, une description, et les limites : groupes maximum et membres maximum."
+            title: "Donnez-lui un nom",
+            description: "Tapez son nom et, si vous le souhaitez, une description. Vous en devenez propriétaire."
           },
           step3: {
-            title: "Ouvrez-la et faites entrer du monde",
-            description: "« Gérer » sur sa carte ouvre la page de l'organisation. Ajoutez des membres un par un, ou importez une cohorte entière par CSV (guide ci-dessous)."
+            title: "Faites entrer les membres",
+            description: "Labinux ouvre la Vue d'ensemble de la nouvelle organisation. Dans Membres, ajoutez les personnes une par une, ou importez une classe entière depuis un fichier CSV."
           },
-          button: "Ouvrir Organisations"
+          button: "Ouvrir Vos organisations"
         },
         page: {
-          title: "La page d'une organisation",
-          description: "« Gérer » sur une carte ouvre l'organisation sur sept onglets :",
-          caption: "La page d'une organisation : ses membres et ses groupes dans l'en-tête, et les onglets d'Aperçu à Paramètres.",
-          overview: "<strong>Aperçu</strong> — l'identité (nom, nom d'affichage, type, statut) et les limites : groupes et membres maximum et actuels.",
-          members: "<strong>Membres</strong> — qui est dans l'organisation et avec quel rôle (ci-dessous).",
-          groups: "<strong>Groupes</strong> — les classes de l'organisation.",
-          scenarios: "<strong>Labs</strong> — la bibliothèque de l'organisation : les labs créés ou importés ici, disponibles pour toutes les classes.",
-          sessions: "<strong>Sessions des apprenants</strong> — les sessions terminal de tous les membres : apprenant, nom, statut, dates de création et d'expiration. Avec recherche et filtre par statut.",
-          subscription: "<strong>Abonnement</strong> — le forfait sous lequel l'organisation fonctionne (ci-dessous).",
-          settings: "<strong>Paramètres</strong> — la conversion d'une organisation personnelle en organisation d'équipe, le délai de conservation des données, et la suppression (propriétaire seulement)."
+          title: "L'espace d'une organisation",
+          description: "« Ouvrir » sur une carte affiche l'organisation avec son propre menu à gauche. Chaque personne y voit seulement les pages que son rôle lui permet d'utiliser :",
+          caption: "La Vue d'ensemble d'une organisation : le menu de l'organisation à gauche, les chiffres, les classes et les personnes à contacter.",
+          overview: "<strong>Vue d'ensemble</strong> : votre rôle, quelques chiffres, les classes et les personnes à contacter. Un responsable y voit aussi les comptes d'anciens apprenants que Labinux va bientôt effacer.",
+          members: "<strong>Membres</strong> : qui fait partie de l'organisation, avec quel rôle et dans quelles classes (ci-dessous).",
+          classes: "<strong>Classes</strong> : les classes de l'organisation, pour les intervenants, les responsables et le propriétaire.",
+          scenarios: "<strong>Labs</strong> : la bibliothèque de l'organisation, avec les labs créés ou importés ici, que toutes les classes peuvent utiliser.",
+          proofs: "<strong>Preuves de formation</strong> : les rapports de participation de chaque classe, et les comptes que Labinux va effacer. Les responsables et le propriétaire y ont accès.",
+          plan: "<strong>Plan et usage</strong> : le plan que l'organisation utilise et les machines en marche (ci-dessous).",
+          settings: "<strong>Réglages</strong> : le nom, la description, le SIRET et le numéro de déclaration d'activité, la durée de conservation des comptes d'anciens apprenants, les labs, l'assistant IA, et la suppression de l'organisation, que seul le propriétaire peut faire."
         },
         members: {
           title: "Membres et rôles",
-          description: "« Ajouter un membre » dans l'onglet Membres retrouve un compte existant par nom ou e-mail et lui donne un rôle. Les rôles, du moins au plus étendu :",
-          member: "<strong>Membre</strong> — un apprenant. Travaille dans l'organisation, suit les labs assignés, ne voit aucune administration.",
-          teacher: "<strong>Intervenant</strong> — crée et anime des classes : il assigne des labs, suit les apprenants en direct et lit les résultats.",
-          manager: "<strong>Responsable</strong> — un intervenant qui administre aussi l'organisation : les membres et leurs rôles, les imports de fichiers, la régénération des mots de passe.",
-          owner: "<strong>Propriétaire</strong> — tout, plus le délai de conservation et la suppression de l'organisation.",
-          offboarding: "Un membre marqué parti lors de l'archivage d'une classe apparaît « Désinscrit » avec la date à laquelle son compte sera effacé. « Réintégrer » annule ; « Effacer maintenant » n'attend pas la date. L'ajouter de nouveau par e-mail le réintègre aussi."
+          description: "Dans Membres, un responsable ajoute une personne qui a déjà un compte Labinux : il tape son adresse e-mail et choisit son rôle. Les rôles, du moins étendu au plus étendu :",
+          member: "<strong>Membre</strong> : un apprenant. Il suit les labs de ses classes et ne voit aucune administration.",
+          teacher: "<strong>Intervenant</strong> : il crée et anime des classes, assigne des labs, suit les apprenants en direct et lit les résultats.",
+          manager: "<strong>Responsable</strong> : un intervenant qui administre aussi l'organisation, ses membres et leurs rôles, les imports de fichiers et la régénération des mots de passe.",
+          owner: "<strong>Propriétaire</strong> : tout cela, plus la durée de conservation et la suppression de l'organisation.",
+          actions: "Vous changez le rôle d'un membre ou le retirez seulement si votre rôle est au-dessus du sien. Le propriétaire agit sur tous les autres membres.",
+          import: "« Importer un fichier » ouvre une fenêtre réservée aux responsables. Vous choisissez un fichier CSV et la classe où ajouter les personnes ; Labinux vérifie d'abord le fichier et dit ce que l'import va faire. Si une ligne est fausse, Labinux n'importe rien : corrigez le fichier, puis choisissez-le à nouveau. À la fin, téléchargez les mots de passe des nouveaux comptes : Labinux ne pourra plus les afficher.",
+          offboarding: "Quand vous archivez une classe, ses apprenants quittent l'organisation. Ils apparaissent sous « Anciens membres », avec la date où Labinux effacera leur compte. « Réintégrer » les fait revenir ; « Effacer maintenant » n'attend pas la date."
         },
         plans: {
-          title: "Sous quel forfait fonctionne une organisation",
-          inherited: "<strong>Par défaut, une organisation d'équipe n'a pas de forfait à elle</strong> : elle utilise celui de la personne qui y travaille. Un formateur souscrit Formateur à titre personnel, et les organisations qu'il possède suivent — la carte indique « Hérité ». Rien n'est acheté pour l'organisation elle-même.",
-          dedicated: "<strong>Les écoles et les organismes de formation ont un forfait dédié</strong>, mis en place par l'équipe de la plateforme sur devis — la carte indique « Plan dédié ». Les membres travaillent alors sous ce forfait, quel que soit le leur.",
-          roles: "Dans une organisation à forfait dédié, l'équipe de la plateforme peut associer un rôle à un forfait : les apprenants (membres) tournent alors sur un forfait de siège apprenant tandis que les formateurs gardent le forfait complet.",
-          seats: "Des sièges apprenant s'achètent aussi par lots et s'attribuent un par un — voir Licences en volume."
+          title: "Le plan d'une organisation",
+          intro: "La page Plan et usage montre le plan que l'organisation utilise, ce qu'il permet, et les machines que ses membres font tourner en ce moment. On n'y change pas de plan.",
+          owner: "<strong>Par défaut, l'organisation n'a pas de plan à elle</strong> : elle utilise celui de son propriétaire, qui le gère dans Mon compte. Si le propriétaire change de plan, l'organisation en change avec lui.",
+          direct: "<strong>Une école ou un organisme de formation peut avoir son propre plan</strong>, réglé directement auprès de Labinux sur devis. Pour le modifier, contactez Labinux.",
+          roles: "Dans une organisation qui a son propre plan, l'équipe de Labinux peut associer un rôle à un plan : les apprenants travaillent alors avec une place d'apprenant, et les intervenants gardent le plan complet.",
+          seats: "Vous pouvez aussi acheter des places pour vos apprenants et les attribuer une par une : voir Licences en volume."
         },
         nextSteps: {
           classes: {
@@ -1094,8 +1096,8 @@ export const helpFr = {
             description: "Enseigner au sein de l'organisation"
           },
           bulkImport: {
-            title: "Importation groupée",
-            description: "Comptes, groupes et adhésions depuis des fichiers CSV"
+            title: "Importer des membres",
+            description: "Un fichier CSV d'apprenants, importé depuis Membres"
           },
           roles: {
             title: "Rôles et permissions",
