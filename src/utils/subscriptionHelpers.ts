@@ -38,6 +38,7 @@ export type SubscriptionState = 'none' | 'active' | 'trial' | 'cancel-pending' |
 interface SubscriptionStateLike extends AssignableSubscriptionLike {
   status?: string | null
   cancel_at_period_end?: boolean | null
+  paid_directly?: boolean | null
 }
 
 /**
@@ -45,13 +46,13 @@ interface SubscriptionStateLike extends AssignableSubscriptionLike {
  * holder, as in ocf-core's subscriptionLiveness.go: it is a payment to fix,
  * not the absence of a plan. A plan someone else pays for (a batch of places,
  * an organization) is "provided" whatever its billing state: its holder has
- * nothing to pay or fix. A plan an admin assigned outside any batch is
- * "direct": its holder pays Labinux directly, outside the platform.
+ * nothing to pay or fix. A plan its holder pays Labinux for outside the
+ * platform is "direct" (ocf-core marks it paid_directly, #700).
  */
 export function subscriptionState(sub?: SubscriptionStateLike | null): SubscriptionState {
   if (!sub) return 'none'
-  if (sub.subscription_type === 'organization' || sub.subscription_batch_id) return 'provided'
-  if (sub.subscription_type === 'assigned') return 'direct'
+  if (sub.paid_directly) return 'direct'
+  if (isAssignedSubscription(sub) || sub.subscription_type === 'organization') return 'provided'
   switch (sub.status) {
     case 'past_due': return 'past-due'
     case 'unpaid':

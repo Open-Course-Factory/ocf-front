@@ -85,7 +85,7 @@ describe('AccountSubscription', () => {
   })
 
   it('shows a plan an admin assigned as paid directly to Labinux, never as free', async () => {
-    const w = await mountPage({ id: 's1', status: 'active', subscription_type: 'assigned', subscription_plan: { ...PLAN, name: 'Formateur', price_amount: 0 }, current_period_end: '2027-01-31T00:00:00Z' })
+    const w = await mountPage({ id: 's1', status: 'active', subscription_type: 'assigned', paid_directly: true, subscription_plan: { ...PLAN, name: 'Formateur', price_amount: 0 }, current_period_end: '2027-01-31T00:00:00Z' })
 
     expect(w.get('[data-testid="subscription-state"]').text()).toBe('Payé en direct')
     expect(w.get('[data-testid="subscription-price"]').text()).toMatch(/^Payé directement à Labinux, jusqu'au .*2027/)

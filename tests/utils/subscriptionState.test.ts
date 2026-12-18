@@ -20,8 +20,9 @@ describe('subscriptionState', () => {
     ['incomplete', { status: 'incomplete' }, 'unpaid'],
     ['cancelled', { status: 'cancelled' }, 'none'],
     ['from a batch of places', { status: 'active', subscription_type: 'assigned', subscription_batch_id: 'b1' }, 'provided'],
-    // An admin assigns a plan paid outside the platform: no batch, no organization.
-    ['assigned by an admin', { status: 'active', subscription_type: 'assigned' }, 'direct'],
+    // Paid to Labinux outside the platform (ocf-core #700), whatever its type.
+    ['paid directly', { status: 'active', subscription_type: 'assigned', paid_directly: true }, 'direct'],
+    ['a personal plan paid directly', { status: 'active', subscription_type: 'personal', paid_directly: true }, 'direct'],
     ['batch id without a type', { status: 'active', subscription_batch_id: 'b1' }, 'provided'],
     ['from the organization', { status: 'active', subscription_type: 'organization' }, 'provided'],
     ['an organization in arrears', { status: 'past_due', subscription_type: 'organization' }, 'provided'],
