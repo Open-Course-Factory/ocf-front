@@ -435,9 +435,12 @@ export const useSubscriptionsStore = defineStore('subscriptions', () => {
         return currentSubscription.value?.cancel_at_period_end === true
     }
 
+    // Mirrors ocf-core's entitling statuses (payment/models/subscriptionLiveness.go):
+    // a past_due subscription still gives access while its payment is fixed.
+    // trialing stays for Stripe states core no longer creates.
     const hasActiveSubscription = () => {
         return currentSubscription.value &&
-               ['active', 'trialing'].includes(currentSubscription.value.status)
+               ['active', 'trialing', 'past_due'].includes(currentSubscription.value.status)
     }
 
     /**
