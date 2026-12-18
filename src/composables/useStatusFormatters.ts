@@ -12,7 +12,8 @@ export const STATUS_CLASS_MAPS = {
     paid: 'text-success',
     unpaid: 'text-warning',
     draft: 'text-muted',
-    void: 'text-danger',
+    // A void invoice is cancelled, not in trouble: it reads as neutral.
+    void: 'text-muted',
     refunded: 'text-info',
     partially_refunded: 'text-warning',
   },
