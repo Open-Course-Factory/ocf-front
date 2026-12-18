@@ -16,7 +16,11 @@
       @click.stop
       @keydown.esc.stop="handleDismiss"
     >
-      <div v-if="$slots.header || title || hasCloseButton" class="base-modal-header">
+      <div
+        v-if="$slots.header || title || hasCloseButton"
+        class="base-modal-header"
+        :class="{ 'is-bare': !$slots.header && !title }"
+      >
         <slot name="header">
           <h2 v-if="title" :id="titleId" class="base-modal-title">
             <i v-if="titleIcon" :class="titleIcon" aria-hidden="true"></i>
@@ -242,6 +246,16 @@ onBeforeUnmount(restoreFocus);
   gap: 12px;
   padding: 18px 24px;
   border-bottom: var(--border-width-thin) solid var(--color-border-light);
+}
+
+/* Only the close button: it floats over the body, with no empty ruled bar. */
+.base-modal-header.is-bare {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  padding: 0;
+  border-bottom: 0;
 }
 
 .base-modal-title {
