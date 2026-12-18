@@ -17,6 +17,7 @@ const OLD_TO_NEW: Array<[from: string, to: string]> = [
   ['/license-management', '/account/places'],
   ['/license-management?success=true&prior=3', '/account/places?success=true&prior=3'],
   ['/license-management/b-42', '/account/places/b-42'],
+  ['/bulk-license-purchase', '/account/places?buy=1'],
   ['/payment-methods', '/account/payment-methods'],
   ['/billing-addresses', '/account/billing-addresses'],
   ['/invoices', '/account/invoices'],

@@ -335,13 +335,6 @@ const basicRoutes = [
       // Every user's invoices, inside the administration area; a user's own are under /account.
       { path: 'admin/invoices', name: 'AdminInvoices', component: () => import('../components/Pages/Invoices.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
 
-      // Bulk License Management Routes
-      {
-        path: 'bulk-license-purchase',
-        name: 'BulkLicensePurchase',
-        component: () => import('../components/Pages/BulkLicensePurchase.vue'),
-        meta: { requiresAuth: true, requiresEmailVerification: true }
-      },
 
       // Route pour le succès de paiement (retour depuis Stripe)
       { 

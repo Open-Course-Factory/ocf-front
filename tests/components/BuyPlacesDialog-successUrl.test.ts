@@ -1,5 +1,5 @@
 /**
- * RED (behavioral) — BulkLicensePurchase.vue must thread the buyer's current
+ * BuyPlacesDialog (formerly BulkLicensePurchase.vue) must thread the buyer's current
  * batch count through the Stripe success URL (issue #254 / MR !241 reviewer
  * follow-up).
  *
@@ -76,10 +76,15 @@ vi.mock('../../src/stores/classGroups', () => ({
   }),
 }))
 
-import BulkLicensePurchase from '../../src/components/Pages/BulkLicensePurchase.vue'
+vi.mock('../../src/stores/currentUser', () => ({
+  useCurrentUserStore: () => ({ emailVerified: true }),
+}))
+
+import BuyPlacesDialog from '../../src/components/Places/BuyPlacesDialog.vue'
 
 function mountBulk() {
-  return mount(BulkLicensePurchase, {
+  return mount(BuyPlacesDialog, {
+    props: { visible: true },
     global: {
       stubs: {
         ErrorAlert: true,
@@ -100,7 +105,7 @@ async function purchase(wrapper: any) {
 
 const ORIGIN = window.location.origin
 
-describe('BulkLicensePurchase — success URL carries the pre-purchase batch count', () => {
+describe('BuyPlacesDialog — success URL carries the pre-purchase batch count', () => {
   beforeEach(() => {
     h.createBulkCheckoutSession.mockReset().mockResolvedValue({ url: 'https://stripe.test/session' })
     h.loadBatches.mockReset().mockResolvedValue(undefined)
@@ -130,11 +135,11 @@ describe('BulkLicensePurchase — success URL carries the pre-purchase batch cou
     expect(planId).toBe('plan-tiered')
     expect(quantity).toBe(10)
     // Landing target and success flag preserved …
-    expect(successUrl).toContain('/license-management?success=true')
+    expect(successUrl).toContain('/account/places?success=true')
     // … plus the pre-purchase count so the landing poll waits for a NEW batch.
     expect(successUrl).toContain('prior=2')
     // Cancel URL unchanged.
-    expect(cancelUrl).toBe(`${ORIGIN}/bulk-license-purchase`)
+    expect(cancelUrl).toBe(`${ORIGIN}/account/places`)
     wrapper.unmount()
   })
 
@@ -147,7 +152,7 @@ describe('BulkLicensePurchase — success URL carries the pre-purchase batch cou
 
     expect(h.createBulkCheckoutSession).toHaveBeenCalledTimes(1)
     const successUrl = h.createBulkCheckoutSession.mock.calls[0][2]
-    expect(successUrl).toContain('/license-management?success=true')
+    expect(successUrl).toContain('/account/places?success=true')
     expect(successUrl).toContain('prior=0')
     wrapper.unmount()
   })

@@ -64,13 +64,13 @@
 
       <!-- Warning -->
       <div v-if="newQuantity > 0" class="warning-message">
-        <i class="fas fa-info-circle"></i>
+        <Info :size="16" aria-hidden="true" />
         <span>{{ t('addLicenses.prorationWarning') }}</span>
       </div>
 
       <!-- Error message -->
       <div v-if="error" class="error-message">
-        <i class="fas fa-exclamation-circle"></i>
+        <CircleAlert :size="16" aria-hidden="true" />
         {{ error }}
       </div>
     </div>
@@ -81,6 +81,7 @@
 import { ref, computed, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import BaseModal from './BaseModal.vue'
+import { CircleAlert, Info } from 'lucide-vue-next'
 import type { SubscriptionBatch } from '../../types/entities'
 
 const props = defineProps<{
