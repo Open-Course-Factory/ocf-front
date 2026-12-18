@@ -40,9 +40,9 @@ const { t } = useTranslations({
     invoices: {
       statsTitle: 'Invoice Statistics',
       total: 'Total',
-      paid: 'Paid',
-      unpaid: 'Unpaid',
-      refunded: 'Refunded',
+      paidCount: 'Paid',
+      unpaidCount: 'Unpaid',
+      refundedCount: 'Refunded',
       totalRevenue: 'Total Revenue',
       filterByStatus: 'Filter by status:',
       allInvoices: 'All invoices',
@@ -72,9 +72,9 @@ const { t } = useTranslations({
     invoices: {
       statsTitle: 'Statistiques des Factures',
       total: 'Total',
-      paid: 'Payées',
-      unpaid: 'Non payées',
-      refunded: 'Remboursées',
+      paidCount: 'Payées',
+      unpaidCount: 'Non payées',
+      refundedCount: 'Remboursées',
       totalRevenue: 'CA Total',
       filterByStatus: 'Filtrer par statut :',
       allInvoices: 'Toutes les factures',
@@ -215,15 +215,15 @@ const getInvoiceStats = computed(() => {
                     </div>
                     <div class="stat-card success">
                         <div class="stat-value">{{ getInvoiceStats.paid }}</div>
-                        <div class="stat-label">{{ t('invoices.paid') }}</div>
+                        <div class="stat-label">{{ t('invoices.paidCount') }}</div>
                     </div>
                     <div class="stat-card warning">
                         <div class="stat-value">{{ getInvoiceStats.unpaid }}</div>
-                        <div class="stat-label">{{ t('invoices.unpaid') }}</div>
+                        <div class="stat-label">{{ t('invoices.unpaidCount') }}</div>
                     </div>
                     <div class="stat-card refunded">
                         <div class="stat-value">{{ getInvoiceStats.refunded }}</div>
-                        <div class="stat-label">{{ t('invoices.refunded') }}</div>
+                        <div class="stat-label">{{ t('invoices.refundedCount') }}</div>
                     </div>
                     <div class="stat-card info">
                         <div class="stat-value">{{ getInvoiceStats.totalAmount }}</div>
