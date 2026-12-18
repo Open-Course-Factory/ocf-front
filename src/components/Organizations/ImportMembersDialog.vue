@@ -3,7 +3,9 @@
      passwords to download. ocf-core refuses the whole file while a line is
      wrong, so the dialog never offers a partial import. -->
 <template>
-  <BaseModal :visible="visible" :title="t('importMembers.title')" size="large" @close="close">
+  <!-- Once the passwords are shown, only Fermer closes it: Escape or a stray
+       click outside would lose them. -->
+  <BaseModal :visible="visible" :title="t('importMembers.title')" size="large" :show-close="!hasCredentials" :close-on-overlay-click="!hasCredentials" @close="close">
     <div v-if="!result" class="labinux-form">
       <p class="labinux-import-lead">
         {{ t('importMembers.lead') }}
@@ -52,7 +54,7 @@
       <div class="labinux-notice" :class="result.errors.length ? 'is-danger' : 'is-info'" role="status">
         <p>{{ result.errors.length ? t('importMembers.failed') : t('importMembers.done', { n: result.summary.users_created }, result.summary.users_created) }}</p>
       </div>
-      <div v-if="result.credentials?.length" class="labinux-notice is-warning">
+      <div v-if="hasCredentials" class="labinux-notice is-warning">
         <p>{{ t('importMembers.credentials') }}</p>
         <button type="button" class="labinux-btn" data-testid="import-credentials" @click="downloadCredentials">{{ t('importMembers.download') }}</button>
       </div>
@@ -163,6 +165,7 @@ const isPreviewOpen = ref(false)
 
 const report = computed(() => store.validationResults)
 const result = computed(() => store.importResults)
+const hasCredentials = computed(() => !!result.value?.credentials?.length)
 const lines = computed(() => {
   const s = report.value?.summary
   return s ? s.users_created + s.users_updated + s.users_skipped : 0

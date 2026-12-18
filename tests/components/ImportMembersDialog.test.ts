@@ -95,6 +95,10 @@ describe('the import dialog', () => {
     await flushPromises()
 
     expect(w.emitted('imported')).toHaveLength(1)
+    // Escape no longer closes it: the passwords would be lost.
+    inDialog('.base-modal-container').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(w.emitted('close')).toBeUndefined()
     inDialog('[data-testid="import-credentials"]').click()
     expect(downloadCsv).toHaveBeenCalledWith(expect.stringContaining('a@example.com,x'), expect.stringMatching(/\.csv$/))
   })
