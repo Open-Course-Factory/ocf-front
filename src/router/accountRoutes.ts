@@ -10,8 +10,8 @@ const account = { requiresAuth: true, isSettings: true }
 export const accountRoutes: RouteRecordRaw[] = [
   { path: 'account/subscription', name: 'AccountSubscription', component: () => import('../components/Pages/AccountSubscription.vue'), meta: account },
   { path: 'account/plans', name: 'AccountPlans', component: () => import('../components/Pages/SubscriptionPlansCustomer.vue'), meta: account },
-  { path: 'account/places', name: 'AccountPlaces', component: () => import('../components/Pages/LicenseManagementDashboard.vue'), meta: account },
-  { path: 'account/places/:id', name: 'AccountPlace', component: () => import('../components/Pages/BatchDetails.vue'), meta: account },
+  { path: 'account/places', name: 'AccountPlaces', component: () => import('../components/Pages/AccountPlaces.vue'), meta: account },
+  { path: 'account/places/:id', name: 'AccountPlace', component: () => import('../components/Pages/AccountPlace.vue'), meta: account },
   { path: 'account/payment-methods', name: 'AccountPaymentMethods', component: () => import('../components/Pages/PaymentMethods.vue'), meta: { ...account, requiresEmailVerification: true } },
   { path: 'account/billing-addresses', name: 'AccountBillingAddresses', component: () => import('../components/Pages/BillingAddresses.vue'), meta: { ...account, requiresEmailVerification: true } },
   { path: 'account/invoices', name: 'AccountInvoices', component: () => import('../components/Pages/Invoices.vue'), meta: account },
@@ -34,6 +34,8 @@ const MOVED_PATHS: Array<[from: string, to: string]> = [
   ['/subscription-plans', '/account/plans'],
   ['/license-management', '/account/places'],
   ['/license-management/:id', '/account/places/:id'],
+  // Buying is a dialog on the places page now; ?buy=1 opens it.
+  ['/bulk-license-purchase', '/account/places?buy=1'],
   ['/payment-methods', '/account/payment-methods'],
   ['/billing-addresses', '/account/billing-addresses'],
   ['/invoices', '/account/invoices'],

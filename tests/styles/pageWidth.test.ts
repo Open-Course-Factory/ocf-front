@@ -19,9 +19,9 @@ const OWN_WIDTH = [
   'src/components/Debug/FeatureFlagsDebug.vue', 'src/components/UI/ImpersonationBanner.vue', 'src/components/UI/SettingsPageWrapper.vue',
   'src/components/Pages/Admin/AdminDashboard.vue', 'src/components/Pages/Admin/AdminObservability.vue', 'src/components/Pages/Admin/AdminOrganizations.vue',
   'src/components/Pages/Admin/BulkImportAdmin.vue', 'src/components/Pages/Admin/InvoiceCleanup.vue', 'src/components/Pages/Admin/Security.vue',
-  'src/components/Pages/Admin/TerminalMetrics.vue', 'src/components/Pages/BatchDetails.vue', 'src/components/Pages/BulkLicensePurchase.vue',
+  'src/components/Pages/Admin/TerminalMetrics.vue',
   'src/components/Pages/ChapterDetails.vue', 'src/components/Pages/CourseDetails.vue', 'src/components/Pages/GroupHierarchyEditor.vue',
-  'src/components/Pages/LicenseManagementDashboard.vue', 'src/components/Pages/SectionDetails.vue'
+  'src/components/Pages/SectionDetails.vue'
 ]
 
 describe('the width of a page', () => {

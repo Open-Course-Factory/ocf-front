@@ -39,7 +39,7 @@
 
       <!-- Search Results -->
       <div v-if="isSearching" class="search-loading">
-        <i class="fas fa-spinner fa-spin"></i>
+        <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
         {{ t('licenseAssignment.searching') }}
       </div>
 
@@ -51,26 +51,26 @@
           @click="selectUser(user.id)"
         >
           <div class="user-avatar">
-            <i class="fas fa-user"></i>
+            <User :size="16" aria-hidden="true" />
           </div>
           <div class="user-info">
             <div class="user-name">{{ user.display_name || user.username }}</div>
             <div class="user-email">{{ user.email }}</div>
           </div>
           <div v-if="selectedUserId === user.id" class="user-check">
-            <i class="fas fa-check-circle"></i>
+            <CheckCircle2 :size="18" aria-hidden="true" />
           </div>
         </div>
       </div>
 
       <div v-else-if="searchQuery.length > 2" class="empty-results">
-        <i class="fas fa-search"></i>
+        <Search :size="18" aria-hidden="true" />
         <p>{{ t('licenseAssignment.noResults') }}</p>
       </div>
 
       <!-- Error message -->
       <div v-if="error" class="error-message">
-        <i class="fas fa-exclamation-circle"></i>
+        <CircleAlert :size="16" aria-hidden="true" />
         {{ error }}
       </div>
     </div>
@@ -81,8 +81,9 @@
 import { ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import BaseModal from './BaseModal.vue'
+import { CheckCircle2, CircleAlert, Loader2, Search, User } from 'lucide-vue-next'
 import { userService } from '../../services/domain/user'
-import type { User } from '../../types/entities'
+import type { User as UserEntity } from '../../types/entities'
 
 const props = defineProps<{
   visible: boolean
@@ -126,7 +127,7 @@ const { t } = useTranslations({
 })
 
 const searchQuery = ref('')
-const searchResults = ref<User[]>([])
+const searchResults = ref<UserEntity[]>([])
 const selectedUserId = ref('')
 const isSearching = ref(false)
 const isAssigning = ref(false)

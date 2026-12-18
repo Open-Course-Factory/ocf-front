@@ -1,8 +1,6 @@
 /**
- * BulkLicensePurchase — the one screen for buying learner seats (#296).
- *
- * There is deliberately only one. A second purchase page existed briefly during
- * this work and was removed: two screens for one purpose is worse than either.
+ * BuyPlacesDialog — the one place to buy learner seats (#296), a dialog on
+ * the places page since board 458.
  *
  * Two properties are pinned.
  *
@@ -60,7 +58,11 @@ vi.mock('../../src/stores/classGroups', () => ({
   useClassGroupsStore: () => ({ entities: [], loadEntities: vi.fn() }),
 }))
 
-import BulkLicensePurchase from '../../src/components/Pages/BulkLicensePurchase.vue'
+vi.mock('../../src/stores/currentUser', () => ({
+  useCurrentUserStore: () => ({ emailVerified: true }),
+}))
+
+import BuyPlacesDialog from '../../src/components/Places/BuyPlacesDialog.vue'
 import i18n from '../../src/i18n'
 
 const MONTHLY = {
@@ -79,13 +81,13 @@ const stubs = { ErrorAlert: true, RouterLink: { template: '<a><slot /></a>' } }
 async function mountScreen() {
   // English everywhere: the mocked translations above say 'en' as well.
   i18n.global.locale.value = 'en'
-  const wrapper = mount(BulkLicensePurchase, { global: { plugins: [i18n], stubs } })
+  const wrapper = mount(BuyPlacesDialog, { props: { visible: true }, global: { plugins: [i18n], stubs } })
   await flushPromises()
   await flushPromises()
   return wrapper
 }
 
-describe('BulkLicensePurchase — seat ordering', () => {
+describe('BuyPlacesDialog — seat ordering', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
@@ -120,14 +122,6 @@ describe('BulkLicensePurchase — seat ordering', () => {
     expect(getPricingPreview).toHaveBeenCalled()
   })
 
-  it('shows the cheaper option first and preselects it', async () => {
-    const wrapper = await mountScreen()
-    const quotes = wrapper.findAll('[data-test="seat-purchase-quote"]')
-    expect(quotes.length).toBe(2)
-    expect(quotes[0].text()).toContain('Siège élève — pack jours')
-    expect(quotes[0].classes()).toContain('selected')
-  })
-
   it('drops the day pack when the trainer asks for a month', async () => {
     const wrapper = await mountScreen()
     getPricingPreview.mockClear()
@@ -152,9 +146,9 @@ describe('BulkLicensePurchase — seat ordering', () => {
     expect(getPricingPreview).not.toHaveBeenCalled()
   })
 
-  it('shows the quoted prices in the app language', async () => {
+  it('picks the cheaper option, and shows its total in the app language', async () => {
+    // 30 learner-days of the pack cost 49.50, ten monthly seats 80.00.
     const wrapper = await mountScreen()
-    const prices = wrapper.findAll('.plan-price').map(p => p.text())
-    expect(prices).toEqual(['€49.50', '€80.00'])
+    expect(wrapper.get('[data-test="seat-purchase-total"]').text()).toContain('€49.50')
   })
 })

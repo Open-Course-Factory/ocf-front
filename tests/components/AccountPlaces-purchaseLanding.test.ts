@@ -31,7 +31,7 @@
  * is the contract):
  *   [data-test="purchase-processing"]        — shown while polling, no batch yet
  *   [data-test="purchase-still-processing"]  — settled notice after budget runs out
- *   .empty-state                             — existing "No License Batches" block;
+ *   [data-testid="places-empty"]             — the "no place bought yet" block;
  *                                              must be SUPPRESSED during/after a
  *                                              ?success=true poll that hasn't
  *                                              produced a batch.
@@ -75,7 +75,8 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('../../src/composables/useTranslations', () => ({
-  useTranslations: () => ({ t: (k: string) => k }),
+  // The key, then the values it would show: enough to read dates in a cell.
+  useTranslations: () => ({ t: (k: string, p?: Record<string, unknown>) => p ? `${k}: ${Object.values(p).join(' | ')}` : k }),
 }))
 
 vi.mock('../../src/composables/useNotification', () => ({
@@ -96,7 +97,17 @@ vi.mock('../../src/stores/subscriptionBatches', () => ({
   }),
 }))
 
-import LicenseManagementDashboard from '../../src/components/Pages/LicenseManagementDashboard.vue'
+vi.mock('../../src/components/Places/BuyPlacesDialog.vue', () => ({ default: { props: ['visible'], template: '<div v-if="visible" data-testid="buy-dialog" />' } }))
+
+vi.mock('../../src/composables/useSeatPurchaseEligibility', () => ({
+  useSeatPurchaseEligibility: () => ({ canBuyPlaces: { value: true } }),
+}))
+
+vi.mock('../../src/stores/classGroups', () => ({
+  useClassGroupsStore: () => ({ entities: [], loadEntities: vi.fn().mockResolvedValue(undefined) }),
+}))
+
+import LicenseManagementDashboard from '../../src/components/Pages/AccountPlaces.vue'
 import i18n from '../../src/i18n'
 
 // Swap the plain holders for real reactive refs so the component's
@@ -136,7 +147,7 @@ async function tick(ms = 0) {
   await nextTick()
 }
 
-describe('LicenseManagementDashboard — bulk purchase landing (?success=true)', () => {
+describe('AccountPlaces — bulk purchase landing (?success=true)', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     h.loadBatches.mockReset()
@@ -183,7 +194,7 @@ describe('LicenseManagementDashboard — bulk purchase landing (?success=true)',
 
     expect(wrapper.find('[data-test="purchase-processing"]').exists()).toBe(true)
     // Must NOT fall through to the misleading empty state while still processing.
-    expect(wrapper.find('.empty-state').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="places-empty"]').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -197,7 +208,7 @@ describe('LicenseManagementDashboard — bulk purchase landing (?success=true)',
     await tick(0)        // initial load → empty (queue entry 1)
     await tick(12000)    // a correct impl retries, consumes the [BATCH] entry, stops
 
-    expect(wrapper.find('.batch-card').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="places-row"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="purchase-processing"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="purchase-still-processing"]').exists()).toBe(false)
     wrapper.unmount()
@@ -214,7 +225,7 @@ describe('LicenseManagementDashboard — bulk purchase landing (?success=true)',
 
     expect(wrapper.find('[data-test="purchase-still-processing"]').exists()).toBe(true)
     // Graceful settle — not the bare empty state, and no error surfaced.
-    expect(wrapper.find('.empty-state').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="places-empty"]').exists()).toBe(false)
     expect(h.showError).not.toHaveBeenCalled()
     wrapper.unmount()
   })
@@ -231,7 +242,7 @@ describe('LicenseManagementDashboard — bulk purchase landing (?success=true)',
     expect(h.loadBatches).toHaveBeenCalledTimes(1)
     expect(wrapper.find('[data-test="purchase-processing"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="purchase-still-processing"]').exists()).toBe(false)
-    expect(wrapper.find('.batch-card').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="places-row"]').exists()).toBe(true)
     wrapper.unmount()
   })
 
@@ -303,7 +314,7 @@ describe('LicenseManagementDashboard — bulk purchase landing (?success=true)',
   })
 })
 
-describe('LicenseManagementDashboard — batch dates follow the app language', () => {
+describe('AccountPlaces — batch dates follow the app language', () => {
   beforeEach(() => {
     h.routeQuery.value = {}
     h.error.value = null
@@ -315,11 +326,34 @@ describe('LicenseManagementDashboard — batch dates follow the app language', (
   it.each([
     ['en', '15/03/2026'],
     ['fr', '15/03/2026'],
-  ] as const)('shows the renewal date to a %s user as %s', async (locale, expected) => {
+  ] as const)('shows the end of the period to a %s user as %s', async (locale, expected) => {
     const wrapper = mountDashboard(locale)
     await nextTick()
 
-    const renews = wrapper.findAll('.batch-meta .meta-item')[0].text()
-    expect(renews).toBe(`licenseDashboard.renews: ${expected}`)
+    const period = wrapper.get('[data-testid="places-row"]').findAll('td')[2].text()
+    expect(period).toContain(`| ${expected}`)
+  })
+})
+
+describe('AccountPlaces — the old purchase page', () => {
+  beforeEach(() => {
+    h.loadBatches.mockReset()
+    h.batches.value = []
+  })
+
+  it('opens the buy dialog when /bulk-license-purchase sends the user here with ?buy=1', async () => {
+    h.routeQuery.value = { buy: '1' }
+    const wrapper = mountDashboard()
+    await nextTick()
+
+    expect(wrapper.find('[data-testid="buy-dialog"]').exists()).toBe(true)
+  })
+
+  it('keeps it closed on a plain visit', async () => {
+    h.routeQuery.value = {}
+    const wrapper = mountDashboard()
+    await nextTick()
+
+    expect(wrapper.find('[data-testid="buy-dialog"]').exists()).toBe(false)
   })
 })
