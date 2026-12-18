@@ -314,3 +314,8 @@
     display: block;
   }
 }
+
+/* A tag beside a row's title (Archivé): a smaller pill. */
+.labinux-pill.is-tag {
+  padding: 2px 8px;
+}
