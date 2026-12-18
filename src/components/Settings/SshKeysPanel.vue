@@ -5,7 +5,7 @@
   <section class="labinux-panel labinux-ssh-panel" aria-labelledby="ssh-keys-title" data-testid="ssh-keys">
     <div class="labinux-panel-head">
       <div>
-        <h2 id="ssh-keys-title" class="labinux-panel-title">{{ t('sshKeysPanel.title') }}</h2>
+        <h2 id="ssh-keys-title" class="labinux-panel-title">{{ t('sshKeysPanel.title') }} <AdminBadge v-if="adminOnly" icon-only /></h2>
         <p class="labinux-panel-intro">{{ t('sshKeysPanel.intro') }}</p>
       </div>
       <button type="button" class="labinux-btn" data-testid="ssh-key-add" @click="openAddModal">{{ t('sshKeysPanel.add') }}</button>
@@ -68,6 +68,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
+import AdminBadge from '../Common/AdminBadge.vue'
 import { useSshKeysStore } from '../../stores/sshKeys'
 import { useFormatters } from '../../composables/useFormatters'
 import { useNotification } from '../../composables/useNotification'
@@ -113,6 +114,9 @@ const { t } = useTranslations({
     }
   }
 })
+
+// Shown only because the reader is an administrator: say so (AdminBadge pattern).
+defineProps<{ adminOnly?: boolean }>()
 
 const sshKeysStore = useSshKeysStore()
 const { showConfirm } = useNotification()
