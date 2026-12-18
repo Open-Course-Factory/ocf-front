@@ -156,6 +156,8 @@ describe('Entity.vue — CRUD / export / import (characterization)', () => {
 
     expect(wrapper.findAll('.e-name').map((n) => n.text())).toEqual(['Nord'])
     expect(wrapper.find('[data-testid="entity-empty"]').exists()).toBe(false)
+    // The count under the title follows: one item now, not "No item".
+    expect(wrapper.find('.labinux-page-header p').text()).toBe('1 item')
   })
 
   it('delete: the row menu asks first, then DELETEs /{entity}/{id} and drops the row', async () => {
