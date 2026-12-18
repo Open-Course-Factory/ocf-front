@@ -182,6 +182,23 @@ describe('Entity.vue — CRUD / export / import (characterization)', () => {
     expect(wrapper.findAll('tbody tr').length).toBe(0)
   })
 
+  it("a page's own row-menu items open from the ⋯ menu, before delete", async () => {
+    const store = makeThemesStore()
+    ;(axios.get as any).mockResolvedValue(cursorPage([{ id: 't1', name: 'Solarized' }]))
+    const wrapper = mount(Entity, {
+      props: { entityName: 'themes', entityStore: store },
+      slots: { 'row-menu': (p: any) => h('button', { 'data-testid': 'duplicate' }, `Duplicate ${p.entity.name}`) },
+      global: { plugins: [createTestI18n()], stubs: { EntityModal: true } }
+    })
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="duplicate"]').exists()).toBe(false)
+    await wrapper.find('tbody tr [data-testid="entity-row-menu"]').trigger('click')
+    const items = wrapper.findAll('[role="menuitem"], [data-testid="duplicate"]').map(b => b.attributes('data-testid'))
+    expect(items.indexOf('duplicate')).toBeLessThan(items.indexOf('entity-delete'))
+    expect(wrapper.find('[data-testid="duplicate"]').text()).toBe('Duplicate Solarized')
+  })
+
   it('delete: cancelling the confirmation keeps the row', async () => {
     const store = makeThemesStore()
     ;(axios.get as any).mockResolvedValue(cursorPage([{ id: 't1', name: 'Solarized' }]))
