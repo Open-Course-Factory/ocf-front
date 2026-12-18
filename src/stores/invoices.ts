@@ -36,11 +36,22 @@ export const useInvoicesStore = defineStore('invoices', () => {
         en: {
             invoices: {
                 pageTitle: 'Invoices',
+                // The generic list's phrases, worded for invoices (see Entity.vue `phrase`).
+                list: {
+                    count: 'No invoice | {count} invoice | {count} invoices',
+                    titleColumn: 'Invoice',
+                    search: 'Search an invoice',
+                    searchNote: 'The search covers the invoices of this page.',
+                    searchNotePaged: 'The search covers the {count} invoices of this page, not all {total}.',
+                    noMatch: 'No invoice matches "{query}".',
+                    range: 'Invoices {from} to {to} of {total}'
+                },
+                amountWithRefund: '{amount} ({refunded} refunded)',
                 invoice_number: 'Invoice Number',
                 amount: 'Amount',
                 currency: 'Currency',
                 status: 'Status',
-                invoice_date: 'Invoice Date',
+                invoice_date: 'Date',
                 due_date: 'Due Date',
                 paid_at: 'Paid Date',
                 download_url: 'Download URL',
@@ -70,11 +81,21 @@ export const useInvoicesStore = defineStore('invoices', () => {
         fr: {
             invoices: {
                 pageTitle: 'Factures',
+                list: {
+                    count: 'Aucune facture | {count} facture | {count} factures',
+                    titleColumn: 'Facture',
+                    search: 'Rechercher une facture',
+                    searchNote: 'La recherche porte sur les factures de cette page.',
+                    searchNotePaged: 'La recherche porte sur les {count} factures de cette page, pas sur les {total}.',
+                    noMatch: `Aucune facture ne correspond${'\u00a0'}: "{query}".`,
+                    range: 'Factures {from} à {to} sur {total}'
+                },
+                amountWithRefund: '{amount} ({refunded} remboursés)',
                 invoice_number: 'Numéro de Facture',
                 amount: 'Montant',
                 currency: 'Devise',
-                status: 'Statut',
-                invoice_date: 'Date de Facture',
+                status: 'État',
+                invoice_date: 'Date',
                 due_date: 'Date d\'Échéance',
                 paid_at: 'Date de Paiement',
                 download_url: 'URL de Téléchargement',
@@ -103,19 +124,34 @@ export const useInvoicesStore = defineStore('invoices', () => {
         }
     })
 
+    // Invoices come from Stripe: the list only reads them.
+    base.allowCreation.value = false
+    base.allowDeletion.value = false
+
     const fieldList = buildFieldList([
-        ...systemFields(['id', 'user_id', 'created_at'], { created_at: t('created_at') }),
+        ...systemFields(['id', 'user_id']),
+        // The first displayed field titles each row of the list.
         field('invoice_number', t('invoices.invoice_number')).readonly(),
-        field('amount', t('invoices.amount')).readonly(),
+        field('invoice_date', t('invoices.invoice_date')).readonly().listColumn()
+            .withDisplayFormatter((date: any) => formatDate(date)),
+        field('amount', t('invoices.amount')).readonly().listColumn().numeric()
+            .withDisplayFormatter((amount: any, invoice: any) => {
+                const total = formatAmount(Number(amount), invoice?.currency)
+                const refunded = Number(invoice?.amount_refunded) || 0
+                return refunded > 0
+                    ? t('invoices.amountWithRefund', { amount: total, refunded: formatAmount(refunded, invoice?.currency) })
+                    : total
+            }),
         field('currency', t('invoices.currency')).readonly(),
-        field('status', t('invoices.status')).readonly(),
-        field('invoice_date', t('invoices.invoice_date')).readonly(),
+        field('status', t('invoices.status')).readonly().listColumn()
+            .withDisplayFormatter((status: any) => getStatusLabel(status)),
         field('due_date', t('invoices.due_date')).readonly(),
         field('paid_at', t('invoices.paid_at')).readonly(),
         field('download_url', t('invoices.download_url')).hidden(),
         field('stripe_hosted_url', t('invoices.stripe_hosted_url')).hidden(),
         field('stripe_invoice_id', t('invoices.stripe_invoice_id')).hidden(),
         field('user_subscription', t('invoices.user_subscription')).hidden(),
+        ...systemFields(['created_at'], { created_at: t('created_at') }),
     ])
 
     // Formatage du montant avec devise
