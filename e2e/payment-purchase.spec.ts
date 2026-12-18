@@ -77,17 +77,17 @@ test.describe('Plan purchase', () => {
 
     // Reach the catalog the way a real user does: sidebar → "More" →
     // Subscription & Licenses → Available plans.
-    await navigateViaSubscriptionMenu(page, '/subscription-plans');
+    await navigateViaSubscriptionMenu(page, '/account/plans');
 
     // The catalog shows the current (free) plan as active and the target paid plan as an upgrade.
     const planCard = page
-      .locator('.plan-card-compact')
+      .getByTestId('plan-card')
       .filter({ has: page.locator('.plan-name-compact', { hasText: targetPlan }) });
     await expect(planCard).toBeVisible({ timeout: 15_000 });
     await planCard.scrollIntoViewIfNeeded(); // bring the card on screen BEFORE the click
     await demoPause(page, 2); // let the audience read the plan catalog
 
-    await planCard.locator('.btn-subscribe-compact').click();
+    await planCard.getByTestId('plan-pick').click();
 
     // Free → paid goes straight to the checkout step, which states the price
     // and that the free plan is being replaced. (The modal opens only after
@@ -113,7 +113,7 @@ test.describe('Plan purchase', () => {
 
     // Back on our side: the success page polls until the webhook activates the
     // subscription, then swaps the spinner for the confirmation content.
-    await expect(page).toHaveURL(/\/checkout-success/, { timeout: 60_000 });
+    await expect(page).toHaveURL(/\/account\/checkout\/success/, { timeout: 60_000 });
     await expect(page.locator('[data-test="activated-state"]')).toBeVisible({ timeout: 60_000 });
     await expect(page.locator('[data-test="subscription-details"]')).toContainText(targetPlan);
     await demoPause(page, 2); // dwell on the activated-subscription confirmation
@@ -122,7 +122,7 @@ test.describe('Plan purchase', () => {
     // the paid plan as the active subscription source.
     // Scoped to the page: the sidebar carries the same href, hidden, and
     // matches first otherwise.
-    await page.locator('.ocf-checkout-links a[href="/subscription-dashboard"]').click();
+    await page.getByTestId('checkout-subscription').click();
     await expect(page.locator('.plan-name').first()).toHaveText(targetPlan, { timeout: 15_000 });
     await demoPause(page, 2); // dwell on the dashboard's active-plan card
 
