@@ -264,11 +264,30 @@ export class FieldBuilder {
     return this
   }
 
+  /** One of the (at most three) data columns of the generic list; see entityListLayout. */
+  listColumn(): this {
+    this.config.listColumn = true
+    return this
+  }
+
+  /** A number read in a list column: right-aligned, tabular figures (an amount). */
+  numeric(): this {
+    this.config.numeric = true
+    return this
+  }
+
+  /** The line under the title in the list's first cell, instead of `description`. */
+  secondLine(): this {
+    this.config.secondLine = true
+    return this
+  }
+
   /**
-   * Add a display value formatter function
-   * This function will be used to format the value for display in entity cards
+   * Add a display value formatter function, used wherever the generic list
+   * shows the value (its columns and its folded details). It also gets the row,
+   * for a value that reads with another one (a price with its currency).
    */
-  withDisplayFormatter(formatter: (value: any) => string): this {
+  withDisplayFormatter(formatter: (value: any, entity?: Record<string, any>) => string): this {
     this.config.displayValue = formatter
     return this
   }
