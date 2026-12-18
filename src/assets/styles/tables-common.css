@@ -116,6 +116,7 @@
 }
 
 .labinux-table td:first-child {
+  min-width: 240px;
   white-space: normal;
 }
 

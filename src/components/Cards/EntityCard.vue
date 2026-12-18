@@ -164,9 +164,13 @@ const detailRoute = computed(() => {
 
 .labinux-lead-title {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: 8px;
+}
+
+/* A badge keeps its size; a long title wraps beside it rather than under it. */
+.labinux-lead-title .labinux-pill {
+  flex: none;
 }
 
 .labinux-lead-name {
