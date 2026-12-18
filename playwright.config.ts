@@ -6,7 +6,12 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: 1,
-  reporter: 'html',
+  // In CI, list names each test as it runs: html alone prints nothing between
+  // "Running N tests" and the summary, so a hung run cannot say where it hung.
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'html',
+  // Enforced by the runner's main process, so it still ends a run whose worker
+  // is blocked and cannot fire its own test timeout.
+  globalTimeout: process.env.CI ? 15 * 60_000 : 0,
   timeout: 60_000,
   use: {
     // Without this, a click on an element something else is covering retries

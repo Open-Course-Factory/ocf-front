@@ -104,6 +104,9 @@ export async function registerViaUi(page: Page, user: FreshUser): Promise<void> 
 const PG_CONTAINER = process.env.E2E_PG_CONTAINER || 'ocf-core-postgres-1';
 const PG_USER = process.env.E2E_PG_USER || 'ocf';
 const PG_DATABASE = process.env.E2E_PG_DATABASE || 'ocf';
+// A synchronous child blocks the worker, so Playwright's test timeout cannot
+// fire while it runs: a docker exec that hangs would freeze the whole run.
+const DOCKER_EXEC_TIMEOUT_MS = 30_000;
 
 /**
  * One value read from ocf-core's database, the way a test reads a mailbox:
@@ -114,7 +117,7 @@ export function readDatabaseValue(sql: string): string {
   return execFileSync(
     'docker',
     ['exec', PG_CONTAINER, 'psql', '-U', PG_USER, '-d', PG_DATABASE, '-t', '-A', '-c', sql],
-    { encoding: 'utf-8' }
+    { encoding: 'utf-8', timeout: DOCKER_EXEC_TIMEOUT_MS }
   ).trim();
 }
 
@@ -148,7 +151,7 @@ export async function verifyEmailViaToken(email: string): Promise<void> {
   const token = execFileSync(
     'docker',
     ['exec', PG_CONTAINER, 'psql', '-U', PG_USER, '-d', PG_DATABASE, '-t', '-A', '-c', sql],
-    { encoding: 'utf-8' }
+    { encoding: 'utf-8', timeout: DOCKER_EXEC_TIMEOUT_MS }
   ).trim();
 
   expect(
@@ -288,7 +291,7 @@ export function purgeVerificationTokens(emails: string[]): void {
         'exec', PG_CONTAINER, 'psql', '-U', PG_USER, '-d', PG_DATABASE, '-q', '-c',
         `DELETE FROM email_verification_tokens WHERE email IN (${list});`,
       ],
-      { encoding: 'utf-8' }
+      { encoding: 'utf-8', timeout: DOCKER_EXEC_TIMEOUT_MS }
     );
   } catch {
     // Teardown must not fail the run; reportLeaks says what survived.
