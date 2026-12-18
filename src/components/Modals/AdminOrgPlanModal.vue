@@ -232,7 +232,7 @@ const { t } = useTranslations({
       useDefaultPlan: 'Use default plan (no override)',
       roleOwner: 'Owner',
       roleManager: 'Manager',
-      roleTeacher: 'Teacher',
+      roleTeacher: 'Instructor',
       roleMember: 'Member',
       overridesError: 'Failed to save role plan overrides'
     }
@@ -273,8 +273,8 @@ const { t } = useTranslations({
       roleOverridesHelp: 'Attribuez un plan spécifique à un rôle. Un rôle sans plan dédié hérite du plan par défaut de l\'organisation ci-dessus.',
       useDefaultPlan: 'Utiliser le plan par défaut (aucun)',
       roleOwner: 'Propriétaire',
-      roleManager: 'Gestionnaire',
-      roleTeacher: 'Formateur',
+      roleManager: 'Responsable',
+      roleTeacher: 'Intervenant',
       roleMember: 'Membre',
       overridesError: 'Échec de l\'enregistrement des plans par rôle'
     }
