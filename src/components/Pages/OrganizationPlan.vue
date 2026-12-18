@@ -138,7 +138,7 @@ const { t, locale } = useTranslations({
 })
 
 const { organizationId, organization, isOwner, isOpen } = useOrganizationPage('plan')
-const { current, load: loadMembers } = useOrganizationMembers(() => organizationId.value)
+const { current, owner, load: loadMembers } = useOrganizationMembers(() => organizationId.value)
 const orgSubscriptions = useOrganizationSubscriptionsStore()
 const { derivePlanBullets } = usePlanFormatters()
 const { formatDate } = useFormatters()
@@ -159,10 +159,7 @@ const source = computed<'direct' | 'owner' | 'none'>(() => {
   return usage.value && usage.value.plan_name !== 'unknown' ? 'owner' : 'none'
 })
 
-const ownerName = computed(() => {
-  const owner = current.value.find(m => m.user_id === organization.value?.owner_user_id) ?? current.value.find(m => m.role === 'owner')
-  return owner ? memberName(owner) : ''
-})
+const ownerName = computed(() => (owner.value ? memberName(owner.value) : ''))
 const planName = computed(() => subscription.value?.subscription_plan?.name ?? (source.value === 'owner' ? usage.value!.plan_name : ''))
 
 const pill = computed(() => ({

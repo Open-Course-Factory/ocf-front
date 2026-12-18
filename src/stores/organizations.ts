@@ -8,7 +8,7 @@ import { useUserMembershipsStore } from './userMemberships'
 import axios from 'axios'
 import { useSubscriptionsStore } from './subscriptions'
 import { classroomRefusalRedirect } from '../router/classroomGuard'
-import type { Organization, CreateOrganizationRequest, UpdateOrganizationRequest, ConvertOrganizationToTeamRequest } from '../types'
+import type { Organization, CreateOrganizationRequest, UpdateOrganizationRequest } from '../types'
 
 interface OrganizationBackendConfig {
   allowed_backends: string[]
@@ -48,7 +48,6 @@ export const useOrganizationsStore = defineStore('organizations', () => {
         nameRequired: 'Organization name is required',
         displayNameRequired: 'Display name is required',
         convertSuccess: 'Organization converted to team successfully',
-        convertError: 'Failed to convert organization to team',
         backendConfigLoadError: 'Failed to load backend configuration',
         backendConfigUpdateError: 'Failed to update backend configuration',
       }
@@ -68,7 +67,6 @@ export const useOrganizationsStore = defineStore('organizations', () => {
         nameRequired: 'Le nom de l\'organisation est requis',
         displayNameRequired: 'Le nom d\'affichage est requis',
         convertSuccess: 'Organisation convertie en équipe avec succès',
-        convertError: 'Échec de la conversion de l\'organisation en équipe',
         backendConfigLoadError: 'Échec du chargement de la configuration des backends',
         backendConfigUpdateError: 'Échec de la mise à jour de la configuration des backends',
       }
@@ -246,11 +244,6 @@ export const useOrganizationsStore = defineStore('organizations', () => {
     return await base.updateEntity(apiEndpoint, id, { retention_days: days })
   }
 
-  // Printed on participation reports (ocf-core#558).
-  const updateTrainingIdentity = async (id: string, identity: { siret: string, training_declaration_number: string }) => {
-    return await base.updateEntity(apiEndpoint, id, identity)
-  }
-
   const updateRequireServerRuns = async (id: string, required: boolean) => {
     return await base.updateEntity(apiEndpoint, id, { require_server_runs: required })
   }
@@ -269,33 +262,6 @@ export const useOrganizationsStore = defineStore('organizations', () => {
   const isOwner = (organizationId: string, userId: string): boolean => {
     const org = getOrganizationById(organizationId)
     return org?.owner_user_id === userId
-  }
-
-  // Convert personal organization to team organization
-  const convertToTeamOrganization = async (organizationId: string, newName?: string) => {
-    const withAsync = createAsyncWrapper({ isLoading: base.isLoading, error: base.error })
-
-    return await withAsync(
-      async () => {
-        const data: ConvertOrganizationToTeamRequest = {}
-        if (newName) {
-          data.name = newName
-        }
-
-        const response = await axios.post(
-          `/organizations/${organizationId}/convert-to-team`,
-          data
-        )
-
-        // Refresh organizations list to get updated data
-        await loadOrganizations()
-        // A team organization may hold classes where the personal one could not.
-        await usePermissionsStore().refreshEntitlements()
-
-        return response.data
-      },
-      'organizations.convertError'
-    )
   }
 
   // Get backend configuration for an organization
@@ -406,9 +372,7 @@ export const useOrganizationsStore = defineStore('organizations', () => {
     deleteOrganization,
     getOrganizationById,
     isOwner,
-    convertToTeamOrganization,
     updateRetentionDays,
-    updateTrainingIdentity,
     updateRequireServerRuns,
     getOrganizationBackendConfig,
     updateOrganizationBackendConfig,

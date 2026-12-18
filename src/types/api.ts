@@ -77,5 +77,5 @@ export interface IncludeParams {
 }
 
 // Backward-compatible re-exports for domain types that were previously in api.ts
-export type { CreateOrganizationRequest, UpdateOrganizationRequest, ConvertOrganizationToTeamRequest, SubscribeOrganizationRequest, CancelOrganizationSubscriptionRequest } from './organization'
+export type { CreateOrganizationRequest, UpdateOrganizationRequest, SubscribeOrganizationRequest, CancelOrganizationSubscriptionRequest } from './organization'
 export type { CreateCheckoutSessionRequest, CreateBulkCheckoutSessionRequest, UpgradeSubscriptionRequest, AssignLicenseRequest, UpdateBatchQuantityRequest, CheckoutSessionResponse } from './subscription'

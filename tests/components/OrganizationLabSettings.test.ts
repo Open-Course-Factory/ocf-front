@@ -10,7 +10,6 @@ import { ref } from 'vue'
 
 const updateRetentionDays = vi.fn()
 const updateRequireServerRuns = vi.fn()
-const updateTrainingIdentity = vi.fn()
 const toastSuccess = vi.fn()
 const toastError = vi.fn()
 
@@ -31,9 +30,7 @@ vi.mock('axios', () => ({
 vi.mock('../../src/stores/organizations', () => ({
   useOrganizationsStore: () => ({
     updateRetentionDays: (...args: any[]) => updateRetentionDays(...args),
-    updateTrainingIdentity: (...args: any[]) => updateTrainingIdentity(...args),
     updateRequireServerRuns: (...args: any[]) => updateRequireServerRuns(...args),
-    convertToTeamOrganization: vi.fn(),
     deleteOrganization: vi.fn()
   })
 }))
@@ -50,7 +47,7 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn() })
 }))
 
-import OrganizationSettingsTab from '../../src/components/Organizations/OrganizationSettingsTab.vue'
+import OrganizationLabSettings from '../../src/components/Organizations/OrganizationLabSettings.vue'
 
 const organization = {
   id: 'org-1',
@@ -67,8 +64,8 @@ const organization = {
 }
 
 function mountTab(props: Record<string, any> = {}) {
-  return mount(OrganizationSettingsTab, {
-    props: { organization, organizationId: 'org-1', isOwner: true, canDelete: true, ...props },
+  return mount(OrganizationLabSettings, {
+    props: { organization, ...props },
     global: {
       plugins: [createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
       stubs: {
@@ -79,7 +76,7 @@ function mountTab(props: Record<string, any> = {}) {
   })
 }
 
-describe('OrganizationSettingsTab, labs on the servers only', () => {
+describe('OrganizationLabSettings, labs on the servers only', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     getMock.mockResolvedValue({ data: {} })

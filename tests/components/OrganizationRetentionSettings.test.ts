@@ -9,7 +9,6 @@ import { createI18n } from 'vue-i18n'
 import { ref } from 'vue'
 
 const updateRetentionDays = vi.fn()
-const updateTrainingIdentity = vi.fn()
 const toastSuccess = vi.fn()
 const toastError = vi.fn()
 
@@ -30,8 +29,6 @@ vi.mock('axios', () => ({
 vi.mock('../../src/stores/organizations', () => ({
   useOrganizationsStore: () => ({
     updateRetentionDays: (...args: any[]) => updateRetentionDays(...args),
-    updateTrainingIdentity: (...args: any[]) => updateTrainingIdentity(...args),
-    convertToTeamOrganization: vi.fn(),
     deleteOrganization: vi.fn()
   })
 }))
@@ -48,7 +45,7 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn() })
 }))
 
-import OrganizationSettingsTab from '../../src/components/Organizations/OrganizationSettingsTab.vue'
+import OrganizationRetentionSettings from '../../src/components/Organizations/OrganizationRetentionSettings.vue'
 
 const organization = {
   id: 'org-1',
@@ -65,8 +62,8 @@ const organization = {
 }
 
 function mountTab(props: Record<string, any> = {}) {
-  return mount(OrganizationSettingsTab, {
-    props: { organization, organizationId: 'org-1', isOwner: true, canDelete: true, ...props },
+  return mount(OrganizationRetentionSettings, {
+    props: { organization, isOwner: true, ownerName: 'Claire Martin', ...props },
     global: {
       plugins: [createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
       stubs: {
@@ -77,7 +74,7 @@ function mountTab(props: Record<string, any> = {}) {
   })
 }
 
-describe('OrganizationSettingsTab retention delay', () => {
+describe('OrganizationRetentionSettings retention delay', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     updateRetentionDays.mockResolvedValue({ ...organization, retention_days: 30 })
@@ -97,11 +94,11 @@ describe('OrganizationSettingsTab retention delay', () => {
   })
 
   it('is read-only for a manager, and says so', () => {
-    const wrapper = mountTab({ isOwner: false, canDelete: false })
+    const wrapper = mountTab({ isOwner: false })
 
     expect((wrapper.find('[data-test="retention-days"]').element as HTMLInputElement).disabled).toBe(true)
     expect(wrapper.find('[data-test="retention-save"]').exists()).toBe(false)
-    expect(wrapper.find('[data-test="retention-owner-only"]').text()).toBe('Only organization owners can change the retention delay.')
+    expect(wrapper.find('[data-test="retention-owner-only"]').text()).toBe('To change this delay, ask Claire Martin, owner of the organisation.')
   })
 
   it('lets the owner save a delay', async () => {
@@ -144,42 +141,5 @@ describe('OrganizationSettingsTab retention delay', () => {
 
     expect(toastError).toHaveBeenCalledWith('only the owner may change retention_days')
     expect(wrapper.emitted('updated')).toBeUndefined()
-  })
-})
-
-describe('OrganizationSettingsTab training organisation details', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    getMock.mockResolvedValue({ data: { enabled: false, endpoint: '', model: '', has_api_key: false } })
-  })
-
-  it('shows the saved details', () => {
-    const wrapper = mountTab({ organization: { ...organization, siret: '10299352400010', training_declaration_number: '11755555575' } })
-
-    expect((wrapper.find('[data-test="organization-siret"]').element as HTMLInputElement).value).toBe('10299352400010')
-    expect((wrapper.find('[data-test="organization-declaration-number"]').element as HTMLInputElement).value).toBe('11755555575')
-  })
-
-  it('lets a manager save them', async () => {
-    updateTrainingIdentity.mockResolvedValue({})
-    const wrapper = mountTab({ isOwner: false, canDelete: false })
-
-    await wrapper.find('[data-test="organization-siret"]').setValue(' 10299352400010 ')
-    await wrapper.find('[data-test="training-identity-save"]').trigger('click')
-    await flushPromises()
-
-    expect(updateTrainingIdentity).toHaveBeenCalledWith('org-1', { siret: '10299352400010', training_declaration_number: '' })
-    expect(toastSuccess).toHaveBeenCalledWith('Details saved')
-    expect(wrapper.emitted('updated')).toBeTruthy()
-  })
-
-  it('reports a refused save', async () => {
-    updateTrainingIdentity.mockRejectedValue(new Error('refused'))
-    const wrapper = mountTab()
-
-    await wrapper.find('[data-test="training-identity-save"]').trigger('click')
-    await flushPromises()
-
-    expect(toastError).toHaveBeenCalledWith('refused')
   })
 })

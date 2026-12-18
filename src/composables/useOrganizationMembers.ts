@@ -17,6 +17,8 @@ export function useOrganizationMembers(organizationId: () => string) {
   const current = computed(() => members.value.filter(m => !m.left_at))
   const former = computed(() => members.value.filter(m => m.left_at))
 
+  const owner = computed(() => current.value.find(m => m.role === 'owner') ?? null)
+
   const classesOf = (userId: string) => classes.value.filter(c => c.members?.some(m => m.user_id === userId))
 
   async function load() {
@@ -36,7 +38,7 @@ export function useOrganizationMembers(organizationId: () => string) {
     }
   }
 
-  return { members, classes, current, former, classesOf, isLoading, loadFailed, load }
+  return { members, classes, current, former, owner, classesOf, isLoading, loadFailed, load }
 }
 
 /** How a member is named: their name, else their address. */

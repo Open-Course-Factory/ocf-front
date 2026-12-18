@@ -534,3 +534,30 @@ label.labinux-check {
   color: var(--color-text-muted);
   font-size: var(--font-size-control);
 }
+
+/* === A section of settings (board 457, Réglages): its fields in a grid, saved
+   by its own button under them. === */
+.labinux-settings {
+  gap: 14px;
+}
+
+.labinux-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+}
+
+.labinux-settings-grid.is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.labinux-settings-save {
+  align-self: flex-start;
+}
+
+@media (max-width: 640px) {
+  .labinux-settings-grid,
+  .labinux-settings-grid.is-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -26,7 +26,6 @@ vi.mock('axios', () => ({
 vi.mock('../../src/stores/organizations', () => ({
   useOrganizationsStore: () => ({
     updateRetentionDays: (...args: any[]) => updateRetentionDays(...args),
-    convertToTeamOrganization: vi.fn(),
     deleteOrganization: vi.fn()
   })
 }))
@@ -43,7 +42,7 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn() })
 }))
 
-import OrganizationSettingsTab from '../../src/components/Organizations/OrganizationSettingsTab.vue'
+import OrganizationAiSettings from '../../src/components/Organizations/OrganizationAiSettings.vue'
 
 const organization = {
   id: 'org-1',
@@ -60,8 +59,8 @@ const organization = {
 }
 
 function mountTab(props: Record<string, any> = {}) {
-  return mount(OrganizationSettingsTab, {
-    props: { organization, organizationId: 'org-1', isOwner: true, canDelete: true, ...props },
+  return mount(OrganizationAiSettings, {
+    props: { organizationId: 'org-1', ...props },
     global: {
       plugins: [createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
       stubs: {
@@ -72,7 +71,7 @@ function mountTab(props: Record<string, any> = {}) {
   })
 }
 
-describe('OrganizationSettingsTab AI assistant config', () => {
+describe('OrganizationAiSettings AI assistant config', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     getMock.mockResolvedValue({ data: { enabled: false, endpoint: '', model: '', has_api_key: false } })
@@ -176,13 +175,13 @@ describe('OrganizationSettingsTab AI assistant config', () => {
     await flushPromises()
 
     await wrapper.find('[data-test="ai-config-endpoint"]').setValue('http://api.example.com/v1/chat/completions')
-    expect(wrapper.find('[data-test="ai-config-endpoint-help"]').classes()).toContain('ocf-ai-config-invalid')
+    expect(wrapper.find('[data-test="ai-config-endpoint-help"]').classes()).toContain('is-error')
     expect(wrapper.find('[data-test="ai-config-endpoint-help"]').text()).toContain('https://')
     expect(wrapper.find('[data-test="ai-config-endpoint"]').attributes('aria-invalid')).toBe('true')
     expect(wrapper.find('[data-test="ai-config-save"]').attributes('disabled')).toBeDefined()
 
     await wrapper.find('[data-test="ai-config-endpoint"]').setValue('https://api.example.com/v1/chat/completions')
-    expect(wrapper.find('[data-test="ai-config-endpoint-help"]').classes()).not.toContain('ocf-ai-config-invalid')
+    expect(wrapper.find('[data-test="ai-config-endpoint-help"]').classes()).not.toContain('is-error')
     expect(wrapper.find('[data-test="ai-config-save"]').attributes('disabled')).toBeUndefined()
   })
 
@@ -200,7 +199,7 @@ describe('OrganizationSettingsTab AI assistant config', () => {
 
     await wrapper.find('[data-test="ai-config-endpoint"]').setValue('https://api.mistral.ai/v1/chat/completions')
     expect(key().attributes('required')).toBeDefined()
-    expect(wrapper.find('[data-test="ai-config-api-key-help"]').text()).toContain('enter the API key again')
+    expect(wrapper.find('[data-test="ai-config-api-key-help"]').text()).toContain('type the key again')
     expect(save().attributes('disabled')).toBeDefined()
 
     await key().setValue('sk-mistral')

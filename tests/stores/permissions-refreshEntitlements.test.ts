@@ -221,17 +221,6 @@ describe('permissions store — refreshEntitlements', () => {
     expect(memberships.isLoaded).toBe(false)
   })
 
-  it('is triggered by converting a personal organization to a team', async () => {
-    const permissionsStore = usePermissionsStore()
-    const organizationsStore = useOrganizationsStore()
-    mockedPost.mockResolvedValue({ data: { id: 'org-1', organization_type: 'team' } })
-
-    answerBackendWith(true)
-    await organizationsStore.convertToTeamOrganization('org-1')
-
-    expect(navInputs(permissionsStore)).toEqual(granted)
-  })
-
   it('is triggered by switching organization', async () => {
     const permissionsStore = usePermissionsStore()
     const organizationsStore = useOrganizationsStore()
