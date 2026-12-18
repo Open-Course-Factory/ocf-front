@@ -11,6 +11,8 @@ import { createPinia, setActivePinia } from 'pinia'
 
 const get = vi.fn()
 vi.mock('axios', () => ({ default: { get: (...a: unknown[]) => get(...a) } }))
+const me = { userId: 'claire' }
+vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => me }))
 vi.mock('vue-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('vue-router')>()),
   useRoute: () => ({ params: { id: 'org-1' }, query: {} }),
@@ -48,6 +50,7 @@ async function mountPage() {
 describe('Plan et usage', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
+    me.userId = 'claire'
     space.isOwner.value = true
     get.mockImplementation(answer)
     api = {
@@ -74,11 +77,31 @@ describe('Plan et usage', () => {
   })
 
   it('tells a manager who can change the plan, and offers no way to', async () => {
+    me.userId = 'julien'
     space.isOwner.value = false
     const plan = (await mountPage()).get('[data-testid="org-plan"]')
 
     expect(plan.text()).toContain("Pour changer ce plan, adressez-vous à Claire Martin, propriétaire de l'organisation.")
     expect(plan.findComponent(RouterLinkStub).exists()).toBe(false)
+  })
+
+  // ocf-core reads the plan of org.OwnerUserID; an administrator passes the
+  // owner's checks without being the owner.
+  it('tells an administrator whose plan it is, not that it is theirs', async () => {
+    me.userId = 'admin'
+    const plan = (await mountPage()).get('[data-testid="org-plan"]')
+
+    expect(plan.text()).toContain("Pour changer ce plan, adressez-vous à Claire Martin, propriétaire de l'organisation.")
+    expect(plan.findComponent(RouterLinkStub).exists()).toBe(false)
+    expect(get).not.toHaveBeenCalledWith('/organizations/org-1/features')
+  })
+
+  it('says it could not read the plan rather than calling it stopped', async () => {
+    delete api['/terminal-usage']
+    const w = await mountPage()
+
+    expect(w.find('[data-testid="org-plan-stopped"]').exists()).toBe(false)
+    expect(w.get('[data-testid="org-plan-error"]').text()).toContain("Labinux n'a pas pu lire le plan de l'organisation.")
   })
 
   it('shows a plan the organisation pays directly', async () => {

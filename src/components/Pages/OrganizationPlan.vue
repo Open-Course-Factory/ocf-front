@@ -6,13 +6,15 @@
     <template v-if="isOpen && isLoaded">
       <PageHeader :title="t('organizationPlan.title')" :intro="t('organizationPlan.intro')" />
 
-      <div v-if="source === 'none'" class="labinux-notice is-danger" role="status" data-testid="org-plan-stopped">
+      <p v-if="usageFailed" class="labinux-notice is-danger" role="alert" data-testid="org-plan-error">{{ t('organizationPlan.loadError') }}</p>
+
+      <div v-else-if="source === 'none'" class="labinux-notice is-danger" role="status" data-testid="org-plan-stopped">
         <CircleAlert :size="20" aria-hidden="true" />
         <p>{{ t('organizationPlan.stopped', { owner: ownerName }) }}</p>
-        <router-link v-if="isOwner" to="/account/plans" class="labinux-btn">{{ t('organizationPlan.resume') }}</router-link>
+        <router-link v-if="isPlanOwner" to="/account/plans" class="labinux-btn">{{ t('organizationPlan.resume') }}</router-link>
       </div>
 
-      <section class="labinux-panel" aria-labelledby="org-plan-title" data-testid="org-plan">
+      <section v-if="!usageFailed" class="labinux-panel" aria-labelledby="org-plan-title" data-testid="org-plan">
         <div class="labinux-panel-head">
           <div>
             <div class="labinux-plan-heading">
@@ -21,7 +23,7 @@
             </div>
             <p class="labinux-plan-price">{{ sourceLine }}</p>
           </div>
-          <router-link v-if="source === 'owner' && isOwner" to="/account/subscription" class="labinux-btn">{{ t('organizationPlan.manage') }}</router-link>
+          <router-link v-if="source === 'owner' && isPlanOwner" to="/account/subscription" class="labinux-btn">{{ t('organizationPlan.manage') }}</router-link>
         </div>
         <ul v-if="bullets.length" class="labinux-checklist">
           <li v-for="bullet in bullets" :key="bullet"><Check :size="18" :stroke-width="2.25" aria-hidden="true" />{{ bullet }}</li>
@@ -73,6 +75,7 @@ import { usePlanFormatters } from '../../composables/usePlanFormatters'
 import { useTranslations } from '../../composables/useTranslations'
 import { useFormatters } from '../../composables/useFormatters'
 import { useOrganizationSubscriptionsStore } from '../../stores/organizationSubscriptions'
+import { useCurrentUserStore } from '../../stores/currentUser'
 import { terminalService } from '../../services/domain/terminal'
 import { isSessionActive } from '../../utils/sessionState'
 import { formatTimeLeft } from '../../utils/quotaFormatters'
@@ -106,7 +109,8 @@ const { t, locale } = useTranslations({
       member: 'Member',
       lab: 'Lab',
       size: 'Size',
-      left: 'Stops in'
+      left: 'Stops in',
+      loadError: 'Labinux could not read the plan of the organisation.'
     }
   },
   fr: {
@@ -132,13 +136,17 @@ const { t, locale } = useTranslations({
       member: 'Membre',
       lab: 'Lab',
       size: 'Taille',
-      left: "S'arrête dans"
+      left: "S'arrête dans",
+      loadError: "Labinux n'a pas pu lire le plan de l'organisation."
     }
   }
 })
 
-const { organizationId, organization, isOwner, isOpen, load } = useOrganizationPage('plan')
-const { current, owner, load: loadMembers } = useOrganizationMembers(() => organizationId.value)
+const { organizationId, organization, isOpen, load } = useOrganizationPage('plan')
+const { current, load: loadMembers } = useOrganizationMembers(() => organizationId.value)
+// ocf-core reads the plan of the organisation's owner (org.OwnerUserID), not of
+// whoever passes the owner's checks: a platform administrator does too.
+const isPlanOwner = computed(() => !!organization.value && organization.value.owner_user_id === useCurrentUserStore().userId)
 const orgSubscriptions = useOrganizationSubscriptionsStore()
 const { derivePlanBullets } = usePlanFormatters()
 const { formatDate } = useFormatters()
@@ -146,6 +154,7 @@ const { formatDate } = useFormatters()
 const isLoaded = ref(false)
 const subscription = ref<OrganizationSubscription | null>(null)
 const usage = ref<OrgTerminalUsage | null>(null)
+const usageFailed = ref(false)
 const ownerPlan = ref<SubscriptionPlan | null>(null)
 const machines = ref<OrganizationMachine[]>([])
 
@@ -159,7 +168,7 @@ const source = computed<'direct' | 'owner' | 'none'>(() => {
   return usage.value && usage.value.plan_name !== 'unknown' ? 'owner' : 'none'
 })
 
-const ownerName = computed(() => (owner.value ? memberName(owner.value) : ''))
+const ownerName = computed(() => nameOf(organization.value?.owner_user_id ?? ''))
 const planName = computed(() => subscription.value?.subscription_plan?.name ?? (source.value === 'owner' ? usage.value!.plan_name : ''))
 
 const pill = computed(() => ({
@@ -177,7 +186,7 @@ const sourceLine = computed(() => ({
 const note = computed(() => {
   if (source.value === 'direct') return t('organizationPlan.noteDirect')
   if (source.value === 'none') return ''
-  return isOwner.value ? t('organizationPlan.noteOwner') : t('organizationPlan.noteManager', { owner: ownerName.value })
+  return isPlanOwner.value ? t('organizationPlan.noteOwner') : t('organizationPlan.noteManager', { owner: ownerName.value })
 })
 
 // What the plan gives: the organisation's own plan, or the owner's, which only
@@ -200,12 +209,15 @@ onMounted(async () => {
   const [sub, orgUsage, plan, sessions] = await Promise.all([
     orgSubscriptions.loadOrganizationSubscription(id).catch(() => null),
     terminalService.getOrgTerminalUsage(id).catch(() => null),
-    isOwner.value ? orgSubscriptions.loadOrganizationFeatures(id).catch(() => null) : null,
+    isPlanOwner.value ? orgSubscriptions.loadOrganizationFeatures(id).catch(() => null) : null,
     axios.get(`/organizations/${id}/terminal-sessions`).then(r => r.data?.sessions ?? [], () => []),
     loadMembers(),
   ])
   subscription.value = sub
   usage.value = orgUsage
+  // Without a direct subscription, the owner's plan is read from here: a failed
+  // read is no answer, not a stopped plan.
+  usageFailed.value = !sub && !orgUsage
   ownerPlan.value = plan as SubscriptionPlan | null
   machines.value = sessions
   isLoaded.value = true
