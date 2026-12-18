@@ -886,9 +886,8 @@ watch(() => route.query, (newQuery, oldQuery) => {
   loadEntities();
 }, { deep: true });
 
-// Initialiser les filtres quand les données changent
-watch(() => props.entityStore.entities, () => {
-  // Réinitialiser les filtres si nécessaire
+// A parent filter appears once its store has loaded: it starts on "all" ('').
+watch(parentFilters, () => {
   parentFilters.value.forEach(filter => {
     if (!(filter.key in activeFilters)) {
       activeFilters[filter.key] = '';

@@ -208,6 +208,24 @@ describe('Entity.vue — list load & pagination (characterization)', () => {
     expect(childCall[1]).toEqual({ params: { size: 100 } })
   })
 
+  it('a parent filter that appears once its store has loaded starts on "all"', async () => {
+    ;(axios.get as any).mockResolvedValue(cursorPage([{ id: 't1', name: 'Solarized' }]))
+    const store = makeThemesStore()
+    store.fieldList.set('course_id', { label: 'Course', type: 'multi-select', display: true, toBeSet: true, toBeEdited: true })
+    const courses = reactive({ entities: [] as any[], selectDatas: [] as any[], loadEntities: vi.fn() })
+    store.parentEntitiesStores = new Map([['course_id', courses]])
+    const wrapper = mountEntity(store)
+    await flushPromises()
+
+    courses.entities.push({ id: 'c1', name: 'Linux' })
+    courses.selectDatas.push({ value: 'c1', text: 'Linux' })
+    await flushPromises()
+
+    const select = wrapper.find('[data-testid="entity-filter-course_id"]').element as HTMLSelectElement
+    expect(select.value).toBe('')
+    expect(select.selectedOptions[0].text).toContain('Course')
+  })
+
   it.each([
     [403, 'You do not have access to this page', false],
     [500, 'This list could not be loaded', true],
