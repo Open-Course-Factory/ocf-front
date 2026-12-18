@@ -180,7 +180,7 @@ const adminCategories = computed<MenuCategory[]>(() => [
         icon: HeartPulse
       },
       {
-        route: '/invoices',
+        route: '/admin/invoices',
         label: t('admin.items.allInvoices'),
         icon: Receipt
       },

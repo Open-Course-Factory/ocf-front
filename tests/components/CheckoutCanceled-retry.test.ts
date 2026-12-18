@@ -79,7 +79,7 @@ describe('CheckoutCanceled — Retry navigation', () => {
 
     expect(routerPush).toHaveBeenCalledTimes(1)
     const target = routerPush.mock.calls[0][0]
-    expect(target).toMatchObject({ name: 'SubscriptionPlans' })
+    expect(target).toMatchObject({ name: 'AccountPlans' })
     expect(target).not.toMatchObject({ name: 'Checkout' })
   })
 
@@ -87,7 +87,7 @@ describe('CheckoutCanceled — Retry navigation', () => {
   // they land on the bare plans list and must hunt for it again. The cancel URL
   // carries the planId in its query (`?planId=...`); Retry should forward it so
   // the plans page can restore that context. Today `retryCheckout` pushes
-  // `{ name: 'SubscriptionPlans' }` with no query → RED.
+  // `{ name: 'AccountPlans' }` with no query → RED.
   it('forwards the picked planId from the query so the plans page can restore it', async () => {
     const wrapper = mountCanceled()
     await wrapper.vm.$nextTick()
@@ -99,7 +99,7 @@ describe('CheckoutCanceled — Retry navigation', () => {
 
     expect(routerPush).toHaveBeenCalledTimes(1)
     expect(routerPush.mock.calls[0][0]).toMatchObject({
-      name: 'SubscriptionPlans',
+      name: 'AccountPlans',
       query: { planId: 'plan-solo' },
     })
   })

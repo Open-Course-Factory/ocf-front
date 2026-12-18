@@ -250,7 +250,7 @@ export function useEndStateConfig() {
       tone: 'warning',
       title: t('endState.revoked.title'),
       body: t('endState.revoked.body'),
-      primary: { kind: 'route', label: t('endState.revoked.primary'), route: { name: 'SubscriptionPlans' } },
+      primary: { kind: 'route', label: t('endState.revoked.primary'), route: { name: 'AccountPlans' } },
       secondary: { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
     }),
     setup_failed: () => ({

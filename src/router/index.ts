@@ -51,11 +51,13 @@ import Organizations from '../components/Pages/Organizations.vue';
 import OrganizationDetail from '../components/Pages/OrganizationDetail.vue';
 import BulkImport from '../components/Pages/BulkImport.vue';
 import { labPathRedirects } from './labPathRedirects';
+import { accountRedirects, accountRoutes } from './accountRoutes';
 
 const basicRoutes = [
   // Marketing lives on www.labinux.com. A signed-in user is sent on by the guard on Login.
   { path: '/', redirect: { name: 'Login' } },
   ...labPathRedirects,
+  ...accountRedirects,
   { path: '/login', name: 'Login', component: () => import('../components/Pages/Login.vue'), meta: { requiresAuth: false } },
   {
     path: '/register',
@@ -315,20 +317,13 @@ const basicRoutes = [
         meta: { requiresAuth: true, isSettings: true }
       },
       {
-        path: 'settings/security',
-        name: 'SettingsSecurity',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'SecuritySettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
-      {
         path: 'settings/ssh-keys',
         name: 'SettingsSSHKeys',
         component: () => import('../components/UI/SettingsPageWrapper.vue'),
         props: { componentName: 'SSHKeysSettings' },
         meta: { requiresAuth: true, isSettings: true }
       },
-      { path: 'subscription-plans', name: 'SubscriptionPlans', component: () => import('../components/Pages/SubscriptionPlansCustomer.vue'), meta: { requiresAuth: true } },
+      ...accountRoutes,
       { path: 'admin/subscription-plans', name: 'AdminSubscriptionPlans', component: () => import('../components/Pages/SubscriptionPlans.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
       { path: 'admin/platform-settings', name: 'AdminPlatformSettings', component: () => import('../components/Pages/Admin/PlatformSettings.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
       { path: 'admin/branding', name: 'AdminBranding', component: () => import('../components/Pages/Admin/BrandingSettings.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
@@ -337,10 +332,8 @@ const basicRoutes = [
       { path: 'admin/local-machine-relays', name: 'AdminLocalMachineRelays', component: () => import('../components/Pages/Admin/LocalMachineRelays.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
       { path: 'admin/local-machine-relay-connections', name: 'AdminLocalMachineRelayConnections', component: () => import('../components/Pages/Admin/LocalMachineRelayConnections.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
       { path: 'admin/distribution-catalog', name: 'AdminDistributionCatalog', component: () => import('../components/Pages/Admin/DistributionCatalog.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
-      { path: 'billing-addresses', name: 'BillingAddresses', component: () => import('../components/Pages/BillingAddresses.vue'), meta: { requiresAuth: true, isSettings: true, requiresEmailVerification: true } },
-      { path: 'payment-methods', name: 'PaymentMethods', component: () => import('../components/Pages/PaymentMethods.vue'), meta: { requiresAuth: true, isSettings: true, requiresEmailVerification: true } },
-      { path: 'invoices', name: 'Invoices', component: () => import('../components/Pages/Invoices.vue'), meta: { requiresAuth: true } },
-      { path: 'subscription-dashboard', name: 'SubscriptionDashboard', component: () => import('../components/Pages/SubscriptionDashboard.vue'), meta: { requiresAuth: true } },
+      // Every user's invoices, inside the administration area; a user's own are under /account.
+      { path: 'admin/invoices', name: 'AdminInvoices', component: () => import('../components/Pages/Invoices.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
 
       // Bulk License Management Routes
       {
@@ -348,18 +341,6 @@ const basicRoutes = [
         name: 'BulkLicensePurchase',
         component: () => import('../components/Pages/BulkLicensePurchase.vue'),
         meta: { requiresAuth: true, requiresEmailVerification: true }
-      },
-      {
-        path: 'license-management',
-        name: 'LicenseManagement',
-        component: () => import('../components/Pages/LicenseManagementDashboard.vue'),
-        meta: { requiresAuth: true }
-      },
-      {
-        path: 'license-management/:id',
-        name: 'BatchDetails',
-        component: () => import('../components/Pages/BatchDetails.vue'),
-        meta: { requiresAuth: true }
       },
 
       // Route pour le succès de paiement (retour depuis Stripe)
