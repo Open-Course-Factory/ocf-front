@@ -94,11 +94,20 @@ describe('AccountPlace', () => {
     expect(rows.map(r => r.text())).toEqual([expect.stringContaining('Karim Benali')])
   })
 
-  it('says the purchase cannot be found instead of a blank page', async () => {
+  it.each([404, 403])('says the purchase cannot be found when the server answers %s, instead of a blank page', async status => {
     store.batches = []
+    store.loadBatch.mockRejectedValueOnce({ response: { status } })
     const wrapper = await mountDetails()
 
     expect(wrapper.get('[data-testid="place-not-found"]').text()).toContain('Cet achat est introuvable')
     expect(wrapper.find('[data-testid="place-row"]').exists()).toBe(false)
+  })
+
+  it('says the purchase could not be loaded when the server fails', async () => {
+    store.batches = []
+    store.loadBatch.mockRejectedValueOnce({ response: { status: 500 } })
+    const wrapper = await mountDetails()
+
+    expect(wrapper.get('[data-testid="place-not-found"]').text()).toContain("Cet achat n'a pas pu être chargé")
   })
 })
