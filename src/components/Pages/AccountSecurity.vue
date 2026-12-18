@@ -46,7 +46,7 @@
     <BaseModal
       :visible="showDeleteModal"
       role="alertdialog"
-      size="small"
+      size="medium"
       :title="t('accountSecurity.deleteDialogTitle')"
       :close-on-overlay-click="!isDeleting"
       @close="closeDeleteModal"

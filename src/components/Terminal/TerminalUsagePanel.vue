@@ -29,7 +29,7 @@
       </div>
 
       <p class="labinux-usage-line" :class="{ 'is-exhausted': !budgetUnknown && remainingCapacity.kind === 'exhausted' }" data-testid="remaining-capacity">
-        <strong>{{ t('terminalUsage.remainingCapacity') }}</strong>
+        <strong>{{ t('terminalUsage.remainingCapacity') }}</strong>{{ ' ' }}
         <template v-if="budgetUnknown">{{ t('terminalUsage.budgetUnknown') }}</template>
         <template v-else-if="remainingCapacity.kind === 'exhausted'">{{ t('terminalUsage.remainingExhausted') }}</template>
         <template v-else>≈ {{ remainingCapacity.sizes }}</template>
