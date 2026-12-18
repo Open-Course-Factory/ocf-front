@@ -66,7 +66,7 @@ describe('AccountPreferences', () => {
     expect(status(w)).toBe('Enregistré')
   })
 
-  it('never says "Enregistré" when the save failed, and leaves the language as it was', async () => {
+  it('never says "Enregistré" when the save failed, and shows the language as it was', async () => {
     store.updateSettings.mockRejectedValue(new Error('500'))
     const w = await mountPage()
 
@@ -75,6 +75,7 @@ describe('AccountPreferences', () => {
 
     expect(status(w)).toBe('Non enregistré')
     expect(setLocale).not.toHaveBeenCalled()
+    expect((w.get('[data-testid="prefs-language"]').element as HTMLSelectElement).value, 'the control shows what is saved').toBe('fr')
   })
 
   it('applies the language and the theme through the same setters as the top bar', async () => {

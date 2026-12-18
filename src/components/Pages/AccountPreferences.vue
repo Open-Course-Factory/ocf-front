@@ -145,7 +145,8 @@ const form = reactive({
   desktop_notifications: false
 })
 
-watch(() => settingsStore.settings, async settings => {
+// The form shows what is saved: on load, after a save, and after a failed one.
+async function fillForm(settings: Record<string, any>) {
   form.preferred_language = settings.preferred_language || 'en'
   form.timezone = shownTimezone(settings.timezone)
   form.theme = settings.theme || 'light'
@@ -153,7 +154,9 @@ watch(() => settingsStore.settings, async settings => {
   form.email_notifications = settings.email_notifications || false
   form.desktop_notifications = settings.desktop_notifications || false
   form.default_landing_page = await resolveLandingPage()
-}, { immediate: true, deep: true })
+}
+
+watch(() => settingsStore.settings, fillForm, { immediate: true, deep: true })
 
 const themeOptions = computed(() => (['light', 'dark', 'auto'] as const).map(value => ({
   value, label: t(`accountPreferences.themes.${value}`), text: t(`accountPreferences.themes.${value}`)
@@ -169,6 +172,7 @@ async function save(patch: Record<string, unknown>) {
     return true
   } catch {
     saveState.value = 'error'
+    await fillForm(settingsStore.settings)
     return false
   }
 }
