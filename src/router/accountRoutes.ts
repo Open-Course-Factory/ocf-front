@@ -17,6 +17,8 @@ export const accountRoutes: RouteRecordRaw[] = [
   { path: 'account/invoices', name: 'AccountInvoices', component: () => import('../components/Pages/Invoices.vue'), meta: account },
   { path: 'account/preferences', name: 'AccountPreferences', component: () => import('../components/Pages/AccountPreferences.vue'), meta: account },
   { path: 'account/security', name: 'AccountSecurity', component: () => import('../components/Pages/AccountSecurity.vue'), meta: account },
+  // The return from Stripe Checkout: no account menu, the card stands alone.
+  { path: 'account/checkout/:result(success|canceled)', name: 'CheckoutReturn', component: () => import('../components/Flows/CheckoutReturn.vue'), meta: { requiresAuth: true } },
   { path: 'account/keys', name: 'AccountKeys', component: () => import('../components/Pages/AccountKeys.vue'), meta: account },
 ]
 
@@ -43,6 +45,8 @@ const MOVED_PATHS: Array<[from: string, to: string]> = [
   ['/settings/ssh-keys', '/account/keys'],
   ['/user-terminal-keys', '/account/keys'],
   ['/user', '/account/keys'],
+  ['/checkout-success', '/account/checkout/success'],
+  ['/checkout-canceled', '/account/checkout/canceled'],
 ]
 
 export const accountRedirects: RouteRecordRaw[] = MOVED_PATHS.map(([from, to]) => {

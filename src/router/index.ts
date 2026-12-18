@@ -292,21 +292,7 @@ const basicRoutes = [
       { path: 'admin/invoices', name: 'AdminInvoices', component: () => import('../components/Pages/Invoices.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
 
 
-      // Route pour le succès de paiement (retour depuis Stripe)
-      { 
-        path: 'checkout-success', 
-        name: 'CheckoutSuccess', 
-        component: () => import('../components/Flows/CheckoutSuccess.vue'), 
-        meta: { requiresAuth: true }
-      },
 
-      // Route pour l'annulation de paiement (retour depuis Stripe)
-      {
-        path: 'checkout-canceled',
-        name: 'CheckoutCanceled',
-        component: () => import('../components/Flows/CheckoutCanceled.vue'),
-        meta: { requiresAuth: true }
-      },
 
       // Debug routes (admin only)
       {

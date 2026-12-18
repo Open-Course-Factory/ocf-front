@@ -297,7 +297,7 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
 
   // ---- #1 Coupon reaches checkout (+ correct success/cancel URLs) ----
   describe('#1 coupon + URLs reach createCheckoutSession (new paid, no sub)', () => {
-    it('passes the typed coupon as the 4th arg and the /checkout-success and /checkout-canceled URLs', async () => {
+    it('passes the typed coupon as the 4th arg and the checkout return URLs', async () => {
       userState.emailVerified = true
       subState.current = null
       subState.hasActive = false
@@ -312,10 +312,10 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
       expect(createCheckoutSession).toHaveBeenCalledTimes(1)
       const [planId, successUrl, cancelUrl, coupon] = createCheckoutSession.mock.calls[0]
       expect(planId).toBe('plan-solo')
-      expect(successUrl).toBe(`${ORIGIN}/checkout-success`)
+      expect(successUrl).toBe(`${ORIGIN}/account/checkout/success`)
       // Cancel URL now carries the picked plan so the canceled page can offer a
       // Retry that returns straight to it (issue #270).
-      expect(cancelUrl).toBe(`${ORIGIN}/checkout-canceled?planId=plan-solo`)
+      expect(cancelUrl).toBe(`${ORIGIN}/account/checkout/canceled?planId=plan-solo`)
       expect(coupon).toBe('SUMMER25')
     })
 
@@ -371,9 +371,9 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
     expect(createCheckoutSession).toHaveBeenCalledTimes(1)
     const call = createCheckoutSession.mock.calls[0]
     expect(call[0]).toBe('plan-solo')
-    expect(call[1]).toBe(`${ORIGIN}/checkout-success`)
+    expect(call[1]).toBe(`${ORIGIN}/account/checkout/success`)
     // Cancel URL now carries the picked plan (issue #270).
-    expect(call[2]).toBe(`${ORIGIN}/checkout-canceled?planId=plan-solo`)
+    expect(call[2]).toBe(`${ORIGIN}/account/checkout/canceled?planId=plan-solo`)
     expect(call[4]).toBe(true)
     // Must NOT route into the removed in-app Checkout wizard.
     expect(routerPush).not.toHaveBeenCalledWith(
