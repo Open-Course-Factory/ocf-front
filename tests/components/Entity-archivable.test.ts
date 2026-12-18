@@ -89,7 +89,7 @@ async function mountList(store: any) {
     props: { entityName: 'scenarios', entityStore: store },
     global: {
       plugins: [createTestI18n()],
-      stubs: { EntityModal: true, EntityListSkeleton: true, EmptyState: true }
+      stubs: { EntityModal: true, EmptyState: true }
     }
   })
   await flushPromises()

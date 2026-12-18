@@ -36,9 +36,10 @@
  */
 
 import { ref, computed, watch, onScopeDispose, type Ref } from 'vue'
+import { TITLE_KEYS } from '../utils/tableColumns'
 
-/** The fields `EntityCard` reads for its title and subtitle, in its own order. */
-export const CARD_TEXT_FIELDS = ['display_name', 'title', 'name', 'description'] as const
+/** The fields a list row's title and second line are read from (entityListLayout). */
+export const CARD_TEXT_FIELDS = [...TITLE_KEYS, 'description'] as const
 
 const DEFAULT_DEBOUNCE_MS = 250
 

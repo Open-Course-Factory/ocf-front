@@ -93,7 +93,6 @@ function mountEntity(store: any) {
       stubs: {
         EntityModal: true,
         EntityCard: true,
-        EntityListSkeleton: true,
         EmptyState: true
       }
     }

@@ -74,7 +74,8 @@ export interface EntityListLayout<Row = Record<string, any>> {
   detailKeys: string[]
 }
 
-const TITLE_KEYS = ['display_name', 'title', 'name']
+/** The fields a row's title is read from, in order (the search reads them too). */
+export const TITLE_KEYS = ['display_name', 'title', 'name'] as const
 const MAX_COLUMNS = 3
 /** Long text or a list of children reads badly squeezed into a column. */
 const NOT_A_COLUMN_TYPES = ['textarea', 'advanced-textarea', 'subentity']
@@ -89,7 +90,7 @@ export function entityListLayout<Row = Record<string, any>>(
   fieldList: Map<string, FieldConfig>
 ): EntityListLayout<Row> {
   const displayed = columnsFromFieldList<Row>(fieldList)
-  const titleKey = TITLE_KEYS.find((key) => fieldList.get(key)?.display) ?? displayed[0]?.key
+  const titleKey: string | undefined = TITLE_KEYS.find((key) => fieldList.get(key)?.display) ?? displayed[0]?.key
   const markedSecondLine = displayed.find((c) => fieldList.get(c.key)!.secondLine)?.key
   const secondLineKey = markedSecondLine ?? (fieldList.get('description')?.display ? 'description' : undefined)
 
