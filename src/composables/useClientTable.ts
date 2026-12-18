@@ -39,7 +39,6 @@ export interface UseClientTable<Row> {
   query: Ref<string>
   sortState: Ref<SortState | null>
   toggleSort: (key: string) => void
-  sortIconClass: (key: string) => string
   visibleRows: ComputedRef<Row[]>
 }
 
@@ -75,12 +74,6 @@ export function useClientTable<Row>(
     }
   }
 
-  function sortIconClass(key: string): string {
-    const current = sortState.value
-    if (!current || current.key !== key) return 'fas fa-sort'
-    return current.dir === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down'
-  }
-
   function matchesQuery(row: Row, needle: string): boolean {
     if (searchFilter) return searchFilter(row, needle)
     const normalized = normalizeSearchText(needle)
@@ -113,5 +106,5 @@ export function useClientTable<Row>(
     return result
   })
 
-  return { query, sortState, toggleSort, sortIconClass, visibleRows }
+  return { query, sortState, toggleSort, visibleRows }
 }
