@@ -71,7 +71,7 @@ const { t } = useTranslations({
       invoice: 'Invoice',
       seeInvoice: 'See the invoices',
       next: {
-        organization: 'Next step: create your organization, where your classes will live',
+        organization: 'Next step: create your organization to open your classes in it',
         organizationCta: 'Create the organization',
         terminal: 'Next step: start your first machine',
         terminalCta: 'Start a machine'
@@ -85,7 +85,7 @@ const { t } = useTranslations({
   fr: {
     checkoutReturn: {
       activating: { title: 'Paiement reçu', text: "Nous activons votre plan. Cela prend en général moins d'une minute." },
-      activated: { title: 'Votre plan {plan} est actif', text: 'Merci. Votre plan est prêt à servir dès maintenant.' },
+      activated: { title: 'Votre plan {plan} est actif', text: 'Merci. Vous pouvez vous en servir dès maintenant.' },
       slow: { title: 'Paiement reçu, activation en cours', text: "Stripe a bien reçu votre paiement, mais l'activation prend plus longtemps que d'habitude. Vous n'avez rien à refaire : votre plan apparaîtra dans Mon abonnement d'ici quelques minutes." },
       canceled: { title: 'Paiement annulé', text: "Vous n'avez rien payé et votre plan n'a pas changé. Vous pouvez reprendre quand vous voulez." },
       plan: 'Plan',
@@ -95,7 +95,7 @@ const { t } = useTranslations({
       invoice: 'Facture',
       seeInvoice: 'Voir les factures',
       next: {
-        organization: 'Prochaine étape : créez votre organisation, où vivront vos classes',
+        organization: 'Prochaine étape : créez votre organisation pour y ouvrir vos classes',
         organizationCta: "Créer l'organisation",
         terminal: 'Prochaine étape : lancez votre première machine',
         terminalCta: 'Lancer une machine'

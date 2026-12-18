@@ -73,7 +73,7 @@ describe('AccountPreferences', () => {
     await w.get('[data-testid="prefs-language"]').setValue('en')
     await flushPromises()
 
-    expect(status(w)).toBe('Non enregistré')
+    expect(status(w)).toBe("Le changement n'a pas pu être enregistré")
     expect(setLocale).not.toHaveBeenCalled()
     expect((w.get('[data-testid="prefs-language"]').element as HTMLSelectElement).value, 'the control shows what is saved').toBe('fr')
   })

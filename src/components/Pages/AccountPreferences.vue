@@ -103,9 +103,9 @@ const { t } = useTranslations({
   fr: {
     accountPreferences: {
       title: 'Préférences',
-      intro: 'Chaque changement est enregistré tout de suite.',
+      intro: 'Labinux enregistre chaque changement tout de suite.',
       saved: 'Enregistré',
-      saveError: 'Non enregistré',
+      saveError: "Le changement n'a pas pu être enregistré",
       profile: 'Profil',
       name: 'Nom',
       email: 'Adresse e-mail',
@@ -118,7 +118,7 @@ const { t } = useTranslations({
       home: "Page d'accueil",
       compact: "Affichage compact, avec moins d'espace entre les éléments",
       notifications: 'Notifications',
-      emailNotifications: "Recevoir des e-mails : factures, fin d'essai, places attribuées",
+      emailNotifications: "Recevoir un e-mail pour chaque facture, à la fin de l'essai et quand une place vous est attribuée",
       desktopNotifications: "Afficher des notifications sur l'ordinateur"
     }
   }

@@ -100,7 +100,7 @@ const { t } = useTranslations({
       intro: "Labinux s'en sert pour récupérer vos cours dans un dépôt Git privé.",
       add: 'Ajouter une clé SSH',
       loading: 'Chargement des clés…',
-      none: 'Pas encore de clé SSH.',
+      none: "Vous n'avez pas encore de clé SSH.",
       name: 'Nom',
       addedOn: 'Ajoutée le',
       actions: 'Actions',

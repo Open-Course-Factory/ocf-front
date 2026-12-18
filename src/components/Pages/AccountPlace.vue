@@ -169,7 +169,7 @@ const { t } = useTranslations({
       moreActions: 'Autres actions pour cette place libre',
       removePlace: 'Supprimer cette place',
       confirmRevoke: "Retirer cet apprenant de sa place ? Il perd l'accès tout de suite.",
-      confirmRemovePlace: 'Supprimer cette place libre ? Votre total baisse d\'une place, avec un avoir au prorata.',
+      confirmRemovePlace: "Supprimer cette place libre ? Vous aurez une place de moins, et Labinux vous remboursera les jours restants par un avoir.",
       assignSuccess: 'Place attribuée',
       revokeSuccess: 'Apprenant retiré de sa place',
       removePlaceSuccess: 'Place supprimée',

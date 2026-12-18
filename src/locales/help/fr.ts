@@ -901,7 +901,7 @@ export const helpFr = {
         overview: {
           title: "Accéder aux paramètres",
           description: "Cliquez sur vos initiales en haut à droite, puis sur Mon profil. Le menu Mon compte remplace la navigation habituelle ; « Retour à l'application » vous ramène où vous étiez.",
-          autosave: "Chaque réglage de Préférences est enregistré dès que vous le changez ; « Enregistré » s'affiche en haut de la page."
+          autosave: "Labinux enregistre chaque réglage de Préférences dès que vous le changez, et affiche « Enregistré » en haut de la page."
         },
         navigation: {
           title: "Navigation",
@@ -950,7 +950,7 @@ export const helpFr = {
           },
           deleteAccount: {
             title: "Supprimer mon compte",
-            description: "En bas de la page Sécurité, « Supprimer mon compte » le supprime définitivement : sessions de terminal, clés SSH, historique des labs et appartenances sont effacés ; les factures et paiements sont gardés sans votre nom pour la comptabilité. Vous devez d'abord confier les organisations et classes que vous possédez. Pour confirmer, vous tapez le mot SUPPRIMER."
+            description: "En bas de la page Sécurité, « Supprimer mon compte » supprime définitivement votre compte. Labinux efface vos sessions de terminal, vos clés SSH et votre historique de labs, et vous retire de vos organisations et de vos classes. Labinux garde vos factures et vos paiements sans votre nom, pour la comptabilité. Confiez d'abord à quelqu'un d'autre les organisations et les classes dont vous êtes propriétaire. Pour confirmer, tapez le mot SUPPRIMER."
           }
         },
         sshKeys: {
@@ -1227,7 +1227,7 @@ export const helpFr = {
           },
           step3: {
             title: "Classe, code promo, paiement",
-            description: "Liez si vous voulez l'achat à une classe : ses membres reçoivent une place tout de suite. Saisissez un code promo si vous en avez un, puis « Continuer vers le paiement ». Votre adresse e-mail doit être vérifiée pour acheter."
+            description: "Si vous le voulez, liez l'achat à une classe : ses membres reçoivent une place tout de suite. Saisissez un code promo si vous en avez un, puis cliquez sur « Continuer vers le paiement ». Pour acheter, vous devez d'abord vérifier votre adresse e-mail."
           },
           after: "Après le paiement, vous revenez sur Places pour vos apprenants. Vos places arrivent dans la liste d'ici une minute. Si elles tardent, la page le dit : vous n'avez rien à refaire."
         },
@@ -1238,7 +1238,7 @@ export const helpFr = {
           assign: "<strong>Attribuer</strong> : cherchez un utilisateur par nom ou e-mail et donnez-lui une place. C'est immédiat.",
           revoke: "<strong>Retirer</strong> : l'apprenant perd l'accès tout de suite et la place redevient libre.",
           add: "<strong>Ajouter des places</strong> : agrandit l'achat.",
-          delete: "<strong>Supprimer cette place</strong>, sur une place libre : votre total baisse d'une place, avec un avoir au prorata. Un achat annulé se supprime depuis le menu de sa ligne."
+          delete: "<strong>Supprimer cette place</strong>, sur une place libre : vous avez une place de moins, et Labinux vous rembourse les jours restants par un avoir. Pour supprimer un achat annulé, ouvrez le menu de sa ligne."
         },
         nextSteps: {
           organizations: {
