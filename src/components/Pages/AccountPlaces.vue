@@ -46,15 +46,13 @@
               </td>
               <td>
                 <span class="labinux-places-used">{{ t('licenseDashboard.used', { assigned: batch.assigned_quantity, total: batch.total_quantity }) }}</span>
-                <div class="labinux-places-bar" aria-hidden="true">
-                  <div :class="{ 'is-ended': batchPhase(batch) !== 'running' && batchPhase(batch) !== 'upcoming' }" :style="{ width: `${usagePercentage(batch)}%` }"></div>
-                </div>
+                <ProgressBar class="labinux-places-bar" :value="usagePercentage(batch)" aria-hidden="true" />
               </td>
               <td>{{ t('licenseDashboard.period', { start: formatDate(batch.current_period_start), end: formatDate(batch.current_period_end) }) }}</td>
               <td><span class="labinux-pill" :class="PHASE_TONES[batchPhase(batch)]" data-testid="places-state">{{ t(`licenseDashboard.phases.${batchPhase(batch)}`) }}</span></td>
               <td>
                 <div class="labinux-table-actions">
-                  <router-link :to="`/account/places/${batch.id}`" class="labinux-btn is-small">{{ t('licenseDashboard.view') }}</router-link>
+                  <router-link :to="`/account/places/${batch.id}`" class="labinux-btn is-small" data-testid="places-view">{{ t('licenseDashboard.view') }}</router-link>
                   <DropdownMenu v-if="batch.status === 'active' || isCanceled(batch)" class="labinux-menu">
                     <template #trigger="{ open }">
                       <button type="button" class="labinux-icon-btn" aria-haspopup="menu" :aria-expanded="open" :aria-label="t('licenseDashboard.moreActions', { name: batchName(batch) })">
@@ -101,6 +99,7 @@ import BuyPlacesDialog from '../Places/BuyPlacesDialog.vue'
 import PageFrame from '../Common/PageFrame.vue'
 import PageHeader from '../Common/PageHeader.vue'
 import DropdownMenu from '../Common/DropdownMenu.vue'
+import ProgressBar from '../Common/ProgressBar.vue'
 import { Clock, EllipsisVertical, Plus } from 'lucide-vue-next'
 import { useSeatPurchaseEligibility } from '../../composables/useSeatPurchaseEligibility'
 import { useClassGroupsStore } from '../../stores/classGroups'
@@ -129,7 +128,7 @@ const { t } = useTranslations({
       moreActions: 'More actions for {name}',
       addMore: 'Add places',
       deleteBatch: 'Delete',
-      phases: { upcoming: 'Upcoming', running: 'Running', ended: 'Ended', canceled: 'Canceled', pending: 'Awaiting payment' },
+      phases: { upcoming: 'Upcoming', running: 'Running', ended: 'Ended', canceled: 'Canceled', overdue: 'Payment overdue', pending: 'Awaiting payment' },
       confirmDelete: 'Delete this canceled purchase for good? This cannot be undone.',
       addSuccess: 'Places added',
       addError: 'The places could not be added.',
@@ -163,7 +162,7 @@ const { t } = useTranslations({
       moreActions: 'Autres actions pour {name}',
       addMore: 'Ajouter des places',
       deleteBatch: 'Supprimer',
-      phases: { upcoming: 'À venir', running: 'En cours', ended: 'Terminé', canceled: 'Annulé', pending: 'Paiement en attente' },
+      phases: { upcoming: 'À venir', running: 'En cours', ended: 'Terminé', canceled: 'Annulé', overdue: 'Paiement en retard', pending: 'Paiement en attente' },
       confirmDelete: 'Supprimer définitivement cet achat annulé ? Cette action est définitive.',
       addSuccess: 'Places ajoutées',
       addError: "Les places n'ont pas pu être ajoutées.",
@@ -311,16 +310,22 @@ const batchSub = (batch: SubscriptionBatch) => {
 
 const isCanceled = (batch: SubscriptionBatch) => batch.status === 'cancelled' || batch.status === 'canceled'
 
-type BatchPhase = 'upcoming' | 'running' | 'ended' | 'canceled' | 'pending'
-const PHASE_TONES: Record<BatchPhase, string> = { upcoming: 'is-info', running: 'is-success', ended: '', canceled: '', pending: 'is-warning' }
+type BatchPhase = 'upcoming' | 'running' | 'ended' | 'canceled' | 'overdue' | 'pending'
+const PHASE_TONES: Record<BatchPhase, string> = { upcoming: 'is-info', running: 'is-success', ended: '', canceled: '', overdue: 'is-danger', pending: 'is-warning' }
 
-// Where a purchase stands: its billing status first, then today against its period.
+// Where a purchase stands, as ocf-core says it: its status. A monthly batch
+// renews when its window passes and a pack is canceled by Stripe at its
+// deadline, so a date alone never says a purchase ended; it only tells a
+// purchase that has not started yet.
 function batchPhase(batch: SubscriptionBatch, now = Date.now()): BatchPhase {
-  if (isCanceled(batch)) return 'canceled'
-  if (batch.status === 'pending_payment') return 'pending'
-  if (Date.parse(batch.current_period_start) > now) return 'upcoming'
-  if (Date.parse(batch.current_period_end) < now) return 'ended'
-  return 'running'
+  switch (batch.status) {
+    case 'cancelled':
+    case 'canceled': return 'canceled'
+    case 'expired': return 'ended'
+    case 'past_due': return 'overdue'
+    case 'pending_payment': return 'pending'
+    default: return Date.parse(batch.current_period_start) > now ? 'upcoming' : 'running'
+  }
 }
 
 // Set on unmount so a poll in flight stops cleanly (no more loads, no ref
@@ -437,20 +442,7 @@ onUnmounted(() => {
 }
 
 .labinux-places-bar {
-  height: 6px;
   margin-top: 6px;
-  overflow: hidden;
-  border-radius: var(--border-radius-pill);
-  background: var(--color-border-light);
-}
-
-.labinux-places-bar > div {
-  height: 100%;
-  background: var(--color-primary);
-}
-
-.labinux-places-bar > div.is-ended {
-  background: var(--color-gray-400);
 }
 
 .labinux-table-actions .labinux-btn {

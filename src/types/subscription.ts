@@ -114,7 +114,7 @@ export interface SubscriptionBatch extends BaseEntity {
   total_quantity: number
   assigned_quantity: number
   available_quantity: number // Calculated: total - assigned
-  status: 'pending_payment' | 'active' | 'cancelled' | 'canceled'
+  status: 'pending_payment' | 'active' | 'cancelled' | 'canceled' | 'expired' | 'past_due'
   current_period_start: string
   current_period_end: string
   cancelled_at?: string
