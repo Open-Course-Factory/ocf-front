@@ -56,7 +56,7 @@
             </div>
             <p class="labinux-plan-card-price">
               <span class="labinux-plan-card-amount">{{ plan.price_amount > 0 ? formatPrice(plan.price_amount, plan.currency) : t('plans.free') }}</span>
-              <span v-if="plan.price_amount > 0" class="labinux-plan-card-per"> {{ t('plans.per', { interval: formatBillingInterval(plan.billing_interval) }) }}</span>
+              <span v-if="plan.price_amount > 0" class="labinux-plan-card-per">{{ t('plans.per', { interval: formatBillingInterval(plan.billing_interval) }) }}</span>
             </p>
             <ul class="labinux-plan-card-bullets">
               <li v-for="(bullet, idx) in derivePlanBullets(plan)" :key="idx" data-test="plan-bullet" :title="idx === 0 ? t('pricingPlanCard.capacityTooltip') : undefined">
@@ -204,7 +204,7 @@ import { useCurrentUserStore } from '../../stores/currentUser'
 import { useTranslations } from '../../composables/useTranslations'
 import { usePlanFormatters } from '../../composables/usePlanFormatters'
 import { useAdminViewMode } from '../../composables/useAdminViewMode'
-import { Check, CircleAlert, LayoutGrid, Mail, Table } from 'lucide-vue-next'
+import { Check, CircleAlert, Mail } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
 import AdminBadge from '../Common/AdminBadge.vue'
 import BaseModal from '../Modals/BaseModal.vue'
@@ -428,19 +428,12 @@ const isAssignedUser = computed(() => {
 })
 
 // Computed
-const filteredPlans = computed(() => {
-  let plans = [...entityStore.entities].filter(p => entityStore.canViewPlan(p, isAdmin.value))
-
-  // Sort to put current plan first
-  return plans.sort((a, b) => {
-    const aIsCurrent = isCurrentPlan(a)
-    const bIsCurrent = isCurrentPlan(b)
-
-    if (aIsCurrent && !bIsCurrent) return -1
-    if (!aIsCurrent && bIsCurrent) return 1
-    return 0 // Keep original order for non-current plans
-  })
-})
+// In rank order, as the board draws them: the current plan is outlined, not moved.
+const filteredPlans = computed(() =>
+  [...entityStore.entities]
+    .filter(p => entityStore.canViewPlan(p, isAdmin.value))
+    .sort((a, b) => (a.price_amount ?? 0) - (b.price_amount ?? 0))
+)
 
 const currentPlanId = computed(() => {
   const subscription = subscriptionsStore.currentSubscription
@@ -491,8 +484,8 @@ const contractBullets = computed(() => [t('plans.contract.contract'), t('plans.c
 const { canBuyPlaces } = useSeatPurchaseEligibility()
 
 const viewOptions = computed(() => [
-  { value: 'grid', label: t('plans.cards'), text: t('plans.cards'), icon: LayoutGrid },
-  { value: 'table', label: t('plans.compareView'), text: t('plans.compareView'), icon: Table }
+  { value: 'grid', label: t('plans.cards'), text: t('plans.cards') },
+  { value: 'table', label: t('plans.compareView'), text: t('plans.compareView') }
 ])
 
 const yesNo = (on: boolean | undefined) => on ? t('plans.compare.yes') : t('plans.compare.no')
@@ -871,6 +864,7 @@ async function confirmCheckout() {
 }
 
 .labinux-plan-card-per {
+  margin-left: 0.3em;
   color: var(--color-text-muted);
   font-size: var(--font-size-control);
 }

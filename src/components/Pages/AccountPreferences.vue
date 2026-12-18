@@ -35,7 +35,7 @@
         </div>
         <div class="labinux-field">
           <span id="prefs-theme" class="labinux-field-label">{{ t('accountPreferences.theme') }}</span>
-          <SegmentedControl :model-value="form.theme" :label="t('accountPreferences.theme')" :options="themeOptions" data-testid="prefs-theme" @update:model-value="saveTheme" />
+          <SegmentedControl class="labinux-prefs-theme" :model-value="form.theme" :label="t('accountPreferences.theme')" :options="themeOptions" data-testid="prefs-theme" @update:model-value="saveTheme" />
         </div>
         <div class="labinux-field">
           <label for="prefs-home" class="labinux-field-label">{{ t('accountPreferences.home') }}</label>
@@ -208,6 +208,10 @@ async function saveCompact() {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 24px;
+}
+
+.labinux-prefs-theme {
+  align-self: flex-start;
 }
 
 .labinux-prefs-notifications {
