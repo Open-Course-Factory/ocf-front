@@ -4,21 +4,25 @@
  * is booted and checked against the same contract.
  *
  * - its list derives at least one column from the fieldList;
- * - the creation form renders a control for every creatable field.
+ * - the creation form renders a control for every creatable field;
+ * - neither the list nor the form draws a FontAwesome icon (lucide only).
  *
  * A page that mounts <Entity> without its store in STORES fails the guard at
  * the bottom, so a new page cannot skip the contract.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import i18n from '../../src/i18n'
 import { columnsFromFieldList } from '../../src/utils/tableColumns'
 import EntityModal from '../../src/components/Modals/EntityModal.vue'
+import Entity from '../../src/components/Pages/Entity.vue'
 
 vi.mock('axios', () => {
+  // One row for every list: a cursor page the list store reads.
+  const oneRowPage = { data: { data: [{ id: 'row-1', name: 'Row one' }], nextCursor: null, hasMore: false, total: 1 } }
   const instance: any = {
-    get: vi.fn().mockResolvedValue({ data: [] }),
+    get: vi.fn().mockResolvedValue(oneRowPage),
     post: vi.fn().mockResolvedValue({ data: {} }),
     patch: vi.fn().mockResolvedValue({ data: {} }),
     put: vi.fn().mockResolvedValue({ data: {} }),
@@ -122,11 +126,23 @@ describe('the Entity stack contract, over every store a page uses', () => {
     const creatable = [...store.fieldList]
       .filter(([, field]: [string, any]) => field.toBeSet && !NOT_IN_FORM_TYPES.includes(field.type))
       .map(([name]: [string, any]) => name)
+    expect(document.body.innerHTML, `${page}: the form draws a FontAwesome icon`).not.toMatch(/\bfa-/)
     for (const name of creatable) {
       // A checkbox group has no single control until its options load: its label stands for it.
       expect(document.getElementById(name) ?? document.querySelector(`label[for="${name}"]`), `${page}: ${name}`).not.toBeNull()
     }
     wrapper.unmount()
+  })
+
+  it.each(Object.keys(STORES))('%s: the list draws no FontAwesome icon', async page => {
+    const store = boot(page)
+    const wrapper = mount(Entity, {
+      props: { entityName: 'rows', entityStore: store },
+      global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } }
+    })
+    await flushPromises()
+    expect(wrapper.findAll('tbody tr'), `${page}: the row is drawn`).toHaveLength(1)
+    expect(wrapper.html()).not.toMatch(/\bfa-/)
   })
 
   it('knows the store of every page that mounts <Entity>', () => {

@@ -56,11 +56,11 @@ describe('EntityCard — the title cell', () => {
 
   it('keeps the archived badge in place, hidden, while the row is in service', () => {
     const live = mountCard({ id: 'p2', name: 'Solo' }, { archivable: true })
-    const badge = live.find('[data-test="entity-archived-badge"]')
+    const badge = live.find('[data-testid="entity-archived-badge"]')
     expect(badge.attributes('aria-hidden')).toBe('true')
 
     const archived = mountCard({ id: 'p7', name: 'Pro', archived_at: '2026-06-01' }, { archivable: true })
-    expect(archived.find('[data-test="entity-archived-badge"]').attributes('aria-hidden')).toBe('false')
+    expect(archived.find('[data-testid="entity-archived-badge"]').attributes('aria-hidden')).toBe('false')
   })
 
   it('draws no FontAwesome icon', async () => {

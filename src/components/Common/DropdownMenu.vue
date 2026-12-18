@@ -113,7 +113,7 @@ onUnmounted(() => {
   <div ref="containerRef" class="ocf-dropdown" @keydown="onKeydown">
     <!-- Trigger: custom #trigger slot, or the default .btn-icon ⋯ button. -->
     <div ref="triggerRef" class="dropdown-trigger" @click.stop="toggle">
-      <slot name="trigger">
+      <slot name="trigger" :open="open">
         <button
           class="btn-icon"
           type="button"

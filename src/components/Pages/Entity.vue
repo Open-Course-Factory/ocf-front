@@ -21,334 +21,266 @@
  */ 
 -->
 
+<!--
+  The generic list of one entity store (board 449): a title and a count, the
+  toolbar, then one table whose first cell is the row's title (EntityCard) and
+  whose columns the store picks (entityListLayout), with the pager in the box.
+-->
 <template>
-  <div class="content">
-    <!-- Barre d'outils fixe -->
-    <div class="toolbar-container">
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <h2>{{ t(`${translationKey}.pageTitle`) }}</h2>
-        </div>
-        <div class="toolbar-right">
-          <!-- Recherche libre sur la page courante -->
-          <div class="search-group">
-            <label :for="`search-${entityName}`" class="search-label">
-              <i class="fas fa-search"></i>
-            </label>
-            <input
-              :id="`search-${entityName}`"
-              v-model="searchQuery"
-              type="search"
-              class="search-input"
-              :placeholder="t('entitySearch.placeholder')"
-              :aria-label="t('entitySearch.placeholder')"
-            />
+  <PageFrame class="labinux-entity-list" data-testid="entity-page">
+    <PageHeader :title="pageTitle" :intro="countLine">
+      <div class="labinux-entity-list-actions">
+        <slot name="toolbar-extra"></slot>
+
+        <DropdownMenu class="labinux-menu is-wide">
+          <template #trigger="{ open }">
             <button
-              v-if="isSearching"
-              class="btn btn-secondary btn-clear-search"
-              :title="t('entitySearch.clear')"
-              :aria-label="t('entitySearch.clear')"
-              @click="clearSearch"
+              type="button"
+              class="labinux-btn is-quiet"
+              aria-haspopup="menu"
+              :aria-expanded="open"
+              :aria-label="phrase('tools')"
+              data-testid="entity-tools"
             >
-              <i class="fas fa-times"></i>
+              <Download :size="18" aria-hidden="true" />
+              <span class="labinux-entity-list-label">{{ phrase('tools') }}</span>
             </button>
-          </div>
-
-          <!-- Filtres par entités parentes -->
-          <div v-if="parentFilters.length > 0" class="filters-container">
-            <div
-              v-for="filter in parentFilters"
-              :key="filter.key"
-              class="filter-group"
-            >
-              <label :for="`filter-${filter.key}`" class="filter-label">
-                <i class="fas fa-filter"></i>
-                {{ filter.label }}:
-              </label>
-              <select
-                :id="`filter-${filter.key}`"
-                v-model="activeFilters[filter.key]"
-                @change="applyFilters"
-                class="filter-select"
-              >
-                <option value="">{{ t('all') }}</option>
-                <option
-                  v-for="option in filter.options"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.text }}
-                </option>
-              </select>
-            </div>
-            <button
-              v-if="hasActiveFilters"
-              @click="clearFilters"
-              class="btn btn-secondary btn-clear-filters"
-              :title="t('clearFilters')"
-            >
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-
-          <!-- Archived rows are hidden by the backend unless asked for -->
-          <label v-if="isArchivable" class="ocf-toolbar-toggle">
-            <input
-              v-model="showArchived"
-              type="checkbox"
-              data-test="entity-show-archived"
-            />
-            {{ t('archiving.showArchived') }}
-          </label>
-
-          <!-- Extra toolbar buttons from parent -->
-          <slot name="toolbar-extra"></slot>
-
-          <!-- Export button -->
+          </template>
           <button
-            class="btn btn-secondary"
-            @click="exportEntities"
+            type="button"
+            role="menuitem"
+            class="labinux-menu-item"
             :disabled="isExporting || totalItems === 0"
-            :title="isExporting ? t('exporting') : t('exportData')"
+            data-testid="entity-export"
+            @click="exportEntities"
           >
-            <i :class="isExporting ? 'fas fa-spinner fa-spin' : 'fas fa-download'"></i>
-            {{ isExporting ? t('exporting') : t('exportData') }}
+            {{ isExporting ? t('exporting') : phrase('exportJson') }}
           </button>
-
-          <!-- Import button — a bulk create, so it follows the same rule -->
+          <!-- Import is a bulk create, so it follows the same rule. -->
           <button
             v-if="canCreate"
-            class="btn btn-secondary"
-            data-test="entity-import"
-            @click="triggerImportFileInput"
+            type="button"
+            role="menuitem"
+            class="labinux-menu-item"
             :disabled="isImporting"
-            :title="isImporting ? t('importing') : t('importData')"
+            data-testid="entity-import"
+            @click="triggerImportFileInput"
           >
-            <i :class="isImporting ? 'fas fa-spinner fa-spin' : 'fas fa-upload'"></i>
-            {{ isImporting ? t('importing') : t('importData') }}
+            {{ isImporting ? t('importing') : phrase('importFile') }}
           </button>
-          <input
-            ref="importFileInput"
-            type="file"
-            accept=".json"
-            style="display: none"
-            @change="handleImportFile"
-          />
+        </DropdownMenu>
+        <input
+          ref="importFileInput"
+          type="file"
+          accept=".json"
+          hidden
+          data-testid="entity-import-file"
+          @change="handleImportFile"
+        />
 
-          <button v-if="canCreate" class="btn btn-primary" data-test="entity-add" @click="openModal(null)">
-            <i class="fas fa-plus"></i> {{ t('add') }}
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Contenu principal avec padding pour compenser la toolbar fixe -->
-    <div class="main-content">
-      <!-- Indicateur de filtres actifs -->
-      <div v-if="hasActiveFilters" class="active-filters-info">
-        <i class="fas fa-info-circle"></i>
-        {{ t('pagination.filteredResults') }} {{ totalItems }} {{ t('pagination.totalItems') }}
-      </div>
-
-      <!--
-        The search runs over the loaded page, so the count has to say so — read as
-        a total it would claim the collection holds only these rows.
-      -->
-      <div v-if="isSearching" class="active-filters-info search-scope-info">
-        <i class="fas fa-info-circle"></i>
-        {{ t('entitySearch.scopeNote', {
-          count: visibleEntities.length,
-          page: currentPageIndex + 1
-        }) }}
-      </div>
-
-      <!-- Initial loading state -->
-      <div v-if="isLoadingEntities && displayedEntities.length === 0 && !isSequentialNavigating">
-        <EntityListSkeleton :count="pageSize" />
-      </div>
-
-      <!-- Sequential navigation loading state -->
-      <div v-else-if="isSequentialNavigating" class="sequential-loading">
-        <div class="loading-spinner">
-          <i class="fas fa-spinner fa-spin"></i>
-        </div>
-        <p>{{ t('pagination.navigatingTo') }} {{ targetPageForNavigation }}...</p>
-      </div>
-
-      <!-- Normal entity list (hidden during sequential navigation) -->
-      <div v-else-if="visibleEntities.length > 0">
-        <ul>
-          <li
-            v-for="entity in visibleEntities"
-            :key="entity.id"
-            class="entity-item"
-          >
-            <slot name="card" :entity="entity" :entityStore="props.entityStore">
-              <EntityCard :entity="entity" :entityStore="props.entityStore" />
-            </slot>
-            <div class="actions">
-              <!-- Slot pour les actions spécifiques -->
-              <slot name="actions" :entity="entity"></slot>
-              <!-- One button whose label follows the row, so the column never reflows -->
-              <button
-                v-if="isArchivable"
-                class="btn btn-secondary"
-                data-test="entity-archive-toggle"
-                :disabled="archivingId === entity.id"
-                :title="entity.archived_at ? t('archiving.restore') : t('archiving.archive')"
-                @click="toggleArchived(entity)"
-              >
-                <i :class="archivingId === entity.id ? 'fas fa-spinner fa-spin'
-                  : entity.archived_at ? 'fas fa-rotate-left' : 'fas fa-box-archive'"></i>
-                {{ entity.archived_at ? t('archiving.restore') : t('archiving.archive') }}
-              </button>
-              <!-- View Details button for clickable entities -->
-              <button
-                v-if="isClickableEntity"
-                class="btn btn-info"
-                @click="handleEntityClick(entity)"
-              >
-                <i class="fas fa-eye"></i>
-                {{ t('viewDetails') }}
-              </button>
-              <button
-                class="btn btn-primary"
-                v-if="isEditable(props.entityStore)"
-                @click="openModal(entity)"
-              >
-                <i class="fas fa-edit"></i>
-                {{ t('edit') }}
-              </button>
-              <button
-                v-if="canDelete"
-                class="btn btn-danger"
-                data-test="entity-delete"
-                :disabled="shouldPreventLastObjectDeletion && props.entityStore.entities.length <= 1"
-                @click="deleteEntity(entity.id)"
-              >
-                <i class="fas fa-trash"></i>
-                {{ t('delete') }}
-              </button>
-            </div>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Nothing on this page matches the search (the page itself is not empty) -->
-      <div v-else-if="isSearching && displayedEntities.length > 0" class="no-results">
-        <p>
-          <i class="fas fa-search"></i>
-          {{ t('entitySearch.noMatches') }}
-        </p>
-        <button class="btn btn-secondary btn-sm" @click="clearSearch">
-          {{ t('entitySearch.clear') }}
+        <button
+          v-if="canCreate"
+          type="button"
+          class="labinux-btn is-primary"
+          data-testid="entity-add"
+          @click="openModal(null)"
+        >
+          <Plus :size="18" aria-hidden="true" />{{ phrase('add') }}
         </button>
       </div>
+    </PageHeader>
 
-      <!-- Cursor-based Pagination Controls -->
-      <div v-if="shouldShowPagination && !isSequentialNavigating" class="pagination-container">
-        <div class="pagination-info">
-          <span>{{ t('pagination.showing') }} {{ (currentPageIndex * pageSize) + 1 }}-{{ (currentPageIndex * pageSize) + displayedEntities.length }} {{ t('pagination.of') }} {{ totalItems }} {{ t('pagination.results') }} ({{ t('pagination.page') }} {{ currentPageIndex + 1 }})</span>
-        </div>
-        <div class="pagination-controls">
-          <button
-            class="btn btn-secondary btn-sm"
-            :disabled="!hasPreviousPage || isLoadingEntities"
-            @click="goToFirstPage"
-          >
-            <i class="fas fa-angle-double-left"></i>
-          </button>
-          <button
-            class="btn btn-secondary btn-sm"
-            :disabled="!hasPreviousPage || isLoadingEntities"
-            @click="goToPreviousPage"
-          >
-            <i class="fas fa-angle-left"></i> {{ t('pagination.previous') }}
-          </button>
-
-          <div class="page-indicator">
-            <span
-              v-if="!showPageJumpInput"
-              class="current-page-indicator clickable"
-              @click="togglePageJumpInput"
-              :title="`${t('pagination.clickToJump')} (1-${totalPages})`"
-            >
-              {{ t('pagination.page') }} {{ currentPageIndex + 1 }} / {{ totalPages }}
-            </span>
-            <div v-else class="page-jump-container">
-              <input
-                v-model="pageJumpInput"
-                type="number"
-                min="1"
-                :max="totalPages"
-                class="page-jump-input"
-                @keyup="handlePageJumpKeypress"
-                @blur="handleInputBlur"
-                :placeholder="`1-${totalPages}`"
-              />
-              <button
-                class="btn btn-primary btn-xs"
-                @mousedown.prevent
-                @click="jumpToPage"
-              >
-                {{ t('pagination.go') }}
-              </button>
-            </div>
-          </div>
-
-          <button
-            class="btn btn-secondary btn-sm"
-            :disabled="!hasNextPage || isLoadingEntities"
-            @click="goToNextPage"
-          >
-            {{ t('pagination.next') }} <i class="fas fa-angle-right"></i>
-          </button>
-        </div>
-        <div class="page-size-selector">
-          <label for="pageSize">{{ t('pagination.itemsPerPage') }}</label>
-          <select
-            id="pageSize"
-            v-model="pageSize"
-            @change="changePageSize"
-            :disabled="isLoadingEntities"
-            class="form-select form-select-sm"
-          >
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- On what the list shows, not on the last load's count: an entity
-           added since (the first one) is shown, so the list is not empty. -->
-      <div v-else-if="isListEmpty && loadFailure" data-test="entity-load-failure">
-        <EmptyState
-          :icon-class="loadFailure === 'forbidden' ? 'fas fa-lock' : 'fas fa-triangle-exclamation'"
-          :title="t(`entityLoad.${loadFailure}Title`)"
-          :description="t(`entityLoad.${loadFailure}Description`)"
-          :action-text="loadFailure === 'failed' ? t('entityLoad.retry') : undefined"
-          @action="loadEntities"
-        />
-      </div>
-      <div v-else-if="isListEmpty && hasActiveFilters">
-        <p class="no-results">
-          <i class="fas fa-search"></i>
-          {{ t('pagination.noResults') }}
-        </p>
-      </div>
-      <div v-else-if="isListEmpty">
-        <EmptyState
-          :icon-class="emptyStateConfig.iconClass"
-          :title="t(emptyStateConfig.titleKey)"
-          :description="t(emptyStateConfig.descriptionKey)"
-          :action-text="t(emptyStateConfig.actionTextKey)"
-          :action-icon="emptyStateConfig.actionIcon"
-          @action="openModal(null)"
-        />
-      </div>
+    <div class="labinux-entity-list-tools">
+      <input
+        v-model="searchQuery"
+        type="search"
+        class="labinux-input"
+        :aria-label="phrase('search')"
+        :placeholder="phrase('search')"
+        data-testid="entity-search"
+      />
+      <select
+        v-for="filter in parentFilters"
+        :id="`filter-${filter.key}`"
+        :key="filter.key"
+        v-model="activeFilters[filter.key]"
+        class="labinux-input"
+        :aria-label="filter.label"
+        :data-testid="`entity-filter-${filter.key}`"
+        @change="applyFilters"
+      >
+        <option value="">{{ t('entityList.anyParent', { label: filter.label }) }}</option>
+        <option v-for="option in filter.options" :key="option.value" :value="option.value">
+          {{ option.text }}
+        </option>
+      </select>
+      <!-- Archived rows are hidden by the backend unless asked for. -->
+      <label v-if="isArchivable" class="labinux-check">
+        <input v-model="showArchived" type="checkbox" data-testid="entity-show-archived" />
+        {{ phrase('showArchived') }}
+      </label>
     </div>
+
+    <!-- The search runs over the loaded page, so the count has to say so: read
+         as a total it would claim the collection holds only these rows. -->
+    <p v-if="isSearching" class="labinux-entity-list-note" data-testid="entity-search-note">{{ searchNote }}</p>
+
+    <EntityTable
+      :columns="tableColumns"
+      :rows="visibleEntities"
+      lead
+      :folds="layout.detailKeys.length > 0"
+      :label="pageTitle"
+      :loading="isWaitingForRows"
+      :error="loadFailure ? t(`entityLoad.${loadFailure}Title`) : ''"
+      :row-class="rowClass"
+      data-testid="entity-list"
+    >
+      <template #[`cell-${TITLE_COLUMN}`]="{ row }">
+        <slot name="card" :entity="row" :entity-store="props.entityStore">
+          <EntityCard :entity="row" :entity-store="props.entityStore" />
+        </slot>
+      </template>
+
+      <template v-for="column in layout.columns" :key="column.key" #[`cell-${column.key}`]="{ row }">
+        <slot :name="`cell-${column.key}`" :row="row">
+          <span :class="{ 'labinux-entity-list-unset': display(row, column.key) === null }">
+            {{ display(row, column.key) ?? '—' }}
+          </span>
+        </slot>
+      </template>
+
+      <template #row-actions="{ row }">
+        <slot name="actions" :entity="row"></slot>
+        <button
+          v-if="canEdit"
+          type="button"
+          class="labinux-btn is-small"
+          :class="{ 'is-desktop-only': hasRowMenu }"
+          data-testid="entity-edit"
+          @click="openModal(row)"
+        >
+          {{ t('entityList.edit') }}
+        </button>
+        <DropdownMenu v-if="hasRowMenu" class="labinux-menu">
+          <template #trigger="{ open }">
+            <button
+              type="button"
+              class="labinux-icon-btn"
+              aria-haspopup="menu"
+              :aria-expanded="open"
+              :aria-label="t('entityList.more', { name: title(row) })"
+              data-testid="entity-row-menu"
+            >
+              <MoreVertical :size="20" aria-hidden="true" />
+            </button>
+          </template>
+          <button
+            v-if="canEdit"
+            type="button"
+            role="menuitem"
+            class="labinux-menu-item is-phone-only"
+            @click="openModal(row)"
+          >
+            {{ t('entityList.edit') }}
+          </button>
+          <button
+            v-if="isArchivable"
+            type="button"
+            role="menuitem"
+            class="labinux-menu-item"
+            data-testid="entity-archive-toggle"
+            :disabled="archivingId === row.id"
+            @click="toggleArchived(row)"
+          >
+            {{ row.archived_at ? t('archiving.restore') : t('archiving.archive') }}
+          </button>
+          <button
+            v-if="canDelete"
+            type="button"
+            role="menuitem"
+            class="labinux-menu-item is-danger"
+            data-testid="entity-delete"
+            :disabled="isLastProtected"
+            @click="pendingDelete = row"
+          >
+            {{ t('entityList.delete') }}
+          </button>
+        </DropdownMenu>
+      </template>
+
+      <template #error>
+        <p>{{ t(`entityLoad.${loadFailure}Description`) }}</p>
+        <button
+          v-if="loadFailure === 'failed'"
+          type="button"
+          class="labinux-btn"
+          data-testid="entity-load-retry"
+          @click="loadEntities"
+        >
+          {{ t('entityLoad.retry') }}
+        </button>
+      </template>
+
+      <template #empty>
+        <!-- Nothing on this page matches the search (the page itself is not empty). -->
+        <template v-if="isSearching && displayedEntities.length > 0">
+          <p data-testid="entity-no-match">{{ phrase('noMatch', { query: searchQuery.trim() }) }}</p>
+          <button type="button" class="labinux-btn" @click="clearSearch">{{ t('entityList.clearSearch') }}</button>
+        </template>
+        <p v-else-if="hasActiveFilters">{{ t('pagination.noResults') }}</p>
+        <template v-else>
+          <p data-testid="entity-empty">{{ t(`emptyStates.${emptyStateKey}.title`) }}</p>
+          <button v-if="canCreate" type="button" class="labinux-btn is-primary" @click="openModal(null)">
+            <Plus :size="18" aria-hidden="true" />{{ phrase('add') }}
+          </button>
+        </template>
+      </template>
+
+      <template v-if="shouldShowPagination" #footer>
+        <div class="labinux-table-footer" data-testid="entity-pagination">
+          <span class="labinux-table-range">{{ phrase('range', { from: firstShown, to: lastShown, total: totalItems }) }}</span>
+          <div class="labinux-table-pager">
+            <button
+              type="button"
+              class="labinux-btn is-small"
+              :aria-label="t('entityList.previousPage')"
+              :disabled="!hasPreviousPage || isLoadingEntities"
+              data-testid="entity-page-previous"
+              @click="goToPreviousPage"
+            >
+              <ChevronLeft class="labinux-entity-list-phone" :size="18" aria-hidden="true" />
+              <span class="labinux-entity-list-label">{{ t('entityList.previous') }}</span>
+            </button>
+            <span class="labinux-entity-list-label" data-testid="entity-page-indicator">
+              {{ t('entityList.pageOf', { page: currentPageIndex + 1, pages: totalPages }) }}
+            </span>
+            <button
+              type="button"
+              class="labinux-btn is-small"
+              :aria-label="t('entityList.nextPage')"
+              :disabled="!hasNextPage || isLoadingEntities"
+              data-testid="entity-page-next"
+              @click="goToNextPage"
+            >
+              <span class="labinux-entity-list-label">{{ t('entityList.next') }}</span>
+              <ChevronRight class="labinux-entity-list-phone" :size="18" aria-hidden="true" />
+            </button>
+          </div>
+          <label class="labinux-table-size labinux-entity-list-label">
+            {{ t('entityList.perPage') }}
+            <select
+              v-model.number="pageSize"
+              :disabled="isLoadingEntities"
+              data-testid="entity-page-size"
+              @change="changePageSize"
+            >
+              <option v-for="size in PAGE_SIZES" :key="size" :value="size">{{ size }}</option>
+            </select>
+          </label>
+        </div>
+      </template>
+    </EntityTable>
 
     <slot name="modal" :show-modal="showModal" :entity-to-edit="entityToEdit"
           :on-submit="addEntity" :on-modify="updateEntity" :on-close="() => showModal = false">
@@ -357,21 +289,42 @@
         :entity="entityToEdit"
         :entity-store="props.entityStore"
         :entity-name="props.entityName"
-        :fieldList="props.entityStore.fieldList"
+        :title="entityToEdit ? phrase('editTitle', { name: title(entityToEdit) }) : phrase('addTitle')"
+        :save-text="entityToEdit ? t('entityList.save') : phrase('saveNew')"
         @submit="addEntity"
         @modify="updateEntity"
         @close="showModal = false"
       />
     </slot>
-  </div>
+
+    <BaseModal
+      :visible="!!pendingDelete"
+      role="alertdialog"
+      size="small"
+      :title="pendingDelete ? t('entityList.deleteTitle', { name: title(pendingDelete) }) : ''"
+      show-default-footer
+      :confirm-text="t('entityList.delete')"
+      confirm-variant="danger"
+      confirm-test-id="entity-delete-confirm"
+      :cancel-text="t('entityList.cancel')"
+      @close="pendingDelete = null"
+      @confirm="confirmDelete"
+    >
+      <p class="labinux-entity-list-confirm">{{ deleteMessage }}</p>
+    </BaseModal>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
 import { ref, onBeforeMount, computed, reactive, watch, nextTick, unref } from 'vue';
+import { ChevronLeft, ChevronRight, Download, MoreVertical, Plus } from 'lucide-vue-next';
 import EntityModal from '../Modals/EntityModal.vue';
+import BaseModal from '../Modals/BaseModal.vue';
 import EntityCard from '../Cards/EntityCard.vue';
-import EntityListSkeleton from '../Generic/EntityListSkeleton.vue';
-import EmptyState from '../Common/EmptyState.vue';
+import EntityTable from '../Generic/EntityTable.vue';
+import PageFrame from '../Common/PageFrame.vue';
+import PageHeader from '../Common/PageHeader.vue';
+import DropdownMenu from '../Common/DropdownMenu.vue';
 import { useTranslations } from '../../composables/useTranslations';
 import { Store } from 'pinia';
 import { getTranslationKey } from '../../utils';
@@ -382,14 +335,51 @@ import { extractErrorMessage } from '../../utils/formatters';
 import { useAdminViewMode } from '../../composables/useAdminViewMode';
 import { useCurrentUserStore } from '../../stores/currentUser';
 import { useEntitySearch } from '../../composables/useEntitySearch';
+import { useEntityValue } from '../../composables/useEntityValue';
+import { entityListLayout, type TableColumn } from '../../utils/tableColumns';
 
-const { t } = useTranslations({
+// French typography: a non-breaking space before : ? ! ;
+const NB = '\u00a0';
+
+/*
+ * Generic phrases. A store may word any of them for its own entity under
+ * `<translationKey>.list.<name>` (see `phrase`): French nouns carry a gender,
+ * so "Ajouter un plan" cannot be composed from "Ajouter" and "plan".
+ */
+const { t, te } = useTranslations({
   en: {
-    entitySearch: {
-      placeholder: 'Search this page…',
-      clear: 'Clear search',
-      noMatches: 'Nothing on this page matches your search.',
-      scopeNote: '{count} match(es) on page {page}. The search covers the page you are on.'
+    entityList: {
+      tools: 'Export or import',
+      exportJson: 'Export the list (JSON)',
+      importFile: 'Import from a file',
+      add: 'Add',
+      count: 'No item | {count} item | {count} items',
+      search: 'Search this page',
+      anyParent: '{label}: all',
+      showArchived: 'Show archived items',
+      searchNote: 'The search covers the items of this page.',
+      searchNotePaged: 'The search covers the {count} items of this page, not all {total}.',
+      noMatch: 'Nothing on this page matches "{query}".',
+      clearSearch: 'Clear the search',
+      range: 'Items {from} to {to} of {total}',
+      previous: 'Previous',
+      next: 'Next',
+      previousPage: 'Previous page',
+      nextPage: 'Next page',
+      pageOf: 'Page {page} of {pages}',
+      perPage: 'Per page',
+      edit: 'Edit',
+      more: 'More actions for {name}',
+      delete: 'Delete',
+      cancel: 'Cancel',
+      save: 'Save',
+      saveNew: 'Add',
+      addTitle: 'Add an item',
+      editTitle: 'Edit "{name}"',
+      deleteTitle: 'Delete "{name}"?',
+      deleteFinal: 'Deleting is final.',
+      deleteChildren: 'Its {count} attached items go with it.',
+      deleteArchiveInstead: 'To keep a record without showing it, archive the item instead.'
     },
     entityLoad: {
       forbiddenTitle: 'You do not have access to this page',
@@ -400,11 +390,38 @@ const { t } = useTranslations({
     }
   },
   fr: {
-    entitySearch: {
-      placeholder: 'Rechercher dans cette page…',
-      clear: 'Effacer la recherche',
-      noMatches: 'Aucun élément de cette page ne correspond à votre recherche.',
-      scopeNote: '{count} résultat(s) sur la page {page}. La recherche porte sur la page affichée.'
+    entityList: {
+      tools: 'Exporter ou importer',
+      exportJson: 'Exporter la liste (JSON)',
+      importFile: 'Importer depuis un fichier',
+      add: 'Ajouter',
+      count: 'Aucun élément | {count} élément | {count} éléments',
+      search: 'Rechercher dans cette page',
+      anyParent: `{label}${NB}: tout afficher`,
+      showArchived: 'Afficher les éléments archivés',
+      searchNote: 'La recherche porte sur les éléments de cette page.',
+      searchNotePaged: 'La recherche porte sur les {count} éléments de cette page, pas sur les {total}.',
+      noMatch: `Aucun élément de cette page ne correspond${NB}: "{query}".`,
+      clearSearch: 'Effacer la recherche',
+      range: 'Éléments {from} à {to} sur {total}',
+      previous: 'Précédent',
+      next: 'Suivant',
+      previousPage: 'Page précédente',
+      nextPage: 'Page suivante',
+      pageOf: 'Page {page} sur {pages}',
+      perPage: 'Par page',
+      edit: 'Modifier',
+      more: 'Autres actions pour {name}',
+      delete: 'Supprimer',
+      cancel: 'Annuler',
+      save: 'Enregistrer',
+      saveNew: 'Ajouter',
+      addTitle: 'Ajouter un élément',
+      editTitle: 'Modifier "{name}"',
+      deleteTitle: `Supprimer "{name}"${NB}?`,
+      deleteFinal: 'La suppression est définitive.',
+      deleteChildren: 'Ses {count} éléments rattachés sont supprimés avec lui.',
+      deleteArchiveInstead: "Pour garder une trace sans l'afficher, archivez plutôt l'élément."
     },
     entityLoad: {
       forbiddenTitle: "Vous n'avez pas accès à cette page",
@@ -417,7 +434,7 @@ const { t } = useTranslations({
 });
 const route = useRoute();
 const router = useRouter();
-const { showError, showSuccess, showConfirm } = useNotification();
+const { showError, showSuccess } = useNotification();
 
 // Ensure baseStore is initialized to load pagination translations
 useBaseStore();
@@ -440,6 +457,7 @@ const activeFilters = reactive<Record<string, string>>({});
 // Cursor-based pagination state
 const currentCursor = ref<string | null>(null);
 const nextCursor = ref<string | null>(null);
+const PAGE_SIZES = [10, 20, 50, 100];
 const pageSize = ref(20);
 const totalItems = ref(0);
 const isLoadingEntities = ref(false);
@@ -450,10 +468,7 @@ const hasPreviousPage = ref(false);
 const pageHistory = ref<Array<{ cursor: string | null, count: number }>>([{ cursor: null, count: 0 }]);
 const currentPageIndex = ref(0);
 const isUpdatingURL = ref(false);
-const pageJumpInput = ref('');
-const showPageJumpInput = ref(false);
 const isSequentialNavigating = ref(false);
-const targetPageForNavigation = ref(0);
 
 // Export/Import state
 const isExporting = ref(false);
@@ -589,8 +604,6 @@ const { searchQuery, isSearching, results: visibleEntities, clearSearch } = useE
   computed(() => props.entityStore.fieldList as Map<string, any> | undefined)
 );
 
-const isListEmpty = computed(() => displayedEntities.value.length === 0 && !isLoadingEntities.value);
-
 // Vérifier s'il y a des filtres actifs
 const hasActiveFilters = computed(() => {
   return Object.values(activeFilters).some(value => value !== '');
@@ -657,19 +670,6 @@ async function toggleArchived(entity: any) {
   }
 }
 
-// Check if entity has a detail view configured (generic)
-const isClickableEntity = computed(() => {
-  return !!props.entityStore.detailRouteName?.value;
-});
-
-// Handle entity click for navigation (generic)
-function handleEntityClick(entity: any) {
-  const routeName = props.entityStore.detailRouteName?.value;
-  if (routeName && entity.id) {
-    router.push({ name: routeName, params: { id: entity.id } });
-  }
-}
-
 // Fonction pour appliquer les filtres
 function applyFilters() {
   // Reset to first page when filters change
@@ -678,18 +678,6 @@ function applyFilters() {
   // Do NOT call loadEntities() here to avoid a double-load race condition
   updateURL();
   // Load immediately (updateURL sets isUpdatingURL=true so the route watcher won't double-fire)
-  loadEntities();
-}
-
-// Fonction pour effacer tous les filtres
-function clearFilters() {
-  Object.keys(activeFilters).forEach(key => {
-    activeFilters[key] = '';
-  });
-  // Reset to first page
-  resetPagination();
-  // Update URL and load
-  updateURL();
   loadEntities();
 }
 
@@ -753,7 +741,6 @@ async function navigateToPageSequentially(targetPage: number) {
 
   // Set navigation flag to hide intermediate states
   isSequentialNavigating.value = true;
-  targetPageForNavigation.value = targetPage;
 
   try {
     // Start from page 1
@@ -785,69 +772,6 @@ async function navigateToPageSequentially(targetPage: number) {
     // Clear navigation flag to show final result
     isSequentialNavigating.value = false;
   }
-}
-
-// Page jump functions
-function togglePageJumpInput() {
-  showPageJumpInput.value = !showPageJumpInput.value;
-  if (showPageJumpInput.value) {
-    pageJumpInput.value = (currentPageIndex.value + 1).toString();
-    // Focus the input after the next tick
-    setTimeout(() => {
-      const input = document.querySelector('.page-jump-input') as HTMLInputElement;
-      if (input) {
-        input.focus();
-        input.select();
-      }
-    }, 100);
-  }
-}
-
-function jumpToPage() {
-
-  const targetPage = parseInt(pageJumpInput.value);
-
-  if (isNaN(targetPage) || targetPage < 1) {
-    showError(t('pagination.invalidPage'), t('pagination.error'));
-    return;
-  }
-
-  if (targetPage > totalPages.value) {
-    showError(`${t('pagination.page')} ${targetPage} ${t('pagination.pageNotExist')} ${totalPages.value}`, t('pagination.error'));
-    return;
-  }
-
-  if (targetPage === currentPageIndex.value + 1) {
-    // Already on this page
-    showPageJumpInput.value = false;
-    return;
-  }
-
-  // Update URL to trigger navigation
-  const newQuery = { ...route.query };
-  newQuery.page = targetPage.toString();
-
-  router.push({
-    path: route.path,
-    query: newQuery
-  });
-
-  showPageJumpInput.value = false;
-}
-
-function handlePageJumpKeypress(event: KeyboardEvent) {
-  if (event.key === 'Enter') {
-    jumpToPage();
-  } else if (event.key === 'Escape') {
-    showPageJumpInput.value = false;
-  }
-}
-
-function handleInputBlur() {
-  // Delay the blur to allow button click to process first
-  setTimeout(() => {
-    showPageJumpInput.value = false;
-  }, 150);
 }
 
 // Helper function for sequential navigation (doesn't update URL)
@@ -1087,28 +1011,33 @@ async function addEntity(data: Record<string, string>) {
   }
 }
 
-async function deleteEntity(keyId: string) {
-  try {
-    // Check for child entities and show cascade warning
-    const entity = props.entityStore.entities.find((e: any) => e.id === keyId);
-    if (entity && props.entityStore.subEntitiesStores?.size > 0) {
-      let childCount = 0;
-      for (const [subKey] of props.entityStore.subEntitiesStores) {
-        if (Array.isArray(entity[subKey])) {
-          childCount += entity[subKey].length;
-        }
-      }
-      if (childCount > 0) {
-        const confirmed = await showConfirm(
-          t('cascadeDeleteWarning', { count: childCount }),
-          t('cascadeDeleteTitle')
-        );
-        if (!confirmed) return;
-      }
-    }
+// Children a delete takes along, counted from the sub-entities the row carries.
+function attachedCount(entity: any): number {
+  let count = 0;
+  props.entityStore.subEntitiesStores?.forEach((_store: Store, subKey: string) => {
+    if (Array.isArray(entity[subKey])) count += entity[subKey].length;
+  });
+  return count;
+}
 
+const pendingDelete = ref<any>(null);
+
+const deleteMessage = computed(() => {
+  if (!pendingDelete.value) return '';
+  const children = attachedCount(pendingDelete.value);
+  return [
+    t('entityList.deleteFinal'),
+    children > 0 ? t('entityList.deleteChildren', { count: children }) : '',
+    isArchivable.value ? t('entityList.deleteArchiveInstead') : ''
+  ].filter(Boolean).join(' ');
+});
+
+async function confirmDelete() {
+  const entity = pendingDelete.value;
+  pendingDelete.value = null;
+  try {
     // deleteEntity removes the entity locally and runs the afterDelete hook.
-    await props.entityStore.deleteEntity(`/${props.entityName}`, keyId);
+    await props.entityStore.deleteEntity(`/${props.entityName}`, entity.id);
 
     if (props.entityStore.getSelectDatas) {
       props.entityStore.selectDatas = props.entityStore.getSelectDatas(props.entityStore.entities);
@@ -1181,16 +1110,6 @@ function goToPreviousPage() {
   }
 }
 
-function goToFirstPage() {
-  if (hasPreviousPage.value) {
-    resetPagination();
-    props.entityStore.entities.splice(0);
-    // Update URL to remove page
-    updateURL();
-    loadEntities();
-  }
-}
-
 function changePageSize() {
 
   resetPagination();
@@ -1198,17 +1117,6 @@ function changePageSize() {
   // Update URL with new page size
   updateURL();
   loadEntities();
-}
-
-function isEditable(entityStore: Store) {
-  let res = false;
-  entityStore.fieldList?.forEach((element: any) => {
-    if (element.toBeEdited === true) {
-      res = true;
-      return res;
-    }
-  });
-  return res;
 }
 
 function openModal(entity: any) {
@@ -1336,419 +1244,123 @@ async function handleImportFile(event: Event) {
 
 const translationKey = computed(() => getTranslationKey(props.entityName));
 
-// Empty state configuration for different entity types
-const emptyStateConfig = computed(() => {
-  const configs: Record<string, {
-    iconClass: string;
-    titleKey: string;
-    descriptionKey: string;
-    actionTextKey: string;
-    actionIcon: string;
-  }> = {
-    terminals: {
-      iconClass: 'fas fa-terminal',
-      titleKey: 'emptyStates.terminals.title',
-      descriptionKey: 'emptyStates.terminals.description',
-      actionTextKey: 'emptyStates.terminals.action',
-      actionIcon: 'fas fa-plus'
-    },
-    classGroups: {
-      iconClass: 'fas fa-users',
-      titleKey: 'emptyStates.groups.title',
-      descriptionKey: 'emptyStates.groups.description',
-      actionTextKey: 'emptyStates.groups.action',
-      actionIcon: 'fas fa-plus'
-    },
-    sshKeys: {
-      iconClass: 'fas fa-key',
-      titleKey: 'emptyStates.sshKeys.title',
-      descriptionKey: 'emptyStates.sshKeys.description',
-      actionTextKey: 'emptyStates.sshKeys.action',
-      actionIcon: 'fas fa-plus'
-    },
-    themes: {
-      iconClass: 'fas fa-palette',
-      titleKey: 'emptyStates.themes.title',
-      descriptionKey: 'emptyStates.themes.description',
-      actionTextKey: 'emptyStates.themes.action',
-      actionIcon: 'fas fa-plus'
-    },
-    invoices: {
-      iconClass: 'fas fa-file-invoice',
-      titleKey: 'emptyStates.invoices.title',
-      descriptionKey: 'emptyStates.invoices.description',
-      actionTextKey: 'emptyStates.invoices.action',
-      actionIcon: 'fas fa-shopping-cart'
-    },
-    paymentMethods: {
-      iconClass: 'fas fa-credit-card',
-      titleKey: 'emptyStates.paymentMethods.title',
-      descriptionKey: 'emptyStates.paymentMethods.description',
-      actionTextKey: 'emptyStates.paymentMethods.action',
-      actionIcon: 'fas fa-plus'
-    }
-  };
+// The empty-state sentences baseStore words per entity; the rest say "no items yet".
+const EMPTY_STATE_KEYS: Record<string, string> = {
+  classGroups: 'groups', sshKeys: 'sshKeys', themes: 'themes', invoices: 'invoices', paymentMethods: 'paymentMethods'
+};
+const emptyStateKey = computed(() => EMPTY_STATE_KEYS[translationKey.value] ?? 'default');
 
-  return configs[props.entityName] || {
-    iconClass: 'fas fa-inbox',
-    titleKey: 'emptyStates.default.title',
-    descriptionKey: 'emptyStates.default.description',
-    actionTextKey: 'add',
-    actionIcon: 'fas fa-plus'
-  };
+const { display, title } = useEntityValue(() => props.entityStore);
+const layout = computed(() => entityListLayout(props.entityStore.fieldList ?? new Map()));
+
+// The first column is the title cell (EntityCard); its key names no field. Its
+// header is the store's word for the entity ("Plan"), else the title field's label.
+const TITLE_COLUMN = '__title';
+const titleColumnLabel = computed(() => {
+  const own = `${translationKey.value}.list.titleColumn`;
+  return te(own) ? t(own) : props.entityStore.fieldList?.get(layout.value.titleKey)?.label ?? '';
 });
+const tableColumns = computed<TableColumn[]>(() => [
+  { key: TITLE_COLUMN, label: titleColumnLabel.value },
+  ...layout.value.columns
+]);
+
+/** A store's own wording of a list phrase, else the generic one. */
+function phrase(name: string, params: Record<string, unknown> = {}, plural?: number): string {
+  const own = `${translationKey.value}.list.${name}`;
+  const key = te(own) ? own : `entityList.${name}`;
+  return plural === undefined ? t(key, params) : t(key, params, plural);
+}
+
+const pageTitle = computed(() => t(`${translationKey.value}.pageTitle`));
+const countLine = computed(() => phrase('count', { count: totalItems.value }, totalItems.value));
+const searchNote = computed(() => totalItems.value > displayedEntities.value.length
+  ? phrase('searchNotePaged', { count: displayedEntities.value.length, total: totalItems.value })
+  : phrase('searchNote'));
+
+const firstShown = computed(() => currentPageIndex.value * pageSize.value + 1);
+const lastShown = computed(() => currentPageIndex.value * pageSize.value + displayedEntities.value.length);
+
+// Rows are on their way and none is on screen yet.
+const isWaitingForRows = computed(() =>
+  isSequentialNavigating.value || (isLoadingEntities.value && displayedEntities.value.length === 0));
+
+const canEdit = computed(() => [...(props.entityStore.fieldList?.values() ?? [])].some((field: any) => field.toBeEdited === true));
+const hasRowMenu = computed(() => isArchivable.value || canDelete.value);
+const isLastProtected = computed(() => shouldPreventLastObjectDeletion.value && props.entityStore.entities.length <= 1);
+
+const rowClass = (row: any) => ({ 'is-archived': !!row.archived_at });
 </script>
 
 <style scoped>
-.content {
-  width: 100%;
-  animation: fadeIn 0.5s ease-in-out;
-}
-
-.header {
+.labinux-entity-list-actions {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: var(--spacing-lg);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 
-ul {
-  list-style-type: none;
-  padding: 0;
-}
-
-.entity-item {
+.labinux-entity-list-tools {
   display: flex;
-  justify-content: space-between;
-  align-items: stretch;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-md);
-  padding: var(--spacing-md);
-  border: var(--border-width-thin) solid var(--color-border-medium);
-  border-radius: var(--border-radius-md);
-  transition: transform var(--transition-slow), background-color var(--transition-slow);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 
-.entity-item:hover {
-  background-color: var(--color-bg-tertiary);
-  transform: scale(1.02);
-}
-
-.entity-item :deep(.entity-card) {
-  flex: 1;
+.labinux-entity-list-tools input[type="search"] {
+  flex: 1 1 260px;
   min-width: 0;
 }
 
-.entity-item-clickable {
-  cursor: pointer;
-}
-
-.entity-item-clickable:hover {
-  background-color: var(--color-primary);
-  color: var(--color-white);
-  box-shadow: var(--shadow-md);
-}
-
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  flex-shrink: 0;
-  min-width: 140px;
-  align-self: center;
-}
-
-.actions :deep(button) {
-  margin-left: 0;
-  margin-bottom: 0;
-  width: 100%;
-  justify-content: center;
-  text-align: center;
-}
-
-.actions .btn i {
-  margin-right: var(--spacing-xs);
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Modal Styles */
-.modal-content {
-  max-height: 80vh; /* Adjust as needed */
-  overflow-y: auto;
-  -ms-overflow-style: none;  /* Internet Explorer 10+ */
-  scrollbar-width: none;  /* Firefox */
-}
-
-/* === AJOUTS MINIMAUX POUR LES NOUVELLES FONCTIONNALITÉS === */
-
-/* Toolbar fixe */
-.toolbar-container {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: var(--color-bg-primary);
-  box-shadow: var(--shadow-md);
-  border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
-  border-radius: var(--border-radius-lg);
-}
-
-.toolbar {
-  padding: var(--spacing-md);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-radius: var(--border-radius-lg);
-  background: linear-gradient(135deg, var(--color-bg-tertiary) 0%, var(--color-bg-secondary) 100%);
-}
-
-.toolbar-left {
-  flex: 1;
-}
-
-.toolbar-right {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--spacing-md);
-}
-
-/* A toolbar button keeps its label on one line, the page's own (slotted) too:
-   a crowded toolbar moves whole buttons to a second row instead. */
-.toolbar-right .btn,
-.toolbar-right :slotted(.btn) {
-  white-space: nowrap;
-}
-
-/* Recherche libre */
-.search-group {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.search-label {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
-.search-input {
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border: var(--border-width-thin) solid var(--color-border-medium);
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-primary);
-  color: var(--color-text-primary);
-  min-width: 200px;
-}
-
-.search-input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-focus-primary);
-}
-
-.btn-clear-search {
-  padding: var(--spacing-xs) var(--spacing-md);
-  font-size: var(--font-size-xs);
-}
-
-.search-scope-info {
-  background: var(--color-bg-tertiary);
-}
-
-/* Filtres - style minimal */
-.filters-container {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--spacing-md);
-}
-
-.filter-group {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.filter-select {
-  padding: var(--spacing-xs);
-  border: var(--border-width-thin) solid var(--color-border-medium);
-  border-radius: var(--border-radius-md);
-}
-
-.btn-clear-filters {
-  padding: var(--spacing-xs) var(--spacing-md);
-  font-size: var(--font-size-xs);
-}
-
-/* Contenu principal */
-.main-content {
-  width: 98%;
-  margin: 1%;
-}
-
-/* Messages d'état */
-.active-filters-info {
-  background: var(--color-info-bg);
-  border: var(--border-width-thin) solid var(--color-border-medium);
-  border-radius: var(--border-radius-md);
-  padding: var(--spacing-md);
-  margin-bottom: var(--spacing-md);
-}
-
-/* Messages d'état */
-.empty-state,
-.no-results {
-  text-align: center;
-  padding: var(--spacing-lg);
-}
-
-/* === PAGINATION STYLES === */
-.pagination-container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: var(--spacing-lg);
-  padding: var(--spacing-md);
-  background: var(--color-bg-tertiary);
-  border-radius: var(--border-radius-lg);
-  border: var(--border-width-thin) solid var(--color-border-light);
-}
-
-.pagination-info {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.pagination-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.page-indicator {
-  display: flex;
-  align-items: center;
-  margin: 0 var(--spacing-sm);
-}
-
-.current-page-indicator {
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-bg-secondary);
-  border-radius: var(--border-radius-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-}
-
-.page-size-selector {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--font-size-sm);
-}
-
-.page-size-selector select {
+.labinux-entity-list-tools select {
+  flex: 0 1 240px;
   width: auto;
-  min-width: 70px;
 }
 
-/* Responsive pagination */
-@media (max-width: 768px) {
-  .pagination-container {
-    flex-direction: column;
-    gap: var(--spacing-md);
-  }
-
-  .pagination-controls {
-    order: 2;
-  }
-
-  .pagination-info {
-    order: 1;
-  }
-
-  .page-size-selector {
-    order: 3;
-  }
-
-  .page-indicator {
-    margin: 0 var(--spacing-xs);
-  }
-
-  .current-page-indicator {
-    padding: var(--spacing-xs) var(--spacing-md);
-    font-size: var(--font-size-xs);
-  }
+.labinux-entity-list-tools .labinux-check {
+  padding: 0 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
 }
 
-.current-page-indicator.clickable {
-  cursor: pointer;
-  background-color: var(--color-bg-tertiary);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-sm);
-  transition: background-color var(--transition-base);
-}
-
-.current-page-indicator.clickable:hover {
-  background-color: var(--color-bg-secondary);
-  border-color: var(--color-border-medium);
-}
-
-.page-jump-container {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.page-jump-input {
-  width: 60px;
-  padding: var(--spacing-xs) var(--spacing-sm);
-  font-size: var(--font-size-xs);
-  border: var(--border-width-thin) solid var(--color-border-medium);
-  border-radius: var(--border-radius-sm);
-  text-align: center;
-}
-
-.page-jump-input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-focus-primary);
-}
-
-.btn-xs {
-  padding: 2px var(--spacing-sm);
-  font-size: var(--font-size-xs);
-  line-height: 1.2;
-}
-
-.sequential-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px var(--spacing-lg);
-  text-align: center;
-}
-
-.loading-spinner {
-  margin-bottom: var(--spacing-lg);
-}
-
-.loading-spinner i {
-  font-size: var(--font-size-2xl);
-  color: var(--color-primary);
-}
-
-.sequential-loading p {
-  margin: 0;
+.labinux-entity-list-note {
+  margin: -6px 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+}
+
+.labinux-entity-list-unset {
+  color: var(--color-gray-500);
+}
+
+.labinux-entity-list-confirm {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.labinux-entity-list-phone {
+  display: none;
+}
+
+/* On a phone the export menu and the pager shrink to their icons. */
+@media (max-width: 640px) {
+  .labinux-entity-list-label {
+    display: none;
+  }
+
+  .labinux-entity-list-phone {
+    display: block;
+  }
+
+  .labinux-entity-list-actions .labinux-btn.is-primary {
+    flex: 1;
+  }
+
+  .labinux-table-pager .labinux-btn {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
 }
 </style>

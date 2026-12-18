@@ -58,7 +58,7 @@
           class="labinux-pill is-tag"
           :class="{ 'is-placeholder': !isArchived }"
           :aria-hidden="isArchived ? 'false' : 'true'"
-          data-test="entity-archived-badge"
+          data-testid="entity-archived-badge"
         >{{ t('entityCard.archived') }}</span>
       </div>
       <span v-if="secondLine" class="labinux-lead-sub">{{ secondLine }}</span>
@@ -108,15 +108,12 @@ const { t } = useTranslations({
   }
 })
 
-const { display } = useEntityValue(() => props.entityStore)
+const { display, title: titleOf } = useEntityValue(() => props.entityStore)
 const open = ref(false)
 
 const layout = computed(() => entityListLayout(props.entityStore.fieldList ?? new Map()))
 
-const title = computed(() => {
-  const key = layout.value.titleKey
-  return (key && display(props.entity, key)) || props.entity.display_name || props.entity.name || props.entity.id
-})
+const title = computed(() => titleOf(props.entity))
 
 const secondLine = computed(() => layout.value.secondLineKey && display(props.entity, layout.value.secondLineKey))
 
