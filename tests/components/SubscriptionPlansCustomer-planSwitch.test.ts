@@ -464,3 +464,21 @@ describe('SubscriptionPlansCustomer — plan-change confirmations use a modal, n
     ).toBe(true)
   })
 })
+
+// A payment to settle comes before any change: a paid to paid switch bills at
+// once, on the card whose payment just failed.
+describe('SubscriptionPlansCustomer — a subscription in arrears', () => {
+  it('asks to settle the overdue payment instead of switching plans', async () => {
+    subState.current = { ...paidSoloSubscription(), status: 'past_due' }
+    subState.hasActive = true
+
+    const wrapper = mountPage([PAID_PLAN, PAID_PLAN_B])
+    await flushPromises()
+    await clickSubscribe(wrapper, 'Pro')
+    await flushPromises()
+
+    expect(upgradePlan).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-test="confirm-plan-change"]').exists()).toBe(false)
+    expect(showError.mock.calls[0][0]).toContain('overdue')
+  })
+})
