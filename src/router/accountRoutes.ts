@@ -1,0 +1,53 @@
+import type { RouteRecordRaw } from 'vue-router'
+
+/**
+ * The "Mon compte" area: subscription, billing and profile, each page under
+ * /account. `isSettings` puts a page under the account menu and makes its back
+ * button return to where the user came from (Layout.vue, router guard).
+ */
+const account = { requiresAuth: true, isSettings: true }
+
+export const accountRoutes: RouteRecordRaw[] = [
+  { path: 'account/subscription', name: 'AccountSubscription', component: () => import('../components/Pages/SubscriptionDashboard.vue'), meta: account },
+  { path: 'account/plans', name: 'AccountPlans', component: () => import('../components/Pages/SubscriptionPlansCustomer.vue'), meta: account },
+  { path: 'account/places', name: 'AccountPlaces', component: () => import('../components/Pages/LicenseManagementDashboard.vue'), meta: account },
+  { path: 'account/places/:id', name: 'AccountPlace', component: () => import('../components/Pages/BatchDetails.vue'), meta: account },
+  { path: 'account/payment-methods', name: 'AccountPaymentMethods', component: () => import('../components/Pages/PaymentMethods.vue'), meta: { ...account, requiresEmailVerification: true } },
+  { path: 'account/billing-addresses', name: 'AccountBillingAddresses', component: () => import('../components/Pages/BillingAddresses.vue'), meta: { ...account, requiresEmailVerification: true } },
+  { path: 'account/invoices', name: 'AccountInvoices', component: () => import('../components/Pages/Invoices.vue'), meta: account },
+  {
+    path: 'account/security',
+    name: 'AccountSecurity',
+    component: () => import('../components/UI/SettingsPageWrapper.vue'),
+    props: { componentName: 'SecuritySettings' },
+    meta: account
+  },
+]
+
+/**
+ * The paths these pages had before. Bookmarks, Stripe's return URLs of
+ * checkouts already under way and dunning links still carry them, so they
+ * redirect with their query; `:param` segments carry over by name.
+ */
+const MOVED_PATHS: Array<[from: string, to: string]> = [
+  ['/subscription-dashboard', '/account/subscription'],
+  ['/subscription-plans', '/account/plans'],
+  ['/license-management', '/account/places'],
+  ['/license-management/:id', '/account/places/:id'],
+  ['/payment-methods', '/account/payment-methods'],
+  ['/billing-addresses', '/account/billing-addresses'],
+  ['/invoices', '/account/invoices'],
+  ['/settings/security', '/account/security'],
+]
+
+export const accountRedirects: RouteRecordRaw[] = MOVED_PATHS.map(([from, to]) => {
+  const [path, extra] = to.split('?')
+  return {
+    path: from,
+    redirect: route => ({
+      path: path.replace(/:(\w+)/g, (_, param: string) => String(route.params[param])),
+      query: { ...route.query, ...Object.fromEntries(new URLSearchParams(extra)) },
+      hash: route.hash,
+    }),
+  }
+})

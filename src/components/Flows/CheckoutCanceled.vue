@@ -187,9 +187,9 @@ const router = useRouter()
 function retryCheckout() {
   const planId = route.query.planId
   if (planId) {
-    router.push({ name: 'SubscriptionPlans', query: { planId: String(planId) } })
+    router.push({ name: 'AccountPlans', query: { planId: String(planId) } })
   } else {
-    router.push({ name: 'SubscriptionPlans' })
+    router.push({ name: 'AccountPlans' })
   }
 }
 </script>
