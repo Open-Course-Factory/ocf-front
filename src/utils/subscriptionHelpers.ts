@@ -31,3 +31,31 @@ interface AssignableSubscriptionLike {
 export function isAssignedSubscription(sub?: AssignableSubscriptionLike | null): boolean {
   return sub?.subscription_type === 'assigned' || !!sub?.subscription_batch_id
 }
+
+/** What Mon abonnement shows for a subscription. */
+export type SubscriptionState = 'none' | 'active' | 'trial' | 'cancel-pending' | 'past-due' | 'unpaid' | 'provided'
+
+interface SubscriptionStateLike extends AssignableSubscriptionLike {
+  status?: string | null
+  cancel_at_period_end?: boolean | null
+}
+
+/**
+ * The one reading of a subscription's state. past_due still entitles its
+ * holder, as in ocf-core's subscriptionLiveness.go: it is a payment to fix,
+ * not the absence of a plan. A plan someone else pays for (a batch of places,
+ * an organization) is "provided" whatever its billing state: its holder has
+ * nothing to pay or fix.
+ */
+export function subscriptionState(sub?: SubscriptionStateLike | null): SubscriptionState {
+  if (!sub) return 'none'
+  if (isAssignedSubscription(sub) || sub.subscription_type === 'organization') return 'provided'
+  switch (sub.status) {
+    case 'past_due': return 'past-due'
+    case 'unpaid':
+    case 'incomplete': return 'unpaid'
+    case 'trialing': return sub.cancel_at_period_end ? 'cancel-pending' : 'trial'
+    case 'active': return sub.cancel_at_period_end ? 'cancel-pending' : 'active'
+    default: return 'none'
+  }
+}
