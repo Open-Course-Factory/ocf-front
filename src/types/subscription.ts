@@ -133,6 +133,8 @@ export interface UserSubscription extends BaseEntity {
   current_period_end?: string
   cancelled_at?: string
   stripe_subscription_id?: string
+  /** Paid to Labinux outside the platform (ocf-core #700). */
+  paid_directly?: boolean
 }
 
 /**
