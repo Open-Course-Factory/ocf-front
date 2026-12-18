@@ -29,6 +29,7 @@
 import { useI18n } from 'vue-i18n'
 import { formatStorageSize, formatDuration } from '../utils/formatters'
 import { useFormatters } from './useFormatters'
+import { entityListLayout } from '../utils/tableColumns'
 
 interface EntityStoreLike {
   fieldList?: Map<string, any>
@@ -88,5 +89,11 @@ export function useEntityValue(store: () => EntityStoreLike | undefined) {
     return String(value)
   }
 
-  return { display }
+  /** The name a row goes by: its title field, else any name it carries, else its id. */
+  function title(entity: Record<string, any>): string {
+    const key = entityListLayout(store()?.fieldList ?? new Map()).titleKey
+    return (key && display(entity, key)) || entity.display_name || entity.name || String(entity.id ?? '')
+  }
+
+  return { display, title }
 }

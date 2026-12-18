@@ -150,7 +150,7 @@ describe('Entity.vue — list load & pagination (characterization)', () => {
     const wrapper = mountEntity(makeThemesStore())
     await flushPromises()
 
-    const rows = wrapper.findAll('li.entity-item')
+    const rows = wrapper.findAll('tbody tr')
     expect(rows.length).toBe(2)
     const names = wrapper.findAll('.e-name').map((n) => n.text())
     expect(names).toContain('Solarized')
@@ -218,8 +218,8 @@ describe('Entity.vue — list load & pagination (characterization)', () => {
     const wrapper = mountEntity(makeThemesStore())
     await flushPromises()
 
-    expect(wrapper.find('[data-test="entity-load-failure"] empty-state-stub').attributes('title')).toBe(title)
-    expect(wrapper.findAll('empty-state-stub')).toHaveLength(1)
-    expect(wrapper.find('[data-test="entity-add"]').exists()).toBe(mayAdd)
+    expect(wrapper.find('[role="alert"]').text()).toContain(title)
+    expect(wrapper.find('[data-testid="entity-empty"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="entity-add"]').exists()).toBe(mayAdd)
   })
 })
