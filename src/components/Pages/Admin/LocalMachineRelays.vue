@@ -82,13 +82,13 @@ function forgetCreatedKey() {
   <div class="wrapper">
     <Entity :entity-name="'local-machine-relays'" :entity-store="entityStore">
       <template #toolbar-extra>
-        <button type="button" class="btn btn-secondary" data-testid="relay-public-key-open" @click="showPublicKey = true">
-          <i class="fas fa-key"></i> {{ t('localMachineRelaysPage.publicKeyTitle') }}
+        <button type="button" class="labinux-btn" data-testid="relay-public-key-open" @click="showPublicKey = true">
+          {{ t('localMachineRelaysPage.publicKeyTitle') }}
         </button>
       </template>
       <template #actions="{ entity }">
-        <button type="button" class="btn btn-secondary" data-testid="relay-regenerate-key" :disabled="regeneratingId === entity.id" @click="regenerateKey(entity.id)">
-          <i :class="regeneratingId === entity.id ? 'fas fa-spinner fa-spin' : 'fas fa-rotate'"></i> {{ t('localMachineRelaysPage.regenerateKey') }}
+        <button type="button" class="labinux-btn is-small" data-testid="relay-regenerate-key" :disabled="regeneratingId === entity.id" @click="regenerateKey(entity.id)">
+          {{ t('localMachineRelaysPage.regenerateKey') }}
         </button>
       </template>
     </Entity>

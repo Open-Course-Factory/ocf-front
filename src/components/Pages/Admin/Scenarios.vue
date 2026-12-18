@@ -157,12 +157,10 @@ async function duplicateScenario(entity: any) {
         <input v-model="entityStore.allOrganizations" type="checkbox" data-test="scenarios-all-organizations" />
         {{ t('scenarios.allOrganizations') }}
       </label>
-      <button class="btn btn-secondary" @click="importFormat = 'archive'">
-        <i class="fas fa-file-import"></i>
+      <button type="button" class="labinux-btn" @click="importFormat = 'archive'">
         {{ t('scenarios.importKillercoda') }}
       </button>
-      <button class="btn btn-secondary" @click="importFormat = 'json'">
-        <i class="fas fa-file-code"></i>
+      <button type="button" class="labinux-btn" @click="importFormat = 'json'">
         {{ t('scenarios.importJson') }}
       </button>
     </template>

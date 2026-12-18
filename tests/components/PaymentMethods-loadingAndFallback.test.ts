@@ -38,7 +38,6 @@ vi.mock('../../src/stores/paymentMethods', () => ({
   usePaymentMethodsStore: () => ({
     get entities() { return h.entities },
     get isLoading() { return h.isLoading },
-    getCardIcon: () => 'fas fa-credit-card',
     isExpiringSoon: () => false,
     syncAndLoadPaymentMethods: vi.fn().mockResolvedValue(undefined),
     setAsDefault: vi.fn().mockResolvedValue(true),
