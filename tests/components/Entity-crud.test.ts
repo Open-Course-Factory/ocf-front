@@ -107,7 +107,6 @@ function mountEntity(store: any, entityName = 'themes') {
       stubs: {
         EntityModal: true,
         EntityCard: true,
-        EntityListSkeleton: true,
         EmptyState: true
       }
     }
@@ -312,7 +311,7 @@ describe('Entity.vue — CRUD / export / import (characterization)', () => {
         props: { entityName: 'themes', entityStore: makeThemesStore() },
         global: {
           plugins: [appI18n],
-          stubs: { EntityModal: true, EntityCard: true, EntityListSkeleton: true, EmptyState: true }
+          stubs: { EntityModal: true, EntityCard: true, EmptyState: true }
         }
       })
       await flushPromises()

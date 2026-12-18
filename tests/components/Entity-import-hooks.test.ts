@@ -101,7 +101,6 @@ function mountEntity(store: any, entityName = 'themes') {
       stubs: {
         EntityModal: true,
         EntityCard: true,
-        EntityListSkeleton: true,
         EmptyState: true
       }
     }
