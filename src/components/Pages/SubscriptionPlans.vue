@@ -586,12 +586,14 @@ const confirmImport = async () => {
                             {{ getPlanRelationship(entity) === 'upgrade' ? t('subscriptionPlans.upgrade') : t('subscriptionPlans.downgrade') }}
                         </button>
                     </template>
+                </template>
+                <template v-if="shouldShowAllData" #row-menu="{ entity }">
                     <button
-                        v-if="shouldShowAllData"
                         type="button"
-                        class="labinux-btn is-small"
+                        role="menuitem"
+                        class="labinux-menu-item"
                         data-testid="plan-assign"
-                        @click.stop="openAssignModal(entity.id)"
+                        @click="openAssignModal(entity.id)"
                     >
                         {{ t('subscriptionPlans.assignToUser') }}
                     </button>

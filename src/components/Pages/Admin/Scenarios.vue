@@ -171,28 +171,29 @@ async function duplicateScenario(entity: any) {
     </template>
     <template #actions="{ entity }">
       <button
-        class="btn btn-secondary"
-        data-test="scenario-test"
+        type="button"
+        class="labinux-btn is-small"
+        data-testid="scenario-test"
         :disabled="isPreviewing === entity.id"
         @click="previewScenario(entity)"
       >
-        <i :class="isPreviewing === entity.id ? 'fas fa-spinner fa-spin' : 'fas fa-play'"></i>
         {{ t('scenarios.test') }}
       </button>
+    </template>
+    <template #row-menu="{ entity }">
       <button
-        class="btn btn-secondary"
+        type="button"
+        role="menuitem"
+        class="labinux-menu-item"
         :disabled="isDuplicating === entity.id"
         @click="duplicateScenario(entity)"
       >
-        <i :class="isDuplicating === entity.id ? 'fas fa-spinner fa-spin' : 'fas fa-copy'"></i>
         {{ t('scenarios.duplicate') }}
       </button>
-      <button class="btn btn-secondary" @click="exportJSON(entity)">
-        <i class="fas fa-file-download"></i>
+      <button type="button" role="menuitem" class="labinux-menu-item" @click="exportJSON(entity)">
         {{ t('scenarios.exportJson') }}
       </button>
-      <button class="btn btn-secondary" @click="exportArchive(entity)">
-        <i class="fas fa-file-archive"></i>
+      <button type="button" role="menuitem" class="labinux-menu-item" @click="exportArchive(entity)">
         {{ t('scenarios.exportKillercoda') }}
       </button>
     </template>
