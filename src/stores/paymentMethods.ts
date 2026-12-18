@@ -35,7 +35,7 @@ export const usePaymentMethodsStore = defineStore('paymentMethods', () => {
     const { t } = useStoreTranslations({
         en: {
             paymentMethods: {
-                pageTitle: 'Payment Methods',
+                pageTitle: 'Payment methods',
                 type: 'Type',
                 card_brand: 'Card Brand',
                 card_last4: 'Last 4 Digits',
@@ -59,7 +59,7 @@ export const usePaymentMethodsStore = defineStore('paymentMethods', () => {
         },
         fr: {
             paymentMethods: {
-                pageTitle: 'Méthodes de Paiement',
+                pageTitle: 'Moyens de paiement',
                 type: 'Type',
                 card_brand: 'Marque de Carte',
                 card_last4: '4 Derniers Chiffres',
@@ -83,13 +83,15 @@ export const usePaymentMethodsStore = defineStore('paymentMethods', () => {
         }
     })
 
+    // The card titles the row (the page draws it whole); the date it was added
+    // is the one column, every row's type being "card".
     const fieldList = buildFieldList([
-        ...systemFields(['id', 'user_id', 'is_active', 'created_at'], {
-            is_active: t('paymentMethods.is_active'),
-            created_at: t('created_at')
+        field('card_brand', t('paymentMethods.cardLabel')).readonly(),
+        field('created_at', t('created_at')).readonly().listColumn(),
+        ...systemFields(['id', 'user_id', 'is_active'], {
+            is_active: t('paymentMethods.is_active')
         }),
         field('type', t('paymentMethods.type')).readonly(),
-        field('card_brand', t('paymentMethods.card_brand')).readonly(),
         field('card_last4', t('paymentMethods.card_last4')).readonly(),
         field('card_exp_month', t('paymentMethods.card_exp_month')).readonly(),
         field('card_exp_year', t('paymentMethods.card_exp_year')).readonly(),
@@ -136,6 +138,13 @@ export const usePaymentMethodsStore = defineStore('paymentMethods', () => {
         'paymentMethods.loadError'
     )
 
+    // ocf-core gives a member no GET on /payment-methods, only on their own
+    // /payment-methods/user after a sync from Stripe: the generic list's page is that.
+    const loadEntitiesWithCursor = async () => {
+        await syncAndLoadPaymentMethods()
+        return { data: [...base.entities], nextCursor: null, hasMore: false, total: base.entities.length }
+    }
+
     // Action pour définir comme méthode par défaut
     const setAsDefault = async (paymentMethodId: string) => {
         await axios.post(`/payment-methods/${paymentMethodId}/set-default`);
@@ -155,6 +164,7 @@ export const usePaymentMethodsStore = defineStore('paymentMethods', () => {
     return {
         ...base,
         fieldList,
+        loadEntitiesWithCursor,
         formatPaymentMethod,
         isExpiringSoon,
         syncPaymentMethods,

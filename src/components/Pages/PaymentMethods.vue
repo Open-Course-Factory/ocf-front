@@ -22,7 +22,6 @@
 -->
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
 import { CreditCard } from 'lucide-vue-next';
 import Entity from './Entity.vue';
 import ErrorAlert from '../UI/ErrorAlert.vue';
@@ -76,11 +75,6 @@ const entityStore = usePaymentMethodsStore();
 const subscriptionsStore = useSubscriptionsStore();
 const { error, withErrorHandling } = usePageLoad();
 const { isLoading: isSettingDefault, withLoading } = useLoadingState();
-
-// Charger les méthodes de paiement au montage
-onMounted(async () => {
-    await loadPaymentMethods();
-});
 
 // Fonction pour charger les méthodes de paiement (utilise le nouveau composable usePageLoad)
 const loadPaymentMethods = async () => {
