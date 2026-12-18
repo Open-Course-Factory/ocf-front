@@ -16,6 +16,13 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
+import { ref } from 'vue'
+
+// The page reads the query (?planId) and whether places can be bought.
+const canBuyPlaces = ref(false)
+vi.mock('../../src/composables/useSeatPurchaseEligibility', () => ({ useSeatPurchaseEligibility: () => ({ canBuyPlaces }) }))
+const routeQuery: Record<string, string> = {}
+vi.mock('vue-router', async (importOriginal) => ({ ...(await importOriginal<typeof import('vue-router')>()), useRoute: () => ({ query: routeQuery }) }))
 
 vi.mock('axios', () => ({
   default: {
@@ -102,7 +109,7 @@ import SubscriptionPlansCustomer from '../../src/components/Pages/SubscriptionPl
 const PAID_PLAN = {
   id: 'plan-solo',
   name: 'Solo',
-  price_amount: 1200,
+  price_amount: 1200, stripe_price_id: 'price_test',
   currency: 'eur',
   billing_interval: 'month',
   is_active: true,
@@ -137,9 +144,9 @@ function mountPage(plans: any[]) {
 }
 
 async function openCheckout(wrapper: any, planName: string) {
-  const card = wrapper.findAll('.plan-card-compact').find((c: any) => c.text().includes(planName))
+  const card = wrapper.findAll('[data-testid="plan-card"]').find((c: any) => c.text().includes(planName))
   expect(card, `plan card for ${planName} should render`).toBeTruthy()
-  await card.find('button.btn-subscribe-compact').trigger('click')
+  await card.find('[data-testid="plan-pick"]').trigger('click')
   await wrapper.vm.$nextTick()
 }
 
@@ -193,7 +200,7 @@ describe('withdrawal waiver at checkout', () => {
 
     // Walk away, then come back: consent was given for a contract that was never
     // concluded, so the second purchase has to ask again.
-    const cancel = wrapper.findAll('button').find((b: any) => b.classes().includes('btn-cancel-checkout'))
+    const cancel = wrapper.find('[data-testid="checkout-cancel"]')
     await cancel!.trigger('click')
     await wrapper.vm.$nextTick()
 
