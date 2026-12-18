@@ -128,8 +128,7 @@ describe('the Entity stack contract, over every store a page uses', () => {
       .map(([name]: [string, any]) => name)
     expect(document.body.innerHTML, `${page}: the form draws a FontAwesome icon`).not.toMatch(/\bfa-/)
     for (const name of creatable) {
-      // A checkbox group has no single control until its options load: its label stands for it.
-      expect(document.getElementById(name) ?? document.querySelector(`label[for="${name}"]`), `${page}: ${name}`).not.toBeNull()
+      expect(document.getElementById(name), `${page}: ${name}`).not.toBeNull()
     }
     wrapper.unmount()
   })
