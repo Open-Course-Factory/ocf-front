@@ -72,11 +72,10 @@ async function readUsageLimits(page: Page): Promise<string> {
     state: 'visible',
     timeout: 20_000,
   });
-  if (!(await page.locator('[data-testid="usage-limits"]').isVisible().catch(() => false))) {
-    await page.locator('[data-testid="terminal-usage-panel"] .collapsible-header').click();
-  }
   await page.waitForSelector('[data-testid="usage-limits"]', { state: 'visible', timeout: 20_000 });
-  const lines = await page.locator('[data-testid="usage-limits"] .bar-meta').allInnerTexts();
+  const lines = await page.locator('[data-testid="usage-limits"] [role="meter"]').evaluateAll(
+    (meters) => meters.map((meter) => meter.previousElementSibling?.textContent ?? '')
+  );
   return lines.map((line) => line.trim()).join(' | ');
 }
 
@@ -215,13 +214,13 @@ test.describe('Usage limits update on org switch', () => {
     await loginFresh(page, PRIMARY_USER, TEST_PASSWORD);
 
     await switchToOrg(page, orgDisplayName(capped!.org));
-    await page.goto('/subscription-dashboard');
+    await page.goto('/account/subscription');
     const cappedLimits = await readUsageLimits(page);
     expect(cappedLimits).toContain('vCPU');
     await expect(page.locator('[data-test="cpu-bar-fill"]')).toBeVisible();
 
     await switchToOrg(page, orgDisplayName(uncapped!.org));
-    await page.goto('/subscription-dashboard');
+    await page.goto('/account/subscription');
     const uncappedLimits = await readUsageLimits(page);
 
     // With no budget to report there is no bar to fill — the panel says the
@@ -254,13 +253,10 @@ test.describe('Plan identity in the subscription dashboard', () => {
 
     const target = named[0];
     await switchToOrg(page, orgDisplayName(target.org));
-    await page.goto('/subscription-dashboard');
-    await page.waitForSelector('.subscription-dashboard', { state: 'visible', timeout: 20_000 });
-
-    await expect(page.locator('.subscription-card .plan-name').first()).toHaveText(
-      target.planName,
-      { timeout: 20_000 }
-    );
+    await page.goto('/account/subscription');
+    const plan = page.getByTestId('subscription-plan');
+    await expect(plan).toBeVisible({ timeout: 20_000 });
+    await expect(plan.locator('h2')).toContainText(target.planName, { timeout: 20_000 });
     await closeUserMenu(page);
   });
 });

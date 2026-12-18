@@ -121,34 +121,30 @@ test.describe('Trainer seat purchase', () => {
     }
     await login(page, TRAINER_EMAIL, TRAINER_PASSWORD);
     await dismissVerificationBanner(page);
-    await navigateViaSubscriptionMenu(page, '/bulk-license-purchase');
+    await navigateViaSubscriptionMenu(page, '/account/places');
+    await page.getByTestId('places-buy').click();
 
     await page.locator('[data-test="seat-purchase-learners"]').fill(String(learners));
     await page.locator('[data-test="seat-purchase-duration"]').selectOption(String(DURATION_DAYS));
 
-    // The quote card for the learner-day pack shows the graduated total.
-    const packQuote = page
-      .locator('[data-test="seat-purchase-quote"]')
-      .filter({ hasText: packPlan.name });
-    await expect(packQuote).toBeVisible({ timeout: 15_000 });
+    // The dialog quotes the cheapest seat product (the learner-day pack here)
+    // and shows its graduated total.
+    await expect(page.locator('[data-test="seat-purchase-quotes"]')).toContainText(packPlan.name, { timeout: 15_000 });
     const totalCents = expectedPackTotalCents(packPlan, billingUnits);
     const euros = Math.floor(totalCents / 100);
     const cents = String(totalCents % 100).padStart(2, '0');
-    await expect(packQuote).toContainText(new RegExp(`${euros}[.,]${cents}`));
-    await demoPause(page, 2); // let the audience compare the quotes
-
-    await packQuote.click();
-    await demoPause(page);
-    await page.locator('.btn-purchase').click();
+    await expect(page.locator('[data-test="seat-purchase-total"]')).toContainText(new RegExp(`${euros}[.,]${cents}`));
+    await demoPause(page, 2);
+    await page.getByTestId('seat-purchase-confirm').click();
 
     // ------------------------------------------------------------------
     // Act 2 — Stripe checkout, then the license dashboard shows the batch.
     // ------------------------------------------------------------------
     await fillStripeCheckout(page, { email: TRAINER_EMAIL });
 
-    await expect(page).toHaveURL(/\/license-management/, { timeout: 60_000 });
+    await expect(page).toHaveURL(/\/account\/places/, { timeout: 60_000 });
     const batchId = await waitForNewBatch(trainerApi, knownBatchIds);
-    const batchCard = page.locator('.batch-card').filter({ hasText: packPlan.name }).first();
+    const batchCard = page.getByTestId('places-row').filter({ hasText: packPlan.name }).first();
     await expect(batchCard).toBeVisible({ timeout: 30_000 });
     await demoPause(page, 2); // dwell on the provisioned batch
 
@@ -196,7 +192,7 @@ test.describe('Trainer seat purchase', () => {
         }
         await login(studentPage, STUDENT_EMAILS[0], STUDENT_PASSWORD);
         await dismissVerificationBanner(studentPage);
-        await navigateViaSubscriptionMenu(studentPage, '/subscription-dashboard');
+        await navigateViaSubscriptionMenu(studentPage, '/account/subscription');
         await expect(studentPage.locator('.plan-name').first()).toHaveText(packPlan.name, {
           timeout: 20_000,
         });
