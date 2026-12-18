@@ -49,4 +49,13 @@ describe('deleting an organisation', () => {
     expect(w.emitted('deleted')).toHaveLength(1)
     w.unmount()
   })
+
+  it('names no class count for an organisation without classes', async () => {
+    const w = mountPanel()
+    await w.setProps({ organization: { id: 'org-1', name: 'x', display_name: 'Solution Exemple', group_count: 0 } as never })
+    await w.get('[data-testid="org-delete"]').trigger('click')
+
+    expect(inDialog('[role="alertdialog"]').textContent).toContain('Ses labs et leurs rapports seront supprimés.')
+    w.unmount()
+  })
 })
