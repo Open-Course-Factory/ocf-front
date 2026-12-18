@@ -34,6 +34,8 @@ export interface TableColumn<Row = Record<string, any>> {
   sortable?: boolean
   sortValue?: (row: Row) => string | number
   format?: (value: any, row: Row) => string
+  /** A number read in a column: right-aligned, tabular figures. */
+  numeric?: boolean
 }
 
 /**
@@ -52,9 +54,55 @@ export function columnsFromFieldList<Row = Record<string, any>>(
     columns.push({
       key,
       label: config.label,
-      format: config.displayValue as TableColumn<Row>['format']
+      format: config.displayValue as TableColumn<Row>['format'],
+      numeric: config.numeric
     })
   }
 
   return columns
+}
+
+/** How the generic list (Entity.vue) lays out the fields of one store. */
+export interface EntityListLayout<Row = Record<string, any>> {
+  /** The first cell's title: a name when the store has one. */
+  titleKey: string | undefined
+  /** The line under the title. */
+  secondLineKey: string | undefined
+  /** At most three data columns after the first cell. */
+  columns: TableColumn<Row>[]
+  /** Every other displayed field, folded under the title. */
+  detailKeys: string[]
+}
+
+const TITLE_KEYS = ['display_name', 'title', 'name']
+const MAX_COLUMNS = 3
+/** Long text or a list of children reads badly squeezed into a column. */
+const NOT_A_COLUMN_TYPES = ['textarea', 'advanced-textarea', 'subentity']
+
+/**
+ * The fields a store marks with `listColumn()` / `secondLine()` win. Without
+ * marks, the title is the store's name field (else its first displayed field),
+ * the second line its description, and the columns its first three short
+ * displayed fields after those.
+ */
+export function entityListLayout<Row = Record<string, any>>(
+  fieldList: Map<string, FieldConfig>
+): EntityListLayout<Row> {
+  const displayed = columnsFromFieldList<Row>(fieldList)
+  const titleKey = TITLE_KEYS.find((key) => fieldList.get(key)?.display) ?? displayed[0]?.key
+  const markedSecondLine = displayed.find((c) => fieldList.get(c.key)!.secondLine)?.key
+  const secondLineKey = markedSecondLine ?? (fieldList.get('description')?.display ? 'description' : undefined)
+
+  const rest = displayed.filter((c) => c.key !== titleKey && c.key !== secondLineKey)
+  const marked = rest.filter((c) => fieldList.get(c.key)!.listColumn)
+  const columns = marked.length > 0
+    ? marked
+    : rest.filter((c) => !NOT_A_COLUMN_TYPES.includes(fieldList.get(c.key)!.type)).slice(0, MAX_COLUMNS)
+
+  return {
+    titleKey,
+    secondLineKey,
+    columns,
+    detailKeys: rest.filter((c) => !columns.includes(c)).map((c) => c.key)
+  }
 }
