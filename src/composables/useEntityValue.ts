@@ -27,7 +27,7 @@
  */
 
 import { useI18n } from 'vue-i18n'
-import { formatStorageSize, formatDuration } from '../utils/formatters'
+import { formatStorageSize, formatDuration, formatMinutes } from '../utils/formatters'
 import { useFormatters } from './useFormatters'
 import { entityListLayout } from '../utils/tableColumns'
 
@@ -51,7 +51,7 @@ function childName(item: any): string {
 }
 
 export function useEntityValue(store: () => EntityStoreLike | undefined) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { formatDateTime, formatPrice, formatNum } = useFormatters()
 
   function fieldOf(key: string) {
@@ -82,7 +82,10 @@ export function useEntityValue(store: () => EntityStoreLike | undefined) {
     if (typeof value === 'number') {
       if (isCurrencyField(key)) return formatPrice(value, entity.currency || 'EUR')
       if (isStorageField(key)) return key.includes('_gb') ? `${value} GB` : formatStorageSize(value)
-      if (isDurationField(key)) return formatDuration(key.includes('_minutes') ? value * 60 : value)
+      // A whole-minute setting reads like a sentence ("8 h" in French); an elapsed time stays "1h 30m".
+      if (isDurationField(key)) return key.includes('_minutes')
+        ? formatMinutes(value, locale.value) || '0 min'
+        : formatDuration(value)
       if (isCountField(key)) return formatNum(value)
     }
     return String(value)

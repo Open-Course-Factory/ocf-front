@@ -41,4 +41,27 @@ describe('EntityCard — dates and prices follow the app language', () => {
     expect(wrapper.text()).toMatch(price)
     expect(wrapper.find('dl').text()).toContain(date)
   })
+
+  it.each([
+    ['fr', '8 h'],
+    ['en', '8h'],
+  ] as const)('writes a duration in minutes for a %s user as %s', async (locale, length) => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    i18n.global.locale.value = locale
+    const fieldList = buildFieldList([
+      field('name', 'Name'),
+      field('max_session_duration_minutes', 'Session length'),
+    ])
+
+    const wrapper = mount(EntityCard, {
+      props: {
+        entity: { name: 'Plan', max_session_duration_minutes: 480 },
+        entityStore: { $id: 'plans', fieldList } as any,
+      },
+      global: { plugins: [i18n, pinia], stubs: { RouterLink: true } },
+    })
+    // The only other field becomes a column, whose value a phone reads under the title.
+    expect(wrapper.find('.labinux-lead-meta').text()).toBe(length)
+  })
 })
