@@ -51,9 +51,9 @@ async function openAdminPlans(page: Page): Promise<void> {
 }
 
 async function openPlanEditor(page: Page): Promise<void> {
-  const row = page.locator('li.entity-item').filter({ hasText: PLAN_NAME });
+  const row = page.getByTestId('entity-list').locator('tbody tr').filter({ hasText: PLAN_NAME });
   await expect(row).toBeVisible({ timeout: 15_000 });
-  await row.locator('button.btn-primary').filter({ has: page.locator('.fa-edit') }).click();
+  await row.getByTestId('entity-edit').click();
   await expect(page.locator('[data-test="plan-save-button"]')).toBeVisible();
 }
 

@@ -86,12 +86,12 @@ test('an operator adds a pool and a relay, and gets the relay\'s key once', asyn
   await dismissVerificationBanner(page);
 
   await openAdminPage(page, '/admin/local-machine-relay-pools');
-  await page.locator('[data-test="entity-add"]').click();
+  await page.getByTestId('entity-add').click();
   await page.locator('#name').fill(POOL_NAME);
   // Kept for a client's organisation, picked by its name.
   await page.getByLabel(ORG_NAME).check();
-  await page.locator('.base-modal-footer .btn-primary').click();
-  const poolCard = page.locator('.entity-item').filter({ has: page.getByRole('heading', { name: POOL_NAME }) });
+  await page.getByTestId('entity-modal-save').click();
+  const poolCard = page.getByTestId('entity-list').locator('tbody tr').filter({ has: page.getByTestId('entity-title').getByText(POOL_NAME, { exact: true }) });
   await expect(poolCard).toBeVisible({ timeout: 15_000 });
   await expect(poolCard).toContainText(ORG_NAME);
   await screenshotSettled(page, 'relay-pools-page.png');
@@ -102,10 +102,10 @@ test('an operator adds a pool and a relay, and gets the relay\'s key once', asyn
   await expect(page.getByTestId('relay-public-key').or(page.getByTestId('relay-public-key-missing'))).toBeVisible({ timeout: 15_000 });
   await screenshotSettled(page, 'relay-public-key.png');
   await page.locator('.base-modal-close').click();
-  await page.locator('[data-test="entity-add"]').click();
+  await page.getByTestId('entity-add').click();
   await page.locator('#pool_id').selectOption({ label: POOL_NAME });
   await page.locator('#url').fill(RELAY_URL);
-  await page.locator('.base-modal-footer .btn-primary').click();
+  await page.getByTestId('entity-modal-save').click();
 
   const key = page.getByTestId('relay-created-key');
   await expect(key).toBeVisible({ timeout: 15_000 });
@@ -114,13 +114,13 @@ test('an operator adds a pool and a relay, and gets the relay\'s key once', asyn
   await screenshotSettled(page, 'relay-key-once.png');
   await page.getByTestId('relay-created-key-close').click();
   await expect(key).toHaveCount(0);
-  await expect(page.getByText(RELAY_URL).first()).toBeVisible();
+  await expect(page.getByTestId('entity-list').locator('tbody tr').filter({ hasText: RELAY_URL })).toBeVisible();
   // The list shows the relay, not the empty state of a list loaded empty.
-  await expect(page.locator('.empty-state-page')).toHaveCount(0);
+  await expect(page.getByTestId('entity-empty')).toHaveCount(0);
 
   // A leaked key is replaced from the relay's row: the new one is shown once,
   // and the old one stops working.
-  const relayRow = page.locator('.entity-item').filter({ hasText: RELAY_URL });
+  const relayRow = page.getByTestId('entity-list').locator('tbody tr').filter({ hasText: RELAY_URL });
   await relayRow.getByTestId('relay-regenerate-key').click();
   await expect(page.locator('.el-message-box')).toContainText('RELAY_KEY');
   await page.locator('.el-message-box__btns .el-button--primary').click();
@@ -151,11 +151,11 @@ test('an operator adds a pool and a relay, and gets the relay\'s key once', asyn
 
   await openAdminPage(page, '/admin/local-machine-relay-connections');
   // Written by the relays alone: nothing to add.
-  await expect(page.locator('.toolbar h2')).toBeVisible();
-  await expect(page.locator('[data-test="entity-add"]')).toHaveCount(0);
+  await expect(page.getByTestId('entity-page').getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByTestId('entity-add')).toHaveCount(0);
   // The filter names the relay by its address and pool, not its id.
   await page.locator('#filter-relay_id').selectOption({ label: `relay-${STAMP}.example.test (${POOL_NAME})` });
-  const record = page.locator('.entity-item').filter({ hasText: `local-e2e-${STAMP}` });
+  const record = page.getByTestId('entity-list').locator('tbody tr').filter({ hasText: `local-e2e-${STAMP}` });
   await expect(record).toBeVisible({ timeout: 15_000 });
   // The relay by its address and pool, not its id.
   await expect(record).toContainText(`relay-${STAMP}.example.test`);
@@ -169,7 +169,7 @@ test('an operator adds a pool and a relay, and gets the relay\'s key once', asyn
   await page.getByTestId('relay-connections-from').fill(localInput(new Date(Date.now() - 3_600_000)));
   await page.getByTestId('relay-connections-to').fill(localInput(new Date(Date.now() + 3_600_000)));
   await expect(record).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('.entity-item')).toHaveCount(1);
+  await expect(page.getByTestId('entity-list').locator('tbody tr')).toHaveCount(1);
   await screenshotSettled(page, 'relay-connections-filtered.png');
 
   // A range that ends before the connection leaves nothing.

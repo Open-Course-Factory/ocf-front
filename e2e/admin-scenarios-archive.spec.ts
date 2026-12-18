@@ -58,23 +58,19 @@ async function probeIncludeArchived(session: ApiSession): Promise<boolean> {
 
 /** The admin list row for a scenario title. */
 function scenarioRow(page: Page, title: string): Locator {
-  return page.locator('li.entity-item').filter({ hasText: title });
+  return page.getByTestId('entity-list').locator('tbody tr').filter({ hasText: title });
 }
 
-/**
- * Geometry inside a row once nothing transient acts on it: the row scales up
- * and its card lifts under the mouse, both with a transition, which would
- * read as a layout shift right after a click. The pointer is parked and both
- * transforms left to settle before measuring.
- */
-async function settledBox(page: Page, row: Locator, target: Locator) {
+/** Geometry inside a row, with the pointer parked so no hover tint acts on it. */
+async function settledBox(page: Page, target: Locator) {
   await page.mouse.move(0, 0);
-  for (const animated of [row, row.locator('.entity-card').first()]) {
-    await expect
-      .poll(() => animated.evaluate((el) => getComputedStyle(el).transform))
-      .toBe('none');
-  }
   return target.boundingBox();
+}
+
+/** The archive action sits in the row's ⋯ menu: open it, then read the action. */
+async function archiveAction(page: Page, row: Locator): Promise<Locator> {
+  await row.getByTestId('entity-row-menu').click();
+  return page.getByTestId('entity-archive-toggle');
 }
 
 /**
@@ -96,7 +92,7 @@ async function openAdminScenarios(page: Page): Promise<void> {
     await expect(itemList).toHaveClass(/expanded/);
   }
   await category.locator('a[href="/admin/labs"]').click();
-  await expect(page.locator('.toolbar h2')).toBeVisible();
+  await expect(page.getByTestId('entity-page').getByRole('heading', { level: 1 })).toBeVisible();
   // The list follows the top-menu organization, and the spec's scenarios
   // belong to none: they are listed with every organization. An admin with no
   // organization has no toggle, and an unscoped list already.
@@ -139,12 +135,12 @@ test('archived scenario disappears from the admin list by default and reappears 
   });
   await expect(scenarioRow(page, HIDDEN_TITLE), 'an archived one is not, by default').toHaveCount(0);
 
-  await page.locator('[data-test="entity-show-archived"]').check();
+  await page.getByTestId('entity-show-archived').check();
 
   const archived = scenarioRow(page, HIDDEN_TITLE);
   await expect(archived, 'the toggle brings it back').toBeVisible({ timeout: 15_000 });
-  await expect(archived.locator('[data-test="entity-archived-badge"]'), 'badged as archived').toBeVisible();
-  await expect(archived.locator('[data-test="entity-archive-toggle"]'), 'and offering Restore').toHaveText(/restore|restaurer/i);
+  await expect(archived.getByTestId('entity-archived-badge'), 'badged as archived').toBeVisible();
+  await expect(await archiveAction(page, archived), 'and offering Restore').toHaveText(/restore|restaurer/i);
 });
 
 test('archive then restore from the row action updates the badge without a layout shift', async ({
@@ -160,35 +156,33 @@ test('archive then restore from the row action updates the badge without a layou
   await expect(row).toBeVisible({ timeout: 15_000 });
   await row.scrollIntoViewIfNeeded();
 
-  const badge = row.locator('[data-test="entity-archived-badge"]');
-  const action = row.locator('[data-test="entity-archive-toggle"]');
+  const badge = row.getByTestId('entity-archived-badge');
   await expect(badge, 'a scenario in service carries no visible badge').toBeHidden();
-  await expect(action).toHaveText(/archive|archiver/i);
+  await expect(await archiveAction(page, row)).toHaveText(/archive|archiver/i);
+  await page.keyboard.press('Escape');
 
-  // The badge lives in the card header; the row action in the actions column.
-  // The column's y is left out on purpose: it is centred on the card body,
-  // whose height follows the DTO the backend answers with — the pre-#489
-  // scenario handler answers a hand-built DTO that differs from the list's.
-  const header = row.locator('.entity-card-header');
-  const actions = row.locator('.actions');
-  const sizeAndX = (box: { x: number; width: number; height: number } | null) =>
-    box && { x: box.x, width: box.width, height: box.height };
-  const headerBefore = await settledBox(page, row, header);
-  const actionsBefore = sizeAndX(await settledBox(page, row, actions));
-  expect(headerBefore).not.toBeNull();
+  // The badge sits in a reserved slot beside the title, the actions in the last
+  // cell: neither the title nor the actions may move when the row is archived.
+  const title = row.getByTestId('entity-title');
+  const actions = row.locator('td').last();
+  const titleBefore = await settledBox(page, title);
+  const actionsBefore = await settledBox(page, actions);
+  expect(titleBefore).not.toBeNull();
   expect(actionsBefore).not.toBeNull();
 
-  await action.click();
+  await (await archiveAction(page, row)).click();
 
   await expect(badge, 'archiving shows the badge in place').toBeVisible({ timeout: 15_000 });
-  await expect(action, 'and the same button now offers Restore').toHaveText(/restore|restaurer/i);
-  expect(await settledBox(page, row, header), 'the header did not move or grow').toEqual(headerBefore);
-  expect(sizeAndX(await settledBox(page, row, actions)), 'nor did the actions column').toEqual(actionsBefore);
+  await expect(await archiveAction(page, row), 'and the same action now offers Restore').toHaveText(/restore|restaurer/i);
+  await page.keyboard.press('Escape');
+  expect(await settledBox(page, title), 'the title did not move').toEqual(titleBefore);
+  expect(await settledBox(page, actions), 'nor did the actions').toEqual(actionsBefore);
 
-  await action.click();
+  await (await archiveAction(page, row)).click();
 
   await expect(badge, 'restoring clears the badge').toBeHidden({ timeout: 15_000 });
-  await expect(action).toHaveText(/archive|archiver/i);
-  expect(await settledBox(page, row, header), 'still no shift after restore').toEqual(headerBefore);
-  expect(sizeAndX(await settledBox(page, row, actions))).toEqual(actionsBefore);
+  await expect(await archiveAction(page, row)).toHaveText(/archive|archiver/i);
+  await page.keyboard.press('Escape');
+  expect(await settledBox(page, title), 'still no shift after restore').toEqual(titleBefore);
+  expect(await settledBox(page, actions)).toEqual(actionsBefore);
 });
