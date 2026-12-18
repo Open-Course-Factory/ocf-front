@@ -25,7 +25,6 @@
      the default card and expiring cards marked. Cards are added in Stripe's
      customer portal: Labinux never sees the card number. -->
 <script setup lang="ts">
-import { onMounted } from 'vue';
 import Entity from './Entity.vue';
 import { usePaymentMethodsStore } from '../../stores/paymentMethods';
 import { useSubscriptionsStore } from '../../stores/subscriptions';
@@ -42,7 +41,6 @@ const { t } = useTranslations({
       default: 'Default',
       inactive: 'Inactive',
       setDefault: 'Set as default',
-      loadError: 'Your payment methods could not be loaded.',
       updateError: 'The payment method could not be updated.',
       portalError: 'The payment page could not be opened.'
     }
@@ -54,7 +52,6 @@ const { t } = useTranslations({
       default: 'Par défaut',
       inactive: 'Inactive',
       setDefault: 'Définir par défaut',
-      loadError: "Vos moyens de paiement n'ont pas pu être chargés.",
       updateError: "Le moyen de paiement n'a pas pu être mis à jour.",
       portalError: "La page de paiement n'a pas pu s'ouvrir."
     }
@@ -65,15 +62,6 @@ const entityStore = usePaymentMethodsStore();
 const subscriptionsStore = useSubscriptionsStore();
 const { isLoading: isSettingDefault, withLoading } = useLoadingState();
 const { showError } = useNotification();
-
-// Stripe holds the cards: bring the list up to date before showing it.
-onMounted(async () => {
-    try {
-        await entityStore.syncAndLoadPaymentMethods();
-    } catch (err) {
-        showError(extractErrorMessage(err, t('paymentMethods.loadError')));
-    }
-});
 
 const setAsDefault = async (paymentMethodId: string) => {
     await withLoading(async () => {

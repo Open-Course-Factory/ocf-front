@@ -22,7 +22,7 @@
 -->
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import Entity from './Entity.vue';
 import { useInvoicesStore } from '../../stores/invoices';
 
@@ -49,7 +49,6 @@ const { t } = useTranslations({
       partiallyRefundedFilter: 'Partially refunded',
       download: 'Download',
       viewInStripe: 'View in Stripe',
-      loadError: 'Error loading invoices',
       downloadError: 'Error downloading'
     }
   },
@@ -66,7 +65,6 @@ const { t } = useTranslations({
       partiallyRefundedFilter: 'Partiellement remboursées',
       download: 'Télécharger',
       viewInStripe: 'Voir dans Stripe',
-      loadError: 'Erreur lors du chargement des factures',
       downloadError: 'Erreur lors du téléchargement'
     }
   }
@@ -96,27 +94,8 @@ const entityStoreWithFiltering = computed(() => ({
     entities: filteredInvoices.value
 }));
 
-// Charger les factures selon le rôle de l'utilisateur
-onMounted(async () => {
-    await loadInvoices();
-});
-
-const loadInvoices = async () => {
-    try {
-        if (shouldShowAllData.value) {
-            await entityStore.loadEntities('/invoices');
-        } else {
-            await entityStore.syncAndLoadInvoices();
-        }
-    } catch (err) {
-        showError(extractErrorMessage(err, t('invoices.loadError')));
-    }
-};
-
-// Recharger les factures quand le mode de vue change
-watch(shouldFilterAsStandardUser, async () => {
-    await loadInvoices();
-});
+// The list reads the user's own invoices; the administration's page, everyone's.
+watch(shouldShowAllData, everyone => { entityStore.listsEveryone = everyone }, { immediate: true });
 
 // Action pour télécharger une facture
 const downloadInvoice = async (invoiceId: string) => {
