@@ -1,9 +1,10 @@
-<!-- The top of a page: its title, and beside it what the page offers first (a button, a short fact). -->
+<!-- The top of a page: its title, and beside it what the page offers first (a button, a short fact).
+     The intro slot takes an intro that holds a link. -->
 <template>
   <header class="labinux-page-header">
     <div class="labinux-page-header-text">
       <h1>{{ title }}</h1>
-      <p v-if="intro">{{ intro }}</p>
+      <p v-if="intro || $slots.intro"><slot name="intro">{{ intro }}</slot></p>
     </div>
     <slot />
   </header>

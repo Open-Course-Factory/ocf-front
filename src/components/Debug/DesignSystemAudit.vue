@@ -94,6 +94,7 @@
             <button type="button" class="labinux-btn is-small">is-small</button>
             <button type="button" class="labinux-btn is-primary">is-primary</button>
             <button type="button" class="labinux-btn is-danger">is-danger</button>
+            <button type="button" class="labinux-btn is-destructive">is-destructive</button>
             <button type="button" class="labinux-btn" disabled>disabled</button>
             <button type="button" class="labinux-icon-btn" :aria-label="t('designSystem.more')">⋯</button>
           </div>

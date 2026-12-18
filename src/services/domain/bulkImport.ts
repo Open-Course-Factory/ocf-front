@@ -53,6 +53,12 @@ export interface RegeneratePasswordsResponse {
   }
 }
 
+/** The generated passwords of an import, as the CSV file the person keeps. */
+export function credentialsCsv(credentials: UserCredential[]): string {
+  const rows = credentials.map(c => `${c.email},${c.password},"${c.name.replace(/"/g, '""')}"`)
+  return ['email,password,name', ...rows].join('\n')
+}
+
 export const bulkImportService = {
   /**
    * Perform bulk import or validation

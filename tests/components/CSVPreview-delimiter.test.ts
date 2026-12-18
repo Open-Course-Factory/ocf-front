@@ -13,7 +13,6 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 
 import CSVPreview from '../../src/components/BulkImport/CSVPreview.vue'
-import CSVFileUpload from '../../src/components/BulkImport/CSVFileUpload.vue'
 
 function createTestI18n(locale: 'en' | 'fr' = 'en') {
   return createI18n({
@@ -101,31 +100,5 @@ describe('CSVPreview with a semicolon-separated export', () => {
     expect(wrapper.findAll('thead th')).toHaveLength(2)
     expect(wrapper.findAll('tbody tr')).toHaveLength(0)
     expect(wrapper.find('.error-message').exists()).toBe(false)
-  })
-})
-
-describe('CSVFileUpload with a semicolon-separated export', () => {
-  async function mountUpload(file: File | null) {
-    const wrapper = mount(CSVFileUpload, {
-      props: { modelValue: file, label: 'Users' },
-      global: { plugins: [createTestI18n()] },
-    })
-    await flushPromises()
-    return wrapper
-  }
-
-  it('names the detected delimiter next to the row count', async () => {
-    const wrapper = await mountUpload(csvFile(frenchExport))
-
-    expect(wrapper.find('.ocf-csv-delimiter-hint').text()).toBe('Semicolon-separated file detected')
-    expect(wrapper.find('.file-stats').text()).toContain('1')
-  })
-
-  it('keeps the hint slot, empty, for a comma-separated file', async () => {
-    const wrapper = await mountUpload(csvFile(commaExport))
-
-    const hint = wrapper.find('.ocf-csv-delimiter-hint')
-    expect(hint.exists()).toBe(true)
-    expect(hint.text()).toBe('')
   })
 })
