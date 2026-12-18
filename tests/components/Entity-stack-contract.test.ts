@@ -19,10 +19,12 @@ import EntityModal from '../../src/components/Modals/EntityModal.vue'
 import Entity from '../../src/components/Pages/Entity.vue'
 
 vi.mock('axios', () => {
-  // One row for every list: a cursor page the list store reads.
-  const oneRowPage = { data: { data: [{ id: 'row-1', name: 'Row one' }], nextCursor: null, hasMore: false, total: 1 } }
+  // One row for every list: a cursor page the list store reads, or the plain
+  // list a member's own endpoint answers (/payment-methods/user, /invoices/user).
+  const row = { id: 'row-1', name: 'Row one' }
+  const oneRowPage = { data: { data: [row], nextCursor: null, hasMore: false, total: 1 } }
   const instance: any = {
-    get: vi.fn().mockResolvedValue(oneRowPage),
+    get: vi.fn((url: string) => Promise.resolve(url.endsWith('/user') ? { data: [row] } : oneRowPage)),
     post: vi.fn().mockResolvedValue({ data: {} }),
     patch: vi.fn().mockResolvedValue({ data: {} }),
     put: vi.fn().mockResolvedValue({ data: {} }),
