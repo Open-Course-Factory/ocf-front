@@ -140,7 +140,7 @@ describe('MyLabs — dunning (past-due) launch handling', () => {
     await flushPromises()
 
     // Dedicated dunning treatment routes to the dashboard to settle billing.
-    expect(mockRouterPush).toHaveBeenCalledWith('/subscription-dashboard')
+    expect(mockRouterPush).toHaveBeenCalledWith('/account/subscription')
 
     // The raw English backend message must NOT be surfaced as a plain toast.
     const errorArgs = showErrorSpy.mock.calls.map((c) => String(c[0]))
@@ -176,6 +176,6 @@ describe('MyLabs — dunning (past-due) launch handling', () => {
     await flushPromises()
 
     expect(showErrorSpy).toHaveBeenCalledTimes(1)
-    expect(mockRouterPush).not.toHaveBeenCalledWith('/subscription-dashboard')
+    expect(mockRouterPush).not.toHaveBeenCalledWith('/account/subscription')
   })
 })

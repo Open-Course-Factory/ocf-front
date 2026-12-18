@@ -42,7 +42,7 @@ beforeEach(() => {
 
 describe('a help page', () => {
   it('offers the buttons that open the app to a signed-in reader', async () => {
-    expect(appLinks(await mountBilling('/help'))).toEqual(['/invoices', '/billing-addresses', '/payment-methods'])
+    expect(appLinks(await mountBilling('/help'))).toEqual(['/account/invoices', '/account/billing-addresses', '/account/payment-methods'])
   })
 
   it('keeps the text but drops those buttons for a visitor', async () => {

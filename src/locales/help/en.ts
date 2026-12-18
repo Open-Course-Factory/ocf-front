@@ -660,10 +660,10 @@ export const helpEn = {
 
         whereToFind: {
           title: "Where to find these pages",
-          description: "In the side menu, the Subscription & Licenses section holds:",
-          dashboard: "My subscription — your dashboard: active plan, usage, recent invoices.",
-          plans: "Available plans — the plan grid, to subscribe or change plan.",
-          licenses: "Purchase licenses and Manage licenses — learner seats (Trainer plan)."
+          description: "The account menu (My profile, or My account in the side menu) holds, under Subscription:",
+          dashboard: "My subscription: your plan and its state, what you use right now, your latest invoices.",
+          plans: "Plans: the plans, as cards or side by side, to subscribe or change plan.",
+          licenses: "Places for your learners: your purchases of places and the button to buy some (Trainer plan)."
         },
 
         subscribe: {
@@ -897,15 +897,15 @@ export const helpEn = {
 
       settings: {
         title: "Settings and preferences",
-        intro: "The Settings pages set your landing page, language, appearance, notifications, password and terminal access keys.",
+        intro: "The Preferences, Security and Access keys pages of My account set your language, appearance, landing page, notifications, password and keys.",
         overview: {
           title: "Reaching the settings",
-          description: "Click your name at the top right, then Settings. A dedicated side menu replaces the usual navigation; the arrow at the top of the menu takes you back to the app.",
-          autosave: "Each setting is saved as soon as you change it; a notification confirms the save."
+          description: "Click your initials at the top right, then My profile. The My account menu replaces the usual navigation; \"Back to the application\" takes you back where you were.",
+          autosave: "Each Preferences setting is saved as soon as you change it; \"Saved\" shows at the top of the page."
         },
         navigation: {
           title: "Navigation",
-          description: "Default landing page: the page opened after login and when you click the Labinux logo.",
+          description: "On Preferences, the home page is the page opened after login and when you click the Labinux logo.",
           defaultPage: {
             title: "Available choices",
             description: "Subscription dashboard, Terminal sessions, My classes or Groups (depending on the features enabled on the platform). Without an explicit choice, a trainer who runs classes in their active organisation lands on My classes; everyone else on Terminal sessions."
@@ -922,7 +922,7 @@ export const helpEn = {
             title: "Timezone",
             description: "Automatic (your browser's) or a fixed zone. It is used to display dates and times: sessions, invoices, history."
           },
-          screenshot: "The Localization page."
+          screenshot: "The Preferences page, Language and display part."
         },
         ui: {
           title: "User interface",
@@ -935,7 +935,7 @@ export const helpEn = {
             title: "Compact mode",
             description: "Reduces spacing to fit more content on screen."
           },
-          screenshot: "The User interface page."
+          screenshot: "The Preferences page, Language and display part."
         },
         notifications: {
           title: "Notifications",
@@ -950,12 +950,12 @@ export const helpEn = {
           },
           deleteAccount: {
             title: "Delete my account",
-            description: "At the bottom of the page, the danger zone permanently deletes your account: terminal sessions, SSH keys, lab history and memberships are erased; invoices and payment records are anonymised and kept for accounting. You must first transfer ownership of the organisations and classes you own. Deletion asks you to type a confirmation text."
+            description: "At the bottom of the Security page, \"Delete my account\" deletes it for good: terminal sessions, SSH keys, lab history and memberships are erased; invoices and payment records are kept without your name for accounting. You must first hand over the organisations and classes you own. To confirm, you type the word DELETE."
           }
         },
         sshKeys: {
-          title: "Terminal access keys",
-          description: "The last entry of the menu manages your SSH keys, to connect to sessions from your own terminal.",
+          title: "Access keys",
+          description: "The Access keys page shows the key that opens your terminals, and your SSH keys if you fetch courses from a private Git repository.",
           linkText: "The details are in the SSH keys guide of the Terminals section.",
           button: "SSH keys guide"
         },
@@ -1216,29 +1216,29 @@ export const helpEn = {
         },
         purchase: {
           title: "Buying a batch",
-          description: "\"Purchase licenses\" in the Subscription menu, or \"Purchase more licenses\" from the license management page.",
+          description: "On the Places for your learners page, the \"Buy places\" button opens a dialog.",
           step1: {
             title: "Describe your class",
-            description: "How many learners, and for how long: 1 to 10 days, or one month."
+            description: "Give the number of learners, from 1 to 200, and the duration: 1 to 10 days, or one month."
           },
           step2: {
-            title: "Compare what it costs",
-            description: "Every seat product that fits is quoted — total, quantity in seat-months or learner-days, and price per learner. When several apply, the cheapest is marked. Pick one."
+            title: "Read the price",
+            description: "The dialog shows the price per learner and the total including VAT. When several offers fit, Labinux picks the cheapest."
           },
           step3: {
-            title: "Options, then confirm",
-            description: "Optionally link the batch to a class and enter a coupon code. The summary recaps plan, quantity and class; \"Complete purchase\" goes to payment. Your email address must be verified to buy."
+            title: "Class, promo code, payment",
+            description: "Link the purchase to a class if you like: its members get a place right away. Enter a promo code if you have one, then \"Continue to payment\". Your email address must be verified to buy."
           },
-          after: "After payment you land on license management while the seats are provisioned — a few seconds. If they take longer, the page says so; no action is needed."
+          after: "After payment you come back to Places for your learners. Your places reach the list within a minute. If they take longer, the page says so: you have nothing to redo."
         },
         manage: {
           title: "Managing a batch",
-          description: "\"Manage licenses\" in the Subscription menu lists your batches: plan, total, assigned, available, utilization, renewal date, status.",
-          batch: "<strong>View details</strong> opens the batch: its seats, filterable (all, assigned only, available only) and searchable.",
-          assign: "<strong>Assign license</strong> — search a user by name or email and give them a seat. It takes effect at once.",
-          revoke: "<strong>Revoke</strong> — takes a seat back: the learner loses access immediately and the seat becomes available again. Several can be revoked at once.",
-          add: "<strong>Add more</strong> — grows the batch.",
-          delete: "<strong>Delete</strong> — removes available seats from the batch (revoke assigned ones first); a prorated credit may follow. A cancelled batch can be deleted permanently from the list."
+          description: "The Places for your learners page lists your purchases: places assigned, period and state (upcoming, running, ended, canceled).",
+          batch: "<strong>View</strong> opens a purchase: its places, assigned or free, and a search by name or email.",
+          assign: "<strong>Assign</strong>: search a user by name or email and give them a place. It takes effect at once.",
+          revoke: "<strong>Remove</strong>: the learner loses access at once and the place is free again.",
+          add: "<strong>Add places</strong>: grows the purchase.",
+          delete: "<strong>Delete this place</strong>, on a free place: your total goes down by one, with a prorated credit. A canceled purchase is deleted from its row's menu."
         },
         nextSteps: {
           organizations: {

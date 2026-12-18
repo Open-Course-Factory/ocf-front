@@ -131,7 +131,7 @@ export function useScenarioRunRecovery() {
         confirmButtonText: copy.action,
         cancelButtonText: copy.dismiss
       })
-      if (confirmed) Promise.resolve(router.push('/subscription-dashboard')).catch(() => {})
+      if (confirmed) Promise.resolve(router.push('/account/subscription')).catch(() => {})
       return
     }
     if (err?.response?.data?.reason === 'resume_in_progress') return

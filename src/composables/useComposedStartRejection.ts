@@ -104,7 +104,7 @@ export function useComposedStartRejection() {
   async function offerSubscriptionDashboard(message: string, title: string, action: string, dismiss: string) {
     const confirmed = await showConfirm(message, title, { confirmButtonText: action, cancelButtonText: dismiss })
     if (confirmed) {
-      Promise.resolve(router.push('/subscription-dashboard')).catch(() => {})
+      Promise.resolve(router.push('/account/subscription')).catch(() => {})
     }
   }
 
@@ -171,7 +171,7 @@ export function useComposedStartRejection() {
         }
       )
       if (confirmed) {
-        window.open('/subscription-plans', '_blank')
+        window.open('/account/plans', '_blank')
       }
     } else if (isPersistencePlanDisabledError(err)) {
       showError(t('composedStartRejection.errorPersistencePlanDisabled'), t('composedStartRejection.errorStarting'))

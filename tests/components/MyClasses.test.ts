@@ -989,7 +989,7 @@ describe('MyClasses console', () => {
         canCreateOrganization.value = false
         const wrapper = await mountConsole([])
 
-        expect(wrapper.findComponent(RouterLinkStub).props('to')).toBe('/subscription-plans')
+        expect(wrapper.findComponent(RouterLinkStub).props('to')).toBe('/account/plans')
       })
 
       it('names the plan to buy, and still puts the classes in an organization', async () => {

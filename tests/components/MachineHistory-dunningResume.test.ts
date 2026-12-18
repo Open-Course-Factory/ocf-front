@@ -152,7 +152,7 @@ describe('MachineHistory — resume rejections', () => {
     expect(mockShowConfirm.mock.calls[0][0]).toBe(copy.message)
     expect(mockShowConfirm.mock.calls[0][1]).toBe(copy.title)
     expect(shownErrors().some((m) => m.includes('Subscription payment is past due'))).toBe(false)
-    expect(mockRouterPush).toHaveBeenCalledWith('/subscription-dashboard')
+    expect(mockRouterPush).toHaveBeenCalledWith('/account/subscription')
   })
 
   it('localizes a 403 with source=organization instead of the raw backend message', async () => {

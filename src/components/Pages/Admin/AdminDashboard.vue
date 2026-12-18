@@ -260,7 +260,7 @@ const dashboardSections = computed(() => [
         icon: 'fas fa-tags'
       },
       {
-        route: '/invoices',
+        route: '/admin/invoices',
         title: t('adminDashboard.items.invoices.title'),
         description: t('adminDashboard.items.invoices.description'),
         icon: 'fas fa-file-invoice-dollar'
