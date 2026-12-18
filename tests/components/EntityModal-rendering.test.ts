@@ -103,9 +103,8 @@ describe('EntityModal — rendering', () => {
 
     it('renders fields with toBeSet=true', () => {
       const wrapper = mountEntityModal()
-      const formGroups = wrapper.findAll('.form-group')
-      // All 4 fields have toBeSet=true
-      expect(formGroups.length).toBe(4)
+      // All 4 fields have toBeSet=true: one label each
+      expect(wrapper.findAll('label').length).toBe(4)
     })
 
     it('does not show fields with toBeSet=false', () => {
@@ -116,9 +115,8 @@ describe('EntityModal — rendering', () => {
       const store = createMockStore({ fieldList })
       const wrapper = mountEntityModal({ entityStore: store })
 
-      const formGroups = wrapper.findAll('.form-group')
       // Only 'name' should be visible in create mode
-      expect(formGroups.length).toBe(1)
+      expect(wrapper.findAll('label').map(l => l.text())).toEqual(['Name\u00a0*'])
     })
   })
 
@@ -143,9 +141,8 @@ describe('EntityModal — rendering', () => {
       })
       await nextTick()
 
-      const formGroups = wrapper.findAll('.form-group')
       // Only 'name' should be visible in edit mode (readonly_field has toBeEdited=false)
-      expect(formGroups.length).toBe(1)
+      expect(wrapper.findAll('label').map(l => l.text())).toEqual(['Name\u00a0*'])
     })
   })
 
@@ -202,14 +199,11 @@ describe('EntityModal — rendering', () => {
   })
 
   describe('checkbox label handling', () => {
-    it('renders label inside checkbox wrapper (not before)', () => {
+    it('labels a checkbox after the box, in the same label (not before it)', () => {
       const wrapper = mountEntityModal()
-      const checkboxWrapper = wrapper.find('.checkbox-wrapper')
-      expect(checkboxWrapper.exists()).toBe(true)
-
-      const label = checkboxWrapper.find('.checkbox-label')
-      expect(label.exists()).toBe(true)
-      expect(label.text()).toContain('Active')
+      const label = wrapper.find('input[type="checkbox"]').element.closest('label')
+      expect(label).not.toBeNull()
+      expect(label!.textContent).toContain('Active')
     })
   })
 
@@ -223,8 +217,7 @@ describe('EntityModal — rendering', () => {
       const wrapper = mountEntityModal({ entityStore: store })
 
       // Only name should render (subentity is excluded from the main template loop)
-      const formGroups = wrapper.findAll('.form-group')
-      expect(formGroups.length).toBe(1)
+      expect(wrapper.findAll('label').map(l => l.text())).toEqual(['Name\u00a0*'])
     })
   })
 })
@@ -234,7 +227,7 @@ describe('EntityModal — sub-entity picker', () => {
     setActivePinia(createPinia())
   })
 
-  it('offers the sub-entity store\'s choices in a filterable select bound to the field', async () => {
+  it('offers the sub-entity store\'s choices in a select bound to the field', async () => {
     const fieldList = new Map([
       ['theme_id', { label: 'Theme', type: 'input', toBeSet: true, toBeEdited: true }]
     ])
@@ -243,10 +236,9 @@ describe('EntityModal — sub-entity picker', () => {
     const wrapper = mountEntityModal({ entityStore: store })
     await nextTick()
 
-    const select = wrapper.findComponent({ name: 'ElSelect' })
+    const select = wrapper.find('select#theme_id')
     expect(select.exists()).toBe(true)
-    expect(select.props('filterable')).toBe(true)
-    const options = wrapper.findAllComponents({ name: 'ElOption' })
-    expect(options.map(o => [o.props('label'), o.props('value')])).toEqual([['Dark', 't1'], ['Light', 't2']])
+    const options = select.findAll('option').slice(1)
+    expect(options.map(o => [o.text(), o.attributes('value')])).toEqual([['Dark', 't1'], ['Light', 't2']])
   })
 })
