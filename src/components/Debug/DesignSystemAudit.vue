@@ -283,8 +283,23 @@
             <span class="labinux-pill is-success">is-success</span>
             <span class="labinux-pill is-warning">is-warning</span>
             <span class="labinux-pill is-danger">is-danger</span>
+            <span class="labinux-pill is-info">is-info</span>
             <span class="labinux-pill is-tag">is-tag</span>
           </div>
+          <h3 class="caption">.labinux-panel (board 458)</h3>
+          <section class="labinux-panel">
+            <h2 class="labinux-panel-title">labinux-panel-title</h2>
+            <dl class="labinux-facts"><div><dt>dt</dt><dd>dd</dd></div><div><dt>dt</dt><dd>dd</dd></div></dl>
+            <ul class="labinux-checklist"><li><Check :size="18" aria-hidden="true" />labinux-checklist</li></ul>
+          </section>
+          <h3 class="caption">.labinux-notice</h3>
+          <div v-for="tone in ['is-info', 'is-warning', 'is-danger']" :key="tone" class="labinux-notice" :class="tone">
+            <CircleAlert :size="20" aria-hidden="true" />
+            <p>{{ tone }}</p>
+            <button type="button" class="labinux-btn">labinux-btn</button>
+          </div>
+          <h3 class="caption">.labinux-choice</h3>
+          <label class="labinux-choice"><input type="radio" name="dsa-choice" checked /><span><strong>labinux-choice</strong><span class="labinux-choice-help">labinux-choice-help</span></span></label>
           <h3 class="caption">table.ocf-data-table</h3>
           <table class="ocf-data-table">
             <thead><tr><th v-for="c in columns" :key="c.key">{{ c.label }}</th></tr></thead>
@@ -370,6 +385,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { Check, CircleAlert } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useTheme } from '../../composables/useTheme'
 import vars from '../../assets/styles/variables.css?raw'

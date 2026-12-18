@@ -8,7 +8,7 @@ import type { RouteRecordRaw } from 'vue-router'
 const account = { requiresAuth: true, isSettings: true }
 
 export const accountRoutes: RouteRecordRaw[] = [
-  { path: 'account/subscription', name: 'AccountSubscription', component: () => import('../components/Pages/SubscriptionDashboard.vue'), meta: account },
+  { path: 'account/subscription', name: 'AccountSubscription', component: () => import('../components/Pages/AccountSubscription.vue'), meta: account },
   { path: 'account/plans', name: 'AccountPlans', component: () => import('../components/Pages/SubscriptionPlansCustomer.vue'), meta: account },
   { path: 'account/places', name: 'AccountPlaces', component: () => import('../components/Pages/LicenseManagementDashboard.vue'), meta: account },
   { path: 'account/places/:id', name: 'AccountPlace', component: () => import('../components/Pages/BatchDetails.vue'), meta: account },
