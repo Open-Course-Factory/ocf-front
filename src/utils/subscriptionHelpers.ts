@@ -33,7 +33,7 @@ export function isAssignedSubscription(sub?: AssignableSubscriptionLike | null):
 }
 
 /** What Mon abonnement shows for a subscription. */
-export type SubscriptionState = 'none' | 'active' | 'trial' | 'cancel-pending' | 'past-due' | 'unpaid' | 'provided'
+export type SubscriptionState = 'none' | 'active' | 'trial' | 'cancel-pending' | 'past-due' | 'unpaid' | 'provided' | 'direct'
 
 interface SubscriptionStateLike extends AssignableSubscriptionLike {
   status?: string | null
@@ -45,11 +45,13 @@ interface SubscriptionStateLike extends AssignableSubscriptionLike {
  * holder, as in ocf-core's subscriptionLiveness.go: it is a payment to fix,
  * not the absence of a plan. A plan someone else pays for (a batch of places,
  * an organization) is "provided" whatever its billing state: its holder has
- * nothing to pay or fix.
+ * nothing to pay or fix. A plan an admin assigned outside any batch is
+ * "direct": its holder pays Labinux directly, outside the platform.
  */
 export function subscriptionState(sub?: SubscriptionStateLike | null): SubscriptionState {
   if (!sub) return 'none'
-  if (isAssignedSubscription(sub) || sub.subscription_type === 'organization') return 'provided'
+  if (sub.subscription_type === 'organization' || sub.subscription_batch_id) return 'provided'
+  if (sub.subscription_type === 'assigned') return 'direct'
   switch (sub.status) {
     case 'past_due': return 'past-due'
     case 'unpaid':
@@ -61,6 +63,11 @@ export function subscriptionState(sub?: SubscriptionStateLike | null): Subscript
 }
 
 /** The end of the billing period, or '' when Stripe never filled it in (Go's zero time). */
+/** A plan paid off the platform: nothing to change, pay, stop or invoice here. */
+export function isPaidElsewhere(state: SubscriptionState): boolean {
+  return state === 'provided' || state === 'direct'
+}
+
 export function billingPeriodEnd(sub?: { current_period_end?: string | null } | null): string {
   const end = sub?.current_period_end
   return end && !end.startsWith('0001') ? end : ''

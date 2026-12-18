@@ -12,7 +12,7 @@
         <p class="labinux-plan-price" data-testid="subscription-price">{{ priceLine }}</p>
       </div>
 
-      <div v-if="state !== 'provided'" class="labinux-plan-actions">
+      <div v-if="!paidElsewhere" class="labinux-plan-actions">
         <router-link to="/account/plans" class="labinux-btn" data-testid="subscription-change-plan">
           {{ t('subscriptionPlanPanel.changePlan') }}
         </router-link>
@@ -56,6 +56,10 @@
     <p v-if="state === 'provided'" class="labinux-plan-provided" data-testid="subscription-provided">
       {{ providerName ? t('subscriptionPlanPanel.providedBy', { provider: providerName }) : t('subscriptionPlanPanel.providedByOrganization') }}
     </p>
+    <p v-if="state === 'direct'" class="labinux-plan-provided" data-testid="subscription-direct">
+      {{ t('subscriptionPlanPanel.direct') }}
+      <a :href="contactHref" data-testid="subscription-direct-contact">{{ t('subscriptionPlanPanel.contactUs') }}</a>
+    </p>
   </section>
 </template>
 
@@ -66,7 +70,8 @@ import DropdownMenu from '../../Common/DropdownMenu.vue'
 import { useTranslations } from '../../../composables/useTranslations'
 import { useFormatters } from '../../../composables/useFormatters'
 import { usePlanFormatters, billingInterval } from '../../../composables/usePlanFormatters'
-import { billingPeriodEnd, type SubscriptionState } from '../../../utils/subscriptionHelpers'
+import { billingPeriodEnd, isPaidElsewhere, type SubscriptionState } from '../../../utils/subscriptionHelpers'
+import { SUPPORT_EMAIL } from '../../../config/contact'
 
 const props = defineProps<{
   subscription: any
@@ -93,7 +98,8 @@ const { t, locale } = useTranslations({
         cancelPending: 'Stops on {date}',
         pastDue: 'Payment overdue',
         unpaid: 'Unpaid',
-        provided: 'Provided by your organization'
+        provided: 'Provided by your organization',
+        direct: 'Paid directly'
       },
       price: {
         active: '{price} per {interval}, next payment on {date}',
@@ -102,10 +108,14 @@ const { t, locale } = useTranslations({
         cancelPending: '{price} per {interval}, no payment after {date}',
         overdue: '{price} per {interval}, payment to settle',
         provided: 'Paid by {provider}',
-        providedByOrganization: 'Paid by your organization'
+        providedByOrganization: 'Paid by your organization',
+        direct: 'Paid directly to Labinux',
+        directUntil: 'Paid directly to Labinux, until {date}'
       },
       providedBy: '{provider} provides this plan. To change it, contact them.',
-      providedByOrganization: 'Your organization provides this plan. To change it, contact its manager.'
+      providedByOrganization: 'Your organization provides this plan. To change it, contact its manager.',
+      direct: 'You pay for this plan directly to Labinux. To change it,',
+      contactUs: 'contact us.'
     }
   },
   fr: {
@@ -122,7 +132,8 @@ const { t, locale } = useTranslations({
         cancelPending: "S'arrête le {date}",
         pastDue: 'Paiement en retard',
         unpaid: 'Impayé',
-        provided: 'Fourni par votre organisation'
+        provided: 'Fourni par votre organisation',
+        direct: 'Payé en direct'
       },
       price: {
         active: '{price} par {interval}, prochain prélèvement le {date}',
@@ -131,10 +142,14 @@ const { t, locale } = useTranslations({
         cancelPending: '{price} par {interval}, plus de prélèvement après le {date}',
         overdue: '{price} par {interval}, paiement à régulariser',
         provided: 'Payé par {provider}',
-        providedByOrganization: 'Payé par votre organisation'
+        providedByOrganization: 'Payé par votre organisation',
+        direct: 'Payé directement à Labinux',
+        directUntil: "Payé directement à Labinux, jusqu'au {date}"
       },
       providedBy: '{provider} vous fournit ce plan. Pour en changer, contactez son responsable.',
-      providedByOrganization: 'Votre organisation vous fournit ce plan. Pour en changer, contactez son responsable.'
+      providedByOrganization: 'Votre organisation vous fournit ce plan. Pour en changer, contactez son responsable.',
+      direct: 'Vous réglez ce plan directement auprès de Labinux. Pour le modifier,',
+      contactUs: 'contactez-nous.'
     }
   }
 })
@@ -156,13 +171,22 @@ const STATE_PILLS: Record<Exclude<SubscriptionState, 'none'>, { tone: string, ke
   'cancel-pending': { tone: 'is-warning', key: 'cancelPending' },
   'past-due': { tone: 'is-danger', key: 'pastDue' },
   unpaid: { tone: 'is-danger', key: 'unpaid' },
-  provided: { tone: '', key: 'provided' }
+  provided: { tone: '', key: 'provided' },
+  direct: { tone: '', key: 'direct' }
 }
 const pill = computed(() => STATE_PILLS[props.state as Exclude<SubscriptionState, 'none'>] ?? STATE_PILLS.active)
 const stateTone = computed(() => pill.value.tone)
 const stateLabel = computed(() => t(`subscriptionPlanPanel.states.${pill.value.key}`, { date: periodEnd.value }))
 
+const paidElsewhere = computed(() => isPaidElsewhere(props.state))
+const contactHref = `mailto:${SUPPORT_EMAIL}`
+
 const priceLine = computed(() => {
+  if (props.state === 'direct') {
+    return periodEnd.value
+      ? t('subscriptionPlanPanel.price.directUntil', { date: periodEnd.value })
+      : t('subscriptionPlanPanel.price.direct')
+  }
   if (props.state === 'provided') {
     return props.providerName
       ? t('subscriptionPlanPanel.price.provided', { provider: props.providerName })
