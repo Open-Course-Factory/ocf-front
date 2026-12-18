@@ -58,7 +58,7 @@ vi.mock('vue-router', () => {
 const createOrganization = vi.fn()
 vi.mock('../../src/stores/organizations', () => ({
   useOrganizationsStore: () => ({
-    userOrganizations: [],
+    businessOrganizations: [],
     isLoading: false,
     error: '',
     loadOrganizations: vi.fn().mockResolvedValue([]),
@@ -95,7 +95,7 @@ vi.mock('../../src/stores/permissions', () => ({
 
 const loadMemberships = vi.fn()
 vi.mock('../../src/stores/userMemberships', () => ({
-  useUserMembershipsStore: () => ({ loadMemberships }),
+  useUserMembershipsStore: () => ({ loadMemberships, getOrgRole: () => null }),
 }))
 
 import i18n from '../../src/i18n'
@@ -109,11 +109,11 @@ async function mountOrganizations(query: Record<string, string>) {
     global: {
       plugins: [i18n],
       stubs: {
-        OrganizationsList: { template: '<div class="list-stub" />' },
-        OrganizationModal: {
-          name: 'OrganizationModal',
-          props: ['isOpen', 'error'],
-          template: '<div class="modal-stub" :data-open="isOpen" :data-error="error" />',
+        RouterLink: true,
+        CreateOrganizationDialog: {
+          name: 'CreateOrganizationDialog',
+          props: ['visible', 'error'],
+          template: '<div class="modal-stub" :data-open="visible" :data-error="error" />',
         },
       },
     },
@@ -148,7 +148,7 @@ function entityRefusal(reason: string) {
 }
 
 async function submitNewOrganization(wrapper: any) {
-  wrapper.findComponent({ name: 'OrganizationModal' })
+  wrapper.findComponent({ name: 'CreateOrganizationDialog' })
     .vm.$emit('submit', { name: 'formatech', display_name: 'FormaTech' })
   await flushPromises()
 }
@@ -274,6 +274,6 @@ describe('Organizations page — refused by the plan gate', () => {
     const wrapper = await mountOrganizations({ create: '1' })
     await submitNewOrganization(wrapper)
 
-    expect(modalError(wrapper)).toBe('The organization could not be saved. Please try again.')
+    expect(modalError(wrapper)).toBe('Labinux could not create the organisation. Try again.')
   })
 })

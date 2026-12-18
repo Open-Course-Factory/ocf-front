@@ -1,188 +1,210 @@
+<!-- Vos organisations (board 457, Main): the team organisations the person
+     belongs to. The personal space is no organisation (decision 2): it has no
+     card, and its plan and settings are in Mon compte. -->
 <template>
-  <div class="organizations-page">
-    <OrganizationsList
-      :organizations="filteredOrganizations"
-      :is-loading="organizationsStore.isLoading"
-      :error="organizationsStore.error"
-      :can-manage-organization="permissionsStore.canManageOrganization"
-      @create="openCreateModal"
-      @bulkImport="navigateToBulkImport"
-      @manage="navigateToOrganization"
-      @view="navigateToOrganization"
-      @reload="loadOrganizations"
-    />
+  <PageFrame>
+    <PageHeader :title="t('organizationsPage.title')" :intro="t('organizationsPage.intro')">
+      <button v-if="planAllowsClassrooms !== false" type="button" class="labinux-btn is-primary" data-testid="org-create" @click="openCreate">
+        {{ t('organizationsPage.create') }}
+      </button>
+    </PageHeader>
 
-    <OrganizationModal
-      :is-open="isModalOpen"
-      :organization="selectedOrganization"
+    <div v-if="organizations.length" class="labinux-orgs-grid">
+      <OrganizationCard v-for="org in organizations" :key="org.id" :organization="org" :role="membershipsStore.getOrgRole(org.id)" />
+    </div>
+
+    <section v-else-if="isLoaded" class="labinux-panel" aria-labelledby="orgs-empty-title" data-testid="orgs-empty">
+      <h2 id="orgs-empty-title" class="labinux-orgs-empty-title">{{ t('organizationsPage.empty.title') }}</h2>
+      <p class="labinux-orgs-empty-lead">{{ t('organizationsPage.empty.lead') }}</p>
+      <ul class="labinux-checklist labinux-orgs-empty-uses">
+        <li v-for="use in USES" :key="use"><Check :size="18" :stroke-width="2.25" aria-hidden="true" />{{ t(`organizationsPage.empty.${use}`) }}</li>
+      </ul>
+      <p v-if="planAllowsClassrooms === false" class="labinux-panel-intro" data-testid="orgs-plan-required">
+        {{ t('organizationsPage.empty.planRequired') }}
+        <router-link to="/account/plans">{{ t('organizationsPage.empty.seePlans') }}</router-link>
+      </p>
+    </section>
+
+    <p class="labinux-orgs-note" data-testid="orgs-personal-note">
+      {{ t('organizationsPage.personal') }}
+      <router-link to="/account/subscription">{{ t('organizationsPage.account') }}</router-link>.
+    </p>
+
+    <CreateOrganizationDialog
+      :visible="isCreateOpen"
       :is-submitting="isSubmitting"
-      :error="modalError"
-      @close="closeModal"
-      @submit="handleSubmit"
+      :error="createError"
+      @close="isCreateOpen = false"
+      @submit="create"
     />
-  </div>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { OrganizationsList, OrganizationModal } from '../Organizations'
+import { Check } from 'lucide-vue-next'
+import PageFrame from '../Common/PageFrame.vue'
+import PageHeader from '../Common/PageHeader.vue'
+import OrganizationCard from '../Organizations/OrganizationCard.vue'
+import CreateOrganizationDialog from '../Organizations/CreateOrganizationDialog.vue'
 import { useOrganizationsStore } from '../../stores/organizations'
-import { usePermissionsStore } from '../../stores/permissions'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useUserMembershipsStore } from '../../stores/userMemberships'
 import { useClassroomEntitlement } from '../../composables/useClassroomEntitlement'
 import { useTranslations } from '../../composables/useTranslations'
-import type { Organization, CreateOrganizationRequest, UpdateOrganizationRequest } from '../../types'
+import type { CreateOrganizationRequest } from '../../types'
 
-const route = useRoute()
-const router = useRouter()
-const organizationsStore = useOrganizationsStore()
-const permissionsStore = usePermissionsStore()
-const currentUserStore = useCurrentUserStore()
-
-const isModalOpen = ref(false)
-const selectedOrganization = ref<Organization | null>(null)
-const isSubmitting = ref(false)
-const modalError = ref('')
-
-// Same org-less verdict the create endpoint applies (core #476). ClassroomPlanCta
-// reads it too, so the panel above the list and the form below it cannot disagree
-// about whether this user may have an organization at all.
-const { planAllowsClassrooms } = useClassroomEntitlement()
+const USES = ['invite', 'share', 'proofs'] as const
 
 const { t } = useTranslations({
   en: {
     organizationsPage: {
-      classroomPlanRequired: 'Your plan does not cover teaching, so this organization was refused. The Formateur plan adds organizations, classes and learner seats — you will find it under Available Plans.',
-      submitFailed: 'The organization could not be saved. Please try again.',
-    },
+      title: 'Your organisations',
+      intro: 'The teams you belong to, with their members, their classes and their labs.',
+      create: 'Create an organisation',
+      empty: {
+        title: 'You belong to no organisation',
+        lead: 'An organisation brings a team together around the same classes. It lets you:',
+        invite: 'invite instructors and managers;',
+        share: 'share classes and labs;',
+        proofs: 'keep the training records in one place.',
+        planRequired: 'Creating an organisation takes the Formateur plan. With your current plan, you can join an organisation that invites you.',
+        seePlans: 'See the plans'
+      },
+      personal: 'Your personal space is not an organisation: your plan, your invoices and your settings are in',
+      account: 'My account',
+      classroomPlanRequired: 'Your plan does not cover teaching, so Labinux refused this organisation. The Formateur plan adds organisations, classes and places for learners: you will find it under Plans.',
+      submitFailed: 'Labinux could not create the organisation. Try again.'
+    }
   },
   fr: {
     organizationsPage: {
-      classroomPlanRequired: 'Votre forfait ne couvre pas l’enseignement : la création a été refusée. Le plan Formateur ajoute les organisations, les classes et les sièges apprenants — vous le trouverez dans Plans Disponibles.',
-      submitFailed: 'L’organisation n’a pas pu être enregistrée. Veuillez réessayer.',
-    },
-  },
+      title: 'Vos organisations',
+      intro: 'Les équipes dont vous faites partie, avec leurs membres, leurs classes et leurs labs.',
+      create: 'Créer une organisation',
+      empty: {
+        title: "Vous ne faites partie d'aucune organisation",
+        lead: 'Une organisation réunit une équipe autour des mêmes classes. Elle sert à :',
+        invite: 'inviter des intervenants et des responsables ;',
+        share: 'partager des classes et des labs ;',
+        proofs: 'garder les preuves de formation au même endroit.',
+        planRequired: 'Pour créer une organisation, il faut le plan Formateur. Avec votre plan actuel, vous pouvez rejoindre une organisation qui vous invite.',
+        seePlans: 'Voir les plans'
+      },
+      personal: "Votre espace personnel n'est pas une organisation : votre plan, vos factures et vos réglages sont dans",
+      account: 'Mon compte',
+      classroomPlanRequired: "Votre plan ne couvre pas l'enseignement : Labinux a refusé cette organisation. Le plan Formateur ajoute les organisations, les classes et les places pour les apprenants : vous le trouverez dans Plans.",
+      submitFailed: "Labinux n'a pas pu créer l'organisation. Réessayez."
+    }
+  }
 })
 
-// Use centralized admin-mode-aware filtering from the store
-const filteredOrganizations = computed(() => organizationsStore.userOrganizations)
+const route = useRoute()
+const router = useRouter()
+const organizationsStore = useOrganizationsStore()
+const currentUserStore = useCurrentUserStore()
+const membershipsStore = useUserMembershipsStore()
+// The same org-less verdict the create endpoint applies (core #476).
+const { planAllowsClassrooms } = useClassroomEntitlement()
+
+const organizations = computed(() => organizationsStore.businessOrganizations)
+const isLoaded = ref(false)
+const isCreateOpen = ref(false)
+const isSubmitting = ref(false)
+const createError = ref('')
+
+function openCreate() {
+  createError.value = ''
+  isCreateOpen.value = true
+}
 
 onMounted(async () => {
   // Each failure is contained: the creation decision below waits for these, and
-  // a request that fails for its own reasons must not also cost the user the
+  // a request that fails for its own reasons must not also cost the person the
   // form they asked for.
   await Promise.all([
-    loadOrganizations(),
-    useUserMembershipsStore().loadMemberships().catch(() => null),
-    // Awaited rather than left to the entitlement composable's own mount, so the
-    // decision below is made on a verdict rather than on its absence.
+    organizationsStore.loadOrganizations().catch(() => null),
+    membershipsStore.loadMemberships().catch(() => null),
     currentUserStore.ensurePermissionsLoaded().catch(() => null)
   ])
+  isLoaded.value = true
 
-  // `?create=1` opens the form straight away, so a call to action elsewhere can
-  // land on the thing it promised rather than on a page with a button on it.
-  // The console's personal-organization state is the one that needs this: it is
-  // the only route to creating a team organization from a personal context,
-  // since the navigation hides the organizations category there.
-  //
-  // Not when the plan cannot carry an organization, though: the endpoint refuses
-  // it (core #476), and a form that can only fail is a worse answer than the
-  // panel above the list, which explains what the plan is missing and links to
-  // it. An unresolved verdict still opens the form — see planAllowsClassrooms.
-  if (route.query.create && planAllowsClassrooms.value !== false) {
-    openCreateModal()
-  }
+  // `?create=1` opens the form on arrival, so a call to action elsewhere lands
+  // on what it promised. Not when the plan cannot carry an organisation: the
+  // endpoint refuses it (core #476). An unresolved verdict still opens it.
+  if (route.query.create && planAllowsClassrooms.value !== false) openCreate()
 })
 
-const loadOrganizations = async () => {
-  try {
-    await organizationsStore.loadOrganizations('members,groups')
-  } catch (err) {
-    console.error('Failed to load organizations:', err)
-  }
-}
-
-const openCreateModal = () => {
-  selectedOrganization.value = null
-  modalError.value = ''
-  isModalOpen.value = true
-}
-
-const closeModal = () => {
-  isModalOpen.value = false
-  selectedOrganization.value = null
-  modalError.value = ''
-}
-
-const handleSubmit = async (data: CreateOrganizationRequest | UpdateOrganizationRequest) => {
+async function create(data: CreateOrganizationRequest) {
   isSubmitting.value = true
-  modalError.value = ''
-
+  createError.value = ''
   try {
-    if (selectedOrganization.value) {
-      // Edit mode
-      await organizationsStore.updateOrganization(
-        selectedOrganization.value.id,
-        data as UpdateOrganizationRequest
-      )
-    } else {
-      // Create mode
-      await organizationsStore.createOrganization(data as CreateOrganizationRequest)
-    }
-
-    closeModal()
-    await loadOrganizations()
+    const created = await organizationsStore.createOrganization(data)
+    isCreateOpen.value = false
+    if (created?.id) router.push(`/organizations/${created.id}`)
   } catch (err: any) {
-    modalError.value = await describeSubmitFailure(err)
+    createError.value = await describeCreateFailure(err)
   } finally {
     isSubmitting.value = false
   }
 }
 
 /**
- * Why the save failed, in the user's language.
- *
- * A creation refused for want of a teaching plan (core #476) has to read as the
- * plan gate it is, not as a raw backend sentence in English. Organizations go
- * through the generic entity route, so the refusal arrives in the entity-error
- * envelope with a machine-readable code beside the message; its mere presence
- * identifies this refusal, whichever code it carries.
- *
- * The permissions payload is re-read on the way, because the case this handles
- * is the plan changing server-side after the page decided to offer the form —
- * that also flips the panel above the list to its locked state, so the page
- * stops offering what it just refused.
+ * Why the creation failed, in the person's language. A refusal for want of a
+ * teaching plan (core #476) carries classroom_denied_reason in the entity-error
+ * envelope; the permissions are read again on the way, so the page stops
+ * offering what the backend just refused.
  */
-async function describeSubmitFailure(err: any): Promise<string> {
+async function describeCreateFailure(err: any): Promise<string> {
   const failure = err.response?.data?.error
-
-  if (!selectedOrganization.value && failure?.details?.classroom_denied_reason) {
+  if (failure?.details?.classroom_denied_reason) {
     await currentUserStore.loadPermissions().catch(() => null)
     return t('organizationsPage.classroomPlanRequired')
   }
-
   // Two envelopes reach this page: `error.message` from the entity routes,
-  // `error_message` from the hand-written organization controllers.
-  return failure?.message
-    || err.response?.data?.error_message
-    || err.message
-    || t('organizationsPage.submitFailed')
-}
-
-const navigateToOrganization = (organizationId: string) => {
-  router.push({ name: 'OrganizationDetail', params: { id: organizationId } })
-}
-
-const navigateToBulkImport = (organizationId: string) => {
-  router.push({ name: 'OrganizationMembers', params: { id: organizationId }, query: { import: '1' } })
+  // `error_message` from the hand-written organisation controllers.
+  return failure?.message || err.response?.data?.error_message || err.message || t('organizationsPage.submitFailed')
 }
 </script>
 
 <style scoped>
-.organizations-page {
-  min-height: 100vh;
-  background: var(--color-bg-secondary);
+.labinux-orgs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.labinux-orgs-empty-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-bold);
+}
+
+.labinux-orgs-empty-lead {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.labinux-orgs-empty-uses {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.labinux-orgs-note {
+  margin: 0;
+  padding: 12px 14px;
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+}
+
+@media (max-width: 640px) {
+  .labinux-orgs-empty-uses {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>
