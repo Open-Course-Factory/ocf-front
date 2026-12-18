@@ -118,6 +118,15 @@ describe('OrganizationNavMenu', () => {
     expect(labels).toContain('Labs')
   })
 
+  // Entries appearing one by one, as each answer arrives, would push the others down.
+  it('draws no entry until the organisation and the role are known', async () => {
+    loadOrganization.mockReturnValue(new Promise(() => {}))
+    const w = await mountMenu()
+
+    expect(links(w)).toEqual([])
+    expect(w.find('[data-testid="nav-title"]').exists()).toBe(false)
+  })
+
   // A role changed mid-session shows on the next visit, not after a browser reload.
   it("reloads the person's memberships when the organisation opens", async () => {
     await mountMenu()

@@ -57,7 +57,6 @@ export function useOrganizationSpace() {
   ])
 
   async function fetchSpace(id: string) {
-    isLoaded.value = false
     // An organisation that cannot be read (deleted, not a member) leaves the
     // space empty: the overview says so.
     const [org] = await Promise.all([
@@ -75,8 +74,12 @@ export function useOrganizationSpace() {
     return organizationId.value === loadedId && pending ? pending : reload()
   }
 
-  /** Reads the organisation again, after a change to it. */
+  /**
+   * Reads the organisation again, after a change to it. The same organisation
+   * stays shown meanwhile, so the other sections keep what was typed in them.
+   */
   function reload(): Promise<void> {
+    if (organizationId.value !== loadedId) isLoaded.value = false
     loadedId = organizationId.value
     pending = fetchSpace(loadedId)
     return pending

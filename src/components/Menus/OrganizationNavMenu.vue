@@ -6,10 +6,11 @@
     :isMenuCollapsed="isMenuCollapsed"
     :headerTitle="t('organizationNav.back')"
     :showHeader="true"
-    :title="organization ? organizationName(organization) : ''"
+    :title="isLoaded && organization ? organizationName(organization) : ''"
     @back="router.push('/organizations')"
   >
-    <ul>
+    <!-- Drawn once loaded: entries appearing one by one would push the others down. -->
+    <ul v-if="isLoaded">
       <NavMenuItem
         v-for="page in pages"
         :key="page"
@@ -24,12 +25,12 @@
 
 <script setup lang="ts">
 import { BookOpenCheck, FlaskConical, Gauge, GraduationCap, LayoutDashboard, SlidersHorizontal, Users } from 'lucide-vue-next'
-import { watch } from 'vue'
+import { onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import NavMenuShell from './NavMenuShell.vue'
 import NavMenuItem from './NavMenuItem.vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { useOrganizationSpace } from '../../composables/useOrganizationSpace'
+import { resetOrganizationSpace, useOrganizationSpace } from '../../composables/useOrganizationSpace'
 import { organizationPagePath, type OrganizationPage } from '../../router/organizationPages'
 import { organizationName } from '../../utils/organizationName'
 
@@ -77,10 +78,12 @@ const ICONS: Record<OrganizationPage, typeof Users> = {
 }
 
 const router = useRouter()
-const { organizationId, organization, pages, load } = useOrganizationSpace()
+const { organizationId, organization, pages, isLoaded, load } = useOrganizationSpace()
 
 const pagePath = (page: OrganizationPage) => organizationPagePath(organizationId.value, page)
 
-// The menu stays mounted from one organisation to the next.
+// The menu stays mounted from one organisation to the next. Leaving the space
+// forgets it, so the next visit reads the person's role again.
 watch(organizationId, () => load(), { immediate: true })
+onUnmounted(resetOrganizationSpace)
 </script>
