@@ -38,7 +38,7 @@
       <p v-if="usage.active_sessions.length === 0" class="labinux-panel-intro" data-test="usage-panel-empty">
         {{ t('terminalUsage.budget.noActiveSessions') }}
       </p>
-      <table v-else class="labinux-usage-table">
+      <table v-else class="labinux-panel-table">
         <thead>
           <tr>
             <th scope="col">{{ t('terminalUsage.columns.machine') }}</th>
@@ -292,47 +292,6 @@ onBeforeUnmount(() => {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-}
-
-.labinux-usage-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: var(--font-size-control);
-}
-
-.labinux-usage-table th {
-  padding: 8px 12px;
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  text-align: left;
-}
-
-.labinux-usage-table td {
-  padding: 10px 12px;
-  border-bottom: var(--border-width-thin) solid var(--color-bg-tertiary);
-  color: var(--color-text-secondary);
-}
-
-.labinux-usage-table th:first-child,
-.labinux-usage-table td:first-child {
-  padding-left: 0;
-}
-
-.labinux-usage-table td.is-lead {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
-.labinux-usage-table td.is-action {
-  padding: 6px 0 6px 12px;
-  text-align: right;
-}
-
-.labinux-usage-table .labinux-btn {
-  text-decoration: none;
 }
 
 @media (max-width: 640px) {

@@ -13,7 +13,7 @@
 
     <p v-if="sshKeysStore.isLoading && sshKeysStore.entities.length === 0" class="labinux-panel-intro">{{ t('sshKeysPanel.loading') }}</p>
     <p v-else-if="sshKeysStore.entities.length === 0" class="labinux-panel-intro">{{ t('sshKeysPanel.none') }}</p>
-    <table v-else class="labinux-ssh-table">
+    <table v-else class="labinux-panel-table">
       <thead>
         <tr>
           <th scope="col">{{ t('sshKeysPanel.name') }}</th>
@@ -175,48 +175,6 @@ onMounted(() => sshKeysStore.loadEntities())
 <style scoped>
 .labinux-ssh-panel {
   gap: 12px;
-}
-
-.labinux-ssh-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: var(--font-size-control);
-}
-
-.labinux-ssh-table th {
-  padding: 8px 12px;
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  text-align: left;
-}
-
-.labinux-ssh-table td {
-  padding: 10px 12px;
-  border-bottom: var(--border-width-thin) solid var(--color-bg-tertiary);
-  color: var(--color-text-secondary);
-}
-
-.labinux-ssh-table th:first-child,
-.labinux-ssh-table td:first-child {
-  padding-left: 0;
-}
-
-.labinux-ssh-table td.is-lead {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
-.labinux-ssh-table td.is-action {
-  padding: 6px 0 6px 12px;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.labinux-ssh-table td.is-action .labinux-btn + .labinux-btn {
-  margin-left: 4px;
 }
 
 .labinux-ssh-delete {
