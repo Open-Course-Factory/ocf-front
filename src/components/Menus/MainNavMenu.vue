@@ -375,7 +375,7 @@ const menuCategories = computed((): MenuCategory[] => [
         featureFlag: 'archive_generations'
       },
       {
-        route: '/settings/ssh-keys',
+        route: '/account/keys',
         label: t('navigation.sshKeys'),
         title: t('navigation.sshKeysTitle'),
         icon: KeyRound,

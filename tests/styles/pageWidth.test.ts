@@ -16,7 +16,7 @@ const WIDE = /^\s+max-width:\s*(1\d{3}px|var\(--container-max-width\))/m
 const OWN_WIDTH = [
   'src/components/Challenges/ChallengeResult.vue', 'src/components/Challenges/PublicChallengeShell.vue',
   'src/components/Pages/PublicChallenge.vue', 'src/components/Pages/PublicChallenges.vue', 'src/components/Pages/Help.vue',
-  'src/components/Debug/FeatureFlagsDebug.vue', 'src/components/UI/ImpersonationBanner.vue', 'src/components/UI/SettingsPageWrapper.vue',
+  'src/components/Debug/FeatureFlagsDebug.vue', 'src/components/UI/ImpersonationBanner.vue',
   'src/components/Pages/Admin/AdminDashboard.vue', 'src/components/Pages/Admin/AdminObservability.vue', 'src/components/Pages/Admin/AdminOrganizations.vue',
   'src/components/Pages/Admin/BulkImportAdmin.vue', 'src/components/Pages/Admin/InvoiceCleanup.vue', 'src/components/Pages/Admin/Security.vue',
   'src/components/Pages/Admin/TerminalMetrics.vue',
