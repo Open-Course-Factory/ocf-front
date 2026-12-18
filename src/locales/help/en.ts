@@ -660,7 +660,7 @@ export const helpEn = {
 
         whereToFind: {
           title: "Where to find these pages",
-          description: "The account menu (My profile, or My account in the side menu) holds, under Subscription:",
+          description: "Click your initials at the top right, then My profile: the My account menu opens. Under Subscription, it holds:",
           dashboard: "My subscription: your plan and its state, what you use right now, your latest invoices.",
           plans: "Plans: the plans, as cards or side by side, to subscribe or change plan.",
           licenses: "Places for your learners: your purchases of places and the button to buy some (Trainer plan)."

@@ -296,7 +296,7 @@ test.describe('Trainer full journey', () => {
 
       const planCard = page
         .getByTestId('plan-card')
-        .filter({ has: page.locator('.plan-name-compact', { hasText: targetPlan.name }) });
+        .filter({ has: page.getByRole('heading', { name: targetPlan.name, exact: true }) });
       await expect(planCard).toBeVisible({ timeout: 20_000 });
       await planCard.scrollIntoViewIfNeeded();
       await demoPause(page, 2); // let the audience read the offer
@@ -321,7 +321,7 @@ test.describe('Trainer full journey', () => {
       await fillStripeCheckout(page, { email: trainer.email });
 
       await expect(page).toHaveURL(/\/account\/checkout\/success/, { timeout: 90_000 });
-      await expect(page.locator('[data-test="activated-state"]')).toBeVisible({ timeout: 90_000 });
+      await expect(page.locator('[data-testid="checkout-return"][data-state="activated"]')).toBeVisible({ timeout: 90_000 });
       await expect(page.locator('[data-test="subscription-details"]')).toContainText(targetPlan.name);
 
       // The webhook is what activates the subscription; without the forwarder

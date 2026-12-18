@@ -9,6 +9,8 @@ import { subscriptionState } from '../../src/utils/subscriptionHelpers'
 describe('subscriptionState', () => {
   it.each([
     ['no subscription', null, 'none'],
+    // /user-subscriptions/current answers 200 with a zero value when nothing is active.
+    ['the zero value', { status: '', subscription_type: '', subscription_plan: {} }, 'none'],
     ['active', { status: 'active' }, 'active'],
     ['trialing', { status: 'trialing' }, 'trial'],
     ['stopping at period end', { status: 'active', cancel_at_period_end: true }, 'cancel-pending'],
