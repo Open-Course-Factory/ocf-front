@@ -38,7 +38,7 @@
         <h2 id="security-delete" class="labinux-panel-title">{{ t('accountSecurity.deleteTitle') }}</h2>
         <p class="labinux-panel-intro">{{ t('accountSecurity.deleteIntro') }}</p>
       </div>
-      <button type="button" class="labinux-btn labinux-security-delete-btn" data-testid="delete-account" @click="showDeleteModal = true">
+      <button type="button" class="labinux-btn is-destructive" data-testid="delete-account" @click="showDeleteModal = true">
         {{ t('accountSecurity.deleteTitle') }}
       </button>
     </section>
@@ -233,11 +233,6 @@ async function handleDeleteAccount() {
 
 .labinux-security-delete > div {
   flex: 1 1 360px;
-}
-
-.labinux-security-delete-btn {
-  border-color: var(--color-danger-border);
-  color: var(--color-danger-text);
 }
 
 .labinux-security-dialog-text {

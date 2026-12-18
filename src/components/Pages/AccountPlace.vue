@@ -57,7 +57,7 @@
                 </td>
                 <td>
                   <div class="labinux-table-actions">
-                    <button v-if="isAssigned(license)" type="button" class="labinux-btn is-small labinux-place-revoke" @click="confirmRevoke(license)">
+                    <button v-if="isAssigned(license)" type="button" class="labinux-btn is-small is-destructive" @click="confirmRevoke(license)">
                       {{ t('batchDetails.revoke') }}
                     </button>
                     <template v-else-if="license.status === 'unassigned'">
@@ -355,10 +355,6 @@ onMounted(async () => {
 .labinux-place-mail {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-}
-
-.labinux-place-revoke {
-  color: var(--color-danger-text);
 }
 
 .labinux-place-empty {

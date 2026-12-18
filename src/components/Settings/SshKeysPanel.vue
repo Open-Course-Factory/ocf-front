@@ -29,7 +29,7 @@
             <button type="button" class="labinux-btn is-small" @click="openEditModal(key)">{{ t('sshKeysPanel.rename') }}</button>
             <button
               type="button"
-              class="labinux-btn is-small labinux-ssh-delete"
+              class="labinux-btn is-small is-destructive"
               :disabled="sshKeysStore.preventLastObjectDeletion && sshKeysStore.entities.length <= 1"
               @click="deleteKey(key.id)"
             >
@@ -175,10 +175,6 @@ onMounted(() => sshKeysStore.loadEntities())
 <style scoped>
 .labinux-ssh-panel {
   gap: 12px;
-}
-
-.labinux-ssh-delete {
-  color: var(--color-danger-text);
 }
 
 .labinux-ssh-value {
