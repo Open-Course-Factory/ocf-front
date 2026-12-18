@@ -79,8 +79,11 @@ describe('BaseModal', () => {
     it('renders the header slot when no title is given, and no title without either', () => {
       const wrapper = mountModal({}, { header: '<h3 data-testid="custom-header">Custom header</h3>' })
       expect(wrapper.find('[data-testid="custom-header"]').text()).toBe('Custom header')
-      // The header row then holds only the close button.
-      expect(mountModal().find('h2').exists()).toBe(false)
+      // Without either, the close button floats over the body: no empty ruled bar.
+      const bare = mountModal()
+      expect(bare.find('h2').exists()).toBe(false)
+      expect(bare.find('.base-modal-header').classes()).toContain('is-bare')
+      expect(bare.find('.base-modal-close').exists()).toBe(true)
     })
   })
 
@@ -248,14 +251,14 @@ describe('BaseModal', () => {
     // scenario preview), and cancel would hide a modal whose action still runs.
     it('disables confirm and cancel, then re-enables them', async () => {
       const wrapper = mountModal({ showDefaultFooter: true, confirmText: 'Start', cancelText: 'Cancel', isLoading: true })
-      const [confirm, cancel] = wrapper.findAll('.base-modal-footer button')
+      const [cancel, confirm] = wrapper.findAll('.base-modal-footer button')
       expect(confirm.attributes('disabled')).toBeDefined()
       expect(cancel.attributes('disabled')).toBeDefined()
       await confirm.trigger('click')
       expect(wrapper.emitted('confirm')).toBeUndefined()
 
       await wrapper.setProps({ isLoading: false })
-      const [confirmAgain, cancelAgain] = wrapper.findAll('.base-modal-footer button')
+      const [cancelAgain, confirmAgain] = wrapper.findAll('.base-modal-footer button')
       expect(confirmAgain.attributes('disabled')).toBeUndefined()
       expect(cancelAgain.attributes('disabled')).toBeUndefined()
     })
