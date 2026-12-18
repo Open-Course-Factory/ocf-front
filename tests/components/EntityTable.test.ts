@@ -43,9 +43,9 @@ function mountTable(props: Record<string, any> = {}, options: Record<string, any
 }
 
 describe('EntityTable — structure', () => {
-  it('uses the ocf-entity-table root class', () => {
+  it('uses the labinux-entity-table root class', () => {
     const wrapper = mountTable()
-    expect(wrapper.classes()).toContain('ocf-entity-table')
+    expect(wrapper.classes()).toContain('labinux-entity-table')
   })
 
   it('renders one row per data item, in input order', () => {
@@ -182,5 +182,23 @@ describe('EntityTable — count', () => {
 
     const without = mountTable()
     expect(without.text()).not.toContain('3')
+  })
+})
+
+describe('EntityTable — icons', () => {
+  it.each([
+    ['rows, sortable and searchable', { searchable: true }],
+    ['loading', { loading: true }],
+    ['an error', { error: 'Boom' }],
+    ['no rows', { rows: [] }],
+  ])('draws no FontAwesome icon with %s', (_, props) => {
+    const wrapper = mountTable(props)
+    expect(wrapper.html()).not.toMatch(/\bfa-/)
+  })
+
+  it('tells the sort order to assistive technology on the sorted header', async () => {
+    const wrapper = mountTable()
+    await wrapper.find('[data-sort="name"] button').trigger('click')
+    expect(wrapper.find('[data-sort="name"]').attributes('aria-sort')).toBe('ascending')
   })
 })

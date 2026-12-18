@@ -65,3 +65,252 @@
 .ocf-data-table__sort i {
   font-size: var(--font-size-xs);
 }
+
+/*
+ * The generic list (board 449): one bordered box holding the table, its empty
+ * state and its pager. The first column carries the row's title; archived rows
+ * sit on the sunken background.
+ */
+
+.labinux-table-box {
+  background: var(--color-bg-primary);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+}
+
+.labinux-table-scroll {
+  overflow-x: auto;
+}
+
+.labinux-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-control);
+}
+
+.labinux-table th {
+  padding: 10px 12px;
+  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.labinux-table td {
+  padding: 8px 12px;
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.labinux-table th:first-child,
+.labinux-table td:first-child {
+  padding-left: 16px;
+}
+
+.labinux-table td:first-child {
+  white-space: normal;
+}
+
+/* The title column; its header lines up with the title, past the fold button. */
+.labinux-table th.is-lead {
+  width: 44%;
+}
+
+.labinux-table.has-fold th.is-lead {
+  padding-left: 58px;
+}
+
+.labinux-table th:last-child,
+.labinux-table td:last-child {
+  padding-right: 16px;
+}
+
+.labinux-table th.is-actions {
+  width: 16%;
+}
+
+.labinux-table th.is-number,
+.labinux-table td.is-number {
+  text-align: right;
+}
+
+.labinux-table td.is-number {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.labinux-table tbody tr:hover td {
+  background: var(--color-bg-secondary);
+}
+
+.labinux-table tbody tr.is-archived td {
+  background: var(--color-bg-sunken);
+}
+
+.labinux-table-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A row without a menu keeps its place, so the buttons stay in line. */
+.labinux-table-actions .is-placeholder {
+  visibility: hidden;
+}
+
+.labinux-table-state {
+  padding: 36px 16px;
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+  text-align: center;
+}
+
+.labinux-table-state p {
+  margin: 0 0 12px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.labinux-table-state p:last-child {
+  margin-bottom: 0;
+}
+
+.labinux-table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 8px 16px;
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+  font-size: var(--font-size-control);
+}
+
+.labinux-table-range {
+  flex: 1 1 200px;
+  color: var(--color-text-muted);
+}
+
+.labinux-table-pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.labinux-table-pager > span {
+  min-width: 104px;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.labinux-table-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
+}
+
+.labinux-table-size select {
+  height: 40px;
+  padding: 0 8px;
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-control);
+}
+
+/* A status in a cell: a pill on its tone's soft background. */
+.labinux-pill {
+  padding: 3px 10px;
+  border-radius: var(--border-radius-pill);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.labinux-pill.is-success {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.labinux-pill.is-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.labinux-pill.is-danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+/* On a phone the rows become stacked blocks: no header, no data cells, the
+   columns read as one line under the title, every action behind the menu. */
+.labinux-table-phone-meta,
+.labinux-table .is-phone-only {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .labinux-table,
+  .labinux-table tbody,
+  .labinux-table tr {
+    display: block;
+    min-width: 0;
+  }
+
+  .labinux-table thead,
+  .labinux-table td.is-data,
+  .labinux-table .is-desktop-only {
+    display: none;
+  }
+
+  .labinux-table tr {
+    display: flex;
+    align-items: flex-start;
+    border-top: var(--border-width-thin) solid var(--color-border-light);
+  }
+
+  .labinux-table tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .labinux-table td {
+    display: block;
+    border-top: 0;
+    background: transparent;
+  }
+
+  .labinux-table td:first-child {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 8px 12px 14px;
+  }
+
+  .labinux-table td:last-child {
+    padding: 12px 8px 12px 0;
+  }
+
+  .labinux-table-phone-meta {
+    display: block;
+  }
+
+  .labinux-table .is-phone-only {
+    display: block;
+  }
+}

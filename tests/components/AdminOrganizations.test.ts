@@ -276,7 +276,7 @@ describe('AdminOrganizations (characterization)', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    await wrapper.find('input[type="text"]').setValue('beta')
+    await wrapper.find('input[type="search"]').setValue('beta')
     await nextTick()
 
     const rows = wrapper.findAll('tbody tr')
