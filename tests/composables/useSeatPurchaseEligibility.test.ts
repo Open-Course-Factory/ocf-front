@@ -5,8 +5,8 @@
  * upgradePlan, with no Stripe redirect to reload the page) asks again.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { reactive, nextTick } from 'vue'
-import { flushPromises } from '@vue/test-utils'
+import { reactive, nextTick, defineComponent, h } from 'vue'
+import { flushPromises, mount } from '@vue/test-utils'
 
 const getPurchasableSeatPlans = vi.fn()
 vi.mock('../../src/services/domain/subscription/bulkLicenseService', () => ({ bulkLicenseService: { getPurchasableSeatPlans: (...a: unknown[]) => getPurchasableSeatPlans(...a) } }))
@@ -56,5 +56,24 @@ describe('useSeatPurchaseEligibility', () => {
 
     expect(getPurchasableSeatPlans).toHaveBeenCalledTimes(2)
     expect(canBuyPlaces.value).toBe(true)
+  })
+
+  it('keeps following the plan after the first component that asked is gone', async () => {
+    // The main menu asks first, then unmounts when the account menu takes its place.
+    getPurchasableSeatPlans.mockResolvedValue({ can_purchase: false, plans: [] })
+    const { useSeatPurchaseEligibility } = await import('../../src/composables/useSeatPurchaseEligibility')
+    const Host = defineComponent({ setup: () => { const { canBuyPlaces } = useSeatPurchaseEligibility(); return () => h('i', String(canBuyPlaces.value)) } })
+    const first = mount(Host)
+    const second = mount(Host)
+    await flushPromises()
+    first.unmount()
+
+    getPurchasableSeatPlans.mockResolvedValue({ can_purchase: true, plans: [] })
+    subscriptionsStore.currentSubscription = { subscription_plan_id: 'trainer', status: 'active' }
+    await nextTick()
+    await flushPromises()
+
+    expect(getPurchasableSeatPlans).toHaveBeenCalledTimes(2)
+    expect(second.text()).toBe('true')
   })
 })
