@@ -5,6 +5,7 @@ import {
   freshUser,
   registerViaUi,
   readDatabaseValue,
+  verifyEmailViaToken,
   adminSession,
   deleteUsersByEmail,
   purgeVerificationTokens,
@@ -22,6 +23,9 @@ import { apiLogin, getCurrentSubscription } from './helpers/paymentApi';
  * profile pages. Mon abonnement shows a subscription whose payment failed as a
  * plan in arrears with a way to fix it; it used to say "no subscription" and
  * offer a free trial to someone already paying.
+ *
+ * Their own payment methods and invoices open as lists (empty for a new
+ * member), not as "you cannot see this list".
  *
  * The arrears are set in the database, as Stripe's webhook would set them: a
  * test cannot make a real card fail.
@@ -56,8 +60,10 @@ async function openFromAccountNav(page: Page, path: string) {
 test('the account area: its menu, and a subscription in arrears', async ({ page }) => {
   test.setTimeout(180_000);
 
-  await test.step('a member signs up and signs in', async () => {
+  await test.step('a member signs up, confirms their address and signs in', async () => {
     await registerViaUi(page, member);
+    // The billing pages ask for a confirmed address.
+    await verifyEmailViaToken(member.email);
     await login(page, member.email, FRESH_PASSWORD);
   });
 
@@ -70,6 +76,16 @@ test('the account area: its menu, and a subscription in arrears', async ({ page 
     await expect(page.getByTestId('account-nav-title')).toBeVisible();
     await expect(page.getByTestId('account-nav-group')).toHaveCount(3);
     await expect(page.getByTestId('prefs-status')).toBeAttached();
+  });
+
+  await test.step('their payment methods and invoices are their own, empty lists, not a refusal', async () => {
+    await openFromAccountNav(page, '/account/payment-methods');
+    await expect(page.getByTestId('entity-empty')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('entity-page').locator('[role="alert"]')).toHaveCount(0);
+
+    await openFromAccountNav(page, '/account/invoices');
+    await expect(page.getByTestId('entity-empty')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('entity-page').locator('[role="alert"]')).toHaveCount(0);
   });
 
   await test.step('Mon abonnement shows the free plan as active', async () => {

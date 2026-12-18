@@ -51,4 +51,20 @@ describe('the billing lists of a member', () => {
 
     expect(asked()).toEqual(['/invoices'])
   })
+
+  it('pages a long list itself, and syncs from Stripe only for the first page', async () => {
+    const rows = Array.from({ length: 25 }, (_, i) => ({ id: `inv-${i}` }))
+    vi.mocked(axios.get).mockResolvedValue({ data: rows })
+    const store = useInvoicesStore()
+
+    const first = await store.loadEntitiesWithCursor('/invoices', '', 20)
+    expect(first).toMatchObject({ nextCursor: '20', hasMore: true, total: 25 })
+    expect(first.data).toHaveLength(20)
+    expect(store.entities).toHaveLength(20)
+
+    const second = await store.loadEntitiesWithCursor('/invoices', '20', 20)
+    expect(second).toMatchObject({ nextCursor: null, hasMore: false, total: 25 })
+    expect(second.data.map((r: any) => r.id)).toEqual(['inv-20', 'inv-21', 'inv-22', 'inv-23', 'inv-24'])
+    expect(vi.mocked(axios.post)).toHaveBeenCalledTimes(1)
+  })
 })
