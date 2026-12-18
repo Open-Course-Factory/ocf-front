@@ -184,6 +184,8 @@
           >
             {{ t('entityList.edit') }}
           </button>
+          <!-- A page's own secondary actions for the row (give them class labinux-menu-item). -->
+          <slot name="row-menu" :entity="row"></slot>
           <button
             v-if="isArchivable"
             type="button"
@@ -316,7 +318,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onBeforeMount, computed, reactive, watch, nextTick, unref } from 'vue';
+import { ref, onBeforeMount, computed, reactive, watch, nextTick, unref, useSlots } from 'vue';
 import { ChevronLeft, ChevronRight, Download, MoreVertical, Plus } from 'lucide-vue-next';
 import EntityModal from '../Modals/EntityModal.vue';
 import BaseModal from '../Modals/BaseModal.vue';
@@ -1289,7 +1291,8 @@ const isWaitingForRows = computed(() =>
   isSequentialNavigating.value || (isLoadingEntities.value && displayedEntities.value.length === 0));
 
 const canEdit = computed(() => [...(props.entityStore.fieldList?.values() ?? [])].some((field: any) => field.toBeEdited === true));
-const hasRowMenu = computed(() => isArchivable.value || canDelete.value);
+const slots = useSlots();
+const hasRowMenu = computed(() => isArchivable.value || canDelete.value || !!slots['row-menu']);
 const isLastProtected = computed(() => shouldPreventLastObjectDeletion.value && props.entityStore.entities.length <= 1);
 
 const rowClass = (row: any) => ({ 'is-archived': !!row.archived_at });
