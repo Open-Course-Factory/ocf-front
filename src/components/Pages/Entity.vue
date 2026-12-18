@@ -1000,6 +1000,8 @@ async function addEntity(data: Record<string, string>) {
 
     // createEntity runs beforeCreate/afterCreate hooks and appends the new entity.
     await props.entityStore.createEntity(`/${props.entityName}`, data);
+    // The server's count is from the last load; the new row is on screen now.
+    totalItems.value++;
 
     if (props.entityStore.getSelectDatas) {
       props.entityStore.selectDatas = props.entityStore.getSelectDatas(props.entityStore.entities);
@@ -1038,6 +1040,7 @@ async function confirmDelete() {
   try {
     // deleteEntity removes the entity locally and runs the afterDelete hook.
     await props.entityStore.deleteEntity(`/${props.entityName}`, entity.id);
+    totalItems.value = Math.max(0, totalItems.value - 1);
 
     if (props.entityStore.getSelectDatas) {
       props.entityStore.selectDatas = props.entityStore.getSelectDatas(props.entityStore.entities);
