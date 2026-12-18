@@ -216,6 +216,8 @@ function formatCell(row: Row, column: TableColumn<Row>): any {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  /* A wide table scrolls inside its box instead of widening the page. */
+  min-width: 0;
 }
 
 .labinux-entity-table-toolbar {
