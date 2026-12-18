@@ -9,7 +9,7 @@
     <p v-if="!invoices.length" class="labinux-panel-intro">
       {{ isLoading ? t('recentInvoices.loading') : t('recentInvoices.none') }}
     </p>
-    <table v-else class="labinux-recent-invoices-table">
+    <table v-else class="labinux-panel-table">
       <tbody>
         <tr v-for="invoice in invoices" :key="invoice.id" data-testid="recent-invoice">
           <td class="is-lead">{{ invoice.invoice_number || t('recentInvoices.invoice') }}</td>
@@ -97,36 +97,4 @@ onMounted(async () => {
   font-weight: var(--font-weight-semibold);
 }
 
-.labinux-recent-invoices-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: var(--font-size-control);
-}
-
-.labinux-recent-invoices-table td {
-  padding: 10px 12px;
-  border-bottom: var(--border-width-thin) solid var(--color-bg-tertiary);
-  color: var(--color-text-secondary);
-}
-
-.labinux-recent-invoices-table td:first-child {
-  padding-left: 0;
-}
-
-.labinux-recent-invoices-table td.is-lead,
-.labinux-recent-invoices-table td.is-number {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
-.labinux-recent-invoices-table td.is-number {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.labinux-recent-invoices-table td.is-action {
-  padding: 6px 0 6px 12px;
-  text-align: right;
-}
 </style>

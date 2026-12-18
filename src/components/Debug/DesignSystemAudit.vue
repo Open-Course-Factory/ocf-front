@@ -292,6 +292,13 @@
             <dl class="labinux-facts"><div><dt>dt</dt><dd>dd</dd></div><div><dt>dt</dt><dd>dd</dd></div></dl>
             <ul class="labinux-checklist"><li><Check :size="18" aria-hidden="true" />labinux-checklist</li></ul>
           </section>
+          <h3 class="caption">.labinux-panel-table</h3>
+          <section class="labinux-panel">
+            <table class="labinux-panel-table">
+              <thead><tr><th scope="col">th</th><th scope="col">th</th><th scope="col"></th></tr></thead>
+              <tbody><tr><td class="is-lead">is-lead</td><td class="is-number">12,00 €</td><td class="is-action"><button type="button" class="labinux-btn is-small">is-action</button></td></tr></tbody>
+            </table>
+          </section>
           <h3 class="caption">.labinux-notice</h3>
           <div v-for="tone in ['is-info', 'is-warning', 'is-danger']" :key="tone" class="labinux-notice" :class="tone">
             <CircleAlert :size="20" aria-hidden="true" />
