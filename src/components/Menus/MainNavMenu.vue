@@ -131,7 +131,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, ShoppingCart, Tags, Users, UsersRound, Wrench } from 'lucide-vue-next'
+import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, Tags, Users, UsersRound, Wrench } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -154,6 +154,7 @@ import { useSubscriptionBatchesStore } from '../../stores/subscriptionBatches.ts
 import { useOrganizationsStore } from '../../stores/organizations.ts';
 import { storeToRefs } from 'pinia';
 import { useFeatureFlags } from '../../composables/useFeatureFlags';
+import { useSeatPurchaseEligibility } from '../../composables/useSeatPurchaseEligibility';
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess';
 import { usePermissions } from '../../composables/usePermissions';
 import { usePermissionsStore } from '../../stores/permissions';
@@ -216,6 +217,8 @@ const { isPersonalOrganizationContext } = storeToRefs(organizationsStore);
 
 // Check if user has only assigned subscriptions (no personal/self-paid)
 const subscriptionsStore = useSubscriptionsStore();
+const { canBuyPlaces } = useSeatPurchaseEligibility()
+
 const hasOnlyAssignedSubscription = computed(() => {
   return isAssignedSubscription(subscriptionsStore.currentSubscription)
 });
@@ -293,6 +296,8 @@ interface MenuItem {
   icon: Component
   featureFlag?: string
   hideForAssignedOnly?: boolean
+  /** Shown to whoever may buy places, as in the account menu. */
+  requiresSeatPurchase?: boolean
   requiresScenarioManager?: boolean
   disabled?: boolean
   disabledTooltip?: string
@@ -375,7 +380,8 @@ const menuCategories = computed((): MenuCategory[] => [
         featureFlag: 'archive_generations'
       },
       {
-        route: '/settings/ssh-keys',
+        // AccountKeys shows the SSH keys under this same rule: change both together.
+        route: '/account/keys',
         label: t('navigation.sshKeys'),
         title: t('navigation.sshKeysTitle'),
         icon: KeyRound,
@@ -489,31 +495,24 @@ const menuCategories = computed((): MenuCategory[] => [
     allowedRoles: ['administrator', 'member'],
     items: [
       {
-        route: '/subscription-dashboard',
+        route: '/account/subscription',
         label: t('navigation.mySubscription'),
         title: t('navigation.mySubscriptionTitle'),
         icon: Gauge
       },
       {
-        route: '/subscription-plans',
+        route: '/account/plans',
         label: t('navigation.availablePlans'),
         title: t('navigation.availablePlansTitle'),
         icon: Tags,
         hideForAssignedOnly: true
       },
       {
-        route: '/bulk-license-purchase',
-        label: t('navigation.purchaseLicenses'),
-        title: t('navigation.purchaseLicensesTitle'),
-        icon: ShoppingCart,
-        hideForAssignedOnly: true
-      },
-      {
-        route: '/license-management',
+        route: '/account/places',
         label: t('navigation.manageLicenses'),
         title: t('navigation.manageLicensesTitle'),
         icon: Layers,
-        hideForAssignedOnly: true
+        requiresSeatPurchase: true
       }
     ]
   },
@@ -624,6 +623,7 @@ const filteredCategories = computed(() => {
           if (item.hideForAssignedOnly && hasOnlyAssignedSubscription.value) {
             return false
           }
+          if (item.requiresSeatPurchase && !canBuyPlaces.value) return false
           // Hide items that require scenario-manager access (#213)
           if (item.requiresScenarioManager && !canAccessScenarioEditor.value) {
             return false

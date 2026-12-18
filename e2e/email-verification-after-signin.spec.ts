@@ -73,14 +73,14 @@ test('confirming the address after signing in still opens the billing pages', as
   await test.step('the billing pages let them in', async () => {
     await openUserMenu(page);
     await demoPause(page);
-    await page.locator('[data-testid="account-menu"] a[href="/payment-methods"]').click();
+    await page.getByTestId('account-payment-methods').click();
 
     // On the path, not on the whole URL: a bounce carries the destination back
-    // as ?redirect=/payment-methods, so the raw URL still ends in the string we
+    // as ?redirect=/account/payment-methods, so the raw URL still ends in the string we
     // were hoping to land on.
     await expect
       .poll(() => new URL(page.url()).pathname, { timeout: 15_000 })
-      .toBe('/payment-methods');
+      .toBe('/account/payment-methods');
 
     // The failure this guards against is a bounce to the token form, which the
     // buyer has no token for.

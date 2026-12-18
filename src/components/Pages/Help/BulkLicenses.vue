@@ -61,7 +61,7 @@
         </div>
       </div>
       <p>{{ t('help.organizations.bulkLicenses.purchase.after') }}</p>
-      <router-link v-if="!isPublic" to="/bulk-license-purchase" class="btn btn-outline">
+      <router-link v-if="!isPublic" to="/account/places?buy=1" class="btn btn-outline">
         <ShoppingCart :size="16" aria-hidden="true" />
         {{ t('help.organizations.bulkLicenses.purchase.title') }}
       </router-link>
@@ -77,7 +77,7 @@
         <li v-html="t('help.organizations.bulkLicenses.manage.add')"></li>
         <li v-html="t('help.organizations.bulkLicenses.manage.delete')"></li>
       </ul>
-      <router-link v-if="!isPublic" to="/license-management" class="btn btn-outline">
+      <router-link v-if="!isPublic" to="/account/places" class="btn btn-outline">
         <Layers :size="16" aria-hidden="true" />
         {{ t('help.organizations.bulkLicenses.manage.title') }}
       </router-link>

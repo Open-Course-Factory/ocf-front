@@ -86,6 +86,6 @@ describe('Router guard — scenario editor manager check (#213)', () => {
   })
 
   it('does NOT block routes that do not declare requiresScenarioManager', async () => {
-    expect(await landOn('/user-terminal-keys')).toBe('UserTerminalKeys')
+    expect(await landOn('/account/keys')).toBe('AccountKeys')
   })
 })

@@ -24,6 +24,7 @@ import { ref } from "vue"
 import { useBaseStore } from "./baseStore"
 import { formatCurrency, formatDate as formatDateUtil, intlLocale } from '../utils/formatters'
 import { createSyncAndLoadWrapper } from '../utils/asyncWrapper'
+import { ownListLoader } from '../utils/ownListLoader'
 import { buildFieldList, field, systemFields } from '../utils/fieldBuilder'
 import { buildSelectData } from '../utils'
 import { useStoreTranslations } from '../composables/useTranslations'
@@ -208,11 +209,11 @@ export const useInvoicesStore = defineStore('invoices', () => {
     // from Stripe): ocf-core gives them no GET on /invoices. The administration's
     // page sets listsEveryone to read every user's.
     const listsEveryone = ref(false)
-    const loadEntitiesWithCursor = async (endpoint: string, cursor?: string, limit?: number, filters?: Record<string, string>) => {
-        if (listsEveryone.value) return base.loadEntitiesWithCursor(endpoint, cursor, limit, filters)
-        await syncAndLoadInvoices()
-        return { data: [...base.entities], nextCursor: null, hasMore: false, total: base.entities.length }
-    }
+    const loadOwnInvoices = ownListLoader(syncAndLoadInvoices, base.entities)
+    const loadEntitiesWithCursor = (endpoint: string, cursor?: string, limit?: number, filters?: Record<string, string>) =>
+        listsEveryone.value
+            ? base.loadEntitiesWithCursor(endpoint, cursor, limit, filters)
+            : loadOwnInvoices(endpoint, cursor, limit)
 
     // Ouvre l'URL Stripe pré-signée de la facture (PDF, ou page hébergée en repli).
     // Ces URLs sont publiques : window.open contourne l'intercepteur axios, donc la

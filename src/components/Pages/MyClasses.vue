@@ -112,7 +112,7 @@
         </p>
         <router-link
           v-if="planBlocksTeaching"
-          to="/subscription-plans"
+          to="/account/plans"
           class="btn btn-primary"
           data-test="upgrade-plan-cta"
         >

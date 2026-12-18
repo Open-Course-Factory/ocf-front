@@ -43,7 +43,7 @@ export function useResumeRejection() {
         cancelButtonText: copy.dismiss
       })
       if (confirmed) {
-        Promise.resolve(router.push('/subscription-dashboard')).catch(() => {})
+        Promise.resolve(router.push('/account/subscription')).catch(() => {})
       }
       return
     }

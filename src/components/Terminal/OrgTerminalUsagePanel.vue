@@ -12,25 +12,25 @@
       class="collapsible-header"
       @click="isExpanded = !isExpanded"
     >
-      <i class="fas" :class="isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
-      <i class="fas fa-users-cog header-icon"></i>
+      <component :is="isExpanded ? ChevronDown : ChevronRight" :size="16" aria-hidden="true" />
+      <UsersRound :size="18" class="header-icon" aria-hidden="true" />
       {{ t('orgTerminalUsage.title') }}
       <span v-if="!loading && usageData" class="usage-badge badge-budget">
-        <i class="fas fa-coins"></i>
+        <Coins :size="14" aria-hidden="true" />
         {{ totalOccupyingSlots }}
       </span>
       <span v-else-if="loading" class="usage-badge">
-        <i class="fas fa-spinner fa-spin"></i>
+        <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
       </span>
     </button>
 
     <div v-show="isExpanded" class="collapsible-content">
       <!-- Error state -->
       <div v-if="fetchError && !loading" class="error-banner">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ t('orgTerminalUsage.fetchError') }}
         <button type="button" class="retry-btn" @click="loadUsage">
-          <i class="fas fa-redo"></i>
+          <RotateCw :size="14" aria-hidden="true" />
           {{ t('orgTerminalUsage.retry') }}
         </button>
       </div>
@@ -47,7 +47,7 @@
         <!-- Header row with refresh -->
         <div class="usage-header">
           <span class="plan-label">
-            <i class="fas fa-id-badge"></i>
+            <IdCard :size="14" aria-hidden="true" />
             {{ usageData.plan_name }}
             <small v-if="usageData.is_fallback" class="text-muted fallback-hint">
               ({{ t('orgTerminalUsage.fallback') }})
@@ -60,14 +60,14 @@
             :title="t('orgTerminalUsage.refresh')"
             @click="refreshUsage"
           >
-            <i :class="refreshing ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'"></i>
+            <component :is="refreshing ? Loader2 : RefreshCw" :size="14" :class="{ 'ocf-spin': refreshing }" aria-hidden="true" />
             {{ t('orgTerminalUsage.refresh') }}
           </button>
         </div>
 
         <!-- Per-member limit subheader (the plan budget applies to EACH member) -->
         <div class="per-member-limit" data-testid="per-member-limit">
-          <i class="fas fa-user-shield"></i>
+          <ShieldUser :size="14" aria-hidden="true" />
           <span v-if="budgetUnknown">
             {{ t('orgTerminalUsage.budgetUnknown', { plan: usageData.plan_name }) }}
           </span>
@@ -79,13 +79,13 @@
         <!-- Members list — each member's usage against the per-member cap -->
         <div class="users-section">
           <div class="users-header">
-            <i class="fas fa-user-circle"></i>
+            <CircleUser :size="14" aria-hidden="true" />
             {{ t('orgTerminalUsage.usersHeader') }}
           </div>
 
           <!-- Empty state -->
           <div v-if="usageData.users.length === 0" class="empty-state">
-            <i class="fas fa-terminal fa-2x"></i>
+            <SquareTerminal :size="28" aria-hidden="true" />
             <p>{{ t('orgTerminalUsage.noActiveTerminals') }}</p>
           </div>
 
@@ -93,7 +93,7 @@
             <li v-for="user in usageData.users" :key="user.user_id" class="user-row">
               <div class="user-info">
                 <span class="user-name">
-                  <i class="fas fa-user-circle"></i>
+                  <CircleUser :size="14" aria-hidden="true" />
                   {{ user.display_name }}
                 </span>
                 <span class="user-email text-muted">{{ user.email }}</span>
@@ -138,7 +138,7 @@
               </div>
 
               <span class="user-count" :class="{ 'count-warning': user.occupying_slots >= 2 }">
-                <i class="fas fa-terminal"></i>
+                <SquareTerminal :size="14" aria-hidden="true" />
                 {{ user.occupying_slots }}
               </span>
             </li>
@@ -148,7 +148,7 @@
         <!-- Auto-refresh info -->
         <div class="usage-info">
           <small class="text-muted">
-            <i class="fas fa-info-circle"></i>
+            <Info :size="14" aria-hidden="true" />
             {{ t('orgTerminalUsage.autoRefreshInfo', { seconds: AUTO_REFRESH_SECONDS }) }}
           </small>
         </div>
@@ -163,6 +163,7 @@
 // panel does not have. So we show each member's usage against the per-member
 // cap — never an org-total / remaining-by-size view (that pool doesn't exist).
 import { ref, computed, onMounted, watch } from 'vue'
+import { ChevronDown, ChevronRight, CircleUser, Coins, IdCard, Info, Loader2, RefreshCw, RotateCw, ShieldUser, SquareTerminal, TriangleAlert, UsersRound } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useVisiblePolling } from '../../composables/useVisiblePolling'
 import { terminalService } from '../../services/domain/terminal'
@@ -341,8 +342,7 @@ onMounted(() => {
   background: var(--color-bg-tertiary);
 }
 
-.collapsible-header > .fa-chevron-right,
-.collapsible-header > .fa-chevron-down {
+.collapsible-header > svg:first-child {
   color: var(--color-primary);
   transition: transform var(--transition-fast);
 }

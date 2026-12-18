@@ -89,22 +89,22 @@ test('a member sets the second of two new addresses as default', async ({ page }
   await dismissVerificationBanner(page);
 
   await openUserMenu(page);
-  await page.locator('[data-testid="account-menu"] a[href="/billing-addresses"]').click();
-  await expect(page).toHaveURL(/\/billing-addresses/);
-  await expect(page.locator('.billing-addresses-page')).toBeVisible();
+  await page.getByTestId('account-billing-addresses').click();
+  await expect(page).toHaveURL(/\/account\/billing-addresses/);
+  await expect(page.getByTestId('entity-page')).toBeVisible();
 
   await addAddress(page, FIRST, 'Paris');
   await addAddress(page, SECOND, 'Lyon');
   await expect(row(page, FIRST)).toBeVisible();
   await expect(row(page, SECOND)).toBeVisible();
 
-  await row(page, SECOND).locator('.address-actions button').click();
+  await row(page, SECOND).getByTestId('address-set-default').click();
 
   // The list is reloaded from GET /billing-addresses (the envelope's data array)
-  await expect(row(page, SECOND).locator('.default-badge')).toBeVisible();
-  await expect(page.getByTestId('entity-list').locator('tbody tr .default-badge')).toHaveCount(1);
-  await expect(row(page, FIRST).locator('.address-actions button')).toBeVisible();
-  await expect(page.locator('.billing-addresses-page .alert-message')).toHaveCount(0);
+  await expect(row(page, SECOND).getByTestId('address-default')).toBeVisible();
+  await expect(page.getByTestId('entity-list').getByTestId('address-default')).toHaveCount(1);
+  await expect(row(page, FIRST).getByTestId('address-set-default')).toBeVisible();
+  await expect(page.getByTestId('entity-page').locator('[role="alert"]')).toHaveCount(0);
 
   // The server agrees: exactly one default, and it is the second address
   const defaults = (await memberAddresses()).filter((a) => a.is_default);

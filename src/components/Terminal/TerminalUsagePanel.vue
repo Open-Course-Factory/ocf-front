@@ -5,214 +5,101 @@
  */
 -->
 
+<!-- "Ce que vous utilisez maintenant" on Mon abonnement (board 458, Main): the
+     plan's CPU and RAM in use, what is left in machine sizes, and the machines
+     running now. The board's "machines X sur Y" and "données conservées" need a
+     machine count and a storage use that /terminals/my-usage does not give. -->
 <template>
-  <div class="collapsible-section" data-testid="terminal-usage-panel">
-    <!-- The refresh button sits beside the fold button: a button inside a button is invalid HTML. -->
-    <div class="ocf-usage-head">
-      <button
-        type="button"
-        class="collapsible-header"
-        :aria-expanded="isExpanded"
-        @click="isExpanded = !isExpanded"
-      >
-        <i class="fas" :class="isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
-        {{ t('terminals.currentUsage') }}
-        <span v-if="usage" class="usage-badge">
-          <i class="fas fa-terminal"></i>
-          {{ usage.active_sessions.length }}
-        </span>
-      </button>
-      <button
-        type="button"
-        class="refresh-icon-btn"
-        :disabled="loading"
-        :title="t('terminals.refreshUsage')"
-        :aria-label="t('terminals.refreshUsage')"
-        @click="loadUsage(true)"
-      >
-        <i :class="loading ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'" aria-hidden="true"></i>
-      </button>
-    </div>
+  <section class="labinux-panel" aria-labelledby="usage-title" data-testid="terminal-usage-panel">
+    <h2 id="usage-title" class="labinux-panel-title">{{ t('terminalUsage.currentUsage') }}</h2>
 
-    <div v-show="isExpanded" class="collapsible-content">
-      <!-- Loading skeleton (only on first load) -->
-      <div v-if="loading && !usage" class="skeleton-wrapper">
-        <div class="skeleton skeleton-bar"></div>
-        <div class="skeleton skeleton-bar short"></div>
-        <div class="skeleton skeleton-row"></div>
+    <p v-if="!usage && loading" class="labinux-panel-intro">{{ t('terminalUsage.loading') }}</p>
+
+    <template v-else-if="usage">
+      <div class="labinux-usage-meters" data-testid="usage-limits">
+        <div v-for="meter in meters" :key="meter.key">
+          <div class="labinux-usage-meter-head">
+            <span class="labinux-usage-meter-label">{{ meter.label }}</span>
+            <span>{{ meter.value }}</span>
+          </div>
+          <!-- With no budget to report, the track stays empty. -->
+          <ProgressBar class="labinux-usage-meter" :value="budgetUnknown ? 0 : meter.pct" :aria-label="meter.label" :data-test="budgetUnknown ? undefined : meter.testId" />
+        </div>
       </div>
 
-      <template v-else-if="usage">
-        <!-- Plan + source -->
-        <div class="info-line">
-          <span class="info-label">
-            <i class="fas fa-id-badge"></i>
-            {{ t('terminals.planSource') }}:
-          </span>
-          <span class="info-value">
-            {{ usage.plan_name }}
-            <small class="text-muted">({{ planSourceLabel }})</small>
-          </span>
-        </div>
+      <p class="labinux-usage-line" :class="{ 'is-exhausted': !budgetUnknown && remainingCapacity.kind === 'exhausted' }" data-testid="remaining-capacity">
+        <strong>{{ t('terminalUsage.remainingCapacity') }}</strong>{{ ' ' }}
+        <template v-if="budgetUnknown">{{ t('terminalUsage.budgetUnknown') }}</template>
+        <template v-else-if="remainingCapacity.kind === 'exhausted'">{{ t('terminalUsage.remainingExhausted') }}</template>
+        <template v-else>≈ {{ remainingCapacity.sizes }}</template>
+        <span class="labinux-usage-detail">{{ t('terminalUsage.capacityDetail', { capacity: capacityLabel, duration: sessionDurationLabel }) }}</span>
+      </p>
 
-        <!-- Capacity reminder -->
-        <div class="info-line">
-          <span class="info-label">
-            <i class="fas fa-server"></i>
-            {{ t('terminals.capacity') }}:
-          </span>
-          <span class="info-value">{{ capacityLabel }}</span>
-        </div>
-
-        <!-- Remaining capacity in size-count language (primary line) -->
-        <div
-          class="info-line remaining-capacity"
-          :class="{ 'is-exhausted': !budgetUnknown && remainingCapacity.kind === 'exhausted' }"
-          data-testid="remaining-capacity"
-        >
-          <span class="info-label">
-            <i class="fas fa-rocket"></i>
-            {{ t('terminals.remainingCapacity') }}:
-          </span>
-          <span class="info-value">
-            <template v-if="budgetUnknown">
-              {{ t('terminals.budgetUnknown') }}
-            </template>
-            <template v-else-if="remainingCapacity.kind === 'exhausted'">
-              {{ t('terminals.remainingExhausted') }}
-            </template>
-            <template v-else>≈ {{ remainingCapacity.sizes }}</template>
-          </span>
-        </div>
-
-        <!-- Progress bars -->
-        <div class="bars-section" data-testid="usage-limits">
-          <div class="bar-row">
-            <span class="bar-label">CPU</span>
-            <div class="bar-track">
-              <div
-                v-if="!budgetUnknown"
-                class="bar-fill"
-                data-test="cpu-bar-fill"
-                :style="{ width: `${cpuUsedPct}%` }"
-              ></div>
-            </div>
-            <span class="bar-meta">
-              <template v-if="budgetUnknown">{{ formatMcpuAsVcpu(usage.used_cpu) }} vCPU</template>
-              <template v-else>{{ formatMcpuAsVcpu(usage.used_cpu) }} / {{ formatMcpuAsVcpu(usage.max_cpu) }} vCPU</template>
-            </span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">RAM</span>
-            <div class="bar-track">
-              <div
-                v-if="!budgetUnknown"
-                class="bar-fill"
-                data-test="mem-bar-fill"
-                :style="{ width: `${memUsedPct}%` }"
-              ></div>
-            </div>
-            <span class="bar-meta">
-              <template v-if="budgetUnknown">{{ formatMemoryMb(usage.used_memory_mb) }}</template>
-              <template v-else>{{ formatMemoryMb(usage.used_memory_mb) }} / {{ formatMemoryMb(usage.max_memory_mb) }}</template>
-            </span>
-          </div>
-        </div>
-
-        <!-- Sessions list -->
-        <div class="sessions-section">
-          <p class="ocf-quota-rule" data-testid="quota-rule">
-            <i class="fas fa-info-circle"></i>
-            {{ t('terminals.quotaRule') }}
-          </p>
-          <div class="sessions-header">
-            <i class="fas fa-terminal"></i>
-            {{ t('terminals.budget.sessionsHeader') }} ({{ usage.active_sessions.length }})
-          </div>
-          <div
-            v-if="usage.active_sessions.length === 0"
-            class="empty-state"
-            data-test="usage-panel-empty"
-          >
-            <i class="fas fa-moon"></i>
-            <p>{{ t('terminals.budget.noActiveSessions') }}</p>
-          </div>
-          <ul v-else class="sessions-list">
-            <li
-              v-for="session in usage.active_sessions"
-              :key="session.session_id"
-              class="session-row"
-              data-test="session-row"
-            >
-              <span
-                class="session-status"
-                :class="session.state === 'running' ? 'is-running' : 'is-paused'"
-              >
-                <i :class="session.state === 'running' ? 'fas fa-circle' : 'fas fa-pause-circle'"></i>
+      <p v-if="usage.active_sessions.length === 0" class="labinux-panel-intro" data-test="usage-panel-empty">
+        {{ t('terminalUsage.budget.noActiveSessions') }}
+      </p>
+      <table v-else class="labinux-panel-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ t('terminalUsage.columns.machine') }}</th>
+            <th scope="col">{{ t('terminalUsage.columns.size') }}</th>
+            <th scope="col">{{ t('terminalUsage.columns.timeLeft') }}</th>
+            <th scope="col"><span class="ocf-sr-only">{{ t('terminalUsage.columns.actions') }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="session in usage.active_sessions" :key="session.session_id" data-test="session-row">
+            <td class="is-lead">
+              {{ session.name || session.size_key }}
+              <span class="labinux-pill is-tag" :class="session.counts_toward_quota ? 'is-success' : ''" data-testid="quota-badge">
+                {{ session.counts_toward_quota ? t('terminalUsage.quota.counts') : t('terminalUsage.quota.free') }}
               </span>
-              <span class="session-name">{{ session.name || session.size_key }}</span>
-              <span class="session-size">{{ session.size_key.toUpperCase() }}</span>
-              <span class="session-specs" data-test="session-specs">
-                {{ formatMcpuAsVcpu(session.size_cpu) }} vCPU · {{ formatMemoryMb(session.size_memory_mb) }}
-              </span>
-              <span
-                class="session-state ocf-quota-badge"
-                :class="session.counts_toward_quota ? 'is-counting' : 'is-free'"
-                data-testid="quota-badge"
-              >
-                {{ session.counts_toward_quota ? t('terminals.quota.counts') : t('terminals.quota.free') }}
-              </span>
-              <span class="session-elapsed">{{ formatElapsed(session.last_started_at) }}</span>
-            </li>
-          </ul>
-        </div>
+            </td>
+            <td>
+              {{ session.size_key.toUpperCase() }}
+              <span class="labinux-usage-detail" data-test="session-specs">{{ formatMcpuAsVcpu(session.size_cpu) }} vCPU · {{ formatMemoryMb(session.size_memory_mb) }}</span>
+            </td>
+            <td data-testid="session-time-left">{{ formatTimeLeft(session.expires_at, locale) }}</td>
+            <td class="is-action">
+              <router-link :to="{ name: 'TerminalSessionView', params: { sessionId: session.session_id } }" class="labinux-btn is-small">
+                {{ t('terminalUsage.open') }}
+              </router-link>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="labinux-usage-detail" data-testid="quota-rule">{{ t('terminalUsage.quotaRule') }}</p>
+    </template>
 
-        <!-- Session duration footer -->
-        <div class="info-line footer-line">
-          <span class="info-label">
-            <i class="fas fa-clock"></i>
-            {{ capitalizeFirst(t('terminals.sessionDuration')) }}:
-          </span>
-          <span class="info-value">
-            {{ sessionDurationLabel }}
-          </span>
-        </div>
-      </template>
-
-      <!-- Error banner -->
-      <div v-else-if="fetchError" class="error-banner">
-        <i class="fas fa-exclamation-triangle"></i>
-        {{ t('terminals.fetchError') }}
-      </div>
-    </div>
-  </div>
+    <p v-else-if="fetchError" class="labinux-panel-intro" role="alert">{{ t('terminalUsage.fetchError') }}</p>
+  </section>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { useNotification } from '../../composables/useNotification'
+import ProgressBar from '../Common/ProgressBar.vue'
 import { terminalService } from '../../services/domain/terminal'
 import {
-  formatElapsed,
   formatMemoryMb,
+  formatTimeLeft,
   summarizeRemainingBudget,
   CANONICAL_SIZE_CATALOG
 } from '../../utils/quotaFormatters'
-import { formatMcpuAsVcpu } from '../../utils/formatters'
+import { formatMcpuAsVcpu, formatMinutes } from '../../utils/formatters'
 import type { MyTerminalUsageResponse } from '../../types/terminal'
 
-const { t } = useTranslations({
+const { t, locale } = useTranslations({
   en: {
-    terminals: {
-      currentUsage: 'My Usage',
-      refreshUsage: 'Refresh usage',
-      capacity: 'Capacity',
+    terminalUsage: {
+      currentUsage: 'What you use right now',
+      loading: 'Loading your usage…',
+      open: 'Open',
+      cpu: 'Processor',
+      memory: 'Memory',
+      columns: { machine: 'Machine', size: 'Size', timeLeft: 'Stops in', actions: 'Actions' },
+      capacityDetail: 'Capacity: {capacity}; sessions of {duration} at most',
       unlimited: 'Unlimited',
-      sessionDuration: 'session duration',
-      planSource: 'Plan',
-      sourcePersonal: 'personal',
-      sourceOrganization: 'provided by {orgName}',
       fetchError: 'Could not load usage data.',
       remainingCapacity: 'Remaining capacity',
       budgetUnknown: 'capacity unavailable right now — you can still start sessions',
@@ -224,23 +111,20 @@ const { t } = useTranslations({
       },
       or: 'OR',
       budget: {
-        cpuUsed: 'CPU used',
-        memUsed: 'RAM used',
-        sessionsHeader: 'Sessions',
         noActiveSessions: 'No active sessions',
       },
     }
   },
   fr: {
-    terminals: {
-      currentUsage: 'Mon utilisation',
-      refreshUsage: 'Actualiser l\'utilisation',
-      capacity: 'Capacité',
+    terminalUsage: {
+      currentUsage: 'Ce que vous utilisez maintenant',
+      loading: 'Chargement de votre utilisation…',
+      open: 'Ouvrir',
+      cpu: 'Processeur',
+      memory: 'Mémoire',
+      columns: { machine: 'Machine', size: 'Taille', timeLeft: "S'arrête dans", actions: 'Actions' },
+      capacityDetail: 'Capacité : {capacity} ; des sessions de {duration} au plus',
       unlimited: 'Illimité',
-      sessionDuration: 'durée de session',
-      planSource: 'Plan',
-      sourcePersonal: 'personnel',
-      sourceOrganization: 'fourni par {orgName}',
       fetchError: 'Impossible de charger les données d\'utilisation.',
       remainingCapacity: 'Capacité restante',
       budgetUnknown: 'capacité indisponible pour le moment — vous pouvez tout de même lancer des sessions',
@@ -252,9 +136,6 @@ const { t } = useTranslations({
       },
       or: 'OU',
       budget: {
-        cpuUsed: 'CPU utilisé',
-        memUsed: 'RAM utilisée',
-        sessionsHeader: 'Sessions',
         noActiveSessions: 'Aucune session active',
       },
     }
@@ -269,26 +150,20 @@ const props = withDefaults(defineProps<Props>(), {
   organizationId: undefined
 })
 
-const { showError } = useNotification()
-
 const AUTO_REFRESH_MS = 30_000
 
-const isExpanded = ref(false)
 const loading = ref(false)
 const fetchError = ref(false)
 const usage = ref<MyTerminalUsageResponse | null>(null)
 let refreshTimer: ReturnType<typeof setTimeout> | null = null
 
-async function loadUsage(showToastOnError = false) {
+async function loadUsage() {
   loading.value = true
   fetchError.value = false
   try {
     usage.value = await terminalService.getMyUsage(props.organizationId || undefined)
   } catch (err) {
     fetchError.value = true
-    if (showToastOnError) {
-      showError(t('terminals.fetchError'))
-    }
     // Keep prior `usage.value` so the panel doesn't blank out on transient errors.
     console.warn('Failed to load terminal usage:', err)
   } finally {
@@ -299,7 +174,7 @@ async function loadUsage(showToastOnError = false) {
 function scheduleRefresh() {
   if (refreshTimer) clearTimeout(refreshTimer)
   refreshTimer = setTimeout(async () => {
-    await loadUsage(false)
+    await loadUsage()
     scheduleRefresh()
   }, AUTO_REFRESH_MS)
 }
@@ -314,18 +189,7 @@ function clearRefresh() {
 // Re-fetch when the org context changes — the backend honours the
 // organization_id query param to pick the right plan envelope.
 watch(() => props.organizationId, async () => {
-  await loadUsage(false)
-})
-
-const isOrgSubscription = computed(() => usage.value?.plan_source === 'organization')
-
-const planSourceLabel = computed(() => {
-  if (!usage.value) return ''
-  if (isOrgSubscription.value) {
-    const orgName = usage.value.plan_source_name || '—'
-    return t('terminals.sourceOrganization', { orgName })
-  }
-  return t('terminals.sourcePersonal')
+  await loadUsage()
 })
 
 // /terminals/my-usage carries no `quota.scope`. When ocf-core cannot resolve a
@@ -349,6 +213,15 @@ const memUsedPct = computed<number>(() => {
   return Math.min(100, Math.round((u.used_memory_mb / u.max_memory_mb) * 100))
 })
 
+const meters = computed(() => {
+  const u = usage.value!
+  const show = (used: string, max: string) => budgetUnknown.value ? used : `${used} / ${max}`
+  return [
+    { key: 'cpu', label: t('terminalUsage.cpu'), testId: 'cpu-bar-fill', pct: cpuUsedPct.value, value: show(`${formatMcpuAsVcpu(u.used_cpu)} vCPU`, `${formatMcpuAsVcpu(u.max_cpu)} vCPU`) },
+    { key: 'memory', label: t('terminalUsage.memory'), testId: 'mem-bar-fill', pct: memUsedPct.value, value: show(formatMemoryMb(u.used_memory_mb), formatMemoryMb(u.max_memory_mb)) }
+  ]
+})
+
 const capacityLabel = computed(() => {
   const u = usage.value
   if (!u || budgetUnknown.value) return '—'
@@ -359,22 +232,15 @@ const capacityLabel = computed(() => {
 // language (SSOT with the plan cards via summarizeRemainingBudget). Derived from
 // the remaining budget (max − used); the raw CPU/RAM bars below stay as detail.
 const remainingCapacity = computed(() =>
-  summarizeRemainingBudget(usage.value ?? {}, CANONICAL_SIZE_CATALOG, t('terminals.or'))
+  summarizeRemainingBudget(usage.value ?? {}, CANONICAL_SIZE_CATALOG, t('terminalUsage.or'))
 )
 
-const sessionDurationLabel = computed(() => {
-  const minutes = usage.value?.max_session_duration_minutes ?? 0
-  if (minutes <= 0) return t('terminals.unlimited')
-  if (minutes % 60 === 0) return `${minutes / 60}h`
-  return `${minutes}min`
-})
-
-function capitalizeFirst(str: string): string {
-  return str.charAt(0).toUpperCase() + str.slice(1)
-}
+const sessionDurationLabel = computed(() =>
+  formatMinutes(usage.value?.max_session_duration_minutes, locale.value) || t('terminalUsage.unlimited')
+)
 
 onMounted(async () => {
-  await loadUsage(false)
+  await loadUsage()
   scheduleRefresh()
 })
 
@@ -384,368 +250,53 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.collapsible-section {
-  margin-top: var(--spacing-lg);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  overflow: hidden;
-  background: var(--color-bg-secondary);
+.labinux-usage-meters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
 }
 
-.collapsible-header {
-  width: 100%;
-  padding: var(--spacing-md) var(--spacing-lg);
-  background: var(--color-bg-secondary);
-  border: none;
-  text-align: left;
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-md);
-  color: var(--color-text-primary);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  transition: background-color var(--transition-fast);
-}
-
-.collapsible-header:hover {
-  background: var(--color-bg-tertiary);
-}
-
-.collapsible-header > .fa-chevron-right,
-.collapsible-header > .fa-chevron-down {
-  color: var(--color-primary);
-  transition: transform var(--transition-fast);
-}
-
-.usage-badge {
-  margin-left: auto;
-  padding: 4px 12px;
-  border-radius: var(--border-radius-full);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  background: var(--color-primary-bg);
-  color: var(--color-primary);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.ocf-usage-head {
-  display: flex;
-  align-items: center;
-}
-
-.ocf-usage-head > .collapsible-header {
-  flex: 1;
-}
-
-.refresh-icon-btn {
-  background: transparent;
-  border: none;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--border-radius-sm);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.refresh-icon-btn:hover:not(:disabled) {
-  background: var(--color-bg-tertiary);
-  color: var(--color-primary);
-}
-
-.refresh-icon-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.collapsible-content {
-  padding: var(--spacing-lg);
-  background: var(--color-bg-primary);
-  border-top: var(--border-width-thin) solid var(--color-border-light);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-}
-
-.info-line {
+.labinux-usage-meter-head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-bg-secondary);
-  border-radius: var(--border-radius-md);
-  border: var(--border-width-thin) solid var(--color-border-light);
-}
-
-.info-label {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-weight: var(--font-weight-medium);
+  gap: 12px;
   color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
 }
 
-.info-value {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
-}
-
-.footer-line {
-  margin-top: var(--spacing-xs);
-}
-
-.remaining-capacity.is-exhausted .info-value {
-  color: var(--color-warning);
-}
-
-.text-muted {
-  color: var(--color-text-muted);
-}
-
-/* Bars */
-.bars-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-bg-secondary);
-  border-radius: var(--border-radius-md);
-  border: var(--border-width-thin) solid var(--color-border-light);
-}
-
-.bar-row {
-  display: grid;
-  grid-template-columns: 3.5em 1fr auto;
-  align-items: center;
-  gap: var(--spacing-md);
-  font-size: var(--font-size-sm);
-}
-
-.bar-label {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  font-family: monospace;
-}
-
-.bar-track {
-  height: 8px;
-  background: var(--color-bg-secondary);
-  border-radius: var(--border-radius-full);
-  overflow: hidden;
-  border: var(--border-width-thin) solid var(--color-border-light);
-}
-
-.bar-fill {
-  height: 100%;
-  background: var(--color-primary);
-  border-radius: var(--border-radius-full);
-  transition: width 0.4s ease;
-}
-
-.bar-row:hover .bar-fill {
-  box-shadow: var(--shadow-xs);
-}
-
-.bar-meta {
-  font-family: monospace;
+.labinux-usage-meter-label {
   color: var(--color-text-primary);
-  white-space: nowrap;
-  font-size: var(--font-size-xs, 0.75rem);
-}
-
-/* Sessions */
-.sessions-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.sessions-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
   font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
-.sessions-header i {
-  color: var(--color-primary);
+.labinux-usage-meter {
+  margin-top: 8px;
 }
 
-.sessions-list {
-  list-style: none;
+.labinux-usage-line {
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
 }
 
-.session-row {
-  display: grid;
-  grid-template-columns: 1.5em 1fr 2.5em auto auto auto;
-  align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-xs) var(--spacing-md);
-  background: var(--color-bg-secondary);
-  border-radius: var(--border-radius-md);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  font-size: var(--font-size-sm);
-}
-
-.session-status.is-running i {
-  color: var(--color-success);
-}
-
-.session-status.is-paused i {
-  color: var(--color-warning);
-}
-
-.session-name {
-  font-weight: var(--font-weight-medium);
+.labinux-usage-line strong {
   color: var(--color-text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.session-size {
-  font-family: monospace;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
-}
-
-.session-specs {
-  font-family: monospace;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs, 0.75rem);
-  white-space: nowrap;
-}
-
-.session-state {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs, 0.75rem);
-}
-
-.ocf-quota-badge {
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--border-radius-full);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-}
-
-.ocf-quota-badge.is-counting {
-  background: var(--color-primary-bg);
-  color: var(--color-primary);
-}
-
-.ocf-quota-badge.is-free {
-  background: var(--color-bg-tertiary);
-  color: var(--color-text-secondary);
-}
-
-.ocf-quota-rule {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.ocf-quota-rule i {
-  margin-top: 0.2em;
-  color: var(--color-primary);
-}
-
-.session-elapsed {
-  font-family: monospace;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs, 0.75rem);
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-lg);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.empty-state p {
-  margin: 0;
-  font-size: var(--font-size-sm);
-}
-
-/* Skeleton */
-.skeleton-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-}
-
-.skeleton {
-  background: var(--color-bg-tertiary);
-  border-radius: var(--border-radius-sm);
-  animation: shimmer 1.4s infinite linear;
-}
-
-.skeleton-bar {
-  height: 12px;
-  width: 100%;
-}
-
-.skeleton-bar.short {
-  width: 60%;
-}
-
-.skeleton-row {
-  height: 40px;
-  width: 100%;
-}
-
-@keyframes shimmer {
-  0% { opacity: 1; }
-  50% { opacity: 0.4; }
-  100% { opacity: 1; }
-}
-
-/* Error */
-.error-banner {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md) var(--spacing-lg);
-  background: var(--color-danger-bg);
+.labinux-usage-line.is-exhausted {
   color: var(--color-danger-text);
-  border-radius: var(--border-radius-md);
+}
+
+.labinux-usage-detail {
+  display: block;
+  margin: 0;
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
-@media (max-width: 768px) {
-  .collapsible-header {
-    font-size: var(--font-size-sm);
-    padding: var(--spacing-sm) var(--spacing-md);
-  }
-
-  .collapsible-content {
-    padding: var(--spacing-md);
-  }
-
-  .session-row {
-    grid-template-columns: 1.5em 1fr auto auto;
-  }
-
-  .session-specs,
-  .session-elapsed {
-    display: none;
+@media (max-width: 640px) {
+  .labinux-usage-meters {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

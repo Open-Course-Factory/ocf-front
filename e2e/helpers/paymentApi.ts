@@ -120,8 +120,8 @@ export async function activateFreePlan(session: ApiSession): Promise<void> {
     headers: authHeaders(session),
     data: {
       subscription_plan_id: freePlan.id,
-      success_url: 'http://localhost:4000/subscription-dashboard',
-      cancel_url: 'http://localhost:4000/subscription-plans',
+      success_url: 'http://localhost:4000/account/subscription',
+      cancel_url: 'http://localhost:4000/account/plans',
     },
   });
   if (!response.ok()) {

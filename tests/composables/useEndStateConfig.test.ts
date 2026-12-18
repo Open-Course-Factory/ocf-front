@@ -84,7 +84,7 @@ describe('useEndStateConfig — revoked (billing/entitlement stop)', () => {
   it('offers an actionable primary CTA to the subscription page + secondary back to sessions', () => {
     const config = getConfig('revoked' as EndStateReason, 'en')
 
-    expect(config.primary).toEqual({ kind: 'route', label: 'Check my subscription', route: { name: 'SubscriptionPlans' } })
+    expect(config.primary).toEqual({ kind: 'route', label: 'Check my subscription', route: { name: 'AccountPlans' } })
     expect(config.secondary).toEqual({ kind: 'route', label: 'Back to Sessions', route: { name: 'TerminalSessions' } })
     // A revocation is not a success — the tone must not read as celebratory.
     expect(config.tone).not.toBe('success')

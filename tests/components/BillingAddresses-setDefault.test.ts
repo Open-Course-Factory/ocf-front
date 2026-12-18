@@ -122,7 +122,7 @@ describe('BillingAddresses page — set as default (#415)', () => {
     await wrapper.find('.row-a2 button').trigger('click')
     await flushPromises()
 
-    expect(wrapper.find('.alert-message').text()).toBe('Billing address not found')
+    expect(wrapper.find('.row-a2 [role="alert"]').text()).toBe('Billing address not found')
     expect(axios.get).not.toHaveBeenCalled()
     expect(store.entities).toEqual([oldDefault, newDefault])
   })

@@ -14,7 +14,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
+import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import type { MyTerminalUsageResponse } from '../../src/types/terminal'
 import { formatBudgetAsSizes, CANONICAL_SIZE_CATALOG } from '../../src/utils/quotaFormatters'
@@ -56,6 +56,7 @@ function mountPanel(props: { organizationId?: string } = {}, locale: 'en' | 'fr'
     props,
     global: {
       plugins: [createTestI18n(locale)],
+      stubs: { RouterLink: RouterLinkStub },
     },
   })
 }
@@ -98,8 +99,6 @@ describe('TerminalUsagePanel — live usage view', () => {
     const wrapper = mountPanel({ organizationId: undefined })
     await flushPromises()
 
-    // Expand the collapsible header
-    await wrapper.find('.collapsible-header').trigger('click')
     await flushPromises()
 
     expect(mockGetMyUsage).toHaveBeenCalledTimes(1)
@@ -114,16 +113,20 @@ describe('TerminalUsagePanel — live usage view', () => {
     expect(text).toContain('4.0 GiB')
   })
 
-  it('keeps the refresh button beside the fold button, never inside it, and refreshing does not fold', async () => {
-    mockGetMyUsage.mockResolvedValue(makeUsage())
-    const wrapper = mountPanel()
+  it('says, under its title, when each machine stops and opens it', async () => {
+    // Half a minute of slack keeps the minute stable while the test runs.
+    const expires_at = new Date(Date.now() + ((2 * 60 + 35) * 60 + 30) * 1000).toISOString()
+    mockGetMyUsage.mockResolvedValue(makeUsage({ active_sessions: [{ ...makeUsage().active_sessions[0], expires_at }] }))
+    const wrapper = mount(TerminalUsagePanel, { global: { plugins: [createTestI18n('fr')], stubs: { RouterLink: RouterLinkStub } } })
     await flushPromises()
-    expect(wrapper.find('.collapsible-header .refresh-icon-btn').exists()).toBe(false)
 
-    await wrapper.get('.refresh-icon-btn').trigger('click')
-    await flushPromises()
-    expect(mockGetMyUsage).toHaveBeenCalledTimes(2)
-    expect(wrapper.get('.collapsible-header').attributes('aria-expanded')).toBe('false')
+    expect(wrapper.get('h2').text()).toBe('Ce que vous utilisez maintenant')
+    const row = wrapper.get('[data-test="session-row"]')
+    expect(row.text()).toContain('ubuntu-dev')
+    expect(row.get('[data-testid="session-time-left"]').text()).toBe('2 h 35')
+    const open = row.getComponent(RouterLinkStub)
+    expect(open.text()).toBe('Ouvrir')
+    expect(open.props('to')).toEqual({ name: 'TerminalSessionView', params: { sessionId: 'sess-1' } })
   })
 
   it('renders the CPU and RAM bars at the correct fill percentages', async () => {
@@ -135,7 +138,6 @@ describe('TerminalUsagePanel — live usage view', () => {
     }))
     const wrapper = mountPanel()
     await flushPromises()
-    await wrapper.find('.collapsible-header').trigger('click')
     await flushPromises()
 
     const cpuFill = wrapper.find('[data-test="cpu-bar-fill"]')
@@ -143,10 +145,10 @@ describe('TerminalUsagePanel — live usage view', () => {
     expect(cpuFill.exists()).toBe(true)
     expect(memFill.exists()).toBe(true)
 
-    const cpuStyle = cpuFill.attributes('style') || ''
-    const memStyle = memFill.attributes('style') || ''
-    expect(cpuStyle).toMatch(/width:\s*50%/)
-    expect(memStyle).toMatch(/width:\s*50%/)
+    // The shared ProgressBar says how full it is, and draws it.
+    expect(cpuFill.attributes('aria-valuenow')).toBe('50')
+    expect(memFill.attributes('aria-valuenow')).toBe('50')
+    expect(cpuFill.find('[style]').attributes('style')).toMatch(/width:\s*50%/)
   })
 
   it('never says "unlimited" — a zero axis on a resolved plan is a zero budget', async () => {
@@ -159,7 +161,6 @@ describe('TerminalUsagePanel — live usage view', () => {
     }))
     const wrapper = mountPanel({}, 'fr')
     await flushPromises()
-    await wrapper.find('.collapsible-header').trigger('click')
     await flushPromises()
 
     const text = wrapper.text()
@@ -181,7 +182,6 @@ describe('TerminalUsagePanel — live usage view', () => {
     }))
     const wrapper = mountPanel({}, 'en')
     await flushPromises()
-    await wrapper.find('.collapsible-header').trigger('click')
     await flushPromises()
 
     const text = wrapper.text()
@@ -222,7 +222,6 @@ describe('TerminalUsagePanel — live usage view', () => {
     }))
     const wrapper = mountPanel()
     await flushPromises()
-    await wrapper.find('.collapsible-header').trigger('click')
     await flushPromises()
 
     const rows = wrapper.findAll('[data-test="session-row"]')
@@ -250,7 +249,6 @@ describe('TerminalUsagePanel — live usage view', () => {
     }))
     const wrapper = mountPanel()
     await flushPromises()
-    await wrapper.find('.collapsible-header').trigger('click')
     await flushPromises()
 
     const row = wrapper.find('[data-test="session-row"]')
@@ -268,7 +266,6 @@ describe('TerminalUsagePanel — live usage view', () => {
     mockGetMyUsage.mockResolvedValue(makeUsage({ active_sessions: [] }))
     const wrapper = mountPanel()
     await flushPromises()
-    await wrapper.find('.collapsible-header').trigger('click')
     await flushPromises()
 
     expect(wrapper.find('[data-test="usage-panel-empty"]').exists()).toBe(true)
@@ -294,7 +291,6 @@ describe('TerminalUsagePanel — live usage view', () => {
     mockGetMyUsage.mockResolvedValue(makeUsage())
     const frWrapper = mountPanel({}, 'fr')
     await flushPromises()
-    await frWrapper.find('.collapsible-header').trigger('click')
     await flushPromises()
 
     expect(frWrapper.text()).toContain('Capacité')
@@ -303,7 +299,6 @@ describe('TerminalUsagePanel — live usage view', () => {
     mockGetMyUsage.mockResolvedValue(makeUsage())
     const enWrapper = mountPanel({}, 'en')
     await flushPromises()
-    await enWrapper.find('.collapsible-header').trigger('click')
     await flushPromises()
 
     expect(enWrapper.text()).toContain('Capacity')
@@ -327,7 +322,6 @@ describe('TerminalUsagePanel — remaining capacity as sizes', () => {
     mockGetMyUsage.mockResolvedValue(makeUsage(overrides))
     const wrapper = mountPanel({}, locale)
     await flushPromises()
-    await wrapper.find('.collapsible-header').trigger('click')
     await flushPromises()
     return wrapper
   }
@@ -423,7 +417,6 @@ describe('TerminalUsagePanel — what uses the quota', () => {
     }))
     const wrapper = mountPanel({}, 'en')
     await flushPromises()
-    await wrapper.find('.collapsible-header').trigger('click')
     await flushPromises()
     return wrapper
   }

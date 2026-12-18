@@ -65,6 +65,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
+import { ref } from 'vue'
+
+// The page reads the query (?planId) and whether places can be bought.
+const canBuyPlaces = ref(false)
+vi.mock('../../src/composables/useSeatPurchaseEligibility', () => ({ useSeatPurchaseEligibility: () => ({ canBuyPlaces }) }))
+const routeQuery: Record<string, string> = {}
+vi.mock('vue-router', async (importOriginal) => ({ ...(await importOriginal<typeof import('vue-router')>()), useRoute: () => ({ query: routeQuery }) }))
 
 // ---- Mocks (must be declared before component imports) ----
 
@@ -186,11 +193,6 @@ function createTestI18n() {
     fallbackLocale: 'en',
     messages: {
       en: {
-        subscriptions: {
-          changePlanWarning: 'You are about to change your subscription plan.',
-          prorationAlwaysInvoiceDesc:
-            'You will be charged a prorated amount immediately for this change.',
-        },
       },
       fr: {},
     },
@@ -212,7 +214,7 @@ const FREE_PLAN = {
 const PAID_PLAN = {
   id: 'plan-solo',
   name: 'Solo',
-  price_amount: 1200,
+  price_amount: 1200, stripe_price_id: 'price_test',
   currency: 'eur',
   billing_interval: 'month',
   is_active: true,
@@ -222,7 +224,7 @@ const PAID_PLAN = {
 const PAID_PLAN_B = {
   id: 'plan-pro',
   name: 'Pro',
-  price_amount: 3900,
+  price_amount: 3900, stripe_price_id: 'price_test',
   currency: 'eur',
   billing_interval: 'month',
   is_active: true,
@@ -271,10 +273,10 @@ function mountPage(plans: any[]) {
 
 async function clickSubscribe(wrapper: any, planName: string) {
   const card = wrapper
-    .findAll('.plan-card-compact')
+    .findAll('[data-testid="plan-card"]')
     .find((c: any) => c.text().includes(planName))
   expect(card, `plan card for ${planName} should render`).toBeTruthy()
-  const btn = card.find('button.btn-subscribe-compact')
+  const btn = card.find('[data-testid="plan-pick"]')
   expect(btn.exists(), `Subscribe button for ${planName} should render`).toBe(true)
   await btn.trigger('click')
   await wrapper.vm.$nextTick()
@@ -412,7 +414,7 @@ describe('SubscriptionPlansCustomer — plan-change confirmations use a modal, n
     ).toBe(true)
 
     // The proration copy must be visible so the user knows they are billed now.
-    expect(wrapper.text()).toContain('prorated amount immediately')
+    expect(wrapper.text()).toContain('you only pay the difference for the days left')
 
     // The upgrade must NOT fire until the user confirms in the modal.
     expect(upgradePlan, 'upgrade must wait for explicit confirmation').not.toHaveBeenCalled()
@@ -460,5 +462,23 @@ describe('SubscriptionPlansCustomer — plan-change confirmations use a modal, n
       wrapper.find('[data-test="checkout-amount"]').exists(),
       'and it states the price',
     ).toBe(true)
+  })
+})
+
+// A payment to settle comes before any change: a paid to paid switch bills at
+// once, on the card whose payment just failed.
+describe('SubscriptionPlansCustomer — a subscription in arrears', () => {
+  it('asks to settle the overdue payment instead of switching plans', async () => {
+    subState.current = { ...paidSoloSubscription(), status: 'past_due' }
+    subState.hasActive = true
+
+    const wrapper = mountPage([PAID_PLAN, PAID_PLAN_B])
+    await flushPromises()
+    await clickSubscribe(wrapper, 'Pro')
+    await flushPromises()
+
+    expect(upgradePlan).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-test="confirm-plan-change"]').exists()).toBe(false)
+    expect(showError.mock.calls[0][0]).toContain('overdue')
   })
 })

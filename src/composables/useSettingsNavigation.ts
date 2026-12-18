@@ -14,8 +14,9 @@ export function useSettingsNavigation() {
   const router = useRouter()
 
   const storePreviousRoute = (from: RouteLocationNormalizedLoaded) => {
-    // Only store if not coming from another settings page
-    if (!from.meta.isSettings) {
+    // Only store a page the user would go back to: not another account page,
+    // nor one that only passes through (the return from Stripe, meta.passThrough).
+    if (!from.meta.isSettings && !from.meta.passThrough) {
       previousRoute.value = from.fullPath
     }
   }

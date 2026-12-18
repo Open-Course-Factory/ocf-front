@@ -38,7 +38,7 @@ async function mountAt(path: string) {
   mount(Layout, {
     global: {
       plugins: [createTestI18n(), router],
-      stubs: ['AdminNavMenu', 'MainNavMenu', 'PreferencesNavMenu', 'TopMenu', 'ImpersonationBanner', 'EmailVerificationBanner', 'InstanceBrand']
+      stubs: ['AdminNavMenu', 'MainNavMenu', 'AccountNavMenu', 'TopMenu', 'ImpersonationBanner', 'EmailVerificationBanner', 'InstanceBrand']
     }
   })
   await flushPromises()

@@ -39,10 +39,8 @@ import CourseDetails from '../components/Pages/CourseDetails.vue';
 import ChapterDetails from '../components/Pages/ChapterDetails.vue';
 import SectionDetails from '../components/Pages/SectionDetails.vue';
 import CourseEditor from '../components/Pages/CourseEditor.vue';
-import User from '../components/Pages/User.vue';
 import Generations from '../components/Pages/Generations.vue';
 import Themes from '../components/Pages/Themes.vue';
-import UserTerminalKeys from '../components/Pages/UserTerminalKeys.vue';
 import ClassGroups from '../components/Pages/ClassGroups.vue';
 import GroupMembers from '../components/Pages/GroupMembers.vue';
 import { classPageForRetiredTab, CLASS_PAGE_NAMES, pageForAnalyticsLink } from './classPages';
@@ -51,11 +49,13 @@ import Organizations from '../components/Pages/Organizations.vue';
 import OrganizationDetail from '../components/Pages/OrganizationDetail.vue';
 import BulkImport from '../components/Pages/BulkImport.vue';
 import { labPathRedirects } from './labPathRedirects';
+import { accountRedirects, accountRoutes } from './accountRoutes';
 
 const basicRoutes = [
   // Marketing lives on www.labinux.com. A signed-in user is sent on by the guard on Login.
   { path: '/', redirect: { name: 'Login' } },
   ...labPathRedirects,
+  ...accountRedirects,
   { path: '/login', name: 'Login', component: () => import('../components/Pages/Login.vue'), meta: { requiresAuth: false } },
   {
     path: '/register',
@@ -225,7 +225,6 @@ const basicRoutes = [
       { path: 'terminal-sessions', name: 'TerminalSessions', component: () => import('../components/Pages/MachineHistory.vue'), meta: { requiresAuth: true } },
       { path: 'labs', name: 'MyLabs', component: () => import('../components/Pages/MyLabs.vue'), meta: { requiresAuth: true } },
       { path: 'terminal-session/:sessionId', name: 'TerminalSessionView', component: () => import('../components/Pages/TerminalSessionView.vue'), meta: { requiresAuth: true, collapseNav: true, labPage: true } },
-      { path: 'user-terminal-keys', name: 'UserTerminalKeys', component: UserTerminalKeys, meta: { requiresAuth: true, isSettings: true } },
       // The teaching console lists the classes the caller owns or manages
       // across every organization, so it carries no org-scoped classroom
       // entitlement the way the group CRUD pages below do — the endpoint is
@@ -280,55 +279,7 @@ const basicRoutes = [
       { path: 'course/:id', name: 'CourseDetails', component: CourseDetails, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'chapter/:id', name: 'ChapterDetails', component: ChapterDetails, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'section/:id', name: 'SectionDetails', component: SectionDetails, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
-      {
-        path: 'user',
-        meta: { requiresAuth: true },
-        children: [{ path: '', component: User }],
-      },
-      // User Settings Routes
-      {
-        path: 'settings/navigation',
-        name: 'SettingsNavigation',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'NavigationSettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
-      {
-        path: 'settings/localization',
-        name: 'SettingsLocalization',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'LocalizationSettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
-      {
-        path: 'settings/ui',
-        name: 'SettingsUI',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'UISettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
-      {
-        path: 'settings/notifications',
-        name: 'SettingsNotifications',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'NotificationSettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
-      {
-        path: 'settings/security',
-        name: 'SettingsSecurity',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'SecuritySettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
-      {
-        path: 'settings/ssh-keys',
-        name: 'SettingsSSHKeys',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'SSHKeysSettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
-      { path: 'subscription-plans', name: 'SubscriptionPlans', component: () => import('../components/Pages/SubscriptionPlansCustomer.vue'), meta: { requiresAuth: true } },
+      ...accountRoutes,
       { path: 'admin/subscription-plans', name: 'AdminSubscriptionPlans', component: () => import('../components/Pages/SubscriptionPlans.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
       { path: 'admin/platform-settings', name: 'AdminPlatformSettings', component: () => import('../components/Pages/Admin/PlatformSettings.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
       { path: 'admin/branding', name: 'AdminBranding', component: () => import('../components/Pages/Admin/BrandingSettings.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
@@ -337,46 +288,11 @@ const basicRoutes = [
       { path: 'admin/local-machine-relays', name: 'AdminLocalMachineRelays', component: () => import('../components/Pages/Admin/LocalMachineRelays.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
       { path: 'admin/local-machine-relay-connections', name: 'AdminLocalMachineRelayConnections', component: () => import('../components/Pages/Admin/LocalMachineRelayConnections.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
       { path: 'admin/distribution-catalog', name: 'AdminDistributionCatalog', component: () => import('../components/Pages/Admin/DistributionCatalog.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
-      { path: 'billing-addresses', name: 'BillingAddresses', component: () => import('../components/Pages/BillingAddresses.vue'), meta: { requiresAuth: true, isSettings: true, requiresEmailVerification: true } },
-      { path: 'payment-methods', name: 'PaymentMethods', component: () => import('../components/Pages/PaymentMethods.vue'), meta: { requiresAuth: true, isSettings: true, requiresEmailVerification: true } },
-      { path: 'invoices', name: 'Invoices', component: () => import('../components/Pages/Invoices.vue'), meta: { requiresAuth: true } },
-      { path: 'subscription-dashboard', name: 'SubscriptionDashboard', component: () => import('../components/Pages/SubscriptionDashboard.vue'), meta: { requiresAuth: true } },
+      // Every user's invoices, inside the administration area; a user's own are under /account.
+      { path: 'admin/invoices', name: 'AdminInvoices', component: () => import('../components/Pages/Invoices.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
 
-      // Bulk License Management Routes
-      {
-        path: 'bulk-license-purchase',
-        name: 'BulkLicensePurchase',
-        component: () => import('../components/Pages/BulkLicensePurchase.vue'),
-        meta: { requiresAuth: true, requiresEmailVerification: true }
-      },
-      {
-        path: 'license-management',
-        name: 'LicenseManagement',
-        component: () => import('../components/Pages/LicenseManagementDashboard.vue'),
-        meta: { requiresAuth: true }
-      },
-      {
-        path: 'license-management/:id',
-        name: 'BatchDetails',
-        component: () => import('../components/Pages/BatchDetails.vue'),
-        meta: { requiresAuth: true }
-      },
 
-      // Route pour le succès de paiement (retour depuis Stripe)
-      { 
-        path: 'checkout-success', 
-        name: 'CheckoutSuccess', 
-        component: () => import('../components/Flows/CheckoutSuccess.vue'), 
-        meta: { requiresAuth: true }
-      },
 
-      // Route pour l'annulation de paiement (retour depuis Stripe)
-      {
-        path: 'checkout-canceled',
-        name: 'CheckoutCanceled',
-        component: () => import('../components/Flows/CheckoutCanceled.vue'),
-        meta: { requiresAuth: true }
-      },
 
       // Debug routes (admin only)
       {

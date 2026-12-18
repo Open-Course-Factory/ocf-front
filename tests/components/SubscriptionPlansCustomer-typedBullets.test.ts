@@ -31,6 +31,13 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
+import { ref } from 'vue'
+
+// The page reads the query (?planId) and whether places can be bought.
+const canBuyPlaces = ref(false)
+vi.mock('../../src/composables/useSeatPurchaseEligibility', () => ({ useSeatPurchaseEligibility: () => ({ canBuyPlaces }) }))
+const routeQuery: Record<string, string> = {}
+vi.mock('vue-router', async (importOriginal) => ({ ...(await importOriginal<typeof import('vue-router')>()), useRoute: () => ({ query: routeQuery }) }))
 
 // ---- Mocks (must be declared before component imports) ----
 
@@ -154,7 +161,7 @@ async function flushPromises() {
 const TYPED_PLAN = {
   id: 'plan-solo',
   name: 'Solo',
-  price_amount: 1200,
+  price_amount: 1200, stripe_price_id: 'price_test',
   currency: 'eur',
   billing_interval: 'month',
   is_active: true,
@@ -232,7 +239,7 @@ describe('SubscriptionPlansCustomer — compare table (typed rows)', () => {
   async function mountTable(plans: any[]) {
     const wrapper = await mountReady(plans)
     // Flip to the comparison table via the second view-toggle button.
-    const toggles = wrapper.findAll('.btn-toggle')
+    const toggles = wrapper.findAll('.ocf-segmented-option')
     await toggles[1].trigger('click')
     await wrapper.vm.$nextTick()
     return wrapper
@@ -253,9 +260,8 @@ describe('SubscriptionPlansCustomer — compare table (typed rows)', () => {
 
     const row = wrapper.find('[data-test="compare-row-supervision"]')
     expect(row.exists()).toBe(true)
-    // One supervised plan (check) + one plain plan (cross).
-    expect(row.findAll('.table-check').length).toBe(1)
-    expect(row.findAll('.table-cross').length).toBe(1)
+    // One supervised plan, one plain plan, then the contract column.
+    expect(row.findAll('td').map(td => td.text())).toEqual(['Yes', 'No', 'Set with you'])
   })
 
   it('renders a fixed command-history row driven by the typed field', async () => {
@@ -263,9 +269,8 @@ describe('SubscriptionPlansCustomer — compare table (typed rows)', () => {
 
     const row = wrapper.find('[data-test="compare-row-history"]')
     expect(row.exists()).toBe(true)
-    // Supervised plan retains history (30 days > 0) → check; Plain (0) → cross.
-    expect(row.findAll('.table-check').length).toBe(1)
-    expect(row.findAll('.table-cross').length).toBe(1)
+    // Supervised plan retains history (30 days > 0); Plain (0) does not.
+    expect(row.findAll('td').map(td => td.text())).toEqual(['30 days', 'No', 'Set with you'])
   })
 
   it('no longer renders union-of-features[] rows', async () => {

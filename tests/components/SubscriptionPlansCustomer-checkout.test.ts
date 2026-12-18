@@ -42,10 +42,17 @@
  * ---------------------------------------------------------------------------
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
+import { ref } from 'vue'
+
+// The page reads the query (?planId) and whether places can be bought.
+const canBuyPlaces = ref(false)
+vi.mock('../../src/composables/useSeatPurchaseEligibility', () => ({ useSeatPurchaseEligibility: () => ({ canBuyPlaces }) }))
+const routeQuery: Record<string, string> = {}
+vi.mock('vue-router', async (importOriginal) => ({ ...(await importOriginal<typeof import('vue-router')>()), useRoute: () => ({ query: routeQuery }) }))
 
 // ---- Mocks (must be declared before component imports) ----
 
@@ -183,7 +190,7 @@ const FREE_PLAN = {
 const PAID_PLAN = {
   id: 'plan-solo',
   name: 'Solo',
-  price_amount: 1200,
+  price_amount: 1200, stripe_price_id: 'price_test',
   currency: 'eur',
   billing_interval: 'month',
   is_active: true,
@@ -193,7 +200,7 @@ const PAID_PLAN = {
 const PAID_PLAN_B = {
   id: 'plan-pro',
   name: 'Pro',
-  price_amount: 3900,
+  price_amount: 3900, stripe_price_id: 'price_test',
   currency: 'eur',
   billing_interval: 'month',
   is_active: true,
@@ -221,10 +228,10 @@ function mountPage(plans: any[]) {
 // Click the (grid) Subscribe button for `planName` by its rendered text.
 async function clickSubscribe(wrapper: any, planName: string) {
   const card = wrapper
-    .findAll('.plan-card-compact')
+    .findAll('[data-testid="plan-card"]')
     .find((c: any) => c.text().includes(planName))
   expect(card, `plan card for ${planName} should render`).toBeTruthy()
-  const btn = card.find('button.btn-subscribe-compact')
+  const btn = card.find('[data-testid="plan-pick"]')
   expect(btn.exists(), `Subscribe button for ${planName} should render`).toBe(true)
   await btn.trigger('click')
   await wrapper.vm.$nextTick()
@@ -290,7 +297,7 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
 
   // ---- #1 Coupon reaches checkout (+ correct success/cancel URLs) ----
   describe('#1 coupon + URLs reach createCheckoutSession (new paid, no sub)', () => {
-    it('passes the typed coupon as the 4th arg and the /checkout-success and /checkout-canceled URLs', async () => {
+    it('passes the typed coupon as the 4th arg and the checkout return URLs', async () => {
       userState.emailVerified = true
       subState.current = null
       subState.hasActive = false
@@ -305,10 +312,10 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
       expect(createCheckoutSession).toHaveBeenCalledTimes(1)
       const [planId, successUrl, cancelUrl, coupon] = createCheckoutSession.mock.calls[0]
       expect(planId).toBe('plan-solo')
-      expect(successUrl).toBe(`${ORIGIN}/checkout-success`)
+      expect(successUrl).toBe(`${ORIGIN}/account/checkout/success?planId=plan-solo`)
       // Cancel URL now carries the picked plan so the canceled page can offer a
       // Retry that returns straight to it (issue #270).
-      expect(cancelUrl).toBe(`${ORIGIN}/checkout-canceled?planId=plan-solo`)
+      expect(cancelUrl).toBe(`${ORIGIN}/account/checkout/canceled?planId=plan-solo`)
       expect(coupon).toBe('SUMMER25')
     })
 
@@ -364,9 +371,9 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
     expect(createCheckoutSession).toHaveBeenCalledTimes(1)
     const call = createCheckoutSession.mock.calls[0]
     expect(call[0]).toBe('plan-solo')
-    expect(call[1]).toBe(`${ORIGIN}/checkout-success`)
+    expect(call[1]).toBe(`${ORIGIN}/account/checkout/success?planId=plan-solo`)
     // Cancel URL now carries the picked plan (issue #270).
-    expect(call[2]).toBe(`${ORIGIN}/checkout-canceled?planId=plan-solo`)
+    expect(call[2]).toBe(`${ORIGIN}/account/checkout/canceled?planId=plan-solo`)
     expect(call[4]).toBe(true)
     // Must NOT route into the removed in-app Checkout wizard.
     expect(routerPush).not.toHaveBeenCalledWith(
@@ -414,9 +421,9 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
       await wrapper.vm.$nextTick()
 
       const card = wrapper
-        .findAll('.plan-card-compact')
+        .findAll('[data-testid="plan-card"]')
         .find((c: any) => c.text().includes('Solo'))
-      const btn = card.find('button.btn-subscribe-compact')
+      const btn = card.find('[data-testid="plan-pick"]')
       expect(btn.attributes('disabled')).toBeDefined()
 
       expect(wrapper.find('[data-test="verify-email-hint"]').exists()).toBe(true)
@@ -448,9 +455,9 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
       await wrapper.vm.$nextTick()
 
       const card = wrapper
-        .findAll('.plan-card-compact')
+        .findAll('[data-testid="plan-card"]')
         .find((c: any) => c.text().includes('Solo'))
-      const btn = card.find('button.btn-subscribe-compact')
+      const btn = card.find('[data-testid="plan-pick"]')
       expect(btn.attributes('disabled')).toBeUndefined()
     })
   })
@@ -466,7 +473,7 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
   const TIERED_PLAN = {
     id: 'plan-trainer',
     name: 'Formateur',
-    price_amount: 3900,
+    price_amount: 3900, stripe_price_id: 'price_test',
     currency: 'eur',
     billing_interval: 'month',
     is_active: true,
@@ -477,7 +484,7 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
   const FLAT_PLAN = {
     id: 'plan-flat',
     name: 'Flat',
-    price_amount: 1200,
+    price_amount: 1200, stripe_price_id: 'price_test',
     currency: 'eur',
     billing_interval: 'month',
     is_active: true,
@@ -485,34 +492,45 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
     use_tiered_pricing: false,
   }
 
-  describe('volume pricing section visibility', () => {
-    function findCard(wrapper: any, planName: string) {
-      return wrapper
-        .findAll('.plan-card-compact')
-        .find((c: any) => c.text().includes(planName))
-    }
+  describe('plans sold by contract', () => {
+    it('shows the Team or School card, with a way to contact us', async () => {
+      const wrapper = mountPage([PAID_PLAN])
+      await flushPromises()
 
-    it('shows the volume pricing section to non-admin users for a tiered-pricing plan', async () => {
+      const card = wrapper.get('[data-testid="plan-card-contract"]')
+      expect(card.text()).toContain('Team or School')
+      expect(card.get('[data-testid="plan-contact"]').attributes('href')).toMatch(/^mailto:/)
+    })
+  })
+
+  describe('a link to one plan', () => {
+    afterEach(() => { delete routeQuery.planId })
+
+    it('opens that plan\'s checkout, as the canceled-payment page asks', async () => {
+      routeQuery.planId = 'plan-solo'
+      const wrapper = mountPage([PAID_PLAN, PAID_PLAN_B])
+      await flushPromises()
+
+      expect(wrapper.find('.base-modal-title').text()).toContain('Switch to the Solo plan')
+    })
+  })
+
+  describe('buying places for learners', () => {
+    it('offers it under the plans to someone who can buy places', async () => {
+      canBuyPlaces.value = true
       const wrapper = mountPage([TIERED_PLAN])
       await flushPromises()
-      await wrapper.vm.$nextTick()
 
-      const card = findCard(wrapper, 'Formateur')
-      expect(card, 'plan card should render').toBeTruthy()
-      // The volume pricing entry point — its section and the
-      // "view bulk pricing" button must be present for a real trainer.
-      expect(card.find('.bulk-purchase-section').exists()).toBe(true)
-      expect(card.find('button.btn-bulk-purchase').exists()).toBe(true)
+      const link = wrapper.get('[data-testid="plans-buy-places"]')
+      expect(link.attributes('data-to')).toBe(JSON.stringify({ path: '/account/places', query: { buy: '1' } }))
     })
 
-    it('does not show the volume pricing section for plans without tiered pricing', async () => {
+    it('does not offer it to someone who cannot', async () => {
+      canBuyPlaces.value = false
       const wrapper = mountPage([FLAT_PLAN])
       await flushPromises()
-      await wrapper.vm.$nextTick()
 
-      const card = findCard(wrapper, 'Flat')
-      expect(card, 'plan card should render').toBeTruthy()
-      expect(card.find('.bulk-purchase-section').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="plans-buy-places"]').exists()).toBe(false)
     })
   })
 
@@ -542,8 +560,7 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
       const title = wrapper.find('.base-modal-title')
       expect(title.exists(), 'checkout modal title should render').toBe(true)
       expect(title.text()).not.toContain('plans.checkout.')
-      // Registered EN string is "Subscribe to {plan}".
-      expect(title.text()).toContain('Subscribe to Solo')
+      expect(title.text()).toContain('Switch to the Solo plan')
     })
 
     it('renders the resolved coupon label, not the raw plans.checkout.couponCode key', async () => {
@@ -552,25 +569,13 @@ describe('SubscriptionPlansCustomer — direct-to-Stripe checkout', () => {
       const label = wrapper.find('label[for="couponCode"]')
       expect(label.exists(), 'coupon label should render').toBe(true)
       expect(label.text()).not.toContain('plans.checkout.')
-      // The label carries an "(optional)" qualifier, also resolved.
-      expect(label.text()).toContain('Coupon Code')
-      expect(label.text()).toContain('optional')
-    })
-
-    it('renders the resolved coupon placeholder, not the raw plans.checkout.couponPlaceholder key', async () => {
-      const wrapper = await openCouponModal()
-
-      const input = wrapper.find('[data-test="coupon-input"]')
-      expect(input.exists(), 'coupon input should render').toBe(true)
-      const placeholder = input.attributes('placeholder') ?? ''
-      expect(placeholder).not.toContain('plans.checkout.')
-      expect(placeholder).toBe('Enter coupon code')
+      expect(label.text()).toBe('Promo code, if you have one')
     })
 
     it('renders the resolved cancel button, not the raw plans.checkout.cancel key', async () => {
       const wrapper = await openCouponModal()
 
-      const cancel = wrapper.find('.btn-cancel-checkout')
+      const cancel = wrapper.find('[data-testid="checkout-cancel"]')
       expect(cancel.exists(), 'cancel button should render').toBe(true)
       expect(cancel.text()).not.toContain('plans.checkout.')
       expect(cancel.text()).toBe('Cancel')

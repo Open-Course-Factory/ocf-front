@@ -47,7 +47,7 @@
       <p>{{ t('help.account.themes.whereToChange.description') }}</p>
       <p>{{ t('help.account.themes.whereToChange.compact') }}</p>
       <HelpScreenshot name="settings-ui" :caption="t('help.account.themes.whereToChange.screenshot')" />
-      <router-link v-if="!isPublic" to="/settings/ui" class="btn btn-primary">
+      <router-link v-if="!isPublic" to="/account/preferences" class="btn btn-primary">
         <Palette :size="16" aria-hidden="true" />
         {{ t('help.account.settings.ui.title') }}
       </router-link>

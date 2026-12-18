@@ -77,7 +77,7 @@ describe('a link opened before the user is known', () => {
   })
 
   it('asks nothing for a user already known, nor for a page that does not read them', async () => {
-    await landOn('/user-terminal-keys')
+    await landOn('/account/keys')
     Object.assign(user, { userId: 'user-1', userRoles: ['administrator'], permissions: ['view_groups'] })
     await landOn('/lab-editor')
     await landOn('/my-classes')

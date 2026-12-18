@@ -12,7 +12,7 @@
       :class="navClasses"
       :isMenuCollapsed="isMenuCollapsed"
     />
-    <PreferencesNavMenu
+    <AccountNavMenu
       v-else-if="isInSettings"
       class="main-nav-menu"
       :class="navClasses"
@@ -43,7 +43,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AdminNavMenu from './Menus/AdminNavMenu.vue'
 import MainNavMenu from './Menus/MainNavMenu.vue'
-import PreferencesNavMenu from './Menus/PreferencesNavMenu.vue'
+import AccountNavMenu from './Menus/AccountNavMenu.vue'
 import TopMenu from './Menus/TopMenu.vue'
 import ImpersonationBanner from './UI/ImpersonationBanner.vue'
 import EmailVerificationBanner from './Auth/EmailVerificationBanner.vue'

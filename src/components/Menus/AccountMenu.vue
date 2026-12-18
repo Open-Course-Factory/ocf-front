@@ -49,16 +49,16 @@
       </template>
 
       <div class="ocf-account-divider"></div>
-      <router-link to="/settings/navigation" role="menuitem" class="ocf-account-item" @click="open = false">
+      <router-link to="/account/preferences" data-testid="account-profile" role="menuitem" class="ocf-account-item" @click="open = false">
         <span class="ocf-account-icon"><UserRound :size="16" aria-hidden="true" /></span>{{ t('account.profile') }}
       </router-link>
-      <router-link to="/payment-methods" role="menuitem" class="ocf-account-item" @click="open = false">
+      <router-link to="/account/payment-methods" data-testid="account-payment-methods" role="menuitem" class="ocf-account-item" @click="open = false">
         <span class="ocf-account-icon"><CreditCard :size="16" aria-hidden="true" /></span>{{ t('account.paymentMethods') }}
       </router-link>
-      <router-link to="/billing-addresses" role="menuitem" class="ocf-account-item" @click="open = false">
+      <router-link to="/account/billing-addresses" data-testid="account-billing-addresses" role="menuitem" class="ocf-account-item" @click="open = false">
         <span class="ocf-account-icon"><MapPin :size="16" aria-hidden="true" /></span>{{ t('account.billingAddresses') }}
       </router-link>
-      <router-link to="/invoices" role="menuitem" class="ocf-account-item" @click="open = false">
+      <router-link to="/account/invoices" data-testid="account-invoices" role="menuitem" class="ocf-account-item" @click="open = false">
         <span class="ocf-account-icon"><FileText :size="16" aria-hidden="true" /></span>{{ t('account.invoices') }}
       </router-link>
 

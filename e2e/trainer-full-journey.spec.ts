@@ -270,7 +270,7 @@ test.describe('Trainer full journey', () => {
 
       // Nothing paid is reachable until the address is confirmed: the paid
       // plan's button is disabled behind a "verify your e-mail" banner, and
-      // /bulk-license-purchase will not even route. This posts the real token
+      // the buy dialog will not let them pay. This posts the real token
       // to the real endpoint — see verifyEmailViaToken.
       await verifyEmailViaToken(trainer.email);
 
@@ -292,15 +292,15 @@ test.describe('Trainer full journey', () => {
     // Act 2 — they buy the plan that lets them teach, through real Stripe.
     // ------------------------------------------------------------------
     await test.step(`the trainer subscribes to ${targetPlan.name}`, async () => {
-      await navigateViaSubscriptionMenu(page, '/subscription-plans');
+      await navigateViaSubscriptionMenu(page, '/account/plans');
 
       const planCard = page
-        .locator('.plan-card-compact')
-        .filter({ has: page.locator('.plan-name-compact', { hasText: targetPlan.name }) });
+        .getByTestId('plan-card')
+        .filter({ has: page.getByRole('heading', { name: targetPlan.name, exact: true }) });
       await expect(planCard).toBeVisible({ timeout: 20_000 });
       await planCard.scrollIntoViewIfNeeded();
       await demoPause(page, 2); // let the audience read the offer
-      await planCard.locator('.btn-subscribe-compact').click();
+      await planCard.getByTestId('plan-pick').click();
 
       // Free → paid goes straight to the checkout step, which names the price
       // and says the trial plan is being replaced. The modal opens only once
@@ -320,8 +320,8 @@ test.describe('Trainer full journey', () => {
 
       await fillStripeCheckout(page, { email: trainer.email });
 
-      await expect(page).toHaveURL(/\/checkout-success/, { timeout: 90_000 });
-      await expect(page.locator('[data-test="activated-state"]')).toBeVisible({ timeout: 90_000 });
+      await expect(page).toHaveURL(/\/account\/checkout\/success/, { timeout: 90_000 });
+      await expect(page.locator('[data-testid="checkout-return"][data-state="activated"]')).toBeVisible({ timeout: 90_000 });
       await expect(page.locator('[data-test="subscription-details"]')).toContainText(targetPlan.name);
 
       // The webhook is what activates the subscription; without the forwarder
@@ -468,29 +468,25 @@ test.describe('Trainer full journey', () => {
 
       knownBatchIds = new Set((await listBatches(trainerApi!)).map((b) => b.id));
 
-      await navigateViaSubscriptionMenu(page, '/bulk-license-purchase');
+      await navigateViaSubscriptionMenu(page, '/account/places');
+      await page.getByTestId('places-buy').click();
       await page.locator('[data-test="seat-purchase-learners"]').fill(String(learners.length));
       const duration = page.locator('[data-test="seat-purchase-duration"]');
       if (await duration.isVisible().catch(() => false)) {
         await duration.selectOption('1');
       }
 
-      const quote = page
-        .locator('[data-test="seat-purchase-quote"]')
-        .filter({ hasText: seatPlan.name });
-      await expect(quote).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator('[data-test="seat-purchase-quotes"]')).toContainText(seatPlan.name, { timeout: 20_000 });
       await demoPause(page, 2);
-      await quote.click();
-      await demoPause(page);
-      await page.locator('.btn-purchase').click();
+      await page.getByTestId('seat-purchase-confirm').click();
 
       await fillStripeCheckout(page, { email: trainer.email });
-      await expect(page).toHaveURL(/\/license-management/, { timeout: 90_000 });
+      await expect(page).toHaveURL(/\/account\/places/, { timeout: 90_000 });
 
       const batchId = await waitForNewBatch(trainerApi!, knownBatchIds);
       expect(batchId, 'the seat batch must be provisioned by the webhook').toBeTruthy();
 
-      const batchCard = page.locator('.batch-card').filter({ hasText: seatPlan.name }).first();
+      const batchCard = page.getByTestId('places-row').filter({ hasText: seatPlan.name }).first();
       await expect(batchCard).toBeVisible({ timeout: 30_000 });
       await batchCard.locator('.btn-action.success').click();
       await expect(page.locator('.btn-action.assign').first()).toBeVisible({ timeout: 20_000 });

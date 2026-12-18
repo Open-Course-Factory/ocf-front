@@ -260,6 +260,11 @@
   color: var(--color-danger-text);
 }
 
+.labinux-pill.is-info {
+  background: var(--color-primary-bg);
+  color: var(--color-link);
+}
+
 /* On a phone the rows become stacked blocks: no header, no data cells, the
    columns read as one line under the title, every action behind the menu. */
 .labinux-table .is-phone-only {
@@ -314,4 +319,58 @@
 /* A tag beside a row's title (Archivé): a smaller pill. */
 .labinux-pill.is-tag {
   padding: 2px 8px;
+}
+
+/* A short table inside a panel (board 458): no box of its own, rows on the
+   panel, the first column flush with the panel's text. */
+.labinux-panel-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-control);
+}
+
+.labinux-panel-table th {
+  padding: 8px 12px;
+  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+}
+
+.labinux-panel-table td {
+  padding: 10px 12px;
+  border-bottom: var(--border-width-thin) solid var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.labinux-panel-table th:first-child,
+.labinux-panel-table td:first-child {
+  padding-left: 0;
+}
+
+.labinux-panel-table td.is-lead,
+.labinux-panel-table td.is-number {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.labinux-panel-table td.is-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.labinux-panel-table td.is-action {
+  padding: 6px 0 6px 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.labinux-panel-table td.is-action .labinux-btn {
+  text-decoration: none;
+}
+
+.labinux-panel-table td.is-action .labinux-btn + .labinux-btn {
+  margin-left: 4px;
 }

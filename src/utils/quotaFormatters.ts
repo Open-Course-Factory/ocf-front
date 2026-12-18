@@ -42,6 +42,8 @@ const CAPACITY_ORDER = ['xl', 'l', 'm', 's', 'xs'] as const
  * Single source of truth for size ordering across budget-mode UI
  * (SessionComposer, OrgTerminalUsagePanel, ...).
  */
+import { formatMinutes } from './formatters'
+
 export function capacityRank(key: string): number {
   const idx = CAPACITY_ORDER.indexOf(key.toLowerCase() as typeof CAPACITY_ORDER[number])
   return idx === -1 ? CAPACITY_ORDER.length : idx
@@ -220,6 +222,13 @@ export function formatElapsed(isoTime: string, nowMs: number = Date.now()): stri
   if (parsed <= 0 || parsed < SANE_TIMESTAMP_FLOOR_MS) return '—'
   const elapsedSeconds = Math.max(0, (nowMs - parsed) / 1000)
   return formatCompactDuration(elapsedSeconds, '—')
+}
+
+/** The time left until an ISO 8601 deadline, in the reader's language ("2 h 35"); "—" when unknown or past. */
+export function formatTimeLeft(isoTime: string, locale: string, nowMs: number = Date.now()): string {
+  const parsed = Date.parse(isoTime ?? '')
+  if (!Number.isFinite(parsed) || parsed < SANE_TIMESTAMP_FLOOR_MS) return '—'
+  return formatMinutes(Math.floor((parsed - nowMs) / 60_000), locale) || '—'
 }
 
 /**

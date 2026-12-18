@@ -23,6 +23,7 @@ import { defineStore } from "pinia"
 import { useBaseStore } from "./baseStore"
 import axios from 'axios'
 import { createSyncAndLoadWrapper } from '../utils/asyncWrapper'
+import { ownListLoader } from '../utils/ownListLoader'
 import { buildFieldList, field, systemFields } from '../utils/fieldBuilder'
 import { buildSelectData } from '../utils'
 import { useStoreTranslations } from '../composables/useTranslations'
@@ -140,10 +141,7 @@ export const usePaymentMethodsStore = defineStore('paymentMethods', () => {
 
     // ocf-core gives a member no GET on /payment-methods, only on their own
     // /payment-methods/user after a sync from Stripe: the generic list's page is that.
-    const loadEntitiesWithCursor = async () => {
-        await syncAndLoadPaymentMethods()
-        return { data: [...base.entities], nextCursor: null, hasMore: false, total: base.entities.length }
-    }
+    const loadEntitiesWithCursor = ownListLoader(syncAndLoadPaymentMethods, base.entities)
 
     // Action pour définir comme méthode par défaut
     const setAsDefault = async (paymentMethodId: string) => {

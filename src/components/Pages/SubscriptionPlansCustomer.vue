@@ -1,393 +1,197 @@
-<!--
-/*
- * Open Course Factory - Front
- * Copyright (C) 2023-2026 Labinux
- */
--->
-
+<!-- Plans (board 458, Plans): the catalogue's plans as cards or side by side,
+     the contract plans as a card to contact us, and the dialogs that subscribe
+     or switch. -->
 <template>
-  <div class="wrapper">
-    <div class="subscription-plans-page">
-      <!-- Page Header -->
-      <div class="page-header">
-        <h1>
-          <i class="fas fa-credit-card"></i>
-          {{ t('subscriptionPlans.pageTitle') }}
-        </h1>
-        <p class="page-description">{{ t('plans.pageDescription') }}</p>
+  <PageFrame>
+    <PageHeader :title="t('plans.pageTitle')" :intro="t('plans.pageDescription')">
+      <SegmentedControl
+        v-if="!isAssignedUser && filteredPlans.length > 0"
+        v-model="viewMode"
+        :label="t('plans.viewLabel')"
+        :options="viewOptions"
+        data-testid="plans-view"
+      />
+    </PageHeader>
+
+    <p v-if="entityStore.isLoading" class="labinux-panel-intro">{{ t('plans.loading') }}</p>
+
+    <div v-else-if="entityStore.error" class="labinux-notice is-danger" role="alert">
+      <CircleAlert :size="20" aria-hidden="true" />
+      <p>{{ entityStore.error }}</p>
+      <button type="button" class="labinux-btn" @click="loadPlans">{{ t('plans.retry') }}</button>
+    </div>
+
+    <!-- A learner whose plan comes from an organization or a batch does not buy one. -->
+    <section v-else-if="isAssignedUser" class="labinux-panel" data-testid="plans-assigned">
+      <h2 class="labinux-panel-title">{{ t('plans.yourCurrentPlan', { plan: subscriptionsStore.currentSubscription?.plan_name || subscriptionsStore.currentSubscription?.subscription_plan?.name }) }}</h2>
+      <p class="labinux-panel-intro">{{ t('plans.managedByOrg') }}</p>
+    </section>
+
+    <template v-else-if="filteredPlans.length > 0">
+      <div v-if="!emailVerified" class="labinux-notice is-warning" role="status">
+        <Mail :size="20" aria-hidden="true" />
+        <p>{{ t('plans.verifyEmailToSubscribe') }}</p>
+        <router-link :to="{ name: 'VerifyEmail' }" class="labinux-btn" data-test="verify-email-hint">{{ t('plans.verifyEmailCta') }}</router-link>
       </div>
 
-      <!-- Loading State -->
-      <div v-if="entityStore.isLoading" class="loading-container">
-        <i class="fas fa-spinner fa-spin fa-2x"></i>
-        <p>{{ t('loadingPlans', 'Loading subscription plans...') }}</p>
-      </div>
-
-      <!-- Error State -->
-      <div v-else-if="entityStore.error" class="error-container">
-        <i class="fas fa-exclamation-triangle fa-2x"></i>
-        <p class="error-message">{{ entityStore.error }}</p>
-        <button class="btn btn-primary" @click="loadPlans">
-          <i class="fas fa-sync"></i>
-          {{ t('plans.retry') }}
-        </button>
-      </div>
-
-      <!-- Assigned user: simplified view (no pricing, no comparison) -->
-      <div v-else-if="isAssignedUser" class="assigned-user-view">
-        <div class="assigned-info-card">
-          <i class="fas fa-building"></i>
-          <div class="assigned-info-content">
-            <h3>{{ t('plans.yourCurrentPlan') }}: {{ subscriptionsStore.currentSubscription?.plan_name || subscriptionsStore.currentSubscription?.subscription_plan?.name }}</h3>
-            <p class="assigned-message">{{ t('plans.managedByOrg') }}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Plans display -->
-      <template v-else-if="filteredPlans.length > 0">
-        <!-- Email verification gate: paid plans require a verified email -->
-        <div v-if="!emailVerified" class="verify-email-banner">
-          <i class="fas fa-envelope"></i>
-          <span>{{ t('plans.verifyEmailToSubscribe') }}</span>
-          <router-link
-            :to="{ name: 'VerifyEmail' }"
-            class="btn-verify-email"
-            data-test="verify-email-hint"
-          >
-            {{ t('plans.verifyEmailCta') }}
-          </router-link>
-        </div>
-
-        <!-- View toggle -->
-        <div class="view-toggle">
-          <button
-            :class="['btn-toggle', { active: viewMode === 'grid' }]"
-            @click="viewMode = 'grid'"
-          >
-            <i class="fas fa-th-large"></i>
-            {{ t('plans.gridView') }}
-          </button>
-          <button
-            :class="['btn-toggle', { active: viewMode === 'table' }]"
-            @click="viewMode = 'table'"
-          >
-            <i class="fas fa-table"></i>
-            {{ t('plans.comparePlans') }}
-          </button>
-        </div>
-
-        <!-- Plans Grid - Compact Design -->
-        <div v-if="viewMode === 'grid'" class="plans-grid-compact">
-          <div
+      <template v-if="viewMode === 'grid'">
+        <div class="labinux-plan-grid">
+          <section
             v-for="plan in filteredPlans"
             :key="plan.id"
-            :class="['plan-card-compact', { 'current-plan': isCurrentPlan(plan), 'coming-soon-plan': !plan.is_active }]"
+            class="labinux-plan-card"
+            :class="{ 'is-current': isCurrentPlan(plan) }"
+            :aria-labelledby="`plan-${plan.id}`"
+            data-testid="plan-card"
+            :data-plan="plan.name"
           >
-            <!-- Coming Soon Badge -->
-            <div v-if="!plan.is_active" class="coming-soon-badge">
-              <i class="fas fa-clock"></i>
-              {{ t('plans.comingSoon') }}
-              <AdminBadge v-if="isAdmin" icon-only />
-            </div>
-
-            <!-- Plan Header with Status -->
-            <div class="plan-header-compact">
-              <div class="plan-title-section">
-                <h3 class="plan-name-compact">{{ plan.name }}</h3>
-                <div v-if="isCurrentPlan(plan)" class="current-badge">
-                  <i class="fas fa-check-circle"></i>
-                  {{ t('plans.current') }}
-                </div>
+            <div>
+              <div class="labinux-plan-card-head">
+                <h2 :id="`plan-${plan.id}`">{{ plan.name }}</h2>
+                <span v-if="!plan.is_active" class="labinux-pill is-tag">{{ t('plans.comingSoon') }}</span>
+                <AdminBadge v-if="!plan.is_active && isAdmin" icon-only />
+                <span class="labinux-pill is-tag is-info" :class="{ 'is-hidden': !isCurrentPlan(plan) }">{{ t('plans.current') }}</span>
               </div>
-              <div v-if="plan.is_active" class="plan-price-compact">
-                <span class="price-amount-compact">{{ formatPrice(plan.price_amount, plan.currency) }}</span>
-                <span class="billing-period-compact">/ {{ formatBillingInterval(plan.billing_interval) }}</span>
-              </div>
+              <p class="labinux-plan-card-sub">{{ plan.description }}</p>
             </div>
+            <p class="labinux-plan-card-price">
+              <span class="labinux-plan-card-amount">{{ plan.price_amount > 0 ? formatPrice(plan.price_amount, plan.currency) : t('plans.free') }}</span>
+              <span v-if="plan.price_amount > 0" class="labinux-plan-card-per">{{ t('plans.per', { interval: formatBillingInterval(plan.billing_interval) }) }}</span>
+            </p>
+            <ul class="labinux-plan-card-bullets">
+              <li v-for="(bullet, idx) in derivePlanBullets(plan)" :key="idx" data-test="plan-bullet" :title="idx === 0 ? t('pricingPlanCard.capacityTooltip') : undefined">
+                <Check :size="16" :stroke-width="2.25" aria-hidden="true" />{{ bullet }}
+              </li>
+            </ul>
+            <button
+              type="button"
+              class="labinux-btn"
+              :class="{ 'is-primary': isUpgrade(plan) }"
+              :disabled="isCurrentPlan(plan) || !plan.is_active || isSubscribing || (plan.price_amount > 0 && !emailVerified)"
+              :title="plan.price_amount > 0 && !emailVerified ? t('plans.verifyEmailToSubscribe') : undefined"
+              data-testid="plan-pick"
+              @click="selectPlan(plan)"
+            >
+              {{ getPlanButtonText(plan) }}
+            </button>
+          </section>
 
-            <!-- Plan Content in Two Columns -->
-            <div class="plan-content-compact">
-              <!-- Left Column: capabilities generated from typed fields -->
-              <div class="features-column">
-                <div class="key-features">
-                  <div
-                    v-for="(bullet, idx) in derivePlanBullets(plan)"
-                    :key="idx"
-                    class="feature-item"
-                    data-test="plan-bullet"
-                    :title="idx === 0 ? t('pricingPlanCard.capacityTooltip') : undefined"
-                  >
-                    <i class="fas fa-check"></i>
-                    <span>{{ bullet }}</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Right Column: Action Button -->
-              <div class="action-column">
-                <button
-                  v-if="!isCurrentPlan(plan)"
-                  class="btn-compact"
-                  :class="isCurrentPlan(plan) ? 'btn-current' : 'btn-subscribe-compact'"
-                  @click="selectPlan(plan)"
-                  :disabled="!plan.is_active || isSubscribing || (plan.price_amount > 0 && !emailVerified)"
-                  :title="plan.price_amount > 0 && !emailVerified ? t('plans.verifyEmailToSubscribe') : ''"
-                >
-                  <i v-if="isSubscribing" class="fas fa-spinner fa-spin"></i>
-                  <i v-else class="fas fa-shopping-cart"></i>
-                  <span>{{ getPlanButtonText(plan) }}</span>
-                </button>
-
-                <div v-else class="current-plan-indicator">
-                  <i class="fas fa-check-circle"></i>
-                  <span>{{ t('plans.activePlan') }}</span>
-                </div>
-              </div>
+          <!-- Contract plans (several trainers, exams, payment by transfer) are
+               not in the catalogue: nothing in a plan marks them, so this card
+               is fixed text. -->
+          <section class="labinux-plan-card" aria-labelledby="plan-contract" data-testid="plan-card-contract">
+            <div>
+              <div class="labinux-plan-card-head"><h2 id="plan-contract">{{ t('plans.contract.name') }}</h2></div>
+              <p class="labinux-plan-card-sub">{{ t('plans.contract.sub') }}</p>
             </div>
-
-            <!-- Bulk Purchase Option -->
-            <div v-if="hasBulkPurchaseFeature(plan)" class="bulk-purchase-section">
-              <div class="bulk-header">
-                <i class="fas fa-layer-group"></i>
-                <span>{{ t('plans.volumePricing') }}</span>
-              </div>
-              <p class="bulk-description">
-                {{ t('plans.volumeDescription') }}
-              </p>
-              <button
-                class="btn-bulk-purchase"
-                @click="navigateToBulkPurchase(plan.id)"
-              >
-                <i class="fas fa-shopping-cart"></i>
-                {{ t('plans.viewBulkPricing') }}
-              </button>
-            </div>
-
-            <!-- Description (if any) -->
-            <div v-if="plan.description" class="plan-description-compact">
-              {{ plan.description }}
-            </div>
-          </div>
+            <p class="labinux-plan-card-price"><span class="labinux-plan-card-amount">{{ t('plans.contract.price') }}</span></p>
+            <ul class="labinux-plan-card-bullets">
+              <li v-for="bullet in contractBullets" :key="bullet"><Check :size="16" :stroke-width="2.25" aria-hidden="true" />{{ bullet }}</li>
+            </ul>
+            <a :href="contactHref" class="labinux-btn" data-testid="plan-contact">{{ t('plans.contactUs') }}</a>
+          </section>
         </div>
 
-        <!-- Comparison Table View -->
-        <div v-else class="comparison-table-wrapper">
-          <table class="comparison-table">
-            <thead>
-              <tr>
-                <th class="feature-col"></th>
-                <th v-for="plan in filteredPlans" :key="plan.id" :class="{ 'current-plan-col': isCurrentPlan(plan) }">
-                  <div class="table-plan-header">
-                    <span class="table-plan-name">{{ plan.name }}</span>
-                    <span v-if="plan.is_active" class="table-plan-price">{{ formatPrice(plan.price_amount, plan.currency) }}/{{ formatBillingInterval(plan.billing_interval) }}</span>
-                    <span v-if="isCurrentPlan(plan)" class="table-current-badge">{{ t('plans.current') }}</span>
-                  </div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <!-- Capacity (size-count language) -->
-              <tr>
-                <td class="feature-col" :title="t('pricingPlanCard.capacityTooltip')">{{ t('plans.capacity') }}</td>
-                <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'current-plan-col': isCurrentPlan(plan) }">
-                  {{ budgetCapacityText(plan) || '-' }}
-                </td>
-              </tr>
-              <!-- Session Duration -->
-              <tr>
-                <td class="feature-col">{{ t('plans.sessionDuration') }}</td>
-                <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'current-plan-col': isCurrentPlan(plan) }">
-                  {{ plan.max_session_duration_minutes ? formatSessionDuration(plan.max_session_duration_minutes) : '-' }}
-                </td>
-              </tr>
-              <!-- Storage -->
-              <tr>
-                <td class="feature-col">{{ t('plans.storage') }}</td>
-                <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'current-plan-col': isCurrentPlan(plan) }">
-                  {{ formatStorage(plan) }}
-                </td>
-              </tr>
-              <!-- Network -->
-              <tr>
-                <td class="feature-col">{{ t('plans.networkAccess') }}</td>
-                <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'current-plan-col': isCurrentPlan(plan) }">
-                  <i
-                    role="img"
-                    :aria-label="plan.network_access_enabled ? t('common.yes') : t('common.no')"
-                    :class="plan.network_access_enabled ? 'fas fa-check table-check' : 'fas fa-times table-cross'"
-                  ></i>
-                </td>
-              </tr>
-              <!-- Session Supervision (typed field) -->
-              <tr data-test="compare-row-supervision">
-                <td class="feature-col">{{ t('plans.sessionSupervision') }}</td>
-                <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'current-plan-col': isCurrentPlan(plan) }">
-                  <i
-                    role="img"
-                    :aria-label="plan.session_supervision_enabled ? t('common.yes') : t('common.no')"
-                    :class="plan.session_supervision_enabled ? 'fas fa-check table-check' : 'fas fa-times table-cross'"
-                  ></i>
-                </td>
-              </tr>
-
-              <!-- Public port exposure (typed field) -->
-              <tr data-test="compare-row-port-exposure">
-                <td class="feature-col">{{ t('plans.portExposure') }}</td>
-                <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'current-plan-col': isCurrentPlan(plan) }">
-                  <i
-                    role="img"
-                    :aria-label="plan.port_exposure_enabled ? t('common.yes') : t('common.no')"
-                    :class="plan.port_exposure_enabled ? 'fas fa-check table-check' : 'fas fa-times table-cross'"
-                  ></i>
-                </td>
-              </tr>
-              <!-- Command History (typed field) -->
-              <tr data-test="compare-row-history">
-                <td class="feature-col">{{ t('plans.commandHistory') }}</td>
-                <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'current-plan-col': isCurrentPlan(plan) }">
-                  <i
-                    role="img"
-                    :aria-label="(plan.command_history_retention_days ?? 0) > 0 ? t('common.yes') : t('common.no')"
-                    :class="(plan.command_history_retention_days ?? 0) > 0 ? 'fas fa-check table-check' : 'fas fa-times table-cross'"
-                  ></i>
-                </td>
-              </tr>
-              <!-- Actions -->
-              <tr>
-                <td class="feature-col"></td>
-                <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'current-plan-col': isCurrentPlan(plan) }">
-                  <button
-                    v-if="!isCurrentPlan(plan)"
-                    class="btn-compact btn-subscribe-compact"
-                    @click="selectPlan(plan)"
-                    :disabled="!plan.is_active || isSubscribing || (plan.price_amount > 0 && !emailVerified)"
-                    :title="plan.price_amount > 0 && !emailVerified ? t('plans.verifyEmailToSubscribe') : ''"
-                  >
-                    {{ getPlanButtonText(plan) }}
-                  </button>
-                  <span v-else class="table-current-label">{{ t('plans.activePlan') }}</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="labinux-panel labinux-plans-trainer">
+          <p><strong>{{ t('plans.trainer.question') }}</strong> {{ t('plans.trainer.text') }}</p>
+          <router-link v-if="canBuyPlaces" :to="{ path: '/account/places', query: { buy: '1' } }" class="labinux-btn" data-testid="plans-buy-places">
+            {{ t('plans.trainer.buy') }}
+          </router-link>
         </div>
       </template>
 
-      <!-- No Plans Available -->
-      <div v-else class="no-plans-container">
-        <i class="fas fa-inbox fa-3x"></i>
-        <h3>{{ t('plans.noPlansTitle') }}</h3>
-        <p>{{ t('plans.noPlansDescription') }}</p>
-      </div>
+      <section v-else class="labinux-panel labinux-plans-compare" :aria-label="t('plans.comparePlans')">
+        <table class="labinux-plans-table">
+          <thead>
+            <tr>
+              <th scope="col"><span class="ocf-sr-only">{{ t('plans.compare.included') }}</span></th>
+              <th v-for="plan in filteredPlans" :key="plan.id" scope="col" :class="{ 'is-current': isCurrentPlan(plan) }">
+                <span class="labinux-plans-table-name">{{ plan.name }}</span>
+                <span class="labinux-plans-table-price">{{ plan.price_amount > 0 ? `${formatPrice(plan.price_amount, plan.currency)} ${t('plans.per', { interval: formatBillingInterval(plan.billing_interval) })}` : t('plans.free') }}</span>
+              </th>
+              <th scope="col">
+                <span class="labinux-plans-table-name">{{ t('plans.contract.name') }}</span>
+                <span class="labinux-plans-table-price">{{ t('plans.contract.price') }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in compareRows" :key="row.key" :data-test="`compare-row-${row.key}`">
+              <th scope="row">{{ row.label }}</th>
+              <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'is-current': isCurrentPlan(plan) }">{{ row.value(plan) }}</td>
+              <td>{{ t('plans.contract.fixed') }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </template>
 
-      <!-- Coupon step for paid Subscribe: one screen before Stripe Checkout -->
-      <BaseModal
-        :visible="showCouponModal"
-        :title="pendingPlan ? t('plans.checkout.subscribeTo', { plan: pendingPlan.name }) : ''"
-        title-icon="fas fa-credit-card"
-        @close="cancelCheckout"
-      >
-        <!-- What is actually being bought. This used to live only on Stripe's
-             page, two screens further on. -->
-        <div v-if="pendingPlan" class="checkout-amount" data-test="checkout-amount">
-          <span class="checkout-amount-value">
-            {{ formatPrice(pendingPlan.price_amount, pendingPlan.currency) }}
-          </span>
-          <span class="checkout-amount-period">
-            / {{ formatBillingInterval(pendingPlan.billing_interval) }}
-          </span>
-          <span class="checkout-amount-note">{{ t('plans.checkout.vatIncluded') }}</span>
+    <section v-else class="labinux-panel">
+      <h2 class="labinux-panel-title">{{ t('plans.noPlansTitle') }}</h2>
+      <p class="labinux-panel-intro">{{ t('plans.noPlansDescription') }}</p>
+    </section>
+
+    <!-- Subscribing to a paid plan: one screen before Stripe Checkout. -->
+    <BaseModal
+      :visible="showCouponModal"
+      :title="pendingPlan ? t('plans.checkout.switchTo', { plan: pendingPlan.name }) : ''"
+      size="small"
+      @close="cancelCheckout"
+    >
+      <div class="labinux-form">
+        <div v-if="pendingPlan" class="labinux-plans-summary" data-test="checkout-amount">
+          <span>{{ t('plans.planName', { plan: pendingPlan.name }) }}</span>
+          <strong>{{ t('plans.checkout.priceTtc', { price: formatPrice(pendingPlan.price_amount, pendingPlan.currency), interval: formatBillingInterval(pendingPlan.billing_interval) }) }}</strong>
         </div>
-        <p v-if="pendingAllowReplace" class="checkout-replaces">
-          {{ t('plans.checkout.replacesFreePlan') }}
+        <p class="labinux-plans-dialog-text">
+          {{ pendingAllowReplace ? t('plans.checkout.replacesFreePlan', { plan: currentPlanName }) : t('plans.checkout.toStripe') }}
         </p>
-
-        <div class="coupon-form">
-          <label for="couponCode">
-            {{ t('plans.checkout.couponCode') }}
-            <span class="coupon-optional">({{ t('plans.checkout.couponOptional') }})</span>
-          </label>
-          <input
-            id="couponCode"
-            v-model="couponCode"
-            type="text"
-            class="coupon-input"
-            :placeholder="t('plans.checkout.couponPlaceholder')"
-            data-test="coupon-input"
-            @keyup.enter="confirmCheckout"
-          />
+        <div class="labinux-field">
+          <label for="couponCode" class="labinux-field-label">{{ t('plans.checkout.couponCode') }}</label>
+          <input id="couponCode" v-model="couponCode" type="text" class="labinux-input" data-test="coupon-input" @keyup.enter="confirmCheckout" />
         </div>
-
         <!-- The withdrawal waiver. A digital service that starts immediately can
              only keep the money if the buyer expressly asked for that start AND
              acknowledged losing the 14-day right (art. L221-25 / L221-28 13°).
              The terms say so; this is where the buyer actually says it. -->
-        <div class="withdrawal-consent">
-          <input
-            id="withdrawalWaiver"
-            v-model="withdrawalWaived"
-            type="checkbox"
-            data-test="withdrawal-waiver"
-          />
-          <label for="withdrawalWaiver">
+        <label class="labinux-check labinux-plans-waiver">
+          <input id="withdrawalWaiver" v-model="withdrawalWaived" type="checkbox" required data-test="withdrawal-waiver" />
+          <span>
             {{ t('plans.checkout.withdrawalWaiver') }}
             <router-link to="/terms" target="_blank">{{ t('plans.checkout.termsLink') }}</router-link>
-          </label>
+            <span class="labinux-required"> *</span>
+          </span>
+        </label>
+      </div>
+      <template #footer>
+        <button type="button" class="labinux-btn" data-testid="checkout-cancel" @click="cancelCheckout">{{ t('plans.checkout.cancel') }}</button>
+        <button type="button" class="labinux-btn is-primary" :disabled="isSubscribing || !withdrawalWaived" data-test="coupon-confirm" @click="confirmCheckout">
+          {{ t('plans.checkout.toPayment') }}
+        </button>
+      </template>
+    </BaseModal>
+
+    <!-- Switching between two paid plans: billed at once, prorated, with no
+         Stripe page to show the amount. -->
+    <BaseModal
+      :visible="showPlanChangeModal"
+      :title="pendingChange ? t('plans.checkout.switchTo', { plan: pendingChange.name }) : t('plans.changePlan')"
+      size="small"
+      @close="resolvePlanChange(false)"
+    >
+      <div class="labinux-form">
+        <div v-if="pendingChange" class="labinux-plans-summary">
+          <span>{{ t('plans.planName', { plan: pendingChange.name }) }}</span>
+          <strong>{{ t('plans.checkout.priceTtc', { price: formatPrice(pendingChange.price_amount, pendingChange.currency), interval: formatBillingInterval(pendingChange.billing_interval) }) }}</strong>
         </div>
-
-        <template #footer>
-          <button
-            class="btn-compact btn-subscribe-compact"
-            :disabled="isSubscribing || !withdrawalWaived"
-            data-test="coupon-confirm"
-            @click="confirmCheckout"
-          >
-            <i v-if="isSubscribing" class="fas fa-spinner fa-spin"></i>
-            <i v-else class="fas fa-shopping-cart"></i>
-            <span>{{ pendingPlan ? getPlanButtonText(pendingPlan) : '' }}</span>
-          </button>
-          <button class="btn-cancel-checkout" @click="cancelCheckout">
-            {{ t('plans.checkout.cancel') }}
-          </button>
-        </template>
-      </BaseModal>
-
-      <!-- Plan-change confirmation: one reusable modal for both the free→paid and
-           paid→paid branches (replaces the imperative showConfirm dialog). -->
-      <BaseModal
-        :visible="showPlanChangeModal"
-        :title="t('plans.changePlan')"
-        title-icon="fas fa-exchange-alt"
-        @close="resolvePlanChange(false)"
-      >
-        <div class="plan-change-confirm">
-          <p>{{ t('subscriptions.changePlanWarning') }}</p>
-          <p class="plan-change-proration">
-            {{ t('subscriptions.prorationAlwaysInvoiceDesc') }}
-          </p>
-        </div>
-        <template #footer>
-          <button
-            class="btn-compact btn-subscribe-compact"
-            data-test="confirm-plan-change"
-            @click="resolvePlanChange(true)"
-          >
-            <i class="fas fa-check"></i>
-            <span>{{ t('plans.confirmChange') }}</span>
-          </button>
-          <button
-            class="btn-cancel-checkout"
-            data-test="cancel-plan-change"
-            @click="resolvePlanChange(false)"
-          >
-            {{ t('plans.checkout.cancel') }}
-          </button>
-        </template>
-      </BaseModal>
-
-    </div>
-  </div>
+        <p class="labinux-plans-dialog-text">{{ t('plans.checkout.proration') }}</p>
+      </div>
+      <template #footer>
+        <button type="button" class="labinux-btn" data-test="cancel-plan-change" @click="resolvePlanChange(false)">{{ t('plans.checkout.cancel') }}</button>
+        <button type="button" class="labinux-btn is-primary" data-test="confirm-plan-change" @click="resolvePlanChange(true)">{{ t('plans.changePlan') }}</button>
+      </template>
+    </BaseModal>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
@@ -398,38 +202,74 @@ import { useCurrentUserStore } from '../../stores/currentUser'
 import { useTranslations } from '../../composables/useTranslations'
 import { usePlanFormatters } from '../../composables/usePlanFormatters'
 import { useAdminViewMode } from '../../composables/useAdminViewMode'
+import { Check, CircleAlert, Mail } from 'lucide-vue-next'
+import { useRoute } from 'vue-router'
 import AdminBadge from '../Common/AdminBadge.vue'
 import BaseModal from '../Modals/BaseModal.vue'
+import PageFrame from '../Common/PageFrame.vue'
+import PageHeader from '../Common/PageHeader.vue'
+import SegmentedControl from '../UI/SegmentedControl.vue'
 import router from '../../router/index'
+import { SUPPORT_EMAIL } from '../../config/contact'
+import { useSeatPurchaseEligibility } from '../../composables/useSeatPurchaseEligibility'
 import { useNotification } from '../../composables/useNotification'
 import { formatBudgetAsSizes, CANONICAL_SIZE_CATALOG } from '../../utils/quotaFormatters'
-import { isAssignedSubscription } from '../../utils/subscriptionHelpers'
+import { formatMinutes } from '../../utils/formatters'
+import { isAssignedSubscription, subscriptionState } from '../../utils/subscriptionHelpers'
 import { pollUntil } from '../../utils/pollUntil'
 
 const { formatBillingInterval, derivePlanBullets } = usePlanFormatters()
 
-const { t } = useTranslations({
+const { t, locale } = useTranslations({
   en: {
     plans: {
-      pageDescription: 'Choose the perfect plan for your needs',
+      pageTitle: 'Plans',
+      pageDescription: 'All prices include VAT. You can change plans at any time.',
+      viewLabel: 'Display',
+      cards: 'Cards',
+      compareView: 'Compare',
+      loading: 'Loading the plans…',
       retry: 'Retry',
-      comingSoon: 'Coming Soon',
-      current: 'Current',
-      activePlan: 'Active Plan',
-      noPlansTitle: 'No subscription plans available',
+      comingSoon: 'Coming soon',
+      current: 'Your plan',
+      currentPlan: 'Your current plan',
+      switchTo: 'Switch to {plan}',
+      free: 'Free',
+      per: 'per {interval}',
+      planName: '{plan} plan',
+      contactUs: 'Contact us',
+      contract: {
+        name: 'Team or School',
+        sub: 'Several trainers, exams, payment by bank transfer.',
+        price: 'On quotation',
+        fixed: 'Set with you',
+        contract: 'A contract fitted to your organization',
+        limits: 'Limits set with you',
+        invoice: 'A yearly invoice, paid by bank transfer'
+      },
+      trainer: {
+        question: 'Teaching a class?',
+        text: 'With the Trainer plan, you buy places for your learners, by the day. The price per learner goes down with the number.',
+        buy: 'Buy places'
+      },
+      comparePlans: 'Compare the plans',
+      compare: {
+        included: 'What is included',
+        machines: 'Machines at the same time',
+        duration: 'Length of a session',
+        storage: 'Kept data',
+        internet: 'Internet access',
+        supervision: 'Session supervision',
+        ports: 'Ports open to the public',
+        history: 'Command history',
+        yes: 'Yes',
+        no: 'No',
+        gb: '{gb} GB',
+        days: '{days} days'
+      },
+      noPlansTitle: 'No plan available',
       noPlansDescription: 'Please check back later or contact support.',
-      subscribe: 'Subscribe',
-      changePlan: 'Change Plan',
-      confirmChange: 'Confirm change',
-      month: 'month',
-      year: 'year',
-      oneHourMax: '1 hour max',
-      hoursMax: '{hours} hours max',
-      ephemeralOnly: 'Session data resets',
-      storageGb: '{gb}GB storage',
-      volumePricing: 'Volume Pricing Available',
-      volumeDescription: 'Purchase multiple licenses and save with volume discounts. Perfect for classes and teams.',
-      viewBulkPricing: 'View Bulk Pricing',
+      changePlan: 'Change plan',
       cannotDowngradeTitle: 'Cannot Downgrade',
       startPersonalSub: 'Start Personal Subscription',
       switchToFreePlan: 'Switch to Free Plan',
@@ -437,113 +277,113 @@ const { t } = useTranslations({
       switchedToFreeSuccess: 'Successfully switched to free plan!',
       freeActivationError: 'There was an issue activating the free plan. Please try again or contact support.',
       activationErrorTitle: 'Activation Error',
-      upgradeFromFree: 'Upgrade from Free Plan',
-      upgradeFromFreeConfirm: 'You\'re about to upgrade from the free plan to {plan}.\n\nYour free plan will be replaced when you complete checkout.\n\nDo you want to continue?',
       subscriptionErrorTitle: 'Subscription Error',
-      gridView: 'Grid view',
-      comparePlans: 'Compare plans',
-      capacity: 'Capacity',
-      sessionDuration: 'Session duration',
-      storage: 'Storage',
-      networkAccess: 'Network',
-      sessionSupervision: 'Session supervision',
-      portExposure: 'Public port exposure',
-      commandHistory: 'Command history',
-      managedByOrg: 'Your plan is managed by your organization',
-      yourCurrentPlan: 'Your current plan',
+      settleFirst: 'Your last payment is overdue. Update your card on My subscription, then change plans.',
+      managedByOrg: 'Your plan is managed by your organization.',
+      yourCurrentPlan: 'Your current plan: {plan}',
       emailNotVerified: 'Please verify your email address before subscribing to a paid plan.',
       verifyEmailToSubscribe: 'Verify your email address to subscribe to a paid plan.',
       verifyEmailCta: 'Verify my email',
       checkout: {
-        couponCode: 'Coupon Code',
-        couponPlaceholder: 'Enter coupon code',
-        subscribeTo: 'Subscribe to {plan}',
-        cancel: 'Cancel',
-        withdrawalWaiver: 'I ask for the service to start immediately and accept that I lose my 14-day right of withdrawal once it has been fully performed.',
+        switchTo: 'Switch to the {plan} plan',
+        priceTtc: '{price} incl. VAT per {interval}',
+        replacesFreePlan: 'This plan replaces your {plan} plan. Payment then takes place on Stripe\'s secure page.',
+        toStripe: 'Payment takes place on Stripe\'s secure page.',
+        couponCode: 'Promo code, if you have one',
+        withdrawalWaiver: 'I want to use the plan right away and therefore waive my 14-day right of withdrawal.',
         termsLink: 'Read the terms',
-        vatIncluded: 'VAT included',
-        replacesFreePlan: 'This replaces your current free plan.',
-        couponOptional: 'optional',
-      },
+        cancel: 'Cancel',
+        toPayment: 'Continue to payment',
+        proration: 'The change is immediate. Today you only pay the difference for the days left in the current period, then the new price at each renewal.'
+      }
     },
     pricingPlanCard: {
-      budgetCapacity: 'Includes up to {summary} simultaneous sessions',
       or: 'OR',
       capacityTooltip: 'Your plan\'s capacity, expressed as machine sizes you can spawn at once. Pick any combination that fits.',
-      noSizeFits: 'No machine size fits this capacity',
-    },
-    common: {
-      yes: 'Yes',
-      no: 'No',
-    },
+      noSizeFits: 'No machine size fits this capacity'
+    }
   },
   fr: {
     plans: {
-      pageDescription: 'Choisissez le plan parfait pour vos besoins',
+      pageTitle: 'Plans',
+      pageDescription: 'Tous les prix sont TTC. Vous pouvez changer de plan à tout moment.',
+      viewLabel: 'Affichage',
+      cards: 'Cartes',
+      compareView: 'Comparer',
+      loading: 'Chargement des plans…',
       retry: 'Réessayer',
       comingSoon: 'Bientôt disponible',
-      current: 'Actuel',
-      activePlan: 'Plan actif',
-      noPlansTitle: 'Aucun plan d\'abonnement disponible',
-      noPlansDescription: 'Veuillez vérifier plus tard ou contacter le support.',
-      subscribe: 'S\'abonner',
+      current: 'Votre plan',
+      currentPlan: 'Votre plan actuel',
+      switchTo: 'Passer à {plan}',
+      free: 'Gratuit',
+      per: 'par {interval}',
+      planName: 'Plan {plan}',
+      contactUs: 'Nous contacter',
+      contract: {
+        name: 'Équipe ou École',
+        sub: 'Plusieurs formateurs, des examens, un paiement par virement.',
+        price: 'Sur devis',
+        fixed: 'Fixé avec vous',
+        contract: 'Un contrat adapté à votre organisation',
+        limits: 'Des limites fixées avec vous',
+        invoice: 'Une facture annuelle, payée par virement'
+      },
+      trainer: {
+        question: 'Vous formez une classe ?',
+        text: 'Avec le plan Formateur, vous achetez des places pour vos apprenants, au jour. Le prix par apprenant baisse avec le nombre.',
+        buy: 'Acheter des places'
+      },
+      comparePlans: 'Comparer les plans',
+      compare: {
+        included: 'Ce qui est compris',
+        machines: 'Machines en même temps',
+        duration: "Durée d'une session",
+        storage: 'Données conservées',
+        internet: 'Accès à internet',
+        supervision: 'Suivi des sessions',
+        ports: 'Ports ouverts au public',
+        history: 'Historique des commandes',
+        yes: 'Oui',
+        no: 'Non',
+        gb: '{gb} Go',
+        days: '{days} jours'
+      },
+      noPlansTitle: 'Aucun plan disponible',
+      noPlansDescription: 'Revenez plus tard ou écrivez au support.',
       changePlan: 'Changer de plan',
-      confirmChange: 'Confirmer le changement',
-      month: 'mois',
-      year: 'an',
-      oneHourMax: '1 heure max',
-      hoursMax: '{hours} heures max',
-      ephemeralOnly: 'Données réinitialisées',
-      storageGb: '{gb} Go de stockage',
-      volumePricing: 'Tarification en volume disponible',
-      volumeDescription: 'Achetez plusieurs licences et économisez avec des remises en volume. Idéal pour les classes et les équipes.',
-      viewBulkPricing: 'Voir les tarifs en volume',
       cannotDowngradeTitle: 'Impossible de rétrograder',
       startPersonalSub: 'Démarrer un abonnement personnel',
       switchToFreePlan: 'Passer au plan gratuit',
       switchToFreeConfirm: 'Pour passer au plan gratuit, nous devons annuler votre abonnement actuel.\n\nVotre abonnement actuel sera annulé immédiatement et vous serez basculé sur le plan gratuit.\n\nVoulez-vous continuer ?',
       switchedToFreeSuccess: 'Passage au plan gratuit réussi !',
-      freeActivationError: 'Un problème est survenu lors de l\'activation du plan gratuit. Veuillez réessayer ou contacter le support.',
-      activationErrorTitle: 'Erreur d\'activation',
-      upgradeFromFree: 'Passer à un plan supérieur',
-      upgradeFromFreeConfirm: 'Vous êtes sur le point de passer du plan gratuit à {plan}.\n\nVotre plan gratuit sera remplacé une fois le paiement effectué.\n\nVoulez-vous continuer ?',
-      subscriptionErrorTitle: 'Erreur d\'abonnement',
-      gridView: 'Vue grille',
-      comparePlans: 'Comparer les plans',
-      capacity: 'Capacité',
-      sessionDuration: 'Durée de session',
-      storage: 'Stockage',
-      networkAccess: 'Réseau',
-      sessionSupervision: 'Supervision des sessions',
-      portExposure: 'Exposition publique de ports',
-      commandHistory: 'Historique des commandes',
-      managedByOrg: 'Votre plan est géré par votre organisation',
-      yourCurrentPlan: 'Votre plan actuel',
+      freeActivationError: "Un problème est survenu lors de l'activation du plan gratuit. Veuillez réessayer ou contacter le support.",
+      activationErrorTitle: "Erreur d'activation",
+      subscriptionErrorTitle: "Erreur d'abonnement",
+      settleFirst: 'Votre dernier paiement est en retard. Mettez à jour votre carte depuis Mon abonnement, puis changez de plan.',
+      managedByOrg: 'Votre plan est géré par votre organisation.',
+      yourCurrentPlan: 'Votre plan actuel : {plan}',
       emailNotVerified: 'Veuillez vérifier votre adresse e-mail avant de souscrire à un plan payant.',
       verifyEmailToSubscribe: 'Vérifiez votre adresse e-mail pour souscrire à un plan payant.',
       verifyEmailCta: 'Vérifier mon e-mail',
       checkout: {
-        couponCode: 'Code promo',
-        couponPlaceholder: 'Entrez votre code promo',
-        subscribeTo: 'S\'abonner à {plan}',
-        cancel: 'Annuler',
-        withdrawalWaiver: 'Je demande que le service commence immédiatement et j\'accepte de perdre mon droit de rétractation de 14 jours une fois celui-ci pleinement exécuté.',
+        switchTo: 'Passer au plan {plan}',
+        priceTtc: '{price} TTC par {interval}',
+        replacesFreePlan: 'Ce plan remplace votre plan {plan}. Le paiement se fait ensuite sur la page sécurisée de Stripe.',
+        toStripe: 'Le paiement se fait sur la page sécurisée de Stripe.',
+        couponCode: 'Code promo, si vous en avez un',
+        withdrawalWaiver: 'Je veux utiliser le plan tout de suite et je renonce donc à mon droit de rétractation de 14 jours.',
         termsLink: 'Lire les conditions',
-        vatIncluded: 'Prix TTC',
-        replacesFreePlan: 'Cela remplace votre plan gratuit actuel.',
-        couponOptional: 'facultatif',
-      },
+        cancel: 'Annuler',
+        toPayment: 'Continuer vers le paiement',
+        proration: "Le changement est immédiat. Aujourd'hui, vous payez seulement la différence pour les jours qui restent sur la période en cours, puis le nouveau prix à chaque renouvellement."
+      }
     },
     pricingPlanCard: {
-      budgetCapacity: 'Comprend jusqu\'à {summary} sessions simultanées',
       or: 'OU',
       capacityTooltip: 'La capacité de votre forfait, exprimée en tailles de machines que vous pouvez lancer simultanément. Choisissez la combinaison qui vous convient.',
-      noSizeFits: 'Aucune taille de machine ne tient dans cette capacité',
-    },
-    common: {
-      yes: 'Oui',
-      no: 'Non',
-    },
+      noSizeFits: 'Aucune taille de machine ne tient dans cette capacité'
+    }
   }
 })
 const { showSuccess, showError, showConfirm } = useNotification()
@@ -575,6 +415,7 @@ const pendingAllowReplace = ref(false)
 // selectPlan awaits the promise and resumes on confirm or cancel.
 // (Free→paid needs no such step: its checkout modal states the price itself.)
 const showPlanChangeModal = ref(false)
+const pendingChange = ref<any>(null)
 let planChangeResolve: ((confirmed: boolean) => void) | null = null
 
 // Paid plans require a verified email — the backend rejects checkout otherwise,
@@ -587,19 +428,13 @@ const isAssignedUser = computed(() => {
 })
 
 // Computed
-const filteredPlans = computed(() => {
-  let plans = [...entityStore.entities].filter(p => entityStore.canViewPlan(p, isAdmin.value))
-
-  // Sort to put current plan first
-  return plans.sort((a, b) => {
-    const aIsCurrent = isCurrentPlan(a)
-    const bIsCurrent = isCurrentPlan(b)
-
-    if (aIsCurrent && !bIsCurrent) return -1
-    if (!aIsCurrent && bIsCurrent) return 1
-    return 0 // Keep original order for non-current plans
-  })
-})
+// In rank order (the plan's priority), as the board draws them: the current
+// plan is outlined, not moved.
+const filteredPlans = computed(() =>
+  [...entityStore.entities]
+    .filter(p => entityStore.canViewPlan(p, isAdmin.value))
+    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))
+)
 
 const currentPlanId = computed(() => {
   const subscription = subscriptionsStore.currentSubscription
@@ -627,57 +462,48 @@ const isCurrentPlan = (plan: any) => {
 }
 
 const getPlanButtonText = (plan: any) => {
-  // Check if plan is inactive (coming soon)
-  if (!plan.is_active) {
-    return t('plans.comingSoon')
-  }
-
-  if (!hasCurrentSubscription.value) {
-    return t('plans.subscribe')
-  }
-
-  const currentPlan = filteredPlans.value.find((p: any) => isCurrentPlan(p))
-  if (!currentPlan) {
-    return t('plans.changePlan')
-  }
-
-  // Compare prices to determine if it's an upgrade or downgrade
-  if (plan.price_amount > currentPlan.price_amount) {
-    return t('subscriptionPlans.upgrade')
-  } else if (plan.price_amount < currentPlan.price_amount) {
-    return t('subscriptionPlans.downgrade')
-  } else {
-    return t('plans.changePlan')
-  }
+  if (!plan.is_active) return t('plans.comingSoon')
+  if (isCurrentPlan(plan)) return t('plans.currentPlan')
+  return t('plans.switchTo', { plan: plan.name })
 }
 
-// Format helper functions for new fields
-function formatSessionDuration(minutes: number): string {
-  const hours = minutes / 60
-  return hours === 1 ? t('plans.oneHourMax') : t('plans.hoursMax', { hours })
+const currentPlan = computed(() => filteredPlans.value.find((p: any) => isCurrentPlan(p)))
+const currentPlanName = computed(() => currentPlan.value?.name ?? '')
+
+// A move up is the main action of its card; a move down is a plain button.
+function isUpgrade(plan: any): boolean {
+  return !isCurrentPlan(plan) && plan.price_amount > (currentPlan.value?.price_amount ?? 0)
 }
 
-function formatStorage(plan: any): string {
-  if (!plan.data_persistence_enabled) {
-    return t('plans.ephemeralOnly')
-  }
-  return t('plans.storageGb', { gb: plan.data_persistence_gb })
-}
+const contactHref = `mailto:${SUPPORT_EMAIL}`
+const contractBullets = computed(() => [t('plans.contract.contract'), t('plans.contract.limits'), t('plans.contract.invoice')])
+const { canBuyPlaces } = useSeatPurchaseEligibility()
 
-// Customer-facing capacity helper — renders size-count language for plans
-// driven by max_cpu / max_memory_mb. See utils/quotaFormatters.formatBudgetAsSizes.
-function budgetCapacityText(plan: any): string {
-  if (!plan) return ''
-  const summary = formatBudgetAsSizes(plan, CANONICAL_SIZE_CATALOG, t('pricingPlanCard.or'))
-  if (!summary) return t('pricingPlanCard.noSizeFits')
-  return t('pricingPlanCard.budgetCapacity', { summary })
-}
+const viewOptions = computed(() => [
+  { value: 'grid', label: t('plans.cards'), text: t('plans.cards') },
+  { value: 'table', label: t('plans.compareView'), text: t('plans.compareView') }
+])
 
+const yesNo = (on: boolean | undefined) => on ? t('plans.compare.yes') : t('plans.compare.no')
+const compareRows = computed(() => [
+  { key: 'machines', label: t('plans.compare.machines'), value: (plan: any) => formatBudgetAsSizes(plan, CANONICAL_SIZE_CATALOG, t('pricingPlanCard.or')) || t('pricingPlanCard.noSizeFits') },
+  { key: 'duration', label: t('plans.compare.duration'), value: (plan: any) => plan.max_session_duration_minutes ? formatMinutes(plan.max_session_duration_minutes, locale.value) : '-' },
+  { key: 'storage', label: t('plans.compare.storage'), value: (plan: any) => plan.data_persistence_enabled ? t('plans.compare.gb', { gb: plan.data_persistence_gb }) : t('plans.compare.no') },
+  { key: 'internet', label: t('plans.compare.internet'), value: (plan: any) => yesNo(plan.network_access_enabled) },
+  { key: 'supervision', label: t('plans.compare.supervision'), value: (plan: any) => yesNo(plan.session_supervision_enabled) },
+  { key: 'port-exposure', label: t('plans.compare.ports'), value: (plan: any) => yesNo(plan.port_exposure_enabled) },
+  { key: 'history', label: t('plans.compare.history'), value: (plan: any) => (plan.command_history_retention_days ?? 0) > 0 ? t('plans.compare.days', { days: plan.command_history_retention_days }) : t('plans.compare.no') }
+])
 
 // Methods
+const route = useRoute()
+
 onMounted(async () => {
   await loadPlans()
   await checkCurrentSubscription()
+  // A link back to a plan (a canceled checkout, a resumed subscription) opens it.
+  const asked = filteredPlans.value.find((p: any) => p.id === route.query.planId)
+  if (asked && !isCurrentPlan(asked)) await selectPlan(asked)
 })
 
 async function loadPlans() {
@@ -703,24 +529,13 @@ function formatPrice(amount: number, currency: string = 'EUR') {
   return entityStore.formatPrice(amount, currency)
 }
 
-function hasBulkPurchaseFeature(plan: any): boolean {
-  // Any plan with tiered pricing supports bulk purchase
-  return plan.use_tiered_pricing === true
-}
-
-function navigateToBulkPurchase(planId?: string) {
-  if (planId) {
-    router.push({
-      name: 'BulkLicensePurchase',
-      query: { planId }
-    })
-  } else {
-    router.push({ name: 'BulkLicensePurchase' })
-  }
-}
-
 async function selectPlan(plan: any) {
   if (!plan.is_active) return
+  // A switch bills at once, on the card whose payment just failed: settle first.
+  if (['past-due', 'unpaid'].includes(subscriptionState(subscriptionsStore.currentSubscription))) {
+    showError(t('plans.settleFirst'), t('plans.subscriptionErrorTitle'))
+    return
+  }
 
   isSubscribing.value = true
   try {
@@ -801,7 +616,9 @@ async function selectPlan(plan: any) {
 
       // For paid-to-paid upgrades/downgrades: confirm the immediate proration
       // charge in the declarative modal before calling the upgrade endpoint.
+      pendingChange.value = plan
       const confirmed = await confirmPlanChange()
+      pendingChange.value = null
 
       if (!confirmed) {
         isSubscribing.value = false
@@ -824,8 +641,8 @@ async function selectPlan(plan: any) {
       // For free plans (price_amount === 0), activate directly without Stripe checkout
       if (plan.price_amount === 0) {
         // Call checkout API which will activate the free plan immediately
-        const successUrl = `${window.location.origin}/subscription-dashboard?success=true`
-        const cancelUrl = `${window.location.origin}/subscription-plans`
+        const successUrl = `${window.location.origin}/account/subscription`
+        const cancelUrl = `${window.location.origin}/account/plans`
 
         const response = await subscriptionsStore.createCheckoutSession(
           plan.id,
@@ -836,7 +653,7 @@ async function selectPlan(plan: any) {
         // If it's a free plan, redirect to dashboard with success message
         if (response?.free_plan) {
           showSuccess(t('subscriptions.planChangedSuccess') || 'Free plan activated successfully!')
-          router.push('/subscription-dashboard')
+          router.push('/account/subscription')
           return
         }
       }
@@ -899,8 +716,8 @@ async function switchToFreePlan(plan: any) {
   }
 
   // Now activate the free plan
-  const successUrl = `${window.location.origin}/subscription-dashboard?success=true`
-  const cancelUrl = `${window.location.origin}/subscription-plans`
+  const successUrl = `${window.location.origin}/account/subscription`
+  const cancelUrl = `${window.location.origin}/account/plans`
 
   const response = await subscriptionsStore.createCheckoutSession(
     plan.id,
@@ -964,10 +781,10 @@ async function confirmCheckout() {
 
   isSubscribing.value = true
   try {
-    const successUrl = `${window.location.origin}/checkout-success`
+    const successUrl = `${window.location.origin}/account/checkout/success?planId=${plan.id}`
     // Carry the picked plan through so the canceled page can offer a Retry that
     // returns the user straight to this plan instead of the bare plans list.
-    const cancelUrl = `${window.location.origin}/checkout-canceled?planId=${plan.id}`
+    const cancelUrl = `${window.location.origin}/account/checkout/canceled?planId=${plan.id}`
     const coupon = couponCode.value.trim() || undefined
 
     await subscriptionsStore.createCheckoutSession(
@@ -991,633 +808,202 @@ async function confirmCheckout() {
 </script>
 
 <style scoped>
-.subscription-plans-page {
-  /* Direct child of a flex .wrapper: without an explicit width the page sizes
-     itself to its content, so the plans grid never gets the full 1200px and
-     wraps to two cards per row on wide screens. */
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--spacing-lg);
-}
-
-.page-header {
-  text-align: center;
-  margin-bottom: var(--spacing-2xl);
-}
-
-.page-header h1 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-md);
-  margin: 0 0 var(--spacing-md) 0;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-4xl);
-}
-
-.page-description {
-  font-size: 1.2rem;
-  color: var(--color-text-muted);
-  margin: 0;
-}
-
-.loading-container,
-.error-container,
-.no-plans-container {
-  text-align: center;
-  padding: var(--spacing-3xl) var(--spacing-lg);
-  color: var(--color-text-muted);
-}
-
-.error-message {
-  color: var(--color-danger);
-  margin: var(--spacing-lg) 0;
-}
-
-/* Compact Plans Grid */
-.plans-grid-compact {
+.labinux-plan-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-lg);
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
 }
 
-.plan-card-compact {
+.labinux-plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
   background: var(--color-bg-primary);
-  border: 1px solid var(--color-gray-200);
+  border: var(--border-width-thin) solid var(--color-border-light);
   border-radius: var(--border-radius-lg);
-  padding: 0;
-  position: relative;
-  transition: all var(--transition-base);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
 }
 
-.plan-card-compact:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
+.labinux-plan-card.is-current {
+  border: 2px solid var(--color-primary);
 }
 
-.plan-card-compact.current-plan {
-  border-color: var(--color-success);
-  background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-success-bg) 100%);
-  box-shadow: var(--shadow-lg);
-}
-
-.plan-card-compact.coming-soon-plan {
-  opacity: 0.7;
-  background: linear-gradient(135deg, var(--color-bg-tertiary) 0%, var(--color-bg-secondary) 100%);
-  position: relative;
-}
-
-.plan-card-compact.coming-soon-plan:hover {
-  transform: none;
-  box-shadow: var(--shadow-sm);
-}
-
-/* Coming Soon Badge */
-.coming-soon-badge {
-  position: absolute;
-  top: var(--spacing-md);
-  right: var(--spacing-md);
-  background: var(--color-warning);
-  color: var(--color-white);
-  padding: var(--spacing-xs) var(--spacing-md);
-  border-radius: var(--border-radius-xl);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
+.labinux-plan-card-head {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  z-index: 10;
-  box-shadow: var(--shadow-sm);
+  gap: 8px;
+  min-height: 26px;
 }
 
-/* Compact Header */
-.plan-header-compact {
-  padding: var(--spacing-md);
-  border-bottom: 1px solid var(--color-border-light);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--color-gray-50);
-}
-
-.plan-title-section {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.plan-name-compact {
+.labinux-plan-card-head h2 {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
   color: var(--color-text-primary);
-}
-
-.current-badge {
-  background: var(--color-success);
-  color: var(--color-white);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--border-radius-xl);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.plan-price-compact {
-  text-align: right;
-}
-
-.price-amount-compact {
-  font-size: 1.4rem;
-  font-weight: bold;
-  color: var(--color-success);
-  display: block;
-}
-
-.billing-period-compact {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-}
-
-/* Compact Content */
-.plan-content-compact {
-  padding: var(--spacing-md);
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--spacing-md);
-  align-items: center;
-}
-
-.features-column {
-  min-width: 0;
-}
-
-.key-features {
-  display: grid;
-  gap: var(--spacing-xs);
-}
-
-.feature-item {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.feature-item i {
-  width: 14px;
-  color: var(--color-primary);
-  font-size: var(--font-size-sm);
-}
-
-.action-column {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.btn-compact {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  border: none;
-  cursor: pointer;
-  transition: all var(--transition-base);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  min-width: 100px;
-  justify-content: center;
-}
-
-.btn-subscribe-compact {
-  background: var(--color-primary);
-  color: var(--color-white);
-}
-
-.btn-subscribe-compact:hover:not(:disabled) {
-  background: var(--color-primary-hover);
-  transform: translateY(-1px);
-}
-
-.btn-subscribe-compact:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  background: var(--color-gray-600);
-  color: var(--color-white);
-}
-
-.coming-soon-plan .btn-subscribe-compact:disabled {
-  background: var(--color-gray-500);
-}
-
-.current-plan-indicator {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  color: var(--color-success);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-}
-
-.plan-description-compact {
-  padding: 0 var(--spacing-md) var(--spacing-md) var(--spacing-md);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  line-height: 1.4;
-  border-top: 1px solid var(--color-border-light);
-  background: var(--color-bg-secondary);
-  margin-top: var(--spacing-sm);
-}
-
-/* Bulk Purchase Section */
-.bulk-purchase-section {
-  padding: var(--spacing-md);
-  border-top: 1px solid var(--color-primary-light);
-  background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-info-bg) 100%);
-  margin-top: var(--spacing-sm);
-}
-
-.bulk-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
-  margin-bottom: var(--spacing-sm);
-}
-
-.bulk-header i {
-  font-size: var(--font-size-md);
-}
-
-.bulk-description {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  margin: 0 0 var(--spacing-md) 0;
-  line-height: 1.4;
-}
-
-.btn-bulk-purchase {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-primary);
-  color: var(--color-white);
-  border: none;
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: all var(--transition-base);
-  width: 100%;
-  justify-content: center;
-}
-
-.btn-bulk-purchase:hover {
-  background: var(--color-primary-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-}
-
-.btn-bulk-purchase i {
-  font-size: var(--font-size-base);
-}
-
-/* Assigned User View */
-.assigned-user-view {
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.assigned-info-card {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-lg);
-  padding: var(--spacing-xl);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--border-radius-lg);
-  border-left: 4px solid var(--color-info);
-}
-
-.assigned-info-card > i {
-  font-size: var(--font-size-3xl);
-  color: var(--color-info);
-}
-
-.assigned-info-content h3 {
-  margin: 0 0 var(--spacing-xs) 0;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-xl);
-}
-
-.assigned-message {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-base);
-}
-
-/* Email verification banner */
-.verify-email-banner {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md) var(--spacing-lg);
-  margin-bottom: var(--spacing-lg);
-  background: var(--color-warning-bg);
-  border: 1px solid var(--color-warning);
-  border-radius: var(--border-radius-md);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-}
-
-.verify-email-banner > i {
-  color: var(--color-warning);
-  font-size: var(--font-size-lg);
-}
-
-.btn-verify-email {
-  margin-left: auto;
-  padding: var(--spacing-xs) var(--spacing-md);
-  background: var(--color-primary);
-  color: var(--color-white);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.btn-verify-email:hover {
-  background: var(--color-primary-hover);
-}
-
-/* Coupon modal */
-.coupon-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.coupon-form label {
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
-}
-
-.checkout-amount {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: var(--spacing-xs);
-  margin-bottom: var(--spacing-md);
-}
-
-.checkout-amount-value {
-  font-size: var(--font-size-3xl);
+  font-size: 1.125rem;
   font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
 }
 
-.checkout-amount-period {
-  font-size: var(--font-size-base);
-  color: var(--color-text-secondary);
+/* The "your plan" tag keeps its room on every card, so the cards line up. */
+.labinux-plan-card-head .is-hidden {
+  visibility: hidden;
 }
 
-.checkout-amount-note {
-  margin-left: var(--spacing-sm);
-  font-size: var(--font-size-sm);
+.labinux-plan-card-sub {
+  min-height: 42px;
+  margin: 4px 0 0;
   color: var(--color-text-muted);
+  font-size: var(--font-size-control);
 }
 
-.checkout-replaces {
-  margin: 0 0 var(--spacing-md) 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.coupon-optional {
-  font-weight: var(--font-weight-normal);
-  color: var(--color-text-muted);
-}
-
-/* Checkbox and its label on one line, with the wrapped text aligned to the
-   text rather than running back under the box. */
-.withdrawal-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
-  margin-top: var(--spacing-md);
-}
-
-.withdrawal-consent input[type='checkbox'] {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  /* Optically centre the box on the first line of the label. */
-  margin-top: 0.15em;
-  cursor: pointer;
-}
-
-.withdrawal-consent label {
+.labinux-plan-card-price {
   margin: 0;
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-
-.withdrawal-consent label a {
-  color: var(--color-primary);
-}
-
-.coupon-input {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-primary);
   color: var(--color-text-primary);
-  font-size: var(--font-size-base);
 }
 
-.btn-cancel-checkout {
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: all var(--transition-base);
+.labinux-plan-card-amount {
+  font-size: 1.75rem;
+  font-weight: var(--font-weight-bold);
 }
 
-.btn-cancel-checkout:hover {
-  background: var(--color-bg-tertiary);
+.labinux-plan-card-per {
+  margin-left: 0.3em;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
 }
 
-/* View Toggle */
-.view-toggle {
+.labinux-plan-card-bullets {
   display: flex;
-  justify-content: center;
-  gap: var(--spacing-xs);
-  margin-bottom: var(--spacing-lg);
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.btn-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  transition: all var(--transition-base);
-}
-
-.btn-toggle:hover {
-  background: var(--color-bg-tertiary);
-}
-
-.btn-toggle.active {
-  background: var(--color-primary);
-  color: var(--color-white);
-  border-color: var(--color-primary);
-}
-
-/* Comparison Table */
-.comparison-table-wrapper {
-  overflow-x: auto;
-  margin-bottom: var(--spacing-lg);
-}
-
-.comparison-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--color-bg-primary);
-  border-radius: var(--border-radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-}
-
-.comparison-table th,
-.comparison-table td {
-  padding: var(--spacing-sm) var(--spacing-md);
-  text-align: center;
-  border-bottom: 1px solid var(--color-border-light);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.comparison-table th {
-  background: var(--color-gray-50);
-  font-weight: var(--font-weight-semibold);
+.labinux-plan-card-bullets li {
+  display: flex;
+  gap: 8px;
   color: var(--color-text-primary);
+  font-size: var(--font-size-control);
+}
+
+.labinux-plan-card-bullets svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--color-success-text);
+}
+
+.labinux-plan-card .labinux-btn {
+  text-decoration: none;
+}
+
+.labinux-plan-card .labinux-btn:disabled {
+  border-color: transparent;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.labinux-plans-trainer {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 16px 20px;
+}
+
+.labinux-plans-trainer p {
+  flex: 1 1 360px;
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.labinux-plans-trainer strong {
+  color: var(--color-text-primary);
+}
+
+.labinux-plans-trainer .labinux-btn {
+  text-decoration: none;
+}
+
+.labinux-plans-compare {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.labinux-plans-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-control);
+}
+
+.labinux-plans-table th,
+.labinux-plans-table td {
+  padding: 12px 16px;
+  text-align: left;
   vertical-align: top;
 }
 
-.comparison-table .feature-col {
-  text-align: left;
-  font-weight: var(--font-weight-medium);
+.labinux-plans-table thead th {
+  padding: 14px 16px;
+  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.labinux-plans-table tbody th,
+.labinux-plans-table tbody td {
+  border-top: var(--border-width-thin) solid var(--color-bg-tertiary);
+}
+
+.labinux-plans-table tbody th {
   color: var(--color-text-primary);
-  white-space: nowrap;
-  min-width: 160px;
+  font-weight: var(--font-weight-semibold);
 }
 
-.comparison-table .current-plan-col {
-  background: var(--color-success-bg);
+.labinux-plans-table td {
+  color: var(--color-text-secondary);
 }
 
-.table-plan-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  align-items: center;
+.labinux-plans-table .is-current {
+  background: var(--color-primary-bg);
 }
 
-.table-plan-name {
-  font-size: var(--font-size-base);
+.labinux-plans-table-name {
+  display: block;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
 }
 
-.table-plan-price {
+.labinux-plans-table-price {
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-  color: var(--color-success);
+  font-weight: var(--font-weight-medium);
+}
+
+.labinux-plans-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--border-radius-lg);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
   font-weight: var(--font-weight-semibold);
 }
 
-.table-current-badge {
-  font-size: var(--font-size-xs);
-  background: var(--color-success);
-  color: var(--color-white);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--border-radius-xl);
+.labinux-plans-dialog-text {
+  margin: 0;
+  color: var(--color-text-secondary);
 }
 
-.table-current-label {
-  color: var(--color-success);
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-sm);
+.labinux-plans-waiver {
+  align-items: flex-start;
+  font-size: var(--font-size-control);
 }
 
-.table-check {
-  color: var(--color-success);
-}
-
-.table-cross {
-  color: var(--color-gray-400);
-}
-
-/* Utilities */
-.text-success { color: var(--color-success) !important; }
-.text-info { color: var(--color-info) !important; }
-.text-muted { color: var(--color-gray-600) !important; }
-
-/* Responsive */
-@media (max-width: 768px) {
-  .subscription-plans-page {
-    padding: var(--spacing-lg) var(--spacing-md);
-  }
-
-  .page-header h1 {
-    font-size: var(--font-size-3xl);
-    flex-direction: column;
-    gap: var(--spacing-sm);
-  }
-
-  .plans-grid-compact {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-sm);
-  }
-
-  .plan-content-compact {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-sm);
-  }
-
-  .action-column {
-    align-items: stretch;
-  }
-
-  .btn-compact {
-    width: 100%;
-  }
-
-  .price-amount {
-    font-size: var(--font-size-3xl);
-  }
+.labinux-plans-waiver input {
+  margin-top: 2px;
 }
 </style>
