@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, effectScope, ref, watch } from 'vue'
 import { bulkLicenseService, type PurchasableSeatPlansResponse } from '../services/domain/subscription/bulkLicenseService'
 import { useSubscriptionsStore } from '../stores/subscriptions'
 import { isAssignedSubscription } from '../utils/subscriptionHelpers'
@@ -26,10 +26,13 @@ function ask(planId: string) {
 export function useSeatPurchaseEligibility() {
   const subscriptionsStore = useSubscriptionsStore()
 
-  // One watcher for the whole app, whoever reads the answer first.
+  // One watcher for the whole app, in a scope of its own: the component that
+  // asked first (the main menu) unmounts when the account menu replaces it.
   if (!following) {
     following = true
-    watch(() => subscriptionsStore.currentSubscription?.subscription_plan_id ?? '', ask, { immediate: true })
+    effectScope(true).run(() => {
+      watch(() => subscriptionsStore.currentSubscription?.subscription_plan_id ?? '', ask, { immediate: true })
+    })
   }
 
   const canBuyPlaces = computed(() =>
