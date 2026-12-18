@@ -281,6 +281,15 @@ describe('subscriptions store', () => {
       expect(store.hasActiveSubscription()).toBe(true)
     })
 
+    it('hasActiveSubscription counts a subscription in arrears, which still entitles its holder', () => {
+      // ocf-core subscriptionLiveness.go: past_due is entitling. Reading it as
+      // "no subscription" offered a second plan to someone already paying.
+      const store = useSubscriptionsStore()
+      store.currentSubscription = { status: 'past_due' } as any
+
+      expect(store.hasActiveSubscription()).toBe(true)
+    })
+
     it('hasActiveSubscription returns false for canceled status', () => {
       const store = useSubscriptionsStore()
       store.currentSubscription = { status: 'canceled' } as any
