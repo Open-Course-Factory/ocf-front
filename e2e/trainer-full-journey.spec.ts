@@ -79,7 +79,6 @@ const learners: FreshUser[] = [1, 2, 3].map((i) => freshUser('learner', RUN_STAM
 /** The two learners who will be working when the trainer opens the wall. */
 const WORKING_LEARNERS = 2;
 
-const ORG_NAME = `e2e-org-${RUN_STAMP}`;
 const ORG_DISPLAY_NAME = `E2E Formation ${RUN_STAMP}`;
 const CLASS_DISPLAY_NAME = `E2E Promo ${RUN_STAMP}`;
 const SCENARIO_TITLE = `E2E Journey ${RUN_STAMP}`;
@@ -147,7 +146,7 @@ test.afterAll(async () => {
       await deleteScenario(trainerApi, trainerOrgId, scenarioId).catch(() => {});
     }
     if (trainerOrgId && !(await deleteOrganization(trainerApi, trainerOrgId))) {
-      leaks.push(`organization ${ORG_NAME} (${trainerOrgId})`);
+      leaks.push(`organization ${ORG_DISPLAY_NAME} (${trainerOrgId})`);
     }
     await trainerApi.api.dispose();
   }
@@ -175,18 +174,6 @@ async function openMyClassesFromSidebar(page: Page): Promise<void> {
   await demoPause(page);
   await page.locator('.my-classes-entry a.my-classes-header').click();
   await expect(page).toHaveURL(/\/my-classes$/);
-}
-
-/**
- * Attach one CSV to its file input. The upload component takes a real File, so
- * the fixture is handed over as a buffer rather than written to disk — nothing
- * of this run should outlive it on the filesystem.
- */
-async function attachCsv(page: Page, index: number, name: string, content: string): Promise<void> {
-  await page
-    .locator('.file-uploads input[type="file"]')
-    .nth(index)
-    .setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(content, 'utf-8') });
 }
 
 /**
@@ -358,23 +345,14 @@ test.describe('Trainer full journey', () => {
 
       const modal = page.locator('.base-modal-container');
       await expect(modal).toBeVisible();
-      await modal.locator('#org-name').fill(ORG_NAME);
-      await modal.locator('#org-display-name').fill(ORG_DISPLAY_NAME);
+      await page.getByTestId('create-org-name').fill(ORG_DISPLAY_NAME);
       await demoPause(page);
-      await modal.locator('.base-modal-footer button.btn-primary').click();
+      await page.getByTestId('create-org-submit').click();
       await expect(modal).toBeHidden({ timeout: 20_000 });
 
-      await expect(
-        page.locator('.organization-card').filter({ hasText: ORG_DISPLAY_NAME })
-      ).toHaveCount(1, { timeout: 20_000 });
-
-      const orgs = await trainerApi!.api
-        .get(`${process.env.OCF_API_URL || 'http://localhost:8080/api/v1'}/organizations`, {
-          headers: { Authorization: `Bearer ${trainerApi!.token}` },
-        })
-        .then((r) => r.json());
-      const rows = Array.isArray(orgs) ? orgs : orgs.data || [];
-      trainerOrgId = rows.find((o: any) => o.name === ORG_NAME)?.id || null;
+      // Creating the organization opens its space.
+      await expect.poll(() => new URL(page.url()).pathname, { timeout: 20_000 }).toMatch(/^\/organizations\/[^/]+$/);
+      trainerOrgId = new URL(page.url()).pathname.split('/').pop() || null;
       expect(trainerOrgId, 'the new organization must be readable back').toBeTruthy();
     });
 
@@ -410,38 +388,33 @@ test.describe('Trainer full journey', () => {
 
       await navigateViaMenuCategory(page, 'organizations', '/organizations');
 
-      const orgCard = page.locator('.organization-card').filter({ hasText: ORG_DISPLAY_NAME });
-      const importButton = orgCard.locator('button.btn-secondary');
+      const orgCard = page.getByTestId('org-card').filter({ hasText: ORG_DISPLAY_NAME });
+      await orgCard.getByRole('link').click();
+      await page.locator(`.main-nav-menu a[href="/organizations/${trainerOrgId}/members"]`).click();
+      const importButton = page.getByTestId('members-import');
       await expect(
         importButton,
-        'the owner must be offered the import action on their own organization'
+        'the owner must be offered the import on their own organization'
       ).toBeVisible({ timeout: 20_000 });
-      await importButton.scrollIntoViewIfNeeded();
       await demoPause(page);
       await importButton.click();
-      await expect(page).toHaveURL(/\/organizations\/[^/]+\/import$/);
 
-      await attachCsv(page, 0, 'learners.csv', buildLearnersCsv(learners));
+      // The class first: choosing it again re-checks the file.
+      await page.locator('#import-class').selectOption({ label: CLASS_DISPLAY_NAME });
+      await page.getByTestId('import-file').setInputFiles({ name: 'learners.csv', mimeType: 'text/csv', buffer: Buffer.from(buildLearnersCsv(learners), 'utf-8') });
 
-      // "Groupe cible" is what puts the imported learners in the class — the
-      // option's value is the group id, its label the display name.
-      await page.locator('#targetGroup').selectOption({ label: CLASS_DISPLAY_NAME });
+      // The dialog dry-runs the file and only then offers to commit it.
+      const confirm = page.getByTestId('import-confirm');
+      await expect(page.getByTestId('import-report')).toBeVisible({ timeout: 60_000 });
+      await expect(confirm).toBeEnabled();
       await demoPause(page, 2); // the roster and its destination, before committing
+      await confirm.click();
 
-      await page.locator('.action-buttons-right button.btn-primary').click();
-
-      // Validation first: the page dry-runs the files and only then offers to
-      // commit them. Proceeding is a separate, deliberate click.
-      const proceed = page.locator('.validation-step button.btn-primary').first();
-      await expect(proceed).toBeVisible({ timeout: 60_000 });
-      await demoPause(page, 2);
-      await proceed.click();
-
-      // The success state is the assertion, not the text: ImportProgress
-      // renders `.success-state` only when the import came back without
-      // errors, so an import that half-worked shows the error state instead
-      // and fails here rather than three acts later.
-      await expect(page.locator('.import-step .success-state')).toBeVisible({ timeout: 120_000 });
+      // The result is the assertion: an import that half-worked shows the
+      // danger notice instead and fails here rather than three acts later.
+      const result = page.getByTestId('import-result');
+      await expect(result).toBeVisible({ timeout: 120_000 });
+      await expect(result.locator('.labinux-notice.is-danger')).toHaveCount(0);
       await demoPause(page, 2);
 
       // Read the class back rather than trusting the summary: this is the join

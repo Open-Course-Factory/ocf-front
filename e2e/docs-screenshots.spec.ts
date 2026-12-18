@@ -215,19 +215,10 @@ const SCREENS: Screen[] = [
   { name: 'scenarios-catalogue', path: '/labs', as: 'trainer', fullPage: true },
   { name: 'organizations', path: '/organizations', as: 'trainer' },
   { name: 'organization-detail', path: (f) => `/organizations/${f.orgId}`, as: 'trainer', fullPage: true },
-  { name: 'organization-members', path: (f) => `/organizations/${f.orgId}?tab=members`, as: 'trainer', fullPage: true },
-  {
-    // The manager-only tabs are not URL-addressable before the membership has loaded; click it like a user.
-    name: 'organization-scenarios',
-    path: (f) => `/organizations/${f.orgId}`,
-    as: 'trainer',
-    prepare: async (page) => {
-      await page.locator('.tabs-header .tab', { hasText: /\blabs\b/i }).click();
-      await page.waitForTimeout(1_500);
-    },
-  },
-  { name: 'organization-subscription', path: (f) => `/organizations/${f.orgId}?tab=subscription`, as: 'trainer', fullPage: true },
-  { name: 'organization-import', path: (f) => `/organizations/${f.orgId}/import`, as: 'trainer', fullPage: true },
+  { name: 'organization-members', path: (f) => `/organizations/${f.orgId}/members`, as: 'trainer', fullPage: true },
+  { name: 'organization-scenarios', path: (f) => `/organizations/${f.orgId}/labs`, as: 'trainer', fullPage: true },
+  { name: 'organization-subscription', path: (f) => `/organizations/${f.orgId}/plan`, as: 'trainer', fullPage: true },
+  { name: 'organization-import', path: (f) => `/organizations/${f.orgId}/members?import=1`, as: 'trainer', fullPage: true },
   { name: 'subscription-dashboard', path: '/account/subscription', as: 'trainer', fullPage: true },
   {
     name: 'subscription-usage-panel',
