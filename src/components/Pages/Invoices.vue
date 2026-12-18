@@ -22,7 +22,7 @@
 -->
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import Entity from './Entity.vue';
 import ErrorAlert from '../UI/ErrorAlert.vue';
 import { useInvoicesStore } from '../../stores/invoices';
@@ -103,7 +103,7 @@ const { t } = useTranslations({
 });
 
 const entityStore = useInvoicesStore();
-const { isAdmin, shouldFilterAsStandardUser, shouldShowAllData } = useAdminViewMode();
+const { shouldFilterAsStandardUser, shouldShowAllData } = useAdminViewMode();
 const isDownloading = ref(false);
 const filter = ref('all');
 const { error, withErrorHandling } = usePageLoad();
@@ -123,16 +123,14 @@ const entityStoreWithFiltering = computed(() => ({
     entities: filteredInvoices.value
 }));
 
-// Charger les factures selon le rôle de l'utilisateur
-onMounted(async () => {
-    await loadInvoices();
-});
+// The list reads the user's own invoices; an administrator's view, everyone's.
+watch(shouldShowAllData, everyone => { entityStore.listsEveryone = everyone }, { immediate: true });
 
 // Fonction pour charger les factures (utilise le nouveau composable usePageLoad)
 const loadInvoices = async () => {
     await withErrorHandling(
         async () => {
-            if (isAdmin.value) {
+            if (shouldShowAllData.value) {
                 // Admin: charger toutes les factures
                 await entityStore.loadEntities('/invoices');
             } else {

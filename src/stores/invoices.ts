@@ -20,6 +20,7 @@
  */
 
 import { defineStore } from "pinia"
+import { ref } from "vue"
 import { useBaseStore } from "./baseStore"
 import { formatCurrency, formatDate as formatDateUtil, intlLocale } from '../utils/formatters'
 import { createSyncAndLoadWrapper } from '../utils/asyncWrapper'
@@ -203,6 +204,16 @@ export const useInvoicesStore = defineStore('invoices', () => {
         'invoices.loadError'
     )
 
+    // A member reads only their own invoices (GET /invoices/user, after a sync
+    // from Stripe): ocf-core gives them no GET on /invoices. The administration's
+    // page sets listsEveryone to read every user's.
+    const listsEveryone = ref(false)
+    const loadEntitiesWithCursor = async (endpoint: string, cursor?: string, limit?: number, filters?: Record<string, string>) => {
+        if (listsEveryone.value) return base.loadEntitiesWithCursor(endpoint, cursor, limit, filters)
+        await syncAndLoadInvoices()
+        return { data: [...base.entities], nextCursor: null, hasMore: false, total: base.entities.length }
+    }
+
     // Ouvre l'URL Stripe pré-signée de la facture (PDF, ou page hébergée en repli).
     // Ces URLs sont publiques : window.open contourne l'intercepteur axios, donc la
     // route backend protégée par JWT n'est pas atteignable de cette manière.
@@ -231,6 +242,8 @@ export const useInvoicesStore = defineStore('invoices', () => {
     return {
         ...base,
         fieldList,
+        listsEveryone,
+        loadEntitiesWithCursor,
         formatAmount,
         getStatusClass,
         getStatusIcon,
