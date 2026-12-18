@@ -157,7 +157,7 @@ function mountWithPlans(plans: any[]) {
                 class="entity-row"
                 :data-entity-id="entity.id"
               >
-                <slot name="actions" :entity="entity" />
+                <div data-test="plan-capacity">Capacity: {{ entity.capacity_summary }}</div>
               </div>
             </div>
           `,

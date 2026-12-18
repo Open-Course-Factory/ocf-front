@@ -39,9 +39,24 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
         en: { 
         subscriptionPlans: {
             pageTitle: 'Subscription Plans',
+            // The generic list's phrases, worded for plans (see Entity.vue `phrase`).
+            list: {
+                add: 'Add a plan',
+                count: 'No plan | {count} plan | {count} plans',
+                titleColumn: 'Plan',
+                search: 'Search a plan',
+                searchNote: 'The search covers the plans of this page.',
+                searchNotePaged: 'The search covers the {count} plans of this page, not all {total}.',
+                noMatch: 'No plan on this page matches "{query}".',
+                range: 'Plans {from} to {to} of {total}',
+                addTitle: 'Add a plan',
+                editTitle: 'Edit the plan {name}',
+                saveNew: 'Add the plan'
+            },
+            free: 'Free',
             name: 'Plan Name',
             description: 'Description',
-            price_amount: 'Price (cents)',
+            price_amount: 'Price',
             billing_interval: 'Billing Interval',
             currency: 'Currency',
             features: 'Features',
@@ -52,7 +67,7 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
             updated_at: 'Updated at',
             required_role: 'Required Role',
             is_active: 'Active',
-            is_catalog: 'Catalog Plan',
+            is_catalog: 'In catalogue',
             catalogPlan: 'Catalog',
             unlistedPlan: 'Unlisted',
             catalogPlanDescription: 'Offered to users on the subscription plans page',
@@ -112,7 +127,7 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
             downgrade: 'Downgrade',
             syncing: 'Syncing...',
             comingSoon: 'Coming Soon',
-            max_session_duration_minutes: 'Max Session Duration',
+            max_session_duration_minutes: 'Session length',
             network_access_enabled: 'Network Access',
             data_persistence_enabled: 'Data Persistence',
             data_persistence_gb: 'Storage Size (GB)',
@@ -148,10 +163,24 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
         },
         fr: {
             subscriptionPlans: {
-            pageTitle: 'Plans d\'Abonnement',
+            pageTitle: 'Plans d\'abonnement',
+            list: {
+                add: 'Ajouter un plan',
+                count: 'Aucun plan | {count} plan | {count} plans',
+                titleColumn: 'Plan',
+                search: 'Rechercher un plan',
+                searchNote: 'La recherche porte sur les plans de cette page.',
+                searchNotePaged: 'La recherche porte sur les {count} plans de cette page, pas sur les {total}.',
+                noMatch: `Aucun plan de cette page ne correspond${'\u00a0'}: "{query}".`,
+                range: 'Plans {from} à {to} sur {total}',
+                addTitle: 'Ajouter un plan',
+                editTitle: 'Modifier le plan {name}',
+                saveNew: 'Ajouter le plan'
+            },
+            free: 'Gratuit',
             name: 'Nom du Plan',
             description: 'Description',
-            price_amount: 'Prix (centimes)',
+            price_amount: 'Prix',
             billing_interval: 'Intervalle de Facturation',
             currency: 'Devise',
             features: 'Fonctionnalités',
@@ -162,7 +191,7 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
             updated_at: 'Modifié le',
             required_role: 'Rôle Requis',
             is_active: 'Actif',
-            is_catalog: 'Plan catalogue',
+            is_catalog: 'Au catalogue',
             catalogPlan: 'Catalogue',
             unlistedPlan: 'Non listé',
             catalogPlanDescription: 'Proposé aux utilisateurs sur la page des abonnements',
@@ -222,7 +251,7 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
             downgrade: 'Rétrograder',
             syncing: 'Synchronisation...',
             comingSoon: 'Bientôt disponible',
-            max_session_duration_minutes: 'Durée Max de Session',
+            max_session_duration_minutes: 'Durée d\'une session',
             network_access_enabled: 'Accès Réseau',
             data_persistence_enabled: 'Persistance des Données',
             data_persistence_gb: 'Taille de Stockage (GB)',
@@ -265,7 +294,10 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
         field('id').hidden().readonly(),
         field('name', t('subscriptionPlans.name')).input().visible().creatable().updatable().required(),
         field('description', t('subscriptionPlans.description')).textarea().visible().creatable().updatable(),
-        field('price_amount', t('subscriptionPlans.price_amount')).input().visible().creatable().required(),
+        field('price_amount', t('subscriptionPlans.price_amount')).input().visible().creatable().required().listColumn()
+            .withDisplayFormatter((amount: any, plan: any) => Number(amount) > 0
+                ? `${formatPrice(Number(amount), plan?.currency)} / ${billingInterval(plan?.billing_interval, locale.value)}`
+                : t('subscriptionPlans.free')),
         field('billing_interval', t('subscriptionPlans.billing_interval')).input().visible().creatable().required(),
         field('currency', t('subscriptionPlans.currency')).input().visible().creatable(),
         field('features', t('subscriptionPlans.features')).type('advanced-textarea').visible().creatable().updatable(),
@@ -279,8 +311,10 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
             .withDisplayFormatter((value: any) => {
                 return formatMemoryMb(Number(value))
             }),
+        // Not stored: the admin list adds it to each row (SubscriptionPlans.vue).
+        field('capacity_summary', t('subscriptionPlans.capacityLabel')).readonly(),
         field('required_role', t('subscriptionPlans.required_role')).input().visible().creatable().updatable(),
-        field('max_session_duration_minutes', t('subscriptionPlans.max_session_duration_minutes')).input().visible().creatable().updatable(),
+        field('max_session_duration_minutes', t('subscriptionPlans.max_session_duration_minutes')).input().visible().creatable().updatable().listColumn(),
         field('network_access_enabled', t('subscriptionPlans.network_access_enabled')).checkbox().visible().creatable().updatable(),
         field('data_persistence_enabled', t('subscriptionPlans.data_persistence_enabled')).checkbox().visible().creatable().updatable(),
         field('data_persistence_gb', t('subscriptionPlans.data_persistence_gb')).input().visible().creatable().updatable(),
@@ -293,7 +327,7 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
         field('allowed_backends', t('subscriptionPlans.allowed_backends')).type('advanced-textarea').visible().readonly(),
         field('default_backend', t('subscriptionPlans.default_backend')).input().visible().readonly(),
         field('is_active', t('subscriptionPlans.is_active')).input().visible().readonly(),
-        field('is_catalog', t('subscriptionPlans.is_catalog')).checkbox().visible().creatable().updatable(),
+        field('is_catalog', t('subscriptionPlans.is_catalog')).checkbox().visible().creatable().updatable().listColumn(),
         field('stripe_product_id', t('subscriptionPlans.stripe_product_id')).input().hidden().readonly(),
         field('stripe_price_id', t('subscriptionPlans.stripe_price_id')).input().hidden().readonly(),
         field('created_at', t('subscriptionPlans.created_at')).input().visible().readonly(),
