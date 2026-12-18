@@ -19,7 +19,9 @@ describe('subscriptionState', () => {
     ['unpaid', { status: 'unpaid' }, 'unpaid'],
     ['incomplete', { status: 'incomplete' }, 'unpaid'],
     ['cancelled', { status: 'cancelled' }, 'none'],
-    ['from a batch of places', { status: 'active', subscription_type: 'assigned' }, 'provided'],
+    ['from a batch of places', { status: 'active', subscription_type: 'assigned', subscription_batch_id: 'b1' }, 'provided'],
+    // An admin assigns a plan paid outside the platform: no batch, no organization.
+    ['assigned by an admin', { status: 'active', subscription_type: 'assigned' }, 'direct'],
     ['batch id without a type', { status: 'active', subscription_batch_id: 'b1' }, 'provided'],
     ['from the organization', { status: 'active', subscription_type: 'organization' }, 'provided'],
     ['an organization in arrears', { status: 'past_due', subscription_type: 'organization' }, 'provided'],

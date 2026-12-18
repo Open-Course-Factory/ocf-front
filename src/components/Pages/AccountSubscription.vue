@@ -35,7 +35,7 @@
     <OrgTerminalUsagePanel v-if="showOrgUsage" :organization-id="currentOrgId" />
 
     <AllSubscriptions
-      v-if="state !== 'provided' && subscriptionsStore.allSubscriptions.length > 1"
+      v-if="!paidElsewhere && subscriptionsStore.allSubscriptions.length > 1"
       :subscriptions="subscriptionsStore.allSubscriptions"
       :is-loading="false"
     />
@@ -72,7 +72,7 @@ import { usePermissionsStore } from '../../stores/permissions'
 import { useTranslations } from '../../composables/useTranslations'
 import { useFormatters } from '../../composables/useFormatters'
 import { extractErrorMessage } from '../../utils/formatters'
-import { billingPeriodEnd, subscriptionState } from '../../utils/subscriptionHelpers'
+import { billingPeriodEnd, isPaidElsewhere, subscriptionState } from '../../utils/subscriptionHelpers'
 
 const { t } = useTranslations({
   en: {
@@ -136,8 +136,9 @@ const subscription = computed(() => subscriptionsStore.currentSubscription)
 const state = computed(() => subscriptionState(subscription.value))
 const currentOrgId = computed(() => organizationsStore.currentOrganization?.id ?? null)
 const showOrgUsage = computed(() => !!currentOrgId.value && permissionsStore.canManageOrganization(currentOrgId.value))
-// A plan someone else pays, or a trial, has no invoice of the user's.
-const showInvoices = computed(() => state.value !== 'provided' && state.value !== 'trial')
+// A plan paid off the platform, or a trial, has no invoice of the user's.
+const paidElsewhere = computed(() => isPaidElsewhere(state.value))
+const showInvoices = computed(() => !paidElsewhere.value && state.value !== 'trial')
 
 const periodEnd = computed(() => formatDate(billingPeriodEnd(subscription.value), ''))
 
