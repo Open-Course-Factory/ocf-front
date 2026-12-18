@@ -44,7 +44,6 @@
       :search-filter="searchFilter"
       :search-placeholder="t('adminUsers.searchPlaceholder')"
       :initial-sort="initialSort"
-      empty-icon="fa-users"
       :empty-text="t('adminUsers.noUsers')"
     >
       <template #cell-display_name="{ row }">

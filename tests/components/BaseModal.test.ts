@@ -76,10 +76,14 @@ describe('BaseModal', () => {
       expect(mountModal(footer).find('.base-modal-footer i').exists()).toBe(false)
     })
 
-    it('renders the header slot when no title is given, and no header without either', () => {
+    it('renders the header slot when no title is given, and no title without either', () => {
       const wrapper = mountModal({}, { header: '<h3 data-testid="custom-header">Custom header</h3>' })
       expect(wrapper.find('[data-testid="custom-header"]').text()).toBe('Custom header')
-      expect(mountModal().find('.base-modal-header').exists()).toBe(false)
+      // Without either, the close button floats over the body: no empty ruled bar.
+      const bare = mountModal()
+      expect(bare.find('h2').exists()).toBe(false)
+      expect(bare.find('.base-modal-header').classes()).toContain('is-bare')
+      expect(bare.find('.base-modal-close').exists()).toBe(true)
     })
   })
 
@@ -199,10 +203,11 @@ describe('BaseModal', () => {
       const footer = wrapper.find('.base-modal-footer')
       expect(footer.exists()).toBe(true)
 
+      // Cancel first, the main action last, at the right edge (board 449).
       const buttons = footer.findAll('button')
       expect(buttons).toHaveLength(2)
-      expect(buttons[0].text()).toContain('Save')
-      expect(buttons[1].text()).toContain('Cancel')
+      expect(buttons[0].text()).toContain('Cancel')
+      expect(buttons[1].text()).toContain('Save')
     })
 
     it('emits confirm when confirm button is clicked', async () => {
@@ -246,14 +251,14 @@ describe('BaseModal', () => {
     // scenario preview), and cancel would hide a modal whose action still runs.
     it('disables confirm and cancel, then re-enables them', async () => {
       const wrapper = mountModal({ showDefaultFooter: true, confirmText: 'Start', cancelText: 'Cancel', isLoading: true })
-      const [confirm, cancel] = wrapper.findAll('.base-modal-footer button')
+      const [cancel, confirm] = wrapper.findAll('.base-modal-footer button')
       expect(confirm.attributes('disabled')).toBeDefined()
       expect(cancel.attributes('disabled')).toBeDefined()
       await confirm.trigger('click')
       expect(wrapper.emitted('confirm')).toBeUndefined()
 
       await wrapper.setProps({ isLoading: false })
-      const [confirmAgain, cancelAgain] = wrapper.findAll('.base-modal-footer button')
+      const [cancelAgain, confirmAgain] = wrapper.findAll('.base-modal-footer button')
       expect(confirmAgain.attributes('disabled')).toBeUndefined()
       expect(cancelAgain.attributes('disabled')).toBeUndefined()
     })
@@ -264,7 +269,7 @@ describe('BaseModal', () => {
 
     it('keeps the primary confirm by default', () => {
       const wrapper = mountModal(footer)
-      const confirm = wrapper.find('.base-modal-footer .btn')
+      const confirm = wrapper.findAll('.base-modal-footer button').at(-1)!
       expect(confirm.text()).toBe('Confirm')
       expect(confirm.classes()).toContain('btn-primary')
       expect(confirm.classes()).not.toContain('btn-danger')
@@ -272,7 +277,7 @@ describe('BaseModal', () => {
 
     it('renders a danger confirm with the shared danger button class', () => {
       const wrapper = mountModal({ ...footer, confirmVariant: 'danger' })
-      const confirm = wrapper.find('.base-modal-footer .btn')
+      const confirm = wrapper.findAll('.base-modal-footer button').at(-1)!
       expect(confirm.text()).toBe('Confirm')
       expect(confirm.classes()).toEqual(expect.arrayContaining(['btn', 'btn-danger']))
       expect(confirm.classes()).not.toContain('btn-primary')

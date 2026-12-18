@@ -22,81 +22,96 @@
 -->
 
 <template>
-  <div class="ocf-entity-table">
-    <div v-if="hasToolbar" class="ocf-entity-table__toolbar">
-      <div v-if="searchable" class="ocf-entity-table__search">
-        <i class="fas fa-search ocf-entity-table__search-icon"></i>
-        <input
-          v-model="table.query.value"
-          type="text"
-          class="ocf-entity-table__search-input"
-          :placeholder="searchPlaceholder || t('entityTable.searchPlaceholder')"
-        />
-      </div>
+  <div class="labinux-entity-table">
+    <div v-if="hasToolbar" class="labinux-entity-table-toolbar">
+      <input
+        v-if="searchable"
+        v-model="table.query.value"
+        type="search"
+        class="labinux-input"
+        :aria-label="searchPlaceholder || t('entityTable.searchPlaceholder')"
+        :placeholder="searchPlaceholder || t('entityTable.searchPlaceholder')"
+      />
       <slot name="toolbar-extra" />
-      <span v-if="showCount" class="ocf-entity-table__count">
+      <span v-if="showCount" class="labinux-entity-table-count">
         {{ table.visibleRows.value.length }} {{ t('entityTable.results') }}
       </span>
     </div>
 
-    <div v-if="loading" class="ocf-entity-table__state">
-      <i class="fas fa-spinner fa-spin fa-2x"></i>
-      <p>{{ t('entityTable.loading') }}</p>
-    </div>
+    <section class="labinux-table-box" :aria-label="label" :aria-busy="loading">
+      <div v-if="loading" class="labinux-table-state">
+        <p><Loader2 :size="20" class="ocf-spin" aria-hidden="true" /> {{ t('entityTable.loading') }}</p>
+      </div>
 
-    <div v-else-if="error" class="ocf-entity-table__state ocf-entity-table__state--error">
-      <i class="fas fa-exclamation-triangle fa-2x"></i>
-      <p>{{ error }}</p>
-    </div>
+      <div v-else-if="error" class="labinux-table-state" role="alert">
+        <p class="labinux-entity-table-error">{{ error }}</p>
+        <slot name="error" />
+      </div>
 
-    <div v-else-if="table.visibleRows.value.length === 0" class="ocf-entity-table__state">
-      <slot name="empty">
-        <i :class="['fas', emptyIcon, 'fa-2x']"></i>
-        <p>{{ emptyText || t('entityTable.empty') }}</p>
-      </slot>
-    </div>
+      <div v-else-if="table.visibleRows.value.length === 0" class="labinux-table-state">
+        <slot name="empty">
+          <p>{{ emptyText || t('entityTable.empty') }}</p>
+        </slot>
+      </div>
 
-    <div v-else class="ocf-entity-table__scroll">
-      <table class="ocf-entity-table__grid">
-        <thead>
-          <tr>
-            <th
-              v-for="column in columns"
-              :key="column.key"
-              :class="{ 'ocf-entity-table__th--sortable': column.sortable }"
-              :data-sort="column.sortable ? column.key : undefined"
-              @click="column.sortable && table.toggleSort(column.key)"
-            >
-              {{ column.label }}
-              <i v-if="column.sortable" :class="table.sortIconClass(column.key)"></i>
-            </th>
-            <th v-if="hasRowActions">{{ t('entityTable.actions') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in table.visibleRows.value" :key="rowId(row)">
-            <td v-for="column in columns" :key="column.key">
-              <slot
-                :name="`cell-${column.key}`"
-                :row="row"
-                :value="cellValue(row, column)"
-                :column="column"
+      <div v-else class="labinux-table-scroll">
+        <table class="labinux-table" :class="{ 'has-fold': folds }">
+          <thead>
+            <tr>
+              <th
+                v-for="(column, index) in columns"
+                :key="column.key"
+                scope="col"
+                :class="{ 'is-lead': index === 0 && lead, 'is-number': column.numeric }"
+                :data-sort="column.sortable ? column.key : undefined"
+                :aria-sort="column.sortable ? ariaSort(column.key) : undefined"
+                @click="column.sortable && table.toggleSort(column.key)"
               >
-                {{ formatCell(row, column) }}
-              </slot>
-            </td>
-            <td v-if="hasRowActions" class="ocf-entity-table__actions">
-              <slot name="row-actions" :row="row" />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+                <button v-if="column.sortable" type="button" class="labinux-entity-table-sort">
+                  {{ column.label }}
+                  <component :is="sortIcon(column.key)" :size="14" aria-hidden="true" />
+                </button>
+                <template v-else>{{ column.label }}</template>
+              </th>
+              <th v-if="hasRowActions" scope="col" class="is-actions">
+                <span class="ocf-sr-only">{{ t('entityTable.actions') }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in table.visibleRows.value" :key="rowId(row)" :class="rowClass?.(row)">
+              <td
+                v-for="(column, index) in columns"
+                :key="column.key"
+                :class="{ 'is-data': index > 0 || !lead, 'is-number': column.numeric }"
+              >
+                <slot
+                  :name="`cell-${column.key}`"
+                  :row="row"
+                  :value="cellValue(row, column)"
+                  :column="column"
+                >
+                  {{ formatCell(row, column) }}
+                </slot>
+              </td>
+              <td v-if="hasRowActions">
+                <div class="labinux-table-actions">
+                  <slot name="row-actions" :row="row" />
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <slot name="footer" />
+    </section>
   </div>
 </template>
 
 <script setup lang="ts" generic="Row extends Record<string, any>">
 import { computed, toRef, useSlots } from 'vue'
+import { ChevronDown, ChevronUp, ChevronsUpDown, Loader2 } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useClientTable, type SortState } from '../../composables/useClientTable'
 import type { TableColumn } from '../../utils/tableColumns'
@@ -113,8 +128,14 @@ const props = withDefaults(
     searchPlaceholder?: string
     initialSort?: SortState
     showCount?: boolean
-    emptyIcon?: string
     emptyText?: string
+    /** The accessible name of the table's box. */
+    label?: string
+    /** The first column holds each row's title (wider, and not a data cell on a phone). */
+    lead?: boolean
+    /** The title cells open a fold, so the first header lines up past its button. */
+    folds?: boolean
+    rowClass?: (row: Row) => string | Record<string, boolean> | undefined
   }>(),
   {
     rowKey: 'id',
@@ -122,27 +143,28 @@ const props = withDefaults(
     error: '',
     searchable: false,
     showCount: false,
-    emptyIcon: 'fa-inbox'
+    lead: false,
+    folds: false
   }
 )
 
 const { t } = useTranslations({
   en: {
     entityTable: {
-      searchPlaceholder: 'Search...',
+      searchPlaceholder: 'Search',
       results: 'results',
       actions: 'Actions',
-      loading: 'Loading...',
-      empty: 'No records found'
+      loading: 'Loading…',
+      empty: 'Nothing to show yet.'
     }
   },
   fr: {
     entityTable: {
-      searchPlaceholder: 'Rechercher...',
+      searchPlaceholder: 'Rechercher',
       results: 'résultats',
       actions: 'Actions',
-      loading: 'Chargement...',
-      empty: 'Aucun enregistrement'
+      loading: 'Chargement…',
+      empty: "Rien à afficher pour l'instant."
     }
   }
 })
@@ -160,6 +182,21 @@ const hasToolbar = computed(
   () => props.searchable || props.showCount || !!slots['toolbar-extra']
 )
 
+function sortDirection(key: string) {
+  const current = table.sortState.value
+  return current?.key === key ? current.dir : undefined
+}
+
+function ariaSort(key: string) {
+  const dir = sortDirection(key)
+  return dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'
+}
+
+function sortIcon(key: string) {
+  const dir = sortDirection(key)
+  return dir === 'asc' ? ChevronUp : dir === 'desc' ? ChevronDown : ChevronsUpDown
+}
+
 function rowId(row: Row): string {
   return String(row[props.rowKey])
 }
@@ -175,144 +212,57 @@ function formatCell(row: Row, column: TableColumn<Row>): any {
 </script>
 
 <style scoped>
-.ocf-entity-table__toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-lg);
-  flex-wrap: wrap;
-}
-
-.ocf-entity-table__search {
-  position: relative;
-  flex: 1;
-  min-width: 240px;
-}
-
-.ocf-entity-table__search-icon {
-  position: absolute;
-  left: var(--spacing-md);
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
-
-.ocf-entity-table__search-input {
-  width: 100%;
-  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) calc(var(--spacing-md) + 1.5em);
-  border: 2px solid var(--color-border-medium);
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-primary);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  transition: border-color var(--transition-fast);
-}
-
-.ocf-entity-table__search-input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-}
-
-.ocf-entity-table__count {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-  font-weight: var(--font-weight-medium);
-}
-
-.ocf-entity-table__scroll {
-  overflow-x: auto;
-}
-
-.ocf-entity-table__grid {
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--color-bg-primary);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-lg);
-  overflow: hidden;
-}
-
-.ocf-entity-table__grid thead {
-  background: var(--color-bg-secondary);
-}
-
-.ocf-entity-table__grid th {
-  padding: var(--spacing-md) var(--spacing-lg);
-  text-align: left;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 2px solid var(--color-border-light);
-  white-space: nowrap;
-}
-
-.ocf-entity-table__grid td {
-  padding: var(--spacing-md) var(--spacing-lg);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  vertical-align: middle;
-}
-
-.ocf-entity-table__grid tbody tr:hover {
-  background: var(--color-bg-secondary);
-}
-
-.ocf-entity-table__grid tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.ocf-entity-table__th--sortable {
-  cursor: pointer;
-  user-select: none;
-  transition: color var(--transition-fast);
-}
-
-.ocf-entity-table__th--sortable:hover {
-  color: var(--color-primary);
-}
-
-.ocf-entity-table__th--sortable i {
-  margin-left: var(--spacing-xs);
-  font-size: var(--font-size-xs);
-}
-
-.ocf-entity-table__actions {
-  white-space: nowrap;
-}
-
-.ocf-entity-table__state {
+.labinux-entity-table {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-3xl);
-  gap: var(--spacing-lg);
-  color: var(--color-text-secondary);
+  gap: 18px;
+  /* A wide table scrolls inside its box instead of widening the page. */
+  min-width: 0;
 }
 
-.ocf-entity-table__state--error {
+.labinux-entity-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.labinux-entity-table-toolbar .labinux-input {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.labinux-entity-table-count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+  white-space: nowrap;
+}
+
+.labinux-entity-table-error {
   color: var(--color-danger-text);
 }
 
-@media (max-width: 768px) {
-  .ocf-entity-table__toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
+.labinux-table-state p {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
 
-  .ocf-entity-table__search {
-    min-width: unset;
-  }
+.labinux-entity-table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
 
-  .ocf-entity-table__grid th,
-  .ocf-entity-table__grid td {
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-size: var(--font-size-sm);
-  }
+.labinux-entity-table-sort:hover,
+.labinux-entity-table-sort:focus-visible {
+  color: var(--color-primary);
 }
 </style>

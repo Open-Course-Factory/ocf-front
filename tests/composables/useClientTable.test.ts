@@ -60,19 +60,6 @@ describe('useClientTable — sort state (toggleSort)', () => {
 
     expect(table.sortState.value).toEqual({ key: 'role', dir: 'asc' })
   })
-
-  it('returns three distinct icon classes for unsorted / ascending / descending', () => {
-    const rows = ref<Row[]>([{ name: 'Zoe' }, { name: 'Amy' }])
-    const table = useClientTable(rows, { columns: nameCols })
-
-    const unsorted = table.sortIconClass('name')
-    table.toggleSort('name')
-    const asc = table.sortIconClass('name')
-    table.toggleSort('name')
-    const desc = table.sortIconClass('name')
-
-    expect(new Set([unsorted, asc, desc]).size).toBe(3)
-  })
 })
 
 describe('useClientTable — visibleRows sorting', () => {

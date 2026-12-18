@@ -93,7 +93,6 @@ function mountEntity(store: any) {
       stubs: {
         EntityModal: true,
         EntityCard: true,
-        EntityListSkeleton: true,
         EmptyState: true
       }
     }
@@ -140,7 +139,7 @@ describe('Entity.vue — toolbar free-text search', () => {
     await flushPromises()
 
     expect(renderedNames(wrapper)).toEqual(['Solarized Light', 'Dracula', 'Gruvbox'])
-    expect(wrapper.find('.search-scope-info').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="entity-search-note"]').exists()).toBe(false)
   })
 
   it('narrows the rendered rows to the entities whose name matches', async () => {
@@ -200,11 +199,8 @@ describe('Entity.vue — toolbar free-text search', () => {
 
     await search(wrapper, 'o')
 
-    const note = wrapper.find('.search-scope-info')
-    expect(note.exists()).toBe(true)
-    // Solarized Light and Gruvbox both contain an "o".
-    expect(note.text()).toContain('2')
-    expect(note.text()).toContain('page')
+    const note = wrapper.find('[data-testid="entity-search-note"]')
+    expect(note.text()).toContain('this page')
   })
 
   it('restores the full page as soon as the box is cleared', async () => {
@@ -218,15 +214,16 @@ describe('Entity.vue — toolbar free-text search', () => {
 
     // No debounce to wait out: clearing is not a search.
     expect(renderedNames(wrapper)).toEqual(['Solarized Light', 'Dracula', 'Gruvbox'])
-    expect(wrapper.find('.search-scope-info').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="entity-search-note"]').exists()).toBe(false)
   })
 
-  it('restores the full page from the clear button', async () => {
+  it('restores the full page from the clear button when nothing matched', async () => {
     const wrapper = mountEntity(makeThemesStore())
     await flushPromises()
-    await search(wrapper, 'dra')
+    await search(wrapper, 'zzz-no-such-theme')
 
-    await wrapper.find('.btn-clear-search').trigger('click')
+    const clear = wrapper.findAll('button').find(b => b.text() === 'Clear the search')!
+    await clear.trigger('click')
     await flushPromises()
 
     expect(renderedNames(wrapper)).toHaveLength(3)
@@ -239,8 +236,8 @@ describe('Entity.vue — toolbar free-text search', () => {
     await search(wrapper, 'zzz-no-such-theme')
 
     expect(renderedNames(wrapper)).toHaveLength(0)
-    expect(wrapper.find('.no-results').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="entity-no-match"]').text()).toContain('zzz-no-such-theme')
     // The collection is not empty, so the "create your first one" state must not show.
-    expect(wrapper.findComponent({ name: 'EmptyState' }).exists()).toBe(false)
+    expect(wrapper.find('[data-testid="entity-empty"]').exists()).toBe(false)
   })
 })

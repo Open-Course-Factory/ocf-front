@@ -89,11 +89,17 @@ async function mountList(store: any) {
     props: { entityName: 'scenarios', entityStore: store },
     global: {
       plugins: [createTestI18n()],
-      stubs: { EntityModal: true, EntityListSkeleton: true, EmptyState: true }
+      stubs: { EntityModal: true, EmptyState: true }
     }
   })
   await flushPromises()
   return wrapper
+}
+
+/** The archive action sits in the row's ⋯ menu: open it, then read the action. */
+async function archiveAction(wrapper: any, row: number) {
+  await wrapper.findAll('tbody tr')[row].find('[data-testid="entity-row-menu"]').trigger('click')
+  return wrapper.findAll('tbody tr')[row].find('[data-testid="entity-archive-toggle"]')
 }
 
 describe('Entity.vue — archivable store', () => {
@@ -106,30 +112,28 @@ describe('Entity.vue — archivable store', () => {
   it('shows nothing archive-related for a store that did not opt in', async () => {
     const wrapper = await mountList(makeStore(false))
 
-    expect(wrapper.find('[data-test="entity-show-archived"]').exists()).toBe(false)
-    expect(wrapper.find('[data-test="entity-archive-toggle"]').exists()).toBe(false)
-    expect(wrapper.find('[data-test="entity-archived-badge"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="entity-show-archived"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="entity-archive-toggle"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="entity-archived-badge"]').exists()).toBe(false)
   })
 
   it('offers the toggle and one row action per row, labelled by the row state', async () => {
     const wrapper = await mountList(makeStore(true))
 
-    expect(wrapper.find('[data-test="entity-show-archived"]').exists()).toBe(true)
-    const actions = wrapper.findAll('[data-test="entity-archive-toggle"]')
-    expect(actions).toHaveLength(2)
-    expect(actions[0].text()).toMatch(/archive/i)
-    expect(actions[1].text()).toMatch(/restore/i)
+    expect(wrapper.find('[data-testid="entity-show-archived"]').exists()).toBe(true)
+    expect((await archiveAction(wrapper, 0)).text()).toMatch(/archive/i)
+    expect((await archiveAction(wrapper, 1)).text()).toMatch(/restore/i)
   })
 
   it('reserves the badge slot on every row so an archived row is no taller', async () => {
     const wrapper = await mountList(makeStore(true))
 
-    const badges = wrapper.findAll('[data-test="entity-archived-badge"]')
+    const badges = wrapper.findAll('[data-testid="entity-archived-badge"]')
     expect(badges, 'both rows carry the slot').toHaveLength(2)
     expect(badges[0].attributes('aria-hidden')).toBe('true')
-    expect(badges[0].classes()).toContain('ocf-archived-badge--placeholder')
+    expect(badges[0].classes()).toContain('is-placeholder')
     expect(badges[1].attributes('aria-hidden')).toBe('false')
-    expect(badges[1].classes()).not.toContain('ocf-archived-badge--placeholder')
+    expect(badges[1].classes()).not.toContain('is-placeholder')
   })
 
   it('ticking the toggle reloads the list asking for archived rows', async () => {
@@ -137,7 +141,7 @@ describe('Entity.vue — archivable store', () => {
     const wrapper = await mountList(store)
     ;(axios.get as any).mockClear()
 
-    await wrapper.find('[data-test="entity-show-archived"]').setValue(true)
+    await wrapper.find('[data-testid="entity-show-archived"]').setValue(true)
     await flushPromises()
 
     expect(store.includeArchived).toBe(true)
@@ -149,13 +153,14 @@ describe('Entity.vue — archivable store', () => {
     ;(axios.post as any).mockResolvedValue({ data: { ...inService, archived_at: '2026-02-01T00:00:00Z' } })
     const wrapper = await mountList(makeStore(true))
 
-    await wrapper.findAll('[data-test="entity-archive-toggle"]')[0].trigger('click')
+    await (await archiveAction(wrapper, 0)).trigger('click')
     await flushPromises()
 
     expect(axios.post).toHaveBeenCalledWith('/scenarios/sc-1/archive')
-    const firstRow = wrapper.findAll('li.entity-item')[0]
-    expect(firstRow.find('[data-test="entity-archive-toggle"]').text()).toMatch(/restore/i)
-    expect(firstRow.find('[data-test="entity-archived-badge"]').attributes('aria-hidden')).toBe('false')
+    expect((await archiveAction(wrapper, 0)).text()).toMatch(/restore/i)
+    const firstRow = wrapper.findAll('tbody tr')[0]
+    expect(firstRow.classes()).toContain('is-archived')
+    expect(firstRow.find('[data-testid="entity-archived-badge"]').attributes('aria-hidden')).toBe('false')
     expect(showSuccessMock).toHaveBeenCalled()
   })
 
@@ -163,21 +168,21 @@ describe('Entity.vue — archivable store', () => {
     ;(axios.post as any).mockResolvedValue({ data: { id: 'sc-2', title: 'Old Lab' } })
     const wrapper = await mountList(makeStore(true))
 
-    await wrapper.findAll('[data-test="entity-archive-toggle"]')[1].trigger('click')
+    await (await archiveAction(wrapper, 1)).trigger('click')
     await flushPromises()
 
     expect(axios.post).toHaveBeenCalledWith('/scenarios/sc-2/unarchive')
-    expect(wrapper.findAll('[data-test="entity-archive-toggle"]')[1].text()).toMatch(/archive/i)
+    expect((await archiveAction(wrapper, 1)).text()).toMatch(/archive/i)
   })
 
   it('shows the backend refusal when archiving is refused', async () => {
     ;(axios.post as any).mockRejectedValue({ response: { status: 409, data: { error_message: 'still assigned' } } })
     const wrapper = await mountList(makeStore(true))
 
-    await wrapper.findAll('[data-test="entity-archive-toggle"]')[0].trigger('click')
+    await (await archiveAction(wrapper, 0)).trigger('click')
     await flushPromises()
 
     expect(showErrorMock).toHaveBeenCalledWith('still assigned')
-    expect(wrapper.findAll('[data-test="entity-archive-toggle"]')[0].text()).not.toMatch(/restore/i)
+    expect((await archiveAction(wrapper, 0)).text()).not.toMatch(/restore/i)
   })
 })

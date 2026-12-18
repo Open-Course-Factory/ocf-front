@@ -21,7 +21,6 @@
       :search-placeholder="t('adminOrgs.searchPlaceholder')"
       :initial-sort="{ key: 'display_name', dir: 'asc' }"
       show-count
-      empty-icon="fa-building"
       :empty-text="t('adminOrgs.noOrgs')"
     >
       <template #toolbar-extra>

@@ -115,8 +115,7 @@ const setAsDefault = async (addressId: string) => {
                             
                             <!-- Badge par défaut -->
                             <div v-if="entity.is_default" class="default-badge">
-                                <span class="badge badge-primary">
-                                    <i class="fas fa-star"></i>
+                                <span class="labinux-pill is-success">
                                     {{ t('billingAddresses.default') }}
                                 </span>
                             </div>
@@ -125,12 +124,11 @@ const setAsDefault = async (addressId: string) => {
                         <!-- Bouton pour définir comme défaut -->
                         <button 
                             v-if="!entity.is_default" 
-                            class="btn btn-outline-primary"
+                            type="button"
+                            class="labinux-btn is-small"
                             @click="setAsDefault(entity.id)"
                             :disabled="isSettingDefault"
                         >
-                            <i :class="isSettingDefault ? 'fas fa-spinner fa-spin' : 'fas fa-star'"></i>
-                            <br>
                             {{ isSettingDefault ? t('billingAddresses.updating') : t('billingAddresses.setDefault') }}
                         </button>
                     </div>

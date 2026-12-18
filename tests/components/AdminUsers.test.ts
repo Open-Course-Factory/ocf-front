@@ -157,7 +157,7 @@ describe('AdminUsers', () => {
     const wrapper = mountAdminUsers()
     await flushPromises()
 
-    expect(wrapper.find('.ocf-entity-table__state').exists()).toBe(true)
+    expect(wrapper.find('.labinux-table-state').exists()).toBe(true)
     expect(wrapper.text().toLowerCase()).toContain('no users')
   })
 
@@ -246,7 +246,7 @@ describe('AdminUsers', () => {
     const wrapper = mountAdminUsers()
     await flushPromises()
 
-    const search = wrapper.find('input[type="text"].ocf-entity-table__search-input')
+    const search = wrapper.find('input[type="search"]')
     expect(search.exists()).toBe(true)
     await search.setValue('alice')
     await nextTick()

@@ -40,9 +40,9 @@ const { t } = useTranslations({
     invoices: {
       statsTitle: 'Invoice Statistics',
       total: 'Total',
-      paid: 'Paid',
-      unpaid: 'Unpaid',
-      refunded: 'Refunded',
+      paidCount: 'Paid',
+      unpaidCount: 'Unpaid',
+      refundedCount: 'Refunded',
       totalRevenue: 'Total Revenue',
       filterByStatus: 'Filter by status:',
       allInvoices: 'All invoices',
@@ -72,9 +72,9 @@ const { t } = useTranslations({
     invoices: {
       statsTitle: 'Statistiques des Factures',
       total: 'Total',
-      paid: 'Payées',
-      unpaid: 'Non payées',
-      refunded: 'Remboursées',
+      paidCount: 'Payées',
+      unpaidCount: 'Non payées',
+      refundedCount: 'Remboursées',
       totalRevenue: 'CA Total',
       filterByStatus: 'Filtrer par statut :',
       allInvoices: 'Toutes les factures',
@@ -161,6 +161,9 @@ const downloadInvoice = async (invoiceId: string) => {
     });
 };
 
+// The pill's tone follows the status colour the store already gives (text-success → is-success).
+const statusTone = (status: string) => entityStore.getStatusClass(status).replace('text-', 'is-');
+
 // Ouvrir la facture dans Stripe
 const openInStripe = (invoice: any) => {
     if (invoice.stripe_hosted_url) {
@@ -212,15 +215,15 @@ const getInvoiceStats = computed(() => {
                     </div>
                     <div class="stat-card success">
                         <div class="stat-value">{{ getInvoiceStats.paid }}</div>
-                        <div class="stat-label">{{ t('invoices.paid') }}</div>
+                        <div class="stat-label">{{ t('invoices.paidCount') }}</div>
                     </div>
                     <div class="stat-card warning">
                         <div class="stat-value">{{ getInvoiceStats.unpaid }}</div>
-                        <div class="stat-label">{{ t('invoices.unpaid') }}</div>
+                        <div class="stat-label">{{ t('invoices.unpaidCount') }}</div>
                     </div>
                     <div class="stat-card refunded">
                         <div class="stat-value">{{ getInvoiceStats.refunded }}</div>
-                        <div class="stat-label">{{ t('invoices.refunded') }}</div>
+                        <div class="stat-label">{{ t('invoices.refundedCount') }}</div>
                     </div>
                     <div class="stat-card info">
                         <div class="stat-value">{{ getInvoiceStats.totalAmount }}</div>
@@ -256,99 +259,37 @@ const getInvoiceStats = computed(() => {
                 </div>
             </div>
 
-            <!-- Message si pas de factures -->
-            <div v-if="entityStore.entities.length === 0" class="empty-state">
-                <i class="fas fa-file-invoice fa-3x"></i>
-                <h4>{{ t('invoices.noInvoices') }}</h4>
-                <p v-if="!isAdmin || shouldFilterAsStandardUser">{{ t('invoices.noInvoicesUser') }}</p>
-                <p v-else>{{ t('invoices.noInvoicesAdmin') }}</p>
-            </div>
-            
             <!-- Vue générique utilisant le composant Entity -->
-            <Entity 
-                :entity-name='"invoices"' 
+            <Entity
+                :entity-name='"invoices"'
                 :entity-store="entityStoreWithFiltering"
             >
+                <template #cell-status="{ row }">
+                    <span class="labinux-pill" :class="statusTone(row.status)">{{ entityStore.getStatusLabel(row.status) }}</span>
+                </template>
                 <template #actions="{ entity }">
-                    <!-- Actions spécifiques pour les factures -->
-                    <div class="invoice-actions">
-                        <!-- Affichage formaté de la facture -->
-                        <div class="invoice-preview">
-                            <div class="invoice-header">
-                                <div class="invoice-number">
-                                    <strong># {{ entity.invoice_number }}</strong>
-                                </div>
-                                <div class="invoice-amount">
-                                    <span class="amount-value">
-                                        {{ entityStore.formatAmount(entity.amount, entity.currency) }}
-                                    </span>
-                                    <span v-if="entity.amount_refunded > 0" class="refunded-amount">
-                                        {{ t('invoices.refundedAmount') }}
-                                        {{ entityStore.formatAmount(entity.amount_refunded, entity.currency) }}
-                                    </span>
-                                </div>
-                            </div>
-                            
-                            <div class="invoice-details">
-                                <div class="detail-row">
-                                    <span class="label">{{ t('invoices.date') }}</span>
-                                    <span class="value">{{ entityStore.formatDate(entity.invoice_date) }}</span>
-                                </div>
-                                <div v-if="entity.due_date" class="detail-row">
-                                    <span class="label">{{ t('invoices.dueDate') }}</span>
-                                    <span 
-                                        :class="['value', { 'overdue': entityStore.isOverdue(entity) }]"
-                                    >
-                                        {{ entityStore.formatDate(entity.due_date) }}
-                                    </span>
-                                </div>
-                                <div v-if="entity.paid_at" class="detail-row">
-                                    <span class="label">{{ t('invoices.paidAt') }}</span>
-                                    <span class="value">{{ entityStore.formatDate(entity.paid_at) }}</span>
-                                </div>
-                            </div>
-                            
-                            <!-- Badge statut -->
-                            <div class="status-badge">
-                                <span 
-                                    :class="['badge', entityStore.getStatusClass(entity.status)]"
-                                >
-                                    <i :class="entityStore.getStatusIcon(entity.status)"></i>
-                                    {{ entityStore.getStatusLabel(entity.status) }}
-                                </span>
-                            </div>
-
-                            <!-- Alerte si en retard -->
-                            <div v-if="entityStore.isOverdue(entity)" class="overdue-warning">
-                                <i class="fas fa-exclamation-triangle"></i>
-                                <small>{{ t('invoices.overdue') }}</small>
-                            </div>
-                        </div>
-                        
-                        <!-- Boutons d'action -->
-                        <div class="action-buttons">
-                            <!-- Télécharger PDF -->
-                            <button 
-                                v-if="entity.download_url" 
-                                class="btn btn-primary btn-sm"
-                                @click="downloadInvoice(entity.id)"
-                                :disabled="isDownloading"
-                            >
-                                <i :class="isDownloading ? 'fas fa-spinner fa-spin' : 'fas fa-download'"></i>
-                                {{ t('invoices.download') }}
-                            </button>
-                            
-                            <!-- Voir dans Stripe -->
-                            <button 
-                                v-if="entity.stripe_hosted_url"
-                                class="btn btn-outline-secondary btn-sm"
-                                @click="openInStripe(entity)"
-                            >
-                                <i class="fas fa-external-link-alt"></i>
-                                {{ t('invoices.viewInStripe') }}
-                            </button>
-                        </div>
-                    </div>
+                    <!-- One button whose place is kept on every row, so the column never reflows. -->
+                    <button
+                        v-if="entity.download_url || !entity.stripe_hosted_url"
+                        type="button"
+                        class="labinux-btn is-small"
+                        :class="{ 'is-placeholder': !entity.download_url }"
+                        :disabled="!entity.download_url || isDownloading"
+                        :aria-hidden="entity.download_url ? undefined : 'true'"
+                        data-testid="invoice-download"
+                        @click="downloadInvoice(entity.id)"
+                    >
+                        {{ t('invoices.download') }}
+                    </button>
+                    <button
+                        v-else
+                        type="button"
+                        class="labinux-btn is-small"
+                        data-testid="invoice-open-stripe"
+                        @click="openInStripe(entity)"
+                    >
+                        {{ t('invoices.viewInStripe') }}
+                    </button>
                 </template>
             </Entity>
         </div>
@@ -451,72 +392,6 @@ const getInvoiceStats = computed(() => {
     white-space: nowrap;
 }
 
-.empty-state {
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--color-gray-600);
-}
-
-.empty-state i {
-    color: var(--color-gray-300);
-    margin-bottom: 20px;
-}
-
-.empty-state h4 {
-    margin: 20px 0 10px 0;
-    color: var(--color-gray-700);
-}
-
-.invoice-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    min-width: 300px;
-    align-items: flex-end;
-}
-
-.invoice-preview {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    align-items: flex-end;
-}
-
-.invoice-header {
-    text-align: right;
-}
-
-.invoice-number {
-    font-size: 1.1rem;
-    color: var(--color-gray-700);
-    margin-bottom: 8px;
-}
-
-.amount-value {
-    font-size: 1.4rem;
-    font-weight: bold;
-    color: var(--color-success-text);
-}
-
-.invoice-details {
-    border: 1px solid var(--color-border-light);
-    border-radius: 4px;
-    padding: 12px;
-    background-color: var(--color-bg-secondary);
-    min-width: 250px;
-}
-
-.detail-row {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 6px;
-    font-size: 0.9rem;
-}
-
-.detail-row:last-child {
-    margin-bottom: 0;
-}
-
 .label {
     color: var(--color-gray-600);
     font-weight: 500;
@@ -524,15 +399,6 @@ const getInvoiceStats = computed(() => {
 
 .value {
     color: var(--color-gray-700);
-}
-
-.value.overdue {
-    color: var(--color-danger);
-    font-weight: 600;
-}
-
-.status-badge {
-    align-self: flex-end;
 }
 
 .badge {
@@ -551,27 +417,6 @@ const getInvoiceStats = computed(() => {
 .text-muted { color: var(--color-gray-600) !important; background-color: var(--color-gray-50); }
 .text-secondary { color: var(--color-gray-600) !important; background-color: var(--color-gray-200); }
 .text-info { color: var(--color-info-text) !important; background-color: var(--color-info-bg); }
-
-.refunded-amount {
-    display: block;
-    margin-top: 4px;
-    font-size: 0.85rem;
-    color: var(--color-info-text);
-}
-
-.overdue-warning {
-    color: var(--color-danger);
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-weight: 500;
-}
-
-.action-buttons {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
 
 .btn {
     padding: 6px 12px;

@@ -87,6 +87,21 @@
             <button type="button" class="btn btn-primary" disabled>disabled</button>
             <button type="button" class="btn-icon" :aria-label="t('designSystem.more')"><i class="fas fa-ellipsis-v"></i></button>
           </div>
+          <h3 class="caption">.labinux-btn (generic list, board 449)</h3>
+          <div class="dsa-row">
+            <button type="button" class="labinux-btn">labinux-btn</button>
+            <button type="button" class="labinux-btn is-quiet">is-quiet</button>
+            <button type="button" class="labinux-btn is-small">is-small</button>
+            <button type="button" class="labinux-btn is-primary">is-primary</button>
+            <button type="button" class="labinux-btn is-danger">is-danger</button>
+            <button type="button" class="labinux-btn" disabled>disabled</button>
+            <button type="button" class="labinux-icon-btn" :aria-label="t('designSystem.more')">⋯</button>
+          </div>
+          <h3 class="caption">.labinux-menu-item</h3>
+          <div class="dsa-row" style="flex-direction: column; align-items: stretch; max-width: 220px">
+            <button type="button" class="labinux-menu-item">labinux-menu-item</button>
+            <button type="button" class="labinux-menu-item is-danger">is-danger</button>
+          </div>
         </div>
       </section>
 
@@ -117,6 +132,16 @@
           <div class="form-check">
             <input id="dsa-check" type="checkbox" class="form-check-input" checked />
             <label for="dsa-check" class="form-check-label">{{ t('designSystem.checkbox') }}</label>
+          </div>
+          <h3 class="caption">.labinux-field (board 449)</h3>
+          <div class="labinux-form">
+            <div class="labinux-field">
+              <label for="dsa-lx-name" class="labinux-field-label">{{ t('designSystem.name') }}<span class="labinux-required">&nbsp;*</span></label>
+              <input id="dsa-lx-name" class="labinux-input" aria-invalid="true" aria-describedby="dsa-lx-name-help" />
+              <span id="dsa-lx-name-help" class="labinux-field-help is-error">{{ t('designSystem.error') }}</span>
+            </div>
+            <label class="labinux-check"><input type="checkbox" checked />{{ t('designSystem.checkbox') }}</label>
+            <p class="labinux-required-legend"><span class="labinux-required">*</span> {{ t('designSystem.help') }}</p>
           </div>
         </div>
       </section>
@@ -252,6 +277,14 @@
               <button type="button" class="btn-icon" :aria-label="t('designSystem.edit')"><i class="fas fa-edit"></i></button>
             </template>
           </EntityTable>
+          <h3 class="caption">.labinux-pill</h3>
+          <div class="dsa-row">
+            <span class="labinux-pill">muted</span>
+            <span class="labinux-pill is-success">is-success</span>
+            <span class="labinux-pill is-warning">is-warning</span>
+            <span class="labinux-pill is-danger">is-danger</span>
+            <span class="labinux-pill is-tag">is-tag</span>
+          </div>
           <h3 class="caption">table.ocf-data-table</h3>
           <table class="ocf-data-table">
             <thead><tr><th v-for="c in columns" :key="c.key">{{ c.label }}</th></tr></thead>

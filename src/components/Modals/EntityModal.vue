@@ -21,199 +21,197 @@
  */
 -->
 
+<!--
+  The create and edit form of the generic list, drawn from the store's
+  fieldList (board 449, "Les champs du formulaire"): the label above each
+  control, the help or the error under it.
+-->
 <template>
   <BaseModal
     :visible="visible"
-    :title="entity ? t('entityModal.modify') : t('entityModal.add')"
-    :title-icon="entity ? 'fas fa-edit' : 'fas fa-plus'"
-    size="large"
+    :title="title || (entity ? t('entityModal.modify') : t('entityModal.add'))"
+    size="medium"
     :show-default-footer="true"
-    :confirm-text="entity ? t('entityModal.buttonModify') : t('entityModal.buttonAdd')"
-    confirm-icon="fas fa-save"
+    :confirm-text="saveText || (entity ? t('entityModal.buttonModify') : t('entityModal.buttonAdd'))"
     :cancel-text="t('entityModal.buttonCancel')"
-    cancel-icon="fas fa-ban"
+    confirm-test-id="entity-modal-save"
+    cancel-test-id="entity-modal-cancel"
     @close="closeModal"
     @confirm="handleEvent(entity ? 'modify' : 'submit')"
   >
-    <div class="checkout-form">
-      <template v-for="[name, field] of entityStore.fieldList" :key="name">
-        <div v-if="field.type != 'subentity' && ((!entity && field.toBeSet) || (entity && field.toBeEdited))" class="form-group">
-          <!-- Label (not shown for checkbox - handled inside wrapper) -->
-          <label v-if="field.type !== 'checkbox'" :for="name">{{ field.label }}<span v-if="field.required" class="required-mark">*</span></label>
+    <form class="labinux-form" novalidate @submit.prevent="handleEvent(entity ? 'modify' : 'submit')">
+      <template v-for="[name, field] of formFields" :key="name">
+        <label v-if="field.type == 'checkbox'" class="labinux-check">
+          <input
+            :id="name"
+            v-model="data[name]"
+            type="checkbox"
+            :aria-invalid="errors[name] ? 'true' : undefined"
+          />
+          {{ field.label }}<span v-if="field.required" class="labinux-required">&nbsp;*</span>
+        </label>
 
-          <!-- Textarea -->
+        <!-- Checkbox group: several values, stored as a JSON array -->
+        <fieldset v-else-if="field.type == 'checkbox-group'" :id="name" class="labinux-check-group">
+          <legend>{{ field.label }}<span v-if="field.required" class="labinux-required">&nbsp;*</span></legend>
+          <p v-if="!checkboxGroupLoaded[name]" class="labinux-field-help">
+            <Loader2 :size="16" class="ocf-spin" aria-hidden="true" /> {{ t('entityModal.loading') }}
+          </p>
+          <p v-else-if="checkboxGroupOptions[name]?.length === 0" class="labinux-field-help">
+            {{ t('entityModal.noOptionsAvailable') }}
+          </p>
+          <div v-else class="labinux-check-group-options">
+            <label v-for="option in checkboxGroupOptions[name]" :key="option.value" class="labinux-check">
+              <input
+                :id="`${name}-${option.value}`"
+                type="checkbox"
+                :checked="isInCheckboxGroup(name, option.value)"
+                @change="toggleCheckboxGroupItem(name, option.value)"
+              />
+              {{ option.text }}
+            </label>
+          </div>
+          <span v-if="errors[name]" class="labinux-field-help is-error">{{ errors[name] }}</span>
+        </fieldset>
+
+        <div v-else class="labinux-field">
+          <label :for="name" class="labinux-field-label">
+            {{ field.label }}<span v-if="field.required" class="labinux-required">&nbsp;*</span>
+          </label>
+
           <textarea
             v-if="field.type == 'textarea' || field.type == 'advanced-textarea'"
             :id="name"
             v-model="data[name]"
-            :class="['form-control', { 'is-invalid': errors[name] }]"
+            :rows="field.type == 'advanced-textarea' ? 5 : 3"
+            class="labinux-input"
+            v-bind="describedBy(name, field)"
           />
 
-          <!-- Select -->
           <select
             v-else-if="field.type == 'select'"
             :id="name"
             v-model="data[name]"
-            :class="['form-control', { 'is-invalid': errors[name] }]"
+            class="labinux-input"
+            v-bind="describedBy(name, field)"
           >
             <option value="">{{ t('entityModal.selectOption') }}</option>
-            <option
-              v-for="option in field.options"
-              :key="option.value"
-              :value="option.value"
-            >
+            <option v-for="option in field.options" :key="option.value" :value="option.value">
               {{ option.text }}
             </option>
           </select>
 
-          <!-- Number -->
           <input
             v-else-if="field.type == 'number'"
-            type="number"
             :id="name"
             v-model.number="data[name]"
+            type="number"
             :min="field.min"
             :max="field.max"
             :step="field.step || 1"
-            :class="['form-control', { 'is-invalid': errors[name] }]"
+            class="labinux-input"
+            v-bind="describedBy(name, field)"
           />
 
-          <!-- Date -->
           <input
             v-else-if="field.type == 'date'"
-            type="date"
             :id="name"
             v-model="data[name]"
-            :class="['form-control', { 'is-invalid': errors[name] }]"
+            type="date"
+            class="labinux-input"
+            v-bind="describedBy(name, field)"
           />
 
           <!-- Date and time, on the visitor's clock -->
           <input
             v-else-if="field.type == 'datetime'"
-            type="datetime-local"
             :id="name"
             v-model="data[name]"
-            :class="['form-control', { 'is-invalid': errors[name] }]"
+            type="datetime-local"
+            class="labinux-input"
+            v-bind="describedBy(name, field)"
           />
 
-          <!-- Searchable Select -->
-          <div v-else-if="field.type == 'searchable-select'" class="searchable-select-container">
+          <template v-else-if="field.type == 'searchable-select'">
             <input
               :id="name"
               v-model="searchQueries[name]"
               type="text"
-              :class="['form-control', { 'is-invalid': errors[name] }]"
+              role="combobox"
+              autocomplete="off"
+              :aria-expanded="isListboxOpen(name) ? 'true' : 'false'"
+              :aria-controls="`${name}-listbox`"
+              class="labinux-input"
               :placeholder="field.placeholder || t('entityModal.searchPlaceholder')"
+              v-bind="describedBy(name, field)"
               @input="onSearchInput(name, field)"
               @focus="onSearchableFocus(name)"
               @blur="onSearchableBlur(name)"
-              autocomplete="off"
             />
-            <div v-if="showDropdown[name] && (searchResults[name]?.length > 0 || isSearching[name])" class="search-dropdown">
-              <div v-if="isSearching[name]" class="search-loading">
-                <i class="fas fa-spinner fa-spin"></i>
-                {{ t('entityModal.searching') }}
-              </div>
-              <div v-else-if="searchResults[name]?.length === 0 && searchQueries[name]?.trim()" class="search-empty">
-                {{ t('entityModal.noResults') }}
-              </div>
+            <div v-if="isListboxOpen(name)" :id="`${name}-listbox`" role="listbox" class="labinux-listbox">
+              <div v-if="isSearching[name]" class="labinux-option is-note">{{ t('entityModal.searching') }}</div>
               <div
                 v-for="(item, idx) in searchResults[name]"
+                v-else
                 :key="item[field.itemValue || 'value'] || item.value || item.id || idx"
-                class="search-result"
-                @click="selectSearchableItem(name, item, field)"
+                role="option"
+                :aria-selected="data[name] === (item[field.itemValue || 'value'] || item.value || item.id)"
+                class="labinux-option"
+                @mousedown.prevent="selectSearchableItem(name, item, field)"
               >
-                <div class="search-result-text">
-                  {{ item[field.itemText || 'label'] || item.label || item.text || item.display_name }}
-                </div>
+                {{ item[field.itemText || 'label'] || item.label || item.text || item.display_name }}
               </div>
             </div>
-          </div>
+          </template>
 
-          <!-- Multi-select (parent entity FK) -->
+          <!-- Multi-select: the parent entity a foreign key points to -->
           <select
             v-else-if="field.type == 'multi-select'"
             :id="name"
             v-model="data[name]"
-            :class="['form-control', { 'is-invalid': errors[name] }]"
+            class="labinux-input"
+            v-bind="describedBy(name, field)"
           >
             <option :value="null">{{ t('entityModal.selectOption') }}</option>
-            <option
-              v-for="option in getParentSelectOptions(name)"
-              :key="option.value"
-              :value="option.value"
-            >
+            <option v-for="option in getParentSelectOptions(name)" :key="option.value" :value="option.value">
               {{ option.text }}
             </option>
           </select>
 
-          <!-- Checkbox -->
-          <div v-else-if="field.type == 'checkbox'" class="checkbox-wrapper">
-            <input
-              type="checkbox"
-              :id="name"
-              v-model="data[name]"
-              :class="['form-checkbox', { 'is-invalid': errors[name] }]"
-            />
-            <label :for="name" class="checkbox-label">{{ field.label }}<span v-if="field.required" class="required-mark">*</span></label>
-          </div>
-
-          <!-- Checkbox Group (multi-select stored as JSON array) -->
-          <div v-else-if="field.type == 'checkbox-group'" class="checkbox-group-container">
-            <div v-if="!checkboxGroupLoaded[name]" class="checkbox-group-loading">
-              <i class="fas fa-spinner fa-spin"></i>
-              {{ t('entityModal.loading') }}
-            </div>
-            <div v-else-if="checkboxGroupOptions[name]?.length === 0" class="checkbox-group-empty">
-              {{ t('entityModal.noOptionsAvailable') }}
-            </div>
-            <div v-for="option in (checkboxGroupOptions[name] || [])" :key="option.value" class="checkbox-group-item">
-              <input
-                type="checkbox"
-                :id="`${name}-${option.value}`"
-                :checked="isInCheckboxGroup(name, option.value)"
-                @change="toggleCheckboxGroupItem(name, option.value)"
-                class="form-checkbox"
-              />
-              <label :for="`${name}-${option.value}`" class="checkbox-group-label">
-                {{ option.text }}
-              </label>
-            </div>
-          </div>
-
-          <!-- Text Input (default) -->
           <input
-            v-else-if="field.type == 'input'"
+            v-else-if="field.type == 'input' || field.type == 'email'"
             :id="name"
             v-model="data[name]"
-            :class="['form-control', { 'is-invalid': errors[name] }]"
+            :type="field.type == 'email' ? 'email' : 'text'"
+            class="labinux-input"
+            v-bind="describedBy(name, field)"
           />
 
-          <div v-if="errors[name]" class="invalid-feedback">
-            {{ errors[name] }}
-          </div>
+          <span
+            v-if="errors[name] || field.hint"
+            :id="`${name}-help`"
+            class="labinux-field-help"
+            :class="{ 'is-error': errors[name] }"
+          >{{ errors[name] || field.hint }}</span>
         </div>
       </template>
-      <div v-if="hasRequiredFields" class="required-legend">{{ t('entityModal.requiredLegend') }}</div>
-      <div v-if="entityStore.subEntitiesStores.size > 0" v-for="[name, store] of entityStore.subEntitiesStores" class="form-group">
-        <template v-if="entityStore.fieldList.get(name)?.toBeSet">
-          <label :for="name">{{ name }}</label>
-          <el-select
-            v-model="data[name]"
-            :id="name"
-            filterable
-            :class="['w-100', { 'is-invalid': errors[name] }]"
-          >
-            <el-option
-              v-for="item in store.selectDatas"
-              :key="item.value"
-              :label="item.text"
-              :value="item.value"
-            />
-          </el-select>
-        </template>
-      </div>
-    </div>
+
+      <!-- A child picked from its own store (sub-entities) -->
+      <template v-for="[name, store] of creatableSubEntities" :key="name">
+        <div class="labinux-field">
+          <label :for="name" class="labinux-field-label">{{ entityStore.fieldList.get(name)?.label || name }}</label>
+          <select :id="name" v-model="data[name]" class="labinux-input" v-bind="describedBy(name, {})">
+            <option value="">{{ t('entityModal.selectOption') }}</option>
+            <option v-for="item in store.selectDatas" :key="item.value" :value="item.value">{{ item.text }}</option>
+          </select>
+          <span v-if="errors[name]" :id="`${name}-help`" class="labinux-field-help is-error">{{ errors[name] }}</span>
+        </div>
+      </template>
+
+      <p v-if="hasRequiredFields" class="labinux-required-legend">
+        <span class="labinux-required">*</span> {{ t('entityModal.requiredLegend') }}
+      </p>
+    </form>
   </BaseModal>
 </template>
 
@@ -221,14 +219,8 @@
 import { reactive, watch, computed } from 'vue';
 import { Store } from 'pinia';
 import { useTranslations } from '../../composables/useTranslations';
+import { Loader2 } from 'lucide-vue-next';
 import BaseModal from './BaseModal.vue';
-import { ElSelect, ElOption } from 'element-plus';
-import 'element-plus/theme-chalk/base.css';
-import 'element-plus/theme-chalk/el-select.css';
-import 'element-plus/theme-chalk/el-option.css';
-import 'element-plus/theme-chalk/el-popper.css';
-import 'element-plus/theme-chalk/el-scrollbar.css';
-import 'element-plus/theme-chalk/dark/css-vars.css';
 
 const { t } = useTranslations({
   en: {
@@ -239,17 +231,17 @@ const { t } = useTranslations({
       buttonModify: 'Modify',
       buttonAdd: 'Add',
       buttonCancel: 'Cancel',
-      fieldRequired: '{field} is required.',
+      fieldRequired: 'Fill in "{field}".',
       nameAlreadyUsed: 'This name is already used.',
       invalidNumber: 'Please enter a valid number.',
       numberTooSmall: 'Value must be at least {min}.',
       numberTooLarge: 'Value must be at most {max}.',
-      searchPlaceholder: 'Search...',
-      searching: 'Searching...',
+      searchPlaceholder: 'Search',
+      searching: 'Searching…',
       noResults: 'No results found',
-      loading: 'Loading...',
+      loading: 'Loading…',
       noOptionsAvailable: 'No options available',
-      requiredLegend: '* Required field'
+      requiredLegend: 'Required field'
     }
   },
   fr: {
@@ -260,17 +252,17 @@ const { t } = useTranslations({
       buttonModify: 'Modifier',
       buttonAdd: 'Ajouter',
       buttonCancel: 'Annuler',
-      fieldRequired: '{field} est requis.',
+      fieldRequired: 'Renseignez le champ "{field}".',
       nameAlreadyUsed: 'Ce nom est déjà utilisé.',
       invalidNumber: 'Veuillez entrer un nombre valide.',
       numberTooSmall: 'La valeur doit être au moins {min}.',
       numberTooLarge: 'La valeur doit être au plus {max}.',
-      searchPlaceholder: 'Rechercher...',
-      searching: 'Recherche en cours...',
+      searchPlaceholder: 'Rechercher',
+      searching: 'Recherche en cours…',
       noResults: 'Aucun résultat trouvé',
-      loading: 'Chargement...',
+      loading: 'Chargement…',
       noOptionsAvailable: 'Aucune option disponible',
-      requiredLegend: '* Champ obligatoire'
+      requiredLegend: 'Champ obligatoire'
     }
   }
 });
@@ -295,12 +287,35 @@ const props = defineProps<{
   entity?: any;
   entityStore: Store;
   entityName: string;
+  /** The modal's title, worded for the entity ("Modifier le plan Solo"). */
+  title?: string;
+  /** The main button's label ("Ajouter le plan"). */
+  saveText?: string;
 }>();
 const emit = defineEmits<{
   (e: 'submit', data: Record<string, string>): void;
   (e: 'modify', data: Record<string, string>): void;
   (e: 'close'): void;
 }>();
+
+/** The fields this form shows: creatable ones when adding, editable ones when editing. */
+const formFields = computed(() => [...props.entityStore.fieldList].filter(([, field]: [string, any]) =>
+  field.type != 'subentity' && ((!props.entity && field.toBeSet) || (props.entity && field.toBeEdited))));
+
+const creatableSubEntities = computed(() => [...(props.entityStore.subEntitiesStores ?? [])]
+  .filter(([name]: [string, any]) => props.entityStore.fieldList.get(name)?.toBeSet));
+
+// The help or the error under a control is its description, and an error marks it invalid.
+function describedBy(name: string, field: any): { 'aria-invalid'?: 'true'; 'aria-describedby'?: string } {
+  return {
+    'aria-invalid': errors[name] ? 'true' : undefined,
+    'aria-describedby': errors[name] || field.hint ? `${name}-help` : undefined
+  };
+}
+
+function isListboxOpen(name: string): boolean {
+  return !!showDropdown[name] && (searchResults[name]?.length > 0 || !!isSearching[name]);
+}
 
 const hasRequiredFields = computed(() => {
   for (const [, field] of props.entityStore.fieldList) {
@@ -341,7 +356,7 @@ function validateFields() {
         : (data[key]?.toString().trim() === '' || data[key] === undefined);
 
       if (isFieldRequired(value) && isEmpty) {
-        errors[key] = t('entityModal.fieldRequired', { field: key });
+        errors[key] = t('entityModal.fieldRequired', { field: value.label || key });
         res = false;
       } else if (
         key === 'name' && // Only check uniqueness for 'name' field
@@ -648,166 +663,3 @@ function getItemDisplayText(fieldName: string, fieldConfig: any, value: any): st
   return item ? (item[itemText] || item.label || item.text || item.display_name || '') : '';
 }
 </script>
-
-<style scoped>
-.checkout-form {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-}
-
-.form-group {
-  margin-bottom: var(--spacing-lg);
-}
-
-.form-group:first-child {
-  margin-top: 0;
-}
-
-.form-group:last-child {
-  margin-bottom: 0;
-}
-
-textarea {
-  height: 250px;
-}
-
-/* Checkbox styles */
-.checkbox-wrapper {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm) 0;
-}
-
-.form-checkbox {
-  width: 20px;
-  height: 20px;
-  cursor: pointer;
-  accent-color: var(--color-primary);
-}
-
-.checkbox-label {
-  margin: 0;
-  cursor: pointer;
-  user-select: none;
-}
-
-/* Required field indicators */
-.required-mark {
-  color: var(--color-danger);
-  margin-left: var(--spacing-xs);
-}
-
-.required-legend {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  margin-top: var(--spacing-sm);
-}
-
-/* Number input styles */
-input[type="number"] {
-  max-width: 200px;
-}
-
-/* Date input styles */
-input[type="date"],
-input[type="datetime-local"] {
-  max-width: 250px;
-}
-
-/* Checkbox Group styles */
-.checkbox-group-container {
-  border: 1px solid var(--color-border-medium);
-  border-radius: var(--border-radius-md);
-  padding: var(--spacing-sm);
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-.checkbox-group-item {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-xs) 0;
-}
-
-.checkbox-group-label {
-  margin: 0;
-  cursor: pointer;
-  user-select: none;
-  font-size: var(--font-size-sm);
-}
-
-.checkbox-group-loading {
-  padding: var(--spacing-sm);
-  text-align: center;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.checkbox-group-loading i {
-  margin-right: var(--spacing-xs);
-}
-
-.checkbox-group-empty {
-  padding: var(--spacing-sm);
-  text-align: center;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-/* Searchable Select styles */
-.searchable-select-container {
-  position: relative;
-}
-
-.search-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: var(--color-bg-primary);
-  border: 1px solid var(--color-border-medium);
-  border-top: none;
-  border-radius: 0 0 var(--border-radius-md) var(--border-radius-md);
-  max-height: 250px;
-  overflow-y: auto;
-  z-index: 1000;
-  box-shadow: var(--shadow-md);
-  margin-top: -1px;
-}
-
-.search-loading,
-.search-empty {
-  padding: var(--spacing-md);
-  text-align: center;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.search-loading i {
-  margin-right: var(--spacing-xs);
-}
-
-.search-result {
-  padding: var(--spacing-sm) var(--spacing-md);
-  cursor: pointer;
-  border-bottom: 1px solid var(--color-border-light);
-  transition: background-color var(--transition-fast);
-}
-
-.search-result:hover {
-  background-color: var(--color-bg-secondary);
-}
-
-.search-result:last-child {
-  border-bottom: none;
-}
-
-.search-result-text {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-}
-</style>

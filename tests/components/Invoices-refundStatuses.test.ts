@@ -127,28 +127,16 @@ describe('Invoices page — refund statuses (#257)', () => {
     expect(stats.paid).toBe(1)
   })
 
-  it('#4 a partially-refunded invoice shows the refunded amount (shared formatCurrency)', async () => {
-    h.entities = [PARTIAL]
-    const wrapper = mountPage()
-    await flush(wrapper)
+  // #4 (the refunded part of the amount) now lives in the store's amount column: tests/stores/invoices-list.test.ts
 
-    const rowText = wrapper.find('.invoice-row').text()
-    // amount_refunded = 1234 cents → "12,34" (fr-FR). Distinct from the "50,00"
-    // main amount, so this only passes once the refunded amount is rendered.
-    expect(rowText).toContain('12,34')
-    // Guard: the main amount is still shown.
-    expect(rowText).toContain('50,00')
-  })
-
-  it('#5 [guard] paid invoices still filter and render as today', async () => {
+  it('#5 [guard] paid invoices still filter as today', async () => {
     h.entities = [PAID]
     const wrapper = mountPage()
     await flush(wrapper)
 
     const optionValues = wrapper.find('#statusFilter').findAll('option').map((o) => o.attributes('value'))
     expect(optionValues).toContain('paid')
-    // Paid invoice still shows its amount.
-    expect(wrapper.find('.invoice-row').text()).toContain('50,00')
+    expect(wrapper.findAll('.invoice-row')).toHaveLength(1)
   })
 })
 

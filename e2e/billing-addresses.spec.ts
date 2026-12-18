@@ -44,19 +44,19 @@ async function memberAddresses(): Promise<any[]> {
 }
 
 async function addAddress(page: Page, line1: string, city: string): Promise<void> {
-  await page.locator('[data-test="entity-add"]').click();
+  await page.getByTestId('entity-add').click();
   const modal = page.locator('.base-modal-container');
   await expect(modal).toBeVisible();
   await modal.locator('#line1').fill(line1);
   await modal.locator('#city').fill(city);
   await modal.locator('#postal_code').fill('75001');
   await modal.locator('#country').selectOption('FR');
-  await modal.locator('.base-modal-footer button.btn-primary').click();
+  await page.getByTestId('entity-modal-save').click();
   await expect(modal).toBeHidden();
 }
 
 function row(page: Page, line1: string) {
-  return page.locator('li.entity-item').filter({ hasText: line1 });
+  return page.getByTestId('entity-list').locator('tbody tr').filter({ hasText: line1 });
 }
 
 test.beforeAll(async () => {
@@ -102,7 +102,7 @@ test('a member sets the second of two new addresses as default', async ({ page }
 
   // The list is reloaded from GET /billing-addresses (the envelope's data array)
   await expect(row(page, SECOND).locator('.default-badge')).toBeVisible();
-  await expect(page.locator('li.entity-item .default-badge')).toHaveCount(1);
+  await expect(page.getByTestId('entity-list').locator('tbody tr .default-badge')).toHaveCount(1);
   await expect(row(page, FIRST).locator('.address-actions button')).toBeVisible();
   await expect(page.locator('.billing-addresses-page .alert-message')).toHaveCount(0);
 

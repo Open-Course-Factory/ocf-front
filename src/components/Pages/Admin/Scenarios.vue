@@ -79,7 +79,6 @@ const useBadges = (labId: string) => (labUses.value.get(labId) ?? []).map(use =>
   key: `challenge-${use.number}-${use.level}`,
   label: t('scenarios.challengeUse', { number: use.number, level: t(`scenarios.levels.${use.level}`) }),
   type: 'warning',
-  icon: 'fas fa-trophy',
   test: 'challenge-lab-use'
 }))
 
@@ -158,12 +157,10 @@ async function duplicateScenario(entity: any) {
         <input v-model="entityStore.allOrganizations" type="checkbox" data-test="scenarios-all-organizations" />
         {{ t('scenarios.allOrganizations') }}
       </label>
-      <button class="btn btn-secondary" @click="importFormat = 'archive'">
-        <i class="fas fa-file-import"></i>
+      <button type="button" class="labinux-btn" @click="importFormat = 'archive'">
         {{ t('scenarios.importKillercoda') }}
       </button>
-      <button class="btn btn-secondary" @click="importFormat = 'json'">
-        <i class="fas fa-file-code"></i>
+      <button type="button" class="labinux-btn" @click="importFormat = 'json'">
         {{ t('scenarios.importJson') }}
       </button>
     </template>
@@ -172,28 +169,29 @@ async function duplicateScenario(entity: any) {
     </template>
     <template #actions="{ entity }">
       <button
-        class="btn btn-secondary"
-        data-test="scenario-test"
+        type="button"
+        class="labinux-btn is-small"
+        data-testid="scenario-test"
         :disabled="isPreviewing === entity.id"
         @click="previewScenario(entity)"
       >
-        <i :class="isPreviewing === entity.id ? 'fas fa-spinner fa-spin' : 'fas fa-play'"></i>
         {{ t('scenarios.test') }}
       </button>
+    </template>
+    <template #row-menu="{ entity }">
       <button
-        class="btn btn-secondary"
+        type="button"
+        role="menuitem"
+        class="labinux-menu-item"
         :disabled="isDuplicating === entity.id"
         @click="duplicateScenario(entity)"
       >
-        <i :class="isDuplicating === entity.id ? 'fas fa-spinner fa-spin' : 'fas fa-copy'"></i>
         {{ t('scenarios.duplicate') }}
       </button>
-      <button class="btn btn-secondary" @click="exportJSON(entity)">
-        <i class="fas fa-file-download"></i>
+      <button type="button" role="menuitem" class="labinux-menu-item" @click="exportJSON(entity)">
         {{ t('scenarios.exportJson') }}
       </button>
-      <button class="btn btn-secondary" @click="exportArchive(entity)">
-        <i class="fas fa-file-archive"></i>
+      <button type="button" role="menuitem" class="labinux-menu-item" @click="exportArchive(entity)">
         {{ t('scenarios.exportKillercoda') }}
       </button>
     </template>

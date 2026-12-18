@@ -62,7 +62,7 @@ describe('Admin scenarios — challenge labs', () => {
 
   it('tests a challenge lab on its challenge page, where it runs in the browser', async () => {
     const w = await mountPage('challenge')
-    await w.find('[data-test="scenario-test"]').trigger('click')
+    await w.find('[data-testid="scenario-test"]').trigger('click')
     expect(push).toHaveBeenCalledWith({ path: '/challenges/5', query: { level: 'expert' } })
     expect(axios.post).not.toHaveBeenCalled()
   })

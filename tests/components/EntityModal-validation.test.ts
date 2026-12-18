@@ -80,16 +80,13 @@ describe('EntityModal — validation', () => {
   describe('required fields', () => {
     it('shows required mark (*) on required field labels', () => {
       const wrapper = mountEntityModal()
-      const requiredMarks = wrapper.findAll('.required-mark')
       // 'name' is the only required field
-      expect(requiredMarks.length).toBeGreaterThanOrEqual(1)
+      expect(wrapper.find('label[for="name"]').text()).toMatch(/\*$/)
     })
 
     it('shows required legend when there are required fields', () => {
       const wrapper = mountEntityModal()
-      const legend = wrapper.find('.required-legend')
-      expect(legend.exists()).toBe(true)
-      expect(legend.text()).toContain('Required field')
+      expect(wrapper.text()).toContain('Required field')
     })
 
     it('does not show required legend when no required fields', () => {
@@ -98,7 +95,7 @@ describe('EntityModal — validation', () => {
       ])
       const store = createMockStore({ fieldList })
       const wrapper = mountEntityModal({ entityStore: store })
-      expect(wrapper.find('.required-legend').exists()).toBe(false)
+      expect(wrapper.text()).not.toContain('Required field')
     })
   })
 
@@ -111,10 +108,10 @@ describe('EntityModal — validation', () => {
       await confirmBtn.trigger('click')
       await nextTick()
 
-      const invalidFeedback = wrapper.findAll('.invalid-feedback')
-      expect(invalidFeedback.length).toBeGreaterThanOrEqual(1)
-      // Should contain error for the 'name' field
-      expect(invalidFeedback[0].text()).toContain('is required')
+      // The name field is marked invalid and says what is missing under it
+      const name = wrapper.find('input#name')
+      expect(name.attributes('aria-invalid')).toBe('true')
+      expect(wrapper.find(`#${name.attributes('aria-describedby')}`).text()).toContain('Fill in')
     })
 
     it('does not emit submit when validation fails', async () => {
@@ -142,7 +139,7 @@ describe('EntityModal — validation', () => {
       await confirmBtn.trigger('click')
       await nextTick()
 
-      const feedback = wrapper.findAll('.invalid-feedback')
+      const feedback = wrapper.findAll('[id$="-help"]')
       const nameError = feedback.find(f => f.text().includes('already used'))
       expect(nameError).toBeDefined()
     })

@@ -107,7 +107,6 @@ function mountEntity(store: any, entityName = 'themes') {
       stubs: {
         EntityModal: true,
         EntityCard: true,
-        EntityListSkeleton: true,
         EmptyState: true
       }
     }
@@ -148,17 +147,19 @@ describe('Entity.vue — CRUD / export / import (characterization)', () => {
     const store = makeThemesStore()
     const wrapper = mountEntity(store)
     await flushPromises()
-    expect(wrapper.findComponent({ name: 'EmptyState' }).exists()).toBe(true)
+    expect(wrapper.find('[data-testid="entity-empty"]').exists()).toBe(true)
 
     ;(axios.post as any).mockResolvedValueOnce({ data: { id: 'new1', name: 'Nord' } })
     await (wrapper.vm as any).addEntity({ name: 'Nord' })
     await flushPromises()
 
     expect(wrapper.findAll('.e-name').map((n) => n.text())).toEqual(['Nord'])
-    expect(wrapper.findComponent({ name: 'EmptyState' }).exists()).toBe(false)
+    expect(wrapper.find('[data-testid="entity-empty"]').exists()).toBe(false)
+    // The count under the title follows: one item now, not "No item".
+    expect(wrapper.find('.labinux-page-header p').text()).toBe('1 item')
   })
 
-  it('delete: clicking a row delete button DELETEs /{entity}/{id} and drops the row', async () => {
+  it('delete: the row menu asks first, then DELETEs /{entity}/{id} and drops the row', async () => {
     const store = makeThemesStore()
     ;(axios.get as any).mockResolvedValue(cursorPage([{ id: 't1', name: 'Solarized' }]))
     const wrapper = mountEntity(store)
@@ -166,14 +167,51 @@ describe('Entity.vue — CRUD / export / import (characterization)', () => {
 
     ;(axios.delete as any).mockResolvedValueOnce({})
 
-    const delBtn = wrapper.find('li.entity-item button.btn-danger')
-    expect(delBtn.exists()).toBe(true)
-    await delBtn.trigger('click')
+    await wrapper.find('tbody tr [data-testid="entity-row-menu"]').trigger('click')
+    await wrapper.find('[data-testid="entity-delete"]').trigger('click')
+    await flushPromises()
+    expect(axios.delete, 'nothing is deleted before the confirmation').not.toHaveBeenCalled()
+    expect(wrapper.find('[role="alertdialog"]').text()).toContain('Solarized')
+
+    await wrapper.find('[data-testid="entity-delete-confirm"]').trigger('click')
     await flushPromises()
 
     expect(axios.delete).toHaveBeenCalledWith('/themes/t1')
     expect(store.entities.find((e: any) => e.id === 't1')).toBeUndefined()
-    expect(wrapper.findAll('li.entity-item').length).toBe(0)
+    expect(wrapper.findAll('tbody tr').length).toBe(0)
+  })
+
+  it("a page's own row-menu items open from the ⋯ menu, before delete", async () => {
+    const store = makeThemesStore()
+    ;(axios.get as any).mockResolvedValue(cursorPage([{ id: 't1', name: 'Solarized' }]))
+    const wrapper = mount(Entity, {
+      props: { entityName: 'themes', entityStore: store },
+      slots: { 'row-menu': (p: any) => h('button', { 'data-testid': 'duplicate' }, `Duplicate ${p.entity.name}`) },
+      global: { plugins: [createTestI18n()], stubs: { EntityModal: true } }
+    })
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="duplicate"]').exists()).toBe(false)
+    await wrapper.find('tbody tr [data-testid="entity-row-menu"]').trigger('click')
+    const items = wrapper.findAll('[role="menuitem"], [data-testid="duplicate"]').map(b => b.attributes('data-testid'))
+    expect(items.indexOf('duplicate')).toBeLessThan(items.indexOf('entity-delete'))
+    expect(wrapper.find('[data-testid="duplicate"]').text()).toBe('Duplicate Solarized')
+  })
+
+  it('delete: cancelling the confirmation keeps the row', async () => {
+    const store = makeThemesStore()
+    ;(axios.get as any).mockResolvedValue(cursorPage([{ id: 't1', name: 'Solarized' }]))
+    const wrapper = mountEntity(store)
+    await flushPromises()
+
+    await wrapper.find('tbody tr [data-testid="entity-row-menu"]').trigger('click')
+    await wrapper.find('[data-testid="entity-delete"]').trigger('click')
+    await wrapper.find('[role="alertdialog"] .base-modal-footer button').trigger('click')
+    await flushPromises()
+
+    expect(axios.delete).not.toHaveBeenCalled()
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false)
+    expect(wrapper.findAll('tbody tr').length).toBe(1)
   })
 
   it('update: delegates to store.updateEntity → PATCH /{entity}/{id} with the payload', async () => {
@@ -273,7 +311,7 @@ describe('Entity.vue — CRUD / export / import (characterization)', () => {
         props: { entityName: 'themes', entityStore: makeThemesStore() },
         global: {
           plugins: [appI18n],
-          stubs: { EntityModal: true, EntityCard: true, EntityListSkeleton: true, EmptyState: true }
+          stubs: { EntityModal: true, EntityCard: true, EmptyState: true }
         }
       })
       await flushPromises()

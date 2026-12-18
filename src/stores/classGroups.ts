@@ -252,8 +252,8 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
             .withItemValue('id')
             .withItemText('display_name')
             .placeholder(t('classGroups.parentGroupHelp')),
-        field('max_members', t('classGroups.max_members')).number().visible().editable().required().withMin(1),
-        field('expires_at', t('classGroups.expires_at')).date().visible().editable().withDateFormat(),
+        field('max_members', t('classGroups.max_members')).number().visible().editable().required().withMin(1).listColumn(),
+        field('expires_at', t('classGroups.expires_at')).date().visible().editable().withDateFormat().listColumn(),
         // A class is born active: the create form opens with the box checked
         // (an untouched unchecked box would create a class archived at birth).
         // Unchecking stays possible, and edit mode shows the stored value.
@@ -265,7 +265,7 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
             .creatable()  // Only show during creation, not editing
             .placeholder(t('classGroups.subgroupNamesHelp'))
             .hint(t('classGroups.subgroupNamesHelp')),
-        field('member_count', t('classGroups.member_count')).number().visible().readonly(),
+        field('member_count', t('classGroups.member_count')).number().visible().readonly().listColumn(),
         field('owner_user_id', t('classGroups.owner_user_id')).input().hidden().readonly(),
         field('created_at', t('classGroups.created_at')).input().visible().readonly().withDateTimeFormat(),
         field('updated_at', t('classGroups.updated_at')).input().visible().readonly().withDateTimeFormat(),

@@ -98,22 +98,6 @@ export const usePaymentMethodsStore = defineStore('paymentMethods', () => {
         field('set_as_default', t('paymentMethods.set_as_default')).hidden().creatable(),
     ])
 
-    // Icône selon la marque de carte
-    const getCardIcon = (brand: string) => {
-        const brandLower = brand?.toLowerCase();
-        switch (brandLower) {
-            case 'visa': return 'fab fa-cc-visa';
-            case 'mastercard': return 'fab fa-cc-mastercard';
-            case 'amex': 
-            case 'american_express': return 'fab fa-cc-amex';
-            case 'discover': return 'fab fa-cc-discover';
-            case 'jcb': return 'fab fa-cc-jcb';
-            case 'diners': 
-            case 'diners_club': return 'fab fa-cc-diners-club';
-            default: return 'fas fa-credit-card';
-        }
-    }
-
     // Formatage pour affichage
     const formatPaymentMethod = (method: any) => {
         if (method.type === 'card') {
@@ -171,7 +155,6 @@ export const usePaymentMethodsStore = defineStore('paymentMethods', () => {
     return {
         ...base,
         fieldList,
-        getCardIcon,
         formatPaymentMethod,
         isExpiringSoon,
         syncPaymentMethods,

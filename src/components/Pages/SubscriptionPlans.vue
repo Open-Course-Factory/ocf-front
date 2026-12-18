@@ -34,7 +34,6 @@ import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import { useTranslations } from '../../composables/useTranslations'
 import AdminBadge from '../Common/AdminBadge.vue'
 import router from '../../router/index.ts'
-import { usePlanFormatters } from '../../composables/usePlanFormatters'
 import { formatBudgetAsSizes, CANONICAL_SIZE_CATALOG } from '../../utils/quotaFormatters'
 
 const { t } = useTranslations({
@@ -103,7 +102,6 @@ const { t } = useTranslations({
 })
 const { showError, showSuccess } = useNotification()
 
-const { formatBillingInterval } = usePlanFormatters()
 const entityStore = useSubscriptionPlansStore()
 const subscriptionsStore = useSubscriptionsStore()
 const { isAdmin, shouldFilterAsStandardUser, shouldShowAllData } = useAdminViewMode()
@@ -147,11 +145,11 @@ const closeAssignModal = () => {
 // Filtrer les plans selon le mode de vue
 const filteredPlans = computed(() => {
     // Si pas admin OU admin en mode "vue utilisateur", filtrer pour ne montrer que les plans actifs du catalogue
-    if (!isAdmin.value || shouldFilterAsStandardUser.value) {
-        return entityStore.entities.filter((plan: any) => plan.is_active && plan.is_catalog);
-    }
-    // Admin en mode "vue admin" : montrer tous les plans
-    return entityStore.entities;
+    const shown = !isAdmin.value || shouldFilterAsStandardUser.value
+        ? entityStore.entities.filter((plan: any) => plan.is_active && plan.is_catalog)
+        : entityStore.entities
+    // The capacity each budget affords, read in the row's folded details (store field capacity_summary).
+    return shown.map((plan: any) => ({ ...plan, capacity_summary: getCapacitySummary(plan) }));
 });
 
 // Surcharger temporairement les entités filtrées
@@ -565,93 +563,40 @@ const confirmImport = async () => {
                     />
                 </template>
                 <template #actions="{ entity }">
-                    <!-- Actions spécifiques pour les plans d'abonnement -->
-                    <div class="plan-actions">
-                        <div class="plan-info">
-                            <div class="plan-capacity" data-test="plan-capacity">
-                                <i class="fas fa-microchip"></i>
-                                <span class="plan-capacity-label">{{ t('subscriptionPlans.capacityLabel') }}:</span>
-                                <span class="plan-capacity-value">{{ getCapacitySummary(entity) }}</span>
-                            </div>
-                            <div class="price-display">
-                                <strong>{{ entityStore.formatPrice(entity.price_amount, entity.currency) }}</strong>
-                                <span class="billing-period">/ {{ formatBillingInterval(entity.billing_interval) }}</span>
-                            </div>
-                            <div class="plan-limits" v-if="entity.max_courses">
-                                <small class="text-muted">
-                                    <span v-if="entity.max_courses">{{ entity.max_courses }} {{ t('subscriptionPlans.maxCourses') }}</span>
-                                </small>
-                            </div>
-                        </div>
-
-                        <!-- Buttons for plan actions (non-admins or admins viewing as user) -->
-                        <div v-if="(!isAdmin || shouldFilterAsStandardUser) && entity.is_active" class="plan-buttons">
-                            <!-- Current plan indicator -->
-                            <div v-if="getPlanRelationship(entity) === 'current'" class="current-plan-badge">
-                                <i class="fas fa-check-circle"></i>
-                                {{ t('subscriptionPlans.currentPlan') }}
-                            </div>
-
-                            <!-- Subscribe button (no active subscription) -->
-                            <button
-                                v-else-if="!hasActiveSubscription"
-                                class="btn btn-success"
-                                @click="selectPlan(entity)"
-                            >
-                                <i class="fas fa-shopping-cart"></i>
-                                <br>
-                                {{ t('subscriptionPlans.choosePlan') }}
-                            </button>
-
-                            <!-- Upgrade button -->
-                            <button
-                                v-else-if="getPlanRelationship(entity) === 'upgrade'"
-                                class="btn btn-primary"
-                                @click="upgradePlan(entity)"
-                                :disabled="isUpgrading && upgradingPlanId === entity.id"
-                            >
-                                <i :class="isUpgrading && upgradingPlanId === entity.id ? 'fas fa-spinner fa-spin' : 'fas fa-arrow-up'"></i>
-                                <br>
-                                {{ t('subscriptionPlans.upgrade') }}
-                            </button>
-
-                            <!-- Downgrade button -->
-                            <button
-                                v-else-if="getPlanRelationship(entity) === 'downgrade'"
-                                class="btn btn-secondary"
-                                @click="upgradePlan(entity)"
-                                :disabled="isUpgrading && upgradingPlanId === entity.id"
-                            >
-                                <i :class="isUpgrading && upgradingPlanId === entity.id ? 'fas fa-spinner fa-spin' : 'fas fa-arrow-down'"></i>
-                                <br>
-                                {{ t('subscriptionPlans.downgrade') }}
-                            </button>
-                        </div>
-
-                        <!-- Badge de statut pour les admins (en mode admin complet seulement) -->
-                        <div v-if="shouldShowAllData" class="admin-badges">
-                            <span
-                                :class="['badge', entity.is_active ? 'badge-success' : 'badge-secondary']"
-                            >
-                                {{ entity.is_active ? t('subscriptionPlans.statusActive') : t('subscriptionPlans.statusInactive') }}
-                            </span>
-                            <span
-                                :class="['badge', entity.is_catalog ? 'badge-catalog' : 'badge-unlisted']"
-                                :title="entity.is_catalog ? t('subscriptionPlans.catalogPlanDescription') : t('subscriptionPlans.unlistedPlanDescription')"
-                            >
-                                <i :class="entity.is_catalog ? 'fas fa-store' : 'fas fa-eye-slash'"></i>
-                                {{ entity.is_catalog ? t('subscriptionPlans.catalogPlan') : t('subscriptionPlans.unlistedPlan') }}
-                            </span>
-                            <AdminBadge v-if="!entity.is_active" icon-only />
-                            <button
-                                class="btn btn-sm btn-outline-primary assign-btn"
-                                @click.stop="openAssignModal(entity.id)"
-                            >
-                                <i class="fas fa-user-plus"></i>
-                                {{ t('subscriptionPlans.assignToUser') }}
-                            </button>
-                        </div>
-                    </div>
+                    <!-- Price, length and catalogue are columns; a row only adds what a person does with the plan. -->
+                    <template v-if="(!isAdmin || shouldFilterAsStandardUser) && entity.is_active">
+                        <span v-if="getPlanRelationship(entity) === 'current'" class="labinux-pill is-success">
+                            {{ t('subscriptionPlans.currentPlan') }}
+                        </span>
+                        <button
+                            v-else-if="!hasActiveSubscription"
+                            type="button"
+                            class="labinux-btn is-small is-primary"
+                            @click="selectPlan(entity)"
+                        >
+                            {{ t('subscriptionPlans.choosePlan') }}
+                        </button>
+                        <button
+                            v-else-if="getPlanRelationship(entity) === 'upgrade' || getPlanRelationship(entity) === 'downgrade'"
+                            type="button"
+                            class="labinux-btn is-small"
+                            :disabled="isUpgrading && upgradingPlanId === entity.id"
+                            @click="upgradePlan(entity)"
+                        >
+                            {{ getPlanRelationship(entity) === 'upgrade' ? t('subscriptionPlans.upgrade') : t('subscriptionPlans.downgrade') }}
+                        </button>
+                    </template>
+                </template>
+                <template v-if="shouldShowAllData" #row-menu="{ entity }">
+                    <button
+                        type="button"
+                        role="menuitem"
+                        class="labinux-menu-item"
+                        data-testid="plan-assign"
+                        @click="openAssignModal(entity.id)"
+                    >
+                        {{ t('subscriptionPlans.assignToUser') }}
+                    </button>
                 </template>
             </Entity>
 
@@ -729,82 +674,6 @@ const confirmImport = async () => {
     color: var(--color-primary);
 }
 
-.plan-actions {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-    min-width: 200px;
-    align-items: flex-end;
-}
-
-.plan-info {
-    text-align: right;
-    margin-bottom: var(--spacing-sm);
-}
-
-.price-display {
-    font-size: 1.5rem;
-    color: var(--color-success-text);
-    margin-bottom: 5px;
-}
-
-.billing-period {
-    font-size: 0.9rem;
-    color: var(--color-text-muted);
-    font-weight: normal;
-}
-
-.plan-limits {
-    margin: var(--spacing-xs) 0;
-}
-
-.plan-capacity {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-xs);
-    justify-content: flex-end;
-    margin-bottom: var(--spacing-xs);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    flex-wrap: wrap;
-}
-
-.plan-capacity-label {
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-muted);
-}
-
-.plan-capacity-value {
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
-}
-
-.plan-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-    align-items: flex-end;
-}
-
-.current-plan-badge {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-sm) var(--spacing-md);
-    background: var(--color-success-bg);
-    border: 1px solid var(--color-success-border);
-    border-radius: var(--border-radius-md);
-    color: var(--color-success-text);
-    font-weight: var(--font-weight-medium);
-    font-size: var(--font-size-sm);
-}
-
-.admin-badges {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
-}
-
 .badge {
     padding: 0.25em 0.5em;
     font-size: 0.75em;
@@ -821,32 +690,12 @@ const confirmImport = async () => {
     background-color: var(--color-gray-600);
 }
 
-.badge-catalog {
-    background-color: var(--color-primary);
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.badge-unlisted {
-    background-color: var(--color-warning);
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-}
-
 .text-muted {
     color: var(--color-gray-600);
 }
 
 .text-success {
     color: var(--color-success);
-}
-
-/* Actions boutons */
-.plan-actions .btn {
-    margin: 2px;
-    min-width: 120px;
 }
 
 /* Admin controls */
@@ -1029,9 +878,5 @@ const confirmImport = async () => {
 .btn-sm {
   padding: var(--spacing-xs) var(--spacing-sm);
   font-size: var(--font-size-sm);
-}
-
-.assign-btn {
-  margin-top: var(--spacing-xs);
 }
 </style>
