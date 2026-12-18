@@ -1,82 +1,81 @@
+<!--
+  The one modal shell (board 449): a header row with the title and the close
+  button, a scrolling body, a footer with Cancel then the main action. An
+  alertdialog (a confirmation) drops the borders and the close button.
+-->
 <template>
   <div v-if="visible" class="base-modal-overlay" @click="handleDismiss">
     <div
       ref="containerRef"
       class="base-modal-container"
-      :class="[`base-modal-${size}`, { 'base-modal-no-padding': noPadding }]"
-      role="dialog"
+      :class="[`base-modal-${size}`, { 'base-modal-no-padding': noPadding, 'is-alert': role === 'alertdialog' }]"
+      :role="role"
       aria-modal="true"
       :aria-labelledby="title ? titleId : undefined"
       tabindex="-1"
       @click.stop
       @keydown.esc.stop="handleDismiss"
     >
-      <!-- Close Button -->
-      <button
-        v-if="showClose && !isLoading"
-        class="base-modal-close"
-        @click="closeModal"
-        :aria-label="closeLabel || t('baseModal.close')"
-      >
-        <i class="fas fa-times"></i>
-      </button>
-
-      <!-- Header Slot (optional) -->
-      <div v-if="$slots.header || title" class="base-modal-header">
+      <div v-if="$slots.header || title || hasCloseButton" class="base-modal-header">
         <slot name="header">
-          <h2 :id="titleId" class="base-modal-title">
-            <i v-if="titleIcon" :class="titleIcon"></i>
+          <h2 v-if="title" :id="titleId" class="base-modal-title">
+            <i v-if="titleIcon" :class="titleIcon" aria-hidden="true"></i>
             {{ title }}
           </h2>
         </slot>
+        <button
+          v-if="hasCloseButton"
+          type="button"
+          class="base-modal-close labinux-icon-btn"
+          :aria-label="closeLabel || t('baseModal.close')"
+          @click="closeModal"
+        >
+          <X :size="20" aria-hidden="true" />
+        </button>
       </div>
 
-      <!-- Content Area -->
       <div class="base-modal-content">
-        <!-- Loading State -->
         <div v-if="isLoading" class="base-modal-loading">
-          <i class="fas fa-spinner fa-spin"></i>
+          <Loader2 :size="20" class="ocf-spin" aria-hidden="true" />
           {{ loadingText || t('baseModal.loading') }}
         </div>
 
-        <!-- Success Message -->
-        <div v-else-if="successMessage" class="alert alert-success">
-          <i class="fas fa-check-circle"></i>
+        <div v-else-if="successMessage" class="alert alert-success" role="status">
+          <CheckCircle2 :size="18" aria-hidden="true" />
           {{ successMessage }}
         </div>
 
-        <!-- Error Message -->
-        <div v-else-if="errorMessage" class="alert alert-danger">
-          <i class="fas fa-exclamation-triangle"></i>
+        <div v-else-if="errorMessage" class="alert alert-danger" role="alert">
+          <AlertTriangle :size="18" aria-hidden="true" />
           {{ errorMessage }}
         </div>
 
-        <!-- Main Content Slot -->
         <slot v-else></slot>
       </div>
 
-      <!-- Footer Slot (optional) -->
       <div v-if="$slots.footer || showDefaultFooter" class="base-modal-footer">
         <slot name="footer">
           <button
-            v-if="showDefaultFooter && confirmText"
-            :class="['btn', confirmVariant === 'danger' ? 'btn-danger' : 'btn-primary']"
-            :data-testid="confirmTestId || undefined"
-            @click="handleConfirm"
-            :disabled="confirmDisabled || isLoading"
-          >
-            <i v-if="confirmIcon" :class="confirmIcon"></i>
-            {{ confirmText }}
-          </button>
-          <button
             v-if="showDefaultFooter && cancelText"
-            class="btn btn-secondary"
+            type="button"
+            class="labinux-btn btn btn-secondary"
             :data-testid="cancelTestId || undefined"
             :disabled="isLoading"
             @click="closeModal"
           >
-            <i v-if="cancelIcon" :class="cancelIcon"></i>
+            <i v-if="cancelIcon" :class="cancelIcon" aria-hidden="true"></i>
             {{ cancelText }}
+          </button>
+          <button
+            v-if="showDefaultFooter && confirmText"
+            type="button"
+            :class="['labinux-btn', 'base-modal-confirm', 'btn', confirmVariant === 'danger' ? 'is-danger btn-danger' : 'is-primary btn-primary']"
+            :data-testid="confirmTestId || undefined"
+            :disabled="confirmDisabled || isLoading"
+            @click="handleConfirm"
+          >
+            <i v-if="confirmIcon" :class="confirmIcon" aria-hidden="true"></i>
+            {{ confirmText }}
           </button>
         </slot>
       </div>
@@ -85,7 +84,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { AlertTriangle, CheckCircle2, Loader2, X } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 
 interface Props {
@@ -111,6 +111,8 @@ interface Props {
   confirmVariant?: 'primary' | 'danger'
   confirmTestId?: string
   cancelTestId?: string
+  /** `alertdialog` for a confirmation the person must answer. */
+  role?: 'dialog' | 'alertdialog'
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -133,13 +135,16 @@ const props = withDefaults(defineProps<Props>(), {
   cancelIcon: '',
   confirmVariant: 'primary',
   confirmTestId: '',
-  cancelTestId: ''
+  cancelTestId: '',
+  role: 'dialog'
 });
 
 const emit = defineEmits<{
   close: []
   confirm: []
 }>();
+
+const hasCloseButton = computed(() => props.showClose && !props.isLoading && props.role !== 'alertdialog');
 
 function closeModal() {
   emit('close');
@@ -185,248 +190,196 @@ onBeforeUnmount(restoreFocus);
 <style scoped>
 .base-modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  z-index: var(--z-index-modal);
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: 48px 16px;
+  background-color: var(--overlay-bg);
   animation: fadeIn var(--transition-slow) ease-in-out;
-  z-index: var(--z-index-modal);
 }
 
 .base-modal-container {
-  background-color: var(--color-bg-primary);
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--shadow-xl);
   position: relative;
-  height: auto;
-  max-height: 90vh;
-  animation: slideIn var(--transition-slow) ease-in-out;
   display: flex;
   flex-direction: column;
+  max-height: calc(100vh - 96px);
   overflow: hidden;
+  border-radius: var(--border-radius-xl);
+  background-color: var(--color-bg-primary);
+  box-shadow: var(--shadow-xl);
   outline: none;
+  animation: slideIn var(--transition-slow) ease-in-out;
 }
 
-/* Size variants control width */
 .base-modal-small {
-  width: min(400px, 90vw);
+  width: min(440px, 100%);
 }
 
 .base-modal-medium {
-  width: min(600px, 90vw);
+  width: min(640px, 100%);
 }
 
 .base-modal-large {
-  width: min(800px, 90vw);
+  width: min(800px, 100%);
 }
 
 .base-modal-xlarge {
-  width: min(1200px, 90vw);
+  width: min(1200px, 100%);
+}
+
+
+.base-modal-container.is-alert {
+  margin-top: 72px;
+}
+
+.base-modal-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 24px;
+  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.base-modal-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+
+.base-modal-close {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
+.base-modal-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
 }
 
 .base-modal-no-padding .base-modal-content {
   padding: 0;
 }
 
-.base-modal-close {
-  position: absolute;
-  top: var(--spacing-md);
-  right: var(--spacing-md);
-  background: none;
-  border: none;
-  font-size: var(--font-size-2xl);
-  cursor: pointer;
-  transition: color var(--transition-slow);
-  color: var(--color-text-primary);
-  z-index: 10;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--border-radius-sm);
-}
-
-.base-modal-close:hover {
-  color: var(--color-danger);
-  background-color: var(--color-bg-secondary);
-}
-
-.base-modal-header {
-  padding: var(--spacing-lg);
-  border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-bg-secondary);
-  flex-shrink: 0;
-}
-
-.base-modal-title {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  font-size: var(--font-size-xl);
-  color: var(--color-text-primary);
-}
-
-.base-modal-title i {
-  font-size: var(--font-size-lg);
-}
-
-.base-modal-content {
-  padding: var(--spacing-lg);
-  overflow-y: auto;
-  flex: 1;
-  /* Styled scrollbar for Firefox */
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
-}
-
-/* Styled scrollbar for WebKit browsers (Chrome, Safari, Edge) */
-.base-modal-content::-webkit-scrollbar {
-  width: 8px;
-}
-
-.base-modal-content::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.base-modal-content::-webkit-scrollbar-thumb {
-  background-color: var(--color-border);
-  border-radius: 4px;
-  transition: background-color 0.2s ease;
-}
-
-.base-modal-content::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-primary);
-}
-
 .base-modal-footer {
-  padding: var(--spacing-lg);
-  border-top: 1px solid var(--color-border);
   display: flex;
-  justify-content: flex-end;
-  gap: var(--spacing-md);
   flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 24px;
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+}
+
+/* ponytail: the default buttons keep the old `btn btn-*` classes only because
+   about sixty unit and E2E selectors find them that way; their look is the
+   board's (.labinux-btn), so the global .btn hover lift is cancelled here.
+   Drop them once those selectors use data-testid. */
+.base-modal-footer .labinux-btn.btn {
+  padding: 0 16px;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  transform: none;
+  box-shadow: none;
+}
+
+.base-modal-footer .labinux-btn.is-primary.btn,
+.base-modal-footer .labinux-btn.is-danger.btn {
+  padding: 0 18px;
+}
+
+.base-modal-footer .labinux-btn.btn-secondary {
+  border: var(--border-width-thin) solid var(--color-border-medium);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+.base-modal-footer .labinux-btn.btn-secondary:hover:not(:disabled) {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+
+.base-modal-footer .base-modal-confirm.is-primary {
+  min-width: 140px;
+}
+
+/* A confirmation reads as one block: no rules between its parts. */
+.is-alert .base-modal-header {
+  padding: 22px 24px 8px;
+  border-bottom: 0;
+}
+
+.is-alert .base-modal-content {
+  padding: 0 24px;
+}
+
+.is-alert .base-modal-footer {
+  padding: 16px 24px 20px;
+  border-top: 0;
 }
 
 .base-modal-loading {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--spacing-xl);
-  font-size: var(--font-size-lg);
-  color: var(--color-text-secondary);
   gap: var(--spacing-md);
+  padding: var(--spacing-xl);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
 }
 
 .alert {
-  padding: var(--spacing-md);
-  border-radius: var(--border-radius-md);
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  border-radius: var(--border-radius-md);
   font-size: var(--font-size-base);
 }
 
 .alert-success {
-  background-color: var(--color-success-bg, var(--color-success-bg));
-  color: var(--color-success-text, var(--color-success-text));
-  border: 1px solid var(--color-success-border, var(--color-success-border));
+  border: var(--border-width-thin) solid var(--color-success-border);
+  background-color: var(--color-success-bg);
+  color: var(--color-success-text);
 }
 
 .alert-danger {
-  background-color: var(--color-danger-bg, var(--color-danger-bg));
-  color: var(--color-danger-text, var(--color-danger-text));
-  border: 1px solid var(--color-danger-border, var(--color-danger-border));
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--btn-padding-md);
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  text-align: center;
-  cursor: pointer;
-  border: 2px solid transparent;
-  border-radius: var(--border-radius-md);
-  transition: all var(--transition-fast);
-}
-
-.btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.btn-primary {
-  background-color: var(--color-primary);
-  color: white;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--color-primary-dark, var(--color-primary-hover));
-}
-
-.btn-secondary {
-  background-color: var(--color-secondary, var(--color-gray-600));
-  color: white;
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background-color: var(--color-secondary-hover);
+  border: var(--border-width-thin) solid var(--color-danger-border);
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger-text);
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes slideIn {
-  from {
-    transform: translateY(-20px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
-/* Responsive */
 @media (max-width: 768px) {
-  .base-modal-small,
-  .base-modal-medium,
-  .base-modal-large,
-  .base-modal-xlarge {
-    width: 95vw;
+  .base-modal-overlay {
+    padding: 16px 8px;
   }
 
   .base-modal-container {
-    max-height: 95vh;
-  }
-
-  .base-modal-footer {
-    flex-direction: column;
-  }
-
-  .btn {
-    width: 100%;
-    justify-content: center;
+    max-height: calc(100vh - 32px);
   }
 }
 </style>
