@@ -16,7 +16,7 @@
  * could try to buy a plan they don't control.
  *
  * These assertions read USER-VISIBLE rendered state — which of the two mutually
- * exclusive views renders (`.assigned-user-view` vs `.plans-grid-compact`) — so
+ * exclusive views renders (`plans-assigned` vs the plan cards) — so
  * they survive the upcoming refactor that centralizes the rule into a shared
  * helper.
  *
@@ -30,6 +30,13 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
+import { ref } from 'vue'
+
+// The page reads the query (?planId) and whether places can be bought.
+const canBuyPlaces = ref(false)
+vi.mock('../../src/composables/useSeatPurchaseEligibility', () => ({ useSeatPurchaseEligibility: () => ({ canBuyPlaces }) }))
+const routeQuery: Record<string, string> = {}
+vi.mock('vue-router', async (importOriginal) => ({ ...(await importOriginal<typeof import('vue-router')>()), useRoute: () => ({ query: routeQuery }) }))
 
 // ---- Mocks (must be declared before component imports) ----
 
@@ -137,7 +144,7 @@ function createTestI18n() {
 const PAID_PLAN = {
   id: 'plan-solo',
   name: 'Solo',
-  price_amount: 1200,
+  price_amount: 1200, stripe_price_id: 'price_test',
   currency: 'eur',
   billing_interval: 'month',
   is_active: true,
@@ -198,12 +205,12 @@ describe('SubscriptionPlansCustomer — managed-by-org (assigned) view', () => {
 
     // The user sees the simplified managed-by-org card...
     expect(
-      wrapper.find('.assigned-user-view').exists(),
+      wrapper.find('[data-testid="plans-assigned"]').exists(),
       'batch-assigned learner should see the managed-by-org view',
     ).toBe(true)
     // ...and NOT the self-service purchase grid.
     expect(
-      wrapper.find('.plans-grid-compact').exists(),
+      wrapper.find('[data-testid="plan-card"]').exists(),
       'batch-assigned learner must not see the purchase grid',
     ).toBe(false)
   })
@@ -222,7 +229,7 @@ describe('SubscriptionPlansCustomer — managed-by-org (assigned) view', () => {
     await flushPromises()
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.find('.assigned-user-view').exists()).toBe(true)
-    expect(wrapper.find('.plans-grid-compact').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="plans-assigned"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="plan-card"]').exists()).toBe(false)
   })
 })
