@@ -21,7 +21,14 @@ const OLD_TO_NEW: Array<[from: string, to: string]> = [
   ['/payment-methods', '/account/payment-methods'],
   ['/billing-addresses', '/account/billing-addresses'],
   ['/invoices', '/account/invoices'],
+  ['/settings/navigation', '/account/preferences'],
+  ['/settings/localization', '/account/preferences'],
+  ['/settings/ui', '/account/preferences'],
+  ['/settings/notifications', '/account/preferences'],
   ['/settings/security', '/account/security'],
+  ['/settings/ssh-keys', '/account/keys'],
+  ['/user-terminal-keys', '/account/keys'],
+  ['/user', '/account/keys'],
 ]
 
 describe('the account area routes', () => {
@@ -42,7 +49,9 @@ describe('the account area routes', () => {
     '/account/payment-methods',
     '/account/billing-addresses',
     '/account/invoices',
+    '/account/preferences',
     '/account/security',
+    '/account/keys',
   ])('%s is an account page: signed-in, under the account menu', path => {
     const resolved = router.resolve(path)
     expect(resolved.matched.length).toBeGreaterThan(0)

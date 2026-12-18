@@ -60,7 +60,6 @@ import { useSchedulesStore } from '../../src/stores/schedules'
 import { useSectionsStore } from '../../src/stores/sections'
 import { useSubscriptionPlansStore } from '../../src/stores/subscriptionPlans'
 import { useThemesStore } from '../../src/stores/themes'
-import { useSshKeysStore } from '../../src/stores/sshKeys'
 import { useLocalMachineRelayConnectionsStore } from '../../src/stores/localMachineRelayConnections'
 import { useLocalMachineRelayPoolsStore } from '../../src/stores/localMachineRelayPools'
 import { useLocalMachineRelaysStore } from '../../src/stores/localMachineRelays'
@@ -87,7 +86,6 @@ const STORES: Record<string, () => any> = {
   'Sections.vue': useSectionsStore,
   'SubscriptionPlans.vue': useSubscriptionPlansStore,
   'Themes.vue': useThemesStore,
-  'User.vue': useSshKeysStore,
   'Admin/LocalMachineRelayConnections.vue': useLocalMachineRelayConnectionsStore,
   'Admin/LocalMachineRelayPools.vue': useLocalMachineRelayPoolsStore,
   'Admin/LocalMachineRelays.vue': useLocalMachineRelaysStore,

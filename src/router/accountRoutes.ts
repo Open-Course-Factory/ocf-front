@@ -15,13 +15,9 @@ export const accountRoutes: RouteRecordRaw[] = [
   { path: 'account/payment-methods', name: 'AccountPaymentMethods', component: () => import('../components/Pages/PaymentMethods.vue'), meta: { ...account, requiresEmailVerification: true } },
   { path: 'account/billing-addresses', name: 'AccountBillingAddresses', component: () => import('../components/Pages/BillingAddresses.vue'), meta: { ...account, requiresEmailVerification: true } },
   { path: 'account/invoices', name: 'AccountInvoices', component: () => import('../components/Pages/Invoices.vue'), meta: account },
-  {
-    path: 'account/security',
-    name: 'AccountSecurity',
-    component: () => import('../components/UI/SettingsPageWrapper.vue'),
-    props: { componentName: 'SecuritySettings' },
-    meta: account
-  },
+  { path: 'account/preferences', name: 'AccountPreferences', component: () => import('../components/Pages/AccountPreferences.vue'), meta: account },
+  { path: 'account/security', name: 'AccountSecurity', component: () => import('../components/Pages/AccountSecurity.vue'), meta: account },
+  { path: 'account/keys', name: 'AccountKeys', component: () => import('../components/Pages/AccountKeys.vue'), meta: account },
 ]
 
 /**
@@ -39,7 +35,14 @@ const MOVED_PATHS: Array<[from: string, to: string]> = [
   ['/payment-methods', '/account/payment-methods'],
   ['/billing-addresses', '/account/billing-addresses'],
   ['/invoices', '/account/invoices'],
+  ['/settings/navigation', '/account/preferences'],
+  ['/settings/localization', '/account/preferences'],
+  ['/settings/ui', '/account/preferences'],
+  ['/settings/notifications', '/account/preferences'],
   ['/settings/security', '/account/security'],
+  ['/settings/ssh-keys', '/account/keys'],
+  ['/user-terminal-keys', '/account/keys'],
+  ['/user', '/account/keys'],
 ]
 
 export const accountRedirects: RouteRecordRaw[] = MOVED_PATHS.map(([from, to]) => {

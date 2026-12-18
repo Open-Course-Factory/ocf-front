@@ -17,7 +17,7 @@ vi.mock('../../src/composables/useNotification', () => ({
   useNotification: () => ({ showSuccess: vi.fn(), showError })
 }))
 
-import UserTerminalKeys from '../../src/components/Pages/UserTerminalKeys.vue'
+import UserTerminalKeys from '../../src/components/Settings/TerminalKeyPanel.vue'
 import i18n from '../../src/i18n'
 import { useUserSettingsStore } from '../../src/stores/userSettings'
 
@@ -35,7 +35,7 @@ async function confirmRegeneration() {
   await flushPromises()
 }
 
-describe('UserTerminalKeys — regeneration refused', () => {
+describe('TerminalKeyPanel — regeneration refused', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -76,7 +76,7 @@ async function keyCreatedAtText(locale: 'en' | 'fr', savedZone: string) {
   return wrapper.text()
 }
 
-describe('UserTerminalKeys — creation date in the user\'s language and time zone', () => {
+describe('TerminalKeyPanel — creation date in the user\'s language and time zone', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })

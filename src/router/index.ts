@@ -39,10 +39,8 @@ import CourseDetails from '../components/Pages/CourseDetails.vue';
 import ChapterDetails from '../components/Pages/ChapterDetails.vue';
 import SectionDetails from '../components/Pages/SectionDetails.vue';
 import CourseEditor from '../components/Pages/CourseEditor.vue';
-import User from '../components/Pages/User.vue';
 import Generations from '../components/Pages/Generations.vue';
 import Themes from '../components/Pages/Themes.vue';
-import UserTerminalKeys from '../components/Pages/UserTerminalKeys.vue';
 import ClassGroups from '../components/Pages/ClassGroups.vue';
 import GroupMembers from '../components/Pages/GroupMembers.vue';
 import { classPageForRetiredTab, CLASS_PAGE_NAMES, pageForAnalyticsLink } from './classPages';
@@ -227,7 +225,6 @@ const basicRoutes = [
       { path: 'terminal-sessions', name: 'TerminalSessions', component: () => import('../components/Pages/MachineHistory.vue'), meta: { requiresAuth: true } },
       { path: 'labs', name: 'MyLabs', component: () => import('../components/Pages/MyLabs.vue'), meta: { requiresAuth: true } },
       { path: 'terminal-session/:sessionId', name: 'TerminalSessionView', component: () => import('../components/Pages/TerminalSessionView.vue'), meta: { requiresAuth: true, collapseNav: true, labPage: true } },
-      { path: 'user-terminal-keys', name: 'UserTerminalKeys', component: UserTerminalKeys, meta: { requiresAuth: true, isSettings: true } },
       // The teaching console lists the classes the caller owns or manages
       // across every organization, so it carries no org-scoped classroom
       // entitlement the way the group CRUD pages below do — the endpoint is
@@ -282,47 +279,6 @@ const basicRoutes = [
       { path: 'course/:id', name: 'CourseDetails', component: CourseDetails, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'chapter/:id', name: 'ChapterDetails', component: ChapterDetails, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'section/:id', name: 'SectionDetails', component: SectionDetails, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
-      {
-        path: 'user',
-        meta: { requiresAuth: true },
-        children: [{ path: '', component: User }],
-      },
-      // User Settings Routes
-      {
-        path: 'settings/navigation',
-        name: 'SettingsNavigation',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'NavigationSettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
-      {
-        path: 'settings/localization',
-        name: 'SettingsLocalization',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'LocalizationSettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
-      {
-        path: 'settings/ui',
-        name: 'SettingsUI',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'UISettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
-      {
-        path: 'settings/notifications',
-        name: 'SettingsNotifications',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'NotificationSettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
-      {
-        path: 'settings/ssh-keys',
-        name: 'SettingsSSHKeys',
-        component: () => import('../components/UI/SettingsPageWrapper.vue'),
-        props: { componentName: 'SSHKeysSettings' },
-        meta: { requiresAuth: true, isSettings: true }
-      },
       ...accountRoutes,
       { path: 'admin/subscription-plans', name: 'AdminSubscriptionPlans', component: () => import('../components/Pages/SubscriptionPlans.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
       { path: 'admin/platform-settings', name: 'AdminPlatformSettings', component: () => import('../components/Pages/Admin/PlatformSettings.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
