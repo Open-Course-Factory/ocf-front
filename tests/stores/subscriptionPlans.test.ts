@@ -36,6 +36,20 @@ describe('subscriptionPlans store', () => {
     vi.clearAllMocks()
   })
 
+  // The plans page shows the catalogue. A contract plan (outside the catalogue,
+  // often 0 €) read "Gratuit" there for admins; they manage it in the admin list.
+  describe('canViewPlan', () => {
+    it.each([
+      ['a member, a catalogue plan', { is_active: true, is_catalog: true }, false, true],
+      ['a member, a plan not yet active', { is_active: false, is_catalog: true }, false, false],
+      ['an admin, a plan not yet active', { is_active: false, is_catalog: true }, true, true],
+      ['a member, a contract plan', { is_active: true, is_catalog: false }, false, false],
+      ['an admin, a contract plan', { is_active: true, is_catalog: false }, true, false],
+    ])('%s → %s', (_label, plan, isAdmin, expected) => {
+      expect(useSubscriptionPlansStore().canViewPlan(plan, isAdmin)).toBe(expected)
+    })
+  })
+
   describe('fieldList exposes the CPU/RAM budget for admin viewing', () => {
     it('includes max_cpu as a visible read-only field', () => {
       const store = useSubscriptionPlansStore()

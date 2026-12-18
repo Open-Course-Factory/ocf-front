@@ -384,10 +384,11 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
         }
     }
 
-    // Check if user can see plan (admin vs regular user)
-    // Non-admin users only see catalog plans that are active
+    // The plans page shows the catalogue to everyone: a plan outside it (a
+    // contract plan) is managed in the admin list. Admins also preview the
+    // catalogue plans not yet active.
     const canViewPlan = (plan: any, isAdmin: boolean) => {
-        return isAdmin || (plan.is_active && plan.is_catalog)
+        return !!plan.is_catalog && (!!plan.is_active || isAdmin)
     }
 
     // Backend may serialize empty slices as null — treat any non-array as [].
