@@ -84,6 +84,18 @@ describe('AccountSubscription', () => {
     expect(w.find('[data-testid="recent-invoices"]').exists()).toBe(false)
   })
 
+  it('shows a plan an admin assigned as paid directly to Labinux, never as free', async () => {
+    const w = await mountPage({ id: 's1', status: 'active', subscription_type: 'assigned', subscription_plan: { ...PLAN, name: 'Formateur', price_amount: 0 }, current_period_end: '2027-01-31T00:00:00Z' })
+
+    expect(w.get('[data-testid="subscription-state"]').text()).toBe('Payé en direct')
+    expect(w.get('[data-testid="subscription-price"]').text()).toMatch(/^Payé directement à Labinux, jusqu'au .*2027/)
+    expect(w.get('[data-testid="subscription-direct"]').text()).toContain('directement auprès de Labinux')
+    expect(w.get('[data-testid="subscription-direct-contact"]').attributes('href')).toMatch(/^mailto:/)
+    expect(w.find('[data-testid="subscription-change-plan"]').exists()).toBe(false)
+    expect(w.find('[data-testid="subscription-manage"]').exists()).toBe(false)
+    expect(w.find('[data-testid="recent-invoices"]').exists()).toBe(false)
+  })
+
   it('offers neither payment nor stop on a free plan', async () => {
     const w = await mountPage({ id: 's1', status: 'active', subscription_type: 'personal', subscription_plan: { ...PLAN, name: 'Découverte', price_amount: 0 } })
 
