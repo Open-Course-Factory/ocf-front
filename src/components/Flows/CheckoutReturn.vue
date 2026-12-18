@@ -144,6 +144,14 @@ const nextStep = computed(() => planAllowsClassrooms.value === true
   ? { key: 'organization', to: '/organizations?create=1' }
   : { key: 'terminal', to: '/my-machines' })
 
+// The plan bought is on the success URL (?planId): a new buyer already holds the
+// free plan, which must not read as the purchase. Without it, any plan will do.
+function isPlanBought(sub: any): boolean {
+  const planId = route.query.planId
+  if (!sub?.subscription_plan?.name) return false
+  return !planId || (sub.subscription_plan_id ?? sub.subscription_plan?.id) === planId
+}
+
 async function pollForSubscription() {
   progress.value = 'activating'
   const maxAttempts = 10
@@ -151,7 +159,7 @@ async function pollForSubscription() {
   try {
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       await subscriptionsStore.getCurrentSubscription()
-      if (subscriptionsStore.currentSubscription) {
+      if (isPlanBought(subscriptionsStore.currentSubscription)) {
         subscriptionDetails.value = subscriptionsStore.currentSubscription
         progress.value = 'activated'
         // The page booted before the webhook landed: the navigation and the

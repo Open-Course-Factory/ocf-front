@@ -88,6 +88,18 @@ describe('CheckoutReturn', () => {
     expect(hrefs(w)).toContain('/account/subscription')
   })
 
+  it('waits for the plan bought, not the free plan the buyer already held', async () => {
+    h.route.query = { planId: 'plan-solo' }
+    h.sub.current = { subscription_plan_id: 'plan-free', subscription_plan: { name: 'Découverte', price_amount: 0 } }
+    const w = mountPage()
+    await tick(3000)
+    expect(w.get('h1').text()).toBe('Paiement reçu')
+
+    h.sub.current = { ...SOLO, subscription_plan_id: 'plan-solo' }
+    await tick(1000)
+    expect(w.get('h1').text()).toBe('Votre plan Solo est actif')
+  })
+
   it('settles on a reassuring slow state, not an error, and checks again on demand', async () => {
     const w = mountPage()
     await tick(15000)
