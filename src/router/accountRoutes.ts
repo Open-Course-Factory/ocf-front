@@ -18,7 +18,7 @@ export const accountRoutes: RouteRecordRaw[] = [
   { path: 'account/preferences', name: 'AccountPreferences', component: () => import('../components/Pages/AccountPreferences.vue'), meta: account },
   { path: 'account/security', name: 'AccountSecurity', component: () => import('../components/Pages/AccountSecurity.vue'), meta: account },
   // The return from Stripe Checkout: no account menu, the card stands alone.
-  { path: 'account/checkout/:result(success|canceled)', name: 'CheckoutReturn', component: () => import('../components/Flows/CheckoutReturn.vue'), meta: { requiresAuth: true } },
+  { path: 'account/checkout/:result(success|canceled)', name: 'CheckoutReturn', component: () => import('../components/Flows/CheckoutReturn.vue'), meta: { requiresAuth: true, passThrough: true } },
   { path: 'account/keys', name: 'AccountKeys', component: () => import('../components/Pages/AccountKeys.vue'), meta: account },
 ]
 
