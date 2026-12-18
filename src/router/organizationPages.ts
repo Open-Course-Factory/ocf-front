@@ -11,3 +11,7 @@ export const ORGANIZATION_PAGE_ROUTES: Record<OrganizationPage, { name: string, 
   plan: { name: 'OrganizationPlan', path: 'plan' },
   settings: { name: 'OrganizationSettings', path: 'settings' },
 }
+
+/** The path of a page of an organisation. */
+export const organizationPagePath = (organizationId: string, page: OrganizationPage) =>
+  ['/organizations', organizationId, ORGANIZATION_PAGE_ROUTES[page].path].filter(Boolean).join('/')

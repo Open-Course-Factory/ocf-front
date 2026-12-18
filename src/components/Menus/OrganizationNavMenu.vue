@@ -30,7 +30,7 @@ import NavMenuShell from './NavMenuShell.vue'
 import NavMenuItem from './NavMenuItem.vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useOrganizationSpace } from '../../composables/useOrganizationSpace'
-import { ORGANIZATION_PAGE_ROUTES, type OrganizationPage } from '../../router/organizationPages'
+import { organizationPagePath, type OrganizationPage } from '../../router/organizationPages'
 import { organizationName } from '../../utils/organizationName'
 
 defineProps<{ isMenuCollapsed?: boolean }>()
@@ -79,8 +79,7 @@ const ICONS: Record<OrganizationPage, typeof Users> = {
 const router = useRouter()
 const { organizationId, organization, pages, load } = useOrganizationSpace()
 
-const pagePath = (page: OrganizationPage) =>
-  ['/organizations', organizationId.value, ORGANIZATION_PAGE_ROUTES[page].path].filter(Boolean).join('/')
+const pagePath = (page: OrganizationPage) => organizationPagePath(organizationId.value, page)
 
 // The menu stays mounted from one organisation to the next.
 watch(organizationId, () => load(), { immediate: true })
