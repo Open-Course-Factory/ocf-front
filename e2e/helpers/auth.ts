@@ -21,12 +21,12 @@ export async function login(
   await closeBriefingWhenInTheWay(page);
 
   // Wait for the login form to be rendered
-  const emailInput = page.locator('#email');
+  const emailInput = page.getByTestId('login-email-input');
   await emailInput.waitFor({ state: 'visible', timeout: 15_000 });
 
   // Fill credentials
   await emailInput.fill(email);
-  await page.locator('#password').fill(password);
+  await page.getByTestId('login-password-input').fill(password);
 
   // Without "remember me" the token lives in sessionStorage, which a tab opened
   // by window.open(..., 'noopener') does not inherit. Tests that follow the app
@@ -39,7 +39,7 @@ export async function login(
   await page.waitForTimeout(300);
 
   // Click submit (the handler uses window.location.href which triggers a full page load)
-  await page.locator('button[type="submit"]').click({ force: true });
+  await page.getByTestId('login-submit').click({ force: true });
 
   // Wait for the authenticated app shell to load (the account menu's toggle).
   // The window.location.href redirect causes a full page reload, so we wait
