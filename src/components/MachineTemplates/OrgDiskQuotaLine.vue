@@ -7,13 +7,14 @@
 <template>
   <p class="form-text labinux-org-disk-quota" data-testid="org-disk-quota">
     <template v-if="quota">
-      <i class="fas fa-hdd" aria-hidden="true"></i>
+      <HardDrive :size="16" aria-hidden="true" />
       {{ t('orgDiskQuota.line', { used: quota.disk_used_gb, quota: quota.disk_quota_gb }) }}
     </template>
   </p>
 </template>
 
 <script setup lang="ts">
+import { HardDrive } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { terminalService } from '../../services/domain/terminal/terminalService'

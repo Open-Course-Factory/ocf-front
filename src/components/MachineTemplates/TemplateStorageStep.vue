@@ -50,12 +50,13 @@
       data-testid="template-add-disk"
       @click="draft.disks.push({ name: `disk${draft.disks.length + 1}`, size_gb: 8, type: 'filesystem', path: '' })"
     >
-      <i class="fas fa-plus" aria-hidden="true"></i> {{ t('machineTemplates.addDisk') }}
+      <Plus :size="16" aria-hidden="true" /> {{ t('machineTemplates.addDisk') }}
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Plus } from 'lucide-vue-next'
 import { computed } from 'vue'
 import OrgDiskQuotaLine from './OrgDiskQuotaLine.vue'
 import { useOrganizationsStore } from '../../stores/organizations'

@@ -7,7 +7,7 @@
   <PageFrame class="labinux-mt-editor">
     <header class="labinux-mt-editor-header">
       <router-link to="/machine-templates" class="btn btn-link">
-        <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ t('machineTemplates.backToList') }}
+        <ArrowLeft :size="16" aria-hidden="true" /> {{ t('machineTemplates.backToList') }}
       </router-link>
       <h1>{{ isNew ? t('machineTemplates.createTitle') : (draft.title || t('machineTemplates.editTitle')) }}</h1>
     </header>
@@ -33,7 +33,7 @@
         </ol>
         <TabStrip v-else v-model="activeStep" :tabs="steps" :aria-label="t('machineTemplates.editTitle')" />
 
-        <div v-if="!loaded" class="loading" data-testid="template-loading"><i class="fas fa-spinner ocf-spin" aria-hidden="true"></i></div>
+        <div v-if="!loaded" class="loading" data-testid="template-loading"><Loader2 :size="16" class="ocf-spin" aria-hidden="true" /></div>
         <!-- A template that did not load gets no form: a save would write its
              blank fields over the real one. -->
         <div v-else-if="loadFailed" class="alert alert-danger labinux-mt-readonly" role="alert" data-testid="template-load-error">
@@ -65,7 +65,7 @@
             data-testid="template-delete"
             @click="confirmingDelete = true"
           >
-            <i class="fas fa-trash" aria-hidden="true"></i> {{ t('machineTemplates.delete') }}
+            <Trash2 :size="16" aria-hidden="true" /> {{ t('machineTemplates.delete') }}
           </button>
           <button v-if="isWizard && stepIndex > 0" type="button" class="btn btn-outline-secondary" @click="stepIndex--">
             {{ t('machineTemplates.back') }}
@@ -134,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowLeft, Loader2, Trash2 } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import PageFrame from '../Common/PageFrame.vue'
