@@ -367,8 +367,10 @@ The rail's popup list (a category opened while folded) is a surface card:
 12 px radius, `--shadow-xs`, 40 px text rows.
 
 **Icons** on redesigned surfaces are `lucide-vue-next` components, 16 px in
-buttons and chips, 18–20 px in tiles; `LabCard`'s and `SegmentedControl`'s
-`icon` take a component. A turning icon is `Loader2` with the global
+buttons and chips, 18–20 px in tiles. Every shared component's icon prop takes
+a lucide component, never a class: `LabCard`, `SegmentedControl`, `Button`,
+`EmptyState`, and `BaseModal`'s `title-icon`, `confirm-icon` and `cancel-icon`.
+`tests/styles/lucideIcons.test.ts` lists the files that must stay lucide only. A turning icon is `Loader2` with the global
 `ocf-spin` class. FontAwesome stays only on pages not yet redesigned.
 
 **The lab player** is one set of components for a class lab and a public
