@@ -10,7 +10,7 @@
       <!-- Section 1: Plan Identity -->
       <section class="form-section">
         <h3 class="section-title">
-          <i class="fas fa-id-card"></i>
+          <IdCard :size="16" aria-hidden="true" />
           {{ t('planConfig.identitySection') }}
         </h3>
 
@@ -75,7 +75,7 @@
       <!-- Section 1.5: size capacity composer -->
       <section class="form-section">
         <h3 class="section-title">
-          <i class="fas fa-microchip"></i>
+          <Cpu :size="16" aria-hidden="true" />
           {{ t('planConfig.sizeCapacity.section') }}
         </h3>
 
@@ -87,7 +87,7 @@
             data-test="size-quota-no-breakdown-hint"
             class="composer-hint"
           >
-            <i class="fas fa-info-circle"></i>
+            <Info :size="16" aria-hidden="true" />
             {{ t('planConfig.sizeCapacity.noBreakdownHint', { cpu: formatMcpuAsVcpu(formData.max_cpu), ram: formData.max_memory_mb }) }}
           </div>
 
@@ -129,7 +129,7 @@
                 :aria-label="t('planConfig.sizeCapacity.removeRow')"
                 @click="removeRow(idx)"
               >
-                <i class="fas fa-times"></i>
+                <X :size="16" aria-hidden="true" />
               </button>
               <div v-if="row.count < 1" data-test="size-quota-row-validation" class="validation-message">
                 {{ t('planConfig.validation.countPositive') }}
@@ -142,7 +142,7 @@
               data-test="size-quota-add-row"
               @click="addRow"
             >
-              <i class="fas fa-plus"></i>
+              <Plus :size="16" aria-hidden="true" />
               {{ t('planConfig.sizeCapacity.addRow') }}
             </button>
 
@@ -151,7 +151,7 @@
               data-test="size-quota-validation"
               class="validation-message validation-block"
             >
-              <i class="fas fa-exclamation-triangle"></i>
+              <TriangleAlert :size="16" aria-hidden="true" />
               {{ t('planConfig.validation.budgetPositive') }}
             </div>
 
@@ -159,11 +159,11 @@
               <h4>{{ t('planConfig.sizeCapacity.computedBudget') }}</h4>
               <div class="preview-values">
                 <span class="preview-value">
-                  <i class="fas fa-microchip"></i>
+                  <Cpu :size="16" aria-hidden="true" />
                   {{ t('planConfig.sizeCapacity.cpuValue', { n: formatMcpuAsVcpu(computedBudget.max_cpu) }) }}
                 </span>
                 <span class="preview-value">
-                  <i class="fas fa-memory"></i>
+                  <MemoryStick :size="16" aria-hidden="true" />
                   {{ t('planConfig.sizeCapacity.ramValue', { n: ramGiB }) }}
                 </span>
               </div>
@@ -176,7 +176,7 @@
       <!-- Section 1.6: Supervision & backend routing (dedicated columns) -->
       <section class="form-section">
         <h3 class="section-title">
-          <i class="fas fa-eye"></i>
+          <Eye :size="16" aria-hidden="true" />
           {{ t('planConfig.supervisionSection') }}
         </h3>
 
@@ -520,7 +520,7 @@
 
     <template #footer>
       <button class="btn btn-secondary" @click="$emit('close')">
-        <i class="fas fa-ban"></i>
+        <Ban :size="16" aria-hidden="true" />
         {{ t('planConfig.cancel') }}
       </button>
       <button
@@ -529,7 +529,7 @@
         data-test="plan-save-button"
         @click="handleSave"
       >
-        <i class="fas fa-save"></i>
+        <Save :size="16" aria-hidden="true" />
         {{ plan ? t('planConfig.save') : t('planConfig.create') }}
       </button>
     </template>
@@ -537,7 +537,7 @@
 </template>
 
 <script setup lang="ts">
-import { Pencil, Plus } from 'lucide-vue-next'
+import { Ban, Cpu, Eye, IdCard, Info, MemoryStick, Pencil, Plus, Save, TriangleAlert, X } from 'lucide-vue-next'
 import { reactive, ref, watch, computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import BaseModal from './BaseModal.vue'

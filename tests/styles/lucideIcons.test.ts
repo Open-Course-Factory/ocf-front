@@ -32,6 +32,8 @@ const LUCIDE_ONLY = [
   'src/components/Terminal/TerminalAdvancedOptions.vue', 'src/components/Terminal/SessionDeleteModal.vue',
   'src/components/Terminal/TerminalSessionPanel.vue', 'src/components/Terminal/RecordingAcknowledgementModal.vue',
   'src/components/Terminal/LabRunRow.vue', 'src/components/Terminal/BackendSelector.vue', 'src/components/Pages/TerminalPage.vue',
+  'src/components/Modals/PlanConfigModal.vue', 'src/components/Modals/AdminDeleteUserModal.vue',
+  'src/components/Feedback/FeedbackModal.vue',
   'src/components/Challenges/ChallengeScheduleTable.vue', 'src/components/Challenges/ChallengeMailActions.vue',
   'src/components/Challenges/ChallengeAdminPage.vue', 'src/components/Pages/Admin/Challenges.vue',
   ...globSync('src/components/LabNetwork/*.vue'), ...globSync('src/components/GraphEditor/**/*.vue'),
@@ -51,6 +53,7 @@ const LUCIDE_ONLY = [
  */
 const BRAND_MARKS: Record<string, string[]> = {
   'src/components/Pages/Legal.vue': ['fa-gitlab'],
+  'src/components/Modals/PlanConfigModal.vue': ['fa-stripe-s'],
   'src/utils/distributionBrand.ts': ['fa-ubuntu', 'fa-debian', 'fa-fedora', 'fa-redhat', 'fa-suse', 'fa-linux']
 }
 const TAB_STRIP_ICONS: Record<string, string[]> = {
