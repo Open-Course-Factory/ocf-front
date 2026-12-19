@@ -163,7 +163,7 @@
 
       <div class="legal-footer">
         <a :href="COMPANY.website" class="back-link">
-          <i class="fas fa-arrow-left"></i> {{ t('privacy.backToHome') }}
+          <ArrowLeft :size="16" aria-hidden="true" /> {{ t('privacy.backToHome') }}
         </a>
       </div>
     </div>
@@ -171,6 +171,7 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowLeft } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { SUPPORT_EMAIL } from '../../config/contact'
 import { COMPANY } from '../../config/company'
