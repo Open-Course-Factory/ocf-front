@@ -167,9 +167,9 @@ describe('AdminAssignPlanModal — from a user\'s row', () => {
     expect(wrapper.find('#assign-user-id').exists()).toBe(false)
   })
 
-  // Question 14 of #460: an assigned plan charges nothing, but ocf-core marks a
-  // card subscription "replaced" without stopping it in Stripe.
-  it('warns that a card subscription keeps running in Stripe', async () => {
+  // An assigned plan charges nothing, and ocf-core leaves a card subscription
+  // running next to it (#703): the user is warned on their subscription page.
+  it('says that a card subscription keeps running and the user can stop it', async () => {
     const wrapper = await mountModal()
 
     await wrapper.find('#assign-plan').setValue('plan-b')
@@ -178,7 +178,7 @@ describe('AdminAssignPlanModal — from a user\'s row', () => {
     await flushPromises()
 
     expect(wrapper.find('.confirm-text').text()).toBe(
-      'Labinux charges nothing for this plan. If this person already pays a subscription by card, cancel it in Stripe: Labinux replaces it without stopping it.'
+      'Labinux charges nothing for this plan. If this person already pays a subscription by card, that subscription keeps running: Labinux warns them on their subscription page, where they can stop it.'
     )
   })
 })
