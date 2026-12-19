@@ -10,7 +10,8 @@
  * (returning the fetched step) to do revealed-hint loading + transient resets.
  */
 
-import { ref, computed, onBeforeUnmount, nextTick, useTemplateRef, watch } from 'vue'
+import { ref, computed, onBeforeUnmount, nextTick, useTemplateRef, watch, type Component } from 'vue'
+import { Check, Copy, Terminal } from 'lucide-vue-next'
 import { useTranslations } from './useTranslations'
 import { useScrollFade } from './useScrollFade'
 import {
@@ -20,6 +21,7 @@ import {
   revokeScenarioImageUrls
 } from '../utils/killercodaMarkdown'
 import { machineOf, type NamedMachine } from '../utils/machineSections'
+import { iconElement } from '../utils/iconElement'
 import { isGuestRun } from '../services/auth/guestRun'
 import { scenarioSessionService } from '../services/domain/scenario'
 import type { CurrentStepResponse, ScenarioInfo } from '../services/domain/scenario'
@@ -176,14 +178,19 @@ export function useScenarioSession(
       const copyBtn = document.createElement('button')
       copyBtn.className = 'copy-code-btn'
       copyBtn.type = 'button'
-      copyBtn.innerHTML = `<i class="fas fa-copy"></i> <span>${t('scenarioPanel.copyCode')}</span>`
+      const showCopy = (icon: Component, label: string) => {
+        const text = document.createElement('span')
+        text.textContent = label
+        copyBtn.replaceChildren(iconElement(icon, 14), text)
+      }
+      showCopy(Copy, t('scenarioPanel.copyCode'))
       copyBtn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(text)
-          copyBtn.innerHTML = `<i class="fas fa-check"></i> <span>${t('scenarioPanel.codeCopied')}</span>`
+          showCopy(Check, t('scenarioPanel.codeCopied'))
           copyBtn.classList.add('copied')
           setTimeout(() => {
-            copyBtn.innerHTML = `<i class="fas fa-copy"></i> <span>${t('scenarioPanel.copyCode')}</span>`
+            showCopy(Copy, t('scenarioPanel.copyCode'))
             copyBtn.classList.remove('copied')
           }, 2000)
         } catch {
@@ -199,7 +206,7 @@ export function useScenarioSession(
         const pasteBtn = document.createElement('button')
         pasteBtn.className = 'paste-terminal-btn'
         pasteBtn.type = 'button'
-        pasteBtn.innerHTML = `<i class="fas fa-terminal"></i>`
+        pasteBtn.append(iconElement(Terminal, 14))
         pasteBtn.title = t('scenarioPanel.pasteToTerminal')
         pasteBtn.addEventListener('click', () => {
           emit.paste(text, machineOf(pre))

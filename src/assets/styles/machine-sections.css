@@ -11,7 +11,7 @@
   margin-bottom: 0;
 }
 
-.labinux-machine-section > :first-child > i:first-child {
+.labinux-machine-section > :first-child > svg:first-child {
   margin-right: var(--spacing-sm);
   color: var(--machine-color);
 }

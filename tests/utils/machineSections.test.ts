@@ -29,7 +29,9 @@ describe('the sections of a step, one per machine', () => {
     expect(section.style.getPropertyValue('--machine-color')).toBe('var(--color-info)')
     expect(section.style.getPropertyValue('--machine-text-color')).toContain('color-mix')
     expect(section.getAttribute('aria-label')).toBe('Machine routeur')
-    expect(section.querySelector('h3 > i.fas')!.getAttribute('aria-hidden')).toBe('true')
+    const icon = section.querySelector('h3 > svg.lucide-monitor')!
+    expect(icon.getAttribute('aria-hidden')).toBe('true')
+    expect(icon.children.length, 'the sanitiser keeps the drawing').toBeGreaterThan(0)
     expect(section.querySelector('.labinux-machine-name')!.textContent).toBe('routeur')
   })
 
