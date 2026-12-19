@@ -24,6 +24,7 @@
 <script setup lang="ts">
 import { useFormatters } from '../../composables/useFormatters'
 import { ref, computed, onMounted } from 'vue'
+import { Archive, Calendar, Clock, FileArchive, FileCode, FileDown, FileInput, Filter, FlaskConical, Loader2, RotateCcw, Search, Server, Trash2 } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useNotification } from '../../composables/useNotification'
 import { useAdminViewMode } from '../../composables/useAdminViewMode'
@@ -291,13 +292,13 @@ onMounted(() => {
     <div class="tab-header">
       <h3>{{ t('orgScenarios.title') }}</h3>
       <div class="tab-header-actions">
-        <button @click="importFormat = 'archive'" class="btn btn-sm btn-primary">
-          <i class="fas fa-file-import"></i>
+        <button @click="importFormat = 'archive'" class="btn btn-sm btn-primary" data-testid="scenario-import-archive">
+          <FileInput :size="16" aria-hidden="true" />
           {{ t('orgScenarios.importKillercoda') }}
           <AdminBadge v-if="isAdmin" icon-only />
         </button>
         <button @click="importFormat = 'json'" class="btn btn-sm btn-primary">
-          <i class="fas fa-file-code"></i>
+          <FileCode :size="16" aria-hidden="true" />
           {{ t('orgScenarios.importJson') }}
           <AdminBadge v-if="isAdmin" icon-only />
         </button>
@@ -307,7 +308,7 @@ onMounted(() => {
     <!-- Search -->
     <div v-if="scenarios.length > 0" class="search-bar">
       <div class="search-input-wrapper">
-        <i class="fas fa-search"></i>
+        <Search :size="16" aria-hidden="true" />
         <input
           v-model="searchQuery"
           type="text"
@@ -323,18 +324,18 @@ onMounted(() => {
 
     <!-- Loading -->
     <div v-if="isLoading" class="loading-state" role="status">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="20" class="ocf-spin" aria-hidden="true" />
     </div>
 
     <!-- Empty -->
     <div v-else-if="scenarios.length === 0" class="empty-state">
-      <i class="fas fa-flask"></i>
+      <FlaskConical :size="32" aria-hidden="true" />
       <p>{{ t('orgScenarios.noScenarios') }}</p>
     </div>
 
     <!-- Everything hidden by the search or the archived toggle -->
     <div v-else-if="filteredScenarios.length === 0" class="empty-state">
-      <i class="fas fa-filter"></i>
+      <Filter :size="32" aria-hidden="true" />
       <p>{{ t('orgScenarios.noVisibleScenarios') }}</p>
     </div>
 
@@ -350,7 +351,7 @@ onMounted(() => {
           <div class="scenario-title">
             {{ scenario.title || scenario.name }}
             <span v-if="scenario.archived_at" class="ocf-archived-badge">
-              <i class="fas fa-box-archive"></i>
+              <Archive :size="12" aria-hidden="true" />
               {{ t('orgScenarios.archived') }}
             </span>
           </div>
@@ -362,15 +363,15 @@ onMounted(() => {
               {{ translateDifficulty(scenario.difficulty) }}
             </span>
             <span v-if="scenario.instance_type" class="meta-item">
-              <i class="fas fa-server"></i>
+              <Server :size="14" aria-hidden="true" />
               {{ scenario.instance_type }}
             </span>
             <span v-if="formatMinutes(scenario.estimated_time_minutes, locale)" class="meta-item">
-              <i class="fas fa-clock"></i>
+              <Clock :size="14" aria-hidden="true" />
               {{ formatMinutes(scenario.estimated_time_minutes, locale) }}
             </span>
             <span v-if="scenario.created_at" class="meta-item">
-              <i class="fas fa-calendar"></i>
+              <Calendar :size="14" aria-hidden="true" />
               {{ formatDate(scenario.created_at) }}
             </span>
           </div>
@@ -382,8 +383,9 @@ onMounted(() => {
             @click="handleExportJSON(scenario)"
             class="btn btn-sm btn-outline"
             :title="t('orgScenarios.exportJson')"
+            data-testid="scenario-export-json"
           >
-            <i class="fas fa-file-download"></i>
+            <FileDown :size="16" aria-hidden="true" />
             {{ t('orgScenarios.exportJson') }}
           </button>
           <button
@@ -391,7 +393,7 @@ onMounted(() => {
             class="btn btn-sm btn-outline"
             :title="t('orgScenarios.exportKillercoda')"
           >
-            <i class="fas fa-file-archive"></i>
+            <FileArchive :size="16" aria-hidden="true" />
             {{ t('orgScenarios.exportKillercoda') }}
           </button>
           </template>
@@ -400,8 +402,9 @@ onMounted(() => {
             @click="handleArchive(scenario)"
             class="btn btn-sm btn-outline"
             :title="t('orgScenarios.archive')"
+            data-testid="scenario-archive"
           >
-            <i class="fas fa-box-archive"></i>
+            <Archive :size="16" aria-hidden="true" />
             {{ t('orgScenarios.archive') }}
           </button>
           <button
@@ -409,16 +412,18 @@ onMounted(() => {
             @click="handleUnarchive(scenario)"
             class="btn btn-sm btn-outline"
             :title="t('orgScenarios.unarchive')"
+            data-testid="scenario-unarchive"
           >
-            <i class="fas fa-rotate-left"></i>
+            <RotateCcw :size="16" aria-hidden="true" />
             {{ t('orgScenarios.unarchive') }}
           </button>
           <button
             v-if="canRetire(scenario)"
             @click="handleDelete(scenario)"
             class="btn btn-sm btn-danger"
+            data-testid="scenario-delete"
           >
-            <i class="fas fa-trash"></i>
+            <Trash2 :size="16" aria-hidden="true" />
             {{ t('orgScenarios.delete') }}
           </button>
         </div>
@@ -534,7 +539,7 @@ onMounted(() => {
   align-items: center;
 }
 
-.search-input-wrapper i {
+.search-input-wrapper svg {
   position: absolute;
   left: var(--spacing-md);
   color: var(--color-text-muted);
@@ -570,8 +575,7 @@ onMounted(() => {
   color: var(--color-text-muted);
 }
 
-.empty-state i {
-  font-size: var(--font-size-3xl);
+.empty-state svg {
   margin-bottom: var(--spacing-md);
 }
 
