@@ -96,7 +96,7 @@ const expiry = ref('')
 
 function reset(group: ClassGroup) {
   courseDays.value = [...(group.course_days ?? [])]
-  expiry.value = group.expires_at?.slice(0, 10) ?? ''
+  expiry.value = group.expires_at ? new Date(group.expires_at).toLocaleDateString('sv-SE') : ''
 }
 reset(props.group)
 watch(() => props.group, reset)
@@ -109,6 +109,8 @@ const days = computed(() => [...courseDays.value].sort())
 function dayLabel(day: string) {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString(intlLocale(locale.value), { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' })
 }
+
+const endOfDay = (day: string) => new Date(`${day}T23:59:59`).toISOString()
 
 function addDay() {
   if (!courseDays.value.includes(dayToAdd.value)) courseDays.value.push(dayToAdd.value)
@@ -123,9 +125,10 @@ async function save() {
   isSaving.value = true
   try {
     // ocf-core takes no "no date" for expires_at: an empty field leaves it out.
+    // It parses a time, not a date: the class closes at the end of that day.
     await groupStore.updateEntity('/class-groups', props.group.id, {
       course_days: days.value,
-      ...(expiry.value ? { expires_at: expiry.value } : {}),
+      ...(expiry.value ? { expires_at: endOfDay(expiry.value) } : {}),
     })
     toast.success(t('classDates.saved'))
     emit('updated')

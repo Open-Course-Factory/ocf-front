@@ -41,7 +41,8 @@ describe("a class's dates", () => {
     await flushPromises()
 
     expect(days(w)).toEqual(['mer. 06/01/2027', 'jeu. 07/01/2027'])
-    expect(updateEntity).toHaveBeenCalledWith('/class-groups', 'b3', { course_days: ['2027-01-06', '2027-01-07'], expires_at: '2027-02-15' })
+    // ocf-core parses a time, not a date: the class closes at the end of that day.
+    expect(updateEntity).toHaveBeenCalledWith('/class-groups', 'b3', { course_days: ['2027-01-06', '2027-01-07'], expires_at: new Date('2027-02-15T23:59:59').toISOString() })
     expect(w.emitted('updated')).toHaveLength(1)
   })
 
