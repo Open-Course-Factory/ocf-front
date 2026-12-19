@@ -263,8 +263,8 @@
           </RowList>
           <h3 class="caption">Terminal/MachineTile.vue</h3>
           <div class="dsa-row">
-            <MachineTile title="Debian" description="Trixie" icon="fab fa-debian" selected />
-            <MachineTile title="Ubuntu" description="22.04 LTS" icon="fab fa-ubuntu" :selected="false" :refusal="t('designSystem.disabled')" />
+            <MachineTile title="Debian" description="Trixie" brand="fab fa-debian" selected />
+            <MachineTile title="Ubuntu" description="22.04 LTS" brand="fab fa-ubuntu" :selected="false" :refusal="t('designSystem.disabled')" />
           </div>
           <h3 class="caption">Terminal/MachineSettingsPanel.vue</h3>
           <MachineSettingsPanel title="Debian" :description="t('designSystem.cardBody')" :remaining="3" />

@@ -1,7 +1,10 @@
 <!-- One machine to choose from: a blank system or a ready-made one. -->
 <template>
   <button type="button" class="labinux-machine-tile" :aria-pressed="selected">
-    <span class="labinux-machine-tile-icon" aria-hidden="true"><i :class="icon" :style="{ color }"></i></span>
+    <span class="labinux-machine-tile-icon" aria-hidden="true">
+      <i v-if="brand" :class="brand" :style="{ color }"></i>
+      <component :is="icon" v-else :size="24" />
+    </span>
     <span class="labinux-machine-tile-text">
       <strong>{{ title }}</strong>
       <span v-if="description" class="labinux-machine-tile-desc">{{ description }}</span>
@@ -13,11 +16,15 @@
 </template>
 
 <script setup lang="ts">
+import type { Component } from 'vue'
 import { ChevronRight, Lock } from 'lucide-vue-next'
 
 defineProps<{
   title: string
-  icon: string
+  /** A ready-made machine's lucide icon. */
+  icon?: Component
+  /** A distribution's FontAwesome brand mark (lucide has no brand icons), drawn in `color`. */
+  brand?: string
   color?: string
   description?: string
   facts?: string
@@ -64,6 +71,12 @@ defineProps<{
   line-height: 1.2;
   text-align: center;
   color: var(--color-link);
+}
+
+/* The 24 px lucide icon in the 29 px line box of the brand mark. */
+.labinux-machine-tile-icon svg {
+  display: block;
+  margin: 2px auto;
 }
 
 .labinux-machine-tile-text {
