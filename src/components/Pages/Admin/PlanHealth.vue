@@ -23,10 +23,17 @@ import HealthReport from '../../Admin/HealthReport.vue'
 // Mirrors the severity values in ocf-core src/payment/services/planHealth.go.
 type Severity = 'blocking' | 'warning' | 'advisory'
 
+// The numbers come as data, each set only by the finding that needs it. An
+// older ocf-core leaves them out, and the sentence then goes without them.
+// `detail` is ocf-core's English phrase for logs: never shown here.
 interface Finding {
   code: string
   severity: Severity
-  detail?: string
+  missing_axes?: ('max_cpu' | 'max_memory_mb')[]
+  holders?: number
+  size?: string
+  sessions_by_cpu?: number
+  sessions_by_memory?: number
 }
 
 interface PlanHealth {
@@ -63,11 +70,18 @@ const { t } = useTranslations({
         warning: '{n} warning | {n} warnings'
       },
       codes: {
-        zero_budget: 'This plan has {detail}: nobody can start a machine with it, not even an administrator.',
-        affords_no_size: 'The budget is too small for the smallest machine ({detail}). The plan looks ready, but it starts nothing.',
-        dangling_plan_reference: 'This plan is deleted, and {detail}. Those subscriptions no longer give any right.',
-        catalog_without_price: 'This plan is {detail}: checkout cannot charge for it, and a customer who picks it gets stuck.',
-        axis_imbalance: 'The two budgets do not agree: {detail}. The smaller one sets the real number of machines.'
+        zero_budget: {
+          cpu: 'This plan has no CPU budget: nobody, not even an administrator, can start a machine with it.',
+          memory: 'This plan has no memory budget: nobody, not even an administrator, can start a machine with it.',
+          both: 'This plan has neither a CPU nor a memory budget: nobody, not even an administrator, can start a machine with it.',
+          unnamed: 'This plan has no budget: nobody, not even an administrator, can start a machine with it.'
+        },
+        affords_no_size: 'The budget is too small for the smallest machine. The plan looks ready, but nobody can start a machine with it.',
+        dangling_plan_reference: 'This plan is deleted, but {n} subscription or role still points to it and no longer gives any right. | This plan is deleted, but {n} subscriptions or roles still point to it and no longer give any right.',
+        dangling_plan_reference_uncounted: 'This plan is deleted, but subscriptions or roles still point to it and no longer give any right.',
+        catalog_without_price: 'This plan is in the catalogue but has no Stripe price: Labinux cannot charge for it, and a customer who picks it gets stuck at checkout.',
+        axis_imbalance: 'The two budgets do not agree: at size {size}, the CPU budget is enough for {cpu} and the memory budget for {memory}. At most {least} machine can start. | The two budgets do not agree: at size {size}, the CPU budget is enough for {cpu} and the memory budget for {memory}. At most {least} machines can start.',
+        axis_imbalance_uncounted: 'The two budgets do not agree. The smaller one decides how many machines can start.'
       }
     }
   },
@@ -93,18 +107,50 @@ const { t } = useTranslations({
         warning: '{n} avertissement | {n} avertissements'
       },
       codes: {
-        zero_budget: "Ce plan n'a {detail}\u00a0: personne ne peut démarrer de machine avec, pas même un administrateur.",
-        affords_no_size: 'Le budget est trop petit pour la plus petite machine ({detail}). Le plan semble prêt, mais il ne lance rien.',
-        dangling_plan_reference: 'Ce plan est supprimé, et {detail}. Ces abonnements ne donnent plus aucun droit.',
-        catalog_without_price: 'Ce plan est {detail}\u00a0: le paiement ne peut rien facturer, et un client qui le choisit reste bloqué.',
-        axis_imbalance: 'Les deux budgets ne concordent pas\u00a0: {detail}. Le plus petit fixe le nombre réel de machines.'
+        zero_budget: {
+          cpu: "Ce plan n'a pas de budget CPU\u00a0: personne, pas même un administrateur, ne peut démarrer de machine avec ce plan.",
+          memory: "Ce plan n'a pas de budget mémoire\u00a0: personne, pas même un administrateur, ne peut démarrer de machine avec ce plan.",
+          both: "Ce plan n'a ni budget CPU ni budget mémoire\u00a0: personne, pas même un administrateur, ne peut démarrer de machine avec ce plan.",
+          unnamed: "Ce plan n'a pas de budget\u00a0: personne, pas même un administrateur, ne peut démarrer de machine avec ce plan."
+        },
+        affords_no_size: 'Le budget est trop petit pour la plus petite machine. Le plan semble prêt, mais personne ne peut démarrer de machine avec ce plan.',
+        dangling_plan_reference: 'Ce plan est supprimé, mais {n} abonnement ou rôle y renvoie encore et ne donne plus aucun droit. | Ce plan est supprimé, mais {n} abonnements ou rôles y renvoient encore et ne donnent plus aucun droit.',
+        dangling_plan_reference_uncounted: 'Ce plan est supprimé, mais des abonnements ou des rôles y renvoient encore et ne donnent plus aucun droit.',
+        catalog_without_price: "Ce plan est au catalogue mais n'a pas de prix Stripe\u00a0: Labinux ne peut rien facturer, et le client qui le choisit reste bloqué au paiement.",
+        axis_imbalance: 'Les deux budgets ne concordent pas\u00a0: en taille {size}, le budget CPU suffit pour {cpu} et le budget mémoire pour {memory}. Au plus {least} machine peut démarrer. | Les deux budgets ne concordent pas\u00a0: en taille {size}, le budget CPU suffit pour {cpu} et le budget mémoire pour {memory}. Au plus {least} machines peuvent démarrer.',
+        axis_imbalance_uncounted: 'Les deux budgets ne concordent pas. Le plus petit décide du nombre de machines qui peuvent démarrer.'
       }
     }
   }
 })
 
+function zeroBudgetSentence(missing: Finding['missing_axes']): string {
+  const noCpu = missing?.includes('max_cpu')
+  const noMemory = missing?.includes('max_memory_mb')
+  if (noCpu && noMemory) return t('planHealth.codes.zero_budget.both')
+  if (noCpu) return t('planHealth.codes.zero_budget.cpu')
+  if (noMemory) return t('planHealth.codes.zero_budget.memory')
+  return t('planHealth.codes.zero_budget.unnamed')
+}
+
 function sentence(finding: Finding): string {
-  return t(`planHealth.codes.${finding.code}`, { detail: finding.detail || '' })
+  switch (finding.code) {
+    case 'zero_budget':
+      return zeroBudgetSentence(finding.missing_axes)
+    case 'dangling_plan_reference': {
+      const n = finding.holders
+      if (!n) return t('planHealth.codes.dangling_plan_reference_uncounted')
+      return t('planHealth.codes.dangling_plan_reference', { n }, n)
+    }
+    case 'axis_imbalance': {
+      const { size, sessions_by_cpu: cpu, sessions_by_memory: memory } = finding
+      if (!size || !cpu || !memory) return t('planHealth.codes.axis_imbalance_uncounted')
+      const least = Math.min(cpu, memory)
+      return t('planHealth.codes.axis_imbalance', { size, cpu, memory, least }, least)
+    }
+    default:
+      return t(`planHealth.codes.${finding.code}`)
+  }
 }
 
 /** mCPU is the storage unit; vCPU is what an operator thinks in. */
