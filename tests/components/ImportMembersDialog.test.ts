@@ -102,4 +102,17 @@ describe('the import dialog', () => {
     inDialog('[data-testid="import-credentials"]').click()
     expect(downloadCsv).toHaveBeenCalledWith(expect.stringContaining('"A","a@example.com","x"'), expect.stringMatching(/\.csv$/))
   })
+
+  // On a class's page (decision 9) the class is given: no choice to make.
+  it("imports into the class it is opened from, and says the people join it and the organisation", async () => {
+    setActivePinia(createPinia())
+    const i18n = createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
+    mount(ImportMembersDialog, { props: { visible: true, organizationId: 'org-1', targetClass: { id: 'b3a', display_name: 'Groupe A' } }, global: { plugins: [i18n] }, attachTo: document.body })
+    await flushPromises()
+
+    expect(inDialog('#import-class')).toBeNull()
+    expect(document.body.textContent).toContain("Les personnes du fichier rejoignent Groupe A et l'organisation.")
+    await chooseFile()
+    expect(validateImport).toHaveBeenCalledWith('org-1', expect.any(File), expect.objectContaining({ targetGroup: 'b3a' }))
+  })
 })

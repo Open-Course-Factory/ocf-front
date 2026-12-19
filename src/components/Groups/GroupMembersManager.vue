@@ -455,6 +455,7 @@ async function confirmRemoveMember() {
           This CTA only carries the teacher there — it does not start anything
           on its own.
         -->
+        <slot name="toolbar-extra" />
         <router-link
           v-if="groupMembersComposable.canManageMembers.value && groupMembersComposable.members.value.length > 0"
           :to="{ name: CLASS_PAGE_NAMES.scenarios, params: { id: group.id } }"

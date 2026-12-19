@@ -22,10 +22,11 @@
         <input ref="fileInput" type="file" accept=".csv,text/csv" class="ocf-sr-only" tabindex="-1" data-testid="import-file" @change="chooseFile" />
       </div>
 
-      <div class="labinux-field">
+      <p v-if="targetClass" class="labinux-panel-intro" data-testid="import-target">{{ t('importMembers.joins', { class: targetClass.display_name }) }}</p>
+      <div v-else class="labinux-field">
         <label for="import-class" class="labinux-field-label">{{ t('importMembers.class') }}</label>
         <select id="import-class" v-model="store.targetGroupId" class="labinux-input" @change="check">
-          <option v-for="c in classes" :key="c.id" :value="c.id">{{ c.display_name || c.name }}</option>
+          <option v-for="c in classes ?? []" :key="c.id" :value="c.id">{{ c.display_name || c.name }}</option>
           <option value="">{{ t('importMembers.noClass') }}</option>
         </select>
       </div>
@@ -94,7 +95,9 @@ const props = defineProps<{
   visible: boolean
   organizationId: string
   /** The classes the people can join; none is a choice too. */
-  classes: Array<{ id: string, name: string, display_name?: string }>
+  classes?: Array<{ id: string, name: string, display_name?: string }>
+  /** Opened from a class's page: the people join that class, no choice. */
+  targetClass?: { id: string, display_name: string }
 }>()
 const emit = defineEmits<{ close: [], imported: [] }>()
 
@@ -109,6 +112,7 @@ const { t } = useTranslations({
       changeFile: 'Change the file',
       preview: 'See the file',
       class: 'Add them to the class',
+      joins: 'The people of the file join {class} and the organisation.',
       noClass: 'No class',
       checking: 'Labinux is checking the file…',
       lines: 'The file holds {n} line. | The file holds {n} lines.',
@@ -138,6 +142,7 @@ const { t } = useTranslations({
       changeFile: 'Changer de fichier',
       preview: 'Voir le fichier',
       class: 'Les ajouter à la classe',
+      joins: "Les personnes du fichier rejoignent {class} et l'organisation.",
       noClass: 'Aucune classe',
       checking: 'Labinux vérifie le fichier…',
       lines: 'Le fichier contient {n} ligne. | Le fichier contient {n} lignes.',
@@ -175,7 +180,7 @@ const canImport = computed(() => !!report.value && !report.value.errors.length &
 watch(() => props.visible, open => {
   if (!open) return
   store.reset()
-  store.targetGroupId = props.classes[0]?.id ?? ''
+  store.targetGroupId = props.targetClass?.id ?? props.classes?.[0]?.id ?? ''
 }, { immediate: true })
 
 function check() {
