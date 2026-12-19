@@ -57,24 +57,15 @@
         @close="pending = null"
       />
 
-      <BaseModal
-        :visible="pending?.action === 'delete-class' || pending?.action === 'delete-group'"
-        role="alertdialog"
-        size="small"
-        :title="t('organizationClasses.deleteTitle', { name: pending?.group.display_name ?? '' })"
+      <ClassDeleteDialog
+        v-if="pending?.action === 'delete-class' || pending?.action === 'delete-group'"
+        :visible="true"
+        :group="pending.group"
+        :group-count="blockingGroups"
+        :class-name="classOf(pending.group)?.display_name"
+        @deleted="done"
         @close="pending = null"
-      >
-        <p class="labinux-panel-intro">{{ deleteText }}</p>
-        <template #footer>
-          <template v-if="blockingGroups">
-            <button type="button" class="labinux-btn is-primary" @click="pending = null">{{ t('organizationClasses.close') }}</button>
-          </template>
-          <template v-else>
-            <button type="button" class="labinux-btn" @click="pending = null">{{ t('organizationClasses.cancel') }}</button>
-            <button type="button" class="labinux-btn is-danger" :disabled="isBusy" data-testid="delete-confirm" @click="remove">{{ t('organizationClasses.delete') }}</button>
-          </template>
-        </template>
-      </BaseModal>
+      />
     </template>
   </PageFrame>
 </template>
@@ -83,11 +74,11 @@
 import { computed, onMounted, ref } from 'vue'
 import PageFrame from '../Common/PageFrame.vue'
 import PageHeader from '../Common/PageHeader.vue'
-import BaseModal from '../Modals/BaseModal.vue'
 import EntityModal from '../Modals/EntityModal.vue'
 import ClassTree, { type ClassAction } from '../Organizations/ClassTree.vue'
 import GroupNameDialog from '../Organizations/GroupNameDialog.vue'
 import ChooseLearnersDialog from '../Organizations/ChooseLearnersDialog.vue'
+import ClassDeleteDialog from '../Organizations/ClassDeleteDialog.vue'
 import ClassArchiveDialog from '../Groups/ClassArchiveDialog.vue'
 import { useOrganizationPage } from '../../composables/useOrganizationSpace'
 import { memberName, useOrganizationMembers } from '../../composables/useOrganizationMembers'
@@ -108,13 +99,6 @@ const { t } = useTranslations({
       loadError: 'Labinux could not load the classes.',
       addTitle: 'Add a group to {name}',
       renameTitle: 'Rename the group',
-      deleteTitle: 'Delete {name}?',
-      deleteClass: 'Its learners, its labs and its results are deleted. Download its reports first if you need them.',
-      deleteGroup: 'Its learners stay in the class. Its own labs and results are deleted.',
-      hasGroups: '{name} still has {n} group. Labinux does not delete a class that has groups: delete its group first. | {name} still has {n} groups. Labinux does not delete a class that has groups: delete its groups first.',
-      cancel: 'Cancel',
-      close: 'Close',
-      delete: 'Delete',
       error: 'Labinux could not do it.'
     }
   },
@@ -127,13 +111,6 @@ const { t } = useTranslations({
       loadError: "Labinux n'a pas pu charger les classes.",
       addTitle: 'Ajouter un groupe à {name}',
       renameTitle: 'Renommer le groupe',
-      deleteTitle: 'Supprimer {name} ?',
-      deleteClass: "Ses apprenants, ses labs et ses résultats sont supprimés. Téléchargez d'abord ses rapports si vous en avez besoin.",
-      deleteGroup: 'Ses apprenants restent dans la classe. Ses propres labs et résultats sont supprimés.',
-      hasGroups: "{name} a encore {n} groupe. Labinux ne supprime pas une classe qui a des groupes : supprimez d'abord son groupe. | {name} a encore {n} groupes. Labinux ne supprime pas une classe qui a des groupes : supprimez d'abord ses groupes.",
-      cancel: 'Annuler',
-      close: 'Fermer',
-      delete: 'Supprimer',
       error: "Labinux n'a pas pu le faire."
     }
   }
@@ -164,11 +141,6 @@ function canManageGroup(group: ClassGroup) {
 
 // Two levels only, and a class with groups is never deleted (ocf-core !885).
 const blockingGroups = computed(() => pending.value?.action === 'delete-class' ? groupsOf(pending.value.group).length : 0)
-const deleteText = computed(() => {
-  if (!pending.value) return ''
-  if (blockingGroups.value) return t('organizationClasses.hasGroups', { name: pending.value.group.display_name, n: blockingGroups.value }, blockingGroups.value)
-  return t(pending.value.action === 'delete-group' ? 'organizationClasses.deleteGroup' : 'organizationClasses.deleteClass')
-})
 
 /** Runs a change, then reads the classes again; says whether it went through. */
 async function run(action: () => Promise<unknown>): Promise<boolean> {
@@ -211,10 +183,6 @@ function saveGroupName(name: string) {
     : classGroupsStore.createEntity('/class-groups', { display_name: name, organization_id: organizationId.value, parent_group_id: target.group.id }))
 }
 
-function remove() {
-  const target = pending.value
-  if (target) run(() => classGroupsStore.deleteEntity('/class-groups', target.group.id))
-}
 
 onMounted(load)
 </script>
