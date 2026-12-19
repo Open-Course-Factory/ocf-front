@@ -54,22 +54,25 @@ import { usePermissionsStore } from './permissions'
  * chosen, so hiding on that basis would need a resolution per row. The backend
  * remains the authority; this only removes choices that are certainly wrong.
  */
+/** Whether the caller may open a class in this organisation: a team one where they teach at least. */
+export function canHoldClassesOf(org: any): boolean {
+    if (isPersonalOrganizationRecord(org)) return false
+
+    // The API omits the caller's role on some listing shapes. Absent role
+    // means "cannot tell", and dropping the organization then would hide
+    // legitimate choices — so keep it and let the backend decide.
+    const role = org.current_user_role ?? org.user_role ?? org.role
+    if (!role) return true
+
+    return isRoleAtLeast(role, 'teacher')
+}
+
 export async function loadOrganizationsThatCanHoldClasses(): Promise<any[]> {
     try {
         const response = await axios.get('/organizations')
         const organizations = response.data?.data || response.data || []
 
-        return organizations.filter((org: any) => {
-            if (isPersonalOrganizationRecord(org)) return false
-
-            // The API omits the caller's role on some listing shapes. Absent role
-            // means "cannot tell", and dropping the organization then would hide
-            // legitimate choices — so keep it and let the backend decide.
-            const role = org.current_user_role ?? org.user_role ?? org.role
-            if (!role) return true
-
-            return isRoleAtLeast(role, 'teacher')
-        })
+        return organizations.filter(canHoldClassesOf)
     } catch (error) {
         console.error('Failed to load organizations:', error)
         return []

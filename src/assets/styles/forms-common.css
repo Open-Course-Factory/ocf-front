@@ -591,3 +591,28 @@ label.labinux-check {
   align-items: flex-end;
   gap: 8px;
 }
+
+/* === The tools above a list: its search box, its filters, and a box such as
+   "Afficher les archivés" (Entity lists, Mes classes). === */
+.labinux-list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.labinux-list-tools input[type="search"] {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.labinux-list-tools select {
+  flex: 0 1 240px;
+  width: auto;
+}
+
+.labinux-list-tools .labinux-check {
+  padding: 0 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+}

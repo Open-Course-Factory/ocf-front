@@ -90,7 +90,7 @@
       </div>
     </PageHeader>
 
-    <div class="labinux-entity-list-tools">
+    <div class="labinux-list-tools">
       <input
         v-model="searchQuery"
         type="search"
@@ -1303,29 +1303,6 @@ const rowClass = (row: any) => ({ 'is-archived': !!row.archived_at });
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-}
-
-.labinux-entity-list-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-
-.labinux-entity-list-tools input[type="search"] {
-  flex: 1 1 260px;
-  min-width: 0;
-}
-
-.labinux-entity-list-tools select {
-  flex: 0 1 240px;
-  width: auto;
-}
-
-.labinux-entity-list-tools .labinux-check {
-  padding: 0 4px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
 }
 
 .labinux-entity-list-note {
