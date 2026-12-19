@@ -261,13 +261,8 @@ test('the organization Qualiopi tab lists the class and opens its report', async
   await loginFresh(page, TRAINER_EMAIL, PASSWORD);
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'organizations', '/organizations');
-  await page
-    .locator('.organization-card')
-    .filter({ hasText: orgDisplayName })
-    .first()
-    .locator('button:has(i.fa-cog)')
-    .click();
-  await page.getByRole('tab', { name: 'Qualiopi' }).click();
+  await page.getByTestId('org-card').filter({ hasText: orgDisplayName }).first().getByRole('link').first().click();
+  await page.getByRole('link', { name: /^(Preuves de formation|Training proofs)$/ }).click();
 
   const reportLink = page.locator(`[data-test="qualiopi-class"] a[href*="${groupId}"]`);
   await expect(reportLink, 'the class is listed').toBeVisible({ timeout: 20_000 });

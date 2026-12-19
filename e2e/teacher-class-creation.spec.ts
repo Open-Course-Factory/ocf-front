@@ -239,13 +239,7 @@ test.describe('Teacher creates a class', () => {
       await expect(page).toHaveURL(/\/my-classes$/)
 
       const row = classRow(page, CLASS_NAME)
-      await expect(row.locator('[data-test="learner-count"]')).toHaveText(
-        `${LEARNERS_WITH_LEARNERS} apprenants`
-      )
-      await expect(row.locator('[data-test="live-number"]')).toHaveText('0')
-      await expect(row.locator('[data-test="live-count"]')).toContainText(
-        `/ ${LEARNERS_WITH_LEARNERS} connectés`
-      )
+      await expect(row).toContainText(`0 connecté sur ${LEARNERS_WITH_LEARNERS}`)
     })
 
     await test.step('the live page lists the apprenants, nobody started', async () => {
