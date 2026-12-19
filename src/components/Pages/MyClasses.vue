@@ -64,6 +64,8 @@
       :entity-store="classGroupsStore"
       entity-name="class-groups"
       :fixed-values="createFixedValues"
+      :title="t('myClasses.newClass')"
+      :save-text="t('myClasses.create')"
       @submit="createClass"
       @close="isCreateOpen = false"
     />
@@ -100,6 +102,7 @@ const { t } = useTranslations({
       title: 'My classes',
       intro: 'The classes and the groups you run, in all your organisations. The page updates itself.',
       newClass: 'New class',
+      create: 'Create the class',
       loadError: 'Labinux could not load your classes. Check your connection, then try again.',
       retry: 'Try again',
       search: 'Search a class',
@@ -123,6 +126,7 @@ const { t } = useTranslations({
       title: 'Mes classes',
       intro: 'Les classes et les groupes que vous animez, dans toutes vos organisations. La page se met à jour toute seule.',
       newClass: 'Nouvelle classe',
+      create: 'Créer la classe',
       loadError: "Labinux n'a pas pu charger vos classes. Vérifiez votre connexion, puis réessayez.",
       retry: 'Réessayer',
       search: 'Chercher une classe',

@@ -49,7 +49,7 @@ async function mountPage(rows: unknown[] = ROWS) {
       plugins: [createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
       stubs: {
         RouterLink: { props: ['to'], template: '<a :data-to="typeof to === \'string\' ? to : JSON.stringify(to)"><slot /></a>' },
-        EntityModal: { name: 'EntityModal', props: ['visible', 'fixedValues'], template: '<div />' },
+        EntityModal: { name: 'EntityModal', props: ['visible', 'fixedValues', 'title', 'saveText'], template: '<div />' },
         ClassConsoleRow: { name: 'ClassConsoleRow', props: ['row'], template: '<tr data-testid="class-row"><td>{{ row.label }}</td></tr>' },
       },
     },
@@ -96,6 +96,8 @@ describe('Mes classes', () => {
     let w = await mountPage()
     await w.get('[data-testid="create-class"]').trigger('click')
     expect(w.getComponent({ name: 'EntityModal' }).props('fixedValues')).toEqual({ parent_group_id: '' })
+    expect(w.getComponent({ name: 'EntityModal' }).props('title')).toBe('Nouvelle classe')
+    expect(w.getComponent({ name: 'EntityModal' }).props('saveText')).toBe('Créer la classe')
 
     organizations.value = [ORG_A, { ...ORG_B, current_user_role: 'member' }]
     w = await mountPage()
