@@ -73,9 +73,9 @@ test('archiving the open scenario closes it and drops it from the picker', async
   await openEditorOn(page, MENU_TITLE);
 
   await page.getByTestId('scenario-more-actions').click();
-  await page.locator('.ocf-header-menu-item:has(i.fa-box-archive)').click();
+  await page.getByTestId('scenario-archive').click();
   await expect(
-    page.locator('.ocf-header-menu-item:has(i.fa-rotate-left)'),
+    page.locator('.ocf-header-menu-item').filter({ hasText: /Restore|Restaurer/ }),
     'the editor offers no Restore: it never shows an archived scenario'
   ).toHaveCount(0);
   await page.locator('.base-modal-footer .btn-primary').click();

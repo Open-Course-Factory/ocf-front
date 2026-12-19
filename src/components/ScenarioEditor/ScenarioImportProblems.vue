@@ -11,7 +11,7 @@
 <template>
   <div class="ocf-import-problems" role="alert" data-testid="scenario-import-problems">
     <p class="ocf-import-problems-title">
-      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+      <TriangleAlert :size="16" aria-hidden="true" />
       {{ title }}
     </p>
     <ul>
@@ -22,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import { TriangleAlert } from 'lucide-vue-next'
 defineProps<{
   title: string
   problems: string[]

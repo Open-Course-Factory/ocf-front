@@ -22,21 +22,21 @@
       :title="t('scenarioImportMenu.title')"
       @click.stop="open = !open"
     >
-      <i class="fas fa-file-import" aria-hidden="true"></i>
+      <FileInput :size="16" aria-hidden="true" />
       <span>{{ t('scenarioImportMenu.import') }}</span>
-      <i class="fas fa-caret-down" aria-hidden="true"></i>
+      <ChevronDown :size="12" aria-hidden="true" />
     </button>
     <div v-if="open" class="ocf-import-menu-list" role="menu" @click.stop>
       <button type="button" role="menuitem" class="ocf-import-menu-item" data-testid="scenario-import-menu-killercoda" @click="importFile('killercoda')">
-        <i class="fas fa-file-archive" aria-hidden="true"></i>
+        <FileArchive :size="16" aria-hidden="true" />
         <span>{{ t('scenarioImportMenu.killercoda') }}</span>
       </button>
       <button type="button" role="menuitem" class="ocf-import-menu-item" data-testid="scenario-import-menu-json" @click="importFile('json')">
-        <i class="fas fa-file-code" aria-hidden="true"></i>
+        <FileCode :size="16" aria-hidden="true" />
         <span>{{ t('scenarioImportMenu.json') }}</span>
       </button>
       <button type="button" role="menuitem" class="ocf-import-menu-item" data-testid="scenario-import-menu-ai" @click="createWithAi">
-        <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
+        <WandSparkles :size="16" aria-hidden="true" />
         <span>{{ t('scenarioImportMenu.ai') }}</span>
       </button>
     </div>
@@ -53,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import { ChevronDown, FileArchive, FileCode, FileInput, WandSparkles } from 'lucide-vue-next'
 import { ref, onMounted, onUnmounted } from 'vue'
 import ScenarioImportButton from './ScenarioImportButton.vue'
 import ScenarioAiModal from './ScenarioAiModal.vue'
@@ -144,8 +145,7 @@ onUnmounted(() => document.removeEventListener('click', closeOnOutsideClick))
   color: var(--color-primary);
 }
 
-.ocf-import-menu-item i {
-  width: 1rem;
-  text-align: center;
+.ocf-import-menu-item svg {
+  flex-shrink: 0;
 }
 </style>

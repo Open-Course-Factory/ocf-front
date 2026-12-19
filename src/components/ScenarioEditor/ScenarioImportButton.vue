@@ -23,7 +23,7 @@
     :title="t('scenarioImport.buttonTitle')"
     @click="openChooser()"
   >
-    <i class="fas fa-file-import" aria-hidden="true"></i>
+    <FileInput :size="16" aria-hidden="true" />
     <span>{{ t('scenarioImport.button') }}</span>
   </button>
 

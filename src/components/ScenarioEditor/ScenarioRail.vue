@@ -19,21 +19,21 @@
       :aria-label="collapsed ? t('scenarioEditor.expandPanel') : t('scenarioEditor.collapsePanel')"
       @click="collapsed = !collapsed"
     >
-      <i :class="collapsed ? 'fas fa-angles-left' : 'fas fa-angles-right'" aria-hidden="true"></i>
+      <component :is="collapsed ? ChevronsLeft : ChevronsRight" :size="16" aria-hidden="true" />
     </button>
 
     <div v-if="collapsed" class="ocf-rail-strip">
       <button v-if="healthAvailable" type="button" :title="t('scenarioEditor.railChecks')" @click="collapsed = false">
-        <i class="fas fa-stethoscope" :class="statusClass" aria-hidden="true"></i>
+        <Stethoscope :size="16" :class="statusClass" aria-hidden="true" />
       </button>
       <button type="button" :title="t('scenarioEditor.railSettings')" @click="collapsed = false">
-        <i class="fas fa-sliders" aria-hidden="true"></i>
+        <SlidersHorizontal :size="16" aria-hidden="true" />
       </button>
       <button type="button" :title="t('scenarioEditor.railClasses')" @click="collapsed = false">
-        <i class="fas fa-users" aria-hidden="true"></i>
+        <Users :size="16" aria-hidden="true" />
       </button>
       <button v-if="$slots.library" type="button" :title="t('scenarioEditor.railLibrary')" data-testid="rail-strip-library" @click="collapsed = false; tab = 'library'">
-        <i class="fas fa-book-open" aria-hidden="true"></i>
+        <BookOpen :size="16" aria-hidden="true" />
       </button>
     </div>
 
@@ -47,9 +47,9 @@
     <div v-else class="ocf-rail-body">
       <TabStrip v-if="$slots.library" v-model="tab" :tabs="tabs" :aria-label="t('scenarioEditor.railLabel')" />
       <section v-if="healthAvailable" class="ocf-rail-section" data-testid="rail-checks">
-        <h3 class="ocf-rail-heading"><i class="fas fa-stethoscope" aria-hidden="true"></i> {{ t('scenarioEditor.railChecks') }}</h3>
+        <h3 class="ocf-rail-heading"><Stethoscope :size="16" aria-hidden="true" /> {{ t('scenarioEditor.railChecks') }}</h3>
         <p v-if="!findings.length" class="ocf-rail-finding is-ok">
-          <i class="fas fa-circle-check" aria-hidden="true"></i> {{ t('scenarioEditor.noProblems') }}
+          <CircleCheck :size="16" aria-hidden="true" /> {{ t('scenarioEditor.noProblems') }}
         </p>
         <p
           v-for="(finding, index) in findings"
@@ -58,7 +58,7 @@
           :class="finding.severity === 'blocking' ? 'is-blocking' : 'is-warning'"
           data-testid="rail-finding"
         >
-          <i :class="finding.severity === 'blocking' ? 'fas fa-circle-xmark' : 'fas fa-triangle-exclamation'" aria-hidden="true"></i>
+          <component :is="finding.severity === 'blocking' ? CircleX : TriangleAlert" :size="16" aria-hidden="true" />
           <span>
             <span class="ocf-visually-hidden">{{ finding.severity === 'blocking' ? t('scenarioEditor.blocking') : t('scenarioEditor.warning') }}:</span>
             {{ sentence(finding) }}
@@ -68,7 +68,7 @@
 
       <section class="ocf-rail-section" data-testid="rail-settings">
         <h3 class="ocf-rail-heading">
-          <i class="fas fa-sliders" aria-hidden="true"></i> {{ t('scenarioEditor.railSettings') }}
+          <SlidersHorizontal :size="16" aria-hidden="true" /> {{ t('scenarioEditor.railSettings') }}
           <button
             type="button"
             class="ocf-rail-edit"
@@ -76,7 +76,7 @@
             :aria-label="canManage ? t('scenarioEditor.editSettings') : t('scenarioEditor.viewSettings')"
             :title="canManage ? t('scenarioEditor.editSettings') : t('scenarioEditor.viewSettings')"
             @click="emit('edit-settings')"
-          ><i :class="canManage ? 'fas fa-pen' : 'fas fa-eye'" aria-hidden="true"></i></button>
+          ><component :is="canManage ? Pencil : Eye" :size="16" aria-hidden="true" /></button>
         </h3>
         <dl class="ocf-rail-settings">
           <template v-for="row in settingRows" :key="row.label">
@@ -93,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import { BookOpen, ChevronsLeft, ChevronsRight, CircleCheck, CircleX, Eye, Pencil, SlidersHorizontal, Stethoscope, TriangleAlert, Users } from 'lucide-vue-next'
 import { featureList } from '../../utils/featureList'
 import { computed, ref } from 'vue'
 import ScenarioClassesPanel from './ScenarioClassesPanel.vue'
@@ -254,7 +255,7 @@ const settingRows = computed(() => {
   color: var(--color-text-primary);
 }
 
-.ocf-rail-finding i {
+.ocf-rail-finding svg {
   margin-top: 0.2rem;
 }
 
@@ -268,9 +269,9 @@ const settingRows = computed(() => {
   color: var(--color-text-primary);
 }
 
-.ocf-rail-finding.is-ok i { color: var(--color-success); }
-.ocf-rail-finding.is-warning i { color: var(--color-warning); }
-.ocf-rail-finding.is-blocking i { color: var(--color-danger); }
+.ocf-rail-finding.is-ok svg { color: var(--color-success); }
+.ocf-rail-finding.is-warning svg { color: var(--color-warning); }
+.ocf-rail-finding.is-blocking svg { color: var(--color-danger); }
 
 .ocf-rail-edit {
   margin-left: auto;

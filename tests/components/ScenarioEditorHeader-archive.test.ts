@@ -54,20 +54,20 @@ async function openOverflowMenu(wrapper: VueWrapper) {
   await wrapper.find('.dropdown-container .btn-icon').trigger('click')
 }
 
-function menuItem(wrapper: VueWrapper, iconClass: string) {
-  return wrapper.findAll('.ocf-header-menu-item').find(b => b.find(iconClass).exists())
-}
+const archiveItem = (wrapper: VueWrapper) => wrapper.find('[data-testid="scenario-archive"]')
+const restoreItem = (wrapper: VueWrapper) =>
+  wrapper.findAll('.ocf-header-menu-item').find(item => /restor/i.test(item.text()))
 
 describe('ScenarioEditorHeader — archive action', () => {
   it('offers Archive for a scenario in service', async () => {
     const wrapper = mountHeader()
     await openOverflowMenu(wrapper)
 
-    const archive = menuItem(wrapper, '.fa-box-archive')
-    expect(archive, 'the overflow menu offers Archive').toBeTruthy()
-    expect(menuItem(wrapper, '.fa-rotate-left'), 'and never Restore').toBeFalsy()
+    const archive = archiveItem(wrapper)
+    expect(archive.exists(), 'the overflow menu offers Archive').toBe(true)
+    expect(restoreItem(wrapper), 'and never Restore').toBeFalsy()
 
-    await archive!.trigger('click')
+    await archive.trigger('click')
     expect(wrapper.emitted('archive')).toHaveLength(1)
   })
 
@@ -75,7 +75,7 @@ describe('ScenarioEditorHeader — archive action', () => {
     const wrapper = mountHeader({ canEditScenario: false, canRetire: false, canCopyToOrg: true })
     await openOverflowMenu(wrapper)
 
-    expect(menuItem(wrapper, '.fa-box-archive')).toBeFalsy()
+    expect(archiveItem(wrapper).exists()).toBe(false)
   })
 
   it('offers no overflow menu at all when it would be empty', () => {

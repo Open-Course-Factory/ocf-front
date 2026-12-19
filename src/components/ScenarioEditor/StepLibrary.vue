@@ -35,14 +35,15 @@
         :disabled="!picked.length || busy"
         @click="emit('insert', [...picked])"
       >
-        <i :class="busy ? 'fas fa-spinner fa-spin' : 'fas fa-arrow-turn-down'" aria-hidden="true"></i>
+        <Loader2 v-if="busy" :size="16" class="ocf-spin" aria-hidden="true" />
+        <CornerDownLeft v-else :size="16" aria-hidden="true" />
         {{ insertAfter ? t('scenarioEditor.libraryInsertAfter', { n: String(insertAfter) }) : t('scenarioEditor.libraryInsertFirst') }}
       </button>
     </div>
 
     <!-- Reserved line, so the list below never moves when it appears. -->
     <p class="ocf-library-notice" :class="{ 'is-hidden': !picked.length }" data-testid="step-library-notice">
-      <i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ t('scenarioEditor.libraryDependsOnSetup') }}
+      <TriangleAlert :size="16" aria-hidden="true" /> {{ t('scenarioEditor.libraryDependsOnSetup') }}
     </p>
 
     <div class="ocf-library-list">
@@ -57,12 +58,12 @@
             :data-testid="`step-library-scenario-${scenario.id}`"
             @click="toggle(scenario.id)"
           >
-            <i :class="isOpen(scenario.id) ? 'fas fa-chevron-down' : 'fas fa-chevron-right'" aria-hidden="true"></i>
+            <component :is="isOpen(scenario.id) ? ChevronDown : ChevronRight" :size="16" aria-hidden="true" />
             <span class="ocf-library-scenario-title">{{ scenario.title || scenario.name }}</span>
             <span class="ocf-library-count">{{ scenario.steps ? scenario.steps.length : '' }}</span>
           </button>
           <p v-if="isOpen(scenario.id) && loading.has(scenario.id)" class="ocf-library-empty">
-            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+            <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
           </p>
           <ul v-else-if="isOpen(scenario.id) && scenario.steps" class="ocf-library-steps">
             <li
@@ -101,6 +102,7 @@
 </template>
 
 <script setup lang="ts">
+import { ChevronDown, ChevronRight, CornerDownLeft, Loader2, TriangleAlert } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import StepLearnerPreview from './StepLearnerPreview.vue'
 import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'

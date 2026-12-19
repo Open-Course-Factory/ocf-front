@@ -24,7 +24,7 @@
         :title="stepIsDirty ? t('stepEdit.testFromStepSaveFirst') : undefined"
         @click="emit('test-from-step', stepData.order)"
       >
-        <i class="fas fa-play" aria-hidden="true"></i>
+        <Play :size="16" aria-hidden="true" />
         {{ t('stepEdit.testFromStep') }}
       </button>
       <div v-if="!isNew && !readonly" ref="moreMenuRef" class="ocf-step-more">
@@ -37,14 +37,14 @@
           aria-haspopup="menu"
           @click="showMoreMenu = !showMoreMenu"
         >
-          <i class="fas fa-ellipsis-h" aria-hidden="true"></i>
+          <Ellipsis :size="16" aria-hidden="true" />
         </button>
         <div v-if="showMoreMenu" class="ocf-step-more-menu" role="menu">
           <button type="button" role="menuitem" data-testid="step-edit-duplicate" @click="showMoreMenu = false; emit('duplicate')">
-            <i class="fas fa-copy" aria-hidden="true"></i> {{ t('stepEdit.duplicate') }}
+            <Copy :size="16" aria-hidden="true" /> {{ t('stepEdit.duplicate') }}
           </button>
           <button type="button" role="menuitem" class="is-danger" data-testid="step-edit-delete" @click="showMoreMenu = false; emit('delete')">
-            <i class="fas fa-trash" aria-hidden="true"></i> {{ t('stepEdit.delete') }}
+            <Trash2 :size="16" aria-hidden="true" /> {{ t('stepEdit.delete') }}
           </button>
         </div>
       </div>
@@ -58,7 +58,7 @@
            here, beside the content it governs, is what makes it findable. -->
       <div v-if="locales.length > 1 && !readonly" class="ocf-step-locale" data-testid="step-edit-locale-switch">
         <span class="ocf-step-locale-label">
-          <i class="fas fa-language" aria-hidden="true"></i>
+          <Languages :size="16" aria-hidden="true" />
           {{ t('stepEdit.editingIn') }}
         </span>
         <button
@@ -114,7 +114,7 @@
           data-testid="step-edit-copy"
           @click="copyTabText"
         >
-          <i :class="copied ? 'fas fa-check' : 'fas fa-copy'" aria-hidden="true"></i>
+          <component :is="copied ? Check : Copy" :size="16" aria-hidden="true" />
           {{ copied ? t('stepEdit.copied') : t('stepEdit.copyTab') }}
         </button>
       </div>
@@ -130,7 +130,7 @@
              would fork it. Said out loud with the fields removed, because a
              merely disabled textarea reads as a bug to work around. -->
         <div v-if="isTranslating && isSharedTab" class="ocf-shared-notice" data-testid="step-edit-shared-notice">
-          <i class="fas fa-lock"></i>
+          <Lock :size="16" aria-hidden="true" />
           <div>
             <strong>{{ t('stepEdit.sharedTitle') }}</strong>
             <p>{{ t('stepEdit.sharedBody') }}</p>
@@ -228,9 +228,9 @@
               <DropdownMenu v-if="!readonly" align="right">
                 <template #trigger>
                   <button type="button" class="ocf-btn-ghost" data-testid="verify-template-menu">
-                    <i class="fas fa-puzzle-piece" aria-hidden="true"></i>
+                    <Puzzle :size="16" aria-hidden="true" />
                     {{ t('stepEdit.insertTemplate') }}
-                    <i class="fas fa-caret-down" aria-hidden="true"></i>
+                    <ChevronDown :size="12" aria-hidden="true" />
                   </button>
                 </template>
                 <button
@@ -292,7 +292,7 @@
               class="ocf-effects-note ocf-setup-reminder"
               data-testid="step-setup-earlier-step-reminder"
             >
-              <i class="fas fa-info-circle" aria-hidden="true"></i>
+              <Info :size="16" aria-hidden="true" />
               {{ t('stepEdit.backgroundScriptEarlierStep') }}
             </p>
           </div>
@@ -327,7 +327,7 @@
           aria-labelledby="tab-effects"
         >
           <p class="ocf-effects-note">
-            <i class="fas fa-info-circle"></i>
+            <Info :size="16" aria-hidden="true" />
             {{ t('stepEdit.effectsTiming') }}
           </p>
 
@@ -492,7 +492,7 @@
                   tabindex="0"
                   @click.stop
                 >
-                  <i class="fas fa-grip-vertical" aria-hidden="true"></i>
+                  <GripVertical :size="16" aria-hidden="true" />
                 </button>
                 <span class="question-card__number" aria-hidden="true">{{ qIdx + 1 }}</span>
                 <h4 :id="`q-title-${qIdx}`" class="question-card__title">
@@ -509,17 +509,14 @@
                   :aria-label="collapsedQuestions.has(qIdx) ? t('quizEdit.expand') : t('quizEdit.collapse')"
                   @click.stop="toggleCollapse(qIdx)"
                 >
-                  <i
-                    :class="collapsedQuestions.has(qIdx) ? 'fas fa-chevron-down' : 'fas fa-chevron-up'"
-                    aria-hidden="true"
-                  ></i>
+                  <component :is="collapsedQuestions.has(qIdx) ? ChevronDown : ChevronUp" :size="16" aria-hidden="true" />
                 </button>
                 <button
                   class="question-card__remove"
                   :aria-label="t('quizEdit.removeQuestion', { n: qIdx + 1 })"
                   @click.stop="removeQuestion(qIdx)"
                 >
-                  <i class="fas fa-trash" aria-hidden="true"></i>
+                  <Trash2 :size="16" aria-hidden="true" />
                 </button>
               </header>
 
@@ -583,7 +580,7 @@
                           @change="toggleCorrectMulti(qIdx, oIdx)"
                         />
                         <span class="option-row__correct-mark" aria-hidden="true">
-                          <i class="fas fa-check"></i>
+                          <Check :size="16" aria-hidden="true" />
                         </span>
                       </label>
                       <input
@@ -599,7 +596,7 @@
                         :aria-label="t('quizEdit.removeOption', { n: oIdx + 1 })"
                         @click="removeOption(qIdx, oIdx)"
                       >
-                        <i class="fas fa-times" aria-hidden="true"></i>
+                        <X :size="16" aria-hidden="true" />
                       </button>
                     </li>
                   </ul>
@@ -608,7 +605,7 @@
                     {{ t('quizEdit.addOption') }}
                   </button>
                   <p v-if="questionError(question)" class="field-error" role="alert">
-                    <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                    <CircleAlert :size="16" aria-hidden="true" />
                     {{ t(`quizEdit.${questionError(question)}`) }}
                   </p>
                 </fieldset>
@@ -630,7 +627,7 @@
                         value="true"
                         v-model="question.correct_answer"
                       />
-                      <span><i class="fas fa-check" aria-hidden="true"></i> {{ t('quizEdit.true') }}</span>
+                      <span><Check :size="16" aria-hidden="true" /> {{ t('quizEdit.true') }}</span>
                     </label>
                     <label
                       class="tf-option"
@@ -642,7 +639,7 @@
                         value="false"
                         v-model="question.correct_answer"
                       />
-                      <span><i class="fas fa-times" aria-hidden="true"></i> {{ t('quizEdit.false') }}</span>
+                      <span><X :size="16" aria-hidden="true" /> {{ t('quizEdit.false') }}</span>
                     </label>
                   </div>
                 </fieldset>
@@ -661,7 +658,7 @@
 
                 <details v-if="!isSurvey" class="advanced-section">
                   <summary>
-                    <i class="fas fa-sliders-h" aria-hidden="true"></i>
+                    <SlidersHorizontal :size="16" aria-hidden="true" />
                     {{ t('quizEdit.advanced') }}
                   </summary>
                   <div class="advanced-section__body">
@@ -740,7 +737,7 @@
         :disabled="isSaving || (!isNew && !isDirty) || (!isTranslating && hasInvalidQuestion)"
         @click="isTranslating ? handleSaveTranslation() : handleSave()"
       >
-        <i v-if="isSaving" class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+        <Loader2 v-if="isSaving" :size="16" class="ocf-spin" aria-hidden="true" />
         {{ isTranslating ? t('stepEdit.saveTranslation') : t('stepEdit.save') }}
       </button>
       <button
@@ -753,7 +750,7 @@
         {{ isNew ? t('stepEdit.discardDraft') : t('stepEdit.revert') }}
       </button>
       <p v-if="errorMessage" class="ocf-step-error" role="alert">
-        <i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ errorMessage }}
+        <CircleAlert :size="16" aria-hidden="true" /> {{ errorMessage }}
       </p>
     </footer>
 
@@ -789,6 +786,7 @@
 </template>
 
 <script setup lang="ts">
+import { Check, ChevronDown, ChevronUp, CircleAlert, Copy, Ellipsis, GripVertical, Info, Languages, Loader2, Lock, Play, Puzzle, SlidersHorizontal, Trash2, X } from 'lucide-vue-next'
 import { ref, watch, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import TabStrip from '../Common/TabStrip.vue'
@@ -2052,7 +2050,7 @@ const handleSaveTranslation = () => {
   margin-bottom: 1rem;
 }
 
-.ocf-shared-notice i {
+.ocf-shared-notice svg {
   color: var(--color-warning);
   margin-top: 0.15rem;
 }
@@ -2803,7 +2801,7 @@ const handleSaveTranslation = () => {
   line-height: var(--line-height-relaxed);
 }
 
-.ocf-effects-note i {
+.ocf-effects-note svg {
   margin-top: 0.15em;
   color: var(--color-info);
   flex-shrink: 0;

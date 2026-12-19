@@ -22,7 +22,7 @@
         :aria-hidden="consequence !== shown"
         data-testid="needs-desktop-consequence"
       >
-        <i :class="consequence === 'byAccount' ? 'fas fa-circle-info' : 'fas fa-triangle-exclamation'" aria-hidden="true"></i>
+        <component :is="consequence === 'byAccount' ? Info : TriangleAlert" :size="16" aria-hidden="true" />
         <span>{{ t(`scenarioEditor.needsDesktopOn.${consequence}`) }}</span>
       </p>
     </div>
@@ -30,6 +30,7 @@
 </template>
 
 <script setup lang="ts">
+import { Info, TriangleAlert } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
 

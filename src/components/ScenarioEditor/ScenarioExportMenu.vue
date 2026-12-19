@@ -23,9 +23,9 @@
       :aria-expanded="open"
       @click.stop="open = !open"
     >
-      <i class="fas fa-file-export" aria-hidden="true"></i>
+      <FileOutput :size="16" aria-hidden="true" />
       <span>{{ t('scenarioExportMenu.export') }}</span>
-      <i class="fas fa-caret-down" aria-hidden="true"></i>
+      <ChevronDown :size="12" aria-hidden="true" />
     </button>
     <div v-if="open" class="ocf-export-menu-list" role="menu" @click.stop>
       <button
@@ -35,7 +35,7 @@
         data-testid="scenario-export-killercoda"
         @click="choose('killercoda')"
       >
-        <i class="fas fa-file-archive" aria-hidden="true"></i>
+        <FileArchive :size="16" aria-hidden="true" />
         <span>{{ t('scenarioExportMenu.killercoda') }}</span>
       </button>
       <button
@@ -45,7 +45,7 @@
         data-testid="scenario-export-json"
         @click="choose('json')"
       >
-        <i class="fas fa-file-code" aria-hidden="true"></i>
+        <FileCode :size="16" aria-hidden="true" />
         <span>{{ t('scenarioExportMenu.json') }}</span>
       </button>
     </div>
@@ -53,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import { ChevronDown, FileArchive, FileCode, FileOutput } from 'lucide-vue-next'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import type { ScenarioExportFormat } from '../../composables/useScenarioExport'
@@ -140,8 +141,7 @@ onUnmounted(() => document.removeEventListener('click', closeOnOutsideClick))
   color: var(--color-primary);
 }
 
-.ocf-export-menu-item i {
-  width: 1rem;
-  text-align: center;
+.ocf-export-menu-item svg {
+  flex-shrink: 0;
 }
 </style>

@@ -16,7 +16,7 @@
   <div class="ocf-editor-header">
     <div class="ocf-header-primary">
       <label class="ocf-visually-hidden" for="scenario-picker">{{ t('scenarioEditor.pickScenario') }}</label>
-      <span class="ocf-picker-icon" aria-hidden="true"><i class="fas fa-flask"></i></span>
+      <span class="ocf-picker-icon" aria-hidden="true"><FlaskConical :size="16" aria-hidden="true" /></span>
       <select
         id="scenario-picker"
         class="ocf-scenario-picker"
@@ -40,15 +40,15 @@
         :aria-label="t('scenarioEditor.createNew')"
         @click="emit('create-new')"
       >
-        <i class="fas fa-plus" aria-hidden="true"></i>
+        <Plus :size="16" aria-hidden="true" />
       </button>
 
       <template v-if="currentScenario">
         <span v-if="currentScenario.organization_id" class="ocf-header-chip">
-          <i class="fas fa-building" aria-hidden="true"></i> {{ scenarioOrgName || '—' }}
+          <Building2 :size="16" aria-hidden="true" /> {{ scenarioOrgName || '—' }}
         </span>
         <span v-else class="ocf-header-chip">
-          <i class="fas fa-globe" aria-hidden="true"></i> {{ t('scenarioEditor.platform') }}
+          <Globe :size="16" aria-hidden="true" /> {{ t('scenarioEditor.platform') }}
           <AdminBadge v-if="isAdmin" icon-only />
         </span>
         <span v-if="healthAvailable" class="ocf-status-container">
@@ -61,12 +61,12 @@
             data-testid="scenario-status"
             @click="showProblems = !showProblems"
           >
-            <i :class="statusIcon" aria-hidden="true"></i> {{ statusLabel }}
+            <component :is="statusIcon" :size="16" aria-hidden="true" /> {{ statusLabel }}
           </component>
           <!-- Over the page, never in its flow: opening it moves nothing. -->
           <div v-if="showProblems && findings.length" class="ocf-header-menu ocf-problems-menu" data-testid="scenario-problems">
             <div v-for="(finding, index) in findings" :key="index" class="ocf-problem">
-              <i :class="finding.severity === 'blocking' ? 'fas fa-circle-xmark is-blocking' : 'fas fa-triangle-exclamation is-warning'" aria-hidden="true"></i>
+              <component :is="finding.severity === 'blocking' ? CircleX : TriangleAlert" :size="16" :class="finding.severity === 'blocking' ? 'is-blocking' : 'is-warning'" aria-hidden="true" />
               <span class="ocf-problem-text">{{ sentence(finding) }}</span>
               <button
                 type="button"
@@ -80,7 +80,7 @@
           </div>
         </span>
         <span v-if="!canEditScenario" class="ocf-header-chip readonly-badge">
-          <i class="fas fa-lock" aria-hidden="true"></i> {{ t('scenarioEditor.readOnly') }}
+          <Lock :size="16" aria-hidden="true" /> {{ t('scenarioEditor.readOnly') }}
         </span>
       </template>
     </div>
@@ -88,9 +88,9 @@
     <div class="ocf-header-actions">
       <!-- Reserved: empty while there is no step to save, never collapsed. -->
       <span class="ocf-save-state" :class="`is-${saveState || 'none'}`" data-testid="save-state" aria-live="polite">
-        <template v-if="saveState === 'saved'"><i class="fas fa-check" aria-hidden="true"></i> {{ t('scenarioEditor.saved') }}</template>
-        <template v-else-if="saveState === 'dirty'"><i class="fas fa-circle" aria-hidden="true"></i> {{ t('scenarioEditor.unsaved') }}</template>
-        <template v-else-if="saveState === 'saving'"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> {{ t('scenarioEditor.saving') }}</template>
+        <template v-if="saveState === 'saved'"><Check :size="16" aria-hidden="true" /> {{ t('scenarioEditor.saved') }}</template>
+        <template v-else-if="saveState === 'dirty'"><Circle :size="8" fill="currentColor" aria-hidden="true" /> {{ t('scenarioEditor.unsaved') }}</template>
+        <template v-else-if="saveState === 'saving'"><Loader2 :size="16" class="ocf-spin" aria-hidden="true" /> {{ t('scenarioEditor.saving') }}</template>
       </span>
 
       <!-- Import / Export stay in place whatever is selected: Export is
@@ -115,19 +115,20 @@
           aria-haspopup="true"
           @click.stop="showActionsMenu = !showActionsMenu"
         >
-          <i class="fas fa-ellipsis-h" aria-hidden="true"></i>
+          <Ellipsis :size="16" aria-hidden="true" />
         </button>
         <div v-if="showActionsMenu" class="ocf-header-menu" @click.stop>
           <button v-if="canCopyToOrg" class="ocf-header-menu-item" @click="emit('copy-to-org'); showActionsMenu = false">
-            <i class="fas fa-copy" aria-hidden="true"></i>
+            <Copy :size="16" aria-hidden="true" />
             <span>{{ t('scenarioEditor.copyToOrg') }}</span>
           </button>
           <button
             v-if="canRetire"
             class="ocf-header-menu-item"
+            data-testid="scenario-archive"
             @click="emit('archive'); showActionsMenu = false"
           >
-            <i class="fas fa-box-archive" aria-hidden="true"></i>
+            <Archive :size="16" aria-hidden="true" />
             <span>{{ t('scenarioEditor.archive') }}</span>
           </button>
           <button
@@ -136,7 +137,7 @@
             data-testid="scenario-delete"
             @click="emit('delete'); showActionsMenu = false"
           >
-            <i class="fas fa-trash" aria-hidden="true"></i>
+            <Trash2 :size="16" aria-hidden="true" />
             <span>{{ t('scenarioEditor.deleteScenario') }}</span>
           </button>
         </div>
@@ -152,7 +153,7 @@
         data-testid="launch-check-open"
         @click="emit('launch-check')"
       >
-        <i class="fas fa-user-check" aria-hidden="true"></i>
+        <UserCheck :size="16" aria-hidden="true" />
         {{ t('scenarioEditor.launchCheckShort') }}
       </button>
       <button
@@ -163,7 +164,8 @@
         :title="canPreview ? undefined : (playDisabledReason || t('scenarioEditor.playNeedsSteps'))"
         @click="emit('preview')"
       >
-        <i :class="isPreviewLoading ? 'fas fa-spinner fa-spin' : 'fas fa-play'" aria-hidden="true"></i>
+        <Loader2 v-if="isPreviewLoading" :size="16" class="ocf-spin" aria-hidden="true" />
+        <Play v-else :size="16" aria-hidden="true" />
         {{ t('scenarioEditor.playAsStudent') }}
       </button>
     </div>
@@ -171,6 +173,7 @@
 </template>
 
 <script setup lang="ts">
+import { Archive, Building2, Check, Circle, CircleCheck, CircleX, Copy, Ellipsis, FlaskConical, Globe, Loader2, Lock, Play, Plus, Trash2, TriangleAlert, UserCheck } from 'lucide-vue-next'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import AdminBadge from '../Common/AdminBadge.vue'
 import ScenarioExportMenu from './ScenarioExportMenu.vue'
@@ -248,9 +251,9 @@ const statusClass = computed(() => {
 })
 
 const statusIcon = computed(() => ({
-  'is-blocking': 'fas fa-circle-xmark',
-  'is-warning': 'fas fa-triangle-exclamation',
-  'is-ok': 'fas fa-circle-check'
+  'is-blocking': CircleX,
+  'is-warning': TriangleAlert,
+  'is-ok': CircleCheck
 })[statusClass.value])
 
 const statusLabel = computed(() => {
@@ -389,8 +392,8 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
   color: var(--color-warning-text);
 }
 
-.ocf-save-state.is-dirty i {
-  font-size: 0.5rem;
+.ocf-save-state.is-dirty svg {
+  flex-shrink: 0;
 }
 
 .btn-icon {

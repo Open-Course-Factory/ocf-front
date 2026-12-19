@@ -45,12 +45,12 @@
         data-testid="outline-fold"
         @click="folded = !folded"
       >
-        <i :class="folded ? 'fas fa-chevron-right' : 'fas fa-chevron-down'" aria-hidden="true"></i>
+        <component :is="folded ? ChevronRight : ChevronDown" :size="16" aria-hidden="true" />
         {{ t('scenarioEditor.stepCount', { count: String(steps.length) }) }}
       </button>
       <span v-else-if="editable || steps.length">{{ t('scenarioEditor.stepCount', { count: String(steps.length) }) }}</span>
       <span v-else data-testid="outline-steps-hidden">{{ t('scenarioEditor.stepsAfterDuplicate') }}</span>
-      <span v-if="editable && steps.length > 1 && !folded"><i class="fas fa-grip-lines" aria-hidden="true"></i> {{ t('scenarioEditor.dragToReorder') }}</span>
+      <span v-if="editable && steps.length > 1 && !folded"><GripHorizontal :size="16" aria-hidden="true" /> {{ t('scenarioEditor.dragToReorder') }}</span>
     </div>
 
     <ol v-show="!folded" class="ocf-outline-list" data-testid="outline-list" @dragleave.self="dropIndex = null">
@@ -79,7 +79,7 @@
           :aria-label="t('scenarioEditor.insertStepAt', { n: String(index + 1) })"
           @click="openPicker(index)"
         >
-          <i class="fas fa-plus" aria-hidden="true"></i>
+          <Plus :size="16" aria-hidden="true" />
         </button>
 
         <button
@@ -97,8 +97,8 @@
           <span class="ocf-outline-title">{{ step.title || t('scenarioEditor.untitledStep') }}</span>
           <span class="ocf-outline-indicators">
             <span v-if="!step.id" class="ocf-outline-draft">{{ t('scenarioEditor.draft') }}</span>
-            <i v-if="step.hint_content" class="fas fa-lightbulb" :title="t('scenarioEditor.hasHints')" aria-hidden="true"></i>
-            <i v-if="step.step_type === 'flag'" class="fas fa-key" :title="t('scenarioEditor.hasFlag')" aria-hidden="true"></i>
+            <span v-if="step.hint_content" :title="t('scenarioEditor.hasHints')"><Lightbulb :size="12" aria-hidden="true" /></span>
+            <span v-if="step.step_type === 'flag'" :title="t('scenarioEditor.hasFlag')"><KeyRound :size="12" aria-hidden="true" /></span>
             <span v-if="(step.step_type === 'quiz' || step.step_type === 'survey') && step.questions?.length" class="ocf-outline-qcount">
               {{ t('scenarioEditor.questionCount', { count: String(step.questions.length) }) }}
             </span>
@@ -118,14 +118,14 @@
             :aria-label="t('scenarioEditor.moveUp', { title: step.title || String(index + 1) })"
             :data-testid="`outline-move-up-${index}`"
             @click="move(index, index - 1)"
-          ><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
+          ><ChevronUp :size="16" aria-hidden="true" /></button>
           <button
             type="button"
             :disabled="index === steps.length - 1"
             :aria-label="t('scenarioEditor.moveDown', { title: step.title || String(index + 1) })"
             :data-testid="`outline-move-down-${index}`"
             @click="move(index, index + 1)"
-          ><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+          ><ChevronDown :size="16" aria-hidden="true" /></button>
         </span>
 
         <StepTypePicker v-if="pickerIndex === index" class="ocf-outline-picker" @pick="pick" @close="pickerIndex = null" />
@@ -142,7 +142,7 @@
       @drop.prevent="onDrop($event, steps.length)"
     >
       <button type="button" class="ocf-outline-add-btn" data-testid="outline-add-step" @click="openPicker(steps.length)">
-        <i class="fas fa-plus" aria-hidden="true"></i> {{ t('scenarioEditor.addStep') }}
+        <Plus :size="16" aria-hidden="true" /> {{ t('scenarioEditor.addStep') }}
       </button>
       <StepTypePicker v-if="pickerIndex === steps.length" class="ocf-outline-picker" @pick="pick" @close="pickerIndex = null" />
     </div>
@@ -150,6 +150,7 @@
 </template>
 
 <script setup lang="ts">
+import { ChevronDown, ChevronRight, ChevronUp, GripHorizontal, KeyRound, Lightbulb, Plus } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
 import { LIBRARY_DRAG_TYPE, TYPE_ICONS, type OutlineStep, type StepType } from '../../utils/scenarioOutline'

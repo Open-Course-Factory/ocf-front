@@ -42,7 +42,7 @@
          choice as the header, repeated beside the content it governs. -->
     <div v-if="offeredLocales.length > 1 && !readonly" class="ocf-scn-locale" data-testid="scenario-edit-locale-switch">
       <span class="ocf-scn-locale-label">
-        <i class="fas fa-language" aria-hidden="true"></i>
+        <Languages :size="16" aria-hidden="true" />
         {{ t('scenarioEditor.editingIn') }}
       </span>
       <button
@@ -284,7 +284,7 @@
          translation has nothing to say about them. Said out loud rather than
          shown as fields that would not save. -->
     <div v-if="isTranslating && (activeTab === 'setup' || activeTab === 'options')" class="ocf-scn-shared" data-testid="scenario-edit-shared-notice">
-      <i class="fas fa-lock"></i>
+      <Lock :size="16" aria-hidden="true" />
       <div>
         <strong>{{ t('scenarioEditor.sharedTitle') }}</strong>
         <p>{{ t('scenarioEditor.sharedBody') }}</p>
@@ -568,6 +568,7 @@
 </template>
 
 <script setup lang="ts">
+import { Languages, Lock } from 'lucide-vue-next'
 import { ref, shallowRef, computed, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import TabStrip from '../Common/TabStrip.vue'
@@ -931,7 +932,7 @@ watch(() => props.visible, (vis) => {
   background: var(--color-background-secondary);
 }
 
-.ocf-scn-shared i { color: var(--color-warning); margin-top: 0.15rem; }
+.ocf-scn-shared svg { color: var(--color-warning); margin-top: 0.15rem; }
 .ocf-scn-shared strong { color: var(--color-text-primary); }
 .ocf-scn-shared p { margin: 0.25rem 0 0; font-size: 0.9rem; color: var(--color-text-secondary); }
 

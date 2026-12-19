@@ -7,7 +7,7 @@
     <div class="ocf-pane-header">
       <label :for="fieldId">{{ label }}</label>
       <span v-if="stale" class="ocf-pane-stale">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ t('translationPane.stale') }}
       </span>
     </div>
@@ -54,6 +54,7 @@
 </template>
 
 <script setup lang="ts">
+import { TriangleAlert } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 
 /**
