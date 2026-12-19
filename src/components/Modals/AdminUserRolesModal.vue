@@ -50,6 +50,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import { useAdminUserError } from '../../composables/useAdminUserError'
 import { useOrganizationRoleLabel } from '../../composables/useOrganizationRoleLabel'
 import { useClassRoleLabel } from '../../composables/useClassRoleLabel'
+import { useMembershipOrgName } from '../../composables/useMembershipOrgName'
 import { adminUsersService, type AdminUserListing } from '../../services/admin/usersService'
 import { organizationService } from '../../services/domain/organization'
 import type { MemberRole } from '../../types'
@@ -90,6 +91,7 @@ const { t } = useTranslations({
 const describeError = useAdminUserError()
 const { roleLabel } = useOrganizationRoleLabel()
 const { classRoleLabel } = useClassRoleLabel()
+const { membershipOrgName } = useMembershipOrgName()
 
 const ORG_ROLES: MemberRole[] = ['member', 'teacher', 'manager', 'owner']
 const CLASS_ROLES = ['member', 'manager', 'owner']
@@ -102,7 +104,7 @@ const rows = computed(() => {
   const user = props.user
   if (!user) return []
   return [
-    ...user.organizations.map((org) => ({ key: `org:${org.id}`, id: org.id, kind: 'org' as const, name: org.name, roles: ORG_ROLES, membership: org })),
+    ...user.organizations.map((org) => ({ key: `org:${org.id}`, id: org.id, kind: 'org' as const, name: membershipOrgName(org), roles: ORG_ROLES, membership: org })),
     ...user.groups.map((group) => ({ key: `class:${group.id}`, id: group.id, kind: 'class' as const, name: group.name, roles: CLASS_ROLES, membership: group }))
   ]
 })
