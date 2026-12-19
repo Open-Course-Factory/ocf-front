@@ -247,7 +247,7 @@ test('an administrator finds the challenge in its schedule and edits its lab', a
   test.skip(challengesMissing, NO_CHALLENGES);
   test.skip(!admin, 'no platform admin to set the stage — set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
 
-  await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'test');
+  await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'testtest');
   await openChallengeAdminPage(page, '/admin/challenges');
 
   // The highest number out is the challenge of the week, the one the e-mail announces.
@@ -284,7 +284,7 @@ test('an administrator previews a coming challenge, which visitors cannot see ye
     // A visitor gets nothing before the publish date.
     expect((await fetch(`${API}/public/challenges/${NUMBER + 1}`)).status).toBe(404);
 
-    await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'test');
+    await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'testtest');
     await openChallengeAdminPage(page, '/admin/challenges');
 
     const row = page.getByTestId('challenge-schedule-upcoming').getByTestId(`challenge-schedule-row-${NUMBER + 1}`);
@@ -306,7 +306,7 @@ test('an administrator reads the mailing list and the e-mails sent from the same
   test.skip(challengesMissing, NO_CHALLENGES);
   test.skip(!admin, 'no platform admin to set the stage — set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
 
-  await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'test');
+  await login(page, process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com', process.env.E2E_ADMIN_PASSWORD || 'testtest');
   await openChallengeAdminPage(page, '/admin/challenge-subscribers');
   await expect(page.getByRole('heading', { name: 'Abonnés', level: 1 })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Impossible de lire la liste des abonnés')).toHaveCount(0);

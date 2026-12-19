@@ -995,7 +995,7 @@ try {
 # 1. Login
 TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"1.supervisor@test.com","password":"test"}' \
+  -d '{"email":"1.supervisor@test.com","password":"testtest"}' \
   | jq -r '.access_token')
 
 # 2. Get settings

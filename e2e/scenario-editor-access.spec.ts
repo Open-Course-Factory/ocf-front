@@ -15,7 +15,7 @@ import { dismissVerificationBanner } from './helpers/ui';
 // seeded student. The class learners (karim, jp) do NOT qualify, because each
 // owns their personal organization and the access rule counts any owner role.
 const LEARNER_EMAIL = process.env.E2E_STUDENT_EMAIL || '1.student@test.com';
-const LEARNER_PASSWORD = process.env.E2E_STUDENT_PASSWORD || 'test';
+const LEARNER_PASSWORD = process.env.E2E_STUDENT_PASSWORD || 'testtest';
 // An organization manager: the scenario editor is theirs to use.
 const ORG_MANAGER_EMAIL = process.env.E2E_ORG_MANAGER_EMAIL || 'nadia@test.ocf';
 const ORG_MANAGER_PASSWORD = process.env.E2E_PASS || 'OcfTest2026!';

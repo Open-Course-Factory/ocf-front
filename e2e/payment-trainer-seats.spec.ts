@@ -40,7 +40,7 @@ const STUDENT_EMAILS = (
   process.env.E2E_STUDENT_EMAILS ||
   '1.student@test.com,2.student@test.com,3.student@test.com,4.student@test.com'
 ).split(',');
-const STUDENT_PASSWORD = process.env.E2E_STUDENT_PASSWORD || 'test';
+const STUDENT_PASSWORD = process.env.E2E_STUDENT_PASSWORD || 'testtest';
 const DURATION_DAYS = 3;
 
 let trainerApi: ApiSession;

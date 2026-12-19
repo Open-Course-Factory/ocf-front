@@ -20,7 +20,7 @@ import { apiLogin, API_BASE, type ApiSession } from './helpers/paymentApi';
 const MEMBER_EMAIL = process.env.E2E_USER || 'karim@test.ocf';
 const MEMBER_PASSWORD = process.env.E2E_PASS || 'OcfTest2026!';
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com';
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'test';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'testtest';
 
 const TAG = `E2E billing ${Date.now().toString(36)}`;
 const FIRST = `${TAG} first`;

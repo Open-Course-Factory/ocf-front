@@ -198,7 +198,7 @@ e2e:payment:
   script:
     - OCF_API_URL=http://ocf-core-e2e:8080/api/v1
       E2E_PAYER_EMAIL=1.student@test.com
-      E2E_PAYER_PASSWORD=test
+      E2E_PAYER_PASSWORD=testtest
       npx playwright test payment-purchase
   after_script:
     - docker compose -p "$COMPOSE_PROJECT" -f .e2e-core/docker-compose.test.yml -f e2e/ci/docker-compose.core.yml logs ocf-core-e2e > ocf-core.log 2>&1 || true
@@ -271,7 +271,7 @@ e2e:scenarios:
     # Both come from e2e/ci/docker-compose.core.yml and
     # .e2e-core/docker-compose.test.yml.
     - E2E_USER=1.student@test.com
-      E2E_PASS=test
+      E2E_PASS=testtest
       OCF_API_URL=http://ocf-core-e2e:8080/api/v1
       E2E_CHALLENGE_LINK_KEY=e2e-only-challenge-link-key-not-a-secret
       E2E_PG_CONTAINER="${COMPOSE_PROJECT}-postgres-test-1"

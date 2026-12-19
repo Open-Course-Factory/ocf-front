@@ -33,7 +33,7 @@ export const FRESH_PASSWORD = 'OcfE2E2026!';
  * creates can delete itself.
  */
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com';
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'test';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'testtest';
 
 export interface FreshUser {
   email: string;

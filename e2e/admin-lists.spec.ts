@@ -13,7 +13,7 @@ import { apiLogin, type ApiSession } from './helpers/scenarioApi';
  */
 
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com';
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'test';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'testtest';
 const API_BASE = process.env.OCF_API_URL || 'http://localhost:8080/api/v1';
 
 const ORG_NAME = `E2E admin lists ${Date.now().toString(36)}`;

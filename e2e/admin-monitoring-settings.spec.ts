@@ -10,7 +10,7 @@ import { dismissVerificationBanner } from './helpers/ui';
  */
 
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com';
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'test';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'testtest';
 
 test('the backends page says when it last refreshed and gives each backend one state', async ({ page }) => {
   await login(page, ADMIN_EMAIL, ADMIN_PASSWORD, { redirect: '/admin/terminal-metrics' });
