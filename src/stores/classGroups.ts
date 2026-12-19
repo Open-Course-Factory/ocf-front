@@ -311,15 +311,6 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
             delete data.parent_group_id
             delete data.parentGroupID
         }
-        // The generic date field emits "" when untouched and a bare YYYY-MM-DD
-        // when set, but the backend decodes expires_at as RFC3339 — both shapes
-        // 500 the create (from the console modal and the entity page alike).
-        // Empty must be omitted; a picked date means "through that day".
-        if (!data.expires_at) {
-            delete data.expires_at
-        } else if (/^\d{4}-\d{2}-\d{2}$/.test(data.expires_at)) {
-            data.expires_at = new Date(`${data.expires_at}T23:59:59`).toISOString()
-        }
         // Remove subgroup_names from data sent to backend (it's UI-only)
         const { subgroup_names, ...cleanData } = data
         return cleanData
