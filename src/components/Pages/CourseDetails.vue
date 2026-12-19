@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { Loader2, Pencil } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import { ref, computed, onMounted } from 'vue'
 import { useCoursesStore } from '../../stores/courses'
@@ -228,7 +229,7 @@ const isDeleteAdminGranted = computed(() => {
 
                 <div class="header-actions">
                     <button class="btn btn-primary" @click="openEditModal">
-                        <i class="fas fa-edit"></i>
+                        <Pencil :size="16" aria-hidden="true" />
                         {{ t('courseDetails.edit') }}
                     </button>
                 </div>
@@ -279,7 +280,7 @@ const isDeleteAdminGranted = computed(() => {
             </div>
         </div>
         <div v-else-if="isLoadingCourse" class="loading-state">
-            <i class="fas fa-spinner fa-spin"></i>
+            <Loader2 :size="32" class="ocf-spin" aria-hidden="true" />
             <p>{{ t('courseDetails.loading') }}</p>
         </div>
         <div v-else class="not-found">
@@ -369,8 +370,7 @@ const isDeleteAdminGranted = computed(() => {
     color: var(--color-text-muted);
 }
 
-.loading-state i {
-    font-size: 2rem;
+.loading-state svg {
     margin-bottom: var(--spacing-md);
     color: var(--color-primary);
 }
