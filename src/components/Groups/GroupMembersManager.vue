@@ -44,7 +44,7 @@ import { useClientPagination } from '../../composables/useClientPagination'
 import ClientPager from '../Common/ClientPager.vue'
 import UserSearchInput from '../Common/UserSearchInput.vue'
 import ChooseLearnersDialog from '../Organizations/ChooseLearnersDialog.vue'
-import { Layers } from 'lucide-vue-next'
+import { ChevronDown, ChevronUp, ClipboardList, Download, KeyRound, Layers, Loader2, Plus, Search, SquareCheck, TriangleAlert, UserMinus, Users } from 'lucide-vue-next'
 
 const { formatDate } = useFormatters()
 
@@ -474,7 +474,7 @@ async function confirmRemoveMember() {
   <div class="members-tab">
     <div class="members-toolbar">
       <div class="ocf-members-search">
-        <i class="fas fa-search ocf-members-search__icon" aria-hidden="true"></i>
+        <Search :size="14" class="ocf-members-search__icon" aria-hidden="true" />
         <input
           v-model="groupMembersComposable.memberSearchQuery.value"
           type="text"
@@ -499,7 +499,7 @@ async function confirmRemoveMember() {
           data-test="bulk-scenario-link"
           :title="t('groupMembers.startScenarioForClassHint')"
         >
-          <i class="fas fa-clipboard-list"></i>
+          <ClipboardList :size="16" aria-hidden="true" />
           {{ t('groupMembers.startScenarioForClass') }}
         </router-link>
         <!-- An archived class takes no new member (ocf-core#491): the button
@@ -517,7 +517,7 @@ async function confirmRemoveMember() {
             :disabled="!!group.archived_at"
             data-test="add-member"
           >
-            <i class="fas fa-plus"></i>
+            <Plus :size="16" aria-hidden="true" />
             {{ t('groupMembers.addMember') }}
           </button>
         </span>
@@ -536,7 +536,7 @@ async function confirmRemoveMember() {
       <span v-if="selectedCount === 0" class="ocf-members-bulk__hint">{{ t('groupMembers.selectionHint') }}</span>
       <div class="ocf-members-bulk__actions" :aria-hidden="selectedCount === 0 ? 'true' : undefined">
         <span class="ocf-members-bulk__count">
-          <i class="fas fa-check-square" aria-hidden="true"></i>
+          <SquareCheck :size="16" aria-hidden="true" />
           {{ selectedCount === 1 ? t('groupMembers.selectedCountOne') : t('groupMembers.selectedCountMany', { count: selectedCount }) }}
         </span>
         <button
@@ -546,7 +546,7 @@ async function confirmRemoveMember() {
           data-testid="regenerate-passwords"
           @click="askRegeneratePasswords(Array.from(selectedMemberIds), true)"
         >
-          <i class="fas fa-key" aria-hidden="true"></i>
+          <KeyRound :size="16" aria-hidden="true" />
           {{ t('groupMembers.regeneratePasswords') }}
         </button>
         <button
@@ -561,13 +561,13 @@ async function confirmRemoveMember() {
     </div>
 
     <div v-if="groupMembersComposable.isLoading.value && groupMembersComposable.members.value.length === 0" class="loading-state">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="24" class="ocf-spin" aria-hidden="true" />
       <p>{{ t('groupMembers.loadingMembers') }}</p>
     </div>
 
     <!-- Same empty state as the other class tabs (cards-common .empty-state). -->
     <div v-else-if="groupMembersComposable.sortedMembers.value.length === 0" class="empty-state">
-      <i :class="['fas', groupMembersComposable.members.value.length === 0 ? 'fa-users' : 'fa-search']"></i>
+      <component :is="groupMembersComposable.members.value.length === 0 ? Users : Search" :size="40" aria-hidden="true" />
       <p>{{ groupMembersComposable.members.value.length === 0 ? t('groupMembers.noMembers') : t('groupMembers.noMatch') }}</p>
     </div>
 
@@ -593,7 +593,7 @@ async function confirmRemoveMember() {
               @click="toggleNameSort"
             >
               {{ t('groupMembers.memberName') }}
-              <i :class="['fas', sortAscending ? 'fa-sort-up' : 'fa-sort-down']" aria-hidden="true"></i>
+              <component :is="sortAscending ? ChevronUp : ChevronDown" :size="14" aria-hidden="true" />
             </button>
           </th>
           <th class="ocf-members-col-email">{{ t('groupMembers.memberEmail') }}</th>
@@ -686,7 +686,7 @@ async function confirmRemoveMember() {
                     :disabled="isRegenerating"
                     @click="askRegeneratePasswords([member.user_id], false)"
                   >
-                    <i class="fas fa-key"></i>
+                    <KeyRound :size="16" aria-hidden="true" />
                     <span>{{ t('groupMembers.regeneratePassword') }}</span>
                   </button>
                   <button
@@ -696,7 +696,7 @@ async function confirmRemoveMember() {
                     data-testid="member-remove"
                     @click="memberPendingRemoval = member"
                   >
-                    <i class="fas fa-user-minus"></i>
+                    <UserMinus :size="16" aria-hidden="true" />
                     <span>{{ t('groupMembers.removeMemberLabel') }}</span>
                   </button>
                 </template>
@@ -776,7 +776,7 @@ async function confirmRemoveMember() {
     >
       <div class="credentials-content">
         <div class="credentials-warning">
-          <i class="fas fa-exclamation-triangle"></i>
+          <TriangleAlert :size="20" aria-hidden="true" />
           {{ t('groupMembers.credentialsWarning') }}
         </div>
         <table class="credentials-table">
@@ -796,7 +796,7 @@ async function confirmRemoveMember() {
       </div>
       <template #footer>
         <button @click="downloadCredentialsCsv" class="btn btn-primary">
-          <i class="fas fa-download"></i>
+          <Download :size="16" aria-hidden="true" />
           {{ t('groupMembers.downloadCsv') }}
         </button>
         <button @click="showCredentialsModal = false" class="btn btn-secondary">
@@ -880,7 +880,6 @@ async function confirmRemoveMember() {
   top: 50%;
   transform: translateY(-50%);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
   pointer-events: none;
 }
 
@@ -920,9 +919,15 @@ async function confirmRemoveMember() {
   color: var(--color-text-secondary);
 }
 
-.loading-state i {
-  font-size: var(--font-size-2xl);
+.loading-state svg {
   color: var(--color-primary);
+}
+
+/* cards-common's .empty-state styles its <i> icon; this is that look for lucide. */
+.empty-state svg {
+  display: block;
+  margin: 0 auto var(--spacing-lg);
+  opacity: 0.5;
 }
 
 /* Bulk bar: AssignmentResultsView's bulk-actions bar, in a slot that is
@@ -1115,9 +1120,9 @@ async function confirmRemoveMember() {
   color: var(--color-warning-text, var(--color-text-primary));
 }
 
-.credentials-warning i {
+.credentials-warning svg {
+  flex: none;
   color: var(--color-warning, #f59e0b);
-  font-size: 1.25rem;
 }
 
 .credentials-table {

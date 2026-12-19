@@ -484,6 +484,14 @@ describe('GroupMembersManager', () => {
       expect(rowLabels(wrapper)).toEqual(AZ)
     })
 
+    it('points its arrow up from A to Z and down from Z to A, as the entity tables do', async () => {
+      const wrapper = await mountRoster()
+
+      expect(sortButton(wrapper).find('svg').classes()).toContain('lucide-chevron-up')
+      await sortButton(wrapper).trigger('click')
+      expect(sortButton(wrapper).find('svg').classes()).toContain('lucide-chevron-down')
+    })
+
     it('sorts the search-filtered list without widening it', async () => {
       const wrapper = await mountRoster()
 
