@@ -22,6 +22,8 @@ const props = defineProps<{
   group: Pick<ClassGroup, 'id' | 'organization_id' | 'display_name'>
   /** The organization's retention_days; null means the platform default. */
   retentionDays: number | null
+  /** How many groups the class holds: ocf-core archives them with it (!885). */
+  groupCount?: number
 }>()
 
 const emit = defineEmits<{
@@ -36,6 +38,7 @@ const { t } = useTranslations({
     classArchive: {
       title: 'Archive {name}',
       intro: 'The class closes: no new member, assignment or session. Its roster and results stay readable.',
+      groups: 'Its group is archived with it. | Its {n} groups are archived with it.',
       loading: 'Checking who leaves with the class...',
       membersHeading: 'Who leaves the organization with this class?',
       noMembers: 'This class has no member.',
@@ -66,6 +69,7 @@ const { t } = useTranslations({
     classArchive: {
       title: 'Archiver {name}',
       intro: 'La classe se ferme : plus de nouveau membre, d’assignation ni de session. Sa liste et ses résultats restent consultables.',
+      groups: 'Labinux archive son groupe avec elle. | Labinux archive ses {n} groupes avec elle.',
       loading: 'Vérification de qui part avec la classe...',
       membersHeading: 'Qui quitte l’organisation avec cette classe ?',
       noMembers: 'Cette classe n’a aucun membre.',
@@ -235,6 +239,7 @@ const confirm = async () => {
     @confirm="confirm"
   >
     <p class="ocf-archive-intro">{{ t('classArchive.intro') }}</p>
+    <p v-if="groupCount" class="ocf-archive-intro" data-test="archive-groups">{{ t('classArchive.groups', { n: groupCount }, groupCount) }}</p>
 
     <!-- Reserved slot: the error line keeps its height whether or not it has
          something to say, so the list below never jumps. -->
