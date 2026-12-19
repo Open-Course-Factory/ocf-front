@@ -24,7 +24,7 @@
         :style="row.color ? { '--machine-color': row.color, '--machine-text-color': row.textColor } : undefined"
         data-testid="lab-preparation-part"
       >
-        <i class="fas labinux-prep__icon" :class="row.icon" aria-hidden="true"></i>
+        <component :is="row.icon" class="labinux-prep__icon" :size="18" aria-hidden="true" />
         <span class="labinux-prep__name" :title="row.label">{{ row.label }}</span>
         <span class="labinux-prep__text" data-testid="lab-preparation-text">{{ row.text }}</span>
         <span class="labinux-prep__status">
@@ -37,10 +37,10 @@
           >{{ t('labPreparation.retry') }}</button>
           <template v-else-if="row.tone === 'running'">
             <span v-if="row.part.elapsedSeconds !== undefined" class="labinux-prep__elapsed" aria-hidden="true">{{ formatClock(row.part.elapsedSeconds) }}</span>
-            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+            <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
           </template>
-          <i v-else-if="row.tone === 'done'" class="fas fa-check" aria-hidden="true"></i>
-          <i v-else-if="row.tone === 'failed'" class="fas fa-xmark" aria-hidden="true"></i>
+          <Check v-else-if="row.tone === 'done'" :size="16" aria-hidden="true" />
+          <X v-else-if="row.tone === 'failed'" :size="16" aria-hidden="true" />
         </span>
       </li>
     </ul>
@@ -56,6 +56,7 @@
 <script setup lang="ts">
 import { useNameList } from '../../composables/useNameList'
 import { computed, ref, watch } from 'vue'
+import { Check, Download, Loader2, Monitor, Network, X } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import {
   estimateKind, formatClock, formatEstimate, partTone, preparationOutcome,
@@ -151,7 +152,7 @@ const { t, locale } = useTranslations({
   }
 })
 
-const KIND_ICON = { network: 'fa-network-wired', system: 'fa-download', machine: 'fa-desktop' }
+const KIND_ICON = { network: Network, system: Download, machine: Monitor }
 
 const outcome = computed(() => preparationOutcome(props.preparation.parts))
 
@@ -278,8 +279,7 @@ watch(() => new Map(rows.value.map(r => [r.key, r.part.state])), (now, before) =
 }
 
 .labinux-prep__icon {
-  text-align: center;
-  font-size: 1.1rem;
+  justify-self: center;
   color: var(--machine-color, var(--color-text-secondary));
 }
 
@@ -342,7 +342,7 @@ watch(() => new Map(rows.value.map(r => [r.key, r.part.state])), (now, before) =
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .labinux-prep .fa-spin {
+  .labinux-prep .ocf-spin {
     animation: none;
   }
 }
