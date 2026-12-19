@@ -26,3 +26,8 @@ export const PASSWORD_RULES = [
 export function passwordMeetsRules(password: string): boolean {
   return PASSWORD_RULES.every(rule => rule.met(password))
 }
+
+/** The new password meets the rule and its confirmation matches: the form may send it. */
+export function newPasswordChosen(password: string, confirm: string): boolean {
+  return passwordMeetsRules(password) && password === confirm
+}
