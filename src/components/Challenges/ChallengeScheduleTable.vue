@@ -30,15 +30,15 @@
           </td>
           <td data-testid="challenge-schedule-mail">{{ mailText(mail) }}</td>
           <td v-if="section === 'upcoming'" data-testid="challenge-schedule-readiness">
-            <span v-if="warnings.length === 0" class="ocf-challenge-schedule-ready"><i class="fas fa-check-circle"></i> {{ t('challengeSchedule.ready') }}</span>
+            <span v-if="warnings.length === 0" class="ocf-challenge-schedule-ready"><CircleCheck :size="16" aria-hidden="true" /> {{ t('challengeSchedule.ready') }}</span>
             <ul v-else class="ocf-challenge-schedule-warnings">
-              <li v-for="warning in warnings" :key="warning.kind"><i class="fas fa-exclamation-triangle"></i> {{ warningText(warning) }}</li>
+              <li v-for="warning in warnings" :key="warning.kind"><TriangleAlert :size="16" aria-hidden="true" /> {{ warningText(warning) }}</li>
             </ul>
           </td>
           <td>
             <div class="ocf-challenge-schedule-actions">
               <button class="btn btn-primary" data-testid="challenge-edit" @click="emit('edit', challenge)">
-                <i class="fas fa-edit"></i> {{ t('challengeSchedule.edit') }}
+                <Pencil :size="16" aria-hidden="true" /> {{ t('challengeSchedule.edit') }}
               </button>
               <!-- A preview needs the administrator's session, which a sign-in
                    without "remember me" keeps in this tab alone: no new tab then. -->
@@ -49,7 +49,7 @@
                 :target="section === 'upcoming' ? undefined : '_blank'"
                 rel="noopener"
               >
-                <i class="fas fa-external-link-alt"></i>
+                <ExternalLink :size="16" aria-hidden="true" />
                 {{ t(section === 'upcoming' ? 'challengeSchedule.previewChallenge' : 'challengeSchedule.publicPage') }}
               </a>
               <DropdownMenu :trigger-label="t('challengeSchedule.more')" data-testid="challenge-more">
@@ -59,7 +59,7 @@
                   data-testid="challenge-edit-scenario"
                   @click="router.push({ name: 'ScenarioEditor', query: { scenarioId: challenge.scenario_id } })"
                 >
-                  <i class="fas fa-pen"></i> {{ t('challengeSchedule.editScenario') }}
+                  <Pencil :size="16" aria-hidden="true" /> {{ t('challengeSchedule.editScenario') }}
                 </button>
                 <button
                   v-if="scenarioConceptionEnabled && hasExpertLevel(challenge)"
@@ -67,16 +67,16 @@
                   data-testid="challenge-edit-expert-scenario"
                   @click="router.push({ name: 'ScenarioEditor', query: { scenarioId: challenge.expert_scenario_id } })"
                 >
-                  <i class="fas fa-pen"></i> {{ t('challengeSchedule.editExpertScenario') }}
+                  <Pencil :size="16" aria-hidden="true" /> {{ t('challengeSchedule.editExpertScenario') }}
                 </button>
                 <button class="ocf-dropdown-item" data-testid="challenge-mail-preview" @click="mailActions.get(challenge.id)?.openPreview()">
-                  <i class="fas fa-envelope-open-text"></i> {{ t('challengeSchedule.mailPreview') }}
+                  <MailOpen :size="16" aria-hidden="true" /> {{ t('challengeSchedule.mailPreview') }}
                 </button>
                 <button class="ocf-dropdown-item" data-testid="challenge-mail-send-to-me" @click="mailActions.get(challenge.id)?.sendToMe()">
-                  <i class="fas fa-paper-plane"></i> {{ t('challengeSchedule.mailToMe') }}
+                  <Send :size="16" aria-hidden="true" /> {{ t('challengeSchedule.mailToMe') }}
                 </button>
                 <button class="ocf-dropdown-item ocf-dropdown-item--danger" data-testid="challenge-delete" @click="emit('remove', challenge)">
-                  <i class="fas fa-trash"></i> {{ t('challengeSchedule.delete') }}
+                  <Trash2 :size="16" aria-hidden="true" /> {{ t('challengeSchedule.delete') }}
                 </button>
               </DropdownMenu>
               <!-- Outside the menu: the preview must outlive it. -->
@@ -90,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import { CircleCheck, ExternalLink, MailOpen, Pencil, Send, Trash2, TriangleAlert } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
