@@ -27,9 +27,9 @@ async function pageText(locale: 'fr' | 'en') {
 
 describe('importing a whole class, in the class members help', () => {
   it.each([
-    ['fr', ['Membres', 'Importer un fichier', 'Les ajouter à la classe', 'Importer des membres', "membres de l'organisation"],
+    ['fr', ['Membres', 'Importer un fichier', 'Les ajouter à la classe', 'Importer des membres', "membres de l'organisation", 'La page Apprenants de la classe propose aussi'],
       ['Importation groupée', 'trois fichiers', 'CSV des groupes', 'Mettre à jour les utilisateurs existants', 'Groupe cible']],
-    ['en', ['Members', 'Import a file', 'Add them to the class', 'Importing members', 'members of the organization'],
+    ['en', ['Members', 'Import a file', 'Add them to the class', 'Importing members', 'members of the organization', "The class's Learners page also offers"],
       ['Bulk import', 'three files', 'Groups CSV', 'Update existing users', 'Target group']],
   ] as const)('in %s, points to the import dialog of Membres with the class chosen', async (locale, present, gone) => {
     const text = await pageText(locale)

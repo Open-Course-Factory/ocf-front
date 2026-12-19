@@ -2,7 +2,8 @@
  * The import help describes the dialog of Membres as the user decided it (#457):
  * one CSV of people, opened by managers, checked first, nothing imported while
  * a line is wrong, the passwords offered once in name,email,password order.
- * The class is chosen in the dialog; a class's page will open it too.
+ * The class is chosen in the dialog, or the dialog is opened from the class's
+ * Learners page with the class already chosen.
  */
 import { describe, it, expect } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
@@ -28,10 +29,10 @@ async function pageText(locale: 'fr' | 'en') {
 
 describe('the import help', () => {
   it.each([
-    ['fr', ['Importer un fichier', 'Membres', 'responsables', "n'importe rien", 'name, email, password', 'Les ajouter à la classe', "page d'une classe", "membres de l'organisation"],
-      ['group_name', 'user_email', 'Mettre à jour', 'trois', 'Groupe cible', 'Valider & importer']],
-    ['en', ['Import a file', 'Members', 'managers', 'imports nothing', 'name, email, password', 'Add them to the class', "class's page", 'members of the organization'],
-      ['group_name', 'user_email', 'Update existing', 'three', 'Target group', 'Validate & import']],
+    ['fr', ['Importer un fichier', 'Membres', 'responsables', "n'importe rien", 'name, email, password', 'Les ajouter à la classe', "La page Apprenants d'une classe", "membres de l'organisation"],
+      ['group_name', 'user_email', 'Mettre à jour', 'trois', 'Groupe cible', 'Valider & importer', 'Bientôt']],
+    ['en', ['Import a file', 'Members', 'managers', 'imports nothing', 'name, email, password', 'Add them to the class', "A class's Learners page", 'members of the organization'],
+      ['group_name', 'user_email', 'Update existing', 'three', 'Target group', 'Validate & import', 'Soon']],
   ] as const)('in %s, describes the one-file dialog of Membres', async (locale, present, gone) => {
     const text = await pageText(locale)
 

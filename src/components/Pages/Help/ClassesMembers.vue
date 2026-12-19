@@ -183,7 +183,7 @@ const { t } = useTranslations({
         },
         csv: {
           title: 'Importing a whole class by CSV',
-          p1: 'The import starts from the organization: in its space, the Members page offers "Import a file". Only managers and the owner see this button. One file is enough: one line per learner.',
+          p1: 'The import starts from the organization: in its space, the Members page offers "Import a file". Only managers and the owner see this button. The class\'s Learners page also offers it, with its class already chosen. One file is enough: one line per learner.',
           caption: 'The "Import a file" window: the file chosen, the class, and what the import will do.',
           step1: {
             title: 'Prepare the file',
@@ -259,7 +259,7 @@ const { t } = useTranslations({
         },
         csv: {
           title: 'Importer une classe entière par CSV',
-          p1: 'L\'import part de l\'organisation : dans son espace, la page Membres propose « Importer un fichier ». Seuls les responsables et le propriétaire voient ce bouton. Un seul fichier suffit : une ligne par apprenant.',
+          p1: 'L\'import part de l\'organisation : dans son espace, la page Membres propose « Importer un fichier ». Seuls les responsables et le propriétaire voient ce bouton. La page Apprenants de la classe propose aussi ce bouton, avec sa classe déjà choisie. Un seul fichier suffit : une ligne par apprenant.',
           caption: 'La fenêtre « Importer un fichier » : le fichier choisi, la classe, et ce que l\'import va faire.',
           step1: {
             title: 'Préparez le fichier',

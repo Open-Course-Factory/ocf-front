@@ -27,10 +27,10 @@ async function pageText(locale: 'fr' | 'en') {
 
 describe('the classes and groups help', () => {
   it.each([
-    ['fr', ['Classes', 'Ajouter un groupe', 'Déplacer des apprenants', 'Linux B3 › Groupe A', 'deux niveaux', 'ne change jamais d\'organisation'],
-      ['Hiérarchie', 'page Groupes', 'glisser']],
-    ['en', ['Classes', 'Add a group', 'Move learners', 'Linux B3 › Groupe A', 'two levels', 'never changes organisation'],
-      ['Hierarchy', 'Groups page', 'drag']],
+    ['fr', ['Classes', 'Ajouter un groupe', 'Choisir les apprenants', 'plusieurs groupes de la classe', 'Linux B3 › Groupe A', 'deux niveaux', 'ne change jamais d\'organisation'],
+      ['Hiérarchie', 'page Groupes', 'glisser', 'Déplacer']],
+    ['en', ['Classes', 'Add a group', 'Choose the learners', 'several groups of the class', 'Linux B3 › Groupe A', 'two levels', 'never changes organisation'],
+      ['Hierarchy', 'Groups page', 'drag', 'Move learners']],
   ] as const)('in %s, describes the Classes page and the rules of groups', async (locale, present, gone) => {
     const text = await pageText(locale)
 

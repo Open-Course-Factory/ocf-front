@@ -1120,13 +1120,13 @@ export const helpFr = {
           tree: "Une classe qui a des groupes porte une flèche : cliquez dessus pour afficher ses groupes sous elle, et de nouveau pour les masquer.",
           row: "Chaque ligne indique qui anime la classe, ses dates, le nombre d'apprenants et son état : À venir, En cours, Terminée ou Archivée.",
           menuClass: "Le menu d'une classe propose « Ajouter un groupe », « Archiver la classe » et « Supprimer la classe ». Une classe archivée propose « Restaurer la classe ».",
-          menuGroup: "Le menu d'un groupe propose « Renommer le groupe », « Déplacer des apprenants » et « Supprimer le groupe ».",
+          menuGroup: "Le menu d'un groupe propose « Renommer le groupe », « Choisir les apprenants » et « Supprimer le groupe ».",
           access: "Un responsable agit sur toutes les classes ; un intervenant, sur les classes qu'il anime et leurs groupes."
         },
         rules: {
           title: "Les règles des groupes",
           levels: "Il n'y a que deux niveaux : une classe contient des groupes, un groupe n'en contient pas.",
-          learners: "Les apprenants d'un groupe viennent de sa classe. Pour mettre quelqu'un dans un groupe, ajoutez-le d'abord à la classe. « Déplacer des apprenants » vous les propose parmi ceux de la classe.",
+          learners: "Les apprenants d'un groupe viennent de sa classe. Pour mettre quelqu'un dans un groupe, ajoutez-le d'abord à la classe. « Choisir les apprenants » vous les propose parmi ceux de la classe : cochez un apprenant pour l'ajouter au groupe, décochez-le pour l'en retirer. Un apprenant peut être dans plusieurs groupes de la classe.",
           leaving: "Un apprenant retiré de la classe quitte aussi ses groupes. Un lab donné à la classe atteint tous ses groupes ; un lab donné à un groupe n'atteint que lui.",
           archive: "Archiver une classe archive ses groupes avec elle.",
           delete: "Labinux ne supprime pas une classe qui a encore des groupes : supprimez d'abord ses groupes.",
@@ -1162,7 +1162,7 @@ export const helpFr = {
           nameSplit: "Labinux découpe une colonne <code>name</code> unique en prénom et nom. « Voir le fichier » montre la coupure de chaque ligne et vous laisse la corriger.",
           verified: "<strong>Considérer les adresses du fichier comme confirmées</strong> : la case est cochée par défaut, et l'organisation se porte garante des adresses. Décochez-la pour que chacun confirme d'abord la sienne."
         },
-        classes: "Dans la fenêtre, « Les ajouter à la classe » met les personnes du fichier dans la classe choisie. Bientôt, la page d'une classe ouvrira aussi cette fenêtre, avec sa classe déjà choisie. Dans les deux cas, ces personnes deviennent aussi membres de l'organisation.",
+        classes: "Dans la fenêtre, « Les ajouter à la classe » met les personnes du fichier dans la classe choisie. La page Apprenants d'une classe ouvre aussi cette fenêtre, avec sa classe déjà choisie. Dans les deux cas, ces personnes deviennent aussi membres de l'organisation.",
         run: {
           title: "Vérifier, puis importer",
           step1: {
