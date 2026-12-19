@@ -124,7 +124,7 @@ const { t } = useTranslations({
       cancel: 'Cancel',
       confirm: 'Assign Plan',
       goBack: 'Go Back',
-      assignConfirmText: 'Labinux charges nothing for this plan. If this person already pays a subscription by card, cancel it in Stripe: Labinux replaces it without stopping it.',
+      assignConfirmText: 'Labinux charges nothing for this plan. If this person already pays a subscription by card, that subscription keeps running: Labinux warns them on their subscription page, where they can stop it.',
       success: 'Plan assigned successfully',
       error: 'Failed to assign plan'
     }
@@ -141,7 +141,7 @@ const { t } = useTranslations({
       cancel: 'Annuler',
       confirm: 'Attribuer le Plan',
       goBack: 'Retour',
-      assignConfirmText: 'Labinux ne facture rien pour ce plan. Si la personne paie déjà un abonnement par carte, résiliez-le dans Stripe\u00a0: Labinux le remplace sans l\'arrêter.',
+      assignConfirmText: "Labinux ne facture rien pour ce plan. Si la personne paie déjà un abonnement par carte, cet abonnement continue\u00a0: Labinux l'en avertit sur sa page d'abonnement, où elle peut l'arrêter.",
       success: 'Plan attribué avec succès',
       error: "Échec de l'attribution du plan"
     }
