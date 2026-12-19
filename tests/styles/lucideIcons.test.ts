@@ -13,15 +13,10 @@ import { describe, it, expect } from 'vitest'
  */
 const BRAND_MARKS = ['fa-ubuntu', 'fa-debian', 'fa-fedora', 'fa-redhat', 'fa-suse', 'fa-linux', 'fa-gitlab', 'fa-stripe-s']
 
-/** Files another open branch rewrites; each leaves this list once it is redrawn there. */
-const REDRAWN_ELSEWHERE = [
-  'src/components/Modals/AdminAssignPlanModal.vue'
-]
-
 // A class name, not FontAwesome's own CSS variables (--fa-width).
 const FA_CLASS = /(?<![\w-])fa-[a-z][a-z-]*/g
 
-const SOURCES = globSync('src/**/*.{vue,ts,js,css,html}').filter(file => !REDRAWN_ELSEWHERE.includes(file))
+const SOURCES = globSync('src/**/*.{vue,ts,js,css,html}')
 
 describe('lucide icons', () => {
   it('finds the source files', () => {

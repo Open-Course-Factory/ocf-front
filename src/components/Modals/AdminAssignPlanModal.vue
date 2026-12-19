@@ -67,26 +67,26 @@
             {{ t('adminAssign.goBack') }}
           </button>
           <button class="btn btn-primary" :disabled="isAssigning" @click="handleAssign">
-            <i :class="isAssigning ? 'fas fa-spinner fa-spin' : 'fas fa-check'"></i>
+            <component :is="isAssigning ? Loader2 : Check" :size="16" :class="{ 'ocf-spin': isAssigning }" aria-hidden="true" />
             {{ t('adminAssign.confirm') }}
           </button>
         </div>
       </div>
 
       <div v-if="errorMsg" class="alert alert-danger">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ errorMsg }}
       </div>
 
       <div v-if="successMsg" class="alert alert-success">
-        <i class="fas fa-check-circle"></i>
+        <CircleCheck :size="16" aria-hidden="true" />
         {{ successMsg }}
       </div>
     </div>
 
     <template #footer>
       <button class="btn btn-secondary" @click="$emit('close')">
-        <i class="fas fa-ban"></i>
+        <Ban :size="16" aria-hidden="true" />
         {{ t('adminAssign.cancel') }}
       </button>
       <button
@@ -95,7 +95,7 @@
         @click="showAssignConfirm = true"
         :disabled="isAssigning || !userId || !selectedPlanId"
       >
-        <i class="fas fa-check"></i>
+        <Check :size="16" aria-hidden="true" />
         {{ t('adminAssign.confirm') }}
       </button>
     </template>
@@ -103,7 +103,7 @@
 </template>
 
 <script setup lang="ts">
-import { UserPlus } from 'lucide-vue-next'
+import { Ban, Check, CircleCheck, Loader2, TriangleAlert, UserPlus } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useSubscriptionPlansStore } from '../../stores/subscriptionPlans'
