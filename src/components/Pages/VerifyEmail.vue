@@ -20,7 +20,7 @@
       <p v-else class="labinux-auth-text labinux-auth-text--muted">{{ t('verifyEmail.sent.notArrived') }}</p>
     </template>
     <p v-if="state === 'verified'" class="labinux-auth-text labinux-auth-text--muted">
-      {{ t('verifyEmail.verified.countdown', { seconds: countdown }) }}
+      {{ t(userStore.isAuthenticated ? 'verifyEmail.verified.countdown' : 'verifyEmail.verified.countdownSignedOut', { seconds: countdown }) }}
     </p>
 
     <template v-if="state === 'sent' || state === 'verified' || state === 'already'">
@@ -111,7 +111,8 @@ const { t } = useTranslations({
       verified: {
         title: 'Email address verified',
         text: 'You now have every feature of Labinux, subscriptions included.',
-        countdown: 'Labinux takes you to your home page in {seconds} seconds.'
+        countdown: 'Labinux takes you to your home page in {seconds} seconds.',
+        countdownSignedOut: 'Labinux takes you to the sign-in page in {seconds} seconds.'
       },
       expired: {
         title: 'This link has expired',
@@ -159,7 +160,8 @@ const { t } = useTranslations({
       verified: {
         title: 'Adresse mail vérifiée',
         text: 'Vous avez maintenant accès à toutes les fonctions de Labinux, dont les abonnements.',
-        countdown: 'Labinux vous emmène sur votre page d\'accueil dans {seconds} secondes.'
+        countdown: 'Labinux vous emmène sur votre page d\'accueil dans {seconds} secondes.',
+        countdownSignedOut: 'Labinux vous emmène sur la page de connexion dans {seconds} secondes.'
       },
       expired: {
         title: 'Ce lien a expiré',
