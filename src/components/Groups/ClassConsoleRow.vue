@@ -160,6 +160,7 @@ const pageOf = (page: ClassPageKey, id = summary.value.group_id) => ({ name: CLA
 }
 
 .labinux-console-live {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;
