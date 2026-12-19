@@ -83,7 +83,7 @@
             </div>
             <EmptyState
               v-if="!shownSystems.length && !shownTemplates.length"
-              icon-class="fas fa-server"
+              :icon="Server"
               :title="t('myMachines.emptyTitle')"
               :description="distributions.length ? t('myMachines.emptyFilter') : t('myMachines.emptyServer')"
               :action-text="distributions.length ? '' : t('myMachines.retry')"
@@ -144,7 +144,7 @@
 </template>
 
 <script setup lang="ts">
-import { TriangleAlert } from 'lucide-vue-next'
+import { Server, TriangleAlert } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import PageFrame from '../Common/PageFrame.vue'

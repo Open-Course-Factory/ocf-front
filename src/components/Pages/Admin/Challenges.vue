@@ -5,6 +5,7 @@
  * publish date; before, the public pages do not show it. Adding and editing go
  * through the challenge's generated form (EntityModal).
  */
+import { CalendarDays } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useTranslations } from '../../../composables/useTranslations'
 import { usePageLoad } from '../../../composables/usePageLoad'
@@ -142,7 +143,7 @@ onMounted(() => {
 
     <EmptyState
       v-if="challenges && challenges.length === 0"
-      icon-class="fas fa-calendar-days"
+      :icon="CalendarDays"
       :title="t('adminChallenges.empty')"
       :description="t('adminChallenges.emptyHint')"
       data-testid="challenge-schedule-empty"

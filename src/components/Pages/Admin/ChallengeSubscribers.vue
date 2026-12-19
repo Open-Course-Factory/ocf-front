@@ -3,6 +3,7 @@
  * The challenges' mailing list, read-only: every address, whether it
  * confirmed, and the last challenge it was told about. Newest first.
  */
+import { Users } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useTranslations } from '../../../composables/useTranslations'
 import { usePageLoad } from '../../../composables/usePageLoad'
@@ -90,7 +91,7 @@ onMounted(async () => {
   <ChallengeAdminPage :title="t('challengeSubscribers.title')" :subtitle="t('challengeSubscribers.subtitle')" :error="error" :loading="isLoading">
     <EmptyState
       v-if="subscribers && subscribers.length === 0"
-      icon-class="fas fa-users"
+      :icon="Users"
       :title="t('challengeSubscribers.empty')"
       :description="t('challengeSubscribers.emptyHint')"
     />

@@ -29,6 +29,7 @@
  * `?view=wall` opens on the screens (the classes list and old links use it);
  * `?focus=<terminal>` opens on the learner of that terminal.
  */
+import { TriangleAlert, Users } from 'lucide-vue-next'
 import { computed, onMounted, onUnmounted, ref, toRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
@@ -297,14 +298,14 @@ function closeSteps() {
   <div class="labinux-class-live">
     <EmptyState
       v-if="error && !readAt"
-      icon-class="fas fa-triangle-exclamation"
+      :icon="TriangleAlert"
       :title="error"
       description=""
       :action-text="t('classLive.retry')"
       @action="load"
     />
     <div v-else-if="!readAt" class="labinux-class-live-skeleton" aria-busy="true"><span v-for="n in 5" :key="n"></span></div>
-    <EmptyState v-else-if="!learners.length" icon-class="fas fa-user-group" :title="t('classLive.emptyTitle')" :description="t('classLive.emptyText')" />
+    <EmptyState v-else-if="!learners.length" :icon="Users" :title="t('classLive.emptyTitle')" :description="t('classLive.emptyText')" />
 
     <template v-else>
       <p v-if="error" class="labinux-class-live-stale" role="alert">{{ t('classLive.stale', { time: readAtTime }) }}</p>

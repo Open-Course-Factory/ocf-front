@@ -327,11 +327,11 @@
         <div class="section-body">
           <h3 class="caption">Common/EmptyState.vue</h3>
           <EmptyState
-            icon-class="fas fa-flask"
+            :icon="FlaskConical"
             :title="t('designSystem.emptyTitle')"
             :description="t('designSystem.emptyText')"
             :action-text="t('designSystem.create')"
-            action-icon="fas fa-plus"
+            :action-icon="Plus"
           />
           <h3 class="caption">.empty-state</h3>
           <div class="empty-state">
@@ -369,7 +369,7 @@
 </template>
 
 <script setup lang="ts">
-import { AppWindow, Plus } from 'lucide-vue-next'
+import { AppWindow, FlaskConical, Plus } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useTheme } from '../../composables/useTheme'
