@@ -9,6 +9,7 @@
   the backend, so a failure of the second is reported as exactly that.
 -->
 <script setup lang="ts">
+import { Archive } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useClassGroupsStore } from '../../stores/classGroups'
@@ -225,11 +226,11 @@ const confirm = async () => {
   <BaseModal
     :visible="visible"
     :title="t('classArchive.title', { name: group.display_name })"
-    title-icon="fas fa-box-archive"
+    :title-icon="Archive"
     size="medium"
     show-default-footer
     :confirm-text="t('classArchive.confirm')"
-    confirm-icon="fas fa-box-archive"
+    :confirm-icon="Archive"
     :confirm-disabled="!canConfirm"
     :cancel-text="t('classArchive.cancel')"
     :is-loading="isArchiving"

@@ -24,7 +24,7 @@
   <BaseModal
     :visible="confirming"
     :title="labRunStop.title.value"
-    title-icon="fas fa-stop"
+    :title-icon="Square"
     :error-message="stopError"
     size="small"
     @close="cancelStop"
@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import { Square } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useLabRunStop } from '../../composables/useLabRunStop'

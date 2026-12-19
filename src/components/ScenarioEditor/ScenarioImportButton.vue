@@ -30,11 +30,11 @@
   <BaseModal
     :visible="showChooser"
     :title="t('scenarioImport.title')"
-    title-icon="fas fa-file-import"
+    :title-icon="FileInput"
     size="small"
     :show-default-footer="true"
     :confirm-text="t('scenarioImport.continue')"
-    confirm-icon="fas fa-arrow-right"
+    :confirm-icon="ArrowRight"
     :confirm-disabled="!destination"
     :cancel-text="t('scenarioImport.cancel')"
     :is-loading="isLoadingScopes"
@@ -78,6 +78,7 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowRight, FileInput } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import ScenarioImportModal from '../Modals/ScenarioImportModal.vue'

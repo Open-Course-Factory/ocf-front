@@ -3,7 +3,7 @@
   <BaseModal
     :visible="visible"
     :title="t('sessionDeleteModal.title')"
-    title-icon="fas fa-trash"
+    :title-icon="Trash2"
     size="small"
     @close="emit('cancel')"
   >
@@ -27,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+import { Trash2 } from 'lucide-vue-next'
 import BaseModal from '../Modals/BaseModal.vue'
 import { useTranslations } from '../../composables/useTranslations'
 

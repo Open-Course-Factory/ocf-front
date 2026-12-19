@@ -72,7 +72,7 @@
             <Button>{{ t('designSystem.noProps') }}</Button>
             <Button variant="primary" size="sm">sm</Button>
             <Button variant="primary" size="lg">lg</Button>
-            <Button variant="primary" size="md" icon="fas fa-plus">icon</Button>
+            <Button variant="primary" size="md" :icon="Plus">icon</Button>
             <Button variant="primary" size="md" disabled>disabled</Button>
             <Button variant="primary" size="md" loading>loading</Button>
           </div>
@@ -396,7 +396,7 @@
             :visible="modalSize !== null"
             :size="modalSize ?? 'medium'"
             :title="t('designSystem.modal')"
-            title-icon="fas fa-window-maximize"
+            :title-icon="AppWindow"
             show-default-footer
             :confirm-text="t('designSystem.confirm')"
             :cancel-text="t('designSystem.cancel')"
@@ -412,6 +412,7 @@
 </template>
 
 <script setup lang="ts">
+import { AppWindow, Plus } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import { Check, CircleAlert } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'

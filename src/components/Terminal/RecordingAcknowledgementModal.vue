@@ -7,7 +7,7 @@
   <BaseModal
     :visible="visible"
     :title="t('recordingAcknowledgement.title')"
-    title-icon="fas fa-circle-dot"
+    :title-icon="CircleDot"
     size="medium"
     :show-close="true"
     @close="acknowledge()"
@@ -30,6 +30,7 @@
 </template>
 
 <script setup lang="ts">
+import { CircleDot } from 'lucide-vue-next'
 import BaseModal from '../Modals/BaseModal.vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useUserSettingsStore } from '../../stores/userSettings'

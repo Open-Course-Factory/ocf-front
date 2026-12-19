@@ -23,7 +23,7 @@
       >
         <slot name="header">
           <h2 v-if="title" :id="titleId" class="base-modal-title">
-            <i v-if="titleIcon" :class="titleIcon" aria-hidden="true"></i>
+            <component :is="titleIcon" v-if="titleIcon" :size="20" class="base-modal-title-icon" aria-hidden="true" />
             {{ title }}
           </h2>
         </slot>
@@ -67,7 +67,7 @@
             :disabled="isLoading"
             @click="closeModal"
           >
-            <i v-if="cancelIcon" :class="cancelIcon" aria-hidden="true"></i>
+            <component :is="cancelIcon" v-if="cancelIcon" :size="16" aria-hidden="true" />
             {{ cancelText }}
           </button>
           <button
@@ -78,7 +78,7 @@
             :disabled="confirmDisabled || isLoading"
             @click="handleConfirm"
           >
-            <i v-if="confirmIcon" :class="confirmIcon" aria-hidden="true"></i>
+            <component :is="confirmIcon" v-if="confirmIcon" :size="16" aria-hidden="true" />
             {{ confirmText }}
           </button>
         </slot>
@@ -88,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, watch, type Component } from 'vue'
 import { AlertTriangle, CheckCircle2, Loader2, X } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 
@@ -99,7 +99,7 @@ interface Props {
   successMessage?: string
   errorMessage?: string
   title?: string
-  titleIcon?: string
+  titleIcon?: Component
   showClose?: boolean
   closeLabel?: string
   closeOnOverlayClick?: boolean
@@ -107,10 +107,10 @@ interface Props {
   noPadding?: boolean
   showDefaultFooter?: boolean
   confirmText?: string
-  confirmIcon?: string
+  confirmIcon?: Component
   confirmDisabled?: boolean
   cancelText?: string
-  cancelIcon?: string
+  cancelIcon?: Component
   /** `danger` for a confirm that disrupts or destroys something. */
   confirmVariant?: 'primary' | 'danger'
   confirmTestId?: string
@@ -125,7 +125,6 @@ const props = withDefaults(defineProps<Props>(), {
   successMessage: '',
   errorMessage: '',
   title: '',
-  titleIcon: '',
   showClose: true,
   closeLabel: '',
   closeOnOverlayClick: true,
@@ -133,10 +132,8 @@ const props = withDefaults(defineProps<Props>(), {
   noPadding: false,
   showDefaultFooter: false,
   confirmText: '',
-  confirmIcon: '',
   confirmDisabled: false,
   cancelText: '',
-  cancelIcon: '',
   confirmVariant: 'primary',
   confirmTestId: '',
   cancelTestId: '',
@@ -256,6 +253,10 @@ onBeforeUnmount(restoreFocus);
   z-index: 1;
   padding: 0;
   border-bottom: 0;
+}
+
+.base-modal-title-icon {
+  flex-shrink: 0;
 }
 
 .base-modal-title {

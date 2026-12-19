@@ -2,7 +2,7 @@
   <BaseModal
     :visible="visible && !isCapturing"
     :title="t('feedbackModal.title')"
-    titleIcon="fas fa-comment-dots"
+    :titleIcon="MessageSquareMore"
     size="medium"
     :successMessage="successMessage"
     :errorMessage="errorMessage"
@@ -97,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import { MessageSquareMore } from 'lucide-vue-next'
 import { ref, computed, nextTick } from 'vue'
 import axios from 'axios'
 import { useTranslations } from '../../composables/useTranslations'

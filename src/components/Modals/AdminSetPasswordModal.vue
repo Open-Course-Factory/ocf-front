@@ -2,7 +2,7 @@
   <BaseModal
     :visible="visible"
     :title="t('adminSetPassword.title')"
-    title-icon="fas fa-unlock-keyhole"
+    :title-icon="LockKeyholeOpen"
     size="medium"
     :is-loading="saving"
     @close="close"
@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import { LockKeyholeOpen } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useAdminUserError } from '../../composables/useAdminUserError'

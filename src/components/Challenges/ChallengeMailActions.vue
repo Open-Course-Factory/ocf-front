@@ -38,7 +38,7 @@
   <BaseModal
     :visible="previewOpen"
     :title="preview?.subject || t('challengeMail.previewTitle')"
-    title-icon="fas fa-envelope-open-text"
+    :title-icon="MailOpen"
     size="large"
     @close="previewOpen = false"
   >
@@ -67,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import { MailOpen } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import SegmentedControl from '../UI/SegmentedControl.vue'

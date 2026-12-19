@@ -9,11 +9,11 @@
   <BaseModal
     :visible="visible"
     :title="t('prepareClass.title')"
-    title-icon="fas fa-server"
+    :title-icon="Server"
     size="medium"
     :show-default-footer="true"
     :confirm-text="prepared ? t('prepareClass.stop') : t('prepareClass.prepare')"
-    :confirm-icon="prepared ? 'fas fa-stop' : 'fas fa-play'"
+    :confirm-icon="prepared ? Square : Play"
     :confirm-disabled="busy || (prepared ? !anyWaiting : !anyCanLaunch)"
     confirm-test-id="prepare-class-run"
     :cancel-text="t('prepareClass.close')"
@@ -38,6 +38,7 @@
 </template>
 
 <script setup lang="ts">
+import { Play, Server, Square } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import BaseModal from '../../Modals/BaseModal.vue'
 import { useTranslations } from '../../../composables/useTranslations'

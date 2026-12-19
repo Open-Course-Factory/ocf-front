@@ -2,7 +2,7 @@
   <BaseModal
     :visible="visible"
     :title="presetUserName ? t('adminAssign.titleFor', { name: presetUserName }) : t('adminAssign.title')"
-    title-icon="fas fa-user-plus"
+    :title-icon="UserPlus"
     size="medium"
     @close="$emit('close')"
   >
@@ -103,6 +103,7 @@
 </template>
 
 <script setup lang="ts">
+import { UserPlus } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useSubscriptionPlansStore } from '../../stores/subscriptionPlans'

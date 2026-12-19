@@ -9,7 +9,7 @@
   <BaseModal
     :visible="visible"
     :title="organizationName"
-    title-icon="fas fa-credit-card"
+    :title-icon="CreditCard"
     size="medium"
     :is-loading="saving"
     @close="$emit('close')"
@@ -165,6 +165,7 @@
 </template>
 
 <script setup lang="ts">
+import { CreditCard } from 'lucide-vue-next'
 import { useFormatters } from '../../composables/useFormatters'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'

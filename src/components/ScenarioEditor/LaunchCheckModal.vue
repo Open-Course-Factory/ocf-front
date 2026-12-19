@@ -8,11 +8,11 @@
   <BaseModal
     :visible="visible"
     :title="t('launchCheckModal.title')"
-    title-icon="fas fa-user-check"
+    :title-icon="UserCheck"
     size="medium"
     :show-default-footer="true"
     :confirm-text="t('launchCheckModal.check')"
-    confirm-icon="fas fa-user-check"
+    :confirm-icon="UserCheck"
     :confirm-disabled="!userId || checking"
     confirm-test-id="launch-check-run"
     :cancel-text="t('launchCheckModal.close')"
@@ -55,6 +55,7 @@
 </template>
 
 <script setup lang="ts">
+import { UserCheck } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import { useTranslations } from '../../composables/useTranslations'
