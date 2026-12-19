@@ -9,7 +9,7 @@
   the backend, so a failure of the second is reported as exactly that.
 -->
 <script setup lang="ts">
-import { Archive } from 'lucide-vue-next'
+import { Archive, Info, Loader2 } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useClassGroupsStore } from '../../stores/classGroups'
@@ -249,7 +249,7 @@ const confirm = async () => {
     </p>
 
     <div v-if="isLoading" class="ocf-archive-loading">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="16" class="ocf-spin labinux-archive-inline-icon" aria-hidden="true" />
       {{ t('classArchive.loading') }}
     </div>
 
@@ -295,7 +295,7 @@ const confirm = async () => {
 
       <p class="ocf-archive-left-count" data-test="left-count">{{ leftCountLabel }}</p>
       <p class="ocf-archive-retention" data-test="retention-sentence">
-        <i class="fas fa-info-circle"></i>
+        <Info :size="14" class="labinux-archive-inline-icon" aria-hidden="true" />
         {{ retentionSentence }}
       </p>
     </template>
@@ -415,5 +415,10 @@ const confirm = async () => {
   margin: var(--spacing-xs) 0 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
+}
+
+/* On the text's line, as the FontAwesome glyph sat. */
+.labinux-archive-inline-icon {
+  vertical-align: -0.125em;
 }
 </style>
