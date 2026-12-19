@@ -4,7 +4,7 @@
     class="alert alert-danger"
     role="alert"
   >
-    <TriangleAlert :size="18" class="alert-icon" aria-hidden="true" />
+    <TriangleAlert :size="18" class="labinux-alert-icon" aria-hidden="true" />
     <span class="alert-message">{{ message }}</span>
     <button
       v-if="dismissible"
@@ -93,7 +93,7 @@ const handleDismiss = () => {
   color: var(--color-danger-text);
 }
 
-.alert-icon {
+.labinux-alert-icon {
   flex-shrink: 0;
 }
 

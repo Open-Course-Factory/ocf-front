@@ -24,12 +24,17 @@ const LUCIDE_ONLY = [
 ]
 
 /**
- * Brand marks: lucide has none. They wait for the decision on how to draw them.
- * MyMachines' template tiles go through MachineTile, whose icon is the
- * distribution's brand mark, so its kind icons follow that decision.
+ * Still FontAwesome, each waiting on a decision. Take an entry out when it is
+ * drawn with lucide; never add one.
+ * - Brand marks: lucide has none.
+ * - MachineTile draws a distribution's brand mark, so its icon prop stays an FA
+ *   class, and the template-kind icons it also draws (TEMPLATE_KIND_ICONS) wait
+ *   with it.
  */
 const BRAND_MARKS: Record<string, string[]> = {
-  'src/components/Pages/Legal.vue': ['fa-gitlab'],
+  'src/components/Pages/Legal.vue': ['fa-gitlab']
+}
+const MACHINE_TILE_ICONS: Record<string, string[]> = {
   'src/components/Pages/MyMachines.vue': ['fa-server']
 }
 
@@ -37,6 +42,7 @@ describe('lucide icons', () => {
   it.each(LUCIDE_ONLY)('%s draws no FontAwesome icon', file => {
     const classes = readFileSync(file, 'utf8').match(/\bfa-[a-z][a-z-]*/g) ?? []
 
-    expect(classes.filter(name => !(BRAND_MARKS[file] ?? []).includes(name))).toEqual([])
+    const waiting = [...(BRAND_MARKS[file] ?? []), ...(MACHINE_TILE_ICONS[file] ?? [])]
+    expect(classes.filter(name => !waiting.includes(name))).toEqual([])
   })
 })

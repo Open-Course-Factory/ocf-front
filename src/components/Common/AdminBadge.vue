@@ -58,7 +58,7 @@ const resolvedTooltip = computed(() =>
 
 <template>
   <span class="admin-badge" :title="resolvedTooltip">
-    <Shield :size="11" class="admin-badge-icon" aria-hidden="true" />
+    <Shield :size="11" class="labinux-admin-badge-icon" aria-hidden="true" />
     <span v-if="!iconOnly" class="admin-badge-label">{{ t('adminBadge.label') }}</span>
   </span>
 </template>
@@ -79,7 +79,7 @@ const resolvedTooltip = computed(() =>
   line-height: 1;
 }
 
-.admin-badge-icon {
+.labinux-admin-badge-icon {
   flex-shrink: 0;
 }
 
