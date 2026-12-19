@@ -41,7 +41,7 @@
       <Button
         variant="warning"
         size="sm"
-        icon="fas fa-sync"
+        :icon="RefreshCw"
         v-show="showReconnectButton"
         @click="reconnect"
       >

@@ -234,11 +234,11 @@
   <BaseModal
     :visible="showDeleteConfirm"
     :title="t('settings.deleteOrganization')"
-    title-icon="fas fa-trash"
+    :title-icon="Trash2"
     size="small"
     showDefaultFooter
     :confirmText="t('settings.confirmDeleteBtn')"
-    confirmIcon="fas fa-trash"
+    :confirmIcon="Trash2"
     :cancelText="t('settings.cancel')"
     :isLoading="isDeleting"
     :loadingText="t('settings.deleting')"
@@ -256,13 +256,13 @@
     :successMessage="convertSuccess"
     :errorMessage="convertError"
     :title="t('settings.convertToTeamNow')"
-    titleIcon="fas fa-building"
+    :titleIcon="Building2"
     size="medium"
     :showClose="!isConverting"
     :closeOnOverlayClick="!isConverting"
     showDefaultFooter
     :confirmText="t('settings.confirmConvert')"
-    confirmIcon="fas fa-check"
+    :confirmIcon="Check"
     :confirmDisabled="isConverting || !isConvertFormValid"
     :cancelText="t('settings.cancel')"
     @close="closeConvertModal"
@@ -310,6 +310,7 @@
 </template>
 
 <script setup lang="ts">
+import { Building2, Check, Trash2 } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import BaseModal from '../Modals/BaseModal.vue'

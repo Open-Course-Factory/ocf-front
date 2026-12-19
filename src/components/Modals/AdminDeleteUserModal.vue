@@ -2,7 +2,7 @@
   <BaseModal
     :visible="visible"
     :title="t('adminDeleteUser.title')"
-    title-icon="fas fa-trash-alt"
+    :title-icon="Trash2"
     size="medium"
     :is-loading="deleting"
     @close="close"
@@ -48,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+import { Trash2 } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useAdminUserError } from '../../composables/useAdminUserError'

@@ -13,8 +13,8 @@
         <Button
           variant="primary"
           size="md"
-          :icon="isRefreshing ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'"
-          :disabled="isRefreshing"
+          :icon="RefreshCw"
+          :loading="isRefreshing"
           @click="handleRefresh"
         >
           {{ t('terminalMetrics.refresh') }}
@@ -57,7 +57,7 @@
               v-else-if="backend.connected"
               size="sm"
               variant="outline-primary"
-              icon="fas fa-star"
+              :icon="Star"
               :loading="settingDefault === backend.id"
               :disabled="!!settingDefault"
               @click="setAsDefault(backend.id)"
@@ -213,6 +213,7 @@
 </template>
 
 <script setup lang="ts">
+import { RefreshCw, Star } from 'lucide-vue-next'
 import { currentUserTimezone } from '../../../composables/useFormatters'
 import { intlLocale } from '../../../utils/formatters'
 import { ref, reactive, computed, onMounted } from 'vue'

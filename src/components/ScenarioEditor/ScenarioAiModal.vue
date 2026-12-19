@@ -20,7 +20,7 @@
   <BaseModal
     :visible="visible"
     :title="mode === 'create' ? t('scenarioAi.createTitle') : t('scenarioAi.improveTitle')"
-    title-icon="fas fa-wand-magic-sparkles"
+    :title-icon="WandSparkles"
     size="large"
     :close-on-overlay-click="false"
     @close="close"
@@ -217,6 +217,7 @@
 </template>
 
 <script setup lang="ts">
+import { WandSparkles } from 'lucide-vue-next'
 import { ref, reactive, computed, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'

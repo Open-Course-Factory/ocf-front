@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { Check, TriangleAlert } from 'lucide-vue-next'
 import { useFormatters } from '../../composables/useFormatters'
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
@@ -195,11 +196,11 @@ const { formatDateTime: formatDate } = useFormatters();
       <BaseModal
         :visible="showConfirm"
         :title="t('terminalKeys.confirmTitle')"
-        title-icon="fas fa-exclamation-triangle"
+        :title-icon="TriangleAlert"
         size="small"
         :show-default-footer="true"
         :confirm-text="t('terminalKeys.confirmBtn')"
-        confirm-icon="fas fa-check"
+        :confirm-icon="Check"
         :confirm-disabled="isRegenerating"
         :cancel-text="t('terminalKeys.cancelBtn')"
         @close="showConfirm = false"

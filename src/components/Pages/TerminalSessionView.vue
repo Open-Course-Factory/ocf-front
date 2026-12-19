@@ -263,7 +263,7 @@
     <BaseModal
       :visible="showDeleteConfirm"
       :title="confirmingStop && labRun.lab ? labRunStop.title.value : t(confirmingStop ? 'sessionView.stopConfirmTitle' : 'sessionView.deleteConfirmTitle')"
-      :title-icon="confirmingStop ? 'fas fa-stop' : 'fas fa-trash'"
+      :title-icon="confirmingStop ? Square : Trash2"
       :error-message="deleteError"
       size="small"
       @close="cancelDelete"

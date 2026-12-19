@@ -7,7 +7,7 @@
 
 <template>
   <router-link v-if="to" :to="to" :class="['btn', `btn-${variant}`, `btn-${size}`]">
-    <i v-if="icon" :class="icon" aria-hidden="true"></i>
+    <component :is="icon" v-if="icon" :size="16" class="btn-icon-glyph" aria-hidden="true" />
     <span class="btn-text"><slot></slot></span>
   </router-link>
   <button
@@ -17,8 +17,8 @@
     :class="['btn', `btn-${variant}`, `btn-${size}`, { 'btn-loading': loading }]"
     @click="$emit('click', $event)"
   >
-    <i v-if="loading" class="fas fa-spinner fa-spin"></i>
-    <i v-else-if="icon" :class="icon"></i>
+    <Loader2 v-if="loading" :size="16" class="btn-icon-glyph ocf-spin" aria-hidden="true" />
+    <component :is="icon" v-else-if="icon" :size="16" class="btn-icon-glyph" aria-hidden="true" />
     <span v-if="$slots.default" class="btn-text">
       <slot></slot>
     </span>
@@ -26,11 +26,14 @@
 </template>
 
 <script setup lang="ts">
+import type { Component } from 'vue'
+import { Loader2 } from 'lucide-vue-next'
+
 defineProps<{
   type?: 'button' | 'submit' | 'reset'
   variant?: 'primary' | 'secondary' | 'danger' | 'warning' | 'info' | 'outline-primary' | 'outline-secondary' | 'ghost'
   size?: 'sm' | 'md' | 'lg'
-  icon?: string
+  icon?: Component
   disabled?: boolean
   /** Where it leads: a button that opens a page is a link, drawn as a button. */
   to?: string
@@ -47,6 +50,10 @@ export default {
 </script>
 
 <style scoped>
+.btn-icon-glyph {
+  flex-shrink: 0;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;

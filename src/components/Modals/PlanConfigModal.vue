@@ -2,7 +2,7 @@
   <BaseModal
     :visible="visible"
     :title="plan ? t('planConfig.editTitle') : t('planConfig.createTitle')"
-    :title-icon="plan ? 'fas fa-edit' : 'fas fa-plus'"
+    :title-icon="plan ? Pencil : Plus"
     size="xlarge"
     @close="$emit('close')"
   >
@@ -537,6 +537,7 @@
 </template>
 
 <script setup lang="ts">
+import { Pencil, Plus } from 'lucide-vue-next'
 import { reactive, ref, watch, computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import BaseModal from './BaseModal.vue'

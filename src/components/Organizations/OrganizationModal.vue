@@ -2,7 +2,7 @@
   <BaseModal
     :visible="isOpen"
     :title="isEditMode ? t('organizations.editOrganization') : t('organizations.createOrganization')"
-    :title-icon="isEditMode ? 'fas fa-edit' : 'fas fa-plus'"
+    :title-icon="isEditMode ? Pencil : Plus"
     size="medium"
     @close="handleClose"
   >
@@ -128,6 +128,7 @@
 </template>
 
 <script setup lang="ts">
+import { Pencil, Plus } from 'lucide-vue-next'
 import { ref, computed, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import AdminBadge from '../Common/AdminBadge.vue'

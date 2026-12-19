@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { ArrowDown, BrushCleaning } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import Entity from './Entity.vue'
 import PlanConfigModal from '../Modals/PlanConfigModal.vue'
@@ -611,7 +612,7 @@ const confirmImport = async () => {
             <BaseModal
                 :visible="showMirrorConfirm"
                 :title="t('subscriptionPlans.mirrorConfirmTitle')"
-                title-icon="fas fa-broom"
+                :title-icon="BrushCleaning"
                 @close="cancelMirror"
             >
                 <div v-if="mirrorPreview?.details?.archived?.length > 0" class="mirror-preview">
@@ -640,10 +641,10 @@ const confirmImport = async () => {
             <BaseModal
                 :visible="showImportConfirm"
                 :title="t('subscriptionPlans.importConfirmTitle')"
-                title-icon="fas fa-arrow-down"
+                :title-icon="ArrowDown"
                 :show-default-footer="true"
                 :confirm-text="t('subscriptionPlans.importConfirmButton')"
-                confirm-icon="fas fa-arrow-down"
+                :confirm-icon="ArrowDown"
                 :cancel-text="t('subscriptionPlans.confirmCancel')"
                 :is-loading="isSyncing"
                 @confirm="confirmImport"

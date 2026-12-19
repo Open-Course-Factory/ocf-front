@@ -229,7 +229,7 @@
           <Button
             type="button"
             variant="secondary"
-            icon="fas fa-undo"
+            :icon="Undo2"
             size="sm"
             :disabled="disabled"
             @click="$emit('reset')"
@@ -243,6 +243,7 @@
 </template>
 
 <script setup lang="ts">
+import { Undo2 } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import FormGroup from '../UI/FormGroup.vue'

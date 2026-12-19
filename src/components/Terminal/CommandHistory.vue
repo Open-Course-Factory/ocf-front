@@ -108,7 +108,7 @@
     <BaseModal
       :visible="showDeleteConfirm"
       :title="t('history.deleteConfirmTitle')"
-      title-icon="fas fa-exclamation-triangle"
+      :title-icon="TriangleAlert"
       size="small"
       :show-close="true"
       @close="showDeleteConfirm = false"
@@ -134,7 +134,7 @@ import axios from 'axios'
 import { useTranslations } from '../../composables/useTranslations'
 import { useNotification } from '../../composables/useNotification'
 import BaseModal from '../Modals/BaseModal.vue'
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, ChevronDown, ChevronRight, ChevronUp, Copy, ExternalLink, FileCode, FileSpreadsheet, ShieldCheck, Trash2 } from 'lucide-vue-next'
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, ChevronDown, ChevronRight, ChevronUp, Copy, ExternalLink, FileCode, FileSpreadsheet, ShieldCheck, Trash2, TriangleAlert } from 'lucide-vue-next'
 
 interface CommandEntry {
   sequence_num: number

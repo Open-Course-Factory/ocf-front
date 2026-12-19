@@ -233,7 +233,7 @@
       :show-default-footer="true"
       :confirm-text="t('scenarioEditor.delete')"
       :cancel-text="t('scenarioEditor.cancel')"
-      confirm-icon="fas fa-trash"
+      :confirm-icon="Trash2"
       @close="stepPendingDelete = null"
       @confirm="confirmDeleteStep"
     >
@@ -260,7 +260,7 @@
       :show-default-footer="true"
       :confirm-text="t('scenarioEditor.delete')"
       :cancel-text="t('scenarioEditor.cancel')"
-      confirm-icon="fas fa-trash"
+      :confirm-icon="Trash2"
       @close="showDeleteScenarioModal = false"
       @confirm="handleDeleteScenario"
     >
@@ -275,7 +275,7 @@
       :show-default-footer="true"
       :confirm-text="t('scenarioEditor.archive')"
       :cancel-text="t('scenarioEditor.cancel')"
-      confirm-icon="fas fa-box-archive"
+      :confirm-icon="Archive"
       @close="showArchiveModal = false"
       @confirm="handleArchive"
     >
@@ -291,7 +291,7 @@
       :confirm-text="isPreviewLoading ? t('scenarioEditor.previewStarting') : t(blockingRunId ? 'scenarioEditor.previewAbandonRunAction' : 'scenarioEditor.previewConfirmAction')"
       :cancel-text="t('scenarioEditor.cancel')"
       :is-loading="isPreviewLoading"
-      confirm-icon="fas fa-play"
+      :confirm-icon="Play"
       @close="closePreviewConfirm"
       @confirm="handleConfirmPreview"
     >
@@ -304,6 +304,7 @@
 </template>
 
 <script setup lang="ts">
+import { Archive, Play, Trash2 } from 'lucide-vue-next'
 import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'

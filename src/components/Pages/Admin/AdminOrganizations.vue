@@ -63,7 +63,7 @@
           <Button
             variant="outline-primary"
             size="sm"
-            icon="fas fa-server"
+            :icon="Server"
             @click="openBackendModal(row)"
           >
             {{ t('adminOrgs.backendsBtn') }}
@@ -71,7 +71,8 @@
           <Button
             variant="outline-primary"
             size="sm"
-            icon="fas fa-credit-card"
+            :icon="CreditCard"
+            data-testid="admin-org-plan-button"
             @click="openPlanModal(row)"
           >
             {{ t('adminOrgs.planBtn') }}
@@ -84,7 +85,7 @@
     <BaseModal
       :visible="showBackendModal"
       :title="editingOrg?.display_name || ''"
-      title-icon="fas fa-server"
+      :title-icon="Server"
       size="medium"
       :is-loading="savingBackendConfig"
       @close="closeBackendModal"
@@ -169,6 +170,7 @@
 </template>
 
 <script setup lang="ts">
+import { CreditCard, Server } from 'lucide-vue-next'
 import { ref, reactive, computed, onMounted } from 'vue'
 import axios from 'axios'
 import { useOrganizationsStore } from '../../../stores/organizations'

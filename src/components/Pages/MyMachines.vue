@@ -125,7 +125,7 @@
     <BaseModal
       :visible="!!setupFailure"
       :title="t('myMachines.setupFailedTitle')"
-      title-icon="fas fa-triangle-exclamation"
+      :title-icon="TriangleAlert"
       size="medium"
       :show-default-footer="true"
       :confirm-text="t('myMachines.openAnyway')"
@@ -144,6 +144,7 @@
 </template>
 
 <script setup lang="ts">
+import { TriangleAlert } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import PageFrame from '../Common/PageFrame.vue'

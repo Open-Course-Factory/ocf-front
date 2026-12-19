@@ -49,11 +49,11 @@
     <BaseModal
       :visible="showModal"
       :title="editingKey ? t('sshkeys.modify') : t('sshkeys.add')"
-      :title-icon="editingKey ? 'fas fa-edit' : 'fas fa-plus'"
+      :title-icon="editingKey ? Pencil : Plus"
       size="medium"
       :show-default-footer="true"
       :confirm-text="sshKeysStore.isLoading ? t('sshkeys.saving') : t('save')"
-      confirm-icon="fas fa-save"
+      :confirm-icon="Save"
       :confirm-disabled="sshKeysStore.isLoading"
       :cancel-text="t('cancel')"
       @close="closeModal"
@@ -83,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import { Pencil, Plus, Save } from 'lucide-vue-next'
 import { useFormatters } from '../../composables/useFormatters'
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'

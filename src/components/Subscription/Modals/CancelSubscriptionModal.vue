@@ -2,7 +2,7 @@
   <BaseModal
     :visible="visible"
     :title="t('subscriptions.confirmCancellation')"
-    title-icon="fas fa-exclamation-triangle text-warning"
+    :title-icon="TriangleAlert"
     size="medium"
     @close="$emit('close')"
   >
@@ -38,6 +38,7 @@
 </template>
 
 <script setup lang="ts">
+import { TriangleAlert } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useSubscriptionTranslations } from '../composables/useSubscriptionTranslations'
 import BaseModal from '../../Modals/BaseModal.vue'

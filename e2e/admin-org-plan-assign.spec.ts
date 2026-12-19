@@ -87,7 +87,7 @@ test('an administrator can assign a plan without scrolling to find the confirmat
 
   await page.getByPlaceholder(/Search organizations|Rechercher des organisations/).fill(ORG_NAME);
   const row = page.locator('tr, li').filter({ hasText: ORG_NAME }).first();
-  await row.locator('button').filter({ has: page.locator('.fa-credit-card') }).click();
+  await row.getByTestId('admin-org-plan-button').click();
 
   const modal = page.locator('.base-modal-container').filter({ hasText: ORG_NAME });
   await modal.locator('#plan-select').selectOption(planId);

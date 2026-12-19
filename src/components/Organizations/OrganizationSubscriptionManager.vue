@@ -142,11 +142,11 @@
     <BaseModal
       :visible="showCancelConfirm"
       :title="t('subscription.cancelSubscription')"
-      title-icon="fas fa-times-circle"
+      :title-icon="CircleX"
       size="small"
       showDefaultFooter
       :confirmText="t('subscription.confirmCancelBtn')"
-      confirmIcon="fas fa-times-circle"
+      :confirmIcon="CircleX"
       :cancelText="t('subscription.keepSubscription')"
       :isLoading="isCanceling"
       :loadingText="t('subscription.canceling')"
@@ -160,7 +160,7 @@
     <BaseModal
       :visible="showChangePlanModal"
       :title="t('subscription.availablePlans')"
-      title-icon="fas fa-exchange-alt"
+      :title-icon="ArrowLeftRight"
       size="large"
       :show-default-footer="!!selectedPlan"
       :confirm-text="t('subscription.confirmPlan')"
@@ -206,6 +206,7 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowLeftRight, CircleX } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import AdminBadge from '../Common/AdminBadge.vue'

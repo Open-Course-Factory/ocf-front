@@ -285,7 +285,7 @@
       <BaseModal
         :visible="showCouponModal"
         :title="pendingPlan ? t('plans.checkout.subscribeTo', { plan: pendingPlan.name }) : ''"
-        title-icon="fas fa-credit-card"
+        :title-icon="CreditCard"
         @close="cancelCheckout"
       >
         <!-- What is actually being bought. This used to live only on Stripe's
@@ -358,7 +358,7 @@
       <BaseModal
         :visible="showPlanChangeModal"
         :title="t('plans.changePlan')"
-        title-icon="fas fa-exchange-alt"
+        :title-icon="ArrowLeftRight"
         @close="resolvePlanChange(false)"
       >
         <div class="plan-change-confirm">
@@ -391,6 +391,7 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowLeftRight, CreditCard } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useSubscriptionPlansStore } from '../../stores/subscriptionPlans'
 import { useSubscriptionsStore } from '../../stores/subscriptions'

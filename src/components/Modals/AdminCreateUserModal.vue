@@ -2,7 +2,7 @@
   <BaseModal
     :visible="visible"
     :title="t('adminCreateUser.title')"
-    title-icon="fas fa-user-plus"
+    :title-icon="UserPlus"
     size="medium"
     :is-loading="creating"
     @close="close"
@@ -66,6 +66,7 @@
 </template>
 
 <script setup lang="ts">
+import { UserPlus } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useAdminUserError } from '../../composables/useAdminUserError'

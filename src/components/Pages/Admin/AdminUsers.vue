@@ -200,7 +200,7 @@
     <BaseModal
       :visible="showConfirmModal"
       :title="confirmTitle"
-      title-icon="fas fa-user-secret"
+      :title-icon="VenetianMask"
       size="medium"
       :is-loading="starting"
       :loading-text="t('adminUsers.modal.starting')"
@@ -306,7 +306,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { Ban, KeyRound, LockOpen, MailCheck, ShieldCheck, TriangleAlert, VenetianMask } from 'lucide-vue-next'
+import { ref, computed, onMounted, type Component } from 'vue'
 import { useTranslations } from '../../../composables/useTranslations'
 import { type SortState } from '../../../composables/useClientTable'
 import type { TableColumn } from '../../../utils/tableColumns'
@@ -674,16 +675,16 @@ const actionModalMessage = computed(() => {
 // Each action type gets its own icon (matching its row button) rather than
 // one generic warning triangle for all five — so the popup itself tells you
 // which action it is, not just its title text.
-const ACTION_ICONS: Record<UserAction, string> = {
-  'verify-email': 'fas fa-envelope-circle-check',
-  'reset-password': 'fas fa-key',
-  'grant-admin': 'fas fa-shield-alt',
-  'revoke-admin': 'fas fa-shield-alt',
-  block: 'fas fa-ban',
-  unblock: 'fas fa-unlock'
+const ACTION_ICONS: Record<UserAction, Component> = {
+  'verify-email': MailCheck,
+  'reset-password': KeyRound,
+  'grant-admin': ShieldCheck,
+  'revoke-admin': ShieldCheck,
+  block: Ban,
+  unblock: LockOpen
 }
 const actionModalIcon = computed(() =>
-  pendingAction.value ? ACTION_ICONS[pendingAction.value.type] : 'fas fa-exclamation-triangle'
+  pendingAction.value ? ACTION_ICONS[pendingAction.value.type] : TriangleAlert
 )
 
 // Revoking admin access and blocking sign-in are the two actions here that

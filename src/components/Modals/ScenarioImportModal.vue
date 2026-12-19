@@ -115,6 +115,7 @@
 </template>
 
 <script setup lang="ts">
+import { FileCode, FileInput } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import BaseModal from './BaseModal.vue'
 import ScenarioImportProblems from '../ScenarioEditor/ScenarioImportProblems.vue'
@@ -140,14 +141,14 @@ const emit = defineEmits<{
 const MB = 1024 * 1024
 const FORMATS = {
   json: {
-    titleIcon: 'fas fa-file-code',
+    titleIcon: FileCode,
     dropIcon: 'fas fa-file-code',
     accept: '.json',
     extensions: ['.json'],
     maxSize: 5 * MB,
   },
   archive: {
-    titleIcon: 'fas fa-file-import',
+    titleIcon: FileInput,
     dropIcon: 'fas fa-cloud-upload-alt',
     accept: '.zip,.tar.gz,.tgz',
     extensions: ['.zip', '.tar.gz', '.tgz'],

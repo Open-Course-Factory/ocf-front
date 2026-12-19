@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, VueWrapper } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { defineComponent, h, nextTick, ref } from 'vue'
+import { ArrowLeft, Info, Save } from 'lucide-vue-next'
 import BaseModal from '../../src/components/Modals/BaseModal.vue'
 
 function createTestI18n(locale = 'en') {
@@ -63,17 +64,17 @@ describe('BaseModal', () => {
     })
 
     it('shows the title icon beside the title, and none when no icon is given', () => {
-      const withIcon = mountModal({ title: 'Title', titleIcon: 'fas fa-info-circle' })
-      expect(withIcon.find('h2 i').classes()).toEqual(['fas', 'fa-info-circle'])
-      expect(mountModal({ title: 'Title' }).find('h2 i').exists()).toBe(false)
+      const withIcon = mountModal({ title: 'Title', titleIcon: Info })
+      expect(withIcon.find('h2 svg').classes()).toContain('lucide-info')
+      expect(mountModal({ title: 'Title' }).find('h2 svg').exists()).toBe(false)
     })
 
     it('shows the confirm and cancel icons when given, and none otherwise', () => {
       const footer = { showDefaultFooter: true, confirmText: 'Save', cancelText: 'Back' }
-      const withIcons = mountModal({ ...footer, confirmIcon: 'fas fa-save', cancelIcon: 'fas fa-arrow-left' })
-      expect(withIcons.find('.base-modal-footer .btn-primary i').classes()).toEqual(['fas', 'fa-save'])
-      expect(withIcons.find('.base-modal-footer .btn-secondary i').classes()).toEqual(['fas', 'fa-arrow-left'])
-      expect(mountModal(footer).find('.base-modal-footer i').exists()).toBe(false)
+      const withIcons = mountModal({ ...footer, confirmIcon: Save, cancelIcon: ArrowLeft })
+      expect(withIcons.find('.base-modal-footer .btn-primary svg').classes()).toContain('lucide-save')
+      expect(withIcons.find('.base-modal-footer .btn-secondary svg').classes()).toContain('lucide-arrow-left')
+      expect(mountModal(footer).find('.base-modal-footer svg').exists()).toBe(false)
     })
 
     it('renders the header slot when no title is given, and no title without either', () => {

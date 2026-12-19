@@ -192,11 +192,11 @@
     <BaseModal
       :visible="showRemoveConfirm"
       :title="t('members.removeMember')"
-      title-icon="fas fa-user-times"
+      :title-icon="UserX"
       size="small"
       showDefaultFooter
       :confirmText="t('members.confirmRemoveBtn')"
-      confirmIcon="fas fa-trash"
+      :confirmIcon="Trash2"
       :cancelText="t('members.cancel')"
       :isLoading="isRemoving"
       :loadingText="t('members.removing')"
@@ -213,11 +213,11 @@
     <BaseModal
       :visible="showEraseConfirm"
       :title="t('members.eraseNow')"
-      title-icon="fas fa-user-slash"
+      :title-icon="UserMinus"
       size="small"
       showDefaultFooter
       :confirmText="t('members.confirmEraseBtn')"
-      confirmIcon="fas fa-user-slash"
+      :confirmIcon="UserMinus"
       :cancelText="t('members.cancel')"
       :isLoading="isErasing"
       :loadingText="t('members.erasing')"
@@ -233,7 +233,7 @@
     <BaseModal
       :visible="showAddMemberModal"
       :title="t('members.addMember')"
-      title-icon="fas fa-user-plus"
+      :title-icon="UserPlus"
       size="medium"
       @close="closeAddMemberModal"
     >
@@ -277,6 +277,7 @@
 </template>
 
 <script setup lang="ts">
+import { Trash2, UserMinus, UserPlus, UserX } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'

@@ -2,11 +2,11 @@
   <BaseModal
     :visible="visible"
     :title="t('subscriptions.confirmReactivation')"
-    title-icon="fas fa-undo text-success"
+    :title-icon="Undo2"
     size="medium"
     :show-default-footer="true"
     :confirm-text="t('subscriptions.confirmReactivate')"
-    confirm-icon="fas fa-undo"
+    :confirm-icon="Undo2"
     :confirm-disabled="isConfirming"
     :cancel-text="t('subscriptions.cancel')"
     @close="$emit('close')"
@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import { Undo2 } from 'lucide-vue-next'
 import { useFormatters } from '../../../composables/useFormatters'
 import { usePlanFormatters } from '../../../composables/usePlanFormatters'
 import { computed } from 'vue'

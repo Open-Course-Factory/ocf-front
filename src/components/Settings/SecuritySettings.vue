@@ -76,7 +76,7 @@
   <BaseModal
     :visible="showDeleteModal"
     :title="t('userSettings.deleteAccount.modalTitle')"
-    title-icon="fas fa-exclamation-triangle"
+    :title-icon="TriangleAlert"
     size="medium"
     :show-close="!isDeleting"
     @close="closeDeleteModal"
@@ -143,6 +143,7 @@
 </template>
 
 <script setup lang="ts">
+import { TriangleAlert } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import axios from 'axios'
