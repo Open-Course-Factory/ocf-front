@@ -94,7 +94,7 @@ onMounted(async () => {
       :description="t('challengeMailings.emptyHint')"
     />
 
-    <SettingsCard v-else-if="mailings" :title="t('challengeMailings.list')" icon="fas fa-envelope">
+    <SettingsCard v-else-if="mailings" :title="t('challengeMailings.list')" :icon="Mail">
       <div class="ocf-challenge-admin-scroll">
         <table class="ocf-data-table">
           <thead>

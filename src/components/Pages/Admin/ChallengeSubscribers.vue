@@ -96,7 +96,7 @@ onMounted(async () => {
       :description="t('challengeSubscribers.emptyHint')"
     />
 
-    <SettingsCard v-else-if="subscribers" :title="t('challengeSubscribers.list')" icon="fas fa-users">
+    <SettingsCard v-else-if="subscribers" :title="t('challengeSubscribers.list')" :icon="Users">
       <p class="ocf-challenge-admin-muted" data-testid="challenge-subscribers-counts">{{ counts }}</p>
       <div class="ocf-challenge-admin-scroll">
         <table class="ocf-data-table">

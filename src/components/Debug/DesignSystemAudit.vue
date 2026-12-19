@@ -192,7 +192,7 @@
         <h2 class="section-title">{{ t('designSystem.cards') }}</h2>
         <div class="section-body">
           <h3 class="caption">UI/SettingsCard.vue</h3>
-          <SettingsCard :title="t('designSystem.cardTitle')" icon="fas fa-user">
+          <SettingsCard :title="t('designSystem.cardTitle')" :icon="User">
             <template #headerActions>
               <Button variant="outline-primary" size="sm">{{ t('designSystem.edit') }}</Button>
             </template>
@@ -412,7 +412,7 @@
 </template>
 
 <script setup lang="ts">
-import { AppWindow, FlaskConical, Plus } from 'lucide-vue-next'
+import { AppWindow, FlaskConical, Plus, User } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import { Check, CircleAlert } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'

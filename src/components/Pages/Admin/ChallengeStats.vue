@@ -104,7 +104,7 @@ onMounted(async () => {
       v-for="stats in challenges ?? []"
       :key="stats.number"
       :title="`#${stats.number} · ${challengeText(stats, 'title', locale)}`"
-      icon="fas fa-chart-column"
+      :icon="ChartColumn"
     >
       <p class="ocf-challenge-admin-muted">{{ t('challengeStats.publishedOn', { date: formatDate(stats.publish_at, locale) }) }}</p>
 
