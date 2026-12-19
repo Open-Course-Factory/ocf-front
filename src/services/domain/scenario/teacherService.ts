@@ -225,11 +225,14 @@ export interface TeacherGroupSummary {
   /** The window, in minutes, `idle_member_count` was computed over. */
   idle_threshold_minutes?: number
   assignments: TeacherGroupAssignment[]
-  /** A group's class (#455): its id, and its name even when the caller does not run it. */
-  parent_group_id?: string | null
+  /**
+   * A group's class (#455, ocf-core !885): its id and its name, sent even when
+   * the caller does not run the class. Both are absent on a class.
+   */
+  parent_group_id?: string
   parent_display_name?: string
-  /** The class's training days, YYYY-MM-DD; absent from backends before #455. */
-  course_days?: string[]
+  /** The class's training days, YYYY-MM-DD; always a list, maybe empty. */
+  course_days: string[]
 }
 
 /**

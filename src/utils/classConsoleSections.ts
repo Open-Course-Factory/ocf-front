@@ -39,7 +39,7 @@ export function classConsoleSections(
       const groupOnly = !!s.parent_group_id
       return {
         summary: s,
-        label: groupOnly && s.parent_display_name ? `${s.parent_display_name} › ${classDisplayName(s)}` : classDisplayName(s),
+        label: groupOnly ? `${s.parent_display_name} › ${classDisplayName(s)}` : classDisplayName(s),
         groups: groupOnly ? [] : groupsOf(s.group_id),
         groupOnly,
         organizationId: s.organization_id ?? '',
