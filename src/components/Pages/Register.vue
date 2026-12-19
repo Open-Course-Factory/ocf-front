@@ -12,13 +12,13 @@
     </template>
 
     <form class="labinux-form" novalidate data-testid="register-form" @submit.prevent="handleSubmit">
-      <div class="labinux-auth-row">
+      <div class="labinux-settings-grid">
         <AuthField id="firstName" v-model="form.firstName" :label="t('register.firstName')" autocomplete="given-name"
           hint="" :error="shownError('firstName')" testid="register-first-name" />
         <AuthField id="lastName" v-model="form.lastName" :label="t('register.lastName')" autocomplete="family-name"
           hint="" :error="shownError('lastName')" testid="register-last-name" />
       </div>
-      <div class="labinux-auth-row">
+      <div class="labinux-settings-grid">
         <AuthField id="displayName" v-model="form.displayName" :label="t('register.displayName')" autocomplete="nickname"
           :hint="t('register.displayNameHint')" :hint-lines="2" :error="shownError('displayName')" testid="register-display-name" />
         <AuthField id="userName" v-model="form.userName" :label="t('register.userName')" autocomplete="username"

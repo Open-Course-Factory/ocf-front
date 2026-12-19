@@ -158,9 +158,6 @@
           <div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> alert-warning</div>
           <div class="alert alert-danger"><i class="fas fa-times-circle"></i> alert-danger</div>
           <div class="alert alert-info"><i class="fas fa-info-circle"></i> alert-info</div>
-          <h3 class="caption">.labinux-notice (auth-common.css)</h3>
-          <p class="labinux-notice labinux-notice--danger"><CircleAlert :size="18" aria-hidden="true" />labinux-notice--danger</p>
-          <p class="labinux-notice labinux-notice--success"><CircleCheck :size="18" aria-hidden="true" />labinux-notice--success</p>
           <h3 class="caption">.labinux-auth-action</h3>
           <button type="button" class="btn btn-primary labinux-auth-action">btn-primary labinux-auth-action</button>
           <button type="button" class="btn btn-neutral labinux-auth-action">btn-neutral labinux-auth-action</button>
@@ -307,7 +304,7 @@
             </table>
           </section>
           <h3 class="caption">.labinux-notice</h3>
-          <div v-for="tone in ['is-info', 'is-warning', 'is-danger']" :key="tone" class="labinux-notice" :class="tone">
+          <div v-for="tone in ['is-info', 'is-success', 'is-warning', 'is-danger']" :key="tone" class="labinux-notice" :class="tone">
             <CircleAlert :size="20" aria-hidden="true" />
             <p>{{ tone }}</p>
             <button type="button" class="labinux-btn">labinux-btn</button>
@@ -399,7 +396,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { Check, CircleAlert, CircleCheck } from 'lucide-vue-next'
+import { Check, CircleAlert } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useTheme } from '../../composables/useTheme'
 import vars from '../../assets/styles/variables.css?raw'

@@ -648,6 +648,13 @@
   color: var(--color-danger-text);
 }
 
+/* Something went through: a link sent again. */
+.labinux-notice.is-success {
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
 .labinux-notice .labinux-btn {
   border-color: currentColor;
 }

@@ -12,7 +12,7 @@
           <component :is="icon" :size="24" :class="{ 'ocf-spin': iconSpins }" />
         </span>
         <h1 class="labinux-auth-title">{{ title }}</h1>
-        <div v-if="error" class="labinux-notice labinux-notice--danger labinux-auth-lead" role="alert" data-testid="auth-error">
+        <div v-if="error" class="labinux-notice is-danger labinux-auth-lead" role="alert" data-testid="auth-error">
           <CircleAlert :size="18" aria-hidden="true" />
           <span><slot name="error">{{ error }}</slot></span>
         </div>
@@ -107,6 +107,25 @@ const { t } = useTranslations({
   box-sizing: border-box;
   min-height: 89px;
   margin-top: -12px;
+}
+
+/* The error in that box: the shared notice, tightened to the box's three
+   lines (board 452), the icon on the first line, links in its own colour. */
+.labinux-notice.labinux-auth-lead {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: var(--font-size-control);
+}
+
+.labinux-notice.labinux-auth-lead > svg {
+  margin-top: 2px;
+}
+
+.labinux-notice.labinux-auth-lead :deep(a) {
+  color: inherit;
+  font-weight: var(--font-weight-semibold);
 }
 
 .labinux-auth-lead--text {

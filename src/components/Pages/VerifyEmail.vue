@@ -11,10 +11,10 @@
     <p v-else class="labinux-auth-text">{{ t(`verifyEmail.${screen.key}.text`) }}</p>
 
     <template v-if="state === 'sent'">
-      <p v-if="resent" class="labinux-notice labinux-notice--success" role="status" data-testid="verify-resent">
+      <p v-if="resent" class="labinux-notice is-success" role="status" data-testid="verify-resent">
         <CircleCheck :size="18" aria-hidden="true" />{{ t('verifyEmail.sent.resent') }}
       </p>
-      <p v-else-if="error" class="labinux-notice labinux-notice--danger" role="alert">
+      <p v-else-if="error" class="labinux-notice is-danger" role="alert">
         <CircleAlert :size="18" aria-hidden="true" />{{ t(`verifyEmail.errors.${error}`) }}
       </p>
       <p v-else class="labinux-auth-text labinux-auth-text--muted">{{ t('verifyEmail.sent.notArrived') }}</p>
