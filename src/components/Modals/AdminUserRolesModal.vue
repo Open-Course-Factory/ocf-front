@@ -31,7 +31,7 @@
     </table>
     <p v-else class="labinux-admin-roles-muted">{{ t('adminUserRoles.none') }}</p>
     <p class="labinux-admin-roles-muted">{{ t('adminUserRoles.hint') }}</p>
-    <p v-if="error" class="labinux-notice labinux-notice--danger" role="alert">
+    <p v-if="error" class="labinux-notice is-danger" role="alert">
       <CircleAlert :size="18" aria-hidden="true" />{{ error }}
     </p>
     <template #footer>

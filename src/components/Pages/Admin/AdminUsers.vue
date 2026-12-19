@@ -131,7 +131,7 @@
         <li>{{ t('adminUsers.modal.bulletAudit') }}</li>
         <li>{{ t('adminUsers.modal.bulletNoChain') }}</li>
       </ul>
-      <p v-if="confirmError" class="labinux-notice labinux-notice--danger" role="alert">
+      <p v-if="confirmError" class="labinux-notice is-danger" role="alert">
         <CircleAlert :size="18" aria-hidden="true" />{{ confirmError }}
       </p>
       <template #footer>
@@ -152,7 +152,7 @@
       @close="closeActionConfirm"
     >
       <p class="labinux-admin-user-text">{{ actionModalMessage }}</p>
-      <p v-if="actionError" class="labinux-notice labinux-notice--danger" role="alert">
+      <p v-if="actionError" class="labinux-notice is-danger" role="alert">
         <CircleAlert :size="18" aria-hidden="true" />{{ actionError }}
       </p>
       <template #footer>
