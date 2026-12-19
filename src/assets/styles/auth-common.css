@@ -1,0 +1,111 @@
+/*
+ * The sign-in and account pages (board 452): what a page puts inside the
+ * card of AuthLayout. The frame itself (bar, card, title, the line under the
+ * title) is AuthLayout's own.
+ */
+
+/* A notice in a bordered box: an icon in a fixed box, then the text. */
+.labinux-notice {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: var(--border-width-thin) solid transparent;
+  border-radius: var(--border-radius-lg);
+  font-size: var(--font-size-control);
+}
+
+.labinux-notice > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.labinux-notice--danger {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.labinux-notice--success {
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.labinux-notice a {
+  color: inherit;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The card's buttons take its whole width, 44 px high. */
+.btn.labinux-auth-action {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+}
+
+.btn.labinux-auth-action.btn-neutral {
+  color: var(--color-text-primary);
+}
+
+.btn.labinux-auth-action[aria-disabled="true"] {
+  cursor: progress;
+}
+
+/* A status page's paragraphs, close under the title. */
+.labinux-auth-text {
+  margin: -8px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.labinux-auth-text--muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+}
+
+.labinux-auth-text strong {
+  color: var(--color-text-primary);
+}
+
+/* The centred line under a form: "Vous n'avez pas encore de compte ?" */
+.labinux-auth-note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+  text-align: center;
+}
+
+.labinux-auth-note a,
+.labinux-auth-note button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font-size: inherit;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* "Retour à la connexion", "Se déconnecter": a 44 px row closing the card. */
+.labinux-auth-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -8px 0 -12px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-link);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.labinux-auth-back--muted {
+  color: var(--color-text-muted);
+}
