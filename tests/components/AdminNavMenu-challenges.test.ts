@@ -27,7 +27,7 @@ describe('admin nav — challenges', () => {
     const header = wrapper.findAll('.category-header').find(h => h.text() === 'Défis')!
     await header.trigger('click')
     const items = header.element.parentElement!.querySelectorAll('.nav-menu-item')
-    expect([...items].map(i => i.textContent?.trim())).toEqual(['Calendrier', 'Labs de défi', 'Abonnés', 'E-mails envoyés', 'Statistiques'])
+    expect([...items].map(i => i.textContent?.trim())).toEqual(['Calendrier', 'Labs de défi', 'Abonnés', 'Mails envoyés', 'Statistiques'])
   })
 
   it('lists no challenge page among the labs any more', async () => {
