@@ -36,7 +36,7 @@ async function mountUserTab() {
       plugins: [createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })]
     }
   })
-  await wrapper.findAll('.tab-button')[1].trigger('click')
+  await wrapper.get('#tab-user').trigger('click')
   return wrapper
 }
 
@@ -48,7 +48,7 @@ async function type(wrapper: VueWrapper, query: string) {
   await flushPromises()
 }
 
-const searchButton = (wrapper: VueWrapper) => wrapper.find('.search-bar button')
+const searchButton = (wrapper: VueWrapper) => wrapper.find('[data-testid="user-rights-show"]')
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })

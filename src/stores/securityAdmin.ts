@@ -22,7 +22,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import axios from 'axios'
-import { useStoreTranslations } from '../composables/useTranslations'
 
 // Types
 export interface PolicyRule {
@@ -91,100 +90,6 @@ export const useSecurityAdminStore = defineStore('securityAdmin', () => {
   const healthChecks = ref<PolicyHealthCheck | null>(null)
   const isLoading = ref(false)
   const error = ref('')
-
-  // Translations
-  useStoreTranslations({
-    en: {
-      securityAdmin: {
-        pageTitle: 'Security Administration',
-        pageDescription: 'View and inspect Casbin permission policies, user permissions, and system health.',
-        policyOverview: 'Policy Overview',
-        userPermissions: 'User Permission Lookup',
-        entityRoles: 'Entity Role Matrix',
-        healthChecks: 'Policy Health Checks',
-        rolePolicies: 'Role-Based Policies',
-        userPolicies: 'User-Specific Policies',
-        totalPolicies: 'Total Policies',
-        resource: 'Resource',
-        methods: 'Methods',
-        searchUser: 'Search by name or email...',
-        search: 'Search',
-        roles: 'Roles',
-        permissions: 'Permissions',
-        memberships: 'Memberships',
-        systemAdmin: 'System Administrator',
-        entity: 'Entity',
-        role: 'Role',
-        severity: 'Severity',
-        category: 'Category',
-        description: 'Description',
-        details: 'Details',
-        high: 'High',
-        medium: 'Medium',
-        low: 'Low',
-        info: 'Info',
-        noData: 'No data available',
-        loading: 'Loading...',
-        errorLoading: 'Failed to load data',
-        refresh: 'Refresh',
-        noPolicies: 'No policies found',
-        noFindings: 'No issues found - all checks passed',
-        subject: 'Subject',
-        findings: 'Findings',
-        features: 'Features',
-        canCreateOrg: 'Can Create Organization',
-        canCreateGroup: 'Can Create Group',
-        hasSubscription: 'Has Subscription',
-        yes: 'Yes',
-        no: 'No'
-      }
-    },
-    fr: {
-      securityAdmin: {
-        pageTitle: 'Administration Sécurité',
-        pageDescription: 'Consulter et inspecter les politiques Casbin, les permissions utilisateur et la santé du système.',
-        policyOverview: 'Vue des Politiques',
-        userPermissions: 'Recherche Permissions Utilisateur',
-        entityRoles: 'Matrice Entité/Rôle',
-        healthChecks: 'Vérifications de Santé',
-        rolePolicies: 'Politiques par Rôle',
-        userPolicies: 'Politiques par Utilisateur',
-        totalPolicies: 'Total des Politiques',
-        resource: 'Ressource',
-        methods: 'Méthodes',
-        searchUser: 'Rechercher par nom ou email...',
-        search: 'Rechercher',
-        roles: 'Rôles',
-        permissions: 'Permissions',
-        memberships: 'Appartenances',
-        systemAdmin: 'Administrateur Système',
-        entity: 'Entité',
-        role: 'Rôle',
-        severity: 'Sévérité',
-        category: 'Catégorie',
-        description: 'Description',
-        details: 'Détails',
-        high: 'Élevée',
-        medium: 'Moyenne',
-        low: 'Faible',
-        info: 'Info',
-        noData: 'Aucune donnée disponible',
-        loading: 'Chargement...',
-        errorLoading: 'Erreur de chargement',
-        refresh: 'Actualiser',
-        noPolicies: 'Aucune politique trouvée',
-        noFindings: 'Aucun problème trouvé - toutes les vérifications sont passées',
-        subject: 'Sujet',
-        findings: 'Résultats',
-        features: 'Fonctionnalités',
-        canCreateOrg: 'Peut Créer une Organisation',
-        canCreateGroup: 'Peut Créer un Groupe',
-        hasSubscription: 'A un Abonnement',
-        yes: 'Oui',
-        no: 'Non'
-      }
-    }
-  })
 
   // Actions
   async function fetchPolicyOverview() {
