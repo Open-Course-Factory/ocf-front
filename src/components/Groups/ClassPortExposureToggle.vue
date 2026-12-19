@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { Globe } from 'lucide-vue-next'
 /**
  * Switches the watched scenario's public port exposure from the class view.
  * It is the scenario's own setting, the lab editor's « Exposition publique de
@@ -98,7 +99,7 @@ async function toggle() {
     :title="t('classPortExposure.hint')"
     @click="toggle"
   >
-    <i class="fas fa-globe" aria-hidden="true"></i>
+    <Globe :size="16" aria-hidden="true" />
     {{ allowed ? t('classPortExposure.on') : t('classPortExposure.off') }}
   </button>
 </template>

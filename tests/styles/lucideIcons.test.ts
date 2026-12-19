@@ -23,6 +23,11 @@ const LUCIDE_ONLY = [
   'src/components/Pages/ScenarioEditor.vue',
   ...globSync('src/components/ScenarioEditor/*.vue'),
   'src/components/Common/DropdownMenu.vue',
+  'src/components/Groups/SessionDetailModal.vue', 'src/components/Groups/GroupCommandHistory.vue',
+  'src/components/Groups/ParticipantActionsMenu.vue', 'src/components/Groups/AssignmentResultsView.vue',
+  'src/components/Groups/ParticipantStatusChips.vue', 'src/components/Groups/QuizAnswerReview.vue',
+  'src/components/Groups/GroupScenariosTab.vue', 'src/components/Groups/ClassPortExposureToggle.vue',
+  'src/components/Groups/modals/ScenarioAssignmentResultModal.vue',
   ...globSync('src/components/LabNetwork/*.vue'), ...globSync('src/components/GraphEditor/**/*.vue'),
   ...globSync('src/help/*.ts')
 ]

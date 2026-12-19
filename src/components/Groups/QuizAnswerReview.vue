@@ -24,7 +24,7 @@
             {{ t('groupScenarios.pointsOf', { earned: q.earned_points ?? 0, max: q.max_points ?? 0 }) }}
           </span>
           <span v-else-if="!survey" :class="['quiz-question-indicator', q.is_correct ? 'indicator-correct' : 'indicator-incorrect']">
-            <i :class="q.is_correct ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i>
+            <component :is="q.is_correct ? CircleCheck : CircleX" :size="16" aria-hidden="true" />
             {{ q.is_correct
               ? t('groupScenarios.correctIndicator')
               : t('groupScenarios.incorrectIndicator') }}
@@ -89,7 +89,7 @@
           </div>
         </div>
         <div v-if="q.explanation" class="quiz-question-explanation">
-          <i class="fas fa-info-circle"></i>
+          <Info :size="16" aria-hidden="true" />
           {{ q.explanation }}
         </div>
       </li>
@@ -98,6 +98,7 @@
 </template>
 
 <script setup lang="ts">
+import { CircleCheck, CircleX, Info } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import OptionPointsRanking from '../Terminal/OptionPointsRanking.vue'
 import {

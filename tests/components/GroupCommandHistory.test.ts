@@ -168,7 +168,7 @@ describe('GroupCommandHistory', () => {
       const buttons = wrapper.findAll('button')
       const exportBtn = buttons.find(
         b =>
-          b.find('.fa-file-csv').exists() ||
+          b.find('.lucide-file-spreadsheet').exists() ||
           b.text().toLowerCase().includes('csv') ||
           b.text().toLowerCase().includes('export')
       )
@@ -235,7 +235,7 @@ describe('GroupCommandHistory', () => {
       const buttons = wrapper.findAll('button')
       const exportBtn = buttons.find(
         b =>
-          b.find('.fa-file-csv').exists() ||
+          b.find('.lucide-file-spreadsheet').exists() ||
           b.text().toLowerCase().includes('csv') ||
           b.text().toLowerCase().includes('export')
       )
