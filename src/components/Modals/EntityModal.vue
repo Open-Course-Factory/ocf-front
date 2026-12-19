@@ -408,6 +408,10 @@ function formatFields() {
       delete data[key];
     } else if (fieldType === 'datetime') {
       data[key] = new Date(data[key]).toISOString();
+    } else if (fieldType === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(data[key])) {
+      // ocf-core decodes times as RFC3339 and answers 500 to a bare day (#464).
+      // A picked day means "through that day", on the visitor's clock.
+      data[key] = new Date(`${data[key]}T23:59:59`).toISOString();
     }
   });
 }
