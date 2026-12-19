@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { CircleCheck, CircleHelp, Clock } from 'lucide-vue-next'
 
 // Mocks MUST be defined BEFORE imports
 vi.mock('axios', () => ({
@@ -111,7 +112,7 @@ describe('invoices store - downloadInvoice', () => {
 // RED — the backend (ocf-core !277) can now emit invoice status 'refunded' /
 // 'partially_refunded'. The store's status formatters must give these DEDICATED
 // treatments instead of the generic fallbacks (label = raw UPPERCASED status,
-// class = 'text-secondary', icon = 'fas fa-question-circle'). Pinned loosely:
+// class = 'text-secondary', icon = CircleHelp). Pinned loosely:
 // we assert the value is no longer the fallback, not the exact copy/class.
 //
 // t() is mocked (useStoreTranslations → key passthrough), so a DEDICATED label
@@ -142,21 +143,21 @@ describe('invoices store - refund status formatting (#257)', () => {
     expect(store.getStatusClass(status)).not.toBe('text-secondary')
   })
 
-  it.each(refundStatuses)('getStatusIcon is dedicated (not the fa-question-circle fallback) for $status', ({ status }) => {
+  it.each(refundStatuses)('getStatusIcon is dedicated (not the CircleHelp fallback) for $status', ({ status }) => {
     const store = useInvoicesStore()
-    expect(store.getStatusIcon(status)).not.toBe('fas fa-question-circle')
+    expect(store.getStatusIcon(status)).not.toBe(CircleHelp)
   })
 
   it('[guard] paid/unpaid statuses keep their existing label/class/icon', () => {
     const store = useInvoicesStore()
     expect(store.getStatusLabel('paid')).toBe('invoices.paid')
     expect(store.getStatusClass('paid')).toBe('text-success')
-    expect(store.getStatusIcon('paid')).toBe('fas fa-check-circle')
+    expect(store.getStatusIcon('paid')).toBe(CircleCheck)
 
     // 'open'/'unpaid' both map to the unpaid label; class/icon key off 'unpaid'.
     expect(store.getStatusLabel('open')).toBe('invoices.unpaid')
     expect(store.getStatusClass('unpaid')).toBe('text-warning')
-    expect(store.getStatusIcon('unpaid')).toBe('fas fa-clock')
+    expect(store.getStatusIcon('unpaid')).toBe(Clock)
   })
 })
 
