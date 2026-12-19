@@ -94,11 +94,11 @@ describe('QuizAnswerReview', () => {
 
     // idx1: the correct answer (student missed it) → option-correct + check icon.
     expect(options[1].classes()).toContain('option-correct')
-    expect(options[1].find('.quiz-option-tag i.fas.fa-check').exists()).toBe(true)
+    expect(options[1].find('.quiz-option-tag svg.lucide-check').exists()).toBe(true)
 
     // idx2: the student's wrong pick → option-student-wrong + times icon.
     expect(options[2].classes()).toContain('option-student-wrong')
-    expect(options[2].find('.quiz-option-tag i.fas.fa-times').exists()).toBe(true)
+    expect(options[2].find('.quiz-option-tag svg.lucide-x').exists()).toBe(true)
   })
 
   it('shows a multi_answer question as its options, never as raw index lists', () => {
@@ -134,7 +134,7 @@ describe('QuizAnswerReview', () => {
     const options = wrapper.findAll('.quiz-question-option')
 
     expect(options[1].classes()).toContain('option-student-correct')
-    expect(options[1].find('.quiz-option-tag i.fas.fa-check').exists()).toBe(true)
+    expect(options[1].find('.quiz-option-tag svg.lucide-check').exists()).toBe(true)
     // The other options stay neutral.
     expect(options[0].find('.quiz-option-tag').exists()).toBe(false)
     expect(options[2].find('.quiz-option-tag').exists()).toBe(false)

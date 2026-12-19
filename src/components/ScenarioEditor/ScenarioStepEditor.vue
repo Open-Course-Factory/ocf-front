@@ -2,7 +2,7 @@
   <section class="ocf-step-editor" data-testid="step-editor" :aria-label="t('stepEdit.editorLabel')">
     <header class="ocf-step-header">
       <span class="ocf-step-type-icon ocf-step-header-icon" :class="`is-${resolvedStepType}`" aria-hidden="true">
-        <i :class="TYPE_ICONS[resolvedStepType]"></i>
+        <component :is="TYPE_ICONS[resolvedStepType]" :size="16" />
       </span>
       <input
         id="step-title"

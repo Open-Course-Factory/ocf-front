@@ -12,7 +12,10 @@
  * formatQuizScorePct stay in the component.
  */
 
+import type { Component } from 'vue'
+import { Check, X } from 'lucide-vue-next'
 import i18n from '../i18n'
+import { TYPE_ICONS } from './scenarioOutline'
 import { formatDateTime, intlLocale } from './formatters'
 import { currentUserTimezone } from '../composables/useFormatters'
 import type {
@@ -87,11 +90,11 @@ export function optionRoleClass(optIdx: number, q: SessionStepQuestionDetail): s
   return role ? `option-${role}` : ''
 }
 
-export function optionRoleIcon(optIdx: number, q: SessionStepQuestionDetail): string {
+export function optionRoleIcon(optIdx: number, q: SessionStepQuestionDetail): Component | null {
   const role = optionRole(optIdx, q)
-  if (role === 'student-correct' || role === 'correct') return 'fas fa-check'
-  if (role === 'student-wrong') return 'fas fa-times'
-  return ''
+  if (role === 'student-correct' || role === 'correct') return Check
+  if (role === 'student-wrong') return X
+  return null
 }
 
 // For multiple_choice questions the answer string is the option text;
@@ -182,14 +185,8 @@ export function normalizedStepType(stepType?: string): 'terminal' | 'flag' | 'in
   }
 }
 
-export function stepTypeIcon(stepType?: string): string {
-  switch (normalizedStepType(stepType)) {
-    case 'flag': return 'fas fa-flag'
-    case 'info': return 'fas fa-book-open'
-    case 'quiz': return 'fas fa-question-circle'
-    case 'survey': return 'fas fa-clipboard-list'
-    default: return 'fas fa-terminal'
-  }
+export function stepTypeIcon(stepType?: string): Component {
+  return TYPE_ICONS[normalizedStepType(stepType)]
 }
 
 export function formatExecutedAt(unixSeconds: number): string {

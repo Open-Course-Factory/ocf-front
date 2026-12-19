@@ -89,7 +89,7 @@
                 <td>{{ step.step_title }}</td>
                 <td>
                   <span :class="['step-type-chip', `step-type-${normalizedStepType(step.step_type)}`]">
-                    <i :class="stepTypeIcon(step.step_type)"></i>
+                    <component :is="stepTypeIcon(step.step_type)" :size="12" aria-hidden="true" />
                     <span class="step-type-label">{{ stepTypeLabel(step.step_type) }}</span>
                   </span>
                 </td>
@@ -356,7 +356,7 @@
                   <span class="per-step-order">{{ step.step_order + 1 }}.</span>
                   <span class="per-step-title">{{ step.step_title }}</span>
                   <span :class="['step-type-chip', `step-type-${normalizedStepType(step.step_type)}`]">
-                    <i :class="stepTypeIcon(step.step_type)"></i>
+                    <component :is="stepTypeIcon(step.step_type)" :size="12" aria-hidden="true" />
                     <span class="step-type-label">{{ stepTypeLabel(step.step_type) }}</span>
                   </span>
                   <span class="per-step-duration">
@@ -964,10 +964,6 @@ async function exportCommandsCsv() {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
-}
-
-.step-type-chip i {
-  font-size: var(--font-size-xs);
 }
 
 .step-type-terminal {

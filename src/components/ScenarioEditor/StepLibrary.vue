@@ -81,7 +81,7 @@
                 @change="togglePick(step.id)"
               />
               <span class="ocf-step-type-icon ocf-library-type" :class="`is-${step.step_type}`" aria-hidden="true">
-                <i :class="TYPE_ICONS[step.step_type]"></i>
+                <component :is="TYPE_ICONS[step.step_type]" :size="12" />
               </span>
               <button type="button" class="ocf-library-step-title" :data-testid="`step-library-preview-${step.id}`" @click="previewed = step">
                 {{ step.title || t('scenarioEditor.untitledStep') }}
