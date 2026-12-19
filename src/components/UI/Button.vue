@@ -7,7 +7,7 @@
 
 <template>
   <router-link v-if="to" :to="to" :class="['btn', `btn-${variant}`, `btn-${size}`]">
-    <component :is="icon" v-if="icon" :size="16" class="btn-icon-glyph" aria-hidden="true" />
+    <component :is="icon" v-if="icon" :size="16" class="labinux-button-icon" aria-hidden="true" />
     <span class="btn-text"><slot></slot></span>
   </router-link>
   <button
@@ -17,8 +17,8 @@
     :class="['btn', `btn-${variant}`, `btn-${size}`, { 'btn-loading': loading }]"
     @click="$emit('click', $event)"
   >
-    <Loader2 v-if="loading" :size="16" class="btn-icon-glyph ocf-spin" aria-hidden="true" />
-    <component :is="icon" v-else-if="icon" :size="16" class="btn-icon-glyph" aria-hidden="true" />
+    <Loader2 v-if="loading" :size="16" class="labinux-button-icon ocf-spin" aria-hidden="true" />
+    <component :is="icon" v-else-if="icon" :size="16" class="labinux-button-icon" aria-hidden="true" />
     <span v-if="$slots.default" class="btn-text">
       <slot></slot>
     </span>
@@ -50,7 +50,7 @@ export default {
 </script>
 
 <style scoped>
-.btn-icon-glyph {
+.labinux-button-icon {
   flex-shrink: 0;
 }
 

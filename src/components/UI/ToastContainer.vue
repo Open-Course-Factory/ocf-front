@@ -15,7 +15,7 @@
         :class="['ocf-toast', `toast-${toast.type}`]"
         :role="toast.type === 'error' ? 'alert' : undefined"
       >
-        <component :is="getIcon(toast.type)" :size="20" class="toast-icon" aria-hidden="true" />
+        <component :is="getIcon(toast.type)" :size="20" class="labinux-toast-icon" aria-hidden="true" />
         <div class="toast-text">
           <strong v-if="toast.title" class="toast-title">{{ toast.title }}</strong>
           <span class="toast-message">{{ toast.message }}</span>
@@ -99,7 +99,7 @@ function getIcon(type: string): Component {
   animation: slideInRight var(--transition-slow);
 }
 
-.toast-icon {
+.labinux-toast-icon {
   flex-shrink: 0;
 }
 
