@@ -129,6 +129,7 @@ const memberCountDelta = ref(0)
 
 const groupId = computed(() => (route.params.id as string) || '')
 const subgroups = computed<ClassGroup[]>(() => group.value?.subGroups || group.value?.sub_groups || [])
+const parentClass = computed<ClassGroup | null>(() => group.value?.parent_group || group.value?.parentGroup || null)
 
 const isOwner = computed(() => !!group.value && group.value.owner_user_id === currentUser.userId)
 
@@ -370,7 +371,10 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
     <div class="class-banner">
       <router-link to="/my-classes" class="crumb-link">{{ t('classLayout.myClasses') }}</router-link>
       <div class="labinux-class-title">
-        <h1 v-if="group" class="crumb-current">{{ group.display_name }}</h1>
+        <!-- A group reads under its class: "Linux B3 › Groupe A" (decision 9). -->
+        <h1 v-if="group" class="crumb-current">
+          <template v-if="parentClass"><router-link :to="`/classes/${parentClass.id}`" class="labinux-class-parent" data-testid="class-parent">{{ parentClass.display_name }}</router-link> › </template>{{ group.display_name }}
+        </h1>
         <span v-else class="crumb-skeleton" :aria-label="t('classLayout.loading')"></span>
 
         <AdminBadge
@@ -464,6 +468,11 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
   margin: 0;
   font-size: var(--font-size-2xl);
   color: var(--color-text-primary);
+}
+
+.labinux-class-parent {
+  color: var(--color-link);
+  text-decoration: none;
 }
 
 /* Holds the class name's line while it loads, so the banner never grows. */

@@ -203,6 +203,15 @@ describe('the class banner — what it says about the class', () => {
     expect(wrapper.find('.crumb-link').attributes('href')).toBe('/my-classes')
   })
 
+  // A group has the same pages as a class, under its class's name (decision 9).
+  it("names a group after its class, the class a link to the class's pages", async () => {
+    getOne.mockResolvedValue(classPayload({ owner_user_id: 'u-caller', display_name: 'Groupe A', parent_group_id: 'b3', parent_group: { id: 'b3', display_name: 'Linux B3' } }))
+    const wrapper = await mountAt(createTestRouter(), '/classes/g-1/live')
+
+    expect(wrapper.find('.crumb-current').text()).toBe('Linux B3 › Groupe A')
+    expect(wrapper.find('[data-testid="class-parent"]').attributes('href')).toBe('/classes/b3')
+  })
+
   it('holds the class name’s line while it loads instead of growing one', async () => {
     const pending = deferred<ReturnType<typeof classPayload>>()
     getOne.mockReturnValue(pending.promise)
