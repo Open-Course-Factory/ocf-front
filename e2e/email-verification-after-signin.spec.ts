@@ -84,6 +84,6 @@ test('confirming the address after signing in still opens the billing pages', as
 
     // The failure this guards against is a bounce to the token form, which the
     // buyer has no token for.
-    await expect(page.locator('#token-input')).toHaveCount(0);
+    await expect(page.getByTestId('verify-code')).toHaveCount(0);
   });
 });

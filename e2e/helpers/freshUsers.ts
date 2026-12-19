@@ -90,7 +90,8 @@ export async function registerViaUi(page: Page, user: FreshUser): Promise<void> 
 
   // A created account opens "Vérifiez votre adresse mail" (#452, decision 7);
   // a 409 leaves the form in place with its error instead.
-  await expect(page).toHaveURL(/\/verify-email/, { timeout: 20_000 });
+  await expect(page.getByTestId('verify-resend')).toBeVisible({ timeout: 20_000 });
+  await expect(page).toHaveURL(/\/verify-email$/);
 }
 
 /**
