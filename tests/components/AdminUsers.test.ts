@@ -656,6 +656,22 @@ describe('AdminUsers', () => {
     expect(wrapper.find('tbody tr').text()).toContain('Acme, Owner')
   })
 
+  it('names each organization in the roles dialog, not by its slug', async () => {
+    mockFetchAll.mockResolvedValueOnce([
+      makeUser({
+        id: 'u2',
+        display_name: 'Bob',
+        organizations: [{ id: 'o1', name: 'acme-corp', display_name: 'Acme Corp', organization_type: 'team', role: 'member', member_id: 'om1' }]
+      })
+    ])
+    const wrapper = mountAdminUsers()
+    await flushPromises()
+
+    await (await findActionButton(wrapper, 'Edit the roles'))!.trigger('click')
+    await nextTick()
+    expect(wrapper.find('.labinux-admin-roles-name').text()).toBe('Acme Corp')
+  })
+
   it('keeps the roles dialog open with the error when a role cannot be saved', async () => {
     mockFetchAll.mockResolvedValueOnce([
       makeUser({ id: 'u2', display_name: 'Bob', organizations: [{ id: 'o1', name: 'Acme', role: 'member', member_id: 'om1' }] })
