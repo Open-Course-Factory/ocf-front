@@ -48,6 +48,8 @@ describe('moving learners into a group', () => {
     expect(rowOf('Nathan Faure').textContent).toContain('Groupe B')
     expect(rowOf('Emma Petit').textContent).toContain('Aucun groupe')
     expect(document.body.textContent).not.toContain('Sarah Benali')
+    // A move takes the learner out of their other group; ocf-core sets no "one group" rule.
+    expect(document.body.textContent).toContain('Un apprenant que vous déplacez ici quitte son autre groupe.')
   })
 
   it('moves a learner from another group into this one', async () => {

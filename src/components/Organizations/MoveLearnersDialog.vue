@@ -61,7 +61,7 @@ const { t } = useTranslations({
   en: {
     moveLearners: {
       title: 'Move learners into {group}',
-      intro: "A group's learners come from its class, {class}. Each learner is in one group at most.",
+      intro: "A group's learners come from its class, {class}. A learner you move here leaves their other group.",
       noGroup: 'No group',
       putIn: 'Put in {group}',
       takeOut: 'Take out of the group',
@@ -73,7 +73,7 @@ const { t } = useTranslations({
   fr: {
     moveLearners: {
       title: 'Déplacer des apprenants vers {group}',
-      intro: "Les apprenants d'un groupe viennent de sa classe, {class}. Chaque apprenant est dans un groupe au plus.",
+      intro: "Les apprenants d'un groupe viennent de sa classe, {class}. Un apprenant que vous déplacez ici quitte son autre groupe.",
       noGroup: 'Aucun groupe',
       putIn: 'Mettre dans {group}',
       takeOut: 'Retirer du groupe',
