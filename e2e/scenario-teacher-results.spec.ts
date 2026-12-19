@@ -225,22 +225,14 @@ test('the participation report records the run and prints without the applicatio
   await expect(page.locator('[data-test="participation-scenario"]').filter({ hasText: FIXTURE_TITLE }).first()).toBeVisible();
   await expect(row.locator('[data-test="participation-day"]')).not.toHaveCount(0);
 
-  // Saved through the real class PATCH: the choice must survive a new visit.
+  // A ticked day shapes the report on screen; the class's settings own the saved days.
   const dayChoice = page.locator('[data-test="participation-day-choice"]').first();
   const courseDay = await dayChoice.inputValue();
   await dayChoice.check();
-  // Wait for the regenerated report: the table shows one column before the save lands too.
   const regenerated = page.waitForResponse(response =>
     response.url().includes('/participation-report') && response.url().includes(`days=${courseDay}`));
-  await page.locator('[data-test="participation-save-days"]').click();
-  await regenerated;
-  await expect(page.locator('[data-test="participation-day-column"]')).toHaveCount(1, { timeout: 30_000 });
-  await page.locator('.class-nav a[href$="/members"]').click();
-  // Leave for real: a click on the way back would cancel a page still loading and keep this one.
-  await expect(page.locator('[data-test="participation-from"]')).toBeHidden();
-  await openParticipation(page);
-  await expect(page.locator('[data-test="participation-from"]')).toHaveValue(courseDay);
   await page.locator('[data-test="participation-generate"]').click();
+  await regenerated;
   await expect(page.locator('[data-test="participation-day-column"]')).toHaveCount(1, { timeout: 30_000 });
 
   await page.locator('[data-test="participation-convention"]').fill('CONV-E2E');

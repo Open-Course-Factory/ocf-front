@@ -433,10 +433,6 @@ export const teacherService = {
     return response.data
   },
 
-  async saveCourseDays(groupId: string, courseDays: string[]): Promise<void> {
-    await axios.patch(`/class-groups/${groupId}`, { course_days: courseDays })
-  },
-
   async saveConventionReference(groupId: string, conventionReference: string): Promise<void> {
     await axios.patch(`/class-groups/${groupId}`, { convention_reference: conventionReference })
   },

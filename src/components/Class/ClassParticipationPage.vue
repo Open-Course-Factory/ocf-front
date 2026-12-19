@@ -49,11 +49,9 @@ const { t, te, locale } = useTranslations({
       csvYes: 'yes',
       csvNo: 'no',
       loadError: 'The report could not be generated.',
-      saveDaysError: 'The course days could not be saved.',
       courseDays: 'Course days',
-      courseDaysHelp: 'Tick the days that belong to the training. Only these days appear in the report, and the class remembers them. Each day shows how many learners were active.',
+      courseDaysHelp: 'Tick the days that belong to the training: only these days appear in the report. Each day shows how many learners were active. The class\'s course days are set in its Settings.',
       addDay: 'Add a day',
-      saveDays: 'Save the course days',
       showAllDays: 'Show every day with activity',
       otherDays: 'Other days of activity in this period, not shown in this report: {count}.',
       organization: 'Organization',
@@ -109,11 +107,9 @@ const { t, te, locale } = useTranslations({
       csvYes: 'oui',
       csvNo: 'non',
       loadError: 'Le rapport n’a pas pu être généré.',
-      saveDaysError: 'Les jours de formation n’ont pas pu être enregistrés.',
       courseDays: 'Jours de formation',
-      courseDaysHelp: 'Cochez les jours qui appartiennent à la formation. Seuls ces jours figurent dans le rapport, et la classe les garde en mémoire. Chaque jour indique combien d’apprenants ont été actifs.',
+      courseDaysHelp: 'Cochez les jours qui appartiennent à la formation : seuls ces jours figurent dans le rapport. Chaque jour indique combien d’apprenants ont été actifs. Les jours de formation de la classe se règlent dans ses Réglages.',
       addDay: 'Ajouter un jour',
-      saveDays: 'Enregistrer les jours de formation',
       showAllDays: 'Afficher tous les jours avec activité',
       otherDays: 'Autres jours d’activité sur la période, absents de ce rapport : {count}.',
       organization: 'Organisation',
@@ -216,19 +212,6 @@ function addDay(): void {
     selectedDays.value.push(dayToAdd.value)
   }
   dayToAdd.value = ''
-}
-
-async function saveCourseDays(): Promise<void> {
-  error.value = ''
-  try {
-    await teacherService.saveCourseDays(groupId.value, [...selectedDays.value].sort())
-    await reload()
-  } catch {
-    error.value = t('classParticipation.saveDaysError')
-    return
-  }
-  showAllDays.value = false
-  await generateReport()
 }
 
 async function saveConventionReference(): Promise<void> {
@@ -357,9 +340,6 @@ function statusLabel(status: string): string {
             {{ t('classParticipation.addDay') }}
             <input v-model="dayToAdd" type="date" class="form-control" :min="report.from" :max="report.to" data-test="participation-add-day" @change="addDay" />
           </label>
-          <button type="button" class="btn btn-primary" :disabled="isLoading" data-test="participation-save-days" @click="saveCourseDays">
-            {{ t('classParticipation.saveDays') }}
-          </button>
           <label class="ocf-participation-day-choice">
             <input v-model="showAllDays" type="checkbox" data-test="participation-show-all" @change="generateReport" />
             {{ t('classParticipation.showAllDays') }}
