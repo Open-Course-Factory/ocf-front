@@ -54,6 +54,7 @@
 </template>
 
 <script setup lang="ts">
+import { useNameList } from '../../composables/useNameList'
 import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import {
@@ -77,7 +78,6 @@ const { t, locale } = useTranslations({
       system: 'System',
       machine: 'Machine',
       retry: 'Retry',
-      and: 'and',
       whyTitle: 'Why the wait?',
       why: {
         one: 'The lab\'s machine is a real Linux system, installed for you before the first step.',
@@ -117,7 +117,6 @@ const { t, locale } = useTranslations({
       system: 'Système',
       machine: 'Machine',
       retry: 'Réessayer',
-      and: 'et',
       whyTitle: 'Pourquoi attendre\u00A0?',
       why: {
         one: 'La machine du lab est un vrai Linux, installé pour vous avant la première étape.',
@@ -156,11 +155,7 @@ const KIND_ICON = { network: 'fa-network-wired', system: 'fa-download', machine:
 
 const outcome = computed(() => preparationOutcome(props.preparation.parts))
 
-// "lan-a", "lan-a et lan-b", "lan-a, lan-b et lan-c" (Intl.ListFormat is past our ES2020 lib).
-function list(names: string[]): string {
-  if (names.length < 2) return names.join('')
-  return `${names.slice(0, -1).join(', ')} ${t('labPreparation.and')} ${names[names.length - 1]}`
-}
+const { nameList: list } = useNameList()
 
 function networkText(part: NetworkPart): string {
   const count = part.switches.length === 1 ? 'one' : 'many'
