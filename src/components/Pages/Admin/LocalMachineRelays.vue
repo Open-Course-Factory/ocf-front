@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Copy } from 'lucide-vue-next'
 import axios from 'axios'
 import { onMounted, ref } from 'vue'
 import Entity from '../Entity.vue'
@@ -99,7 +100,7 @@ function forgetCreatedKey() {
         <div class="ocf-relay-key">
           <input class="form-control" readonly :value="publicKey" data-testid="relay-public-key" @focus="($event.target as HTMLInputElement).select()" />
           <button type="button" class="btn btn-secondary" data-testid="relay-public-key-copy" @click="copy(publicKey)">
-            <i class="fas fa-copy"></i> {{ t('localMachineRelaysPage.copy') }}
+            <Copy :size="16" aria-hidden="true" /> {{ t('localMachineRelaysPage.copy') }}
           </button>
         </div>
       </template>
@@ -118,7 +119,7 @@ function forgetCreatedKey() {
       <div class="ocf-relay-key">
         <input class="form-control" readonly :value="entityStore.createdKey" data-testid="relay-created-key" @focus="($event.target as HTMLInputElement).select()" />
         <button type="button" class="btn btn-secondary" data-testid="relay-created-key-copy" @click="copy(entityStore.createdKey)">
-          <i class="fas fa-copy"></i> {{ t('localMachineRelaysPage.copy') }}
+          <Copy :size="16" aria-hidden="true" /> {{ t('localMachineRelaysPage.copy') }}
         </button>
       </div>
       <template #footer>

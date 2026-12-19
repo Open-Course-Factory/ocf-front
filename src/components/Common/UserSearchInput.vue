@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { Loader2 } from 'lucide-vue-next'
 import { ref, onUnmounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { userService, type User } from '../../services/domain/user'
@@ -117,7 +118,7 @@ onUnmounted(() => {
     />
     <div v-if="isOpen && query.trim().length >= MIN_QUERY_LENGTH" class="search-dropdown">
       <div v-if="isSearching" class="search-loading">
-        <i class="fas fa-spinner fa-spin"></i>
+        <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
         {{ t('userSearchInput.searching') }}
       </div>
       <div v-else-if="results.length === 0" class="search-empty">
