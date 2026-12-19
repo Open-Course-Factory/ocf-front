@@ -74,8 +74,8 @@
     <section class="help-section">
       <h2>{{ t('help.scenarios.creation.steps.title') }}</h2>
       <p>{{ t('help.scenarios.creation.steps.description') }}</p>
-      <div v-for="(icon, key) in stepTypeIcons" :key="key" class="step-card">
-        <div class="step-number"><component :is="icon" :size="20" aria-hidden="true" /></div>
+      <div v-for="key in HELP_STEP_TYPES" :key="key" class="step-card">
+        <div class="step-number"><component :is="TYPE_ICONS[key]" :size="20" aria-hidden="true" /></div>
         <div class="step-content"><p>{{ t(`help.scenarios.creation.steps.${key}`) }}</p></div>
       </div>
       <HelpScreenshot :name="editorShot('scenario-step-library')" :caption="t('help.scenarios.creation.steps.libraryShot')" />
@@ -139,7 +139,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import HelpScreenshot from './HelpScreenshot.vue'
-import { BookOpen, Flag, ListChecks, SquareTerminal, Workflow } from 'lucide-vue-next'
+import { Workflow } from 'lucide-vue-next'
+import { TYPE_ICONS } from '../../../utils/scenarioOutline'
 import HelpArticle from './HelpArticle.vue'
 import { useHelpAudience } from '../../../composables/useHelpAudience'
 import { useLabNetworkAccess } from '../../../composables/useLabNetworkAccess'
@@ -154,12 +155,8 @@ const editorText = (section: 'layout' | 'scenario', key: string) =>
   t(`help.scenarios.creation.${section}.${labsHaveMachines.value ? 'machines.' : ''}${key}`)
 const editorShot = (name: string) => labsHaveMachines.value ? `${name}-machines` : name
 
-const stepTypeIcons = {
-  terminal: SquareTerminal,
-  info: BookOpen,
-  flag: Flag,
-  quiz: ListChecks
-}
+// The step types this page explains, drawn with the editor's own icons.
+const HELP_STEP_TYPES = ['terminal', 'info', 'flag', 'quiz'] as const
 
 // Shell is the same in every language, so the snippets stay out of the
 // translations (vue-i18n would also read `|` and `{` as syntax).
