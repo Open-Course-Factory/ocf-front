@@ -310,12 +310,8 @@ const basicRoutes = [
         component: () => import('../components/Pages/Admin/AdminDashboard.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }
       },
-      {
-        path: 'admin/bulk-import',
-        name: 'AdminBulkImport',
-        component: () => import('../components/Pages/Admin/BulkImportAdmin.vue'),
-        meta: { requiresAuth: true, requiresAdmin: true }
-      },
+      // The page is gone (#460, decision 4): an organisation's row menu opens its import.
+      { path: 'admin/bulk-import', redirect: '/admin/organizations' },
       {
         path: 'admin/terminal-metrics',
         name: 'AdminTerminalMetrics',
