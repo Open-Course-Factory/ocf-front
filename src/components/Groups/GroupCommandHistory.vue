@@ -10,6 +10,7 @@
 -->
 
 <script setup lang="ts">
+import { ChevronLeft, ChevronRight, CircleAlert, FileSpreadsheet, Loader2, RefreshCw, RotateCw, Search, Terminal, Users, X } from 'lucide-vue-next'
 import { useFormatters, currentUserTimezone } from '../../composables/useFormatters'
 import { intlLocale } from '../../utils/formatters'
 import { ref, computed, onMounted, watch } from 'vue'
@@ -421,7 +422,7 @@ onMounted(() => {
       </label>
 
       <div class="search-wrapper">
-        <i class="fas fa-search search-icon"></i>
+        <Search :size="14" class="search-icon" aria-hidden="true" />
         <input
           type="text"
           v-model="searchQuery"
@@ -435,7 +436,7 @@ onMounted(() => {
           @click="clearSearch"
           :aria-label="t('groupCommandHistory.searchClear')"
         >
-          <i class="fas fa-times"></i>
+          <X :size="16" aria-hidden="true" />
         </button>
       </div>
 
@@ -445,7 +446,7 @@ onMounted(() => {
           @click="exportCsv"
           :disabled="isLoading || total === 0"
         >
-          <i class="fas fa-file-csv"></i>
+          <FileSpreadsheet :size="16" aria-hidden="true" />
           {{ t('groupCommandHistory.exportCsv') }}
         </button>
         <span class="export-cap-note">
@@ -456,7 +457,7 @@ onMounted(() => {
           @click="handleRefresh"
           :disabled="isLoading"
         >
-          <i class="fas fa-sync-alt" :class="{ 'fa-spin': isLoading }"></i>
+          <RefreshCw :size="16" :class="{ 'ocf-spin': isLoading }" aria-hidden="true" />
           {{ t('groupCommandHistory.refresh') }}
         </button>
       </div>
@@ -485,7 +486,7 @@ onMounted(() => {
     <!-- Per-Student Breakdown -->
     <div v-if="stats?.students && stats.students.length > 0" class="student-breakdown">
       <h4 class="breakdown-title">
-        <i class="fas fa-users"></i>
+        <Users :size="16" aria-hidden="true" />
         {{ t('groupCommandHistory.studentBreakdown') }}
       </h4>
       <div class="breakdown-table-wrapper">
@@ -519,29 +520,29 @@ onMounted(() => {
 
     <!-- Command History Section Header -->
     <h4 v-if="stats?.summary" class="section-title">
-      <i class="fas fa-terminal"></i>
+      <Terminal :size="16" aria-hidden="true" />
       {{ t('groupCommandHistory.title') }}
     </h4>
 
     <!-- Loading State -->
     <div v-if="isLoading && commands.length === 0" class="history-state">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="32" class="ocf-spin" aria-hidden="true" />
       <p>{{ t('groupCommandHistory.loading') }}</p>
     </div>
 
     <!-- Error State -->
     <div v-else-if="error" class="history-state history-error">
-      <i class="fas fa-exclamation-circle"></i>
+      <CircleAlert :size="32" aria-hidden="true" />
       <p>{{ error }}</p>
       <button class="btn btn-primary btn-sm" @click="handleRefresh">
-        <i class="fas fa-redo"></i>
+        <RotateCw :size="16" aria-hidden="true" />
         {{ t('groupCommandHistory.refresh') }}
       </button>
     </div>
 
     <!-- Empty State -->
     <div v-else-if="commands.length === 0 && !isLoading" class="history-state">
-      <i class="fas fa-terminal"></i>
+      <Terminal :size="32" aria-hidden="true" />
       <p>{{ searchQuery.trim() ? t('groupCommandHistory.noSearchResults') : (includeStopped ? t('groupCommandHistory.empty') : t('groupCommandHistory.emptyWithStopped')) }}</p>
     </div>
 
@@ -590,7 +591,7 @@ onMounted(() => {
             :disabled="!hasPrevious || isLoading"
             @click="goToPreviousPage"
           >
-            <i class="fas fa-chevron-left"></i>
+            <ChevronLeft :size="16" aria-hidden="true" />
             {{ t('groupCommandHistory.previous') }}
           </button>
           <button
@@ -599,7 +600,7 @@ onMounted(() => {
             @click="goToNextPage"
           >
             {{ t('groupCommandHistory.next') }}
-            <i class="fas fa-chevron-right"></i>
+            <ChevronRight :size="16" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -670,7 +671,6 @@ onMounted(() => {
   top: 50%;
   transform: translateY(-50%);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
   pointer-events: none;
 }
 
@@ -790,8 +790,7 @@ onMounted(() => {
   text-align: center;
 }
 
-.history-state i {
-  font-size: var(--font-size-3xl);
+.history-state > svg {
   margin-bottom: var(--spacing-md);
   opacity: 0.5;
 }
@@ -805,7 +804,7 @@ onMounted(() => {
   color: var(--color-danger);
 }
 
-.history-error i {
+.history-error > svg {
   opacity: 1;
 }
 

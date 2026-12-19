@@ -9,12 +9,12 @@
     @close="$emit('close')"
   >
     <p class="result-message">
-      <i class="fas fa-check-circle result-icon"></i>
+      <CircleCheck :size="18" class="result-icon" aria-hidden="true" />
       {{ message }}
     </p>
     <div v-if="noKeyUsers.length > 0" class="no-key-warning">
       <p class="no-key-title">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ t('groupScenarios.noKeyWarning') }}
       </p>
       <ul class="no-key-list">
@@ -31,7 +31,7 @@
     </div>
     <div v-if="errors.length > 0" class="no-key-warning">
       <p class="no-key-title">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ t('groupScenarios.terminalErrors') }}
       </p>
       <ul class="no-key-list">
@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import { CircleCheck, TriangleAlert } from 'lucide-vue-next'
 import { useTranslations } from '../../../composables/useTranslations'
 import BaseModal from '../../Modals/BaseModal.vue'
 import type { NoKeyUser, AssignmentResultError } from '../../../types/groupScenarios'
@@ -95,7 +96,6 @@ const { t } = useTranslations({
 
 .result-icon {
   color: var(--color-success);
-  font-size: var(--font-size-lg);
 }
 
 .no-key-warning {

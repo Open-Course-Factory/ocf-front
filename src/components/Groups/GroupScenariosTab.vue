@@ -22,7 +22,7 @@
 -->
 
 <script setup lang="ts">
-import { FlaskConical } from 'lucide-vue-next'
+import { FlaskConical, Loader2 } from 'lucide-vue-next'
 import { computed, ref, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { courseOf, useAssignmentCourses } from '../../composables/useAssignmentCourses'
@@ -432,7 +432,7 @@ onMounted(() => {
     </div>
 
     <div v-if="isLoading" class="loading-state" role="status">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
     </div>
 
     <EmptyState v-else-if="assignments.length === 0" :icon="FlaskConical" :title="t('groupScenarios.noLabTitle')" :description="t('groupScenarios.noLabText')" />

@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { Ban, Building2, ShieldBan, Unplug } from 'lucide-vue-next'
 /**
  * A participant's control state at a glance (#384) — internet off, blocked in
  * the class, the organisation or the platform — in the members list's name
@@ -81,7 +82,7 @@ function blockTitle(label: string, block: ParticipantBlock | null | undefined): 
         :role="iconOnly ? 'img' : undefined"
         :aria-label="iconOnly ? t('participantChips.internetOff') : undefined"
       >
-        <i class="fas fa-plug-circle-xmark" aria-hidden="true"></i>
+        <Unplug :size="12" aria-hidden="true" />
         <span v-if="!iconOnly">{{ t('participantChips.internetOff') }}</span>
       </span>
       <span
@@ -92,7 +93,7 @@ function blockTitle(label: string, block: ParticipantBlock | null | undefined): 
         :role="iconOnly ? 'img' : undefined"
         :aria-label="iconOnly ? blockTitle(t('participantChips.blockedClass'), participant.class_block) : undefined"
       >
-        <i class="fas fa-ban" aria-hidden="true"></i>
+        <Ban :size="12" aria-hidden="true" />
         <span v-if="!iconOnly">{{ t('participantChips.blockedClass') }}</span>
       </span>
       <span
@@ -103,7 +104,7 @@ function blockTitle(label: string, block: ParticipantBlock | null | undefined): 
         :role="iconOnly ? 'img' : undefined"
         :aria-label="iconOnly ? t('participantChips.blockedOrg') : undefined"
       >
-        <i class="fas fa-building-lock" aria-hidden="true"></i>
+        <Building2 :size="12" aria-hidden="true" />
         <span v-if="!iconOnly">{{ t('participantChips.blockedOrg') }}</span>
       </span>
       <span
@@ -114,7 +115,7 @@ function blockTitle(label: string, block: ParticipantBlock | null | undefined): 
         :role="iconOnly ? 'img' : undefined"
         :aria-label="iconOnly ? t('participantChips.blockedPlatform') : undefined"
       >
-        <i class="fas fa-shield-halved" aria-hidden="true"></i>
+        <ShieldBan :size="12" aria-hidden="true" />
         <span v-if="!iconOnly">{{ t('participantChips.blockedPlatform') }}</span>
       </span>
     </template>
