@@ -125,6 +125,34 @@ describe('classGroups — subgroup creation after a class is created (#305)', ()
     expect(notification.message).toContain('3')
   })
 
+  // #455: one request per group, each after the previous one answered.
+  it('creates the groups one after another, never two at once', async () => {
+    let inFlight = 0
+    let mostAtOnce = 0
+    ;(axios.post as any).mockImplementation(async (_url: string, payload: any) => {
+      if (payload.parent_group_id !== PARENT.id) return { data: PARENT }
+      mostAtOnce = Math.max(mostAtOnce, ++inFlight)
+      await new Promise(resolve => setTimeout(resolve, 5))
+      inFlight--
+      return { data: { id: `grp-${payload.name}`, ...payload } }
+    })
+
+    await createPromotionWith('TD 1\nTD 2\nTD 3')
+
+    expect(subgroupPayloads().map(p => p.display_name)).toEqual(['TD 1', 'TD 2', 'TD 3'])
+    expect(mostAtOnce).toBe(1)
+  })
+
+  it('says why each group failed, next to its name', async () => {
+    mockCreatesFailingFor(['TD 2', 'TD 3'])
+
+    await createPromotionWith('TD 1\nTD 2\nTD 3')
+
+    const message = lastNotification().message
+    expect(message).toContain('TD 2: quota exceeded for TD 2')
+    expect(message).toContain('TD 3: quota exceeded for TD 3')
+  })
+
   it('reports an error naming every subgroup when none could be created', async () => {
     mockCreatesFailingFor(['TD 1', 'TD 2'])
 

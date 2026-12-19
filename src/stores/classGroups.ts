@@ -27,6 +27,7 @@ import { useOrganizationsStore, isPersonalOrganizationRecord } from "./organizat
 import { useStoreTranslations } from '../composables/useTranslations'
 import { field, buildFieldList } from '../utils/fieldBuilder'
 import { isRoleAtLeast } from '../utils/roles'
+import { extractErrorMessage } from '../utils/formatters'
 import { CLASS_PAGE_NAMES } from '../router/classPages'
 import { useTeacherGroupsStore } from './teacherGroups'
 import { usePermissionsStore } from './permissions'
@@ -160,9 +161,12 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 noneParentGroup: "None (top-level group)",
                 subgroupNames: "Groups, one name per line (optional)",
                 subgroupNamesHelp: "You will set the dates and the description in the class settings.",
-                subgroupsFailedTitle: "Subgroups",
-                subgroupsPartialFailure: "{created} of {total} subgroups created. Could not create: {names}",
-                subgroupsAllFailed: "The class was created but none of its subgroups could be: {names}"
+                subgroupsFailedTitle: "Groups",
+                subgroupsPartialFailure: "Labinux created {created} of the {total} groups. It could not create: {names}",
+                subgroupsAllFailed: "Labinux created the class but none of its groups: {names}",
+                subgroupFailure: "{name}: {reason}",
+                subgroupFailureSeparator: "; ",
+                subgroupNoReason: "no reason given"
             }
         },
         fr: {
@@ -217,9 +221,12 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 noneParentGroup: "Aucun (groupe de niveau supérieur)",
                 subgroupNames: "Groupes, un nom par ligne (facultatif)",
                 subgroupNamesHelp: "Vous réglerez les dates et la description dans les réglages de la classe.",
-                subgroupsFailedTitle: "Sous-groupes",
-                subgroupsPartialFailure: "{created} sous-groupes créés sur {total}. Création impossible pour : {names}",
-                subgroupsAllFailed: "La classe a été créée mais aucun de ses sous-groupes n'a pu l'être : {names}"
+                subgroupsFailedTitle: "Groupes",
+                subgroupsPartialFailure: "Labinux a créé {created} des {total} groupes. Il n'a pas pu créer : {names}",
+                subgroupsAllFailed: "Labinux a créé la classe, mais aucun de ses groupes : {names}",
+                subgroupFailure: "{name} : {reason}",
+                subgroupFailureSeparator: " ; ",
+                subgroupNoReason: "sans raison donnée"
             }
         }
     })
@@ -326,16 +333,18 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
      * reports job outcomes the same way; Entity.vue is generic and never renders
      * `store.error`, so there is nothing else to hang this on.
      */
-    const reportSubgroupFailures = (failedNames: string[], total: number) => {
-        if (failedNames.length === 0) return
+    const reportSubgroupFailures = (failures: { name: string, reason: string }[], total: number) => {
+        if (failures.length === 0) return
 
-        const names = failedNames.join(', ')
-        const allFailed = failedNames.length === total
+        const names = failures
+            .map(failure => t('classGroups.subgroupFailure', failure))
+            .join(t('classGroups.subgroupFailureSeparator'))
+        const allFailed = failures.length === total
 
         const message = allFailed
             ? t('classGroups.subgroupsAllFailed', { names })
             : t('classGroups.subgroupsPartialFailure', {
-                created: total - failedNames.length,
+                created: total - failures.length,
                 total,
                 names
             })
@@ -351,8 +360,10 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
         if (subgroupNames.length === 0) return
 
         const organizationId = originalData.organization_id || createdGroup.organization_id
-        const failedNames: string[] = []
+        const failures: { name: string, reason: string }[] = []
 
+        // One after another, so each failure is read against its own group;
+        // the class is already saved and stays whatever happens here.
         for (const displayName of subgroupNames) {
             try {
                 // max_members is deliberately omitted: a subgroup is a TD group
@@ -368,12 +379,11 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                     parentGroupID: createdGroup.id
                 })
             } catch (error) {
-                console.error(`Failed to create subgroup "${displayName}":`, error)
-                failedNames.push(displayName)
+                failures.push({ name: displayName, reason: extractErrorMessage(error, t('classGroups.subgroupNoReason')) })
             }
         }
 
-        reportSubgroupFailures(failedNames, subgroupNames.length)
+        reportSubgroupFailures(failures, subgroupNames.length)
     })
 
     // Hook to auto-generate slug from display_name before updating (if display_name changed)
