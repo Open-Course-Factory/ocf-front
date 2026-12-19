@@ -25,7 +25,8 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useTranslations } from '../../composables/useTranslations'
-import { useGroupMembers, fetchGroupMembers, type GroupMember } from '../../composables/useGroupMembers'
+import { useGroupMembers, type GroupMember } from '../../composables/useGroupMembers'
+import { useGroupLearnerChoice } from '../../composables/useGroupLearnerChoice'
 import { useToast } from '../../composables/useToast'
 import { CLASS_PAGE_NAMES } from '../../router/classPages'
 import { isRoleAtLeast } from '../../utils/roles'
@@ -436,9 +437,7 @@ function downloadCredentialsCsv() {
 // A group's learners come from its class (ocf-core !885): on a group's page,
 // adding opens the class roster to choose from, not a search over every user.
 const toast = useToast()
-const classRoster = ref<GroupMember[] | null>(null)
-const classOfGroup = computed(() => ({ ...props.group.parent_group, id: props.group.parent_group_id, members: classRoster.value ?? [] }) as ClassGroup)
-const groupWithRoster = computed(() => ({ ...props.group, members: groupMembersComposable.members.value }) as ClassGroup)
+const learnerChoice = useGroupLearnerChoice(() => props.group)
 
 async function openAddMember() {
   if (!props.group.parent_group_id) {
@@ -446,19 +445,14 @@ async function openAddMember() {
     return
   }
   try {
-    classRoster.value = await fetchGroupMembers(props.group.parent_group_id)
+    await learnerChoice.open()
   } catch {
     toast.error(t('groupMembers.classRosterError'))
   }
 }
 
-function classLearnerName(userId: string) {
-  const member = classRoster.value?.find(m => m.user_id === userId)
-  return member ? memberName(member) : userId
-}
-
 async function closeChooseLearners() {
-  classRoster.value = null
+  learnerChoice.isOpen.value = false
   const before = groupMembersComposable.members.value.length
   await groupMembersComposable.loadMembers()
   emit('member-count-changed', groupMembersComposable.members.value.length - before)
@@ -726,11 +720,11 @@ async function confirmRemoveMember() {
     />
 
     <ChooseLearnersDialog
-      v-if="classRoster"
+      v-if="learnerChoice.isOpen.value"
       :visible="true"
-      :group="groupWithRoster"
-      :class-group="classOfGroup"
-      :name-of="classLearnerName"
+      :group="learnerChoice.groupWithMembers.value"
+      :class-group="learnerChoice.classOfGroup.value"
+      :name-of="learnerChoice.nameOf"
       @close="closeChooseLearners"
     />
 
