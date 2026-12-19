@@ -1160,7 +1160,7 @@ export const helpFr = {
           nameSplit: "Labinux découpe une colonne <code>name</code> unique en prénom et nom. « Voir le fichier » montre la coupure de chaque ligne et vous laisse la corriger.",
           verified: "<strong>Considérer les adresses du fichier comme confirmées</strong> : la case est cochée par défaut, et l'organisation se porte garante des adresses. Décochez-la pour que chacun confirme d'abord la sienne."
         },
-        classes: "Pour mettre les personnes d'un fichier dans une classe, importez-le depuis la page de la classe. Elles deviennent alors aussi membres de l'organisation.",
+        classes: "Dans la fenêtre, « Les ajouter à la classe » met les personnes du fichier dans la classe choisie. Bientôt, la page d'une classe ouvrira aussi cette fenêtre, avec sa classe déjà choisie. Dans les deux cas, ces personnes deviennent aussi membres de l'organisation.",
         run: {
           title: "Vérifier, puis importer",
           step1: {

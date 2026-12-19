@@ -1160,7 +1160,7 @@ export const helpEn = {
           nameSplit: "Labinux splits a single <code>name</code> column into first and last name. \"See the file\" shows the split of each line and lets you correct it.",
           verified: "<strong>Treat the addresses of the file as confirmed</strong>: the box is ticked by default, and the organization vouches for the addresses. Untick it to have each person confirm theirs first."
         },
-        classes: "To put the people of a file in a class, import it from the class's page. They then also become members of the organization.",
+        classes: "In the window, \"Add them to the class\" puts the people of the file in the class chosen. Soon, a class's page will open this window too, with its class already chosen. Either way, these people also become members of the organization.",
         run: {
           title: "Check, then import",
           step1: {
