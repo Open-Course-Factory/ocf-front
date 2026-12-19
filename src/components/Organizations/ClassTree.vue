@@ -69,7 +69,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import { useClassPeriodLabel } from '../../composables/useClassPeriodLabel'
 import type { ClassGroup } from '../../types/group'
 
-export type ClassAction = 'add-group' | 'archive' | 'restore' | 'delete-class' | 'rename' | 'move-learners' | 'delete-group'
+export type ClassAction = 'add-group' | 'archive' | 'restore' | 'delete-class' | 'rename' | 'choose-learners' | 'delete-group'
 
 interface TreeRow { group: ClassGroup, isGroup: boolean, groups: ClassGroup[] }
 
@@ -102,7 +102,7 @@ const { t } = useTranslations({
         restore: 'Restore the class',
         'delete-class': 'Delete the class',
         rename: 'Rename the group',
-        'move-learners': 'Move learners',
+        'choose-learners': 'Choose the learners',
         'delete-group': 'Delete the group'
       }
     }
@@ -126,7 +126,7 @@ const { t } = useTranslations({
         restore: 'Restaurer la classe',
         'delete-class': 'Supprimer la classe',
         rename: 'Renommer le groupe',
-        'move-learners': 'Déplacer des apprenants',
+        'choose-learners': 'Choisir les apprenants',
         'delete-group': 'Supprimer le groupe'
       }
     }
@@ -163,7 +163,7 @@ const staffOf = (group: ClassGroup) =>
 const learnersOf = (group: ClassGroup) => (group.members ?? []).filter(m => m.role === 'member').length
 
 function menuOf(row: TreeRow): Array<{ action: ClassAction, danger?: boolean }> {
-  if (row.isGroup) return [{ action: 'rename' }, { action: 'move-learners' }, { action: 'delete-group', danger: true }]
+  if (row.isGroup) return [{ action: 'rename' }, { action: 'choose-learners' }, { action: 'delete-group', danger: true }]
   if (row.group.archived_at) return [{ action: 'restore' }, { action: 'delete-class', danger: true }]
   return [{ action: 'add-group' }, { action: 'archive' }, { action: 'delete-class', danger: true }]
 }

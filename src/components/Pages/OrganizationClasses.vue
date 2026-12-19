@@ -47,12 +47,11 @@
         @archived="done"
       />
 
-      <MoveLearnersDialog
-        v-if="pending?.action === 'move-learners' && classOf(pending.group)"
+      <ChooseLearnersDialog
+        v-if="pending?.action === 'choose-learners' && classOf(pending.group)"
         :visible="true"
-        :group="pending.group"
+        :group="reloaded(pending.group)"
         :class-group="classOf(pending.group)!"
-        :siblings="groupsOf(classOf(pending.group)!)"
         :name-of="nameOf"
         @changed="load"
         @close="pending = null"
@@ -88,7 +87,7 @@ import BaseModal from '../Modals/BaseModal.vue'
 import EntityModal from '../Modals/EntityModal.vue'
 import ClassTree, { type ClassAction } from '../Organizations/ClassTree.vue'
 import GroupNameDialog from '../Organizations/GroupNameDialog.vue'
-import MoveLearnersDialog from '../Organizations/MoveLearnersDialog.vue'
+import ChooseLearnersDialog from '../Organizations/ChooseLearnersDialog.vue'
 import ClassArchiveDialog from '../Groups/ClassArchiveDialog.vue'
 import { useOrganizationPage } from '../../composables/useOrganizationSpace'
 import { memberName, useOrganizationMembers } from '../../composables/useOrganizationMembers'
@@ -156,6 +155,9 @@ function nameOf(userId: string) {
 }
 const classOf = (group: ClassGroup) => classes.value.find(c => c.id === group.parent_group_id)
 const groupsOf = (group: ClassGroup) => classes.value.filter(g => g.parent_group_id === group.id)
+// pending holds the group as it was when its menu was used; a dialog that
+// stays open across reloads reads its members from the reloaded list.
+const reloaded = (group: ClassGroup) => classes.value.find(g => g.id === group.id) ?? group
 
 // ocf-core lets a manager of the organisation change every class, anyone else
 // only the classes they run (a group's rights come from its class too).

@@ -63,13 +63,13 @@ describe('the classes tree', () => {
     expect(rows(w)).toHaveLength(2)
   })
 
-  it('offers a class to add a group, to archive and to delete; a group to rename, move learners and delete', async () => {
+  it('offers a class to add a group, to archive and to delete; a group to rename, choose its learners and delete', async () => {
     const w = mountTree()
     await rowOf(w, 'Linux B3').get('[data-testid="class-fold"]').trigger('click')
     const items = (name: string) => rowOf(w, name).findAll('[role="menuitem"]').map(i => i.text())
 
     expect(items('Linux B3')).toEqual(['Ajouter un groupe', 'Archiver la classe', 'Supprimer la classe'])
-    expect(items('Groupe A')).toEqual(['Renommer le groupe', 'Déplacer des apprenants', 'Supprimer le groupe'])
+    expect(items('Groupe A')).toEqual(['Renommer le groupe', 'Choisir les apprenants', 'Supprimer le groupe'])
     expect(items('Docker M2')).toEqual(['Restaurer la classe', 'Supprimer la classe'])
   })
 

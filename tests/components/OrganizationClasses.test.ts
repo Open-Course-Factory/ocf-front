@@ -40,7 +40,7 @@ async function mountPage() {
         ClassTree: { name: 'ClassTree', props: ['groups', 'canManage'], template: '<div class="tree-stub" />' },
         EntityModal: { name: 'EntityModal', props: ['visible', 'fixedValues'], template: '<div />' },
         ClassArchiveDialog: { name: 'ClassArchiveDialog', props: ['visible', 'group', 'groupCount'], template: '<div />' },
-        MoveLearnersDialog: { name: 'MoveLearnersDialog', props: ['visible', 'group', 'classGroup', 'siblings'], template: '<div />' },
+        ChooseLearnersDialog: { name: 'ChooseLearnersDialog', props: ['visible', 'group', 'classGroup'], template: '<div />' },
       },
     },
     attachTo: document.body,
@@ -141,13 +141,24 @@ describe('the Classes page of an organisation', () => {
     expect(store.unarchiveEntity).toHaveBeenCalledWith('/class-groups', 'm2')
   })
 
-  it('opens the learner moves on the group, with its class and its sibling groups', async () => {
+  it('opens the learner choice on the group, with its class', async () => {
     const w = await mountPage()
-    await act(w, 'move-learners', B3A)
-    const dialog = w.getComponent({ name: 'MoveLearnersDialog' })
+    await act(w, 'choose-learners', B3A)
+    const dialog = w.getComponent({ name: 'ChooseLearnersDialog' })
 
+    expect(dialog.props('group').id).toBe('b3a')
     expect(dialog.props('classGroup').id).toBe('b3')
-    expect(dialog.props('siblings').map((g: { id: string }) => g.id)).toEqual(['b3a'])
+  })
+
+  it("gives the learner choice the group's members as reloaded after each change", async () => {
+    const w = await mountPage()
+    await act(w, 'choose-learners', B3A)
+    const reloaded = { ...B3A, members: [{ id: 'a1', user_id: 'ines', role: 'member' }] }
+    get.mockImplementation(async (url: string) => ({ data: url.endsWith('/groups') ? [B3, reloaded, M2] : [] }))
+    w.getComponent({ name: 'ChooseLearnersDialog' }).vm.$emit('changed')
+    await flushPromises()
+
+    expect(w.getComponent({ name: 'ChooseLearnersDialog' }).props('group').members).toEqual(reloaded.members)
   })
 
   it('lets an instructor change only the classes they run, and their groups', async () => {
