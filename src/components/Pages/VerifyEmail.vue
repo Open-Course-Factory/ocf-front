@@ -1,509 +1,333 @@
+<!-- "Vérifier son adresse mail" (board VerifyEmail of #452). Four ways in:
+     the sign-up (the address comes in the history state, decision 7), the
+     link of the message (?token=), the billing pages' guard (signed in, not
+     verified), and a direct visit, which opens the code form (decision 8).
+     The verification never blocks the sign-in: only subscriptions need it. -->
 <template>
-  <div class="wrapper">
-    <div class="verify-email-page">
-      <!-- Loading State -->
-      <div v-if="state === 'loading'" class="state-container loading-state">
-        <div class="state-icon">
-          <i class="fas fa-spinner fa-spin"></i>
-        </div>
-        <h2 class="state-title">{{ t('verifyEmail.verifying') }}</h2>
-        <p class="state-message">{{ t('verifyEmail.pleaseWait') }}</p>
-      </div>
+  <AuthLayout :title="t(`verifyEmail.${screen.key}.title`)" :icon="screen.icon" :tone="screen.tone" :icon-spins="state === 'checking'">
+    <i18n-t v-if="state === 'sent'" keypath="verifyEmail.sent.text" tag="p" scope="global" class="labinux-auth-text">
+      <template #email><strong>{{ email }}</strong></template>
+    </i18n-t>
+    <p v-else class="labinux-auth-text">{{ t(`verifyEmail.${screen.key}.text`) }}</p>
 
-      <!-- Success State -->
-      <div v-else-if="state === 'success'" class="state-container success-state">
-        <div class="state-icon success-icon">
-          <i class="fas fa-check-circle"></i>
-        </div>
-        <h2 class="state-title">{{ t('verifyEmail.success.title') }}</h2>
-        <p class="state-message">{{ t('verifyEmail.success.message') }}</p>
-        <div class="redirect-info">
-          <i class="fas fa-info-circle"></i>
-          {{ t('verifyEmail.success.redirecting', { seconds: redirectCountdown }) }}
-        </div>
-        <button class="btn-primary" @click="redirectAfterVerification">
-          {{ t('verifyEmail.success.continue') }}
-        </button>
-      </div>
+    <template v-if="state === 'sent'">
+      <p v-if="resent" class="labinux-notice labinux-notice--success" role="status" data-testid="verify-resent">
+        <CircleCheck :size="18" aria-hidden="true" />{{ t('verifyEmail.sent.resent') }}
+      </p>
+      <p v-else-if="error" class="labinux-notice labinux-notice--danger" role="alert">
+        <CircleAlert :size="18" aria-hidden="true" />{{ t(`verifyEmail.errors.${error}`) }}
+      </p>
+      <p v-else class="labinux-auth-text labinux-auth-text--muted">{{ t('verifyEmail.sent.notArrived') }}</p>
+    </template>
+    <p v-if="state === 'verified'" class="labinux-auth-text labinux-auth-text--muted">
+      {{ t('verifyEmail.verified.countdown', { seconds: countdown }) }}
+    </p>
 
-      <!-- Error States -->
-      <div v-else-if="state === 'expired'" class="state-container error-state">
-        <div class="state-icon error-icon">
-          <i class="fas fa-clock"></i>
-        </div>
-        <h2 class="state-title">{{ t('verifyEmail.expired.title') }}</h2>
-        <p class="state-message">{{ t('verifyEmail.expired.message') }}</p>
+    <template v-if="state === 'sent' || state === 'verified' || state === 'already'">
+      <button v-if="userStore.isAuthenticated" type="button" class="btn btn-primary labinux-auth-action" data-testid="verify-continue" @click="goOn">
+        {{ t('verifyEmail.continue') }}
+      </button>
+      <router-link v-else to="/login" class="btn btn-primary labinux-auth-action" data-testid="verify-sign-in">
+        {{ t('verifyEmail.signIn') }}
+      </router-link>
+    </template>
 
-        <div class="resend-section">
-          <p class="resend-intro">{{ t('verifyEmail.expired.resendIntro') }}</p>
-          <ResendVerificationEmail :initial-email="userEmail" @success="handleResendSuccess" />
-        </div>
-      </div>
+    <template v-if="state === 'sent'">
+      <button type="button" class="btn btn-neutral labinux-auth-action" :disabled="!canResend" data-testid="verify-resend" @click="resend">
+        {{ resendLabel }}
+      </button>
+      <p class="labinux-auth-note">
+        {{ t('verifyEmail.sent.codeToo') }}
+        <button type="button" data-testid="verify-enter-code" @click="state = 'code'">{{ t('verifyEmail.sent.enterCode') }}</button>
+      </p>
+    </template>
 
-      <div v-else-if="state === 'alreadyVerified'" class="state-container info-state">
-        <div class="state-icon info-icon">
-          <i class="fas fa-check-double"></i>
-        </div>
-        <h2 class="state-title">{{ t('verifyEmail.alreadyVerified.title') }}</h2>
-        <p class="state-message">{{ t('verifyEmail.alreadyVerified.message') }}</p>
-        <button v-if="userStore.isAuthenticated" class="btn-primary" @click="redirectAfterVerification">
-          {{ t('verifyEmail.alreadyVerified.continue') }}
-        </button>
-        <router-link v-else to="/login" class="btn-primary">
-          {{ t('verifyEmail.alreadyVerified.goToLogin') }}
-        </router-link>
-      </div>
+    <template v-if="state === 'code'">
+      <form class="labinux-form" novalidate data-testid="verify-code-form" @submit.prevent="verifyCode">
+        <AuthField id="code" v-model="code" :label="t('verifyEmail.code.label')" :hint="t('verifyEmail.code.hint')"
+          :error="codeError" testid="verify-code" mono />
+        <SubmitButton :busy="false" :label="t('verifyEmail.code.submit')" testid="verify-code-submit" />
+      </form>
+      <hr class="labinux-auth-divider" />
+      <h2 class="labinux-auth-subtitle">{{ t('verifyEmail.code.notReceived') }}</h2>
+    </template>
 
-      <div v-else-if="state === 'invalid'" class="state-container error-state">
-        <div class="state-icon error-icon">
-          <i class="fas fa-exclamation-triangle"></i>
-        </div>
-        <h2 class="state-title">{{ t('verifyEmail.invalid.title') }}</h2>
-        <p class="state-message">{{ t('verifyEmail.invalid.message') }}</p>
-
-        <div class="resend-section">
-          <p class="resend-intro">{{ t('verifyEmail.invalid.resendIntro') }}</p>
-          <ResendVerificationEmail @success="handleResendSuccess" />
-        </div>
-      </div>
-
-      <!-- Manual Token Entry -->
-      <div v-else-if="state === 'noToken'" class="state-container manual-entry-state">
-        <div class="state-icon">
-          <i class="fas fa-key"></i>
-        </div>
-        <h2 class="state-title">{{ t('verifyEmail.manualEntry.title') }}</h2>
-        <p class="state-message">{{ t('verifyEmail.manualEntry.message') }}</p>
-
-        <div class="manual-entry-form">
-          <label for="token-input" class="form-label">
-            {{ t('verifyEmail.manualEntry.tokenLabel') }}
-          </label>
-          <input
-            id="token-input"
-            v-model="manualToken"
-            type="text"
-            class="form-input"
-            :placeholder="t('verifyEmail.manualEntry.tokenPlaceholder')"
-            maxlength="64"
-            @keyup.enter="verifyManualToken"
-          />
-          <button
-            class="btn-primary"
-            :disabled="!manualToken || manualToken.length !== 64"
-            @click="verifyManualToken"
-          >
-            <i class="fas fa-check"></i>
-            {{ t('verifyEmail.manualEntry.verify') }}
-          </button>
-        </div>
-      </div>
-
-      <!-- Resend Success Message -->
-      <div v-if="showResendSuccess" class="resend-success-banner">
-        <i class="fas fa-check-circle"></i>
-        {{ t('verifyEmail.resendSuccess') }}
-      </div>
-    </div>
-  </div>
+    <form v-if="state === 'code' || state === 'expired' || state === 'invalid'" class="labinux-form" novalidate
+      data-testid="verify-resend-form" @submit.prevent="resend">
+      <AuthField id="resend-email" v-model="email" :label="t('verifyEmail.emailLabel')" type="email" autocomplete="email"
+        hint="" :error="resendError" testid="verify-resend-email" />
+      <button v-if="state === 'code'" type="submit" class="btn btn-neutral labinux-auth-action" :disabled="!canResend" data-testid="verify-resend-submit">
+        {{ resendLabel }}
+      </button>
+      <SubmitButton v-else :busy="isResending" :label="t('verifyEmail.newLink')" testid="verify-resend-submit" />
+    </form>
+  </AuthLayout>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { CircleAlert, CircleCheck, Clock, Loader2, Mail, Unlink } from 'lucide-vue-next'
 import { useEmailVerification } from '../../composables/useEmailVerification'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useTranslations } from '../../composables/useTranslations'
-import ResendVerificationEmail from '../Auth/ResendVerificationEmail.vue'
+import { landingPageOutsideTheApp } from '../../composables/useLandingPage'
 import { inAppPath } from '../../utils/inAppPath'
-import { DEFAULT_LANDING_PAGE } from '../../composables/useLandingPage'
+import { looksLikeEmailAddress } from '../../utils/emailAddress'
+import AuthLayout from '../Auth/AuthLayout.vue'
+import AuthField from '../Auth/AuthField.vue'
+import SubmitButton from '../Auth/SubmitButton.vue'
 
+// ponytail: "48 heures" is written in the copy, as ocf-core does not send the
+// link's lifetime yet (decision 11 kept the text, see #452).
 const { t } = useTranslations({
   en: {
     verifyEmail: {
-      verifying: 'Verifying your email...',
-      pleaseWait: 'Please wait while we verify your email address',
-      success: {
-        title: 'Email Verified Successfully!',
-        message: 'Your email has been verified. You can now access all features.',
-        redirecting: 'Redirecting in {seconds} seconds...',
-        continue: 'Continue Now'
+      resend: 'Send the link again',
+      resendIn: 'Send the link again in {time}',
+      signIn: 'Sign in',
+      continue: 'Continue',
+      emailLabel: 'Email address',
+      invalidEmail: 'This email address is not valid.',
+      sent: {
+        title: 'Verify your email address',
+        text: 'Labinux sent a link to {email}. Click it to turn on every feature of your account. The link stays valid for 48 hours.',
+        notArrived: 'The message has not arrived? Look in your spam, then ask for a new link.',
+        resent: 'Labinux has just sent the link again. Look in your mailbox.',
+        codeToo: 'The message also holds a code.',
+        enterCode: 'Enter the code'
+      },
+      newLink: 'Send a new link',
+      code: {
+        title: 'Verify your email address',
+        text: 'Click the link in the message Labinux sent you, or paste here the code it holds.',
+        label: 'Verification code',
+        hint: 'The code has 64 characters.',
+        incomplete: 'Paste the whole code: it has 64 characters.',
+        submit: 'Check the code',
+        notReceived: 'You did not get the message?'
+      },
+      checking: { title: 'Checking your address', text: 'Labinux is checking the link. It takes a few seconds.' },
+      verified: {
+        title: 'Email address verified',
+        text: 'You now have every feature of Labinux, subscriptions included.',
+        countdown: 'Labinux takes you to your home page in {seconds} seconds.'
       },
       expired: {
-        title: 'Verification Link Expired',
-        message: 'This verification link has expired. Links are valid for 48 hours.',
-        resendIntro: 'Request a new verification email:'
-      },
-      alreadyVerified: {
-        title: 'Already Verified',
-        message: 'This email address has already been verified. You can now access all features.',
-        goToLogin: 'Go to Login',
-        continue: 'Continue'
+        title: 'This link has expired',
+        text: 'A verification link stays valid for 48 hours. Ask for a new one: Labinux sends it to the address below.'
       },
       invalid: {
-        title: 'Invalid Verification Link',
-        message: 'This verification link is invalid or has already been used.',
-        resendIntro: 'Request a new verification email:'
+        title: 'This link does not work',
+        text: 'The link is incomplete, or it was already used. Enter your email address: Labinux sends you a new link.'
       },
-      manualEntry: {
-        title: 'Enter Verification Token',
-        message: 'Paste your verification token from the email',
-        tokenLabel: 'Verification Token',
-        tokenPlaceholder: 'Enter 64-character token',
-        verify: 'Verify Email'
-      },
-      resendSuccess: 'Verification email sent! Please check your inbox.'
+      already: { title: 'Email address already verified', text: 'You have every feature of Labinux. Sign in to go on.' },
+      alreadySignedIn: { title: 'Email address already verified', text: 'You have every feature of Labinux.' },
+      errors: {
+        tooManyAttempts: 'You asked for too many links. Try again in a few minutes.',
+        resendFailed: 'Labinux could not send the link. Try again in a moment.'
+      }
     }
   },
   fr: {
     verifyEmail: {
-      verifying: 'Vérification de votre email...',
-      pleaseWait: 'Veuillez patienter pendant que nous vérifions votre adresse email',
-      success: {
-        title: 'Email Vérifié avec Succès !',
-        message: 'Votre email a été vérifié. Vous pouvez maintenant accéder à toutes les fonctionnalités.',
-        redirecting: 'Redirection dans {seconds} secondes...',
-        continue: 'Continuer'
+      resend: 'Renvoyer le lien',
+      resendIn: 'Renvoyer le lien dans {time}',
+      signIn: 'Se connecter',
+      continue: 'Continuer',
+      emailLabel: 'Adresse mail',
+      invalidEmail: 'Cette adresse mail n\'est pas valide.',
+      sent: {
+        title: 'Vérifiez votre adresse mail',
+        text: 'Labinux a envoyé un lien à {email}. Cliquez dessus pour activer toutes les fonctions de votre compte. Le lien reste valable 48 heures.',
+        notArrived: 'Le message n\'est pas arrivé\u00a0? Regardez dans vos spams, puis demandez un nouveau lien.',
+        resent: 'Labinux vient de renvoyer le lien. Regardez dans votre boîte mail.',
+        codeToo: 'Le message contient aussi un code.',
+        enterCode: 'Saisir le code'
+      },
+      newLink: 'Envoyer un nouveau lien',
+      code: {
+        title: 'Vérifiez votre adresse mail',
+        text: 'Cliquez sur le lien du message que Labinux vous a envoyé, ou collez ici le code qu\'il contient.',
+        label: 'Code de vérification',
+        hint: 'Le code compte 64 caractères.',
+        incomplete: 'Collez le code en entier\u00a0: il compte 64 caractères.',
+        submit: 'Valider le code',
+        notReceived: 'Vous n\'avez pas reçu le message\u00a0?'
+      },
+      checking: { title: 'Vérification de votre adresse', text: 'Labinux vérifie le lien. Cela prend quelques secondes.' },
+      verified: {
+        title: 'Adresse mail vérifiée',
+        text: 'Vous avez maintenant accès à toutes les fonctions de Labinux, dont les abonnements.',
+        countdown: 'Labinux vous emmène sur votre page d\'accueil dans {seconds} secondes.'
       },
       expired: {
-        title: 'Lien de Vérification Expiré',
-        message: 'Ce lien de vérification a expiré. Les liens sont valides pendant 48 heures.',
-        resendIntro: 'Demander un nouvel email de vérification :'
-      },
-      alreadyVerified: {
-        title: 'Déjà Vérifié',
-        message: 'Cette adresse email a déjà été vérifiée. Vous pouvez maintenant accéder à toutes les fonctionnalités.',
-        goToLogin: 'Aller à la Connexion',
-        continue: 'Continuer'
+        title: 'Ce lien a expiré',
+        text: 'Un lien de vérification reste valable 48 heures. Demandez-en un nouveau\u00a0: Labinux l\'envoie à l\'adresse ci-dessous.'
       },
       invalid: {
-        title: 'Lien de Vérification Invalide',
-        message: 'Ce lien de vérification est invalide ou a déjà été utilisé.',
-        resendIntro: 'Demander un nouvel email de vérification :'
+        title: 'Ce lien ne fonctionne pas',
+        text: 'Le lien est incomplet, ou il a déjà servi. Indiquez votre adresse mail\u00a0: Labinux vous envoie un nouveau lien.'
       },
-      manualEntry: {
-        title: 'Entrer le Token de Vérification',
-        message: 'Collez votre token de vérification depuis l\'email',
-        tokenLabel: 'Token de Vérification',
-        tokenPlaceholder: 'Entrez le token de 64 caractères',
-        verify: 'Vérifier l\'Email'
-      },
-      resendSuccess: 'Email de vérification envoyé ! Vérifiez votre boîte de réception.'
+      already: { title: 'Adresse mail déjà vérifiée', text: 'Vous avez accès à toutes les fonctions de Labinux. Connectez-vous pour continuer.' },
+      alreadySignedIn: { title: 'Adresse mail déjà vérifiée', text: 'Vous avez accès à toutes les fonctions de Labinux.' },
+      errors: {
+        tooManyAttempts: 'Vous avez demandé trop de liens. Réessayez dans quelques minutes.',
+        resendFailed: 'Labinux n\'a pas pu envoyer le lien. Réessayez dans un instant.'
+      }
     }
   }
 })
+
+// The token of the link and the code of the message are the same 64 hex characters.
+const VERIFICATION_CODE = /^[a-f0-9]{64}$/
+
+type State = 'sent' | 'code' | 'checking' | 'verified' | 'expired' | 'invalid' | 'already'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useCurrentUserStore()
-const { verifyEmail } = useEmailVerification()
+const { error, isResending, canResend, formatCooldown, verifyEmail, resendVerification, startCooldown, clearError } = useEmailVerification()
 
-const state = ref<'loading' | 'success' | 'expired' | 'alreadyVerified' | 'invalid' | 'noToken'>('loading')
-const userEmail = ref('')
-const manualToken = ref('')
-const redirectCountdown = ref(5)
-const showResendSuccess = ref(false)
+const state = ref<State>('checking')
+const email = ref('')
+const resent = ref(false)
+const emailError = ref('')
+const code = ref('')
+const codeError = ref('')
+const countdown = ref(5)
+let countdownTimer: ReturnType<typeof setInterval> | undefined
 
-let redirectTimer: ReturnType<typeof setTimeout> | null = null
+// The header of each screen: the code form and the sent screen share theirs.
+const SCREENS = {
+  sent: { key: 'sent', icon: Mail, tone: 'info' },
+  code: { key: 'code', icon: Mail, tone: 'info' },
+  checking: { key: 'checking', icon: Loader2, tone: 'info' },
+  verified: { key: 'verified', icon: CircleCheck, tone: 'success' },
+  expired: { key: 'expired', icon: Clock, tone: 'warning' },
+  invalid: { key: 'invalid', icon: Unlink, tone: 'danger' },
+  already: { key: userStore.isAuthenticated ? 'alreadySignedIn' : 'already', icon: CircleCheck, tone: 'success' }
+} as const
+const screen = computed(() => SCREENS[state.value])
+
+const resendLabel = computed(() => canResend.value ? t('verifyEmail.resend') : t('verifyEmail.resendIn', { time: formatCooldown.value }))
+const resendError = computed(() => emailError.value || (error.value ? t(`verifyEmail.errors.${error.value}`) : ''))
+
+onUnmounted(() => clearInterval(countdownTimer))
 
 onMounted(async () => {
-  const token = route.query.token as string
-
-  if (!token) {
-    // We get here two ways: the user opened /verify-email directly, or the
-    // router guard sent them here on a stale `emailVerified === false`.
-    // In the second case their token is already spent, and asking the backend
-    // to resend one for a verified address is silently ignored — so offering
-    // the token form first would be a dead end. Ask the backend what it
-    // actually thinks before deciding which screen to show.
-    if (userStore.isAuthenticated) {
-      try {
-        const status = await userStore.refreshVerificationStatus()
-        if (status.verified) {
-          // A `redirect` means the guard bounced them here; they never asked
-          // for this page, so send them on rather than making them click.
-          if (route.query.redirect) {
-            redirectAfterVerification()
-            return
-          }
-          state.value = 'alreadyVerified'
-          return
-        }
-      } catch (statusError) {
-        console.warn('Could not confirm verification status:', statusError)
-      }
-    }
-
-    state.value = 'noToken'
+  const token = typeof route.query.token === 'string' ? route.query.token : ''
+  if (token) {
+    await verify(token)
     return
   }
 
-  // Validate token format (should be 64 hex characters)
-  if (token.length !== 64 || !/^[a-f0-9]{64}$/.test(token)) {
+  const signedUpEmail = window.history.state?.signedUpEmail
+  if (typeof signedUpEmail === 'string' && signedUpEmail) {
+    email.value = signedUpEmail
+    state.value = 'sent'
+    // The sign-up has just sent the first link.
+    startCooldown()
+    return
+  }
+
+  if (!userStore.isAuthenticated) {
+    state.value = 'code'
+    return
+  }
+
+  // The billing pages' guard may have read a stale "not verified": ask
+  // ocf-core before showing anything (a spent link cannot be resent).
+  email.value = userStore.userEmail || ''
+  try {
+    const status = await userStore.refreshVerificationStatus()
+    if (status.verified) {
+      // A `redirect` means the guard bounced them here: send them on.
+      if (route.query.redirect) {
+        await goOn()
+        return
+      }
+      state.value = 'already'
+      return
+    }
+  } catch (statusError) {
+    console.warn('Could not confirm verification status:', statusError)
+  }
+  state.value = 'sent'
+})
+
+async function verify(token: string) {
+  if (!VERIFICATION_CODE.test(token)) {
     state.value = 'invalid'
     return
   }
-
-  await performVerification(token)
-})
-
-const performVerification = async (token: string) => {
-  state.value = 'loading'
-
+  state.value = 'checking'
   try {
-    const response = await verifyEmail(token)
-
-    if (response.verified) {
-      state.value = 'success'
-
-      // Update user store verification status
-      // Do this whether authenticated or not (user might verify before logging in)
-      if (userStore.isAuthenticated) {
-        try {
-          // First update the store directly for immediate UI update
-          userStore.emailVerified = true
-          userStore.emailVerifiedAt = new Date().toISOString()
-
-          // Then refresh from backend to ensure consistency
-          await userStore.refreshVerificationStatus()
-        } catch (refreshError) {
-          console.warn('⚠️ Could not refresh verification status from backend:', refreshError)
-          // The immediate update above should still work
-        }
-      }
-
-      // Start redirect countdown
-      startRedirectCountdown()
+    await verifyEmail(token)
+    state.value = 'verified'
+    if (userStore.isAuthenticated) {
+      userStore.emailVerified = true
+      userStore.refreshVerificationStatus().catch(() => {})
     }
+    startCountdown()
   } catch (err: any) {
     const status = err.response?.status
-
     if (status === 410) {
+      email.value = err.response?.data?.email || userStore.userEmail || email.value
       state.value = 'expired'
-      // Try to get email from error response or user store
-      userEmail.value = err.response?.data?.email || userStore.userEmail || ''
     } else if (status === 409) {
-      state.value = 'alreadyVerified'
-      // Update user store since email is verified (409 = already verified)
-      if (userStore.isAuthenticated) {
-        try {
-          userStore.emailVerified = true
-          await userStore.refreshVerificationStatus()
-        } catch (refreshError) {
-          console.warn('Could not refresh verification status from backend:', refreshError)
-        }
-      }
+      state.value = 'already'
     } else {
       state.value = 'invalid'
     }
   }
 }
 
-const verifyManualToken = async () => {
-  if (!manualToken.value || manualToken.value.length !== 64) return
-  await performVerification(manualToken.value)
+async function verifyCode() {
+  codeError.value = VERIFICATION_CODE.test(code.value.trim()) ? '' : t('verifyEmail.code.incomplete')
+  if (!codeError.value) await verify(code.value.trim())
 }
 
-function redirectAfterVerification() {
-  if (redirectTimer) {
-    clearInterval(redirectTimer)
+async function resend() {
+  clearError()
+  emailError.value = looksLikeEmailAddress(email.value) ? '' : t('verifyEmail.invalidEmail')
+  if (emailError.value) return
+  if (await resendVerification(email.value)) {
+    resent.value = true
+    state.value = 'sent'
   }
-  router.push(inAppPath(route.query.redirect) ?? DEFAULT_LANDING_PAGE)
 }
 
-const startRedirectCountdown = () => {
-  redirectCountdown.value = 5
+// Decision 9: the same home as the sign-in; a signed-out person signs in first.
+async function goOn() {
+  clearInterval(countdownTimer)
+  const redirect = inAppPath(route.query.redirect)
+  if (redirect) router.push(redirect)
+  else if (userStore.isAuthenticated) router.push(await landingPageOutsideTheApp())
+  else router.push('/login')
+}
 
-  redirectTimer = setInterval(() => {
-    redirectCountdown.value--
-
-    if (redirectCountdown.value <= 0) {
-      if (redirectTimer) {
-        clearInterval(redirectTimer)
-      }
-      redirectAfterVerification()
-    }
+function startCountdown() {
+  countdown.value = 5
+  countdownTimer = setInterval(() => {
+    countdown.value--
+    if (countdown.value <= 0) goOn()
   }, 1000)
-}
-
-const handleResendSuccess = () => {
-  showResendSuccess.value = true
-  setTimeout(() => {
-    showResendSuccess.value = false
-  }, 5000)
 }
 </script>
 
 <style scoped>
-.wrapper {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-bg-secondary);
-  padding: var(--spacing-lg);
+.labinux-auth-divider {
+  margin: 0;
+  border: 0;
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+  opacity: 1;
 }
 
-.verify-email-page {
-  width: 100%;
-  max-width: 600px;
-}
-
-.state-container {
-  background: var(--color-bg-primary);
-  border-radius: var(--border-radius-lg);
-  padding: var(--spacing-3xl);
-  box-shadow: var(--shadow-lg);
-  text-align: center;
-}
-
-.state-icon {
-  font-size: 64px;
-  margin-bottom: var(--spacing-lg);
-}
-
-.loading-state .state-icon {
-  color: var(--color-primary);
-}
-
-.success-icon {
-  color: var(--color-success);
-}
-
-.error-icon {
-  color: var(--color-danger);
-}
-
-.info-icon {
-  color: var(--color-info);
-}
-
-.state-title {
-  margin: 0 0 var(--spacing-md) 0;
-  font-size: var(--font-size-2xl);
+.labinux-auth-subtitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-}
-
-.state-message {
-  margin: 0 0 var(--spacing-xl) 0;
-  font-size: var(--font-size-base);
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-}
-
-.redirect-info {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md);
-  margin-bottom: var(--spacing-lg);
-  background: var(--color-info-bg);
-  color: var(--color-info-text);
-  border-radius: var(--border-radius-sm);
-  font-size: var(--font-size-sm);
-}
-
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  /* The manual-entry form stretches this button, so centre its own content. */
-  justify-content: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md) var(--spacing-xl);
-  background: var(--color-primary);
-  color: var(--color-white);
-  border: none;
-  border-radius: var(--border-radius-sm);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-  cursor: pointer;
-  transition: all var(--transition-base);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.resend-section {
-  margin-top: var(--spacing-xl);
-  padding-top: var(--spacing-xl);
-  border-top: 1px solid var(--color-border-light);
-  text-align: left;
-}
-
-.resend-intro {
-  margin: 0 0 var(--spacing-md) 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.manual-entry-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  /* .state-message already carries a var(--spacing-xl) bottom margin. */
-  margin-top: var(--spacing-sm);
-  text-align: left;
-}
-
-.form-label {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-}
-
-.form-input {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--border-radius-sm);
-  background: var(--color-bg-primary);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  font-family: 'Courier New', monospace;
-  transition: all var(--transition-fast);
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.1);
-}
-
-.resend-success-banner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  margin-top: var(--spacing-lg);
-  padding: var(--spacing-md);
-  background: var(--color-success-bg);
-  color: var(--color-success-text);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-@media (max-width: 768px) {
-  .state-container {
-    padding: var(--spacing-xl);
-  }
-
-  .state-icon {
-    font-size: 48px;
-  }
-
-  .state-title {
-    font-size: var(--font-size-xl);
-  }
 }
 </style>
