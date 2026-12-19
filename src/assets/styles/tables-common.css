@@ -7,9 +7,9 @@
  * rows, a hover tint. Those tabs still carry their own copy of these rules;
  * new tables use this one.
  *
- * The sort control follows EntityTable's sortable header (label, then
- * fa-sort / fa-sort-up / fa-sort-down), as a real button so it is reachable
- * from the keyboard.
+ * The sort control follows EntityTable's sortable header (label, then a
+ * chevron for the direction), as a real button so it is reachable from the
+ * keyboard.
  */
 
 .ocf-data-table {
