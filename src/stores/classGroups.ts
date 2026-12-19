@@ -224,10 +224,12 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
         field('name', t('classGroups.name')).input().visible().readonly(), // Auto-generated from display_name
         field('display_name', t('classGroups.display_name')).input().visible().editable().required(),
         field('description', t('classGroups.description')).textarea().visible().editable(),
+        // A class never changes organisation and a group never leaves its
+        // class (ocf-core !885): both are chosen at creation only.
         field('organization_id', t('classGroups.organization_id'))
             .searchableSelect()
             .visible()
-            .editable()
+            .creatable()
             .withOptionsLoader(loadOrganizationsThatCanHoldClasses)
             .withItemValue('id')
             .withItemText('display_name')
@@ -235,7 +237,7 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
         field('parent_group_id', t('classGroups.parent_group_id'))
             .searchableSelect()
             .visible()
-            .editable()
+            .creatable()
             .withOptionsLoader(async () => {
                 try {
                     const response = await axios.get('/class-groups')
