@@ -202,3 +202,34 @@ describe('EntityTable — icons', () => {
     expect(wrapper.find('[data-sort="name"]').attributes('aria-sort')).toBe('ascending')
   })
 })
+
+// #460 decision 8: a long list shows one page at a time, with the shared footer.
+describe('EntityTable — pages', () => {
+  const many = Array.from({ length: 25 }, (_, i) => ({ id: String(i), name: `n${String(i).padStart(2, '0')}`, role: 'user' }))
+
+  it('shows one page and the footer that moves through the others', async () => {
+    const wrapper = mountTable({
+      rows: many,
+      pageSize: 10,
+      initialSort: { key: 'name', dir: 'asc' },
+      rangeLabel: (from: number, to: number, total: number) => `${from}-${to} / ${total}`,
+      pagerTestid: 'people'
+    })
+
+    expect(wrapper.findAll('tbody tr')).toHaveLength(10)
+    expect(wrapper.find('[data-testid="people-pagination"]').text()).toContain('1-10 / 25')
+    await wrapper.find('[data-testid="people-page-next"]').trigger('click')
+    expect(wrapper.find('tbody tr td').text()).toBe('n10')
+    expect(wrapper.find('[data-testid="people-pagination"]').text()).toContain('11-20 / 25')
+  })
+
+  it('draws no footer without a page size', () => {
+    expect(mountTable({ rows: many }).find('[data-testid="table-pagination"]').exists()).toBe(false)
+  })
+
+  it('counts the rows in the caller\'s words', () => {
+    const wrapper = mountTable({ rows: many, showCount: true, countLabel: (n: number) => `${n} comptes` })
+
+    expect(wrapper.find('.labinux-entity-table-count').text()).toBe('25 comptes')
+  })
+})
