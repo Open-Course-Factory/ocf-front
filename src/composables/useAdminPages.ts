@@ -35,7 +35,8 @@ const SECTIONS = [
     ['/admin/local-machine-relays', 'relays', Waypoints],
     ['/admin/local-machine-relay-connections', 'relayConnections', ScrollText]
   ]],
-  ['labs', FlaskConical, [
+  // The labs keep the code's word for them as their key (`scenarios`), like the main menu.
+  ['scenarios', FlaskConical, [
     ['/admin/labs', 'labs', FlaskConical],
     ['/admin/lab-health', 'labHealth', HeartPulse],
     ['/admin/lab-steps', 'labSteps', ListOrdered],
@@ -73,7 +74,7 @@ export function useAdminPages() {
     en: {
       adminPages: {
         sections: {
-          billing: 'Billing', accounts: 'Accounts', machines: 'Machines', labs: 'Labs',
+          billing: 'Billing', accounts: 'Accounts', machines: 'Machines', scenarios: 'Labs',
           challenges: 'Challenges', platform: 'Platform', monitoring: 'Monitoring'
         },
         pages: {
@@ -116,7 +117,7 @@ export function useAdminPages() {
     fr: {
       adminPages: {
         sections: {
-          billing: 'Facturation', accounts: 'Comptes', machines: 'Machines', labs: 'Labs',
+          billing: 'Facturation', accounts: 'Comptes', machines: 'Machines', scenarios: 'Labs',
           challenges: 'Défis', platform: 'Plateforme', monitoring: 'Surveillance'
         },
         pages: {

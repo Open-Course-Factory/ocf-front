@@ -277,7 +277,7 @@ e2e:scenarios:
       E2E_PG_CONTAINER="${COMPOSE_PROJECT}-postgres-test-1"
       E2E_PG_USER=postgres
       E2E_PG_DATABASE=ocf_test
-      npx playwright test scenario-launch scenario-player scenario-provisioning public-challenge account-access account-pages-layout password-reset
+      npx playwright test scenario-launch scenario-player scenario-provisioning public-challenge account-access account-pages-layout password-reset admin-lists
   after_script:
     - docker compose -p "$COMPOSE_PROJECT" -f .e2e-core/docker-compose.test.yml -f e2e/ci/docker-compose.core.yml logs ocf-core-e2e > ocf-core.log 2>&1 || true
     - bash e2e/ci/connect-network.sh "${COMPOSE_PROJECT}_default" disconnect || true
