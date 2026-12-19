@@ -18,12 +18,13 @@
     </header>
 
     <ErrorAlert v-if="error" :message="error" :dismissible="false" />
-    <p v-else-if="loading" class="ocf-challenge-admin-loading"><i class="fas fa-circle-notch fa-spin"></i></p>
+    <p v-else-if="loading" class="ocf-challenge-admin-loading"><Loader2 :size="16" class="ocf-spin" aria-hidden="true" /></p>
     <slot v-else />
   </div>
 </template>
 
 <script setup lang="ts">
+import { Loader2 } from 'lucide-vue-next'
 import ErrorAlert from '../UI/ErrorAlert.vue'
 
 defineProps<{ title: string; subtitle: string; error?: string; loading?: boolean }>()

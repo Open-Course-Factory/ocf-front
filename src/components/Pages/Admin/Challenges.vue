@@ -5,7 +5,7 @@
  * publish date; before, the public pages do not show it. Adding and editing go
  * through the challenge's generated form (EntityModal).
  */
-import { CalendarDays } from 'lucide-vue-next'
+import { CalendarDays, Plus, TriangleAlert } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useTranslations } from '../../../composables/useTranslations'
 import { usePageLoad } from '../../../composables/usePageLoad'
@@ -133,12 +133,12 @@ onMounted(() => {
   <ChallengeAdminPage :title="t('adminChallenges.title')" :subtitle="t('adminChallenges.subtitle')" :error="error" :loading="isLoading && !challenges">
     <div>
       <button class="btn btn-primary" data-testid="challenge-add" @click="openForm(null)">
-        <i class="fas fa-plus"></i> {{ t('adminChallenges.add') }}
+        <Plus :size="16" aria-hidden="true" /> {{ t('adminChallenges.add') }}
       </button>
     </div>
 
     <p v-if="!status.links_enabled" class="alert alert-warning" data-testid="challenge-links-disabled">
-      <i class="fas fa-exclamation-triangle"></i> {{ t('adminChallenges.linksDisabled') }}
+      <TriangleAlert :size="16" aria-hidden="true" /> {{ t('adminChallenges.linksDisabled') }}
     </p>
 
     <EmptyState

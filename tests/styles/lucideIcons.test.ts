@@ -28,6 +28,8 @@ const LUCIDE_ONLY = [
   'src/components/Groups/ParticipantStatusChips.vue', 'src/components/Groups/QuizAnswerReview.vue',
   'src/components/Groups/GroupScenariosTab.vue', 'src/components/Groups/ClassPortExposureToggle.vue',
   'src/components/Groups/modals/ScenarioAssignmentResultModal.vue',
+  'src/components/Challenges/ChallengeScheduleTable.vue', 'src/components/Challenges/ChallengeMailActions.vue',
+  'src/components/Challenges/ChallengeAdminPage.vue', 'src/components/Pages/Admin/Challenges.vue',
   ...globSync('src/components/LabNetwork/*.vue'), ...globSync('src/components/GraphEditor/**/*.vue'),
   ...globSync('src/help/*.ts')
 ]
@@ -40,6 +42,8 @@ const LUCIDE_ONLY = [
  *   with it.
  * - TabStrip's tab icon is a class while the design system page passes it one;
  *   the machine tabs of the lab network wait with it.
+ * - SettingsCard's icon is a class for the same reason; the challenge
+ *   schedule's cards wait with it.
  */
 const BRAND_MARKS: Record<string, string[]> = {
   'src/components/Pages/Legal.vue': ['fa-gitlab'],
@@ -49,6 +53,9 @@ const TAB_STRIP_ICONS: Record<string, string[]> = {
   'src/components/LabNetwork/LabEditorWorkspace.vue': ['fa-desktop'],
   'src/components/LabNetwork/LabRunWorkspace.vue': ['fa-desktop']
 }
+const SETTINGS_CARD_ICONS: Record<string, string[]> = {
+  'src/components/Pages/Admin/Challenges.vue': ['fa-calendar-days', 'fa-trophy', 'fa-clock-rotate-left']
+}
 const MACHINE_TILE_ICONS: Record<string, string[]> = {
   'src/components/Pages/MyMachines.vue': ['fa-server']
 }
@@ -57,7 +64,7 @@ describe('lucide icons', () => {
   it.each(LUCIDE_ONLY)('%s draws no FontAwesome icon', file => {
     const classes = readFileSync(file, 'utf8').match(/\bfa-[a-z][a-z-]*/g) ?? []
 
-    const waiting = [...(BRAND_MARKS[file] ?? []), ...(MACHINE_TILE_ICONS[file] ?? []), ...(TAB_STRIP_ICONS[file] ?? [])]
+    const waiting = [BRAND_MARKS, MACHINE_TILE_ICONS, TAB_STRIP_ICONS, SETTINGS_CARD_ICONS].flatMap(allowed => allowed[file] ?? [])
     expect(classes.filter(name => !waiting.includes(name))).toEqual([])
   })
 })
