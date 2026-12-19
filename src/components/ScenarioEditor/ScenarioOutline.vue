@@ -92,7 +92,7 @@
         >
           <span class="ocf-outline-number">{{ index + 1 }}</span>
           <span class="ocf-step-type-icon ocf-outline-type" :class="`is-${step.step_type}`" :title="typeLabel(step.step_type)">
-            <i :class="TYPE_ICONS[step.step_type]" aria-hidden="true"></i>
+            <component :is="TYPE_ICONS[step.step_type]" :size="12" aria-hidden="true" />
           </span>
           <span class="ocf-outline-title">{{ step.title || t('scenarioEditor.untitledStep') }}</span>
           <span class="ocf-outline-indicators">

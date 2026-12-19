@@ -18,7 +18,7 @@
       :data-testid="`step-type-${type}`"
       @click="emit('pick', type)"
     >
-      <span class="ocf-step-type-icon ocf-type-picker-icon" :class="`is-${type}`"><i :class="TYPE_ICONS[type]" aria-hidden="true"></i></span>
+      <span class="ocf-step-type-icon ocf-type-picker-icon" :class="`is-${type}`"><component :is="TYPE_ICONS[type]" :size="14" aria-hidden="true" /></span>
       <span>
         <span class="ocf-type-picker-label">{{ t(`scenarioEditor.stepType_${type}`) }}</span>
         <span class="ocf-type-picker-hint">{{ t(`scenarioEditor.stepTypeHint_${type}`) }}</span>

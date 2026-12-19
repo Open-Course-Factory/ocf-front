@@ -6,17 +6,20 @@
  * IS the step order: every reorder, insert or delete ends in renumberSteps.
  */
 
+import type { Component } from 'vue'
+import { BookOpen, CircleHelp, ClipboardList, Flag, Terminal } from 'lucide-vue-next'
 import { renumberSequence, type RenumberResult } from './renumberSequence'
 
 export const STEP_TYPES = ['terminal', 'flag', 'info', 'quiz', 'survey'] as const
 export type StepType = typeof STEP_TYPES[number]
 
-export const TYPE_ICONS: Record<StepType, string> = {
-  terminal: 'fas fa-terminal',
-  flag: 'fas fa-flag',
-  info: 'fas fa-book-open',
-  quiz: 'fas fa-question',
-  survey: 'fas fa-clipboard-list'
+/** Each kind of step's icon, the same in the editor, the lab panel and the trainer's views. */
+export const TYPE_ICONS: Record<StepType, Component> = {
+  terminal: Terminal,
+  flag: Flag,
+  info: BookOpen,
+  quiz: CircleHelp,
+  survey: ClipboardList
 }
 
 /** The drag type the outline accepts step-library steps under (a JSON array of step ids). */

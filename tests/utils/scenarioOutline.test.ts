@@ -12,6 +12,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 const patchMock = vi.fn()
 vi.mock('axios', () => ({ default: { patch: (...args: any[]) => patchMock(...args) } }))
 
+import { ClipboardList } from 'lucide-vue-next'
 import { draftStep, findingFix, insertStep, moveStep, renumberSteps, resolveStepType, savedPosition, STEP_TYPES, toOutlineSteps, TYPE_ICONS } from '../../src/utils/scenarioOutline'
 
 const steps = () => toOutlineSteps([
@@ -107,7 +108,7 @@ describe('survey step type', () => {
 
   it('is a known step type with the clipboard icon', () => {
     expect(STEP_TYPES).toContain('survey')
-    expect((TYPE_ICONS as Record<string, string>).survey).toBe('fas fa-clipboard-list')
+    expect(TYPE_ICONS.survey).toBe(ClipboardList)
   })
 })
 

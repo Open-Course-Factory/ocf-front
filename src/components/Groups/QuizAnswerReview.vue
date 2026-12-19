@@ -54,7 +54,7 @@
               class="quiz-option-tag"
               :class="'tag-' + optionRole(optIdx, q)"
             >
-              <i :class="optionRoleIcon(optIdx, q)"></i>
+              <component :is="optionRoleIcon(optIdx, q)" :size="12" aria-hidden="true" />
               {{ optionRoleText(optIdx, q) }}
             </span>
           </div>
