@@ -106,7 +106,7 @@
 
       <slot name="footer">
         <TablePager
-          v-if="pageSize && table.visibleRows.value.length > 0"
+          v-if="pageSize && !loading && !error && table.visibleRows.value.length > 0"
           v-model:page-size="table.pageSize.value"
           :range="pageRange"
           :page="table.page.value"
