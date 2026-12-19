@@ -2,6 +2,8 @@
  * The rules the template builder applies while the author types. ocf-core
  * validates the same rules on save (machine template hooks): change both.
  */
+import type { Component } from 'vue'
+import { HardDrive, Monitor, Network, Route, Server, Shield } from 'lucide-vue-next'
 import type { InstanceKind, TemplateDisk } from '../types/machineTemplate'
 import { featureList } from './featureList'
 
@@ -142,12 +144,16 @@ export function templatesForLab<T extends { id?: string, organization_id?: strin
   ))
 }
 
-/** The icon of a template's kind, on its card and on a lab's network drawing. */
-export const TEMPLATE_KIND_ICONS: Record<string, string> = {
-  server: 'fas fa-server',
-  client: 'fas fa-desktop',
-  router: 'fas fa-route',
-  switch: 'fas fa-network-wired',
-  storage: 'fas fa-hdd',
-  firewall: 'fas fa-shield-alt'
+const TEMPLATE_KIND_ICONS: Record<string, Component> = {
+  server: Server,
+  client: Monitor,
+  router: Route,
+  switch: Network,
+  storage: HardDrive,
+  firewall: Shield
+}
+
+/** The icon of a template's kind, on its card; a kind without one is a server. */
+export function templateKindIcon(kind: string | undefined): Component {
+  return TEMPLATE_KIND_ICONS[kind ?? ''] ?? Server
 }
