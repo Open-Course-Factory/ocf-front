@@ -72,3 +72,17 @@ async function teachesInActiveOrganization(): Promise<boolean> {
   await teacherGroupsStore.ensureLoaded()
   return teacherGroupsStore.managesClassInCurrentOrganization
 }
+
+/**
+ * resolveLandingPage for a page outside the app shell (the email verification,
+ * the forced password change), where nothing has loaded the user's settings
+ * yet. Decision 9 of #452: these pages open the same home as the sign-in.
+ */
+export async function landingPageOutsideTheApp(): Promise<string> {
+  try {
+    await useUserSettingsStore().loadSettings()
+  } catch {
+    return DEFAULT_LANDING_PAGE
+  }
+  return resolveLandingPage()
+}
