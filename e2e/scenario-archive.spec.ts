@@ -132,23 +132,16 @@ test('a trainer archives from the library and can still find it there', async ({
   await dismissVerificationBanner(page);
   await navigateViaMenuCategory(page, 'organizations', '/organizations');
 
-  // The manage button is targeted by its icon, because its label changes
-  // with the UI language; the tab reads "Labs" in both languages.
-  await page
-    .locator('.organization-card')
-    .filter({ hasText: orgName })
-    .first()
-    .locator('button:has(i.fa-cog)')
-    .click();
-  await page.getByRole('tab').filter({ hasText: /\blabs\b/i }).click();
+  await page.getByTestId('org-card').filter({ hasText: orgName }).first().getByRole('link').click();
+  await page.locator(`.main-nav-menu a[href="/organizations/${orgId}/labs"]`).click();
 
   const card = page.locator('.scenario-card').filter({ hasText: LIBRARY_TITLE });
   await expect(card, 'the library lists the scenario').toBeVisible({ timeout: 15_000 });
 
-  // By icon, not label: the library also carries an "Export KillerCoda
+  // By test id, not label: the library also carries an "Export KillerCoda
   // Archive" button, whose name matches any pattern loose enough to survive
   // the FR/EN switch.
-  await card.locator('button:has(i.fa-box-archive)').click();
+  await card.getByTestId('scenario-archive').click();
 
   // Archiving retires the scenario for the whole organization, so it confirms.
   await page.locator('.base-modal-footer .btn-primary').click();
@@ -167,11 +160,11 @@ test('a trainer archives from the library and can still find it there', async ({
     'badged, so it is not mistaken for an active scenario'
   ).toBeVisible();
   await expect(
-    archived.locator('button:has(i.fa-rotate-left)'),
+    archived.getByTestId('scenario-unarchive'),
     'and offers Restore in place of Archive'
   ).toBeVisible();
   await expect(
-    archived.locator('button:has(i.fa-box-archive)'),
+    archived.getByTestId('scenario-archive'),
     'Archive is gone while it is archived'
   ).toHaveCount(0);
 });
