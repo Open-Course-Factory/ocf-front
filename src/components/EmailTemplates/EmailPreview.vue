@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { MailOpen } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import type { EmailTemplateVariable } from '../../types/entities'
@@ -81,7 +82,7 @@ const hasContent = computed(() => {
 
     <div class="preview-container">
       <div v-if="!hasContent" class="preview-empty">
-        <i class="fas fa-envelope-open"></i>
+        <MailOpen :size="48" aria-hidden="true" />
         <p>{{ t('preview.noContent') }}</p>
       </div>
       <iframe
@@ -144,8 +145,7 @@ const hasContent = computed(() => {
   color: var(--color-text-tertiary);
 }
 
-.preview-empty i {
-  font-size: 3rem;
+.preview-empty svg {
   margin-bottom: var(--spacing-md);
   opacity: 0.5;
 }

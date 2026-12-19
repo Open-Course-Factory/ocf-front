@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { ArrowLeft, Loader2, Save, X } from 'lucide-vue-next'
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useEmailTemplatesStore } from '../../stores/emailTemplates'
@@ -142,7 +143,7 @@ const updateVariables = (newVariables: string) => {
       <div class="toolbar">
         <div class="toolbar-left">
           <button class="btn btn-secondary" @click="handleCancel">
-            <i class="fas fa-arrow-left"></i> {{ emailTemplatesStore.t('back') }}
+            <ArrowLeft :size="16" aria-hidden="true" /> {{ emailTemplatesStore.t('back') }}
           </button>
           <h2>
             {{ isEdit ? emailTemplatesStore.t('emailTemplates.modify') : emailTemplatesStore.t('emailTemplates.add') }}
@@ -150,14 +151,14 @@ const updateVariables = (newVariables: string) => {
         </div>
         <div class="toolbar-right">
           <button class="btn btn-secondary" @click="handleCancel">
-            <i class="fas fa-times"></i> {{ emailTemplatesStore.t('emailTemplates.cancel') }}
+            <X :size="16" aria-hidden="true" /> {{ emailTemplatesStore.t('emailTemplates.cancel') }}
           </button>
           <button
             class="btn btn-primary"
             @click="handleSave"
             :disabled="isSaving"
           >
-            <i class="fas" :class="isSaving ? 'fa-spinner fa-spin' : 'fa-save'"></i>
+            <component :is="isSaving ? Loader2 : Save" :size="16" :class="{ 'ocf-spin': isSaving }" aria-hidden="true" />
             {{ isSaving ? emailTemplatesStore.t('saving') : emailTemplatesStore.t('save') }}
           </button>
         </div>
@@ -166,7 +167,7 @@ const updateVariables = (newVariables: string) => {
 
     <div class="main-content">
       <div v-if="isLoading" class="loading-container">
-        <i class="fas fa-spinner fa-spin"></i>
+        <Loader2 :size="32" class="ocf-spin" aria-hidden="true" />
         <p>{{ emailTemplatesStore.t('common.loading') }}</p>
       </div>
 
@@ -380,8 +381,7 @@ const updateVariables = (newVariables: string) => {
   color: var(--color-text-secondary);
 }
 
-.loading-container i {
-  font-size: 2rem;
+.loading-container svg {
   margin-bottom: var(--spacing-md);
 }
 </style>
