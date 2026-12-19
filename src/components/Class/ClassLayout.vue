@@ -23,6 +23,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { Loader2, TriangleAlert } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
 import { useClassGroupsStore } from '../../stores/classGroups'
@@ -406,12 +407,12 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
     </div>
 
     <div v-if="isLoading" class="class-state">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="24" class="ocf-spin" aria-hidden="true" />
       {{ t('classLayout.loading') }}
     </div>
 
     <div v-else-if="error" class="class-state class-state-error">
-      <i class="fas fa-exclamation-triangle"></i>
+      <TriangleAlert :size="24" aria-hidden="true" />
       <p>{{ error }}</p>
       <router-link to="/my-classes" class="btn btn-primary">
         {{ t('classLayout.backToClasses') }}
@@ -565,12 +566,11 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
   color: var(--color-text-secondary);
 }
 
-.class-state i {
-  font-size: var(--font-size-2xl);
+.class-state svg {
   color: var(--color-primary);
 }
 
-.class-state-error i {
+.class-state-error svg {
   color: var(--color-danger);
 }
 
