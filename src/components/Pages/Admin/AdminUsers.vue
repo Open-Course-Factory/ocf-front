@@ -53,7 +53,7 @@
       </template>
 
       <template #cell-organizations="{ row }">
-        <span v-for="org in row.organizations" :key="org.id" class="labinux-admin-user-line">{{ org.name }}, {{ roleLabel(org.role) }}</span>
+        <span v-for="org in row.organizations" :key="org.id" class="labinux-admin-user-line">{{ membershipOrgName(org) }}, {{ roleLabel(org.role) }}</span>
         <span v-if="!row.organizations.length" class="labinux-admin-user-muted">{{ t('adminUsers.none') }}</span>
       </template>
 
@@ -215,6 +215,7 @@ import { useCurrentUserStore } from '../../../stores/currentUser'
 import { useAdminUserError } from '../../../composables/useAdminUserError'
 import { useNotification } from '../../../composables/useNotification'
 import { useOrganizationRoleLabel } from '../../../composables/useOrganizationRoleLabel'
+import { useMembershipOrgName } from '../../../composables/useMembershipOrgName'
 import { useClassRoleLabel } from '../../../composables/useClassRoleLabel'
 import { adminUsersService, type AdminUserListing } from '../../../services/admin/usersService'
 import EntityTable from '../../Generic/EntityTable.vue'
@@ -405,6 +406,7 @@ const { t, locale } = useTranslations({
 
 const describeError = useAdminUserError()
 const { roleLabel } = useOrganizationRoleLabel()
+const { membershipOrgName } = useMembershipOrgName()
 const { classRoleLabel } = useClassRoleLabel()
 const { showSuccess } = useNotification()
 const impersonationStore = useImpersonationStore()
@@ -479,7 +481,7 @@ function searchFilter(user: AdminUserListing, query: string): boolean {
   if (user.username?.toLowerCase().includes(q)) return true
   if (user.display_name?.toLowerCase().includes(q)) return true
   if (user.email?.toLowerCase().includes(q)) return true
-  if (user.organizations?.some((o) => o.name?.toLowerCase().includes(q))) return true
+  if (user.organizations?.some((o) => membershipOrgName(o).toLowerCase().includes(q))) return true
   if (user.groups?.some((g) => g.name?.toLowerCase().includes(q))) return true
   return false
 }
@@ -682,8 +684,7 @@ onMounted(async () => {
   gap: 4px;
 }
 
-/* ocf-core lists organisations by slug ("personal_<uuid>"): let the line wrap
-   so the row menu stays on screen. */
+/* Long organisation and class names wrap so the row menu stays on screen. */
 .labinux-admin-user-line {
   display: block;
   min-width: 180px;

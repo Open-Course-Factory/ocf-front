@@ -234,6 +234,27 @@ describe('AdminUsers', () => {
     expect(row.find('select').exists()).toBe(false)
   })
 
+  // ocf-core#704: the organisation's name, never its slug.
+  it('names each organization, and a personal space as such', async () => {
+    mockFetchAll.mockResolvedValueOnce([
+      makeUser({
+        id: 'u1',
+        organizations: [
+          { id: 'o1', name: 'acme-corp', display_name: 'Acme Corp', organization_type: 'team', role: 'member', member_id: 'om1' },
+          { id: 'o2', name: 'personal_u1', display_name: 'Alice - Personal Organization', organization_type: 'personal', role: 'owner', member_id: 'om2' }
+        ]
+      })
+    ])
+    const wrapper = mountAdminUsers()
+    await flushPromises()
+
+    const row = wrapper.find('tbody tr').text()
+    expect(row).toContain('Acme Corp, ')
+    expect(row).toContain('Personal space, ')
+    expect(row).not.toContain('personal_u1')
+    expect(row).not.toContain('acme-corp')
+  })
+
   // Decision 8: one page at a time, with the lists' footer.
   it('shows the accounts fifty at a time and counts them', async () => {
     mockFetchAll.mockResolvedValueOnce(Array.from({ length: 60 }, (_, i) => makeUser({ id: `u${i}`, username: `user${i}` })))
