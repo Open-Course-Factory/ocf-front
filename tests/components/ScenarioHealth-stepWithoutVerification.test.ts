@@ -33,9 +33,9 @@ async function findingsShown(locale: 'en' | 'fr') {
     },
   })
   await flushPromises()
-  return wrapper.findAll('.ocf-health-finding').map(f => ({
-    severity: f.find('.ocf-health-severity').text(),
-    sentence: f.find('.ocf-health-sentence').text(),
+  return wrapper.findAll('[data-testid="health-finding"]').map(f => ({
+    severity: f.find('[data-testid="health-severity"]').text(),
+    sentence: f.find('[data-testid="health-sentence"]').text(),
   }))
 }
 
