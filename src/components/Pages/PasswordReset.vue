@@ -77,7 +77,8 @@ import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { CircleCheck, MailCheck, Unlink } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
-import { newPasswordChosen } from '../../utils/passwordConfirmation'
+import { newPasswordChosen, passwordTooWeak } from '../../utils/passwordConfirmation'
+import { usePasswordRule } from '../../composables/usePasswordRule'
 import { looksLikeEmailAddress } from '../../utils/emailAddress'
 import { formatClock } from '../../utils/labPreparation'
 import AuthLayout from '../Auth/AuthLayout.vue'
@@ -159,6 +160,7 @@ const { t } = useTranslations({
   }
 })
 
+const { ruleSentence } = usePasswordRule()
 const route = useRoute()
 const resetToken = typeof route.query.token === 'string' ? route.query.token : ''
 
@@ -206,9 +208,12 @@ async function saveNewPassword() {
     await axios.post('/auth/password-reset/confirm', { token: resetToken, new_password: newPassword.value })
     step.value = 'success'
   } catch (error: any) {
-    // ocf-core answers 400 for an expired, used or unknown link (decision 12),
+    // ocf-core answers 400 for a password that misses the rule (password_too_weak,
+    // the link still works) and for an expired, used or unknown link (decision 12),
     // with an English sentence the page never shows.
-    if (error.response?.status === 400) {
+    if (passwordTooWeak(error)) {
+      errorMessage.value = ruleSentence()
+    } else if (error.response?.status === 400) {
       step.value = 'invalid'
     } else {
       errorMessage.value = t('passwordReset.reset.failed')

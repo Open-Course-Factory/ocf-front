@@ -106,4 +106,13 @@ describe('ForcePasswordChange', () => {
 
     expect(mockLogout).toHaveBeenCalled()
   })
+
+  it('says the rule when the server finds the password too weak', async () => {
+    mockPost.mockRejectedValueOnce({ response: { status: 400, data: { error: 'password_too_weak' } } })
+    const wrapper = mountPage()
+
+    await submit(wrapper, 'Labinux2026')
+
+    expect(wrapper.find('[data-testid="auth-error"]').text()).toBe('Le mot de passe doit contenir 8 caractères au moins, une majuscule et un chiffre.')
+  })
 })

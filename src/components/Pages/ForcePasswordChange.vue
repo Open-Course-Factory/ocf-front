@@ -21,7 +21,8 @@ import { LogOut } from 'lucide-vue-next'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useTranslations } from '../../composables/useTranslations'
 import { landingPageOutsideTheApp } from '../../composables/useLandingPage'
-import { newPasswordChosen } from '../../utils/passwordConfirmation'
+import { newPasswordChosen, passwordTooWeak } from '../../utils/passwordConfirmation'
+import { usePasswordRule } from '../../composables/usePasswordRule'
 import AuthLayout from '../Auth/AuthLayout.vue'
 import NewPasswordFields from '../Auth/NewPasswordFields.vue'
 import SubmitButton from '../Auth/SubmitButton.vue'
@@ -47,6 +48,7 @@ const { t } = useTranslations({
   }
 })
 
+const { ruleSentence } = usePasswordRule()
 const router = useRouter()
 const userStore = useCurrentUserStore()
 
@@ -68,9 +70,9 @@ async function handleSubmit() {
       new_password: newPassword.value,
       confirm_password: confirmPassword.value
     })
-  } catch {
+  } catch (err) {
     // Decision 12: ocf-core's own words are English and technical; the page says what to do.
-    error.value = t('forcePassword.failed')
+    error.value = passwordTooWeak(err) ? ruleSentence() : t('forcePassword.failed')
     isSubmitting.value = false
     return
   }
