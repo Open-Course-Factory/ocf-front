@@ -120,6 +120,27 @@ describe('EntityModal — rendering', () => {
     })
   })
 
+  // A page that already knows a value (the organisation a class is created in)
+  // fixes it: the field is not shown, and the value goes out with the form.
+  describe('fixed values', () => {
+    it('leaves a fixed field out of the form and sends its value', async () => {
+      const wrapper = mountEntityModal({ fixedValues: { status: 'active' } })
+
+      expect(wrapper.findAll('label').map(l => l.text())).not.toContain('Status')
+      await wrapper.find('input').setValue('Docker M2')
+      await wrapper.find('.base-modal-footer .btn-primary').trigger('click')
+
+      expect(wrapper.emitted('submit')?.[0][0]).toMatchObject({ name: 'Docker M2', status: 'active' })
+    })
+
+    it('does not ask for a required field it fixes', async () => {
+      const wrapper = mountEntityModal({ fixedValues: { name: 'fixed' } })
+      await wrapper.find('.base-modal-footer .btn-primary').trigger('click')
+
+      expect(wrapper.emitted('submit')?.[0][0]).toMatchObject({ name: 'fixed' })
+    })
+  })
+
   describe('edit mode (entity prop provided)', () => {
     it('shows title "Modify" in edit mode', async () => {
       const wrapper = mountEntityModal({

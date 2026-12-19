@@ -291,6 +291,8 @@ const props = defineProps<{
   title?: string;
   /** The main button's label ("Ajouter le plan"). */
   saveText?: string;
+  /** Values the page already knows (the organisation a class goes in): their fields are not shown, and they go out with the form. */
+  fixedValues?: Record<string, unknown>;
 }>();
 const emit = defineEmits<{
   (e: 'submit', data: Record<string, string>): void;
@@ -299,8 +301,9 @@ const emit = defineEmits<{
 }>();
 
 /** The fields this form shows: creatable ones when adding, editable ones when editing. */
-const formFields = computed(() => [...props.entityStore.fieldList].filter(([, field]: [string, any]) =>
-  field.type != 'subentity' && ((!props.entity && field.toBeSet) || (props.entity && field.toBeEdited))));
+const formFields = computed(() => [...props.entityStore.fieldList].filter(([name, field]: [string, any]) =>
+  field.type != 'subentity' && !(name in (props.fixedValues ?? {})) &&
+  ((!props.entity && field.toBeSet) || (props.entity && field.toBeEdited))));
 
 const creatableSubEntities = computed(() => [...(props.entityStore.subEntitiesStores ?? [])]
   .filter(([name]: [string, any]) => props.entityStore.fieldList.get(name)?.toBeSet));
@@ -345,6 +348,7 @@ function validateFields() {
   let res = true;
 
   props.entityStore.fieldList.forEach((value, key) => {
+    if (key in (props.fixedValues ?? {})) return
     if ((!props.entity && value.toBeSet) || (props.entity && value.toBeEdited)) {
       // Check if field is required and empty
       const isEmpty = value.type === 'checkbox'
@@ -416,7 +420,7 @@ function handleEvent(event) {
     } else {
       delete data['id'];
     }
-    emit(event, { ...data });
+    emit(event, { ...data, ...props.fixedValues });
     // No reset here: the request this emit starts may fail, and a teacher
     // facing an error must find their input intact, not a blanked form.
     // The visible-watcher resets fresh state on every open instead.
@@ -492,6 +496,7 @@ function populateDataFromEntity() {
 
 function prepareNeededField() {
   props.entityStore.fieldList.forEach((value, key) => {
+    if (key in (props.fixedValues ?? {})) return
     if ((!props.entity && value.toBeSet) || (props.entity && value.toBeEdited)) {
       // A creation form opens on the field's declared default when it has one
       // (edit mode overwrites this from the entity right after).
