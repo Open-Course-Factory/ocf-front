@@ -22,7 +22,7 @@
 -->
 
 <script setup lang="ts">
-import { ArrowDown, BrushCleaning } from 'lucide-vue-next'
+import { Archive, ArrowDown, ArrowUp, BrushCleaning, Check, CircleAlert, CircleCheck, Info, Loader2, Pencil, Plus, Tags, TriangleAlert, X } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import Entity from './Entity.vue'
 import PlanConfigModal from '../Modals/PlanConfigModal.vue'
@@ -42,6 +42,7 @@ const { t } = useTranslations({
         subscriptionPlans: {
             availablePlans: 'Available subscription plans. Contact your administrator to subscribe.',
             syncToStripe: 'Sync to Stripe',
+            hideSyncResult: 'Hide the results',
             mirrorToStripe: 'Mirror to Stripe',
             importFromStripe: 'Import from Stripe',
             mirroring: 'Mirroring...',
@@ -73,6 +74,7 @@ const { t } = useTranslations({
         subscriptionPlans: {
             availablePlans: "Abonnements disponibles. Contactez votre administrateur pour souscrire.",
             syncToStripe: 'Synchroniser vers Stripe',
+            hideSyncResult: 'Masquer les résultats',
             mirrorToStripe: 'Répliquer vers Stripe',
             importFromStripe: 'Importer depuis Stripe',
             mirroring: 'Réplication...',
@@ -390,7 +392,7 @@ const confirmImport = async () => {
         <div class="subscription-plans-page">
             <!-- Message informatif pour les non-admins ou admins en vue utilisateur -->
             <div v-if="!isAdmin || shouldFilterAsStandardUser" class="info-banner">
-                <i class="fas fa-info-circle"></i>
+                <Info :size="16" aria-hidden="true" />
                 <span>{{ t('subscriptionPlans.availablePlans') }}</span>
             </div>
 
@@ -403,7 +405,7 @@ const confirmImport = async () => {
                         @click="syncWithStripe"
                         :disabled="isSyncing"
                     >
-                        <i :class="isSyncing ? 'fas fa-spinner fa-spin' : 'fas fa-arrow-up'"></i>
+                        <component :is="isSyncing ? Loader2 : ArrowUp" :size="16" :class="{ 'ocf-spin': isSyncing }" aria-hidden="true" />
                         {{ isSyncing ? t('subscriptionPlans.syncing') : t('subscriptionPlans.syncToStripe') }}
                     </button>
                     <button
@@ -411,7 +413,7 @@ const confirmImport = async () => {
                         @click="startMirror"
                         :disabled="isSyncing"
                     >
-                        <i :class="isSyncing ? 'fas fa-spinner fa-spin' : 'fas fa-broom'"></i>
+                        <component :is="isSyncing ? Loader2 : BrushCleaning" :size="16" :class="{ 'ocf-spin': isSyncing }" aria-hidden="true" />
                         {{ isSyncing ? t('subscriptionPlans.mirroring') : t('subscriptionPlans.mirrorToStripe') }}
                     </button>
                     <button
@@ -419,7 +421,7 @@ const confirmImport = async () => {
                         @click="startImport"
                         :disabled="isSyncing"
                     >
-                        <i :class="isSyncing ? 'fas fa-spinner fa-spin' : 'fas fa-arrow-down'"></i>
+                        <component :is="isSyncing ? Loader2 : ArrowDown" :size="16" :class="{ 'ocf-spin': isSyncing }" aria-hidden="true" />
                         {{ isSyncing ? t('subscriptionPlans.importing') : t('subscriptionPlans.importFromStripe') }}
                     </button>
                 </div>
@@ -434,13 +436,14 @@ const confirmImport = async () => {
                 <div v-if="showSyncResult && syncResult" class="sync-results" role="status" aria-live="polite">
                     <div v-if="syncResult.success" class="alert alert-success">
                         <div class="result-header">
-                            <i class="fas fa-check-circle"></i>
+                            <CircleCheck :size="18" class="labinux-sync-result-icon" aria-hidden="true" />
                             <strong>{{ syncResultTitle }}</strong>
                             <button
                                 class="btn btn-sm btn-outline-success"
+                                :aria-label="t('subscriptionPlans.hideSyncResult')"
                                 @click="showSyncResult = false"
                             >
-                                <i class="fas fa-times"></i>
+                                <X :size="16" aria-hidden="true" />
                             </button>
                         </div>
 
@@ -482,28 +485,28 @@ const confirmImport = async () => {
                         <!-- Detailed Results -->
                         <div v-if="syncResult.details" class="result-details">
                             <div v-if="syncResult.details.synced?.length > 0" class="detail-section">
-                                <h6><i class="fas fa-check"></i> {{ t('subscriptionPlans.syncSyncedPlans') }}</h6>
+                                <h6><Check :size="16" aria-hidden="true" /> {{ t('subscriptionPlans.syncSyncedPlans') }}</h6>
                                 <ul>
                                     <li v-for="plan in syncResult.details.synced" :key="plan">{{ plan }}</li>
                                 </ul>
                             </div>
 
                             <div v-if="syncResult.details.created?.length > 0" class="detail-section">
-                                <h6><i class="fas fa-plus"></i> {{ t('subscriptionPlans.syncCreatedPlans') }}</h6>
+                                <h6><Plus :size="16" aria-hidden="true" /> {{ t('subscriptionPlans.syncCreatedPlans') }}</h6>
                                 <ul>
                                     <li v-for="plan in syncResult.details.created" :key="plan">{{ plan }}</li>
                                 </ul>
                             </div>
 
                             <div v-if="syncResult.details.updated?.length > 0" class="detail-section">
-                                <h6><i class="fas fa-pen"></i> {{ t('subscriptionPlans.syncUpdatedPlans') }}</h6>
+                                <h6><Pencil :size="16" aria-hidden="true" /> {{ t('subscriptionPlans.syncUpdatedPlans') }}</h6>
                                 <ul>
                                     <li v-for="plan in syncResult.details.updated" :key="plan">{{ plan }}</li>
                                 </ul>
                             </div>
 
                             <div v-if="syncResult.details.price_migrated?.length > 0" class="detail-section">
-                                <h6><i class="fas fa-tags"></i> {{ t('subscriptionPlans.syncPriceMigratedPlans') }}</h6>
+                                <h6><Tags :size="16" aria-hidden="true" /> {{ t('subscriptionPlans.syncPriceMigratedPlans') }}</h6>
                                 <p class="detail-note">{{ t('subscriptionPlans.syncPriceMigratedNote') }}</p>
                                 <ul>
                                     <li v-for="plan in syncResult.details.price_migrated" :key="plan">{{ plan }}</li>
@@ -511,21 +514,21 @@ const confirmImport = async () => {
                             </div>
 
                             <div v-if="syncResult.details.archived?.length > 0" class="detail-section">
-                                <h6><i class="fas fa-box-archive"></i> {{ t('subscriptionPlans.syncArchivedPlans') }}</h6>
+                                <h6><Archive :size="16" aria-hidden="true" /> {{ t('subscriptionPlans.syncArchivedPlans') }}</h6>
                                 <ul>
                                     <li v-for="plan in syncResult.details.archived" :key="plan">{{ plan }}</li>
                                 </ul>
                             </div>
 
                             <div v-if="syncResult.details.skipped?.length > 0" class="detail-section">
-                                <h6><i class="fas fa-info-circle"></i> {{ t('subscriptionPlans.syncSkippedPlans') }}</h6>
+                                <h6><Info :size="16" aria-hidden="true" /> {{ t('subscriptionPlans.syncSkippedPlans') }}</h6>
                                 <ul>
                                     <li v-for="plan in syncResult.details.skipped" :key="plan">{{ plan }}</li>
                                 </ul>
                             </div>
 
                             <div v-if="syncResult.details.failed?.length > 0" class="detail-section">
-                                <h6><i class="fas fa-exclamation-triangle"></i> {{ t('subscriptionPlans.syncFailedPlans') }}</h6>
+                                <h6><TriangleAlert :size="16" aria-hidden="true" /> {{ t('subscriptionPlans.syncFailedPlans') }}</h6>
                                 <ul>
                                     <li v-for="(failure, i) in syncResult.details.failed" :key="i">{{ failure }}</li>
                                 </ul>
@@ -536,13 +539,14 @@ const confirmImport = async () => {
                     <!-- Error Results -->
                     <div v-else class="alert alert-danger">
                         <div class="result-header">
-                            <i class="fas fa-exclamation-circle"></i>
+                            <CircleAlert :size="18" class="labinux-sync-result-icon" aria-hidden="true" />
                             <strong>{{ t('subscriptionPlans.syncErrorTitle') }}</strong>
                             <button
                                 class="btn btn-sm btn-outline-danger"
+                                :aria-label="t('subscriptionPlans.hideSyncResult')"
                                 @click="showSyncResult = false"
                             >
-                                <i class="fas fa-times"></i>
+                                <X :size="16" aria-hidden="true" />
                             </button>
                         </div>
                         <p>{{ syncResult.error }}</p>
@@ -628,7 +632,7 @@ const confirmImport = async () => {
                 <!-- Destructive action: confirm styled as danger -->
                 <template #footer>
                     <button class="btn btn-danger" @click="confirmMirror">
-                        <i class="fas fa-broom"></i>
+                        <BrushCleaning :size="16" aria-hidden="true" />
                         {{ t('subscriptionPlans.mirrorConfirmButton') }}
                     </button>
                     <button class="btn btn-secondary" @click="cancelMirror">
@@ -776,7 +780,7 @@ const confirmImport = async () => {
   margin-bottom: var(--spacing-md);
 }
 
-.result-header i {
+.labinux-sync-result-icon {
   margin-right: var(--spacing-sm);
 }
 

@@ -100,6 +100,18 @@ describe('SubscriptionPlans — the Stripe sync outcome is announced', () => {
     expect(panel.attributes('aria-live')).toBe('polite')
   })
 
+  it('names the button that hides the results, which shows only an icon', async () => {
+    storeMocks.syncAndLoadPlans.mockResolvedValue(SYNC_RESULT)
+    const wrapper = mountAdmin()
+    await flushPromises()
+    await syncButton(wrapper).trigger('click')
+    await flushPromises()
+
+    const hide = wrapper.find('.result-header button')
+    expect(hide.attributes('aria-label')).toBe('Hide the results')
+    expect(hide.find('svg').classes()).toContain('lucide-x')
+  })
+
   it('toasts the failure with the backend message', async () => {
     storeMocks.syncAndLoadPlans.mockRejectedValue({ response: { data: { error_message: 'Stripe key revoked' } } })
     const wrapper = mountAdmin()

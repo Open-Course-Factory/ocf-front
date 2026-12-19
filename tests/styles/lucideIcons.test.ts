@@ -15,7 +15,6 @@ const BRAND_MARKS = ['fa-ubuntu', 'fa-debian', 'fa-fedora', 'fa-redhat', 'fa-sus
 
 /** Files another open branch rewrites; each leaves this list once it is redrawn there. */
 const REDRAWN_ELSEWHERE = [
-  'src/components/Pages/SubscriptionPlans.vue',
   'src/components/Modals/AdminAssignPlanModal.vue'
 ]
 
