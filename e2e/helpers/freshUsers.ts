@@ -74,26 +74,23 @@ export function freshUser(role: string, stamp: string, index?: number): FreshUse
 export async function registerViaUi(page: Page, user: FreshUser): Promise<void> {
   await page.goto('/register', { waitUntil: 'networkidle' });
 
-  await page.locator('#firstName').fill(user.firstName);
-  await page.locator('#lastName').fill(user.lastName);
-  await page.locator('#userName').fill(user.userName);
-  await page.locator('#displayName').fill(user.displayName);
-  await page.locator('#email').fill(user.email);
-  await page.locator('#password').fill(user.password);
-  await page.locator('#confirmPassword').fill(user.password);
+  await page.getByTestId('register-first-name').fill(user.firstName);
+  await page.getByTestId('register-last-name').fill(user.lastName);
+  await page.getByTestId('register-user-name').fill(user.userName);
+  await page.getByTestId('register-display-name').fill(user.displayName);
+  await page.getByTestId('register-email').fill(user.email);
+  await page.getByTestId('new-password').fill(user.password);
+  await page.getByTestId('confirm-password').fill(user.password);
 
-  // The form refuses to submit until the ToS box is ticked — the checkbox is
-  // required and gates isFormValid, so this is not decoration.
-  await page.locator('#tosAccepted').check();
+  // The form refuses to create the account until the terms are accepted.
+  await page.getByTestId('register-tos').check();
   await demoPause(page);
 
-  await page.locator('button[type="submit"]').click();
+  await page.getByTestId('register-submit').click();
 
-  // The handler shows a success alert and only then routes to /login after 2s.
-  // Waiting on the alert rather than the URL distinguishes "created" from
-  // "rejected" — a 409 leaves the form in place with an error alert instead.
-  await expect(page.locator('.alert-success')).toBeVisible({ timeout: 20_000 });
-  await expect(page).toHaveURL(/\/login/, { timeout: 15_000 });
+  // A created account opens "Vérifiez votre adresse mail" (#452, decision 7);
+  // a 409 leaves the form in place with its error instead.
+  await expect(page).toHaveURL(/\/verify-email/, { timeout: 20_000 });
 }
 
 /**

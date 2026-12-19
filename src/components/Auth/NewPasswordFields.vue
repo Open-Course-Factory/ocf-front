@@ -4,7 +4,7 @@
      the person types; after a click on the button (`submitted`), the parts
      still missing turn red, and so does a confirmation that differs. -->
 <template>
-  <div class="labinux-auth-password" :class="{ 'labinux-auth-password--columns': columns }">
+  <div :class="columns ? 'labinux-auth-row' : 'labinux-auth-password'">
     <div class="labinux-auth-password-main">
       <AuthField
         id="new-password"
@@ -107,13 +107,7 @@ const { t } = useTranslations({
   display: contents;
 }
 
-.labinux-auth-password--columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 20px;
-}
-
-.labinux-auth-password--columns .labinux-auth-password-main {
+.labinux-auth-row .labinux-auth-password-main {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -144,10 +138,4 @@ const { t } = useTranslations({
 
 .labinux-auth-rule--met { color: var(--color-success-text); }
 .labinux-auth-rule--missing { color: var(--color-danger-text); }
-
-@media (max-width: 560px) {
-  .labinux-auth-password--columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 </style>

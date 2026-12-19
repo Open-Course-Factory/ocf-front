@@ -37,6 +37,19 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* Two fields side by side in the sign-up's wide card. */
+.labinux-auth-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+@media (max-width: 560px) {
+  .labinux-auth-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* The card's buttons take its whole width, 44 px high. */
 .btn.labinux-auth-action {
   justify-content: center;
