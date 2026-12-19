@@ -21,7 +21,7 @@ import { LogOut } from 'lucide-vue-next'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useTranslations } from '../../composables/useTranslations'
 import { landingPageOutsideTheApp } from '../../composables/useLandingPage'
-import { passwordMeetsRules } from '../../utils/passwordConfirmation'
+import { newPasswordChosen } from '../../utils/passwordConfirmation'
 import AuthLayout from '../Auth/AuthLayout.vue'
 import NewPasswordFields from '../Auth/NewPasswordFields.vue'
 import SubmitButton from '../Auth/SubmitButton.vue'
@@ -59,7 +59,7 @@ const isSubmitting = ref(false)
 async function handleSubmit() {
   if (isSubmitting.value) return
   submitted.value = true
-  if (!passwordMeetsRules(newPassword.value) || newPassword.value !== confirmPassword.value) return
+  if (!newPasswordChosen(newPassword.value, confirmPassword.value)) return
 
   isSubmitting.value = true
   error.value = ''

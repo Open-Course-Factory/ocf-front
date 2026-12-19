@@ -77,7 +77,7 @@ import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { CircleCheck, MailCheck, Unlink } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
-import { passwordMeetsRules } from '../../utils/passwordConfirmation'
+import { newPasswordChosen } from '../../utils/passwordConfirmation'
 import { looksLikeEmailAddress } from '../../utils/emailAddress'
 import { formatClock } from '../../utils/labPreparation'
 import AuthLayout from '../Auth/AuthLayout.vue'
@@ -198,7 +198,7 @@ async function requestLink() {
 async function saveNewPassword() {
   if (isLoading.value) return
   submitted.value = true
-  if (!passwordMeetsRules(newPassword.value) || newPassword.value !== confirmPassword.value) return
+  if (!newPasswordChosen(newPassword.value, confirmPassword.value)) return
 
   isLoading.value = true
   errorMessage.value = ''
