@@ -214,29 +214,58 @@ export async function deleteUsersByEmail(
 ): Promise<string[]> {
   const deleted: string[] = [];
   for (const email of emails) {
-    const found = await admin.api
-      .get(`${API_BASE}/users/search`, {
-        headers: { Authorization: `Bearer ${admin.token}` },
-        params: { q: email },
-      })
-      .catch(() => null);
-    if (!found || !found.ok()) continue;
-
-    const body = await found.json().catch(() => null);
-    const rows = Array.isArray(body) ? body : body?.data || [];
-    // Search matches substrings; only ever delete an exact address, so a
-    // truncated or mistyped stamp can never take a real account with it.
-    const user = rows.find((u: any) => u.email === email);
-    if (!user?.id) continue;
+    const userId = await findUserId(admin, email);
+    if (!userId) continue;
 
     const res = await admin.api
-      .delete(`${API_BASE}/users/${user.id}`, {
+      .delete(`${API_BASE}/users/${userId}`, {
         headers: { Authorization: `Bearer ${admin.token}` },
       })
       .catch(() => null);
     if (res?.ok()) deleted.push(email);
   }
   return deleted;
+}
+
+/**
+ * The id of the account with exactly this address, or null. Search matches
+ * substrings; only an exact address counts, so a truncated or mistyped stamp
+ * can never reach a real account.
+ */
+export async function findUserId(admin: ApiSession, email: string): Promise<string | null> {
+  const found = await admin.api
+    .get(`${API_BASE}/users/search`, {
+      headers: { Authorization: `Bearer ${admin.token}` },
+      params: { q: email },
+    })
+    .catch(() => null);
+  if (!found || !found.ok()) return null;
+
+  const body = await found.json().catch(() => null);
+  const rows = Array.isArray(body) ? body : body?.data || [];
+  return rows.find((u: any) => u.email === email)?.id ?? null;
+}
+
+/**
+ * The token of the latest unused password-reset link sent to this account,
+ * read from the table the request wrote it to, the way a test reads a mailbox.
+ */
+export function readPasswordResetToken(userId: string): string {
+  expect(userId, 'refusing to splice an unexpected id into SQL').toMatch(/^[a-z0-9-]+$/i);
+  return readDatabaseValue(
+    `SELECT token FROM password_reset_tokens WHERE user_id = '${userId}' AND used_at IS NULL ` +
+      `ORDER BY created_at DESC LIMIT 1;`
+  );
+}
+
+/** Drop the password-reset rows of an account the run created. */
+export function purgePasswordResetTokens(userId: string): void {
+  if (!/^[a-z0-9-]+$/i.test(userId)) return;
+  try {
+    readDatabaseValue(`DELETE FROM password_reset_tokens WHERE user_id = '${userId}';`);
+  } catch {
+    // Teardown must not fail the run; reportLeaks says what survived.
+  }
 }
 
 /**
