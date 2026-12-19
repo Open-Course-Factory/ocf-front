@@ -127,10 +127,9 @@ describe('OrganizationScenariosTab — archived scenarios', () => {
   it('archives through the store action and reloads the library', async () => {
     const wrapper = await mountTab()
 
-    const archiveButton = wrapper.findAll('.scenario-actions button')
-      .find(b => b.find('.fa-box-archive').exists())
-    expect(archiveButton, 'the active scenario offers an archive action').toBeTruthy()
-    await archiveButton!.trigger('click')
+    const archiveButton = wrapper.find('.scenario-actions [data-testid="scenario-archive"]')
+    expect(archiveButton.exists(), 'the active scenario offers an archive action').toBe(true)
+    await archiveButton.trigger('click')
 
     // The action is behind a confirmation — archiving retires a scenario for
     // the whole org.
@@ -150,10 +149,9 @@ describe('OrganizationScenariosTab — archived scenarios', () => {
     const wrapper = await mountTab()
     await wrapper.find('.ocf-toolbar-toggle input').setValue(true)
 
-    const restoreButton = wrapper.findAll('.scenario-actions button')
-      .find(b => b.find('.fa-rotate-left').exists())
-    expect(restoreButton, 'the archived scenario offers a restore action').toBeTruthy()
-    await restoreButton!.trigger('click')
+    const restoreButton = wrapper.find('.scenario-actions [data-testid="scenario-unarchive"]')
+    expect(restoreButton.exists(), 'the archived scenario offers a restore action').toBe(true)
+    await restoreButton.trigger('click')
     await flushPromises()
 
     expect(unarchiveScenarioMock).toHaveBeenCalledWith('/scenarios', 'sc-archived')
@@ -177,20 +175,20 @@ describe('OrganizationScenariosTab — a teacher retires only their own scenario
     const wrapper = await mountTab()
 
     const own = actionsOf(wrapper, 'Docker Basics')
-    expect(own.find('.fa-box-archive').exists()).toBe(true)
-    expect(own.find('.fa-trash').exists()).toBe(true)
+    expect(own.find('[data-testid="scenario-archive"]').exists()).toBe(true)
+    expect(own.find('[data-testid="scenario-delete"]').exists()).toBe(true)
 
     const colleague = actionsOf(wrapper, 'Colleague Lab')
-    expect(colleague.find('.fa-file-download').exists(), 'export stays').toBe(true)
-    expect(colleague.find('.fa-box-archive').exists()).toBe(false)
-    expect(colleague.find('.fa-trash').exists()).toBe(false)
+    expect(colleague.find('[data-testid="scenario-export-json"]').exists(), 'export stays').toBe(true)
+    expect(colleague.find('[data-testid="scenario-archive"]').exists()).toBe(false)
+    expect(colleague.find('[data-testid="scenario-delete"]').exists()).toBe(false)
 
     expect(canRetireScenarioMock).toHaveBeenCalledWith({ can_manage: false, organization_id: 'org-1' })
   })
 
   it('keeps the import buttons for a teacher', async () => {
     const wrapper = await mountTab()
-    expect(wrapper.find('.tab-header-actions .fa-file-import').exists()).toBe(true)
+    expect(wrapper.find('.tab-header-actions [data-testid="scenario-import-archive"]').exists()).toBe(true)
   })
 })
 
@@ -209,14 +207,14 @@ describe('OrganizationScenariosTab — export follows can_run', () => {
     ])
     const wrapper = await mountTab()
     const actions = (title: string) => wrapper.findAll('.scenario-card').find(c => c.text().includes(title))!.find('.scenario-actions')
-    expect(actions('Docker Basics').find('.fa-file-download').exists()).toBe(true)
-    expect(actions('Not Runnable').find('.fa-file-download').exists()).toBe(false)
+    expect(actions('Docker Basics').find('[data-testid="scenario-export-json"]').exists()).toBe(true)
+    expect(actions('Not Runnable').find('[data-testid="scenario-export-json"]').exists()).toBe(false)
   })
 
   it('offers it as before when the backend sends no can_run', async () => {
     orgListScenariosMock.mockResolvedValue([activeScenario])
     const wrapper = await mountTab()
-    expect(wrapper.find('.scenario-actions .fa-file-download').exists()).toBe(true)
+    expect(wrapper.find('.scenario-actions [data-testid="scenario-export-json"]').exists()).toBe(true)
   })
 })
 

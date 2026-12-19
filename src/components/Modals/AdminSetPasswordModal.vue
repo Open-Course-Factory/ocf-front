@@ -2,7 +2,7 @@
   <BaseModal
     :visible="visible"
     :title="t('adminSetPassword.title')"
-    title-icon="fas fa-unlock-keyhole"
+    :title-icon="LockKeyholeOpen"
     size="medium"
     :is-loading="saving"
     @close="close"
@@ -12,7 +12,7 @@
       <PasswordConfirmFields v-model:password="password" v-model:confirm="passwordConfirm" id-prefix="sp" />
 
       <div v-if="error" class="error-message">
-        <i class="fas fa-exclamation-circle"></i>
+        <CircleAlert :size="16" aria-hidden="true" />
         {{ error }}
       </div>
     </form>
@@ -26,9 +26,9 @@
         type="submit"
         form="admin-set-password-form"
         class="btn btn-primary"
-        :disabled="saving || !passwordConfirmed(password, passwordConfirm)"
+        :disabled="saving || !newPasswordChosen(password, passwordConfirm)"
       >
-        <i v-if="saving" class="fas fa-spinner fa-spin"></i>
+        <Loader2 v-if="saving" :size="16" class="ocf-spin" aria-hidden="true" />
         {{ t('adminSetPassword.title') }}
       </button>
     </template>
@@ -36,11 +36,12 @@
 </template>
 
 <script setup lang="ts">
+import { CircleAlert, Loader2, LockKeyholeOpen } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useAdminUserError } from '../../composables/useAdminUserError'
 import { adminUsersService, type AdminUserListing } from '../../services/admin/usersService'
-import { passwordConfirmed } from '../../utils/passwordConfirmation'
+import { newPasswordChosen } from '../../utils/passwordConfirmation'
 import BaseModal from './BaseModal.vue'
 import PasswordConfirmFields from '../Common/PasswordConfirmFields.vue'
 
@@ -49,7 +50,7 @@ const props = defineProps<{
   user: AdminUserListing | null
 }>()
 
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; saved: [] }>()
 
 const { t } = useTranslations({
   en: {
@@ -92,12 +93,12 @@ function close() {
 }
 
 async function submit() {
-  if (!props.user || !passwordConfirmed(password.value, passwordConfirm.value)) return
+  if (!props.user || !newPasswordChosen(password.value, passwordConfirm.value)) return
   saving.value = true
   error.value = ''
   try {
     await adminUsersService.setPassword(props.user.id, password.value)
-    emit('close')
+    emit('saved')
   } catch (err: any) {
     error.value = describeError(err, t('adminSetPassword.error'))
   } finally {

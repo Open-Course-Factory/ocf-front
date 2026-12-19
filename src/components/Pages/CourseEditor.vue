@@ -180,7 +180,7 @@
       :show-default-footer="true"
       :confirm-text="t('courseEditor.delete')"
       :cancel-text="t('courseEditor.cancel')"
-      confirm-icon="fas fa-trash"
+      :confirm-icon="Trash2"
       @close="closeDeleteModal"
       @confirm="confirmDelete"
     >
@@ -191,6 +191,7 @@
 </template>
 
 <script setup lang="ts">
+import { Trash2 } from 'lucide-vue-next'
 import { ref, onMounted, computed, markRaw, type Component } from 'vue'
 import { useGraphEditor } from '../../composables/useGraphEditor'
 import { useRoute, useRouter } from 'vue-router'

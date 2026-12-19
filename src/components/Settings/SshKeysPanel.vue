@@ -29,7 +29,7 @@
             <button type="button" class="labinux-btn is-small" @click="openEditModal(key)">{{ t('sshKeysPanel.rename') }}</button>
             <button
               type="button"
-              class="labinux-btn is-small labinux-ssh-delete"
+              class="labinux-btn is-small is-destructive"
               :disabled="sshKeysStore.preventLastObjectDeletion && sshKeysStore.entities.length <= 1"
               @click="deleteKey(key.id)"
             >
@@ -100,7 +100,7 @@ const { t } = useTranslations({
       intro: "Labinux s'en sert pour récupérer vos cours dans un dépôt Git privé.",
       add: 'Ajouter une clé SSH',
       loading: 'Chargement des clés…',
-      none: 'Pas encore de clé SSH.',
+      none: "Vous n'avez pas encore de clé SSH.",
       name: 'Nom',
       addedOn: 'Ajoutée le',
       actions: 'Actions',
@@ -175,10 +175,6 @@ onMounted(() => sshKeysStore.loadEntities())
 <style scoped>
 .labinux-ssh-panel {
   gap: 12px;
-}
-
-.labinux-ssh-delete {
-  color: var(--color-danger-text);
 }
 
 .labinux-ssh-value {

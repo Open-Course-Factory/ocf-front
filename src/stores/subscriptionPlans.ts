@@ -370,19 +370,6 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
         return plan
     }
 
-    // Hook for subscription-specific rendering
-    const getSubscriptionActionButton = (plan: any) => {
-        if (!plan.is_active) {
-            return null // Don't show subscribe button for inactive plans
-        }
-
-        return {
-            text: 'Subscribe',
-            class: 'btn btn-success',
-            icon: 'fas fa-shopping-cart',
-            action: 'subscribe'
-        }
-    }
 
     // The plans page shows the catalogue to everyone: a plan outside it (a
     // contract plan) is managed in the admin list. Admins also preview the
@@ -554,7 +541,6 @@ export const useSubscriptionPlansStore = defineStore('subscriptionPlans', () => 
         loadPlans,
         refreshPlans,
         selectPlan,
-        getSubscriptionActionButton,
         canViewPlan,
         ensurePlansLoaded,
         syncPlansWithStripe,

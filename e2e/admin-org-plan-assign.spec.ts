@@ -12,7 +12,7 @@ import { apiLogin, type ApiSession } from './helpers/scenarioApi';
  */
 
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com';
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'test';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'testtest';
 const API_BASE = process.env.OCF_API_URL || 'http://localhost:8080/api/v1';
 
 const RUN_STAMP = Date.now().toString(36);
@@ -33,14 +33,14 @@ async function createEntity(path: string, data: Record<string, unknown>): Promis
   return (await res.json()).id;
 }
 
-/** Administration → System → Organizations, through the sidebar. */
+/** Administration → Comptes → Organisations, through the sidebar. */
 async function openAdminOrganizations(page: Page): Promise<void> {
   const adminLink = page.locator('.admin-link');
   if (!(await adminLink.isVisible().catch(() => false))) {
     await page.locator('.menu-bottom-toggle').click();
   }
   await adminLink.click();
-  const category = page.locator('.nav-menu-shell [data-category="system"]');
+  const category = page.locator('.nav-menu-shell [data-category="accounts"]');
   await expect(category).toBeVisible();
   const itemList = category.locator('.category-items');
   if (!(await itemList.evaluate((el) => el.classList.contains('expanded')))) {
@@ -85,9 +85,10 @@ test('an administrator can assign a plan without scrolling to find the confirmat
   await dismissVerificationBanner(page);
   await openAdminOrganizations(page);
 
-  await page.getByPlaceholder(/Search organizations|Rechercher des organisations/).fill(ORG_NAME);
-  const row = page.locator('tr, li').filter({ hasText: ORG_NAME }).first();
-  await row.locator('button').filter({ has: page.locator('.fa-credit-card') }).click();
+  await page.getByPlaceholder(/Search by name|Chercher par nom/).fill(ORG_NAME);
+  const row = page.locator('tbody tr').filter({ hasText: ORG_NAME }).first();
+  await row.getByTestId('org-row-menu').click();
+  await page.getByRole('menuitem', { name: /Change the plan|Changer de plan/ }).click();
 
   const modal = page.locator('.base-modal-container').filter({ hasText: ORG_NAME });
   await modal.locator('#plan-select').selectOption(planId);

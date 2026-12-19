@@ -2,7 +2,7 @@
   <div v-if="userStore.needsEmailVerification && !isDismissed" class="verification-banner">
     <div class="banner-content">
       <div class="banner-icon">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="20" aria-hidden="true" />
       </div>
 
       <div class="banner-message">
@@ -16,8 +16,8 @@
           :disabled="!canResend || isResending"
           @click="handleResend"
         >
-          <i v-if="isResending" class="fas fa-spinner fa-spin"></i>
-          <i v-else class="fas fa-envelope"></i>
+          <Loader2 v-if="isResending" :size="16" class="ocf-spin" aria-hidden="true" />
+          <Mail v-else :size="16" aria-hidden="true" />
           <span v-if="canResend">{{ t('emailVerification.banner.resend') }}</span>
           <span v-else>{{ formatCooldown }}</span>
         </button>
@@ -27,29 +27,30 @@
           :disabled="isRefreshing"
           @click="handleRefresh"
         >
-          <i :class="['fas fa-sync-alt', { 'fa-spin': isRefreshing }]"></i>
+          <RefreshCw :size="16" :class="{ 'ocf-spin': isRefreshing }" aria-hidden="true" />
           {{ t('emailVerification.banner.refresh') }}
         </button>
 
-        <button class="btn-dismiss" @click="dismiss">
-          <i class="fas fa-times"></i>
+        <button class="btn-dismiss" :aria-label="t('emailVerification.banner.dismiss')" @click="dismiss">
+          <X :size="16" aria-hidden="true" />
         </button>
       </div>
     </div>
 
     <div v-if="showResendSuccess" class="banner-success">
-      <i class="fas fa-check-circle"></i>
+      <CircleCheck :size="16" aria-hidden="true" />
       {{ t('emailVerification.banner.emailSent') }}
     </div>
 
     <div v-if="error" class="banner-error">
-      <i class="fas fa-exclamation-circle"></i>
+      <CircleAlert :size="16" aria-hidden="true" />
       {{ t(`emailVerification.errors.${error}`) }}
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { CircleAlert, CircleCheck, Loader2, Mail, RefreshCw, TriangleAlert, X } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useEmailVerification } from '../../composables/useEmailVerification'
@@ -62,7 +63,8 @@ const { t } = useTranslations({
         title: 'Please verify your email address',
         resend: 'Resend Email',
         refresh: 'Refresh Status',
-        emailSent: 'Verification email sent! Check your inbox.'
+        emailSent: 'Verification email sent! Check your inbox.',
+        dismiss: 'Hide this message'
       },
       errors: {
         tooManyAttempts: 'Too many attempts. Please try again later.',
@@ -76,7 +78,8 @@ const { t } = useTranslations({
         title: 'Veuillez vérifier votre adresse email',
         resend: 'Renvoyer l\'Email',
         refresh: 'Actualiser le Statut',
-        emailSent: 'Email envoyé ! Vérifiez votre boîte de réception.'
+        emailSent: 'Email envoyé ! Vérifiez votre boîte de réception.',
+        dismiss: 'Masquer ce message'
       },
       errors: {
         tooManyAttempts: 'Trop de tentatives. Veuillez réessayer plus tard.',

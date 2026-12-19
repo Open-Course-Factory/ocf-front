@@ -1,6 +1,7 @@
 <!-- The public help's frame (HelpPublic*.dc.html): a visitor from the website
      reads the same pages without the app menu. The logo leads back to the
-     site, and two ways in replace the avatar. -->
+     site, and two ways in replace the avatar. The sign-in and account pages
+     (AuthLayout) use the same bar, without the two ways in. -->
 <template>
   <div class="ocf-help-public">
     <header class="ocf-help-public-bar">
@@ -10,12 +11,14 @@
       <div class="ocf-help-public-tools">
         <ThemeToggle />
         <LanguageSelector />
-        <router-link to="/login" class="btn btn-neutral">{{ t('helpPublic.login') }}</router-link>
-        <router-link to="/register" class="btn btn-primary">{{ t('helpPublic.signup') }}</router-link>
+        <template v-if="signInLinks">
+          <router-link to="/login" class="btn btn-neutral">{{ t('helpPublic.login') }}</router-link>
+          <router-link to="/register" class="btn btn-primary">{{ t('helpPublic.signup') }}</router-link>
+        </template>
       </div>
     </header>
     <main>
-      <router-view />
+      <slot><router-view /></slot>
     </main>
   </div>
 </template>
@@ -26,6 +29,8 @@ import { useTranslations } from '../../composables/useTranslations'
 import InstanceBrand from '../Common/InstanceBrand.vue'
 import ThemeToggle from '../UI/ThemeToggle.vue'
 import LanguageSelector from '../UI/LanguageSelector.vue'
+
+withDefaults(defineProps<{ signInLinks?: boolean }>(), { signInLinks: true })
 
 const { t } = useTranslations({
   en: { helpPublic: { siteLink: 'Labinux, back to the website', login: 'Log in', signup: 'Create an account' } },

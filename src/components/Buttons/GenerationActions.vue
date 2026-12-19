@@ -26,7 +26,7 @@
     <!-- Statut avec indicateur visuel -->
     <div class="status-display">
       <span class="status-badge" :class="statusClass">
-        <i :class="statusIcon"></i>
+        <component :is="statusIcon" :size="16" :class="{ 'ocf-spin': statusIcon === Loader2 }" aria-hidden="true" />
         {{ getStatusText() }}
       </span>
       <div v-if="showProgress" class="progress-bar">
@@ -45,7 +45,7 @@
         :disabled="isChecking"
         :title="t('generations.checkStatus')"
       >
-        <i :class="isChecking ? 'fas fa-spinner fa-spin' : 'fas fa-sync'"></i>
+        <component :is="isChecking ? Loader2 : RefreshCw" :size="16" :class="{ 'ocf-spin': isChecking }" aria-hidden="true" />
         <br>
         {{ t('generations.checkStatus') }}
       </button>
@@ -58,7 +58,7 @@
         :disabled="isDownloading"
         :title="t('generations.download')"
       >
-        <i :class="isDownloading ? 'fas fa-spinner fa-spin' : 'fas fa-download'"></i>
+        <component :is="isDownloading ? Loader2 : Download" :size="16" :class="{ 'ocf-spin': isDownloading }" aria-hidden="true" />
         <br>
         {{ t('generations.download') }}
       </button>
@@ -71,7 +71,7 @@
         :disabled="isRetrying"
         :title="t('generations.retry')"
       >
-        <i :class="isRetrying ? 'fas fa-spinner fa-spin' : 'fas fa-redo'"></i>
+        <component :is="isRetrying ? Loader2 : RotateCw" :size="16" :class="{ 'ocf-spin': isRetrying }" aria-hidden="true" />
         <br>
         {{ t('generations.retry') }}
       </button>
@@ -80,7 +80,7 @@
     <!-- Modal pour les erreurs -->
     <Modal :visible="showErrorModal" @close="showErrorModal = false">
       <div>
-        <h3><i class="fas fa-exclamation-triangle text-warning"></i> {{ t('generationActions.error') }}</h3>
+        <h3><TriangleAlert :size="16" class="text-warning" aria-hidden="true" /> {{ t('generationActions.error') }}</h3>
         <p>{{ errorMessage }}</p>
         <div v-if="entity.error_message" class="error-details">
           <h4>{{ t('generationActions.errorDetails') }}</h4>
@@ -92,6 +92,7 @@
 </template>
 
 <script setup lang="ts">
+import { CircleCheck, CircleX, Clock, Download, Loader2, RefreshCw, RotateCw, TriangleAlert } from 'lucide-vue-next'
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { useGenerationsStore } from '../../stores/generations';
 import Modal from '../Modals/BaseModal.vue';
@@ -158,13 +159,13 @@ const statusClass = computed(() => {
 
 const statusIcon = computed(() => {
   switch (props.entity.status?.toLowerCase()) {
-    case 'completed': return 'fas fa-check-circle';
+    case 'completed': return CircleCheck;
     case 'failed': 
     case 'client_error': 
-    case 'tunnel_error': return 'fas fa-times-circle';
+    case 'tunnel_error': return CircleX;
     case 'connecting': 
-    case 'waiting': return 'fas fa-spinner fa-spin';
-    default: return 'fas fa-clock';
+    case 'waiting': return Loader2;
+    default: return Clock;
   }
 });
 

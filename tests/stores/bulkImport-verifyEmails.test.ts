@@ -63,7 +63,7 @@ describe('bulkImport store — verify imported emails option', () => {
     await store.validateImport('org-1')
 
     expect(validateImport).toHaveBeenCalledTimes(1)
-    expect(validateImport.mock.calls[0][5]).toBe(true)
+    expect(validateImport.mock.calls[0][2]).toMatchObject({ verifyEmails: true })
   })
 
   it('sends the unticked choice on the dry run', async () => {
@@ -71,7 +71,7 @@ describe('bulkImport store — verify imported emails option', () => {
 
     await store.validateImport('org-1')
 
-    expect(validateImport.mock.calls[0][5]).toBe(false)
+    expect(validateImport.mock.calls[0][2]).toMatchObject({ verifyEmails: false })
   })
 
   it('sends the same choice on the import', async () => {
@@ -80,7 +80,7 @@ describe('bulkImport store — verify imported emails option', () => {
     await store.performImport('org-1')
 
     expect(importData).toHaveBeenCalledTimes(1)
-    expect(importData.mock.calls[0][2]).toMatchObject({ dryRun: false, verifyEmails: false })
+    expect(importData.mock.calls[0][2]).toMatchObject({ verifyEmails: false })
   })
 
   it('goes back to verified on reset', () => {

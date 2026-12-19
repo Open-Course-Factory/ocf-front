@@ -4,6 +4,7 @@
  * and last ran, to how many addresses, how many failed. Counts only: the
  * mailing list says who.
  */
+import { Mail } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useTranslations } from '../../../composables/useTranslations'
 import { usePageLoad } from '../../../composables/usePageLoad'
@@ -88,12 +89,12 @@ onMounted(async () => {
   <ChallengeAdminPage :title="t('challengeMailings.title')" :subtitle="t('challengeMailings.subtitle')" :error="error" :loading="isLoading">
     <EmptyState
       v-if="mailings && mailings.length === 0"
-      icon-class="fas fa-envelope"
+      :icon="Mail"
       :title="t('challengeMailings.empty')"
       :description="t('challengeMailings.emptyHint')"
     />
 
-    <SettingsCard v-else-if="mailings" :title="t('challengeMailings.list')" icon="fas fa-envelope">
+    <SettingsCard v-else-if="mailings" :title="t('challengeMailings.list')" :icon="Mail">
       <div class="ocf-challenge-admin-scroll">
         <table class="ocf-data-table">
           <thead>

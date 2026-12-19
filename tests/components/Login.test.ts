@@ -83,7 +83,12 @@ vi.mock('../../src/services/core/storage', () => ({
 
 const mockSetLocale = vi.fn()
 vi.mock('../../src/composables/useLocale', () => ({
-  useLocale: () => ({ setLocale: mockSetLocale, currentLocale: { value: 'en' } })
+  useLocale: () => ({
+    setLocale: mockSetLocale,
+    currentLocale: { value: 'en' },
+    supportedLocales: ['fr', 'en'],
+    getLocaleInfo: (code: string) => ({ name: code })
+  })
 }))
 
 const mockSetTheme = vi.fn()
@@ -181,7 +186,11 @@ function mountLogin() {
         'router-link': {
           template: '<a class="router-link-stub"><slot /></a>',
           props: ['to']
-        }
+        },
+        InstanceBrand: true,
+        ThemeToggle: true,
+        LanguageSelector: true,
+        'router-view': true
       }
     }
   })
@@ -225,16 +234,21 @@ describe('Login', () => {
     })
 
     // `/` is the login page itself now; home is the marketing site.
-    it('links the logo to the marketing site, not back to itself', () => {
+    it('leads back to the marketing site, not to itself', () => {
       const wrapper = mountLogin()
-      expect(wrapper.find('.auth-brand a').attributes('href')).toBe(COMPANY.website)
+      expect(wrapper.find('[data-testid="auth-site-link"]').attributes('href')).toBe(COMPANY.website)
+    })
+
+    // Decision 6: the browser's own checks would stop the click before the page can say what is missing.
+    it('leaves the checks to the page, not to the browser', () => {
+      expect(mountLogin().find('[data-testid="login-form"]').attributes('novalidate')).toBeDefined()
     })
   })
 
   describe('password toggle', () => {
     it('toggles password visibility when toggle button is clicked', async () => {
       const wrapper = mountLogin()
-      const toggleBtn = wrapper.find('[data-testid="login-password-toggle"]')
+      const toggleBtn = wrapper.find('[data-testid="login-password-input-toggle"]')
       expect(toggleBtn.exists()).toBe(true)
 
       // Click to show password
@@ -246,17 +260,13 @@ describe('Login', () => {
       expect(wrapper.find('[data-testid="login-password-input"]').attributes('type')).toBe('password')
     })
 
-    it('toggles the eye icon on password toggle', async () => {
+    it('names what the eye button does', async () => {
       const wrapper = mountLogin()
-      const toggleBtn = wrapper.find('[data-testid="login-password-toggle"]')
+      const toggleBtn = wrapper.find('[data-testid="login-password-input-toggle"]')
 
-      // Initially should show the "eye" icon (password is hidden)
-      expect(toggleBtn.find('i').classes()).toContain('fa-eye')
-
+      expect(toggleBtn.attributes('aria-label')).toBe('Show the password')
       await toggleBtn.trigger('click')
-
-      // After toggle should show "eye-slash" icon (password is visible)
-      expect(toggleBtn.find('i').classes()).toContain('fa-eye-slash')
+      expect(toggleBtn.attributes('aria-label')).toBe('Hide the password')
     })
   })
 
@@ -289,6 +299,17 @@ describe('Login', () => {
       }, { timeout: 15000 })
     })
 
+    // Decision 6: the button stays active, and a click says what is missing.
+    it('asks for both fields before it asks the server', async () => {
+      const wrapper = mountLogin()
+
+      await wrapper.find('[data-testid="login-email-input"]').setValue('test@example.com')
+      await wrapper.find('[data-testid="login-form"]').trigger('submit')
+
+      expect(mockPost).not.toHaveBeenCalled()
+      expect(wrapper.find('[data-testid="auth-error"]').text()).toBe('Enter your email address and your password.')
+    })
+
     it('says the server is slow, not that the password is wrong, when the login times out', async () => {
       mockPost.mockRejectedValueOnce(Object.assign(new Error('timeout of 15000ms exceeded'), { code: 'ECONNABORTED' }))
 
@@ -299,7 +320,7 @@ describe('Login', () => {
       await wrapper.find('[data-testid="login-form"]').trigger('submit')
       await flushPromises()
 
-      expect(wrapper.find('[data-testid="login-error"]').text()).toContain('The server took too long to answer. Try again.')
+      expect(wrapper.find('[data-testid="auth-error"]').text()).toContain('The server did not answer in time. Try again in a moment.')
       expect(wrapper.find('[data-testid="login-submit"]').attributes('disabled')).toBeUndefined()
     })
 
@@ -313,10 +334,11 @@ describe('Login', () => {
       await wrapper.find('[data-testid="login-form"]').trigger('submit')
       await flushPromises()
 
-      const alert = wrapper.find('[data-testid="login-error"]')
-      expect(alert.exists()).toBe(true)
-      // useTranslations mock resolves the English translations from the component
-      expect(alert.text()).toContain('Invalid email or password')
+      const alert = wrapper.find('[data-testid="auth-error"]')
+      // Decision 13: the message never says whether the address has an account.
+      expect(alert.text()).toContain('The email address or the password matches no account.')
+      // Decision 3: the error takes the place of the line under the title.
+      expect(wrapper.find('[data-testid="auth-lead"]').exists()).toBe(false)
     })
 
     it('shows loading state during submission', async () => {
@@ -332,12 +354,14 @@ describe('Login', () => {
       await wrapper.find('[data-testid="login-form"]').trigger('submit')
       await nextTick()
 
-      // Submit button should be disabled during loading
+      // The button keeps its place and its size: busy, with a spinner inside.
       const submitBtn = wrapper.find('[data-testid="login-submit"]')
-      expect((submitBtn.element as HTMLButtonElement).disabled).toBe(true)
+      expect(submitBtn.attributes('aria-busy')).toBe('true')
+      expect(submitBtn.text()).toBe('Signing in')
 
-      // Should show the spinner text (resolved from component's inline translations)
-      expect(submitBtn.text()).toContain('Signing in...')
+      // A second click while waiting sends nothing more.
+      await wrapper.find('[data-testid="login-form"]').trigger('submit')
+      expect(mockPost).toHaveBeenCalledTimes(1)
 
       // Clean up the pending promise
       resolveLogin({
@@ -361,7 +385,7 @@ describe('Login', () => {
       await wrapper.find('[data-testid="login-form"]').trigger('submit')
       await flushPromises()
 
-      expect(wrapper.find('[data-testid="login-error"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="auth-error"]').exists()).toBe(true)
 
       // Second submission — error should be cleared before the new attempt
       mockPost.mockResolvedValueOnce({
@@ -377,7 +401,7 @@ describe('Login', () => {
       await nextTick()
 
       // Error message should be cleared (the new request is in progress)
-      expect(wrapper.find('[data-testid="login-error"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="auth-error"]').exists()).toBe(false)
     })
   })
 

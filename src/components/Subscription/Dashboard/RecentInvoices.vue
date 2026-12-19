@@ -55,7 +55,7 @@ const { t } = useTranslations({
       invoice: 'Facture',
       download: 'Télécharger',
       loading: 'Chargement des factures…',
-      none: "Pas encore de facture."
+      none: "Vous n'avez pas encore de facture."
     }
   }
 })

@@ -166,7 +166,7 @@
       <p v-else-if="!loaded" class="labinux-history-loading" aria-busy="true">{{ t('machineHistory.loading') }}</p>
       <EmptyState
         v-else-if="machines.length"
-        icon-class="fas fa-server"
+        :icon="Server"
         :title="t('machineHistory.noMatchTitle')"
         :description="t('machineHistory.noMatch')"
       />
@@ -174,14 +174,14 @@
            the teacher's own machine would not appear in this list. -->
       <EmptyState
         v-else-if="isGroupMode"
-        icon-class="fas fa-users"
+        :icon="Users"
         data-testid="empty-group"
         :title="t('machineHistory.emptyClassTitle', { name: groupName })"
         :description="t('machineHistory.emptyClass')"
       />
       <EmptyState
         v-else-if="!error"
-        icon-class="fas fa-server"
+        :icon="Server"
         data-testid="empty-personal"
         :title="t('machineHistory.emptyTitle')"
         :description="t('machineHistory.empty')"
@@ -196,7 +196,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
-import { Plus } from 'lucide-vue-next'
+import { Plus, Server, Users } from 'lucide-vue-next'
 import PageFrame from '../Common/PageFrame.vue'
 import DropdownMenu from '../Common/DropdownMenu.vue'
 import EmptyState from '../Common/EmptyState.vue'

@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { Ban, Building2, ExternalLink, Eye, LockOpen, PlugZap, Square, Unplug } from 'lucide-vue-next'
 /**
  * What a trainer may do to one participant (#384), shared by the class members
  * list and the live wall.
@@ -316,7 +317,7 @@ function unblockOrg() {
         class="ocf-dropdown-item"
         data-testid="participant-action-watch"
       >
-        <i class="fas fa-eye"></i>
+        <Eye :size="16" aria-hidden="true" />
         <span>{{ t('participantActions.watch') }}</span>
         <AdminBadge v-if="classBadge" icon-only />
       </router-link>
@@ -326,7 +327,7 @@ function unblockOrg() {
         class="ocf-dropdown-item"
         data-testid="participant-action-open-session"
       >
-        <i class="fas fa-external-link-alt"></i>
+        <ExternalLink :size="16" aria-hidden="true" />
         <span>{{ t('participantActions.openSession') }}</span>
         <AdminBadge v-if="classBadge" icon-only />
       </router-link>
@@ -339,7 +340,7 @@ function unblockOrg() {
         :disabled="busy"
         @click="ask('cut')"
       >
-        <i class="fas fa-plug-circle-xmark"></i>
+        <Unplug :size="16" aria-hidden="true" />
         <span>{{ t('participantActions.cutInternet') }}</span>
         <AdminBadge v-if="classBadge" icon-only />
       </button>
@@ -351,7 +352,7 @@ function unblockOrg() {
         :disabled="busy"
         @click="restoreInternet"
       >
-        <i class="fas fa-plug-circle-check"></i>
+        <PlugZap :size="16" aria-hidden="true" />
         <span>{{ t('participantActions.restoreInternet') }}</span>
         <AdminBadge v-if="classBadge" icon-only />
       </button>
@@ -363,7 +364,7 @@ function unblockOrg() {
         :disabled="busy"
         @click="ask('stop')"
       >
-        <i class="fas fa-stop"></i>
+        <Square :size="16" aria-hidden="true" />
         <span>{{ t('participantActions.stop') }}</span>
         <AdminBadge v-if="classBadge" icon-only />
       </button>
@@ -375,7 +376,7 @@ function unblockOrg() {
         :disabled="busy"
         @click="unblockClass"
       >
-        <i class="fas fa-lock-open"></i>
+        <LockOpen :size="16" aria-hidden="true" />
         <span>{{ t('participantActions.unblockClass') }}</span>
         <AdminBadge v-if="classBadge" icon-only />
       </button>
@@ -387,7 +388,7 @@ function unblockOrg() {
         :disabled="busy"
         @click="ask('block-class')"
       >
-        <i class="fas fa-ban"></i>
+        <Ban :size="16" aria-hidden="true" />
         <span>{{ t('participantActions.blockClass') }}</span>
         <AdminBadge v-if="classBadge" icon-only />
       </button>
@@ -402,7 +403,7 @@ function unblockOrg() {
         :disabled="busy"
         @click="unblockOrg"
       >
-        <i class="fas fa-lock-open"></i>
+        <LockOpen :size="16" aria-hidden="true" />
         <span>{{ t('participantActions.unblockOrg') }}</span>
         <AdminBadge v-if="orgBadge" icon-only />
       </button>
@@ -414,7 +415,7 @@ function unblockOrg() {
         :disabled="busy"
         @click="ask('block-org')"
       >
-        <i class="fas fa-building-lock"></i>
+        <Building2 :size="16" aria-hidden="true" />
         <span>{{ t('participantActions.blockOrg') }}</span>
         <AdminBadge v-if="orgBadge" icon-only />
       </button>
@@ -426,7 +427,7 @@ function unblockOrg() {
       data-testid="participant-org-block-readonly"
       @click.stop
     >
-      <i class="fas fa-building-lock"></i>
+      <Building2 :size="16" aria-hidden="true" />
       <span>{{ t('participantActions.orgBlocked') }}</span>
     </div>
   </component>
@@ -509,7 +510,7 @@ function unblockOrg() {
   cursor: not-allowed;
 }
 
-.labinux-participant-actions > :deep(.ocf-dropdown-item > i) {
+.labinux-participant-actions > :deep(.ocf-dropdown-item > svg) {
   display: none;
 }
 

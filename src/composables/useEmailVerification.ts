@@ -56,10 +56,8 @@ export function useEmailVerification() {
     try {
       await authService.resendVerification(email)
 
-      // Start 2-minute cooldown
       lastResendTime.value = Date.now()
-      resendCooldown.value = 120 // 2 minutes in seconds
-      startCooldownTimer()
+      startCooldown()
 
       return true
     } catch (err: any) {
@@ -98,6 +96,15 @@ export function useEmailVerification() {
   }
 
   /**
+   * Hold the resend for 2 minutes: after a resend, and after the sign-up,
+   * which has just sent the first link.
+   */
+  const startCooldown = () => {
+    resendCooldown.value = 120
+    startCooldownTimer()
+  }
+
+  /**
    * Format cooldown time as M:SS
    */
   const formatCooldown = computed(() => {
@@ -131,6 +138,7 @@ export function useEmailVerification() {
     formatCooldown,
     verifyEmail,
     resendVerification,
+    startCooldown,
     clearError
   }
 }

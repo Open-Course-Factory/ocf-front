@@ -6,6 +6,8 @@
  * Used by TerminalViewer (overlay) and TerminalSessionView (banner).
  */
 
+import type { Component } from 'vue'
+import { Ban, CircleStop, Copy, DoorOpen, Hourglass, Laptop, MemoryStick, Power, Skull, TriangleAlert, Trophy, Unplug } from 'lucide-vue-next'
 import { useTranslations } from './useTranslations'
 
 const endStateTranslations = {
@@ -171,7 +173,7 @@ export type EndStateButton =
   | { kind: 'action'; label: string; actionKey: EndStateActionKey }
 
 export interface EndStateConfig {
-  icon: string
+  icon: Component
   tone: string
   title: string
   body: string
@@ -198,7 +200,7 @@ export function useEndStateConfig() {
     // Completing a run does not stop its machine: while it runs, the learner
     // may dismiss the overlay and keep experimenting in the console.
     completed: ({ canContinue }) => ({
-      icon: 'fas fa-trophy',
+      icon: Trophy,
       tone: 'success',
       title: t('endState.completed.title'),
       body: t('endState.completed.body'),
@@ -210,7 +212,7 @@ export function useEndStateConfig() {
         : { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
     }),
     abandoned: () => ({
-      icon: 'fas fa-door-open',
+      icon: DoorOpen,
       tone: 'info',
       title: t('endState.abandoned.title'),
       body: t('endState.abandoned.body'),
@@ -218,7 +220,7 @@ export function useEndStateConfig() {
       secondary: { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
     }),
     expired: ({ hasScenario }) => ({
-      icon: 'fas fa-hourglass-end',
+      icon: Hourglass,
       tone: 'warning',
       title: t('endState.expired.title'),
       body: hasScenario ? t('endState.expiredScenario') : t('endState.expired.body'),
@@ -232,7 +234,7 @@ export function useEndStateConfig() {
         : undefined
     }),
     stopped: ({ hasScenario }) => ({
-      icon: 'fas fa-stop-circle',
+      icon: CircleStop,
       tone: 'info',
       title: t('endState.stopped.title'),
       body: hasScenario ? t('endState.stoppedScenario') : t('endState.stopped.body'),
@@ -246,7 +248,7 @@ export function useEndStateConfig() {
         : undefined
     }),
     revoked: () => ({
-      icon: 'fas fa-ban',
+      icon: Ban,
       tone: 'warning',
       title: t('endState.revoked.title'),
       body: t('endState.revoked.body'),
@@ -254,7 +256,7 @@ export function useEndStateConfig() {
       secondary: { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
     }),
     setup_failed: () => ({
-      icon: 'fas fa-exclamation-triangle',
+      icon: TriangleAlert,
       tone: 'danger',
       title: t('endState.setup_failed.title'),
       body: t('endState.setup_failed.body'),
@@ -262,7 +264,7 @@ export function useEndStateConfig() {
       secondary: { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
     }),
     disconnected: () => ({
-      icon: 'fas fa-plug',
+      icon: Unplug,
       tone: 'warning',
       title: t('endState.disconnected.title'),
       body: t('endState.disconnected.body'),
@@ -277,7 +279,7 @@ export function useEndStateConfig() {
     // Reconnect would only produce a refusal. Relaunching is the intended
     // rogue-lite loop, not a fallback, so it is the primary.
     run_over: () => ({
-      icon: 'fas fa-skull',
+      icon: Skull,
       tone: 'info',
       title: t('endState.run_over.title'),
       body: t('endState.run_over.body'),
@@ -286,7 +288,7 @@ export function useEndStateConfig() {
     }),
     // A run's machine in the browser serves one tab: this one stands aside.
     open_elsewhere: () => ({
-      icon: 'fas fa-clone',
+      icon: Copy,
       tone: 'info',
       title: t('endState.open_elsewhere.title'),
       body: t('endState.open_elsewhere.body'),
@@ -295,7 +297,7 @@ export function useEndStateConfig() {
     // A machine in this browser that could not boot (plan rule 7): the
     // browser's own reason, and the run's terminal is given back.
     machine_failed: ({ machineDetail, canContinueOnServers }) => ({
-      icon: 'fas fa-laptop',
+      icon: Laptop,
       tone: 'danger',
       title: t('endState.machine_failed.title'),
       body: t('endState.machine_failed.body', { detail: machineDetail ?? '' }),
@@ -304,7 +306,7 @@ export function useEndStateConfig() {
     }),
     // A slow or busy computer: the same machine may start once it has room.
     machine_too_slow: ({ canContinueOnServers }) => ({
-      icon: 'fas fa-laptop',
+      icon: Laptop,
       tone: 'warning',
       title: t('endState.machine_too_slow.title'),
       body: t('endState.machine_too_slow.body'),
@@ -314,14 +316,14 @@ export function useEndStateConfig() {
     // A machine in this browser that died: its worker ran out of memory, or
     // its kernel failed. A reload rebuilds the run at its step.
     machine_crashed: () => ({
-      icon: 'fas fa-memory',
+      icon: MemoryStick,
       tone: 'danger',
       title: t('endState.machine_crashed.title'),
       body: t('endState.machine_crashed.body'),
       primary: { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'MyLabs' } }
     }),
     machine_halted: () => ({
-      icon: 'fas fa-power-off',
+      icon: Power,
       tone: 'info',
       title: t('endState.machine_halted.title'),
       body: t('endState.machine_halted.body'),

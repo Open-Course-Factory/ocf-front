@@ -8,7 +8,7 @@
 <template>
   <div class="card">
     <div class="card-header" :class="{ 'ocf-single-line-title': singleLineTitle }">
-      <h2 :title="singleLineTitle ? title : undefined"><i v-if="icon" :class="icon"></i> {{ title }}</h2>
+      <h2 :title="singleLineTitle ? title : undefined"><component :is="icon" v-if="icon" :size="20" class="labinux-settings-card-icon" aria-hidden="true" /> {{ title }}</h2>
       <div v-if="$slots.headerActions" class="header-actions">
         <slot name="headerActions"></slot>
       </div>
@@ -20,9 +20,11 @@
 </template>
 
 <script setup lang="ts">
+import type { Component } from 'vue'
+
 withDefaults(defineProps<{
   title: string
-  icon?: string
+  icon?: Component
   /** For titles of any length: one line, cut with an ellipsis, full text on hover.
    *  In a narrow card the header actions move below the title. */
   singleLineTitle?: boolean
@@ -33,6 +35,11 @@ withDefaults(defineProps<{
 </script>
 
 <style scoped>
+/* The icon sits in the title's line of text. */
+.labinux-settings-card-icon {
+  vertical-align: -2px;
+}
+
 .card-header {
   display: flex;
   justify-content: space-between;

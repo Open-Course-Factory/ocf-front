@@ -10,12 +10,10 @@ import {
 } from './helpers/auth';
 import {
   apiLogin,
-  canRunClassrooms,
   getEffectivePlanName,
   getOrganizations,
   getTerminalUsage,
   orgDisplayName,
-  type ApiOrganization,
   type ApiSession,
 } from './helpers/platformApi';
 
@@ -50,22 +48,6 @@ async function withApiSession<T>(
   }
 }
 
-/**
- * Two orgs of the user that disagree on the classroom entitlement, or null when
- * the environment offers no such pair.
- */
-async function findClassroomContrast(
-  session: ApiSession
-): Promise<{ granted: ApiOrganization; denied: ApiOrganization } | null> {
-  const granted: ApiOrganization[] = [];
-  const denied: ApiOrganization[] = [];
-  for (const org of await getOrganizations(session)) {
-    ((await canRunClassrooms(session, org.id)) ? granted : denied).push(org);
-  }
-  if (granted.length === 0 || denied.length === 0) return null;
-  return { granted: granted[0], denied: denied[0] };
-}
-
 /** Reads the CPU + RAM limit lines of the terminal usage panel. */
 async function readUsageLimits(page: Page): Promise<string> {
   await page.waitForSelector('[data-testid="terminal-usage-panel"]', {
@@ -77,12 +59,6 @@ async function readUsageLimits(page: Page): Promise<string> {
     (meters) => meters.map((meter) => meter.previousElementSibling?.textContent ?? '')
   );
   return lines.map((line) => line.trim()).join(' | ');
-}
-
-async function isGroupsCategoryDisabled(page: Page): Promise<boolean> {
-  return page
-    .locator('[data-category="groups"]')
-    .evaluate((el) => el.classList.contains('nav-category--disabled'));
 }
 
 // ---------------------------------------------------------------------------
@@ -130,62 +106,6 @@ test.describe('Default org selection', () => {
 
     const badge = (await getCurrentOrgType(page)).toLowerCase();
     expect(badge).toMatch(/team|équipe|equipe/);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// 3. The classroom entitlement gates the navigation per org context
-// ---------------------------------------------------------------------------
-test.describe('Feature visibility on org switch', () => {
-  test('the groups category is enabled only where classrooms can be run', async ({ page }) => {
-    const contrast = await withApiSession(PRIMARY_USER, findClassroomContrast);
-    test.skip(
-      !contrast,
-      `${PRIMARY_USER} has no pair of orgs disagreeing on the classroom entitlement`
-    );
-
-    await loginFresh(page, PRIMARY_USER, TEST_PASSWORD);
-
-    await switchToOrg(page, orgDisplayName(contrast!.granted));
-    await page.locator('[data-category="groups"]').waitFor({ state: 'visible', timeout: 15_000 });
-    expect(await isGroupsCategoryDisabled(page)).toBe(false);
-
-    await switchToOrg(page, orgDisplayName(contrast!.denied));
-    await page.waitForTimeout(1_000);
-
-    const groups = page.locator('[data-category="groups"]');
-    if (await groups.isVisible().catch(() => false)) {
-      // Kept visible but locked, so the user can see the feature exists
-      // elsewhere; the lock icon carries the explanation.
-      expect(await isGroupsCategoryDisabled(page)).toBe(true);
-      await expect(groups.locator('.category-lock-icon')).toBeVisible();
-    }
-  });
-});
-
-// ---------------------------------------------------------------------------
-// 4. Losing the entitlement kicks the user off the page it protects
-// ---------------------------------------------------------------------------
-test.describe('Class page follows the org context', () => {
-  test('switching to an org without the classroom entitlement leaves /class-groups', async ({ page }) => {
-    const contrast = await withApiSession(PRIMARY_USER, findClassroomContrast);
-    test.skip(
-      !contrast,
-      `${PRIMARY_USER} has no pair of orgs disagreeing on the classroom entitlement`
-    );
-
-    await loginFresh(page, PRIMARY_USER, TEST_PASSWORD);
-
-    await switchToOrg(page, orgDisplayName(contrast!.granted));
-    await page.goto('/class-groups');
-    await page.waitForTimeout(2_000);
-    expect(page.url()).toContain('/class-groups');
-
-    // The redirect is owned by the org store's switch handler, so it only fires
-    // on an in-app switch — not on a reload. Switch from the page itself.
-    await switchToOrg(page, orgDisplayName(contrast!.denied));
-    await page.waitForTimeout(3_000);
-    expect(page.url()).not.toContain('/class-groups');
   });
 });
 

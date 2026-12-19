@@ -34,7 +34,7 @@
         :aria-label="insertLabel"
         @click.stop="handleInsert"
       >
-        <i class="fas fa-plus" aria-hidden="true"></i>
+        <Plus :size="12" aria-hidden="true" />
       </button>
       <button
         type="button"
@@ -43,13 +43,14 @@
         :aria-label="removeLabel"
         @click.stop="handleRemove"
       >
-        <i class="fas fa-minus" aria-hidden="true"></i>
+        <Minus :size="12" aria-hidden="true" />
       </button>
     </div>
   </EdgeLabelRenderer>
 </template>
 
 <script setup lang="ts">
+import { Minus, Plus } from 'lucide-vue-next'
 import { computed, inject, ref } from 'vue'
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, Position } from '@vue-flow/core'
 

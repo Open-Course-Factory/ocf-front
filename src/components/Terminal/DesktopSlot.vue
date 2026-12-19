@@ -34,8 +34,9 @@
           v-if="showStopButton && frame"
           variant="danger"
           size="sm"
-          :icon="isStopping ? 'fas fa-spinner fa-spin' : 'fas fa-stop'"
-          :disabled="isStopping || !canStop"
+          :icon="Square"
+          :loading="isStopping"
+          :disabled="!canStop"
           :title="sessionControls.stopTitle(canStop)"
           @click="emit('stop')"
         >
@@ -45,8 +46,8 @@
           v-if="showDestroyButton && frame"
           variant="danger"
           size="sm"
-          :icon="isDestroying ? 'fas fa-spinner fa-spin' : 'fas fa-trash'"
-          :disabled="isDestroying"
+          :icon="Trash2"
+          :loading="isDestroying"
           :title="sessionControls.destroyTooltip()"
           @click="emit('destroy')"
         >
@@ -71,7 +72,7 @@
 
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
-import { Maximize2, Monitor, TriangleAlert } from 'lucide-vue-next'
+import { Maximize2, Monitor, Square, Trash2, TriangleAlert } from 'lucide-vue-next'
 import LabCard from '../Lab/LabCard.vue'
 import Button from '../UI/Button.vue'
 import SessionCountdown from './SessionCountdown.vue'

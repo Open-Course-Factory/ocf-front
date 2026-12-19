@@ -5,7 +5,6 @@ import { createI18n } from 'vue-i18n'
 import type { ParticipationReport } from '../../src/services/domain/scenario/teacherService'
 
 const getParticipationReport = vi.fn()
-const saveCourseDays = vi.fn()
 const reload = vi.fn()
 const downloadCsv = vi.fn()
 const saveConventionReference = vi.fn()
@@ -17,7 +16,6 @@ vi.mock('../../src/utils/download', () => ({
 vi.mock('../../src/services/domain/scenario/teacherService', () => ({
   teacherService: {
     getParticipationReport: (...args: unknown[]) => getParticipationReport(...args),
-    saveCourseDays: (...args: unknown[]) => saveCourseDays(...args),
     saveConventionReference: (...args: unknown[]) => saveConventionReference(...args)
   }
 }))
@@ -93,8 +91,6 @@ describe('ClassParticipationPage', () => {
   beforeEach(() => {
     getParticipationReport.mockReset()
     getParticipationReport.mockResolvedValue(reportWith())
-    saveCourseDays.mockReset()
-    saveCourseDays.mockResolvedValue(undefined)
     reload.mockReset()
   })
 
@@ -234,18 +230,17 @@ describe('ClassParticipationPage', () => {
     expect(offered).toEqual(['2026-03-02', '2026-03-04', '2026-03-05'])
   })
 
-  it('saves the ticked days on the class, then reports them', async () => {
+  // The class settings own the course days (#455 decision 10): ticks here only
+  // shape the report on screen.
+  it('reports the ticked days without saving them on the class', async () => {
     const wrapper = mountPage()
     await generate(wrapper)
     await wrapper.findAll('[data-test="participation-day-choice"]')[1].setValue(true)
     await wrapper.findAll('[data-test="participation-day-choice"]')[0].setValue(true)
+    await generate(wrapper)
 
-    await wrapper.find('[data-test="participation-save-days"]').trigger('click')
-    await flushPromises()
-
-    expect(saveCourseDays).toHaveBeenCalledWith('g-1', ['2026-03-02', '2026-03-04'])
-    expect(reload).toHaveBeenCalledOnce()
-    expect(getParticipationReport.mock.lastCall?.[4]).toEqual(expect.arrayContaining(['2026-03-02', '2026-03-04']))
+    expect(wrapper.find('[data-test="participation-save-days"]').exists()).toBe(false)
+    expect(getParticipationReport.mock.lastCall?.[4]).toEqual(['2026-03-04', '2026-03-02'])
   })
 
   it('can still show every day once course days are set', async () => {

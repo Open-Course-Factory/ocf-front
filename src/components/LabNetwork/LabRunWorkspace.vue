@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { Monitor } from 'lucide-vue-next'
 import { computed, provide, reactive, ref, watch } from 'vue'
 import { TERMINAL_TOOLS_TARGET } from '../Terminal/terminalToolsTarget'
 import TabStrip from '../Common/TabStrip.vue'
@@ -113,7 +114,7 @@ const tabs = computed(() => machines.value.map(m => {
   const status = props.consoleHeld ? 'starting' as const
     : props.lab.cables.some(c => c.machine === m.name && cut.has(cableKey(c.machine, c.port))) ? 'cut' as const : 'on' as const
   return {
-    key: tabKey(m.name), label: m.name, icon: 'fas fa-desktop', color: machineColor(m), textColor: machineTextColor(m),
+    key: tabKey(m.name), label: m.name, icon: Monitor, color: machineColor(m), textColor: machineTextColor(m),
     status, statusLabel: t(`labRun.machineState.${status}`)
   }
 }))

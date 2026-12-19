@@ -60,9 +60,9 @@ async function exportWith(details: Array<Record<string, unknown>>) {
       plugins: [createI18n({ legacy: false, locale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })]
     }
   })
-  await wrapper.find('.action-buttons .btn-primary').trigger('click')
+  await wrapper.find('[data-testid="invoices-preview"]').trigger('click')
   await flushPromises()
-  await wrapper.find('.results-actions button').trigger('click')
+  await wrapper.find('[data-testid="invoices-export"]').trigger('click')
   expect(exported).toHaveLength(1)
   return (await exported[0].text()).split('\n')
 }
@@ -100,5 +100,29 @@ describe('InvoiceCleanup CSV export (#392)', () => {
     const lines = await exportWith([invoice({ amount: -1250 })])
 
     expect(lines[1]).toContain(',"-12.50",')
+  })
+})
+
+// #460 decision 17: the export speaks the interface's language.
+describe('InvoiceCleanup CSV export — headers', () => {
+  beforeEach(() => {
+    exported = []
+    vi.stubGlobal('URL', {
+      ...URL,
+      createObjectURL: vi.fn((blob: Blob) => { exported.push(blob); return 'blob:mock' }),
+      revokeObjectURL: vi.fn()
+    })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('names the columns in the interface language', async () => {
+    const lines = await exportWith([invoice({})])
+
+    expect(lines[0]).toBe('Invoice ID,Invoice,Customer,Amount,Currency,Status,Result,Created on')
   })
 })

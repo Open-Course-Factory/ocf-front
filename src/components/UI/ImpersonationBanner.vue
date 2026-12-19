@@ -8,7 +8,7 @@
 <template>
   <div v-if="store.isImpersonating" class="impersonation-banner" role="alert">
     <div class="banner-content">
-      <i class="fas fa-user-secret banner-icon" aria-hidden="true"></i>
+      <VenetianMask :size="18" class="banner-icon" aria-hidden="true" />
       <span class="banner-text">
         <strong>{{ t('impersonationBanner.label') }}</strong>&nbsp;<span class="target-name">{{ targetName }}</span>
         <span class="separator"> · </span>
@@ -24,7 +24,7 @@
         @click="onStop"
         :disabled="stopping"
       >
-        <i class="fas fa-times" aria-hidden="true"></i>
+        <X :size="14" aria-hidden="true" />
         {{ t('impersonationBanner.stop') }}
       </button>
     </div>
@@ -32,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import { VenetianMask, X } from 'lucide-vue-next'
 import { ref, computed, watch, onUnmounted } from 'vue'
 import { useImpersonationStore } from '../../stores/impersonation'
 import { useTranslations } from '../../composables/useTranslations'
@@ -127,7 +128,7 @@ async function onStop() {
 }
 
 .banner-icon {
-  font-size: 1.1rem;
+  flex-shrink: 0;
   color: var(--color-danger);
 }
 

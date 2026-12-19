@@ -3,7 +3,6 @@ import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import PasswordConfirmFields from '../../src/components/Common/PasswordConfirmFields.vue'
-import { passwordConfirmed } from '../../src/utils/passwordConfirmation'
 
 function mountFields() {
   const password = ref('')
@@ -29,7 +28,7 @@ describe('PasswordConfirmFields', () => {
 
     expect(wrapper.find('#t-password').attributes('type')).toBe('password')
     expect(wrapper.find('#t-password-confirm').attributes('type')).toBe('password')
-    expect(wrapper.find('#t-password').attributes('minlength')).toBe('8')
+    expect(wrapper.find('.form-text').text()).toBe('The password needs at least 8 characters, an uppercase letter and a digit.')
 
     await wrapper.find('#t-password').setValue('correct-horse')
     await wrapper.find('#t-password-confirm').setValue('correct-horse')
@@ -49,14 +48,5 @@ describe('PasswordConfirmFields', () => {
     await wrapper.find('#t-password-confirm').setValue('something-else')
 
     expect(line().text()).toBe('Passwords do not match')
-  })
-})
-
-describe('passwordConfirmed', () => {
-  it('requires the minimum length and a matching confirmation', () => {
-    expect(passwordConfirmed('', '')).toBe(false)
-    expect(passwordConfirmed('short', 'short')).toBe(false)
-    expect(passwordConfirmed('long-enough', 'long-enougH')).toBe(false)
-    expect(passwordConfirmed('long-enough', 'long-enough')).toBe(true)
   })
 })

@@ -79,6 +79,6 @@ describe('ScenarioEditorHeader — import and export', () => {
     await wrapper.find('.dropdown-container .btn-icon').trigger('click')
     const items = wrapper.findAll('.ocf-header-menu-item')
     expect(items.length).toBeGreaterThan(0)
-    expect(items.some(i => i.find('.fa-file-archive').exists() || i.find('.fa-file-code').exists())).toBe(false)
+    expect(items.some(i => i.find('svg.lucide-file-archive').exists() || i.find('svg.lucide-file-code').exists())).toBe(false)
   })
 })

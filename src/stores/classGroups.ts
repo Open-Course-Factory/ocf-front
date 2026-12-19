@@ -27,6 +27,7 @@ import { useOrganizationsStore, isPersonalOrganizationRecord } from "./organizat
 import { useStoreTranslations } from '../composables/useTranslations'
 import { field, buildFieldList } from '../utils/fieldBuilder'
 import { isRoleAtLeast } from '../utils/roles'
+import { extractErrorMessage } from '../utils/formatters'
 import { CLASS_PAGE_NAMES } from '../router/classPages'
 import { useTeacherGroupsStore } from './teacherGroups'
 import { usePermissionsStore } from './permissions'
@@ -54,22 +55,25 @@ import { usePermissionsStore } from './permissions'
  * chosen, so hiding on that basis would need a resolution per row. The backend
  * remains the authority; this only removes choices that are certainly wrong.
  */
+/** Whether the caller may open a class in this organisation: a team one where they teach at least. */
+export function canHoldClassesOf(org: any): boolean {
+    if (isPersonalOrganizationRecord(org)) return false
+
+    // The API omits the caller's role on some listing shapes. Absent role
+    // means "cannot tell", and dropping the organization then would hide
+    // legitimate choices — so keep it and let the backend decide.
+    const role = org.current_user_role ?? org.user_role ?? org.role
+    if (!role) return true
+
+    return isRoleAtLeast(role, 'teacher')
+}
+
 export async function loadOrganizationsThatCanHoldClasses(): Promise<any[]> {
     try {
         const response = await axios.get('/organizations')
         const organizations = response.data?.data || response.data || []
 
-        return organizations.filter((org: any) => {
-            if (isPersonalOrganizationRecord(org)) return false
-
-            // The API omits the caller's role on some listing shapes. Absent role
-            // means "cannot tell", and dropping the organization then would hide
-            // legitimate choices — so keep it and let the backend decide.
-            const role = org.current_user_role ?? org.user_role ?? org.role
-            if (!role) return true
-
-            return isRoleAtLeast(role, 'teacher')
-        })
+        return organizations.filter(canHoldClassesOf)
     } catch (error) {
         console.error('Failed to load organizations:', error)
         return []
@@ -110,13 +114,14 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 id: "ID",
                 pageTitle: "Groups",
                 name: "URL slug (auto-generated)",
-                display_name: "Display name",
+                display_name: "Name of the class",
                 description: "Description",
                 owner_user_id: "Owner",
                 organization_id: "Organization",
                 subscription_plan_id: "Subscription plan",
                 parent_group_id: "Parent group",
-                max_members: "Maximum members",
+                max_members: "Number of places",
+                seatsHelp: "Each learner takes a place, and each instructor too.",
                 member_count: "Current members",
                 expires_at: "Expiration date",
                 archived_at: "Archived on",
@@ -143,7 +148,7 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 groupInfo: "Manage your classes and teams",
                 nameHelp: "Auto-generated from display name (lowercase, hyphens only)",
                 displayNameHelp: "Human-readable name for the group",
-                organizationHelp: "Select the organization for this group (you must be manager or owner)",
+                organizationHelp: "Labinux offers the organisations where you can create a class. A class never changes organisation.",
                 parentGroupHelp: "Optional parent group for hierarchical organization",
                 maxMembersHelp: "Maximum number of members allowed in this group",
                 expiresAtHelp: "Optional expiration date for the group",
@@ -154,11 +159,14 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 statusExpired: "EXPIRED",
                 liveSessions: "Learners connected right now",
                 noneParentGroup: "None (top-level group)",
-                subgroupNames: "Subgroups (one per line)",
-                subgroupNamesHelp: "Enter subgroup names, one per line. They will be created automatically.",
-                subgroupsFailedTitle: "Subgroups",
-                subgroupsPartialFailure: "{created} of {total} subgroups created. Could not create: {names}",
-                subgroupsAllFailed: "The class was created but none of its subgroups could be: {names}"
+                subgroupNames: "Groups, one name per line (optional)",
+                subgroupNamesHelp: "You will set the dates and the description in the class settings.",
+                subgroupsFailedTitle: "Groups",
+                subgroupsPartialFailure: "Labinux created {created} of the {total} groups. It could not create: {names}",
+                subgroupsAllFailed: "Labinux created the class but none of its groups: {names}",
+                subgroupFailure: "{name}: {reason}",
+                subgroupFailureSeparator: "; ",
+                subgroupNoReason: "no reason given"
             }
         },
         fr: {
@@ -166,13 +174,14 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 id: "ID",
                 pageTitle: "Groupes",
                 name: "Slug URL (auto-généré)",
-                display_name: "Nom d'affichage",
+                display_name: "Nom de la classe",
                 description: "Description",
                 owner_user_id: "Propriétaire",
                 organization_id: "Organisation",
                 subscription_plan_id: "Plan d'abonnement",
                 parent_group_id: "Groupe parent",
-                max_members: "Membres maximum",
+                max_members: "Nombre de places",
+                seatsHelp: "Chaque apprenant occupe une place, et chaque intervenant aussi.",
                 member_count: "Membres actuels",
                 expires_at: "Date d'expiration",
                 archived_at: "Archivé le",
@@ -199,7 +208,7 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 groupInfo: "Gérez vos classes et équipes",
                 nameHelp: "Auto-généré depuis le nom d'affichage (minuscules, tirets uniquement)",
                 displayNameHelp: "Nom lisible pour le groupe",
-                organizationHelp: "Sélectionnez l'organisation pour ce groupe (vous devez être gestionnaire ou propriétaire)",
+                organizationHelp: "Labinux propose les organisations où vous pouvez créer une classe. Une classe ne change jamais d'organisation.",
                 parentGroupHelp: "Groupe parent optionnel pour une organisation hiérarchique",
                 maxMembersHelp: "Nombre maximum de membres autorisés dans ce groupe",
                 expiresAtHelp: "Date d'expiration optionnelle pour le groupe",
@@ -210,11 +219,14 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 statusExpired: "EXPIRÉ",
                 liveSessions: "Apprenants connectés en ce moment",
                 noneParentGroup: "Aucun (groupe de niveau supérieur)",
-                subgroupNames: "Sous-groupes (un par ligne)",
-                subgroupNamesHelp: "Entrez les noms des sous-groupes, un par ligne. Ils seront créés automatiquement.",
-                subgroupsFailedTitle: "Sous-groupes",
-                subgroupsPartialFailure: "{created} sous-groupes créés sur {total}. Création impossible pour : {names}",
-                subgroupsAllFailed: "La classe a été créée mais aucun de ses sous-groupes n'a pu l'être : {names}"
+                subgroupNames: "Groupes, un nom par ligne (facultatif)",
+                subgroupNamesHelp: "Vous réglerez les dates et la description dans les réglages de la classe.",
+                subgroupsFailedTitle: "Groupes",
+                subgroupsPartialFailure: "Labinux a créé {created} des {total} groupes. Il n'a pas pu créer : {names}",
+                subgroupsAllFailed: "Labinux a créé la classe, mais aucun de ses groupes : {names}",
+                subgroupFailure: "{name} : {reason}",
+                subgroupFailureSeparator: " ; ",
+                subgroupNoReason: "sans raison donnée"
             }
         }
     })
@@ -223,11 +235,14 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
         field('id', t('classGroups.id')).input().hidden().readonly(),
         field('name', t('classGroups.name')).input().visible().readonly(), // Auto-generated from display_name
         field('display_name', t('classGroups.display_name')).input().visible().editable().required(),
-        field('description', t('classGroups.description')).textarea().visible().editable(),
+        // The description and the dates are set in the class settings (#455 decision 7).
+        field('description', t('classGroups.description')).textarea().visible().updatable(),
+        // A class never changes organisation and a group never leaves its
+        // class (ocf-core !885): both are chosen at creation only.
         field('organization_id', t('classGroups.organization_id'))
             .searchableSelect()
             .visible()
-            .editable()
+            .creatable()
             .withOptionsLoader(loadOrganizationsThatCanHoldClasses)
             .withItemValue('id')
             .withItemText('display_name')
@@ -235,7 +250,7 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
         field('parent_group_id', t('classGroups.parent_group_id'))
             .searchableSelect()
             .visible()
-            .editable()
+            .creatable()
             .withOptionsLoader(async () => {
                 try {
                     const response = await axios.get('/class-groups')
@@ -252,8 +267,8 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
             .withItemValue('id')
             .withItemText('display_name')
             .placeholder(t('classGroups.parentGroupHelp')),
-        field('max_members', t('classGroups.max_members')).number().visible().editable().required().withMin(1).listColumn(),
-        field('expires_at', t('classGroups.expires_at')).date().visible().editable().withDateFormat().listColumn(),
+        field('max_members', t('classGroups.max_members')).number().visible().editable().required().withMin(1).hint(t('classGroups.seatsHelp')).listColumn(),
+        field('expires_at', t('classGroups.expires_at')).date().visible().updatable().withDateFormat().listColumn(),
         // A class is born active: the create form opens with the box checked
         // (an untouched unchecked box would create a class archived at birth).
         // Unchecking stays possible, and edit mode shows the stored value.
@@ -263,7 +278,6 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
             .textarea()
             .visible()
             .creatable()  // Only show during creation, not editing
-            .placeholder(t('classGroups.subgroupNamesHelp'))
             .hint(t('classGroups.subgroupNamesHelp')),
         field('member_count', t('classGroups.member_count')).number().visible().readonly().listColumn(),
         field('owner_user_id', t('classGroups.owner_user_id')).input().hidden().readonly(),
@@ -297,15 +311,6 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
             delete data.parent_group_id
             delete data.parentGroupID
         }
-        // The generic date field emits "" when untouched and a bare YYYY-MM-DD
-        // when set, but the backend decodes expires_at as RFC3339 — both shapes
-        // 500 the create (from the console modal and the entity page alike).
-        // Empty must be omitted; a picked date means "through that day".
-        if (!data.expires_at) {
-            delete data.expires_at
-        } else if (/^\d{4}-\d{2}-\d{2}$/.test(data.expires_at)) {
-            data.expires_at = new Date(`${data.expires_at}T23:59:59`).toISOString()
-        }
         // Remove subgroup_names from data sent to backend (it's UI-only)
         const { subgroup_names, ...cleanData } = data
         return cleanData
@@ -319,16 +324,18 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
      * reports job outcomes the same way; Entity.vue is generic and never renders
      * `store.error`, so there is nothing else to hang this on.
      */
-    const reportSubgroupFailures = (failedNames: string[], total: number) => {
-        if (failedNames.length === 0) return
+    const reportSubgroupFailures = (failures: { name: string, reason: string }[], total: number) => {
+        if (failures.length === 0) return
 
-        const names = failedNames.join(', ')
-        const allFailed = failedNames.length === total
+        const names = failures
+            .map(failure => t('classGroups.subgroupFailure', failure))
+            .join(t('classGroups.subgroupFailureSeparator'))
+        const allFailed = failures.length === total
 
         const message = allFailed
             ? t('classGroups.subgroupsAllFailed', { names })
             : t('classGroups.subgroupsPartialFailure', {
-                created: total - failedNames.length,
+                created: total - failures.length,
                 total,
                 names
             })
@@ -344,8 +351,10 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
         if (subgroupNames.length === 0) return
 
         const organizationId = originalData.organization_id || createdGroup.organization_id
-        const failedNames: string[] = []
+        const failures: { name: string, reason: string }[] = []
 
+        // One after another, so each failure is read against its own group;
+        // the class is already saved and stays whatever happens here.
         for (const displayName of subgroupNames) {
             try {
                 // max_members is deliberately omitted: a subgroup is a TD group
@@ -361,12 +370,11 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                     parentGroupID: createdGroup.id
                 })
             } catch (error) {
-                console.error(`Failed to create subgroup "${displayName}":`, error)
-                failedNames.push(displayName)
+                failures.push({ name: displayName, reason: extractErrorMessage(error, t('classGroups.subgroupNoReason')) })
             }
         }
 
-        reportSubgroupFailures(failedNames, subgroupNames.length)
+        reportSubgroupFailures(failures, subgroupNames.length)
     })
 
     // Hook to auto-generate slug from display_name before updating (if display_name changed)

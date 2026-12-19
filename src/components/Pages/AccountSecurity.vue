@@ -38,7 +38,7 @@
         <h2 id="security-delete" class="labinux-panel-title">{{ t('accountSecurity.deleteTitle') }}</h2>
         <p class="labinux-panel-intro">{{ t('accountSecurity.deleteIntro') }}</p>
       </div>
-      <button type="button" class="labinux-btn labinux-security-delete-btn" data-testid="delete-account" @click="showDeleteModal = true">
+      <button type="button" class="labinux-btn is-destructive" data-testid="delete-account" @click="showDeleteModal = true">
         {{ t('accountSecurity.deleteTitle') }}
       </button>
     </section>
@@ -116,24 +116,24 @@ const { t } = useTranslations({
   fr: {
     accountSecurity: {
       title: 'Sécurité',
-      intro: 'Votre mot de passe et la suppression du compte.',
+      intro: 'Changez votre mot de passe ou supprimez votre compte.',
       password: 'Mot de passe',
       lastChanged: 'Changé pour la dernière fois le {date}.',
-      neverChanged: 'Jamais changé.',
+      neverChanged: "Vous ne l'avez jamais changé.",
       current: 'Mot de passe actuel',
       new: 'Nouveau mot de passe',
       minLength: '8 caractères au moins.',
-      confirm: 'Nouveau mot de passe, une seconde fois',
+      confirm: 'Confirmer le nouveau mot de passe',
       change: 'Changer le mot de passe',
       changing: 'Changement…',
       mismatch: 'Les deux nouveaux mots de passe sont différents.',
       tooShort: 'Le nouveau mot de passe doit avoir 8 caractères au moins.',
-      changed: 'Votre mot de passe est changé.',
+      changed: 'Labinux a enregistré votre nouveau mot de passe.',
       changeError: "Le mot de passe n'a pas pu être changé.",
       deleteTitle: 'Supprimer mon compte',
-      deleteIntro: "Vos sessions de terminal, vos clés SSH, votre historique de labs et vos adhésions sont supprimés. Vos factures sont gardées sans votre nom, comme la loi l'exige.",
+      deleteIntro: "Labinux supprime vos sessions de terminal, vos clés SSH et votre historique de labs, et vous retire de vos organisations et de vos classes. Labinux garde vos factures sans votre nom, comme la loi l'exige.",
       deleteDialogTitle: 'Supprimer votre compte ?',
-      deleteDialogText: "C'est définitif. Labinux supprime vos sessions de terminal, vos clés SSH, votre historique de labs et vos adhésions. Vos factures et vos paiements sont gardés sans votre nom, comme la loi l'exige.",
+      deleteDialogText: "C'est définitif. Labinux supprime vos sessions de terminal, vos clés SSH et votre historique de labs, et vous retire de vos organisations et de vos classes. Labinux garde vos factures et vos paiements sans votre nom, comme la loi l'exige.",
       mustTransfer: "Si vous êtes propriétaire d'une organisation, confiez-la d'abord à quelqu'un d'autre.",
       word: 'SUPPRIMER',
       typeWord: 'Pour confirmer, tapez {word}',
@@ -233,11 +233,6 @@ async function handleDeleteAccount() {
 
 .labinux-security-delete > div {
   flex: 1 1 360px;
-}
-
-.labinux-security-delete-btn {
-  border-color: var(--color-danger-border);
-  color: var(--color-danger-text);
 }
 
 .labinux-security-dialog-text {

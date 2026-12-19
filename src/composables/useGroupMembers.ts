@@ -38,11 +38,6 @@ export interface GroupMember {
     username?: string
     display_name?: string
   }
-  source_group?: {
-    id: string
-    name: string
-    display_name: string
-  }
 }
 
 export interface NewMemberData {
@@ -145,47 +140,15 @@ export function useGroupMembers({ groupId, currentUserId, canManageMembers }: Us
   })
 
   // Methods
-  const loadMembers = async (includeSubgroups: boolean = false, subgroups: any[] = []) => {
+  // A group's learners are its class's learners (ocf-core !885): a class's
+  // roster is its own members, never its groups' merged in.
+  const loadMembers = async () => {
     if (!groupId.value) return
 
     return await withAsync(
       { isLoading, error },
       async () => {
-        // Fetch members from the main group
-        const mainGroupMembers = (await fetchGroupMembers(groupId.value!)).map((member: GroupMember) => ({
-          ...member,
-          source_group: null // Main group members don't have a source_group
-        }))
-
-        // If includeSubgroups is false, return only main group members
-        if (!includeSubgroups || subgroups.length === 0) {
-          members.value = mainGroupMembers
-          return members.value
-        }
-
-        // Fetch members from all subgroups
-        const subgroupMembersPromises = subgroups.map(async (subgroup) => {
-          try {
-            const subMembers = (await fetchGroupMembers(subgroup.id)).map((member: GroupMember) => ({
-              ...member,
-              source_group: {
-                id: subgroup.id,
-                name: subgroup.name,
-                display_name: subgroup.display_name
-              }
-            }))
-            return subMembers
-          } catch (err) {
-            console.error(`Failed to load members for subgroup ${subgroup.display_name}:`, err)
-            return []
-          }
-        })
-
-        const subgroupMembersArrays = await Promise.all(subgroupMembersPromises)
-        const allSubgroupMembers = subgroupMembersArrays.flat()
-
-        // Combine main group and subgroup members
-        members.value = [...mainGroupMembers, ...allSubgroupMembers]
+        members.value = await fetchGroupMembers(groupId.value!)
         return members.value
       },
       'groupMembers.loadError'

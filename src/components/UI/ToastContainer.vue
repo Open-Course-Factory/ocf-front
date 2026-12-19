@@ -15,7 +15,7 @@
         :class="['ocf-toast', `toast-${toast.type}`]"
         :role="toast.type === 'error' ? 'alert' : undefined"
       >
-        <i :class="getIcon(toast.type)"></i>
+        <component :is="getIcon(toast.type)" :size="20" class="labinux-toast-icon" aria-hidden="true" />
         <div class="toast-text">
           <strong v-if="toast.title" class="toast-title">{{ toast.title }}</strong>
           <span class="toast-message">{{ toast.message }}</span>
@@ -28,7 +28,7 @@
           {{ toast.action.label }}
         </button>
         <button class="toast-close" :aria-label="t('toast.close')" @click="remove(toast.id)">
-          <i class="fas fa-times" aria-hidden="true"></i>
+          <X :size="16" aria-hidden="true" />
         </button>
       </div>
     </TransitionGroup>
@@ -36,6 +36,8 @@
 </template>
 
 <script setup lang="ts">
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-vue-next'
+import type { Component } from 'vue'
 import { useToast } from '../../composables/useToast'
 import { useTranslations } from '../../composables/useTranslations'
 
@@ -45,17 +47,17 @@ const { t } = useTranslations({
   fr: { toast: { close: 'Fermer la notification' } },
 })
 
-function getIcon(type: string): string {
+function getIcon(type: string): Component {
   switch (type) {
     case 'success':
-      return 'fas fa-check-circle'
+      return CircleCheck
     case 'error':
-      return 'fas fa-exclamation-circle'
+      return CircleAlert
     case 'warning':
-      return 'fas fa-exclamation-triangle'
+      return TriangleAlert
     case 'info':
     default:
-      return 'fas fa-info-circle'
+      return Info
   }
 }
 </script>
@@ -97,8 +99,7 @@ function getIcon(type: string): string {
   animation: slideInRight var(--transition-slow);
 }
 
-.ocf-toast > i:first-child {
-  font-size: var(--font-size-xl);
+.labinux-toast-icon {
   flex-shrink: 0;
 }
 

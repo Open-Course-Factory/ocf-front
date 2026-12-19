@@ -2,367 +2,334 @@
 /*
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
+ *
+ * The access rules, read only (board 460): four tabs, loaded the first time
+ * they open. The checks are the Rapport layout (HealthReport, bare).
  */
 -->
 
 <template>
-  <div class="security-admin-page">
-    <div class="page-header">
-      <div>
-        <h2>{{ t('securityAdmin.pageTitle') }}</h2>
-        <p class="page-description">{{ t('securityAdmin.pageDescription') }}</p>
-      </div>
-    </div>
-
-    <!-- Tab Bar -->
-    <div class="tab-bar">
-      <button
-        v-for="tab in tabs"
-        :key="tab.key"
-        class="tab-button"
-        :class="{ active: activeTab === tab.key }"
-        @click="switchTab(tab.key)"
-      >
-        <i :class="tab.icon"></i>
-        <span>{{ tab.label }}</span>
+  <PageFrame>
+    <PageHeader :title="t('securityPage.title')" :intro="t('securityPage.intro')">
+      <button type="button" class="labinux-btn" data-testid="security-refresh" :disabled="store.isLoading" @click="refreshCurrentTab">
+        <RefreshCw :size="16" :class="{ 'ocf-spin': store.isLoading }" aria-hidden="true" />
+        {{ t('securityPage.refresh') }}
       </button>
-    </div>
+    </PageHeader>
 
-    <!-- Loading State -->
-    <div v-if="store.isLoading" class="loading-state">
-      <i class="fas fa-spinner fa-spin fa-2x"></i>
-      <p>{{ t('securityAdmin.loading') }}</p>
-    </div>
+    <section class="labinux-panel labinux-security-panel">
+      <TabStrip :model-value="activeTab" :tabs="tabs" :aria-label="t('securityPage.tabsLabel')" @update:model-value="switchTab" />
 
-    <!-- Error State -->
-    <div v-else-if="store.error" class="error-state">
-      <i class="fas fa-exclamation-triangle fa-2x"></i>
-      <p>{{ store.error }}</p>
-      <Button variant="primary" @click="refreshCurrentTab">
-        {{ t('securityAdmin.refresh') }}
-      </Button>
-    </div>
+      <p v-if="store.isLoading && activeTab !== 'checks'" class="labinux-security-muted">{{ t('securityPage.loading') }}</p>
+      <p v-else-if="store.error && activeTab !== 'checks'" class="labinux-security-error" role="alert">
+        <TriangleAlert :size="18" aria-hidden="true" />
+        <span>{{ store.error }}</span>
+      </p>
 
-    <!-- Tab 1: Policy Overview -->
-    <div v-else-if="activeTab === 'policies'">
-      <div v-if="store.policyOverview" class="tab-content">
-        <div class="total-badge">
-          {{ t('securityAdmin.totalPolicies') }}: <strong>{{ store.policyOverview.total_policies }}</strong>
-        </div>
-
-        <!-- Role Policies -->
-        <div class="section">
-          <h3 class="section-title">{{ t('securityAdmin.rolePolicies') }}</h3>
-          <div v-if="store.policyOverview.role_policies.length === 0" class="empty-state">
-            {{ t('securityAdmin.noPolicies') }}
+      <!-- Règles -->
+      <div v-else-if="activeTab === 'rules'" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" class="labinux-security-tab">
+        <template v-if="store.policyOverview">
+          <div class="labinux-security-toolbar">
+            <label for="rule-search" class="ocf-sr-only">{{ t('securityPage.rules.searchLabel') }}</label>
+            <input
+              id="rule-search"
+              v-model="ruleQuery"
+              type="search"
+              class="labinux-input labinux-security-search"
+              :placeholder="t('securityPage.rules.searchHint')"
+              data-testid="rule-search"
+            />
+            <span class="labinux-security-muted">{{ t('securityPage.rules.count', { n: store.policyOverview.total_policies }, store.policyOverview.total_policies) }}</span>
           </div>
-          <div v-for="subject in store.policyOverview.role_policies" :key="subject.subject" class="subject-card">
-            <div class="subject-header" @click="toggleSubject('role-' + subject.subject)">
-              <i class="fas fa-chevron-right chevron" :class="{ rotated: expandedSubjects['role-' + subject.subject] }"></i>
-              <div class="subject-info">
-                <span class="subject-name">{{ subject.subject_name || subject.subject }}</span>
-                <span v-if="subject.subject_name" class="subject-id" :title="subject.subject">{{ subject.subject }}</span>
-              </div>
-              <span class="policy-count">{{ subject.policies.length }}</span>
-            </div>
-            <div v-if="expandedSubjects['role-' + subject.subject]" class="subject-content">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>{{ t('securityAdmin.resource') }}</th>
-                    <th>{{ t('securityAdmin.methods') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="policy in subject.policies" :key="policy.resource">
-                    <td class="resource-cell">
-                      <span class="resource-path">{{ policy.resource }}</span>
-                      <span v-if="policy.resource_name" class="resource-resolved-name">
-                        {{ policy.resource_name }}
-                      </span>
-                    </td>
-                    <td>
-                      <span
-                        v-for="method in policy.methods"
-                        :key="method"
-                        class="method-badge"
-                        :class="getMethodClass(method)"
-                      >{{ method }}</span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+          <div v-for="subject in shownSubjects" :key="subject.key" class="labinux-security-subject" data-testid="rule-subject">
+            <button
+              type="button"
+              class="labinux-security-subject-head"
+              :aria-expanded="subject.open"
+              @click="toggleSubject(subject.key)"
+            >
+              <ChevronRight :size="16" class="labinux-security-chevron" :class="{ 'is-open': subject.open }" aria-hidden="true" />
+              <span class="labinux-security-subject-name">{{ subject.name }}</span>
+              <code v-if="subject.name !== subject.id">{{ subject.id }}</code>
+              <span class="labinux-security-muted labinux-security-subject-count">{{ t('securityPage.rules.count', { n: subject.total }, subject.total) }}</span>
+            </button>
+            <div v-if="subject.open" class="labinux-security-subject-rules">
+              <RuleTable :rules="subject.rules" />
             </div>
           </div>
-        </div>
-
-        <!-- User Policies -->
-        <div class="section">
-          <h3 class="section-title">{{ t('securityAdmin.userPolicies') }}</h3>
-          <div v-if="store.policyOverview.user_policies.length === 0" class="empty-state">
-            {{ t('securityAdmin.noPolicies') }}
-          </div>
-          <div v-for="subject in store.policyOverview.user_policies" :key="subject.subject" class="subject-card">
-            <div class="subject-header" @click="toggleSubject('user-' + subject.subject)">
-              <i class="fas fa-chevron-right chevron" :class="{ rotated: expandedSubjects['user-' + subject.subject] }"></i>
-              <div class="subject-info">
-                <span class="subject-name">{{ subject.subject_name || subject.subject }}</span>
-                <span v-if="subject.subject_name" class="subject-id" :title="subject.subject">{{ subject.subject }}</span>
-              </div>
-              <span class="policy-count">{{ subject.policies.length }}</span>
-            </div>
-            <div v-if="expandedSubjects['user-' + subject.subject]" class="subject-content">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>{{ t('securityAdmin.resource') }}</th>
-                    <th>{{ t('securityAdmin.methods') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="policy in subject.policies" :key="policy.resource">
-                    <td class="resource-cell">
-                      <span class="resource-path">{{ policy.resource }}</span>
-                      <span v-if="policy.resource_name" class="resource-resolved-name">
-                        {{ policy.resource_name }}
-                      </span>
-                    </td>
-                    <td>
-                      <span
-                        v-for="method in policy.methods"
-                        :key="method"
-                        class="method-badge"
-                        :class="getMethodClass(method)"
-                      >{{ method }}</span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div v-else class="empty-state">{{ t('securityAdmin.noData') }}</div>
-    </div>
-
-    <!-- Tab 2: User Permission Lookup -->
-    <div v-else-if="activeTab === 'user'" class="tab-content">
-      <div class="search-bar">
-        <UserSearchInput
-          v-model="userSearchId"
-          v-model:query="userSearchQuery"
-          class="user-lookup-input"
-          :placeholder="t('securityAdmin.searchUser')"
-          @keyup.enter="searchUserPermissions"
-        />
-        <Button variant="primary" @click="searchUserPermissions" :disabled="!userSearchId.trim() && !userSearchQuery.trim()">
-          <i class="fas fa-search"></i>
-          {{ t('securityAdmin.search') }}
-        </Button>
+          <p v-if="!shownSubjects.length" class="labinux-security-muted">{{ t('securityPage.rules.noMatch') }}</p>
+        </template>
+        <p v-else class="labinux-security-muted">{{ t('securityPage.noData') }}</p>
       </div>
 
-      <div v-if="store.userPermissions" class="user-results">
-        <!-- System Admin Badge -->
-        <div v-if="store.userPermissions.is_system_admin" class="admin-badge">
-          <i class="fas fa-shield-alt"></i>
-          {{ t('securityAdmin.systemAdmin') }}
-        </div>
-
-        <!-- Roles -->
-        <div v-if="store.userPermissions.roles.length > 0" class="result-section">
-          <h4>{{ t('securityAdmin.roles') }}</h4>
-          <div class="badge-list">
-            <span v-for="role in store.userPermissions.roles" :key="role" class="role-badge">{{ role }}</span>
+      <!-- Droits d'un utilisateur -->
+      <div v-else-if="activeTab === 'user'" id="panel-user" role="tabpanel" aria-labelledby="tab-user" class="labinux-security-tab">
+        <div class="labinux-security-lookup">
+          <div class="labinux-field labinux-security-lookup-field">
+            <span class="labinux-field-label">{{ t('securityPage.user.label') }}</span>
+            <UserSearchInput
+              v-model="userSearchId"
+              v-model:query="userSearchQuery"
+              :placeholder="t('securityPage.user.placeholder')"
+              @keyup.enter="searchUserPermissions"
+            />
+            <span class="labinux-field-help">{{ t('securityPage.user.hint') }}</span>
           </div>
+          <button
+            type="button"
+            class="labinux-btn is-primary"
+            data-testid="user-rights-show"
+            :disabled="!userSearchId.trim() && !userSearchQuery.trim()"
+            @click="searchUserPermissions"
+          >{{ t('securityPage.user.show') }}</button>
         </div>
 
-        <!-- Flags -->
-        <div class="result-section flags-row">
-          <span class="flag-item">
-            {{ t('securityAdmin.canCreateOrg') }}:
-            <strong :class="store.userPermissions.can_create_organization ? 'flag-yes' : 'flag-no'">
-              {{ store.userPermissions.can_create_organization ? t('securityAdmin.yes') : t('securityAdmin.no') }}
-            </strong>
-          </span>
-          <span class="flag-item">
-            {{ t('securityAdmin.canCreateGroup') }}:
-            <strong :class="store.userPermissions.can_create_group ? 'flag-yes' : 'flag-no'">
-              {{ store.userPermissions.can_create_group ? t('securityAdmin.yes') : t('securityAdmin.no') }}
-            </strong>
-          </span>
-          <span class="flag-item">
-            {{ t('securityAdmin.hasSubscription') }}:
-            <strong :class="store.userPermissions.has_any_subscription ? 'flag-yes' : 'flag-no'">
-              {{ store.userPermissions.has_any_subscription ? t('securityAdmin.yes') : t('securityAdmin.no') }}
-            </strong>
-          </span>
-        </div>
-
-        <!-- Permissions -->
-        <div class="result-section">
-          <h4>{{ t('securityAdmin.permissions') }}</h4>
-          <table v-if="store.userPermissions.permissions.length > 0" class="data-table">
-            <thead>
-              <tr>
-                <th>{{ t('securityAdmin.resource') }}</th>
-                <th>{{ t('securityAdmin.methods') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="perm in store.userPermissions.permissions" :key="perm.resource">
-                <td class="resource-cell">
-                  <span class="resource-path">{{ perm.resource }}</span>
-                  <span v-if="perm.resource_name" class="resource-resolved-name">
-                    {{ perm.resource_name }}
-                  </span>
-                </td>
-                <td>
-                  <span
-                    v-for="method in perm.methods"
-                    :key="method"
-                    class="method-badge"
-                    :class="getMethodClass(method)"
-                  >{{ method }}</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <div v-else class="empty-state">{{ t('securityAdmin.noData') }}</div>
-        </div>
-
-        <!-- Features -->
-        <div v-if="store.userPermissions.aggregated_features.length > 0" class="result-section">
-          <h4>{{ t('securityAdmin.features') }}</h4>
-          <div class="badge-list">
-            <span v-for="feature in store.userPermissions.aggregated_features" :key="feature" class="feature-badge">{{ feature }}</span>
+        <template v-if="store.userPermissions">
+          <div class="labinux-security-pills">
+            <span v-if="store.userPermissions.is_system_admin" class="labinux-pill is-danger">{{ t('securityPage.user.systemAdmin') }}</span>
+            <span v-for="role in store.userPermissions.roles" :key="role" class="labinux-pill">{{ role }}</span>
           </div>
-        </div>
+          <ul class="labinux-security-flags">
+            <li v-for="flag in userFlags" :key="flag.key">
+              {{ flag.label }}{{ t('securityPage.user.colon') }}
+              <strong :class="flag.value ? 'is-yes' : 'is-no'">{{ flag.value ? t('securityPage.user.yes') : t('securityPage.user.no') }}</strong>
+            </li>
+          </ul>
+          <RuleTable v-if="store.userPermissions.permissions.length" :rules="store.userPermissions.permissions" />
+          <p v-else class="labinux-security-muted">{{ t('securityPage.user.noRules') }}</p>
+          <p v-if="store.userPermissions.aggregated_features.length" class="labinux-security-features">
+            <strong>{{ t('securityPage.user.features') }}</strong>{{ ' ' }}{{ store.userPermissions.aggregated_features.join(', ') }}
+          </p>
+        </template>
       </div>
-    </div>
 
-    <!-- Tab 3: Entity Role Matrix -->
-    <div v-else-if="activeTab === 'matrix'">
-      <div v-if="store.entityRoleMatrix && store.entityRoleMatrix.entities.length > 0" class="tab-content matrix-content">
-        <div class="table-wrapper">
-          <table class="data-table matrix-table">
-            <thead>
-              <tr>
-                <th class="sticky-col">{{ t('securityAdmin.entity') }}</th>
-                <th v-for="role in allRoles" :key="role">{{ role }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="entity in store.entityRoleMatrix.entities" :key="entity.entity_name">
-                <td class="sticky-col resource-cell">{{ entity.entity_name }}</td>
-                <td v-for="role in allRoles" :key="role" class="matrix-cell">
-                  <span
-                    v-for="method in (entity.role_methods[role] || [])"
-                    :key="method"
-                    class="method-badge method-badge-sm"
-                    :class="getMethodClass(method)"
-                  >{{ method }}</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <!-- Entités et rôles -->
+      <div v-else-if="activeTab === 'matrix'" id="panel-matrix" role="tabpanel" aria-labelledby="tab-matrix" class="labinux-security-tab">
+        <template v-if="store.entityRoleMatrix?.entities.length">
+          <p class="labinux-security-muted">{{ t('securityPage.matrix.intro') }}</p>
+          <div class="labinux-table-scroll">
+            <table class="labinux-panel-table labinux-security-matrix">
+              <thead>
+                <tr>
+                  <th scope="col" class="is-sticky">{{ t('securityPage.matrix.entity') }}</th>
+                  <th v-for="role in allRoles" :key="role" scope="col">{{ role }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="entity in store.entityRoleMatrix.entities" :key="entity.entity_name">
+                  <th scope="row" class="is-sticky">{{ entity.entity_name }}</th>
+                  <td v-for="role in allRoles" :key="role">
+                    <MethodPills :methods="entity.role_methods[role] || []" />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
+        <p v-else class="labinux-security-muted">{{ t('securityPage.noData') }}</p>
       </div>
-      <div v-else class="empty-state">{{ t('securityAdmin.noData') }}</div>
-    </div>
 
-    <!-- Tab 4: Health Checks -->
-    <div v-else-if="activeTab === 'health'">
-      <div v-if="store.healthChecks" class="tab-content">
-        <!-- Summary Bar -->
-        <div class="health-summary">
-          <div class="summary-item severity-high">
-            <span class="summary-count">{{ store.healthChecks.summary.high_count }}</span>
-            <span class="summary-label">{{ t('securityAdmin.high') }}</span>
-          </div>
-          <div class="summary-item severity-medium">
-            <span class="summary-count">{{ store.healthChecks.summary.medium_count }}</span>
-            <span class="summary-label">{{ t('securityAdmin.medium') }}</span>
-          </div>
-          <div class="summary-item severity-low">
-            <span class="summary-count">{{ store.healthChecks.summary.low_count }}</span>
-            <span class="summary-label">{{ t('securityAdmin.low') }}</span>
-          </div>
-          <div class="summary-item severity-info">
-            <span class="summary-count">{{ store.healthChecks.summary.info_count }}</span>
-            <span class="summary-label">{{ t('securityAdmin.info') }}</span>
-          </div>
-        </div>
-
-        <!-- Findings -->
-        <div v-if="store.healthChecks.findings.length === 0" class="empty-state success-state">
-          <i class="fas fa-check-circle fa-2x"></i>
-          <p>{{ t('securityAdmin.noFindings') }}</p>
-        </div>
-        <div v-for="(finding, index) in store.healthChecks.findings" :key="finding.severity + '-' + finding.category + '-' + index" class="finding-card" :class="'finding-' + finding.severity">
-          <div class="finding-header">
-            <span class="severity-badge" :class="'severity-' + finding.severity">{{ t('securityAdmin.' + finding.severity) }}</span>
-            <span class="finding-category">{{ finding.category }}</span>
-          </div>
-          <p class="finding-description">{{ finding.description }}</p>
-          <p v-if="finding.details" class="finding-details">{{ finding.details }}</p>
-        </div>
+      <!-- Vérifications -->
+      <div v-else id="panel-checks" role="tabpanel" aria-labelledby="tab-checks" class="labinux-security-tab">
+        <HealthReport
+          ref="checksReport"
+          bare
+          i18n-prefix="securityChecks"
+          :load="loadChecks"
+          :item-key="() => 'checks'"
+          :counted-severities="['high', 'medium', 'low', 'info']"
+        >
+          <template #finding="{ finding }">
+            {{ finding.category }}{{ t('securityPage.user.colon') }}{{ finding.description }}
+            <code v-if="finding.details" class="labinux-security-detail">{{ finding.details }}</code>
+          </template>
+        </HealthReport>
       </div>
-      <div v-else class="empty-state">{{ t('securityAdmin.noData') }}</div>
-    </div>
-  </div>
+    </section>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useSecurityAdminStore } from '../../../stores/securityAdmin'
-import Button from '../../UI/Button.vue'
+import { ref, computed, watch, onMounted, h, type FunctionalComponent } from 'vue'
+import { ChevronRight, RefreshCw, TriangleAlert } from 'lucide-vue-next'
+import PageFrame from '../../Common/PageFrame.vue'
+import PageHeader from '../../Common/PageHeader.vue'
+import TabStrip from '../../Common/TabStrip.vue'
 import UserSearchInput from '../../Common/UserSearchInput.vue'
+import HealthReport from '../../Admin/HealthReport.vue'
+import { useTranslations } from '../../../composables/useTranslations'
+import { useSecurityAdminStore, type HealthFinding, type PolicyRule } from '../../../stores/securityAdmin'
 
-const { t } = useI18n()
+type Tab = 'rules' | 'user' | 'matrix' | 'checks'
+
+const { t } = useTranslations({
+  en: {
+    securityPage: {
+      title: 'Security',
+      intro: 'This page shows the access rules and checks that they hold together. It changes nothing.',
+      refresh: 'Refresh',
+      tabsLabel: 'Views of security',
+      loading: 'Loading…',
+      noData: 'Nothing to show.',
+      tabs: { rules: 'Rules', user: 'A user\'s rights', matrix: 'Entities and roles', checks: 'Checks' },
+      rules: {
+        searchLabel: 'Search a rule',
+        searchHint: 'Search a role, a user or a route',
+        count: '{n} rule | {n} rule | {n} rules',
+        noMatch: 'No rule matches this search.',
+        route: 'Route',
+        methods: 'Methods'
+      },
+      user: {
+        label: 'User',
+        placeholder: 'Name or address',
+        hint: 'Type at least two letters of the name or the address, or paste an identifier.',
+        show: 'Show their rights',
+        systemAdmin: 'Platform administrator',
+        canCreateOrg: 'Can create an organisation',
+        canCreateClass: 'Can create a class',
+        hasSubscription: 'Has a subscription',
+        colon: ': ',
+        yes: 'yes',
+        no: 'no',
+        noRules: 'No rule gives this user a right.',
+        features: 'Features on:'
+      },
+      matrix: {
+        intro: 'Each cell shows the HTTP methods a role may use on an entity.',
+        entity: 'Entity'
+      }
+    },
+    securityChecks: {
+      loadError: 'The checks could not be run.',
+      allWell: 'The rules hold together.',
+      allWellHint: 'No role without a rule, no route without a check, no rule pointing at a route that no longer exists.',
+      high: 'High',
+      medium: 'Medium',
+      low: 'Low',
+      info: 'Information',
+      count: { high: 'High: {n}', medium: 'Medium: {n}', low: 'Low: {n}', info: 'Information: {n}' }
+    }
+  },
+  fr: {
+    securityPage: {
+      title: 'Sécurité',
+      intro: 'Cette page montre les règles d\'accès et vérifie qu\'elles tiennent ensemble. Elle ne modifie rien.',
+      refresh: 'Actualiser',
+      tabsLabel: 'Vues de la sécurité',
+      loading: 'Chargement…',
+      noData: 'Rien à afficher.',
+      tabs: { rules: 'Règles', user: 'Droits d\'un utilisateur', matrix: 'Entités et rôles', checks: 'Vérifications' },
+      rules: {
+        searchLabel: 'Chercher une règle',
+        searchHint: 'Chercher un rôle, un utilisateur ou une route',
+        count: '{n} règle | {n} règle | {n} règles',
+        noMatch: 'Aucune règle ne correspond à cette recherche.',
+        route: 'Route',
+        methods: 'Méthodes'
+      },
+      user: {
+        label: 'Utilisateur',
+        placeholder: 'Nom ou adresse',
+        hint: 'Tapez au moins deux lettres du nom ou de l\'adresse, ou collez un identifiant.',
+        show: 'Afficher ses droits',
+        systemAdmin: 'Administrateur de la plateforme',
+        canCreateOrg: 'Peut créer une organisation',
+        canCreateClass: 'Peut créer une classe',
+        hasSubscription: 'A un abonnement',
+        colon: '\u00a0: ',
+        yes: 'oui',
+        no: 'non',
+        noRules: 'Aucune règle ne donne de droit à cet utilisateur.',
+        features: 'Fonctions activées\u00a0:'
+      },
+      matrix: {
+        intro: 'Chaque case montre les méthodes HTTP qu\'un rôle peut utiliser sur une entité.',
+        entity: 'Entité'
+      }
+    },
+    securityChecks: {
+      loadError: 'Impossible de lancer les vérifications.',
+      allWell: 'Les règles tiennent ensemble.',
+      allWellHint: 'Aucun rôle sans règle, aucune route sans vérification, aucune règle qui vise une route disparue.',
+      high: 'Élevée',
+      medium: 'Moyenne',
+      low: 'Faible',
+      info: 'Information',
+      count: { high: 'Élevée\u00a0: {n}', medium: 'Moyenne\u00a0: {n}', low: 'Faible\u00a0: {n}', info: 'Information\u00a0: {n}' }
+    }
+  }
+})
 
 const store = useSecurityAdminStore()
-const activeTab = ref<'policies' | 'user' | 'matrix' | 'health'>('policies')
+const activeTab = ref<Tab>('rules')
+const ruleQuery = ref('')
+const openSubjects = ref<Record<string, boolean>>({})
 const userSearchId = ref('')
 const userSearchQuery = ref('')
-const expandedSubjects = ref<Record<string, boolean>>({})
+const checksReport = ref<{ refresh: () => Promise<void> } | null>(null)
 
-const tabs = computed(() => [
-  { key: 'policies' as const, label: t('securityAdmin.policyOverview'), icon: 'fas fa-list-alt' },
-  { key: 'user' as const, label: t('securityAdmin.userPermissions'), icon: 'fas fa-user-lock' },
-  { key: 'matrix' as const, label: t('securityAdmin.entityRoles'), icon: 'fas fa-table' },
-  { key: 'health' as const, label: t('securityAdmin.healthChecks'), icon: 'fas fa-heartbeat' }
-])
+const tabs = computed(() => (['rules', 'user', 'matrix', 'checks'] as const).map(key => ({ key, label: t(`securityPage.tabs.${key}`) })))
 
-// Collect all unique roles from the entity role matrix
+/** One list of the role and user subjects, narrowed by the search: a subject
+ *  whose name matches keeps all its rules; otherwise only its matching routes. */
+const shownSubjects = computed(() => {
+  const overview = store.policyOverview
+  if (!overview) return []
+  const q = ruleQuery.value.trim().toLowerCase()
+  return [...overview.role_policies, ...overview.user_policies].flatMap((subject) => {
+    const name = subject.subject_name || subject.subject
+    const key = subject.subject
+    const nameMatches = !q || name.toLowerCase().includes(q) || subject.subject.toLowerCase().includes(q)
+    const rules = nameMatches ? subject.policies : subject.policies.filter(p => p.resource.toLowerCase().includes(q))
+    if (!rules.length) return []
+    return [{ key, name, id: subject.subject, total: subject.policies.length, rules, open: !!q || !!openSubjects.value[key] }]
+  })
+})
+
+const userFlags = computed(() => {
+  const p = store.userPermissions
+  if (!p) return []
+  return [
+    { key: 'org', label: t('securityPage.user.canCreateOrg'), value: p.can_create_organization },
+    { key: 'class', label: t('securityPage.user.canCreateClass'), value: p.can_create_group },
+    { key: 'sub', label: t('securityPage.user.hasSubscription'), value: p.has_any_subscription }
+  ]
+})
+
 const allRoles = computed(() => {
-  if (!store.entityRoleMatrix) return []
   const roles = new Set<string>()
-  for (const entity of store.entityRoleMatrix.entities) {
-    for (const role of Object.keys(entity.role_methods)) {
-      roles.add(role)
-    }
+  for (const entity of store.entityRoleMatrix?.entities ?? []) {
+    for (const role of Object.keys(entity.role_methods)) roles.add(role)
   }
   return Array.from(roles).sort()
 })
 
-function switchTab(tab: typeof activeTab.value) {
-  activeTab.value = tab
-  if (tab === 'policies' && !store.policyOverview) {
-    store.fetchPolicyOverview()
-  } else if (tab === 'matrix' && !store.entityRoleMatrix) {
-    store.fetchEntityRoleMatrix()
-  } else if (tab === 'health' && !store.healthChecks) {
-    store.fetchHealthChecks()
-  }
+function toggleSubject(key: string) {
+  openSubjects.value[key] = !openSubjects.value[key]
+}
+
+function switchTab(tab: string) {
+  activeTab.value = tab as Tab
+  store.error = ''
+  if (tab === 'rules' && !store.policyOverview) store.fetchPolicyOverview()
+  else if (tab === 'matrix' && !store.entityRoleMatrix) store.fetchEntityRoleMatrix()
 }
 
 function refreshCurrentTab() {
   store.error = ''
-  if (activeTab.value === 'policies') store.fetchPolicyOverview()
+  if (activeTab.value === 'rules') store.fetchPolicyOverview()
   else if (activeTab.value === 'user' && userSearchId.value) store.fetchUserPermissions(userSearchId.value)
   else if (activeTab.value === 'matrix') store.fetchEntityRoleMatrix()
-  else if (activeTab.value === 'health') store.fetchHealthChecks()
+  else checksReport.value?.refresh()
+}
+
+/** The checks for HealthReport: one block holding every finding, none when all is well. */
+async function loadChecks(): Promise<{ findings: HealthFinding[] }[]> {
+  await store.fetchHealthChecks()
+  if (store.error) throw new Error(store.error)
+  const findings = store.healthChecks?.findings ?? []
+  return findings.length ? [{ findings }] : []
 }
 
 function searchUserPermissions() {
@@ -380,607 +347,192 @@ watch(userSearchId, (id) => {
   if (id) searchUserPermissions()
 })
 
-function toggleSubject(key: string) {
-  expandedSubjects.value[key] = !expandedSubjects.value[key]
-}
-
-function getMethodClass(method: string): string {
-  switch (method.toUpperCase()) {
-    case 'GET': return 'method-get'
-    case 'POST': return 'method-post'
-    case 'PATCH': case 'PUT': return 'method-patch'
-    case 'DELETE': return 'method-delete'
-    default: return 'method-default'
-  }
-}
-
 onMounted(() => {
-  store.fetchPolicyOverview()
+  if (!store.policyOverview) store.fetchPolicyOverview()
 })
+
+const METHOD_TONE: Record<string, string> = { GET: 'is-success', POST: 'is-info', PATCH: 'is-warning', PUT: 'is-warning', DELETE: 'is-danger' }
+
+const MethodPills: FunctionalComponent<{ methods: string[] }> = ({ methods }) =>
+  methods.map(m => h('span', { class: ['labinux-pill', 'labinux-security-method', METHOD_TONE[m.toUpperCase()] ?? ''] }, m))
+MethodPills.props = ['methods']
+
+const RuleTable: FunctionalComponent<{ rules: PolicyRule[] }> = ({ rules }) =>
+  h('div', { class: 'labinux-table-scroll' }, h('table', { class: 'labinux-panel-table labinux-security-rules' }, [
+    h('thead', h('tr', [
+      h('th', { scope: 'col' }, t('securityPage.rules.route')),
+      h('th', { scope: 'col' }, t('securityPage.rules.methods'))
+    ])),
+    h('tbody', rules.map(rule => h('tr', { key: rule.resource }, [
+      h('td', [h('code', { 'data-testid': 'rule-route' }, rule.resource)]),
+      h('td', h(MethodPills, { methods: rule.methods }))
+    ])))
+  ]))
+RuleTable.props = ['rules']
 </script>
 
 <style scoped>
-.security-admin-page {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: var(--spacing-xl);
+.labinux-security-panel {
+  gap: 14px;
+  padding-top: 8px;
 }
 
-.page-header {
-  margin-bottom: var(--spacing-xl);
+.labinux-security-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.page-header h2 {
+.labinux-security-muted {
   margin: 0;
-  color: var(--color-text-primary);
-  font-size: 2rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
 }
 
-.page-description {
-  margin: var(--spacing-xs) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-/* Tab Bar */
-.tab-bar {
+.labinux-security-error {
   display: flex;
-  gap: var(--spacing-xs);
-  margin-bottom: var(--spacing-xl);
-  border-bottom: 2px solid var(--color-border-light);
-  padding-bottom: 0;
-  overflow-x: auto;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 12px 14px;
+  border: var(--border-width-thin) solid var(--color-danger-border);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
 }
 
-.tab-button {
+.labinux-security-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.labinux-security-search {
+  flex: 0 1 380px;
+}
+
+.labinux-security-toolbar .labinux-security-muted {
+  margin-left: auto;
+}
+
+.labinux-security-subject {
+  border-top: var(--border-width-thin) solid var(--color-bg-tertiary);
+}
+
+.labinux-security-subject-head {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md) var(--spacing-lg);
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--border-radius-md);
   background: none;
-  border: none;
-  border-bottom: 3px solid transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-control);
+  text-align: left;
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
-  white-space: nowrap;
-  margin-bottom: -2px;
 }
 
-.tab-button:hover {
-  color: var(--color-text-primary);
+.labinux-security-subject-head:hover {
+  background: var(--color-bg-tertiary);
 }
 
-.tab-button.active {
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
+.labinux-security-subject-head code {
+  color: var(--color-text-muted);
+}
+
+.labinux-security-subject-name {
   font-weight: var(--font-weight-semibold);
 }
 
-.tab-button i {
-  font-size: var(--font-size-sm);
+.labinux-security-subject-count {
+  margin-left: auto;
 }
 
-/* Tab Content */
-.tab-content {
-  animation: fadeIn 0.2s ease;
+.labinux-security-chevron {
+  flex: none;
+  transition: transform var(--transition-fast);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* Total Badge */
-.total-badge {
-  display: inline-block;
-  padding: var(--spacing-sm) var(--spacing-lg);
-  background-color: var(--color-bg-secondary);
-  border-radius: var(--border-radius-md);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  margin-bottom: var(--spacing-lg);
-}
-
-.total-badge strong {
-  color: var(--color-text-primary);
-}
-
-/* Sections */
-.section {
-  margin-bottom: var(--spacing-xl);
-}
-
-.section-title {
-  margin: 0 0 var(--spacing-md);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-}
-
-/* Subject Cards (collapsible) */
-.subject-card {
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  margin-bottom: var(--spacing-sm);
-  overflow: hidden;
-}
-
-.subject-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md) var(--spacing-lg);
-  background-color: var(--color-bg-secondary);
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.subject-header:hover {
-  background-color: var(--color-bg-tertiary);
-}
-
-.subject-info {
-  flex: 1;
-  display: flex;
-  align-items: baseline;
-  gap: var(--spacing-sm);
-  min-width: 0;
-}
-
-.subject-name {
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-}
-
-.subject-id {
-  font-family: monospace;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-}
-
-.policy-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 var(--spacing-sm);
-  background-color: var(--color-primary);
-  color: var(--color-white);
-  border-radius: var(--border-radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-}
-
-.chevron {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  transition: transform 0.2s;
-}
-
-.chevron.rotated {
+.labinux-security-chevron.is-open {
   transform: rotate(90deg);
 }
 
-.subject-content {
-  padding: var(--spacing-md);
-  border-top: 1px solid var(--color-border-light);
+.labinux-security-subject-rules {
+  padding: 0 8px 12px 34px;
 }
 
-/* Data Table */
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--font-size-sm);
+.labinux-security-lookup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
 }
 
-.data-table th {
-  text-align: left;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background-color: var(--color-bg-secondary);
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-semibold);
-  border-bottom: 2px solid var(--color-border-light);
-  font-size: var(--font-size-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.labinux-security-lookup-field {
+  flex: 0 1 420px;
 }
 
-.data-table td {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-bottom: 1px solid var(--color-border-light);
-  color: var(--color-text-primary);
+.labinux-security-lookup > .labinux-btn {
+  margin-top: 28px;
 }
 
-.data-table tr:last-child td {
-  border-bottom: none;
+.labinux-security-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.resource-cell {
-  font-family: monospace;
-  font-size: var(--font-size-xs);
+.labinux-security-flags {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-control);
 }
 
-.resource-path {
-  font-family: monospace;
-  font-size: var(--font-size-xs);
-}
-
-.resource-resolved-name {
-  display: inline-block;
-  margin-left: var(--spacing-sm);
-  padding: 1px var(--spacing-sm);
-  background-color: var(--color-info-bg);
-  color: var(--color-info-text);
-  border-radius: var(--border-radius-sm);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  vertical-align: baseline;
-}
-
-/* Method Badges */
-.method-badge {
-  display: inline-block;
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--border-radius-sm);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  margin-right: var(--spacing-xs);
-  margin-bottom: 2px;
-  font-family: monospace;
-}
-
-.method-badge-sm {
-  font-size: 10px;
-  padding: 1px 4px;
-}
-
-.method-get {
-  background-color: var(--color-success-bg);
+.labinux-security-flags .is-yes {
   color: var(--color-success-text);
 }
 
-.method-post {
-  background-color: var(--color-info-bg);
-  color: var(--color-info-text);
-}
-
-.method-patch {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning-text);
-}
-
-.method-delete {
-  background-color: var(--color-danger-bg);
+.labinux-security-flags .is-no {
   color: var(--color-danger-text);
 }
 
-.method-default {
-  background-color: var(--color-bg-secondary);
-  color: var(--color-text-secondary);
+.labinux-security-features {
+  margin: 0;
+  font-size: var(--font-size-control);
 }
 
-/* Search Bar (User Permissions tab) */
-.search-bar {
-  display: flex;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-xl);
+.labinux-security-matrix {
+  min-width: 760px;
 }
 
-/* User Search Autocomplete: its width in the search bar */
-.user-lookup-input {
-  flex: 1;
-  max-width: 400px;
-}
-
-/* User Results */
-.user-results {
-  animation: fadeIn 0.2s ease;
-}
-
-.admin-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-lg);
-  background-color: var(--color-danger-bg);
-  color: var(--color-danger-text);
-  border-radius: var(--border-radius-md);
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-sm);
-  margin-bottom: var(--spacing-lg);
-}
-
-.result-section {
-  margin-bottom: var(--spacing-xl);
-}
-
-.result-section h4 {
-  margin: 0 0 var(--spacing-md);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-md);
-}
-
-.badge-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-sm);
-}
-
-.role-badge {
-  display: inline-block;
-  padding: var(--spacing-xs) var(--spacing-md);
-  background-color: var(--color-primary);
-  color: var(--color-white);
-  border-radius: var(--border-radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-}
-
-.feature-badge {
-  display: inline-block;
-  padding: var(--spacing-xs) var(--spacing-md);
-  background-color: var(--color-bg-secondary);
-  color: var(--color-text-primary);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-xs);
-}
-
-.flags-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-lg);
-  padding: var(--spacing-md);
-  background-color: var(--color-bg-secondary);
-  border-radius: var(--border-radius-md);
-}
-
-.flag-item {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.flag-yes {
-  color: var(--color-success-text);
-}
-
-.flag-no {
-  color: var(--color-text-secondary);
-}
-
-/* Entity Role Matrix */
-.matrix-content {
-  overflow: visible;
-}
-
-.table-wrapper {
-  overflow-x: auto;
-}
-
-.matrix-table {
-  min-width: 600px;
-}
-
-.matrix-table th {
-  white-space: nowrap;
-  font-size: 11px;
-}
-
-.sticky-col {
+.labinux-security-matrix .is-sticky {
   position: sticky;
   left: 0;
-  background-color: var(--color-bg-primary);
-  z-index: 1;
-}
-
-.matrix-table thead .sticky-col {
-  background-color: var(--color-bg-secondary);
-  z-index: 2;
-}
-
-.matrix-cell {
-  white-space: nowrap;
-}
-
-/* Health Checks */
-.health-summary {
-  display: flex;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-xl);
-  flex-wrap: wrap;
-}
-
-.summary-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: var(--spacing-md) var(--spacing-xl);
-  border-radius: var(--border-radius-md);
-  min-width: 100px;
-}
-
-.summary-count {
-  font-size: 2rem;
-  font-weight: var(--font-weight-bold);
-}
-
-.summary-label {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  text-transform: uppercase;
-}
-
-.severity-high {
-  background-color: var(--color-danger-bg);
-  color: var(--color-danger-text);
-}
-
-.severity-medium {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning-text);
-}
-
-.severity-low {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning-text);
-  opacity: 0.8;
-}
-
-.severity-info {
-  background-color: var(--color-info-bg);
-  color: var(--color-info-text);
-}
-
-/* Finding Cards */
-.finding-card {
-  border: 1px solid var(--color-border-light);
-  border-left: 4px solid;
-  border-radius: var(--border-radius-md);
-  padding: var(--spacing-lg);
-  margin-bottom: var(--spacing-md);
-}
-
-.finding-high {
-  border-left-color: var(--color-danger);
-}
-
-.finding-medium {
-  border-left-color: var(--color-warning);
-}
-
-.finding-low {
-  border-left-color: var(--color-warning);
-  opacity: 0.9;
-}
-
-.finding-info {
-  border-left-color: var(--color-info);
-}
-
-.finding-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-sm);
-}
-
-.severity-badge {
-  display: inline-block;
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--border-radius-sm);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  text-transform: uppercase;
-}
-
-.severity-badge.severity-high {
-  background-color: var(--color-danger-bg);
-  color: var(--color-danger-text);
-}
-
-.severity-badge.severity-medium {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning-text);
-}
-
-.severity-badge.severity-low {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning-text);
-  opacity: 0.8;
-}
-
-.severity-badge.severity-info {
-  background-color: var(--color-info-bg);
-  color: var(--color-info-text);
-}
-
-.finding-category {
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-.finding-description {
-  margin: 0 0 var(--spacing-xs);
+  background: var(--color-bg-primary);
   color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
+  text-align: left;
 }
 
-.finding-details {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-family: monospace;
-  background-color: var(--color-bg-secondary);
-  padding: var(--spacing-sm) var(--spacing-md);
+:deep(.labinux-security-method) {
+  display: inline-block;
+  margin: 0 4px 4px 0;
+  padding: 1px 8px;
   border-radius: var(--border-radius-sm);
+  font-family: var(--font-family-code);
 }
 
-/* Loading / Error / Empty States */
-.loading-state,
-.error-state,
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-3xl);
-  gap: var(--spacing-md);
-  color: var(--color-text-secondary);
-}
-
-.error-state {
-  color: var(--color-danger-text);
-}
-
-.success-state {
-  color: var(--color-success-text);
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .security-admin-page {
-    padding: var(--spacing-md);
-  }
-
-  .tab-bar {
-    gap: 0;
-  }
-
-  .tab-button {
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-size: var(--font-size-xs);
-  }
-
-  .tab-button span {
-    display: none;
-  }
-
-  .tab-button i {
-    font-size: var(--font-size-md);
-  }
-
-  .search-bar {
-    flex-direction: column;
-  }
-
-  .user-lookup-input {
-    max-width: none;
-  }
-
-  .health-summary {
-    flex-direction: column;
-  }
-
-  .flags-row {
-    flex-direction: column;
-    gap: var(--spacing-sm);
-  }
+.labinux-security-detail {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
 }
 </style>

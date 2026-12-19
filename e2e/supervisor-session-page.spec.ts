@@ -114,9 +114,9 @@ test("the trainer helps a learner from the class, then opens their session page"
   test.setTimeout(300_000);
 
   await openClassConsole(page);
-  const classRow = page.locator('[data-test="class-row"]').filter({ hasText: FIXTURE_TITLE });
+  const classRow = page.getByTestId('class-row').filter({ hasText: FIXTURE_TITLE });
   await expect(classRow).toBeVisible({ timeout: 20_000 });
-  await classRow.click();
+  await classRow.getByTestId('class-name').click();
 
   const row = page.locator(`.labinux-learner-row[data-learner-id="${learnerId}"]`);
   await expect(row).toHaveAttribute('data-state', 'working', { timeout: 60_000 });
@@ -175,7 +175,7 @@ test("the trainer starts the machine of a learner who has not opened the lab", a
   const freshAssignment = await createGroupAssignment(trainer, fresh.id, groupId!);
   try {
     await openClassConsole(page);
-    await page.locator('[data-test="class-row"]').filter({ hasText: FIXTURE_TITLE }).click();
+    await page.getByTestId('class-row').filter({ hasText: FIXTURE_TITLE }).getByTestId('class-name').click();
     await page.locator(`.labinux-learner-row[data-learner-id="${learnerId}"]`).click();
     const panel = page.locator(`.labinux-learner-panel[data-learner-id="${learnerId}"]`);
     const choice = panel.locator('select');

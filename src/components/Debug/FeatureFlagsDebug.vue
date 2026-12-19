@@ -26,21 +26,21 @@
     <div class="debug-header">
       <h3>🏴 Feature Flags Management</h3>
       <p class="debug-note">
-        <i class="fas fa-info-circle"></i>
+        <Info :size="16" aria-hidden="true" />
         Admin-only interface for managing feature flags (Backend-synced)
       </p>
     </div>
 
     <!-- Error message -->
     <div v-if="error" class="alert alert-danger">
-      <i class="fas fa-exclamation-triangle"></i>
+      <TriangleAlert :size="16" aria-hidden="true" />
       {{ error }}
       <button @click="error = null" class="btn-close">×</button>
     </div>
 
     <!-- Loading indicator -->
     <div v-if="isLoading" class="loading-overlay">
-      <i class="fas fa-spinner fa-spin fa-2x"></i>
+      <Loader2 :size="32" class="ocf-spin" aria-hidden="true" />
       <p>Loading feature flags from backend...</p>
     </div>
 
@@ -120,24 +120,25 @@
 
     <div class="debug-actions">
       <button @click="refreshFlags" class="btn btn-secondary" :disabled="isLoading">
-        <i :class="isLoading ? 'fas fa-spinner fa-spin' : 'fas fa-sync'"></i>
+        <component :is="isLoading ? Loader2 : RefreshCw" :size="16" :class="{ 'ocf-spin': isLoading }" aria-hidden="true" />
         {{ isLoading ? 'Loading...' : 'Refresh from Backend' }}
       </button>
       <button @click="syncLimits" class="btn btn-primary" :disabled="isSyncing">
-        <i :class="isSyncing ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'"></i>
+        <component :is="isSyncing ? Loader2 : RefreshCw" :size="16" :class="{ 'ocf-spin': isSyncing }" aria-hidden="true" />
         {{ isSyncing ? 'Syncing...' : 'Sync Usage Limits' }}
       </button>
       <button @click="diagnose" class="btn btn-info">
-        <i class="fas fa-stethoscope"></i> Diagnose
+        <Stethoscope :size="16" aria-hidden="true" /> Diagnose
       </button>
       <button @click="resetToDefaults" class="btn btn-warning" :disabled="isLoading">
-        <i class="fas fa-undo"></i> Reset All to Enabled
+        <Undo2 :size="16" aria-hidden="true" /> Reset All to Enabled
       </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Info, Loader2, RefreshCw, Stethoscope, TriangleAlert, Undo2 } from 'lucide-vue-next'
 import { computed, nextTick, ref, onMounted } from 'vue'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useCurrentUserStore } from '../../stores/currentUser'
@@ -599,7 +600,7 @@ input:checked + .slider:before {
   margin-bottom: 20px;
 }
 
-.loading-overlay i {
+.loading-overlay svg {
   color: var(--color-primary);
   margin-bottom: 15px;
 }

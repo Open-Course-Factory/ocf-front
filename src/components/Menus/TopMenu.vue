@@ -25,7 +25,7 @@
   <div class="top-menu">
     <div class="left-controls">
       <button class="menu-toggle" @click="toggleMenu">
-        <i class="fas fa-bars"></i>
+        <Menu :size="20" aria-hidden="true" />
       </button>
       <h1 class="app-title">
         <a href="#" @click.prevent="navigateToHome">
@@ -60,7 +60,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import { UserRound, X } from 'lucide-vue-next';
+import { Menu, UserRound, X } from 'lucide-vue-next';
 import { useUserSettingsStore } from '../../stores/userSettings.ts';
 import { resolveLandingPage } from '../../composables/useLandingPage';
 import { useAdminViewMode } from '../../composables/useAdminViewMode';

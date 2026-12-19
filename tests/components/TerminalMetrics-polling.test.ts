@@ -18,10 +18,6 @@ vi.mock('axios', () => ({
   }
 }))
 
-vi.mock('../../src/stores/terminalMetrics', () => ({
-  useTerminalMetricsStore: () => ({})
-}))
-
 const backend = { id: 'b1', name: 'Backend 1', connected: true }
 vi.mock('../../src/stores/terminalBackends', () => ({
   useTerminalBackendsStore: () => ({

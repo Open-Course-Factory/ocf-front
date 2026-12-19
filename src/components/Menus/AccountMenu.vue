@@ -31,7 +31,6 @@
     <div v-if="open" class="ocf-account-menu" role="menu" data-testid="account-menu">
       <div class="ocf-account-who">
         <span class="ocf-account-name">{{ displayName }}</span>
-        <span class="ocf-account-sub">@{{ currentUser.userName }}</span>
       </div>
 
       <!-- The app bar shows these itself where it has room (TopMenu). -->
@@ -257,11 +256,6 @@ onBeforeUnmount(() => document.removeEventListener('click', closeOnOutside))
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
-}
-
-.ocf-account-sub {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
 }
 
 .ocf-account-label {

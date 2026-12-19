@@ -5,9 +5,9 @@
     :isMenuCollapsed="isMenuCollapsed"
     :headerTitle="t('accountNav.back')"
     :showHeader="true"
+    :title="t('accountNav.title')"
     @back="goBackFromSettings"
   >
-    <p v-if="!isMenuCollapsed" class="labinux-account-nav-title" data-testid="account-nav-title">{{ t('accountNav.title') }}</p>
     <template v-for="group in groups" :key="group.key">
       <p v-if="!isMenuCollapsed" class="labinux-account-nav-group" data-testid="account-nav-group">{{ group.label }}</p>
       <ul>
@@ -109,13 +109,6 @@ const groups = computed(() => [
 </script>
 
 <style scoped>
-.labinux-account-nav-title {
-  margin: 8px 12px 4px;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-}
-
 .labinux-account-nav-group {
   margin: 12px 12px 2px;
   color: var(--color-text-muted);

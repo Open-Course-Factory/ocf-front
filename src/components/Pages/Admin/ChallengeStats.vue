@@ -5,6 +5,7 @@
  * were turned away, what they shared and how often the trainer link drew a
  * click. All-time counts, nothing personal behind them.
  */
+import { ChartColumn } from 'lucide-vue-next'
 import { onMounted, ref } from 'vue'
 import { useTranslations } from '../../../composables/useTranslations'
 import { usePageLoad } from '../../../composables/usePageLoad'
@@ -94,7 +95,7 @@ onMounted(async () => {
   <ChallengeAdminPage :title="t('challengeStats.title')" :subtitle="t('challengeStats.subtitle')" :error="error" :loading="isLoading">
     <EmptyState
       v-if="challenges && challenges.length === 0"
-      icon-class="fas fa-chart-column"
+      :icon="ChartColumn"
       :title="t('challengeStats.empty')"
       :description="t('challengeStats.emptyHint')"
     />
@@ -103,7 +104,7 @@ onMounted(async () => {
       v-for="stats in challenges ?? []"
       :key="stats.number"
       :title="`#${stats.number} · ${challengeText(stats, 'title', locale)}`"
-      icon="fas fa-chart-column"
+      :icon="ChartColumn"
     >
       <p class="ocf-challenge-admin-muted">{{ t('challengeStats.publishedOn', { date: formatDate(stats.publish_at, locale) }) }}</p>
 

@@ -89,14 +89,14 @@ async function openClassConsole(page: Page): Promise<void> {
  * assignment chip is what tells them apart on the console.
  */
 function fixtureClassRow(page: Page) {
-  return page.locator('[data-test="class-row"]').filter({ hasText: FIXTURE_TITLE });
+  return page.getByTestId('class-row').filter({ hasText: FIXTURE_TITLE });
 }
 
 async function openFixtureClassScenarios(page: Page): Promise<void> {
   await openClassConsole(page);
   const classRow = fixtureClassRow(page);
   await expect(classRow).toBeVisible({ timeout: 20_000 });
-  await classRow.click();
+  await classRow.getByTestId('class-name').click();
   await page.locator('.class-nav a[href$="/labs"]').click();
 }
 
@@ -287,7 +287,7 @@ test("the live page shows one screen per learner at work, and not the trainer's 
   await openClassConsole(page);
   const classRow = fixtureClassRow(page);
   await expect(classRow).toBeVisible({ timeout: 20_000 });
-  await classRow.click();
+  await classRow.getByTestId('class-name').click();
 
   await page.getByRole('button', { name: /^(écrans|screens)$/i }).click();
   await expect(page.locator('.labinux-screen .xterm')).toHaveCount(learnersAtWork, { timeout: 60_000 });

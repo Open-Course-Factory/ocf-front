@@ -20,6 +20,8 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import type { Component } from 'vue'
+import { BookOpen, Check, CircleHelp, ClipboardList, Flag, Terminal, X } from 'lucide-vue-next'
 import i18n from '../../src/i18n'
 import {
   parseQuizOptions,
@@ -147,15 +149,15 @@ describe('optionRoleClass / optionRoleIcon', () => {
     expect(optionRoleClass(0, q as any)).toBe('')
   })
 
-  it('maps roles to icons (check for correct, times for wrong, empty for neutral)', () => {
-    expect(optionRoleIcon(1, q as any)).toBe('fas fa-check')
-    expect(optionRoleIcon(2, q as any)).toBe('fas fa-times')
-    expect(optionRoleIcon(0, q as any)).toBe('')
+  it('maps roles to icons (check for correct, cross for wrong, none for neutral)', () => {
+    expect(optionRoleIcon(1, q as any)).toBe(Check)
+    expect(optionRoleIcon(2, q as any)).toBe(X)
+    expect(optionRoleIcon(0, q as any)).toBeNull()
   })
 
   it('uses the check icon for a student-correct pick', () => {
     const correct = makeQuestion({ student_answer: '1', correct_answer: '1' })
-    expect(optionRoleIcon(1, correct as any)).toBe('fas fa-check')
+    expect(optionRoleIcon(1, correct as any)).toBe(Check)
   })
 })
 
@@ -260,19 +262,19 @@ describe('quizCorrectCount / quizQuestionTotal', () => {
 })
 
 describe('normalizedStepType / stepTypeIcon', () => {
-  const cases: Array<{ input: string | undefined; type: string; icon: string }> = [
-    { input: 'flag', type: 'flag', icon: 'fas fa-flag' },
-    { input: 'info', type: 'info', icon: 'fas fa-book-open' },
-    { input: 'quiz', type: 'quiz', icon: 'fas fa-question-circle' },
-    { input: 'survey', type: 'survey', icon: 'fas fa-clipboard-list' },
-    { input: 'terminal', type: 'terminal', icon: 'fas fa-terminal' },
-    { input: 'something-unknown', type: 'terminal', icon: 'fas fa-terminal' },
-    { input: undefined, type: 'terminal', icon: 'fas fa-terminal' },
-    { input: '', type: 'terminal', icon: 'fas fa-terminal' },
+  const cases: Array<{ input: string | undefined; type: string; icon: Component }> = [
+    { input: 'flag', type: 'flag', icon: Flag },
+    { input: 'info', type: 'info', icon: BookOpen },
+    { input: 'quiz', type: 'quiz', icon: CircleHelp },
+    { input: 'survey', type: 'survey', icon: ClipboardList },
+    { input: 'terminal', type: 'terminal', icon: Terminal },
+    { input: 'something-unknown', type: 'terminal', icon: Terminal },
+    { input: undefined, type: 'terminal', icon: Terminal },
+    { input: '', type: 'terminal', icon: Terminal },
   ]
 
   for (const { input, type, icon } of cases) {
-    it(`maps ${JSON.stringify(input)} → type '${type}', icon '${icon}'`, () => {
+    it(`maps ${JSON.stringify(input)} → type '${type}'`, () => {
       expect(normalizedStepType(input)).toBe(type)
       expect(stepTypeIcon(input)).toBe(icon)
     })

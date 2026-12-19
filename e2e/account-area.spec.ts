@@ -73,7 +73,7 @@ test('the account area: its menu, and a subscription in arrears', async ({ page 
     await page.getByTestId('account-profile').click();
 
     await expect.poll(() => new URL(page.url()).pathname, { timeout: 15_000 }).toBe('/account/preferences');
-    await expect(page.getByTestId('account-nav-title')).toBeVisible();
+    await expect(page.getByTestId('nav-title')).toBeVisible();
     await expect(page.getByTestId('account-nav-group')).toHaveCount(3);
     await expect(page.getByTestId('prefs-status')).toBeAttached();
   });

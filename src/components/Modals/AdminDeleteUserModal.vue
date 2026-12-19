@@ -2,14 +2,14 @@
   <BaseModal
     :visible="visible"
     :title="t('adminDeleteUser.title')"
-    title-icon="fas fa-trash-alt"
+    :title-icon="Trash2"
     size="medium"
     :is-loading="deleting"
     @close="close"
   >
     <div class="ocf-delete-user">
       <p class="alert alert-warning">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ t('adminDeleteUser.warning', { name: userName }) }}
       </p>
       <ul class="ocf-delete-user__bullets">
@@ -31,7 +31,7 @@
       </div>
 
       <div v-if="error" class="error-message">
-        <i class="fas fa-exclamation-circle"></i>
+        <CircleAlert :size="16" aria-hidden="true" />
         {{ error }}
       </div>
     </div>
@@ -40,7 +40,7 @@
         {{ t('adminDeleteUser.cancel') }}
       </button>
       <button type="button" class="btn btn-danger" :disabled="deleting || !confirmed" @click="submit">
-        <i :class="deleting ? 'fas fa-spinner fa-spin' : 'fas fa-trash-alt'"></i>
+        <component :is="deleting ? Loader2 : Trash2" :size="16" :class="{ 'ocf-spin': deleting }" aria-hidden="true" />
         {{ t('adminDeleteUser.title') }}
       </button>
     </template>
@@ -48,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+import { CircleAlert, Loader2, Trash2, TriangleAlert } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useAdminUserError } from '../../composables/useAdminUserError'

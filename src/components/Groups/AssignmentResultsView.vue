@@ -2,16 +2,16 @@
   <div class="results-panel">
     <div class="results-header">
       <button @click="$emit('close')" class="btn btn-sm btn-outline">
-        <i class="fas fa-arrow-left"></i> {{ t('groupScenarios.back') }}
+        <ArrowLeft :size="16" aria-hidden="true" /> {{ t('groupScenarios.back') }}
       </button>
       <h4>{{ t('groupScenarios.studentResults') }} — {{ assignment.scenario?.title }}</h4>
       <button @click="$emit('export-all')" class="btn btn-sm btn-outline" :disabled="results.length === 0">
-        <i class="fas fa-download"></i> {{ t('groupScenarios.exportCsv') }}
+        <Download :size="16" aria-hidden="true" /> {{ t('groupScenarios.exportCsv') }}
       </button>
     </div>
 
     <div v-if="loading" class="loading-state" role="status">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
     </div>
 
     <div v-else-if="results.length === 0" class="empty-state">
@@ -22,7 +22,7 @@
       <div v-if="selectedResults.size > 0" class="bulk-actions-bar">
         <span>{{ t('groupScenarios.selectedCount', { count: selectedResults.size }) }}</span>
         <button @click="$emit('export-selected')" class="btn btn-sm btn-primary">
-          <i class="fas fa-download"></i> {{ t('groupScenarios.exportSelected') }}
+          <Download :size="16" aria-hidden="true" /> {{ t('groupScenarios.exportSelected') }}
         </button>
         <button @click="$emit('toggle-select-all')" class="btn btn-sm btn-outline">
           {{ t('groupScenarios.clearSelection') }}
@@ -80,7 +80,7 @@
               </div>
               <!-- ocf-core says which results the learner's own machine reported, and why the run went there. -->
               <div v-if="result.self_reported" class="correct-count-sub" :title="t('groupScenarios.selfReportedTitle')" data-testid="result-self-reported">
-                <i class="fas fa-laptop" aria-hidden="true"></i> {{ t('groupScenarios.selfReported') }}
+                <Laptop :size="16" aria-hidden="true" /> {{ t('groupScenarios.selfReported') }}
                 <span class="ocf-sr-only">{{ t('groupScenarios.selfReportedTitle') }}</span>
               </div>
               <div v-if="result.machine_reason === 'quota'" class="correct-count-sub" data-testid="result-quota">{{ t('groupScenarios.quotaMoved') }}</div>
@@ -102,10 +102,10 @@
             <td>
               <div class="actions-cell">
                 <button @click="$emit('view-detail', result)" class="btn btn-sm btn-outline">
-                  <i class="fas fa-eye"></i> {{ t('groupScenarios.viewDetails') }}
+                  <Eye :size="16" aria-hidden="true" /> {{ t('groupScenarios.viewDetails') }}
                 </button>
                 <button @click="$emit('export-single', result)" class="btn btn-sm btn-outline" :title="t('groupScenarios.exportStudent')">
-                  <i class="fas fa-download"></i>
+                  <Download :size="16" aria-hidden="true" />
                 </button>
                 <!-- A locked exam offers a retake; once allowed (and until the
                      learner hands it in again) the same slot says so. -->
@@ -115,7 +115,7 @@
                   data-testid="retake-allow"
                   @click="$emit('allow-retake', result)"
                 >
-                  <i class="fas fa-redo"></i> {{ t('groupScenarios.allowRetake') }}
+                  <RotateCw :size="16" aria-hidden="true" /> {{ t('groupScenarios.allowRetake') }}
                 </button>
                 <span v-else-if="result.retake_allowed_at" class="ocf-retake-allowed" data-testid="retake-allowed-note">
                   {{ t('groupScenarios.retakeAllowedOn', { date: formatDate(result.retake_allowed_at) }) }}
@@ -130,6 +130,7 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowLeft, Download, Eye, Laptop, Loader2, RotateCw } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { getStatusClass, formatDate } from '../../utils/scenarioDisplay'

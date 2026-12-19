@@ -35,12 +35,13 @@
     </div>
 
     <button type="button" class="btn btn-sm btn-outline-primary" data-testid="template-add-port" @click="draft.ports.push({ name: `eth${draft.ports.length}` })">
-      <i class="fas fa-plus" aria-hidden="true"></i> {{ t('machineTemplates.addPort') }}
+      <Plus :size="16" aria-hidden="true" /> {{ t('machineTemplates.addPort') }}
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Plus } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import type { MachineTemplate, PortRole } from '../../types/machineTemplate'

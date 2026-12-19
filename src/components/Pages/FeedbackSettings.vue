@@ -1,17 +1,17 @@
 <template>
   <div class="feedback-settings-page">
     <div class="page-header">
-      <h1><i class="fas fa-comment-dots"></i> {{ t('feedbackSettings.title') }}</h1>
+      <h1><MessageSquareMore :size="24" aria-hidden="true" /> {{ t('feedbackSettings.title') }}</h1>
       <p class="page-description">{{ t('feedbackSettings.description') }}</p>
     </div>
 
     <div v-if="isLoading" class="loading-state">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
       {{ t('feedbackSettings.loading') }}
     </div>
 
     <div v-else-if="loadError" class="error-state">
-      <i class="fas fa-exclamation-triangle"></i>
+      <TriangleAlert :size="16" aria-hidden="true" />
       {{ loadError }}
     </div>
 
@@ -27,7 +27,7 @@
           class="recipient-item"
         >
           <span class="recipient-email">
-            <i class="fas fa-envelope"></i>
+            <Mail :size="16" aria-hidden="true" />
             {{ email }}
           </span>
           <button
@@ -35,7 +35,7 @@
             :title="t('feedbackSettings.removeRecipient')"
             @click="removeRecipient(index)"
           >
-            <i class="fas fa-times"></i>
+            <X :size="16" aria-hidden="true" />
           </button>
         </div>
         <div v-if="recipients.length === 0" class="empty-state">
@@ -57,7 +57,7 @@
           :disabled="!isValidEmail"
           @click="addRecipient"
         >
-          <i class="fas fa-plus"></i>
+          <Plus :size="16" aria-hidden="true" />
           {{ t('feedbackSettings.add') }}
         </button>
       </div>
@@ -72,18 +72,18 @@
           :disabled="isSaving || !hasChanges"
           @click="saveRecipients"
         >
-          <i v-if="isSaving" class="fas fa-spinner fa-spin"></i>
-          <i v-else class="fas fa-save"></i>
+          <Loader2 v-if="isSaving" :size="16" class="ocf-spin" aria-hidden="true" />
+          <Save v-else :size="16" aria-hidden="true" />
           {{ isSaving ? t('feedbackSettings.saving') : t('feedbackSettings.save') }}
         </button>
       </div>
 
       <div v-if="saveSuccess" class="save-success">
-        <i class="fas fa-check-circle"></i>
+        <CircleCheck :size="16" aria-hidden="true" />
         {{ t('feedbackSettings.saveSuccess') }}
       </div>
       <div v-if="saveError" class="save-error">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ saveError }}
       </div>
     </div>
@@ -91,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import { CircleCheck, Loader2, Mail, MessageSquareMore, Plus, Save, TriangleAlert, X } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
 import { useTranslations } from '../../composables/useTranslations'
@@ -315,7 +316,7 @@ onMounted(() => {
   font-size: var(--font-size-sm);
 }
 
-.recipient-email i {
+.recipient-email svg {
   color: var(--color-text-muted);
 }
 

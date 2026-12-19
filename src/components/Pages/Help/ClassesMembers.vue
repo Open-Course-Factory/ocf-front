@@ -93,7 +93,6 @@
           <ul>
             <li v-html="t('helpClasses.members.csv.step2.target')"></li>
             <li v-html="t('helpClasses.members.csv.step2.verified')"></li>
-            <li v-html="t('helpClasses.members.csv.step2.update')"></li>
           </ul>
         </div>
       </div>
@@ -184,27 +183,26 @@ const { t } = useTranslations({
         },
         csv: {
           title: 'Importing a whole class by CSV',
-          p1: 'The import is done at organization level: open Organizations, then your organization, then "Bulk import" (the "Import" button on the organization card leads to the same page). It creates the accounts, the groups and the memberships from up to three files.',
-          caption: 'The bulk import page: three CSV drop zones, then the import options.',
+          p1: 'The import starts from the organization: in its space, the Members page offers "Import a file". Only managers and the owner see this button. The class\'s Learners page also offers it, with its class already chosen. One file is enough: one line per learner.',
+          caption: 'The "Import a file" window: the file chosen, the class, and what the import will do.',
           step1: {
-            title: 'Prepare the files',
-            description: '<strong>Users CSV</strong> (required): <code>email</code> and <code>name</code> are enough; <code>first_name</code>, <code>last_name</code>, <code>password</code>, <code>role</code> and <code>external_id</code> are optional. A single name column is split into first and last name — the file preview lets you adjust the cut per row. Missing passwords are generated. <strong>Groups CSV</strong> and <strong>Memberships CSV</strong> are optional: they create classes and put users in them (<code>user_email,group_name,role</code>). "Download examples" gives you the four templates. Comma, semicolon and tab separators are all detected.'
+            title: 'Prepare the file',
+            description: 'The <code>email</code> and <code>name</code> columns are enough; <code>first_name</code>, <code>last_name</code> and <code>password</code> are optional. Labinux splits a single name column into first and last name, and picks the missing passwords. "Download an example" gives you a template. Labinux recognises the comma, the semicolon and the tab.'
           },
           step2: {
-            title: 'Choose the options',
-            target: '<strong>Target group</strong> — every imported user is added to this class. The simplest way to fill a class you have already created.',
-            verified: '<strong>Mark imported email addresses as verified</strong> — ticked by default: the organization vouches for the addresses and the learners can log in at once. Untick to make each learner confirm their address first.',
-            update: '<strong>Update existing users if found</strong> — an email already known is updated instead of skipped.'
+            title: 'Choose the class',
+            target: '<strong>Add them to the class</strong>: Labinux adds every person of the file to the class chosen. These people also become members of the organization.',
+            verified: '<strong>Treat the addresses of the file as confirmed</strong>: the box is ticked by default, and the organization vouches for the addresses. Untick it to have each person confirm theirs first.'
           },
           step3: {
-            title: '"Validate & Import": nothing is written yet',
-            description: 'The first pass is a dry run. You get a summary — how many users will be created, updated or skipped, how many groups and memberships — and the row-by-row errors. Fix the file and try again, or "Proceed with import".'
+            title: 'Labinux checks the file before importing',
+            description: 'Labinux says how many lines the file holds and how many accounts it will create. If a line is wrong, Labinux names it and imports nothing: fix the file, then choose it again.'
           },
           step4: {
-            title: 'Download the credentials',
-            description: 'When passwords were generated, the result screen offers a CSV of the credentials. It is the only time they are shown: download it before closing. Later, you can regenerate passwords from the Learners page (below).'
+            title: 'Download the passwords',
+            description: 'Labinux offers the passwords of the new accounts once, at the end of the import. Download them before closing the window. Later, you can regenerate passwords from the Learners page (below).'
           },
-          button: 'The full bulk-import guide'
+          button: 'The "Importing members" guide'
         },
         passwords: {
           title: 'Regenerating passwords',
@@ -222,7 +220,7 @@ const { t } = useTranslations({
         },
         next: {
           scenarios: { title: 'Assigning labs', description: 'Give the class something to do.' },
-          import: { title: 'Bulk import', description: 'File formats, options and results in detail.' },
+          import: { title: 'Importing members', description: 'The file, the check and the passwords in detail.' },
           settings: { title: 'Settings and archiving', description: 'Size limit, sub-groups, closing the class.' }
         }
       }
@@ -261,27 +259,26 @@ const { t } = useTranslations({
         },
         csv: {
           title: 'Importer une classe entière par CSV',
-          p1: 'L\'import se fait au niveau de l\'organisation : ouvrez Organisations, puis votre organisation, puis « Importation groupée » (le bouton « Importer » de la carte de l\'organisation mène à la même page). Il crée les comptes, les groupes et les adhésions à partir de trois fichiers au plus.',
-          caption: 'La page d\'importation groupée : trois zones de dépôt CSV, puis les options d\'import.',
+          p1: 'L\'import part de l\'organisation : dans son espace, la page Membres propose « Importer un fichier ». Seuls les responsables et le propriétaire voient ce bouton. La page Apprenants de la classe propose aussi ce bouton, avec sa classe déjà choisie. Un seul fichier suffit : une ligne par apprenant.',
+          caption: 'La fenêtre « Importer un fichier » : le fichier choisi, la classe, et ce que l\'import va faire.',
           step1: {
-            title: 'Préparez les fichiers',
-            description: '<strong>CSV des utilisateurs</strong> (requis) : <code>email</code> et <code>name</code> suffisent ; <code>first_name</code>, <code>last_name</code>, <code>password</code>, <code>role</code> et <code>external_id</code> sont facultatifs. Une colonne de nom unique est découpée en prénom et nom — l\'aperçu du fichier permet d\'ajuster la coupe ligne par ligne. Les mots de passe absents sont générés. <strong>CSV des groupes</strong> et <strong>CSV des adhésions</strong> sont facultatifs : ils créent des classes et y placent les utilisateurs (<code>user_email,group_name,role</code>). « Télécharger des exemples » vous donne les quatre modèles. Virgule, point-virgule et tabulation sont détectés.'
+            title: 'Préparez le fichier',
+            description: 'Les colonnes <code>email</code> et <code>name</code> suffisent ; <code>first_name</code>, <code>last_name</code> et <code>password</code> sont facultatives. Labinux découpe une colonne de nom unique en prénom et nom, et choisit les mots de passe qui manquent. « Télécharger un exemple » vous donne un modèle. Labinux reconnaît la virgule, le point-virgule et la tabulation.'
           },
           step2: {
-            title: 'Choisissez les options',
-            target: '<strong>Groupe cible</strong> — chaque utilisateur importé est ajouté à cette classe. Le plus simple pour remplir une classe déjà créée.',
-            verified: '<strong>Marquer les adresses e-mail importées comme vérifiées</strong> — coché par défaut : l\'organisation se porte garante des adresses et les apprenants se connectent tout de suite. Décochez pour que chaque apprenant confirme d\'abord son adresse.',
-            update: '<strong>Mettre à jour les utilisateurs existants</strong> — un e-mail déjà connu est mis à jour au lieu d\'être ignoré.'
+            title: 'Choisissez la classe',
+            target: '<strong>Les ajouter à la classe</strong> : Labinux ajoute chaque personne du fichier à la classe choisie. Ces personnes deviennent aussi membres de l\'organisation.',
+            verified: '<strong>Considérer les adresses du fichier comme confirmées</strong> : la case est cochée par défaut, et l\'organisation se porte garante des adresses. Décochez-la pour que chacun confirme d\'abord la sienne.'
           },
           step3: {
-            title: '« Valider & importer » : rien n\'est encore écrit',
-            description: 'Le premier passage est une simulation. Vous obtenez un résumé — combien d\'utilisateurs seront créés, mis à jour ou ignorés, combien de groupes et d\'adhésions — et les erreurs ligne par ligne. Corrigez le fichier et recommencez, ou « Procéder à l\'import ».'
+            title: 'Labinux vérifie le fichier avant d\'importer',
+            description: 'Labinux dit combien de lignes le fichier contient et combien de comptes il va créer. Si une ligne est fausse, Labinux la nomme et n\'importe rien : corrigez le fichier, puis choisissez-le à nouveau.'
           },
           step4: {
-            title: 'Téléchargez les identifiants',
-            description: 'Quand des mots de passe ont été générés, l\'écran de résultat propose un CSV des identifiants. C\'est la seule fois où ils s\'affichent : téléchargez-le avant de fermer. Plus tard, vous pourrez régénérer des mots de passe depuis la page Apprenants (ci-dessous).'
+            title: 'Téléchargez les mots de passe',
+            description: 'Labinux propose les mots de passe des nouveaux comptes une seule fois, à la fin de l\'import. Téléchargez-les avant de fermer la fenêtre. Plus tard, vous pouvez régénérer des mots de passe depuis la page Apprenants (ci-dessous).'
           },
-          button: 'Le guide complet de l\'import'
+          button: 'Le guide « Importer des membres »'
         },
         passwords: {
           title: 'Régénérer des mots de passe',
@@ -299,7 +296,7 @@ const { t } = useTranslations({
         },
         next: {
           scenarios: { title: 'Assigner des labs', description: 'Donnez du travail à la classe.' },
-          import: { title: 'Importation groupée', description: 'Formats de fichiers, options et résultats en détail.' },
+          import: { title: 'Importer des membres', description: 'Le fichier, la vérification et les mots de passe en détail.' },
           settings: { title: 'Réglages et archivage', description: 'Limite de taille, sous-groupes, clôture de la classe.' }
         }
       }

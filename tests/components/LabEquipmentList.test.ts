@@ -50,6 +50,6 @@ describe('LabEquipmentList', () => {
     const cables = wrapper.findAll('[data-testid="lab-equipment-switch"] .labinux-equipment-port')
     expect(cables.map(c => c.text())).toEqual(['router eth1 (plugged in)', 'web eth0 (cut)'])
     expect(cables.map(c => c.find('.ocf-sr-only').text())).toEqual(['(plugged in)', '(cut)'])
-    expect(cables.map(c => c.find('i').classes())).toEqual([expect.arrayContaining(['fa-plug']), expect.arrayContaining(['fa-link-slash'])])
+    expect(cables.map(c => c.find('svg').classes())).toEqual([expect.arrayContaining(['lucide-plug']), expect.arrayContaining(['lucide-unlink'])])
   })
 })

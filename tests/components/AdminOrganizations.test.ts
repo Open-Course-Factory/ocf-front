@@ -92,6 +92,9 @@ function makeOrg(overrides: Partial<any> = {}): any {
     display_name: 'Acme Corp',
     organization_type: 'team',
     member_count: 5,
+    max_members: 10,
+    group_count: 1,
+    max_groups: 5,
     allowed_backends: [],
     default_backend: '',
     incus_ui_enabled: false,
@@ -107,6 +110,7 @@ function mountPage() {
     global: {
       plugins: [i18n],
       stubs: {
+        'router-link': { props: ['to'], template: '<a :href="to"><slot /></a>' },
         AdminOrgPlanModal: {
           name: 'AdminOrgPlanModal',
           props: [
@@ -124,14 +128,19 @@ function mountPage() {
   })
 }
 
-// Find a page-level action button by its rendered label (Button renders a
-// native <button> with the label in its text). Rewrite-proof: labels come from
-// t() and stay stable across the EntityTable migration.
-function findButtonByText(wrapper: any, label: string) {
-  return wrapper.findAll('button').find((b: any) => b.text().trim() === label)
+const rowTexts = (wrapper: any) => wrapper.findAll('tbody tr').map((row: any) => row.text())
+
+// Open a row's menu, then click one of its items by its label.
+async function chooseInRowMenu(wrapper: any, label: string) {
+  await wrapper.find('[data-testid="org-row-menu"]').trigger('click')
+  await nextTick()
+  const item = wrapper.findAll('[role="menuitem"]').find((i: any) => i.text().trim() === label)
+  expect(item, `no menu item "${label}"`).toBeTruthy()
+  await item.trigger('click')
+  await nextTick()
 }
 
-describe('AdminOrganizations (characterization)', () => {
+describe('AdminOrganizations', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     setActivePinia(createPinia())
@@ -141,46 +150,46 @@ describe('AdminOrganizations (characterization)', () => {
     // Default: bulk subscriptions fetch returns nothing.
     mockedAxios.get.mockResolvedValue({ data: { data: [] } })
     mockedAxios.patch.mockResolvedValue({})
+    // The real store actions return promises.
+    shared.loadOrganizations.mockResolvedValue(undefined)
+    shared.fetchBackends.mockResolvedValue(undefined)
+    shared.ensurePlansLoaded.mockResolvedValue(undefined)
   })
 
   it('orchestrates the base loads and the bulk subscriptions fetch on mount', async () => {
     shared.orgs = [makeOrg()]
-    const wrapper = mountPage()
+    mountPage()
     await flushPromises()
 
     expect(shared.loadOrganizations).toHaveBeenCalled()
     expect(shared.fetchBackends).toHaveBeenCalled()
     expect(shared.ensurePlansLoaded).toHaveBeenCalled()
     expect(mockedAxios.get).toHaveBeenCalledWith('/admin/organizations/subscriptions')
-
-    wrapper.unmount()
   })
 
-  it('renders one row per organization with display names visible', async () => {
+  it('still lists the organizations when the terminal backends cannot be loaded', async () => {
+    shared.orgs = [makeOrg({ display_name: 'Acme Corp' })]
+    shared.fetchBackends.mockRejectedValueOnce(new Error('tt-backend down'))
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(rowTexts(wrapper).join()).toContain('Acme Corp')
+  })
+
+  it('counts the organizations of each type in the introduction', async () => {
     shared.orgs = [
-      makeOrg({ id: 'org1', display_name: 'Acme Corp' }),
-      makeOrg({ id: 'org2', display_name: 'Beta Inc' }),
-      makeOrg({ id: 'org3', display_name: 'Gamma LLC' })
+      makeOrg({ id: 'p', organization_type: 'personal' }),
+      makeOrg({ id: 't1' }),
+      makeOrg({ id: 't2' })
     ]
     const wrapper = mountPage()
     await flushPromises()
 
-    expect(wrapper.findAll('tbody tr').length).toBe(3)
-    const text = wrapper.text()
-    expect(text).toContain('Acme Corp')
-    expect(text).toContain('Beta Inc')
-    expect(text).toContain('Gamma LLC')
+    expect(wrapper.find('header p').text()).toBe('The platform has 3 organizations: 2 teams and 1 personal spaces.')
   })
 
-  it('shows the member count for each organization', async () => {
-    shared.orgs = [makeOrg({ display_name: 'Acme Corp', member_count: 42 })]
-    const wrapper = mountPage()
-    await flushPromises()
-
-    expect(wrapper.text()).toContain('42')
-  })
-
-  it('renders distinct type badges for personal and team organizations', async () => {
+  // Decision 9: teams first; the chips show the personal spaces or everything.
+  it('shows the teams first, then the personal spaces or all of them', async () => {
     shared.orgs = [
       makeOrg({ id: 'p', display_name: 'Personal Org', organization_type: 'personal' }),
       makeOrg({ id: 't', display_name: 'Team Org', organization_type: 'team' })
@@ -188,14 +197,42 @@ describe('AdminOrganizations (characterization)', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    const badges = wrapper.findAll('.type-badge')
-    expect(badges.length).toBe(2)
-    const badgeTexts = badges.map((b: any) => b.text())
-    expect(badgeTexts).toContain('Personal')
-    expect(badgeTexts).toContain('Team')
-    // Distinct leaf classes drive the color variants the rewrite must keep.
-    expect(wrapper.find('.type-personal').exists()).toBe(true)
-    expect(wrapper.find('.type-team').exists()).toBe(true)
+    expect(rowTexts(wrapper)).toHaveLength(1)
+    expect(rowTexts(wrapper)[0]).toContain('Team Org')
+    expect(rowTexts(wrapper)[0]).toContain('Team')
+
+    await wrapper.find('[data-testid="filter-personal"]').trigger('click')
+    expect(rowTexts(wrapper)).toHaveLength(1)
+    expect(rowTexts(wrapper)[0]).toContain('Personal space')
+
+    await wrapper.find('[data-testid="filter-all"]').trigger('click')
+    expect(rowTexts(wrapper)).toHaveLength(2)
+  })
+
+  it('links each organization by name, with its slug under it', async () => {
+    shared.orgs = [makeOrg({ id: 'org1', name: 'acme', display_name: 'Acme Corp' })]
+    const wrapper = mountPage()
+    await flushPromises()
+
+    const link = wrapper.find('tbody a')
+    expect(link.attributes('href')).toBe('/organizations/org1')
+    expect(link.text()).toBe('Acme Corp')
+    expect(wrapper.find('tbody code').text()).toBe('acme')
+  })
+
+  // Decision 9: the bulk import page's columns, members and classes against their maximum.
+  it('counts members and classes against their maximum, or says there is no limit', async () => {
+    shared.orgs = [
+      makeOrg({ id: 'a', display_name: 'Acme', member_count: 14, max_members: 50, group_count: 3, max_groups: 10 }),
+      makeOrg({ id: 'b', display_name: 'Beta', member_count: 88, max_members: 0, group_count: 12, max_groups: 0 })
+    ]
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(rowTexts(wrapper)[0]).toContain('14 / 50')
+    expect(rowTexts(wrapper)[0]).toContain('3 / 10')
+    expect(rowTexts(wrapper)[1]).toContain('88 / no limit')
+    expect(rowTexts(wrapper)[1]).toContain('12 / no limit')
   })
 
   it('resolves and renders the plan name for an organization with a subscription', async () => {
@@ -220,52 +257,31 @@ describe('AdminOrganizations (characterization)', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Pro Plan')
-    expect(wrapper.find('.plan-name').text()).toBe('Pro Plan')
+    expect(wrapper.find('[data-testid="org-plan"]').text()).toBe('Pro Plan')
   })
 
   it('shows the no-plan fallback for an organization without a subscription', async () => {
     shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp' })]
-    // Default axios.get returns empty subscriptions.
     const wrapper = mountPage()
     await flushPromises()
 
     expect(wrapper.text()).toContain('No plan')
   })
 
-  it('renders allowed backends as tags and the system-default fallback otherwise', async () => {
+  it('names the allowed backends, or the platform default', async () => {
     shared.backends = [
-      { id: 'b1', name: 'Backend One', connected: true, is_default: false, is_active: true }
+      { id: 'b1', name: 'Backend One', connected: true, is_default: false, is_active: true },
+      { id: 'b2', name: 'Backend Two', connected: true, is_default: false, is_active: true }
     ]
     shared.orgs = [
-      makeOrg({ id: 'withBackend', display_name: 'Has Backend', allowed_backends: ['b1'] }),
+      makeOrg({ id: 'withBackend', display_name: 'Has Backend', allowed_backends: ['b1', 'b2'] }),
       makeOrg({ id: 'noBackend', display_name: 'No Backend', allowed_backends: [] })
     ]
     const wrapper = mountPage()
     await flushPromises()
 
-    const tags = wrapper.findAll('.backend-tag')
-    expect(tags.length).toBe(1)
-    expect(tags[0].text()).toBe('Backend One')
-    expect(wrapper.text()).toContain('System default')
-  })
-
-  it('filters visible rows by organization type', async () => {
-    shared.orgs = [
-      makeOrg({ id: 'p', display_name: 'Personal Org', organization_type: 'personal' }),
-      makeOrg({ id: 't', display_name: 'Team Org', organization_type: 'team' })
-    ]
-    const wrapper = mountPage()
-    await flushPromises()
-
-    expect(wrapper.findAll('tbody tr').length).toBe(2)
-
-    await wrapper.find('select').setValue('personal')
-    await nextTick()
-
-    const rows = wrapper.findAll('tbody tr')
-    expect(rows.length).toBe(1)
-    expect(rows[0].text()).toContain('Personal Org')
+    expect(rowTexts(wrapper)[0]).toContain('Backend One, Backend Two')
+    expect(rowTexts(wrapper)[1]).toContain('Platform default')
   })
 
   it('filters visible rows by search query', async () => {
@@ -279,9 +295,8 @@ describe('AdminOrganizations (characterization)', () => {
     await wrapper.find('input[type="search"]').setValue('beta')
     await nextTick()
 
-    const rows = wrapper.findAll('tbody tr')
-    expect(rows.length).toBe(1)
-    expect(rows[0].text()).toContain('Beta Inc')
+    expect(rowTexts(wrapper)).toHaveLength(1)
+    expect(rowTexts(wrapper)[0]).toContain('Beta Inc')
   })
 
   it('sorts rows by the organization column when its header is toggled', async () => {
@@ -292,51 +307,44 @@ describe('AdminOrganizations (characterization)', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    // Default sort is ascending by display_name.
-    let rows = wrapper.findAll('tbody tr')
-    expect(rows[0].text()).toContain('Acme Corp')
-    expect(rows[1].text()).toContain('Beta Inc')
-
-    const orgHeader = wrapper
-      .findAll('th')
-      .find((th: any) => th.text().includes('Organization'))
-    expect(orgHeader).toBeTruthy()
+    expect(rowTexts(wrapper)[0]).toContain('Acme Corp')
+    const orgHeader = wrapper.findAll('th').find((th: any) => th.text().includes('Organization'))
     await orgHeader!.trigger('click')
     await nextTick()
 
-    rows = wrapper.findAll('tbody tr')
-    expect(rows[0].text()).toContain('Beta Inc')
-    expect(rows[1].text()).toContain('Acme Corp')
+    expect(rowTexts(wrapper)[0]).toContain('Beta Inc')
+  })
+
+  // Decision 4: the row menu replaces the bulk import page.
+  it('offers to open the organization and to import a file into it', async () => {
+    shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp' })]
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper.find('[data-testid="org-row-menu"]').trigger('click')
+    await nextTick()
+
+    const items = wrapper.findAll('[role="menuitem"]')
+    expect(items.map((item: any) => item.text().trim())).toEqual(['Open the organization', 'Import a file', 'Set the backends', 'Change the plan'])
+    expect(items[0].attributes('href')).toBe('/organizations/org1')
+    expect(items[1].attributes('href')).toBe('/organizations/org1/import')
   })
 
   it('opens the backend-config modal prefilled with the org config', async () => {
     shared.backends = [
       { id: 'b1', name: 'Backend One', connected: true, is_default: false, is_active: true }
     ]
-    shared.orgs = [
-      makeOrg({
-        id: 'org1',
-        display_name: 'Acme Corp',
-        allowed_backends: ['b1'],
-        incus_ui_enabled: true
-      })
-    ]
+    shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp', allowed_backends: ['b1'], incus_ui_enabled: true })]
     const wrapper = mountPage()
     await flushPromises()
 
     expect(wrapper.find('.base-modal-overlay').exists()).toBe(false)
+    await chooseInRowMenu(wrapper, 'Set the backends')
 
-    await findButtonByText(wrapper, 'Backends')!.trigger('click')
-    await nextTick()
-
-    expect(wrapper.find('.base-modal-overlay').exists()).toBe(true)
-    // Modal titled with the target org.
     expect(wrapper.find('.base-modal-title').text()).toContain('Acme Corp')
-    // The org's allowed backend is pre-checked.
     const b1Checkbox = wrapper
       .findAll('input[type="checkbox"]')
       .find((c: any) => (c.element as HTMLInputElement).value === 'b1')
-    expect(b1Checkbox).toBeTruthy()
     expect((b1Checkbox!.element as HTMLInputElement).checked).toBe(true)
   })
 
@@ -344,22 +352,12 @@ describe('AdminOrganizations (characterization)', () => {
     shared.backends = [
       { id: 'b1', name: 'Backend One', connected: true, is_default: false, is_active: true }
     ]
-    shared.orgs = [
-      makeOrg({
-        id: 'org1',
-        display_name: 'Acme Corp',
-        allowed_backends: ['b1'],
-        default_backend: '',
-        incus_ui_enabled: true
-      })
-    ]
+    shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp', allowed_backends: ['b1'], default_backend: '', incus_ui_enabled: true })]
     const wrapper = mountPage()
     await flushPromises()
 
-    await findButtonByText(wrapper, 'Backends')!.trigger('click')
-    await nextTick()
-
-    await wrapper.find('.base-modal-footer .btn-primary').trigger('click')
+    await chooseInRowMenu(wrapper, 'Set the backends')
+    await wrapper.find('[data-testid="org-backends-save"]').trigger('click')
     await flushPromises()
 
     expect(mockedAxios.patch).toHaveBeenCalledWith('/organizations/org1', {
@@ -377,12 +375,11 @@ describe('AdminOrganizations (characterization)', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    await findButtonByText(wrapper, 'Backends')!.trigger('click')
-    await nextTick()
+    await chooseInRowMenu(wrapper, 'Set the backends')
     const quota = wrapper.find('#admin-org-disk-quota')
     expect((quota.element as HTMLInputElement).value).toBe('32')
     await quota.setValue('0')
-    await wrapper.find('.base-modal-footer .btn-primary').trigger('click')
+    await wrapper.find('[data-testid="org-backends-save"]').trigger('click')
     await flushPromises()
 
     expect(mockedAxios.patch).toHaveBeenCalledWith('/organizations/org1', {
@@ -396,10 +393,9 @@ describe('AdminOrganizations (characterization)', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    await findButtonByText(wrapper, 'Backends')!.trigger('click')
-    await nextTick()
+    await chooseInRowMenu(wrapper, 'Set the backends')
     await wrapper.find('#admin-org-disk-quota').setValue('')
-    await wrapper.find('.base-modal-footer .btn-primary').trigger('click')
+    await wrapper.find('[data-testid="org-backends-save"]').trigger('click')
     await flushPromises()
 
     expect(mockedAxios.patch).toHaveBeenCalledWith('/organizations/org1', {
@@ -408,19 +404,32 @@ describe('AdminOrganizations (characterization)', () => {
     })
   })
 
-  it('opens the plan modal for the clicked organization', async () => {
+  it('opens the plan modal for the chosen organization', async () => {
     shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp' })]
     const wrapper = mountPage()
     await flushPromises()
 
     const stub = wrapper.find('.plan-modal-stub')
     expect(stub.attributes('data-visible')).toBe('false')
-
-    await findButtonByText(wrapper, 'Plan')!.trigger('click')
-    await nextTick()
+    await chooseInRowMenu(wrapper, 'Change the plan')
 
     expect(stub.attributes('data-visible')).toBe('true')
     expect(stub.attributes('data-org-id')).toBe('org1')
     expect(stub.attributes('data-org-name')).toBe('Acme Corp')
+  })
+
+  // The modal shows its own success message, then closes itself.
+  it('leaves the plan modal open when a plan is assigned, and refreshes the row', async () => {
+    shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp' })]
+    const wrapper = mountPage()
+    await flushPromises()
+    await chooseInRowMenu(wrapper, 'Change the plan')
+
+    mockedAxios.get.mockResolvedValueOnce({ data: { subscription_plan: { name: 'Team Plan', price_amount: 8900, currency: 'EUR', billing_interval: 'month' } } })
+    wrapper.findComponent({ name: 'AdminOrgPlanModal' }).vm.$emit('assigned')
+    await flushPromises()
+
+    expect(wrapper.find('.plan-modal-stub').attributes('data-visible')).toBe('true')
+    expect(wrapper.find('[data-testid="org-plan"]').text()).toBe('Team Plan')
   })
 })

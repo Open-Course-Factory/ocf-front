@@ -31,7 +31,7 @@
           @click="selectSize(size)"
         >
           {{ size.key.toUpperCase() }}
-          <i v-if="!size.allowed" class="fas fa-lock pill-lock" aria-hidden="true" />
+          <Lock v-if="!size.allowed" :size="9" class="pill-lock" aria-hidden="true" />
           <!-- No badge when the budget is unknown: "×0" would read as
                exhausted, which is precisely what it does not mean. -->
           <span
@@ -47,30 +47,31 @@
       <!-- Shown when the selected size can't be launched (plan-locked or out
            of budget), so the user knows they are only reading its specs. -->
       <span v-if="selectedSizeBlockedReason" class="size-unavailable-hint" data-test="size-unavailable-hint">
-        <i class="fas fa-eye" aria-hidden="true"></i>
+        <Eye :size="14" aria-hidden="true" />
         {{ selectedSizeBlockedReason === 'plan' ? reasonText(selectedSize?.reason) : reasonText('budget_cpu_exceeded') }}
         — {{ t('sessionComposer.specsOnly') }}
       </span>
       <!-- No budget could be computed: say so instead of a misleading count. -->
       <p v-if="budgetUnknown" class="budget-summary">
-        <i class="fas fa-circle-question" aria-hidden="true"></i>
+        <CircleHelp :size="14" aria-hidden="true" />
         {{ t('sessionComposer.budgetUnknown') }}
       </p>
       <p v-else-if="budgetExhausted" class="budget-summary budget-summary-exhausted">
-        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+        <TriangleAlert :size="14" aria-hidden="true" />
         {{ t('sessionComposer.budgetAllExhausted') }}
       </p>
     </div>
 
     <!-- Only for personal plans with locked items: a learner cannot upgrade. -->
     <router-link v-if="hasLockedItems && !isAssignedSubscription" to="/account/plans" class="unlock-link">
-      <i class="fas fa-bolt" aria-hidden="true"></i>
+      <Zap :size="14" aria-hidden="true" />
       {{ t('sessionComposer.unlockMore') }}
     </router-link>
   </div>
 </template>
 
 <script setup lang="ts">
+import { CircleHelp, Eye, Lock, TriangleAlert, Zap } from 'lucide-vue-next'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useSessionOptionReason } from '../../composables/useSessionOptionReason'
@@ -626,7 +627,6 @@ watch(() => props.organizationId, () => {
   position: absolute;
   top: 4px;
   right: 4px;
-  font-size: 9px;
 }
 
 .size-detail {
@@ -656,5 +656,12 @@ watch(() => props.organizationId, () => {
 
 .unlock-link:hover {
   text-decoration: underline;
+}
+
+/* The icons sit in the line of text they lead. */
+.size-unavailable-hint svg,
+.budget-summary svg,
+.unlock-link svg {
+  vertical-align: -2px;
 }
 </style>

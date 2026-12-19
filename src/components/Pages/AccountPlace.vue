@@ -57,7 +57,7 @@
                 </td>
                 <td>
                   <div class="labinux-table-actions">
-                    <button v-if="isAssigned(license)" type="button" class="labinux-btn is-small labinux-place-revoke" @click="confirmRevoke(license)">
+                    <button v-if="isAssigned(license)" type="button" class="labinux-btn is-small is-destructive" @click="confirmRevoke(license)">
                       {{ t('batchDetails.revoke') }}
                     </button>
                     <template v-else-if="license.status === 'unassigned'">
@@ -169,7 +169,7 @@ const { t } = useTranslations({
       moreActions: 'Autres actions pour cette place libre',
       removePlace: 'Supprimer cette place',
       confirmRevoke: "Retirer cet apprenant de sa place ? Il perd l'accès tout de suite.",
-      confirmRemovePlace: 'Supprimer cette place libre ? Votre total baisse d\'une place, avec un avoir au prorata.',
+      confirmRemovePlace: "Supprimer cette place libre ? Vous aurez une place de moins, et Labinux vous remboursera les jours restants par un avoir.",
       assignSuccess: 'Place attribuée',
       revokeSuccess: 'Apprenant retiré de sa place',
       removePlaceSuccess: 'Place supprimée',
@@ -355,10 +355,6 @@ onMounted(async () => {
 .labinux-place-mail {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-}
-
-.labinux-place-revoke {
-  color: var(--color-danger-text);
 }
 
 .labinux-place-empty {

@@ -21,10 +21,10 @@ test('a second tab stays signed in, and signing out ends both', async ({ context
   await secondTab.goto('/login');
 
   await expect(secondTab.getByTestId('account-toggle')).toBeVisible({ timeout: 15_000 });
-  await expect(secondTab.locator('#email')).toHaveCount(0);
+  await expect(secondTab.getByTestId('login-email-input')).toHaveCount(0);
 
   await secondTab.getByTestId('account-toggle').click();
   await secondTab.getByTestId('account-signout').click();
 
-  await expect(page.locator('#email')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('login-email-input')).toBeVisible({ timeout: 15_000 });
 });

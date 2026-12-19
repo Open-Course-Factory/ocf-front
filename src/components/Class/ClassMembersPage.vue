@@ -22,8 +22,11 @@
 -->
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useClassContext } from '../../composables/useClassContext'
+import { useTranslations } from '../../composables/useTranslations'
 import GroupMembersManager from '../Groups/GroupMembersManager.vue'
+import ImportMembersDialog from '../Organizations/ImportMembersDialog.vue'
 
 const {
   groupId,
@@ -36,11 +39,21 @@ const {
   isPlatformAdmin,
   applyMemberCountDelta
 } = useClassContext()
+
+const { t } = useTranslations({
+  en: { classMembersPage: { import: 'Import a file' } },
+  fr: { classMembersPage: { import: 'Importer un fichier' } },
+})
+
+const isImportOpen = ref(false)
+// The list reads itself again after an import: a new key remounts it.
+const rosterKey = ref(0)
 </script>
 
 <template>
   <GroupMembersManager
     v-if="group"
+    :key="rosterKey"
     :group-id="groupId"
     :group="group"
     :can-edit-group="canManageClass"
@@ -50,5 +63,20 @@ const {
     :is-platform-admin="isPlatformAdmin"
     :subgroups="subgroups"
     @member-count-changed="applyMemberCountDelta"
+  >
+    <!-- ocf-core takes an import from the organisation's managers only. -->
+    <template v-if="isOrgManager || isPlatformAdmin" #toolbar-extra>
+      <button type="button" class="labinux-btn" :disabled="!!group.archived_at" data-testid="class-import" @click="isImportOpen = true">
+        {{ t('classMembersPage.import') }}
+      </button>
+    </template>
+  </GroupMembersManager>
+  <ImportMembersDialog
+    v-if="group"
+    :visible="isImportOpen"
+    :organization-id="group.organization_id"
+    :target-class="group"
+    @imported="rosterKey++"
+    @close="isImportOpen = false"
   />
 </template>

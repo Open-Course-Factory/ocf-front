@@ -1,8 +1,8 @@
 /// <reference types="vitest" />
 /**
  * Routes that declare `meta.requiredPermissions` are closed to a user who holds
- * none of them. Entitlement gating is the classroom verdict (see
- * classroomGuard.test.ts), not route plan-feature meta. This drives the real
+ * none of them. Classroom pages follow the backend's verdict per class or
+ * organisation, not route plan-feature meta. This drives the real
  * router.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'

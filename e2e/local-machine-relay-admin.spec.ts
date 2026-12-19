@@ -12,7 +12,7 @@ import { apiLogin, importScenario, deleteScenarioById, type ApiSession } from '.
 
 const API = process.env.OCF_API_URL || 'http://localhost:8080/api/v1';
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com';
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'test';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'testtest';
 const STAMP = Date.now().toString(36);
 const POOL_NAME = `e2e-pool-${STAMP}`;
 const RELAY_URL = `wss://relay-${STAMP}.example.test/`;
@@ -64,7 +64,7 @@ async function screenshotSettled(page: Page, name: string): Promise<void> {
 
 /** Administration → System → the page at route, through the sidebar. */
 async function openAdminPage(page: Page, route: string): Promise<void> {
-  const category = page.locator('.nav-menu-shell [data-category="system"]');
+  const category = page.locator('.nav-menu-shell [data-category="machines"]');
   // Already in the administration, its menu is there.
   if (!(await category.isVisible().catch(() => false))) {
     const adminLink = page.locator('.admin-link');

@@ -21,7 +21,6 @@
 
 import { createRouter, createWebHistory, RouteRecordRaw, type RouteLocation } from 'vue-router';
 import { useCurrentUserStore } from '../stores/currentUser';
-import { classroomRefusalRedirect } from './classroomGuard';
 import { featureFlagService } from '../services/features';
 import { useSettingsNavigation } from '../composables/useSettingsNavigation';
 import { getCurrentActorRoles } from '../composables/useFeatureFlags';
@@ -41,15 +40,10 @@ import SectionDetails from '../components/Pages/SectionDetails.vue';
 import CourseEditor from '../components/Pages/CourseEditor.vue';
 import Generations from '../components/Pages/Generations.vue';
 import Themes from '../components/Pages/Themes.vue';
-import ClassGroups from '../components/Pages/ClassGroups.vue';
-import GroupMembers from '../components/Pages/GroupMembers.vue';
 import { classPageForRetiredTab, CLASS_PAGE_NAMES, pageForAnalyticsLink } from './classPages';
-import GroupHierarchyEditor from '../components/Pages/GroupHierarchyEditor.vue';
-import Organizations from '../components/Pages/Organizations.vue';
-import OrganizationDetail from '../components/Pages/OrganizationDetail.vue';
-import BulkImport from '../components/Pages/BulkImport.vue';
 import { labPathRedirects } from './labPathRedirects';
 import { accountRedirects, accountRoutes } from './accountRoutes';
+import { organizationRoutes } from './organizationRoutes';
 
 const basicRoutes = [
   // Marketing lives on www.labinux.com. A signed-in user is sent on by the guard on Login.
@@ -231,8 +225,6 @@ const basicRoutes = [
       // self-scoped and a teacher must be able to reach their classes whatever
       // organization context they happen to be in.
       { path: 'my-classes', name: 'MyClasses', component: () => import('../components/Pages/MyClasses.vue'), meta: { requiresAuth: true, requiredPermissions: ['view_groups'], navParent: 'my-classes' } },
-      { path: 'class-groups', name: 'ClassGroups', component: ClassGroups, meta: { requiresAuth: true, requiredPermissions: ['view_groups'], requiresClassroomEntitlement: true } },
-      { path: 'class-groups-hierarchy', name: 'GroupHierarchyEditor', component: GroupHierarchyEditor, meta: { requiresAuth: true, requiredPermissions: ['view_groups'], requiresClassroomEntitlement: true } },
       // The eight-tab class page became the five real pages below. This path
       // only exists to carry the links already in the wild to their new home.
       { path: 'class-groups/:id', redirect: to => classPageForRetiredTab(String(to.params.id), to.query) },
@@ -264,17 +256,13 @@ const basicRoutes = [
           { path: 'settings', name: CLASS_PAGE_NAMES.settings, component: () => import('../components/Class/ClassSettingsPage.vue') }
         ]
       },
-      { path: 'group-members', name: 'GroupMembers', component: GroupMembers, meta: { requiresAuth: true, requiredPermissions: ['view_groups'], requiresClassroomEntitlement: true } },
 
-      // Organization routes
-      { path: 'organizations', name: 'Organizations', component: Organizations, meta: { requiresAuth: true } },
-      { path: 'organizations/:id', name: 'OrganizationDetail', component: OrganizationDetail, meta: { requiresAuth: true } },
-      { path: 'organizations/:id/import', name: 'BulkImport', component: BulkImport, meta: { requiresAuth: true } },
+      ...organizationRoutes,
       {
         path: 'infrastructure',
         name: 'Infrastructure',
         component: () => import('../components/Pages/Admin/AdminIncusUI.vue'),
-        meta: { requiresAuth: true, collapseNav: true }
+        meta: { requiresAuth: true, collapseNav: true, fullBleed: true }
       },
       { path: 'course/:id', name: 'CourseDetails', component: CourseDetails, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'chapter/:id', name: 'ChapterDetails', component: ChapterDetails, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
@@ -315,12 +303,8 @@ const basicRoutes = [
         component: () => import('../components/Pages/Admin/AdminDashboard.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }
       },
-      {
-        path: 'admin/bulk-import',
-        name: 'AdminBulkImport',
-        component: () => import('../components/Pages/Admin/BulkImportAdmin.vue'),
-        meta: { requiresAuth: true, requiresAdmin: true }
-      },
+      // The page is gone (#460, decision 4): an organisation's row menu opens its import.
+      { path: 'admin/bulk-import', redirect: '/admin/organizations' },
       {
         path: 'admin/terminal-metrics',
         name: 'AdminTerminalMetrics',
@@ -335,7 +319,7 @@ const basicRoutes = [
         path: 'admin/infrastructure',
         name: 'AdminInfrastructure',
         component: () => import('../components/Pages/Admin/AdminIncusUI.vue'),
-        meta: { requiresAuth: true, collapseNav: true }
+        meta: { requiresAuth: true, fullBleed: true }
       },
       {
         path: 'admin/organizations',
@@ -569,10 +553,6 @@ router.beforeEach(async (to, from) => {
     }
   }
 
-  // Entitlement gating is the classroom verdict below (requiresClassroomEntitlement),
-  // enforced here on navigation and reload, and again by the organizations store
-  // on an in-app switch, through the same classroomRefusalRedirect (#320).
-
   // Check permissions (if route requires specific permissions)
   const requiredPermissions = to.meta.requiredPermissions as string[] | undefined;
   if (requiredPermissions && requiredPermissions.length > 0) {
@@ -594,17 +574,6 @@ router.beforeEach(async (to, from) => {
       };
     }
 
-  }
-
-  // Classroom pages follow the backend's verdict for the current context, like
-  // the sidebar entry that leads to them. A URL is not a way around a locked tab.
-  if (to.meta.requiresClassroomEntitlement === true) {
-    const { usePermissionsStore } = await import('../stores/permissions');
-    const features = await usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null);
-    const redirect = classroomRefusalRedirect(features);
-    if (redirect) {
-      return redirect;
-    }
   }
 
   // Scenario editor manager check (#213) — gates routes that declare

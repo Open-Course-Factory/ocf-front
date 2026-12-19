@@ -1,62 +1,36 @@
 <template>
   <div class="empty-state-page">
     <div class="empty-state-page-content">
-      <!-- Icon or Illustration -->
       <div class="empty-state-page-icon">
-        <i :class="iconClass"></i>
+        <component :is="icon" :size="28" aria-hidden="true" />
       </div>
 
-      <!-- Title -->
       <h3 class="empty-state-page-title">{{ title }}</h3>
 
-      <!-- Description -->
       <p class="empty-state-page-description">{{ description }}</p>
 
-      <!-- Primary Action Button -->
       <button
         v-if="actionText"
         class="btn btn-primary empty-state-page-action"
         @click="handleAction"
       >
-        <i v-if="actionIcon" :class="actionIcon"></i>
+        <component :is="actionIcon" v-if="actionIcon" :size="16" aria-hidden="true" />
         {{ actionText }}
       </button>
-
-      <!-- Optional Help Link -->
-      <a
-        v-if="helpText && helpUrl"
-        :href="helpUrl"
-        class="empty-state-page-help"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <i class="fas fa-question-circle"></i>
-        {{ helpText }}
-      </a>
-
-      <!-- Optional router-link for internal help -->
-      <router-link
-        v-else-if="helpText && helpRoute"
-        :to="helpRoute"
-        class="empty-state-page-help"
-      >
-        <i class="fas fa-question-circle"></i>
-        {{ helpText }}
-      </router-link>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import type { Component } from 'vue'
+import { Inbox } from 'lucide-vue-next'
+
 interface Props {
-  iconClass?: string
+  icon?: Component
   title: string
   description: string
   actionText?: string
-  actionIcon?: string
-  helpText?: string
-  helpUrl?: string
-  helpRoute?: string | object
+  actionIcon?: Component
 }
 
 interface Emits {
@@ -64,8 +38,7 @@ interface Emits {
 }
 
 withDefaults(defineProps<Props>(), {
-  iconClass: 'fas fa-inbox',
-  actionIcon: ''
+  icon: () => Inbox
 })
 
 const emit = defineEmits<Emits>()
@@ -115,11 +88,10 @@ const handleAction = () => {
   align-items: center;
   justify-content: center;
   margin-bottom: var(--spacing-xs);
+  color: var(--color-text-muted);
 }
 
-.empty-state-page-icon i {
-  font-size: 1.75rem;
-  color: var(--color-text-muted);
+.empty-state-page-icon svg {
   opacity: 0.7;
 }
 
@@ -140,33 +112,13 @@ const handleAction = () => {
 }
 
 .empty-state-page-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
   margin-top: var(--spacing-sm);
   padding: var(--spacing-sm) var(--spacing-lg);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
-}
-
-.empty-state-page-action i {
-  margin-right: var(--spacing-xs);
-}
-
-.empty-state-page-help {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  color: var(--color-text-muted);
-  text-decoration: none;
-  font-size: var(--font-size-sm);
-  transition: color var(--transition-fast);
-}
-
-.empty-state-page-help:hover {
-  color: var(--color-primary);
-  text-decoration: underline;
-}
-
-.empty-state-page-help i {
-  font-size: var(--font-size-sm);
 }
 
 /* Responsive Design */
@@ -179,10 +131,6 @@ const handleAction = () => {
   .empty-state-page-icon {
     width: 64px;
     height: 64px;
-  }
-
-  .empty-state-page-icon i {
-    font-size: 1.4rem;
   }
 
   .empty-state-page-title {

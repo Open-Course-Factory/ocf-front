@@ -70,7 +70,6 @@ async function mountMenu({ at = '/', locale = 'en', collapsed = false } = {}) {
 type Menu = Awaited<ReturnType<typeof mountMenu>>
 const linkTo = (menu: Menu, path: string) => menu.find(`a[href="${path}"]`)
 const groupsCategory = (menu: Menu) => menu.find('[data-category="groups"]')
-const groupsHeader = (menu: Menu) => groupsCategory(menu).find('[role="button"]')
 
 beforeEach(() => {
   pinia = createPinia()
@@ -148,58 +147,27 @@ describe('the classroom entries', () => {
     expect(menu.findAll('a')[0].attributes('href')).toBe('/my-classes')
   })
 
-  it('lists the group pages that lead somewhere, not the raw members table', async () => {
-    const menu = await mountMenu()
-
-    const groupLinks = groupsCategory(menu).findAll('a').map(link => link.attributes('href'))
-    expect(groupLinks).toEqual(['/class-groups', '/class-groups-hierarchy'])
-    expect(linkTo(menu, '/group-members').exists()).toBe(false)
-  })
-
-  // One rule for one entry (#319): a plan feature held in another organization
-  // used to lock Groups a second time, and the two only agreed by accident.
-  it('follow the classroom verdict alone, whatever plan features another organization holds', async () => {
-    usePermissionsStore().allOrgFeatures = {
-      effective_features: { features: ['multiple_groups'] },
-    } as never
-
-    const menu = await mountMenu()
-
-    expect(groupsHeader(menu).attributes('aria-disabled')).toBeUndefined()
-    expect(linkTo(menu, '/class-groups').exists()).toBe(true)
-  })
-
-  it('are both absent for a user who cannot see groups', async () => {
-    permissions.value = []
-
+  // The Groupes pages left with their category: the organisation's Classes
+  // page replaces them (#457).
+  it('offer no Groupes category any more', async () => {
     const menu = await mountMenu()
 
     expect(groupsCategory(menu).exists()).toBe(false)
-    expect(linkTo(menu, '/my-classes').exists()).toBe(false)
+    expect(linkTo(menu, '/class-groups').exists()).toBe(false)
+    expect(linkTo(menu, '/class-groups-hierarchy').exists()).toBe(false)
   })
 
-  it('lock Groups in a personal organization but keep "My classes" open, the way to a team', async () => {
+  it('leave "My classes" out for a user who cannot see classes', async () => {
+    permissions.value = []
+
+    expect(linkTo(await mountMenu(), '/my-classes').exists()).toBe(false)
+  })
+
+  it('keep "My classes" open in a personal organization, the way to a team', async () => {
     canRunClassrooms.value = false
     deniedReason.value = 'personal_organization'
 
-    const menu = await mountMenu()
-
-    expect(groupsHeader(menu).attributes('aria-disabled')).toBe('true')
-    expect(groupsHeader(menu).attributes('title')).toContain('My classes')
-    expect(groupsCategory(menu).findAll('a')).toHaveLength(0)
-    expect(linkTo(menu, '/my-classes').exists()).toBe(true)
-  })
-
-  it.each([
-    ['en', 'switch organization'],
-    ['fr', "changez d'organisation"],
-  ])('tell a user locked out by the active organization what to do, in %s', async (locale, hint) => {
-    canRunClassrooms.value = false
-    deniedReason.value = 'plan_lacks_group_management'
-
-    const menu = await mountMenu({ locale })
-
-    expect(groupsHeader(menu).attributes('title')).toContain(hint)
+    expect(linkTo(await mountMenu(), '/my-classes').exists()).toBe(true)
   })
 
   it('keep "My classes" lit on a page of a class, not only on the console', async () => {
@@ -289,13 +257,17 @@ describe('a learner\'s menu', () => {
   }
   const offered = (menu: Menu) => menu.find('.menu-top').findAll('a').map(link => link.attributes('href'))
 
-  it('is their labs, their machines and the help, each one click away', async () => {
+  // Their organisations stay reachable (decision on #457): a learner reads
+  // who to contact and their classes in the organisation's space.
+  it('is their labs, their machines, their organisations and the help, each one click away', async () => {
     inTeam('member')
 
     const menu = await mountMenu({ locale: 'fr' })
 
-    expect(offered(menu)).toEqual(['/labs', '/my-machines', '/help'])
+    expect(offered(menu)).toEqual(['/labs', '/my-machines', '/organizations', '/help'])
     expect(linkTo(menu, '/labs').text()).toBe('Mes labs')
+    // The page it opens is "Vos organisations": the menu names it in sentence case too.
+    expect(linkTo(menu, '/organizations').text()).toBe('Mes organisations')
   })
 
   it.each([
@@ -306,6 +278,26 @@ describe('a learner\'s menu', () => {
     arrange()
 
     expect(offered(await mountMenu())).toEqual(expect.arrayContaining(['/my-classes', '/lab-editor', '/terminal-sessions', '/organizations']))
+  })
+})
+
+describe('the entry to Vos organisations', () => {
+  const team = { id: 'team', name: 'team', display_name: 'Team', owner_user_id: 'someone', organization_type: 'team', is_active: true }
+  const personal = { id: 'me', name: 'me', display_name: 'Me', owner_user_id: 'u', organization_type: 'personal', is_active: true }
+  const offered = (menu: Menu) => menu.findAll('a').map(link => link.attributes('href'))
+
+  it('is offered from the personal space to someone who belongs to a team organisation', async () => {
+    const organizations = useOrganizationsStore()
+    organizations.entities.push(personal as never, team as never)
+    organizations.$patch({ currentOrganizationId: 'me' } as never)
+
+    expect(offered(await mountMenu())).toContain('/organizations')
+  })
+
+  it('is not offered to someone who belongs to no team organisation', async () => {
+    useOrganizationsStore().entities.push(personal as never)
+
+    expect(offered(await mountMenu())).not.toContain('/organizations')
   })
 })
 

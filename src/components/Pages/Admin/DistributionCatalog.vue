@@ -21,91 +21,83 @@
  */
 -->
 
+<!-- The Réglages layout (board 460): the distributions the launcher offers,
+     one table, one "Enregistrer" with its reserved status line. -->
 <template>
-  <div class="wrapper">
-    <div class="catalog-page">
-      <header class="page-header">
-        <h1>
-          <i class="fas fa-layer-group"></i>
-          {{ t('distributionCatalog.title') }}
-        </h1>
-        <p class="page-description">{{ t('distributionCatalog.description') }}</p>
-      </header>
+  <PageFrame>
+    <PageHeader :title="t('distributionCatalog.title')" :intro="t('distributionCatalog.description')" />
 
-      <div v-if="loading" class="state-block">
-        <i class="fas fa-spinner fa-spin"></i>
-        {{ t('distributionCatalog.loading') }}
-      </div>
+    <p v-if="loading" class="labinux-catalog-muted">{{ t('distributionCatalog.loading') }}</p>
 
-      <div v-else-if="loadError" class="state-block state-error">
-        <i class="fas fa-exclamation-triangle"></i>
-        <span>{{ loadError }}</span>
-        <button class="btn-secondary" @click="load">{{ t('distributionCatalog.retry') }}</button>
-      </div>
-
-      <div v-else-if="entries.length === 0" class="state-block">
-        {{ t('distributionCatalog.empty') }}
-      </div>
-
-      <template v-else>
-        <ul class="distribution-list" data-test="distribution-list">
-          <li v-for="entry in entries" :key="entry.name" class="distribution-row">
-            <label class="distribution-toggle">
-              <input
-                type="checkbox"
-                :checked="entry.offered"
-                :disabled="saving"
-                :data-test="`offer-${entry.name}`"
-                @change="setOffered(entry, ($event.target as HTMLInputElement).checked)"
-              />
-              <span class="distribution-text">
-                <span class="distribution-name">{{ entry.name }}</span>
-                <small v-if="entry.description" class="distribution-desc">{{ entry.description }}</small>
-              </span>
-            </label>
-            <span v-if="entry.min_size_key" class="distribution-min" :title="t('distributionCatalog.minSizeHint')">
-              {{ t('distributionCatalog.minSize', { size: entry.min_size_key.toUpperCase() }) }}
-            </span>
-            <!-- A reserved slot, so the row never changes height when the
-                 status appears. -->
-            <span class="distribution-status" :class="{ visible: !entry.offered }">
-              <i class="fas fa-eye-slash"></i>
-              {{ t('distributionCatalog.withheld') }}
-            </span>
-          </li>
-        </ul>
-
-        <p class="catalog-note">
-          <i class="fas fa-info-circle"></i>
-          {{ t('distributionCatalog.launchNote') }}
-        </p>
-
-        <div class="catalog-actions">
-          <span v-if="saveError" class="save-error" data-test="save-error">
-            <i class="fas fa-exclamation-circle"></i> {{ saveError }}
-          </span>
-          <span v-else-if="savedRecently" class="save-ok" data-test="save-ok">
-            <i class="fas fa-check"></i> {{ t('distributionCatalog.saved') }}
-          </span>
-          <button
-            class="btn-primary"
-            :disabled="saving || !dirty"
-            data-test="save-catalog"
-            @click="save"
-          >
-            <i v-if="saving" class="fas fa-spinner fa-spin"></i>
-            <i v-else class="fas fa-save"></i>
-            {{ t('distributionCatalog.save') }}
-          </button>
-        </div>
-      </template>
+    <div v-else-if="loadError" class="labinux-catalog-error" role="alert">
+      <TriangleAlert :size="18" aria-hidden="true" />
+      <span><strong>{{ loadError }}</strong> {{ t('distributionCatalog.loadHint') }}</span>
+      <button type="button" class="labinux-btn is-small" @click="load">{{ t('distributionCatalog.retry') }}</button>
     </div>
-  </div>
+
+    <section v-else class="labinux-panel">
+      <p v-if="entries.length === 0" class="labinux-catalog-muted">{{ t('distributionCatalog.empty') }}</p>
+      <div v-else class="labinux-table-scroll">
+        <table class="labinux-panel-table labinux-catalog-table" data-test="distribution-list">
+          <thead>
+            <tr>
+              <th scope="col"><span class="ocf-sr-only">{{ t('distributionCatalog.offerColumn') }}</span></th>
+              <th scope="col">{{ t('distributionCatalog.distribution') }}</th>
+              <th scope="col">{{ t('distributionCatalog.minSize') }}</th>
+              <th scope="col">{{ t('distributionCatalog.inLauncher') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="entry in entries" :key="entry.name">
+              <td class="labinux-catalog-check">
+                <input
+                  :id="`offer-${entry.name}`"
+                  type="checkbox"
+                  :checked="entry.offered"
+                  :disabled="saving"
+                  :aria-label="t('distributionCatalog.offer', { name: entry.name })"
+                  :data-test="`offer-${entry.name}`"
+                  @change="setOffered(entry, ($event.target as HTMLInputElement).checked)"
+                />
+              </td>
+              <td>
+                <label :for="`offer-${entry.name}`" class="labinux-catalog-name">{{ entry.name }}</label>
+                <span v-if="entry.description" class="labinux-catalog-desc">{{ entry.description }}</span>
+              </td>
+              <td>{{ entry.min_size_key ? entry.min_size_key.toUpperCase() : '—' }}</td>
+              <td>
+                <StateLabel :tone="entry.offered ? 'success' : 'muted'" :data-testid="`launcher-state-${entry.name}`">
+                  {{ entry.offered ? t('distributionCatalog.offered') : t('distributionCatalog.hidden') }}
+                </StateLabel>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="labinux-catalog-note">
+        <Info :size="18" aria-hidden="true" />
+        <span>{{ t('distributionCatalog.launchNote') }}</span>
+      </p>
+      <p class="labinux-catalog-muted">{{ t('distributionCatalog.minSizeHint') }}</p>
+
+      <p v-if="saveError" class="labinux-catalog-error" role="alert" data-test="save-error">
+        <TriangleAlert :size="18" aria-hidden="true" />
+        <span>{{ saveError }}</span>
+      </p>
+      <SaveRow :saving="saving" :disabled="!dirty" :saved="savedRecently ? t('distributionCatalog.saved') : ''" @save="save" />
+    </section>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
+import { Info, TriangleAlert } from 'lucide-vue-next'
+import PageFrame from '../../Common/PageFrame.vue'
+import PageHeader from '../../Common/PageHeader.vue'
+import StateLabel from '../../Common/StateLabel.vue'
+import SaveRow from '../../Common/SaveRow.vue'
 import { useTranslations } from '../../../composables/useTranslations'
 
 interface CatalogEntry {
@@ -119,36 +111,46 @@ interface CatalogEntry {
 const { t } = useTranslations({
   en: {
     distributionCatalog: {
-      title: 'Terminal distributions',
-      description: 'Choose which environments people are offered when they start a terminal.',
-      loading: 'Loading the catalogue…',
-      empty: 'The terminal backend reports no distributions.',
+      title: 'Distributions',
+      description: 'Choose the systems offered when someone starts a machine.',
+      loading: 'Loading the distributions…',
+      empty: 'The terminal backend sends no distribution.',
       retry: 'Try again',
-      withheld: 'Not offered',
-      minSize: 'needs {size}',
-      minSizeHint: 'The smallest machine size this environment can run on. Plans that do not allow it cannot start this environment.',
-      launchNote: 'An environment you do not offer stays available to labs that ask for it by name — hiding it here removes it from the launcher, it does not uninstall it.',
-      save: 'Save',
-      saved: 'Saved',
-      loadFailed: 'Could not load the distribution catalogue.',
-      saveFailed: 'Could not save the catalogue.'
+      loadHint: 'The terminal backend does not answer.',
+      offerColumn: 'Offered',
+      offer: 'Offer {name}',
+      distribution: 'Distribution',
+      minSize: 'Smallest size',
+      inLauncher: 'In the launcher',
+      offered: 'Offered',
+      hidden: 'Hidden',
+      minSizeHint: 'The smallest size is the smallest machine that runs the distribution. A plan that does not allow that size cannot start it.',
+      launchNote: 'A hidden distribution stays available to labs that ask for it by name. Hiding it removes it from the launcher, without uninstalling it.',
+      saved: 'Saved.',
+      loadFailed: 'The distributions could not be loaded.',
+      saveFailed: 'The choice could not be saved.'
     }
   },
   fr: {
     distributionCatalog: {
-      title: 'Distributions des terminaux',
-      description: 'Choisissez les environnements proposés au démarrage d\'un terminal.',
-      loading: 'Chargement du catalogue…',
+      title: 'Distributions',
+      description: 'Choisissez les systèmes proposés quand quelqu\'un démarre une machine.',
+      loading: 'Chargement des distributions…',
       empty: 'Le backend de terminaux ne renvoie aucune distribution.',
       retry: 'Réessayer',
-      withheld: 'Non proposée',
-      minSize: 'nécessite {size}',
-      minSizeHint: 'La plus petite taille de machine sur laquelle cet environnement peut tourner. Les plans qui ne l\'autorisent pas ne peuvent pas le démarrer.',
-      launchNote: 'Un environnement non proposé reste disponible pour les labs qui le demandent par son nom — le masquer ici le retire du lanceur, cela ne le désinstalle pas.',
-      save: 'Enregistrer',
-      saved: 'Enregistré',
-      loadFailed: 'Impossible de charger le catalogue des distributions.',
-      saveFailed: 'Impossible d\'enregistrer le catalogue.'
+      loadHint: 'Le backend de terminaux ne répond pas.',
+      offerColumn: 'Proposée',
+      offer: 'Proposer {name}',
+      distribution: 'Distribution',
+      minSize: 'Taille minimale',
+      inLauncher: 'Dans le lanceur',
+      offered: 'Proposée',
+      hidden: 'Masquée',
+      minSizeHint: 'La taille minimale est la plus petite machine qui fait tourner la distribution. Un plan qui n\'autorise pas cette taille ne peut pas la démarrer.',
+      launchNote: 'Une distribution masquée reste disponible pour les labs qui la demandent par son nom. La masquer la retire du lanceur, sans la désinstaller.',
+      saved: 'Enregistré.',
+      loadFailed: 'Impossible de charger les distributions.',
+      saveFailed: 'Impossible d\'enregistrer ce choix.'
     }
   }
 })
@@ -214,167 +216,60 @@ onMounted(load)
 </script>
 
 <style scoped>
-.catalog-page {
-  max-width: 820px;
-  margin: 0 auto;
-  padding: var(--spacing-lg);
+.labinux-catalog-table {
+  min-width: 640px;
 }
 
-.page-header h1 {
+.labinux-catalog-check {
+  width: 44px;
+}
+
+.labinux-catalog-check input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--color-primary);
+}
+
+.labinux-catalog-name {
+  display: block;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.labinux-catalog-desc {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.labinux-catalog-muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+}
+
+.labinux-catalog-note,
+.labinux-catalog-error {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  margin: 0 0 var(--spacing-sm) 0;
-  font-size: var(--font-size-2xl);
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--border-radius-lg);
+  font-size: var(--font-size-control);
+}
+
+.labinux-catalog-note {
+  border: var(--border-width-thin) solid var(--color-primary-border, var(--color-border-light));
+  background: var(--color-primary-bg);
   color: var(--color-text-primary);
 }
 
-.page-description {
-  margin: 0 0 var(--spacing-xl) 0;
-  color: var(--color-text-secondary);
-}
-
-.state-block {
-  display: flex;
+.labinux-catalog-error {
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-xl);
-  background: var(--color-bg-secondary);
-  border-radius: var(--border-radius-md);
-  color: var(--color-text-secondary);
-}
-
-.state-error {
+  border: var(--border-width-thin) solid var(--color-danger-border);
   background: var(--color-danger-bg);
   color: var(--color-danger-text);
-}
-
-.distribution-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  overflow: hidden;
-}
-
-.distribution-row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md);
-  background: var(--color-bg-primary);
-}
-
-.distribution-row + .distribution-row {
-  border-top: 1px solid var(--color-border-light);
-}
-
-.distribution-toggle {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
-  flex: 1;
-  margin: 0;
-  cursor: pointer;
-}
-
-.distribution-toggle input[type='checkbox'] {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  margin-top: 0.2em;
-  cursor: pointer;
-}
-
-.distribution-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.distribution-name {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.distribution-desc {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.distribution-min {
-  flex-shrink: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-/* Always laid out, only revealed — so ticking a box never shifts the row. */
-.distribution-status {
-  flex-shrink: 0;
-  min-width: 8.5rem;
-  text-align: right;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  visibility: hidden;
-}
-
-.distribution-status.visible {
-  visibility: visible;
-}
-
-.catalog-note {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
-  margin: var(--spacing-md) 0 0 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.catalog-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-lg);
-}
-
-.save-error {
-  color: var(--color-danger);
-  font-size: var(--font-size-sm);
-}
-
-.save-ok {
-  color: var(--color-success);
-  font-size: var(--font-size-sm);
-}
-
-.btn-primary,
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-lg);
-  border: none;
-  border-radius: var(--border-radius-sm);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-}
-
-.btn-primary {
-  background: var(--color-primary);
-  color: var(--color-white);
-}
-
-.btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  background: var(--color-bg-primary);
-  border: 1px solid var(--color-border-light);
-  color: var(--color-text-primary);
 }
 </style>

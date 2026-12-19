@@ -81,9 +81,8 @@
           <ul>
             <li v-html="t('helpClasses.overview.create.step2.name')"></li>
             <li v-html="t('helpClasses.overview.create.step2.organization')"></li>
-            <li v-html="t('helpClasses.overview.create.step2.parent')"></li>
             <li v-html="t('helpClasses.overview.create.step2.max')"></li>
-            <li v-html="t('helpClasses.overview.create.step2.expires')"></li>
+            <li v-html="t('helpClasses.overview.create.step2.groups')"></li>
           </ul>
         </div>
       </div>
@@ -137,32 +136,31 @@ const { t } = useTranslations({
         where: {
           title: 'Classes live in a team organization',
           p1: 'Your personal space carries your plan, not your classes. To open a class you need a team organization — create one from Organizations — and a plan that covers teaching (Formateur, or a School / training-organization plan). On a plan that does not, "My classes" offers the upgrade instead of a creation form.',
-          p2: 'The console shows the classes of the organization you are currently working in. If a class seems missing, switch organization from the menu under your name, top right.'
+          p2: '"My classes" shows the classes and the groups you run in all your organisations, one section per organisation.'
         },
         console: {
-          title: 'The "My classes" console',
-          p1: 'Everything you teach, one row per class, refreshed every 30 seconds while the page is open:',
-          caption: 'The "My classes" console: one row per class — learners connected, assigned labs and their completion, and the buttons to step in.',
-          row1: '<strong>Who is there</strong> — how many learners are connected right now out of the class total, and how many have made no progress for a while (they may be stuck rather than away).',
-          row2: '<strong>What is assigned</strong> — one line per assigned lab with how many learners have finished it.',
-          row3: '<strong>Where to step in</strong> — "Follow live" opens the class while it works; the icons next to it jump to Learners, Labs and Settings.',
-          row4: '<strong>Search and filters</strong> — "Active" hides archived classes in a fold at the bottom of the page; "All" lists them inline.',
-          p2: 'Classes with someone connected are listed first, so the one that may need you is never below the fold.',
+          title: 'The "My classes" page',
+          p1: 'Everything you teach, one row per class, updated every 30 seconds while the page is open:',
+          caption: 'The "My classes" page: one section per organisation, one row per class, with its groups, its learners connected and its labs.',
+          row1: '<strong>Who is there</strong>: how many learners are connected right now out of the class, and how many no longer move on in their lab (they may be stuck rather than away).',
+          row2: '<strong>What they work on</strong>: one line per lab, with how many learners finished it and its deadline.',
+          row3: '<strong>Where to go</strong>: the name of the class opens its live view; its menu leads to Learners, Prepare, Results and Settings. A group you run without its class has its own row, named after both.',
+          row4: '<strong>Search and archives</strong>: the search box finds a class by name; "Show the archived classes" adds the classes already archived.',
+          p2: 'Classes with someone connected come first, so the one that may need you is never out of sight.',
           button: 'Open My classes'
         },
         create: {
           title: 'Creating a class',
           step1: {
             title: 'Click "New class"',
-            description: 'Top right of "My classes". The button is there as soon as you work in a team organization whose plan covers teaching.'
+            description: 'Top right of "My classes". The button is there as soon as you can open a class in one of your organisations.'
           },
           step2: {
             title: 'Fill in the form',
-            name: '<strong>Display name</strong> (required) and a description. The URL slug is generated from the name.',
-            organization: '<strong>Organization</strong> — only organizations able to hold classes are listed.',
-            parent: '<strong>Parent group</strong> — leave empty for a class; pick a group to create a sub-group of it (see Settings and archiving).',
-            max: '<strong>Maximum members</strong> (required) — the class refuses new members beyond it.',
-            expires: '<strong>Expiration date</strong> — optional; an expired class is flagged in the console.'
+            name: '<strong>Name of the class</strong> (required).',
+            organization: '<strong>Organisation</strong>: the form asks for it only when you can open a class in several.',
+            max: '<strong>Number of places</strong> (required): each learner takes a place, and each intervenant too.',
+            groups: '<strong>Groups, one name per line</strong> (optional): Labinux creates them in the class. You set the dates and the description in the class settings.'
           },
           step3: {
             title: 'Bring learners in and assign a lab',
@@ -203,32 +201,31 @@ const { t } = useTranslations({
         where: {
           title: 'Les classes vivent dans une organisation d\'équipe',
           p1: 'Votre espace personnel porte votre forfait, pas vos classes. Pour ouvrir une classe, il vous faut une organisation d\'équipe — créez-la depuis Organisations — et un forfait qui couvre l\'enseignement (Formateur, ou un forfait École / Organisme de formation). Avec un forfait qui ne le couvre pas, « Mes classes » propose la mise à niveau à la place du formulaire de création.',
-          p2: 'La console affiche les classes de l\'organisation dans laquelle vous travaillez en ce moment. Si une classe semble manquer, changez d\'organisation depuis le menu sous votre nom, en haut à droite.'
+          p2: '« Mes classes » montre les classes et les groupes que vous animez dans toutes vos organisations, une section par organisation.'
         },
         console: {
-          title: 'La console « Mes classes »',
-          p1: 'Tout ce que vous enseignez, une ligne par classe, actualisée toutes les 30 secondes tant que la page est ouverte :',
-          caption: 'La console « Mes classes » : une ligne par classe — apprenants connectés, labs assignés et leur avancement, et les boutons pour intervenir.',
-          row1: '<strong>Qui est là</strong> — combien d\'apprenants sont connectés en ce moment sur le total de la classe, et combien n\'ont pas progressé depuis un moment (ils bloquent peut-être, plutôt qu\'ils ne sont partis).',
-          row2: '<strong>Ce qui est assigné</strong> — une ligne par lab assigné, avec le nombre d\'apprenants qui l\'ont terminé.',
-          row3: '<strong>Où intervenir</strong> — « Suivre en direct » ouvre la classe pendant qu\'elle travaille ; les icônes à côté mènent aux pages Apprenants, Labs et Réglages.',
-          row4: '<strong>Recherche et filtres</strong> — « Actives » replie les classes archivées en bas de page ; « Toutes » les liste avec les autres.',
-          p2: 'Les classes où quelqu\'un est connecté passent en tête : celle qui a peut-être besoin de vous n\'est jamais hors de vue.',
+          title: 'La page « Mes classes »',
+          p1: 'Tout ce que vous enseignez, une ligne par classe, mise à jour toutes les 30 secondes tant que la page est ouverte :',
+          caption: 'La page « Mes classes » : une section par organisation, une ligne par classe, avec ses groupes, ses apprenants connectés et ses labs.',
+          row1: "<strong>Qui est là</strong> : combien d'apprenants sont connectés en ce moment sur ceux de la classe, et combien n'avancent plus dans leur lab (ils bloquent peut-être, plutôt qu'ils ne sont partis).",
+          row2: "<strong>Sur quoi ils travaillent</strong> : une ligne par lab, avec le nombre d'apprenants qui l'ont terminé et sa date de rendu.",
+          row3: '<strong>Où aller</strong> : le nom de la classe ouvre son suivi en direct ; son menu mène aux pages Apprenants, Préparer, Bilan et Réglages. Un groupe que vous animez sans sa classe a sa propre ligne, qui porte les deux noms.',
+          row4: '<strong>Recherche et archives</strong> : la recherche trouve une classe par son nom ; « Afficher les classes archivées » ajoute les classes déjà archivées.',
+          p2: "Les classes où quelqu'un est connecté passent en tête : celle qui a peut-être besoin de vous reste toujours en vue.",
           button: 'Ouvrir Mes classes'
         },
         create: {
           title: 'Créer une classe',
           step1: {
             title: 'Cliquez sur « Nouvelle classe »',
-            description: 'En haut à droite de « Mes classes ». Le bouton est là dès que vous travaillez dans une organisation d\'équipe dont le forfait couvre l\'enseignement.'
+            description: 'En haut à droite de « Mes classes ». Le bouton est là dès que vous pouvez ouvrir une classe dans une de vos organisations.'
           },
           step2: {
             title: 'Remplissez le formulaire',
-            name: '<strong>Nom d\'affichage</strong> (obligatoire) et une description. Le slug d\'URL est généré à partir du nom.',
-            organization: '<strong>Organisation</strong> — seules les organisations qui peuvent accueillir des classes sont proposées.',
-            parent: '<strong>Groupe parent</strong> — laissez vide pour une classe ; choisissez un groupe pour en créer un sous-groupe (voir Réglages et archivage).',
-            max: '<strong>Membres maximum</strong> (obligatoire) — au-delà, la classe refuse les nouveaux membres.',
-            expires: '<strong>Date d\'expiration</strong> — facultative ; une classe expirée est signalée dans la console.'
+            name: '<strong>Nom de la classe</strong> (obligatoire).',
+            organization: "<strong>Organisation</strong> : le formulaire la demande seulement si vous pouvez ouvrir une classe dans plusieurs.",
+            max: '<strong>Nombre de places</strong> (obligatoire) : chaque apprenant occupe une place, et chaque intervenant aussi.',
+            groups: '<strong>Groupes, un nom par ligne</strong> (facultatif) : Labinux les crée dans la classe. Vous réglez les dates et la description dans les réglages de la classe.'
           },
           step3: {
             title: 'Ajoutez des apprenants et assignez un lab',

@@ -26,12 +26,13 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useTranslations } from '../../composables/useTranslations'
 import { useGroupMembers, type GroupMember } from '../../composables/useGroupMembers'
+import { useGroupLearnerChoice } from '../../composables/useGroupLearnerChoice'
+import { useToast } from '../../composables/useToast'
 import { CLASS_PAGE_NAMES } from '../../router/classPages'
 import { isRoleAtLeast } from '../../utils/roles'
 import { useFormatters } from '../../composables/useFormatters'
-import { sanitizeCSVField } from '../../utils/csv'
 import { downloadCsv } from '../../utils/download'
-import { bulkImportService, type UserCredential } from '../../services/domain/bulkImport'
+import { bulkImportService, credentialsCsv, type UserCredential } from '../../services/domain/bulkImport'
 import type { ClassGroup } from '../../types'
 import type { BlockChange } from '../../services/domain/terminal/participantControlsService'
 import BaseModal from '../Modals/BaseModal.vue'
@@ -42,6 +43,8 @@ import { useParticipantControls } from '../../composables/useParticipantControls
 import { useClientPagination } from '../../composables/useClientPagination'
 import ClientPager from '../Common/ClientPager.vue'
 import UserSearchInput from '../Common/UserSearchInput.vue'
+import ChooseLearnersDialog from '../Organizations/ChooseLearnersDialog.vue'
+import { ChevronDown, ChevronUp, ClipboardList, Download, KeyRound, Layers, Loader2, Plus, Search, SquareCheck, TriangleAlert, UserMinus, Users } from 'lucide-vue-next'
 
 const { formatDate } = useFormatters()
 
@@ -78,7 +81,7 @@ const { t } = useTranslations({
       noMatch: 'No member matches this search',
       memberName: 'Name',
       memberRole: 'Role',
-      trainers: 'Trainers',
+      trainers: 'Staff',
       participants: 'Participants',
       memberCountOne: '1 member',
       memberCountMany: '{count} members',
@@ -104,6 +107,7 @@ const { t } = useTranslations({
 
       // Actions
       addMember: 'Add Member',
+      classRosterError: "Labinux could not read the class's learners.",
       addMemberArchived: 'This class is archived: it takes no new member. Restore it from its settings first.',
       removeMember: 'Remove',
       startScenarioForClass: 'Start a lab for the class',
@@ -144,7 +148,7 @@ const { t } = useTranslations({
       noMatch: 'Aucun membre ne correspond à cette recherche',
       memberName: 'Nom',
       memberRole: 'Rôle',
-      trainers: 'Formateurs',
+      trainers: 'Encadrement',
       participants: 'Participants',
       memberCountOne: '1 membre',
       memberCountMany: '{count} membres',
@@ -170,6 +174,7 @@ const { t } = useTranslations({
 
       // Actions
       addMember: 'Ajouter un membre',
+      classRosterError: "Labinux n'a pas pu lire les apprenants de la classe.",
       addMemberArchived: 'Cette classe est archivée : elle n’accepte plus de membre. Restaurez-la depuis ses réglages.',
       removeMember: 'Retirer',
       startScenarioForClass: 'Lancer un lab pour la classe',
@@ -217,7 +222,7 @@ const participantControls = useParticipantControls(() => props.groupId)
 
 // Load members on mount
 onMounted(async () => {
-  await groupMembersComposable.loadMembers(true, props.subgroups)
+  await groupMembersComposable.loadMembers()
   if (props.canEditGroup) await participantControls.load()
 })
 
@@ -310,6 +315,12 @@ const sortAscending = computed(() => groupMembersComposable.nameSortDirection.va
 
 function toggleNameSort() {
   groupMembersComposable.nameSortDirection.value = sortAscending.value ? 'desc' : 'asc'
+}
+
+// A learner may be in several groups of the class; a group's staff
+// memberships are not what the badges show.
+function groupsOf(userId: string) {
+  return props.subgroups.filter(g => g.members?.some(m => m.user_id === userId && m.role === 'member'))
 }
 
 function memberName(member: GroupMember) {
@@ -420,12 +431,31 @@ async function confirmRegeneratePasswords() {
 }
 
 function downloadCredentialsCsv() {
-  const header = 'name,email,password\n'
-  const rows = regeneratedCredentials.value
-    // No formula guard on the password: a prefix would hand out a wrong password.
-    .map(c => `${sanitizeCSVField(c.name)},${sanitizeCSVField(c.email)},"${c.password.replace(/"/g, '""')}"`)
-    .join('\n')
-  downloadCsv(header + rows, `credentials-${props.group?.display_name || 'group'}.csv`)
+  downloadCsv(credentialsCsv(regeneratedCredentials.value), `credentials-${props.group?.display_name || 'group'}.csv`)
+}
+
+// A group's learners come from its class (ocf-core !885): on a group's page,
+// adding opens the class roster to choose from, not a search over every user.
+const toast = useToast()
+const learnerChoice = useGroupLearnerChoice(() => props.group)
+
+async function openAddMember() {
+  if (!props.group.parent_group_id) {
+    showAddMemberModal.value = true
+    return
+  }
+  try {
+    await learnerChoice.open()
+  } catch {
+    toast.error(t('groupMembers.classRosterError'))
+  }
+}
+
+async function closeChooseLearners() {
+  learnerChoice.isOpen.value = false
+  const before = groupMembersComposable.members.value.length
+  await groupMembersComposable.loadMembers()
+  emit('member-count-changed', groupMembersComposable.members.value.length - before)
 }
 
 // Removing a member is one click away from every row: it asks first.
@@ -444,7 +474,7 @@ async function confirmRemoveMember() {
   <div class="members-tab">
     <div class="members-toolbar">
       <div class="ocf-members-search">
-        <i class="fas fa-search ocf-members-search__icon" aria-hidden="true"></i>
+        <Search :size="14" class="ocf-members-search__icon" aria-hidden="true" />
         <input
           v-model="groupMembersComposable.memberSearchQuery.value"
           type="text"
@@ -461,6 +491,7 @@ async function confirmRemoveMember() {
           This CTA only carries the teacher there — it does not start anything
           on its own.
         -->
+        <slot name="toolbar-extra" />
         <router-link
           v-if="groupMembersComposable.canManageMembers.value && groupMembersComposable.members.value.length > 0"
           :to="{ name: CLASS_PAGE_NAMES.scenarios, params: { id: group.id } }"
@@ -468,7 +499,7 @@ async function confirmRemoveMember() {
           data-test="bulk-scenario-link"
           :title="t('groupMembers.startScenarioForClassHint')"
         >
-          <i class="fas fa-clipboard-list"></i>
+          <ClipboardList :size="16" aria-hidden="true" />
           {{ t('groupMembers.startScenarioForClass') }}
         </router-link>
         <!-- An archived class takes no new member (ocf-core#491): the button
@@ -481,12 +512,12 @@ async function confirmRemoveMember() {
           data-test="add-member-slot"
         >
           <button
-            @click="showAddMemberModal = true"
+            @click="openAddMember"
             class="btn btn-primary"
             :disabled="!!group.archived_at"
             data-test="add-member"
           >
-            <i class="fas fa-plus"></i>
+            <Plus :size="16" aria-hidden="true" />
             {{ t('groupMembers.addMember') }}
           </button>
         </span>
@@ -505,7 +536,7 @@ async function confirmRemoveMember() {
       <span v-if="selectedCount === 0" class="ocf-members-bulk__hint">{{ t('groupMembers.selectionHint') }}</span>
       <div class="ocf-members-bulk__actions" :aria-hidden="selectedCount === 0 ? 'true' : undefined">
         <span class="ocf-members-bulk__count">
-          <i class="fas fa-check-square" aria-hidden="true"></i>
+          <SquareCheck :size="16" aria-hidden="true" />
           {{ selectedCount === 1 ? t('groupMembers.selectedCountOne') : t('groupMembers.selectedCountMany', { count: selectedCount }) }}
         </span>
         <button
@@ -515,7 +546,7 @@ async function confirmRemoveMember() {
           data-testid="regenerate-passwords"
           @click="askRegeneratePasswords(Array.from(selectedMemberIds), true)"
         >
-          <i class="fas fa-key" aria-hidden="true"></i>
+          <KeyRound :size="16" aria-hidden="true" />
           {{ t('groupMembers.regeneratePasswords') }}
         </button>
         <button
@@ -530,13 +561,13 @@ async function confirmRemoveMember() {
     </div>
 
     <div v-if="groupMembersComposable.isLoading.value && groupMembersComposable.members.value.length === 0" class="loading-state">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="24" class="ocf-spin" aria-hidden="true" />
       <p>{{ t('groupMembers.loadingMembers') }}</p>
     </div>
 
     <!-- Same empty state as the other class tabs (cards-common .empty-state). -->
     <div v-else-if="groupMembersComposable.sortedMembers.value.length === 0" class="empty-state">
-      <i :class="['fas', groupMembersComposable.members.value.length === 0 ? 'fa-users' : 'fa-search']"></i>
+      <component :is="groupMembersComposable.members.value.length === 0 ? Users : Search" :size="40" aria-hidden="true" />
       <p>{{ groupMembersComposable.members.value.length === 0 ? t('groupMembers.noMembers') : t('groupMembers.noMatch') }}</p>
     </div>
 
@@ -562,7 +593,7 @@ async function confirmRemoveMember() {
               @click="toggleNameSort"
             >
               {{ t('groupMembers.memberName') }}
-              <i :class="['fas', sortAscending ? 'fa-sort-up' : 'fa-sort-down']" aria-hidden="true"></i>
+              <component :is="sortAscending ? ChevronUp : ChevronDown" :size="14" aria-hidden="true" />
             </button>
           </th>
           <th class="ocf-members-col-email">{{ t('groupMembers.memberEmail') }}</th>
@@ -603,9 +634,9 @@ async function confirmRemoveMember() {
               v-if="groupMembersComposable.canManageMembers.value"
               :participant="participantControls.participantFor(member.user_id)"
             />
-            <span v-if="member.source_group" class="badge badge-secondary ocf-member-row__source">
-              <i class="fas fa-layer-group" aria-hidden="true"></i>
-              {{ member.source_group.display_name }}
+            <span v-for="learnerGroup in groupsOf(member.user_id)" :key="learnerGroup.id" class="badge badge-secondary labinux-member-group" data-testid="member-group">
+              <span class="labinux-member-group-icon" aria-hidden="true"><Layers :size="12" /></span>
+              {{ learnerGroup.display_name }}
             </span>
             <!-- Phones have no email column: the email folds under the name. -->
             <span v-if="member.user?.display_name" class="ocf-member-row__email-inline">{{ member.user?.email }}</span>
@@ -655,7 +686,7 @@ async function confirmRemoveMember() {
                     :disabled="isRegenerating"
                     @click="askRegeneratePasswords([member.user_id], false)"
                   >
-                    <i class="fas fa-key"></i>
+                    <KeyRound :size="16" aria-hidden="true" />
                     <span>{{ t('groupMembers.regeneratePassword') }}</span>
                   </button>
                   <button
@@ -665,7 +696,7 @@ async function confirmRemoveMember() {
                     data-testid="member-remove"
                     @click="memberPendingRemoval = member"
                   >
-                    <i class="fas fa-user-minus"></i>
+                    <UserMinus :size="16" aria-hidden="true" />
                     <span>{{ t('groupMembers.removeMemberLabel') }}</span>
                   </button>
                 </template>
@@ -686,6 +717,15 @@ async function confirmRemoveMember() {
       testid-prefix="members"
       @previous="participantPages.previousPage"
       @next="participantPages.nextPage"
+    />
+
+    <ChooseLearnersDialog
+      v-if="learnerChoice.isOpen.value"
+      :visible="true"
+      :group="learnerChoice.groupWithMembers.value"
+      :class-group="learnerChoice.classOfGroup.value"
+      :name-of="learnerChoice.nameOf"
+      @close="closeChooseLearners"
     />
 
     <!-- Add Member Modal -->
@@ -736,7 +776,7 @@ async function confirmRemoveMember() {
     >
       <div class="credentials-content">
         <div class="credentials-warning">
-          <i class="fas fa-exclamation-triangle"></i>
+          <TriangleAlert :size="20" aria-hidden="true" />
           {{ t('groupMembers.credentialsWarning') }}
         </div>
         <table class="credentials-table">
@@ -756,7 +796,7 @@ async function confirmRemoveMember() {
       </div>
       <template #footer>
         <button @click="downloadCredentialsCsv" class="btn btn-primary">
-          <i class="fas fa-download"></i>
+          <Download :size="16" aria-hidden="true" />
           {{ t('groupMembers.downloadCsv') }}
         </button>
         <button @click="showCredentialsModal = false" class="btn btn-secondary">
@@ -840,7 +880,6 @@ async function confirmRemoveMember() {
   top: 50%;
   transform: translateY(-50%);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
   pointer-events: none;
 }
 
@@ -880,8 +919,7 @@ async function confirmRemoveMember() {
   color: var(--color-text-secondary);
 }
 
-.loading-state i {
-  font-size: var(--font-size-2xl);
+.loading-state svg {
   color: var(--color-primary);
 }
 
@@ -1003,9 +1041,20 @@ async function confirmRemoveMember() {
   font-weight: var(--font-weight-medium);
 }
 
-.ocf-member-row__source {
+.labinux-member-group {
+  display: inline-flex;
+  align-items: center;
   margin-left: var(--spacing-sm);
   gap: var(--spacing-xs);
+}
+
+/* A fixed box: every badge's name starts at the same place. */
+.labinux-member-group-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 14px;
 }
 
 .ocf-member-row__email {
@@ -1064,9 +1113,9 @@ async function confirmRemoveMember() {
   color: var(--color-warning-text, var(--color-text-primary));
 }
 
-.credentials-warning i {
+.credentials-warning svg {
+  flex: none;
   color: var(--color-warning, #f59e0b);
-  font-size: 1.25rem;
 }
 
 .credentials-table {

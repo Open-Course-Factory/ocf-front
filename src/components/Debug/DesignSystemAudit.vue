@@ -26,7 +26,7 @@
 <template>
   <PageFrame class="design-system-audit">
     <div class="audit-header">
-      <h1><i class="fas fa-palette"></i> {{ t('designSystem.title') }}</h1>
+      <h1><Palette :size="20" aria-hidden="true" /> {{ t('designSystem.title') }}</h1>
       <div class="theme-toggle">
         <button
           v-for="theme in (['light', 'dark'] as const)"
@@ -36,7 +36,7 @@
           :aria-pressed="currentTheme === theme"
           @click="setTheme(theme)"
         >
-          <i :class="theme === 'light' ? 'fas fa-sun' : 'fas fa-moon'" aria-hidden="true"></i> {{ t(`designSystem.${theme}`) }}
+          <component :is="theme === 'light' ? Sun : Moon" :size="16" aria-hidden="true" /> {{ t(`designSystem.${theme}`) }}
         </button>
       </div>
     </div>
@@ -72,7 +72,7 @@
             <Button>{{ t('designSystem.noProps') }}</Button>
             <Button variant="primary" size="sm">sm</Button>
             <Button variant="primary" size="lg">lg</Button>
-            <Button variant="primary" size="md" icon="fas fa-plus">icon</Button>
+            <Button variant="primary" size="md" :icon="Plus">icon</Button>
             <Button variant="primary" size="md" disabled>disabled</Button>
             <Button variant="primary" size="md" loading>loading</Button>
           </div>
@@ -83,9 +83,9 @@
           <div class="dsa-row">
             <button type="button" class="btn btn-primary btn-sm">btn-sm</button>
             <button type="button" class="btn btn-primary btn-lg">btn-lg</button>
-            <button type="button" class="btn btn-primary"><i class="fas fa-plus"></i> icon</button>
+            <button type="button" class="btn btn-primary"><Plus :size="16" aria-hidden="true" /> icon</button>
             <button type="button" class="btn btn-primary" disabled>disabled</button>
-            <button type="button" class="btn-icon" :aria-label="t('designSystem.more')"><i class="fas fa-ellipsis-v"></i></button>
+            <button type="button" class="btn-icon" :aria-label="t('designSystem.more')"><EllipsisVertical :size="16" aria-hidden="true" /></button>
           </div>
           <h3 class="caption">.labinux-btn (generic list, board 449)</h3>
           <div class="dsa-row">
@@ -94,6 +94,7 @@
             <button type="button" class="labinux-btn is-small">is-small</button>
             <button type="button" class="labinux-btn is-primary">is-primary</button>
             <button type="button" class="labinux-btn is-danger">is-danger</button>
+            <button type="button" class="labinux-btn is-destructive">is-destructive</button>
             <button type="button" class="labinux-btn" disabled>disabled</button>
             <button type="button" class="labinux-icon-btn" :aria-label="t('designSystem.more')">⋯</button>
           </div>
@@ -153,10 +154,13 @@
           <h3 class="caption">UI/ErrorAlert.vue</h3>
           <ErrorAlert :message="t('designSystem.error')" />
           <h3 class="caption">.alert</h3>
-          <div class="alert alert-success"><i class="fas fa-check-circle"></i> alert-success</div>
-          <div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> alert-warning</div>
-          <div class="alert alert-danger"><i class="fas fa-times-circle"></i> alert-danger</div>
-          <div class="alert alert-info"><i class="fas fa-info-circle"></i> alert-info</div>
+          <div class="alert alert-success"><CircleCheck :size="16" aria-hidden="true" /> alert-success</div>
+          <div class="alert alert-warning"><TriangleAlert :size="16" aria-hidden="true" /> alert-warning</div>
+          <div class="alert alert-danger"><CircleX :size="16" aria-hidden="true" /> alert-danger</div>
+          <div class="alert alert-info"><Info :size="16" aria-hidden="true" /> alert-info</div>
+          <h3 class="caption">.labinux-auth-action</h3>
+          <button type="button" class="btn btn-primary labinux-auth-action">btn-primary labinux-auth-action</button>
+          <button type="button" class="btn btn-neutral labinux-auth-action">btn-neutral labinux-auth-action</button>
         </div>
       </section>
 
@@ -188,7 +192,7 @@
         <h2 class="section-title">{{ t('designSystem.cards') }}</h2>
         <div class="section-body">
           <h3 class="caption">UI/SettingsCard.vue</h3>
-          <SettingsCard :title="t('designSystem.cardTitle')" icon="fas fa-user">
+          <SettingsCard :title="t('designSystem.cardTitle')" :icon="User">
             <template #headerActions>
               <Button variant="outline-primary" size="sm">{{ t('designSystem.edit') }}</Button>
             </template>
@@ -210,9 +214,9 @@
           <TabStrip v-model="activeTab" :tabs="tabs" :aria-label="t('designSystem.tabsMenus')" />
           <h3 class="caption">Common/DropdownMenu.vue</h3>
           <DropdownMenu align="left" :trigger-label="t('designSystem.more')">
-            <button type="button" class="ocf-dropdown-item"><i class="fas fa-edit"></i> {{ t('designSystem.edit') }}</button>
-            <button type="button" class="ocf-dropdown-item" disabled><i class="fas fa-copy"></i> {{ t('designSystem.disabled') }}</button>
-            <button type="button" class="ocf-dropdown-item ocf-dropdown-item--danger"><i class="fas fa-trash"></i> {{ t('designSystem.delete') }}</button>
+            <button type="button" class="ocf-dropdown-item"><Pencil :size="16" aria-hidden="true" /> {{ t('designSystem.edit') }}</button>
+            <button type="button" class="ocf-dropdown-item" disabled><Copy :size="16" aria-hidden="true" /> {{ t('designSystem.disabled') }}</button>
+            <button type="button" class="ocf-dropdown-item ocf-dropdown-item--danger"><Trash2 :size="16" aria-hidden="true" /> {{ t('designSystem.delete') }}</button>
           </DropdownMenu>
         </div>
       </section>
@@ -232,7 +236,7 @@
           <h3 class="caption">Common/RowList.vue, Common/ListRow.vue</h3>
           <RowList :more-label="t('designSystem.more')">
             <ListRow :title="t('designSystem.cardTitle')" :description="t('designSystem.cardBody')" details="Debian · S">
-              <template #lead><i class="fas fa-server" aria-hidden="true"></i></template>
+              <template #lead><Server :size="24" aria-hidden="true" /></template>
               <template #badges><span class="badge badge-success">badge-success</span></template>
               <template #action><Button variant="outline-primary">{{ t('designSystem.edit') }}</Button></template>
               <template #menu><button type="button" class="ocf-dropdown-item ocf-dropdown-item--danger">{{ t('designSystem.delete') }}</button></template>
@@ -259,8 +263,8 @@
           </RowList>
           <h3 class="caption">Terminal/MachineTile.vue</h3>
           <div class="dsa-row">
-            <MachineTile title="Debian" description="Trixie" icon="fab fa-debian" selected />
-            <MachineTile title="Ubuntu" description="22.04 LTS" icon="fab fa-ubuntu" :selected="false" :refusal="t('designSystem.disabled')" />
+            <MachineTile title="Debian" description="Trixie" brand="fab fa-debian" selected />
+            <MachineTile title="Ubuntu" description="22.04 LTS" brand="fab fa-ubuntu" :selected="false" :refusal="t('designSystem.disabled')" />
           </div>
           <h3 class="caption">Terminal/MachineSettingsPanel.vue</h3>
           <MachineSettingsPanel title="Debian" :description="t('designSystem.cardBody')" :remaining="3" />
@@ -274,7 +278,7 @@
           <h3 class="caption">Generic/EntityTable.vue</h3>
           <EntityTable :columns="columns" :rows="rows" searchable show-count>
             <template #row-actions>
-              <button type="button" class="btn-icon" :aria-label="t('designSystem.edit')"><i class="fas fa-edit"></i></button>
+              <button type="button" class="btn-icon" :aria-label="t('designSystem.edit')"><Pencil :size="16" aria-hidden="true" /></button>
             </template>
           </EntityTable>
           <h3 class="caption">.labinux-pill</h3>
@@ -300,7 +304,7 @@
             </table>
           </section>
           <h3 class="caption">.labinux-notice</h3>
-          <div v-for="tone in ['is-info', 'is-warning', 'is-danger']" :key="tone" class="labinux-notice" :class="tone">
+          <div v-for="tone in ['is-info', 'is-success', 'is-warning', 'is-danger']" :key="tone" class="labinux-notice" :class="tone">
             <CircleAlert :size="20" aria-hidden="true" />
             <p>{{ tone }}</p>
             <button type="button" class="labinux-btn">labinux-btn</button>
@@ -349,17 +353,34 @@
         <div class="section-body">
           <h3 class="caption">Common/EmptyState.vue</h3>
           <EmptyState
-            icon-class="fas fa-flask"
+            :icon="FlaskConical"
             :title="t('designSystem.emptyTitle')"
             :description="t('designSystem.emptyText')"
             :action-text="t('designSystem.create')"
-            action-icon="fas fa-plus"
+            :action-icon="Plus"
           />
           <h3 class="caption">.empty-state</h3>
           <div class="empty-state">
-            <i class="fas fa-inbox"></i>
+            <Inbox :size="40" aria-hidden="true" />
             <p>{{ t('designSystem.emptyTitle') }}</p>
           </div>
+        </div>
+      </section>
+
+      <!-- Monitoring and settings pages (board 460) -->
+      <section class="audit-section">
+        <h2 class="section-title">{{ t('designSystem.adminPages') }}</h2>
+        <div class="section-body">
+          <h3 class="caption">Admin/RefreshStatus.vue</h3>
+          <RefreshStatus :refreshed-at="auditNow" :failed="false" :refreshing="false" />
+          <RefreshStatus :refreshed-at="auditNow" failed :refreshing="false" />
+          <h3 class="caption">Common/FigureTile.vue</h3>
+          <div class="dsa-row">
+            <FigureTile :label="t('designSystem.figure')" :value="4" />
+            <FigureTile :label="t('designSystem.figureAlarm')" :value="2" alarm />
+          </div>
+          <h3 class="caption">Common/SaveRow.vue</h3>
+          <SaveRow :saved="t('designSystem.saved')" />
         </div>
       </section>
 
@@ -375,7 +396,7 @@
             :visible="modalSize !== null"
             :size="modalSize ?? 'medium'"
             :title="t('designSystem.modal')"
-            title-icon="fas fa-window-maximize"
+            :title-icon="AppWindow"
             show-default-footer
             :confirm-text="t('designSystem.confirm')"
             :cancel-text="t('designSystem.cancel')"
@@ -391,8 +412,8 @@
 </template>
 
 <script setup lang="ts">
+import { AppWindow, Check, CircleAlert, CircleCheck, CircleX, Copy, EllipsisVertical, Eye, FlaskConical, Inbox, Info, Moon, Palette, Pencil, Plus, Server, Settings, Sun, Trash2, TriangleAlert, User, Users } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
-import { Check, CircleAlert } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useTheme } from '../../composables/useTheme'
 import vars from '../../assets/styles/variables.css?raw'
@@ -421,12 +442,19 @@ import MachineTile from '../Terminal/MachineTile.vue'
 import ClientPager from '../Common/ClientPager.vue'
 import ProgressBar from '../Common/ProgressBar.vue'
 import EmptyState from '../Common/EmptyState.vue'
+import FigureTile from '../Common/FigureTile.vue'
+import SaveRow from '../Common/SaveRow.vue'
+import RefreshStatus from '../Admin/RefreshStatus.vue'
 import EntityTable from '../Generic/EntityTable.vue'
 import BaseModal from '../Modals/BaseModal.vue'
 
 const { t } = useTranslations({
   en: {
     designSystem: {
+      adminPages: 'Monitoring and settings pages',
+      figure: 'Operations waiting',
+      figureAlarm: 'Operations given up',
+      saved: 'Saved.',
       title: 'Labinux design system audit',
       light: 'Light',
       dark: 'Dark',
@@ -475,6 +503,10 @@ const { t } = useTranslations({
   },
   fr: {
     designSystem: {
+      adminPages: 'Pages de surveillance et de réglages',
+      figure: 'Opérations en attente',
+      figureAlarm: 'Opérations abandonnées',
+      saved: 'Enregistré.',
       title: 'Audit du design system Labinux',
       light: 'Clair',
       dark: 'Sombre',
@@ -523,6 +555,9 @@ const { t } = useTranslations({
   }
 })
 
+// The time RefreshStatus shows on this page.
+const auditNow = new Date()
+
 const { currentTheme, setTheme } = useTheme()
 
 // Every token declared in variables.css (redeclared in the dark block, hence the Set).
@@ -559,9 +594,9 @@ const filter = ref('all')
 const filters = [{ value: 'all', label: 'Linux', count: 3 }, { value: 'debian', label: 'Debian', count: 1 }, { value: 'ubuntu', label: 'Ubuntu', count: 2 }]
 const activeTab = ref('overview')
 const tabs = computed(() => [
-  { key: 'overview', label: t('designSystem.tabOverview'), icon: 'fas fa-eye' },
-  { key: 'members', label: t('designSystem.tabMembers'), icon: 'fas fa-users' },
-  { key: 'settings', label: t('designSystem.tabSettings'), icon: 'fas fa-cog' }
+  { key: 'overview', label: t('designSystem.tabOverview'), icon: Eye },
+  { key: 'members', label: t('designSystem.tabMembers'), icon: Users },
+  { key: 'settings', label: t('designSystem.tabSettings'), icon: Settings }
 ])
 
 const columns = computed(() => [

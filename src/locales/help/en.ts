@@ -829,9 +829,9 @@ export const helpEn = {
         overviewTitle: "Overview",
         overviewDescription: "Rights are read at three levels. On the platform everyone is a “member”; what makes the difference is your role in each organisation and each class.",
         platformLevel: "Platform",
-        platformLevelDesc: "Only two roles: member and administrator. Every real user — learners, trainers, organisation managers — is a member. The administrator is the platform operator.",
+        platformLevelDesc: "Only two roles: member and administrator. Every real user — learners, instructors, organisation managers — is a member. The administrator is the platform operator.",
         organizationLevel: "Organisation",
-        organizationLevelDesc: "Member, teacher, manager or owner. The role decides who administers the organisation and who may create classes in it.",
+        organizationLevelDesc: "Member, instructor, manager or owner. The role decides who administers the organisation and who may create classes in it.",
         groupLevel: "Class",
         groupLevelDesc: "Member (learner), manager (co-trainer) or owner (the class creator).",
         orgRolesTitle: "Roles in an organisation",
@@ -839,7 +839,7 @@ export const helpEn = {
         permission: "Action",
         owner: "Owner",
         manager: "Manager",
-        teacher: "Teacher",
+        teacher: "Instructor",
         member: "Member",
         viewOrganization: "View the organisation and its members",
         useOrgPlan: "Use the organisation plan in their terminals",
@@ -857,7 +857,7 @@ export const helpEn = {
         allowed: "Allowed",
         partial: "Partial",
         denied: "Not allowed",
-        cannotPromoteToOwner: "Can assign member, teacher or manager, but not owner",
+        cannotPromoteToOwner: "Can assign member, instructor or manager, but not owner",
         groupRolesTitle: "Roles in a class",
         groupRolesDescription: "A class is a group of the organisation, with its own three roles. The trainer who creates it is its owner and can add co-trainers as managers; learners are members.",
         groupOwner: "Owner",
@@ -873,17 +873,17 @@ export const helpEn = {
         groupDeleteClass: "Delete the class",
         groupCannotPromoteToOwner: "A manager can name other managers, but not an owner. The owner can never be removed from the class.",
         orgManagersDeleteAnyClass: "Organisation managers and owners can delete any class of their organisation.",
-        noTeacherInClassTitle: "Why is there no Teacher role in a class?",
-        noTeacherInClassDesc: "Teacher is an organisation role: it is what allows someone to create classes. Inside a class, the trainer is its owner (when they created it) or a manager (when added as co-trainer). To have someone teach a class, give them the Teacher role in the organisation, then let them create the class, or add them to an existing class as manager.",
-        orgManagersManageAllClasses: "Organisation managers and owners do not need to be added to a class: they can already manage every class of their organisation. A teacher manages only the classes they own or were added to as manager.",
+        noTeacherInClassTitle: "Why is there no Instructor role in a class?",
+        noTeacherInClassDesc: "Instructor is an organisation role: it is what allows someone to create classes. Inside a class, the person who runs it is its owner (when they created it) or a manager (when added as co-trainer). To have someone teach a class, give them the Instructor role in the organisation, then let them create the class, or add them to an existing class as manager.",
+        orgManagersManageAllClasses: "Organisation managers and owners do not need to be added to a class: they can already manage every class of their organisation. An instructor manages only the classes they own or were added to as manager.",
         platformAdminTitle: "Platform administrator",
         platformAdminNoticeTitle: "Reserved for the operator",
         platformAdminNoticeDesc: "The administrator bypasses organisation and class roles and sees all data. It is not a role you can assign: a school or training-organisation manager is a member holding the owner role of their organisation. In the interface, elements visible only thanks to this role carry a badge.",
         scenariosTitle: "Frequent questions",
         scenario1Question: "Can a manager delete the organisation?",
         scenario1Answer: "No. Only an owner can delete the organisation or transfer its ownership.",
-        scenario2Question: "Which role should a trainer get?",
-        scenario2Answer: "Teacher is enough to create classes, enrol learners and follow them. Manager adds the administration of the organisation: members, subscription, settings.",
+        scenario2Question: "Which role should someone who runs classes get?",
+        scenario2Answer: "Instructor is enough to create classes, enrol learners and follow them. Manager adds the administration of the organisation: members, subscription, settings.",
         scenario3Question: "What happens if the owner leaves the organisation?",
         scenario3Answer: "They must first transfer ownership to another member. An account cannot be deleted while it owns an organisation or a class.",
         scenario4Question: "Can I hold several roles?",
@@ -1023,70 +1023,72 @@ export const helpEn = {
     organizations: {
       overview: {
         title: "Organizations",
-        intro: "An organization is where a trainer, a school or a training organization gathers its people: members and their roles, classes, a lab library, and one plan everyone works under. Your personal space is one too — the one you got with your account.",
+        intro: "An organization brings a team together around the same classes: members and their roles, classes, a lab library, and a plan to start the machines. A freelance trainer, a school or a training organization creates one to teach.",
         types: {
-          title: "Personal or team",
-          description: "Every account has a personal organization; teaching needs a team one.",
+          title: "Your personal space and your organizations",
+          description: "Your account gives you a personal space. To teach with others, you create an organization or join one.",
           personal: {
-            title: "Personal organization",
-            description: "Created with your account, for you alone. It carries your own plan (Découverte, Solo, Formateur) and your own terminals and labs. It never holds a class."
+            title: "Your personal space",
+            description: "It carries your own plan (Découverte, Solo, Formateur), your machines and your labs. It is not an organization: it holds no class, and its plan, invoices and settings are in My account."
           },
           team: {
-            title: "Team organization",
-            description: "Members with roles, classes, bulk import, a lab library, and every member's terminal sessions in one place. Sized at creation: a maximum number of groups and of members."
+            title: "An organization",
+            description: "It brings together members with their roles, classes, a lab library and the training records. The Your organizations page shows a card for each one you belong to."
           },
-          caption: "The Organizations page: the personal organization on the left, a team organization with its plan and its Import / Manage / View buttons on the right.",
-          compare: "\"Show comparison\" on the Organizations page lays the two side by side."
+          caption: "The Your organizations page: one card per organization, with your role, its members and classes, and the Open button."
         },
         switcher: {
           title: "Working in one organization at a time",
-          description: "The whole application follows the organization you are in: \"My classes\" lists its classes, the lab catalogue shows what is assigned or shared there, and the terminal sizes offered come from its plan.",
-          how: "To change: open the menu under your name, top right. The Organization section shows the current one and, when you belong to several, \"Switch organization\"."
+          description: "The whole application follows the organization you are in: \"My classes\" lists its classes, the lab catalogue shows what is assigned or shared there, and the machine sizes offered come from its plan.",
+          how: "To change it, open the menu under your name, top right. The Organization section shows the current one and, when you belong to several, \"Switch organization\"."
         },
         creating: {
-          title: "Creating a team organization",
-          description: "Creating an organization takes a plan that covers teaching — Formateur, or a School / training-organization plan. On another plan, the form is refused with a message pointing to the Formateur plan.",
+          title: "Creating an organization",
+          description: "Creating an organization takes a plan that covers teaching: Formateur, or a School or Training organization plan. On another plan, the Your organizations page explains what is missing and points to the plans.",
           step1: {
-            title: "Click \"Create an organization\"",
-            description: "On the Organizations page — top right, or in the \"Run a classroom\" banner. \"My classes\" offers the same button while you are in your personal space."
+            title: "Click \"Create an organisation\"",
+            description: "The button sits top right on the Your organizations page. \"My classes\" offers the same button while you are in your personal space."
           },
           step2: {
-            title: "Fill in the form",
-            description: "A name (the identifier: lowercase letters, digits and hyphens), a display name, a description, and the limits: maximum groups and maximum members."
+            title: "Give it a name",
+            description: "Type its name and, if you like, a description. You become its owner."
           },
           step3: {
-            title: "Open it and bring people in",
-            description: "\"Manage\" on its card opens the organization page. Add members one by one, or import a whole cohort by CSV (guide below)."
+            title: "Bring the members in",
+            description: "Labinux opens the Overview of the new organization. In Members, add people one by one, or import a whole class from a CSV file."
           },
-          button: "Open Organizations"
+          button: "Open Your organizations"
         },
         page: {
-          title: "The organization page",
-          description: "\"Manage\" on a card opens the organization on seven tabs:",
-          caption: "An organization's page: its members and groups in the header, and the tabs from Overview to Settings.",
-          overview: "<strong>Overview</strong> — identity (name, display name, type, status) and the limits: maximum and current groups and members.",
-          members: "<strong>Members</strong> — who is in the organization and with which role (below).",
-          groups: "<strong>Groups</strong> — the classes of the organization.",
-          scenarios: "<strong>Labs</strong> — the organization's library: labs created or imported here, available to every class.",
-          sessions: "<strong>Learner sessions</strong> — every member's terminal sessions: learner, name, status, created and expiry dates. Searchable, filterable by status.",
-          subscription: "<strong>Subscription</strong> — the plan the organization runs under (below).",
-          settings: "<strong>Settings</strong> — converting a personal organization to a team one, the data retention delay, and deletion (owner only)."
+          title: "An organization's space",
+          description: "\"Open\" on a card shows the organization with its own menu on the left. Each person sees only the pages their role can use:",
+          caption: "An organization's Overview: the organization's menu on the left, the figures, the classes and whom to contact.",
+          overview: "<strong>Overview</strong>: your role, a few figures, the classes and whom to contact. A manager also sees the accounts of former learners that Labinux will soon erase.",
+          members: "<strong>Members</strong>: who belongs to the organization, with which role and in which classes (below).",
+          classes: "<strong>Classes</strong>: the classes of the organization, for instructors, managers and the owner.",
+          scenarios: "<strong>Labs</strong>: the organization's library, with the labs created or imported here, which every class can use.",
+          proofs: "<strong>Training records</strong>: each class's participation reports, and the accounts Labinux will erase. Managers and the owner can open it.",
+          plan: "<strong>Plan and usage</strong>: the plan the organization uses and the machines running (below).",
+          settings: "<strong>Settings</strong>: the name, the description, the SIRET and the training declaration number, how long former learners' accounts are kept, the labs, the AI assistant, and deleting the organization, which only the owner can do."
         },
         members: {
           title: "Members and roles",
-          description: "\"Add member\" on the Members tab finds an existing account by name or email and gives it a role. The roles, from least to most:",
-          member: "<strong>Member</strong> — a learner. Works in the organization, follows assigned labs, sees no administration.",
-          teacher: "<strong>Trainer</strong> — may create and run classes: assign labs, follow learners live, read results.",
-          manager: "<strong>Manager</strong> — a trainer who also administers the organization: members and their roles, bulk imports, password regeneration.",
-          owner: "<strong>Owner</strong> — everything, plus the retention delay and deleting the organization.",
-          offboarding: "A member marked as left when a class was archived shows as \"Offboarded\" with the date their account will be erased. \"Reinstate\" cancels it; \"Erase now\" does not wait for the date. Adding them again by email reinstates them too."
+          description: "In Members, a manager adds someone who already has a Labinux account: they type the email address and choose the role. The roles, from least to most:",
+          member: "<strong>Member</strong>: a learner. They follow the labs of their classes and see no administration.",
+          teacher: "<strong>Instructor</strong>: creates and runs classes, assigns labs, follows learners live and reads the results.",
+          manager: "<strong>Manager</strong>: an instructor who also administers the organization, its members and their roles, file imports and password regeneration.",
+          owner: "<strong>Owner</strong>: all of that, plus the retention delay and deleting the organization.",
+          actions: "You change a member's role or remove them only when your role is above theirs. The owner acts on every other member.",
+          import: "\"Import a file\" opens a window for managers. You pick a CSV file and the class to add the people to; Labinux checks the file first and says what the import will do. If a line is wrong, Labinux imports nothing: fix the file, then pick it again. At the end, download the passwords of the new accounts: Labinux cannot show them again.",
+          offboarding: "When you archive a class, its learners leave the organization. They show under \"Former members\", with the date Labinux will erase their account. \"Reinstate\" brings them back; \"Erase now\" does not wait for the date."
         },
         plans: {
-          title: "Which plan an organization runs under",
-          inherited: "<strong>By default, a team organization holds no plan of its own</strong>: it uses the plan of whoever is working in it. A trainer subscribes to Formateur personally, and the organizations they own follow — the card reads \"Inherited\". Nothing is bought for the organization itself.",
-          dedicated: "<strong>Schools and training organizations get a dedicated plan</strong>, set up by the platform team on a quote — the card reads \"Own plan\". Members then work under that plan whatever they hold personally.",
-          roles: "Within an organization with its own plan, the platform team can map a role to a plan: learners (members) then run on a learner seat plan while trainers keep the full plan.",
-          seats: "Learner seats can also be bought as packs and assigned one by one — see Bulk licenses."
+          title: "An organization's plan",
+          intro: "The Plan and usage page shows the plan the organization uses, what it allows, and the machines its members run right now. You do not change plan there.",
+          owner: "<strong>By default, the organization holds no plan of its own</strong>: it uses its owner's, which the owner manages in My account. If the owner changes plan, the organization changes with them.",
+          direct: "<strong>A school or a training organization can have its own plan</strong>, paid directly to Labinux on a quote. To change it, contact Labinux.",
+          roles: "In an organization with its own plan, the Labinux team can map a role to a plan: learners then work on a learner place, while instructors keep the full plan.",
+          seats: "You can also buy places for your learners and assign them one by one: see Bulk licenses."
         },
         nextSteps: {
           classes: {
@@ -1094,8 +1096,8 @@ export const helpEn = {
             description: "Teaching inside the organization"
           },
           bulkImport: {
-            title: "Bulk import",
-            description: "Accounts, groups and memberships from CSV files"
+            title: "Importing members",
+            description: "A CSV file of learners, imported from Members"
           },
           roles: {
             title: "Roles & permissions",
@@ -1105,99 +1107,85 @@ export const helpEn = {
       },
 
       groups: {
-        title: "Groups and hierarchy",
-        intro: "A class is a group: same object, same pages. The Groups menu is the organization-wide view of them, next to \"My classes\", which is the console of the ones you teach.",
+        title: "Classes and groups",
+        intro: "An organization's Classes page shows all its classes, and the groups of each. A class can be split into groups, for the practical sessions for instance.",
         classes: {
-          title: "For teaching, use \"My classes\"",
-          description: "Creating a class, adding learners, assigning labs, following the class live, reading results and archiving are all done from \"My classes\" and the five pages of a class. Those guides are in the Classes section.",
+          title: "To run a class, open its pages",
+          description: "Each class has its pages: Prepare, Learners, Live and Results. \"My classes\" gathers the ones you run.",
           button: "The Classes section"
         },
-        list: {
-          title: "The Groups page",
-          description: "Groups in the menu lists every group of the current organization — including the ones you do not teach — as cards:",
-          card: "A card shows the state (active, archived, expired or full), the member count, the organization and the parent group. For a class you teach, it also shows how many learners are connected.",
-          open: "Clicking a card opens the class on its Live page.",
-          scope: "The list follows the organization you are in; switch organization to see another one's groups.",
-          access: "The page is available to the Trainer, Manager and Owner roles, on a plan that covers teaching."
+        page: {
+          title: "The Classes page",
+          description: "In the organization's space, the menu offers Classes to instructors, managers and the owner.",
+          tree: "A class with groups has an arrow: click it to show its groups under it, and again to hide them.",
+          row: "Each row says who runs the class, its dates, its number of learners and its state: Upcoming, Running, Ended or Archived.",
+          menuClass: "A class's menu offers \"Add a group\", \"Archive the class\" and \"Delete the class\". An archived class offers \"Restore the class\".",
+          menuGroup: "A group's menu offers \"Rename the group\", \"Choose learners\" and \"Delete the group\".",
+          access: "A manager acts on every class; an instructor, on the classes they run and their groups."
         },
-        hierarchy: {
-          title: "The group hierarchy",
-          description: "\"Group hierarchy\" in the same menu draws the tree: organization, groups, sub-groups.",
-          tree: "Expand or collapse everything, search a group by name, and tick \"Show archived\" to include closed classes.",
-          counts: "Each group shows its direct members and its total including sub-groups.",
-          move: "Drag a group onto another to move it under that parent. Organizations themselves cannot be moved.",
-          details: "\"View details\" opens the group's pages."
+        rules: {
+          title: "The rules of groups",
+          levels: "There are two levels only: a class holds groups, a group holds none.",
+          learners: "A group's learners come from its class. To put someone in a group, add them to the class first. \"Choose learners\" offers them among the class's: tick a learner to add them to the group, untick them to take them out. A learner can be in several groups of the class.",
+          leaving: "A learner removed from the class leaves its groups too. A lab given to the class reaches all its groups; a lab given to a group reaches only that group.",
+          archive: "Archiving a class archives its groups with it.",
+          delete: "Labinux does not delete a class that still has groups: delete its groups first.",
+          organisation: "A class never changes organisation."
         },
-        subgroups: {
-          title: "Sub-groups",
-          description: "A sub-group is created from the Settings page of a class (\"Add sub-group\") or by picking a parent group in the class form. It is a class in its own right, and its members are also listed in the parent class, badged with its name."
+        groupPages: {
+          title: "A group's pages",
+          description: "A group has the same pages as a class: Prepare, Learners, Live and Results. Its name shows under its class's, for instance \"Linux B3 › Groupe A\"."
         },
         nextSteps: {
           overview: {
             title: "What a class is",
-            description: "The console and the five pages of a class"
+            description: "The console and a class's pages"
           },
           settings: {
             title: "Settings and archiving",
-            description: "Sub-groups, limits, closing a class"
+            description: "Limits and closing a class"
           }
         }
       },
 
       bulkImport: {
-        title: "Bulk import",
-        intro: "Create the accounts, the classes and the memberships of a whole cohort from CSV files. Nothing is written before you have seen what the import will do.",
+        title: "Importing members",
+        intro: "Create the accounts of a whole group of people at once from a CSV file. Labinux checks the file before it creates anything.",
         where: {
           title: "Where and who",
-          description: "From the organization page, \"Bulk import\" — or \"Import\" on the organization's card. The import is for managers and owners of the organization.",
-          caption: "The bulk import page: three drop zones, then the options."
+          description: "In the organization's space, the Members page offers \"Import a file\". Only managers and the owner see this button. Every person in the file becomes a member of the organization.",
+          caption: "The \"Import a file\" window: the file chosen, and what the import will do."
         },
-        files: {
-          title: "The three files",
-          description: "\"Download examples\" gives you a template of each. Comma, semicolon and tab separators are all detected.",
-          users: {
-            title: "Users CSV (required)",
-            description: "One line per person. Required: <code>email</code> and <code>name</code> — or <code>first_name</code> and <code>last_name</code>. Optional: <code>password</code> (generated when missing — the person must change it at first login), <code>role</code> (leave it empty), <code>external_id</code> (your own identifier, e.g. a student number)."
-          },
-          groups: {
-            title: "Groups CSV (optional)",
-            description: "One line per class to create: <code>group_name</code> (identifier), <code>display_name</code>, <code>description</code>, <code>parent_group</code> (for a sub-group), <code>max_members</code>, <code>expires_at</code>, <code>external_id</code>."
-          },
-          memberships: {
-            title: "Memberships CSV (optional)",
-            description: "Who goes where: <code>user_email</code>, <code>group_name</code>, <code>role</code> — <code>member</code> for a learner, <code>teacher</code>, <code>manager</code> or <code>owner</code> for staff."
-          },
-          nameSplit: "A single <code>name</code> column is split into first and last name. Open the preview of the users file (the eye on the drop zone) to check and adjust the cut for each line."
+        file: {
+          title: "The file",
+          description: "The file holds one line per person. The <code>email</code> and <code>name</code> columns are enough; you can also split the name into <code>first_name</code> and <code>last_name</code>. Labinux recognises the comma, the semicolon and the tab, and \"Download an example\" gives you a template.",
+          nameSplit: "Labinux splits a single <code>name</code> column into first and last name. \"See the file\" shows the split of each line and lets you correct it.",
+          verified: "<strong>Treat the addresses of the file as confirmed</strong>: the box is ticked by default, and the organization vouches for the addresses. Untick it to have each person confirm theirs first."
         },
-        options: {
-          title: "The options",
-          update: "<strong>Update existing users if found</strong> — an email already known is updated instead of skipped.",
-          verified: "<strong>Mark imported email addresses as verified</strong> — ticked by default: the organization vouches for the addresses, learners log in at once. Untick to make each learner confirm their address by email first.",
-          target: "<strong>Target group</strong> — every imported user is added to this class, on top of the memberships file. The simplest way to fill one class."
-        },
+        classes: "In the window, \"Add them to the class\" puts the people of the file in the class chosen. A class's Learners page opens this window too, with its class already chosen. Either way, these people also become members of the organization.",
         run: {
-          title: "Validate, then import",
+          title: "Check, then import",
           step1: {
-            title: "\"Validate & Import\"",
-            description: "The files are parsed and the whole import is simulated. Nothing is written yet."
+            title: "Choose the file",
+            description: "Labinux checks the file at once without writing anything, and says what the import will do: how many lines it holds and how many accounts it will create."
           },
           step2: {
-            title: "Read the summary",
-            description: "How many users will be created, updated or skipped, how many groups and memberships, then the warnings and the errors with their row and field. On errors, \"Back\", fix the file, and validate again."
+            title: "Fix the wrong lines",
+            description: "If a line is wrong, Labinux names it by its number and imports nothing. Fix the file, then choose it again."
           },
           step3: {
-            title: "\"Proceed with import\"",
-            description: "The import runs; do not close the window. The result screen gives the counts and, if some rows failed, the errors."
+            title: "Import",
+            description: "\"Import\" creates the accounts and adds them to the organization."
           },
           step4: {
-            title: "Download the credentials",
-            description: "When passwords were generated, the result screen offers a CSV of them. It is the only time they are shown: download it before closing. Later, passwords can be regenerated for selected learners from the Learners page of a class — by a manager or owner of the organization."
+            title: "Download the passwords",
+            description: "Labinux picks a password for each new account and offers them once, in a file with the columns name, email, password. Download it before closing the window: Labinux cannot show them again."
           }
         },
         nextSteps: {
           classes: {
             title: "Adding learners",
-            description: "The class-side view of the same steps"
+            description: "The same steps, seen from the class"
           },
           overview: {
             title: "Organizations",
@@ -1348,7 +1336,7 @@ export const helpEn = {
         intro: "As a trainer you build labs in the Lab Editor: a lab node, steps chained one after the other, and for each step the text the learner reads and the scripts that prepare and check it. This page walks the editor and the import, archive and health tools around it.",
         access: {
           title: "Who can open the editor",
-          description: "Labs › Lab Editor is available to teachers, managers and owners of an organisation, to people who manage a class, and to platform administrators. A learner who follows the link is sent back to their sessions.",
+          description: "Labs › Lab Editor is available to instructors, managers and owners of an organisation, to people who manage a class, and to platform administrators. A learner who follows the link is sent back to their sessions.",
           shot: "The catalogue as a trainer sees it: the labs of the organisation, ready to launch, with the language selector on the multilingual one."
         },
         layout: {

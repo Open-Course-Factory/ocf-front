@@ -327,7 +327,7 @@ Posters take their colours from `posterPalette(number)` in
 <button class="btn btn-outline-primary">Outline</button>
 
 <!-- Icon-only button (square, transparent — for toolbars / overflow triggers) -->
-<button class="btn-icon" title="More actions"><i class="fas fa-ellipsis-v"></i></button>
+<button class="btn-icon" aria-label="More actions"><EllipsisVertical :size="16" aria-hidden="true" /></button>
 
 <!-- Disabled state -->
 <button class="btn btn-primary" disabled>Disabled</button>
@@ -352,6 +352,9 @@ Posters take their colours from `posterPalette(number)` in
 | `Challenges/DefiBootOverlay.vue` | Over a challenge's console while its machine boots: the phases from ocf-core's provisioning phase, the note that the clock starts with the terminal. | Absolute, so nothing moves when it lifts. |
 | `ThemeToggle.vue` | Light, dark and automatic as a `SegmentedControl`. | Applies the choice with `useTheme`, and saves it to a signed-in user's settings (which `Layout` applies on every load). In the challenge header and the lab's top bar. |
 | `LanguageSelector.vue` `variant="segmented"` | FR / EN as a `SegmentedControl`. | The default `select` stays for the app's settings. |
+| `Auth/AuthLayout.vue` | The one frame of the sign-in and account pages (board 452): the public help's bar without its sign-in links, a 440 px card (`wide`: 640 px), "Retour au site" under it. | `title`, `lead` (the line under the title, a reserved 89 px box (three lines) that `error` takes over), or `icon` + `tone` for a status page. Page content uses `auth-common.css` (`.labinux-auth-action`, `.labinux-auth-text`, `.labinux-auth-note`, `.labinux-auth-back`), the shared `.labinux-notice` (cards-common.css: `is-info`, `is-success`, `is-warning`, `is-danger`) and `.labinux-settings-grid` for two fields side by side. |
+| `Auth/AuthField.vue` | A field of those pages on the shared `.labinux-field` classes: one line under it says what it expects, and an error takes its place. | `reveal` adds the eye button; slot `aside` sits beside the label. |
+| `Auth/NewPasswordFields.vue` | The one password field: the password, the checklist of `PASSWORD_RULES` (`utils/passwordConfirmation.ts`), the confirmation. | Sign-up (`columns`), new password, forced change. |
 | `ScenarioElapsedTimer.vue` `variant="pill"` | The page header's clock. | The default `inline` stays in the scenario panel's footer. |
 
 **Lab pages** (route meta `labPage: true`, the run's page) follow ScenarioClass:
@@ -364,9 +367,14 @@ The rail's popup list (a category opened while folded) is a surface card:
 12 px radius, `--shadow-xs`, 40 px text rows.
 
 **Icons** on redesigned surfaces are `lucide-vue-next` components, 16 px in
-buttons and chips, 18–20 px in tiles; `LabCard`'s and `SegmentedControl`'s
-`icon` take a component. A turning icon is `Loader2` with the global
-`ocf-spin` class. FontAwesome stays only on pages not yet redesigned.
+buttons and chips, 18–20 px in tiles. Every shared component's icon prop takes
+a lucide component, never a class: `LabCard`, `SegmentedControl`, `Button`,
+`EmptyState`, `SettingsCard`, `TabStrip`'s tabs, `MachineTile`, and `BaseModal`'s
+`title-icon`, `confirm-icon` and `cancel-icon`. A turning icon is `Loader2` with the
+global `ocf-spin` class. FontAwesome stays for brand marks only, since lucide has
+none: the distribution logos (`utils/distributionBrand.ts`, drawn through
+`MachineTile`'s `brand` prop), GitLab and Stripe. `tests/styles/lucideIcons.test.ts`
+fails on any other FontAwesome class anywhere in `src`.
 
 **The lab player** is one set of components for a class lab and a public
 challenge. `ScenarioPanel.vue` takes `audience: 'class' | 'public'` (default

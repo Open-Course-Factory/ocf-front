@@ -27,7 +27,7 @@ echo
 echo "🔁 Triggering plan → Stripe sync as admin..."
 ADMIN_TOKEN=$(curl -sf -m 10 -X POST "$API/auth/login" \
   -H 'Content-Type: application/json' \
-  -d '{"email":"1.supervisor@test.com","password":"test"}' | node -e "
+  -d '{"email":"1.supervisor@test.com","password":"testtest"}' | node -e "
     let d = '';
     process.stdin.on('data', (c) => (d += c)).on('end', () => {
       const b = JSON.parse(d);

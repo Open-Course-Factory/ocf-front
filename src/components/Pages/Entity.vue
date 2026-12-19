@@ -90,7 +90,7 @@
       </div>
     </PageHeader>
 
-    <div class="labinux-entity-list-tools">
+    <div class="labinux-list-tools">
       <input
         v-model="searchQuery"
         type="search"
@@ -240,47 +240,18 @@
       </template>
 
       <template v-if="shouldShowPagination" #footer>
-        <div class="labinux-table-footer" data-testid="entity-pagination">
-          <span class="labinux-table-range">{{ phrase('range', { from: firstShown, to: lastShown, total: totalItems }) }}</span>
-          <div class="labinux-table-pager">
-            <button
-              type="button"
-              class="labinux-btn is-small"
-              :aria-label="t('entityList.previousPage')"
-              :disabled="!hasPreviousPage || isLoadingEntities"
-              data-testid="entity-page-previous"
-              @click="goToPreviousPage"
-            >
-              <ChevronLeft class="labinux-entity-list-phone" :size="18" aria-hidden="true" />
-              <span class="labinux-entity-list-label">{{ t('entityList.previous') }}</span>
-            </button>
-            <span class="labinux-entity-list-label" data-testid="entity-page-indicator">
-              {{ t('entityList.pageOf', { page: currentPageIndex + 1, pages: totalPages }) }}
-            </span>
-            <button
-              type="button"
-              class="labinux-btn is-small"
-              :aria-label="t('entityList.nextPage')"
-              :disabled="!hasNextPage || isLoadingEntities"
-              data-testid="entity-page-next"
-              @click="goToNextPage"
-            >
-              <span class="labinux-entity-list-label">{{ t('entityList.next') }}</span>
-              <ChevronRight class="labinux-entity-list-phone" :size="18" aria-hidden="true" />
-            </button>
-          </div>
-          <label class="labinux-table-size labinux-entity-list-label">
-            {{ t('entityList.perPage') }}
-            <select
-              v-model.number="pageSize"
-              :disabled="isLoadingEntities"
-              data-testid="entity-page-size"
-              @change="changePageSize"
-            >
-              <option v-for="size in PAGE_SIZES" :key="size" :value="size">{{ size }}</option>
-            </select>
-          </label>
-        </div>
+        <TablePager
+          :range="phrase('range', { from: firstShown, to: lastShown, total: totalItems })"
+          :page="currentPageIndex + 1"
+          :pages="totalPages"
+          :page-size="pageSize"
+          :sizes="PAGE_SIZES"
+          :disabled="isLoadingEntities"
+          testid="entity"
+          @previous="goToPreviousPage"
+          @next="goToNextPage"
+          @update:page-size="(size: number) => { pageSize = size; changePageSize() }"
+        />
       </template>
     </EntityTable>
 
@@ -319,7 +290,8 @@
 
 <script setup lang="ts">
 import { ref, onBeforeMount, computed, reactive, watch, nextTick, unref, useSlots } from 'vue';
-import { ChevronLeft, ChevronRight, Download, MoreVertical, Plus } from 'lucide-vue-next';
+import { Download, MoreVertical, Plus } from 'lucide-vue-next';
+import TablePager from '../Common/TablePager.vue';
 import EntityModal from '../Modals/EntityModal.vue';
 import BaseModal from '../Modals/BaseModal.vue';
 import EntityCard from '../Cards/EntityCard.vue';
@@ -364,12 +336,6 @@ const { t, te } = useTranslations({
       noMatch: 'Nothing on this page matches "{query}".',
       clearSearch: 'Clear the search',
       range: 'Items {from} to {to} of {total}',
-      previous: 'Previous',
-      next: 'Next',
-      previousPage: 'Previous page',
-      nextPage: 'Next page',
-      pageOf: 'Page {page} of {pages}',
-      perPage: 'Per page',
       edit: 'Edit',
       more: 'More actions for {name}',
       delete: 'Delete',
@@ -406,12 +372,6 @@ const { t, te } = useTranslations({
       noMatch: `Aucun élément de cette page ne correspond${NB}: "{query}".`,
       clearSearch: 'Effacer la recherche',
       range: 'Éléments {from} à {to} sur {total}',
-      previous: 'Précédent',
-      next: 'Suivant',
-      previousPage: 'Page précédente',
-      nextPage: 'Page suivante',
-      pageOf: 'Page {page} sur {pages}',
-      perPage: 'Par page',
       edit: 'Modifier',
       more: 'Autres actions pour {name}',
       delete: 'Supprimer',
@@ -898,7 +858,7 @@ watch(parentFilters, () => {
 onBeforeMount(() => {
   // Load state from URL first
   loadFromURL();
-  loadEntities();
+  loadEntities().then(openFromLink);
 
   // Charger les données des entités parentes (sans pagination)
   if ((props.entityStore as any).parentEntitiesStores) {
@@ -1128,6 +1088,15 @@ function openModal(entity: any) {
   entityToEdit.value = entity;
 }
 
+// A link from another page (?edit=<id>, "Modifier le plan" on the plan health
+// page) opens that entity's edit dialog.
+// ponytail: looks on the first page only; an id further down opens nothing.
+function openFromLink() {
+  const id = route.query.edit;
+  const entity = id && props.entityStore.entities.find((e: any) => e.id === id);
+  if (entity) openModal(entity);
+}
+
 // === Export / Import functions ===
 
 async function exportEntities() {
@@ -1305,29 +1274,6 @@ const rowClass = (row: any) => ({ 'is-archived': !!row.archived_at });
   gap: 8px 12px;
 }
 
-.labinux-entity-list-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-
-.labinux-entity-list-tools input[type="search"] {
-  flex: 1 1 260px;
-  min-width: 0;
-}
-
-.labinux-entity-list-tools select {
-  flex: 0 1 240px;
-  width: auto;
-}
-
-.labinux-entity-list-tools .labinux-check {
-  padding: 0 4px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-}
-
 .labinux-entity-list-note {
   margin: -6px 0 0;
   color: var(--color-text-muted);
@@ -1360,12 +1306,6 @@ const rowClass = (row: any) => ({ 'is-archived': !!row.archived_at });
 
   .labinux-entity-list-actions .labinux-btn.is-primary {
     flex: 1;
-  }
-
-  .labinux-table-pager .labinux-btn {
-    width: 44px;
-    min-height: 44px;
-    padding: 0;
   }
 }
 </style>

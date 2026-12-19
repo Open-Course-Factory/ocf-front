@@ -225,6 +225,14 @@ export interface TeacherGroupSummary {
   /** The window, in minutes, `idle_member_count` was computed over. */
   idle_threshold_minutes?: number
   assignments: TeacherGroupAssignment[]
+  /**
+   * A group's class (#455, ocf-core !885): its id and its name, sent even when
+   * the caller does not run the class. Both are absent on a class.
+   */
+  parent_group_id?: string
+  parent_display_name?: string
+  /** The class's training days, YYYY-MM-DD; always a list, maybe empty. */
+  course_days: string[]
 }
 
 /**
@@ -431,10 +439,6 @@ export const teacherService = {
       params: { from, to, tz: timezone, days: courseDays.join(',') || undefined },
     })
     return response.data
-  },
-
-  async saveCourseDays(groupId: string, courseDays: string[]): Promise<void> {
-    await axios.patch(`/class-groups/${groupId}`, { course_days: courseDays })
   },
 
   async saveConventionReference(groupId: string, conventionReference: string): Promise<void> {

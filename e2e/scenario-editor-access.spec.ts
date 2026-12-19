@@ -15,26 +15,20 @@ import { dismissVerificationBanner } from './helpers/ui';
 // seeded student. The class learners (karim, jp) do NOT qualify, because each
 // owns their personal organization and the access rule counts any owner role.
 const LEARNER_EMAIL = process.env.E2E_STUDENT_EMAIL || '1.student@test.com';
-const LEARNER_PASSWORD = process.env.E2E_STUDENT_PASSWORD || 'test';
+const LEARNER_PASSWORD = process.env.E2E_STUDENT_PASSWORD || 'testtest';
 // An organization manager: the scenario editor is theirs to use.
 const ORG_MANAGER_EMAIL = process.env.E2E_ORG_MANAGER_EMAIL || 'nadia@test.ocf';
 const ORG_MANAGER_PASSWORD = process.env.E2E_PASS || 'OcfTest2026!';
 
 const EDITOR_ROUTE = '/lab-editor';
 
-/** The scenario-editor links offered by the sidebar's scenarios category, expanded. */
-async function editorMenuLinks(page: Page) {
-  const category = page.locator('.main-menu [data-category="scenarios"]');
-  if (!(await category.isVisible().catch(() => false))) {
-    await page.locator('.menu-bottom-toggle').click();
-  }
-  await expect(category).toBeVisible();
-  const items = category.locator('.category-items');
-  if (!(await items.evaluate((el) => el.classList.contains('expanded')).catch(() => false))) {
-    await category.locator('.category-header').click();
-    await expect(items).toHaveClass(/expanded/);
-  }
-  return category.locator(`a[href="${EDITOR_ROUTE}"]`);
+/**
+ * The scenario-editor links the sidebar offers. A category with a single page
+ * is drawn as a plain link, with nothing to unfold (a learner's "Mes labs"),
+ * and a folded category still holds its links: counting them needs no click.
+ */
+function editorMenuLinks(page: Page) {
+  return page.locator('.main-menu [data-category="scenarios"]').locator(`a[href="${EDITOR_ROUTE}"]`);
 }
 
 test.describe('Scenario editor access', () => {
@@ -45,7 +39,7 @@ test.describe('Scenario editor access', () => {
     await expect(page).toHaveURL(/\/terminal-sessions\?error=insufficient_permissions/, { timeout: 20_000 });
     await expect(page.getByTestId('scenario-picker')).toHaveCount(0);
 
-    await expect(await editorMenuLinks(page)).toHaveCount(0);
+    await expect(editorMenuLinks(page)).toHaveCount(0);
   });
 
   test('an organization manager reaches the editor and finds it in the menu', async ({ page }) => {
@@ -56,7 +50,7 @@ test.describe('Scenario editor access', () => {
     await expect(page.getByTestId('scenario-picker')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('editor-empty-state')).toBeVisible();
 
-    await expect(await editorMenuLinks(page)).toHaveCount(1);
+    await expect(editorMenuLinks(page)).toHaveCount(1);
   });
 
   // A reload is a cold load: the guard runs while the login bootstrap is still

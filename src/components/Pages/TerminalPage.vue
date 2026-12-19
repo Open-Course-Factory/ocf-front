@@ -25,7 +25,7 @@
   <div class="terminal-page">
     <div v-if="!sessionId" class="error-container">
       <div class="error-content">
-        <i class="fas fa-exclamation-triangle fa-3x"></i>
+        <TriangleAlert :size="48" aria-hidden="true" />
         <h2>{{ t('terminals.sessionMissing') }}</h2>
         <p>{{ t('terminals.sessionIdNotProvided') }}</p>
         <p>{{ t('terminals.expectedFormat') }} <code>/terminal/SESSION_ID</code></p>
@@ -49,6 +49,7 @@
 </template>
 
 <script setup>
+import { TriangleAlert } from 'lucide-vue-next'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import TerminalViewer from '../Terminal/TerminalViewer.vue'
@@ -125,7 +126,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
   max-width: 500px;
 }
 
-.error-content i {
+.error-content svg {
   color: var(--color-danger);
   margin-bottom: 20px;
 }

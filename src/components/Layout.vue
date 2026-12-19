@@ -1,5 +1,5 @@
 <template>
-  <div class="layout-root" :class="{ 'layout-lab': isLabPage }">
+  <div class="layout-root" :class="{ 'layout-lab': isLabPage, 'layout-full-bleed': isFullBleed }">
     <ImpersonationBanner />
     <div class="wrapper">
     <!-- A lab page has no app bar: the rail carries the brand, the lab's own
@@ -14,6 +14,12 @@
     />
     <AccountNavMenu
       v-else-if="isInSettings"
+      class="main-nav-menu"
+      :class="navClasses"
+      :isMenuCollapsed="isMenuCollapsed"
+    />
+    <OrganizationNavMenu
+      v-else-if="isInOrganization"
       class="main-nav-menu"
       :class="navClasses"
       :isMenuCollapsed="isMenuCollapsed"
@@ -44,6 +50,7 @@ import { useRoute } from 'vue-router'
 import AdminNavMenu from './Menus/AdminNavMenu.vue'
 import MainNavMenu from './Menus/MainNavMenu.vue'
 import AccountNavMenu from './Menus/AccountNavMenu.vue'
+import OrganizationNavMenu from './Menus/OrganizationNavMenu.vue'
 import TopMenu from './Menus/TopMenu.vue'
 import ImpersonationBanner from './UI/ImpersonationBanner.vue'
 import EmailVerificationBanner from './Auth/EmailVerificationBanner.vue'
@@ -71,10 +78,14 @@ const { t } = useTranslations({
 // A lab page (a run's terminal): the rail and the lab's own top bar, as the
 // design boards draw it, instead of the app bar and the full menu.
 const isLabPage = computed(() => route.meta.labPage === true)
+// A page that fills the whole content area (Infrastructure's Incus interface).
+const isFullBleed = computed(() => route.meta.fullBleed === true)
 const navClasses = computed(() => ({ 'ocf-nav': true, collapsed: isMenuCollapsed.value, 'ocf-rail': isLabPage.value || isMenuCollapsed.value }))
 
 // Check if we're in a settings route
 const isInSettings = computed(() => route.meta.isSettings === true)
+
+const isInOrganization = computed(() => route.meta.organizationSpace === true)
 
 // Check if we're in an admin route
 const isInAdmin = computed(() =>
@@ -429,6 +440,12 @@ onUnmounted(() => {
 
 .layout-lab .content-area {
   margin-top: var(--impersonation-banner-height, 0px);
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.layout-full-bleed .content-area {
   padding: 0;
   border-radius: 0;
   box-shadow: none;

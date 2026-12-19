@@ -9,7 +9,7 @@
     @close="$emit('close')"
   >
     <div v-if="loadingDetail" class="loading-state">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
     </div>
     <div v-else-if="sessionDetail">
       <div class="detail-header-info">
@@ -89,7 +89,7 @@
                 <td>{{ step.step_title }}</td>
                 <td>
                   <span :class="['step-type-chip', `step-type-${normalizedStepType(step.step_type)}`]">
-                    <i :class="stepTypeIcon(step.step_type)"></i>
+                    <component :is="stepTypeIcon(step.step_type)" :size="12" aria-hidden="true" />
                     <span class="step-type-label">{{ stepTypeLabel(step.step_type) }}</span>
                   </span>
                 </td>
@@ -113,14 +113,14 @@
                       :aria-controls="`quiz-questions-${step.step_order}`"
                       @click="toggleQuizStep(step.step_order)"
                     >
-                      <i :class="isQuizStepExpanded(step.step_order) ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+                      <component :is="isQuizStepExpanded(step.step_order) ? ChevronUp : ChevronDown" :size="16" aria-hidden="true" />
                       {{ isQuizStepExpanded(step.step_order)
                         ? t('groupScenarios.hideQuestions')
                         : t('groupScenarios.showQuestions') }}
                     </button>
                   </template>
                   <template v-else-if="normalizedStepType(step.step_type) === 'info'">
-                    <i v-if="step.status === 'completed'" class="fas fa-check" :title="t('groupScenarios.completed')"></i>
+                    <span v-if="step.status === 'completed'" :title="t('groupScenarios.completed')"><Check :size="16" aria-hidden="true" /></span>
                     <span v-else class="hints-none">&mdash;</span>
                   </template>
                   <template v-else>
@@ -144,7 +144,7 @@
                     :title="t('groupScenarios.skipToStepTitle')"
                     @click="skipTo(step)"
                   >
-                    <i class="fas fa-forward"></i>
+                    <SkipForward :size="16" aria-hidden="true" />
                     {{ t('groupScenarios.skipToStep') }}
                   </button>
                   <button
@@ -155,7 +155,7 @@
                     :title="t('groupScenarios.validateStepTitle')"
                     @click="validateCurrentStep"
                   >
-                    <i class="fas fa-check"></i>
+                    <Check :size="16" aria-hidden="true" />
                     {{ t('groupScenarios.validateStep') }}
                   </button>
                 </td>
@@ -208,7 +208,7 @@
             :aria-pressed="commandsViewMode === 'all'"
             @click="setCommandsViewMode('all')"
           >
-            <i class="fas fa-list"></i>
+            <List :size="16" aria-hidden="true" />
             {{ t('groupScenarios.commandsModeAll') }}
           </button>
           <button
@@ -218,7 +218,7 @@
             :aria-pressed="commandsViewMode === 'per-step'"
             @click="setCommandsViewMode('per-step')"
           >
-            <i class="fas fa-layer-group"></i>
+            <Layers :size="16" aria-hidden="true" />
             {{ t('groupScenarios.commandsModePerStep') }}
           </button>
         </div>
@@ -226,25 +226,25 @@
         <!-- All-commands view -->
         <template v-if="commandsViewMode === 'all'">
           <div v-if="commandsLoading" class="loading-state" role="status">
-            <i class="fas fa-spinner fa-spin"></i>
+            <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
             <span class="loading-label">{{ t('groupScenarios.commandsLoading') }}</span>
           </div>
 
           <div v-else-if="commandsNoTerminal" class="empty-state">
-            <i class="fas fa-terminal"></i>
+            <Terminal :size="16" aria-hidden="true" />
             <p>{{ t('groupScenarios.commandsNoTerminal') }}</p>
           </div>
 
           <div v-else-if="commandsError" class="empty-state empty-state-error">
-            <i class="fas fa-exclamation-circle"></i>
+            <CircleAlert :size="16" aria-hidden="true" />
             <p>{{ commandsError }}</p>
             <button class="btn btn-sm btn-primary" @click="fetchSessionCommands">
-              <i class="fas fa-redo"></i> {{ t('groupScenarios.retry') }}
+              <RotateCw :size="16" aria-hidden="true" /> {{ t('groupScenarios.retry') }}
             </button>
           </div>
 
           <div v-else-if="commandsList.length === 0" class="empty-state">
-            <i class="fas fa-terminal"></i>
+            <Terminal :size="16" aria-hidden="true" />
             <p>{{ t('groupScenarios.commandsEmpty') }}</p>
           </div>
 
@@ -256,7 +256,7 @@
                 @click="exportCommandsCsv"
                 :disabled="commandsTotal === 0"
               >
-                <i class="fas fa-file-csv"></i>
+                <FileSpreadsheet :size="16" aria-hidden="true" />
                 {{ t('groupScenarios.exportCommandsCsv') }}
               </button>
             </div>
@@ -292,7 +292,7 @@
                   :disabled="!commandsHasPrev || commandsLoading"
                   @click="commandsPrevPage"
                 >
-                  <i class="fas fa-chevron-left"></i>
+                  <ChevronLeft :size="16" aria-hidden="true" />
                   {{ t('groupScenarios.prevPage') }}
                 </button>
                 <button
@@ -301,7 +301,7 @@
                   @click="commandsNextPage"
                 >
                   {{ t('groupScenarios.nextPage') }}
-                  <i class="fas fa-chevron-right"></i>
+                  <ChevronRight :size="16" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -311,20 +311,20 @@
         <!-- Per-step view -->
         <template v-else>
           <div v-if="allCommandsLoading" class="loading-state" role="status">
-            <i class="fas fa-spinner fa-spin"></i>
+            <Loader2 :size="16" class="ocf-spin" aria-hidden="true" />
             <span class="loading-label">{{ t('groupScenarios.commandsLoading') }}</span>
           </div>
 
           <div v-else-if="commandsNoTerminal" class="empty-state">
-            <i class="fas fa-terminal"></i>
+            <Terminal :size="16" aria-hidden="true" />
             <p>{{ t('groupScenarios.commandsNoTerminal') }}</p>
           </div>
 
           <div v-else-if="allCommandsError" class="empty-state empty-state-error">
-            <i class="fas fa-exclamation-circle"></i>
+            <CircleAlert :size="16" aria-hidden="true" />
             <p>{{ allCommandsError }}</p>
             <button class="btn btn-sm btn-primary" @click="fetchAllSessionCommands">
-              <i class="fas fa-redo"></i> {{ t('groupScenarios.retry') }}
+              <RotateCw :size="16" aria-hidden="true" /> {{ t('groupScenarios.retry') }}
             </button>
           </div>
 
@@ -335,7 +335,7 @@
                 @click="exportCommandsCsv"
                 :disabled="allCommandsCache.length === 0"
               >
-                <i class="fas fa-file-csv"></i>
+                <FileSpreadsheet :size="16" aria-hidden="true" />
                 {{ t('groupScenarios.exportCommandsCsv') }}
               </button>
             </div>
@@ -352,15 +352,15 @@
                   :aria-controls="`per-step-body-${step.step_order}`"
                   @click="toggleStepRow(step.step_order)"
                 >
-                  <i :class="isStepRowExpanded(step.step_order) ? 'fas fa-chevron-down' : 'fas fa-chevron-right'"></i>
+                  <component :is="isStepRowExpanded(step.step_order) ? ChevronDown : ChevronRight" :size="16" aria-hidden="true" />
                   <span class="per-step-order">{{ step.step_order + 1 }}.</span>
                   <span class="per-step-title">{{ step.step_title }}</span>
                   <span :class="['step-type-chip', `step-type-${normalizedStepType(step.step_type)}`]">
-                    <i :class="stepTypeIcon(step.step_type)"></i>
+                    <component :is="stepTypeIcon(step.step_type)" :size="12" aria-hidden="true" />
                     <span class="step-type-label">{{ stepTypeLabel(step.step_type) }}</span>
                   </span>
                   <span class="per-step-duration">
-                    <i class="fas fa-clock"></i>
+                    <Clock :size="16" aria-hidden="true" />
                     {{ formatDuration(step.time_spent_seconds) }}
                   </span>
                   <span class="per-step-count">
@@ -375,7 +375,7 @@
                   class="per-step-body"
                 >
                   <div v-if="commandsForStep(step).length === 0" class="per-step-empty">
-                    <i class="fas fa-terminal"></i>
+                    <Terminal :size="16" aria-hidden="true" />
                     {{ t('groupScenarios.commandsNoneDuringStep') }}
                   </div>
                   <table v-else class="commands-table" :aria-label="t('groupScenarios.commandsDuringStep')">
@@ -410,6 +410,7 @@
 </template>
 
 <script setup lang="ts">
+import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleAlert, Clock, FileSpreadsheet, Layers, List, Loader2, RotateCw, SkipForward, Terminal } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import BaseModal from '../Modals/BaseModal.vue'
@@ -841,7 +842,7 @@ async function exportCommandsCsv() {
   color: var(--color-danger);
 }
 
-.empty-state-error i {
+.empty-state-error svg {
   opacity: 1;
 }
 
@@ -964,10 +965,6 @@ async function exportCommandsCsv() {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
-}
-
-.step-type-chip i {
-  font-size: var(--font-size-xs);
 }
 
 .step-type-terminal {

@@ -19,6 +19,7 @@ OCF Front uses a centralized modal system to ensure consistency and reduce dupli
 - **Props**: `visible`, `isLoading`, `loadingText`, `successMessage`, `errorMessage`, `title`, `titleIcon`, `showClose`, `closeLabel`, `closeOnOverlayClick`, `size`, `noPadding`, `showDefaultFooter`, `confirmText`, `confirmIcon`, `confirmDisabled`, `cancelText`, `cancelIcon`, `confirmVariant`, `confirmTestId`, `cancelTestId`
 - **Accessibility**: the container is a `role="dialog"` with `aria-modal`, labelled by `title`. Opening moves focus into it (an `[autofocus]` child or the container); closing returns focus to the opener. No Tab focus trap.
 - **Escape** closes the top-most modal only, under the same rule as the overlay click: never while `isLoading`, never when `closeOnOverlayClick` is `false` (use it to protect unsaved edits).
+- **Icons**: `title-icon`, `confirm-icon` and `cancel-icon` take a lucide component, never a class
 - **3 Slots**: `header` (custom title), `default` (content), `footer` (custom buttons)
 - **4 Size Variants**: small (400px), medium (600px), large (800px), xlarge (1200px)
 - **CSS Safety**: All classes use `base-modal-` prefix to avoid global conflicts
@@ -30,12 +31,12 @@ OCF Front uses a centralized modal system to ensure consistency and reduce dupli
   <BaseModal
     :visible="isVisible"
     :title="t('myModal.title')"
-    title-icon="fas fa-user"
+    :title-icon="User"
     size="medium"
     :is-loading="isSubmitting"
     :show-default-footer="true"
     :confirm-text="t('myModal.confirm')"
-    confirm-icon="fas fa-check"
+    :confirm-icon="Check"
     :confirm-disabled="!isValid"
     :cancel-text="t('myModal.cancel')"
     @close="handleClose"
@@ -47,6 +48,7 @@ OCF Front uses a centralized modal system to ensure consistency and reduce dupli
 </template>
 
 <script setup lang="ts">
+import { Check, User } from 'lucide-vue-next'
 import BaseModal from '../Modals/BaseModal.vue'
 
 // Custom header/footer using slots:

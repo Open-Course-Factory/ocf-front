@@ -33,7 +33,7 @@
 
         <div class="dropzone-content" @click="triggerFileSelect">
           <div v-if="!selectedFile" class="dropzone-prompt">
-            <i :class="[spec.dropIcon, 'dropzone-icon']"></i>
+            <component :is="spec.dropIcon" :size="32" class="dropzone-icon" aria-hidden="true" />
             <div class="dropzone-text">
               <strong>{{ t('scenarioImportModal.dragDrop') }}</strong>
               <span class="dropzone-hint">{{ t(`scenarioImportModal.${format}.acceptedFormats`) }}</span>
@@ -41,7 +41,7 @@
           </div>
 
           <div v-else class="file-info">
-            <i class="fas fa-check-circle file-icon"></i>
+            <CircleCheck :size="24" class="file-icon" aria-hidden="true" />
             <div class="file-details">
               <div class="file-name">{{ selectedFile.name }}</div>
               <div class="file-size">{{ formatFileSize(selectedFile.size) }}</div>
@@ -52,7 +52,7 @@
               @click.stop="clearFile"
               :title="t('scenarioImportModal.clearFile')"
             >
-              <i class="fas fa-times"></i>
+              <X :size="16" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -60,13 +60,13 @@
 
       <!-- Preview (JSON only: the archive is read by the server) -->
       <div v-if="parsedData" class="preview-info">
-        <i class="fas fa-info-circle"></i>
+        <Info :size="16" aria-hidden="true" />
         <span>{{ t('scenarioImportModal.preview', { title: parsedData.title, steps: parsedData.steps?.length || 0 }) }}</span>
       </div>
 
       <ScenarioImportProblems v-if="problems.length" :title="errorMessage || ''" :problems="problems" />
       <div v-else-if="errorMessage" class="error-message">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ errorMessage }}
       </div>
 
@@ -86,7 +86,7 @@
           :disabled="!canImport || isImporting"
           @click="handleImport"
         >
-          <i class="fas fa-file-import"></i>
+          <FileInput :size="16" aria-hidden="true" />
           {{ t('scenarioImportModal.import') }}
         </button>
         <button
@@ -102,7 +102,7 @@
     <!-- Success state -->
     <div v-else class="upload-success">
       <div class="success-message">
-        <i class="fas fa-check-circle"></i>
+        <CircleCheck :size="20" aria-hidden="true" />
         {{ t('scenarioImportModal.success') }}
       </div>
       <div class="upload-footer">
@@ -115,6 +115,7 @@
 </template>
 
 <script setup lang="ts">
+import { CircleCheck, CloudUpload, FileCode, FileInput, Info, TriangleAlert, X } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import BaseModal from './BaseModal.vue'
 import ScenarioImportProblems from '../ScenarioEditor/ScenarioImportProblems.vue'
@@ -140,15 +141,15 @@ const emit = defineEmits<{
 const MB = 1024 * 1024
 const FORMATS = {
   json: {
-    titleIcon: 'fas fa-file-code',
-    dropIcon: 'fas fa-file-code',
+    titleIcon: FileCode,
+    dropIcon: FileCode,
     accept: '.json',
     extensions: ['.json'],
     maxSize: 5 * MB,
   },
   archive: {
-    titleIcon: 'fas fa-file-import',
-    dropIcon: 'fas fa-cloud-upload-alt',
+    titleIcon: FileInput,
+    dropIcon: CloudUpload,
     accept: '.zip,.tar.gz,.tgz',
     extensions: ['.zip', '.tar.gz', '.tgz'],
     maxSize: 10 * MB,
@@ -416,7 +417,6 @@ function formatFileSize(bytes: number): string {
 }
 
 .dropzone-icon {
-  font-size: 2rem;
   color: var(--color-text-secondary);
 }
 
@@ -439,7 +439,7 @@ function formatFileSize(bytes: number): string {
 }
 
 .file-icon {
-  font-size: 1.5rem;
+  flex-shrink: 0;
   color: var(--color-success);
 }
 
@@ -563,7 +563,7 @@ function formatFileSize(bytes: number): string {
   font-size: var(--font-size-base);
 }
 
-.success-message i {
-  font-size: var(--font-size-xl);
+.success-message svg {
+  flex-shrink: 0;
 }
 </style>

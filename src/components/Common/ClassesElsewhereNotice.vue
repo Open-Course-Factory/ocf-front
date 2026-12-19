@@ -5,7 +5,7 @@
 -->
 <template>
   <div v-if="organization" class="alert alert-info labinux-classes-elsewhere" data-test="classes-elsewhere">
-    <i class="fas fa-chalkboard" aria-hidden="true"></i>
+    <Presentation :size="16" aria-hidden="true" />
     <span class="labinux-classes-elsewhere-text">
       {{ t('classesElsewhere.message', { organization: organization.display_name || organization.name }) }}
     </span>
@@ -21,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+import { Presentation } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useOrganizationsStore } from '../../stores/organizations'

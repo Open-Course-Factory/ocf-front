@@ -23,6 +23,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { Loader2, TriangleAlert } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
 import { useClassGroupsStore } from '../../stores/classGroups'
@@ -129,6 +130,7 @@ const memberCountDelta = ref(0)
 
 const groupId = computed(() => (route.params.id as string) || '')
 const subgroups = computed<ClassGroup[]>(() => group.value?.subGroups || group.value?.sub_groups || [])
+const parentClass = computed<ClassGroup | null>(() => group.value?.parent_group || group.value?.parentGroup || null)
 
 const isOwner = computed(() => !!group.value && group.value.owner_user_id === currentUser.userId)
 
@@ -225,7 +227,7 @@ const connectedLabel = computed(() => {
 const connectedPlaceholder = computed(() => t('classLayout.connected', { live: 0, total: 0 }))
 
 async function loadClass(): Promise<void> {
-  const data = await groupStore.getOne(groupId.value, ['ParentGroup', 'SubGroups'])
+  const data = await groupStore.getOne(groupId.value, ['ParentGroup', 'SubGroups', 'SubGroups.Members'])
   group.value = data
 
   if (data.owner_user_id) {
@@ -250,7 +252,7 @@ async function loadClass(): Promise<void> {
 
 async function loadRoster(): Promise<void> {
   try {
-    await groupMembers.loadMembers(true, subgroups.value)
+    await groupMembers.loadMembers()
   } finally {
     membersLoaded.value = true
   }
@@ -370,7 +372,10 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
     <div class="class-banner">
       <router-link to="/my-classes" class="crumb-link">{{ t('classLayout.myClasses') }}</router-link>
       <div class="labinux-class-title">
-        <h1 v-if="group" class="crumb-current">{{ group.display_name }}</h1>
+        <!-- A group reads under its class: "Linux B3 › Groupe A" (decision 9). -->
+        <h1 v-if="group" class="crumb-current">
+          <template v-if="parentClass"><router-link :to="`/classes/${parentClass.id}`" class="labinux-class-parent" data-testid="class-parent">{{ parentClass.display_name }}</router-link> › </template>{{ group.display_name }}
+        </h1>
         <span v-else class="crumb-skeleton" :aria-label="t('classLayout.loading')"></span>
 
         <AdminBadge
@@ -402,12 +407,12 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
     </div>
 
     <div v-if="isLoading" class="class-state">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="24" class="ocf-spin" aria-hidden="true" />
       {{ t('classLayout.loading') }}
     </div>
 
     <div v-else-if="error" class="class-state class-state-error">
-      <i class="fas fa-exclamation-triangle"></i>
+      <TriangleAlert :size="24" aria-hidden="true" />
       <p>{{ error }}</p>
       <router-link to="/my-classes" class="btn btn-primary">
         {{ t('classLayout.backToClasses') }}
@@ -464,6 +469,11 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
   margin: 0;
   font-size: var(--font-size-2xl);
   color: var(--color-text-primary);
+}
+
+.labinux-class-parent {
+  color: var(--color-link);
+  text-decoration: none;
 }
 
 /* Holds the class name's line while it loads, so the banner never grows. */
@@ -556,12 +566,11 @@ watch([() => route.name, isRoleResolved, canManageClass], enforcePageAccess)
   color: var(--color-text-secondary);
 }
 
-.class-state i {
-  font-size: var(--font-size-2xl);
+.class-state svg {
   color: var(--color-primary);
 }
 
-.class-state-error i {
+.class-state-error svg {
   color: var(--color-danger);
 }
 

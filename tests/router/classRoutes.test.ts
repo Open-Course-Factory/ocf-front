@@ -61,24 +61,11 @@ describe('the class pages', () => {
     expect(meta.requiredPermissions).toEqual(['view_groups'])
   })
 
-  it.each(['/my-classes', '/group-members'])('serves %s behind that same permission', path => {
+  it('serves /my-classes behind that same permission', () => {
+    const path = '/my-classes'
     const { meta } = router.resolve(path)
     expect(meta.requiresAuth).toBe(true)
     expect(meta.requiredPermissions).toEqual(['view_groups'])
-  })
-
-  // The entitlement asks whether the caller may create classes in the active
-  // organization: a co-trainer who is a plain org member, or anyone in another
-  // org context, would be turned away from a class they do teach.
-  it.each(['/my-classes', '/classes/g-1/live', '/classes/g-1/settings'])(
-    'does not ask %s for the classroom entitlement of the active organization',
-    path => {
-      expect(router.resolve(path).meta.requiresClassroomEntitlement).toBeUndefined()
-    }
-  )
-
-  it('keeps the entitlement on the group CRUD pages, which create classes', () => {
-    expect(router.resolve('/class-groups').meta.requiresClassroomEntitlement).toBe(true)
   })
 })
 
@@ -92,10 +79,6 @@ describe('the sidebar entry a class page belongs under', () => {
     '/classes/g-1/settings',
   ])('declares "Mes classes" as the parent entry of %s', path => {
     expect(router.resolve(path).meta.navParent).toBe('my-classes')
-  })
-
-  it('does not claim the entry for the group CRUD list, which left that menu', () => {
-    expect(router.resolve('/class-groups').meta.navParent).toBeUndefined()
   })
 })
 
@@ -116,9 +99,5 @@ describe('links to the class page that no longer exists', () => {
     ['/class-groups/g-1?tab=bogus', '/classes/g-1/live'],
   ])('sends %s to %s', (oldUrl, newUrl) => {
     expect(destinationOf(oldUrl)).toBe(newUrl)
-  })
-
-  it('leaves the group CRUD list itself alone', () => {
-    expect(router.resolve('/class-groups').fullPath).toBe('/class-groups')
   })
 })

@@ -16,6 +16,7 @@
       </h1>
     </header>
     <nav class="menu-nav">
+      <p v-if="title && !isMenuCollapsed" class="labinux-nav-title" data-testid="nav-title">{{ title }}</p>
       <slot></slot>
     </nav>
   </div>
@@ -28,10 +29,13 @@ withDefaults(defineProps<{
   isMenuCollapsed?: boolean
   headerTitle?: string
   showHeader?: boolean
+  /** The area's name under the way back: "Mon compte", an organisation's name. */
+  title?: string
 }>(), {
   isMenuCollapsed: false,
   headerTitle: '',
-  showHeader: true
+  showHeader: true,
+  title: ''
 })
 
 defineEmits<{
@@ -99,6 +103,13 @@ defineEmits<{
   list-style-type: none;
   padding: 0;
   margin: 0;
+}
+
+.labinux-nav-title {
+  margin: 8px 12px 4px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
 }
 
 /* Hide menu-text in collapsed mode — only in headers, not in popup submenus */

@@ -1188,7 +1188,7 @@ describe('TerminalSessionView — stop and delete copy by persistence', () => {
   const BaseModalStub = {
     name: 'BaseModal',
     props: ['visible', 'title', 'titleIcon', 'errorMessage'],
-    template: '<div v-if="visible" class="bm-stub" :data-title-icon="titleIcon"><p class="bm-error">{{ errorMessage }}</p><slot /><slot name="footer" /></div>'
+    template: '<div v-if="visible" class="bm-stub"><component :is="titleIcon" class="bm-title-icon" /><p class="bm-error">{{ errorMessage }}</p><slot /><slot name="footer" /></div>'
   }
 
   // The console, also recording what the page hands down for Destroy and the
@@ -1320,7 +1320,7 @@ describe('TerminalSessionView — stop and delete copy by persistence', () => {
 
       const modal = await openConfirm(wrapper, 'destroy')
 
-      expect(modal.attributes('data-title-icon')).toContain('fa-trash')
+      expect(modal.find('.bm-title-icon').classes()).toContain('lucide-trash-2')
       const cta = wrapper.find('[data-testid="confirm-delete-cta"]')
       expect(cta.text()).toBe('Delete')
       expect(cta.find('svg.lucide-trash-2').exists()).toBe(true)
@@ -1409,7 +1409,7 @@ describe('TerminalSessionView — stop and delete copy by persistence', () => {
 
       const modal = await openConfirm(wrapper, 'stop')
 
-      expect(modal.attributes('data-title-icon')).toContain('fa-stop')
+      expect(modal.find('.bm-title-icon').classes()).toContain('lucide-square')
       const cta = wrapper.find('[data-testid="confirm-delete-cta"]')
       expect(cta.text()).toBe('Stop')
       expect(cta.find('svg.lucide-square').exists()).toBe(true)

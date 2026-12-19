@@ -80,7 +80,7 @@ describe('DistributionCatalog — choosing what the launcher offers', () => {
 
   it('cannot be saved until something actually changes', async () => {
     const wrapper = await mountPage()
-    const save = wrapper.find('[data-test="save-catalog"]')
+    const save = wrapper.find('[data-testid="save-button"]')
 
     expect(save.attributes('disabled')).toBeDefined()
 
@@ -92,7 +92,7 @@ describe('DistributionCatalog — choosing what the launcher offers', () => {
     const wrapper = await mountPage()
 
     await wrapper.find('[data-test="offer-Alpine"]').setValue(false)
-    await wrapper.find('[data-test="save-catalog"]').trigger('click')
+    await wrapper.find('[data-testid="save-button"]').trigger('click')
     await flushPromises()
 
     expect(mockPut).toHaveBeenCalledTimes(1)
@@ -107,7 +107,7 @@ describe('DistributionCatalog — choosing what the launcher offers', () => {
     const wrapper = await mountPage()
 
     await wrapper.find('[data-test="offer-challenge-deb"]').setValue(true)
-    await wrapper.find('[data-test="save-catalog"]').trigger('click')
+    await wrapper.find('[data-testid="save-button"]').trigger('click')
     await flushPromises()
 
     expect(mockPut.mock.calls[0][1].withheld).toEqual([])
@@ -121,11 +121,11 @@ describe('DistributionCatalog — choosing what the launcher offers', () => {
 
     const wrapper = await mountPage()
     await wrapper.find('[data-test="offer-Debian"]').setValue(false)
-    await wrapper.find('[data-test="save-catalog"]').trigger('click')
+    await wrapper.find('[data-testid="save-button"]').trigger('click')
     await flushPromises()
 
     expect((wrapper.find('[data-test="offer-Debian"]').element as HTMLInputElement).checked).toBe(true)
-    expect(wrapper.find('[data-test="save-catalog"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.find('[data-testid="save-button"]').attributes('disabled')).toBeDefined()
   })
 
   it('surfaces a failed save instead of pretending it worked', async () => {
@@ -133,10 +133,23 @@ describe('DistributionCatalog — choosing what the launcher offers', () => {
 
     const wrapper = await mountPage()
     await wrapper.find('[data-test="offer-Alpine"]').setValue(false)
-    await wrapper.find('[data-test="save-catalog"]').trigger('click')
+    await wrapper.find('[data-testid="save-button"]').trigger('click')
     await flushPromises()
 
     expect(wrapper.find('[data-test="save-error"]').text()).toContain('backend unreachable')
-    expect(wrapper.find('[data-test="save-ok"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="save-status"]').text()).toBe('')
+  })
+
+  it('says on its reserved line that the choice is saved, and in each row whether the launcher offers it', async () => {
+    const wrapper = await mountPage()
+    expect(wrapper.find('[data-testid="launcher-state-challenge-deb"]').text()).toBe('distributionCatalog.hidden')
+    expect(wrapper.find('[data-testid="launcher-state-Alpine"]').text()).toBe('distributionCatalog.offered')
+
+    await wrapper.find('[data-test="offer-Alpine"]').setValue(false)
+    expect(wrapper.find('[data-testid="launcher-state-Alpine"]').text()).toBe('distributionCatalog.hidden')
+    await wrapper.find('[data-testid="save-button"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="save-status"]').text()).toBe('distributionCatalog.saved')
   })
 })

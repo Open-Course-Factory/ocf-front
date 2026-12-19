@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { Plus, X } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import type { EmailTemplateVariable } from '../../types/entities'
@@ -97,7 +98,7 @@ const removeVariable = (index: number) => {
         @click="addVariable"
         class="btn btn-sm btn-secondary"
       >
-        <i class="fas fa-plus"></i> {{ t('variables.add') }}
+        <Plus :size="16" aria-hidden="true" /> {{ t('variables.add') }}
       </button>
     </div>
 
@@ -152,7 +153,7 @@ const removeVariable = (index: number) => {
           class="btn btn-sm btn-danger variable-remove"
           :title="t('variables.remove')"
         >
-          <i class="fas fa-times"></i>
+          <X :size="16" aria-hidden="true" />
         </button>
       </div>
     </div>

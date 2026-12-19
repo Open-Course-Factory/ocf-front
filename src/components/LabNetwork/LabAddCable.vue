@@ -14,7 +14,7 @@
         <option v-for="sw in switches" :key="sw.id" :value="sw.id">{{ sw.name }}</option>
       </select>
       <button type="button" class="btn btn-sm btn-outline-primary" :disabled="!chosenPort || !switchId" data-testid="lab-add-cable-submit" @click="add">
-        <i class="fas fa-plus" aria-hidden="true"></i> {{ t('labNetwork.add') }}
+        <Plus :size="16" aria-hidden="true" /> {{ t('labNetwork.add') }}
       </button>
     </div>
     <span class="labinux-lab-panel-slot form-text">{{ ports.length ? '' : t('labNetwork.addCableNoPort') }}</span>
@@ -22,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import { Plus } from 'lucide-vue-next'
 import { computed, ref, watchEffect } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 

@@ -51,24 +51,24 @@ export function registerOrganizationsHelp(store: ReturnType<typeof useHelpRegist
         route: 'groups/management',
         component: () => import('../components/Pages/Help/GroupManagement.vue'),
         title: {
-          en: 'Groups and hierarchy',
-          fr: 'Groupes et hiérarchie'
+          en: 'Classes and groups',
+          fr: 'Classes et groupes'
         },
         description: {
-          en: 'A class is a group. The Groups page and sub-groups.',
-          fr: 'Une classe est un groupe. La page Groupes et les sous-groupes.'
+          en: "An organization's Classes page, and the groups of a class.",
+          fr: "La page Classes d'une organisation, et les groupes d'une classe."
         }
       },
       {
         route: 'organizations/bulk-import',
         component: () => import('../components/Pages/Help/BulkImport.vue'),
         title: {
-          en: 'Bulk import',
-          fr: 'Importation groupée'
+          en: 'Importing members',
+          fr: 'Importer des membres'
         },
         description: {
-          en: 'The accounts, classes and memberships of a cohort from three CSV files.',
-          fr: 'Les comptes, les classes et les adhésions d\'une cohorte depuis trois fichiers CSV.'
+          en: 'The accounts of a group of people from one CSV file, imported from Members.',
+          fr: 'Les comptes d\'un groupe de personnes depuis un fichier CSV, importé depuis Membres.'
         }
       },
       {

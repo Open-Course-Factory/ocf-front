@@ -45,7 +45,7 @@
             </p>
             <p>
               <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer" class="license-link">
-                <i class="fas fa-external-link-alt"></i> {{ t('legal.intellectualProperty.viewLicense') }}
+                <ExternalLink :size="16" aria-hidden="true" /> {{ t('legal.intellectualProperty.viewLicense') }}
               </a>
             </p>
             <p>
@@ -70,7 +70,7 @@
             <p>{{ t('legal.personalData.rights') }}</p>
             <p class="privacy-link-block">
               <router-link to="/privacy" class="license-link">
-                <i class="fas fa-shield-alt"></i> {{ t('legal.personalData.fullPolicy') }}
+                <ShieldCheck :size="16" aria-hidden="true" /> {{ t('legal.personalData.fullPolicy') }}
               </router-link>
             </p>
           </div>
@@ -108,7 +108,7 @@
 
       <div class="legal-footer">
         <a :href="COMPANY.website" class="back-link">
-          <i class="fas fa-arrow-left"></i> {{ t('legal.backToHome') }}
+          <ArrowLeft :size="16" aria-hidden="true" /> {{ t('legal.backToHome') }}
         </a>
       </div>
     </div>
@@ -116,6 +116,7 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowLeft, ExternalLink, ShieldCheck } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { SUPPORT_EMAIL } from '../../config/contact'
 import { COMPANY, HOSTING_PROVIDER } from '../../config/company'
@@ -403,7 +404,8 @@ const { t } = useTranslations({
   opacity: 1 !important;
 }
 
-.license-link i {
+.license-link i,
+.license-link svg {
   color: var(--color-white) !important;
 }
 

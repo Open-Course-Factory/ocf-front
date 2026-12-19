@@ -25,7 +25,7 @@
         :title="isCollapsed ? t('scenarioPanel.expandPanel') : t('scenarioPanel.collapsePanel')"
         @click="toggleCollapse"
       >
-        <i :class="isCollapsed ? 'fas fa-chevron-left' : 'fas fa-chevron-right'" aria-hidden="true"></i>
+        <component :is="isCollapsed ? ChevronLeft : ChevronRight" :size="16" aria-hidden="true" />
       </button>
     </div>
 
@@ -312,7 +312,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeft, BookOpen, Check, CircleCheck, CircleHelp, CircleX, ClipboardList, Eye, Flag, Info, Loader2, RotateCw, Server, Terminal, TriangleAlert, Trophy } from 'lucide-vue-next'
+import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheck, CircleX, Eye, Info, Loader2, RotateCw, Server, TriangleAlert, Trophy } from 'lucide-vue-next'
 import { ref, computed, onMounted, onBeforeUnmount, watch, type Ref, type Component } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useNotification } from '../../composables/useNotification'
@@ -333,6 +333,7 @@ import ScenarioStepSkeleton from './ScenarioStepSkeleton.vue'
 import type { ScenarioAudience } from './scenarioAudience'
 import type { NamedMachine } from '../../utils/machineSections'
 import { formatClock } from '../../utils/formatClock'
+import { TYPE_ICONS } from '../../utils/scenarioOutline'
 import type {
   VerifyStepResponse,
   SubmitFlagResponse,
@@ -1023,35 +1024,35 @@ const stepTypeMeta = computed<StepTypeMeta | null>(() => {
   const map: Record<StepTypeMeta['key'], StepTypeMeta> = {
     terminal: {
       key: 'terminal',
-      icon: Terminal,
+      icon: TYPE_ICONS.terminal,
       label: t('scenarioPanel.typeTerminal'),
       color: 'var(--scenario-node-terminal)',
       bg: 'var(--scenario-node-terminal-bg)'
     },
     flag: {
       key: 'flag',
-      icon: Flag,
+      icon: TYPE_ICONS.flag,
       label: t('scenarioPanel.typeFlag'),
       color: 'var(--scenario-node-flag)',
       bg: 'var(--scenario-node-flag-bg)'
     },
     info: {
       key: 'info',
-      icon: BookOpen,
+      icon: TYPE_ICONS.info,
       label: t('scenarioPanel.typeInfo'),
       color: 'var(--scenario-node-info)',
       bg: 'var(--scenario-node-info-bg)'
     },
     quiz: {
       key: 'quiz',
-      icon: CircleHelp,
+      icon: TYPE_ICONS.quiz,
       label: t('scenarioPanel.typeQuiz'),
       color: 'var(--scenario-node-quiz)',
       bg: 'var(--scenario-node-quiz-bg)'
     },
     survey: {
       key: 'survey',
-      icon: ClipboardList,
+      icon: TYPE_ICONS.survey,
       label: t('scenarioPanel.typeSurvey'),
       color: 'var(--scenario-node-survey)',
       bg: 'var(--scenario-node-survey-bg)'

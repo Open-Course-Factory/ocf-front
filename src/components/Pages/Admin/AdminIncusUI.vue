@@ -2,79 +2,52 @@
 /*
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
+ *
+ * Infrastructure (board 460, decision 18): the Incus interface of one backend,
+ * in a full-bleed frame (route meta fullBleed). Administrators open it from the
+ * admin menu, organisation managers from the main menu. A failed load or a
+ * failed identification with the interface is said, with "Réessayer".
  */
 -->
 
 <template>
-  <div class="admin-infrastructure">
-    <!-- Compact toolbar: title + backend selector in one row -->
-    <div class="infra-toolbar">
-      <div class="toolbar-left">
-        <i class="fas fa-server"></i>
-        <h2>{{ t('infrastructure.title') }}</h2>
-      </div>
-
-      <div v-if="availableBackends.length > 0" class="toolbar-right">
+  <div class="labinux-infrastructure">
+    <div class="labinux-infrastructure-bar">
+      <h1>{{ t('infrastructure.title') }}</h1>
+      <div v-if="availableBackends.length > 0" class="labinux-infrastructure-pick">
         <label for="backend-select">{{ t('infrastructure.backend') }}</label>
-        <div class="select-wrapper">
-          <select
-            id="backend-select"
-            v-model="selectedBackendId"
-            @change="onBackendChange"
-          >
-            <option
-              v-for="backend in availableBackends"
-              :key="backend.id"
-              :value="backend.id"
-            >
-              {{ backend.name || backend.id }}
-              <template v-if="!backend.connected"> ({{ t('infrastructure.offline') }})</template>
-            </option>
-          </select>
-        </div>
-      </div>
-
-      <div v-if="selectedBackend" class="toolbar-status">
-        <span
-          class="status-dot"
-          :class="{ online: selectedBackend.connected, offline: !selectedBackend.connected }"
-        ></span>
-        <span class="status-text">{{ selectedBackend.connected ? t('infrastructure.online') : t('infrastructure.offline') }}</span>
+        <select id="backend-select" v-model="selectedBackendId" class="labinux-input">
+          <option v-for="backend in availableBackends" :key="backend.id" :value="backend.id">
+            {{ backend.name || backend.id }}{{ backend.connected ? '' : ` (${t('infrastructure.offlineLower')})` }}
+          </option>
+        </select>
+        <StateLabel v-if="selectedBackend" :tone="selectedBackend.connected ? 'success' : 'muted'">
+          {{ selectedBackend.connected ? t('infrastructure.online') : t('infrastructure.offline') }}
+        </StateLabel>
       </div>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="backendsStore.isLoading" class="state-overlay">
-      <i class="fas fa-spinner fa-spin fa-2x"></i>
-      <p>{{ t('infrastructure.loading') }}</p>
-    </div>
+    <iframe
+      v-if="state === 'ready' && iframeSrc"
+      class="labinux-infrastructure-frame"
+      :src="iframeSrc"
+      :title="t('infrastructure.iframeTitle')"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+      allow="clipboard-read; clipboard-write"
+    ></iframe>
 
-    <!-- Error State -->
-    <div v-else-if="backendsStore.error" class="state-overlay error">
-      <i class="fas fa-exclamation-triangle fa-2x"></i>
-      <p>{{ backendsStore.error }}</p>
-    </div>
-
-    <!-- Empty State -->
-    <div v-else-if="availableBackends.length === 0 && !backendsStore.isLoading" class="state-overlay">
-      <i class="fas fa-server fa-2x"></i>
-      <p>{{ t('infrastructure.noBackends') }}</p>
-    </div>
-
-    <!-- Incus UI iframe -->
-    <div v-else-if="iframeSrc" class="incus-iframe-container">
-      <iframe
-        :src="iframeSrc"
-        :title="t('infrastructure.iframeTitle')"
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-        allow="clipboard-read; clipboard-write"
-      ></iframe>
+    <div v-else class="labinux-infrastructure-message" data-testid="infrastructure-message">
+      <p class="labinux-infrastructure-message-title" :class="{ 'is-error': canRetry }" :role="canRetry ? 'alert' : 'status'">{{ message.title }}</p>
+      <p v-if="message.hint">{{ message.hint }}</p>
+      <button v-if="canRetry" type="button" class="labinux-btn" data-testid="infrastructure-retry" @click="open">{{ t('infrastructure.retry') }}</button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import StateLabel from '../../Common/StateLabel.vue'
 import { useTranslations } from '../../../composables/useTranslations'
 import { useTerminalBackendsStore } from '../../../stores/terminalBackends'
 import { useCurrentUserStore } from '../../../stores/currentUser'
@@ -83,287 +56,214 @@ import { tokenService } from '../../../services/auth'
 import { terminalService } from '../../../services/domain/terminal'
 import type { Backend } from '../../../types/entities'
 
+type State = 'loading' | 'ready' | 'error' | 'authError'
+
 const { t } = useTranslations({
   en: {
     infrastructure: {
       title: 'Infrastructure',
       backend: 'Backend',
-      loading: 'Loading backends...',
-      noBackends: 'No backends available',
       online: 'Connected',
       offline: 'Offline',
-      iframeTitle: 'Incus Management UI'
+      offlineLower: 'offline',
+      iframeTitle: 'Incus management interface',
+      retry: 'Try again',
+      loading: 'Loading the backends…',
+      empty: 'No backend is available.',
+      emptyAdminHint: 'An administrator adds the backends in tt-backend. For an organisation, "Open the Incus interface" must also be ticked in its backends.',
+      emptyMemberHint: 'No backend is open to your organisation. Ask an administrator to open the Incus interface for it.',
+      error: 'The backends could not be loaded.',
+      errorHint: 'Check that the API answers, then try again.',
+      authError: 'The Incus interface could not be opened.',
+      authErrorHint: 'Labinux could not identify you to it. Try again; if the error comes back, sign in again.'
     }
   },
   fr: {
     infrastructure: {
       title: 'Infrastructure',
       backend: 'Backend',
-      loading: 'Chargement des backends...',
-      noBackends: 'Aucun backend disponible',
       online: 'Connecté',
       offline: 'Hors ligne',
-      iframeTitle: 'Interface de gestion Incus'
+      offlineLower: 'hors ligne',
+      iframeTitle: 'Interface de gestion Incus',
+      retry: 'Réessayer',
+      loading: 'Chargement des backends…',
+      empty: 'Aucun backend disponible.',
+      emptyAdminHint: 'Un administrateur ajoute les backends dans tt-backend. Pour une organisation, il faut aussi cocher "Ouvrir l\'interface Incus" dans ses backends.',
+      emptyMemberHint: 'Aucun backend n\'est ouvert à votre organisation. Demandez à un administrateur d\'y ouvrir l\'interface Incus.',
+      error: 'Impossible de charger les backends.',
+      errorHint: 'Vérifiez que l\'API répond, puis réessayez.',
+      authError: 'Impossible d\'ouvrir l\'interface Incus.',
+      authErrorHint: 'Labinux n\'a pas pu vous identifier auprès d\'elle. Réessayez\u00a0; si l\'erreur revient, reconnectez-vous.'
     }
   }
 })
 
+const route = useRoute()
 const backendsStore = useTerminalBackendsStore()
 const currentUserStore = useCurrentUserStore()
 const organizationsStore = useOrganizationsStore()
 
+const state = ref<State>('loading')
 const selectedBackendId = ref<string | null>(null)
 
-const isAdmin = computed(() =>
-  currentUserStore.userRoles?.includes('administrator') ?? false
-)
+const isAdmin = computed(() => currentUserStore.userRoles?.includes('administrator') ?? false)
 
+/** An administrator sees every backend; a manager only those their organisations chose. */
 const availableBackends = computed(() => {
+  if (isAdmin.value) return backendsStore.backends
+  const allowed = new Set(organizationsStore.userOrganizations.flatMap(org => org.allowed_backends ?? []))
+  // No chosen backend: show none rather than leak every backend's name.
+  return backendsStore.backends.filter(b => allowed.has(b.id))
+})
+
+const selectedBackend = computed(() => availableBackends.value.find(b => b.id === selectedBackendId.value) ?? null)
+
+// A same-origin path, so the cookie set by the _auth endpoint goes with the
+// iframe's request: Vite proxies it in development, the reverse proxy in production.
+const iframeSrc = computed(() => selectedBackendId.value ? `/api/v1/incus-ui/${selectedBackendId.value}/ui/` : null)
+
+const canRetry = computed(() => state.value === 'error' || state.value === 'authError')
+
+const message = computed(() => {
+  if (state.value === 'loading') return { title: t('infrastructure.loading'), hint: '' }
+  if (state.value === 'error') return { title: t('infrastructure.error'), hint: t('infrastructure.errorHint') }
+  if (state.value === 'authError') return { title: t('infrastructure.authError'), hint: t('infrastructure.authErrorHint') }
+  return { title: t('infrastructure.empty'), hint: t(isAdmin.value ? 'infrastructure.emptyAdminHint' : 'infrastructure.emptyMemberHint') }
+})
+
+async function loadBackends() {
   if (isAdmin.value) {
-    return backendsStore.backends
+    await backendsStore.fetchBackends()
+    return
   }
-
-  // For org owners/managers, filter to backends from their orgs' AllowedBackends
-  const userOrgs = organizationsStore.userOrganizations
-  if (!userOrgs || userOrgs.length === 0) {
-    return []
-  }
-
-  // Collect all allowed backend IDs from the user's organizations
-  const allowedBackendIds = new Set<string>()
-  for (const org of userOrgs) {
-    if (org.allowed_backends && org.allowed_backends.length > 0) {
-      for (const backendId of org.allowed_backends) {
-        allowedBackendIds.add(backendId)
-      }
-    }
-  }
-
-  // If no orgs have allowed_backends configured, return empty
-  // (don't leak all backend names — server-side auth will block anyway)
-  if (allowedBackendIds.size === 0) {
-    return []
-  }
-
-  return backendsStore.backends.filter(b => allowedBackendIds.has(b.id))
-})
-
-const selectedBackend = computed(() => {
-  if (!selectedBackendId.value) return null
-  return availableBackends.value.find(b => b.id === selectedBackendId.value) || null
-})
-
-const authReady = ref(false)
-
-const iframeSrc = computed(() => {
-  if (!selectedBackendId.value || !authReady.value) return null
-  // Use a same-origin path so the auth cookie (set by the _auth endpoint)
-  // is sent with the iframe request. In dev, Vite proxies /api/v1/incus-ui
-  // to the API server. In production, the reverse proxy handles it.
-  return `/api/v1/incus-ui/${selectedBackendId.value}/ui/`
-})
-
-function onBackendChange() {
-  // The iframe src is reactive via the computed, so nothing extra needed
+  await organizationsStore.loadOrganizations()
+  const enabledOrgs = organizationsStore.userOrganizations.filter(org => org.incus_ui_enabled)
+  // ponytail: one call per organisation with the interface open; a manager has
+  // few. A member may only list their own organisations' backends.
+  const perOrg = await Promise.all(enabledOrgs.map(org => terminalService.getBackends(org.id)))
+  const byId = new Map<string, Backend>()
+  for (const backend of perOrg.flat()) byId.set(backend.id, backend)
+  backendsStore.backends = [...byId.values()]
 }
 
-// Remove parent .content-area border-radius and padding to maximize iframe space
-const contentArea = ref<HTMLElement | null>(null)
-onMounted(() => {
-  contentArea.value = document.querySelector('.content-area') as HTMLElement
-  if (contentArea.value) {
-    contentArea.value.style.borderRadius = '0'
-    contentArea.value.style.boxShadow = 'none'
-    contentArea.value.style.padding = '0'
-  }
-})
-onBeforeUnmount(() => {
-  if (contentArea.value) {
-    contentArea.value.style.borderRadius = ''
-    contentArea.value.style.boxShadow = ''
-    contentArea.value.style.padding = ''
-  }
-})
-
-onMounted(async () => {
+/** The Incus interface reads a cookie this call sets; without it the iframe opens on an error. */
+async function identify(): Promise<boolean> {
   try {
-    // Set auth cookie via a same-origin fetch (goes through Vite proxy in
-    // dev, or directly in production). Using fetch() with a relative URL
-    // instead of axios ensures the request goes to the same origin as the
-    // page, so the Set-Cookie response sets the cookie on the right domain.
-    const token = tokenService.getAccessToken()
-    await fetch('/api/v1/incus-ui/_auth/cookie', {
+    const response = await fetch('/api/v1/incus-ui/_auth/cookie', {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${tokenService.getAccessToken()}` }
     })
-    authReady.value = true
-
-    await organizationsStore.loadOrganizations()
-
-    if (isAdmin.value) {
-      await backendsStore.fetchBackends()
-    } else {
-      // For non-admin users, fetch backends per org to avoid 403
-      const userOrgs = organizationsStore.userOrganizations
-      const enabledOrgs = userOrgs.filter(org => org.incus_ui_enabled)
-      const allBackends: Backend[] = []
-      const seenIds = new Set<string>()
-
-      await Promise.all(
-        enabledOrgs.map(async (org) => {
-          const orgBackends = await terminalService.getBackends(org.id)
-          for (const b of orgBackends) {
-            if (!seenIds.has(b.id)) {
-              seenIds.add(b.id)
-              allBackends.push(b)
-            }
-          }
-        })
-      )
-
-      backendsStore.backends = allBackends
-    }
-
-    // Auto-select first available backend
-    if (availableBackends.value.length > 0) {
-      const connectedBackend = availableBackends.value.find(b => b.connected)
-      selectedBackendId.value = connectedBackend?.id || availableBackends.value[0].id
-    }
+    return response.ok
   } catch {
-    // Errors are tracked per-store
+    return false
   }
-})
+}
+
+function pickBackend() {
+  const asked = availableBackends.value.find(b => b.id === route.query.backend)
+  const connected = availableBackends.value.find(b => b.connected)
+  selectedBackendId.value = (asked ?? connected ?? availableBackends.value[0])?.id ?? null
+}
+
+async function open() {
+  state.value = 'loading'
+  try {
+    await loadBackends()
+  } catch {
+    state.value = 'error'
+    return
+  }
+  pickBackend()
+  if (!availableBackends.value.length) {
+    state.value = 'ready'
+    return
+  }
+  state.value = (await identify()) ? 'ready' : 'authError'
+}
+
+onMounted(open)
 </script>
 
 <style scoped>
-.admin-infrastructure {
+.labinux-infrastructure {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 60px);
+  height: calc(100vh - 60px - var(--impersonation-banner-height, 0px));
   overflow: hidden;
 }
 
-.infra-toolbar {
+.labinux-infrastructure-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-lg);
-  padding: var(--spacing-sm) var(--spacing-lg);
-  background: var(--color-bg-primary);
+  gap: 12px 16px;
+  padding: 12px 24px;
   border-bottom: var(--border-width-thin) solid var(--color-border-light);
-  min-height: 42px;
-  flex-shrink: 0;
+  background: var(--color-bg-primary);
 }
 
-.toolbar-left {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.toolbar-left i {
-  color: var(--color-primary);
-  font-size: 1rem;
-}
-
-.toolbar-left h2 {
+.labinux-infrastructure-bar h1 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 1.1rem;
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-bold);
+}
+
+.labinux-infrastructure-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.labinux-infrastructure-pick label {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-control);
   font-weight: var(--font-weight-semibold);
 }
 
-.toolbar-right {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
+.labinux-infrastructure-pick select {
+  width: auto;
+  min-width: 220px;
 }
 
-.toolbar-right label {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  white-space: nowrap;
+.labinux-infrastructure-pick .labinux-state {
+  width: auto;
 }
 
-.select-wrapper select {
-  padding: 4px var(--spacing-sm);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-  min-width: 160px;
-  cursor: pointer;
-}
-
-.select-wrapper select:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px rgba(var(--color-primary-rgb, 59, 130, 246), 0.15);
-}
-
-.toolbar-status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  padding: 3px var(--spacing-sm);
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-secondary);
-  font-size: var(--font-size-xs);
-}
-
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.status-dot.online {
-  background: var(--color-success, #22c55e);
-  box-shadow: 0 0 4px var(--color-success, #22c55e);
-}
-
-.status-dot.offline {
-  background: var(--color-text-muted);
-}
-
-.status-text {
-  color: var(--color-text-secondary);
-}
-
-.incus-iframe-container {
-  flex: 1;
-  min-height: 0;
-}
-
-.incus-iframe-container iframe {
+.labinux-infrastructure-frame {
+  flex: 1 1 auto;
   width: 100%;
-  height: 100%;
-  border: none;
-  display: block;
+  border: 0;
 }
 
-.state-overlay {
+.labinux-infrastructure-message {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex: 1;
-  gap: var(--spacing-md);
+  gap: 12px;
+  padding: 48px;
+  text-align: center;
+}
+
+.labinux-infrastructure-message p {
+  max-width: 520px;
+  margin: 0;
   color: var(--color-text-muted);
+  font-size: var(--font-size-control);
 }
 
-.state-overlay i {
-  opacity: 0.4;
+.labinux-infrastructure-message .labinux-infrastructure-message-title {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
 }
 
-.state-overlay.error {
+.labinux-infrastructure-message-title.is-error {
   color: var(--color-danger-text);
-}
-
-.state-overlay.error i {
-  color: var(--color-danger);
-  opacity: 1;
 }
 </style>

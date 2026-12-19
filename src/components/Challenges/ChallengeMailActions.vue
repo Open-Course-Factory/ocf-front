@@ -20,7 +20,7 @@
     :disabled="!challengeId"
     @click="openPreview"
   >
-    <i class="fas fa-envelope-open-text"></i>
+    <MailOpen :size="16" aria-hidden="true" />
     {{ t('challengeMail.preview') }}
   </button>
   <button
@@ -30,7 +30,7 @@
     :disabled="!challengeId || sending"
     @click="sendToMe"
   >
-    <i :class="sending ? 'fas fa-spinner fa-spin' : 'fas fa-paper-plane'"></i>
+    <component :is="sending ? Loader2 : Send" :size="16" :class="{ 'ocf-spin': sending }" aria-hidden="true" />
     {{ t('challengeMail.sendToMe') }}
   </button>
   </template>
@@ -38,7 +38,7 @@
   <BaseModal
     :visible="previewOpen"
     :title="preview?.subject || t('challengeMail.previewTitle')"
-    title-icon="fas fa-envelope-open-text"
+    :title-icon="MailOpen"
     size="large"
     @close="previewOpen = false"
   >
@@ -59,7 +59,7 @@
         data-testid="challenge-mail-preview-frame"
       ></iframe>
       <p v-if="loading || error" class="ocf-challenge-mail-overlay" :class="{ 'alert alert-danger': error && !loading }">
-        <i :class="loading ? 'fas fa-spinner fa-spin' : 'fas fa-exclamation-triangle'"></i>
+        <component :is="loading ? Loader2 : TriangleAlert" :size="16" :class="{ 'ocf-spin': loading }" aria-hidden="true" />
         {{ loading ? '' : error }}
       </p>
     </div>
@@ -67,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import { Loader2, MailOpen, Send, TriangleAlert } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import SegmentedControl from '../UI/SegmentedControl.vue'

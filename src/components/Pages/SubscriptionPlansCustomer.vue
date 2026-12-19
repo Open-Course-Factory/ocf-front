@@ -322,9 +322,9 @@ const { t, locale } = useTranslations({
       contactUs: 'Nous contacter',
       contract: {
         name: 'Équipe ou École',
-        sub: 'Plusieurs formateurs, des examens, un paiement par virement.',
+        sub: 'Pour plusieurs formateurs, avec des examens et un paiement par virement.',
         price: 'Sur devis',
-        fixed: 'Fixé avec vous',
+        fixed: 'Prix fixé avec vous',
         contract: 'Un contrat adapté à votre organisation',
         limits: 'Des limites fixées avec vous',
         invoice: 'Une facture annuelle, payée par virement'

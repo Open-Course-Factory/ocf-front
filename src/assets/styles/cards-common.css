@@ -463,6 +463,14 @@
   color: var(--color-text-muted);
 }
 
+/* The same look for a lucide icon (40 px), which is not a line of text. */
+.empty-state svg {
+  display: block;
+  margin: 0 auto var(--spacing-lg);
+  opacity: 0.5;
+  color: var(--color-text-muted);
+}
+
 .empty-state p {
   font-size: var(--font-size-lg);
   margin: 0;
@@ -575,6 +583,38 @@
   color: var(--color-text-primary);
 }
 
+/* === A plan card (Mon abonnement, an organisation's Plan et usage): the plan's
+   name and state pill, a line under it, and a note on a sunken background. === */
+.labinux-plan-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.labinux-plan-name {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1.375rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+
+.labinux-plan-price {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.labinux-plan-provided {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+}
+
 /* === A notice across the page: what needs doing, and its action. === */
 .labinux-notice {
   display: flex;
@@ -614,6 +654,13 @@
   border-color: var(--color-danger-border);
   background: var(--color-danger-bg);
   color: var(--color-danger-text);
+}
+
+/* Something went through: a link sent again. */
+.labinux-notice.is-success {
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
 }
 
 .labinux-notice .labinux-btn {

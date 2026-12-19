@@ -36,22 +36,17 @@
       <p>{{ t('helpClasses.settings.page.p1') }}</p>
       <HelpScreenshot name="class-settings" :caption="t('helpClasses.settings.page.caption')" />
       <ul>
-        <li v-html="t('helpClasses.settings.page.edit')"></li>
-        <li v-html="t('helpClasses.settings.page.max')"></li>
-        <li v-html="t('helpClasses.settings.page.expires')"></li>
-        <li v-html="t('helpClasses.settings.page.info')"></li>
+        <li v-html="t('helpClasses.settings.page.identity')"></li>
+        <li v-html="t('helpClasses.settings.page.dates')"></li>
+        <li v-html="t('helpClasses.settings.page.groups')"></li>
+        <li>{{ t('helpClasses.settings.page.facts') }}</li>
       </ul>
     </section>
 
     <section class="help-section">
-      <h2>{{ t('helpClasses.settings.subgroups.title') }}</h2>
-      <p>{{ t('helpClasses.settings.subgroups.p1') }}</p>
-      <ul>
-        <li>{{ t('helpClasses.settings.subgroups.create') }}</li>
-        <li>{{ t('helpClasses.settings.subgroups.own') }}</li>
-        <li>{{ t('helpClasses.settings.subgroups.roster') }}</li>
-        <li>{{ t('helpClasses.settings.subgroups.hierarchy') }}</li>
-      </ul>
+      <h2>{{ t('helpClasses.settings.group.title') }}</h2>
+      <p>{{ t('helpClasses.settings.group.p1') }}</p>
+      <p>{{ t('helpClasses.settings.group.p2') }}</p>
     </section>
 
     <section class="help-section">
@@ -87,6 +82,7 @@
       <ul>
         <li>{{ t('helpClasses.settings.archive.effects.class') }}</li>
         <li>{{ t('helpClasses.settings.archive.effects.console') }}</li>
+        <li>{{ t('helpClasses.settings.archive.effects.groups') }}</li>
         <li>{{ t('helpClasses.settings.archive.effects.continuing') }}</li>
         <li>{{ t('helpClasses.settings.archive.effects.left') }}</li>
         <li>{{ t('helpClasses.settings.archive.effects.restore') }}</li>
@@ -115,37 +111,34 @@ const { t } = useTranslations({
     helpClasses: {
       settings: {
         title: 'Settings and archiving',
-        intro: 'The Settings page holds what describes the class — name, size, expiry, sub-groups — and the two ways of ending it: archiving at the end of the year, which keeps everything readable, and deleting, which does not.',
+        intro: 'The Settings page of a class holds what describes it, in sections you save one by one, and the two ways of ending it: archiving at the end of the year, which keeps everything readable, and deleting, for a class created by mistake.',
         page: {
           title: 'The Settings page',
-          p1: 'For the owner and the managers of the class:',
-          caption: 'The Settings page: the class description, its owner and organization, the archive button, and the sub-groups block underneath.',
-          edit: '<strong>"Edit group"</strong> opens the form: display name, description, organization, parent group, maximum members and expiration date.',
-          max: '<strong>Maximum members</strong> is enforced: adding a learner beyond it fails. Raise it here first.',
-          expires: '<strong>Expiration date</strong> is optional. Once it has passed, the class is flagged "Expired" in the console and refuses new members. It is not archived on its own: archive it yourself (below).',
-          info: 'The rest is read-only: current members, status (active or archived, with the date), owner, organization (a link to it), parent group, created and modified dates.'
+          p1: 'For the intervenants of the class and the managers of the organisation. Each section has its own "Save" button:',
+          caption: 'The Settings page: the class, its dates, its groups, the archive and the deletion, each in its own section.',
+          identity: '<strong>The class</strong>: the name, the description and the number of places. Each learner takes a place, and each intervenant too: adding someone beyond the places fails.',
+          dates: '<strong>Dates</strong>: the course days, which the Classes page and the participation report read, and the day Labinux archives the class by itself.',
+          groups: '<strong>Groups</strong>: the groups of the class. You add, rename or delete a group from the organisation\'s Classes page.',
+          facts: 'The page also says who created the class and which organisation it belongs to. A class never changes organisation.'
         },
-        subgroups: {
-          title: 'Sub-groups',
-          p1: 'A class can be split — half-groups for lab sessions, project teams — with sub-groups:',
-          create: '"Add sub-group" creates a group whose parent is this class. It takes the same form as a class.',
-          own: 'A sub-group is a class in its own right: it has its five pages, its own assignments and its own live view. "View" opens it.',
-          roster: 'Its members also appear in the parent class\'s Learners page, badged with the sub-group\'s name, so the parent still sees the whole cohort.',
-          hierarchy: 'The whole tree of an organization is drawn on the "Group hierarchy" page of the Groups menu, where a group can be moved under another parent by drag and drop.'
+        group: {
+          title: 'The settings of a group',
+          p1: 'A group follows the dates, the places and the archive of its class. Its settings hold its name, its description, its learners and its deletion.',
+          p2: '"Choose learners" offers the learners of the class: a learner can be in several groups of the class.'
         },
         archive: {
           title: 'Archiving a class',
           p1: 'At the end of the year, archive rather than delete: the class closes but its roster and results stay readable. The owner and the managers can archive.',
           step1: {
-            title: 'Click "Archive class"',
-            description: 'Top right of the Settings page. A dialog lists every member of the class.'
+            title: 'Click "Archive the class"',
+            description: 'In the archive section of the Settings page. A window lists every member of the class.'
           },
           step2: {
             title: 'Say who leaves the organization with the class',
             description: 'For each member, choose between:',
             continuing: '<strong>Continuing</strong> (the default) — the learner stays a member of the organization, ready to be put in next year\'s class.',
-            left: '<strong>Has left</strong> — the learner is offboarded from the organization: they lose access today and their account is erased after the organization\'s retention delay (set by the organization owner in its settings; the platform default applies otherwise). The dialog states the delay.',
-            locked: 'A learner who is also in another open class of the organization cannot be marked as left from here — the dialog says why. "Mark all as left" and "Keep all" set everyone at once.'
+            left: '<strong>Leaves</strong> — the learner is offboarded from the organization: they lose access today and their account is erased after the organization\'s retention delay (set by the organization owner in its settings; the platform default applies otherwise). The dialog states the delay.',
+            locked: 'A learner who is also in another open class of the organization cannot leave from here — the dialog says why. "All leave" and "Keep all" set everyone at once.'
           },
           step3: {
             title: 'Confirm',
@@ -154,21 +147,22 @@ const { t } = useTranslations({
           effects: {
             title: 'What archiving changes',
             class: 'The class takes no new member, no new assignment and no new session. Existing results stay readable on the Results page.',
-            console: 'In "My classes" it moves to the "Archived classes" fold at the bottom of the page.',
+            console: 'In "My classes" it no longer shows, unless you tick "Show the archived classes".',
+            groups: 'Labinux archives its groups with it.',
             continuing: 'Learners marked as continuing keep their account and their organization membership; they simply no longer have this class.',
             left: 'Learners marked as left cannot log in any more. Their account is erased at the end of the retention delay. Adding them again by email (CSV import or "Add member") before that reinstates them.',
-            restore: '"Restore class" on the Settings page reopens it. Restoring does not reinstate offboarded learners — the organization\'s Members tab does.'
+            restore: '"Restore the class", in the same section, reopens it with its groups. Restoring does not reinstate offboarded learners — the organization\'s Members tab does.'
           },
-          autoExpire: 'Archiving is the only action that offboards learners. Removing a learner from the class, or letting the class expire, never touches their account or their organization membership.'
+          autoExpire: 'Archiving from the Settings page is the only action that offboards learners. Removing a learner from the class, or letting Labinux archive it on its date, never touches their account or their organization membership.'
         },
         delete: {
           title: 'Deleting a class',
-          p1: '"Delete group" is for a class created by mistake. It is permanent: the members are removed from it and the class disappears with its assignments. For a class that was actually taught, archive instead.'
+          p1: '"Delete the class" is for a class created by mistake. Labinux removes all its members and deletes the class for good. They keep their account. Labinux does not delete a class that still has groups: delete its groups first. Only the person who created the class and the organisation\'s managers can delete it. For a class that was actually taught, archive it.'
         },
         next: {
           members: { title: 'Adding learners', description: 'Filling next year\'s class.' },
           organizations: { title: 'Organizations', description: 'Members, retention delay, offboarded members.' },
-          groups: { title: 'Groups and hierarchy', description: 'The organization\'s group tree.' }
+          groups: { title: 'Classes and groups', description: 'The organization\'s classes and their groups.' }
         }
       }
     }
@@ -177,37 +171,34 @@ const { t } = useTranslations({
     helpClasses: {
       settings: {
         title: 'Réglages et archivage',
-        intro: 'La page Réglages porte ce qui décrit la classe — nom, taille, expiration, sous-groupes — et les deux façons d\'y mettre fin : l\'archivage en fin d\'année, qui garde tout lisible, et la suppression, qui ne garde rien.',
+        intro: "La page Réglages d'une classe porte ce qui la décrit, en sections que vous enregistrez une par une, et les deux façons d'y mettre fin : l'archivage en fin d'année, qui garde tout consultable, et la suppression, pour une classe créée par erreur.",
         page: {
           title: 'La page Réglages',
-          p1: 'Pour le propriétaire et les gestionnaires de la classe :',
-          caption: 'La page Réglages : la description de la classe, son propriétaire et son organisation, le bouton d\'archivage, et le bloc des sous-groupes en dessous.',
-          edit: '<strong>« Modifier le groupe »</strong> ouvre le formulaire : nom d\'affichage, description, organisation, groupe parent, membres maximum et date d\'expiration.',
-          max: '<strong>Membres maximum</strong> est appliqué : ajouter un apprenant au-delà échoue. Relevez-le ici d\'abord.',
-          expires: '<strong>Date d\'expiration</strong> est facultative. Une fois passée, la classe est signalée « Expirée » dans la console et refuse les nouveaux membres. Elle n\'est pas archivée toute seule : archivez-la vous-même (plus bas).',
-          info: 'Le reste est en lecture seule : membres actuels, statut (active ou archivée, avec la date), propriétaire, organisation (un lien vers elle), groupe parent, dates de création et de modification.'
+          p1: "Pour les intervenants de la classe et les responsables de l'organisation. Chaque section a son propre bouton « Enregistrer » :",
+          caption: 'La page Réglages : la classe, ses dates, ses groupes, l\'archivage et la suppression, chacun dans sa section.',
+          identity: "<strong>La classe</strong> : le nom, la description et le nombre de places. Chaque apprenant occupe une place, et chaque intervenant aussi : ajouter quelqu'un au-delà échoue.",
+          dates: '<strong>Dates</strong> : les jours de formation, que la page Classes et le rapport de présence lisent, et la date où Labinux archive la classe tout seul.',
+          groups: "<strong>Groupes</strong> : les groupes de la classe. Vous ajoutez, renommez ou supprimez un groupe depuis la page Classes de l'organisation.",
+          facts: "La page dit aussi qui a créé la classe et à quelle organisation elle appartient. Une classe ne change jamais d'organisation."
         },
-        subgroups: {
-          title: 'Les sous-groupes',
-          p1: 'Une classe peut se découper — demi-groupes de TP, équipes projet — avec des sous-groupes :',
-          create: '« Ajouter un sous-groupe » crée un groupe dont le parent est cette classe. Le formulaire est celui d\'une classe.',
-          own: 'Un sous-groupe est une classe à part entière : il a ses cinq pages, ses propres assignations et son propre direct. « Voir » l\'ouvre.',
-          roster: 'Ses membres apparaissent aussi dans la page Apprenants de la classe parente, avec le nom du sous-groupe en badge, pour que le parent voie toujours la cohorte entière.',
-          hierarchy: 'L\'arbre complet d\'une organisation se dessine sur la page « Hiérarchie des groupes » du menu Groupes, où un groupe se déplace sous un autre parent par glisser-déposer.'
+        group: {
+          title: "Les réglages d'un groupe",
+          p1: 'Un groupe suit les dates, les places et l\'archivage de sa classe. Ses réglages portent son nom, sa description, ses apprenants et sa suppression.',
+          p2: '« Choisir les apprenants » vous propose les apprenants de la classe : un apprenant peut être dans plusieurs groupes de la classe.'
         },
         archive: {
           title: 'Archiver une classe',
           p1: 'En fin d\'année, archivez plutôt que supprimer : la classe se ferme mais son effectif et ses résultats restent consultables. Le propriétaire et les gestionnaires peuvent archiver.',
           step1: {
             title: 'Cliquez sur « Archiver la classe »',
-            description: 'En haut à droite de la page Réglages. Une boîte de dialogue liste chaque membre de la classe.'
+            description: "Dans la section d'archivage de la page Réglages. Une fenêtre liste chaque membre de la classe."
           },
           step2: {
             title: 'Dites qui quitte l\'organisation avec la classe',
             description: 'Pour chaque membre, choisissez entre :',
             continuing: '<strong>Continue</strong> (par défaut) — l\'apprenant reste membre de l\'organisation, prêt à rejoindre la classe de l\'an prochain.',
-            left: '<strong>Parti</strong> — l\'apprenant est désinscrit de l\'organisation : il perd l\'accès aujourd\'hui et son compte est effacé après le délai de conservation de l\'organisation (fixé par le propriétaire de l\'organisation dans ses paramètres ; à défaut, le délai par défaut de la plateforme). La boîte de dialogue indique le délai.',
-            locked: 'Un apprenant qui est aussi dans une autre classe ouverte de l\'organisation ne peut pas être marqué parti d\'ici — la boîte de dialogue dit pourquoi. « Tous partis » et « Tous continuent » règlent tout le monde d\'un coup.'
+            left: '<strong>Part</strong> — l\'apprenant est désinscrit de l\'organisation : il perd l\'accès aujourd\'hui et son compte est effacé après le délai de conservation de l\'organisation (fixé par le propriétaire de l\'organisation dans ses paramètres ; à défaut, le délai par défaut de la plateforme). La boîte de dialogue indique le délai.',
+            locked: 'Un apprenant qui est aussi dans une autre classe ouverte de l\'organisation ne peut pas partir d\'ici — la boîte de dialogue dit pourquoi. « Tous partent » et « Tous continuent » règlent tout le monde d\'un coup.'
           },
           step3: {
             title: 'Confirmez',
@@ -216,21 +207,22 @@ const { t } = useTranslations({
           effects: {
             title: 'Ce que l\'archivage change',
             class: 'La classe n\'accepte plus de nouveau membre, de nouvelle assignation ni de nouvelle session. Les résultats existants restent lisibles sur la page Bilan.',
-            console: 'Dans « Mes classes », elle passe dans le repli « Classes archivées » en bas de page.',
+            console: 'Dans « Mes classes », elle n\'apparaît plus, sauf si vous cochez « Afficher les classes archivées ».',
+            groups: 'Labinux archive ses groupes avec elle.',
             continuing: 'Les apprenants marqués « Continue » gardent leur compte et leur appartenance à l\'organisation ; ils n\'ont simplement plus cette classe.',
-            left: 'Les apprenants marqués « Parti » ne peuvent plus se connecter. Leur compte est effacé à la fin du délai de conservation. Les ajouter de nouveau par e-mail (import CSV ou « Ajouter un membre ») avant cette date les réintègre.',
-            restore: '« Restaurer la classe » sur la page Réglages la rouvre. Restaurer ne réintègre pas les apprenants désinscrits — c\'est l\'onglet Membres de l\'organisation qui le fait.'
+            left: 'Les apprenants marqués « Part » ne peuvent plus se connecter. Leur compte est effacé à la fin du délai de conservation. Les ajouter de nouveau par e-mail (import CSV ou « Ajouter un membre ») avant cette date les réintègre.',
+            restore: '« Restaurer la classe », dans la même section, la rouvre avec ses groupes. Restaurer ne réintègre pas les apprenants désinscrits — c\'est l\'onglet Membres de l\'organisation qui le fait.'
           },
-          autoExpire: 'L\'archivage est la seule action qui désinscrit des apprenants. Retirer un apprenant de la classe, ou laisser la classe expirer, ne touche jamais à son compte ni à son appartenance à l\'organisation.'
+          autoExpire: 'L\'archivage depuis la page Réglages est la seule action qui désinscrit des apprenants. Retirer un apprenant de la classe, ou laisser Labinux l\'archiver à sa date, ne touche jamais à son compte ni à son appartenance à l\'organisation.'
         },
         delete: {
           title: 'Supprimer une classe',
-          p1: '« Supprimer le groupe » sert à une classe créée par erreur. C\'est définitif : les membres en sont retirés et la classe disparaît avec ses assignations. Pour une classe qui a réellement servi, archivez.'
+          p1: "« Supprimer la classe » sert à une classe créée par erreur. Labinux retire tous ses membres et supprime la classe pour de bon. Ils gardent leur compte. Labinux ne supprime pas une classe qui a encore des groupes : supprimez d'abord ses groupes. Seuls la personne qui a créé la classe et les responsables de l'organisation peuvent la supprimer. Pour une classe qui a réellement servi, archivez-la."
         },
         next: {
           members: { title: 'Ajouter des apprenants', description: 'Remplir la classe de l\'an prochain.' },
           organizations: { title: 'Organisations', description: 'Membres, délai de conservation, membres désinscrits.' },
-          groups: { title: 'Groupes et hiérarchie', description: 'L\'arbre des groupes de l\'organisation.' }
+          groups: { title: 'Classes et groupes', description: 'Les classes de l\'organisation et leurs groupes.' }
         }
       }
     }

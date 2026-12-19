@@ -8,11 +8,11 @@
   <BaseModal
     :visible="visible"
     :title="t('launchCheckModal.title')"
-    title-icon="fas fa-user-check"
+    :title-icon="UserCheck"
     size="medium"
     :show-default-footer="true"
     :confirm-text="t('launchCheckModal.check')"
-    confirm-icon="fas fa-user-check"
+    :confirm-icon="UserCheck"
     :confirm-disabled="!userId || checking"
     confirm-test-id="launch-check-run"
     :cancel-text="t('launchCheckModal.close')"
@@ -39,7 +39,7 @@
     <div class="labinux-launch-check-result" role="status" data-testid="launch-check-result">
       <template v-if="result">
         <p class="labinux-launch-check-verdict" :class="result.can_launch ? 'is-yes' : 'is-no'">
-          <i :class="result.can_launch ? 'fas fa-circle-check' : 'fas fa-circle-xmark'" aria-hidden="true"></i>
+          <component :is="result.can_launch ? CircleCheck : CircleX" :size="16" aria-hidden="true" />
           {{ t(result.can_launch ? 'launchCheckModal.yes' : 'launchCheckModal.no', { name: learnerName(result.user_id) }) }}
         </p>
         <p v-if="!result.can_launch">{{ reasonSentence(result.reason, result.message, result) }}</p>
@@ -55,6 +55,7 @@
 </template>
 
 <script setup lang="ts">
+import { CircleCheck, CircleX, UserCheck } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import { useTranslations } from '../../composables/useTranslations'

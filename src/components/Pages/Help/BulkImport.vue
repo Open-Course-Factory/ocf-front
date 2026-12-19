@@ -37,46 +37,15 @@
     </section>
 
     <section class="help-section">
-      <h2>{{ t('help.organizations.bulkImport.files.title') }}</h2>
-      <p>{{ t('help.organizations.bulkImport.files.description') }}</p>
-
-      <div class="step-card">
-        <div class="step-number">1</div>
-        <div class="step-content">
-          <h4>{{ t('help.organizations.bulkImport.files.users.title') }}</h4>
-          <p v-html="t('help.organizations.bulkImport.files.users.description')"></p>
-          <div class="code-example"><code>email,name<br>marie.dupont@univ-labinux.example,DUPONT Marie<br>jean.martin@univ-labinux.example,MARTIN Jean</code></div>
-        </div>
-      </div>
-
-      <div class="step-card">
-        <div class="step-number">2</div>
-        <div class="step-content">
-          <h4>{{ t('help.organizations.bulkImport.files.groups.title') }}</h4>
-          <p v-html="t('help.organizations.bulkImport.files.groups.description')"></p>
-          <div class="code-example"><code>group_name,display_name,description,parent_group,max_members,expires_at,external_id<br>l3-info-a,L3 Informatique — Groupe A,Troisième année — groupe A,,50,2027-06-30T23:59:59Z,l3a</code></div>
-        </div>
-      </div>
-
-      <div class="step-card">
-        <div class="step-number">3</div>
-        <div class="step-content">
-          <h4>{{ t('help.organizations.bulkImport.files.memberships.title') }}</h4>
-          <p v-html="t('help.organizations.bulkImport.files.memberships.description')"></p>
-          <div class="code-example"><code>user_email,group_name,role<br>marie.dupont@univ-labinux.example,l3-info-a,member<br>claire.martin@univ-labinux.example,l3-info-a,teacher</code></div>
-        </div>
-      </div>
-
-      <p v-html="t('help.organizations.bulkImport.files.nameSplit')"></p>
+      <h2>{{ t('help.organizations.bulkImport.file.title') }}</h2>
+      <p v-html="t('help.organizations.bulkImport.file.description')"></p>
+      <div class="code-example"><code>email,name<br>marie.dupont@univ-labinux.example,DUPONT Marie<br>jean.martin@univ-labinux.example,MARTIN Jean</code></div>
+      <p v-html="t('help.organizations.bulkImport.file.nameSplit')"></p>
+      <p v-html="t('help.organizations.bulkImport.file.verified')"></p>
     </section>
 
-    <section class="help-section">
-      <h2>{{ t('help.organizations.bulkImport.options.title') }}</h2>
-      <ul>
-        <li v-html="t('help.organizations.bulkImport.options.update')"></li>
-        <li v-html="t('help.organizations.bulkImport.options.verified')"></li>
-        <li v-html="t('help.organizations.bulkImport.options.target')"></li>
-      </ul>
+    <section class="help-section info">
+      <p>{{ t('help.organizations.bulkImport.classes') }}</p>
     </section>
 
     <section class="help-section">

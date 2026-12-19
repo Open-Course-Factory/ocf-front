@@ -56,7 +56,7 @@
                   :title="system.name"
                   :description="system.description"
                   :facts="!system.is_global && backendsStore.hasMultipleBackends ? t('myMachines.dedicated') : ''"
-                  :icon="distributionIcon(system)"
+                  :brand="distributionIcon(system)"
                   :color="distributionColor(system)"
                   :selected="!template && starter?.selectedDistribution?.name === system.name"
                   :data-testid="`machine-tile-${system.name}`"
@@ -73,7 +73,7 @@
                   :title="item.title || item.name"
                   :description="item.description"
                   :facts="factsOf(item)"
-                  :icon="TEMPLATE_KIND_ICONS[item.kind] || 'fas fa-server'"
+                  :icon="templateKindIcon(item.kind)"
                   :selected="template?.id === item.id"
                   :refusal="refusalOf(item)"
                   :data-testid="`machine-tile-${item.name}`"
@@ -83,7 +83,7 @@
             </div>
             <EmptyState
               v-if="!shownSystems.length && !shownTemplates.length"
-              icon-class="fas fa-server"
+              :icon="Server"
               :title="t('myMachines.emptyTitle')"
               :description="distributions.length ? t('myMachines.emptyFilter') : t('myMachines.emptyServer')"
               :action-text="distributions.length ? '' : t('myMachines.retry')"
@@ -125,7 +125,7 @@
     <BaseModal
       :visible="!!setupFailure"
       :title="t('myMachines.setupFailedTitle')"
-      title-icon="fas fa-triangle-exclamation"
+      :title-icon="TriangleAlert"
       size="medium"
       :show-default-footer="true"
       :confirm-text="t('myMachines.openAnyway')"
@@ -144,6 +144,7 @@
 </template>
 
 <script setup lang="ts">
+import { Server, TriangleAlert } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import PageFrame from '../Common/PageFrame.vue'
@@ -172,7 +173,7 @@ import { distributionColor, distributionIcon } from '../../utils/distributionBra
 import { featureList } from '../../utils/featureList'
 import { formatMcpuAsVcpu } from '../../utils/formatters'
 import { catalogueTemplates, categoryFilters, categoryLabel, groupByCategory } from '../../utils/machineTemplateCatalogue'
-import { distributionLabel, TEMPLATE_KIND_ICONS } from '../../utils/machineTemplateRules'
+import { distributionLabel, templateKindIcon } from '../../utils/machineTemplateRules'
 
 const { t, te, locale } = useTranslations({
   en: {

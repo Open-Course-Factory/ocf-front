@@ -720,6 +720,16 @@ button.ocf-btn-outline:disabled {
   color: var(--color-text-secondary);
 }
 
+/* An action that removes something, among ordinary ones: red text only. In a
+   danger panel its border turns red too (Réglages, "Supprimer l'organisation"). */
+.labinux-btn.is-destructive {
+  color: var(--color-danger-text);
+}
+
+.labinux-panel.is-danger .labinux-btn.is-destructive {
+  border-color: var(--color-danger-border);
+}
+
 .labinux-btn.is-primary,
 .labinux-btn.is-danger {
   padding: 0 18px;
@@ -796,6 +806,14 @@ button.ocf-btn-outline:disabled {
   font-size: var(--font-size-control);
   text-align: left;
   cursor: pointer;
+}
+
+/* A link in a menu ("Ouvrir l'organisation"): centred like the buttons. */
+a.labinux-menu-item {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
 }
 
 .labinux-menu-item:hover:not(:disabled) {

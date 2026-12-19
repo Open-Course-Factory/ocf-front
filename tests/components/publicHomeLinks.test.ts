@@ -72,10 +72,10 @@ describe('home links on public pages lead to the marketing site', () => {
   it.each([
     ['Register', Register, '/register'],
     ['PasswordReset', PasswordReset, '/password-reset'],
-  ])('%s: the logo points at COMPANY.website', async (_name, component, path) => {
+  ])('%s: the way back points at COMPANY.website', async (_name, component, path) => {
     const wrapper = await mountPage(component, path)
 
-    expect(wrapper.find('.auth-brand a').attributes('href')).toBe(COMPANY.website)
+    expect(wrapper.find('[data-testid="auth-site-link"]').attributes('href')).toBe(COMPANY.website)
   })
 
   it('public help: the logo points at COMPANY.website', async () => {

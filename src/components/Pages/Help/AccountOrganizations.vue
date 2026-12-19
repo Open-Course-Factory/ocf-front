@@ -47,7 +47,6 @@
         </div>
       </div>
       <HelpScreenshot name="organizations" :caption="t('help.organizations.overview.types.caption')" />
-      <p>{{ t('help.organizations.overview.types.compare') }}</p>
     </section>
 
     <section class="help-section info">
@@ -93,10 +92,10 @@
       <ul>
         <li v-html="t('help.organizations.overview.page.overview')"></li>
         <li v-html="t('help.organizations.overview.page.members')"></li>
-        <li v-html="t('help.organizations.overview.page.groups')"></li>
+        <li v-html="t('help.organizations.overview.page.classes')"></li>
         <li v-html="t('help.organizations.overview.page.scenarios')"></li>
-        <li v-html="t('help.organizations.overview.page.sessions')"></li>
-        <li v-html="t('help.organizations.overview.page.subscription')"></li>
+        <li v-html="t('help.organizations.overview.page.proofs')"></li>
+        <li v-html="t('help.organizations.overview.page.plan')"></li>
         <li v-html="t('help.organizations.overview.page.settings')"></li>
       </ul>
     </section>
@@ -110,13 +109,16 @@
         <li v-html="t('help.organizations.overview.members.manager')"></li>
         <li v-html="t('help.organizations.overview.members.owner')"></li>
       </ul>
+      <p>{{ t('help.organizations.overview.members.actions') }}</p>
+      <p>{{ t('help.organizations.overview.members.import') }}</p>
       <p>{{ t('help.organizations.overview.members.offboarding') }}</p>
     </section>
 
     <section class="help-section">
       <h2>{{ t('help.organizations.overview.plans.title') }}</h2>
-      <p v-html="t('help.organizations.overview.plans.inherited')"></p>
-      <p v-html="t('help.organizations.overview.plans.dedicated')"></p>
+      <p>{{ t('help.organizations.overview.plans.intro') }}</p>
+      <p v-html="t('help.organizations.overview.plans.owner')"></p>
+      <p v-html="t('help.organizations.overview.plans.direct')"></p>
       <p>{{ t('help.organizations.overview.plans.roles') }}</p>
       <p>{{ t('help.organizations.overview.plans.seats') }}</p>
     </section>

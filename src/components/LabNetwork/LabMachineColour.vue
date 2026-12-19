@@ -7,7 +7,7 @@
     <legend class="form-label">{{ t('labNetwork.colour') }}</legend>
     <label class="labinux-machine-colour-automatic" :class="{ 'is-chosen': !chosen }">
       <input type="radio" name="lab-machine-colour" value="" :checked="!chosen" @change="emit('pick', '')" />
-      <i class="fas fa-desktop" :style="{ color: machineColor({ order }) }" aria-hidden="true"></i>
+      <Monitor :size="16" :style="{ color: machineColor({ order }) }" aria-hidden="true" />
       {{ t('labNetwork.colourAutomatic') }}
     </label>
     <div class="labinux-machine-colour-swatches">
@@ -20,7 +20,7 @@
         :title="t(`labNetwork.colours.${key}`)"
       >
         <input type="radio" name="lab-machine-colour" :value="key" :checked="chosen === key" :aria-label="t(`labNetwork.colours.${key}`)" @change="emit('pick', key)" />
-        <i v-if="chosen === key" class="fas fa-check" aria-hidden="true"></i>
+        <Check v-if="chosen === key" :size="16" aria-hidden="true" />
       </label>
     </div>
     <span class="form-text" data-testid="lab-part-colour-said">{{ chosen ? t(`labNetwork.colours.${chosen}`) : t('labNetwork.colourByPlace') }}</span>
@@ -28,6 +28,7 @@
 </template>
 
 <script setup lang="ts">
+import { Check, Monitor } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { MACHINE_COLORS, machineColor, type MachineColorKey } from '../../utils/labNetwork'
@@ -83,7 +84,7 @@ const chosen = computed(() => (props.color && props.color in MACHINE_COLORS ? pr
   color: var(--color-white);
 }
 
-.labinux-machine-colour-swatch > i {
+.labinux-machine-colour-swatch > svg {
   color: inherit;
 }
 

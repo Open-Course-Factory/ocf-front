@@ -67,4 +67,15 @@ describe('UnkernelIntegration', () => {
     expect(wrapper.find('[data-testid="unkernel-boot-form"]').exists()).toBe(false)
     expect(wrapper.find('[role="alert"]').exists()).toBe(true)
   })
+
+  it('says on its reserved line that the settings are saved', async () => {
+    const wrapper = await mountPage()
+    expect(wrapper.get('[data-testid="save-status"]').text()).toBe('')
+
+    await wrapper.get('[data-testid="save-button"]').trigger('click')
+    await flushPromises()
+
+    expect(mockPut).toHaveBeenCalled()
+    expect(wrapper.get('[data-testid="save-status"]').text()).not.toBe('')
+  })
 })

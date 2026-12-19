@@ -12,6 +12,8 @@ export interface MenuCategoryItem {
   label: string
   icon: Component
   title?: string
+  /** One sentence on what the page is for (the admin dashboard shows it). */
+  description?: string
 }
 
 export interface MenuCategory {

@@ -23,10 +23,17 @@ import HealthReport from '../../Admin/HealthReport.vue'
 // Mirrors the severity values in ocf-core src/payment/services/planHealth.go.
 type Severity = 'blocking' | 'warning' | 'advisory'
 
+// The numbers come as data, each set only by the finding that needs it. An
+// older ocf-core leaves them out, and the sentence then goes without them.
+// `detail` is ocf-core's English phrase for logs: never shown here.
 interface Finding {
   code: string
   severity: Severity
-  detail?: string
+  missing_axes?: ('max_cpu' | 'max_memory_mb')[]
+  holders?: number
+  size?: string
+  sessions_by_cpu?: number
+  sessions_by_memory?: number
 }
 
 interface PlanHealth {
@@ -44,70 +51,111 @@ const { t } = useTranslations({
   en: {
     planHealth: {
       title: 'Plan health',
-      subtitle: 'What a plan promises and cannot deliver. None of this reports itself: every entry stays silent until someone cannot start a session.',
+      subtitle: 'This page lists what a plan promises and cannot deliver. Nobody is warned: it shows when a customer cannot start a machine.',
       refresh: 'Check again',
-      allWell: 'Every plan delivers what it offers.',
-      allWellHint: 'No plan without a usable budget, no deleted plan still entitling anyone, nothing on the shelf that cannot be charged for.',
-      loadError: 'Could not read the plan health report',
+      allWell: 'Every plan keeps its promises.',
+      allWellHint: 'No plan is without a budget, no deleted plan still gives rights, and every plan in the catalogue has a price.',
+      loadError: 'The report could not be read. Click "Check again" in a moment.',
       deleted: 'Deleted',
       inactive: 'Inactive',
       catalogue: 'In catalogue',
-      budget: 'Budget',
+      planName: 'Plan {name}',
+      budget: 'Budget: {cpu} vCPU and {memory} of memory.',
+      edit: 'Edit the plan',
       blocking: 'Blocking',
       warning: 'Warning',
       advisory: 'Worth knowing',
+      count: {
+        blocking: '{n} blocking problem | {n} blocking problems',
+        warning: '{n} warning | {n} warnings'
+      },
       codes: {
-        zero_budget: 'This plan has {detail}, so nobody holding it can start a terminal — administrators included, since they are not exempt from the budget.',
-        affords_no_size: 'The budget is positive but too small for the smallest machine ({detail}). The plan looks configured and launches nothing.',
-        dangling_plan_reference: 'This plan is deleted, and {detail}. Those subscriptions resolve to an empty plan and entitle nothing.',
-        catalog_without_price: 'This plan is {detail}, so checkout cannot charge for it — a customer choosing it reaches a dead end.',
-        axis_imbalance: 'The two budgets do not agree: {detail}. The smaller one decides how many terminals this plan really delivers.'
+        zero_budget: {
+          cpu: 'This plan has no CPU budget: nobody, not even an administrator, can start a machine with it.',
+          memory: 'This plan has no memory budget: nobody, not even an administrator, can start a machine with it.',
+          both: 'This plan has neither a CPU nor a memory budget: nobody, not even an administrator, can start a machine with it.',
+          unnamed: 'This plan has no budget: nobody, not even an administrator, can start a machine with it.'
+        },
+        affords_no_size: 'The budget is too small for the smallest machine. The plan looks ready, but nobody can start a machine with it.',
+        dangling_plan_reference: 'This plan is deleted, but {n} subscription or role still points to it and no longer gives any right. | This plan is deleted, but {n} subscriptions or roles still point to it and no longer give any right.',
+        dangling_plan_reference_uncounted: 'This plan is deleted, but subscriptions or roles still point to it and no longer give any right.',
+        catalog_without_price: 'This plan is in the catalogue but has no Stripe price: Labinux cannot charge for it, and a customer who picks it gets stuck at checkout.',
+        axis_imbalance: 'The two budgets do not agree: at size {size}, the CPU budget is enough for {cpu} and the memory budget for {memory}. At most {least} machine can start. | The two budgets do not agree: at size {size}, the CPU budget is enough for {cpu} and the memory budget for {memory}. At most {least} machines can start.',
+        axis_imbalance_uncounted: 'The two budgets do not agree. The smaller one decides how many machines can start.'
       }
     }
   },
   fr: {
     planHealth: {
-      title: 'Santé des forfaits',
-      subtitle: "Ce qu'un forfait promet et ne peut pas tenir. Rien de tout cela ne se signale : chaque entrée reste invisible jusqu'à ce que quelqu'un ne puisse pas démarrer de session.",
+      title: 'Santé des plans',
+      subtitle: "Cette page liste ce qu'un plan promet sans pouvoir le tenir. Personne n'en est averti\u00a0: on le découvre quand un client ne peut pas démarrer de machine.",
       refresh: 'Vérifier à nouveau',
-      allWell: 'Chaque forfait tient ce qu\'il propose.',
-      allWellHint: "Aucun forfait sans budget utilisable, aucun forfait supprimé donnant encore des droits, rien en vitrine qui ne puisse être facturé.",
-      loadError: 'Impossible de lire le rapport de santé des forfaits',
+      allWell: 'Chaque plan tient ses promesses.',
+      allWellHint: "Aucun plan n'est sans budget, aucun plan supprimé ne donne encore de droits, et chaque plan du catalogue a un prix.",
+      loadError: 'Impossible de lire le rapport. Cliquez sur "Vérifier à nouveau" dans un instant.',
       deleted: 'Supprimé',
       inactive: 'Inactif',
       catalogue: 'En catalogue',
-      budget: 'Budget',
+      planName: 'Plan {name}',
+      budget: 'Budget\u00a0: {cpu} vCPU et {memory} de mémoire.',
+      edit: 'Modifier le plan',
       blocking: 'Bloquant',
       warning: 'Avertissement',
       advisory: 'Bon à savoir',
+      count: {
+        blocking: '{n} problème bloquant | {n} problèmes bloquants',
+        warning: '{n} avertissement | {n} avertissements'
+      },
       codes: {
-        zero_budget: "Ce forfait n'a {detail} : personne qui le détient ne peut démarrer de terminal — administrateurs compris, car ils ne sont pas exemptés du budget.",
-        affords_no_size: "Le budget est positif mais trop petit pour la plus petite machine ({detail}). Le forfait semble configuré et ne lance rien.",
-        dangling_plan_reference: "Ce forfait est supprimé, et {detail}. Ces abonnements se résolvent en un forfait vide et n'ouvrent aucun droit.",
-        catalog_without_price: "Ce forfait est {detail} : le paiement ne peut rien facturer — un client qui le choisit arrive dans une impasse.",
-        axis_imbalance: "Les deux budgets ne concordent pas : {detail}. Le plus petit décide du nombre réel de terminaux que ce forfait délivre."
+        zero_budget: {
+          cpu: "Ce plan n'a pas de budget CPU\u00a0: personne, pas même un administrateur, ne peut démarrer de machine avec ce plan.",
+          memory: "Ce plan n'a pas de budget mémoire\u00a0: personne, pas même un administrateur, ne peut démarrer de machine avec ce plan.",
+          both: "Ce plan n'a ni budget CPU ni budget mémoire\u00a0: personne, pas même un administrateur, ne peut démarrer de machine avec ce plan.",
+          unnamed: "Ce plan n'a pas de budget\u00a0: personne, pas même un administrateur, ne peut démarrer de machine avec ce plan."
+        },
+        affords_no_size: 'Le budget est trop petit pour la plus petite machine. Le plan semble prêt, mais personne ne peut démarrer de machine avec ce plan.',
+        dangling_plan_reference: 'Ce plan est supprimé, mais {n} abonnement ou rôle y renvoie encore et ne donne plus aucun droit. | Ce plan est supprimé, mais {n} abonnements ou rôles y renvoient encore et ne donnent plus aucun droit.',
+        dangling_plan_reference_uncounted: 'Ce plan est supprimé, mais des abonnements ou des rôles y renvoient encore et ne donnent plus aucun droit.',
+        catalog_without_price: "Ce plan est au catalogue mais n'a pas de prix Stripe\u00a0: Labinux ne peut rien facturer, et le client qui le choisit reste bloqué au paiement.",
+        axis_imbalance: 'Les deux budgets ne concordent pas\u00a0: en taille {size}, le budget CPU suffit pour {cpu} et le budget mémoire pour {memory}. Au plus {least} machine peut démarrer. | Les deux budgets ne concordent pas\u00a0: en taille {size}, le budget CPU suffit pour {cpu} et le budget mémoire pour {memory}. Au plus {least} machines peuvent démarrer.',
+        axis_imbalance_uncounted: 'Les deux budgets ne concordent pas. Le plus petit décide du nombre de machines qui peuvent démarrer.'
       }
     }
   }
 })
 
-/**
- * The sentence for a finding, with the numbers the server filled in.
- *
- * Written here rather than sent by the server so it reads in the operator's
- * language; the server sends a stable code and the parts it alone can know.
- *
- * The detail goes through vue-i18n's own interpolation rather than a string
- * replace on the result: `{detail}` is a named placeholder, so vue-i18n has
- * already substituted it — with nothing — by the time any replace could run.
- */
+function zeroBudgetSentence(missing: Finding['missing_axes']): string {
+  const noCpu = missing?.includes('max_cpu')
+  const noMemory = missing?.includes('max_memory_mb')
+  if (noCpu && noMemory) return t('planHealth.codes.zero_budget.both')
+  if (noCpu) return t('planHealth.codes.zero_budget.cpu')
+  if (noMemory) return t('planHealth.codes.zero_budget.memory')
+  return t('planHealth.codes.zero_budget.unnamed')
+}
+
 function sentence(finding: Finding): string {
-  return t(`planHealth.codes.${finding.code}`, { detail: finding.detail || '' })
+  switch (finding.code) {
+    case 'zero_budget':
+      return zeroBudgetSentence(finding.missing_axes)
+    case 'dangling_plan_reference': {
+      const n = finding.holders
+      if (!n) return t('planHealth.codes.dangling_plan_reference_uncounted')
+      return t('planHealth.codes.dangling_plan_reference', { n }, n)
+    }
+    case 'axis_imbalance': {
+      const { size, sessions_by_cpu: cpu, sessions_by_memory: memory } = finding
+      if (!size || !cpu || !memory) return t('planHealth.codes.axis_imbalance_uncounted')
+      const least = Math.min(cpu, memory)
+      return t('planHealth.codes.axis_imbalance', { size, cpu, memory, least }, least)
+    }
+    default:
+      return t(`planHealth.codes.${finding.code}`)
+  }
 }
 
 /** mCPU is the storage unit; vCPU is what an operator thinks in. */
 function budgetLabel(plan: PlanHealth): string {
-  return `${formatMcpuAsVcpu(plan.max_cpu)} vCPU · ${formatMemoryMb(plan.max_memory_mb)}`
+  return t('planHealth.budget', { cpu: formatMcpuAsVcpu(plan.max_cpu), memory: formatMemoryMb(plan.max_memory_mb) })
 }
 
 async function load(): Promise<PlanHealth[]> {
@@ -123,18 +171,20 @@ async function load(): Promise<PlanHealth[]> {
     :item-key="(plan: PlanHealth) => plan.plan_id"
   >
     <template #card-header="{ item: plan }">
-      <h2>{{ plan.name }}</h2>
-      <span v-if="plan.is_deleted" class="ocf-health-tag ocf-planhealth-tag-deleted">
-        {{ t('planHealth.deleted') }}
-      </span>
-      <span v-else-if="!plan.is_active" class="ocf-health-tag">{{ t('planHealth.inactive') }}</span>
-      <span v-if="plan.is_catalog" class="ocf-health-tag">{{ t('planHealth.catalogue') }}</span>
+      <h2>{{ t('planHealth.planName', { name: plan.name }) }}</h2>
+      <span v-if="plan.is_deleted" class="labinux-pill is-danger">{{ t('planHealth.deleted') }}</span>
+      <span v-else-if="!plan.is_active" class="labinux-pill">{{ t('planHealth.inactive') }}</span>
+      <span v-if="plan.is_catalog" class="labinux-pill is-info">{{ t('planHealth.catalogue') }}</span>
+      <router-link
+        v-if="!plan.is_deleted"
+        class="labinux-planhealth-edit"
+        :to="{ name: 'AdminSubscriptionPlans', query: { edit: plan.plan_id } }"
+        data-testid="plan-edit-link"
+      >{{ t('planHealth.edit') }}</router-link>
     </template>
 
     <template #card-meta="{ item: plan }">
-      <p class="ocf-health-meta">
-        {{ t('planHealth.budget') }}: {{ budgetLabel(plan) }}
-      </p>
+      <p class="labinux-report-meta">{{ budgetLabel(plan) }}</p>
     </template>
 
     <template #finding="{ finding }">{{ sentence(finding) }}</template>
@@ -142,8 +192,9 @@ async function load(): Promise<PlanHealth[]> {
 </template>
 
 <style scoped>
-.ocf-planhealth-tag-deleted {
-  border-color: var(--color-danger);
-  color: var(--color-danger);
+.labinux-planhealth-edit {
+  margin-left: auto;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
 }
 </style>

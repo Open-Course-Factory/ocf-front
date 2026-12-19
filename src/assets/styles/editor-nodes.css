@@ -208,8 +208,7 @@
 }
 
 .editor-node .node-card-icon {
-  font-size: 30px;
-  line-height: 36px;
+  margin-block: 3px;
   color: var(--color-text-secondary);
 }
 

@@ -1,23 +1,21 @@
 <template>
   <BaseModal
     :visible="visible"
-    :title="t('adminAssign.title')"
-    title-icon="fas fa-user-plus"
+    :title="presetUserName ? t('adminAssign.titleFor', { name: presetUserName }) : t('adminAssign.title')"
+    :title-icon="UserPlus"
     size="medium"
     @close="$emit('close')"
   >
     <div class="assign-form">
-      <div class="form-group">
+      <div v-if="!presetUserId" class="form-group">
         <label for="assign-user-id">{{ t('adminAssign.userId') }} <span class="required-mark">*</span></label>
         <input
           id="assign-user-id"
           v-model="userId"
           type="text"
           class="form-control"
-          :disabled="!!presetUserId"
           :placeholder="t('adminAssign.userIdPlaceholder')"
         />
-        <span v-if="presetUserName" class="preset-user-hint">{{ presetUserName }}</span>
       </div>
 
       <div class="form-group">
@@ -69,26 +67,26 @@
             {{ t('adminAssign.goBack') }}
           </button>
           <button class="btn btn-primary" :disabled="isAssigning" @click="handleAssign">
-            <i :class="isAssigning ? 'fas fa-spinner fa-spin' : 'fas fa-check'"></i>
+            <component :is="isAssigning ? Loader2 : Check" :size="16" :class="{ 'ocf-spin': isAssigning }" aria-hidden="true" />
             {{ t('adminAssign.confirm') }}
           </button>
         </div>
       </div>
 
       <div v-if="errorMsg" class="alert alert-danger">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ errorMsg }}
       </div>
 
       <div v-if="successMsg" class="alert alert-success">
-        <i class="fas fa-check-circle"></i>
+        <CircleCheck :size="16" aria-hidden="true" />
         {{ successMsg }}
       </div>
     </div>
 
     <template #footer>
       <button class="btn btn-secondary" @click="$emit('close')">
-        <i class="fas fa-ban"></i>
+        <Ban :size="16" aria-hidden="true" />
         {{ t('adminAssign.cancel') }}
       </button>
       <button
@@ -97,7 +95,7 @@
         @click="showAssignConfirm = true"
         :disabled="isAssigning || !userId || !selectedPlanId"
       >
-        <i class="fas fa-check"></i>
+        <Check :size="16" aria-hidden="true" />
         {{ t('adminAssign.confirm') }}
       </button>
     </template>
@@ -105,6 +103,7 @@
 </template>
 
 <script setup lang="ts">
+import { Ban, Check, CircleCheck, Loader2, TriangleAlert, UserPlus } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useSubscriptionPlansStore } from '../../stores/subscriptionPlans'
@@ -116,6 +115,7 @@ const { t } = useTranslations({
   en: {
     adminAssign: {
       title: 'Assign Plan to User',
+      titleFor: 'Assign a plan to {name}',
       userId: 'User ID',
       userIdPlaceholder: 'Enter user ID...',
       plan: 'Plan',
@@ -124,7 +124,7 @@ const { t } = useTranslations({
       cancel: 'Cancel',
       confirm: 'Assign Plan',
       goBack: 'Go Back',
-      assignConfirmText: 'Are you sure you want to assign this plan? This will affect the user\'s billing.',
+      assignConfirmText: 'Labinux charges nothing for this plan. If this person already pays a subscription by card, that subscription keeps running: Labinux warns them on their subscription page, where they can stop it.',
       success: 'Plan assigned successfully',
       error: 'Failed to assign plan'
     }
@@ -132,6 +132,7 @@ const { t } = useTranslations({
   fr: {
     adminAssign: {
       title: 'Attribuer un Plan à un Utilisateur',
+      titleFor: 'Attribuer un plan à {name}',
       userId: 'ID Utilisateur',
       userIdPlaceholder: "Entrez l'ID utilisateur...",
       plan: 'Plan',
@@ -140,7 +141,7 @@ const { t } = useTranslations({
       cancel: 'Annuler',
       confirm: 'Attribuer le Plan',
       goBack: 'Retour',
-      assignConfirmText: 'Êtes-vous sûr de vouloir attribuer ce plan ? Cela affectera la facturation de l\'utilisateur.',
+      assignConfirmText: "Labinux ne facture rien pour ce plan. Si la personne paie déjà un abonnement par carte, cet abonnement continue\u00a0: Labinux l'en avertit sur sa page d'abonnement, où elle peut l'arrêter.",
       success: 'Plan attribué avec succès',
       error: "Échec de l'attribution du plan"
     }
@@ -229,11 +230,6 @@ watch(() => props.visible, (newVal) => {
 .required-mark {
   color: var(--color-danger);
   margin-left: var(--spacing-xs);
-}
-
-.preset-user-hint {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
 }
 
 .preset-buttons {

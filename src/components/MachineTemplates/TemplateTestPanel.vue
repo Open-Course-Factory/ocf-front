@@ -8,7 +8,7 @@
   <section class="labinux-mt-test" data-testid="template-test-panel">
     <div class="labinux-mt-test-bar">
       <button type="button" class="btn btn-primary" :disabled="disabled || booting" data-testid="template-test-boot" @click="emit('boot')">
-        <i :class="booting ? 'fas fa-spinner ocf-spin' : 'fas fa-play'" aria-hidden="true"></i>
+        <component :is="booting ? Loader2 : Play" :size="16" :class="{ 'ocf-spin': booting }" aria-hidden="true" />
         {{ booting ? t('machineTemplates.testBooting') : t('machineTemplates.testBoot') }}
       </button>
       <!-- Reserved: Stop appears beside Boot without moving the hint. -->
@@ -20,7 +20,7 @@
         data-testid="template-test-stop"
         @click="emit('stop')"
       >
-        <i class="fas fa-stop" aria-hidden="true"></i> {{ t('machineTemplates.testStop') }}
+        <Square :size="16" aria-hidden="true" /> {{ t('machineTemplates.testStop') }}
       </button>
       <span class="form-text">{{ t('machineTemplates.testBootHint') }}</span>
     </div>
@@ -30,7 +30,7 @@
     <div class="labinux-mt-test-terminal">
       <TerminalViewer v-if="sessionId" :key="sessionId" :session-id="sessionId" />
       <p v-else-if="booting" class="labinux-mt-test-preparing" data-testid="template-test-preparing">
-        <i class="fas fa-spinner ocf-spin" aria-hidden="true"></i> {{ t('machineTemplates.testPreparing', { clock: formatClock(elapsedSeconds * 1000) }) }}
+        <Loader2 :size="16" class="ocf-spin" aria-hidden="true" /> {{ t('machineTemplates.testPreparing', { clock: formatClock(elapsedSeconds * 1000) }) }}
       </p>
     </div>
 
@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import { Loader2, Play, Square } from 'lucide-vue-next'
 import { computed } from 'vue'
 import TerminalViewer from '../Terminal/TerminalViewer.vue'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'

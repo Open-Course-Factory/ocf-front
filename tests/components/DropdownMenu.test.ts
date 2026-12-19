@@ -6,7 +6,7 @@
  * Contract:
  *   Props: align?:'left'|'right' (default 'right').
  *   Slots: #trigger (optional; default = a `.btn-icon` button with a
- *          `fas fa-ellipsis-v`); default slot = the menu items, exposed a slot
+ *          lucide `EllipsisVertical`); default slot = the menu items, exposed a slot
  *          prop { close } so items can close programmatically.
  *   Behavior:
  *     - clicking the trigger toggles open (@click.stop);
@@ -44,7 +44,7 @@ describe('DropdownMenu', () => {
     // Default trigger is a .btn-icon with the ellipsis icon.
     const trigger = wrapper.find('.btn-icon')
     expect(trigger.exists()).toBe(true)
-    expect(trigger.find('i.fa-ellipsis-v').exists()).toBe(true)
+    expect(trigger.find('svg.lucide-ellipsis-vertical').exists()).toBe(true)
 
     // Closed initially.
     expect(wrapper.find('.ocf-dropdown-menu').exists()).toBe(false)
@@ -265,7 +265,7 @@ describe('DropdownMenu', () => {
 
     expect(trigger.attributes('aria-label')).toBeUndefined()
     expect(trigger.attributes('title')).toBeUndefined()
-    expect(trigger.find('i.fa-ellipsis-v').exists()).toBe(true)
+    expect(trigger.find('svg.lucide-ellipsis-vertical').exists()).toBe(true)
 
     await trigger.trigger('click')
     expect(wrapper.find('.ocf-dropdown-menu').exists()).toBe(true)

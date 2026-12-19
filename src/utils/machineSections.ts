@@ -1,3 +1,5 @@
+import { Monitor } from 'lucide-vue-next'
+import { iconElement } from './iconElement'
 import { machineColor, machineTextColor, type ColoredMachine } from './labNetwork'
 
 /** What the instructions need of a lab's machine. */
@@ -49,8 +51,5 @@ function openSection(title: Element, names: Element[], machine: NamedMachine) {
   } while (next && !(next instanceof Element && next.matches(TITLES) && levelOf(next) <= levelOf(title)))
 
   for (const name of names) name.className = 'labinux-machine-name'
-  const icon = document.createElement('i')
-  icon.className = 'fas fa-desktop'
-  icon.setAttribute('aria-hidden', 'true')
-  title.prepend(icon)
+  title.prepend(iconElement(Monitor))
 }

@@ -22,7 +22,7 @@ const PASSWORD = process.env.E2E_PASS || 'OcfTest2026!';
 // Owns and manages nothing, not even a personal organization — see
 // scenario-editor-access.spec.ts for why the class learners do not qualify.
 const LEARNER_EMAIL = process.env.E2E_STUDENT_EMAIL || '1.student@test.com';
-const LEARNER_PASSWORD = process.env.E2E_STUDENT_PASSWORD || 'test';
+const LEARNER_PASSWORD = process.env.E2E_STUDENT_PASSWORD || 'testtest';
 
 const STAMP = Date.now().toString(36);
 const TITLE = `E2E import ${STAMP}`;

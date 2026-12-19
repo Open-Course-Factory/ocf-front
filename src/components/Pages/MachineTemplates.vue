@@ -34,7 +34,7 @@
 
       <EmptyState
         v-if="ready && !loadError && !owners.length"
-        icon-class="fas fa-server"
+        :icon="Server"
         :title="listed.length ? t('machineTemplates.noMatchTitle') : t('machineTemplates.emptyTitle')"
         :description="listed.length ? t('machineTemplates.noMatch') : t('machineTemplates.emptyDescription')"
       />
@@ -50,7 +50,7 @@
             :details="detailsOf(template)"
             :data-testid="`template-card-${template.name}`"
           >
-            <template #lead><i class="labinux-mt-icon" :class="TEMPLATE_KIND_ICONS[template.kind] || 'fas fa-server'" aria-hidden="true"></i></template>
+            <template #lead><component :is="templateKindIcon(template.kind)" class="labinux-mt-icon" :size="24" aria-hidden="true" /></template>
             <template #badges>
               <span v-if="template.frozen_at" class="badge badge-secondary">{{ t('machineTemplates.frozen') }}</span>
               <span v-if="template.builds?.some(b => b.status === 'ready')" class="badge badge-success" data-testid="template-prebuilt">{{ t('machineTemplates.prebuilt') }}</span>
@@ -92,7 +92,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Plus } from 'lucide-vue-next'
+import { Plus, Server } from 'lucide-vue-next'
 import PageFrame from '../Common/PageFrame.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import FilterChips from '../Common/FilterChips.vue'
@@ -106,7 +106,7 @@ import Button from '../UI/Button.vue'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
-import { TEMPLATE_KIND_ICONS, canEditTemplate, distributionLabel, templateRuntimes } from '../../utils/machineTemplateRules'
+import { templateKindIcon, canEditTemplate, distributionLabel, templateRuntimes } from '../../utils/machineTemplateRules'
 import { categoryFilters, categoryLabel, groupByCategory, matchesSearch } from '../../utils/machineTemplateCatalogue'
 import { useMachineTemplateCategoriesStore } from '../../stores/machineTemplateCategories'
 import { terminalService } from '../../services/domain/terminal/terminalService'
@@ -226,10 +226,10 @@ Promise.allSettled([
   color: var(--color-text-primary);
 }
 
+/* 24 px drawn in the 32 px column the rows line up on. */
 .labinux-mt-icon {
-  width: 32px;
-  font-size: 24px;
-  text-align: center;
+  flex: none;
+  margin: 0 4px;
   color: var(--color-link);
 }
 </style>

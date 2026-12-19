@@ -3,6 +3,12 @@
  * Provides reusable status formatters to avoid duplication across stores
  */
 
+import type { Component } from 'vue'
+import {
+  Ban, CircleAlert, CircleCheck, CircleHelp, CirclePlay, CircleStop, CircleX, Clock,
+  File, FlaskConical, Hourglass, Loader2, RotateCcw, TriangleAlert
+} from 'lucide-vue-next'
+
 /**
  * Status class mappings for common status types
  */
@@ -53,43 +59,43 @@ export const STATUS_CLASS_MAPS = {
 /**
  * Status icon mappings for common status types
  */
-export const STATUS_ICON_MAPS = {
+export const STATUS_ICON_MAPS: Record<keyof typeof STATUS_CLASS_MAPS, Record<string, Component>> = {
   invoice: {
-    paid: 'fas fa-check-circle',
-    unpaid: 'fas fa-clock',
-    draft: 'fas fa-file',
-    void: 'fas fa-times-circle',
-    refunded: 'fas fa-rotate-left',
-    partially_refunded: 'fas fa-rotate-left',
+    paid: CircleCheck,
+    unpaid: Clock,
+    draft: File,
+    void: CircleX,
+    refunded: RotateCcw,
+    partially_refunded: RotateCcw,
   },
   subscription: {
-    active: 'fas fa-check-circle',
-    trialing: 'fas fa-flask',
-    canceled: 'fas fa-ban',
-    past_due: 'fas fa-exclamation-triangle',
-    unpaid: 'fas fa-exclamation-circle',
-    incomplete: 'fas fa-hourglass-half',
+    active: CircleCheck,
+    trialing: FlaskConical,
+    canceled: Ban,
+    past_due: TriangleAlert,
+    unpaid: CircleAlert,
+    incomplete: Hourglass,
   },
   terminal: {
-    running: 'fas fa-play-circle',
-    stopped: 'fas fa-stop-circle',
-    error: 'fas fa-exclamation-circle',
-    pending: 'fas fa-hourglass-half',
+    running: CirclePlay,
+    stopped: CircleStop,
+    error: CircleAlert,
+    pending: Hourglass,
   },
   generation: {
-    completed: 'fas fa-check-circle',
-    pending: 'fas fa-clock',
-    processing: 'fas fa-spinner fa-spin',
-    failed: 'fas fa-times-circle',
-    error: 'fas fa-exclamation-triangle',
+    completed: CircleCheck,
+    pending: Clock,
+    processing: Loader2,
+    failed: CircleX,
+    error: TriangleAlert,
   },
   active: {
-    active: 'fas fa-check-circle',
-    inactive: 'fas fa-times-circle',
-    true: 'fas fa-check-circle',
-    false: 'fas fa-times-circle',
+    active: CircleCheck,
+    inactive: CircleX,
+    true: CircleCheck,
+    false: CircleX,
   },
-} as const
+}
 
 /**
  * Create status formatters for a specific status type
@@ -101,7 +107,7 @@ export const STATUS_ICON_MAPS = {
  * const { getStatusClass, getStatusIcon } = useStatusFormatters('invoice')
  *
  * const invoiceStatusClass = getStatusClass('paid') // 'text-success'
- * const invoiceStatusIcon = getStatusIcon('paid') // 'fas fa-check-circle'
+ * const invoiceStatusIcon = getStatusIcon('paid') // CircleCheck
  */
 export function useStatusFormatters(
   type: keyof typeof STATUS_CLASS_MAPS = 'active'
@@ -118,55 +124,13 @@ export function useStatusFormatters(
   }
 
   /**
-   * Get icon class for a status value
+   * Get the lucide icon for a status value
    * @param status - Status value (case-insensitive)
-   * @returns Font Awesome icon class
+   * @returns lucide icon component
    */
-  const getStatusIcon = (status: string | boolean): string => {
+  const getStatusIcon = (status: string | boolean): Component => {
     const normalizedStatus = String(status).toLowerCase()
-    const iconMap = STATUS_ICON_MAPS[type] as Record<string, string>
-    return iconMap[normalizedStatus] || 'fas fa-question-circle'
-  }
-
-  return {
-    getStatusClass,
-    getStatusIcon,
-  }
-}
-
-/**
- * Create custom status formatters with your own mappings
- * Use this when the predefined types don't match your needs
- *
- * @example
- * const { getStatusClass, getStatusIcon } = useCustomStatusFormatters({
- *   classMap: {
- *     approved: 'text-success',
- *     rejected: 'text-danger',
- *     pending: 'text-warning',
- *   },
- *   iconMap: {
- *     approved: 'fas fa-thumbs-up',
- *     rejected: 'fas fa-thumbs-down',
- *     pending: 'fas fa-clock',
- *   }
- * })
- */
-export function useCustomStatusFormatters(options: {
-  classMap: Record<string, string>
-  iconMap?: Record<string, string>
-}) {
-  const { classMap, iconMap } = options
-
-  const getStatusClass = (status: string | boolean): string => {
-    const normalizedStatus = String(status).toLowerCase()
-    return classMap[normalizedStatus] || 'text-secondary'
-  }
-
-  const getStatusIcon = (status: string | boolean): string => {
-    if (!iconMap) return 'fas fa-question-circle'
-    const normalizedStatus = String(status).toLowerCase()
-    return iconMap[normalizedStatus] || 'fas fa-question-circle'
+    return STATUS_ICON_MAPS[type][normalizedStatus] || CircleHelp
   }
 
   return {

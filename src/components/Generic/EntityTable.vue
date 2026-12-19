@@ -34,7 +34,7 @@
       />
       <slot name="toolbar-extra" />
       <span v-if="showCount" class="labinux-entity-table-count">
-        {{ table.visibleRows.value.length }} {{ t('entityTable.results') }}
+        {{ countLabel ? countLabel(table.visibleRows.value.length) : `${table.visibleRows.value.length} ${t('entityTable.results')}` }}
       </span>
     </div>
 
@@ -79,7 +79,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="row in table.visibleRows.value" :key="rowId(row)" :class="rowClass?.(row)">
+            <tr v-for="row in table.pagedRows.value" :key="rowId(row)" :class="rowClass?.(row)">
               <td
                 v-for="(column, index) in columns"
                 :key="column.key"
@@ -104,7 +104,19 @@
         </table>
       </div>
 
-      <slot name="footer" />
+      <slot name="footer">
+        <TablePager
+          v-if="pageSize && !loading && !error && table.visibleRows.value.length > 0"
+          v-model:page-size="table.pageSize.value"
+          :range="pageRange"
+          :page="table.page.value"
+          :pages="table.pageCount.value"
+          :sizes="PAGE_SIZES"
+          :testid="pagerTestid"
+          @previous="table.page.value--"
+          @next="table.page.value++"
+        />
+      </slot>
     </section>
   </div>
 </template>
@@ -115,6 +127,7 @@ import { ChevronDown, ChevronUp, ChevronsUpDown, Loader2 } from 'lucide-vue-next
 import { useTranslations } from '../../composables/useTranslations'
 import { useClientTable, type SortState } from '../../composables/useClientTable'
 import type { TableColumn } from '../../utils/tableColumns'
+import TablePager from '../Common/TablePager.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -136,6 +149,13 @@ const props = withDefaults(
     /** The title cells open a fold, so the first header lines up past its button. */
     folds?: boolean
     rowClass?: (row: Row) => string | Record<string, boolean> | undefined
+    /** Rows per page; without it, every row shows and no footer is drawn. */
+    pageSize?: number
+    /** The footer's range, in the list's own words: "Comptes 1 à 50 sur 1 248". */
+    rangeLabel?: (from: number, to: number, total: number) => string
+    /** The count beside the search, in the list's own words: "1 248 comptes". */
+    countLabel?: (count: number) => string
+    pagerTestid?: string
   }>(),
   {
     rowKey: 'id',
@@ -144,7 +164,8 @@ const props = withDefaults(
     searchable: false,
     showCount: false,
     lead: false,
-    folds: false
+    folds: false,
+    pagerTestid: 'table'
   }
 )
 
@@ -171,10 +192,20 @@ const { t } = useTranslations({
 
 const slots = useSlots()
 
+const PAGE_SIZES = [20, 50, 100]
+
 const table = useClientTable(toRef(props, 'rows'), {
   columns: props.columns,
   initialSort: props.initialSort,
-  searchFilter: props.searchFilter
+  searchFilter: props.searchFilter,
+  pageSize: props.pageSize
+})
+
+const pageRange = computed(() => {
+  const total = table.visibleRows.value.length
+  const from = (table.page.value - 1) * table.pageSize.value + 1
+  const to = Math.min(total, table.page.value * table.pageSize.value)
+  return props.rangeLabel ? props.rangeLabel(from, to, total) : `${from}–${to} / ${total}`
 })
 
 const hasRowActions = computed(() => !!slots['row-actions'])

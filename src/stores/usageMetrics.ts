@@ -116,28 +116,6 @@ export const useUsageMetricsStore = defineStore('usageMetrics', () => {
         return 'text-success'; // Vert si < 60%
     }
 
-    // Obtenir l'icône selon le type de métrique
-    const getMetricIcon = (metricType: string) => {
-        switch (metricType?.toLowerCase()) {
-            case 'courses':
-            case 'courses_created':
-                return 'fas fa-book';
-            case 'users':
-            case 'active_users':
-            case 'concurrent_users':
-                return 'fas fa-users';
-            case 'terminal_sessions':
-                return 'fas fa-terminal';
-            case 'storage':
-            case 'storage_used':
-                return 'fas fa-hdd';
-            case 'api_calls':
-                return 'fas fa-exchange-alt';
-            default:
-                return 'fas fa-chart-bar';
-        }
-    }
-
     // Obtenir le statut lisible
     const getUsageStatus = (usagePercent: number) => {
         if (usagePercent > 100) return t('usageMetrics.quotaExceeded');
@@ -204,7 +182,6 @@ export const useUsageMetricsStore = defineStore('usageMetrics', () => {
         ...base, 
         fieldList,
         getUsageClass,
-        getMetricIcon,
         getUsageStatus,
         formatValue,
         formatLimit,

@@ -82,50 +82,49 @@ describe('EmailTemplates — delete', () => {
   })
 })
 
+// #460 decision 17: the cleanup confirms in its own dialog, which says how many
+// invoices and how much (InvoiceCleanup.test.ts covers its wording).
 describe('InvoiceCleanup — execute selected', () => {
-  it('asks through the app confirm dialog, then runs the real cleanup', async () => {
+  function previewOne() {
     ;(axios.post as any).mockResolvedValue({
       data: {
         dry_run: true,
         currency: 'eur',
         total_amount_cleaned: 1000,
-        cleaned_details: [{ invoice_id: 'in_1', amount: 1000, currency: 'eur', status: 'open', created_at: '2026-01-01' }],
+        cleaned_details: [{ invoice_id: 'in_1', amount: 1000, currency: 'eur', original_status: 'open', created_at: '2026-01-01' }],
       }
     })
-    const wrapper = mount(InvoiceCleanup)
+  }
 
-    await wrapper.find('.btn-primary').trigger('click')
+  it('asks in the page\'s own dialog, never the browser\'s, then runs the real cleanup', async () => {
+    previewOne()
+    const wrapper = mount(InvoiceCleanup, { attachTo: document.body })
+
+    await wrapper.find('[data-testid="invoices-preview"]').trigger('click')
     await flushPromises()
-    await wrapper.find('td.checkbox-column input').setValue(true)
-    await wrapper.find('.btn-danger').trigger('click')
+    await wrapper.find('[data-testid="invoices-execute"]').trigger('click')
+    await wrapper.find('[data-testid="invoices-confirm"]').trigger('click')
     await flushPromises()
 
     expect(nativeConfirm).not.toHaveBeenCalled()
-    expect(showConfirmMock).toHaveBeenCalledWith(expect.stringContaining('invoiceCleanup.confirmExecution'))
     expect((axios.post as any).mock.calls.at(-1)[1]).toMatchObject({ invoice_ids: ['in_1'], dry_run: false })
+    wrapper.unmount()
   })
 
-  it('runs nothing when the confirm is declined', async () => {
-    showConfirmMock.mockResolvedValue(false)
-    ;(axios.post as any).mockResolvedValue({
-      data: {
-        dry_run: true,
-        currency: 'eur',
-        total_amount_cleaned: 1000,
-        cleaned_details: [{ invoice_id: 'in_1', amount: 1000, currency: 'eur', status: 'open', created_at: '2026-01-01' }],
-      }
-    })
-    const wrapper = mount(InvoiceCleanup)
+  it('runs nothing when the confirmation is declined', async () => {
+    previewOne()
+    const wrapper = mount(InvoiceCleanup, { attachTo: document.body })
 
-    await wrapper.find('.btn-primary').trigger('click')
+    await wrapper.find('[data-testid="invoices-preview"]').trigger('click')
     await flushPromises()
-    await wrapper.find('td.checkbox-column input').setValue(true)
     const callsBefore = (axios.post as any).mock.calls.length
-    await wrapper.find('.btn-danger').trigger('click')
+    await wrapper.find('[data-testid="invoices-execute"]').trigger('click')
+    await wrapper.find('[data-testid="invoices-keep"]').trigger('click')
     await flushPromises()
 
-    expect(showConfirmMock).toHaveBeenCalled()
+    expect(nativeConfirm).not.toHaveBeenCalled()
     expect((axios.post as any).mock.calls).toHaveLength(callsBefore)
+    wrapper.unmount()
   })
 })
 

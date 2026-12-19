@@ -9,6 +9,7 @@
   the backend, so a failure of the second is reported as exactly that.
 -->
 <script setup lang="ts">
+import { Archive, Info, Loader2 } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useClassGroupsStore } from '../../stores/classGroups'
@@ -22,6 +23,8 @@ const props = defineProps<{
   group: Pick<ClassGroup, 'id' | 'organization_id' | 'display_name'>
   /** The organization's retention_days; null means the platform default. */
   retentionDays: number | null
+  /** How many groups the class holds: ocf-core archives them with it (!885). */
+  groupCount?: number
 }>()
 
 const emit = defineEmits<{
@@ -36,12 +39,13 @@ const { t } = useTranslations({
     classArchive: {
       title: 'Archive {name}',
       intro: 'The class closes: no new member, assignment or session. Its roster and results stay readable.',
+      groups: 'Its group is archived with it. | Its {n} groups are archived with it.',
       loading: 'Checking who leaves with the class...',
       membersHeading: 'Who leaves the organization with this class?',
       noMembers: 'This class has no member.',
       continuing: 'Continuing',
-      left: 'Has left',
-      markAllLeft: 'Mark all as left',
+      left: 'Leaves',
+      markAllLeft: 'All leave',
       markAllContinuing: 'Keep all',
       reasonOtherClasses: 'In {count} other open classes of the organization',
       reasonOtherClass: 'In 1 other open class of the organization',
@@ -66,12 +70,13 @@ const { t } = useTranslations({
     classArchive: {
       title: 'Archiver {name}',
       intro: 'La classe se ferme : plus de nouveau membre, d’assignation ni de session. Sa liste et ses résultats restent consultables.',
+      groups: 'Labinux archive son groupe avec elle. | Labinux archive ses {n} groupes avec elle.',
       loading: 'Vérification de qui part avec la classe...',
       membersHeading: 'Qui quitte l’organisation avec cette classe ?',
       noMembers: 'Cette classe n’a aucun membre.',
       continuing: 'Continue',
-      left: 'Parti',
-      markAllLeft: 'Tous partis',
+      left: 'Part',
+      markAllLeft: 'Tous partent',
       markAllContinuing: 'Tous continuent',
       reasonOtherClasses: 'Dans {count} autres classes ouvertes de l’organisation',
       reasonOtherClass: 'Dans 1 autre classe ouverte de l’organisation',
@@ -221,11 +226,11 @@ const confirm = async () => {
   <BaseModal
     :visible="visible"
     :title="t('classArchive.title', { name: group.display_name })"
-    title-icon="fas fa-box-archive"
+    :title-icon="Archive"
     size="medium"
     show-default-footer
     :confirm-text="t('classArchive.confirm')"
-    confirm-icon="fas fa-box-archive"
+    :confirm-icon="Archive"
     :confirm-disabled="!canConfirm"
     :cancel-text="t('classArchive.cancel')"
     :is-loading="isArchiving"
@@ -235,6 +240,7 @@ const confirm = async () => {
     @confirm="confirm"
   >
     <p class="ocf-archive-intro">{{ t('classArchive.intro') }}</p>
+    <p v-if="groupCount" class="ocf-archive-intro" data-test="archive-groups">{{ t('classArchive.groups', { n: groupCount }, groupCount) }}</p>
 
     <!-- Reserved slot: the error line keeps its height whether or not it has
          something to say, so the list below never jumps. -->
@@ -243,7 +249,7 @@ const confirm = async () => {
     </p>
 
     <div v-if="isLoading" class="ocf-archive-loading">
-      <i class="fas fa-spinner fa-spin"></i>
+      <Loader2 :size="16" class="ocf-spin labinux-archive-inline-icon" aria-hidden="true" />
       {{ t('classArchive.loading') }}
     </div>
 
@@ -289,7 +295,7 @@ const confirm = async () => {
 
       <p class="ocf-archive-left-count" data-test="left-count">{{ leftCountLabel }}</p>
       <p class="ocf-archive-retention" data-test="retention-sentence">
-        <i class="fas fa-info-circle"></i>
+        <Info :size="14" class="labinux-archive-inline-icon" aria-hidden="true" />
         {{ retentionSentence }}
       </p>
     </template>
@@ -409,5 +415,10 @@ const confirm = async () => {
   margin: var(--spacing-xs) 0 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
+}
+
+/* On the text's line, as the FontAwesome glyph sat. */
+.labinux-archive-inline-icon {
+  vertical-align: -0.125em;
 }
 </style>

@@ -30,7 +30,9 @@ vi.mock('../../src/composables/useTranslations', () => ({
       }
     }
     if (messages?.en) flatten(messages.en, '')
-    return { t: (key: string) => flat[key] || key, te: () => true, locale: { value: 'en' } }
+    const t = (key: string, params: Record<string, string> = {}) =>
+      (flat[key] || key).replace(/\{(\w+)\}/g, (_: string, name: string) => params[name] ?? `{${name}}`)
+    return { t, te: () => true, locale: { value: 'en' } }
   },
 }))
 
@@ -78,7 +80,7 @@ import AdminAssignPlanModal from '../../src/components/Modals/AdminAssignPlanMod
 const baseModalStub = {
   props: ['visible', 'title', 'titleIcon', 'size'],
   template:
-    '<div class="base-modal-stub"><slot /><div class="footer-slot"><slot name="footer" /></div></div>',
+    '<div class="base-modal-stub"><h2 class="title-stub">{{ title }}</h2><slot /><div class="footer-slot"><slot name="footer" /></div></div>',
 }
 
 async function mountModal(planId: string | null = null) {
@@ -142,5 +144,41 @@ describe('AdminAssignPlanModal — plan <select> (pins for shared PlanSelect)', 
     expect(summary.exists()).toBe(true)
     expect(summary.text()).toContain('Plan B')
     expect(summary.text()).toContain('39.00 EUR')
+  })
+})
+
+// #460, board Users: opened from a user's row, the modal names them instead of
+// showing a locked id field.
+describe('AdminAssignPlanModal — from a user\'s row', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('names the user in the title and hides the id field', async () => {
+    const wrapper = mount(AdminAssignPlanModal, {
+      props: { visible: false, planId: null, presetUserId: 'u2', presetUserName: 'Bob' },
+      global: { plugins: [createTestI18n()], stubs: { BaseModal: baseModalStub } },
+    })
+    await wrapper.setProps({ visible: true })
+    await flushPromises()
+
+    expect(wrapper.find('.title-stub').text()).toBe('Assign a plan to Bob')
+    expect(wrapper.find('#assign-user-id').exists()).toBe(false)
+  })
+
+  // An assigned plan charges nothing, and ocf-core leaves a card subscription
+  // running next to it (#703): the user is warned on their subscription page.
+  it('says that a card subscription keeps running and the user can stop it', async () => {
+    const wrapper = await mountModal()
+
+    await wrapper.find('#assign-plan').setValue('plan-b')
+    await wrapper.find('#assign-user-id').setValue('user-123')
+    await wrapper.find('.footer-slot .btn-primary').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.confirm-text').text()).toBe(
+      'Labinux charges nothing for this plan. If this person already pays a subscription by card, that subscription keeps running: Labinux warns them on their subscription page, where they can stop it.'
+    )
   })
 })

@@ -33,13 +33,12 @@ export const FRESH_PASSWORD = 'OcfE2E2026!';
  * creates can delete itself.
  */
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || '1.supervisor@test.com';
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'test';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'testtest';
 
 export interface FreshUser {
   email: string;
   firstName: string;
   lastName: string;
-  userName: string;
   displayName: string;
   password: string;
 }
@@ -57,7 +56,6 @@ export function freshUser(role: string, stamp: string, index?: number): FreshUse
     firstName: 'E2E',
     lastName: `${suffix}-${stamp}`,
     // Casdoor requires a unique username; underscores keep it a valid handle.
-    userName: `e2e_${suffix}_${stamp}`,
     displayName: `E2E ${suffix} ${stamp}`,
     password: FRESH_PASSWORD,
   };
@@ -74,26 +72,23 @@ export function freshUser(role: string, stamp: string, index?: number): FreshUse
 export async function registerViaUi(page: Page, user: FreshUser): Promise<void> {
   await page.goto('/register', { waitUntil: 'networkidle' });
 
-  await page.locator('#firstName').fill(user.firstName);
-  await page.locator('#lastName').fill(user.lastName);
-  await page.locator('#userName').fill(user.userName);
-  await page.locator('#displayName').fill(user.displayName);
-  await page.locator('#email').fill(user.email);
-  await page.locator('#password').fill(user.password);
-  await page.locator('#confirmPassword').fill(user.password);
+  await page.getByTestId('register-first-name').fill(user.firstName);
+  await page.getByTestId('register-last-name').fill(user.lastName);
+  await page.getByTestId('register-display-name').fill(user.displayName);
+  await page.getByTestId('register-email').fill(user.email);
+  await page.getByTestId('new-password').fill(user.password);
+  await page.getByTestId('confirm-password').fill(user.password);
 
-  // The form refuses to submit until the ToS box is ticked — the checkbox is
-  // required and gates isFormValid, so this is not decoration.
-  await page.locator('#tosAccepted').check();
+  // The form refuses to create the account until the terms are accepted.
+  await page.getByTestId('register-tos').check();
   await demoPause(page);
 
-  await page.locator('button[type="submit"]').click();
+  await page.getByTestId('register-submit').click();
 
-  // The handler shows a success alert and only then routes to /login after 2s.
-  // Waiting on the alert rather than the URL distinguishes "created" from
-  // "rejected" — a 409 leaves the form in place with an error alert instead.
-  await expect(page.locator('.alert-success')).toBeVisible({ timeout: 20_000 });
-  await expect(page).toHaveURL(/\/login/, { timeout: 15_000 });
+  // A created account opens "Vérifiez votre adresse mail" (#452, decision 7);
+  // a 409 leaves the form in place with its error instead.
+  await expect(page.getByTestId('verify-resend')).toBeVisible({ timeout: 20_000 });
+  await expect(page).toHaveURL(/\/verify-email$/);
 }
 
 /**
@@ -104,6 +99,9 @@ export async function registerViaUi(page: Page, user: FreshUser): Promise<void> 
 const PG_CONTAINER = process.env.E2E_PG_CONTAINER || 'ocf-core-postgres-1';
 const PG_USER = process.env.E2E_PG_USER || 'ocf';
 const PG_DATABASE = process.env.E2E_PG_DATABASE || 'ocf';
+// A synchronous child blocks the worker, so Playwright's test timeout cannot
+// fire while it runs: a docker exec that hangs would freeze the whole run.
+const DOCKER_EXEC_TIMEOUT_MS = 30_000;
 
 /**
  * One value read from ocf-core's database, the way a test reads a mailbox:
@@ -114,7 +112,7 @@ export function readDatabaseValue(sql: string): string {
   return execFileSync(
     'docker',
     ['exec', PG_CONTAINER, 'psql', '-U', PG_USER, '-d', PG_DATABASE, '-t', '-A', '-c', sql],
-    { encoding: 'utf-8' }
+    { encoding: 'utf-8', timeout: DOCKER_EXEC_TIMEOUT_MS }
   ).trim();
 }
 
@@ -148,7 +146,7 @@ export async function verifyEmailViaToken(email: string): Promise<void> {
   const token = execFileSync(
     'docker',
     ['exec', PG_CONTAINER, 'psql', '-U', PG_USER, '-d', PG_DATABASE, '-t', '-A', '-c', sql],
-    { encoding: 'utf-8' }
+    { encoding: 'utf-8', timeout: DOCKER_EXEC_TIMEOUT_MS }
   ).trim();
 
   expect(
@@ -213,29 +211,58 @@ export async function deleteUsersByEmail(
 ): Promise<string[]> {
   const deleted: string[] = [];
   for (const email of emails) {
-    const found = await admin.api
-      .get(`${API_BASE}/users/search`, {
-        headers: { Authorization: `Bearer ${admin.token}` },
-        params: { q: email },
-      })
-      .catch(() => null);
-    if (!found || !found.ok()) continue;
-
-    const body = await found.json().catch(() => null);
-    const rows = Array.isArray(body) ? body : body?.data || [];
-    // Search matches substrings; only ever delete an exact address, so a
-    // truncated or mistyped stamp can never take a real account with it.
-    const user = rows.find((u: any) => u.email === email);
-    if (!user?.id) continue;
+    const userId = await findUserId(admin, email);
+    if (!userId) continue;
 
     const res = await admin.api
-      .delete(`${API_BASE}/users/${user.id}`, {
+      .delete(`${API_BASE}/users/${userId}`, {
         headers: { Authorization: `Bearer ${admin.token}` },
       })
       .catch(() => null);
     if (res?.ok()) deleted.push(email);
   }
   return deleted;
+}
+
+/**
+ * The id of the account with exactly this address, or null. Search matches
+ * substrings; only an exact address counts, so a truncated or mistyped stamp
+ * can never reach a real account.
+ */
+export async function findUserId(admin: ApiSession, email: string): Promise<string | null> {
+  const found = await admin.api
+    .get(`${API_BASE}/users/search`, {
+      headers: { Authorization: `Bearer ${admin.token}` },
+      params: { q: email },
+    })
+    .catch(() => null);
+  if (!found || !found.ok()) return null;
+
+  const body = await found.json().catch(() => null);
+  const rows = Array.isArray(body) ? body : body?.data || [];
+  return rows.find((u: any) => u.email === email)?.id ?? null;
+}
+
+/**
+ * The token of the latest unused password-reset link sent to this account,
+ * read from the table the request wrote it to, the way a test reads a mailbox.
+ */
+export function readPasswordResetToken(userId: string): string {
+  expect(userId, 'refusing to splice an unexpected id into SQL').toMatch(/^[a-z0-9-]+$/i);
+  return readDatabaseValue(
+    `SELECT token FROM password_reset_tokens WHERE user_id = '${userId}' AND used_at IS NULL ` +
+      `ORDER BY created_at DESC LIMIT 1;`
+  );
+}
+
+/** Drop the password-reset rows of an account the run created. */
+export function purgePasswordResetTokens(userId: string): void {
+  if (!/^[a-z0-9-]+$/i.test(userId)) return;
+  try {
+    readDatabaseValue(`DELETE FROM password_reset_tokens WHERE user_id = '${userId}';`);
+  } catch {
+    // Teardown must not fail the run; reportLeaks says what survived.
+  }
 }
 
 /**
@@ -288,7 +315,7 @@ export function purgeVerificationTokens(emails: string[]): void {
         'exec', PG_CONTAINER, 'psql', '-U', PG_USER, '-d', PG_DATABASE, '-q', '-c',
         `DELETE FROM email_verification_tokens WHERE email IN (${list});`,
       ],
-      { encoding: 'utf-8' }
+      { encoding: 'utf-8', timeout: DOCKER_EXEC_TIMEOUT_MS }
     );
   } catch {
     // Teardown must not fail the run; reportLeaks says what survived.

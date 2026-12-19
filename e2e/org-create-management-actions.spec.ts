@@ -31,7 +31,6 @@ const TRAINER_PASSWORD = process.env.E2E_TRAINER_PASSWORD || 'OcfTest2026!'
 
 const API_BASE = process.env.OCF_API_URL || 'http://localhost:8080/api/v1'
 const RUN_STAMP = Date.now().toString(36)
-const ORG_NAME = `e2e-orgperm-${RUN_STAMP}`
 const ORG_DISPLAY_NAME = `E2E OrgPerm ${RUN_STAMP}`
 
 let api: ApiSession | null = null
@@ -58,7 +57,7 @@ test.afterAll(async () => {
       })
       .catch(() => null)
     if (!res?.ok()) {
-      console.warn(`[org-create-management-actions] left organization ${ORG_NAME} (${createdOrgId})`)
+      console.warn(`[org-create-management-actions] left organization ${ORG_DISPLAY_NAME} (${createdOrgId})`)
     }
   }
   await api?.api.dispose()
@@ -74,36 +73,27 @@ test('a newly created organization offers its owner the management actions', asy
   await navigateViaMenuCategory(page, 'organizations', '/organizations')
 
   await demoPause(page)
-  await page.locator('.list-header button.btn-primary').click()
+  await page.getByTestId('org-create').click()
 
   const modal = page.locator('.base-modal-container')
   await expect(modal).toBeVisible()
-  await modal.locator('#org-name').fill(ORG_NAME)
-  await modal.locator('#org-display-name').fill(ORG_DISPLAY_NAME)
+  await page.getByTestId('create-org-name').fill(ORG_DISPLAY_NAME)
   await demoPause(page)
-  await modal.locator('.base-modal-footer button.btn-primary').click()
+  await page.getByTestId('create-org-submit').click()
   await expect(modal).toBeHidden({ timeout: 20_000 })
 
-  const card = page.locator('.organization-card').filter({ hasText: ORG_DISPLAY_NAME })
-  await expect(card).toHaveCount(1, { timeout: 20_000 })
+  // Creating an organisation opens its space.
+  await expect.poll(() => new URL(page.url()).pathname, { timeout: 20_000 }).toMatch(/^\/organizations\/[^/]+$/)
+  createdOrgId = new URL(page.url()).pathname.split('/').pop() ?? null
+  await expect(page.locator('.content-area h1')).toHaveText(ORG_DISPLAY_NAME)
 
-  // Read the id back so teardown can remove it even if the assertions below fail.
-  const orgs = await api!.api
-    .get(`${API_BASE}/organizations`, { headers: { Authorization: `Bearer ${api!.token}` } })
-    .then((r) => r.json())
-  const rows = Array.isArray(orgs) ? orgs : orgs.data || []
-  createdOrgId = rows.find((o: any) => o.name === ORG_NAME)?.id ?? null
-
-  // The point of the spec. No reload, no org switch, no second navigation
-  // between the creation and these two buttons — the owner must be able to act
-  // on their organization the moment it appears.
-  await expect(
-    card.locator('button.btn-secondary'),
-    'the owner must be offered Import on the organization they just created'
-  ).toBeVisible({ timeout: 15_000 })
-  await expect(
-    card.locator('button.btn-primary'),
-    'the owner must be offered Manage on the organization they just created'
-  ).toBeVisible()
+  // The point of the spec. No reload, no org switch between the creation and
+  // these checks: the owner must be able to act on their organisation the
+  // moment it appears.
+  const menu = page.locator('.main-nav-menu')
+  await expect(menu.locator(`a[href="/organizations/${createdOrgId}/settings"]`), 'the owner must be offered the settings of the organisation they just created').toBeVisible({ timeout: 15_000 })
+  await menu.locator(`a[href="/organizations/${createdOrgId}/members"]`).click()
+  await expect(page.getByTestId('members-add'), 'the owner must be offered to add members').toBeVisible()
+  await expect(page.getByTestId('members-import'), 'the owner must be offered the import').toBeVisible()
   await demoPause(page, 2)
 })

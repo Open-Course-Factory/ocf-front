@@ -6,9 +6,8 @@
  * successful dry run: `errors[{row, file, field, message, code}]`. Axios turns
  * a 400 into a rejection, and the store used to read only `error_message`
  * from the body, so the per-row messages were dropped and the page showed a
- * generic "validation failed". Validation errors that DID arrive as a 200 were
- * lost too: the store moved to the `error` step, which renders the import
- * result panel with no results, so the user saw "an unexpected error occurred".
+ * generic "validation failed". The import dialog of Membres shows these
+ * per-row errors as they come.
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
@@ -81,12 +80,10 @@ describe('bulkImport store — backend errors reach the user verbatim', () => {
     expect(store.validationResults?.errors).toEqual([headerError])
   })
 
-  it('shows validation errors on the validation results step, not the import panel', async () => {
+  it('reports the validation errors of the dry run, and that the file cannot be imported', async () => {
     importData.mockResolvedValue(rejectedImport)
 
-    await store.validateImport('org-1')
-
-    expect(store.step).toBe('validation-results')
+    expect(await store.validateImport('org-1')).toBe(false)
     expect(store.validationResults?.errors[0].message).toBe(headerError.message)
   })
 
@@ -96,18 +93,16 @@ describe('bulkImport store — backend errors reach the user verbatim', () => {
     const ok = await store.performImport('org-1')
 
     expect(ok).toBe(false)
-    expect(store.step).toBe('error')
     expect(store.importResults?.errors).toEqual([headerError])
   })
 
   it('still reports a body without per-row errors as one system error', async () => {
     importData.mockRejectedValue(http400({ error_code: 400, error_message: 'Users file is required' }))
 
-    await store.validateImport('org-1')
+    expect(await store.validateImport('org-1')).toBe(false)
 
     expect(store.validationResults?.errors).toEqual([
       { row: 0, file: 'system', message: 'Users file is required', code: 'NETWORK_ERROR' },
     ])
-    expect(store.step).toBe('validation-results')
   })
 })

@@ -534,3 +534,85 @@ label.labinux-check {
   color: var(--color-text-muted);
   font-size: var(--font-size-control);
 }
+
+/* === A section of settings (board 457, Réglages): its fields in a grid, saved
+   by its own button under them. === */
+.labinux-settings {
+  gap: 14px;
+}
+
+.labinux-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+}
+
+.labinux-settings-grid.is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.labinux-settings-save {
+  align-self: flex-start;
+}
+
+@media (max-width: 640px) {
+  .labinux-settings-grid,
+  .labinux-settings-grid.is-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* === A list of values each removed by its own button (board 455, a class's
+   course days). The button is an icon button: 36 px to hit, no frame. === */
+.labinux-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.labinux-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 12px;
+  border: 1px solid var(--color-border-medium);
+  border-radius: 50px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+/* An input and its button on one line (adding a value to a list). */
+.labinux-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* === The tools above a list: its search box, its filters, and a box such as
+   "Afficher les archivés" (Entity lists, Mes classes). === */
+.labinux-list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.labinux-list-tools input[type="search"] {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.labinux-list-tools select {
+  flex: 0 1 240px;
+  width: auto;
+}
+
+.labinux-list-tools .labinux-check {
+  padding: 0 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+}
