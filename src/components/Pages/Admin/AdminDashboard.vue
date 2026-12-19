@@ -1,12 +1,13 @@
 <!-- The admin dashboard (board 460, Main): an index of the admin menu, the
      same sections and pages in the same order, one sentence per page
-     (decision 3). It calls no API. -->
+     (decision 3). It calls no API. Its sections are #458's .labinux-panel
+     (cards-common.css on !800). -->
 <template>
   <PageFrame>
     <PageHeader :title="t('adminDashboard.title')" :intro="t('adminDashboard.intro')" />
     <div class="labinux-admin-index">
       <section v-for="section in sections" :key="section.key" class="labinux-panel" :aria-labelledby="`admin-index-${section.key}`">
-        <h2 :id="`admin-index-${section.key}`">{{ section.label }}</h2>
+        <h2 :id="`admin-index-${section.key}`" class="labinux-panel-title">{{ section.label }}</h2>
         <ul>
           <li v-for="page in section.items" :key="page.route" :data-testid="`admin-page-${page.route}`">
             <router-link :to="page.route">{{ page.label }}</router-link>

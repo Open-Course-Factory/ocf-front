@@ -42,7 +42,7 @@
           <StateLabel :tone="row.is_active ? 'success' : 'danger'">
             {{ row.is_active ? t('adminUsers.statusActive') : t('adminUsers.statusBlocked') }}
           </StateLabel>
-          <span v-if="row.is_admin" class="labinux-pill is-primary" data-testid="user-admin">{{ t('adminUsers.admin') }}</span>
+          <span v-if="row.is_admin" class="labinux-pill is-info" data-testid="user-admin">{{ t('adminUsers.admin') }}</span>
         </span>
       </template>
 
