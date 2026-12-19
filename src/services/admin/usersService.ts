@@ -23,7 +23,10 @@ import axios from 'axios'
 
 export interface OrgMembership {
   id: string
+  /** The slug; display_name is what a person reads. */
   name: string
+  display_name?: string
+  organization_type?: 'personal' | 'team'
   role: string
   member_id: string
 }
