@@ -262,7 +262,7 @@ const basicRoutes = [
         path: 'infrastructure',
         name: 'Infrastructure',
         component: () => import('../components/Pages/Admin/AdminIncusUI.vue'),
-        meta: { requiresAuth: true, collapseNav: true }
+        meta: { requiresAuth: true, collapseNav: true, fullBleed: true }
       },
       { path: 'course/:id', name: 'CourseDetails', component: CourseDetails, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
       { path: 'chapter/:id', name: 'ChapterDetails', component: ChapterDetails, meta: { requiresAuth: true, requiresFeature: 'course_conception' } },
@@ -319,7 +319,7 @@ const basicRoutes = [
         path: 'admin/infrastructure',
         name: 'AdminInfrastructure',
         component: () => import('../components/Pages/Admin/AdminIncusUI.vue'),
-        meta: { requiresAuth: true, collapseNav: true }
+        meta: { requiresAuth: true, fullBleed: true }
       },
       {
         path: 'admin/organizations',
