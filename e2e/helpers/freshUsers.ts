@@ -39,7 +39,6 @@ export interface FreshUser {
   email: string;
   firstName: string;
   lastName: string;
-  userName: string;
   displayName: string;
   password: string;
 }
@@ -57,7 +56,6 @@ export function freshUser(role: string, stamp: string, index?: number): FreshUse
     firstName: 'E2E',
     lastName: `${suffix}-${stamp}`,
     // Casdoor requires a unique username; underscores keep it a valid handle.
-    userName: `e2e_${suffix}_${stamp}`,
     displayName: `E2E ${suffix} ${stamp}`,
     password: FRESH_PASSWORD,
   };
@@ -76,7 +74,6 @@ export async function registerViaUi(page: Page, user: FreshUser): Promise<void> 
 
   await page.getByTestId('register-first-name').fill(user.firstName);
   await page.getByTestId('register-last-name').fill(user.lastName);
-  await page.getByTestId('register-user-name').fill(user.userName);
   await page.getByTestId('register-display-name').fill(user.displayName);
   await page.getByTestId('register-email').fill(user.email);
   await page.getByTestId('new-password').fill(user.password);

@@ -18,13 +18,8 @@
         <AuthField id="lastName" v-model="form.lastName" :label="t('register.lastName')" autocomplete="family-name"
           hint="" :error="shownError('lastName')" testid="register-last-name" />
       </div>
-      <div class="labinux-settings-grid">
-        <AuthField id="displayName" v-model="form.displayName" :label="t('register.displayName')" autocomplete="nickname"
-          :hint="t('register.displayNameHint')" :hint-lines="2" :error="shownError('displayName')" testid="register-display-name" />
-        <AuthField id="userName" v-model="form.userName" :label="t('register.userName')" autocomplete="username"
-          :hint="t('register.userNameHint')" :hint-lines="2" :error="shownError('userName')" testid="register-user-name"
-          @focusout="touched.add('userName')" />
-      </div>
+      <AuthField id="displayName" v-model="form.displayName" :label="t('register.displayName')" autocomplete="nickname"
+        :hint="t('register.displayNameHint')" :error="shownError('displayName')" testid="register-display-name" />
       <AuthField id="email" v-model="form.email" :label="t('register.email')" type="email" autocomplete="email"
         :hint="t('register.emailHint')" :error="shownError('email')" testid="register-email"
         @focusout="touched.add('email')" />
@@ -86,8 +81,6 @@ const { t } = useTranslations({
       lastName: 'Last name',
       displayName: 'Shown name',
       displayNameHint: 'The other members see this name.',
-      userName: 'Username',
-      userNameHint: 'At least 3 characters: letters, digits, - and _.',
       email: 'Email address',
       emailHint: 'Labinux sends the verification link there.',
       password: 'Password',
@@ -105,8 +98,6 @@ const { t } = useTranslations({
         firstName: 'Enter your first name.',
         lastName: 'Enter your last name.',
         displayName: 'Enter the name the other members will see.',
-        userNameTooShort: 'Use at least 3 characters.',
-        userNameCharacters: 'Use only letters, digits, - and _.',
         email: 'This email address is not valid.',
         tosAccepted: 'Accept the terms to create your account.'
       }
@@ -120,8 +111,6 @@ const { t } = useTranslations({
       lastName: 'Nom',
       displayName: 'Nom affiché',
       displayNameHint: 'Les autres membres voient ce nom.',
-      userName: 'Nom d\'utilisateur',
-      userNameHint: '3 caractères au moins\u00a0: lettres, chiffres, - et _.',
       email: 'Adresse mail',
       emailHint: 'Labinux y envoie le lien de vérification.',
       password: 'Mot de passe',
@@ -139,8 +128,6 @@ const { t } = useTranslations({
         firstName: 'Indiquez votre prénom.',
         lastName: 'Indiquez votre nom.',
         displayName: 'Indiquez le nom que les autres membres verront.',
-        userNameTooShort: 'Utilisez 3 caractères au moins.',
-        userNameCharacters: 'Utilisez seulement des lettres, des chiffres, - et _.',
         email: 'Cette adresse mail n\'est pas valide.',
         tosAccepted: 'Acceptez les conditions pour créer votre compte.'
       }
@@ -154,7 +141,6 @@ const router = useRouter()
 const form = reactive({
   firstName: '',
   lastName: '',
-  userName: '',
   displayName: '',
   email: '',
   password: '',
@@ -174,17 +160,10 @@ watch([() => form.firstName, () => form.lastName], ([first, last]) => {
   if (first && last) form.displayName = `${first} ${last}`
 })
 
-function userNameError(userName: string): string {
-  if (userName.length < 3) return t('register.errors.userNameTooShort')
-  if (!/^[a-zA-Z0-9_-]+$/.test(userName)) return t('register.errors.userNameCharacters')
-  return ''
-}
-
 const fieldErrors = computed<Record<string, string>>(() => ({
   firstName: form.firstName.trim() ? '' : t('register.errors.firstName'),
   lastName: form.lastName.trim() ? '' : t('register.errors.lastName'),
   displayName: form.displayName.trim() ? '' : t('register.errors.displayName'),
-  userName: userNameError(form.userName),
   email: looksLikeEmailAddress(form.email) ? '' : t('register.errors.email'),
   tosAccepted: form.tosAccepted ? '' : t('register.errors.tosAccepted')
 }))
@@ -211,7 +190,6 @@ async function handleSubmit() {
       password: form.password,
       firstName: form.firstName,
       lastName: form.lastName,
-      userName: form.userName,
       displayName: form.displayName,
       // RGPD: the moment and the version of the terms the person accepted.
       tosAcceptedAt: new Date().toISOString(),

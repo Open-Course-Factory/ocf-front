@@ -49,7 +49,6 @@ const message = (wrapper: ReturnType<typeof mountPage>, testid: string) =>
 async function fillValidForm(wrapper: ReturnType<typeof mountPage>) {
   await wrapper.find('[data-testid="register-first-name"]').setValue('Claire')
   await wrapper.find('[data-testid="register-last-name"]').setValue('Martin')
-  await wrapper.find('[data-testid="register-user-name"]').setValue('cmartin')
   await wrapper.find('[data-testid="register-email"]').setValue('claire.martin@exemple.fr')
   await wrapper.find('[data-testid="new-password"]').setValue('Labinux2026')
   await wrapper.find('[data-testid="confirm-password"]').setValue('Labinux2026')
@@ -85,15 +84,6 @@ describe('Register', () => {
     expect(wrapper.find('[data-testid="register-tos-message"]').text()).toBe('Acceptez les conditions pour créer votre compte.')
   })
 
-  it('says which characters a user name may use', async () => {
-    const wrapper = mountPage()
-
-    await wrapper.find('[data-testid="register-user-name"]').setValue('claire martin')
-    await submit(wrapper)
-
-    expect(message(wrapper, 'register-user-name')).toBe('Utilisez seulement des lettres, des chiffres, - et _.')
-  })
-
   it('creates the account, then asks to check the mailbox, without the address in the URL', async () => {
     mockPost.mockResolvedValueOnce({ data: {} })
     const wrapper = mountPage()
@@ -106,10 +96,10 @@ describe('Register', () => {
       password: 'Labinux2026',
       firstName: 'Claire',
       lastName: 'Martin',
-      userName: 'cmartin',
       displayName: 'Claire Martin',
       tosVersion: TOS_VERSION
     }))
+    expect(mockPost.mock.calls[0][1]).not.toHaveProperty('userName')
     expect(mockPush).toHaveBeenCalledWith({ name: 'VerifyEmail', state: { signedUpEmail: 'claire.martin@exemple.fr' } })
   })
 
