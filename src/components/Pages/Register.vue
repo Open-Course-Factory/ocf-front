@@ -69,7 +69,8 @@ import { CircleAlert } from 'lucide-vue-next'
 import TermsOfServiceModal from '../Modals/TermsOfServiceModal.vue'
 import { TOS_VERSION } from '../../config/company'
 import { useTranslations } from '../../composables/useTranslations'
-import { newPasswordChosen } from '../../utils/passwordConfirmation'
+import { newPasswordChosen, passwordTooWeak } from '../../utils/passwordConfirmation'
+import { usePasswordRule } from '../../composables/usePasswordRule'
 import { looksLikeEmailAddress } from '../../utils/emailAddress'
 import AuthLayout from '../Auth/AuthLayout.vue'
 import AuthField from '../Auth/AuthField.vue'
@@ -147,6 +148,7 @@ const { t } = useTranslations({
   }
 })
 
+const { ruleSentence } = usePasswordRule()
 const router = useRouter()
 
 const form = reactive({
@@ -220,7 +222,11 @@ async function handleSubmit() {
     emailTaken.value = error.response?.status === 409
     // The error box takes the place of the line under the title; with a taken
     // address the #error slot adds the two ways out to the same sentence.
-    errorMessage.value = emailTaken.value ? t('register.taken', { signIn: t('register.takenSignIn'), reset: t('register.takenReset') }) : t('register.failed')
+    if (emailTaken.value) {
+      errorMessage.value = t('register.taken', { signIn: t('register.takenSignIn'), reset: t('register.takenReset') })
+    } else {
+      errorMessage.value = passwordTooWeak(error) ? ruleSentence() : t('register.failed')
+    }
   } finally {
     isLoading.value = false
   }

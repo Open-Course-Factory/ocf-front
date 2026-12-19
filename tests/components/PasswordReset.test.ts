@@ -127,4 +127,15 @@ describe('PasswordReset: choosing the new password', () => {
     expect(wrapper.text()).not.toContain('invalid or expired token')
     expect(wrapper.find('[data-testid="reset-new-link"]').attributes('href')).toBe('/forgot-password')
   })
+
+  // ocf-core !886 refuses a weak password with a 400 too: the link still works.
+  it('says the rule when the server finds the password too weak, and keeps the form', async () => {
+    mockPost.mockRejectedValueOnce({ response: { status: 400, data: { success: false, message: 'password_too_weak' } } })
+    const wrapper = mountPage(TOKEN)
+
+    await submitPassword(wrapper, 'Labinux2026')
+
+    expect(wrapper.find('[data-testid="reset-password-form"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="auth-error"]').text()).toBe('Le mot de passe doit contenir 8 caractères au moins, une majuscule et un chiffre.')
+  })
 })

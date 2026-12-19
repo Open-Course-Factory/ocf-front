@@ -134,4 +134,14 @@ describe('Register', () => {
 
     expect(wrapper.find('[data-testid="auth-error"]').text()).toBe("Labinux n'a pas pu créer le compte. Réessayez dans un instant.")
   })
+
+  it('says the rule when the server finds the password too weak', async () => {
+    mockPost.mockRejectedValueOnce({ response: { status: 400, data: { error_code: 400, error_message: 'password_too_weak' } } })
+    const wrapper = mountPage()
+
+    await fillValidForm(wrapper)
+    await submit(wrapper)
+
+    expect(wrapper.find('[data-testid="auth-error"]').text()).toBe('Le mot de passe doit contenir 8 caractères au moins, une majuscule et un chiffre.')
+  })
 })
