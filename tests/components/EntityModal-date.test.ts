@@ -27,4 +27,10 @@ describe('EntityModal — date field', () => {
     await nextTick()
     expect((w.emitted('modify')![0][0] as Record<string, any>).expires_at).toBe(new Date('2027-02-15T23:59:59').toISOString())
   })
+
+  it('shows the saved day on the local clock', async () => {
+    const w = await openOn({ id: 'c-1', expires_at: '2027-01-31T12:00:00Z' })
+    expect((w.get('input#expires_at').element as HTMLInputElement).value)
+      .toBe(new Date('2027-01-31T12:00:00Z').toLocaleDateString('sv-SE'))
+  })
 })

@@ -482,6 +482,9 @@ function populateDataFromEntity() {
         }
       } else if (value.type === 'datetime') {
         data[key] = props.entity[key] ? toLocalInput(props.entity[key]) : '';
+      } else if (value.type === 'date') {
+        // A date input takes "YYYY-MM-DD"; sv-SE writes the day in that shape.
+        data[key] = props.entity[key] ? new Date(props.entity[key]).toLocaleDateString('sv-SE') : '';
       } else if (value.type === 'checkbox-group') {
         const raw = props.entity[key];
         if (Array.isArray(raw)) {
