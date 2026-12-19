@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { Loader2, Mail, Pencil, Plus, Send, Trash2, TriangleAlert } from 'lucide-vue-next'
 import { useFormatters } from '../../composables/useFormatters'
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
@@ -131,7 +132,7 @@ const getTypeBadgeClass = (isSystem: boolean) => {
         </div>
         <div class="toolbar-right">
           <button class="btn btn-primary" @click="handleCreateNew">
-            <i class="fas fa-plus"></i> {{ emailTemplatesStore.t('emailTemplates.add') }}
+            <Plus :size="16" aria-hidden="true" /> {{ emailTemplatesStore.t('emailTemplates.add') }}
           </button>
         </div>
       </div>
@@ -140,22 +141,22 @@ const getTypeBadgeClass = (isSystem: boolean) => {
     <div class="main-content">
       <!-- Loading State -->
       <div v-if="isLoading && templates.length === 0" class="loading-container">
-        <i class="fas fa-spinner fa-spin"></i>
+        <Loader2 :size="32" class="ocf-spin" aria-hidden="true" />
         <p>{{ emailTemplatesStore.t('common.loading') }}</p>
       </div>
 
       <!-- Error State -->
       <div v-else-if="error" class="alert alert-danger">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ error }}
       </div>
 
       <!-- Empty State -->
       <div v-else-if="templates.length === 0" class="empty-state">
-        <i class="fas fa-envelope"></i>
+        <Mail :size="64" aria-hidden="true" />
         <h3>{{ emailTemplatesStore.t('emailTemplates.noTemplates') }}</h3>
         <button class="btn btn-primary" @click="handleCreateNew">
-          <i class="fas fa-plus"></i> {{ emailTemplatesStore.t('emailTemplates.add') }}
+          <Plus :size="16" aria-hidden="true" /> {{ emailTemplatesStore.t('emailTemplates.add') }}
         </button>
       </div>
 
@@ -212,7 +213,7 @@ const getTypeBadgeClass = (isSystem: boolean) => {
               @click="handleEdit(template)"
               :title="emailTemplatesStore.t('emailTemplates.modify')"
             >
-              <i class="fas fa-edit"></i>
+              <Pencil :size="16" aria-hidden="true" />
               {{ emailTemplatesStore.t('edit') }}
             </button>
             <button
@@ -220,7 +221,7 @@ const getTypeBadgeClass = (isSystem: boolean) => {
               @click="openTestModal(template)"
               :title="emailTemplatesStore.t('emailTemplates.testEmail')"
             >
-              <i class="fas fa-paper-plane"></i>
+              <Send :size="16" aria-hidden="true" />
               {{ emailTemplatesStore.t('emailTemplates.sendTest') }}
             </button>
             <button
@@ -229,7 +230,7 @@ const getTypeBadgeClass = (isSystem: boolean) => {
               @click="handleDelete(template)"
               :title="emailTemplatesStore.t('delete')"
             >
-              <i class="fas fa-trash"></i>
+              <Trash2 :size="16" aria-hidden="true" />
               {{ emailTemplatesStore.t('delete') }}
             </button>
           </div>
@@ -394,8 +395,7 @@ const getTypeBadgeClass = (isSystem: boolean) => {
   color: var(--color-text-secondary);
 }
 
-.empty-state i {
-  font-size: 4rem;
+.empty-state > svg {
   color: var(--color-text-tertiary);
   margin-bottom: var(--spacing-md);
 }
@@ -411,8 +411,7 @@ const getTypeBadgeClass = (isSystem: boolean) => {
   color: var(--color-text-secondary);
 }
 
-.loading-container i {
-  font-size: 2rem;
+.loading-container svg {
   margin-bottom: var(--spacing-md);
 }
 
