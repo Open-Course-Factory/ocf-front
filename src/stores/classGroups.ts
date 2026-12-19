@@ -110,13 +110,14 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 id: "ID",
                 pageTitle: "Groups",
                 name: "URL slug (auto-generated)",
-                display_name: "Display name",
+                display_name: "Name of the class",
                 description: "Description",
                 owner_user_id: "Owner",
                 organization_id: "Organization",
                 subscription_plan_id: "Subscription plan",
                 parent_group_id: "Parent group",
-                max_members: "Maximum members",
+                max_members: "Number of places",
+                seatsHelp: "Each learner takes a place, and each instructor too.",
                 member_count: "Current members",
                 expires_at: "Expiration date",
                 archived_at: "Archived on",
@@ -143,7 +144,7 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 groupInfo: "Manage your classes and teams",
                 nameHelp: "Auto-generated from display name (lowercase, hyphens only)",
                 displayNameHelp: "Human-readable name for the group",
-                organizationHelp: "Select the organization for this group (you must be manager or owner)",
+                organizationHelp: "Labinux offers the organisations where you can create a class. A class never changes organisation.",
                 parentGroupHelp: "Optional parent group for hierarchical organization",
                 maxMembersHelp: "Maximum number of members allowed in this group",
                 expiresAtHelp: "Optional expiration date for the group",
@@ -154,8 +155,8 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 statusExpired: "EXPIRED",
                 liveSessions: "Learners connected right now",
                 noneParentGroup: "None (top-level group)",
-                subgroupNames: "Subgroups (one per line)",
-                subgroupNamesHelp: "Enter subgroup names, one per line. They will be created automatically.",
+                subgroupNames: "Groups, one name per line (optional)",
+                subgroupNamesHelp: "You will set the dates and the description in the class settings.",
                 subgroupsFailedTitle: "Subgroups",
                 subgroupsPartialFailure: "{created} of {total} subgroups created. Could not create: {names}",
                 subgroupsAllFailed: "The class was created but none of its subgroups could be: {names}"
@@ -166,13 +167,14 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 id: "ID",
                 pageTitle: "Groupes",
                 name: "Slug URL (auto-généré)",
-                display_name: "Nom d'affichage",
+                display_name: "Nom de la classe",
                 description: "Description",
                 owner_user_id: "Propriétaire",
                 organization_id: "Organisation",
                 subscription_plan_id: "Plan d'abonnement",
                 parent_group_id: "Groupe parent",
-                max_members: "Membres maximum",
+                max_members: "Nombre de places",
+                seatsHelp: "Chaque apprenant occupe une place, et chaque intervenant aussi.",
                 member_count: "Membres actuels",
                 expires_at: "Date d'expiration",
                 archived_at: "Archivé le",
@@ -199,7 +201,7 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 groupInfo: "Gérez vos classes et équipes",
                 nameHelp: "Auto-généré depuis le nom d'affichage (minuscules, tirets uniquement)",
                 displayNameHelp: "Nom lisible pour le groupe",
-                organizationHelp: "Sélectionnez l'organisation pour ce groupe (vous devez être gestionnaire ou propriétaire)",
+                organizationHelp: "Labinux propose les organisations où vous pouvez créer une classe. Une classe ne change jamais d'organisation.",
                 parentGroupHelp: "Groupe parent optionnel pour une organisation hiérarchique",
                 maxMembersHelp: "Nombre maximum de membres autorisés dans ce groupe",
                 expiresAtHelp: "Date d'expiration optionnelle pour le groupe",
@@ -210,8 +212,8 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
                 statusExpired: "EXPIRÉ",
                 liveSessions: "Apprenants connectés en ce moment",
                 noneParentGroup: "Aucun (groupe de niveau supérieur)",
-                subgroupNames: "Sous-groupes (un par ligne)",
-                subgroupNamesHelp: "Entrez les noms des sous-groupes, un par ligne. Ils seront créés automatiquement.",
+                subgroupNames: "Groupes, un nom par ligne (facultatif)",
+                subgroupNamesHelp: "Vous réglerez les dates et la description dans les réglages de la classe.",
                 subgroupsFailedTitle: "Sous-groupes",
                 subgroupsPartialFailure: "{created} sous-groupes créés sur {total}. Création impossible pour : {names}",
                 subgroupsAllFailed: "La classe a été créée mais aucun de ses sous-groupes n'a pu l'être : {names}"
@@ -223,7 +225,8 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
         field('id', t('classGroups.id')).input().hidden().readonly(),
         field('name', t('classGroups.name')).input().visible().readonly(), // Auto-generated from display_name
         field('display_name', t('classGroups.display_name')).input().visible().editable().required(),
-        field('description', t('classGroups.description')).textarea().visible().editable(),
+        // The description and the dates are set in the class settings (#455 decision 7).
+        field('description', t('classGroups.description')).textarea().visible().updatable(),
         // A class never changes organisation and a group never leaves its
         // class (ocf-core !885): both are chosen at creation only.
         field('organization_id', t('classGroups.organization_id'))
@@ -254,8 +257,8 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
             .withItemValue('id')
             .withItemText('display_name')
             .placeholder(t('classGroups.parentGroupHelp')),
-        field('max_members', t('classGroups.max_members')).number().visible().editable().required().withMin(1).listColumn(),
-        field('expires_at', t('classGroups.expires_at')).date().visible().editable().withDateFormat().listColumn(),
+        field('max_members', t('classGroups.max_members')).number().visible().editable().required().withMin(1).hint(t('classGroups.seatsHelp')).listColumn(),
+        field('expires_at', t('classGroups.expires_at')).date().visible().updatable().withDateFormat().listColumn(),
         // A class is born active: the create form opens with the box checked
         // (an untouched unchecked box would create a class archived at birth).
         // Unchecking stays possible, and edit mode shows the stored value.
@@ -265,7 +268,6 @@ export const useClassGroupsStore = defineStore('classGroups', () => {
             .textarea()
             .visible()
             .creatable()  // Only show during creation, not editing
-            .placeholder(t('classGroups.subgroupNamesHelp'))
             .hint(t('classGroups.subgroupNamesHelp')),
         field('member_count', t('classGroups.member_count')).number().visible().readonly().listColumn(),
         field('owner_user_id', t('classGroups.owner_user_id')).input().hidden().readonly(),
