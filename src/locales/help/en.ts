@@ -1120,13 +1120,13 @@ export const helpEn = {
           tree: "A class with groups has an arrow: click it to show its groups under it, and again to hide them.",
           row: "Each row says who runs the class, its dates, its number of learners and its state: Upcoming, Running, Ended or Archived.",
           menuClass: "A class's menu offers \"Add a group\", \"Archive the class\" and \"Delete the class\". An archived class offers \"Restore the class\".",
-          menuGroup: "A group's menu offers \"Rename the group\", \"Choose the learners\" and \"Delete the group\".",
+          menuGroup: "A group's menu offers \"Rename the group\", \"Choose learners\" and \"Delete the group\".",
           access: "A manager acts on every class; an instructor, on the classes they run and their groups."
         },
         rules: {
           title: "The rules of groups",
           levels: "There are two levels only: a class holds groups, a group holds none.",
-          learners: "A group's learners come from its class. To put someone in a group, add them to the class first. \"Choose the learners\" offers them among the class's: tick a learner to add them to the group, untick them to take them out. A learner can be in several groups of the class.",
+          learners: "A group's learners come from its class. To put someone in a group, add them to the class first. \"Choose learners\" offers them among the class's: tick a learner to add them to the group, untick them to take them out. A learner can be in several groups of the class.",
           leaving: "A learner removed from the class leaves its groups too. A lab given to the class reaches all its groups; a lab given to a group reaches only that group.",
           archive: "Archiving a class archives its groups with it.",
           delete: "Labinux does not delete a class that still has groups: delete its groups first.",

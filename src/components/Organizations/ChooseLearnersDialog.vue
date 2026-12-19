@@ -49,7 +49,7 @@ const emit = defineEmits<{ close: [], changed: [] }>()
 const { t } = useTranslations({
   en: {
     chooseLearners: {
-      title: 'Choose the learners of {group}',
+      title: 'Choose learners for {group}',
       intro: "A group's learners come from its class, {class}. A learner can be in several groups of the class.",
       none: 'The class has no learner yet.',
       close: 'Close',

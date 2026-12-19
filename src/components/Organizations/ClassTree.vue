@@ -102,7 +102,7 @@ const { t } = useTranslations({
         restore: 'Restore the class',
         'delete-class': 'Delete the class',
         rename: 'Rename the group',
-        'choose-learners': 'Choose the learners',
+        'choose-learners': 'Choose learners',
         'delete-group': 'Delete the group'
       }
     }
