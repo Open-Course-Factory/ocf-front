@@ -167,7 +167,7 @@ test.afterAll(async () => {
 
 /** The class row on the teacher console, whichever else is listed. */
 function classRow(page: Page, name: string) {
-  return page.locator('[data-test="class-row"]').filter({ hasText: name });
+  return page.getByTestId('class-row').filter({ hasText: name });
 }
 
 async function openMyClassesFromSidebar(page: Page): Promise<void> {
@@ -375,7 +375,7 @@ test.describe('Trainer full journey', () => {
       // buildLearnersCsv for that story and where it is now guarded.
       await openMyClassesFromSidebar(page);
       await demoPause(page);
-      await page.locator('[data-test="create-class"]').click();
+      await page.getByTestId('create-class').click();
 
       const classModal = page.locator('.base-modal-container');
       await expect(classModal).toBeVisible();
@@ -518,12 +518,10 @@ test.describe('Trainer full journey', () => {
       await expect(row, 'the imported class must reach the teacher console').toHaveCount(1, {
         timeout: 20_000,
       });
-      await expect(row.locator('[data-test="learner-count"]')).toContainText(
-        String(learners.length)
-      );
+      await expect(row).toContainText(`sur ${learners.length}`);
 
       await demoPause(page);
-      await row.locator('[data-test="assign-scenario"]').click();
+      await row.getByRole('link', { name: 'Donner un lab' }).click();
       await expect(page).toHaveURL(/\/classes\/[^/]+\/labs$/);
 
       await demoPause(page);
@@ -621,13 +619,10 @@ test.describe('Trainer full journey', () => {
         await openMyClassesFromSidebar(page);
 
         const row = classRow(page, CLASS_DISPLAY_NAME);
-        await expect(row.locator('[data-test="live-number"]')).toHaveText(
-          String(WORKING_LEARNERS),
-          { timeout: 60_000 }
-        );
+        await expect(row).toContainText(`${WORKING_LEARNERS} connectés sur`, { timeout: 60_000 });
 
         await demoPause(page);
-        await row.locator('.class-name').click();
+        await row.getByTestId('class-name').click();
         await expect(page).toHaveURL(/\/classes\/[^/]+\/live/);
 
         const rows = page.locator('.labinux-learner-row');

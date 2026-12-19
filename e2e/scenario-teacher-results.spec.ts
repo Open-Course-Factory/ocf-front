@@ -66,9 +66,9 @@ async function openFixtureClass(page: Page): Promise<void> {
   await dismissVerificationBanner(page);
   await switchToOrg(page, orgDisplayName);
   await page.locator('.main-menu .my-classes-header').click();
-  const classRow = page.locator('[data-test="class-row"]').filter({ hasText: FIXTURE_TITLE });
+  const classRow = page.getByTestId('class-row').filter({ hasText: FIXTURE_TITLE });
   await expect(classRow).toBeVisible({ timeout: 20_000 });
-  await classRow.click();
+  await classRow.getByTestId('class-name').click();
 }
 
 test.beforeAll(async () => {

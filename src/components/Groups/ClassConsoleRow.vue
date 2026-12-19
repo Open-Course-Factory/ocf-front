@@ -3,9 +3,9 @@
      pages. Every learner figure is stated over the apprenants (#480), never the
      roster, so the row and the class pages agree on the size of a class. -->
 <template>
-  <tr data-testid="console-row">
+  <tr data-testid="class-row">
     <td>
-      <router-link :to="pageOf(isArchived ? 'results' : 'live')" class="labinux-console-name">{{ row.label }}</router-link>
+      <router-link :to="pageOf(isArchived ? 'results' : 'live')" class="labinux-console-name" data-testid="class-name">{{ row.label }}</router-link>
       <div v-if="row.groups.length" class="labinux-console-line">
         {{ t('consoleRow.groups') }}
         <template v-for="(group, index) in row.groups" :key="group.group_id">

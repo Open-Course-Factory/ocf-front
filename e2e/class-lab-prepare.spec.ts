@@ -73,7 +73,7 @@ async function openClassLabs(page: Page): Promise<void> {
   await dismissVerificationBanner(page);
   await switchToOrg(page, orgName);
   await page.locator('.main-menu .my-classes-header').click();
-  await page.locator('[data-test="class-row"]').filter({ hasText: CLASS_NAME }).locator('.class-name').click();
+  await page.getByTestId('class-row').filter({ hasText: CLASS_NAME }).getByTestId('class-name').click();
   await page.locator('.class-nav a[href$="/labs"]').click();
 }
 

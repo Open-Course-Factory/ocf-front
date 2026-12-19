@@ -55,7 +55,7 @@ const LEARNERS_WITH_LEARNERS = LEARNER_EMAILS.length
 const CLASS_NAME = `E2E Docker ${Date.now()}`
 
 function classRow(page: Page, name: string) {
-  return page.locator('[data-test="class-row"]').filter({ hasText: name })
+  return page.getByTestId('class-row').filter({ hasText: name })
 }
 
 /** The sidebar entry is reachable from every authenticated page, class pages included. */
@@ -111,16 +111,14 @@ async function deleteClassIfPresent(page: Page, name: string): Promise<void> {
   const row = classRow(page, name)
   if ((await row.count()) === 0) return
 
-  await row.locator('[data-test="open-settings"]').click()
+  await row.getByRole('button', { name: /^(Autres actions sur|More actions on) / }).click()
+  await page.getByRole('menuitem', { name: 'Réglages' }).click()
   await expect(page).toHaveURL(/\/classes\/[^/]+\/settings$/)
 
   await demoPause(page)
-  await page.locator('.settings-actions button.btn-danger').click()
-
-  const confirm = page.locator('.base-modal-container')
-  await expect(confirm).toBeVisible()
+  await page.locator('[data-test="class-delete"]').click()
   await demoPause(page)
-  await confirm.locator('.base-modal-footer button.btn-primary').click()
+  await page.getByTestId('delete-confirm').click()
 
   await expect(page).toHaveURL(/\/my-classes$/)
   await expect(classRow(page, name)).toHaveCount(0)
@@ -169,12 +167,12 @@ test.describe('Teacher creates a class', () => {
       const sidebarEntry = page.locator('.my-classes-entry a.my-classes-header')
       await expect(sidebarEntry).toBeVisible()
       await expect(sidebarEntry).toHaveClass(/is-section-active/)
-      await expect(page.locator('[data-test="class-list"]')).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Mes classes' })).toBeVisible()
     })
 
     await test.step('a new class appears on the console, empty and unassigned', async () => {
       await demoPause(page)
-      await page.locator('[data-test="create-class"]').click()
+      await page.getByTestId('create-class').click()
 
       const modal = page.locator('.base-modal-container')
       await expect(modal).toBeVisible()
@@ -191,26 +189,16 @@ test.describe('Teacher creates a class', () => {
 
       const row = classRow(page, CLASS_NAME)
       await expect(row).toHaveCount(1)
-      await expect(row).toHaveAttribute('data-stripe', 'calm')
-      await expect(row.locator('[data-test="state-badge"]')).toHaveCount(0)
       // Marc is on the roster of the class he just made, and he is not one of
-      // its apprenants: "1 apprenant" here would be naming the teacher.
-      await expect(row.locator('[data-test="learner-count"]')).toHaveText(
-        `${LEARNERS_AT_CREATION} apprenant`
-      )
-      await expect(row.locator('[data-test="live-number"]')).toHaveText('0')
-      await expect(row.locator('[data-test="live-count"]')).toContainText(
-        `/ ${LEARNERS_AT_CREATION} connectés`
-      )
-      await expect(row.locator('[data-test="no-assignment"]')).toContainText(
-        'Aucun lab assigné'
-      )
-      await expect(row.locator('[data-test="assign-scenario"]')).toBeVisible()
+      // its apprenants: "sur 1" here would be counting the teacher.
+      await expect(row).toContainText(`0 connecté sur ${LEARNERS_AT_CREATION}`)
+      await expect(row).toContainText("Cette classe n'a pas encore de lab.")
+      await expect(row.getByRole('link', { name: 'Donner un lab' })).toBeVisible()
     })
 
     await test.step('opening the class lands on its live page, under a banner of five pages', async () => {
       await demoPause(page)
-      await classRow(page, CLASS_NAME).locator('.class-name').click()
+      await classRow(page, CLASS_NAME).getByTestId('class-name').click()
       await expect(page).toHaveURL(/\/classes\/[^/]+\/live$/)
 
       const crumbLink = page.locator('.class-banner .crumb-link')
@@ -262,7 +250,7 @@ test.describe('Teacher creates a class', () => {
 
     await test.step('the live page lists the apprenants, nobody started', async () => {
       await demoPause(page)
-      await classRow(page, CLASS_NAME).locator('.class-name').click()
+      await classRow(page, CLASS_NAME).getByTestId('class-name').click()
       await expect(page).toHaveURL(/\/classes\/[^/]+\/live$/)
 
       // Three rows, not four: the page follows the apprenants, and Marc watching
@@ -304,29 +292,21 @@ test.describe('Teacher creates a class', () => {
 
       await page.getByTestId('class-settings').click()
       await expect(page).toHaveURL(/\/classes\/[^/]+\/settings$/)
-      await expect(infoValue(page, "Nom d'affichage")).toHaveText(CLASS_NAME)
-      // The roster, deliberately: this figure is what fills against "Membres
-      // maximum", so it counts Marc — the one place the four is the right answer.
-      await expect(infoValue(page, 'Membres actuels')).toHaveText(String(MEMBERS_WITH_LEARNERS))
-      await expect(infoValue(page, 'Membres maximum')).toHaveText('20')
+      await expect(page.locator('#class-name')).toHaveValue(CLASS_NAME)
+      await expect(page.locator('#class-seats')).toHaveValue('20')
+      // The roster, deliberately: the places count Marc too, the one place the
+      // whole roster is the right answer.
+      await expect(page.locator('#class-seats-help')).toContainText(`${MEMBERS_WITH_LEARNERS} places sont prises`)
     })
 
     await test.step('deleting the class returns to a console without it', async () => {
       await demoPause(page)
-      await page.locator('.settings-actions button.btn-danger').click()
-
-      const confirm = page.locator('.base-modal-container')
-      await expect(confirm).toBeVisible()
+      await page.locator('[data-test="class-delete"]').click()
       await demoPause(page)
-      await confirm.locator('.base-modal-footer button.btn-primary').click()
+      await page.getByTestId('delete-confirm').click()
 
       await expect(page).toHaveURL(/\/my-classes$/)
       await expect(classRow(page, CLASS_NAME)).toHaveCount(0)
     })
   })
 })
-
-/** The value shown beside a label in the settings information grid. */
-function infoValue(page: Page, label: string) {
-  return page.locator('.info-item').filter({ hasText: label }).locator('p')
-}

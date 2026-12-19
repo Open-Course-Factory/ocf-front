@@ -50,14 +50,14 @@ async function mountPage(rows: unknown[] = ROWS) {
       stubs: {
         RouterLink: { props: ['to'], template: '<a :data-to="typeof to === \'string\' ? to : JSON.stringify(to)"><slot /></a>' },
         EntityModal: { name: 'EntityModal', props: ['visible', 'fixedValues'], template: '<div />' },
-        ClassConsoleRow: { name: 'ClassConsoleRow', props: ['row'], template: '<tr data-testid="console-row"><td>{{ row.label }}</td></tr>' },
+        ClassConsoleRow: { name: 'ClassConsoleRow', props: ['row'], template: '<tr data-testid="class-row"><td>{{ row.label }}</td></tr>' },
       },
     },
   })
   await flushPromises()
   return w
 }
-const labels = (w: Awaited<ReturnType<typeof mountPage>>) => w.findAll('[data-testid="console-row"]').map(r => r.text())
+const labels = (w: Awaited<ReturnType<typeof mountPage>>) => w.findAll('[data-testid="class-row"]').map(r => r.text())
 
 describe('Mes classes', () => {
   beforeEach(() => {
@@ -131,7 +131,7 @@ describe('Mes classes', () => {
     const w = mount(MyClasses, {
       global: {
         plugins: [createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
-        stubs: { RouterLink: { template: '<a><slot /></a>' }, EntityModal: true, ClassConsoleRow: { props: ['row'], template: '<tr data-testid="console-row" />' } },
+        stubs: { RouterLink: { template: '<a><slot /></a>' }, EntityModal: true, ClassConsoleRow: { props: ['row'], template: '<tr data-testid="class-row" />' } },
       },
     })
     await flushPromises()
@@ -139,6 +139,6 @@ describe('Mes classes', () => {
 
     await w.get('[data-testid="retry"]').trigger('click')
     await flushPromises()
-    expect(w.findAll('[data-testid="console-row"]')).toHaveLength(2)
+    expect(w.findAll('[data-testid="class-row"]')).toHaveLength(2)
   })
 })
