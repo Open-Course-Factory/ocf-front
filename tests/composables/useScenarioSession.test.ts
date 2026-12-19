@@ -366,5 +366,21 @@ describe('useScenarioSession', () => {
       expect(row.find('.copy-code-btn').exists()).toBe(true)
       expect(row.find('.paste-terminal-btn').exists()).toBe(true)
     })
+
+    it('draws a copy icon beside the copy label and a terminal icon on the paste button', async () => {
+      mockGetCurrentStep.mockResolvedValue(stepResponse)
+      const { wrapper, contentOnScreen, session } = mountWithDelayedContent()
+
+      await session.loadStepData({ skipSpinner: true })
+      contentOnScreen.value = true
+      await nextTick()
+      await nextTick()
+      await nextTick()
+
+      const copy = wrapper.find('.copy-code-btn')
+      expect(copy.find('svg.lucide-copy').attributes('aria-hidden')).toBe('true')
+      expect(copy.find('span').text()).not.toBe('')
+      expect(wrapper.find('.paste-terminal-btn svg.lucide-terminal').exists()).toBe(true)
+    })
   })
 })

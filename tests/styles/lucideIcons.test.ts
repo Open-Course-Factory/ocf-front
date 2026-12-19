@@ -11,6 +11,7 @@ const LUCIDE_ONLY = [
   'src/components/Auth/EmailVerificationBanner.vue', 'src/components/Common/AdminBadge.vue',
   'src/composables/useStatusFormatters.ts', 'src/composables/useEndStateConfig.ts',
   'src/utils/scenarioDisplay.ts', 'src/utils/scenarioOutline.ts',
+  'src/composables/useScenarioSession.ts', 'src/utils/machineSections.ts', 'src/assets/styles/machine-sections.css',
   'src/stores/usageMetrics.ts', 'src/stores/subscriptionPlans.ts', 'src/stores/helpRegistry.ts',
   'src/components/Terminal/ScenarioPanel.vue', 'src/components/Terminal/TerminalEndStateOverlay.vue',
   'src/components/Terminal/EndStateBanner.vue', 'src/components/Terminal/SessionPausedBanner.vue',
