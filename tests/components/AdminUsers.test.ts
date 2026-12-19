@@ -476,12 +476,12 @@ describe('AdminUsers', () => {
     await (await findActionButton(wrapper, 'Set password'))!.trigger('click')
     await nextTick()
 
-    await wrapper.find('#sp-password').setValue('correct-horse-battery-staple')
-    await wrapper.find('#sp-password-confirm').setValue('correct-horse-battery-staple')
+    await wrapper.find('#sp-password').setValue('Correct-horse-2026')
+    await wrapper.find('#sp-password-confirm').setValue('Correct-horse-2026')
     await wrapper.find('.base-modal-overlay button.btn-primary').trigger('click')
     await flushPromises()
 
-    expect(mockSetPassword).toHaveBeenCalledWith('u2', 'correct-horse-battery-staple')
+    expect(mockSetPassword).toHaveBeenCalledWith('u2', 'Correct-horse-2026')
     expect(mockSendPasswordResetEmail).not.toHaveBeenCalled()
     expect(wrapper.find('.base-modal-overlay').exists()).toBe(false)
   })
@@ -494,7 +494,7 @@ describe('AdminUsers', () => {
     await (await findActionButton(wrapper, 'Set password'))!.trigger('click')
     await nextTick()
 
-    await wrapper.find('#sp-password').setValue('correct-horse-battery-staple')
+    await wrapper.find('#sp-password').setValue('Correct-horse-2026')
     await wrapper.find('#sp-password-confirm').setValue('something-else')
     await nextTick()
 
@@ -731,8 +731,8 @@ describe('AdminUsers', () => {
     await wrapper.find('#cu-display-name').setValue('New Teacher')
     await wrapper.find('#cu-username').setValue('newteacher')
     await wrapper.find('#cu-email').setValue('newteacher@example.com')
-    await wrapper.find('#cu-password').setValue('correct-horse-battery-staple')
-    await wrapper.find('#cu-password-confirm').setValue('correct-horse-battery-staple')
+    await wrapper.find('#cu-password').setValue('Correct-horse-2026')
+    await wrapper.find('#cu-password-confirm').setValue('Correct-horse-2026')
 
     await wrapper.find('.base-modal-overlay button.btn-primary').trigger('click')
     await flushPromises()
@@ -741,7 +741,7 @@ describe('AdminUsers', () => {
       expect.objectContaining({
         username: 'newteacher',
         email: 'newteacher@example.com',
-        password: 'correct-horse-battery-staple',
+        password: 'Correct-horse-2026',
         email_verified: false
       })
     )
@@ -763,8 +763,8 @@ describe('AdminUsers', () => {
     await wrapper.find('#cu-display-name').setValue('New Teacher')
     await wrapper.find('#cu-username').setValue('newteacher')
     await wrapper.find('#cu-email').setValue('newteacher@example.com')
-    await wrapper.find('#cu-password').setValue('correct-horse-battery-staple')
-    await wrapper.find('#cu-password-confirm').setValue('correct-horse-battery-staple')
+    await wrapper.find('#cu-password').setValue('Correct-horse-2026')
+    await wrapper.find('#cu-password-confirm').setValue('Correct-horse-2026')
     await wrapper.find('.checkbox-label input[type="checkbox"]').setValue(true)
 
     await wrapper.find('.base-modal-overlay button.btn-primary').trigger('click')
@@ -798,7 +798,7 @@ describe('AdminUsers', () => {
     await wrapper.find('#cu-display-name').setValue('New Teacher')
     await wrapper.find('#cu-username').setValue('newteacher')
     await wrapper.find('#cu-email').setValue('newteacher@example.com')
-    await wrapper.find('#cu-password').setValue('correct-horse-battery-staple')
+    await wrapper.find('#cu-password').setValue('Correct-horse-2026')
     await wrapper.find('#cu-password-confirm').setValue('something-else')
     await nextTick()
 
@@ -854,8 +854,8 @@ describe('AdminUsers', () => {
       '#cu-display-name': 'New Teacher',
       '#cu-username': 'newteacher',
       '#cu-email': 'newteacher@example.com',
-      '#cu-password': 'correct-horse-battery-staple',
-      '#cu-password-confirm': 'correct-horse-battery-staple',
+      '#cu-password': 'Correct-horse-2026',
+      '#cu-password-confirm': 'Correct-horse-2026',
       ...overrides
     }
     for (const [selector, value] of Object.entries(values)) {
@@ -863,14 +863,15 @@ describe('AdminUsers', () => {
     }
   }
 
-  it('keeps create-user submit disabled for a password shorter than 8 characters', async () => {
+  // The one password rule (PASSWORD_RULES), as ocf-core !886 enforces it on /admin/users.
+  it('keeps create-user submit disabled for a password that misses the rule', async () => {
     mockFetchAll.mockResolvedValueOnce([])
     const wrapper = mountAdminUsers()
     await flushPromises()
     await wrapper.find('.page-header button.btn-primary').trigger('click')
     await nextTick()
 
-    await fillCreateUserForm(wrapper, { '#cu-password': 'short', '#cu-password-confirm': 'short' })
+    await fillCreateUserForm(wrapper, { '#cu-password': 'correct-horse', '#cu-password-confirm': 'correct-horse' })
 
     const submitBtn = wrapper.find('.base-modal-overlay button.btn-primary')
     expect((submitBtn.element as HTMLButtonElement).disabled).toBe(true)

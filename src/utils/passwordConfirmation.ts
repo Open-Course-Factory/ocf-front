@@ -1,21 +1,13 @@
-/** Mirrors ocf-core's minAdminSetPasswordLength — the server refuses anything shorter. */
-export const MIN_ADMIN_PASSWORD_LENGTH = 8
-
 /** True once both fields hold something and differ — an untouched form shows no error. */
 export function passwordsMismatch(password: string, confirm: string): boolean {
   return password.length > 0 && confirm.length > 0 && password !== confirm
 }
 
-/** True when the password is long enough and its confirmation matches it. */
-export function passwordConfirmed(password: string, confirm: string): boolean {
-  return password.length >= MIN_ADMIN_PASSWORD_LENGTH && password === confirm
-}
-
 /**
- * The one rule for a password a user chooses: sign-up, new password, forced
- * change. The checklist of the shared password field lists these parts in
- * this order. ocf-core enforces only the length for now; when it enforces the
- * whole rule, keep the two in step.
+ * The one rule for every password a person sets: sign-up, new password,
+ * forced change, and an administrator's create user and set password. The checklist of the shared password field lists these parts in
+ * this order. ocf-core enforces the same rule (utils.ValidatePassword, !886):
+ * keep the two in step.
  */
 export const PASSWORD_RULES = [
   { key: 'length', met: (password: string) => password.length >= 8 },

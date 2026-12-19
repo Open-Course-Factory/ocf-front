@@ -8,9 +8,8 @@
       autocomplete="new-password"
       class="form-control"
       required
-      :minlength="MIN_ADMIN_PASSWORD_LENGTH"
     />
-    <span class="form-text">{{ hint || t('passwordConfirm.minLength', { min: MIN_ADMIN_PASSWORD_LENGTH }) }}</span>
+    <span class="form-text">{{ ruleSentence() }}<template v-if="note"> {{ note }}</template></span>
   </div>
   <div class="form-group">
     <label :for="`${idPrefix}-password-confirm`">{{ t('passwordConfirm.confirm') }}</label>
@@ -32,18 +31,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { MIN_ADMIN_PASSWORD_LENGTH, passwordsMismatch } from '../../utils/passwordConfirmation'
+import { passwordsMismatch } from '../../utils/passwordConfirmation'
+import { usePasswordRule } from '../../composables/usePasswordRule'
 
 defineProps<{
   /** Prefix of the two input ids (`<prefix>-password`, `<prefix>-password-confirm`). */
   idPrefix: string
-  /** Replaces the default minimum-length hint under the password field. */
-  hint?: string
+  /** Said after the password rule, under the password field. */
+  note?: string
 }>()
 
 const password = defineModel<string>('password', { required: true })
 const confirm = defineModel<string>('confirm', { required: true })
 
+const { ruleSentence } = usePasswordRule()
 const mismatch = computed(() => passwordsMismatch(password.value, confirm.value))
 
 const { t } = useTranslations({
@@ -51,7 +52,6 @@ const { t } = useTranslations({
     passwordConfirm: {
       password: 'Password',
       confirm: 'Confirm password',
-      minLength: 'At least {min} characters.',
       mismatch: 'Passwords do not match'
     }
   },
@@ -59,7 +59,6 @@ const { t } = useTranslations({
     passwordConfirm: {
       password: 'Mot de passe',
       confirm: 'Confirmer le mot de passe',
-      minLength: 'Au moins {min} caractères.',
       mismatch: 'Les mots de passe ne correspondent pas'
     }
   }
