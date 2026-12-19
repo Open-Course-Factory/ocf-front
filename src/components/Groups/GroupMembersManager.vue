@@ -25,7 +25,8 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useTranslations } from '../../composables/useTranslations'
-import { useGroupMembers, type GroupMember } from '../../composables/useGroupMembers'
+import { useGroupMembers, fetchGroupMembers, type GroupMember } from '../../composables/useGroupMembers'
+import { useToast } from '../../composables/useToast'
 import { CLASS_PAGE_NAMES } from '../../router/classPages'
 import { isRoleAtLeast } from '../../utils/roles'
 import { useFormatters } from '../../composables/useFormatters'
@@ -41,6 +42,7 @@ import { useParticipantControls } from '../../composables/useParticipantControls
 import { useClientPagination } from '../../composables/useClientPagination'
 import ClientPager from '../Common/ClientPager.vue'
 import UserSearchInput from '../Common/UserSearchInput.vue'
+import ChooseLearnersDialog from '../Organizations/ChooseLearnersDialog.vue'
 
 const { formatDate } = useFormatters()
 
@@ -103,6 +105,7 @@ const { t } = useTranslations({
 
       // Actions
       addMember: 'Add Member',
+      classRosterError: "Labinux could not read the class's learners.",
       addMemberArchived: 'This class is archived: it takes no new member. Restore it from its settings first.',
       removeMember: 'Remove',
       startScenarioForClass: 'Start a lab for the class',
@@ -169,6 +172,7 @@ const { t } = useTranslations({
 
       // Actions
       addMember: 'Ajouter un membre',
+      classRosterError: "Labinux n'a pas pu lire les apprenants de la classe.",
       addMemberArchived: 'Cette classe est archivée : elle n’accepte plus de membre. Restaurez-la depuis ses réglages.',
       removeMember: 'Retirer',
       startScenarioForClass: 'Lancer un lab pour la classe',
@@ -428,6 +432,37 @@ function downloadCredentialsCsv() {
   downloadCsv(credentialsCsv(regeneratedCredentials.value), `credentials-${props.group?.display_name || 'group'}.csv`)
 }
 
+// A group's learners come from its class (ocf-core !885): on a group's page,
+// adding opens the class roster to choose from, not a search over every user.
+const toast = useToast()
+const classRoster = ref<GroupMember[] | null>(null)
+const classOfGroup = computed(() => ({ ...props.group.parent_group, id: props.group.parent_group_id, members: classRoster.value ?? [] }) as ClassGroup)
+const groupWithRoster = computed(() => ({ ...props.group, members: groupMembersComposable.members.value }) as ClassGroup)
+
+async function openAddMember() {
+  if (!props.group.parent_group_id) {
+    showAddMemberModal.value = true
+    return
+  }
+  try {
+    classRoster.value = await fetchGroupMembers(props.group.parent_group_id)
+  } catch {
+    toast.error(t('groupMembers.classRosterError'))
+  }
+}
+
+function classLearnerName(userId: string) {
+  const member = classRoster.value?.find(m => m.user_id === userId)
+  return member ? memberName(member) : userId
+}
+
+async function closeChooseLearners() {
+  classRoster.value = null
+  const before = groupMembersComposable.members.value.length
+  await groupMembersComposable.loadMembers()
+  emit('member-count-changed', groupMembersComposable.members.value.length - before)
+}
+
 // Removing a member is one click away from every row: it asks first.
 const memberPendingRemoval = ref<GroupMember | null>(null)
 
@@ -482,7 +517,7 @@ async function confirmRemoveMember() {
           data-test="add-member-slot"
         >
           <button
-            @click="showAddMemberModal = true"
+            @click="openAddMember"
             class="btn btn-primary"
             :disabled="!!group.archived_at"
             data-test="add-member"
@@ -687,6 +722,15 @@ async function confirmRemoveMember() {
       testid-prefix="members"
       @previous="participantPages.previousPage"
       @next="participantPages.nextPage"
+    />
+
+    <ChooseLearnersDialog
+      v-if="classRoster"
+      :visible="true"
+      :group="groupWithRoster"
+      :class-group="classOfGroup"
+      :name-of="classLearnerName"
+      @close="closeChooseLearners"
     />
 
     <!-- Add Member Modal -->
