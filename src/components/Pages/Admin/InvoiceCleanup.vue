@@ -7,7 +7,7 @@
     <PageHeader :title="t('invoiceCleanup.title')" :intro="t('invoiceCleanup.subtitle')" />
 
     <section class="labinux-panel" aria-labelledby="invoice-cleanup-setup">
-      <h2 id="invoice-cleanup-setup">{{ t('invoiceCleanup.setupTitle') }}</h2>
+      <h2 id="invoice-cleanup-setup" class="labinux-panel-title">{{ t('invoiceCleanup.setupTitle') }}</h2>
       <div class="labinux-invoice-setup">
         <div class="labinux-field">
           <label for="invoice-cleanup-action" class="labinux-field-label">{{ t('invoiceCleanup.action') }}</label>
@@ -41,9 +41,10 @@
     </section>
 
     <section v-if="results" class="labinux-panel" aria-labelledby="invoice-cleanup-results" data-testid="invoices-results">
-      <h2 id="invoice-cleanup-results">{{ t('invoiceCleanup.resultsTitle') }}</h2>
-      <p v-if="!done" class="labinux-invoice-muted">{{ t('invoiceCleanup.resultsIntro') }}</p>
+      <h2 id="invoice-cleanup-results" class="labinux-panel-title">{{ t('invoiceCleanup.resultsTitle') }}</h2>
+      <p v-if="!done" class="labinux-panel-intro">{{ t('invoiceCleanup.resultsIntro') }}</p>
 
+      <!-- ponytail: plain tiles; they move to part B's Common/FigureTile.vue once !806 merges. -->
       <dl class="labinux-invoice-tiles">
         <div><dt>{{ t('invoiceCleanup.tiles.found') }}</dt><dd>{{ results.processed_invoices ?? rows.length }}</dd></div>
         <div><dt>{{ t('invoiceCleanup.tiles.kept') }}</dt><dd>{{ results.cleaned_invoices ?? rows.length }}</dd></div>
@@ -456,12 +457,6 @@ function exportCsv() {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.labinux-invoice-muted {
-  margin: -10px 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-control);
 }
 
 .labinux-invoice-tiles {
