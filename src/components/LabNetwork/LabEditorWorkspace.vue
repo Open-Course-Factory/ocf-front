@@ -145,7 +145,7 @@
 </template>
 
 <script setup lang="ts">
-import { Globe, Network, Plug, Plus, SlidersHorizontal } from 'lucide-vue-next'
+import { Globe, Monitor, Network, Plug, Plus, SlidersHorizontal } from 'lucide-vue-next'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import TabStrip from '../Common/TabStrip.vue'
 import OrgDiskQuotaLine from '../MachineTemplates/OrgDiskQuotaLine.vue'
@@ -295,7 +295,7 @@ watch(() => network.machines.value.some(m => scriptOf(m) !== (m.setup_script ?? 
 const tabKey = (id: string) => `machine-${id}`
 const idOf = (key: string) => key.replace(/^machine-/, '')
 const tabs = computed(() => ordered.value.map(m => ({
-  key: tabKey(m.id), label: m.name, icon: 'fas fa-desktop', color: machineColor(m), textColor: machineTextColor(m)
+  key: tabKey(m.id), label: m.name, icon: Monitor, color: machineColor(m), textColor: machineTextColor(m)
 })))
 
 // The open machine, or the switch picked: its cables stand out on the drawing.

@@ -44,7 +44,7 @@
       :style="tab.color ? { '--tab-color': tab.color, '--tab-text-color': tab.textColor } : undefined"
       @click="emit('update:modelValue', tab.key)"
     >
-      <i v-if="tab.icon" :class="tab.icon" aria-hidden="true"></i>
+      <component :is="tab.icon" v-if="tab.icon" :size="16" aria-hidden="true" />
       {{ tab.label }}
       <span v-if="tab.status" class="tab-strip__dot" :class="`is-${tab.status}`" :title="tab.statusLabel" aria-hidden="true"></span>
       <span v-if="tab.statusLabel" class="ocf-sr-only">{{ tab.statusLabel }}</span>
@@ -53,10 +53,12 @@
 </template>
 
 <script setup lang="ts">
+import type { Component } from 'vue'
+
 export interface TabDefinition {
   key: string
   label: string
-  icon?: string
+  icon?: Component
   // The window variant: the tab's own colour (its icon's, then its label's), and a status dot.
   color?: string
   textColor?: string
@@ -147,7 +149,7 @@ function onKeydown(e: KeyboardEvent) {
   font-weight: 600;
 }
 
-.tab-strip--window .tab-strip__btn i {
+.tab-strip--window .tab-strip__btn svg {
   color: var(--tab-color, inherit);
 }
 

@@ -412,7 +412,7 @@
 </template>
 
 <script setup lang="ts">
-import { AppWindow, FlaskConical, Plus, User } from 'lucide-vue-next'
+import { AppWindow, Eye, FlaskConical, Plus, Settings, User, Users } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import { Check, CircleAlert } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
@@ -595,9 +595,9 @@ const filter = ref('all')
 const filters = [{ value: 'all', label: 'Linux', count: 3 }, { value: 'debian', label: 'Debian', count: 1 }, { value: 'ubuntu', label: 'Ubuntu', count: 2 }]
 const activeTab = ref('overview')
 const tabs = computed(() => [
-  { key: 'overview', label: t('designSystem.tabOverview'), icon: 'fas fa-eye' },
-  { key: 'members', label: t('designSystem.tabMembers'), icon: 'fas fa-users' },
-  { key: 'settings', label: t('designSystem.tabSettings'), icon: 'fas fa-cog' }
+  { key: 'overview', label: t('designSystem.tabOverview'), icon: Eye },
+  { key: 'members', label: t('designSystem.tabMembers'), icon: Users },
+  { key: 'settings', label: t('designSystem.tabSettings'), icon: Settings }
 ])
 
 const columns = computed(() => [
