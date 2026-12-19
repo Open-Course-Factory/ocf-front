@@ -350,6 +350,15 @@
   padding-left: 0;
 }
 
+/* A row under another, as a class's groups under it: indented, on the sunken background. */
+.labinux-panel-table tr.is-group td {
+  background: var(--color-bg-sunken);
+}
+
+.labinux-panel-table tr.is-group td:first-child {
+  padding-left: 36px;
+}
+
 .labinux-panel-table td.is-lead,
 .labinux-panel-table td.is-number {
   color: var(--color-text-primary);
