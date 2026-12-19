@@ -9,17 +9,17 @@
   >
     <p>{{ t('sessionDeleteModal.body') }}</p>
     <div class="alert alert-danger delete-warning" data-testid="delete-warning">
-      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+      <TriangleAlert :size="16" aria-hidden="true" />
       <span>{{ t('sessionDeleteModal.warning') }}</span>
     </div>
 
     <template #footer>
       <button type="button" class="btn btn-danger" data-testid="confirm-delete-cta" :disabled="deleting" @click="emit('confirm')">
-        <i class="fas fa-trash" aria-hidden="true"></i>
+        <Trash2 :size="16" aria-hidden="true" />
         {{ t('sessionDeleteModal.confirm') }}
       </button>
       <button type="button" class="btn btn-secondary" data-testid="cancel-delete-cta" :disabled="deleting" @click="emit('cancel')">
-        <i class="fas fa-times" aria-hidden="true"></i>
+        <X :size="16" aria-hidden="true" />
         {{ t('sessionDeleteModal.cancel') }}
       </button>
     </template>
@@ -27,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { Trash2 } from 'lucide-vue-next'
+import { Trash2, TriangleAlert, X } from 'lucide-vue-next'
 import BaseModal from '../Modals/BaseModal.vue'
 import { useTranslations } from '../../composables/useTranslations'
 
@@ -63,7 +63,7 @@ const { t } = useTranslations({
   gap: var(--spacing-sm);
 }
 
-.delete-warning i {
+.delete-warning svg {
   flex-shrink: 0;
   margin-top: 2px;
 }

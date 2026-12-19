@@ -17,10 +17,10 @@
       <!-- Popped out: the console lives in its own window, so this one stays
            unmounted rather than fighting it over the terminal size. -->
       <div v-if="isPoppedOut" class="ocf-console-popped-out" data-testid="terminal-popped-out">
-        <i class="fas fa-up-right-from-square"></i>
+        <ExternalLink :size="20" aria-hidden="true" />
         <p>{{ t('terminalPanel.poppedOut') }}</p>
         <button type="button" class="btn btn-primary btn-sm" data-testid="terminal-pop-in" @click="popIn">
-          <i class="fas fa-down-left-and-up-right-to-center"></i>
+          <Minimize2 :size="16" aria-hidden="true" />
           {{ t('terminalPanel.bringBack') }}
         </button>
       </div>
@@ -105,7 +105,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import TerminalViewer from './TerminalViewer.vue'
-import { Terminal } from 'lucide-vue-next'
+import { ExternalLink, Minimize2, Terminal } from 'lucide-vue-next'
 import DesktopSlot from './DesktopSlot.vue'
 import { useTerminalPopout } from '../../composables/useTerminalPopout'
 import { useTranslations } from '../../composables/useTranslations'
@@ -261,8 +261,7 @@ defineExpose({
   color: var(--color-text-secondary);
 }
 
-.ocf-console-popped-out > i {
-  font-size: var(--font-size-xl);
+.ocf-console-popped-out > svg {
   color: var(--color-text-muted);
 }
 
