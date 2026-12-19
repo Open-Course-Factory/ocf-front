@@ -4,7 +4,7 @@
     class="alert alert-danger"
     role="alert"
   >
-    <i class="fas fa-exclamation-triangle"></i>
+    <TriangleAlert :size="18" class="alert-icon" aria-hidden="true" />
     <span class="alert-message">{{ message }}</span>
     <button
       v-if="dismissible"
@@ -13,7 +13,7 @@
       @click="handleDismiss"
       :aria-label="effectiveDismissLabel"
     >
-      <i class="fas fa-times"></i>
+      <X :size="14" aria-hidden="true" />
     </button>
   </div>
 </template>
@@ -37,6 +37,7 @@
  * />
  */
 
+import { TriangleAlert, X } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 
@@ -92,9 +93,8 @@ const handleDismiss = () => {
   color: var(--color-danger-text);
 }
 
-.alert i.fa-exclamation-triangle {
+.alert-icon {
   flex-shrink: 0;
-  font-size: var(--font-size-lg);
 }
 
 .alert-message {
