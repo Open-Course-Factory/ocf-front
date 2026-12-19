@@ -6,6 +6,27 @@
  * Import this in components that use cards or list items
  */
 
+/* === PANEL (board 460) ===
+ * A titled section of a page: the admin dashboard's index, the settings pages'
+ * sections. The title is an h2; the content follows in a 12 px rhythm. */
+
+.labinux-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 24px;
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-bg-primary);
+}
+
+.labinux-panel > h2 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
 /* === CARD BASE STYLES === */
 
 .card {
