@@ -463,6 +463,14 @@
   color: var(--color-text-muted);
 }
 
+/* The same look for a lucide icon (40 px), which is not a line of text. */
+.empty-state svg {
+  display: block;
+  margin: 0 auto var(--spacing-lg);
+  opacity: 0.5;
+  color: var(--color-text-muted);
+}
+
 .empty-state p {
   font-size: var(--font-size-lg);
   margin: 0;

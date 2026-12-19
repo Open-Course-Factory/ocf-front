@@ -26,7 +26,7 @@
 <template>
   <PageFrame class="design-system-audit">
     <div class="audit-header">
-      <h1><i class="fas fa-palette"></i> {{ t('designSystem.title') }}</h1>
+      <h1><Palette :size="20" aria-hidden="true" /> {{ t('designSystem.title') }}</h1>
       <div class="theme-toggle">
         <button
           v-for="theme in (['light', 'dark'] as const)"
@@ -36,7 +36,7 @@
           :aria-pressed="currentTheme === theme"
           @click="setTheme(theme)"
         >
-          <i :class="theme === 'light' ? 'fas fa-sun' : 'fas fa-moon'" aria-hidden="true"></i> {{ t(`designSystem.${theme}`) }}
+          <component :is="theme === 'light' ? Sun : Moon" :size="16" aria-hidden="true" /> {{ t(`designSystem.${theme}`) }}
         </button>
       </div>
     </div>
@@ -83,9 +83,9 @@
           <div class="dsa-row">
             <button type="button" class="btn btn-primary btn-sm">btn-sm</button>
             <button type="button" class="btn btn-primary btn-lg">btn-lg</button>
-            <button type="button" class="btn btn-primary"><i class="fas fa-plus"></i> icon</button>
+            <button type="button" class="btn btn-primary"><Plus :size="16" aria-hidden="true" /> icon</button>
             <button type="button" class="btn btn-primary" disabled>disabled</button>
-            <button type="button" class="btn-icon" :aria-label="t('designSystem.more')"><i class="fas fa-ellipsis-v"></i></button>
+            <button type="button" class="btn-icon" :aria-label="t('designSystem.more')"><EllipsisVertical :size="16" aria-hidden="true" /></button>
           </div>
           <h3 class="caption">.labinux-btn (generic list, board 449)</h3>
           <div class="dsa-row">
@@ -154,10 +154,10 @@
           <h3 class="caption">UI/ErrorAlert.vue</h3>
           <ErrorAlert :message="t('designSystem.error')" />
           <h3 class="caption">.alert</h3>
-          <div class="alert alert-success"><i class="fas fa-check-circle"></i> alert-success</div>
-          <div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> alert-warning</div>
-          <div class="alert alert-danger"><i class="fas fa-times-circle"></i> alert-danger</div>
-          <div class="alert alert-info"><i class="fas fa-info-circle"></i> alert-info</div>
+          <div class="alert alert-success"><CircleCheck :size="16" aria-hidden="true" /> alert-success</div>
+          <div class="alert alert-warning"><TriangleAlert :size="16" aria-hidden="true" /> alert-warning</div>
+          <div class="alert alert-danger"><CircleX :size="16" aria-hidden="true" /> alert-danger</div>
+          <div class="alert alert-info"><Info :size="16" aria-hidden="true" /> alert-info</div>
           <h3 class="caption">.labinux-auth-action</h3>
           <button type="button" class="btn btn-primary labinux-auth-action">btn-primary labinux-auth-action</button>
           <button type="button" class="btn btn-neutral labinux-auth-action">btn-neutral labinux-auth-action</button>
@@ -214,9 +214,9 @@
           <TabStrip v-model="activeTab" :tabs="tabs" :aria-label="t('designSystem.tabsMenus')" />
           <h3 class="caption">Common/DropdownMenu.vue</h3>
           <DropdownMenu align="left" :trigger-label="t('designSystem.more')">
-            <button type="button" class="ocf-dropdown-item"><i class="fas fa-edit"></i> {{ t('designSystem.edit') }}</button>
-            <button type="button" class="ocf-dropdown-item" disabled><i class="fas fa-copy"></i> {{ t('designSystem.disabled') }}</button>
-            <button type="button" class="ocf-dropdown-item ocf-dropdown-item--danger"><i class="fas fa-trash"></i> {{ t('designSystem.delete') }}</button>
+            <button type="button" class="ocf-dropdown-item"><Pencil :size="16" aria-hidden="true" /> {{ t('designSystem.edit') }}</button>
+            <button type="button" class="ocf-dropdown-item" disabled><Copy :size="16" aria-hidden="true" /> {{ t('designSystem.disabled') }}</button>
+            <button type="button" class="ocf-dropdown-item ocf-dropdown-item--danger"><Trash2 :size="16" aria-hidden="true" /> {{ t('designSystem.delete') }}</button>
           </DropdownMenu>
         </div>
       </section>
@@ -236,7 +236,7 @@
           <h3 class="caption">Common/RowList.vue, Common/ListRow.vue</h3>
           <RowList :more-label="t('designSystem.more')">
             <ListRow :title="t('designSystem.cardTitle')" :description="t('designSystem.cardBody')" details="Debian · S">
-              <template #lead><i class="fas fa-server" aria-hidden="true"></i></template>
+              <template #lead><Server :size="24" aria-hidden="true" /></template>
               <template #badges><span class="badge badge-success">badge-success</span></template>
               <template #action><Button variant="outline-primary">{{ t('designSystem.edit') }}</Button></template>
               <template #menu><button type="button" class="ocf-dropdown-item ocf-dropdown-item--danger">{{ t('designSystem.delete') }}</button></template>
@@ -278,7 +278,7 @@
           <h3 class="caption">Generic/EntityTable.vue</h3>
           <EntityTable :columns="columns" :rows="rows" searchable show-count>
             <template #row-actions>
-              <button type="button" class="btn-icon" :aria-label="t('designSystem.edit')"><i class="fas fa-edit"></i></button>
+              <button type="button" class="btn-icon" :aria-label="t('designSystem.edit')"><Pencil :size="16" aria-hidden="true" /></button>
             </template>
           </EntityTable>
           <h3 class="caption">.labinux-pill</h3>
@@ -361,7 +361,7 @@
           />
           <h3 class="caption">.empty-state</h3>
           <div class="empty-state">
-            <i class="fas fa-inbox"></i>
+            <Inbox :size="40" aria-hidden="true" />
             <p>{{ t('designSystem.emptyTitle') }}</p>
           </div>
         </div>
@@ -412,9 +412,8 @@
 </template>
 
 <script setup lang="ts">
-import { AppWindow, Eye, FlaskConical, Plus, Settings, User, Users } from 'lucide-vue-next'
+import { AppWindow, Check, CircleAlert, CircleCheck, CircleX, Copy, EllipsisVertical, Eye, FlaskConical, Inbox, Info, Moon, Palette, Pencil, Plus, Server, Settings, Sun, Trash2, TriangleAlert, User, Users } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
-import { Check, CircleAlert } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import { useTheme } from '../../composables/useTheme'
 import vars from '../../assets/styles/variables.css?raw'
