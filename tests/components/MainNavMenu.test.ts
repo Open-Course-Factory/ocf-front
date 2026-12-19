@@ -298,6 +298,8 @@ describe('a learner\'s menu', () => {
 
     expect(offered(menu)).toEqual(['/labs', '/my-machines', '/organizations', '/help'])
     expect(linkTo(menu, '/labs').text()).toBe('Mes labs')
+    // The page it opens is "Vos organisations": the menu names it in sentence case too.
+    expect(linkTo(menu, '/organizations').text()).toBe('Mes organisations')
   })
 
   it.each([
