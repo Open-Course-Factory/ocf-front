@@ -15,222 +15,139 @@
  *
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * The Surveillance layout (board 460): the header says when the figures were
+ * last refreshed; a failed refresh keeps the figures already on screen.
  */
 -->
 
 <template>
-  <div class="admin-observability">
-    <header class="page-header">
-      <div class="header-text">
-        <h1>
-          <i class="fas fa-heart-pulse"></i>
-          {{ t('adminObservability.title') }}
-        </h1>
-        <p class="page-subtitle">{{ t('adminObservability.subtitle') }}</p>
-      </div>
-      <button
-        type="button"
-        class="refresh-btn"
-        data-testid="refresh-button"
-        :disabled="loading"
-        @click="refresh"
-      >
-        <i class="fas" :class="loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'"></i>
-        {{ t('adminObservability.refresh') }}
-      </button>
-    </header>
+  <PageFrame>
+    <PageHeader :title="t('adminObservability.title')" :intro="t('adminObservability.subtitle')">
+      <RefreshStatus :refreshed-at="refreshedAt" :failed="failed" :refreshing="refreshing" @refresh="refresh" />
+    </PageHeader>
 
-    <p v-if="loading && !metrics" class="status-message">
-      {{ t('adminObservability.loading') }}
-    </p>
+    <p v-if="!metrics && refreshing" class="labinux-observability-message">{{ t('adminObservability.loading') }}</p>
+    <p v-else-if="!metrics && failed" class="labinux-observability-message is-error" role="alert">{{ t('adminObservability.fetchError') }}</p>
 
-    <p v-else-if="error" class="status-message error-message">
-      <i class="fas fa-exclamation-triangle"></i>
-      {{ error }}
-    </p>
-
-    <section v-if="metrics" class="metrics-sections">
-      <!-- Stripe sync -->
-      <article class="metrics-card">
-        <header class="card-header">
-          <h2>
-            <i class="fab fa-stripe-s"></i>
-            {{ t('adminObservability.stripe.title') }}
-          </h2>
-        </header>
-        <div class="counter-grid">
-          <div
-            v-for="op in stripeOperations"
-            :key="op.key"
-            class="counter-cell"
-            :class="{ 'failure-nonzero': op.failure > 0 }"
-          >
-            <span class="counter-label">{{ op.label }}</span>
-            <div class="counter-pair">
-              <span class="counter-value success">
-                <i class="fas fa-check"></i>
-                {{ op.success }}
-                <small>{{ t('adminObservability.stripe.success') }}</small>
-              </span>
-              <span class="counter-value" :class="{ failure: op.failure > 0 }">
-                <i class="fas fa-times"></i>
-                {{ op.failure }}
-                <small>{{ t('adminObservability.stripe.failure') }}</small>
-              </span>
-            </div>
-          </div>
-          <div
-            class="counter-cell"
-            :class="{ 'failure-nonzero': metrics.stripe.panics > 0 }"
-          >
-            <span class="counter-label">{{ t('adminObservability.stripe.panics') }}</span>
-            <span class="counter-value-large">{{ metrics.stripe.panics }}</span>
-          </div>
+    <template v-if="metrics">
+      <section class="labinux-panel" aria-labelledby="obs-stripe">
+        <h2 id="obs-stripe" class="labinux-panel-title">{{ t('adminObservability.stripe.title') }}</h2>
+        <table class="labinux-panel-table labinux-observability-sync">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('adminObservability.stripe.operation') }}</th>
+              <th scope="col" class="is-number">{{ t('adminObservability.stripe.success') }}</th>
+              <th scope="col" class="is-number">{{ t('adminObservability.stripe.failure') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="op in stripeOperations" :key="op.key">
+              <td class="is-lead">{{ op.label }}</td>
+              <td class="is-number">{{ op.success }}</td>
+              <td class="is-number" :class="{ 'is-failure': op.failure > 0 }">{{ op.failure }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="labinux-figures">
+          <FigureTile :label="t('adminObservability.stripe.panics')" :value="metrics.stripe.panics" alarm />
+          <FigureTile :label="t('adminObservability.stripe.queue.pendingDepth')" :value="metrics.stripe.queue.pending_depth" />
+          <FigureTile :label="t('adminObservability.stripe.queue.retry')" :value="metrics.stripe.queue.retry" />
+          <FigureTile :label="t('adminObservability.stripe.queue.exhausted')" :value="metrics.stripe.queue.exhausted" alarm />
         </div>
-        <div class="queue-section">
-          <h3 class="queue-title">{{ t('adminObservability.stripe.queue.title') }}</h3>
-          <div class="counter-grid">
-            <div class="counter-cell">
-              <span class="counter-label">{{ t('adminObservability.stripe.queue.pendingDepth') }}</span>
-              <span class="counter-value-large">{{ metrics.stripe.queue.pending_depth }}</span>
-            </div>
-            <div class="counter-cell">
-              <span class="counter-label">{{ t('adminObservability.stripe.queue.retry') }}</span>
-              <span class="counter-value-large">{{ metrics.stripe.queue.retry }}</span>
-            </div>
-            <div
-              class="counter-cell"
-              :class="{ 'failure-nonzero': metrics.stripe.queue.exhausted > 0 }"
-            >
-              <span class="counter-label">{{ t('adminObservability.stripe.queue.exhausted') }}</span>
-              <span class="counter-value-large">{{ metrics.stripe.queue.exhausted }}</span>
-            </div>
-          </div>
-        </div>
-      </article>
+      </section>
 
-      <!-- Scenarios -->
-      <article class="metrics-card">
-        <header class="card-header">
-          <h2>
-            <i class="fas fa-flask"></i>
-            {{ t('adminObservability.scenarios.title') }}
-          </h2>
-        </header>
-        <div class="counter-grid">
-          <div
-            class="counter-cell"
-            :class="{ 'failure-nonzero': metrics.scenarios.setup_panics > 0 }"
-          >
-            <span class="counter-label">{{ t('adminObservability.scenarios.setupPanics') }}</span>
-            <span class="counter-value-large">{{ metrics.scenarios.setup_panics }}</span>
-          </div>
-          <div
-            class="counter-cell"
-            :class="{ 'failure-nonzero': metrics.scenarios.setup_failed_transitions > 0 }"
-          >
-            <span class="counter-label">{{ t('adminObservability.scenarios.setupFailedTransitions') }}</span>
-            <span class="counter-value-large">{{ metrics.scenarios.setup_failed_transitions }}</span>
-          </div>
-          <div
-            class="counter-cell"
-            :class="{ 'failure-nonzero': metrics.scenarios.terminal_stop_failures > 0 }"
-          >
-            <span class="counter-label">{{ t('adminObservability.scenarios.terminalStopFailures') }}</span>
-            <span class="counter-value-large">{{ metrics.scenarios.terminal_stop_failures }}</span>
-          </div>
+      <section class="labinux-panel" aria-labelledby="obs-labs">
+        <h2 id="obs-labs" class="labinux-panel-title">{{ t('adminObservability.scenarios.title') }}</h2>
+        <div class="labinux-figures">
+          <FigureTile :label="t('adminObservability.scenarios.setupPanics')" :value="metrics.scenarios.setup_panics" alarm />
+          <FigureTile :label="t('adminObservability.scenarios.setupFailedTransitions')" :value="metrics.scenarios.setup_failed_transitions" alarm />
+          <FigureTile :label="t('adminObservability.scenarios.terminalStopFailures')" :value="metrics.scenarios.terminal_stop_failures" alarm />
         </div>
-      </article>
+      </section>
 
-      <!-- Recent hook errors -->
-      <article class="metrics-card">
-        <header class="card-header">
-          <h2>
-            <i class="fas fa-bug"></i>
-            {{ t('adminObservability.hooks.title') }}
-          </h2>
-        </header>
-        <p
-          v-if="metrics.hooks.recent_errors.length === 0"
-          class="empty-state"
-        >
-          <i class="fas fa-check-circle"></i>
+      <section class="labinux-panel" aria-labelledby="obs-hooks">
+        <h2 id="obs-hooks" class="labinux-panel-title">{{ t('adminObservability.hooks.title') }}</h2>
+        <p v-if="metrics.hooks.recent_errors.length === 0" class="labinux-observability-calm">
+          <CircleCheck :size="18" aria-hidden="true" />
           {{ t('adminObservability.hooks.noRecentErrors') }}
         </p>
-        <div v-else class="table-wrapper">
-          <table class="hooks-table">
+        <div v-else class="labinux-table-scroll">
+          <table class="labinux-panel-table labinux-observability-hooks">
             <thead>
               <tr>
-                <th>{{ t('adminObservability.hooks.col.timestamp') }}</th>
-                <th>{{ t('adminObservability.hooks.col.hookName') }}</th>
-                <th>{{ t('adminObservability.hooks.col.entity') }}</th>
-                <th>{{ t('adminObservability.hooks.col.hookType') }}</th>
-                <th>{{ t('adminObservability.hooks.col.error') }}</th>
+                <th scope="col">{{ t('adminObservability.hooks.col.timestamp') }}</th>
+                <th scope="col">{{ t('adminObservability.hooks.col.hookName') }}</th>
+                <th scope="col">{{ t('adminObservability.hooks.col.entity') }}</th>
+                <th scope="col">{{ t('adminObservability.hooks.col.hookType') }}</th>
+                <th scope="col">{{ t('adminObservability.hooks.col.error') }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="(err, i) in metrics.hooks.recent_errors"
-                :key="`${err.timestamp}-${i}`"
-              >
-                <td class="timestamp-cell">{{ err.timestamp }}</td>
-                <td class="hook-name-cell">{{ err.hook_name }}</td>
+              <tr v-for="(err, i) in metrics.hooks.recent_errors" :key="`${err.timestamp}-${i}`">
+                <td class="labinux-observability-date">{{ formatWhen(err.timestamp) }}</td>
+                <td><code>{{ err.hook_name }}</code></td>
                 <td>{{ err.entity_name }}</td>
-                <td>
-                  <span class="hook-type-badge">{{ err.hook_type }}</span>
-                </td>
-                <td class="error-cell">{{ err.error }}</td>
+                <td><span class="labinux-pill">{{ err.hook_type }}</span></td>
+                <td>{{ err.error }}</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </article>
-    </section>
-  </div>
+      </section>
+    </template>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
+import { CircleCheck } from 'lucide-vue-next'
+import PageFrame from '../../Common/PageFrame.vue'
+import PageHeader from '../../Common/PageHeader.vue'
+import FigureTile from '../../Common/FigureTile.vue'
+import RefreshStatus from '../../Admin/RefreshStatus.vue'
 import { useTranslations } from '../../../composables/useTranslations'
+import { useLiveRefresh } from '../../../composables/useLiveRefresh'
+import { currentUserTimezone } from '../../../composables/useFormatters'
+import { formatDateTime, intlLocale } from '../../../utils/formatters'
 import {
   observabilityService,
   type ObservabilityMetrics
 } from '../../../services/domain/admin/observabilityService'
 
-const { t } = useTranslations({
+const { t, locale } = useTranslations({
   en: {
     adminObservability: {
       title: 'Observability',
-      subtitle: 'Platform health metrics — Stripe sync, lab sessions, and recent hook errors.',
-      refresh: 'Refresh',
-      loading: 'Loading metrics...',
-      fetchError: 'Failed to load observability metrics',
+      subtitle: 'This page counts the failures of the Stripe sync, of lab sessions and of hooks.',
+      loading: 'Loading the figures…',
+      fetchError: 'The figures could not be loaded. Check that the API answers, then click "Refresh".',
       stripe: {
-        title: 'Stripe sync',
-        create: 'Create',
+        title: 'Sync with Stripe',
+        operation: 'Operation',
+        create: 'Creation',
         update: 'Update',
-        archive: 'Archive',
-        success: 'Success',
-        failure: 'Failure',
+        archive: 'Archiving',
+        success: 'Succeeded',
+        failure: 'Failed',
         panics: 'Panics',
         queue: {
-          title: 'Queue',
-          pendingDepth: 'Pending depth',
-          retry: 'Retries',
-          exhausted: 'Exhausted (max retries reached)'
+          pendingDepth: 'Operations waiting',
+          retry: 'Operations to retry',
+          exhausted: 'Operations given up'
         }
       },
       scenarios: {
         title: 'Lab sessions',
-        setupPanics: 'Setup panics',
-        setupFailedTransitions: 'Setup failed transitions',
-        terminalStopFailures: 'Terminal stop failures'
+        setupPanics: 'Panics at start',
+        setupFailedTransitions: 'Failed starts',
+        terminalStopFailures: 'Failed machine stops'
       },
       hooks: {
         title: 'Recent hook errors',
-        noRecentErrors: 'No recent hook errors',
+        noRecentErrors: 'No hook has failed recently.',
         col: {
-          timestamp: 'Timestamp',
+          timestamp: 'Date',
           hookName: 'Hook',
           entity: 'Entity',
           hookType: 'Type',
@@ -242,36 +159,35 @@ const { t } = useTranslations({
   fr: {
     adminObservability: {
       title: 'Observabilité',
-      subtitle: 'Métriques de santé de la plateforme — synchronisation Stripe, sessions de labs et erreurs de hooks récentes.',
-      refresh: 'Actualiser',
-      loading: 'Chargement des métriques...',
-      fetchError: 'Échec du chargement des métriques d\'observabilité',
+      subtitle: 'Cette page compte les échecs de la synchronisation Stripe, des sessions de lab et des hooks.',
+      loading: 'Chargement des chiffres…',
+      fetchError: 'Impossible de charger les chiffres. Vérifiez que l\'API répond, puis cliquez sur "Actualiser".',
       stripe: {
-        title: 'Synchronisation Stripe',
+        title: 'Synchronisation avec Stripe',
+        operation: 'Opération',
         create: 'Création',
         update: 'Mise à jour',
         archive: 'Archivage',
-        success: 'Succès',
-        failure: 'Échec',
-        panics: 'Paniques',
+        success: 'Réussies',
+        failure: 'Échouées',
+        panics: 'Panics',
         queue: {
-          title: 'File d\'attente',
-          pendingDepth: 'En attente',
-          retry: 'Réessais',
-          exhausted: 'Épuisés (max atteint)'
+          pendingDepth: 'Opérations en attente',
+          retry: 'Opérations à réessayer',
+          exhausted: 'Opérations abandonnées'
         }
       },
       scenarios: {
-        title: 'Sessions de labs',
-        setupPanics: 'Paniques setup',
-        setupFailedTransitions: 'Échecs setup',
-        terminalStopFailures: 'Échecs arrêt terminal'
+        title: 'Sessions de lab',
+        setupPanics: 'Panics au démarrage',
+        setupFailedTransitions: 'Démarrages en échec',
+        terminalStopFailures: 'Arrêts de machine en échec'
       },
       hooks: {
-        title: 'Erreurs de hooks récentes',
-        noRecentErrors: 'Aucune erreur de hook récente',
+        title: 'Erreurs récentes des hooks',
+        noRecentErrors: 'Aucun hook n\'a échoué récemment.',
         col: {
-          timestamp: 'Horodatage',
+          timestamp: 'Date',
           hookName: 'Hook',
           entity: 'Entité',
           hookType: 'Type',
@@ -283,362 +199,70 @@ const { t } = useTranslations({
 })
 
 const metrics = ref<ObservabilityMetrics | null>(null)
-const loading = ref(false)
-const error = ref('')
+
+const { refreshedAt, failed, refreshing, refresh } = useLiveRefresh(async () => {
+  metrics.value = await observabilityService.getMetrics()
+}, 30_000)
 
 const stripeOperations = computed(() => {
   if (!metrics.value) return []
-  return [
-    {
-      key: 'create',
-      label: t('adminObservability.stripe.create'),
-      success: metrics.value.stripe.create.success,
-      failure: metrics.value.stripe.create.failure
-    },
-    {
-      key: 'update',
-      label: t('adminObservability.stripe.update'),
-      success: metrics.value.stripe.update.success,
-      failure: metrics.value.stripe.update.failure
-    },
-    {
-      key: 'archive',
-      label: t('adminObservability.stripe.archive'),
-      success: metrics.value.stripe.archive.success,
-      failure: metrics.value.stripe.archive.failure
-    }
-  ]
+  const stripe = metrics.value.stripe
+  return (['create', 'update', 'archive'] as const).map(key => ({
+    key,
+    label: t(`adminObservability.stripe.${key}`),
+    success: stripe[key].success,
+    failure: stripe[key].failure
+  }))
 })
 
-async function refresh() {
-  loading.value = true
-  error.value = ''
-  try {
-    metrics.value = await observabilityService.getMetrics()
-  } catch (err: any) {
-    error.value =
-      err?.response?.data?.error_message ||
-      err?.response?.data?.message ||
-      err?.message ||
-      t('adminObservability.fetchError')
-  } finally {
-    loading.value = false
-  }
+function formatWhen(timestamp: string) {
+  return formatDateTime(timestamp, intlLocale(locale.value), timestamp, currentUserTimezone())
 }
-
-onMounted(refresh)
 </script>
 
 <style scoped>
-.admin-observability {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: var(--spacing-xl);
+.labinux-observability-message {
+  margin: 0;
+  color: var(--color-text-muted);
 }
 
-.page-header {
+.labinux-observability-message.is-error {
+  color: var(--color-danger-text);
+}
+
+.labinux-observability-sync {
+  max-width: 520px;
+}
+
+.labinux-observability-sync .is-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.labinux-observability-sync td.is-failure {
+  color: var(--color-danger-text);
+}
+
+.labinux-observability-hooks {
+  min-width: 760px;
+}
+
+.labinux-observability-date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.labinux-figures {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-xl);
   flex-wrap: wrap;
+  gap: 12px;
 }
 
-.header-text {
-  flex: 1;
-  min-width: 280px;
-}
-
-.page-header h1 {
-  margin: 0 0 var(--spacing-sm) 0;
-  color: var(--color-text-primary);
-  font-size: 2rem;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-}
-
-.page-header h1 i {
-  color: var(--color-primary);
-}
-
-.page-subtitle {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-base);
-}
-
-.refresh-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-primary);
-  color: var(--color-primary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.refresh-btn:hover:not(:disabled) {
-  background: var(--color-primary);
-  color: var(--color-bg-primary);
-}
-
-.refresh-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.status-message {
-  padding: var(--spacing-lg);
-  color: var(--color-text-secondary);
-  text-align: center;
-}
-
-.error-message {
-  color: var(--color-danger-text);
-  background: var(--color-danger-bg);
-  border: 1px solid var(--color-danger-border);
-  border-radius: var(--border-radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-}
-
-.metrics-sections {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
-}
-
-.metrics-card {
-  background: var(--color-bg-primary);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-}
-
-.card-header {
-  padding: var(--spacing-md) var(--spacing-lg);
-  background: var(--color-bg-secondary);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  color: var(--color-text-primary);
+.labinux-observability-calm {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-}
-
-.card-header h2 i {
-  color: var(--color-primary);
-}
-
-.counter-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--spacing-md);
-  padding: var(--spacing-lg);
-}
-
-.queue-section {
-  border-top: var(--border-width-thin) solid var(--color-border-light);
-}
-
-.queue-title {
   margin: 0;
-  padding: var(--spacing-md) var(--spacing-lg) 0 var(--spacing-lg);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.queue-section .counter-grid {
-  padding-top: var(--spacing-md);
-}
-
-.counter-cell {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-primary);
-}
-
-.counter-cell.failure-nonzero {
-  border-color: var(--color-danger-border);
-  background: var(--color-danger-bg);
-}
-
-.counter-cell.failure-nonzero .counter-label {
-  color: var(--color-danger-text);
-  font-weight: var(--font-weight-semibold);
-}
-
-.counter-label {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: var(--font-weight-medium);
-}
-
-.counter-pair {
-  display: flex;
-  gap: var(--spacing-md);
-}
-
-.counter-value {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.counter-value small {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-normal);
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-}
-
-.counter-value.success i {
   color: var(--color-success-text);
-}
-
-.counter-value.failure {
-  color: var(--color-danger-text);
-}
-
-.counter-value.failure i {
-  color: var(--color-danger-text);
-}
-
-.counter-value-large {
-  font-size: 2rem;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-}
-
-.failure-nonzero .counter-value-large {
-  color: var(--color-danger-text);
-}
-
-.empty-state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-xl);
-  margin: 0;
-  color: var(--color-text-muted);
-  font-style: italic;
-}
-
-.empty-state i {
-  color: var(--color-success-text);
-}
-
-.table-wrapper {
-  overflow-x: auto;
-}
-
-.hooks-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.hooks-table thead {
-  background: var(--color-bg-secondary);
-}
-
-.hooks-table th {
-  padding: var(--spacing-md) var(--spacing-lg);
-  text-align: left;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 2px solid var(--color-border-light);
-  white-space: nowrap;
-}
-
-.hooks-table td {
-  padding: var(--spacing-md) var(--spacing-lg);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-  vertical-align: top;
-}
-
-.hooks-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.timestamp-cell {
-  font-family: monospace;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
-.hook-name-cell {
-  font-family: monospace;
-  color: var(--color-primary);
-  font-weight: var(--font-weight-medium);
-}
-
-.hook-type-badge {
-  display: inline-block;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--border-radius-full);
-  background-color: var(--color-info-bg);
-  color: var(--color-info-text);
-  border: 1px solid var(--color-info-border);
-}
-
-.error-cell {
-  color: var(--color-danger-text);
-  font-family: monospace;
-  word-break: break-word;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .admin-observability {
-    padding: var(--spacing-md);
-  }
-
-  .page-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .counter-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hooks-table th,
-  .hooks-table td {
-    padding: var(--spacing-sm) var(--spacing-md);
-  }
 }
 </style>

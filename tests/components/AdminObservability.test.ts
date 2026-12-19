@@ -18,9 +18,10 @@ vi.mock('axios', () => ({
 
 // Make useTranslations a passthrough that returns the key — keeps assertions
 // stable across locales and avoids needing real message bundles.
-vi.mock('../../src/composables/useTranslations', () => ({
-  useTranslations: () => ({ t: (key: string) => key })
-}))
+vi.mock('../../src/composables/useTranslations', async () => {
+  const { ref } = await import('vue')
+  return { useTranslations: () => ({ t: (key: string) => key, locale: ref('en') }) }
+})
 
 import axios from 'axios'
 import { mount, flushPromises } from '@vue/test-utils'
@@ -129,5 +130,19 @@ describe('AdminObservability.vue', () => {
     expect(wrapper.text()).toContain('5')  // pending_depth
     expect(wrapper.text()).toContain('3')  // retry
     expect(wrapper.text()).toContain('1')  // exhausted
+  })
+
+  it('keeps the figures on screen and says so when a later refresh fails', async () => {
+    mockedAxios.get
+      .mockResolvedValueOnce({ data: populatedMetrics })
+      .mockRejectedValueOnce(new Error('network down'))
+
+    const wrapper = mount(AdminObservability)
+    await flushPromises()
+    await wrapper.find('[data-testid="refresh-button"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('connection refused')
+    expect(wrapper.find('[data-testid="refresh-status"]').text()).toBe('refreshStatus.failed')
   })
 })
