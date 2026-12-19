@@ -26,6 +26,11 @@ describe('labLaunchRefusalKey', () => {
     expect(labLaunchRefusalKey(refusal(422, { reason: 'servers_required' }))).toBe('runRecovery.serversRequired')
   })
 
+  it('names a lab the free plan cannot run: on a server, or in a browser that cannot take it', () => {
+    expect(labLaunchRefusalKey(refusal(422, { reason: 'needs_paid_plan' }))).toBe('runRecovery.needsPaidPlan')
+    expect(labLaunchRefusalKey(refusal(422, { reason: 'needs_paid_plan_or_device' }))).toBe('runRecovery.needsPaidPlanOrDevice')
+  })
+
   it('leaves every other refusal to the existing messages', () => {
     expect(labLaunchRefusalKey(refusal(422, { reason: 'local_machine_unavailable' }))).toBe('')
     expect(labLaunchRefusalKey(refusal(403, { reason: 'not_in_plan' }))).toBe('')
