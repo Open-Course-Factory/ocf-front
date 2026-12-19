@@ -1147,59 +1147,43 @@ export const helpEn = {
       },
 
       bulkImport: {
-        title: "Bulk import",
-        intro: "Create the accounts, the classes and the memberships of a whole cohort from CSV files. Nothing is written before you have seen what the import will do.",
+        title: "Importing members",
+        intro: "Create the accounts of a whole group of people at once from a CSV file. Labinux checks the file before it creates anything.",
         where: {
           title: "Where and who",
-          description: "From the organization page, \"Bulk import\" — or \"Import\" on the organization's card. The import is for managers and owners of the organization.",
-          caption: "The bulk import page: three drop zones, then the options."
+          description: "In the organization's space, the Members page offers \"Import a file\". Only managers and the owner see this button. Every person in the file becomes a member of the organization.",
+          caption: "The \"Import a file\" window: the file chosen, and what the import will do."
         },
-        files: {
-          title: "The three files",
-          description: "\"Download examples\" gives you a template of each. Comma, semicolon and tab separators are all detected.",
-          users: {
-            title: "Users CSV (required)",
-            description: "One line per person. Required: <code>email</code> and <code>name</code> — or <code>first_name</code> and <code>last_name</code>. Optional: <code>password</code> (generated when missing — the person must change it at first login), <code>role</code> (leave it empty), <code>external_id</code> (your own identifier, e.g. a student number)."
-          },
-          groups: {
-            title: "Groups CSV (optional)",
-            description: "One line per class to create: <code>group_name</code> (identifier), <code>display_name</code>, <code>description</code>, <code>parent_group</code> (for a sub-group), <code>max_members</code>, <code>expires_at</code>, <code>external_id</code>."
-          },
-          memberships: {
-            title: "Memberships CSV (optional)",
-            description: "Who goes where: <code>user_email</code>, <code>group_name</code>, <code>role</code> — <code>member</code> for a learner, <code>teacher</code>, <code>manager</code> or <code>owner</code> for staff."
-          },
-          nameSplit: "A single <code>name</code> column is split into first and last name. Open the preview of the users file (the eye on the drop zone) to check and adjust the cut for each line."
+        file: {
+          title: "The file",
+          description: "The file holds one line per person. The <code>email</code> and <code>name</code> columns are enough; you can also split the name into <code>first_name</code> and <code>last_name</code>. Labinux recognises the comma, the semicolon and the tab, and \"Download an example\" gives you a template.",
+          nameSplit: "Labinux splits a single <code>name</code> column into first and last name. \"See the file\" shows the split of each line and lets you correct it.",
+          verified: "<strong>Treat the addresses of the file as confirmed</strong>: the box is ticked by default, and the organization vouches for the addresses. Untick it to have each person confirm theirs first."
         },
-        options: {
-          title: "The options",
-          update: "<strong>Update existing users if found</strong> — an email already known is updated instead of skipped.",
-          verified: "<strong>Mark imported email addresses as verified</strong> — ticked by default: the organization vouches for the addresses, learners log in at once. Untick to make each learner confirm their address by email first.",
-          target: "<strong>Target group</strong> — every imported user is added to this class, on top of the memberships file. The simplest way to fill one class."
-        },
+        classes: "To put the people of a file in a class, import it from the class's page. They then also become members of the organization.",
         run: {
-          title: "Validate, then import",
+          title: "Check, then import",
           step1: {
-            title: "\"Validate & Import\"",
-            description: "The files are parsed and the whole import is simulated. Nothing is written yet."
+            title: "Choose the file",
+            description: "Labinux checks the file at once without writing anything, and says what the import will do: how many lines it holds and how many accounts it will create."
           },
           step2: {
-            title: "Read the summary",
-            description: "How many users will be created, updated or skipped, how many groups and memberships, then the warnings and the errors with their row and field. On errors, \"Back\", fix the file, and validate again."
+            title: "Fix the wrong lines",
+            description: "If a line is wrong, Labinux names it by its number and imports nothing. Fix the file, then choose it again."
           },
           step3: {
-            title: "\"Proceed with import\"",
-            description: "The import runs; do not close the window. The result screen gives the counts and, if some rows failed, the errors."
+            title: "Import",
+            description: "\"Import\" creates the accounts and adds them to the organization."
           },
           step4: {
-            title: "Download the credentials",
-            description: "When passwords were generated, the result screen offers a CSV of them. It is the only time they are shown: download it before closing. Later, passwords can be regenerated for selected learners from the Learners page of a class — by a manager or owner of the organization."
+            title: "Download the passwords",
+            description: "Labinux picks a password for each new account and offers them once, in a file with the columns name, email, password. Download it before closing the window: Labinux cannot show them again."
           }
         },
         nextSteps: {
           classes: {
             title: "Adding learners",
-            description: "The class-side view of the same steps"
+            description: "The same steps, seen from the class"
           },
           overview: {
             title: "Organizations",

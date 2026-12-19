@@ -1147,53 +1147,37 @@ export const helpFr = {
       },
 
       bulkImport: {
-        title: "Importation groupée",
-        intro: "Créez les comptes, les classes et les adhésions d'une cohorte entière à partir de fichiers CSV. Rien n'est écrit avant que vous ayez vu ce que l'import va faire.",
+        title: "Importer des membres",
+        intro: "Créez d'un coup les comptes de tout un groupe de personnes à partir d'un fichier CSV. Labinux vérifie le fichier avant de créer quoi que ce soit.",
         where: {
           title: "Où et qui",
-          description: "Depuis la page de l'organisation, « Importation groupée » — ou « Importer » sur la carte de l'organisation. L'import est réservé aux gestionnaires et propriétaires de l'organisation.",
-          caption: "La page d'importation groupée : trois zones de dépôt, puis les options."
+          description: "Dans l'espace de l'organisation, la page Membres propose « Importer un fichier ». Seuls les responsables et le propriétaire voient ce bouton. Chaque personne du fichier devient membre de l'organisation.",
+          caption: "La fenêtre « Importer un fichier » : le fichier choisi, et ce que l'import va faire."
         },
-        files: {
-          title: "Les trois fichiers",
-          description: "« Télécharger des exemples » vous donne un modèle de chacun. Virgule, point-virgule et tabulation sont tous détectés.",
-          users: {
-            title: "CSV des utilisateurs (requis)",
-            description: "Une ligne par personne. Requis : <code>email</code> et <code>name</code> — ou <code>first_name</code> et <code>last_name</code>. Facultatifs : <code>password</code> (généré s'il manque — la personne devra le changer à sa première connexion), <code>role</code> (laissez-le vide), <code>external_id</code> (votre propre identifiant, par exemple un numéro d'étudiant)."
-          },
-          groups: {
-            title: "CSV des groupes (facultatif)",
-            description: "Une ligne par classe à créer : <code>group_name</code> (identifiant), <code>display_name</code>, <code>description</code>, <code>parent_group</code> (pour un sous-groupe), <code>max_members</code>, <code>expires_at</code>, <code>external_id</code>."
-          },
-          memberships: {
-            title: "CSV des adhésions (facultatif)",
-            description: "Qui va où : <code>user_email</code>, <code>group_name</code>, <code>role</code> — <code>member</code> pour un apprenant, <code>teacher</code>, <code>manager</code> ou <code>owner</code> pour l'encadrement."
-          },
-          nameSplit: "Une colonne <code>name</code> unique est découpée en prénom et nom. Ouvrez l'aperçu du fichier des utilisateurs (« Aperçu » sur la zone de dépôt) pour vérifier et ajuster la coupe ligne par ligne."
+        file: {
+          title: "Le fichier",
+          description: "Le fichier contient une ligne par personne. Les colonnes <code>email</code> et <code>name</code> suffisent ; vous pouvez aussi séparer le nom en <code>first_name</code> et <code>last_name</code>. Labinux reconnaît la virgule, le point-virgule et la tabulation, et « Télécharger un exemple » vous donne un modèle.",
+          nameSplit: "Labinux découpe une colonne <code>name</code> unique en prénom et nom. « Voir le fichier » montre la coupure de chaque ligne et vous laisse la corriger.",
+          verified: "<strong>Considérer les adresses du fichier comme confirmées</strong> : la case est cochée par défaut, et l'organisation se porte garante des adresses. Décochez-la pour que chacun confirme d'abord la sienne."
         },
-        options: {
-          title: "Les options",
-          update: "<strong>Mettre à jour les utilisateurs existants si trouvés</strong> — un e-mail déjà connu est mis à jour au lieu d'être ignoré.",
-          verified: "<strong>Marquer les adresses e-mail importées comme vérifiées</strong> — coché par défaut : l'organisation se porte garante des adresses, les apprenants se connectent tout de suite. Décochez pour que chaque apprenant confirme d'abord son adresse par e-mail.",
-          target: "<strong>Groupe cible</strong> — chaque utilisateur importé est ajouté à cette classe, en plus du fichier des adhésions. Le plus simple pour remplir une seule classe."
-        },
+        classes: "Pour mettre les personnes d'un fichier dans une classe, importez-le depuis la page de la classe. Elles deviennent alors aussi membres de l'organisation.",
         run: {
-          title: "Valider, puis importer",
+          title: "Vérifier, puis importer",
           step1: {
-            title: "« Valider & importer »",
-            description: "Les fichiers sont lus et l'import entier est simulé. Rien n'est encore écrit."
+            title: "Choisissez le fichier",
+            description: "Labinux vérifie aussitôt le fichier sans rien écrire, et dit ce que l'import va faire : combien de lignes il contient et combien de comptes il va créer."
           },
           step2: {
-            title: "Lisez le résumé",
-            description: "Combien d'utilisateurs seront créés, mis à jour ou ignorés, combien de groupes et d'adhésions, puis les avertissements et les erreurs avec leur ligne et leur champ. En cas d'erreur, « Retour », corrigez le fichier, et validez de nouveau."
+            title: "Corrigez les lignes fausses",
+            description: "Si une ligne est fausse, Labinux la nomme avec son numéro et n'importe rien. Corrigez le fichier, puis choisissez-le à nouveau."
           },
           step3: {
-            title: "« Procéder à l'import »",
-            description: "L'import s'exécute ; ne fermez pas la fenêtre. L'écran de résultat donne les compteurs et, si des lignes ont échoué, les erreurs."
+            title: "Importez",
+            description: "« Importer » crée les comptes et les ajoute à l'organisation."
           },
           step4: {
-            title: "Téléchargez les identifiants",
-            description: "Quand des mots de passe ont été générés, l'écran de résultat en propose un CSV. C'est la seule fois où ils s'affichent : téléchargez-le avant de fermer. Plus tard, les mots de passe se régénèrent pour les apprenants sélectionnés depuis la page Apprenants d'une classe — par un gestionnaire ou propriétaire de l'organisation."
+            title: "Téléchargez les mots de passe",
+            description: "Labinux choisit le mot de passe de chaque nouveau compte et les propose une seule fois, dans un fichier aux colonnes name, email, password. Téléchargez-le avant de fermer la fenêtre : Labinux ne pourra plus les afficher."
           }
         },
         nextSteps: {
@@ -1203,7 +1187,7 @@ export const helpFr = {
           },
           overview: {
             title: "Organisations",
-            description: "Membres, rôles et forfaits"
+            description: "Membres, rôles et plans"
           }
         }
       },
