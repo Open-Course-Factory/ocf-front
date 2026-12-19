@@ -8,7 +8,7 @@
 
     <section class="labinux-panel" aria-labelledby="invoice-cleanup-setup">
       <h2 id="invoice-cleanup-setup" class="labinux-panel-title">{{ t('invoiceCleanup.setupTitle') }}</h2>
-      <div class="labinux-invoice-setup">
+      <div class="labinux-settings-grid is-three">
         <div class="labinux-field">
           <label for="invoice-cleanup-action" class="labinux-field-label">{{ t('invoiceCleanup.action') }}</label>
           <select id="invoice-cleanup-action" v-model="criteria.action" class="labinux-input">
@@ -41,8 +41,12 @@
     </section>
 
     <section v-if="results" class="labinux-panel" aria-labelledby="invoice-cleanup-results" data-testid="invoices-results">
-      <h2 id="invoice-cleanup-results" class="labinux-panel-title">{{ t('invoiceCleanup.resultsTitle') }}</h2>
-      <p v-if="!done" class="labinux-panel-intro">{{ t('invoiceCleanup.resultsIntro') }}</p>
+      <div class="labinux-panel-head">
+        <div>
+          <h2 id="invoice-cleanup-results" class="labinux-panel-title">{{ t('invoiceCleanup.resultsTitle') }}</h2>
+          <p v-if="!done" class="labinux-panel-intro">{{ t('invoiceCleanup.resultsIntro') }}</p>
+        </div>
+      </div>
 
       <!-- ponytail: plain tiles; they move to part B's Common/FigureTile.vue once !806 merges. -->
       <dl class="labinux-invoice-tiles">
@@ -53,7 +57,7 @@
         <div><dt>{{ t('invoiceCleanup.tiles.total') }}</dt><dd>{{ money(results.total_amount_cleaned ?? 0) }}</dd></div>
       </dl>
 
-      <p v-if="done" class="labinux-notice labinux-notice--success" role="status" data-testid="invoices-done">
+      <p v-if="done" class="labinux-notice is-success" role="status" data-testid="invoices-done">
         <CircleCheck :size="18" aria-hidden="true" />{{ doneSentence }}
       </p>
 
@@ -106,7 +110,7 @@
         </button>
       </div>
 
-      <p v-if="!done && chosenCount > LARGE_SELECTION" class="labinux-notice labinux-notice--warning" role="status">
+      <p v-if="!done && chosenCount > LARGE_SELECTION" class="labinux-notice is-warning" role="status">
         <TriangleAlert :size="18" aria-hidden="true" />{{ t('invoiceCleanup.largeSelection', { count: chosenCount }) }}
       </p>
 
@@ -436,13 +440,6 @@ function exportCsv() {
 </script>
 
 <style scoped>
-.labinux-invoice-setup {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 24px;
-  align-items: start;
-}
-
 .labinux-invoice-days {
   display: flex;
   align-items: center;
@@ -545,11 +542,5 @@ summary {
   min-height: 32px;
   color: var(--color-text-primary);
   font-weight: var(--font-weight-semibold);
-}
-
-@media (max-width: 768px) {
-  .labinux-invoice-setup {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 </style>

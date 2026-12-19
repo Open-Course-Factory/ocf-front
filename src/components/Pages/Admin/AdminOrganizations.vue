@@ -108,7 +108,7 @@
             <span class="labinux-field-help">{{ t('adminOrgs.incusUIEnabledHint') }}</span>
           </span>
         </label>
-        <p v-if="backendConfigError" class="labinux-notice labinux-notice--danger" role="alert">
+        <p v-if="backendConfigError" class="labinux-notice is-danger" role="alert">
           <CircleAlert :size="18" aria-hidden="true" />{{ backendConfigError }}
         </p>
       </div>
