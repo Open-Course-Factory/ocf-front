@@ -682,8 +682,13 @@ onMounted(async () => {
   gap: 4px;
 }
 
+/* ocf-core lists organisations by slug ("personal_<uuid>"): let the line wrap
+   so the row menu stays on screen. */
 .labinux-admin-user-line {
   display: block;
+  min-width: 180px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .labinux-admin-user-text {
