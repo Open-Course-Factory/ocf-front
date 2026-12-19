@@ -113,6 +113,8 @@ describe('VerifyEmail', () => {
 
       expect(mockVerify).toHaveBeenCalledWith(TOKEN)
       expect(wrapper.find('h1').text()).toBe('Adresse mail vérifiée')
+      // Signed out, the countdown leads to the sign-in, and says so.
+      expect(wrapper.text()).toContain('Labinux vous emmène sur la page de connexion dans 5 secondes.')
     })
   })
 
