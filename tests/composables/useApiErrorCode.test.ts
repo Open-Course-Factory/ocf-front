@@ -32,6 +32,15 @@ function runInSetup<T>(fn: () => T, locale: 'en' | 'fr' = 'en'): T {
 const aborted = (status: number, code: string) => ({ response: { status, data: { error_code: status, error_message: code } } })
 
 describe('useApiErrorCode', () => {
+  // ocf-core !886: every path that sets a password answers password_too_weak;
+  // the admin pages say the same rule as the account pages' checklist.
+  it('says the one password rule when the server finds the password too weak', () => {
+    const describeError = runInSetup(() => useAdminUserError(), 'fr')
+    expect(describeError(aborted(400, 'password_too_weak'), 'fallback'))
+      .toBe('Le mot de passe doit contenir 8 caractères au moins, une majuscule et un chiffre.')
+    expect(describeError(aborted(400, 'password_too_short'), 'fallback')).toBe('password_too_short')
+  })
+
   it('translates a known code for the admin pages and keeps an unknown sentence as written', () => {
     const describeError = runInSetup(() => useAdminUserError(), 'fr')
     expect(describeError(aborted(404, 'user_not_found'), 'fallback')).toBe('Cet utilisateur n’existe plus.')
