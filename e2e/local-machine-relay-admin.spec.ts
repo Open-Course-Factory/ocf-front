@@ -64,7 +64,7 @@ async function screenshotSettled(page: Page, name: string): Promise<void> {
 
 /** Administration → System → the page at route, through the sidebar. */
 async function openAdminPage(page: Page, route: string): Promise<void> {
-  const category = page.locator('.nav-menu-shell [data-category="system"]');
+  const category = page.locator('.nav-menu-shell [data-category="machines"]');
   // Already in the administration, its menu is there.
   if (!(await category.isVisible().catch(() => false))) {
     const adminLink = page.locator('.admin-link');
