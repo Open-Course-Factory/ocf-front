@@ -32,7 +32,7 @@
           <div class="invoice-header">
             <strong># {{ invoice.invoice_number }}</strong>
             <span :class="['invoice-status', getStatusClass(invoice.status)]">
-              <i :class="getStatusIcon(invoice.status)"></i>
+              <component :is="getStatusIcon(invoice.status)" :size="14" aria-hidden="true" />
               {{ getStatusLabel(invoice.status) }}
             </span>
           </div>

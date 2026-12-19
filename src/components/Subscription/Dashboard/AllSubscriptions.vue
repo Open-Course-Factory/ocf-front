@@ -74,7 +74,7 @@
 
           <div class="subscription-right">
             <span :class="['status-badge', getStatusClass(subscription.status)]">
-              <i :class="getStatusIcon(subscription.status)"></i>
+              <component :is="getStatusIcon(subscription.status)" :size="14" aria-hidden="true" />
               {{ getStatusText(subscription.status) }}
             </span>
 

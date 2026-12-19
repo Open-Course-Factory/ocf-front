@@ -84,31 +84,31 @@ describe('AllSubscriptions — status icon (CURRENT local behavior)', () => {
 
   // Non-divergent: local and composable agree — these must stay green.
   const stableIconCases: Array<[string, string]> = [
-    ['active', 'fa-check-circle'],
-    ['past_due', 'fa-exclamation-triangle'],
-    ['incomplete', 'fa-hourglass-half'],
-    ['something-unknown', 'fa-question-circle'],
+    ['active', 'lucide-circle-check'],
+    ['past_due', 'lucide-triangle-alert'],
+    ['incomplete', 'lucide-hourglass'],
+    ['something-unknown', 'lucide-circle-question-mark'],
   ]
 
   it.each(stableIconCases)('status "%s" → icon "%s"', async (status, expectedIcon) => {
     const wrapper = await mountExpanded(status)
-    expect(wrapper.find('.status-badge i').classes()).toContain(expectedIcon)
+    expect(wrapper.find('.status-badge svg').classes()).toContain(expectedIcon)
   })
 
   // Delegation done: these three now use the shared
   // useStatusFormatters('subscription') icons. Previous local overrides were
   // trialing fa-gift, canceled fa-times-circle, unpaid fa-credit-card.
   const delegatedIconCases: Array<[string, string]> = [
-    ['trialing', 'fa-flask'],
-    ['canceled', 'fa-ban'],
-    ['unpaid', 'fa-exclamation-circle'],
+    ['trialing', 'lucide-flask-conical'],
+    ['canceled', 'lucide-ban'],
+    ['unpaid', 'lucide-circle-alert'],
   ]
 
   it.each(delegatedIconCases)(
     'status "%s" → shared composable icon "%s"',
     async (status, expectedIcon) => {
       const wrapper = await mountExpanded(status)
-      expect(wrapper.find('.status-badge i').classes()).toContain(expectedIcon)
+      expect(wrapper.find('.status-badge svg').classes()).toContain(expectedIcon)
     }
   )
 })
