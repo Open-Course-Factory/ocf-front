@@ -79,13 +79,6 @@ vi.mock('../../src/stores/subscriptions', () => ({
   useSubscriptionsStore: () => subscriptionsStub
 }))
 
-vi.mock('../../src/stores/terminalMetrics', () => ({
-  useTerminalMetricsStore: () => ({
-    metrics: null,
-    refreshMetrics: vi.fn()
-  })
-}))
-
 // Shaped like a real Pinia store (refs inside a reactive): storeToRefs reads
 // every raw property, so a plain object holding null crashes it.
 vi.mock('../../src/stores/organizations', async () => {

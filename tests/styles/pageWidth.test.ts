@@ -18,8 +18,8 @@ const OWN_WIDTH = [
   'src/components/Pages/PublicChallenge.vue', 'src/components/Pages/PublicChallenges.vue', 'src/components/Pages/Help.vue',
   'src/components/Debug/FeatureFlagsDebug.vue', 'src/components/UI/ImpersonationBanner.vue',
   'src/components/Pages/Admin/Security.vue',
-  'src/components/Pages/Admin/TerminalMetrics.vue',
-  'src/components/Pages/ChapterDetails.vue', 'src/components/Pages/CourseDetails.vue',
+  'src/components/Pages/ChapterDetails.vue',
+  'src/components/Pages/CourseDetails.vue',
   'src/components/Pages/SectionDetails.vue'
 ]
 

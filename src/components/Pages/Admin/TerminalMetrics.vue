@@ -2,931 +2,469 @@
 /*
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
+ *
+ * The terminal backends, in the Surveillance layout (board 460): one row per
+ * backend with one state word, refreshed every 30 s while the tab is shown.
  */
 -->
 
 <template>
-  <div class="terminal-metrics-page">
-    <div class="page-header">
-      <h2>{{ t('terminalMetrics.dashboardTitle') }}</h2>
-      <div class="header-actions">
-        <Button
-          variant="primary"
-          size="md"
-          :icon="isRefreshing ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'"
-          :disabled="isRefreshing"
-          @click="handleRefresh"
-        >
-          {{ t('terminalMetrics.refresh') }}
-        </Button>
+  <PageFrame>
+    <PageHeader :title="t('backendsPage.title')" :intro="intro">
+      <RefreshStatus :refreshed-at="refreshedAt" :failed="failed" :refreshing="refreshing" @refresh="refreshAll" />
+    </PageHeader>
+
+    <p v-if="!backendsStore.backends.length && failed" class="labinux-backends-notice" role="alert">
+      <TriangleAlert :size="18" aria-hidden="true" />
+      <span><strong>{{ t('backendsPage.loadError') }}</strong> {{ t('backendsPage.loadErrorHint') }}</span>
+    </p>
+
+    <section v-else-if="!backendsStore.backends.length && refreshedAt" class="labinux-panel labinux-backends-empty">
+      <p>{{ t('backendsPage.empty') }}</p>
+    </section>
+
+    <section v-else-if="backendsStore.backends.length" class="labinux-panel labinux-backends-panel">
+      <div class="labinux-table-scroll">
+        <table class="labinux-panel-table labinux-backends-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('backendsPage.col.backend') }}</th>
+              <th scope="col">{{ t('backendsPage.col.state') }}</th>
+              <th scope="col">{{ t('backendsPage.col.cpu') }}</th>
+              <th scope="col">{{ t('backendsPage.col.ram') }}</th>
+              <th scope="col" class="is-number">{{ t('backendsPage.col.free') }}</th>
+              <th scope="col">{{ t('backendsPage.col.orgs') }}</th>
+              <th scope="col"><span class="ocf-sr-only">{{ t('backendsPage.col.actions') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <template v-for="row in rows" :key="row.backend.id">
+              <tr :class="{ 'is-offline': !row.backend.connected }" :data-testid="`backend-row-${row.backend.id}`">
+                <td class="is-lead">
+                  <span class="labinux-backends-name">
+                    <code>{{ row.backend.name || row.backend.id }}</code>
+                    <span v-if="row.backend.is_default" class="labinux-pill is-info">{{ t('backendsPage.default') }}</span>
+                  </span>
+                </td>
+                <td><StateLabel :tone="row.tone" data-testid="backend-state">{{ row.state }}</StateLabel></td>
+                <td><UsageBar :percent="row.metrics?.cpu_percent" /></td>
+                <td><UsageBar :percent="row.metrics?.ram_percent" /></td>
+                <td class="is-number">{{ row.metrics ? formatGb(row.metrics.ram_available_gb) : '—' }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="labinux-backends-orgs-toggle"
+                    :aria-expanded="expanded === row.backend.id"
+                    data-testid="backend-orgs-toggle"
+                    @click="expanded = expanded === row.backend.id ? null : row.backend.id"
+                  >{{ t('backendsPage.orgCount', { count: row.orgs.length }, row.orgs.length) }}</button>
+                </td>
+                <td class="labinux-backends-actions">
+                  <DropdownMenu class="labinux-menu is-wide">
+                    <template #trigger="{ open }">
+                      <button
+                        type="button"
+                        class="labinux-icon-btn"
+                        aria-haspopup="menu"
+                        :aria-expanded="open"
+                        :aria-label="t('backendsPage.moreActions', { name: row.backend.name || row.backend.id })"
+                      >
+                        <EllipsisVertical :size="20" aria-hidden="true" />
+                      </button>
+                    </template>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="labinux-menu-item"
+                      :disabled="row.backend.is_default || !row.backend.connected || settingDefault"
+                      @click="setAsDefault(row.backend.id)"
+                    >{{ t('backendsPage.setDefault') }}</button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="labinux-menu-item"
+                      :disabled="!row.backend.connected"
+                      @click="openInInfrastructure(row.backend.id)"
+                    >{{ t('backendsPage.openInInfrastructure') }}</button>
+                  </DropdownMenu>
+                </td>
+              </tr>
+              <tr v-if="expanded === row.backend.id" class="labinux-backends-orgs-row">
+                <td colspan="7">
+                  <div class="labinux-backends-orgs" :data-testid="`backend-orgs-${row.backend.id}`">
+                    <FilterChips v-model="orgFilter" :options="orgFilterOptions(row.orgs)" :label="t('backendsPage.orgFilterLabel')" />
+                    <ul v-if="shownOrgs(row.orgs).length">
+                      <li v-for="entry in shownOrgs(row.orgs)" :key="entry.org.id">
+                        <span class="labinux-backends-org-name">{{ entry.org.display_name || entry.org.name }}</span>
+                        {{ ' ' }}
+                        <span class="labinux-backends-org-how">{{ entry.chosen ? t('backendsPage.chosenOne') : t('backendsPage.byDefaultOne') }}</span>
+                      </li>
+                    </ul>
+                    <p v-else>{{ row.orgs.length ? t('backendsPage.noMatchingOrgs') : t('backendsPage.noOrgs') }}</p>
+                  </div>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
       </div>
-    </div>
+      <p class="labinux-backends-rule">{{ t('backendsPage.rule') }}</p>
+    </section>
 
-    <!-- Overall Status Banner -->
-    <div v-if="backendsStore.backends.length > 0" class="status-banner" :class="`status-${overallStatus}`">
-      <div class="status-indicator">
-        <i :class="overallStatusIcon"></i>
-        <span class="status-label">{{ t('terminalMetrics.status') }}:</span>
-        <strong>{{ t('terminalMetrics.onlineCount', { count: onlineCount, total: backendsStore.backends.length }) }}</strong>
-        <span v-if="overallStatus !== 'critical'" class="status-health-label">
-          — {{ t(`terminalMetrics.${overallStatus}`) }}
-        </span>
-      </div>
-      <div v-if="offlineCount > 0" class="status-message">
-        <i class="fas fa-exclamation-triangle"></i>
-        {{ t('terminalMetrics.offlineWarning', { count: offlineCount }) }}
-      </div>
-    </div>
-
-    <!-- Backend Cards -->
-    <div v-if="backendsStore.backends.length > 0" class="backends-list">
-      <div
-        v-for="backend in backendsStore.backends"
-        :key="backend.id"
-        :class="['backend-card', { 'offline': !backend.connected }]"
-      >
-        <!-- Card Header -->
-        <div class="card-header">
-          <div class="card-title-row">
-            <span class="connection-dot" :class="backend.connected ? 'online' : 'offline'"></span>
-            <h3>{{ backend.name || backend.id }}</h3>
-            <span v-if="backend.is_default" class="default-badge">
-              {{ t('terminalMetrics.currentDefault') }}
-            </span>
-            <Button
-              v-else-if="backend.connected"
-              size="sm"
-              variant="outline-primary"
-              icon="fas fa-star"
-              :loading="settingDefault === backend.id"
-              :disabled="!!settingDefault"
-              @click="setAsDefault(backend.id)"
-            >
-              {{ t('terminalMetrics.setDefault') }}
-            </Button>
-          </div>
-          <div class="card-status-row">
-            <span class="connection-label" :class="backend.connected ? 'text-success' : 'text-danger'">
-              {{ backend.connected ? t('terminalMetrics.connected') : t('terminalMetrics.backendOffline') }}
-            </span>
-            <span
-              v-if="backend.connected && backendMetrics[backend.id]"
-              class="health-badge"
-              :class="`health-${getBackendStatus(backendMetrics[backend.id])}`"
-            >
-              {{ t(`terminalMetrics.${getBackendStatus(backendMetrics[backend.id])}`) }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Metrics (online only) -->
-        <div v-if="backend.connected && backendMetrics[backend.id]" class="card-metrics">
-          <div class="metrics-row">
-            <!-- CPU Gauge -->
-            <div class="metric-item">
-              <div class="metric-label">
-                <i class="fas fa-microchip"></i>
-                {{ t('terminalMetrics.cpuUsage') }}
-              </div>
-              <div class="gauge-container">
-                <div class="gauge" :style="getGaugeStyle(backendMetrics[backend.id].cpu_percent)">
-                  <div class="gauge-fill" :style="`width: ${backendMetrics[backend.id].cpu_percent}%`"></div>
-                </div>
-                <div class="gauge-value">
-                  <span class="value">{{ backendMetrics[backend.id].cpu_percent.toFixed(1) }}</span>
-                  <span class="unit">%</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- RAM Gauge -->
-            <div class="metric-item">
-              <div class="metric-label">
-                <i class="fas fa-memory"></i>
-                {{ t('terminalMetrics.ramUsage') }}
-              </div>
-              <div class="gauge-container">
-                <div class="gauge" :style="getGaugeStyle(backendMetrics[backend.id].ram_percent)">
-                  <div class="gauge-fill" :style="`width: ${backendMetrics[backend.id].ram_percent}%`"></div>
-                </div>
-                <div class="gauge-value">
-                  <span class="value">{{ backendMetrics[backend.id].ram_percent.toFixed(1) }}</span>
-                  <span class="unit">%</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- RAM Available -->
-            <div class="metric-item">
-              <div class="metric-label">
-                <i class="fas fa-hdd"></i>
-                {{ t('terminalMetrics.ramAvailable') }}
-              </div>
-              <div class="metric-large-value">
-                <span class="value">{{ backendMetrics[backend.id].ram_available_gb.toFixed(2) }}</span>
-                <span class="unit">GB</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Offline message -->
-        <div v-else-if="!backend.connected" class="card-offline-message">
-          <i class="fas fa-plug"></i>
-          {{ t('terminalMetrics.backendOffline') }}
-        </div>
-
-        <!-- Loading metrics -->
-        <div v-else-if="backend.connected && !backendMetrics[backend.id] && !metricsError[backend.id]" class="card-loading">
-          <i class="fas fa-spinner fa-spin"></i>
-        </div>
-
-        <!-- Organizations Section -->
-        <div class="card-organizations">
-          <div class="org-section-header" @click="toggleOrgSection(backend.id)">
-            <i class="fas fa-building"></i>
-            <span>{{ t('terminalMetrics.organizations') }}</span>
-            <span v-if="orgsByBackend[backend.id]?.length" class="org-count">({{ orgsByBackend[backend.id].length }})</span>
-            <i class="fas fa-chevron-down org-chevron" :class="{ rotated: expandedOrgs[backend.id] }"></i>
-          </div>
-          <div v-if="expandedOrgs[backend.id]" class="org-section-body">
-            <div v-if="orgsByBackend[backend.id]?.length > 0" class="org-filter-row">
-              <button
-                v-for="filterOption in orgFilterOptions"
-                :key="filterOption.value"
-                :class="['org-filter-chip', { active: orgFilter === filterOption.value }]"
-                @click="orgFilter = filterOption.value"
-              >
-                {{ filterOption.label }}
-              </button>
-            </div>
-            <div v-if="filteredOrgsByBackend(backend.id).length > 0" class="org-list">
-              <div v-for="entry in filteredOrgsByBackend(backend.id)" :key="entry.org.id" class="org-item">
-                <span class="org-name">{{ entry.org.display_name || entry.org.name }}</span>
-                <span class="org-reason-tag" :class="`reason-${entry.reason}`">
-                  {{ entry.reason === 'explicit' ? t('terminalMetrics.explicitAssignment') : t('terminalMetrics.systemDefaultAssignment') }}
-                </span>
-              </div>
-            </div>
-            <div v-else-if="orgsByBackend[backend.id]?.length > 0" class="no-orgs">
-              {{ t('terminalMetrics.noMatchingOrganizations') }}
-            </div>
-            <div v-else class="no-orgs">
-              {{ t('terminalMetrics.noOrganizations') }}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Loading State -->
-    <div v-else-if="backendsStore.isLoading" class="loading-state">
-      <i class="fas fa-spinner fa-spin fa-3x"></i>
-      <p>{{ t('terminalMetrics.loading') }}</p>
-    </div>
-
-    <!-- Error State -->
-    <div v-else-if="backendsStore.error" class="error-state">
-      <i class="fas fa-exclamation-triangle fa-3x"></i>
-      <p>{{ backendsStore.error }}</p>
-      <Button variant="primary" @click="handleRefresh">
-        {{ t('terminalMetrics.refresh') }}
-      </Button>
-    </div>
-
-    <!-- Empty State -->
-    <div v-else class="empty-state">
-      <i class="fas fa-server fa-3x"></i>
-      <p>{{ t('terminalMetrics.noBackends') }}</p>
-    </div>
-
-    <!-- Last Update Footer -->
-    <div v-if="backendsStore.backends.length > 0 && lastUpdateTime" class="last-update">
-      <i class="fas fa-clock"></i>
-      <span>{{ t('terminalMetrics.timestamp') }}: {{ formatTimestamp(lastUpdateTime) }}</span>
-      <span class="auto-refresh-info">
-        <i class="fas fa-sync-alt"></i>
-        {{ t('terminalMetrics.autoRefresh', { seconds: autoRefreshInterval / 1000 }) }}
-      </span>
-    </div>
-  </div>
+    <p v-else class="labinux-backends-loading">{{ t('backendsPage.loading') }}</p>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
-import { currentUserTimezone } from '../../../composables/useFormatters'
-import { intlLocale } from '../../../utils/formatters'
-import { ref, reactive, computed, onMounted } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useTerminalMetricsStore, type TerminalMetrics } from '../../../stores/terminalMetrics'
+import { computed, reactive, ref, h, type FunctionalComponent } from 'vue'
+import { useRouter } from 'vue-router'
+import axios from 'axios'
+import { EllipsisVertical, TriangleAlert } from 'lucide-vue-next'
+import PageFrame from '../../Common/PageFrame.vue'
+import PageHeader from '../../Common/PageHeader.vue'
+import StateLabel from '../../Common/StateLabel.vue'
+import ProgressBar from '../../Common/ProgressBar.vue'
+import DropdownMenu from '../../Common/DropdownMenu.vue'
+import FilterChips from '../../Common/FilterChips.vue'
+import RefreshStatus from '../../Admin/RefreshStatus.vue'
 import { useTerminalBackendsStore } from '../../../stores/terminalBackends'
 import { useOrganizationsStore } from '../../../stores/organizations'
-import axios from 'axios'
-import Button from '../../UI/Button.vue'
-import { useVisiblePolling } from '../../../composables/useVisiblePolling'
+import { useTranslations } from '../../../composables/useTranslations'
+import { useLiveRefresh } from '../../../composables/useLiveRefresh'
+import { useToast } from '../../../composables/useToast'
+import type { Organization } from '../../../types/organization'
 
-const { t, locale } = useI18n()
-// Initialize store to register translations
-useTerminalMetricsStore()
+/** What tt-backend measures on one backend (GET /terminals/metrics). */
+interface BackendMeasures {
+  cpu_percent: number
+  ram_percent: number
+  ram_available_gb: number
+}
+
+interface ServedOrg {
+  org: Organization
+  /** The organisation picked this backend; otherwise it gets it as the platform default. */
+  chosen: boolean
+}
+
+const { t, locale } = useTranslations({
+  en: {
+    backendsPage: {
+      title: 'Terminal backends',
+      intro: '{online} of {total} backends answer. The page refreshes itself every 30 seconds.',
+      introNone: 'The page refreshes itself every 30 seconds.',
+      loading: 'Loading the backends…',
+      loadError: 'The backends could not be loaded.',
+      loadErrorHint: 'Check that the API answers, then click "Refresh".',
+      empty: 'No backend is configured. Add one in tt-backend, then refresh the page.',
+      col: { backend: 'Backend', state: 'State', cpu: 'Processor', ram: 'Memory', free: 'Free memory', orgs: 'Organisations', actions: 'Actions' },
+      default: 'Default',
+      state: { healthy: 'Good', warning: 'To watch', critical: 'Critical', offline: 'Offline', unmeasured: 'Measures unavailable' },
+      orgCount: 'no organisation | 1 organisation | {count} organisations',
+      moreActions: 'More actions on {name}',
+      setDefault: 'Set as default',
+      openInInfrastructure: 'Open in Infrastructure',
+      setDefaultDone: '{name} is now the default backend.',
+      setDefaultFailed: 'The default backend could not be changed.',
+      orgFilterLabel: 'Organisations shown',
+      filter: { all: 'All', chosen: 'Chosen', byDefault: 'By default' },
+      chosenOne: 'chosen',
+      byDefaultOne: 'by default',
+      noOrgs: 'No organisation uses this backend.',
+      noMatchingOrgs: 'No organisation matches this filter.',
+      rule: 'A backend becomes "To watch" when its processor goes above 80 % or it has less than 2 GB of memory left, and "Critical" above 95 % or under 1 GB.'
+    }
+  },
+  fr: {
+    backendsPage: {
+      title: 'Backends de terminaux',
+      intro: '{online} backends sur {total} répondent. La page s\'actualise toute seule toutes les 30 secondes.',
+      introNone: 'La page s\'actualise toute seule toutes les 30 secondes.',
+      loading: 'Chargement des backends…',
+      loadError: 'Impossible de charger les backends.',
+      loadErrorHint: 'Vérifiez que l\'API répond, puis cliquez sur "Actualiser".',
+      empty: 'Aucun backend n\'est configuré. Ajoutez-en un dans tt-backend, puis actualisez la page.',
+      col: { backend: 'Backend', state: 'État', cpu: 'Processeur', ram: 'Mémoire', free: 'Mémoire libre', orgs: 'Organisations', actions: 'Actions' },
+      default: 'Par défaut',
+      state: { healthy: 'Bon', warning: 'À surveiller', critical: 'Critique', offline: 'Hors ligne', unmeasured: 'Mesures indisponibles' },
+      orgCount: 'aucune organisation | 1 organisation | {count} organisations',
+      moreActions: 'Autres actions sur {name}',
+      setDefault: 'Définir par défaut',
+      openInInfrastructure: 'Ouvrir dans Infrastructure',
+      setDefaultDone: '{name} est maintenant le backend par défaut.',
+      setDefaultFailed: 'Impossible de changer le backend par défaut.',
+      orgFilterLabel: 'Organisations affichées',
+      filter: { all: 'Toutes', chosen: 'Choisies', byDefault: 'Par défaut' },
+      chosenOne: 'choisie',
+      byDefaultOne: 'par défaut',
+      noOrgs: 'Aucune organisation n\'utilise ce backend.',
+      noMatchingOrgs: 'Aucune organisation ne correspond à ce filtre.',
+      rule: 'Un backend passe "À surveiller" quand son processeur dépasse 80\u00a0% ou qu\'il lui reste moins de 2 Go de mémoire, et "Critique" au-delà de 95\u00a0% ou sous 1 Go.'
+    }
+  }
+})
+
+const router = useRouter()
+const toast = useToast()
 const backendsStore = useTerminalBackendsStore()
 const organizationsStore = useOrganizationsStore()
 
-// Per-backend metrics
-const backendMetrics: Record<string, TerminalMetrics> = reactive({})
-const metricsError: Record<string, string> = reactive({})
-const isRefreshing = ref(false)
-const lastUpdateTime = ref<number>(0)
+const measures: Record<string, BackendMeasures> = reactive({})
+const unmeasured: Record<string, boolean> = reactive({})
+const expanded = ref<string | null>(null)
+const orgFilter = ref<'all' | 'chosen' | 'byDefault'>('all')
+const settingDefault = ref(false)
 
-// Per-org backend configs
-const orgConfigs: Record<string, { allowed_backends: string[], default_backend: string }> = reactive({})
-
-// Set as default
-const settingDefault = ref<string | null>(null)
-
-// Org section expand/collapse (collapsed by default)
-const expandedOrgs: Record<string, boolean> = reactive({})
-
-function toggleOrgSection(backendId: string) {
-  expandedOrgs[backendId] = !expandedOrgs[backendId]
-}
-
-// Org filter
-const orgFilter = ref<'all' | 'explicit' | 'default'>('all')
-
-const orgFilterOptions = computed(() => [
-  { value: 'all' as const, label: t('terminalMetrics.orgFilterAll') },
-  { value: 'explicit' as const, label: t('terminalMetrics.explicitAssignment') },
-  { value: 'default' as const, label: t('terminalMetrics.systemDefaultAssignment') }
-])
-
-function filteredOrgsByBackend(backendId: string) {
-  const orgs = orgsByBackend.value[backendId] || []
-  if (orgFilter.value === 'all') return orgs
-  return orgs.filter(entry => entry.reason === orgFilter.value)
-}
-
-// Auto-refresh
-const autoRefreshInterval = 30000
-
-// Computed: online/offline counts
-const onlineCount = computed(() => backendsStore.onlineBackends.length)
-const offlineCount = computed(() => backendsStore.backends.length - onlineCount.value)
-
-const overallStatus = computed(() => {
-  if (onlineCount.value === 0) return 'critical'
-  if (offlineCount.value > 0) return 'warning'
-
-  // Also check metrics health
-  let worstStatus = 'healthy'
-  for (const backend of backendsStore.backends) {
-    if (backend.connected) {
-      const status = getBackendStatus(backendMetrics[backend.id])
-      if (status === 'critical') return 'critical'
-      if (status === 'warning') worstStatus = 'warning'
+// ponytail: one metrics call per connected backend, as tt-backend has no bulk
+// metrics endpoint; a handful of backends keeps this cheap.
+async function measureBackends() {
+  await Promise.allSettled(backendsStore.backends.filter(b => b.connected).map(async (backend) => {
+    try {
+      const response = await axios.get('/terminals/metrics', { params: { backend: backend.id, nocache: '1' } })
+      measures[backend.id] = response.data
+      unmeasured[backend.id] = false
+    } catch {
+      unmeasured[backend.id] = true
     }
-  }
-  return worstStatus
-})
+  }))
+}
 
-const overallStatusIcon = computed(() => {
-  switch (overallStatus.value) {
-    case 'healthy': return 'fas fa-check-circle'
-    case 'warning': return 'fas fa-exclamation-triangle'
-    case 'critical': return 'fas fa-exclamation-circle'
-    default: return 'fas fa-question-circle'
-  }
-})
+const { refreshedAt, failed, refreshing, refresh } = useLiveRefresh(async () => {
+  await backendsStore.fetchBackends()
+  await measureBackends()
+}, 30_000)
 
-// Organization reverse mapping
-const orgsByBackend = computed(() => {
-  const map: Record<string, { org: any, reason: 'explicit' | 'default' }[]> = {}
-  for (const backend of backendsStore.backends) {
-    map[backend.id] = []
-  }
-  const systemDefault = backendsStore.defaultBackend?.id
-  for (const org of organizationsStore.organizations) {
-    const config = orgConfigs[org.id]
-    if (config?.allowed_backends?.length > 0) {
-      for (const backendId of config.allowed_backends) {
-        if (map[backendId]) {
-          map[backendId].push({ org, reason: 'explicit' })
-        }
-      }
-    } else if (systemDefault && map[systemDefault]) {
-      map[systemDefault].push({ org, reason: 'default' })
+// The organisations change rarely: read on arrival and on "Actualiser", not every 30 s.
+organizationsStore.loadOrganizations().catch(() => {})
+
+async function refreshAll() {
+  await Promise.all([refresh(), organizationsStore.loadOrganizations().catch(() => {})])
+}
+
+// The same rule as the board's sentence under the table.
+function stateOf(backendId: string, connected: boolean): { key: string, tone: 'success' | 'warning' | 'danger' | 'muted' } {
+  if (!connected) return { key: 'offline', tone: 'muted' }
+  const m = measures[backendId]
+  if (unmeasured[backendId] || !m) return { key: 'unmeasured', tone: 'warning' }
+  if (m.ram_available_gb < 1 || m.cpu_percent > 95) return { key: 'critical', tone: 'danger' }
+  if (m.ram_available_gb < 2 || m.cpu_percent > 80) return { key: 'warning', tone: 'warning' }
+  return { key: 'healthy', tone: 'success' }
+}
+
+// An organisation with chosen backends uses those; any other one gets the
+// platform default (the rule ocf-core applies when it starts a machine).
+const servedOrgs = computed(() => {
+  const map: Record<string, ServedOrg[]> = {}
+  for (const backend of backendsStore.backends) map[backend.id] = []
+  const platformDefault = backendsStore.defaultBackend?.id
+  for (const org of organizationsStore.organizations as Organization[]) {
+    const chosen = org.allowed_backends ?? []
+    if (chosen.length) {
+      for (const id of chosen) map[id]?.push({ org, chosen: true })
+    } else if (platformDefault) {
+      map[platformDefault]?.push({ org, chosen: false })
     }
   }
   return map
 })
 
-// Helpers
-function getBackendStatus(metrics: TerminalMetrics | undefined): string {
-  if (!metrics) return 'unknown'
-  if (metrics.ram_available_gb < 1.0 || metrics.cpu_percent > 95) return 'critical'
-  if (metrics.ram_available_gb < 2.0 || metrics.cpu_percent > 80) return 'warning'
-  return 'healthy'
-}
-
-function getGaugeStyle(percentage: number) {
-  if (percentage > 95) {
-    return { '--gauge-color': 'var(--color-danger)' }
-  } else if (percentage > 80) {
-    return { '--gauge-color': 'var(--color-warning)' }
+const rows = computed(() => backendsStore.backends.map((backend) => {
+  const state = stateOf(backend.id, backend.connected)
+  return {
+    backend,
+    state: t(`backendsPage.state.${state.key}`),
+    tone: state.tone,
+    metrics: backend.connected && !unmeasured[backend.id] ? measures[backend.id] : undefined,
+    orgs: servedOrgs.value[backend.id] ?? []
   }
-  return { '--gauge-color': 'var(--color-success)' }
+}))
+
+const intro = computed(() => {
+  const total = backendsStore.backends.length
+  if (!total) return t('backendsPage.introNone')
+  return t('backendsPage.intro', { online: backendsStore.backends.filter(b => b.connected).length, total })
+})
+
+function orgFilterOptions(orgs: ServedOrg[]) {
+  const chosen = orgs.filter(o => o.chosen).length
+  return [
+    { value: 'all', label: t('backendsPage.filter.all'), count: orgs.length },
+    { value: 'chosen', label: t('backendsPage.filter.chosen'), count: chosen },
+    { value: 'byDefault', label: t('backendsPage.filter.byDefault'), count: orgs.length - chosen }
+  ]
 }
 
-function formatTimestamp(timestamp: number) {
-  const date = new Date(timestamp)
-  return date.toLocaleString(intlLocale(locale.value), { timeZone: currentUserTimezone() })
+function shownOrgs(orgs: ServedOrg[]) {
+  if (orgFilter.value === 'all') return orgs
+  return orgs.filter(o => o.chosen === (orgFilter.value === 'chosen'))
 }
 
-// Data fetching
-async function fetchAllMetrics() {
-  const promises = backendsStore.backends
-    .filter(b => b.connected)
-    .map(async (backend) => {
-      try {
-        const response = await axios.get('/terminals/metrics', {
-          params: { backend: backend.id, nocache: '1' }
-        })
-        backendMetrics[backend.id] = response.data
-        delete metricsError[backend.id]
-      } catch (err: any) {
-        metricsError[backend.id] = err.response?.data?.error_message || err.message || t('terminalMetrics.metricsLoadError')
-      }
-    })
-
-  await Promise.allSettled(promises)
-  lastUpdateTime.value = Date.now()
-}
-
-async function fetchOrgConfigs() {
-  const promises = organizationsStore.organizations.map(async (org) => {
-    try {
-      const response = await axios.get(`/organizations/${org.id}/backends`)
-      orgConfigs[org.id] = response.data
-    } catch {
-      // Non-critical: org just won't show backend mapping
-    }
-  })
-
-  await Promise.allSettled(promises)
-}
-
-async function initialLoad() {
-  isRefreshing.value = true
-  try {
-    // Load backends and organizations in parallel
-    await Promise.all([
-      backendsStore.fetchBackends(),
-      organizationsStore.loadOrganizations()
-    ])
-
-    // Then load metrics and org configs in parallel
-    await Promise.all([
-      fetchAllMetrics(),
-      fetchOrgConfigs()
-    ])
-  } catch {
-    // Errors are tracked per-store
-  } finally {
-    isRefreshing.value = false
-  }
-}
-
-async function handleRefresh() {
-  isRefreshing.value = true
-  try {
-    await Promise.all([
-      backendsStore.fetchBackends(),
-      organizationsStore.loadOrganizations()
-    ])
-    await Promise.all([
-      fetchAllMetrics(),
-      fetchOrgConfigs()
-    ])
-  } finally {
-    isRefreshing.value = false
-  }
+function formatGb(gb: number) {
+  return `${gb.toLocaleString(locale.value, { maximumFractionDigits: 1 })} ${locale.value === 'fr' ? 'Go' : 'GB'}`
 }
 
 async function setAsDefault(backendId: string) {
-  settingDefault.value = backendId
+  const name = backendsStore.backends.find(b => b.id === backendId)?.name || backendId
+  settingDefault.value = true
   try {
     await backendsStore.setSystemDefault(backendId)
     await backendsStore.fetchBackends()
+    toast.success(t('backendsPage.setDefaultDone', { name }))
+  } catch {
+    toast.error(t('backendsPage.setDefaultFailed'))
   } finally {
-    settingDefault.value = null
+    settingDefault.value = false
   }
 }
 
-onMounted(initialLoad)
+function openInInfrastructure(backendId: string) {
+  router.push({ name: 'AdminInfrastructure', query: { backend: backendId } })
+}
 
-// Auto-refresh: only re-fetch metrics every 30s
-useVisiblePolling(async () => {
-  try {
-    await fetchAllMetrics()
-  } catch {
-    // Silent refresh failure
-  }
-}, autoRefreshInterval)
+/** A usage bar and its percentage, coloured by the same thresholds as the state. */
+const UsageBar: FunctionalComponent<{ percent?: number }> = ({ percent }) => {
+  if (percent === undefined) return h('span', { class: 'labinux-backends-none' }, '—')
+  const variant = percent > 95 ? 'danger' : percent > 80 ? 'warning' : 'success'
+  return h('span', { class: 'labinux-backends-usage' }, [
+    h(ProgressBar, { value: percent, variant, 'aria-hidden': 'true' }),
+    h('span', `${Math.round(percent)}\u00a0%`)
+  ])
+}
+UsageBar.props = ['percent']
 </script>
 
 <style scoped>
-.terminal-metrics-page {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: var(--spacing-xl);
+.labinux-backends-panel {
+  padding-bottom: 8px;
 }
 
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-md);
+.labinux-backends-table {
+  min-width: 900px;
 }
 
-.page-header h2 {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: 1.5rem;
+.labinux-backends-table .is-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-}
-
-/* Status Banner */
-.status-banner {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--border-radius-lg);
-  margin-bottom: var(--spacing-md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  border-left: 4px solid;
-}
-
-.status-banner.status-healthy {
-  background-color: var(--color-success-bg);
-  border-left-color: var(--color-success);
-  color: var(--color-success-text);
-}
-
-.status-banner.status-warning {
-  background-color: var(--color-warning-bg);
-  border-left-color: var(--color-warning);
-  color: var(--color-warning-text);
-}
-
-.status-banner.status-critical {
-  background-color: var(--color-danger-bg);
-  border-left-color: var(--color-danger);
-  color: var(--color-danger-text);
-}
-
-.status-indicator {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--font-size-lg);
-}
-
-.status-indicator i {
-  font-size: var(--font-size-xl);
-}
-
-.status-health-label {
-  font-weight: var(--font-weight-medium);
-}
-
-.status-message {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-/* Backend Cards List */
-.backends-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-xl);
-}
-
-.backend-card {
-  background: var(--color-bg-primary);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-lg);
-  padding: var(--spacing-lg);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition-base);
-}
-
-.backend-card:hover {
-  box-shadow: var(--shadow-md);
-}
-
-.backend-card.offline {
+.labinux-backends-table tr.is-offline > td {
   opacity: 0.7;
+}
+
+.labinux-backends-name code {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-control);
+}
+
+.labinux-backends-table th {
+  white-space: nowrap;
+}
+
+.labinux-backends-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.labinux-backends-usage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.labinux-backends-usage :deep(.progress) {
+  flex: 0 0 96px;
+}
+
+.labinux-backends-none {
+  color: var(--color-text-muted);
+}
+
+.labinux-backends-orgs-toggle {
+  min-height: 40px;
+  margin: -8px 0 -8px -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--border-radius-md);
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.labinux-backends-orgs-toggle:hover {
+  background: var(--color-bg-tertiary);
+}
+
+.labinux-backends-actions {
+  text-align: right;
+}
+
+.labinux-backends-orgs-row > td {
+  padding: 12px 0 16px;
+}
+
+.labinux-backends-orgs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--border-radius-lg);
   background: var(--color-bg-secondary);
 }
 
-/* Card Header */
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: var(--spacing-sm);
-  flex-wrap: wrap;
-  gap: var(--spacing-sm);
-}
-
-.card-title-row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.card-title-row h3 {
-  margin: 0;
-  font-size: var(--font-size-xl);
-  color: var(--color-text-primary);
-}
-
-.card-status-row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-}
-
-.connection-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.connection-dot.online {
-  background-color: var(--color-success);
-  box-shadow: 0 0 6px var(--color-success);
-}
-
-.connection-dot.offline {
-  background-color: var(--color-danger);
-}
-
-.default-badge {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--border-radius-full);
-  background-color: var(--color-primary);
-  color: var(--color-white);
-}
-
-.connection-label {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-.text-success { color: var(--color-success); }
-.text-danger { color: var(--color-danger); }
-
-.health-badge {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--border-radius-md);
-}
-
-.health-healthy {
-  background-color: var(--color-success-bg);
-  color: var(--color-success-text);
-}
-
-.health-warning {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning-text);
-}
-
-.health-critical {
-  background-color: var(--color-danger-bg);
-  color: var(--color-danger-text);
-}
-
-/* Metrics Row */
-.card-metrics {
-  margin-bottom: var(--spacing-md);
-  padding: var(--spacing-md);
-  background-color: var(--color-bg-secondary);
-  border-radius: var(--border-radius-md);
-}
-
-.metrics-row {
+.labinux-backends-orgs ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: var(--spacing-lg);
-}
-
-.metric-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.metric-label {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-}
-
-.metric-label i {
-  color: var(--color-primary);
-}
-
-/* Gauge */
-.gauge-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-}
-
-.gauge {
-  width: 100%;
-  height: 16px;
-  background-color: var(--color-gray-200);
-  border-radius: var(--border-radius-full);
-  overflow: hidden;
-  position: relative;
-}
-
-.gauge-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--gauge-color, var(--color-primary)), var(--gauge-color, var(--color-primary)));
-  transition: width var(--transition-slow);
-  border-radius: var(--border-radius-full);
-}
-
-.gauge-value {
-  display: flex;
-  align-items: baseline;
-  gap: var(--spacing-xs);
-}
-
-.gauge-value .value {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-}
-
-.gauge-value .unit {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-/* Large Value Display */
-.metric-large-value {
-  display: flex;
-  align-items: baseline;
-  gap: var(--spacing-xs);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px 16px;
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-.metric-large-value .value {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
+.labinux-backends-orgs p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.labinux-backends-org-name {
   color: var(--color-text-primary);
 }
 
-.metric-large-value .unit {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-/* Offline / Loading states inside card */
-.card-offline-message {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md);
-  margin-bottom: var(--spacing-md);
-  background-color: var(--color-bg-secondary);
-  border-radius: var(--border-radius-md);
+.labinux-backends-org-how {
   color: var(--color-text-muted);
-  font-style: italic;
 }
 
-.card-loading {
-  display: flex;
-  justify-content: center;
-  padding: var(--spacing-md);
-  margin-bottom: var(--spacing-md);
-  color: var(--color-text-secondary);
-}
-
-/* Organizations Section */
-.card-organizations {
-  border-top: var(--border-width-thin) solid var(--color-border-light);
-  padding-top: var(--spacing-md);
-}
-
-.org-section-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  padding: var(--spacing-xs) 0;
-  user-select: none;
-}
-
-.org-section-header:hover {
-  color: var(--color-text-primary);
-}
-
-.org-count {
+.labinux-backends-rule {
+  margin: 0;
+  padding: 6px 0 10px;
   color: var(--color-text-muted);
-  font-weight: var(--font-weight-normal);
+  font-size: var(--font-size-control);
 }
 
-.org-chevron {
-  margin-left: auto;
-  font-size: var(--font-size-xs);
-  transition: transform var(--transition-base);
-}
-
-.org-chevron.rotated {
-  transform: rotate(180deg);
-}
-
-.org-section-body {
-  padding-top: var(--spacing-sm);
-}
-
-.org-filter-row {
+.labinux-backends-notice {
   display: flex;
-  gap: var(--spacing-xs);
-  margin-bottom: var(--spacing-sm);
-}
-
-.org-filter-chip {
-  font-size: var(--font-size-xs);
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--border-radius-full);
-  border: var(--border-width-thin) solid var(--color-border-medium);
-  background: var(--color-bg-primary);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: all var(--transition-base);
-}
-
-.org-filter-chip:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.org-filter-chip.active {
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-white);
-}
-
-.org-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-sm);
-}
-
-.org-item {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  background-color: var(--color-bg-secondary);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-}
-
-.org-name {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-medium);
-}
-
-.org-reason-tag {
-  font-size: var(--font-size-xs);
-  padding: 1px var(--spacing-xs);
-  border-radius: var(--border-radius-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-.reason-explicit {
-  background-color: var(--color-primary);
-  color: var(--color-white);
-}
-
-.reason-default {
-  background-color: var(--color-gray-300);
-  color: var(--color-text-secondary);
-}
-
-.no-orgs {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  font-style: italic;
-}
-
-/* Empty State */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-3xl);
-  gap: var(--spacing-lg);
-  color: var(--color-text-secondary);
-}
-
-.empty-state i {
-  opacity: 0.4;
-}
-
-/* Loading/Error States */
-.loading-state,
-.error-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-3xl);
-  gap: var(--spacing-lg);
-  color: var(--color-text-secondary);
-}
-
-.error-state {
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 12px 14px;
+  border: var(--border-width-thin) solid var(--color-danger-border);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-danger-bg);
   color: var(--color-danger-text);
 }
 
-/* Last Update */
-.last-update {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-lg);
-  background-color: var(--color-bg-secondary);
-  border-radius: var(--border-radius-md);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  flex-wrap: wrap;
+.labinux-backends-empty p,
+.labinux-backends-loading {
+  margin: 0;
+  color: var(--color-text-muted);
+  text-align: center;
 }
 
-.auto-refresh-info {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding-left: var(--spacing-md);
-  border-left: var(--border-width-thin) solid var(--color-border-medium);
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .terminal-metrics-page {
-    padding: var(--spacing-md);
-  }
-
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-md);
-  }
-
-  .metrics-row {
-    grid-template-columns: 1fr;
-  }
-
-  .card-header {
-    flex-direction: column;
-  }
-
-  .last-update {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .auto-refresh-info {
-    padding-left: 0;
-    border-left: none;
-    padding-top: var(--spacing-sm);
-    border-top: var(--border-width-thin) solid var(--color-border-medium);
-  }
+.labinux-backends-empty p {
+  padding: 32px 0;
 }
 </style>
