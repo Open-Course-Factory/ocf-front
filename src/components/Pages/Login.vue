@@ -19,10 +19,7 @@
         <input v-model="loginStore.rememberMe" type="checkbox" data-testid="login-remember-me" />
         {{ t('login.rememberMe') }}
       </label>
-      <button type="submit" class="btn btn-primary labinux-auth-action" data-testid="login-submit" :aria-busy="isLoading || undefined" :aria-disabled="isLoading || undefined">
-        <Loader2 v-if="isLoading" :size="18" class="ocf-spin" aria-hidden="true" />
-        {{ isLoading ? t('login.signingIn') : t('login.submitButton') }}
-      </button>
+      <SubmitButton :busy="isLoading" :label="isLoading ? t('login.signingIn') : t('login.submitButton')" testid="login-submit" />
     </form>
     <p class="labinux-auth-note" data-testid="login-register-link">
       {{ t('login.noAccount') }} <router-link to="/register">{{ t('login.registerLink') }}</router-link>
@@ -32,9 +29,9 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Loader2 } from 'lucide-vue-next';
 import AuthLayout from '../Auth/AuthLayout.vue';
 import AuthField from '../Auth/AuthField.vue';
+import SubmitButton from '../Auth/SubmitButton.vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
 import { useLoginStore } from '../../stores/login.ts';
