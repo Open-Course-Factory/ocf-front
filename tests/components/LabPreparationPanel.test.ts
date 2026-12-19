@@ -51,6 +51,17 @@ describe('LabPreparationPanel', () => {
     expect(w.text()).toContain('0:12')
   })
 
+  it('leads each part with its kind, and marks the done, running and failed ones', () => {
+    const w = mountPanel(routing({ parts: [network, { kind: 'system', state: 'loading', loadedMB: 3 }, brokenRouter] }))
+    const parts = w.findAll('[data-testid="lab-preparation-part"]')
+    const lucide = (part: (typeof parts)[number]) => part.findAll('svg').map(svg => svg.classes().find(c => c.startsWith('lucide-') && !c.endsWith('-icon')))
+
+    expect(lucide(parts[0])).toEqual(['lucide-network', 'lucide-check'])
+    expect(lucide(parts[1])).toEqual(['lucide-download', 'lucide-loader-circle'])
+    expect(lucide(parts[2])).toEqual(['lucide-monitor'])
+    expect(w.find('i').exists(), 'no FontAwesome icon left').toBe(false)
+  })
+
   it('has a text for every state, in both languages', () => {
     const machine = { kind: 'machine' as const, name: 'm' }
     const parts: LabPreparationPart[] = [
