@@ -58,7 +58,7 @@ vi.mock('../../src/stores/organizations', () => ({
 }))
 
 import axios from 'axios'
-import { resolveLandingPage } from '../../src/composables/useLandingPage'
+import { landingPageOutsideTheApp, resolveLandingPage } from '../../src/composables/useLandingPage'
 import { useUserSettingsStore } from '../../src/stores/userSettings'
 
 const mockGet = vi.mocked(axios.get)
@@ -238,5 +238,31 @@ describe('resolveLandingPage', () => {
 
     const probes = mockGet.mock.calls.filter(([url]) => url === '/teacher/groups')
     expect(probes).toHaveLength(1)
+  })
+})
+
+// Decision 9 of #452: the verification and the forced change open the same
+// home as the sign-in, from pages where nothing has loaded the settings.
+describe('landingPageOutsideTheApp', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    enabledFlags.clear()
+    enabledFlags.add('class_groups')
+    enabledFlags.add('terminal_management')
+    enabledFlags.add('course_conception')
+    currentOrganization = ACTIVE_ORG
+    setActivePinia(createPinia())
+  })
+
+  it('loads the settings itself, then honours the chosen page', async () => {
+    backend({ settings: { default_landing_page: '/my-classes' }, classes: [] })
+
+    expect(await landingPageOutsideTheApp()).toBe('/my-classes')
+  })
+
+  it('falls back to their machines when the settings cannot be loaded', async () => {
+    mockGet.mockRejectedValue(new Error('settings down'))
+
+    expect(await landingPageOutsideTheApp()).toBe('/my-machines')
   })
 })
