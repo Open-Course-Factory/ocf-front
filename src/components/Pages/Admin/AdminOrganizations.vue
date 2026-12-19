@@ -421,10 +421,12 @@ async function onPlanAssigned() {
 onMounted(async () => {
   loading.value = true
   try {
-    // Phase 1: Load base data in parallel
+    // Phase 1: Load base data in parallel. The terminal backends only name the
+    // servers an organization may use: when they cannot be loaded, the list
+    // still shows, as with the subscriptions below.
     await Promise.all([
       organizationsStore.loadOrganizations(),
-      backendsStore.fetchBackends(),
+      backendsStore.fetchBackends().catch(() => {}),
       plansStore.ensurePlansLoaded()
     ])
 

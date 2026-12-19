@@ -138,6 +138,8 @@ describe('AdminOrganizations (characterization)', () => {
     shared.orgs = []
     shared.backends = []
     shared.plans = []
+    // The real store's fetchBackends is async: it always returns a promise.
+    shared.fetchBackends.mockResolvedValue([])
     // Default: bulk subscriptions fetch returns nothing.
     mockedAxios.get.mockResolvedValue({ data: { data: [] } })
     mockedAxios.patch.mockResolvedValue({})
@@ -170,6 +172,16 @@ describe('AdminOrganizations (characterization)', () => {
     expect(text).toContain('Acme Corp')
     expect(text).toContain('Beta Inc')
     expect(text).toContain('Gamma LLC')
+  })
+
+  it('lists the organizations when the terminal backends cannot be loaded', async () => {
+    shared.orgs = [makeOrg({ display_name: 'Acme Corp' })]
+    shared.fetchBackends.mockRejectedValueOnce(new Error('tt-backend unreachable'))
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.findAll('tbody tr').length).toBe(1)
+    expect(wrapper.text()).toContain('Acme Corp')
   })
 
   it('shows the member count for each organization', async () => {
