@@ -1,78 +1,40 @@
 <template>
-  <div class="connection-page">
-    <div class="connection-form">
-      <div class="auth-brand">
-        <a :href="COMPANY.website">
-          <InstanceBrand />
-        </a>
-      </div>
-      <h2>{{ t('login.title') }}</h2>
-      <form data-testid="login-form" @submit.prevent="handleSubmit">
-        <div class="form-group">
-          <label for="email">{{ t('login.emailLabel') }}</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            data-testid="login-email-input"
-            class="form-control"
-            v-model="loginStore.email"
-            autocomplete="email"
-            required
-          />
-        </div>
-        <div class="form-group">
-          <label for="password">{{ t('login.passwordLabel') }}</label>
-          <div class="password-input-wrapper">
-            <input
-              :type="showPassword ? 'text' : 'password'"
-              id="password"
-              name="password"
-              data-testid="login-password-input"
-              class="form-control"
-              v-model="loginStore.password"
-              autocomplete="current-password"
-              required
-            />
-            <button
-              type="button"
-              class="password-toggle"
-              data-testid="login-password-toggle"
-              @click="showPassword = !showPassword"
-              :aria-label="showPassword ? t('login.hidePassword') : t('login.showPassword')"
-            >
-              <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
-            </button>
-          </div>
-        </div>
-        <div v-if="errorMessage" class="alert alert-danger" role="alert" data-testid="login-error">
-          {{ errorMessage }}
-        </div>
-        <div class="form-options">
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" id="rememberMe" data-testid="login-remember-me" v-model="loginStore.rememberMe" />
-            <label class="form-check-label" for="rememberMe">{{ t('login.rememberMe') }}</label>
-          </div>
-          <router-link to="/forgot-password" class="forgot-password" data-testid="login-forgot-password">{{ t('login.forgotPassword') }}</router-link>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block" data-testid="login-submit" :disabled="isLoading">
-          <span v-if="isLoading">
-            <i class="fas fa-spinner fa-spin"></i> {{ t('login.signingIn') }}
-          </span>
-          <span v-else>{{ t('login.submitButton') }}</span>
-        </button>
-        <div class="register-link" data-testid="login-register-link">
-          <p>{{ t('login.noAccount') }} <router-link to="/register">{{ t('login.registerLink') }}</router-link></p>
-        </div>
-      </form>
-    </div>
-  </div>
+  <AuthLayout :title="t('login.title')" :lead="t('login.lead')" :error="errorMessage">
+    <form class="labinux-form" data-testid="login-form" novalidate @submit.prevent="handleSubmit">
+      <AuthField id="email" v-model="loginStore.email" :label="t('login.emailLabel')" type="email" autocomplete="email" testid="login-email-input" />
+      <AuthField
+        id="password"
+        v-model="loginStore.password"
+        :label="t('login.passwordLabel')"
+        type="password"
+        autocomplete="current-password"
+        testid="login-password-input"
+        reveal
+      >
+        <template #aside>
+          <router-link to="/forgot-password" data-testid="login-forgot-password">{{ t('login.forgotPassword') }}</router-link>
+        </template>
+      </AuthField>
+      <label class="labinux-check labinux-auth-remember">
+        <input v-model="loginStore.rememberMe" type="checkbox" data-testid="login-remember-me" />
+        {{ t('login.rememberMe') }}
+      </label>
+      <button type="submit" class="btn btn-primary labinux-auth-action" data-testid="login-submit" :aria-busy="isLoading || undefined" :aria-disabled="isLoading || undefined">
+        <Loader2 v-if="isLoading" :size="18" class="ocf-spin" aria-hidden="true" />
+        {{ isLoading ? t('login.signingIn') : t('login.submitButton') }}
+      </button>
+    </form>
+    <p class="labinux-auth-note" data-testid="login-register-link">
+      {{ t('login.noAccount') }} <router-link to="/register">{{ t('login.registerLink') }}</router-link>
+    </p>
+  </AuthLayout>
 </template>
 
 <script setup lang="ts">
-import InstanceBrand from '../Common/InstanceBrand.vue'
-import { COMPANY } from '../../config/company'
 import { ref } from 'vue';
+import { Loader2 } from 'lucide-vue-next';
+import AuthLayout from '../Auth/AuthLayout.vue';
+import AuthField from '../Auth/AuthField.vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
 import { useLoginStore } from '../../stores/login.ts';
@@ -88,36 +50,36 @@ import { inAppPath } from '../../utils/inAppPath';
 const { t } = useTranslations({
   en: {
     login: {
-      title: 'Login',
+      title: 'Sign in to Labinux',
+      lead: 'Find your labs, your classes and your machines.',
       emailLabel: 'Email address',
       passwordLabel: 'Password',
-      rememberMe: 'Remember me',
-      forgotPassword: 'Forgot password?',
+      rememberMe: 'Stay signed in on this device',
+      forgotPassword: 'Forgot your password?',
       submitButton: 'Sign in',
-      signingIn: 'Signing in...',
+      signingIn: 'Signing in',
       noAccount: 'No account yet?',
-      registerLink: 'Sign up',
-      invalidCredentials: 'Invalid email or password, please try again',
-      timeout: 'The server took too long to answer. Try again.',
-      showPassword: 'Show password',
-      hidePassword: 'Hide password'
+      registerLink: 'Create an account',
+      missingFields: 'Enter your email address and your password.',
+      invalidCredentials: 'The email address or the password matches no account. Check them, then try again.',
+      timeout: 'The server did not answer in time. Try again in a moment.'
     }
   },
   fr: {
     login: {
-      title: 'Connexion',
+      title: 'Connexion à Labinux',
+      lead: 'Retrouvez vos labs, vos classes et vos machines.',
       emailLabel: 'Adresse mail',
       passwordLabel: 'Mot de passe',
-      rememberMe: 'Se souvenir de moi',
-      forgotPassword: 'Mot de passe oublié ?',
+      rememberMe: 'Rester connecté sur cet appareil',
+      forgotPassword: 'Mot de passe oublié\u00a0?',
       submitButton: 'Se connecter',
-      signingIn: 'Connexion en cours...',
-      noAccount: 'Pas encore de compte ?',
-      registerLink: 'S\'inscrire',
-      invalidCredentials: 'Email ou mot de passe invalide, merci de réessayer',
-      timeout: 'Le serveur a mis trop de temps à répondre. Réessayez.',
-      showPassword: 'Afficher le mot de passe',
-      hidePassword: 'Masquer le mot de passe'
+      signingIn: 'Connexion en cours',
+      noAccount: 'Vous n\'avez pas encore de compte\u00a0?',
+      registerLink: 'Créer un compte',
+      missingFields: 'Indiquez votre adresse mail et votre mot de passe.',
+      invalidCredentials: 'L\'adresse mail ou le mot de passe ne correspond à aucun compte. Vérifiez-les, puis réessayez.',
+      timeout: 'Le serveur n\'a pas répondu à temps. Réessayez dans un instant.'
     }
   }
 });
@@ -130,11 +92,16 @@ const { setLocale } = useLocale();
 const { setTheme } = useTheme();
 const { refreshAfterLogin, waitForInitialization } = useFeatureFlags();
 const errorMessage = ref('');
-const showPassword = ref(false);
 const isLoading = ref(false);
 const LOGIN_TIMEOUT_MS = 15000;
 
 async function handleSubmit() {
+  // The button stays clickable while waiting (it keeps its look): one request at a time.
+  if (isLoading.value) return;
+  if (!loginStore.email || !loginStore.password) {
+    errorMessage.value = t('login.missingFields');
+    return;
+  }
   errorMessage.value = '';
   isLoading.value = true;
   try {
@@ -200,121 +167,8 @@ async function redirect() {
 </script>
 
 <style scoped>
-.connection-page {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  background-color: var(--color-bg-secondary);
-}
-
-.connection-form {
-  background-color: var(--color-bg-primary);
-  padding: 40px;
-  border-radius: 8px;
-  box-shadow: var(--shadow-md);
-  width: 100%;
-  max-width: 400px;
-}
-
-.auth-brand {
-  text-align: center;
-  margin-bottom: 24px;
-}
-
-.auth-brand a {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--color-primary);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 1.5rem;
-  font-weight: 700;
-  transition: opacity var(--transition-fast);
-}
-
-.auth-brand a:hover {
-  opacity: 0.8;
-}
-
-.auth-brand i {
-  font-size: 1.3rem;
-}
-
-.connection-form h2 {
-  margin-bottom: 24px;
-  font-size: 2rem;
-  text-align: center;
-}
-
-.form-group {
-  margin-bottom: 16px;
-}
-
-.form-group label {
-  font-weight: bold;
-}
-
-.password-input-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.password-input-wrapper input {
-  padding-right: 40px;
-}
-
-.password-toggle {
-  position: absolute;
-  right: 10px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-text-muted);
-  padding: 5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color var(--transition-fast);
-}
-
-.password-toggle:hover {
-  color: var(--color-text-primary);
-}
-
-.form-options {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.forgot-password {
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-.forgot-password:hover {
-  text-decoration: underline;
-}
-
-.btn-block {
-  width: 100%;
-}
-
-.register-link {
-  text-align: center;
-  margin-top: 24px;
-}
-
-.register-link a {
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-.register-link a:hover {
-  text-decoration: underline;
+.labinux-auth-remember {
+  margin: -8px 0;
+  font-size: var(--font-size-control);
 }
 </style>
