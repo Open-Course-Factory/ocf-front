@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { ChevronDown, ChevronRight } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import type { Chapter, Section } from '../../types/entities'
 
@@ -118,10 +119,7 @@ function getSortedPages(section: Section) {
                     class="chapter-header"
                     @click="toggleChapter(chapter.id)"
                 >
-                    <i
-                        class="fas"
-                        :class="isChapterExpanded(chapter.id) ? 'fa-chevron-down' : 'fa-chevron-right'"
-                    ></i>
+                    <component :is="isChapterExpanded(chapter.id) ? ChevronDown : ChevronRight" :size="14" aria-hidden="true" />
                     <h4>{{ chapter.title }}</h4>
                 </div>
 
@@ -139,10 +137,7 @@ function getSortedPages(section: Section) {
                             class="section-header"
                             @click="toggleSection(section.id)"
                         >
-                            <i
-                                class="fas"
-                                :class="isSectionExpanded(section.id) ? 'fa-chevron-down' : 'fa-chevron-right'"
-                            ></i>
+                            <component :is="isSectionExpanded(section.id) ? ChevronDown : ChevronRight" :size="12" aria-hidden="true" />
                             <h5>{{ section.title }}</h5>
                         </div>
 
@@ -186,10 +181,7 @@ function getSortedPages(section: Section) {
                     class="section-header"
                     @click="toggleSection(section.id)"
                 >
-                    <i
-                        class="fas"
-                        :class="isSectionExpanded(section.id) ? 'fa-chevron-down' : 'fa-chevron-right'"
-                    ></i>
+                    <component :is="isSectionExpanded(section.id) ? ChevronDown : ChevronRight" :size="12" aria-hidden="true" />
                     <h5>{{ section.title }}</h5>
                 </div>
 
@@ -250,9 +242,8 @@ function getSortedPages(section: Section) {
     background: var(--color-background-tertiary);
 }
 
-.chapter-header i {
+.chapter-header svg {
     color: var(--color-primary);
-    font-size: var(--font-size-sm);
     min-width: 16px;
 }
 
@@ -313,9 +304,8 @@ function getSortedPages(section: Section) {
     background: var(--color-background-tertiary);
 }
 
-.section-header i {
+.section-header svg {
     color: var(--color-primary);
-    font-size: var(--font-size-xs);
     min-width: 12px;
 }
 

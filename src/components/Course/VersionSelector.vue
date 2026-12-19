@@ -32,7 +32,7 @@
         @click="handleDelete"
         :title="t('courses.deleteVersion')"
       >
-        <i class="fas fa-trash"></i>
+        <Trash2 :size="16" aria-hidden="true" />
         <AdminBadge v-if="isAdminGranted" icon-only />
       </button>
     </div>
@@ -57,7 +57,7 @@
           - {{ formatDate(version.updated_at) }}
         </option>
       </select>
-      <i v-if="isLoading" class="fas fa-spinner fa-spin loading-icon"></i>
+      <Loader2 v-if="isLoading" :size="16" class="ocf-spin loading-icon" aria-hidden="true" />
     </div>
 
     <div v-if="error" class="version-error">
@@ -67,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import { Loader2, Trash2 } from 'lucide-vue-next'
 import { currentUserTimezone } from '../../composables/useFormatters'
 import { intlLocale } from '../../utils/formatters'
 import { ref, computed, watch } from 'vue'
