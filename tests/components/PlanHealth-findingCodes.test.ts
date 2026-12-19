@@ -1,8 +1,9 @@
 /**
  * Every finding code the backend can emit must have a sentence in both locales.
  *
- * The server sends a stable code and the numbers only it knows; the page writes
- * the sentence so it reads in the operator's language. That split has one
+ * The server sends a stable code and, as data, the numbers only it knows; the
+ * page writes the sentence so it reads in the operator's language. Its English
+ * `detail` phrase is for logs and never shows on the page. That split has one
  * failure mode: a code with no matching key renders the key itself. Vue-i18n
  * does not throw for a missing key — it returns the path — so the page shows
  * `planHealth.codes.zero_budget` to an operator and nothing anywhere complains.
@@ -39,12 +40,14 @@ import axios from 'axios'
 import PlanHealth from '../../src/components/Pages/Admin/PlanHealth.vue'
 
 // Mirrors the const block in src/payment/services/planHealth.go.
+// Findings as ocf-core sends them (planHealth.go): the structured fields, and
+// the English detail, with the numbers each sentence must keep.
 const BACKEND_FINDING_CODES = [
-  { code: 'zero_budget', severity: 'blocking', detail: 'no CPU budget' },
-  { code: 'affords_no_size', severity: 'blocking', detail: '100 mCPU / 64 MB is below the smallest catalog size' },
-  { code: 'dangling_plan_reference', severity: 'blocking', detail: '3 live subscription(s) still reference this deleted plan' },
-  { code: 'catalog_without_price', severity: 'warning', detail: 'offered in the catalogue but carries no Stripe price' },
-  { code: 'axis_imbalance', severity: 'advisory', detail: 'at size xs: 12 session(s) by CPU, 24 by memory — CPU binds' },
+  { code: 'zero_budget', severity: 'blocking', detail: 'no budget on max_cpu', missing_axes: ['max_cpu'], numbers: [] },
+  { code: 'affords_no_size', severity: 'blocking', detail: '6000 mCPU / 6144 MB is below the smallest catalog size', numbers: [] },
+  { code: 'dangling_plan_reference', severity: 'blocking', detail: '3 live subscription(s) or role mapping(s) still reference this deleted plan', holders: 3, numbers: ['3'] },
+  { code: 'catalog_without_price', severity: 'warning', detail: 'offered in the catalogue but carries no Stripe price', numbers: [] },
+  { code: 'axis_imbalance', severity: 'advisory', detail: 'at size xs: 12 session(s) by CPU, 24 by memory — CPU binds', size: 'xs', sessions_by_cpu: 12, sessions_by_memory: 24, numbers: ['xs', '12', '24'] },
 ]
 
 function createTestI18n(locale: 'en' | 'fr') {
@@ -99,14 +102,35 @@ describe('PlanHealth — finding code coverage', () => {
           rendered.includes('planHealth.codes'),
           `${entry.code} has no ${locale} translation — the page would show the raw i18n key`
         ).toBe(false)
-        expect(
-          rendered.includes(entry.detail),
-          `${entry.code} dropped its detail — the numbers the server alone knows are lost`
-        ).toBe(true)
-        expect(rendered).not.toContain('{detail}')
+        for (const number of entry.numbers) {
+          expect(rendered, `${entry.code} dropped ${number}, a number the server alone knows`).toContain(number)
+        }
+        expect(rendered, `${entry.code} shows the server's English detail`).not.toContain(entry.detail)
+        expect(rendered).not.toMatch(/\{\w+\}|max_cpu|\(s\)/)
       }
     })
   }
+
+  it('takes the numbers from the structured fields, not from the English detail', async () => {
+    const findings = BACKEND_FINDING_CODES.map(({ detail: _detail, ...finding }) => finding)
+    const wrapper = await mountWith(findings as typeof BACKEND_FINDING_CODES, 'fr')
+    const sentences = wrapper.findAll('[data-testid="health-sentence"]').map((n) => n.text())
+
+    expect(sentences[0]).toContain('budget CPU')
+    expect(sentences[2]).toContain('3 abonnements')
+    expect(sentences[4]).toContain('en taille xs')
+  })
+
+  it('writes the sentence without numbers when a core without the fields sends only the detail', async () => {
+    const findings = BACKEND_FINDING_CODES.map(({ code, severity, detail }) => ({ code, severity, detail, numbers: [] }))
+    const wrapper = await mountWith(findings as typeof BACKEND_FINDING_CODES, 'fr')
+    const sentences = wrapper.findAll('[data-testid="health-sentence"]').map((n) => n.text())
+
+    for (const [index, finding] of findings.entries()) {
+      expect(sentences[index]).not.toContain(finding.detail)
+      expect(sentences[index]).not.toMatch(/\{\w+\}|undefined|NaN/)
+    }
+  })
 
   it('shows nothing when no plan has anything wrong', async () => {
     ;(axios.get as any).mockResolvedValue({ data: [] })
