@@ -14,7 +14,7 @@ const ORG_ROLE_TEXTS = (help: typeof helpFr) => {
   const org = help.help.organizations
   return [
     roles.platformLevelDesc, roles.organizationLevelDesc, roles.cannotPromoteToOwner, roles.noTeacherInClassTitle,
-    roles.scenario2Answer, roles.scenario4Answer, org.overview.members.teacher, org.overview.members.manager, org.groups.list.access,
+    roles.scenario2Answer, roles.scenario4Answer, org.overview.members.teacher, org.overview.members.manager, org.groups.page.access,
   ].join('\n')
 }
 

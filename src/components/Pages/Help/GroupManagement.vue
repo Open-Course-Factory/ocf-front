@@ -40,30 +40,27 @@
     </section>
 
     <section class="help-section">
-      <h2>{{ t('help.organizations.groups.list.title') }}</h2>
-      <p>{{ t('help.organizations.groups.list.description') }}</p>
+      <h2>{{ t('help.organizations.groups.page.title') }}</h2>
+      <p>{{ t('help.organizations.groups.page.description') }}</p>
       <ul>
-        <li>{{ t('help.organizations.groups.list.card') }}</li>
-        <li>{{ t('help.organizations.groups.list.open') }}</li>
-        <li>{{ t('help.organizations.groups.list.scope') }}</li>
-        <li>{{ t('help.organizations.groups.list.access') }}</li>
+        <li>{{ t('help.organizations.groups.page.tree') }}</li>
+        <li>{{ t('help.organizations.groups.page.row') }}</li>
+        <li>{{ t('help.organizations.groups.page.menuClass') }}</li>
+        <li>{{ t('help.organizations.groups.page.menuGroup') }}</li>
+        <li>{{ t('help.organizations.groups.page.access') }}</li>
       </ul>
     </section>
 
     <section class="help-section">
-      <h2>{{ t('help.organizations.groups.hierarchy.title') }}</h2>
-      <p>{{ t('help.organizations.groups.hierarchy.description') }}</p>
+      <h2>{{ t('help.organizations.groups.rules.title') }}</h2>
       <ul>
-        <li>{{ t('help.organizations.groups.hierarchy.tree') }}</li>
-        <li>{{ t('help.organizations.groups.hierarchy.counts') }}</li>
-        <li>{{ t('help.organizations.groups.hierarchy.move') }}</li>
-        <li>{{ t('help.organizations.groups.hierarchy.details') }}</li>
+        <li v-for="rule in ['levels', 'learners', 'leaving', 'archive', 'delete', 'organisation']" :key="rule">{{ t(`help.organizations.groups.rules.${rule}`) }}</li>
       </ul>
     </section>
 
     <section class="help-section">
-      <h2>{{ t('help.organizations.groups.subgroups.title') }}</h2>
-      <p>{{ t('help.organizations.groups.subgroups.description') }}</p>
+      <h2>{{ t('help.organizations.groups.groupPages.title') }}</h2>
+      <p>{{ t('help.organizations.groups.groupPages.description') }}</p>
     </section>
   </HelpArticle>
 </template>

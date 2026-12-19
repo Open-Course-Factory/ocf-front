@@ -1107,41 +1107,43 @@ export const helpEn = {
       },
 
       groups: {
-        title: "Groups and hierarchy",
-        intro: "A class is a group: same object, same pages. The Groups menu is the organization-wide view of them, next to \"My classes\", which is the console of the ones you teach.",
+        title: "Classes and groups",
+        intro: "An organization's Classes page shows all its classes, and the groups of each. A class can be split into groups, for the practical sessions for instance.",
         classes: {
-          title: "For teaching, use \"My classes\"",
-          description: "Creating a class, adding learners, assigning labs, following the class live, reading results and archiving are all done from \"My classes\" and the five pages of a class. Those guides are in the Classes section.",
+          title: "To run a class, open its pages",
+          description: "Each class has its pages: Prepare, Learners, Live and Results. \"My classes\" gathers the ones you run.",
           button: "The Classes section"
         },
-        list: {
-          title: "The Groups page",
-          description: "Groups in the menu lists every group of the current organization — including the ones you do not teach — as cards:",
-          card: "A card shows the state (active, archived, expired or full), the member count, the organization and the parent group. For a class you teach, it also shows how many learners are connected.",
-          open: "Clicking a card opens the class on its Live page.",
-          scope: "The list follows the organization you are in; switch organization to see another one's groups.",
-          access: "The page is available to the Instructor, Manager and Owner roles, on a plan that covers teaching."
+        page: {
+          title: "The Classes page",
+          description: "In the organization's space, the menu offers Classes to instructors, managers and the owner.",
+          tree: "A class with groups has an arrow: click it to show its groups under it, and again to hide them.",
+          row: "Each row says who runs the class, its dates, its number of learners and its state: Upcoming, Running, Ended or Archived.",
+          menuClass: "A class's menu offers \"Add a group\", \"Archive the class\" and \"Delete the class\". An archived class offers \"Restore the class\".",
+          menuGroup: "A group's menu offers \"Rename the group\", \"Move learners\" and \"Delete the group\".",
+          access: "A manager acts on every class; an instructor, on the classes they run and their groups."
         },
-        hierarchy: {
-          title: "The group hierarchy",
-          description: "\"Group hierarchy\" in the same menu draws the tree: organization, groups, sub-groups.",
-          tree: "Expand or collapse everything, search a group by name, and tick \"Show archived\" to include closed classes.",
-          counts: "Each group shows its direct members and its total including sub-groups.",
-          move: "Drag a group onto another to move it under that parent. Organizations themselves cannot be moved.",
-          details: "\"View details\" opens the group's pages."
+        rules: {
+          title: "The rules of groups",
+          levels: "There are two levels only: a class holds groups, a group holds none.",
+          learners: "A group's learners come from its class. To put someone in a group, add them to the class first. \"Move learners\" offers them among the class's.",
+          leaving: "A learner removed from the class leaves its groups too. A lab given to the class reaches all its groups; a lab given to a group reaches only that group.",
+          archive: "Archiving a class archives its groups with it.",
+          delete: "Labinux does not delete a class that still has groups: delete its groups first.",
+          organisation: "A class never changes organisation."
         },
-        subgroups: {
-          title: "Sub-groups",
-          description: "A sub-group is created from the Settings page of a class (\"Add sub-group\") or by picking a parent group in the class form. It is a class in its own right, and its members are also listed in the parent class, badged with its name."
+        groupPages: {
+          title: "A group's pages",
+          description: "A group has the same pages as a class: Prepare, Learners, Live and Results. Its name shows under its class's, for instance \"Linux B3 › Groupe A\"."
         },
         nextSteps: {
           overview: {
             title: "What a class is",
-            description: "The console and the five pages of a class"
+            description: "The console and a class's pages"
           },
           settings: {
             title: "Settings and archiving",
-            description: "Sub-groups, limits, closing a class"
+            description: "Limits and closing a class"
           }
         }
       },

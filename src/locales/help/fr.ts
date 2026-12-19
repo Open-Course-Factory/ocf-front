@@ -1107,41 +1107,43 @@ export const helpFr = {
       },
 
       groups: {
-        title: "Groupes et hiérarchie",
-        intro: "Une classe est un groupe : même objet, mêmes pages. Le menu Groupes en est la vue à l'échelle de l'organisation, à côté de « Mes classes », qui est la console de celles que vous animez.",
+        title: "Classes et groupes",
+        intro: "La page Classes d'une organisation montre toutes ses classes, et les groupes de chacune. Une classe peut se diviser en groupes, par exemple pour les TP.",
         classes: {
-          title: "Pour enseigner, passez par « Mes classes »",
-          description: "Créer une classe, ajouter des apprenants, assigner des labs, suivre la classe en direct, lire les résultats et archiver se font depuis « Mes classes » et les cinq pages d'une classe. Ces guides sont dans la section Classes.",
+          title: "Pour animer une classe, ouvrez ses pages",
+          description: "Chaque classe a ses pages : Préparer, Apprenants, En direct et Bilan. « Mes classes » rassemble celles que vous animez.",
           button: "La section Classes"
         },
-        list: {
-          title: "La page Groupes",
-          description: "Groupes dans le menu liste tous les groupes de l'organisation courante — y compris ceux que vous n'animez pas — sous forme de cartes :",
-          card: "Une carte montre l'état (active, archivée, expirée ou complète), le nombre de membres, l'organisation et le groupe parent. Pour une classe que vous animez, elle montre aussi combien d'apprenants sont connectés.",
-          open: "Cliquer sur une carte ouvre la classe sur sa page En direct.",
-          scope: "La liste suit l'organisation dans laquelle vous êtes ; changez d'organisation pour voir les groupes d'une autre.",
-          access: "La page est ouverte aux rôles Intervenant, Responsable et Propriétaire, avec un plan qui couvre l'enseignement."
+        page: {
+          title: "La page Classes",
+          description: "Dans l'espace de l'organisation, le menu propose Classes aux intervenants, aux responsables et au propriétaire.",
+          tree: "Une classe qui a des groupes porte une flèche : cliquez dessus pour afficher ses groupes sous elle, et de nouveau pour les masquer.",
+          row: "Chaque ligne indique qui anime la classe, ses dates, le nombre d'apprenants et son état : À venir, En cours, Terminée ou Archivée.",
+          menuClass: "Le menu d'une classe propose « Ajouter un groupe », « Archiver la classe » et « Supprimer la classe ». Une classe archivée propose « Restaurer la classe ».",
+          menuGroup: "Le menu d'un groupe propose « Renommer le groupe », « Déplacer des apprenants » et « Supprimer le groupe ».",
+          access: "Un responsable agit sur toutes les classes ; un intervenant, sur les classes qu'il anime et leurs groupes."
         },
-        hierarchy: {
-          title: "La hiérarchie des groupes",
-          description: "« Hiérarchie des groupes » dans le même menu dessine l'arbre : organisation, groupes, sous-groupes.",
-          tree: "Dépliez ou repliez tout, cherchez un groupe par son nom, et cochez « Afficher les archivés » pour inclure les classes clôturées.",
-          counts: "Chaque groupe affiche ses membres directs et son total sous-groupes compris.",
-          move: "Glissez un groupe sur un autre pour le déplacer sous ce parent. Les organisations elles-mêmes ne se déplacent pas.",
-          details: "« Voir les détails » ouvre les pages du groupe."
+        rules: {
+          title: "Les règles des groupes",
+          levels: "Il n'y a que deux niveaux : une classe contient des groupes, un groupe n'en contient pas.",
+          learners: "Les apprenants d'un groupe viennent de sa classe. Pour mettre quelqu'un dans un groupe, ajoutez-le d'abord à la classe. « Déplacer des apprenants » vous les propose parmi ceux de la classe.",
+          leaving: "Un apprenant retiré de la classe quitte aussi ses groupes. Un lab donné à la classe atteint tous ses groupes ; un lab donné à un groupe n'atteint que lui.",
+          archive: "Archiver une classe archive ses groupes avec elle.",
+          delete: "Labinux ne supprime pas une classe qui a encore des groupes : supprimez d'abord ses groupes.",
+          organisation: "Une classe ne change jamais d'organisation."
         },
-        subgroups: {
-          title: "Les sous-groupes",
-          description: "Un sous-groupe se crée depuis la page Réglages d'une classe (« Ajouter un sous-groupe ») ou en choisissant un groupe parent dans le formulaire de classe. C'est une classe à part entière, et ses membres sont aussi listés dans la classe parente, avec son nom en badge."
+        groupPages: {
+          title: "Les pages d'un groupe",
+          description: "Un groupe a les mêmes pages qu'une classe : Préparer, Apprenants, En direct et Bilan. Son nom s'affiche sous celui de sa classe, par exemple « Linux B3 › Groupe A »."
         },
         nextSteps: {
           overview: {
             title: "Qu'est-ce qu'une classe ?",
-            description: "La console et les cinq pages d'une classe"
+            description: "La console et les pages d'une classe"
           },
           settings: {
             title: "Réglages et archivage",
-            description: "Sous-groupes, limites, clôture d'une classe"
+            description: "Limites et clôture d'une classe"
           }
         }
       },

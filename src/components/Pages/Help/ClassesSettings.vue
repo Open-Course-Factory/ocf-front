@@ -131,7 +131,7 @@ const { t } = useTranslations({
           create: '"Add sub-group" creates a group whose parent is this class. It takes the same form as a class.',
           own: 'A sub-group is a class in its own right: it has its five pages, its own assignments and its own live view. "View" opens it.',
           roster: 'Its members also appear in the parent class\'s Learners page, badged with the sub-group\'s name, so the parent still sees the whole cohort.',
-          hierarchy: 'The whole tree of an organization is drawn on the "Group hierarchy" page of the Groups menu, where a group can be moved under another parent by drag and drop.'
+          hierarchy: 'The Classes page of the organization shows each class with its groups.'
         },
         archive: {
           title: 'Archiving a class',
@@ -168,7 +168,7 @@ const { t } = useTranslations({
         next: {
           members: { title: 'Adding learners', description: 'Filling next year\'s class.' },
           organizations: { title: 'Organizations', description: 'Members, retention delay, offboarded members.' },
-          groups: { title: 'Groups and hierarchy', description: 'The organization\'s group tree.' }
+          groups: { title: 'Classes and groups', description: 'The organization\'s classes and their groups.' }
         }
       }
     }
@@ -193,7 +193,7 @@ const { t } = useTranslations({
           create: '« Ajouter un sous-groupe » crée un groupe dont le parent est cette classe. Le formulaire est celui d\'une classe.',
           own: 'Un sous-groupe est une classe à part entière : il a ses cinq pages, ses propres assignations et son propre direct. « Voir » l\'ouvre.',
           roster: 'Ses membres apparaissent aussi dans la page Apprenants de la classe parente, avec le nom du sous-groupe en badge, pour que le parent voie toujours la cohorte entière.',
-          hierarchy: 'L\'arbre complet d\'une organisation se dessine sur la page « Hiérarchie des groupes » du menu Groupes, où un groupe se déplace sous un autre parent par glisser-déposer.'
+          hierarchy: 'La page Classes de l\'organisation montre chaque classe avec ses groupes.'
         },
         archive: {
           title: 'Archiver une classe',
@@ -230,7 +230,7 @@ const { t } = useTranslations({
         next: {
           members: { title: 'Ajouter des apprenants', description: 'Remplir la classe de l\'an prochain.' },
           organizations: { title: 'Organisations', description: 'Membres, délai de conservation, membres désinscrits.' },
-          groups: { title: 'Groupes et hiérarchie', description: 'L\'arbre des groupes de l\'organisation.' }
+          groups: { title: 'Classes et groupes', description: 'Les classes de l\'organisation et leurs groupes.' }
         }
       }
     }
