@@ -26,11 +26,11 @@
             </span>
           </div>
           <div v-if="currentSubscription.current_period_end" class="subscription-detail">
-            <i class="fas fa-calendar-alt"></i>
+            <CalendarDays :size="16" aria-hidden="true" />
             <span>{{ t('adminOrgPlan.periodEnd') }}: {{ formatDate(currentSubscription.current_period_end) }}</span>
           </div>
           <div v-if="currentSubscription.cancel_at_period_end" class="subscription-warning">
-            <i class="fas fa-exclamation-triangle"></i>
+            <TriangleAlert :size="16" aria-hidden="true" />
             <span>{{ t('adminOrgPlan.willCancelAtPeriodEnd') }}</span>
           </div>
         </div>
@@ -42,7 +42,7 @@
             :disabled="saving || currentSubscription.status === 'canceled'"
             @click="showCancelConfirm = true"
           >
-            <i class="fas fa-ban"></i>
+            <Ban :size="16" aria-hidden="true" />
             {{ t('adminOrgPlan.cancelSubscription') }}
           </button>
         </div>
@@ -52,7 +52,7 @@
           <p class="confirm-text">{{ t('adminOrgPlan.cancelConfirmText') }}</p>
           <div class="confirm-actions">
             <button class="btn btn-danger" :disabled="saving" @click="handleCancel">
-              <i :class="saving ? 'fas fa-spinner fa-spin' : 'fas fa-check'"></i>
+              <component :is="saving ? Loader2 : Check" :size="16" :class="{ 'ocf-spin': saving }" aria-hidden="true" />
               {{ t('adminOrgPlan.confirmCancel') }}
             </button>
             <button class="btn btn-secondary" :disabled="saving" @click="showCancelConfirm = false">
@@ -87,7 +87,7 @@
 
       <div class="role-overrides">
         <p class="role-overrides-help">
-          <i class="fas fa-info-circle"></i>
+          <Info :size="16" class="labinux-org-plan-help-icon" aria-hidden="true" />
           {{ t('adminOrgPlan.roleOverridesHelp') }}
         </p>
 
@@ -129,12 +129,12 @@
         </div>
 
         <div v-if="error" class="error-message">
-          <i class="fas fa-exclamation-circle"></i>
+          <CircleAlert :size="16" aria-hidden="true" />
           {{ error }}
         </div>
 
         <div v-if="successMsg" class="success-message">
-          <i class="fas fa-check-circle"></i>
+          <CircleCheck :size="16" aria-hidden="true" />
           {{ successMsg }}
         </div>
 
@@ -144,17 +144,17 @@
               {{ t('adminOrgPlan.goBack') }}
             </button>
             <button class="btn btn-primary" :disabled="saving" @click="handleAssign">
-              <i :class="saving ? 'fas fa-spinner fa-spin' : 'fas fa-check'"></i>
+              <component :is="saving ? Loader2 : Check" :size="16" :class="{ 'ocf-spin': saving }" aria-hidden="true" />
               {{ t('adminOrgPlan.confirmAssign') }}
             </button>
           </template>
           <template v-else>
             <button class="btn btn-secondary" @click="$emit('close')">
-              <i class="fas fa-times"></i>
+              <X :size="16" aria-hidden="true" />
               {{ t('adminOrgPlan.cancel') }}
             </button>
             <button class="btn btn-primary" :disabled="saving || !canSave" @click="onPrimaryClick">
-              <i class="fas fa-check"></i>
+              <Check :size="16" aria-hidden="true" />
               {{ currentSubscription ? t('adminOrgPlan.changePlanConfirm') : t('adminOrgPlan.assignPlan') }}
             </button>
           </template>
@@ -165,7 +165,7 @@
 </template>
 
 <script setup lang="ts">
-import { CreditCard } from 'lucide-vue-next'
+import { Ban, CalendarDays, Check, CircleAlert, CircleCheck, CreditCard, Info, Loader2, TriangleAlert, X } from 'lucide-vue-next'
 import { useFormatters } from '../../composables/useFormatters'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
@@ -718,6 +718,12 @@ watch(() => props.visible, async (newVisible) => {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
+}
+
+/* Level with the first line of the help text. */
+.labinux-org-plan-help-icon {
+  flex: none;
+  margin-top: 2px;
 }
 
 .role-overrides-help {
