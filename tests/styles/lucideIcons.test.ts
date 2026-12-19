@@ -18,21 +18,23 @@ const LUCIDE_ONLY = [
   'src/components/Terminal/SessionComposer.vue', 'src/components/Menus/TopMenu.vue',
   'src/components/Pages/MyMachines.vue', 'src/components/Pages/MachineHistory.vue',
   'src/components/Pages/Legal.vue', 'src/components/Pages/Privacy.vue', 'src/components/Pages/Help.vue',
+  'src/components/Pages/Help/ScenarioCreation.vue', 'src/components/Modals/ScenarioImportModal.vue',
+  'src/utils/distributionBrand.ts',
   'src/components/Pages/ScenarioEditor.vue',
   ...globSync('src/components/ScenarioEditor/*.vue'),
   ...globSync('src/help/*.ts')
 ]
 
 /**
- * Still FontAwesome, each waiting on a decision. Take an entry out when it is
- * drawn with lucide; never add one.
- * - Brand marks: lucide has none.
+ * The FontAwesome icons allowed to stay. Never add one without a reason here.
+ * - Brand marks: lucide has none, so they keep FontAwesome's brand icons.
  * - MachineTile draws a distribution's brand mark, so its icon prop stays an FA
  *   class, and the template-kind icons it also draws (TEMPLATE_KIND_ICONS) wait
  *   with it.
  */
 const BRAND_MARKS: Record<string, string[]> = {
-  'src/components/Pages/Legal.vue': ['fa-gitlab']
+  'src/components/Pages/Legal.vue': ['fa-gitlab'],
+  'src/utils/distributionBrand.ts': ['fa-ubuntu', 'fa-debian', 'fa-fedora', 'fa-redhat', 'fa-suse', 'fa-linux']
 }
 const MACHINE_TILE_ICONS: Record<string, string[]> = {
   'src/components/Pages/MyMachines.vue': ['fa-server']
