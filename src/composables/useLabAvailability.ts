@@ -58,6 +58,10 @@ export function useLabAvailability() {
         unavailableDeviceHint: 'Use a computer.',
         unavailableNeedsContainer: 'This lab must run on a server, and it is set to run in the browser.',
         unavailableServersRequired: 'Your organization runs its labs on the servers only, and this lab runs in the browser.',
+        unavailablePaidPlan: 'This lab runs on our servers, which your plan does not include.',
+        unavailablePaidPlanHint: 'Switch to a paid plan to run it.',
+        unavailablePaidPlanOrDevice: 'This lab runs in your browser, which cannot start its machine.',
+        unavailablePaidPlanOrDeviceHint: 'Open it on a computer with Chrome or Firefox, or switch to a paid plan to run it on our servers.',
         unavailableDesktop: 'This lab needs its Linux desktop, which cannot open for you: the lab would run on a server, or desktops are switched off on this platform.',
         unavailableAskTrainer: 'Ask your trainer.',
         unavailableBudget: 'Your resource budget is fully used by your current sessions.',
@@ -86,6 +90,10 @@ export function useLabAvailability() {
         unavailableDeviceHint: 'Utilisez un ordinateur.',
         unavailableNeedsContainer: 'Ce lab doit tourner sur un serveur, et il est réglé pour tourner dans le navigateur.',
         unavailableServersRequired: 'Votre organisation fait tourner ses labs sur les serveurs seulement, et ce lab tourne dans le navigateur.',
+        unavailablePaidPlan: 'Ce lab tourne sur nos serveurs, que votre offre n\'inclut pas.',
+        unavailablePaidPlanHint: 'Passez à une offre payante pour le lancer.',
+        unavailablePaidPlanOrDevice: 'Ce lab tourne dans votre navigateur, qui ne peut pas lancer sa machine.',
+        unavailablePaidPlanOrDeviceHint: 'Ouvrez-le sur un ordinateur avec Chrome ou Firefox, ou passez à une offre payante pour le lancer sur nos serveurs.',
         unavailableDesktop: 'Ce lab a besoin de son bureau Linux, qui ne peut pas s\'ouvrir pour vous\u00a0: le lab tournerait sur un serveur, ou les bureaux sont désactivés sur cette plateforme.',
         unavailableAskTrainer: 'Demandez à votre formateur.',
         unavailableBudget: 'Votre budget de ressources est entièrement utilisé par vos sessions en cours.',
@@ -97,7 +105,8 @@ export function useLabAvailability() {
   })
 
   // The backend emits block_reason 'no_distribution', 'offline', 'exam_already_submitted', 'declared_image_unavailable',
-  // 'server_not_allowed', 'budget_exhausted' and 'size_over_plan'
+  // 'server_not_allowed', 'budget_exhausted', 'size_over_plan', and on a free
+  // plan 'needs_paid_plan' and 'needs_paid_plan_or_device'
   // (scenarioLaunchController). 'plan' is kept as a defensive fallback only —
   // without a budget branch, an out-of-budget student used to be told the server
   // was down.
@@ -128,6 +137,10 @@ export function useLabAvailability() {
         return t('labAvailability.unavailableNeedsContainer')
       case 'servers_required':
         return t('labAvailability.unavailableServersRequired')
+      case 'needs_paid_plan':
+        return t('labAvailability.unavailablePaidPlan')
+      case 'needs_paid_plan_or_device':
+        return t('labAvailability.unavailablePaidPlanOrDevice')
       case 'desktop_unavailable':
         return t('labAvailability.unavailableDesktop')
       case 'exam_already_submitted':
@@ -167,6 +180,10 @@ export function useLabAvailability() {
       case 'servers_required':
       case 'declared_image_unavailable':
         return t('labAvailability.unavailableAskTrainer')
+      case 'needs_paid_plan':
+        return t('labAvailability.unavailablePaidPlanHint')
+      case 'needs_paid_plan_or_device':
+        return t('labAvailability.unavailablePaidPlanOrDeviceHint')
       case 'exam_already_submitted':
         return ''
       case 'offline':
