@@ -65,7 +65,7 @@
         v-if="exposedPortsEnabled"
         :session-id="sessionInfo?.session_id"
         :is-active="isConnected"
-        :has-network="hasNetwork"
+        :can-expose="canExpose"
         :network-cut="sessionInfo?.network_disabled === true"
         />
 
@@ -191,7 +191,7 @@
           v-if="exposedPortsEnabled"
           :session-id="sessionInfo?.session_id"
           :is-active="isConnected"
-          :has-network="hasNetwork"
+          :can-expose="canExpose"
           :network-cut="sessionInfo?.network_disabled === true"
           />
         <RecordingIndicator :isRecording="isRecording" />
@@ -299,7 +299,7 @@ import { useEndStateConfig, type EndStateReason, type EndStateActionKey } from '
 import { getTerminalTheme } from '../../utils/terminalTheme'
 import { terminalKeyHandler } from '../../utils/terminalShortcuts'
 import { apiWebSocketUrl, webSocketAuthProtocols } from '../../utils/webSocketAuth'
-import { canConnectToTerminal, isSessionActive, preConnectError, sessionHasNetwork } from '../../utils/sessionState'
+import { canConnectToTerminal, isSessionActive, preConnectError, sessionHasNetwork, sessionCanExposePorts } from '../../utils/sessionState'
 import { terminalService } from '../../services/domain/terminal/terminalService'
 import { openLocalConsole, openRelayedConsole } from '../../services/domain/terminal/localMachine'
 import type { ConsoleSocket } from '../../services/domain/terminal/localConsoleSocket'
@@ -627,6 +627,7 @@ const sessionInfo = computed(() => props.sessionInfo || fetchedSessionInfo.value
 
 // Computed: whether this session has internet access (single source of truth)
 const hasNetwork = computed(() => sessionHasNetwork(sessionInfo.value))
+const canExpose = computed(() => sessionCanExposePorts(sessionInfo.value))
 
 // Computed: session ID for display and connection
 const displaySessionId = computed(() => {
