@@ -152,7 +152,6 @@ import { useClassGroupsStore } from '../../stores/classGroups.ts';
 import { useGroupMembersStore } from '../../stores/groupMembers.ts';
 import { useSubscriptionBatchesStore } from '../../stores/subscriptionBatches.ts';
 import { useOrganizationsStore } from '../../stores/organizations.ts';
-import { storeToRefs } from 'pinia';
 import { useFeatureFlags } from '../../composables/useFeatureFlags';
 import { useSeatPurchaseEligibility } from '../../composables/useSeatPurchaseEligibility';
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess';
@@ -211,9 +210,7 @@ useClassGroupsStore();
 useGroupMembersStore();
 useSubscriptionBatchesStore();
 
-// Get organizations store and check if current org is personal
 const organizationsStore = useOrganizationsStore();
-const { isPersonalOrganizationContext } = storeToRefs(organizationsStore);
 
 // Check if user has only assigned subscriptions (no personal/self-paid)
 const subscriptionsStore = useSubscriptionsStore();
@@ -244,7 +241,7 @@ const { canAccessScenarioEditor } = useScenarioEditorAccess();
 
 // A learner's menu is their labs, their machines, the help.
 const { learnsHere } = useLearnsHere()
-const TRAINER_CATEGORIES = new Set(['groups', 'organizations'])
+const TRAINER_CATEGORIES = new Set(['groups'])
 const TRAINER_PAGES = new Set(['/lab-editor', '/terminal-sessions', '/machine-templates'])
 
 // Create reactive computed values for each flag we need to check
@@ -557,8 +554,9 @@ const filteredCategories = computed(() => {
   return menuCategories.value
     .filter(category => {
       if (learnsHere.value && TRAINER_CATEGORIES.has(category.key)) return false
-      // Hide organizations menu for personal organizations
-      if (category.key === 'organizations' && isPersonalOrganizationContext.value) {
+      // Vos organisations is for anyone who belongs to a team organisation,
+      // learners included and whatever the active context (#457).
+      if (category.key === 'organizations' && !organizationsStore.businessOrganizations.length) {
         return false
       }
       // The groups entry exists only for those the backend lets see groups;

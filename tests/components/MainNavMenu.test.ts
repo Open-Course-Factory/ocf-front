@@ -289,12 +289,14 @@ describe('a learner\'s menu', () => {
   }
   const offered = (menu: Menu) => menu.find('.menu-top').findAll('a').map(link => link.attributes('href'))
 
-  it('is their labs, their machines and the help, each one click away', async () => {
+  // Their organisations stay reachable (decision on #457): a learner reads
+  // who to contact and their classes in the organisation's space.
+  it('is their labs, their machines, their organisations and the help, each one click away', async () => {
     inTeam('member')
 
     const menu = await mountMenu({ locale: 'fr' })
 
-    expect(offered(menu)).toEqual(['/labs', '/my-machines', '/help'])
+    expect(offered(menu)).toEqual(['/labs', '/my-machines', '/organizations', '/help'])
     expect(linkTo(menu, '/labs').text()).toBe('Mes labs')
   })
 
@@ -306,6 +308,26 @@ describe('a learner\'s menu', () => {
     arrange()
 
     expect(offered(await mountMenu())).toEqual(expect.arrayContaining(['/my-classes', '/lab-editor', '/terminal-sessions', '/organizations']))
+  })
+})
+
+describe('the entry to Vos organisations', () => {
+  const team = { id: 'team', name: 'team', display_name: 'Team', owner_user_id: 'someone', organization_type: 'team', is_active: true }
+  const personal = { id: 'me', name: 'me', display_name: 'Me', owner_user_id: 'u', organization_type: 'personal', is_active: true }
+  const offered = (menu: Menu) => menu.findAll('a').map(link => link.attributes('href'))
+
+  it('is offered from the personal space to someone who belongs to a team organisation', async () => {
+    const organizations = useOrganizationsStore()
+    organizations.entities.push(personal as never, team as never)
+    organizations.$patch({ currentOrganizationId: 'me' } as never)
+
+    expect(offered(await mountMenu())).toContain('/organizations')
+  })
+
+  it('is not offered to someone who belongs to no team organisation', async () => {
+    useOrganizationsStore().entities.push(personal as never)
+
+    expect(offered(await mountMenu())).not.toContain('/organizations')
   })
 })
 
