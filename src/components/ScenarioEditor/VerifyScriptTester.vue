@@ -18,7 +18,8 @@
         :title="disabled ? t('verifyTester.readOnly') : undefined"
         @click="runTest"
       >
-        <i :class="busy ? 'fas fa-spinner fa-spin' : 'fas fa-vial'" aria-hidden="true"></i>
+        <Loader2 v-if="busy" :size="16" class="ocf-spin" aria-hidden="true" />
+        <TestTube v-else :size="16" aria-hidden="true" />
         {{ t('verifyTester.run') }}
       </button>
     </div>
@@ -31,14 +32,14 @@
       <div v-else-if="state === 'noPreview'" class="ocf-verify-tester-hint">
         <p>{{ t('verifyTester.noPreview') }}</p>
         <button type="button" class="btn btn-sm btn-outline-primary" data-testid="verify-test-start-preview" @click="emit('start-preview')">
-          <i class="fas fa-play" aria-hidden="true"></i> {{ t('verifyTester.startPreview') }}
+          <Play :size="16" aria-hidden="true" /> {{ t('verifyTester.startPreview') }}
         </button>
       </div>
       <p v-else-if="state === 'error'" class="ocf-verify-tester-error" data-testid="verify-test-error">{{ t(`verifyTester.${errorKey}`) }}</p>
       <template v-else-if="result">
         <p class="ocf-verify-tester-summary">
           <span class="ocf-verify-tester-badge" :class="result.passed ? 'is-passed' : 'is-failed'" data-testid="verify-test-verdict">
-            <i :class="result.passed ? 'fas fa-check' : 'fas fa-times'" aria-hidden="true"></i>
+            <component :is="result.passed ? Check : X" :size="16" aria-hidden="true" />
             {{ result.passed ? t('verifyTester.passed') : t('verifyTester.failed') }}
           </span>
           <span>{{ t('verifyTester.exitCode', { code: result.exit_code }) }}</span>
@@ -51,6 +52,7 @@
 </template>
 
 <script setup lang="ts">
+import { Check, Loader2, Play, TestTube, X } from 'lucide-vue-next'
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { scenarioSessionService, pollProvisioningStatus, type ScenarioSessionInfo, type TestVerifyResponse } from '../../services/domain/scenario/scenarioSessionService'

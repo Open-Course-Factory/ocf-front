@@ -40,15 +40,15 @@
 
     <!-- Nothing open: say what can be done, not that nothing is there. -->
     <section v-if="!currentScenario" class="ocf-workbench-empty" data-testid="editor-empty-state">
-      <i class="fas fa-flask ocf-workbench-empty-icon" aria-hidden="true"></i>
+      <FlaskConical :size="32" class="ocf-workbench-empty-icon" aria-hidden="true" />
       <p v-if="archivedScenarioRequested" class="ocf-workbench-archived-notice" role="status" data-testid="editor-archived-notice">
-        <i class="fas fa-box-archive" aria-hidden="true"></i> {{ t('scenarioEditor.archivedNotice') }}
+        <Archive :size="16" aria-hidden="true" /> {{ t('scenarioEditor.archivedNotice') }}
       </p>
       <h2>{{ t('scenarioEditor.emptyTitle') }}</h2>
       <p>{{ t('scenarioEditor.emptyDescription') }}</p>
       <div class="ocf-workbench-empty-actions">
         <button v-if="canCreateScenario" type="button" class="ocf-btn-primary" data-testid="empty-create-scenario" @click="handleCreateNew">
-          <i class="fas fa-plus" aria-hidden="true"></i> {{ t('scenarioEditor.createScenario') }}
+          <Plus :size="16" aria-hidden="true" /> {{ t('scenarioEditor.createScenario') }}
         </button>
         <ScenarioImportButton @imported="openImported" />
         <ScenarioAiButtons :scenario="null" :can-manage="false" only="create" @imported="onAiImported" />
@@ -89,10 +89,10 @@
           <!-- A scenario the user only reads (a colleague's lab, a platform one):
                the same editor, read only, under a banner offering the copy. -->
           <p v-if="editingStep && !canEditScenario" class="ocf-readonly-banner" data-testid="readonly-step">
-            <i class="fas fa-lock" aria-hidden="true"></i>
+            <Lock :size="16" aria-hidden="true" />
             <span>{{ t(currentScenario.organization_id ? 'scenarioEditor.readOnlyStepBanner' : 'scenarioEditor.readOnlyPlatformBanner') }}</span>
             <button v-if="canCopyToOrg" type="button" class="ocf-btn-primary" data-testid="duplicate-into-org" @click="showDuplicateModal = true">
-              <i class="fas fa-copy" aria-hidden="true"></i> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
+              <Copy :size="16" aria-hidden="true" /> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
             </button>
           </p>
           <ScenarioStepEditor
@@ -127,7 +127,7 @@
 
           <!-- Its steps are not sent to this reader (a learner, say). -->
           <div v-else-if="!canEditScenario" class="ocf-workbench-placeholder" data-testid="readonly-state">
-            <i class="fas fa-lock" aria-hidden="true"></i>
+            <Lock :size="32" aria-hidden="true" />
             <h2>{{ t('scenarioEditor.readOnlyTitle') }}</h2>
             <p>{{ t('scenarioEditor.readOnlyBody') }}</p>
             <button
@@ -137,13 +137,13 @@
               data-testid="duplicate-into-org"
               @click="showDuplicateModal = true"
             >
-              <i class="fas fa-copy" aria-hidden="true"></i> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
+              <Copy :size="16" aria-hidden="true" /> {{ t('scenarioEditor.duplicateIntoMyOrg') }}
             </button>
             <p v-else class="ocf-workbench-hint">{{ t('scenarioEditor.duplicateNowhere') }}</p>
           </div>
 
           <div v-else-if="!outline.length" class="ocf-workbench-placeholder" data-testid="no-steps-state">
-            <i class="fas fa-list-ol" aria-hidden="true"></i>
+            <ListOrdered :size="32" aria-hidden="true" />
             <h2>{{ t('scenarioEditor.noStepsTitle') }}</h2>
             <p>{{ t('scenarioEditor.noStepsBody') }}</p>
           </div>
@@ -152,11 +152,11 @@
         <!-- As on a run: where the selected step sits, and the steps either side. -->
         <nav v-if="networkTabEnabled && outline.length" class="ocf-workbench-step-nav" :aria-label="t('scenarioEditor.stepNavLabel')" data-testid="editor-step-nav">
           <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="selectedIndex <= 0" :aria-label="t('scenarioEditor.previousStep')" @click="requestStep(outline[selectedIndex - 1].key)">
-            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            <ChevronLeft :size="16" aria-hidden="true" />
           </button>
           <strong>{{ t('scenarioEditor.stepPosition', { n: selectedIndex + 1, total: outline.length }) }}</strong>
           <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="selectedIndex < 0 || selectedIndex >= outline.length - 1" :aria-label="t('scenarioEditor.nextStep')" @click="requestStep(outline[selectedIndex + 1].key)">
-            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            <ChevronRight :size="16" aria-hidden="true" />
           </button>
         </nav>
       </LabWorkbenchCenter>
@@ -304,7 +304,7 @@
 </template>
 
 <script setup lang="ts">
-import { Archive, Play, Trash2 } from 'lucide-vue-next'
+import { Archive, ChevronLeft, ChevronRight, Copy, FlaskConical, ListOrdered, Lock, Play, Plus, Trash2 } from 'lucide-vue-next'
 import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
@@ -1340,8 +1340,7 @@ const handleConfirmPreview = async () => {
 }
 
 .ocf-workbench-empty-icon,
-.ocf-workbench-placeholder > i {
-  font-size: 2rem;
+.ocf-workbench-placeholder > svg {
   color: var(--color-text-muted);
 }
 

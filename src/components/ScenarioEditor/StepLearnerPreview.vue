@@ -11,13 +11,14 @@
 
 <template>
   <div class="ocf-learner-preview" data-testid="step-preview">
-    <p class="ocf-learner-preview-label"><i class="fas fa-eye" aria-hidden="true"></i> {{ t('learnerPreview.label') }}</p>
+    <p class="ocf-learner-preview-label"><Eye :size="16" aria-hidden="true" /> {{ t('learnerPreview.label') }}</p>
     <h3 class="ocf-learner-preview-title">{{ shown.title }}</h3>
     <div class="markdown-content" v-html="html"></div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Eye } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { renderStepMarkdown } from '../../utils/killercodaMarkdown'

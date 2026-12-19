@@ -74,7 +74,7 @@
                   :data-testid="`lexicon-remove-${index}`"
                   @click="removeEntry(entry)"
                 >
-                  <i class="fas fa-trash" aria-hidden="true"></i>
+                  <Trash2 :size="16" aria-hidden="true" />
                 </button>
               </td>
             </tr>
@@ -87,7 +87,7 @@
 
       <div class="ocf-lexicon-actions">
         <button type="button" class="btn btn-secondary" data-testid="lexicon-add" @click="addEntry">
-          <i class="fas fa-plus" aria-hidden="true"></i> {{ t('lexicon.add') }}
+          <Plus :size="16" aria-hidden="true" /> {{ t('lexicon.add') }}
         </button>
         <button type="button" class="btn btn-primary" :disabled="isSaving" data-testid="lexicon-save" @click="lexicon.save()">
           {{ lexicon.isSaving.value ? t('lexicon.saving') : t('lexicon.save') }}
@@ -97,7 +97,7 @@
       <!-- Refusals and gaps read differently on purpose: one means the save did
            not happen, the other that it did and there is work left. -->
       <p v-if="saveError" class="ocf-lexicon-error" data-testid="lexicon-error">
-        <i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ saveError }}
+        <CircleAlert :size="16" aria-hidden="true" /> {{ saveError }}
       </p>
 
       <!-- Scripts still naming a room. Kept apart from the vocabulary's own
@@ -118,13 +118,14 @@
         </ul>
       </div>
       <p v-else-if="!saveError" class="ocf-lexicon-clean" data-testid="lexicon-clean">
-        <i class="fas fa-circle-check" aria-hidden="true"></i> {{ t('lexicon.clean') }}
+        <CircleCheck :size="16" aria-hidden="true" /> {{ t('lexicon.clean') }}
       </p>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
+import { CircleAlert, CircleCheck, Plus, Trash2 } from 'lucide-vue-next'
 import { computed, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { languageName, type ScenarioLexicon, type LexiconEntry } from '../../composables/useScenarioLexicon'

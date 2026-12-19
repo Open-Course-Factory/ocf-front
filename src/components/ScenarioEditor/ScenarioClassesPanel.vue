@@ -11,7 +11,7 @@
 
 <template>
   <section v-if="teacherGroups.groups.length" class="ocf-rail-section" data-testid="rail-classes">
-    <h3 class="ocf-rail-heading"><i class="fas fa-users" aria-hidden="true"></i> {{ t('scenarioEditor.railClasses') }}</h3>
+    <h3 class="ocf-rail-heading"><Users :size="16" aria-hidden="true" /> {{ t('scenarioEditor.railClasses') }}</h3>
     <ul v-if="assignedClasses.length" class="ocf-rail-classes">
       <li v-for="group in assignedClasses" :key="group.group_id">
         <span class="ocf-rail-class-name">{{ group.display_name || group.name }}</span>
@@ -29,7 +29,7 @@
       data-testid="rail-assign"
       @click="openAssign"
     >
-      <i class="fas fa-user-plus" aria-hidden="true"></i> {{ t('scenarioEditor.assignToClass') }}
+      <UserPlus :size="16" aria-hidden="true" /> {{ t('scenarioEditor.assignToClass') }}
     </button>
 
     <AssignScenarioModal
@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import { UserPlus, Users } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import AssignScenarioModal from '../Groups/modals/AssignScenarioModal.vue'
 import { useTeacherGroupsStore } from '../../stores/teacherGroups'

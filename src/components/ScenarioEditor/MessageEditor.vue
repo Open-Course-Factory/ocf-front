@@ -16,7 +16,7 @@
       <template v-else>
         <label class="ocf-messages-filter">
           <span class="ocf-sr-only">{{ t('messages.filter') }}</span>
-          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <Search :size="16" aria-hidden="true" />
           <input
             v-model="filter"
             type="search"
@@ -68,7 +68,7 @@
                   class="ocf-message-warn"
                   :data-testid="`message-slots-${entry.key}-${code}`"
                 >
-                  <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+                  <TriangleAlert :size="16" aria-hidden="true" />
                   {{ t('messages.slotMismatch', {
                     here: countSlots(entry.names[code]),
                     source: placeholderCount(entry)
@@ -94,13 +94,14 @@
       </div>
 
       <p v-if="lexicon.saveError.value" class="ocf-messages-error" data-testid="messages-error">
-        <i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ lexicon.saveError.value }}
+        <CircleAlert :size="16" aria-hidden="true" /> {{ lexicon.saveError.value }}
       </p>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
+import { CircleAlert, Search, TriangleAlert } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { languageName, type ScenarioLexicon, type LexiconEntry } from '../../composables/useScenarioLexicon'

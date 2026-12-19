@@ -92,7 +92,7 @@
 
       <template v-else>
         <p class="ocf-ai-target">
-          <i class="fas fa-flask" aria-hidden="true"></i>
+          <FlaskConical :size="16" aria-hidden="true" />
           {{ t('scenarioAi.improving', { title: scenario?.title || '' }) }}
         </p>
         <div class="form-group">
@@ -119,7 +119,8 @@
           :disabled="generating"
           @click="generateAutomatically"
         >
-          <i :class="generating ? 'fas fa-spinner fa-spin' : 'fas fa-bolt'" aria-hidden="true"></i>
+          <Loader2 v-if="generating" :size="16" class="ocf-spin" aria-hidden="true" />
+          <Zap v-else :size="16" aria-hidden="true" />
           {{ t('scenarioAi.generateAutomatically') }}
         </button>
         <span class="ocf-ai-hint">{{ t('scenarioAi.generateAutomaticallyHint') }}</span>
@@ -129,7 +130,7 @@
       <p class="ocf-ai-help">{{ t('scenarioAi.promptHelp') }}</p>
       <div class="ocf-ai-copy-row">
         <button type="button" class="ocf-btn-outline" data-testid="scenario-ai-copy-prompt" @click="copy(prompt, 'prompt')">
-          <i :class="copied === 'prompt' ? 'fas fa-check' : 'fas fa-copy'" aria-hidden="true"></i>
+          <component :is="copied === 'prompt' ? Check : Copy" :size="16" aria-hidden="true" />
           {{ copied === 'prompt' ? t('scenarioAi.copied') : t('scenarioAi.copyPrompt') }}
         </button>
         <span class="ocf-ai-hint">{{ t('scenarioAi.openYourAi') }}</span>
@@ -175,7 +176,7 @@
 
       <ScenarioImportProblems v-if="problems.length" :title="errorMessage" :problems="problems">
         <button type="button" class="ocf-btn-outline ocf-ai-fix-btn" data-testid="scenario-ai-copy-fix" @click="copy(buildFixPrompt(problems, promptLanguage), 'fix')">
-          <i :class="copied === 'fix' ? 'fas fa-check' : 'fas fa-copy'" aria-hidden="true"></i>
+          <component :is="copied === 'fix' ? Check : Copy" :size="16" aria-hidden="true" />
           {{ copied === 'fix' ? t('scenarioAi.copied') : t('scenarioAi.copyFix') }}
         </button>
       </ScenarioImportProblems>
@@ -185,7 +186,7 @@
 
     <template #footer>
       <button v-if="step > 1" type="button" class="btn btn-secondary" :disabled="busy" @click="step--">
-        <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ t('scenarioAi.back') }}
+        <ArrowLeft :size="16" aria-hidden="true" /> {{ t('scenarioAi.back') }}
       </button>
       <button type="button" class="btn btn-secondary" :disabled="busy" @click="close">{{ t('scenarioAi.cancel') }}</button>
       <button
@@ -196,10 +197,11 @@
         :disabled="!canWritePrompt || busy"
         @click="writePrompt"
       >
-        <i :class="busy ? 'fas fa-spinner fa-spin' : 'fas fa-arrow-right'" aria-hidden="true"></i> {{ t('scenarioAi.writePrompt') }}
+        <Loader2 v-if="busy" :size="16" class="ocf-spin" aria-hidden="true" />
+        <ArrowRight v-else :size="16" aria-hidden="true" /> {{ t('scenarioAi.writePrompt') }}
       </button>
       <button v-else-if="step === 2" type="button" class="btn btn-primary" data-testid="scenario-ai-next" @click="step = 3">
-        <i class="fas fa-arrow-right" aria-hidden="true"></i> {{ t('scenarioAi.haveAnswer') }}
+        <ArrowRight :size="16" aria-hidden="true" /> {{ t('scenarioAi.haveAnswer') }}
       </button>
       <button
         v-else
@@ -209,7 +211,8 @@
         :disabled="!parsed?.ok || busy"
         @click="importAnswer"
       >
-        <i :class="busy ? 'fas fa-spinner fa-spin' : 'fas fa-file-import'" aria-hidden="true"></i>
+        <Loader2 v-if="busy" :size="16" class="ocf-spin" aria-hidden="true" />
+        <FileInput v-else :size="16" aria-hidden="true" />
         {{ mode === 'create' ? t('scenarioAi.import') : t('scenarioAi.update') }}
       </button>
     </template>
@@ -217,7 +220,7 @@
 </template>
 
 <script setup lang="ts">
-import { WandSparkles } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, Check, Copy, FileInput, FlaskConical, Loader2, WandSparkles, Zap } from 'lucide-vue-next'
 import { ref, reactive, computed, watch } from 'vue'
 import BaseModal from '../Modals/BaseModal.vue'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'

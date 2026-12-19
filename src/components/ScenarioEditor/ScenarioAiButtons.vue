@@ -20,7 +20,7 @@
     :title="t('scenarioAi.createTitleAttr')"
     @click="mode = 'create'"
   >
-    <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
+    <WandSparkles :size="16" aria-hidden="true" />
     <span>{{ t('scenarioAi.create') }}</span>
   </button>
   <button
@@ -33,7 +33,7 @@
     :title="improveDisabledReason || t('scenarioAi.improveTitleAttr')"
     @click="mode = 'improve'"
   >
-    <i class="fas fa-pen-nib" aria-hidden="true"></i>
+    <PenTool :size="16" aria-hidden="true" />
     <span>{{ t('scenarioAi.improve') }}</span>
   </button>
 
@@ -47,6 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import { PenTool, WandSparkles } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import ScenarioAiModal from './ScenarioAiModal.vue'
 import { useScenarioAiTranslations } from '../../composables/useScenarioAiTranslations'
