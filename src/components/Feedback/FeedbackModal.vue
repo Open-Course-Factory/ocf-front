@@ -21,7 +21,7 @@
             :class="{ selected: feedbackType === option.value }"
             @click="feedbackType = option.value"
           >
-            <i :class="option.icon"></i>
+            <component :is="option.icon" :size="20" aria-hidden="true" />
             <span>{{ option.label }}</span>
           </button>
         </div>
@@ -57,11 +57,11 @@
             @click="captureScreenshot"
             :disabled="isCapturing"
           >
-            <i class="fas fa-camera"></i>
+            <Camera :size="16" aria-hidden="true" />
             {{ t('feedbackModal.captureScreenshot') }}
           </button>
           <p v-if="screenshotError" class="screenshot-error">
-            <i class="fas fa-exclamation-triangle"></i>
+            <TriangleAlert :size="16" aria-hidden="true" />
             {{ screenshotError }}
           </p>
         </div>
@@ -73,7 +73,7 @@
             @click="removeScreenshot"
             :title="t('feedbackModal.removeScreenshot')"
           >
-            <i class="fas fa-times"></i>
+            <X :size="16" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -88,8 +88,8 @@
         @click="handleSubmit"
         :disabled="!isValid || isSending"
       >
-        <i v-if="isSending" class="fas fa-spinner fa-spin"></i>
-        <i v-else class="fas fa-paper-plane"></i>
+        <Loader2 v-if="isSending" :size="16" class="ocf-spin" aria-hidden="true" />
+        <Send v-else :size="16" aria-hidden="true" />
         {{ isSending ? t('feedbackModal.sending') : t('feedbackModal.send') }}
       </button>
     </template>
@@ -97,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import { MessageSquareMore } from 'lucide-vue-next'
+import { Bug, Camera, CircleHelp, Lightbulb, Loader2, MessageSquareMore, Send, TriangleAlert, X } from 'lucide-vue-next'
 import { ref, computed, nextTick } from 'vue'
 import axios from 'axios'
 import { useTranslations } from '../../composables/useTranslations'
@@ -169,9 +169,9 @@ const successMessage = ref('')
 const errorMessage = ref('')
 
 const typeOptions = computed(() => [
-  { value: 'bug' as const, label: t('feedbackModal.typeBug'), icon: 'fas fa-bug' },
-  { value: 'suggestion' as const, label: t('feedbackModal.typeSuggestion'), icon: 'fas fa-lightbulb' },
-  { value: 'question' as const, label: t('feedbackModal.typeQuestion'), icon: 'fas fa-question-circle' }
+  { value: 'bug' as const, label: t('feedbackModal.typeBug'), icon: Bug },
+  { value: 'suggestion' as const, label: t('feedbackModal.typeSuggestion'), icon: Lightbulb },
+  { value: 'question' as const, label: t('feedbackModal.typeQuestion'), icon: CircleHelp }
 ])
 
 const isValid = computed(() => message.value.length >= 10)
@@ -325,10 +325,6 @@ async function handleSubmit() {
   border-color: var(--color-primary);
   background-color: var(--color-primary);
   color: var(--color-white);
-}
-
-.type-card i {
-  font-size: var(--font-size-xl);
 }
 
 .form-textarea {
