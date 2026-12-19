@@ -10,3 +10,19 @@ export function passwordsMismatch(password: string, confirm: string): boolean {
 export function passwordConfirmed(password: string, confirm: string): boolean {
   return password.length >= MIN_ADMIN_PASSWORD_LENGTH && password === confirm
 }
+
+/**
+ * The one rule for a password a user chooses: sign-up, new password, forced
+ * change. The checklist of the shared password field lists these parts in
+ * this order. ocf-core enforces only the length for now; when it enforces the
+ * whole rule, keep the two in step.
+ */
+export const PASSWORD_RULES = [
+  { key: 'length', met: (password: string) => password.length >= 8 },
+  { key: 'uppercase', met: (password: string) => /[A-Z]/.test(password) },
+  { key: 'digit', met: (password: string) => /\d/.test(password) }
+] as const
+
+export function passwordMeetsRules(password: string): boolean {
+  return PASSWORD_RULES.every(rule => rule.met(password))
+}
