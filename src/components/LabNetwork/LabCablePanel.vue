@@ -7,7 +7,7 @@
     <header class="labinux-lab-panel-head">
       <strong>{{ t('labNetwork.cable') }}: {{ machineName }} {{ cable.port }} → {{ switchName }}</strong>
       <button type="button" class="btn btn-sm btn-link" :aria-label="t('labNetwork.close')" @click="emit('close')">
-        <i class="fas fa-times" aria-hidden="true"></i>
+        <X :size="16" aria-hidden="true" />
       </button>
     </header>
 
@@ -53,13 +53,14 @@
         {{ t('labNetwork.save') }}
       </button>
       <button type="button" class="btn btn-sm btn-outline-danger" data-testid="lab-cable-delete" @click="emit('delete')">
-        <i class="fas fa-trash" aria-hidden="true"></i> {{ t('labNetwork.delete') }}
+        <Trash2 :size="16" aria-hidden="true" /> {{ t('labNetwork.delete') }}
       </button>
     </div>
   </aside>
 </template>
 
 <script setup lang="ts">
+import { Trash2, X } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { CABLE_SIDES, formatVlanList, parseVlanList, vlanProblem } from '../../utils/labNetwork'

@@ -13,13 +13,13 @@
           <!-- As a run's panel has its actions: short, each named in full for a screen reader. -->
           <template v-if="!readonly" #actions>
             <button type="button" class="btn btn-sm btn-primary" :disabled="!slots || !ready" :title="t('labNetwork.addMachines')" :aria-label="t('labNetwork.addMachines')" data-testid="lab-add-machines" @click="adding = true">
-              <i class="fas fa-plus" aria-hidden="true"></i> {{ t('labNetwork.add') }}
+              <Plus :size="16" aria-hidden="true" /> {{ t('labNetwork.add') }}
             </button>
             <button type="button" class="btn btn-sm btn-outline-primary" :disabled="network.switches.value.length >= MAX_SWITCHES" :title="t('labNetwork.addSwitch')" :aria-label="t('labNetwork.addSwitch')" data-testid="lab-add-switch" @click="addSwitch('lab')">
-              <i class="fas fa-network-wired" aria-hidden="true"></i>
+              <Network :size="16" aria-hidden="true" />
             </button>
             <button v-if="!hasInternet" type="button" class="btn btn-sm btn-outline-primary" :disabled="network.switches.value.length >= MAX_SWITCHES" :title="t('labNetwork.addInternet')" :aria-label="t('labNetwork.addInternet')" data-testid="lab-add-internet" @click="addSwitch('internet')">
-              <i class="fas fa-globe" aria-hidden="true"></i>
+              <Globe :size="16" aria-hidden="true" />
             </button>
           </template>
           <template #machine="{ machine }">
@@ -32,7 +32,7 @@
               :data-testid="`lab-equipment-edit-${machine.name}`"
               @click="openMachine(machine.key)"
             >
-              <i class="fas fa-sliders-h" aria-hidden="true"></i>
+              <SlidersHorizontal :size="16" aria-hidden="true" />
             </button>
           </template>
           <template #switch="{ switch: sw }">
@@ -43,7 +43,7 @@
               :aria-label="t('labEquipment.editMachine', { name: sw.name })"
               @click="selection = { type: 'switch', id: sw.key }"
             >
-              <i class="fas fa-sliders-h" aria-hidden="true"></i>
+              <SlidersHorizontal :size="16" aria-hidden="true" />
             </button>
           </template>
         </LabEquipmentList>
@@ -63,7 +63,7 @@
       </template>
       <template #footer>
         <p class="form-text labinux-lab-editor-rewiring" data-testid="lab-network-rewiring">
-          <i class="fas fa-plug" aria-hidden="true"></i>
+          <Plug :size="16" aria-hidden="true" />
           {{ allowRewiring ? t('labNetwork.rewiringOn') : t('labNetwork.rewiringOff') }}
         </p>
       </template>
@@ -145,6 +145,7 @@
 </template>
 
 <script setup lang="ts">
+import { Globe, Network, Plug, Plus, SlidersHorizontal } from 'lucide-vue-next'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import TabStrip from '../Common/TabStrip.vue'
 import OrgDiskQuotaLine from '../MachineTemplates/OrgDiskQuotaLine.vue'

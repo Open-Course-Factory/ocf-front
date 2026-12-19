@@ -5,7 +5,7 @@
 -->
 <template>
   <div class="editor-node node-switch" :class="{ 'is-selected': selected, 'is-internet': data.kind === 'internet' }" :data-testid="`lab-switch-${data.name}`">
-    <i v-if="data.kind === 'internet'" class="node-card-icon fas fa-globe" aria-hidden="true"></i>
+    <Globe v-if="data.kind === 'internet'" :size="30" class="node-card-icon" aria-hidden="true" />
     <LabDeviceArt v-else kind="switch" :ports="shownPorts" :ports-in-use="data.ends.length" />
     <span class="title node-name" :class="{ 'is-shortened': cardName(data.name) !== data.name }" :title="data.name">{{ cardName(data.name) }}</span>
     <span class="node-subtitle">{{ t('labNetwork.switchCables', { n: data.ends.length }, data.ends.length) }}</span>
@@ -14,6 +14,7 @@
 </template>
 
 <script setup lang="ts">
+import { Globe } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { cardName, switchNodeId, type CableEnd } from '../../utils/labNetwork'

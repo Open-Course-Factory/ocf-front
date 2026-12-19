@@ -23,7 +23,7 @@
         :style="{ '--machine-color': machine.color, '--machine-text-color': machine.textColor }"
         data-testid="lab-equipment-machine"
       >
-        <i class="fas fa-desktop labinux-equipment-icon" aria-hidden="true"></i>
+        <Monitor :size="18" class="labinux-equipment-icon" aria-hidden="true" />
         <span class="labinux-equipment-text">
           <span class="labinux-equipment-name">{{ machine.name }}</span>
           <span v-if="machine.detail" class="labinux-equipment-detail">{{ machine.detail }}</span>
@@ -38,7 +38,7 @@
       </h4>
       <ul class="labinux-equipment-rows">
         <li v-for="sw in switches" :key="sw.key" class="labinux-equipment-row" data-testid="lab-equipment-switch">
-          <i :class="sw.kind === 'internet' ? 'fa-globe' : 'fa-network-wired'" class="fas labinux-equipment-icon" aria-hidden="true"></i>
+          <component :is="sw.kind === 'internet' ? Globe : Network" :size="18" class="labinux-equipment-icon" aria-hidden="true" />
           <span class="labinux-equipment-text">
             <span class="labinux-equipment-name">{{ sw.name }}</span>
             <span class="labinux-equipment-ports" :aria-label="t('labEquipment.cables', { up: upCount(sw), total: sw.cables.length })">
@@ -56,9 +56,9 @@
                   :aria-pressed="!cable.up"
                   data-testid="lab-equipment-cable"
                   @click="emit('toggle-cable', cable.key!)"
-                ><i class="fas fa-fw" :class="cable.up ? 'fa-plug' : 'fa-link-slash'" aria-hidden="true"></i> {{ cable.label }}</button>
+                ><component :is="cable.up ? Plug : Unlink" :size="12" aria-hidden="true" /> {{ cable.label }}</button>
                 <span v-else class="labinux-equipment-port" :class="{ 'is-up': cable.up }" :title="cable.label">
-                  <i class="fas fa-fw" :class="cable.up ? 'fa-plug' : 'fa-link-slash'" aria-hidden="true"></i> {{ cable.label }}
+                  <component :is="cable.up ? Plug : Unlink" :size="12" aria-hidden="true" /> {{ cable.label }}
                   <span class="ocf-sr-only">{{ t(cable.up ? 'labEquipment.pluggedIn' : 'labEquipment.cut') }}</span>
                 </span>
               </template>
@@ -79,6 +79,7 @@
 </template>
 
 <script setup lang="ts">
+import { Globe, Monitor, Network, Plug, Unlink } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import type { SwitchKind } from '../../types/labNetwork'
@@ -175,8 +176,6 @@ const linksUp = computed(() => props.switches.reduce((n, sw) => n + upCount(sw),
 .labinux-equipment-icon {
   flex: 0 0 auto;
   width: 1.5rem;
-  text-align: center;
-  font-size: 1.1rem;
   color: var(--machine-color, var(--color-text-secondary));
 }
 

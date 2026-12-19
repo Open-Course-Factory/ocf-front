@@ -22,6 +22,7 @@ const LUCIDE_ONLY = [
   'src/utils/distributionBrand.ts',
   'src/components/Pages/ScenarioEditor.vue',
   ...globSync('src/components/ScenarioEditor/*.vue'),
+  ...globSync('src/components/LabNetwork/*.vue'), ...globSync('src/components/GraphEditor/**/*.vue'),
   ...globSync('src/help/*.ts')
 ]
 
@@ -31,10 +32,16 @@ const LUCIDE_ONLY = [
  * - MachineTile draws a distribution's brand mark, so its icon prop stays an FA
  *   class, and the template-kind icons it also draws (TEMPLATE_KIND_ICONS) wait
  *   with it.
+ * - TabStrip's tab icon is a class while the design system page passes it one;
+ *   the machine tabs of the lab network wait with it.
  */
 const BRAND_MARKS: Record<string, string[]> = {
   'src/components/Pages/Legal.vue': ['fa-gitlab'],
   'src/utils/distributionBrand.ts': ['fa-ubuntu', 'fa-debian', 'fa-fedora', 'fa-redhat', 'fa-suse', 'fa-linux']
+}
+const TAB_STRIP_ICONS: Record<string, string[]> = {
+  'src/components/LabNetwork/LabEditorWorkspace.vue': ['fa-desktop'],
+  'src/components/LabNetwork/LabRunWorkspace.vue': ['fa-desktop']
 }
 const MACHINE_TILE_ICONS: Record<string, string[]> = {
   'src/components/Pages/MyMachines.vue': ['fa-server']
@@ -44,7 +51,7 @@ describe('lucide icons', () => {
   it.each(LUCIDE_ONLY)('%s draws no FontAwesome icon', file => {
     const classes = readFileSync(file, 'utf8').match(/\bfa-[a-z][a-z-]*/g) ?? []
 
-    const waiting = [...(BRAND_MARKS[file] ?? []), ...(MACHINE_TILE_ICONS[file] ?? [])]
+    const waiting = [...(BRAND_MARKS[file] ?? []), ...(MACHINE_TILE_ICONS[file] ?? []), ...(TAB_STRIP_ICONS[file] ?? [])]
     expect(classes.filter(name => !waiting.includes(name))).toEqual([])
   })
 })

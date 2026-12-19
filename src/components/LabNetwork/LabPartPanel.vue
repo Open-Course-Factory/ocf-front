@@ -8,7 +8,7 @@
     <header v-if="closable" class="labinux-lab-panel-head">
       <strong>{{ kind === 'machine' ? t('labNetwork.machine') : t('labNetwork.switch') }}</strong>
       <button type="button" class="btn btn-sm btn-link" :aria-label="t('labNetwork.close')" @click="emit('close')">
-        <i class="fas fa-times" aria-hidden="true"></i>
+        <X :size="16" aria-hidden="true" />
       </button>
     </header>
 
@@ -98,12 +98,13 @@
     <p v-if="main" class="form-text">{{ t('labNetwork.mainNotDeletable') }}</p>
     <p v-if="part.kind === 'internet'" class="form-text">{{ t('labNetwork.internetSwitch') }}</p>
     <button v-if="!readonly && !main" type="button" class="btn btn-sm btn-outline-danger" data-testid="lab-part-delete" @click="emit('delete')">
-      <i class="fas fa-trash" aria-hidden="true"></i> {{ t('labNetwork.delete') }}
+      <Trash2 :size="16" aria-hidden="true" /> {{ t('labNetwork.delete') }}
     </button>
   </aside>
 </template>
 
 <script setup lang="ts">
+import { Trash2, X } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import LabMachineColour from './LabMachineColour.vue'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'

@@ -58,8 +58,8 @@ describe('InsertableEdge — link actions', () => {
 
     const buttons = wrapper.findAll('button')
     expect(buttons).toHaveLength(2)
-    expect(buttons[0].find('i').classes()).toContain('fa-plus')
-    expect(buttons[1].find('i').classes()).toContain('fa-minus')
+    expect(buttons[0].find('svg').classes()).toContain('lucide-plus')
+    expect(buttons[1].find('svg').classes()).toContain('lucide-minus')
   })
 
   it('asks the canvas to remove this edge, by id', async () => {
