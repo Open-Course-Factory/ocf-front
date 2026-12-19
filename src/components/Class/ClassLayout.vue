@@ -226,7 +226,7 @@ const connectedLabel = computed(() => {
 const connectedPlaceholder = computed(() => t('classLayout.connected', { live: 0, total: 0 }))
 
 async function loadClass(): Promise<void> {
-  const data = await groupStore.getOne(groupId.value, ['ParentGroup', 'SubGroups'])
+  const data = await groupStore.getOne(groupId.value, ['ParentGroup', 'SubGroups', 'SubGroups.Members'])
   group.value = data
 
   if (data.owner_user_id) {
@@ -251,7 +251,7 @@ async function loadClass(): Promise<void> {
 
 async function loadRoster(): Promise<void> {
   try {
-    await groupMembers.loadMembers(true, subgroups.value)
+    await groupMembers.loadMembers()
   } finally {
     membersLoaded.value = true
   }

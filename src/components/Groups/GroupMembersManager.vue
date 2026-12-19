@@ -77,7 +77,7 @@ const { t } = useTranslations({
       noMatch: 'No member matches this search',
       memberName: 'Name',
       memberRole: 'Role',
-      trainers: 'Trainers',
+      trainers: 'Staff',
       participants: 'Participants',
       memberCountOne: '1 member',
       memberCountMany: '{count} members',
@@ -143,7 +143,7 @@ const { t } = useTranslations({
       noMatch: 'Aucun membre ne correspond à cette recherche',
       memberName: 'Nom',
       memberRole: 'Rôle',
-      trainers: 'Formateurs',
+      trainers: 'Encadrement',
       participants: 'Participants',
       memberCountOne: '1 membre',
       memberCountMany: '{count} membres',
@@ -216,7 +216,7 @@ const participantControls = useParticipantControls(() => props.groupId)
 
 // Load members on mount
 onMounted(async () => {
-  await groupMembersComposable.loadMembers(true, props.subgroups)
+  await groupMembersComposable.loadMembers()
   if (props.canEditGroup) await participantControls.load()
 })
 
@@ -309,6 +309,12 @@ const sortAscending = computed(() => groupMembersComposable.nameSortDirection.va
 
 function toggleNameSort() {
   groupMembersComposable.nameSortDirection.value = sortAscending.value ? 'desc' : 'asc'
+}
+
+// A learner may be in several groups of the class; a group's staff
+// memberships are not what the badges show.
+function groupsOf(userId: string) {
+  return props.subgroups.filter(g => g.members?.some(m => m.user_id === userId && m.role === 'member'))
 }
 
 function memberName(member: GroupMember) {
@@ -598,9 +604,9 @@ async function confirmRemoveMember() {
               v-if="groupMembersComposable.canManageMembers.value"
               :participant="participantControls.participantFor(member.user_id)"
             />
-            <span v-if="member.source_group" class="badge badge-secondary ocf-member-row__source">
+            <span v-for="learnerGroup in groupsOf(member.user_id)" :key="learnerGroup.id" class="badge badge-secondary labinux-member-group" data-testid="member-group">
               <i class="fas fa-layer-group" aria-hidden="true"></i>
-              {{ member.source_group.display_name }}
+              {{ learnerGroup.display_name }}
             </span>
             <!-- Phones have no email column: the email folds under the name. -->
             <span v-if="member.user?.display_name" class="ocf-member-row__email-inline">{{ member.user?.email }}</span>
@@ -998,7 +1004,7 @@ async function confirmRemoveMember() {
   font-weight: var(--font-weight-medium);
 }
 
-.ocf-member-row__source {
+.labinux-member-group {
   margin-left: var(--spacing-sm);
   gap: var(--spacing-xs);
 }
