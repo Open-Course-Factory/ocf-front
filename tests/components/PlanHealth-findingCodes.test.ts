@@ -76,7 +76,7 @@ async function mountWith(findings: typeof BACKEND_FINDING_CODES, locale: 'en' | 
   })
 
   const wrapper = mount(PlanHealth, {
-    global: { plugins: [createTestI18n(locale)] },
+    global: { plugins: [createTestI18n(locale)], stubs: { RouterLink: true } },
   })
   await flushPromises()
   return wrapper
@@ -90,7 +90,7 @@ describe('PlanHealth — finding code coverage', () => {
   for (const locale of ['en', 'fr'] as const) {
     it(`renders a real sentence for every backend code in ${locale}`, async () => {
       const wrapper = await mountWith(BACKEND_FINDING_CODES, locale)
-      const sentences = wrapper.findAll('.ocf-health-sentence').map((n) => n.text())
+      const sentences = wrapper.findAll('[data-testid="health-sentence"]').map((n) => n.text())
 
       expect(sentences).toHaveLength(BACKEND_FINDING_CODES.length)
       for (const [index, entry] of BACKEND_FINDING_CODES.entries()) {
@@ -112,20 +112,20 @@ describe('PlanHealth — finding code coverage', () => {
     ;(axios.get as any).mockResolvedValue({ data: [] })
 
     const wrapper = mount(PlanHealth, {
-      global: { plugins: [createTestI18n('en')] },
+      global: { plugins: [createTestI18n('en')], stubs: { RouterLink: true } },
     })
     await flushPromises()
 
-    expect(wrapper.findAll('.ocf-health-card')).toHaveLength(0)
-    expect(wrapper.find('.ocf-health-clear').exists()).toBe(true)
+    expect(wrapper.findAll('[data-testid="health-item"]')).toHaveLength(0)
+    expect(wrapper.find('[data-testid="health-clear"]').exists()).toBe(true)
   })
 
   // An advisory is not a fault. Counting it beside the blocking ones would
   // overstate how much is wrong on a page an operator opens to triage.
   it('counts blocking findings without the advisory', async () => {
     const wrapper = await mountWith(BACKEND_FINDING_CODES, 'en')
-    const count = wrapper.find('.ocf-health-badge-blocking').text()
+    const counts = wrapper.findAll('[data-testid="health-count"]').map((c) => c.text())
 
-    expect(count).toBe('3')
+    expect(counts).toEqual(['3 blocking problems', '1 warning'])
   })
 })

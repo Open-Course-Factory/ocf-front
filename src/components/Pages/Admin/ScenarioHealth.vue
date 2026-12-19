@@ -40,6 +40,10 @@ const { t } = useTranslations({
       offered: 'Offered',
       blocking: 'Blocking',
       warning: 'Warning',
+      count: {
+        blocking: '{n} blocking problem | {n} blocking problems',
+        warning: '{n} warning | {n} warnings'
+      },
       why: 'Why',
       affected: 'Steps'
     }
@@ -57,6 +61,10 @@ const { t } = useTranslations({
       offered: 'Proposées',
       blocking: 'Bloquant',
       warning: 'Avertissement',
+      count: {
+        blocking: '{n} problème bloquant | {n} problèmes bloquants',
+        warning: '{n} avertissement | {n} avertissements'
+      },
       why: 'Pourquoi',
       affected: 'Étapes'
     }
@@ -75,11 +83,11 @@ async function load(): Promise<ScenarioHealth[]> {
   <HealthReport i18n-prefix="health" :load="load" :item-key="(scenario: ScenarioHealth) => scenario.scenario_id">
     <template #card-header="{ item: scenario }">
       <h2>{{ scenario.title || scenario.name }}</h2>
-      <span v-if="scenario.is_public" class="ocf-health-tag">{{ t('health.public') }}</span>
+      <span v-if="scenario.is_public" class="labinux-pill is-info">{{ t('health.public') }}</span>
     </template>
 
     <template #card-meta="{ item: scenario }">
-      <p v-if="scenario.declared_locales?.length" class="ocf-health-meta">
+      <p v-if="scenario.declared_locales?.length" class="labinux-report-meta">
         {{ t('health.declared') }}: {{ scenario.declared_locales.join(', ') }}
         <template v-if="scenario.offered_locales?.length">
           &nbsp;·&nbsp; {{ t('health.offered') }}: {{ scenario.offered_locales.join(', ') }}
