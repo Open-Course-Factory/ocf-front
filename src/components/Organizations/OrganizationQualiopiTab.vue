@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { Loader2, TriangleAlert } from 'lucide-vue-next'
 import { currentUserTimezone } from '../../composables/useFormatters'
 import { intlLocale } from '../../utils/formatters'
 import { computed, onMounted, ref } from 'vue'
@@ -135,7 +136,7 @@ const reportRoute = (group: ClassGroup) => ({ name: CLASS_PAGE_NAMES.participati
     <p>{{ t('qualiopi.intro') }}</p>
     <p class="ocf-qualiopi-note">{{ t('qualiopi.commandsNote') }}</p>
 
-    <div v-if="isLoading" class="ocf-qualiopi-loading"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></div>
+    <div v-if="isLoading" class="ocf-qualiopi-loading"><Loader2 :size="16" class="ocf-spin" aria-hidden="true" /></div>
     <p v-else-if="loadFailed" class="ocf-qualiopi-warning" role="alert">{{ t('qualiopi.loadError') }}</p>
 
     <template v-else>
@@ -156,7 +157,7 @@ const reportRoute = (group: ClassGroup) => ({ name: CLASS_PAGE_NAMES.participati
               <td>
                 {{ formatDay(erasure.member.scheduled_erasure_at!) }}
                 <span v-if="isSoon(erasure.member.scheduled_erasure_at!)" class="ocf-qualiopi-warning">
-                  <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                  <TriangleAlert :size="16" aria-hidden="true" />
                   {{ t('qualiopi.soon', { days: SOON_DAYS }) }}
                 </span>
               </td>
@@ -194,7 +195,7 @@ const reportRoute = (group: ClassGroup) => ({ name: CLASS_PAGE_NAMES.participati
                 <td>{{ formatDay(lastCourseDayOf(group)) }}</td>
               </template>
               <td v-else colspan="2" class="ocf-qualiopi-warning">
-                <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                <TriangleAlert :size="16" aria-hidden="true" />
                 {{ t('qualiopi.noCourseDays') }}
               </td>
               <td>

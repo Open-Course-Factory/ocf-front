@@ -26,6 +26,7 @@
   (useClientPagination). Renders nothing while everything fits on one page.
 -->
 <script setup lang="ts">
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 
 const props = defineProps<{
@@ -78,7 +79,7 @@ const { t } = useTranslations({
         :disabled="props.currentPage <= 1"
         @click="emit('previous')"
       >
-        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+        <ChevronLeft :size="16" aria-hidden="true" />
         {{ t('clientPager.previous') }}
       </button>
       <span
@@ -97,7 +98,7 @@ const { t } = useTranslations({
         @click="emit('next')"
       >
         {{ t('clientPager.next') }}
-        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        <ChevronRight :size="16" aria-hidden="true" />
       </button>
     </div>
   </nav>
