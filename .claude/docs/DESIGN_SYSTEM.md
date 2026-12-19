@@ -327,7 +327,7 @@ Posters take their colours from `posterPalette(number)` in
 <button class="btn btn-outline-primary">Outline</button>
 
 <!-- Icon-only button (square, transparent — for toolbars / overflow triggers) -->
-<button class="btn-icon" title="More actions"><i class="fas fa-ellipsis-v"></i></button>
+<button class="btn-icon" aria-label="More actions"><EllipsisVertical :size="16" aria-hidden="true" /></button>
 
 <!-- Disabled state -->
 <button class="btn btn-primary" disabled>Disabled</button>
@@ -369,9 +369,12 @@ The rail's popup list (a category opened while folded) is a surface card:
 **Icons** on redesigned surfaces are `lucide-vue-next` components, 16 px in
 buttons and chips, 18–20 px in tiles. Every shared component's icon prop takes
 a lucide component, never a class: `LabCard`, `SegmentedControl`, `Button`,
-`EmptyState`, and `BaseModal`'s `title-icon`, `confirm-icon` and `cancel-icon`.
-`tests/styles/lucideIcons.test.ts` lists the files that must stay lucide only. A turning icon is `Loader2` with the global
-`ocf-spin` class. FontAwesome stays only on pages not yet redesigned.
+`EmptyState`, `SettingsCard`, `TabStrip`'s tabs, `MachineTile`, and `BaseModal`'s
+`title-icon`, `confirm-icon` and `cancel-icon`. A turning icon is `Loader2` with the
+global `ocf-spin` class. FontAwesome stays for brand marks only, since lucide has
+none: the distribution logos (`utils/distributionBrand.ts`, drawn through
+`MachineTile`'s `brand` prop), GitLab and Stripe. `tests/styles/lucideIcons.test.ts`
+fails on any other FontAwesome class anywhere in `src`.
 
 **The lab player** is one set of components for a class lab and a public
 challenge. `ScenarioPanel.vue` takes `audience: 'class' | 'public'` (default
