@@ -36,7 +36,7 @@
          window covers the host's controls, so it always has it. -->
     <div v-if="!bare || isMaximized" class="supervision-viewer-header">
       <div class="supervision-viewer-identity">
-        <i class="fas fa-user-graduate"></i>
+        <GraduationCap :size="16" aria-hidden="true" />
         <span class="supervision-viewer-name">{{ learnerName || sessionId }}</span>
       </div>
 
@@ -48,7 +48,7 @@
           class="supervision-chip supervision-chip-danger"
           :title="t('supervisionViewer.controlledTooltip')"
         >
-          <i class="fas fa-hand-paper"></i>
+          <Hand :size="14" aria-hidden="true" />
           {{ t('supervisionViewer.controlled') }}
         </span>
         <span
@@ -56,7 +56,7 @@
           class="supervision-chip supervision-chip-muted"
           :title="t('supervisionViewer.controlledByOtherTooltip')"
         >
-          <i class="fas fa-hand-paper"></i>
+          <Hand :size="14" aria-hidden="true" />
           {{ t('supervisionViewer.controlledByOther') }}
         </span>
         <span
@@ -64,7 +64,7 @@
           class="supervision-chip supervision-chip-info"
           :title="t('supervisionViewer.observersTooltip')"
         >
-          <i class="fas fa-eye"></i>
+          <Eye :size="14" aria-hidden="true" />
           {{ controlState.observers }}
         </span>
         <span v-if="controlState.ended" class="supervision-chip supervision-chip-muted">
@@ -82,7 +82,7 @@
           :aria-pressed="isMaximized"
           @click.stop="isMaximized = !isMaximized"
         >
-          <i :class="isMaximized ? 'fas fa-compress' : 'fas fa-expand'" aria-hidden="true"></i>
+          <component :is="isMaximized ? Minimize2 : Maximize2" :size="16" aria-hidden="true" />
         </button>
         <button
           v-if="!compact"
@@ -92,7 +92,7 @@
           :title="isControlledByOther ? t('supervisionViewer.controlledByOtherTooltip') : undefined"
           @click.stop="toggleControl"
         >
-          <i :class="hasControl ? 'fas fa-hand-rock' : 'fas fa-hand-paper'"></i>
+          <component :is="hasControl ? HandGrab : Hand" :size="16" aria-hidden="true" />
           {{ t(`supervisionViewer.${controlActionKey}`) }}
         </button>
       </div>
@@ -103,20 +103,20 @@
       <div ref="terminalRef" class="supervision-viewer-terminal"></div>
       <!-- No console on any server to watch: the machine is in the learner's tab. -->
       <div v-if="unsupervisable" class="supervision-viewer-overlay" data-testid="supervision-in-browser">
-        <i class="fas fa-laptop"></i>
+        <Laptop :size="24" aria-hidden="true" />
         <p>{{ t('supervisionViewer.inLearnersBrowser') }}</p>
       </div>
       <div v-else-if="error" class="supervision-viewer-overlay supervision-viewer-error">
-        <i class="fas fa-exclamation-triangle"></i>
+        <TriangleAlert :size="24" aria-hidden="true" />
         <p>{{ error }}</p>
       </div>
       <div v-else-if="!isConnected" class="supervision-viewer-overlay">
-        <i class="fas fa-spinner fa-spin"></i>
+        <Loader2 :size="24" class="ocf-spin" aria-hidden="true" />
         <p>{{ t('supervisionViewer.connecting') }}</p>
       </div>
       <!-- Compact tiles are click-to-expand; a hint keeps that discoverable -->
       <div v-if="compact" class="supervision-viewer-expand-hint">
-        <i class="fas fa-expand"></i>
+        <Maximize2 :size="14" aria-hidden="true" />
         {{ t('supervisionViewer.expand') }}
       </div>
     </div>
@@ -133,6 +133,7 @@
 </template>
 
 <script setup lang="ts">
+import { Eye, GraduationCap, Hand, HandGrab, Laptop, Loader2, Maximize2, Minimize2, TriangleAlert } from 'lucide-vue-next'
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import '@xterm/xterm/css/xterm.css'
 import { useCurrentUserStore } from '../../stores/currentUser'

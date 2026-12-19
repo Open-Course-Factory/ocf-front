@@ -12,7 +12,7 @@
   <div class="terminal-end-state" :class="'end-state--' + reason" role="status">
     <div class="end-state-content">
       <div class="end-state-icon">
-        <i :class="config.icon" aria-hidden="true"></i>
+        <component :is="config.icon" :size="48" aria-hidden="true" />
       </div>
       <h3 class="end-state-title">{{ config.title }}</h3>
       <p class="end-state-body">{{ config.body }}</p>
@@ -84,7 +84,8 @@ const emit = defineEmits<{
 }
 
 .end-state-icon {
-  font-size: 3rem;
+  display: flex;
+  justify-content: center;
   margin-bottom: var(--spacing-md);
 }
 

@@ -5,7 +5,7 @@
 <template>
   <div class="session-end-banner" :class="`end-banner--${config.tone}`" role="status">
     <div class="end-banner-left">
-      <i :class="config.icon" class="end-banner-icon" aria-hidden="true"></i>
+      <component :is="config.icon" :size="20" class="end-banner-icon" aria-hidden="true" />
       <div class="end-banner-text">
         <strong class="end-banner-title">{{ config.title }}</strong>
         <span class="end-banner-body">{{ config.body }}</span>
@@ -68,7 +68,6 @@ const emit = defineEmits<{ action: [key: EndStateActionKey] }>()
 }
 
 .end-banner-icon {
-  font-size: var(--font-size-xl);
   flex-shrink: 0;
 }
 
