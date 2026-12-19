@@ -146,4 +146,11 @@ describe('AccountSubscription', () => {
 
     expect(w.find('[data-testid="subscription-notice"]').exists()).toBe(false)
   })
+
+  it('never takes the plan paid directly for the card subscription', async () => {
+    const direct = { id: 'direct-1', status: 'active', subscription_type: 'personal', paid_directly: true, stripe_subscription_id: 'sub_old', subscription_plan: { ...PLAN, name: 'Formateur', price_amount: 0 } }
+    const w = await mountPage(direct, [direct])
+
+    expect(w.find('[data-testid="subscription-notice"]').exists()).toBe(false)
+  })
 })
