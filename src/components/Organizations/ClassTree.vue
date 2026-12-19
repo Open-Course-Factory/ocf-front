@@ -79,6 +79,8 @@ const props = defineProps<{
   nameOf: (userId: string) => string
   /** Whether the person may change this class or group: ocf-core answers 403 otherwise. */
   canManage: (group: ClassGroup) => boolean
+  /** ocf-core's delete rule: the creator, the organisation's managers, an administrator. */
+  canDelete: (group: ClassGroup) => boolean
 }>()
 const emit = defineEmits<{ act: [action: ClassAction, group: ClassGroup] }>()
 
@@ -163,9 +165,10 @@ const staffOf = (group: ClassGroup) =>
 const learnersOf = (group: ClassGroup) => (group.members ?? []).filter(m => m.role === 'member').length
 
 function menuOf(row: TreeRow): Array<{ action: ClassAction, danger?: boolean }> {
-  if (row.isGroup) return [{ action: 'rename' }, { action: 'choose-learners' }, { action: 'delete-group', danger: true }]
-  if (row.group.archived_at) return [{ action: 'restore' }, { action: 'delete-class', danger: true }]
-  return [{ action: 'add-group' }, { action: 'archive' }, { action: 'delete-class', danger: true }]
+  const remove = props.canDelete(row.group) ? [{ action: (row.isGroup ? 'delete-group' : 'delete-class') as ClassAction, danger: true }] : []
+  if (row.isGroup) return [{ action: 'rename' }, { action: 'choose-learners' }, ...remove]
+  if (row.group.archived_at) return [{ action: 'restore' }, ...remove]
+  return [{ action: 'add-group' }, { action: 'archive' }, ...remove]
 }
 </script>
 

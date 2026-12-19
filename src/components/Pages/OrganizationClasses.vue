@@ -14,7 +14,7 @@
       <section v-else-if="!classes.length && !isLoading" class="labinux-panel" data-testid="classes-empty">
         <p class="labinux-panel-intro">{{ t('organizationClasses.empty') }}</p>
       </section>
-      <ClassTree v-else :groups="classes" :name-of="nameOf" :can-manage="canManageGroup" @act="open" />
+      <ClassTree v-else :groups="classes" :name-of="nameOf" :can-manage="canManageGroup" :can-delete="canDeleteGroup" @act="open" />
 
       <EntityModal
         v-if="isCreateOpen"
@@ -86,6 +86,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import { useToast } from '../../composables/useToast'
 import { useClassGroupsStore } from '../../stores/classGroups'
 import { useUserMembershipsStore } from '../../stores/userMemberships'
+import { useCurrentUserStore } from '../../stores/currentUser'
 import { extractErrorMessage } from '../../utils/formatters'
 import type { ClassGroup } from '../../types/group'
 
@@ -120,6 +121,7 @@ const { organizationId, organization, canManage, canTeach, isOpen } = useOrganiz
 const { classes, current, isLoading, loadFailed, load } = useOrganizationMembers(() => organizationId.value)
 const classGroupsStore = useClassGroupsStore()
 const memberships = useUserMembershipsStore()
+const currentUser = useCurrentUserStore()
 const toast = useToast()
 
 const isCreateOpen = ref(false)
@@ -135,6 +137,11 @@ const groupsOf = (group: ClassGroup) => classes.value.filter(g => g.parent_group
 
 // ocf-core lets a manager of the organisation change every class, anyone else
 // only the classes they run (a group's rights come from its class too).
+// Mirrors ocf-core's authorizeDelete: the group's creator or the organisation's managers.
+function canDeleteGroup(group: ClassGroup) {
+  return canManage.value || (!!currentUser.userId && group.owner_user_id === currentUser.userId)
+}
+
 function canManageGroup(group: ClassGroup) {
   return canManage.value || memberships.canManageGroup(group.id) || (!!group.parent_group_id && memberships.canManageGroup(group.parent_group_id))
 }

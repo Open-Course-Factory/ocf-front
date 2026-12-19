@@ -21,10 +21,10 @@ const B3B = { id: 'b3b', display_name: 'Groupe B', parent_group_id: 'b3', owner_
 const M2 = { id: 'm2', display_name: 'Docker M2', owner_user_id: 'hugo', archived_at: '2026-12-05T00:00:00Z', members: [member('hugo', 'owner')] }
 const NAMES: Record<string, string> = { sarah: 'Sarah Benali', hugo: 'Hugo Lefèvre' }
 
-function mountTree(canManage: (group: { id: string }) => boolean = () => true) {
+function mountTree(canManage: (group: { id: string }) => boolean = () => true, canDelete: (group: { id: string }) => boolean = () => true) {
   const i18n = createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
   return mount(ClassTree, {
-    props: { groups: [M2, B3B, B3, B3A] as never, nameOf: (id: string) => NAMES[id] ?? id, canManage },
+    props: { groups: [M2, B3B, B3, B3A] as never, nameOf: (id: string) => NAMES[id] ?? id, canManage, canDelete },
     global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
   })
 }
@@ -70,6 +70,15 @@ describe('the classes tree', () => {
 
     expect(items('Linux B3')).toEqual(['Ajouter un groupe', 'Archiver la classe', 'Supprimer la classe'])
     expect(items('Groupe A')).toEqual(['Renommer le groupe', 'Choisir les apprenants', 'Supprimer le groupe'])
+    expect(items('Docker M2')).toEqual(['Restaurer la classe', 'Supprimer la classe'])
+  })
+
+  // ocf-core lets only the creator and the organisation's managers delete (#455 decision 13).
+  it('leaves the delete out for someone who runs the class without being allowed to delete it', async () => {
+    const w = mountTree(() => true, group => group.id !== 'b3')
+    const items = (name: string) => rowOf(w, name).findAll('[role="menuitem"]').map(i => i.text())
+
+    expect(items('Linux B3')).toEqual(['Ajouter un groupe', 'Archiver la classe'])
     expect(items('Docker M2')).toEqual(['Restaurer la classe', 'Supprimer la classe'])
   })
 

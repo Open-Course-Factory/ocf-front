@@ -15,6 +15,7 @@ const store = { createEntity: vi.fn(), updateEntity: vi.fn(), deleteEntity: vi.f
 vi.mock('../../src/stores/classGroups', () => ({ useClassGroupsStore: () => store }))
 const canManageGroup = vi.fn(() => false)
 vi.mock('../../src/stores/userMemberships', () => ({ useUserMembershipsStore: () => ({ canManageGroup }) }))
+vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => ({ userId: 'sarah' }) }))
 vi.mock('../../src/composables/useToast', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }))
 const space = {
   organizationId: ref('org-1'),
@@ -37,7 +38,7 @@ async function mountPage() {
     global: {
       plugins: [i18n],
       stubs: {
-        ClassTree: { name: 'ClassTree', props: ['groups', 'canManage'], template: '<div class="tree-stub" />' },
+        ClassTree: { name: 'ClassTree', props: ['groups', 'canManage', 'canDelete'], template: '<div class="tree-stub" />' },
         EntityModal: { name: 'EntityModal', props: ['visible', 'fixedValues'], template: '<div />' },
         ClassArchiveDialog: { name: 'ClassArchiveDialog', props: ['visible', 'group', 'groupCount'], template: '<div />' },
         ChooseLearnersDialog: { name: 'ChooseLearnersDialog', props: ['visible', 'group', 'classGroup'], template: '<div />' },
@@ -61,6 +62,16 @@ describe('the Classes page of an organisation', () => {
     space.canManage.value = true
     get.mockImplementation(async (url: string) => ({ data: url.endsWith('/groups') ? [B3, B3A, M2] : [] }))
     for (const fn of [store.createEntity, store.updateEntity, store.deleteEntity, store.unarchiveEntity]) fn.mockResolvedValue({})
+  })
+
+  // ocf-core's authorizeDelete: the creator or the organisation's managers.
+  it("lets a class's creator delete it, and a co-intervenant only when they manage the organisation", async () => {
+    space.canManage.value = false
+    const w = await mountPage()
+    const canDelete = w.getComponent({ name: 'ClassTree' }).props('canDelete')
+
+    expect(canDelete(B3)).toBe(true)
+    expect(canDelete(M2)).toBe(false)
   })
 
   it('creates a new class in this organisation, never as a group', async () => {
