@@ -23,7 +23,7 @@
         :data-testid="`lab-equipment-open-${machine.name}`"
         @click="emit('open', machine.name)"
       >
-        <i :class="desktops.has(machine.name) ? 'fas fa-desktop' : 'fas fa-terminal'" aria-hidden="true"></i>
+        <component :is="desktops.has(machine.name) ? Monitor : Terminal" :size="16" aria-hidden="true" />
       </button>
     </template>
   </LabEquipmentList>
@@ -40,6 +40,7 @@
 </template>
 
 <script setup lang="ts">
+import { Monitor, Terminal } from 'lucide-vue-next'
 import { computed } from 'vue'
 import LabEquipmentList from './LabEquipmentList.vue'
 import LabNetworkCanvas, { type NetworkSelection } from './LabNetworkCanvas.vue'

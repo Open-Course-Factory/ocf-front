@@ -19,7 +19,7 @@
           data-testid="lab-run-map-fold"
           @click="folded = !folded"
         >
-          <i :class="folded ? 'fas fa-chevron-right' : 'fas fa-chevron-left'" aria-hidden="true"></i>
+          <component :is="folded ? ChevronRight : ChevronLeft" :size="16" aria-hidden="true" />
         </button>
         <TabStrip v-if="!folded" v-model="tab" :tabs="tabs" :aria-label="t('labEquipment.title')" />
       </div>
@@ -34,6 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import TabStrip from '../Common/TabStrip.vue'
 import PanelResizeHandle from '../Common/PanelResizeHandle.vue'

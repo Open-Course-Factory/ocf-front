@@ -268,7 +268,7 @@ describe('LabRunWorkspace', () => {
   })
   it('marks the internet in the list with the drawing\'s globe, not a switch', () => {
     const icons = mountWorkspace({ lab: withInternet }).findAll('[data-testid="lab-equipment-switch"] .labinux-equipment-icon')
-    expect(icons.map(i => i.classes().find(c => c === 'fa-globe' || c === 'fa-network-wired'))).toEqual(['fa-network-wired', 'fa-globe'])
+    expect(icons.map(i => i.classes().find(c => c === 'lucide-globe' || c === 'lucide-network'))).toEqual(['lucide-network', 'lucide-globe'])
   })
   it('says why the internet cable cannot be plugged back in, and leaves it cut', async () => {
     const cables = withInternet.cables.map(c => c.switch === 'wan' ? { ...c, connected: false } : c)

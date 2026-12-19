@@ -14,7 +14,7 @@
     <LabDeviceArt :kind="data.kind" />
     <!-- The main machine: a small star in the card's corner, named on hover. -->
     <span v-if="data.main" class="node-main-badge" :title="t('labNetwork.mainHint')" :aria-label="t('labNetwork.main')">
-      <i class="fas fa-star" aria-hidden="true"></i>
+      <Star :size="16" aria-hidden="true" />
     </span>
     <span class="title node-name" :class="{ 'is-shortened': cardName(data.name) !== data.name }" :title="data.name">{{ cardName(data.name) }}</span>
     <span v-if="data.subtitle" class="node-subtitle">{{ data.subtitle }}</span>
@@ -23,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+import { Star } from 'lucide-vue-next'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import { cardName, machineNodeId, type CableEnd } from '../../utils/labNetwork'
 import LabCableEnds from './LabCableEnds.vue'
