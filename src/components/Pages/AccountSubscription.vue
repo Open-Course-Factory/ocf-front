@@ -158,7 +158,7 @@ const providerName = computed(() => {
 // An admin-assigned plan leaves a card subscription running (ocf-core #703).
 const directSubscription = computed(() => subscriptionsStore.allSubscriptions.find((sub: any) => sub.paid_directly))
 const chargedCardSubscription = computed(() => directSubscription.value
-  ? subscriptionsStore.allSubscriptions.find((sub: any) => sub.stripe_subscription_id && !sub.cancel_at_period_end)
+  ? subscriptionsStore.allSubscriptions.find((sub: any) => sub.stripe_subscription_id && !sub.paid_directly && !sub.cancel_at_period_end)
   : undefined)
 
 const notice = computed(() => {
