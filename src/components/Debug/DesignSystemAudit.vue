@@ -364,6 +364,23 @@
         </div>
       </section>
 
+      <!-- Monitoring and settings pages (board 460) -->
+      <section class="audit-section">
+        <h2 class="section-title">{{ t('designSystem.adminPages') }}</h2>
+        <div class="section-body">
+          <h3 class="caption">Admin/RefreshStatus.vue</h3>
+          <RefreshStatus :refreshed-at="auditNow" :failed="false" :refreshing="false" />
+          <RefreshStatus :refreshed-at="auditNow" failed :refreshing="false" />
+          <h3 class="caption">Common/FigureTile.vue</h3>
+          <div class="dsa-row">
+            <FigureTile :label="t('designSystem.figure')" :value="4" />
+            <FigureTile :label="t('designSystem.figureAlarm')" :value="2" alarm />
+          </div>
+          <h3 class="caption">Common/SaveRow.vue</h3>
+          <SaveRow :saved="t('designSystem.saved')" />
+        </div>
+      </section>
+
       <!-- 13. Modal -->
       <section class="audit-section">
         <h2 class="section-title">{{ t('designSystem.modal') }}</h2>
@@ -422,12 +439,19 @@ import MachineTile from '../Terminal/MachineTile.vue'
 import ClientPager from '../Common/ClientPager.vue'
 import ProgressBar from '../Common/ProgressBar.vue'
 import EmptyState from '../Common/EmptyState.vue'
+import FigureTile from '../Common/FigureTile.vue'
+import SaveRow from '../Common/SaveRow.vue'
+import RefreshStatus from '../Admin/RefreshStatus.vue'
 import EntityTable from '../Generic/EntityTable.vue'
 import BaseModal from '../Modals/BaseModal.vue'
 
 const { t } = useTranslations({
   en: {
     designSystem: {
+      adminPages: 'Monitoring and settings pages',
+      figure: 'Operations waiting',
+      figureAlarm: 'Operations given up',
+      saved: 'Saved.',
       title: 'Labinux design system audit',
       light: 'Light',
       dark: 'Dark',
@@ -476,6 +500,10 @@ const { t } = useTranslations({
   },
   fr: {
     designSystem: {
+      adminPages: 'Pages de surveillance et de réglages',
+      figure: 'Opérations en attente',
+      figureAlarm: 'Opérations abandonnées',
+      saved: 'Enregistré.',
       title: 'Audit du design system Labinux',
       light: 'Clair',
       dark: 'Sombre',
@@ -523,6 +551,9 @@ const { t } = useTranslations({
     }
   }
 })
+
+// The time RefreshStatus shows on this page.
+const auditNow = new Date()
 
 const { currentTheme, setTheme } = useTheme()
 
