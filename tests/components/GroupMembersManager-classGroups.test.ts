@@ -61,6 +61,14 @@ describe("the class's Apprenants page", () => {
     expect(rowOf(w, 'Sarah Benali').findAll('[data-testid="member-group"]')).toHaveLength(0)
   })
 
+  it('marks each group badge with the same lucide icon, in a box of its own', async () => {
+    const w = await mountClassPage()
+    const badge = rowOf(w, 'Inès Robert').get('[data-testid="member-group"]')
+
+    expect(badge.find('i').exists()).toBe(false)
+    expect(badge.find('.labinux-member-group-icon svg').exists()).toBe(true)
+  })
+
   it('heads the staff "Encadrement"', async () => {
     const w = await mountClassPage()
 

@@ -43,6 +43,7 @@ import { useClientPagination } from '../../composables/useClientPagination'
 import ClientPager from '../Common/ClientPager.vue'
 import UserSearchInput from '../Common/UserSearchInput.vue'
 import ChooseLearnersDialog from '../Organizations/ChooseLearnersDialog.vue'
+import { Layers } from 'lucide-vue-next'
 
 const { formatDate } = useFormatters()
 
@@ -640,7 +641,7 @@ async function confirmRemoveMember() {
               :participant="participantControls.participantFor(member.user_id)"
             />
             <span v-for="learnerGroup in groupsOf(member.user_id)" :key="learnerGroup.id" class="badge badge-secondary labinux-member-group" data-testid="member-group">
-              <i class="fas fa-layer-group" aria-hidden="true"></i>
+              <span class="labinux-member-group-icon" aria-hidden="true"><Layers :size="12" /></span>
               {{ learnerGroup.display_name }}
             </span>
             <!-- Phones have no email column: the email folds under the name. -->
@@ -1049,8 +1050,19 @@ async function confirmRemoveMember() {
 }
 
 .labinux-member-group {
+  display: inline-flex;
+  align-items: center;
   margin-left: var(--spacing-sm);
   gap: var(--spacing-xs);
+}
+
+/* A fixed box: every badge's name starts at the same place. */
+.labinux-member-group-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 14px;
 }
 
 .ocf-member-row__email {
