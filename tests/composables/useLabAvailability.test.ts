@@ -1,0 +1,37 @@
+import { describe, it, expect, afterEach } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { defineComponent } from 'vue'
+import { createPinia, setActivePinia } from 'pinia'
+import i18n from '../../src/i18n'
+import { useLabAvailability } from '../../src/composables/useLabAvailability'
+import type { AvailableScenario } from '../../src/services/domain/scenario'
+
+const appLocale = i18n.global.locale.value
+afterEach(() => {
+  i18n.global.locale.value = appLocale
+})
+
+function availability() {
+  setActivePinia(createPinia())
+  let api!: ReturnType<typeof useLabAvailability>
+  mount(defineComponent({ setup() { api = useLabAvailability(); return () => null } }), { global: { plugins: [i18n] } })
+  return api
+}
+
+const blocked = (block_reason: string) => ({ launchable: false, block_reason } as AvailableScenario)
+
+describe('useLabAvailability', () => {
+  it('says a free plan does not include a lab that runs on our servers, not that a server is offline', () => {
+    i18n.global.locale.value = 'en'
+    const { reasonOf, hintOf } = availability()
+    expect(reasonOf(blocked('needs_paid_plan'))).toBe('This lab runs on our servers, which your plan does not include.')
+    expect(hintOf(blocked('needs_paid_plan'))).toBe('Switch to a paid plan to run it.')
+  })
+
+  it('says the browser cannot take a lab the free plan runs only there', () => {
+    i18n.global.locale.value = 'en'
+    const { reasonOf, hintOf } = availability()
+    expect(reasonOf(blocked('needs_paid_plan_or_device'))).toBe('This lab runs in your browser, which cannot start its machine.')
+    expect(hintOf(blocked('needs_paid_plan_or_device'))).toContain('switch to a paid plan')
+  })
+})
