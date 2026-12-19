@@ -34,7 +34,7 @@
 
       <EmptyState
         v-if="ready && !loadError && !owners.length"
-        icon-class="fas fa-server"
+        :icon="Server"
         :title="listed.length ? t('machineTemplates.noMatchTitle') : t('machineTemplates.emptyTitle')"
         :description="listed.length ? t('machineTemplates.noMatch') : t('machineTemplates.emptyDescription')"
       />
@@ -92,7 +92,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Plus } from 'lucide-vue-next'
+import { Plus, Server } from 'lucide-vue-next'
 import PageFrame from '../Common/PageFrame.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import FilterChips from '../Common/FilterChips.vue'

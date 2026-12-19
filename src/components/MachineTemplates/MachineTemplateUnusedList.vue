@@ -8,7 +8,7 @@
     <p class="text-muted">{{ t('unusedTemplates.intro') }}</p>
     <p class="text-danger labinux-mt-unused-error" role="alert">{{ actionError }}</p>
     <p v-if="loadError" class="text-danger" role="alert">{{ loadError }}</p>
-    <EmptyState v-else-if="!loading && !rows.length" icon-class="fas fa-broom" :title="t('unusedTemplates.empty')" :description="t('unusedTemplates.emptyDescription')" />
+    <EmptyState v-else-if="!loading && !rows.length" :icon="BrushCleaning" :title="t('unusedTemplates.empty')" :description="t('unusedTemplates.emptyDescription')" />
     <RowList v-else-if="rows.length">
       <ListRow
         v-for="row in rows"
@@ -46,6 +46,7 @@
 </template>
 
 <script setup lang="ts">
+import { BrushCleaning } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import EmptyState from '../Common/EmptyState.vue'

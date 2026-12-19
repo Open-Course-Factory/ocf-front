@@ -16,9 +16,9 @@
       <Button v-if="assignments.length" variant="outline-primary" data-testid="export-results" @click="exportCsv">{{ t('classResults.export') }}</Button>
     </div>
 
-    <EmptyState v-if="error" icon-class="fas fa-triangle-exclamation" :title="error" description="" :action-text="t('classResults.retry')" @action="load" />
+    <EmptyState v-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('classResults.retry')" @action="load" />
     <div v-else-if="isLoading" class="labinux-results-skeleton" aria-busy="true"><span v-for="n in 3" :key="n"></span></div>
-    <EmptyState v-else-if="!assignments.length" icon-class="fas fa-flask" :title="t('classResults.emptyTitle')" :description="t('classResults.empty')" />
+    <EmptyState v-else-if="!assignments.length" :icon="FlaskConical" :title="t('classResults.emptyTitle')" :description="t('classResults.empty')" />
 
     <FoldSection
       v-for="course in courses"
@@ -61,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAssignmentCourses } from '../../composables/useAssignmentCourses'

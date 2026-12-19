@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { FlaskConical } from 'lucide-vue-next'
 import { computed, ref, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { courseOf, useAssignmentCourses } from '../../composables/useAssignmentCourses'
@@ -434,7 +435,7 @@ onMounted(() => {
       <i class="fas fa-spinner fa-spin"></i>
     </div>
 
-    <EmptyState v-else-if="assignments.length === 0" icon-class="fas fa-flask" :title="t('groupScenarios.noLabTitle')" :description="t('groupScenarios.noLabText')" />
+    <EmptyState v-else-if="assignments.length === 0" :icon="FlaskConical" :title="t('groupScenarios.noLabTitle')" :description="t('groupScenarios.noLabText')" />
 
     <FoldSection
       v-for="course in courses"

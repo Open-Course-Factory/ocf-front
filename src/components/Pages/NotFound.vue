@@ -11,7 +11,7 @@
   <main class="labinux-not-found">
     <InstanceBrand />
     <EmptyState
-      icon-class="fas fa-map-signs"
+      :icon="Signpost"
       :title="t('notFound.title')"
       :description="t('notFound.description')"
       :action-text="t('notFound.home')"
@@ -21,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+import { Signpost } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { useTranslations } from '../../composables/useTranslations'
 import EmptyState from '../Common/EmptyState.vue'

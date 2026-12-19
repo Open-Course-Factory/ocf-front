@@ -18,8 +18,8 @@
     <ClassesElsewhereNotice />
 
     <div v-if="!labs.length && isLoading" class="labinux-my-labs-skeleton" aria-busy="true"><span v-for="n in 4" :key="n"></span></div>
-    <EmptyState v-else-if="error" icon-class="fas fa-triangle-exclamation" :title="error" description="" :action-text="t('myLabs.retry')" @action="load" />
-    <EmptyState v-else-if="!labs.length" icon-class="fas fa-flask" :title="t('myLabs.emptyTitle')" :description="t('myLabs.empty')" />
+    <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('myLabs.retry')" @action="load" />
+    <EmptyState v-else-if="!labs.length" :icon="FlaskConical" :title="t('myLabs.emptyTitle')" :description="t('myLabs.empty')" />
 
     <template v-else>
       <section v-if="current" class="labinux-my-labs-current" :aria-label="t('myLabs.current')" data-testid="current-lab">
@@ -77,6 +77,7 @@
 </template>
 
 <script setup lang="ts">
+import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import PageFrame from '../Common/PageFrame.vue'

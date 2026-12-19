@@ -52,7 +52,7 @@
 
     <EmptyState
       v-else-if="emptyState"
-      icon-class="fas fa-graduation-cap"
+      :icon="GraduationCap"
       :title="t(`myClasses.${emptyState}.title`)"
       :description="t(`myClasses.${emptyState}.body`)"
       :action-text="t(`myClasses.${emptyState}.cta`)"
@@ -73,6 +73,7 @@
 </template>
 
 <script setup lang="ts">
+import { GraduationCap } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
