@@ -49,7 +49,7 @@ const props = defineProps<{
   user: AdminUserListing | null
 }>()
 
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; saved: [] }>()
 
 const { t } = useTranslations({
   en: {
@@ -97,7 +97,7 @@ async function submit() {
   error.value = ''
   try {
     await adminUsersService.setPassword(props.user.id, password.value)
-    emit('close')
+    emit('saved')
   } catch (err: any) {
     error.value = describeError(err, t('adminSetPassword.error'))
   } finally {
