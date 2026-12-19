@@ -858,7 +858,7 @@ watch(parentFilters, () => {
 onBeforeMount(() => {
   // Load state from URL first
   loadFromURL();
-  loadEntities();
+  loadEntities().then(openFromLink);
 
   // Charger les données des entités parentes (sans pagination)
   if ((props.entityStore as any).parentEntitiesStores) {
@@ -1086,6 +1086,15 @@ function changePageSize() {
 function openModal(entity: any) {
   showModal.value = true;
   entityToEdit.value = entity;
+}
+
+// A link from another page (?edit=<id>, "Modifier le plan" on the plan health
+// page) opens that entity's edit dialog.
+// ponytail: looks on the first page only; an id further down opens nothing.
+function openFromLink() {
+  const id = route.query.edit;
+  const entity = id && props.entityStore.entities.find((e: any) => e.id === id);
+  if (entity) openModal(entity);
 }
 
 // === Export / Import functions ===
