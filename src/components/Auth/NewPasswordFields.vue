@@ -26,7 +26,7 @@
             :data-state="rule.state"
             data-testid="password-rule"
           >
-            <component :is="RULE_ICONS[rule.state]" :size="16" aria-hidden="true" />{{ t(`newPassword.rules.${rule.key}`) }}<span
+            <component :is="RULE_ICONS[rule.state]" :size="16" aria-hidden="true" />{{ rulePart(rule.key) }}<span
               v-if="rule.state !== 'pending'"
               class="ocf-sr-only"
             >{{ t(`newPassword.${rule.state}`) }}</span>
@@ -52,6 +52,7 @@
 import { computed } from 'vue'
 import { Check, Circle, CircleX } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
+import { usePasswordRule } from '../../composables/usePasswordRule'
 import { PASSWORD_RULES } from '../../utils/passwordConfirmation'
 import AuthField from './AuthField.vue'
 
@@ -74,13 +75,14 @@ const rules = computed(() => PASSWORD_RULES.map(rule => {
   return { key: rule.key, state: props.submitted ? 'missing' as const : 'pending' as const }
 }))
 
+const { rulePart } = usePasswordRule()
+
 const { t } = useTranslations({
   en: {
     newPassword: {
       label: 'New password',
       confirm: 'Confirm the password',
       intro: 'The password needs:',
-      rules: { length: 'at least 8 characters', uppercase: 'an uppercase letter', digit: 'a digit' },
       met: ', met',
       missing: ', missing',
       mismatch: 'The two passwords are different.'
@@ -91,7 +93,6 @@ const { t } = useTranslations({
       label: 'Nouveau mot de passe',
       confirm: 'Confirmer le mot de passe',
       intro: 'Le mot de passe doit contenir\u00a0:',
-      rules: { length: '8 caractères au moins', uppercase: 'une majuscule', digit: 'un chiffre' },
       met: ', respecté',
       missing: ', manquant',
       mismatch: 'Les deux mots de passe sont différents.'

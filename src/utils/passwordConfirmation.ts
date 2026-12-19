@@ -23,6 +23,17 @@ export const PASSWORD_RULES = [
   { key: 'digit', met: (password: string) => /\d/.test(password) }
 ] as const
 
+export type PasswordRuleKey = (typeof PASSWORD_RULES)[number]['key']
+
+/**
+ * ocf-core refused the password for the rule (its `password_too_weak`), in
+ * whichever field the endpoint answers with: error_message, error or message.
+ */
+export function passwordTooWeak(err: any): boolean {
+  const data = err?.response?.data
+  return [data?.error_message, data?.error, data?.message].includes('password_too_weak')
+}
+
 export function passwordMeetsRules(password: string): boolean {
   return PASSWORD_RULES.every(rule => rule.met(password))
 }
