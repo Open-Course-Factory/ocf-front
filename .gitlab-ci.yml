@@ -140,7 +140,7 @@ e2e:payment:
   # Playwright's own image: browsers + system deps preinstalled (saves ~7 min
   # over installing them per run). Keep the tag in lockstep with the
   # @playwright/test version in package.json.
-  image: mcr.microsoft.com/playwright:v1.65.1-noble
+  image: mcr.microsoft.com/playwright:v1.66.1-noble
   # No dind service: the runner exposes the shared host Docker daemon (same as
   # ocf-core's test:auth job), so the stack runs there and this job joins the
   # compose network to reach it by service name.
@@ -230,7 +230,7 @@ e2e:scenarios:
   # A run normally takes about 8 minutes. Without this the project's 1 h limit
   # ends a wedged run (job 41639, 2026-12-17) and holds e2e-stack all that time.
   timeout: 20 minutes
-  image: mcr.microsoft.com/playwright:v1.65.1-noble
+  image: mcr.microsoft.com/playwright:v1.66.1-noble
   extends: .npm_cache
   variables:
     COMPOSE_PROJECT: "ocf-e2e-scen-${CI_JOB_ID}"
@@ -323,7 +323,7 @@ e2e:scenarios:
 # ============================================================================
 .e2e:gameshell:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.65.1-noble
+  image: mcr.microsoft.com/playwright:v1.66.1-noble
   extends: .npm_cache
   variables:
     # The spec's own progress trail, written line by line. Playwright buffers
