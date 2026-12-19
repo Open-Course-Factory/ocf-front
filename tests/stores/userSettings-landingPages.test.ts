@@ -1,11 +1,8 @@
 /**
- * Groups must be offerable as a landing page (issue #307).
- *
- * A teacher whose day starts on their classes had no way to land there: the
- * default-landing-page picker only offered Courses, Subscription Dashboard and
- * Terminal Sessions. `/class-groups` joins them, behind the same `class_groups`
- * feature flag that gates the Groups category in the nav menu — the picker must
- * never offer a page the flag has switched off.
+ * The default-landing-page picker offers only pages the navigation offers too
+ * (issue #307): "Mes classes" sits behind the `class_groups` feature flag. The
+ * Groupes page left with its menu category (#457): the picker no longer
+ * offers it.
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
@@ -63,14 +60,8 @@ describe('userSettings — default landing page options', () => {
     enabledFlags.clear()
   })
 
-  it('offers Groups when the class_groups flag is on', () => {
-    const pages = landingPagesFor('en', ['class_groups'])
-
-    expect(pages.map((page) => page.value)).toContain('/class-groups')
-  })
-
-  it('withholds Groups when the class_groups flag is off', () => {
-    const pages = landingPagesFor('en', ['course_conception', 'terminal_management'])
+  it('no longer offers the Groupes page, whatever the flags', () => {
+    const pages = landingPagesFor('en', ['class_groups', 'course_conception', 'terminal_management'])
 
     expect(pages.map((page) => page.value)).not.toContain('/class-groups')
   })
@@ -98,7 +89,6 @@ describe('userSettings — default landing page options', () => {
     const pages = landingPagesFor('en', ['class_groups', 'course_conception', 'terminal_management'])
 
     expect(labelOf(pages, '/my-classes')).toBe('My classes')
-    expect(labelOf(pages, '/class-groups')).toBe('Groups')
     expect(labelOf(pages, '/courses')).toBe('Courses')
     expect(labelOf(pages, '/terminal-sessions')).toBe('Session history')
     expect(labelOf(pages, '/subscription-dashboard')).toBe('Subscription dashboard')
@@ -108,7 +98,6 @@ describe('userSettings — default landing page options', () => {
     const pages = landingPagesFor('fr', ['class_groups', 'course_conception', 'terminal_management'])
 
     expect(labelOf(pages, '/my-classes')).toBe('Mes classes')
-    expect(labelOf(pages, '/class-groups')).toBe('Groupes')
     expect(labelOf(pages, '/courses')).toBe('Cours')
     expect(labelOf(pages, '/terminal-sessions')).toBe('Historique des sessions')
     expect(labelOf(pages, '/subscription-dashboard')).toBe('Tableau de bord d\'abonnement')

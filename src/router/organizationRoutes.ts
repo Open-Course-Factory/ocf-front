@@ -1,5 +1,6 @@
 import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
-import { ORGANIZATION_PAGE_ROUTES, type OrganizationPage } from './organizationPages'
+import { ORGANIZATION_PAGE_ROUTES, organizationPagePath, type OrganizationPage } from './organizationPages'
+import { isPersonalOrganizationRecord, useOrganizationsStore } from '../stores/organizations'
 
 /**
  * An organisation's space (board 457): one page per entry of its menu.
@@ -37,6 +38,17 @@ function sendOldTabToItsPage(to: RouteLocationNormalized) {
   return { name: ORGANIZATION_PAGE_ROUTES[page].name, params: to.params, query, hash: to.hash }
 }
 
+/**
+ * Where the old Groupes pages went: the Classes page of the organisation in
+ * use, or Vos organisations from the personal space, which holds no class.
+ */
+function classesOfCurrentOrganization() {
+  const organization = useOrganizationsStore().currentOrganization
+  return organization && !isPersonalOrganizationRecord(organization)
+    ? organizationPagePath(organization.id, 'classes')
+    : '/organizations'
+}
+
 export const organizationRoutes: RouteRecordRaw[] = [
   { path: 'organizations', name: 'Organizations', component: () => import('../components/Pages/Organizations.vue'), meta: { requiresAuth: true } },
   ...(Object.keys(PAGES) as OrganizationPage[]).map((page): RouteRecordRaw => ({
@@ -48,4 +60,5 @@ export const organizationRoutes: RouteRecordRaw[] = [
   })),
   // The import is a dialog of Membres now; ?import=1 opens it.
   { path: 'organizations/:id/import', redirect: to => ({ name: ORGANIZATION_PAGE_ROUTES.members.name, params: to.params, query: { ...to.query, import: '1' } }) },
+  ...['class-groups', 'class-groups-hierarchy', 'group-members'].map((path): RouteRecordRaw => ({ path, redirect: classesOfCurrentOrganization })),
 ]

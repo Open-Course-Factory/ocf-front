@@ -49,10 +49,8 @@ vi.mock('../../src/router', () => ({
 
 import { useBillingAddressesStore } from '../../src/stores/billingAddresses'
 import { useChaptersStore } from '../../src/stores/chapters'
-import { useClassGroupsStore } from '../../src/stores/classGroups'
 import { useCoursesStore } from '../../src/stores/courses'
 import { useGenerationsStore } from '../../src/stores/generations'
-import { useGroupMembersStore } from '../../src/stores/groupMembers'
 import { useInvoicesStore } from '../../src/stores/invoices'
 import { usePagesStore } from '../../src/stores/pages'
 import { usePaymentMethodsStore } from '../../src/stores/paymentMethods'
@@ -75,10 +73,8 @@ import { useScenariosStore } from '../../src/stores/scenarios'
 const STORES: Record<string, () => any> = {
   'BillingAddresses.vue': useBillingAddressesStore,
   'Chapters.vue': useChaptersStore,
-  'ClassGroups.vue': useClassGroupsStore,
   'Courses.vue': useCoursesStore,
   'Generations.vue': useGenerationsStore,
-  'GroupMembers.vue': useGroupMembersStore,
   'Invoices.vue': useInvoicesStore,
   'Pages.vue': usePagesStore,
   'PaymentMethods.vue': usePaymentMethodsStore,

@@ -70,7 +70,6 @@ async function mountMenu({ at = '/', locale = 'en', collapsed = false } = {}) {
 type Menu = Awaited<ReturnType<typeof mountMenu>>
 const linkTo = (menu: Menu, path: string) => menu.find(`a[href="${path}"]`)
 const groupsCategory = (menu: Menu) => menu.find('[data-category="groups"]')
-const groupsHeader = (menu: Menu) => groupsCategory(menu).find('[role="button"]')
 
 beforeEach(() => {
   pinia = createPinia()
@@ -148,58 +147,27 @@ describe('the classroom entries', () => {
     expect(menu.findAll('a')[0].attributes('href')).toBe('/my-classes')
   })
 
-  it('lists the group pages that lead somewhere, not the raw members table', async () => {
-    const menu = await mountMenu()
-
-    const groupLinks = groupsCategory(menu).findAll('a').map(link => link.attributes('href'))
-    expect(groupLinks).toEqual(['/class-groups', '/class-groups-hierarchy'])
-    expect(linkTo(menu, '/group-members').exists()).toBe(false)
-  })
-
-  // One rule for one entry (#319): a plan feature held in another organization
-  // used to lock Groups a second time, and the two only agreed by accident.
-  it('follow the classroom verdict alone, whatever plan features another organization holds', async () => {
-    usePermissionsStore().allOrgFeatures = {
-      effective_features: { features: ['multiple_groups'] },
-    } as never
-
-    const menu = await mountMenu()
-
-    expect(groupsHeader(menu).attributes('aria-disabled')).toBeUndefined()
-    expect(linkTo(menu, '/class-groups').exists()).toBe(true)
-  })
-
-  it('are both absent for a user who cannot see groups', async () => {
-    permissions.value = []
-
+  // The Groupes pages left with their category: the organisation's Classes
+  // page replaces them (#457).
+  it('offer no Groupes category any more', async () => {
     const menu = await mountMenu()
 
     expect(groupsCategory(menu).exists()).toBe(false)
-    expect(linkTo(menu, '/my-classes').exists()).toBe(false)
+    expect(linkTo(menu, '/class-groups').exists()).toBe(false)
+    expect(linkTo(menu, '/class-groups-hierarchy').exists()).toBe(false)
   })
 
-  it('lock Groups in a personal organization but keep "My classes" open, the way to a team', async () => {
+  it('leave "My classes" out for a user who cannot see classes', async () => {
+    permissions.value = []
+
+    expect(linkTo(await mountMenu(), '/my-classes').exists()).toBe(false)
+  })
+
+  it('keep "My classes" open in a personal organization, the way to a team', async () => {
     canRunClassrooms.value = false
     deniedReason.value = 'personal_organization'
 
-    const menu = await mountMenu()
-
-    expect(groupsHeader(menu).attributes('aria-disabled')).toBe('true')
-    expect(groupsHeader(menu).attributes('title')).toContain('My classes')
-    expect(groupsCategory(menu).findAll('a')).toHaveLength(0)
-    expect(linkTo(menu, '/my-classes').exists()).toBe(true)
-  })
-
-  it.each([
-    ['en', 'switch organization'],
-    ['fr', "changez d'organisation"],
-  ])('tell a user locked out by the active organization what to do, in %s', async (locale, hint) => {
-    canRunClassrooms.value = false
-    deniedReason.value = 'plan_lacks_group_management'
-
-    const menu = await mountMenu({ locale })
-
-    expect(groupsHeader(menu).attributes('title')).toContain(hint)
+    expect(linkTo(await mountMenu(), '/my-classes').exists()).toBe(true)
   })
 
   it('keep "My classes" lit on a page of a class, not only on the console', async () => {

@@ -75,7 +75,6 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
                     subscriptionDashboard: "Subscription dashboard",
                     myMachines: "My machines",
                     terminalSessions: "Session history",
-                    classGroups: "Groups",
                     myClasses: "My classes"
                 },
                 localization: {
@@ -180,7 +179,6 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
                     subscriptionDashboard: "Tableau de bord d'abonnement",
                     myMachines: "Mes machines",
                     terminalSessions: "Historique des sessions",
-                    classGroups: "Groupes",
                     myClasses: "Mes classes"
                 },
                 localization: {
@@ -285,7 +283,6 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
         { value: '/subscription-dashboard', labelKey: 'userSettings.pages.subscriptionDashboard' },
         { value: '/my-machines', labelKey: 'userSettings.pages.myMachines', featureFlag: 'terminal_management' },
         { value: '/terminal-sessions', labelKey: 'userSettings.pages.terminalSessions', featureFlag: 'terminal_management' },
-        { value: '/class-groups', labelKey: 'userSettings.pages.classGroups', featureFlag: 'class_groups' },
         { value: '/my-classes', labelKey: 'userSettings.pages.myClasses', featureFlag: 'class_groups' }
     ]
 

@@ -47,7 +47,6 @@ const i18n = createI18n({
             navigation: {
                 courseDesign: 'Course Design',
                 practicalWork: 'Practical Work',
-                groups: 'Groups',
                 myClasses: 'My classes',
                 myClassesTitle: 'Your classes, who is connected and what is assigned',
                 administration: 'Administration',
@@ -93,8 +92,6 @@ const i18n = createI18n({
                 myOrganizationsTitle: 'View and manage your organizations',
                 infrastructure: 'Infrastructure',
                 infrastructureTitle: 'Manage Incus backends for your organizations',
-                groupHierarchy: 'Group Hierarchy',
-                groupHierarchyTitle: 'Manage group hierarchy and relationships',
                 designSystem: 'Design System',
                 designSystemTitle: 'Visual audit of CSS variables and theme',
                 securityAdmin: 'Security',
@@ -167,7 +164,6 @@ const i18n = createI18n({
             navigation: {
                 courseDesign: 'Conception de Cours',
                 practicalWork: 'Travaux Pratiques',
-                groups: 'Groupes',
                 myClasses: 'Mes classes',
                 myClassesTitle: 'Vos classes, qui est connecté et ce qui est assigné',
                 administration: 'Administration',
@@ -213,8 +209,6 @@ const i18n = createI18n({
                 myOrganizationsTitle: 'Voir et gérer vos organisations',
                 infrastructure: 'Infrastructure',
                 infrastructureTitle: 'Gérer les backends Incus de vos organisations',
-                groupHierarchy: 'Hiérarchie des Groupes',
-                groupHierarchyTitle: 'Gérer la hiérarchie et les relations entre groupes',
                 designSystem: 'Système de Design',
                 designSystemTitle: 'Audit visuel des variables CSS et du thème',
                 securityAdmin: 'Sécurité',

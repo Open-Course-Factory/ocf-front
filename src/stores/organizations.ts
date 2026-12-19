@@ -7,7 +7,6 @@ import { usePermissionsStore } from './permissions'
 import { useUserMembershipsStore } from './userMemberships'
 import axios from 'axios'
 import { useSubscriptionsStore } from './subscriptions'
-import { classroomRefusalRedirect } from '../router/classroomGuard'
 import type { Organization, CreateOrganizationRequest, UpdateOrganizationRequest } from '../types'
 
 interface OrganizationBackendConfig {
@@ -311,20 +310,7 @@ export const useOrganizationsStore = defineStore('organizations', () => {
       }),
     ]
 
-    // After all refreshes, leave the page if the organization just switched to
-    // refuses it. Same rule and same destination as the router guard that
-    // protects the page on direct navigation and reload (#320): the backend's
-    // classroom verdict for the new context, read through classroomRefusalRedirect.
-    return Promise.all(refreshPromises).then(async () => {
-      try {
-        const { default: router } = await import('../router')
-        if (router.currentRoute.value.meta.requiresClassroomEntitlement !== true) return
-        const redirect = classroomRefusalRedirect(permissionsStore.effectiveFeatures)
-        if (redirect) router.push(redirect)
-      } catch {
-        // Router not available (e.g., during test) — skip redirect
-      }
-    })
+    return Promise.all(refreshPromises)
   }
 
   // Initialize current organization from localStorage, validate against userOrganizations

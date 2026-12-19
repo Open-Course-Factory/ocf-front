@@ -5,7 +5,9 @@
  */
 import { describe, it, expect } from 'vitest'
 import type { RouteLocationNormalized } from 'vue-router'
+import { createPinia, setActivePinia } from 'pinia'
 import router from '../../src/router'
+import { useOrganizationsStore } from '../../src/stores/organizations'
 
 describe('the organisation space routes', () => {
   it.each([
@@ -49,5 +51,33 @@ describe('the organisation space routes', () => {
     const to = router.resolve('/organizations/org-1') as unknown as RouteLocationNormalized
     const enter = to.matched[to.matched.length - 1].beforeEnter as (to: RouteLocationNormalized) => unknown
     expect(enter(to)).toBe(true)
+  })
+})
+
+// The old Groupes pages are gone: the organisation's Classes page replaces them.
+describe('the old groups pages', () => {
+  const redirectOf = (path: string) => {
+    const resolved = router.resolve(path)
+    const target = resolved.matched[resolved.matched.length - 1]?.redirect
+    const location = typeof target === 'function' ? target(resolved as never) : target
+    return router.resolve(location as never).fullPath
+  }
+
+  it.each(['/class-groups', '/class-groups-hierarchy', '/group-members'])('send %s to the Classes page of the organisation in use', path => {
+    setActivePinia(createPinia())
+    const organizations = useOrganizationsStore()
+    organizations.entities.push({ id: 'org-1', name: 'o', display_name: 'O', organization_type: 'team' } as never)
+    organizations.$patch({ currentOrganizationId: 'org-1' } as never)
+
+    expect(redirectOf(path)).toBe('/organizations/org-1/classes')
+  })
+
+  it('send to Vos organisations from the personal space', () => {
+    setActivePinia(createPinia())
+    const organizations = useOrganizationsStore()
+    organizations.entities.push({ id: 'me', name: 'me', display_name: 'Me', organization_type: 'personal' } as never)
+    organizations.$patch({ currentOrganizationId: 'me' } as never)
+
+    expect(redirectOf('/class-groups')).toBe('/organizations')
   })
 })

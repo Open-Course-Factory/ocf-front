@@ -131,7 +131,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, Tags, Users, UsersRound, Wrench } from 'lucide-vue-next'
+import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, Tags, Users, Wrench } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -149,7 +149,6 @@ import { usePaymentMethodsStore } from '../../stores/paymentMethods.ts';
 import { useInvoicesStore } from '../../stores/invoices.ts';
 import { useSubscriptionsStore } from '../../stores/subscriptions.ts';
 import { useClassGroupsStore } from '../../stores/classGroups.ts';
-import { useGroupMembersStore } from '../../stores/groupMembers.ts';
 import { useSubscriptionBatchesStore } from '../../stores/subscriptionBatches.ts';
 import { useOrganizationsStore } from '../../stores/organizations.ts';
 import { useFeatureFlags } from '../../composables/useFeatureFlags';
@@ -161,7 +160,6 @@ import { useLearnsHere } from '../../composables/useLearnsHere';
 import { useMachineTemplatesStore } from '../../stores/machineTemplates';
 import { useMenuCategories } from '../../composables/useMenuCategories';
 import { useTranslations } from '../../composables/useTranslations';
-import { useClassroomEntitlement } from '../../composables/useClassroomEntitlement';
 import { isAssignedSubscription } from '../../utils/subscriptionHelpers';
 
 // Translations for nav-specific messages (gray-out tooltips)
@@ -170,7 +168,6 @@ const { t: tNav } = useTranslations({
     nav: {
       featureAvailableInOrg: "Disponible dans {orgName} — changez d'organisation pour y accéder",
       featureNotInCurrentOrg: "Non disponible dans cette organisation — changez d'organisation pour y accéder",
-      classroomsNeedOrganization: "La gestion de classes s'applique aux organisations — créez-en une depuis Mes classes",
       help: 'Aide',
     }
   },
@@ -178,7 +175,6 @@ const { t: tNav } = useTranslations({
     nav: {
       featureAvailableInOrg: 'Available in {orgName} — switch organization to access',
       featureNotInCurrentOrg: 'Not available in current organization — switch organization to access',
-      classroomsNeedOrganization: 'Classrooms live in organizations — create one from My classes',
       help: 'Help',
     }
   }
@@ -187,7 +183,6 @@ const { t: tNav } = useTranslations({
 // Permissions store for feature availability checks across orgs
 const permissionsStoreInstance = usePermissionsStore()
 const machineTemplatesStore = useMachineTemplatesStore()
-const { canRunClassrooms, deniedReason: classroomDeniedReason } = useClassroomEntitlement()
 
 // Props
 const props = defineProps<{
@@ -207,7 +202,6 @@ usePaymentMethodsStore();
 useInvoicesStore();
 useSubscriptionsStore();
 useClassGroupsStore();
-useGroupMembersStore();
 useSubscriptionBatchesStore();
 
 const organizationsStore = useOrganizationsStore();
@@ -241,7 +235,6 @@ const { canAccessScenarioEditor } = useScenarioEditorAccess();
 
 // A learner's menu is their labs, their machines, the help.
 const { learnsHere } = useLearnsHere()
-const TRAINER_CATEGORIES = new Set(['groups'])
 const TRAINER_PAGES = new Set(['/lab-editor', '/terminal-sessions', '/machine-templates'])
 
 // Create reactive computed values for each flag we need to check
@@ -445,27 +438,6 @@ const menuCategories = computed((): MenuCategory[] => [
     ]
   },
   {
-    key: 'groups',
-    label: t('navigation.groups'),
-    icon: UsersRound,
-    allowedRoles: ['administrator', 'member'],
-    featureFlag: 'class_groups',
-    items: [
-      {
-        route: '/class-groups',
-        label: t('classGroups.pageTitle'),
-        title: t('classGroups.groupInfo'),
-        icon: Users
-      },
-      {
-        route: '/class-groups-hierarchy',
-        label: t('navigation.groupHierarchy'),
-        title: t('navigation.groupHierarchyTitle'),
-        icon: Network
-      }
-    ]
-  },
-  {
     key: 'organizations',
     label: t('navigation.organizations'),
     icon: Building2,
@@ -529,12 +501,6 @@ const menuCategories = computed((): MenuCategory[] => [
   }
 ]);
 
-// Custom visibility check for groups menu
-// Now powered by backend-calculated permissions
-// Backend determines access based on: role + org ownership + group membership
-const shouldShowGroupsMenu = computed(() => {
-  return hasPermission('view_groups')
-})
 
 // Catégories filtrées selon le rôle de l'utilisateur et les feature flags
 const filteredCategories = computed(() => {
@@ -553,15 +519,9 @@ const filteredCategories = computed(() => {
 
   return menuCategories.value
     .filter(category => {
-      if (learnsHere.value && TRAINER_CATEGORIES.has(category.key)) return false
       // Vos organisations is for anyone who belongs to a team organisation,
       // learners included and whatever the active context (#457).
       if (category.key === 'organizations' && !organizationsStore.businessOrganizations.length) {
-        return false
-      }
-      // The groups entry exists only for those the backend lets see groups;
-      // whether it is live is the classroom verdict's call, below (#319).
-      if (category.key === 'groups' && !shouldShowGroupsMenu.value) {
         return false
       }
       // Check role access - user must have at least ONE of the allowed roles
@@ -599,18 +559,6 @@ const filteredCategories = computed(() => {
         }
       }
 
-      // The org-aware verdict is authoritative for classroom surfaces (#475):
-      // plan features say what the PLAN grants, the verdict says what THIS
-      // context enables — a personal org never does, whatever the plan holds.
-      if (category.key === 'groups' && !canRunClassrooms.value) {
-        disabled = true
-        if (classroomDeniedReason.value === 'personal_organization') {
-          disabledTooltip = tNav('nav.classroomsNeedOrganization')
-        } else if (!disabledTooltip) {
-          disabledTooltip = tNav('nav.featureNotInCurrentOrg')
-        }
-      }
-
       return {
         ...category,
         disabled,
@@ -639,16 +587,14 @@ const filteredCategories = computed(() => {
 });
 
 // Split categories into top (functional) and bottom (utility/admin) sections
-// "Mes classes" is the teacher's home, so it sits above the categories rather
-// than inside Groups — but it is the same feature. Its visibility and its
-// disabled state are READ OFF the Groups category rather than re-derived, so
-// the flag, permission and plan conditions can never drift apart.
+// "Mes classes" is the teacher's home, above the categories: for those the
+// backend lets see classes, with the classes switch on, and not for a learner.
+// The Groupes category it once read this from is gone; the organisation's
+// Classes page replaces its pages (#457).
 const route = useRoute()
 
-const groupsCategory = computed(() =>
-  filteredCategories.value.find(category => category.key === 'groups')
-)
-const showMyClasses = computed(() => groupsCategory.value !== undefined)
+const showMyClasses = computed(() =>
+  !learnsHere.value && hasPermission('view_groups') && isFeatureEnabled('class_groups'))
 
 // A class page (/classes/:id/…) is a page OF "Mes classes", not a destination
 // beside it: the entry has to stay lit there, or the teacher browses a class

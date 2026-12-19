@@ -21,7 +21,6 @@
 
 import { createRouter, createWebHistory, RouteRecordRaw, type RouteLocation } from 'vue-router';
 import { useCurrentUserStore } from '../stores/currentUser';
-import { classroomRefusalRedirect } from './classroomGuard';
 import { featureFlagService } from '../services/features';
 import { useSettingsNavigation } from '../composables/useSettingsNavigation';
 import { getCurrentActorRoles } from '../composables/useFeatureFlags';
@@ -41,10 +40,7 @@ import SectionDetails from '../components/Pages/SectionDetails.vue';
 import CourseEditor from '../components/Pages/CourseEditor.vue';
 import Generations from '../components/Pages/Generations.vue';
 import Themes from '../components/Pages/Themes.vue';
-import ClassGroups from '../components/Pages/ClassGroups.vue';
-import GroupMembers from '../components/Pages/GroupMembers.vue';
 import { classPageForRetiredTab, CLASS_PAGE_NAMES, pageForAnalyticsLink } from './classPages';
-import GroupHierarchyEditor from '../components/Pages/GroupHierarchyEditor.vue';
 import { labPathRedirects } from './labPathRedirects';
 import { accountRedirects, accountRoutes } from './accountRoutes';
 import { organizationRoutes } from './organizationRoutes';
@@ -229,8 +225,6 @@ const basicRoutes = [
       // self-scoped and a teacher must be able to reach their classes whatever
       // organization context they happen to be in.
       { path: 'my-classes', name: 'MyClasses', component: () => import('../components/Pages/MyClasses.vue'), meta: { requiresAuth: true, requiredPermissions: ['view_groups'], navParent: 'my-classes' } },
-      { path: 'class-groups', name: 'ClassGroups', component: ClassGroups, meta: { requiresAuth: true, requiredPermissions: ['view_groups'], requiresClassroomEntitlement: true } },
-      { path: 'class-groups-hierarchy', name: 'GroupHierarchyEditor', component: GroupHierarchyEditor, meta: { requiresAuth: true, requiredPermissions: ['view_groups'], requiresClassroomEntitlement: true } },
       // The eight-tab class page became the five real pages below. This path
       // only exists to carry the links already in the wild to their new home.
       { path: 'class-groups/:id', redirect: to => classPageForRetiredTab(String(to.params.id), to.query) },
@@ -262,7 +256,6 @@ const basicRoutes = [
           { path: 'settings', name: CLASS_PAGE_NAMES.settings, component: () => import('../components/Class/ClassSettingsPage.vue') }
         ]
       },
-      { path: 'group-members', name: 'GroupMembers', component: GroupMembers, meta: { requiresAuth: true, requiredPermissions: ['view_groups'], requiresClassroomEntitlement: true } },
 
       ...organizationRoutes,
       {
@@ -564,10 +557,6 @@ router.beforeEach(async (to, from) => {
     }
   }
 
-  // Entitlement gating is the classroom verdict below (requiresClassroomEntitlement),
-  // enforced here on navigation and reload, and again by the organizations store
-  // on an in-app switch, through the same classroomRefusalRedirect (#320).
-
   // Check permissions (if route requires specific permissions)
   const requiredPermissions = to.meta.requiredPermissions as string[] | undefined;
   if (requiredPermissions && requiredPermissions.length > 0) {
@@ -589,17 +578,6 @@ router.beforeEach(async (to, from) => {
       };
     }
 
-  }
-
-  // Classroom pages follow the backend's verdict for the current context, like
-  // the sidebar entry that leads to them. A URL is not a way around a locked tab.
-  if (to.meta.requiresClassroomEntitlement === true) {
-    const { usePermissionsStore } = await import('../stores/permissions');
-    const features = await usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null);
-    const redirect = classroomRefusalRedirect(features);
-    if (redirect) {
-      return redirect;
-    }
   }
 
   // Scenario editor manager check (#213) — gates routes that declare
