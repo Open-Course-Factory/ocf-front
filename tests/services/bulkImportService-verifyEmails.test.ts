@@ -44,10 +44,20 @@ describe('bulkImportService — verify_emails field', () => {
   })
 
   it('sends the same field on the dry run', async () => {
-    await bulkImportService.validateImport('org-1', usersFile, undefined, undefined, undefined, false)
+    await bulkImportService.validateImport('org-1', usersFile, { verifyEmails: false })
 
     const formData = sentFormData()
     expect(formData.get('dry_run')).toBe('true')
     expect(formData.get('verify_emails')).toBe('false')
+  })
+})
+
+// The import of Membres takes one file of people (user decision on #457): no
+// groups or memberships file, and existing accounts are never updated.
+describe('bulkImportService — one file of people', () => {
+  it('sends the people file, the class and the two switches, nothing else', async () => {
+    await bulkImportService.validateImport('org-1', usersFile, { targetGroup: 'class-1', verifyEmails: true })
+
+    expect([...sentFormData().keys()].sort()).toEqual(['dry_run', 'target_group', 'users', 'verify_emails'])
   })
 })

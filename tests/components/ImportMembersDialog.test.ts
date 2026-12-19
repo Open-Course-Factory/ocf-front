@@ -85,7 +85,7 @@ describe('the import dialog', () => {
     inDialog('[data-testid="import-confirm"]').click()
     await flushPromises()
 
-    expect(importData).toHaveBeenCalledWith('org-1', expect.any(File), expect.objectContaining({ targetGroup: 'c1', dryRun: false }))
+    expect(importData).toHaveBeenCalledWith('org-1', expect.any(File), expect.objectContaining({ targetGroup: 'c1' }))
   })
 
   it('offers the generated passwords once the import is done', async () => {
