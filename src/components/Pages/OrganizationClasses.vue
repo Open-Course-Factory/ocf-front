@@ -50,7 +50,7 @@
       <ChooseLearnersDialog
         v-if="pending?.action === 'choose-learners' && classOf(pending.group)"
         :visible="true"
-        :group="reloaded(pending.group)"
+        :group="pending.group"
         :class-group="classOf(pending.group)!"
         :name-of="nameOf"
         @changed="load"
@@ -155,9 +155,6 @@ function nameOf(userId: string) {
 }
 const classOf = (group: ClassGroup) => classes.value.find(c => c.id === group.parent_group_id)
 const groupsOf = (group: ClassGroup) => classes.value.filter(g => g.parent_group_id === group.id)
-// pending holds the group as it was when its menu was used; a dialog that
-// stays open across reloads reads its members from the reloaded list.
-const reloaded = (group: ClassGroup) => classes.value.find(g => g.id === group.id) ?? group
 
 // ocf-core lets a manager of the organisation change every class, anyone else
 // only the classes they run (a group's rights come from its class too).

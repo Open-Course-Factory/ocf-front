@@ -11,9 +11,9 @@
             <label class="labinux-check">
               <input
                 type="checkbox"
-                :checked="!!membershipIn(learner.user_id)"
+                :checked="membershipIds.has(learner.user_id)"
                 :disabled="busy === learner.user_id"
-                @change="toggle(learner.user_id)"
+                @change="toggle(learner.user_id, $event)"
               />
               {{ nameOf(learner.user_id) }}
             </label>
@@ -71,16 +71,25 @@ const toast = useToast()
 const busy = ref('')
 
 const learners = computed(() => (props.classGroup.members ?? []).filter(m => m.role === 'member'))
-const membershipIn = (userId: string) => props.group.members?.find(m => m.user_id === userId)
+// The page reloads the group after each change, but a second click can come
+// first: the dialog keeps the membership ids it makes and removes.
+const membershipIds = ref(new Map((props.group.members ?? []).map(m => [m.user_id, m.id])))
 
-async function toggle(userId: string) {
-  const membership = membershipIn(userId)
+async function toggle(userId: string, event: Event) {
+  const box = event.target as HTMLInputElement
+  const membershipId = membershipIds.value.get(userId)
   busy.value = userId
   try {
-    if (membership) await axios.delete(`/group-members/${membership.id}`)
-    else await axios.post('/group-members', { group_id: props.group.id, user_id: userId, role: 'member' })
+    if (membershipId) {
+      await axios.delete(`/group-members/${membershipId}`)
+      membershipIds.value.delete(userId)
+    } else {
+      const { data } = await axios.post('/group-members', { group_id: props.group.id, user_id: userId, role: 'member' })
+      membershipIds.value.set(userId, data.id)
+    }
     emit('changed')
   } catch (err) {
+    box.checked = membershipIds.value.has(userId)
     toast.error(extractErrorMessage(err, t('chooseLearners.error')))
   } finally {
     busy.value = ''

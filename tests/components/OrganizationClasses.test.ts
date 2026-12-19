@@ -150,17 +150,6 @@ describe('the Classes page of an organisation', () => {
     expect(dialog.props('classGroup').id).toBe('b3')
   })
 
-  it("gives the learner choice the group's members as reloaded after each change", async () => {
-    const w = await mountPage()
-    await act(w, 'choose-learners', B3A)
-    const reloaded = { ...B3A, members: [{ id: 'a1', user_id: 'ines', role: 'member' }] }
-    get.mockImplementation(async (url: string) => ({ data: url.endsWith('/groups') ? [B3, reloaded, M2] : [] }))
-    w.getComponent({ name: 'ChooseLearnersDialog' }).vm.$emit('changed')
-    await flushPromises()
-
-    expect(w.getComponent({ name: 'ChooseLearnersDialog' }).props('group').members).toEqual(reloaded.members)
-  })
-
   it('lets an instructor change only the classes they run, and their groups', async () => {
     space.canManage.value = false
     canManageGroup.mockImplementation((id: string) => id === 'b3')

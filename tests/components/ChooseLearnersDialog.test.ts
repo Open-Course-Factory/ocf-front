@@ -3,7 +3,8 @@
  * are chosen among its class's learners (ocf-core !885 answers 409 otherwise).
  * A learner may be in several groups of a class (user decision), so each box
  * makes one call: ticked adds the learner to this group, unticked takes them
- * out. Nothing else changes, and nothing loops over learners.
+ * out. Nothing else changes, and nothing loops over learners. The dialog
+ * keeps the memberships it makes, so a box acts at once on what it just did.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
@@ -38,7 +39,7 @@ describe('choosing the learners of a group', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     document.body.innerHTML = ''
-    post.mockResolvedValue({})
+    post.mockResolvedValue({ data: { id: 'n1' } })
     del.mockResolvedValue({})
   })
 
@@ -68,11 +69,22 @@ describe('choosing the learners of a group', () => {
     expect(post).not.toHaveBeenCalled()
   })
 
-  it('shows a refusal in the backend words', async () => {
+  it('takes out at once a learner just ticked, without waiting for the page to reload', async () => {
+    mountDialog()
+    await toggle('Nathan Faure')
+    await toggle('Nathan Faure')
+
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(del).toHaveBeenCalledWith('/group-members/n1')
+    expect(boxOf('Nathan Faure').checked).toBe(false)
+  })
+
+  it('shows a refusal in the backend words and leaves the box as it was', async () => {
     post.mockRejectedValue({ response: { data: { error: { message: 'add this learner to the class before putting them in one of its groups' } } } })
     mountDialog()
     await toggle('Emma Petit')
 
     expect(toastError).toHaveBeenCalledWith('add this learner to the class before putting them in one of its groups')
+    expect(boxOf('Emma Petit').checked).toBe(false)
   })
 })
