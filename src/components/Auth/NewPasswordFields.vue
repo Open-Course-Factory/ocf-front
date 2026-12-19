@@ -28,7 +28,7 @@
           >
             <component :is="RULE_ICONS[rule.state]" :size="16" aria-hidden="true" />{{ t(`newPassword.rules.${rule.key}`) }}<span
               v-if="rule.state !== 'pending'"
-              class="visually-hidden"
+              class="ocf-sr-only"
             >{{ t(`newPassword.${rule.state}`) }}</span>
           </li>
         </ul>
