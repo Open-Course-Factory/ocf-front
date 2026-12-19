@@ -100,10 +100,12 @@ const { t } = useTranslations({
   line-height: 1.25;
 }
 
-/* One box for the line and the error: same height, same place. */
+/* One box for the line and the error: same height, same place. Three lines
+   high, for the longest error shown there (the sign-in's, in French); the
+   board's 68 px let that one push the fields down. */
 .labinux-auth-lead {
   box-sizing: border-box;
-  min-height: 68px;
+  min-height: 89px;
   margin-top: -12px;
 }
 
