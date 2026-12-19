@@ -1558,7 +1558,7 @@ defineExpose({
    here made it count a row and a half too many, and the prompt went under the
    card's bottom edge. */
 .ocf-terminal-card .terminal-wrapper .terminal-container :deep(.xterm) {
-  padding: 14px 16px;
+  padding: 6px 8px;
 }
 
 .terminal-wrapper .terminal-container {
