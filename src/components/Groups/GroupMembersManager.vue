@@ -923,13 +923,6 @@ async function confirmRemoveMember() {
   color: var(--color-primary);
 }
 
-/* cards-common's .empty-state styles its <i> icon; this is that look for lucide. */
-.empty-state svg {
-  display: block;
-  margin: 0 auto var(--spacing-lg);
-  opacity: 0.5;
-}
-
 /* Bulk bar: AssignmentResultsView's bulk-actions bar, in a slot that is
    always there so selecting never moves the list. */
 .ocf-members-bulk {
