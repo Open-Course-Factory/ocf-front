@@ -19,7 +19,7 @@
  * See the LICENSE file for more information.
  */
 
-import { computed, ref, type ComputedRef, type Ref } from 'vue'
+import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import type { TableColumn } from '../utils/tableColumns'
 import { normalizeSearchText } from './useEntitySearch'
 
@@ -33,6 +33,8 @@ export interface UseClientTableOptions<Row> {
   initialSort?: SortState
   /** Replaces the default substring search across all columns. */
   searchFilter?: (row: Row, query: string) => boolean
+  /** Rows per page; without it, one page holds every row. */
+  pageSize?: number
 }
 
 export interface UseClientTable<Row> {
@@ -40,11 +42,18 @@ export interface UseClientTable<Row> {
   sortState: Ref<SortState | null>
   toggleSort: (key: string) => void
   visibleRows: ComputedRef<Row[]>
+  /** The page shown, from 1. */
+  page: Ref<number>
+  pageSize: Ref<number>
+  pageCount: ComputedRef<number>
+  /** The rows of the page shown. */
+  pagedRows: ComputedRef<Row[]>
 }
 
 /**
  * Client-side search + sort over a reactive list of rows. `visibleRows` is a
- * derived view (search-filtered, then sorted) and never mutates the source.
+ * derived view (search-filtered, then sorted) and never mutates the source;
+ * `pagedRows` is the page shown of it.
  */
 export function useClientTable<Row>(
   rows: Ref<Row[]>,
@@ -106,5 +115,19 @@ export function useClientTable<Row>(
     return result
   })
 
-  return { query, sortState, toggleSort, visibleRows }
+  const page = ref(1)
+  const pageSize = ref(options.pageSize ?? Number.POSITIVE_INFINITY)
+  const pageCount = computed(() => Math.max(1, Math.ceil(visibleRows.value.length / pageSize.value)))
+  const pagedRows = computed(() => {
+    if (!Number.isFinite(pageSize.value)) return visibleRows.value
+    const start = (page.value - 1) * pageSize.value
+    return visibleRows.value.slice(start, start + pageSize.value)
+  })
+
+  // A new search, sort or page size starts again from the first page; fewer
+  // rows (a deleted account) keep the page if it still exists.
+  watch([query, sortState, pageSize], () => { page.value = 1 })
+  watch(pageCount, (count) => { if (page.value > count) page.value = count })
+
+  return { query, sortState, toggleSort, visibleRows, page, pageSize, pageCount, pagedRows }
 }
