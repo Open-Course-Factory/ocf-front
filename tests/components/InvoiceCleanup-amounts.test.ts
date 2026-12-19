@@ -39,9 +39,9 @@ async function previewIn(locale: 'en' | 'fr') {
   setActivePinia(pinia)
   i18n.global.locale.value = locale
   const wrapper = mount(InvoiceCleanup, { global: { plugins: [i18n, pinia] } })
-  await wrapper.find('.action-buttons .btn-primary').trigger('click')
+  await wrapper.find('[data-testid="invoices-preview"]').trigger('click')
   await flushPromises()
-  return wrapper.find('.results-table-section tbody tr').findAll('td')
+  return wrapper.find('tbody tr').findAll('td')
 }
 
 describe('InvoiceCleanup — preview amounts and dates follow the app language', () => {
