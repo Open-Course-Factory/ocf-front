@@ -22,6 +22,7 @@
 -->
 
 <script setup lang="ts">
+import { EllipsisVertical } from 'lucide-vue-next'
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 
 interface Props {
@@ -122,7 +123,7 @@ onUnmounted(() => {
           :aria-label="triggerLabel"
           :title="triggerLabel"
         >
-          <i class="fas fa-ellipsis-v"></i>
+          <EllipsisVertical :size="16" aria-hidden="true" />
         </button>
       </slot>
     </div>
@@ -189,7 +190,9 @@ onUnmounted(() => {
   cursor: not-allowed;
 }
 
-.ocf-dropdown-menu :deep(.ocf-dropdown-item i) {
+/* An item's own icon; svg only as a direct child, so a badge's inside the item keeps its size. */
+.ocf-dropdown-menu :deep(.ocf-dropdown-item i),
+.ocf-dropdown-menu :deep(.ocf-dropdown-item > svg) {
   width: 18px;
   text-align: center;
   opacity: 0.7;

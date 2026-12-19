@@ -22,6 +22,7 @@ const LUCIDE_ONLY = [
   'src/utils/distributionBrand.ts',
   'src/components/Pages/ScenarioEditor.vue',
   ...globSync('src/components/ScenarioEditor/*.vue'),
+  'src/components/Common/DropdownMenu.vue',
   ...globSync('src/components/LabNetwork/*.vue'), ...globSync('src/components/GraphEditor/**/*.vue'),
   ...globSync('src/help/*.ts')
 ]
