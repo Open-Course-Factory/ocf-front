@@ -1,15 +1,8 @@
-<!--
-/*
- * Open Course Factory - Front
- * Copyright (C) 2023-2026 Labinux
- */
--->
-
+<!-- Organisations (board 460, Organizations): the generic list of #449, teams
+     first (decision 9), one row menu per organisation (decision 4). -->
 <template>
-  <div class="admin-organizations-page">
-    <div class="page-header">
-      <h2><i class="fas fa-building"></i> {{ t('adminOrgs.pageTitle') }}</h2>
-    </div>
+  <PageFrame>
+    <PageHeader :title="t('adminOrgs.pageTitle')" :intro="intro" />
 
     <EntityTable
       :columns="columns"
@@ -20,142 +13,113 @@
       :search-filter="searchFilter"
       :search-placeholder="t('adminOrgs.searchPlaceholder')"
       :initial-sort="{ key: 'display_name', dir: 'asc' }"
-      show-count
+      :page-size="50"
+      :range-label="(from, to, total) => t('adminOrgs.range', { from, to, total })"
+      pager-testid="orgs"
       :empty-text="t('adminOrgs.noOrgs')"
+      :label="t('adminOrgs.pageTitle')"
+      lead
     >
       <template #toolbar-extra>
-        <select v-model="typeFilter" class="type-filter">
-          <option value="all">{{ t('adminOrgs.filterAll') }}</option>
-          <option value="personal">{{ t('adminOrgs.filterPersonal') }}</option>
-          <option value="team">{{ t('adminOrgs.filterTeam') }}</option>
-        </select>
+        <FilterChips v-model="typeFilter" :options="typeOptions" :label="t('adminOrgs.typeLabel')" />
+      </template>
+
+      <template #cell-display_name="{ row }">
+        <router-link :to="`/organizations/${row.id}`" class="labinux-admin-org-name">{{ row.display_name }}</router-link>
+        <code>{{ row.name }}</code>
       </template>
 
       <template #cell-type="{ row }">
-        <span :class="['type-badge', `type-${row.organization_type}`]">
-          {{ row.organization_type === 'personal' ? t('adminOrgs.filterPersonal') : t('adminOrgs.filterTeam') }}
-        </span>
+        {{ row.organization_type === 'personal' ? t('adminOrgs.personal') : t('adminOrgs.team') }}
       </template>
+
+      <template #cell-member_count="{ row }">{{ countOf(row.member_count, row.max_members) }}</template>
+      <template #cell-group_count="{ row }">{{ countOf(row.group_count, row.max_groups) }}</template>
 
       <template #cell-plan="{ row }">
         <template v-if="getPlanDisplay(row.id)">
-          <span class="plan-name">{{ getPlanDisplay(row.id)!.name }}</span>
-          <span class="plan-price">{{ getPlanDisplay(row.id)!.price }}</span>
+          <span class="labinux-admin-org-plan" data-testid="org-plan">{{ getPlanDisplay(row.id)!.name }}</span>
+          <span class="labinux-admin-org-muted">{{ getPlanDisplay(row.id)!.price }}</span>
         </template>
-        <span v-else class="text-muted text-italic">{{ t('adminOrgs.noPlan') }}</span>
+        <span v-else class="labinux-admin-org-muted">{{ t('adminOrgs.noPlan') }}</span>
       </template>
 
       <template #cell-backends="{ row }">
-        <template v-if="orgConfigs[row.id]?.allowed_backends?.length > 0">
-          <span
-            v-for="backendId in orgConfigs[row.id].allowed_backends"
-            :key="backendId"
-            class="backend-tag"
-          >
-            {{ getBackendName(backendId) }}
-          </span>
-        </template>
-        <span v-else class="text-muted text-italic">{{ t('adminOrgs.systemDefault') }}</span>
+        {{ orgConfigs[row.id]?.allowed_backends?.length ? orgConfigs[row.id].allowed_backends.map(getBackendName).join(', ') : t('adminOrgs.platformDefault') }}
       </template>
 
       <template #row-actions="{ row }">
-        <div class="org-row-actions">
-          <Button
-            variant="outline-primary"
-            size="sm"
-            icon="fas fa-server"
-            @click="openBackendModal(row)"
-          >
-            {{ t('adminOrgs.backendsBtn') }}
-          </Button>
-          <Button
-            variant="outline-primary"
-            size="sm"
-            icon="fas fa-credit-card"
-            @click="openPlanModal(row)"
-          >
-            {{ t('adminOrgs.planBtn') }}
-          </Button>
-        </div>
+        <DropdownMenu class="labinux-menu is-wide">
+          <template #trigger="{ open }">
+            <button
+              type="button"
+              class="labinux-icon-btn"
+              aria-haspopup="menu"
+              :aria-expanded="open"
+              :aria-label="t('adminOrgs.moreActions', { name: row.display_name })"
+              data-testid="org-row-menu"
+            >
+              <MoreVertical :size="20" aria-hidden="true" />
+            </button>
+          </template>
+          <router-link :to="`/organizations/${row.id}`" role="menuitem" class="labinux-menu-item">{{ t('adminOrgs.open') }}</router-link>
+          <router-link :to="`/organizations/${row.id}/import`" role="menuitem" class="labinux-menu-item">{{ t('adminOrgs.import') }}</router-link>
+          <button type="button" role="menuitem" class="labinux-menu-item" @click="openBackendModal(row)">{{ t('adminOrgs.setBackends') }}</button>
+          <button type="button" role="menuitem" class="labinux-menu-item" @click="openPlanModal(row)">{{ t('adminOrgs.changePlan') }}</button>
+        </DropdownMenu>
       </template>
     </EntityTable>
 
-    <!-- Backend Config Modal -->
     <BaseModal
       :visible="showBackendModal"
-      :title="editingOrg?.display_name || ''"
-      title-icon="fas fa-server"
+      :title="t('adminOrgs.backendsTitle', { name: editingOrg?.display_name || '' })"
       size="medium"
       :is-loading="savingBackendConfig"
       @close="closeBackendModal"
     >
-      <div class="config-modal-content">
-        <div class="config-section">
-          <label class="toggle-label">
-            <input
-              type="checkbox"
-              v-model="editIncusUIEnabled"
-            />
-            <span>{{ t('adminOrgs.incusUIEnabledLabel') }}</span>
+      <div class="labinux-form">
+        <fieldset class="labinux-check-group">
+          <legend>{{ t('adminOrgs.allowedBackendsLabel') }}</legend>
+          <label v-for="backend in backendsStore.backends" :key="backend.id" class="labinux-check">
+            <input type="checkbox" :value="backend.id" :checked="editAllowedBackends.includes(backend.id)" @change="toggleBackend(backend.id)" />
+            <code>{{ backend.name || backend.id }}</code>
+            <StateLabel :tone="backend.connected ? 'success' : 'muted'">
+              {{ backend.connected ? t('adminOrgs.online') : t('adminOrgs.offline') }}
+            </StateLabel>
           </label>
-          <p class="config-hint">{{ t('adminOrgs.incusUIEnabledHint') }}</p>
-        </div>
-        <div class="config-section">
-          <h4>{{ t('adminOrgs.allowedBackendsLabel') }}</h4>
-          <p class="config-hint">{{ t('adminOrgs.allowedBackendsHint') }}</p>
-          <div class="backend-checkboxes">
-            <label v-for="backend in backendsStore.backends" :key="backend.id" class="backend-checkbox">
-              <input
-                type="checkbox"
-                :value="backend.id"
-                :checked="editAllowedBackends.includes(backend.id)"
-                @change="toggleBackend(backend.id)"
-              />
-              <span class="checkbox-label">
-                <span class="connection-dot-sm" :class="backend.connected ? 'online' : 'offline'"></span>
-                {{ backend.name || backend.id }}
-              </span>
-            </label>
-          </div>
-        </div>
-        <div class="config-section">
-          <h4>{{ t('adminOrgs.defaultBackendLabel') }}</h4>
-          <select v-model="editDefaultBackend" class="config-select" :disabled="editAllowedBackends.length === 0">
-            <option value="">{{ t('adminOrgs.systemDefault') }}</option>
-            <option v-for="backend in availableDefaultBackends" :key="backend.id" :value="backend.id">
-              {{ backend.name || backend.id }}
-            </option>
+          <span class="labinux-field-help">{{ t('adminOrgs.allowedBackendsHint') }}</span>
+        </fieldset>
+        <div class="labinux-field">
+          <label for="admin-org-default-backend" class="labinux-field-label">{{ t('adminOrgs.defaultBackendLabel') }}</label>
+          <select id="admin-org-default-backend" v-model="editDefaultBackend" class="labinux-input" :disabled="editAllowedBackends.length === 0">
+            <option value="">{{ t('adminOrgs.platformDefault') }}</option>
+            <option v-for="backend in availableDefaultBackends" :key="backend.id" :value="backend.id">{{ backend.name || backend.id }}</option>
           </select>
         </div>
-        <div class="config-section">
-          <h4><label for="admin-org-disk-quota">{{ t('adminOrgs.diskQuotaLabel') }}</label></h4>
-          <p class="config-hint">{{ t('adminOrgs.diskQuotaHint') }}</p>
-          <input
-            id="admin-org-disk-quota"
-            v-model="editDiskQuotaGB"
-            type="number"
-            min="0"
-            step="1"
-            class="config-select"
-          />
+        <div class="labinux-field">
+          <label for="admin-org-disk-quota" class="labinux-field-label">{{ t('adminOrgs.diskQuotaLabel') }}</label>
+          <input id="admin-org-disk-quota" v-model="editDiskQuotaGB" type="number" min="0" step="1" class="labinux-input labinux-admin-org-quota" aria-describedby="admin-org-disk-quota-help" />
+          <span id="admin-org-disk-quota-help" class="labinux-field-help">{{ t('adminOrgs.diskQuotaHint') }}</span>
         </div>
-        <div v-if="backendConfigError" class="config-error">
-          <i class="fas fa-exclamation-triangle"></i>
-          {{ backendConfigError }}
-        </div>
+        <label class="labinux-check labinux-admin-org-incus">
+          <input v-model="editIncusUIEnabled" type="checkbox" />
+          <span>
+            <strong>{{ t('adminOrgs.incusUIEnabledLabel') }}</strong>
+            <span class="labinux-field-help">{{ t('adminOrgs.incusUIEnabledHint') }}</span>
+          </span>
+        </label>
+        <p v-if="backendConfigError" class="labinux-notice labinux-notice--danger" role="alert">
+          <CircleAlert :size="18" aria-hidden="true" />{{ backendConfigError }}
+        </p>
       </div>
       <template #footer>
-        <button class="btn btn-secondary" @click="closeBackendModal" :disabled="savingBackendConfig">
-          {{ t('adminOrgs.cancel') }}
-        </button>
-        <button class="btn btn-primary" @click="saveBackendConfig" :disabled="savingBackendConfig">
-          <i v-if="savingBackendConfig" class="fas fa-spinner fa-spin"></i>
+        <button type="button" class="labinux-btn" :disabled="savingBackendConfig" @click="closeBackendModal">{{ t('adminOrgs.cancel') }}</button>
+        <button type="button" class="labinux-btn is-primary" :disabled="savingBackendConfig" data-testid="org-backends-save" @click="saveBackendConfig">
           {{ t('adminOrgs.save') }}
         </button>
       </template>
     </BaseModal>
 
-    <!-- Plan Modal -->
     <AdminOrgPlanModal
       :visible="showPlanModal"
       :organization-id="planModalOrgId"
@@ -165,7 +129,7 @@
       @close="closePlanModal"
       @assigned="onPlanAssigned"
     />
-  </div>
+  </PageFrame>
 </template>
 
 <script setup lang="ts">
@@ -175,9 +139,14 @@ import { useOrganizationsStore } from '../../../stores/organizations'
 import { useTerminalBackendsStore } from '../../../stores/terminalBackends'
 import { useSubscriptionPlansStore } from '../../../stores/subscriptionPlans'
 import { useTranslations } from '../../../composables/useTranslations'
+import { CircleAlert, MoreVertical } from 'lucide-vue-next'
 import EntityTable from '../../Generic/EntityTable.vue'
-import Button from '../../UI/Button.vue'
 import BaseModal from '../../Modals/BaseModal.vue'
+import PageFrame from '../../Common/PageFrame.vue'
+import PageHeader from '../../Common/PageHeader.vue'
+import FilterChips from '../../Common/FilterChips.vue'
+import DropdownMenu from '../../Common/DropdownMenu.vue'
+import StateLabel from '../../Common/StateLabel.vue'
 import AdminOrgPlanModal from '../../Modals/AdminOrgPlanModal.vue'
 import type { TableColumn } from '../../../utils/tableColumns'
 import type { Organization, OrganizationSubscription } from '../../../types'
@@ -192,61 +161,87 @@ const { t } = useTranslations({
   en: {
     adminOrgs: {
       pageTitle: 'Organizations',
-      searchPlaceholder: 'Search organizations...',
+      intro: 'The platform has {total} organizations: {teams} teams and {personal} personal spaces.',
+      searchPlaceholder: 'Search by name',
+      typeLabel: 'Type',
+      filterTeams: 'Teams',
+      filterPersonal: 'Personal spaces',
       filterAll: 'All',
-      filterPersonal: 'Personal',
-      filterTeam: 'Team',
-      noOrgs: 'No organizations found',
-      loadError: 'Failed to load organizations',
+      team: 'Team',
+      personal: 'Personal space',
+      noOrgs: 'No organization to show.',
+      loadError: 'Labinux could not load the organizations.',
+      range: 'Organizations {from} to {to} of {total}',
       colOrganization: 'Organization',
       colType: 'Type',
       colMembers: 'Members',
+      colClasses: 'Classes',
       colPlan: 'Plan',
       colBackends: 'Backends',
+      noLimit: 'no limit',
       noPlan: 'No plan',
-      systemDefault: 'System default',
-      backendsBtn: 'Backends',
-      planBtn: 'Plan',
-      allowedBackendsLabel: 'Allowed Backends',
-      allowedBackendsHint: 'Select which backends this organization can use. If none are selected, the system default will be used.',
-      defaultBackendLabel: 'Default Backend',
+      platformDefault: 'Platform default',
+      moreActions: 'More actions on {name}',
+      open: 'Open the organization',
+      import: 'Import a file',
+      setBackends: 'Set the backends',
+      changePlan: 'Change the plan',
+      backendsTitle: 'Backends of {name}',
+      allowedBackendsLabel: 'Allowed backends',
+      allowedBackendsHint: 'With no backend ticked, the organization uses the platform\'s default backend.',
+      online: 'Connected',
+      offline: 'Offline',
+      defaultBackendLabel: 'Default backend',
       cancel: 'Cancel',
       save: 'Save',
-      saveError: 'Failed to save backend configuration',
-      incusUIEnabledLabel: 'Enable Incus UI access',
-      incusUIEnabledHint: 'Allow organization owners and managers to access the infrastructure management interface.',
-      diskQuotaLabel: 'Extra disks (GB)',
-      diskQuotaHint: 'GB of extra disks that all the organization\'s labs may use at once. 0 allows none. Leave empty for the platform default.'
+      saveError: 'Labinux could not save the backends.',
+      incusUIEnabledLabel: 'Open the Incus interface to the organization',
+      incusUIEnabledHint: 'Its managers and its owner see the Infrastructure page of these backends.',
+      diskQuotaLabel: 'Extra disk, in GB',
+      diskQuotaHint: 'The organization\'s labs share this disk. 0 gives none. Leave empty to keep the platform\'s value.'
     }
   },
   fr: {
     adminOrgs: {
       pageTitle: 'Organisations',
-      searchPlaceholder: 'Rechercher des organisations...',
+      intro: 'La plateforme compte {total} organisations\u00a0: {teams} équipes et {personal} espaces personnels.',
+      searchPlaceholder: 'Chercher par nom',
+      typeLabel: 'Type',
+      filterTeams: 'Équipes',
+      filterPersonal: 'Espaces personnels',
       filterAll: 'Toutes',
-      filterPersonal: 'Personnel',
-      filterTeam: 'Equipe',
-      noOrgs: 'Aucune organisation trouvée',
-      loadError: 'Échec du chargement des organisations',
+      team: 'Équipe',
+      personal: 'Espace personnel',
+      noOrgs: 'Aucune organisation à afficher.',
+      loadError: 'Labinux n\'a pas pu charger les organisations.',
+      range: 'Organisations {from} à {to} sur {total}',
       colOrganization: 'Organisation',
       colType: 'Type',
       colMembers: 'Membres',
+      colClasses: 'Classes',
       colPlan: 'Plan',
       colBackends: 'Backends',
+      noLimit: 'sans limite',
       noPlan: 'Aucun plan',
-      systemDefault: 'Défaut système',
-      backendsBtn: 'Backends',
-      planBtn: 'Plan',
+      platformDefault: 'Défaut de la plateforme',
+      moreActions: 'Autres actions sur {name}',
+      open: 'Ouvrir l\'organisation',
+      import: 'Importer un fichier',
+      setBackends: 'Régler les backends',
+      changePlan: 'Changer de plan',
+      backendsTitle: 'Backends de {name}',
       allowedBackendsLabel: 'Backends autorisés',
-      allowedBackendsHint: 'Sélectionnez les backends que cette organisation peut utiliser. Si aucun n\'est sélectionné, le défaut système sera utilisé.',
+      allowedBackendsHint: 'Sans backend coché, l\'organisation utilise le backend par défaut de la plateforme.',
+      online: 'Connecté',
+      offline: 'Hors ligne',
       defaultBackendLabel: 'Backend par défaut',
       cancel: 'Annuler',
       save: 'Enregistrer',
-      saveError: 'Échec de l\'enregistrement de la configuration des backends',
-      incusUIEnabledLabel: 'Activer l\'accès à l\'interface Incus',
-      incusUIEnabledHint: 'Permettre aux propriétaires et gestionnaires de l\'organisation d\'accéder à l\'interface de gestion de l\'infrastructure.',
-      diskQuotaLabel: 'Disques supplémentaires (Go)',
-      diskQuotaHint: 'Go de disques supplémentaires que l\'ensemble des labs de l\'organisation peuvent utiliser en même temps. 0 n\'en autorise aucun. Laisser vide pour le défaut de la plateforme.'
+      saveError: 'Labinux n\'a pas pu enregistrer les backends.',
+      incusUIEnabledLabel: 'Ouvrir l\'interface Incus à l\'organisation',
+      incusUIEnabledHint: 'Ses responsables et son propriétaire voient la page Infrastructure de ces backends.',
+      diskQuotaLabel: 'Disque supplémentaire, en Go',
+      diskQuotaHint: 'Les labs de l\'organisation se partagent ce disque. 0 n\'en donne aucun. Laissez vide pour garder la valeur de la plateforme.'
     }
   }
 })
@@ -254,7 +249,8 @@ const { t } = useTranslations({
 // State
 const loading = ref(false)
 const error = ref('')
-const typeFilter = ref<'all' | 'personal' | 'team'>('all')
+// Decision 9: the teams first.
+const typeFilter = ref<'team' | 'personal' | 'all'>('team')
 
 // Per-org data
 const orgConfigs: Record<string, { allowed_backends: string[]; default_backend: string }> = reactive({})
@@ -289,11 +285,36 @@ const columns = computed<TableColumn<Organization>[]>(() => [
     label: t('adminOrgs.colMembers'),
     sortable: true,
     sortValue: (o) => o.member_count ?? 0,
-    format: (v) => String(v ?? 0)
+    numeric: true
+  },
+  {
+    key: 'group_count',
+    label: t('adminOrgs.colClasses'),
+    numeric: true
   },
   { key: 'plan', label: t('adminOrgs.colPlan') },
   { key: 'backends', label: t('adminOrgs.colBackends') }
 ])
+
+const typeCount = (type: 'team' | 'personal') =>
+  organizationsStore.organizations.filter(org => org.organization_type === type).length
+
+const typeOptions = computed(() => [
+  { value: 'team', label: t('adminOrgs.filterTeams'), count: typeCount('team') },
+  { value: 'personal', label: t('adminOrgs.filterPersonal'), count: typeCount('personal') },
+  { value: 'all', label: t('adminOrgs.filterAll'), count: organizationsStore.organizations.length }
+])
+
+const intro = computed(() => t('adminOrgs.intro', {
+  total: organizationsStore.organizations.length,
+  teams: typeCount('team'),
+  personal: typeCount('personal')
+}))
+
+// "14 / 50"; a maximum of 0 or none means no limit.
+function countOf(count: number | undefined, max: number | undefined): string {
+  return `${count ?? 0} / ${max ? max : t('adminOrgs.noLimit')}`
+}
 
 const typeFilteredOrganizations = computed(() => {
   if (typeFilter.value === 'all') return organizationsStore.organizations
@@ -401,6 +422,7 @@ function closePlanModal() {
   showPlanModal.value = false
 }
 
+// Only refreshes the row: the modal shows its success message, then closes itself.
 async function onPlanAssigned() {
   // Refresh subscription for this org (direct axios to avoid store state mutation)
   if (planModalOrgId.value) {
@@ -414,17 +436,18 @@ async function onPlanAssigned() {
       delete orgSubscriptions[planModalOrgId.value]
     }
   }
-  closePlanModal()
 }
 
 // Data loading
 onMounted(async () => {
   loading.value = true
   try {
-    // Phase 1: Load base data in parallel
+    // Phase 1: Load base data in parallel. The terminal backends only name the
+    // servers an organization may use: when they cannot be loaded, the list
+    // still shows, as with the subscriptions below.
     await Promise.all([
       organizationsStore.loadOrganizations(),
-      backendsStore.fetchBackends(),
+      backendsStore.fetchBackends().catch(() => {}),
       plansStore.ensurePlansLoaded()
     ])
 
@@ -460,224 +483,34 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.admin-organizations-page {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: var(--spacing-xl);
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-xl);
-}
-
-.page-header h2 {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: 2rem;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-}
-
-/* Type filter (toolbar-extra slot) */
-.type-filter {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: 2px solid var(--color-border-medium);
-  border-radius: var(--border-radius-md);
-  background: var(--color-bg-primary);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  appearance: auto;
-  cursor: pointer;
-}
-
-.type-filter:focus {
-  outline: none;
-  border-color: var(--color-primary);
-}
-
-/* Type Badge */
-.type-badge {
-  display: inline-block;
-  font-size: var(--font-size-xs);
+.labinux-admin-org-name {
+  display: block;
   font-weight: var(--font-weight-semibold);
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--border-radius-full);
-  text-transform: capitalize;
 }
 
-.type-personal {
-  background-color: var(--color-info-bg);
-  color: var(--color-info-text);
-  border: 1px solid var(--color-info-border);
-}
-
-.type-team {
-  background-color: var(--color-success-bg);
-  color: var(--color-success-text);
-  border: 1px solid var(--color-success-border);
-}
-
-/* Plan display */
-.plan-name {
-  font-weight: var(--font-weight-medium);
+.labinux-admin-org-plan {
+  display: block;
   color: var(--color-text-primary);
 }
 
-.plan-price {
-  margin-left: var(--spacing-xs);
+.labinux-admin-org-muted {
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
 }
 
-/* Backend tag */
-.backend-tag {
-  display: inline-block;
-  font-size: var(--font-size-xs);
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--border-radius-full);
-  background-color: var(--color-bg-secondary);
-  border: var(--border-width-thin) solid var(--color-border-light);
-  color: var(--color-text-secondary);
-  margin-right: var(--spacing-xs);
-  margin-bottom: var(--spacing-xs);
-}
-
-/* Text helpers */
-.text-muted {
+code {
   color: var(--color-text-muted);
 }
 
-.text-italic {
-  font-style: italic;
+.labinux-admin-org-quota {
+  width: 140px;
 }
 
-/* Row actions */
-.org-row-actions {
-  display: flex;
-  gap: var(--spacing-sm);
-  flex-wrap: wrap;
+.labinux-admin-org-incus {
+  align-items: flex-start;
 }
 
-/* Config modal content */
-.config-modal-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
-}
-
-.config-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.config-section h4 {
-  margin: 0;
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.config-hint {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.backend-checkboxes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.backend-checkbox {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  cursor: pointer;
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--border-radius-sm);
-  transition: background var(--transition-fast);
-}
-
-.backend-checkbox:hover {
-  background: var(--color-bg-secondary);
-}
-
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-}
-
-.connection-dot-sm {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.connection-dot-sm.online {
-  background-color: var(--color-success);
-  box-shadow: 0 0 4px var(--color-success);
-}
-
-.connection-dot-sm.offline {
-  background-color: var(--color-danger);
-}
-
-.config-select {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: 2px solid var(--color-border-medium);
-  border-radius: var(--border-radius-sm);
-  background: var(--color-bg-primary);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  appearance: auto;
-}
-
-.config-select:focus {
-  outline: none;
-  border-color: var(--color-primary);
-}
-
-.config-select:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.config-error {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md);
-  background: var(--color-danger-bg);
-  color: var(--color-danger-text);
-  border-radius: var(--border-radius-sm);
-  font-size: var(--font-size-sm);
-  border: 1px solid var(--color-danger-border);
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .admin-organizations-page {
-    padding: var(--spacing-md);
-  }
-
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-md);
-  }
-
-  .org-row-actions {
-    flex-direction: column;
-  }
+.labinux-admin-org-incus .labinux-field-help {
+  display: block;
 }
 </style>
