@@ -401,6 +401,7 @@ function closePlanModal() {
   showPlanModal.value = false
 }
 
+// Only refreshes the row: the modal shows its success message, then closes itself.
 async function onPlanAssigned() {
   // Refresh subscription for this org (direct axios to avoid store state mutation)
   if (planModalOrgId.value) {
@@ -414,7 +415,6 @@ async function onPlanAssigned() {
       delete orgSubscriptions[planModalOrgId.value]
     }
   }
-  closePlanModal()
 }
 
 // Data loading

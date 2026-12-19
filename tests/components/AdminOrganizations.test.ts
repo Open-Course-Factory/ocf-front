@@ -435,4 +435,18 @@ describe('AdminOrganizations (characterization)', () => {
     expect(stub.attributes('data-org-id')).toBe('org1')
     expect(stub.attributes('data-org-name')).toBe('Acme Corp')
   })
+
+  // The modal shows its success message, then closes itself.
+  it('keeps the plan modal open on its success message once a plan is assigned', async () => {
+    shared.orgs = [makeOrg({ id: 'org1', display_name: 'Acme Corp' })]
+    const wrapper = mountPage()
+    await flushPromises()
+    await findButtonByText(wrapper, 'Plan')!.trigger('click')
+    await nextTick()
+
+    wrapper.findComponent({ name: 'AdminOrgPlanModal' }).vm.$emit('assigned')
+    await flushPromises()
+
+    expect(wrapper.find('.plan-modal-stub').attributes('data-visible')).toBe('true')
+  })
 })
