@@ -23,6 +23,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { FileSpreadsheet, FileText, Printer } from 'lucide-vue-next'
 import { useClassContext } from '../../composables/useClassContext'
 import { useTranslations } from '../../composables/useTranslations'
 import { teacherService, type LearnerParticipation, type ParticipationDay, type ParticipationReport } from '../../services/domain/scenario/teacherService'
@@ -289,7 +290,7 @@ function statusLabel(status: string): string {
           :disabled="!isPeriodValid || isLoading"
           data-test="participation-generate"
         >
-          <i class="fas fa-file-alt" aria-hidden="true"></i>
+          <FileText :size="16" aria-hidden="true" />
           {{ t('classParticipation.generate') }}
         </button>
         <button
@@ -299,7 +300,7 @@ function statusLabel(status: string): string {
           data-test="participation-print"
           @click="printReport"
         >
-          <i class="fas fa-print" aria-hidden="true"></i>
+          <Printer :size="16" aria-hidden="true" />
           {{ t('classParticipation.print') }}
         </button>
         <button
@@ -309,7 +310,7 @@ function statusLabel(status: string): string {
           data-test="participation-export-csv"
           @click="report && exportCsv(report)"
         >
-          <i class="fas fa-file-csv" aria-hidden="true"></i>
+          <FileSpreadsheet :size="16" aria-hidden="true" />
           {{ t('classParticipation.exportCsv') }}
         </button>
       </form>
