@@ -118,6 +118,8 @@ describe('InvoiceCleanup', () => {
     expect(post).toHaveBeenLastCalledWith('/invoices/admin/cleanup', { action: 'void', invoice_ids: ['in_1', 'in_2'], dry_run: false })
     expect(wrapper.find('[data-testid="invoices-done"]').text()).toBe('Stripe voided 2 invoices, for €118.00 in total.')
     expect(wrapper.find('tbody').text()).toContain('Voided')
+    // Stripe did change things: the page no longer says it waits for a confirmation.
+    expect(wrapper.text()).not.toContain('Nothing changes in Stripe until you confirm.')
   })
 
   it('keeps the invoices when the confirmation is declined', async () => {

@@ -41,10 +41,8 @@
     </section>
 
     <section v-if="results" class="labinux-panel" aria-labelledby="invoice-cleanup-results" data-testid="invoices-results">
-      <div>
-        <h2 id="invoice-cleanup-results">{{ t('invoiceCleanup.resultsTitle') }}</h2>
-        <p class="labinux-invoice-muted">{{ t('invoiceCleanup.resultsIntro') }}</p>
-      </div>
+      <h2 id="invoice-cleanup-results">{{ t('invoiceCleanup.resultsTitle') }}</h2>
+      <p v-if="!done" class="labinux-invoice-muted">{{ t('invoiceCleanup.resultsIntro') }}</p>
 
       <dl class="labinux-invoice-tiles">
         <div><dt>{{ t('invoiceCleanup.tiles.found') }}</dt><dd>{{ results.processed_invoices ?? rows.length }}</dd></div>
@@ -209,7 +207,6 @@ const { t } = useTranslations({
       colStatus: 'Status',
       colCreated: 'Created on',
       colResult: 'Result',
-      colPick: 'Chosen',
       csvInvoiceId: 'Invoice ID',
       csvCurrency: 'Currency',
       invoiceStatus: { draft: 'Draft', open: 'Open', uncollectible: 'Uncollectible', void: 'Void', paid: 'Paid' },
@@ -278,7 +275,6 @@ const { t } = useTranslations({
       colStatus: 'Statut',
       colCreated: 'Créée le',
       colResult: 'Résultat',
-      colPick: 'Choisie',
       csvInvoiceId: 'Identifiant de la facture',
       csvCurrency: 'Devise',
       invoiceStatus: { draft: 'Brouillon', open: 'Ouverte', uncollectible: 'Irrécouvrable', void: 'Annulée', paid: 'Payée' },
@@ -351,7 +347,7 @@ const doneSentence = computed(() => t(`invoiceCleanup.doneSentence.${criteria.ac
 }))
 
 const columns = computed<TableColumn<CleanedInvoice>[]>(() => [
-  { key: 'pick', label: t('invoiceCleanup.colPick') },
+  { key: 'pick', label: '' },
   { key: 'invoice_number', label: t('invoiceCleanup.colInvoice'), sortable: true },
   { key: 'customer_id', label: t('invoiceCleanup.colCustomer') },
   { key: 'amount', label: t('invoiceCleanup.colAmount'), sortable: true, numeric: true, sortValue: row => row.amount },
@@ -463,7 +459,7 @@ function exportCsv() {
 }
 
 .labinux-invoice-muted {
-  margin: 2px 0 0;
+  margin: -10px 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-control);
 }
@@ -516,7 +512,14 @@ code {
   color: var(--color-text-muted);
 }
 
-:deep(tr.is-chosen) {
+/* The checkbox column is narrow, not a title column. */
+:deep(.labinux-table td:first-child),
+:deep(.labinux-table th:first-child) {
+  width: 44px;
+  min-width: 0;
+}
+
+:deep(tr.is-chosen td) {
   background: var(--color-primary-bg);
 }
 

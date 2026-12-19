@@ -808,6 +808,14 @@ button.ocf-btn-outline:disabled {
   cursor: pointer;
 }
 
+/* A link in a menu ("Ouvrir l'organisation"): centred like the buttons. */
+a.labinux-menu-item {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
 .labinux-menu-item:hover:not(:disabled) {
   background: var(--color-bg-tertiary);
 }
