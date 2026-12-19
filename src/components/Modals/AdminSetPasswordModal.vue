@@ -12,7 +12,7 @@
       <PasswordConfirmFields v-model:password="password" v-model:confirm="passwordConfirm" id-prefix="sp" />
 
       <div v-if="error" class="error-message">
-        <i class="fas fa-exclamation-circle"></i>
+        <CircleAlert :size="16" aria-hidden="true" />
         {{ error }}
       </div>
     </form>
@@ -28,7 +28,7 @@
         class="btn btn-primary"
         :disabled="saving || !newPasswordChosen(password, passwordConfirm)"
       >
-        <i v-if="saving" class="fas fa-spinner fa-spin"></i>
+        <Loader2 v-if="saving" :size="16" class="ocf-spin" aria-hidden="true" />
         {{ t('adminSetPassword.title') }}
       </button>
     </template>
@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { LockKeyholeOpen } from 'lucide-vue-next'
+import { CircleAlert, Loader2, LockKeyholeOpen } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useAdminUserError } from '../../composables/useAdminUserError'
