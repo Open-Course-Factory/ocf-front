@@ -29,8 +29,9 @@ vi.mock('../../src/services/domain/terminal', () => ({ terminalService: { getMyU
 import i18n from '../../src/i18n'
 import AccountSubscription from '../../src/components/Pages/AccountSubscription.vue'
 
-async function mountPage(subscription: any) {
+async function mountPage(subscription: any, all: any[] = []) {
   subscriptionsStore.currentSubscription = subscription
+  subscriptionsStore.allSubscriptions = all
   const w = mount(AccountSubscription, {
     global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub, OrgTerminalUsagePanel: true, AllSubscriptions: true } }
   })
@@ -117,5 +118,32 @@ describe('AccountSubscription', () => {
 
     expect(subscriptionsStore.cancelSubscription).toHaveBeenCalledWith('s1', true)
     expect(w.find('[data-testid="cancel-confirm"]').exists(), 'the dialog closes').toBe(false)
+  })
+
+  // ocf-core #703: an admin-assigned plan leaves the card subscription running,
+  // so the user must learn it is still charged and be able to stop it.
+  it('warns that the card is still charged next to a plan paid directly, and stops that subscription', async () => {
+    subscriptionsStore.cancelSubscription.mockResolvedValue(true)
+    const direct = { id: 'direct-1', status: 'active', subscription_type: 'assigned', paid_directly: true, subscription_plan: { ...PLAN, name: 'Formateur', price_amount: 0 } }
+    const card = { id: 'card-1', status: 'active', subscription_type: 'personal', stripe_subscription_id: 'sub_123', subscription_plan: PLAN, current_period_end: '2027-01-15T00:00:00Z' }
+    const w = await mountPage(direct, [direct, card])
+
+    const notice = w.get('[data-testid="subscription-notice"]')
+    expect(notice.classes()).toContain('is-warning')
+    expect(notice.text()).toContain('Vous payez le plan Formateur directement à Labinux.')
+    expect(notice.text()).toContain("Labinux débite encore votre carte pour l'abonnement Solo.")
+    await w.get('[data-testid="subscription-notice-action"]').trigger('click')
+    await w.get('[data-testid="cancel-confirm"]').trigger('click')
+    await flushPromises()
+
+    expect(subscriptionsStore.cancelSubscription).toHaveBeenCalledWith('card-1', false)
+  })
+
+  it('says nothing more once the card subscription stops at the end of its period', async () => {
+    const direct = { id: 'direct-1', status: 'active', subscription_type: 'assigned', paid_directly: true, subscription_plan: { ...PLAN, name: 'Formateur', price_amount: 0 } }
+    const card = { id: 'card-1', status: 'active', cancel_at_period_end: true, subscription_type: 'personal', stripe_subscription_id: 'sub_123', subscription_plan: PLAN }
+    const w = await mountPage(direct, [direct, card])
+
+    expect(w.find('[data-testid="subscription-notice"]').exists()).toBe(false)
   })
 })
