@@ -17,12 +17,12 @@
     </p>
     <p class="recording-privacy-link">
       <router-link to="/privacy" target="_blank">
-        <i class="fas fa-shield-alt"></i> {{ t('recordingAcknowledgement.privacyPolicyLink') }}
+        <Shield :size="16" aria-hidden="true" /> {{ t('recordingAcknowledgement.privacyPolicyLink') }}
       </router-link>
     </p>
     <template #footer>
       <button class="btn btn-primary" @click="acknowledge()">
-        <i class="fas fa-check"></i>
+        <Check :size="16" aria-hidden="true" />
         {{ t('recordingAcknowledgement.understood') }}
       </button>
     </template>
@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import { CircleDot } from 'lucide-vue-next'
+import { Check, CircleDot, Shield } from 'lucide-vue-next'
 import BaseModal from '../Modals/BaseModal.vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useUserSettingsStore } from '../../stores/userSettings'

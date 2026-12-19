@@ -29,7 +29,7 @@
         @click="handleSelect('')"
       >
         <div class="card-content">
-          <i class="fas fa-wand-magic-sparkles auto-icon" aria-hidden="true"></i>
+          <WandSparkles :size="16" class="auto-icon" aria-hidden="true" />
           <div class="card-text">
             <span class="card-name">{{ t('backendSelector.automatic') }}</span>
             <span class="card-description">{{ t('backendSelector.automaticDescription') }}</span>
@@ -65,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import { WandSparkles } from 'lucide-vue-next'
 import { useTranslations } from '../../composables/useTranslations'
 import FormGroup from '../UI/FormGroup.vue'
 import type { Backend } from '../../types/entities'

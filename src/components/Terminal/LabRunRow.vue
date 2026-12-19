@@ -32,11 +32,11 @@
     <p>{{ labRunStop.body.value }}</p>
     <template #footer>
       <button class="btn btn-danger" data-testid="lab-run-stop-confirm" :disabled="stopping" @click="stop">
-        <i :class="stopping ? 'fas fa-spinner fa-spin' : 'fas fa-stop'" aria-hidden="true"></i>
+        <component :is="stopping ? Loader2 : Square" :size="16" :class="{ 'ocf-spin': stopping }" aria-hidden="true" />
         {{ t('labRunRow.stopCta') }}
       </button>
       <button class="btn btn-secondary" :disabled="stopping" @click="cancelStop">
-        <i class="fas fa-times" aria-hidden="true"></i>
+        <X :size="16" aria-hidden="true" />
         {{ t('labRunRow.cancelCta') }}
       </button>
     </template>
@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { Square } from 'lucide-vue-next'
+import { Loader2, Square, X } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useLabRunStop } from '../../composables/useLabRunStop'

@@ -13,7 +13,7 @@
       :aria-expanded="isExpanded"
       @click="isExpanded = !isExpanded"
     >
-      <i class="fas" :class="isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'" aria-hidden="true"></i>
+      <component :is="isExpanded ? ChevronDown : ChevronRight" :size="12" aria-hidden="true" />
       <span>
         {{ t('terminalStarter.advancedOptions') }}
         <small class="advanced-summary" data-testid="advanced-summary">{{ summary }}</small>
@@ -99,7 +99,7 @@
               data-testid="packages-network-required-hint"
               :title="t('terminalStarter.packagesRequireNetwork')"
             >
-              <i class="fas fa-lock"></i> {{ t('terminalStarter.packagesNetworkRequiredShort') }}
+              <Lock :size="16" aria-hidden="true" /> {{ t('terminalStarter.packagesNetworkRequiredShort') }}
             </span>
           </template>
           <input
@@ -133,7 +133,7 @@
           data-testid="network-toggle"
         >
           <legend class="persistence-legend">
-            <i class="fas fa-globe"></i>
+            <Globe :size="16" aria-hidden="true" />
             {{ t('terminalStarter.networkLabel') }}
           </legend>
           <div class="persistence-options" :class="{ 'is-disabled': !networkPlanEnabled }">
@@ -163,7 +163,7 @@
             </label>
           </div>
           <p v-if="!networkPlanEnabled" class="persistence-hint persistence-hint-locked" data-testid="network-locked-hint">
-            <i class="fas fa-lock"></i>
+            <Lock :size="16" aria-hidden="true" />
             {{ t('terminalStarter.networkPlanDisabledHint') }}
           </p>
           <p v-else class="persistence-hint" data-testid="network-hint">
@@ -185,7 +185,7 @@
           data-testid="persistence-toggle"
         >
           <legend class="persistence-legend">
-            <i class="fas fa-database"></i>
+            <Database :size="16" aria-hidden="true" />
             {{ t('terminalStarter.persistenceLabel') }}
           </legend>
           <div class="persistence-options" :class="{ 'is-disabled': forcedEphemeral }">
@@ -215,7 +215,7 @@
             </label>
           </div>
           <p v-if="forcedEphemeral" class="persistence-hint persistence-hint-locked" data-testid="persistence-locked-hint">
-            <i class="fas fa-lock"></i>
+            <Lock :size="16" aria-hidden="true" />
             {{ t('terminalStarter.crashTrapsForcesEphemeral') }}
           </p>
           <p v-else class="persistence-hint" data-testid="persistence-hint">
@@ -243,7 +243,7 @@
 </template>
 
 <script setup lang="ts">
-import { Undo2 } from 'lucide-vue-next'
+import { ChevronDown, ChevronRight, Database, Globe, Lock, Undo2 } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import FormGroup from '../UI/FormGroup.vue'
@@ -465,10 +465,8 @@ function handlePackagesInput(event: Event) {
   gap: var(--spacing-sm);
 }
 
-.collapsible-header i {
+.collapsible-header svg {
   flex: none;
-  width: 0.9em;
-  font-size: var(--font-size-xs);
 }
 
 .advanced-summary {
@@ -539,7 +537,7 @@ function handlePackagesInput(event: Event) {
   gap: var(--spacing-xs);
 }
 
-.persistence-legend i {
+.persistence-legend svg {
   color: var(--color-primary);
 }
 
@@ -590,7 +588,7 @@ function handlePackagesInput(event: Event) {
   color: var(--color-warning-text, var(--color-text-secondary));
 }
 
-.persistence-hint-locked i {
+.persistence-hint-locked svg {
   margin-top: 2px;
   color: var(--color-warning, var(--color-text-muted));
 }

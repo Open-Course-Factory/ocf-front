@@ -77,14 +77,14 @@ describe('TerminalAdvancedOptions', () => {
     it('names the section and points the chevron down only while it is open', async () => {
       const header = wrapper.find('.collapsible-header')
       expect(header.text()).toContain('Advanced options')
-      expect(header.find('i').classes()).toContain('fa-chevron-right')
+      expect(header.find('svg').classes()).toContain('lucide-chevron-right')
 
       await header.trigger('click')
-      expect(header.find('i').classes()).toContain('fa-chevron-down')
-      expect(header.find('i').classes()).not.toContain('fa-chevron-right')
+      expect(header.find('svg').classes()).toContain('lucide-chevron-down')
+      expect(header.find('svg').classes()).not.toContain('lucide-chevron-right')
 
       await header.trigger('click')
-      expect(header.find('i').classes()).toContain('fa-chevron-right')
+      expect(header.find('svg').classes()).toContain('lucide-chevron-right')
     })
 
     it('collapses the content when the header is clicked again', async () => {
