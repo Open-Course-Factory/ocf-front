@@ -34,7 +34,7 @@
         v-model:password="form.password"
         v-model:confirm="passwordConfirm"
         id-prefix="cu"
-        :hint="t('adminCreateUser.passwordHint')"
+        :note="t('adminCreateUser.passwordNote')"
       />
       <label class="checkbox-label">
         <input v-model="form.email_verified" type="checkbox" />
@@ -56,7 +56,7 @@
         type="submit"
         form="admin-create-user-form"
         class="btn btn-primary"
-        :disabled="creating || !passwordConfirmed(form.password, passwordConfirm)"
+        :disabled="creating || !newPasswordChosen(form.password, passwordConfirm)"
       >
         <i v-if="creating" class="fas fa-spinner fa-spin"></i>
         {{ t('adminCreateUser.submit') }}
@@ -70,7 +70,7 @@ import { ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useAdminUserError } from '../../composables/useAdminUserError'
 import { adminUsersService, type AdminCreateUserInput, type AdminUserListing } from '../../services/admin/usersService'
-import { passwordConfirmed } from '../../utils/passwordConfirmation'
+import { newPasswordChosen } from '../../utils/passwordConfirmation'
 import BaseModal from './BaseModal.vue'
 import PasswordConfirmFields from '../Common/PasswordConfirmFields.vue'
 
@@ -92,7 +92,7 @@ const { t } = useTranslations({
       displayName: 'Display name',
       username: 'Username',
       email: 'Email',
-      passwordHint: 'At least 8 characters. Share it with the user yourself — it is not emailed to them.',
+      passwordNote: 'Share it with the user yourself — it is not emailed to them.',
       emailVerifiedCheckbox: 'Email already verified (I confirmed this address myself)',
       error: 'Failed to create user'
     }
@@ -107,7 +107,7 @@ const { t } = useTranslations({
       displayName: 'Nom affiché',
       username: 'Nom d’utilisateur',
       email: 'Email',
-      passwordHint: 'Au moins 8 caractères. Transmettez-le vous-même à l’utilisateur — il ne lui est pas envoyé par email.',
+      passwordNote: 'Transmettez-le vous-même à l’utilisateur — il ne lui est pas envoyé par email.',
       emailVerifiedCheckbox: 'Email déjà validé (j’ai vérifié cette adresse moi-même)',
       error: 'Échec de la création de l’utilisateur'
     }
@@ -147,7 +147,7 @@ function close() {
 }
 
 async function submit() {
-  if (!passwordConfirmed(form.value.password, passwordConfirm.value)) return
+  if (!newPasswordChosen(form.value.password, passwordConfirm.value)) return
   creating.value = true
   error.value = ''
   try {

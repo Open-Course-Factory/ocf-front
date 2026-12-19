@@ -26,7 +26,7 @@
         type="submit"
         form="admin-set-password-form"
         class="btn btn-primary"
-        :disabled="saving || !passwordConfirmed(password, passwordConfirm)"
+        :disabled="saving || !newPasswordChosen(password, passwordConfirm)"
       >
         <i v-if="saving" class="fas fa-spinner fa-spin"></i>
         {{ t('adminSetPassword.title') }}
@@ -40,7 +40,7 @@ import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useAdminUserError } from '../../composables/useAdminUserError'
 import { adminUsersService, type AdminUserListing } from '../../services/admin/usersService'
-import { passwordConfirmed } from '../../utils/passwordConfirmation'
+import { newPasswordChosen } from '../../utils/passwordConfirmation'
 import BaseModal from './BaseModal.vue'
 import PasswordConfirmFields from '../Common/PasswordConfirmFields.vue'
 
@@ -92,7 +92,7 @@ function close() {
 }
 
 async function submit() {
-  if (!props.user || !passwordConfirmed(password.value, passwordConfirm.value)) return
+  if (!props.user || !newPasswordChosen(password.value, passwordConfirm.value)) return
   saving.value = true
   error.value = ''
   try {
