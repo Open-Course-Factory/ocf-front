@@ -12,6 +12,7 @@
 @import './variables.css';
 @import './components.css';
 @import './forms-common.css';
+@import './auth-common.css';
 @import './modals-common.css';
 @import './cards-common.css';
 @import './tables-common.css';
