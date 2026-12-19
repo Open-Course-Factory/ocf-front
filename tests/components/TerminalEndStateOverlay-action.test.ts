@@ -12,6 +12,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { Plug, Trophy } from 'lucide-vue-next'
 import TerminalEndStateOverlay from '../../src/components/Terminal/TerminalEndStateOverlay.vue'
 import type { EndStateConfig } from '../../src/composables/useEndStateConfig'
 
@@ -30,7 +31,7 @@ function mountOverlay(reason: string, config: EndStateConfig) {
 }
 
 const actionConfig: EndStateConfig = {
-  icon: 'fas fa-plug',
+  icon: Plug,
   tone: 'warning',
   title: 'Terminal Disconnected',
   body: 'Your terminal connection was lost, but your environment is still running.',
@@ -39,13 +40,19 @@ const actionConfig: EndStateConfig = {
 }
 
 const routeConfig: EndStateConfig = {
-  icon: 'fas fa-trophy',
+  icon: Trophy,
   tone: 'success',
   title: 'Session Complete',
   body: 'Well done!',
   primary: { kind: 'route', label: 'View My Scenarios', route: { name: 'MyLabs' } },
   secondary: { kind: 'route', label: 'Back to Sessions', route: { name: 'TerminalSessions' } }
 }
+
+describe('TerminalEndStateOverlay — icon', () => {
+  it('draws the end state\'s lucide icon', () => {
+    expect(mountOverlay('completed', routeConfig).find('.end-state-icon svg').classes()).toContain('lucide-trophy')
+  })
+})
 
 describe('TerminalEndStateOverlay — action buttons', () => {
   it('renders the primary as a <button> and emits `action` with the key when clicked', async () => {

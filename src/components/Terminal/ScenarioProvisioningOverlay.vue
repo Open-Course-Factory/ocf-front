@@ -50,7 +50,8 @@
         :disabled="isCancelling"
         @click="handleCancel"
       >
-        <i :class="isCancelling ? 'fas fa-spinner fa-spin' : 'fas fa-times'"></i>
+        <Loader2 v-if="isCancelling" :size="16" class="ocf-spin" aria-hidden="true" />
+        <X v-else :size="16" aria-hidden="true" />
         {{ isCancelling ? t('provisioning.cancelling') : t('provisioning.cancel') }}
       </button>
     </div>
@@ -58,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { Loader2, X } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import ProvisioningPhaseList from './ProvisioningPhaseList.vue'
@@ -264,8 +266,9 @@ const { t } = useTranslations({
   margin-top: var(--spacing-lg);
 }
 
-.provisioning-content .btn i {
+.provisioning-content .btn svg {
   margin-right: var(--spacing-xs);
+  vertical-align: -3px;
 }
 
 .btn-cancel {

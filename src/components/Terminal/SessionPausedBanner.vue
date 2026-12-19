@@ -16,7 +16,7 @@
 <template>
   <div class="session-paused-banner" role="status">
     <div class="paused-content">
-      <i class="fas paused-icon" :class="rebuild ? 'fa-exclamation-circle' : 'fa-pause-circle'" aria-hidden="true"></i>
+      <component :is="rebuild ? CircleAlert : CirclePause" :size="20" class="paused-icon" aria-hidden="true" />
       <div class="paused-text">
         <strong>{{ t(rebuild ? 'pausedBanner.rebuildTitle' : scenario ? 'pausedBanner.scenarioTitle' : 'pausedBanner.title') }}</strong>
         <span>{{ t(rebuild ? 'pausedBanner.rebuildBody' : scenario ? 'pausedBanner.scenarioBody' : 'pausedBanner.body') }}</span>
@@ -30,7 +30,8 @@
         @click="emit('resume')"
         :data-testid="rebuild ? 'rebuild-session-cta' : 'resume-session-cta'"
       >
-        <i class="fas" :class="isResuming ? 'fa-spinner fa-spin' : 'fa-play'"></i>
+        <Loader2 v-if="isResuming" :size="16" class="ocf-spin" aria-hidden="true" />
+        <Play v-else :size="16" aria-hidden="true" />
         {{ isResuming
           ? t('pausedBanner.resuming')
           : t(rebuild ? 'pausedBanner.rebuild' : scenario ? 'pausedBanner.resumeScenario' : 'pausedBanner.resume') }}
@@ -42,7 +43,7 @@
         @click="emit('delete')"
         data-testid="delete-session-cta"
       >
-        <i class="fas fa-trash"></i>
+        <Trash2 :size="16" aria-hidden="true" />
         {{ t('pausedBanner.deleteButton') }}
       </button>
     </div>
@@ -50,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import { CircleAlert, CirclePause, Loader2, Play, Trash2 } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 
@@ -127,7 +129,6 @@ const { t } = useTranslations({
 }
 
 .paused-icon {
-  font-size: var(--font-size-xl);
   color: var(--color-warning);
   flex-shrink: 0;
 }
