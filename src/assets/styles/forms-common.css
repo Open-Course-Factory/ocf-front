@@ -561,3 +561,33 @@ label.labinux-check {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* === A list of values each removed by its own button (board 455, a class's
+   course days). The button is an icon button: 36 px to hit, no frame. === */
+.labinux-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.labinux-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 12px;
+  border: 1px solid var(--color-border-medium);
+  border-radius: 50px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+/* An input and its button on one line (adding a value to a list). */
+.labinux-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
