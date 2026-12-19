@@ -42,10 +42,8 @@
               <tr v-for="c in shownClasses" :key="c.id" data-testid="overview-class">
                 <td class="is-lead">{{ c.display_name || c.name }}</td>
                 <td>{{ nameOf(c.owner_user_id) }}</td>
-                <td>{{ c.expires_at ? t('organizationOverview.until', { date: formatDate(c.expires_at) }) : '' }}</td>
-                <td class="is-action">
-                  <span class="labinux-pill" :class="{ 'is-success': !c.archived_at }">{{ c.archived_at ? t('organizationOverview.archived') : t('organizationOverview.running') }}</span>
-                </td>
+                <td>{{ periodOf(c) }}</td>
+                <td class="is-action"><ClassPhasePill :group="c" /></td>
               </tr>
             </tbody>
           </table>
@@ -73,6 +71,7 @@ import axios from 'axios'
 import { CircleAlert } from 'lucide-vue-next'
 import PageFrame from '../Common/PageFrame.vue'
 import AdminBadge from '../Common/AdminBadge.vue'
+import ClassPhasePill from '../Organizations/ClassPhasePill.vue'
 import { useOrganizationPage } from '../../composables/useOrganizationSpace'
 import { memberName, useOrganizationMembers } from '../../composables/useOrganizationMembers'
 import { useOrganizationRoleLabel } from '../../composables/useOrganizationRoleLabel'
@@ -83,6 +82,8 @@ import { teacherService } from '../../services/domain/scenario'
 import { terminalService } from '../../services/domain/terminal'
 import { organizationPagePath, type OrganizationPage } from '../../router/organizationPages'
 import { isSessionActive } from '../../utils/sessionState'
+import { classPeriod } from '../../utils/classPhase'
+import type { ClassGroup } from '../../types/group'
 import { organizationDescription, organizationName } from '../../utils/organizationName'
 
 const CLASSES_SHOWN = 5
@@ -105,9 +106,7 @@ const { t } = useTranslations({
       classes: 'Classes',
       yourClasses: 'Your classes',
       allClasses: 'All the classes',
-      until: 'until {date}',
-      running: 'Running',
-      archived: 'Archived',
+      period: 'from {first} to {last}',
       noClass: 'No class yet.',
       contact: 'Whom to contact',
       planLine: 'The organisation uses the {plan} plan of {owner}.',
@@ -131,9 +130,7 @@ const { t } = useTranslations({
       classes: 'Classes',
       yourClasses: 'Vos classes',
       allClasses: 'Toutes les classes',
-      until: "jusqu'au {date}",
-      running: 'En cours',
-      archived: 'Archivée',
+      period: 'du {first} au {last}',
       noClass: "Aucune classe pour l'instant.",
       contact: 'Qui contacter',
       planLine: "L'organisation utilise le plan {plan} de {owner}.",
@@ -156,6 +153,11 @@ const pagePath = (page: OrganizationPage) => organizationPagePath(organizationId
 const nameOf = (userId: string) => {
   const member = current.value.find(m => m.user_id === userId)
   return member ? memberName(member) : ''
+}
+
+function periodOf(group: ClassGroup) {
+  const period = classPeriod(group)
+  return period ? t('organizationOverview.period', { first: formatDate(period.first), last: formatDate(period.last) }) : ''
 }
 
 const openClasses = computed(() => classes.value.filter(c => !c.archived_at))

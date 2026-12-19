@@ -41,7 +41,7 @@ function answer(url: string) {
     person('max', 'Maxime Garnier', 'member', { left_at: '2026-12-05T00:00:00Z', scheduled_erasure_at: soon }),
   ] })
   if (url.endsWith('/groups')) return Promise.resolve({ data: [
-    { id: 'c1', name: 'docker', display_name: 'Docker M2', owner_user_id: 'sarah', expires_at: '2026-12-19T00:00:00Z', members: [{ user_id: 'sarah' }, { user_id: 'emma' }] },
+    { id: 'c1', name: 'docker', display_name: 'Docker M2', owner_user_id: 'sarah', course_days: ['2099-12-31', '2026-01-01'], members: [{ user_id: 'sarah' }, { user_id: 'emma' }] },
     { id: 'c2', name: 'b3', display_name: 'Linux B3', owner_user_id: 'julien', archived_at: '2026-12-05T00:00:00Z', members: [] },
   ] })
   if (url.endsWith('/scenarios')) return Promise.resolve({ data: [{ id: 's1' }, { id: 's2' }] })
@@ -92,6 +92,7 @@ describe("Vue d'ensemble", () => {
 
     expect(rows[0]).toContain('Docker M2')
     expect(rows[0]).toContain('Sarah Benali')
+    expect(rows[0]).toContain('du 01/01/2026 au 31/12/2099')
     expect(rows[0]).toContain('En cours')
     expect(rows[1]).toContain('Archivée')
   })
