@@ -68,6 +68,9 @@ export function useLabAvailability() {
           memory: 'Not enough memory',
           device: 'Computer needed',
           browser: 'Browser not supported',
+          exam_needs_server: 'Exam',
+          lab_too_big_for_browser: 'Too many machines',
+          machine_needs_server: 'Virtual machine',
           needs_container: 'Server needed',
           servers_required: 'Servers only',
           needs_paid_plan: 'Paid plan',
@@ -126,6 +129,9 @@ export function useLabAvailability() {
           memory: 'Mémoire insuffisante',
           device: 'Ordinateur requis',
           browser: 'Navigateur non compatible',
+          exam_needs_server: 'Examen',
+          lab_too_big_for_browser: 'Trop de machines',
+          machine_needs_server: 'Machine virtuelle',
           needs_container: 'Serveur requis',
           servers_required: 'Serveurs seulement',
           needs_paid_plan: 'Offre payante',
@@ -226,7 +232,7 @@ export function useLabAvailability() {
 
   // The refusal in a few words, where the sentence has no room (a poster): the
   // sentence goes in its tooltip. Unknown reasons read as offline, as in reasonOf.
-  const LABELLED = ['budget_exhausted', 'size_over_plan', 'plan', 'no_distribution', 'server_not_allowed', 'needs_container', 'servers_required',
+  const LABELLED = ['budget_exhausted', 'size_over_plan', 'plan', 'no_distribution', 'server_not_allowed', ...NEEDS_SERVER_REASONS, 'servers_required',
     'needs_paid_plan', 'needs_paid_plan_or_device', 'desktop_unavailable', 'exam_already_submitted', 'declared_image_unavailable']
   const whyNoLocalMachine = (scenario: AvailableScenario) =>
     scenario.local_machine_unavailable === 'memory' || scenario.local_machine_unavailable === 'device' ? scenario.local_machine_unavailable : 'browser'

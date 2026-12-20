@@ -104,6 +104,16 @@ describe('useLabAvailability', () => {
     expect(hintOf(blocked(reason))).toBe(TELL_TRAINER)
   })
 
+  it.each([
+    ['exam_needs_server', 'Examen'],
+    ['lab_too_big_for_browser', 'Trop de machines'],
+    ['machine_needs_server', 'Machine virtuelle'],
+    ['needs_container', 'Serveur requis']
+  ])('names %s in a few words on a poster', (reason, label) => {
+    i18n.global.locale.value = 'fr'
+    expect(availability().labelOf(blocked(reason))).toBe(label)
+  })
+
   it('says in French why an exam runs on our servers, without suspecting the learner', () => {
     i18n.global.locale.value = 'fr'
     expect(availability().reasonOf(blocked('exam_needs_server')))
