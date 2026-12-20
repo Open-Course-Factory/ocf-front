@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { createTestI18n } from '../helpers/entityModalHelper'
-import { useSessionOptionReason } from '../../src/composables/useSessionOptionReason'
+import { liftedByPlan, useSessionOptionReason } from '../../src/composables/useSessionOptionReason'
 
 function reasonsIn(locale: 'en' | 'fr', reasons: string[]): string[] {
   const i18n = createTestI18n()
@@ -30,6 +30,12 @@ describe('useSessionOptionReason', () => {
       'This system does not offer this option.',
       'This option needs a larger size.'
     ])
+  })
+
+  it('tells a free account that its labs run in the browser and this machine needs our servers', () => {
+    expect(reasonsIn('fr', ['needs_paid_plan'])).toEqual(['Votre offre gratuite fait tourner les labs dans votre navigateur. Cette machine a besoin de nos serveurs.'])
+    expect(reasonsIn('en', ['needs_paid_plan'])).toEqual(['Your free plan runs labs in your browser. This machine needs our servers.'])
+    expect(liftedByPlan('needs_paid_plan')).toBe(true)
   })
 
   it('says "offre", never "plan" or "forfait", in French', () => {
