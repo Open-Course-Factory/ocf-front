@@ -68,10 +68,14 @@ import { useCurrentUserStore } from '../../src/stores/currentUser'
 import { useAdminViewMode } from '../../src/composables/useAdminViewMode'
 import { useOrganizationsStore } from '../../src/stores/organizations'
 import { useUserMembershipsStore } from '../../src/stores/userMemberships'
+import { usePermissionsStore } from '../../src/stores/permissions'
 
 describe('useScenarioEditorAccess (real stores + real admin-view-mode)', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
+    // The role rules below are what this block tests: ocf-core's plan verdict
+    // grants lab writing here. The plan's own block refuses it.
+    usePermissionsStore().effectiveFeatures = { authors_labs_somewhere: true } as any
     useAdminViewMode().resetViewMode()
     localStorage.clear()
   })
@@ -406,3 +410,49 @@ describe('useScenarioEditorAccess.canExportScenario — can_run', () => {
   })
 })
 
+
+describe('useScenarioEditorAccess — the plan must include lab writing (ocf-core #710)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    useAdminViewMode().resetViewMode()
+    localStorage.clear()
+  })
+
+  function ownerOfAPersonalOrganization() {
+    const user = useCurrentUserStore()
+    user.userId = 'free-1'
+    user.userRoles = []
+    ;(useOrganizationsStore() as any).entities.push({
+      id: 'org-free', name: 'perso', display_name: 'Perso', owner_user_id: 'free-1',
+      organization_type: 'personal', max_groups: 0, max_members: 1, is_active: true, member_count: 1,
+    })
+  }
+
+  it('closes the editor to a free account, though it owns its personal organization', () => {
+    ownerOfAPersonalOrganization()
+    usePermissionsStore().effectiveFeatures = { authors_labs_somewhere: false } as any
+
+    expect(useScenarioEditorAccess().canAccessScenarioEditor.value).toBe(false)
+  })
+
+  it('keeps the editor closed while the verdict is missing', () => {
+    ownerOfAPersonalOrganization()
+
+    expect(useScenarioEditorAccess().canAccessScenarioEditor.value).toBe(false)
+  })
+
+  it('opens it once ocf-core says the user writes labs somewhere', () => {
+    ownerOfAPersonalOrganization()
+    usePermissionsStore().effectiveFeatures = { authors_labs_somewhere: true } as any
+
+    expect(useScenarioEditorAccess().canAccessScenarioEditor.value).toBe(true)
+  })
+
+  it('leaves a platform administrator in', () => {
+    const user = useCurrentUserStore()
+    user.userId = 'admin-1'
+    user.userRoles = ['administrator']
+
+    expect(useScenarioEditorAccess().canAccessScenarioEditor.value).toBe(true)
+  })
+})
