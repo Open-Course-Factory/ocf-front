@@ -3,7 +3,7 @@
 <template>
   <button type="button" class="labinux-machine-tile" :class="{ 'is-available': available, 'is-locked': refusal }" :aria-pressed="selected">
     <span class="labinux-machine-tile-icon" aria-hidden="true">
-      <i v-if="brand" :class="brand" :style="{ color }"></i>
+      <i v-if="brand" :class="brand" :style="color && { '--labinux-brand': color }"></i>
       <component :is="icon" v-else :size="24" />
     </span>
     <span class="labinux-machine-tile-text">
@@ -104,6 +104,16 @@ const { t } = useTranslations({
   color: var(--color-link);
 }
 
+/* A brand colour as is on a light page, lightened on a dark one, where the
+   dark ones (Debian, Alpine, AlmaLinux) would vanish. */
+.labinux-machine-tile-icon i {
+  color: var(--labinux-brand, var(--color-link));
+}
+
+[data-theme="dark"] .labinux-machine-tile-icon i {
+  color: color-mix(in srgb, var(--labinux-brand, var(--color-link)) 55%, var(--color-text-primary));
+}
+
 /* The 24 px lucide icon in the 29 px line box of the brand mark. */
 .labinux-machine-tile-icon svg {
   display: block;
@@ -189,6 +199,11 @@ const { t } = useTranslations({
 
   .labinux-machine-tile-facts {
     display: none;
+  }
+
+  /* Beside the name, wherever the row's chevron sits. */
+  .labinux-machine-tile-icon {
+    align-self: flex-start;
   }
 
   .labinux-machine-tile-go {
