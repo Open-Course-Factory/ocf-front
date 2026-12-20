@@ -35,7 +35,7 @@ describe('useScenarioRunRecovery, a launch refused because the lab needs a serve
   const TELL_TRAINER = 'Tell your trainer: the lab must be set to run on our servers.'
 
   it.each([
-    ['exam_needs_server', 'This lab contains an exam, and an exam cannot run in the browser: you could change its checks there.'],
+    ['exam_needs_server', 'This lab contains an exam, and an exam always runs on our servers so that the grade stays reliable.'],
     ['lab_too_big_for_browser', 'This lab has too many machines, switches or cables to run in the browser.'],
     ['machine_needs_server', 'One of this lab\'s machines is a virtual machine or has extra disks, and the browser cannot run it.'],
     ['needs_container', 'This lab needs a server and cannot run in the browser.']
