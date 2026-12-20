@@ -25,6 +25,11 @@ describe('ShowcaseBillboard', () => {
     expect(w.get('.labinux-billboard-actions button').text()).toBe('Reprendre')
   })
 
+  it('comes in a compact size, and keeps its regular one otherwise', () => {
+    expect(board().classes()).not.toContain('labinux-billboard--compact')
+    expect(board({ size: 'compact' }).classes()).toContain('labinux-billboard--compact')
+  })
+
   it('shows a picture behind it when given one, and the drawn terminal otherwise', () => {
     expect(board().classes()).not.toContain('labinux-billboard--backdrop')
 
