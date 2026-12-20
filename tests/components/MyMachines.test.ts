@@ -306,6 +306,15 @@ describe('My machines', () => {
       expect(page.get('.labinux-my-machines-left').text()).toBe('')
     })
 
+    it('puts the blank systems after the ready-made machines on a free plan, and opens on one it can start', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+      const page = await mountPage()
+
+      expect(offered(page)).toEqual(['Web server', 'Scratch box', 'PostgreSQL', 'Legacy box', 'debian-12', 'ubuntu-24.04'])
+      expect(panel(page).text()).toContain('Web server')
+      expect(tile(page, 'debian-web').attributes('aria-pressed')).toBe('true')
+    })
+
     it('starts on a free plan the ready-made machine ocf-core allows, and then shows the budget', async () => {
       useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
       const page = await mountPage()
