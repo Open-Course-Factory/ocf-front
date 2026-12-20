@@ -270,6 +270,19 @@ describe('My machines', () => {
       expect(page.find('[data-testid="locked-machines"] a').exists()).toBe(false)
     })
 
+    it('locks a machine that needs our servers on a free plan, and says why in full beside the list', async () => {
+      const web = startOptions[0]
+      startOptions[0] = { ...web, allowed: false, reason: 'needs_paid_plan' }
+      const page = await mountPage()
+      startOptions[0] = web
+
+      expect(page.get('[data-testid="locked-machines"]').text()).toContain('Web server')
+      expect(tile(page, 'debian-web').text()).toContain('This machine needs our servers.')
+      await tile(page, 'debian-web').trigger('click')
+      expect(panel(page).text()).toContain('Your free plan runs labs in your browser. This machine needs our servers.')
+      expect(startButton(page).attributes('disabled')).toBeDefined()
+    })
+
     it('keeps the size a template asks for when it resolves on no server', async () => {
       const page = await mountPage()
 
