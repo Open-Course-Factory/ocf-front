@@ -292,4 +292,19 @@ describe('MyLabs — a lab a free plan cannot run', () => {
     expect(link.text()).toBe('See the plans')
     expect(link.props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
   })
+
+  it('offers the plans when ocf-core refuses the launch for want of servers', async () => {
+    launchScenarioMock.mockRejectedValue({ response: { status: 422, data: { reason: 'needs_paid_plan', error_message: 'x' } } })
+    listScenariosMock.mockResolvedValue([SMALL])
+    const wrapper = mountLauncher()
+    await flushPromises()
+    await wrapper.find('[data-testid="scenario-launch-btn"]').trigger('click')
+    await flushPromises()
+    expect(showConfirmSpy).toHaveBeenCalledWith(
+      'This lab runs on our servers, which your plan does not include. Switch to a paid plan to run it.',
+      expect.any(String),
+      expect.objectContaining({ confirmButtonText: 'See the plans' })
+    )
+    expect(mockRouterPush).toHaveBeenCalledWith({ name: 'AccountPlans', query: { highlight: 'servers' } })
+  })
 })
