@@ -159,7 +159,7 @@
 
       <!-- A free account may be a trainer trying Labinux: the plans with classes are one link away. -->
       <ShowcaseSection v-if="freeAccount" :title="t('welcome.trainersTitle')" :sub="t('welcome.trainersSub')" data-testid="welcome-trainers">
-        <router-link to="/account/plans?highlight=classes" class="labinux-welcome-more">{{ t('welcome.trainersLink') }} ›</router-link>
+        <router-link :to="plansFor('classes')" class="labinux-welcome-more">{{ t('welcome.trainersLink') }} ›</router-link>
       </ShowcaseSection>
     </div>
 
@@ -202,6 +202,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import { publicChallengeService, type PublicChallenge } from '../../services/domain/challenges/publicChallengeService'
 import { formatMinutes } from '../../utils/formatters'
 import type { AvailableScenario } from '../../services/domain/scenario'
+import { plansFor } from '../../router/accountRoutes'
 import { useSubscriptionsStore } from '../../stores/subscriptions'
 import { isAssignedSubscription, isBrowserOnlyPlan } from '../../utils/subscriptionHelpers'
 import { classLearnerCount } from '../../services/domain/scenario/teacherService'
