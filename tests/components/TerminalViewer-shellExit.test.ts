@@ -198,4 +198,26 @@ describe('TerminalViewer — the learner leaves the shell with exit', () => {
     expect(overlay.text()).toContain('You left the shell with exit.')
     expect(overlay.find('button').text()).toBe('Reopen the terminal')
   })
+  it('opens a fresh shell on the same machine when the learner asks', async () => {
+    const wrapper = await closeSocketWith(1000, { hasScenario: true })
+    const closed = latestSocket()
+
+    await wrapper.find('.terminal-end-state button').trigger('click')
+    await vi.waitFor(() => expect(latestSocket()).not.toBe(closed), { timeout: 5000 })
+    latestSocket().onopen?.()
+    await flushPromises()
+
+    expect(latestSocket().url).toContain('/terminals/sess-test/console')
+    expect(wrapper.find('.terminal-end-state').exists()).toBe(false)
+  })
+
+  it('does not reopen the shell by itself', async () => {
+    const wrapper = await closeSocketWith(1000, { hasScenario: true })
+    const sockets = FakeWebSocket.instances.length
+
+    await new Promise(resolve => setTimeout(resolve, 3500))
+
+    expect(FakeWebSocket.instances.length).toBe(sockets)
+    expect(wrapper.find('.terminal-end-state').exists()).toBe(true)
+  }, 10000)
 })
