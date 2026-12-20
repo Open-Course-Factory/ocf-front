@@ -13,7 +13,8 @@ vi.mock('../../src/composables/useNotification', () => ({ useNotification: () =>
 const api = vi.hoisted(() => ({ listScenarios: vi.fn(), getMyScenarioSessions: vi.fn(), launchScenario: vi.fn(), resumeSession: vi.fn() }))
 vi.mock('../../src/services/domain/scenario', () => ({ scenarioSessionService: api }))
 vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' } }) }))
-vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ currentSubscription: null }) }))
+const subscription = vi.hoisted(() => ({ current: null as object | null }))
+vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ get currentSubscription() { return subscription.current } }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } }) }))
 const teacher = vi.hoisted(() => ({ store: null as any }))
 vi.mock('../../src/stores/teacherGroups', () => ({ useTeacherGroupsStore: () => teacher.store }))
@@ -53,6 +54,7 @@ describe('Welcome', () => {
     vi.clearAllMocks()
     teacher.store = reactive({ groupsInCurrentOrganization: [], ensureLoaded: vi.fn(async () => {}) })
     flags.off = []
+    subscription.current = null
     challenges.list.mockResolvedValue({ challenges: [], next_publish_at: null })
   })
 
@@ -142,6 +144,24 @@ describe('Welcome', () => {
     await wrapper.get('[data-testid="welcome-discover-lab"] button').trigger('click')
 
     expect(api.launchScenario).toHaveBeenCalledWith('fresh', expect.objectContaining({ organization_id: 'org-here' }))
+  })
+
+  it.each([
+    ['discover', [lab('servers', { launchable: false, block_reason: 'needs_paid_plan' })], []],
+    ['replay', [lab('servers', { launchable: false, block_reason: 'needs_paid_plan' })], [run('servers')]]
+  ])('links a lab a free plan cannot run to the plans, on the %s poster', async (section, labs, runs) => {
+    const wrapper = await openPage(labs, runs)
+
+    const poster = wrapper.get(`[data-testid="welcome-${section}-lab"]`)
+    expect(poster.text()).toContain('Ce lab tourne sur nos serveurs, que votre offre n\'inclut pas.')
+    expect(poster.get('[data-testid="welcome-poster-action"]').text()).toBe('Voir les offres')
+  })
+
+  it('offers no plans to a learner whose plan comes from an organization', async () => {
+    subscription.current = { subscription_type: 'assigned' }
+    const wrapper = await openPage([lab('servers', { launchable: false, block_reason: 'needs_paid_plan' })])
+
+    expect(wrapper.get('[data-testid="welcome-discover-lab"]').find('[data-testid="welcome-poster-action"]').exists()).toBe(false)
   })
 
   it('says why a lab cannot start, and offers no launch', async () => {
