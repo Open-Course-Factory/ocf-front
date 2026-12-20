@@ -179,6 +179,7 @@ import TemplateSettings from '../Terminal/TemplateSettings.vue'
 import TerminalStarter from '../Terminal/TerminalStarter.vue'
 import SegmentedControl from '../UI/SegmentedControl.vue'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
+import { liftedByPlan } from '../../composables/useSessionOptionReason'
 import { useTemplateStart } from '../../composables/useTemplateStart'
 import { plansFor } from '../../router/accountRoutes'
 import { useTranslations } from '../../composables/useTranslations'
@@ -363,11 +364,9 @@ const shownTemplates = computed(() => foundGroups.value
 const startableTemplates = computed(() => shownTemplates.value.filter(item => !refusalOf(item)))
 const lockedTemplates = computed(() => shownTemplates.value.filter(item => refusalOf(item)))
 
-// The refusals a larger plan lifts. A plan someone else provides is not the
-// member's to change: no plans for them.
-const PLAN_REFUSALS = ['size_over_plan', 'plan_disabled']
+// A plan someone else provides is not the member's to change: no plans for them.
 const offerPlans = computed(() => !isAssignedSubscription(subscriptionsStore.currentSubscription) &&
-  lockedTemplates.value.some(item => PLAN_REFUSALS.includes(startOptions.value.get(item.id!)?.reason ?? '')))
+  lockedTemplates.value.some(item => liftedByPlan(startOptions.value.get(item.id!)?.reason)))
 
 const systemOf = (item: MachineTemplate) => distributionLabel(allDistributions.value, item.compatible_instance_types?.[0]?.instance_type)
 const featureName = (key: string) => features.value.find(f => f.key === key)?.name || key

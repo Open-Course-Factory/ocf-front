@@ -1,6 +1,14 @@
 /** Why ocf-core does not allow a size or a feature (its `reason`), in words. */
 import { useTranslations } from './useTranslations'
 
+/**
+ * The refusals a larger plan lifts, from the session options (a size's
+ * plan_limit, a feature's plan_disabled) and from the start options of the
+ * machine templates (size_over_plan). Nothing else is worth a link to the plans.
+ */
+const LIFTED_BY_PLAN = ['plan_limit', 'plan_disabled', 'size_over_plan']
+export const liftedByPlan = (reason?: string) => LIFTED_BY_PLAN.includes(reason ?? '')
+
 export function useSessionOptionReason() {
   const { t } = useTranslations({
     en: {
