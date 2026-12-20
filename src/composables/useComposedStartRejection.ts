@@ -6,17 +6,20 @@
  * /terminals/start-composed-session, POST /machine-templates/:id/start-session)
  * and ocf-core refuses both with the same plan and limit errors.
  *
- * Order matters: dunning (402) first, then a session block, a budget
+ * Order matters: dunning (402) first, then a free plan (needs_paid_plan),
+ * then a session block, a budget
  * rejection, a full server, a size outside the plan, a persistence mode
  * outside the plan, and finally ocf-core's message.
  */
 
 import { useRouter } from 'vue-router'
+import { plansFor } from '../router/accountRoutes'
 import { terminalService } from '../services/domain/terminal'
 import { summarizeRemaining } from '../utils/quotaFormatters'
 import { useTranslations } from './useTranslations'
 import { useNotification } from './useNotification'
 import { useComposeErrorMessage } from './useComposeErrorMessage'
+import { useSessionOptionReason } from './useSessionOptionReason'
 import { useDunningRejection } from './useDunningRejection'
 import { isBudgetRejection } from './useBudgetRejection'
 import { isSessionBlockRejection, useSessionBlockRejection } from './useSessionBlockRejection'
@@ -69,6 +72,7 @@ export function useComposedStartRejection() {
         budgetExhaustedActionUsage: 'View my usage',
         planRestriction: "This size isn't included in your plan",
         planRestrictionTitle: 'Size not in plan',
+        seePlans: 'See the plans',
         or: 'or'
       }
     },
@@ -90,6 +94,7 @@ export function useComposedStartRejection() {
         budgetExhaustedActionUsage: 'Voir mon utilisation',
         planRestriction: 'Cette taille n\'est pas incluse dans votre forfait',
         planRestrictionTitle: 'Taille non incluse',
+        seePlans: 'Voir les offres',
         or: 'ou'
       }
     }
@@ -100,6 +105,16 @@ export function useComposedStartRejection() {
   const { isDunningRejection, getDunningCopy } = useDunningRejection()
   const { getSessionBlockMessage } = useSessionBlockRejection()
   const { getComposeErrorMessage } = useComposeErrorMessage()
+  const { reasonText } = useSessionOptionReason()
+
+  // The free plan runs nothing on our servers: the plans with servers would.
+  async function offerPlansWithServers() {
+    const confirmed = await showConfirm(reasonText('needs_paid_plan'), t('composedStartRejection.errorInstanceRestricted'), {
+      confirmButtonText: t('composedStartRejection.seePlans'),
+      cancelButtonText: t('composedStartRejection.errorDismiss')
+    })
+    if (confirmed) Promise.resolve(router.push(plansFor('servers'))).catch(() => {})
+  }
 
   async function offerSubscriptionDashboard(message: string, title: string, action: string, dismiss: string) {
     const confirmed = await showConfirm(message, title, { confirmButtonText: action, cancelButtonText: dismiss })
@@ -155,6 +170,8 @@ export function useComposedStartRejection() {
     if (isDunningRejection(err)) {
       const copy = getDunningCopy()
       await offerSubscriptionDashboard(copy.message, copy.title, copy.action, copy.dismiss)
+    } else if (err?.response?.data?.reason === 'needs_paid_plan') {
+      await offerPlansWithServers()
     } else if (isSessionBlockRejection(err)) {
       showError(getSessionBlockMessage(err), t('composedStartRejection.errorStarting'))
     } else if (isBudgetRejection(err)) {
