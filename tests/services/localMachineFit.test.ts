@@ -64,6 +64,16 @@ describe('localMachineUnavailable', () => {
     expect(localMachineUnavailable(1024)).toBe('device')
   })
 
+  it('blames the browser when the lab needs several CPUs and the page can give only one', () => {
+    withJspi(true)
+    withUserAgent(DESKTOP_CHROME)
+    Object.defineProperty(globalThis, 'crossOriginIsolated', { value: false, configurable: true })
+    expect(localMachineUnavailable(1024, 2)).toBe('browser')
+    expect(localMachineUnavailable(1024, 1)).toBeUndefined()
+    Object.defineProperty(globalThis, 'crossOriginIsolated', { value: true, configurable: true })
+    expect(localMachineUnavailable(1024, 2)).toBeUndefined()
+  })
+
   it('blames the memory of a computer too small for the machine', () => {
     withJspi(true)
     withUserAgent(DESKTOP_CHROME)

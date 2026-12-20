@@ -98,7 +98,7 @@ import type { ScenarioExportFormat } from '../../composables/useScenarioExport'
 import { isPausedRun, isRebuildRun, resumeStep, useScenarioRunLabel } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
 import type { MyScenarioSession } from '../../services/domain/scenario'
-import { computerGiBNeeded, LOCAL_MACHINE_PLAIN_MIB } from '../../services/domain/terminal/localMachineFit'
+import { computerGiBNeeded, LOCAL_MACHINE_PLAIN_MIB, oneCpuOnly } from '../../services/domain/terminal/localMachineFit'
 import { formatMinutes } from '../../utils/formatters'
 
 const props = defineProps<{
@@ -211,9 +211,6 @@ const { reasonOf, hintOf } = useLabAvailability()
 const { canExportScenario } = useScenarioEditorAccess()
 const runLabel = useScenarioRunLabel()
 const { locale: uiLocale } = useI18n()
-// A machine in the browser runs on several CPUs only in an isolated page
-// (nginx.conf: COOP/COEP); Safari cannot isolate it.
-const oneCpuOnly = () => !globalThis.crossOriginIsolated
 
 const scenario = computed(() => props.lab.scenario)
 const blocked = computed(() => props.lab.standing !== 'going' && !!scenario.value && isBlocked(scenario.value) && !(props.lab.standing === 'done' && examLocked.value))
