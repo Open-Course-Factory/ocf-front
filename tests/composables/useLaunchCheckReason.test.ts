@@ -43,7 +43,7 @@ describe('useLaunchCheckReason', () => {
   })
 
   it.each([
-    ['exam_needs_server', 'This lab contains an exam, and an exam cannot run in the browser, where the learner could change its checks. Set the lab to run on our servers.'],
+    ['exam_needs_server', 'This lab contains an exam, and an exam always runs on our servers so that the grade stays reliable. Set the lab to run on our servers.'],
     ['lab_too_big_for_browser', 'This lab has too many machines, switches or cables to run in the browser. Set the lab to run on our servers.'],
     ['machine_needs_server', 'One of this lab\'s machines is a virtual machine or has extra disks, and the browser cannot run it. Set the lab to run on our servers.'],
     ['needs_container', 'This lab needs a server and cannot run in the browser. Set the lab to run on our servers.']
