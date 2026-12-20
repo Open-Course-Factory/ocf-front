@@ -39,6 +39,19 @@ export function isBrowserOnlyPlan(sub?: { subscription_plan?: { local_machines?:
   return sub?.subscription_plan?.local_machines === 'browser_only'
 }
 
+/**
+ * A distribution the plan lets run on our servers despite being browser-only
+ * (its trial_distributions, ocf-core's rule): "alpine" covers "alpine" and
+ * "alpine-3.22". Empty or missing: none.
+ */
+export function isTrialDistribution(plan: { trial_distributions?: string[] | null } | null | undefined, name: string): boolean {
+  const lower = name.toLowerCase()
+  return (plan?.trial_distributions ?? []).some(entry => {
+    const key = entry.toLowerCase()
+    return lower === key || lower.startsWith(`${key}-`)
+  })
+}
+
 /** What Mon abonnement shows for a subscription. */
 export type SubscriptionState = 'none' | 'active' | 'trial' | 'cancel-pending' | 'past-due' | 'unpaid' | 'provided' | 'direct'
 
