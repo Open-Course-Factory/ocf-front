@@ -24,7 +24,7 @@ const blocked = (block_reason: string) => ({ launchable: false, block_reason } a
 const assign = () => { useSubscriptionsStore().currentSubscription = { subscription_type: 'assigned' } as any }
 
 const TELL_TRAINER = 'Tell your trainer: the lab must be set to run on our servers.'
-const TELL_US = `Tell us at ${SUPPORT_EMAIL}: the lab must be set to run on our servers.`
+const TELL_US = `Write to us at ${SUPPORT_EMAIL}: the lab must be set to run on our servers.`
 
 describe('useLabAvailability', () => {
   it('says a free plan runs labs in the browser, not that a server is offline', () => {
