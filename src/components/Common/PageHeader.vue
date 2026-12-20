@@ -1,9 +1,11 @@
 <!-- The top of a page: its title, and beside it what the page offers first (a button, a short fact).
-     The intro slot takes an intro that holds a link. -->
+     The intro slot takes an intro that holds a link. A main page also says its promise,
+     in the look of the welcome page: the title is then the kicker above it. -->
 <template>
   <header class="labinux-page-header">
     <div class="labinux-page-header-text">
-      <h1>{{ title }}</h1>
+      <ShowcasePromise v-if="promise" :kicker="title" :title="promise" :accent="accent ?? ''" size="compact" />
+      <h1 v-else>{{ title }}</h1>
       <p v-if="intro || $slots.intro"><slot name="intro">{{ intro }}</slot></p>
     </div>
     <slot />
@@ -11,7 +13,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ title: string, intro?: string }>()
+import ShowcasePromise from '../Showcase/ShowcasePromise.vue'
+
+defineProps<{ title: string, intro?: string, promise?: string, accent?: string }>()
 </script>
 
 <style scoped>
