@@ -32,8 +32,8 @@ describe('ChallengeBillboard theme', () => {
     picturesThat(true)
     const w = mountBillboard()
     await flushPromises()
-    const board = w.get('.ocf-challenge-billboard')
-    expect(board.classes()).toContain('ocf-challenge-billboard--themed')
+    const board = w.get('.labinux-billboard')
+    expect(board.classes()).toContain('labinux-billboard--backdrop')
     expect(board.attributes('style')).toContain('https://api.example.com/api/v1/public/challenges/3/background.png')
   })
 
@@ -41,6 +41,6 @@ describe('ChallengeBillboard theme', () => {
     picturesThat(false)
     const w = mountBillboard()
     await flushPromises()
-    expect(w.get('.ocf-challenge-billboard').classes()).not.toContain('ocf-challenge-billboard--themed')
+    expect(w.get('.labinux-billboard').classes()).not.toContain('labinux-billboard--backdrop')
   })
 })
