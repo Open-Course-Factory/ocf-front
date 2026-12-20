@@ -102,16 +102,16 @@ const { t } = useTranslations({
   fr: {
     accountSubscription: {
       title: 'Mon abonnement',
-      intro: 'Votre plan, ce que vous utilisez en ce moment et vos dernières factures.',
+      intro: 'Votre offre, ce que vous utilisez en ce moment et vos dernières factures.',
       notices: {
-        trial: 'Votre essai gratuit se termine le {date}. Choisissez un plan pour continuer sans interruption.',
+        trial: 'Votre essai gratuit se termine le {date}. Choisissez une offre pour continuer sans interruption.',
         cancelPending: "Votre abonnement s'arrête le {date}. Vous gardez tout jusque-là.",
         pastDue: 'Le dernier paiement a échoué. Mettez à jour votre carte, sinon vos machines ne pourront bientôt plus démarrer.',
         unpaid: "Votre abonnement n'est pas payé. Mettez à jour votre carte pour lancer de nouvelles machines.",
-        cardStillCharged: "Vous payez le plan {direct} directement à Labinux. Labinux débite encore votre carte pour l'abonnement {card}. Arrêtez cet abonnement si vous n'en avez plus besoin."
+        cardStillCharged: "Vous payez l'offre {direct} directement à Labinux. Labinux débite encore votre carte pour l'abonnement {card}. Arrêtez cet abonnement si vous n'en avez plus besoin."
       },
       actions: {
-        choosePlan: 'Choisir un plan',
+        choosePlan: 'Choisir une offre',
         resume: "Reprendre l'abonnement",
         updateCard: 'Mettre à jour la carte',
         stopCard: "Arrêter l'abonnement {card}"

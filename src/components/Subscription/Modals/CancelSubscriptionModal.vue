@@ -70,7 +70,7 @@ const { t } = useTranslations({
   },
   fr: {
     cancelSubscription: {
-      title: 'Arrêter le plan {plan} ?',
+      title: 'Arrêter l\'offre {plan} ?',
       when: "Quand l'abonnement doit-il s'arrêter ?",
       atPeriodEnd: 'À la fin de la période',
       atPeriodEndOn: 'À la fin de la période, le {date}',

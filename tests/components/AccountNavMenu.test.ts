@@ -45,7 +45,7 @@ describe('AccountNavMenu', () => {
     const links = w.findAllComponents(RouterLinkStub).map(l => [l.text(), l.props('to')])
     expect(links).toEqual([
       ['Mon abonnement', '/account/subscription'],
-      ['Plans', '/account/plans'],
+      ['Offres', '/account/plans'],
       ['Places pour vos apprenants', '/account/places'],
       ['Moyens de paiement', '/account/payment-methods'],
       ['Adresses de facturation', '/account/billing-addresses'],
@@ -60,7 +60,7 @@ describe('AccountNavMenu', () => {
     canBuyPlaces.value = false
     const labels = mountMenu().findAllComponents(RouterLinkStub).map(l => l.text())
     expect(labels).not.toContain('Places pour vos apprenants')
-    expect(labels).toContain('Plans')
+    expect(labels).toContain('Offres')
   })
 
   it('goes back to where the user came from', async () => {
