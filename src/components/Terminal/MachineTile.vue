@@ -2,7 +2,7 @@
      tile of a kind has the same lines, empty or not, so the same size: a
      ready-made machine four, a blank system (compact) its name and one line. -->
 <template>
-  <button type="button" class="labinux-machine-tile" :class="{ 'is-available': available, 'is-locked': refusal, 'is-compact': compact }" :aria-pressed="selected">
+  <button type="button" class="labinux-machine-tile" :class="{ 'is-available': available, 'is-locked': refusal, 'is-compact': compact }" :aria-pressed="selected" :title="compact ? refusal : undefined">
     <span class="labinux-machine-tile-icon" aria-hidden="true">
       <i v-if="brand" :class="brand" :style="color && { '--labinux-brand': color }"></i>
       <component :is="icon" v-else :size="24" />
@@ -21,6 +21,8 @@
         </span>
       </template>
     </span>
+    <!-- A compact tile has no line for a reason: its group says it once. -->
+    <Lock v-if="compact && refusal" class="labinux-machine-tile-lock" :size="16" aria-hidden="true" />
     <ChevronRight class="labinux-machine-tile-go" :size="18" aria-hidden="true" />
   </button>
 </template>
@@ -207,6 +209,10 @@ const { t } = useTranslations({
     border-top: var(--border-width-thin) solid var(--color-border-light);
     border-radius: 0;
     background: transparent;
+  }
+
+  .labinux-machine-tile.is-locked {
+    background: var(--color-bg-tertiary);
   }
 
   .labinux-machine-tile-facts {

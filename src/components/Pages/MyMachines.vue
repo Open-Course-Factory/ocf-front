@@ -29,6 +29,10 @@
 
     <section class="labinux-my-machines-start" :aria-label="t('myMachines.startTitle')">
       <h2>{{ t('myMachines.startTitle') }}</h2>
+      <p v-if="freeAccount" class="labinux-my-machines-free" data-testid="free-plan-note">
+        {{ t('myMachines.freeNote') }}
+        <router-link :to="{ name: 'Welcome' }">{{ t('myMachines.freeNoteLabs') }}</router-link>
+      </p>
       <div class="labinux-my-machines-columns">
         <div class="labinux-my-machines-choice">
           <template v-if="templatesOn">
@@ -49,7 +53,14 @@
           </div>
           <template v-else>
             <div v-if="shownSystems.length" class="labinux-my-machines-group" data-testid="blank-systems">
-              <h3>{{ t('myMachines.systems') }}</h3>
+              <div class="labinux-my-machines-group-head">
+                <h3>{{ t('myMachines.systems') }}</h3>
+                <router-link v-if="freeAccount" :to="plansFor('servers')">{{ t('myMachines.seePlans') }}</router-link>
+              </div>
+              <p v-if="freeAccount" class="labinux-my-machines-group-reason">
+                <Lock :size="14" aria-hidden="true" />
+                {{ reasonText('needs_paid_plan') }}
+              </p>
               <div class="labinux-my-machines-tiles">
                 <MachineTile
                   v-for="system in shownSystems"
@@ -57,6 +68,7 @@
                   :title="system.name"
                   :description="systemLine(system)"
                   compact
+                  :refusal="freeAccount ? t('myMachines.needsServers') : ''"
                   :brand="distributionIcon(system)"
                   :color="distributionColor(system)"
                   :selected="!template && starter?.selectedDistribution?.name === system.name"
@@ -96,7 +108,7 @@
                   :facts="factsOf(item)"
                   :icon="templateKindIcon(item.kind)"
                   :selected="template?.id === item.id"
-                  :refusal="refusalOf(item)"
+                  :refusal="tileRefusalOf(item)"
                   :data-testid="`machine-tile-${item.name}`"
                   @click="pickTemplate(item)"
                 />
@@ -165,7 +177,7 @@
 </template>
 
 <script setup lang="ts">
-import { Server, TriangleAlert } from 'lucide-vue-next'
+import { Lock, Server, TriangleAlert } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import PageFrame from '../Common/PageFrame.vue'
@@ -180,7 +192,7 @@ import TemplateSettings from '../Terminal/TemplateSettings.vue'
 import TerminalStarter from '../Terminal/TerminalStarter.vue'
 import SegmentedControl from '../UI/SegmentedControl.vue'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
-import { liftedByPlan } from '../../composables/useSessionOptionReason'
+import { liftedByPlan, useSessionOptionReason } from '../../composables/useSessionOptionReason'
 import { useTemplateStart } from '../../composables/useTemplateStart'
 import { plansFor } from '../../router/accountRoutes'
 import { useTranslations } from '../../composables/useTranslations'
@@ -196,7 +208,7 @@ import type { CatalogFeature, Distribution, StartingMachine } from '../../types/
 import { distributionColor, distributionIcon } from '../../utils/distributionBrand'
 import { featureList } from '../../utils/featureList'
 import { formatMcpuAsVcpu } from '../../utils/formatters'
-import { isAssignedSubscription } from '../../utils/subscriptionHelpers'
+import { isAssignedSubscription, isBrowserOnlyPlan } from '../../utils/subscriptionHelpers'
 import { catalogueTemplates, categoryFilters, categoryLabel, groupByCategory } from '../../utils/machineTemplateCatalogue'
 import { distributionLabel, templateKindIcon } from '../../utils/machineTemplateRules'
 
@@ -231,9 +243,11 @@ const { t, te, locale } = useTranslations({
         plan_disabled: 'Your plan does not include one of its options.',
         not_supported: 'Its system does not offer one of its options.',
         size_too_small: 'One of its options needs a larger size.',
-        unknown_feature: 'One of its options no longer exists.',
-        other: 'This machine cannot start for now.'
+        unknown_feature: 'One of its options no longer exists.'
       },
+      needsServers: 'This machine needs our servers.',
+      freeNote: 'With the free plan, your labs run in your browser. The machines on this page need a paid plan.',
+      freeNoteLabs: 'See the labs',
       setupFailedTitle: 'The setup script failed',
       setupFailed: 'Exit code {code}: the machine may not be ready. Here is what the script printed.',
       close: 'Close',
@@ -273,9 +287,11 @@ const { t, te, locale } = useTranslations({
         plan_disabled: 'Votre offre ne comprend pas une de ses options.',
         not_supported: 'Son système ne propose pas une de ses options.',
         size_too_small: 'Une de ses options demande une taille plus grande.',
-        unknown_feature: 'Une de ses options n\'existe plus.',
-        other: 'Cette machine ne peut pas démarrer pour l\'instant.'
+        unknown_feature: 'Une de ses options n\'existe plus.'
       },
+      needsServers: 'Cette machine a besoin de nos serveurs.',
+      freeNote: 'Avec l\'offre gratuite, vos labs tournent dans votre navigateur. Les machines de cette page demandent une offre payante.',
+      freeNoteLabs: 'Voir les labs',
       setupFailedTitle: 'Le script de préparation a échoué',
       setupFailed: 'Code de sortie {code}\u00A0: la machine n\'est peut-être pas prête. Voici ce que le script a affiché.',
       close: 'Fermer',
@@ -289,6 +305,7 @@ const { t, te, locale } = useTranslations({
 })
 
 const router = useRouter()
+const { reasonText } = useSessionOptionReason()
 const templatesStore = useMachineTemplatesStore()
 const categoriesStore = useMachineTemplateCategoriesStore()
 const organizationsStore = useOrganizationsStore()
@@ -366,6 +383,10 @@ const shownTemplates = computed(() => foundGroups.value
 const startableTemplates = computed(() => shownTemplates.value.filter(item => !refusalOf(item)))
 const lockedTemplates = computed(() => shownTemplates.value.filter(item => refusalOf(item)))
 
+// The free plan runs nothing on our servers (ocf-core refuses every start with
+// needs_paid_plan): every blank system is locked, without asking for each.
+const freeAccount = computed(() => isBrowserOnlyPlan(subscriptionsStore.currentSubscription) && !isAssignedSubscription(subscriptionsStore.currentSubscription))
+
 // A plan someone else provides is not the member's to change: no plans for them.
 const offerPlans = computed(() => !isAssignedSubscription(subscriptionsStore.currentSubscription) &&
   lockedTemplates.value.some(item => liftedByPlan(startOptions.value.get(item.id!)?.reason)))
@@ -397,12 +418,19 @@ function factsOf(item: MachineTemplate): string {
 }
 
 // Why ocf-core would refuse a start of the template; '' when it would not, or
-// when its verdict is unknown (the start then answers for itself).
+// when its verdict is unknown (the start then answers for itself). A reason
+// this page has no words of its own for is the session options' (needs_paid_plan).
 function refusalOf(item: MachineTemplate): string {
   const option = startOptions.value.get(item.id!)
   if (!option || option.allowed) return ''
   const key = `myMachines.refusal.${option.reason}`
-  return te(key) ? t(key) : t('myMachines.refusal.other')
+  return te(key) ? t(key) : reasonText(option.reason)
+}
+
+// The same on a tile, where the free plan's sentence keeps its second half:
+// the line above the list says the first.
+function tileRefusalOf(item: MachineTemplate): string {
+  return startOptions.value.get(item.id!)?.reason === 'needs_paid_plan' ? t('myMachines.needsServers') : refusalOf(item)
 }
 
 // --- The machine chosen ---
@@ -566,6 +594,27 @@ watch(organizationId, () => {
   color: var(--color-text-muted);
 }
 
+.labinux-my-machines-free {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-secondary);
+  font-size: var(--font-size-control);
+  color: var(--color-text-primary);
+}
+
+.labinux-my-machines-group-reason {
+  margin: 0;
+  font-size: var(--font-size-control);
+  color: var(--color-text-primary);
+}
+
+.labinux-my-machines-group-reason svg {
+  vertical-align: -2px;
+  color: var(--color-text-muted);
+}
+
 .labinux-my-machines-group-head {
   display: flex;
   flex-wrap: wrap;
@@ -662,6 +711,10 @@ watch(organizationId, () => {
 
   .labinux-my-machines-group-head h3 {
     padding: 0;
+  }
+
+  .labinux-my-machines-group-reason {
+    padding: 0 14px 10px;
   }
 
   .labinux-my-machines-group .labinux-my-machines-tiles {

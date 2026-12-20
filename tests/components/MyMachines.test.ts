@@ -270,6 +270,40 @@ describe('My machines', () => {
       expect(page.find('[data-testid="locked-machines"] a').exists()).toBe(false)
     })
 
+    it('locks a machine that needs our servers on a free plan, and says why in full beside the list', async () => {
+      const web = startOptions[0]
+      startOptions[0] = { ...web, allowed: false, reason: 'needs_paid_plan' }
+      const page = await mountPage()
+      startOptions[0] = web
+
+      expect(page.get('[data-testid="locked-machines"]').text()).toContain('Web server')
+      expect(tile(page, 'debian-web').text()).toContain('This machine needs our servers.')
+      await tile(page, 'debian-web').trigger('click')
+      expect(panel(page).text()).toContain('Your free plan runs labs in your browser. This machine needs our servers.')
+      expect(startButton(page).attributes('disabled')).toBeDefined()
+    })
+
+    it('locks every blank system on a free plan, and says so once with a way to the labs and the plans', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+      const page = await mountPage()
+
+      const systems = page.get('[data-testid="blank-systems"]')
+      expect(systems.text()).toContain('Your free plan runs labs in your browser. This machine needs our servers.')
+      expect(systems.findAll('.labinux-machine-tile-lock')).toHaveLength(2)
+      expect(systems.findComponent({ name: 'RouterLink' }).props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
+      const note = page.get('[data-testid="free-plan-note"]')
+      expect(note.text()).toContain('With the free plan, your labs run in your browser. The machines on this page need a paid plan.')
+      expect(note.findComponent({ name: 'RouterLink' }).props('to')).toEqual({ name: 'Welcome' })
+    })
+
+    it('neither locks the blank systems nor shows the free plan note on a paid plan', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'allowed' } }
+      const page = await mountPage()
+
+      expect(page.get('[data-testid="blank-systems"]').findAll('.labinux-machine-tile-lock')).toHaveLength(0)
+      expect(page.find('[data-testid="free-plan-note"]').exists()).toBe(false)
+    })
+
     it('keeps the size a template asks for when it resolves on no server', async () => {
       const page = await mountPage()
 

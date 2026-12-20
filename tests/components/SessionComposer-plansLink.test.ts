@@ -43,6 +43,14 @@ describe('SessionComposer plans link', () => {
     expect(link(wrapper).exists()).toBe(false)
   })
 
+  it('says why no size can start on a free plan, rather than an exhausted budget', async () => {
+    const wrapper = await mountWith(['xs', 's'].map(key => size(key, false, 'needs_paid_plan')), [])
+
+    expect(wrapper.text()).not.toContain('No capacity left')
+    expect((wrapper.vm as unknown as { lockedMessage: string }).lockedMessage)
+      .toBe('Your free plan runs labs in your browser. This machine needs our servers.')
+  })
+
   it('offers no plans to a member whose plan someone else provides', async () => {
     const wrapper = await mountWith([size('xs', true), size('m', false, 'plan_limit')], [], true)
 
