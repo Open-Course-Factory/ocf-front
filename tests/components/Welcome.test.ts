@@ -86,4 +86,32 @@ describe('Welcome', () => {
     expect(teacher.store.ensureLoaded).toHaveBeenCalled()
     expect(wrapper.find('[data-testid="welcome-classes"]').exists()).toBe(false)
   })
+
+  it('invites to the labs open to all that the person has never run', async () => {
+    const wrapper = await openPage(
+      [lab('fresh'), lab('played'), lab('given-up'), lab('assigned', inClass('a'))],
+      [run('played'), run('given-up', { status: 'abandoned', completed_at: undefined })]
+    )
+
+    const discovered = wrapper.get('[data-testid="welcome-discover"]').findAll('[data-testid="welcome-discover-lab"]')
+    expect(discovered.map(poster => poster.get('.labinux-poster-title').text())).toEqual(['fresh'])
+  })
+
+  it('launches a lab from its poster', async () => {
+    api.launchScenario.mockResolvedValue({ scenario_session_id: 'new', terminal_session_id: 't-new', status: 'active' })
+    const wrapper = await openPage([lab('fresh')])
+
+    await wrapper.get('[data-testid="welcome-discover-lab"] button').trigger('click')
+
+    expect(api.launchScenario).toHaveBeenCalledWith('fresh', expect.objectContaining({ organization_id: 'org-here' }))
+  })
+
+  it('says why a lab cannot start, and offers no launch', async () => {
+    const wrapper = await openPage([lab('big', { launchable: false, block_reason: 'size_over_plan' })])
+
+    const poster = wrapper.get('[data-testid="welcome-discover-lab"]')
+    expect(poster.text()).toContain('Les machines de ce lab demandent ensemble plus que ce que permet votre offre.')
+    expect(poster.find('button').exists()).toBe(false)
+  })
 })
+

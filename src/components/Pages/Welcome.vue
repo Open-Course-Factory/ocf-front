@@ -92,6 +92,26 @@
             </ShowcasePoster>
           </template>
         </ShowcaseSection>
+
+        <ShowcaseSection v-if="toDiscover.length" :title="t('welcome.discoverTitle')" :sub="t('welcome.discoverSub')" data-testid="welcome-discover">
+          <template #posters>
+            <ShowcasePoster
+              v-for="fresh in toDiscover"
+              :key="fresh.lab.id"
+              :seed="fresh.lab.id"
+              :tag="fresh.tag"
+              :title="fresh.title"
+              data-testid="welcome-discover-lab"
+            >
+              <template v-if="fresh.refusal" #foot>
+                <span class="labinux-welcome-foot-note is-warning">{{ fresh.refusal }}</span>
+              </template>
+              <template v-else #cta>
+                <Button variant="outline-primary" size="sm" :loading="busyLabId === fresh.lab.id" :disabled="!!busyLabId" @click="handleLaunch(fresh.lab, fresh.locale, fresh.title)">{{ t('welcome.start') }}</Button>
+              </template>
+            </ShowcasePoster>
+          </template>
+        </ShowcaseSection>
       </template>
     </div>
 
@@ -121,7 +141,8 @@ import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay
 import Button from '../UI/Button.vue'
 import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
-import { labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
+import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
+import { labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
 import { classLearnerCount } from '../../services/domain/scenario/teacherService'
@@ -145,7 +166,12 @@ const { t, locale } = useTranslations({
       seeLabs: 'See the labs',
       openClass: 'Open the class',
       labsFinished: 'none of {total} labs finished | 1 of {total} labs finished | {done} of {total} labs finished',
-      learners: 'no learner | 1 learner | {n} learners'
+      learners: 'no learner | 1 learner | {n} learners',
+      discoverTitle: 'Discover new labs',
+      discoverSub: 'Open to all, and not started yet.',
+      steps: '1 step | {n} steps',
+      labTag: 'Lab',
+      start: 'Start'
     }
   },
   fr: {
@@ -164,14 +190,19 @@ const { t, locale } = useTranslations({
       seeLabs: 'Voir les labs',
       openClass: 'Ouvrir la classe',
       labsFinished: 'aucun lab terminé sur {total} | 1 lab terminé sur {total} | {done} labs terminés sur {total}',
-      learners: 'aucun apprenant | 1 apprenant | {n} apprenants'
+      learners: 'aucun apprenant | 1 apprenant | {n} apprenants',
+      discoverTitle: 'Découvrir de nouveaux labs',
+      discoverSub: 'Ouverts à tous, et pas encore commencés.',
+      steps: '1 étape | {n} étapes',
+      labTag: 'Lab',
+      start: 'Commencer'
     }
   }
 })
 
 const { scenarios, runs, isLoading, error, load, currentOrgId } = useLoadedLabs()
 const { labs, current, currentCourse, sections } = useMyLabs(scenarios, runs)
-const { busyLabId, handleRebuild, isAskingLaunch, cancelLaunch, launchPreparation } = useLabLaunch(currentOrgId, load)
+const { busyLabId, handleLaunch, handleRebuild, isAskingLaunch, cancelLaunch, launchPreparation } = useLabLaunch(currentOrgId, load)
 const runStanding = useRunStanding()
 
 // --- The labs under way -----------------------------------------------------------------
@@ -207,6 +238,25 @@ const learnedClasses = computed(() => {
     done: [...classLabs.values()].filter(lab => lab.standing === 'done').length
   }))
 })
+
+// --- The labs to discover ---------------------------------------------------------------
+
+const { reasonOf, hintOf } = useLabAvailability()
+
+/** The labs open to all the person has never run, in the language each would start in, with why one cannot start. */
+const toDiscover = computed(() => (sections.value.find(section => section.kind === 'open')?.labs ?? [])
+  .filter(({ lab }) => lab.standing === 'todo' && !lab.run)
+  .map(({ lab }) => {
+    const startLocale = labLocale(lab.scenario, locale.value)
+    const scenario = lab.scenario!
+    return {
+      lab,
+      tag: scenario.step_count ? t('welcome.steps', { n: scenario.step_count }, scenario.step_count) : t('welcome.labTag'),
+      locale: startLocale,
+      title: labText(lab, startLocale).title,
+      refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : ''
+    }
+  }))
 </script>
 
 <style scoped>
@@ -222,6 +272,10 @@ const learnedClasses = computed(() => {
 
 .labinux-welcome-foot-note {
   color: var(--color-text-muted);
+}
+
+.labinux-welcome-foot-note.is-warning {
+  color: var(--color-warning-text);
 }
 
 .labinux-welcome-skeleton {
