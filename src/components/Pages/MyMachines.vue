@@ -6,8 +6,9 @@
 <template>
   <PageFrame ref="page" class="labinux-my-machines" :data-view="view">
     <PageHeader :title="t('myMachines.title')">
-      <!-- Reserved: the line is always there, so the answer moves nothing. -->
-      <p class="labinux-my-machines-left">{{ starter?.remainingResourcesLabel }}</p>
+      <!-- Reserved: the line is always there, so the answer moves nothing.
+           Empty on a free plan, which starts nothing here. -->
+      <p class="labinux-my-machines-left">{{ freeAccount ? '' : starter?.remainingResourcesLabel }}</p>
     </PageHeader>
 
     <SegmentedControl
