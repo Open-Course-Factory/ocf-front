@@ -144,8 +144,11 @@ export function useMyLabs(scenarios: Ref<AvailableScenario[]>, runs: Ref<MyScena
     ].filter(section => section.labs.length > 0)
   })
 
+  /** The course of the lab to go back to, '' when it has none. */
+  const currentCourse = computed(() => sections.value.find(section => section.course && section.labs.some(({ lab }) => lab.id === current.value?.id))?.course ?? '')
+
   /** Class names are worth a heading only when there are several. */
   const severalClasses = computed(() => new Set(sections.value.filter(section => section.kind === 'class').map(section => section.classId)).size > 1)
 
-  return { labs, current, sections, severalClasses }
+  return { labs, current, currentCourse, sections, severalClasses }
 }

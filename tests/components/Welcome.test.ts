@@ -1,0 +1,66 @@
+/**
+ * The welcome page, in French: the labs under way to resume, the classes, and
+ * the labs open to all that the person has never run.
+ */
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { createI18n } from 'vue-i18n'
+import { reactive } from 'vue'
+
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), useRoute: () => ({ query: {} }) }))
+vi.mock('../../src/composables/useNotification', () => ({ useNotification: () => ({ showError: vi.fn(), showConfirm: vi.fn(), showSuccess: vi.fn() }) }))
+const api = vi.hoisted(() => ({ listScenarios: vi.fn(), getMyScenarioSessions: vi.fn(), launchScenario: vi.fn(), resumeSession: vi.fn() }))
+vi.mock('../../src/services/domain/scenario', () => ({ scenarioSessionService: api }))
+vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' } }) }))
+vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ currentSubscription: null }) }))
+vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } }) }))
+const teacher = vi.hoisted(() => ({ store: null as any }))
+vi.mock('../../src/stores/teacherGroups', () => ({ useTeacherGroupsStore: () => teacher.store }))
+
+import Welcome from '../../src/components/Pages/Welcome.vue'
+
+const inClass = (group: string, course_name = '') => ({ assignments: [{ group_id: group, group_name: `Classe ${group}`, course_name }] })
+const lab = (id: string, extra: object = {}) => ({ id, name: id, title: id, description: `À propos de ${id}`, launchable: true, step_count: 12, ...extra })
+const run = (scenario_id: string, extra: object = {}) => ({
+  id: `run-${scenario_id}`, scenario_id, scenario_title: scenario_id, status: 'completed', completed_at: '2026-12-10T10:00:00Z', started_at: '2026-12-09T10:00:00Z',
+  terminal_session_id: `t-${scenario_id}`, completed_steps: 3, total_steps: 12, ...extra
+})
+const underWay = (id: string, extra: object = {}) => run(id, { status: 'active', resumable: true, resume_mode: 'live', completed_at: undefined, ...extra })
+
+async function openPage(labs: object[], runs: object[] = []) {
+  api.listScenarios.mockResolvedValue(labs)
+  api.getMyScenarioSessions.mockResolvedValue(runs)
+  const wrapper = mount(Welcome, {
+    global: {
+      plugins: [createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
+      stubs: { ScenarioProvisioningOverlay: true, 'router-link': { props: ['to'], template: '<a :href="to"><slot /></a>' } }
+    }
+  })
+  await flushPromises()
+  return wrapper
+}
+
+describe('Welcome', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    teacher.store = reactive({ groupsInCurrentOrganization: [], ensureLoaded: vi.fn(async () => {}) })
+  })
+
+  it('offers to resume the lab started last, at its step', async () => {
+    const wrapper = await openPage([lab('older'), lab('latest')], [underWay('older'), underWay('latest', { started_at: '2026-12-15T10:00:00Z' })])
+
+    const resume = wrapper.get('[data-testid="welcome-resume"]')
+    const board = resume.get('[data-testid="welcome-resume-current"]')
+    expect(board.text()).toContain('latest')
+    expect(board.text()).toContain('Étape 4 sur 12')
+    expect(board.get('a').attributes('href')).toBe('/terminal-session/t-latest')
+    const others = resume.findAll('[data-testid="welcome-resume-other"]')
+    expect(others.map(other => other.attributes('href'))).toEqual(['/terminal-session/t-older'])
+  })
+
+  it('has nothing to resume when no lab is under way', async () => {
+    const wrapper = await openPage([lab('shell')], [run('shell')])
+
+    expect(wrapper.find('[data-testid="welcome-resume"]').exists()).toBe(false)
+  })
+})
