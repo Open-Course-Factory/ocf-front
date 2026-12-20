@@ -222,9 +222,17 @@ const visibleSizes = computed(() => {
   return [...sizes].sort((a, b) => capacityRank(b.key) - capacityRank(a.key))
 })
 
-// No size can be started any more, whatever the plan allows.
+// The plan allows no size at all (a free plan's needs_paid_plan): why, in
+// words, for the start button. '' when some size is allowed.
+const lockedMessage = computed(() => {
+  const sizes = sessionOptions.value?.allowed_sizes ?? []
+  return sizes.length && sizes.every(s => !s.allowed) ? reasonText(sizes[0].reason) : ''
+})
+
+// No size can be started any more, whatever the plan allows. Not a budget
+// matter when the plan allows none (lockedMessage).
 const budgetExhausted = computed(() =>
-  !!sessionOptions.value && !budgetUnknown.value && sessionOptions.value.allowed_sizes.every(s => !s.remaining_count)
+  !!sessionOptions.value && !budgetUnknown.value && !lockedMessage.value && sessionOptions.value.allowed_sizes.every(s => !s.remaining_count)
 )
 
 // Raw remaining CPU/RAM the user still has against the plan budget.
@@ -509,6 +517,7 @@ defineExpose({
   toggleFeature,
   networkAllowed,
   remainingResourcesLabel,
+  lockedMessage,
   remainingOf,
   refreshBudget,
   // Ready to launch only when a *launchable* size is selected. An exhausted or
