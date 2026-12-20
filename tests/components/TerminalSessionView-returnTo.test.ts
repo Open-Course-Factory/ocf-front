@@ -27,7 +27,10 @@ vi.mock('axios', () => ({
 const routeQuery: Record<string, string> = {}
 vi.mock('vue-router', () => ({
   useRoute: () => ({ params: { sessionId: 'sess-test' }, query: routeQuery }),
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({
+    push: vi.fn(),
+    resolve: (path: string) => ({ name: path === '/my-machines' ? 'MyMachines' : undefined, meta: { requiresAuth: true } })
+  }),
   createRouter: vi.fn(),
   createWebHistory: vi.fn()
 }))
@@ -62,11 +65,12 @@ vi.mock('../../src/stores/currentUser', () => ({
 
 import TerminalSessionView from '../../src/components/Pages/TerminalSessionView.vue'
 
-async function mountWithQuery(query: Record<string, string>) {
+async function mountWithQuery(query: Record<string, string>, sessions?: unknown[]) {
   for (const key of Object.keys(routeQuery)) delete routeQuery[key]
   Object.assign(routeQuery, query)
   // A failed load renders the error state, whose back link is the one under test.
-  mockAxiosGet.mockRejectedValue(new Error('boom'))
+  if (sessions) mockAxiosGet.mockResolvedValue({ data: sessions })
+  else mockAxiosGet.mockRejectedValue(new Error('boom'))
   setActivePinia(createPinia())
   const wrapper = mount(TerminalSessionView, {
     global: {
@@ -83,7 +87,19 @@ async function mountWithQuery(query: Record<string, string>) {
 }
 
 describe('TerminalSessionView — back link', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    window.history.replaceState(null, '')
+  })
+
+  it('sends the end screen back to the same page as the top link', async () => {
+    window.history.replaceState({ back: '/my-machines' }, '')
+    const revoked = { session_id: 'sess-test', status: 'revoked', state: 'revoked', expires_at: new Date(Date.now() + 3600_000).toISOString() }
+    const wrapper = await mountWithQuery({}, [revoked])
+    const backLinks = wrapper.findAllComponents(RouterLinkStub).filter(link => link.text().includes('Back to my machines'))
+    expect(backLinks.map(link => link.props('to'))).toEqual(['/my-machines', '/my-machines'])
+    expect(wrapper.text()).not.toContain('Back to Sessions')
+  })
 
   it('goes back to My Sessions by default', async () => {
     const wrapper = await mountWithQuery({})
