@@ -51,7 +51,7 @@ describe('Welcome', () => {
   })
 
   it('offers to resume the lab started last, at its step', async () => {
-    const wrapper = await openPage([lab('older'), lab('latest')], [underWay('older'), underWay('latest', { started_at: '2026-12-15T10:00:00Z' })])
+    const wrapper = await openPage([lab('older'), lab('latest')], [underWay('older', { resume_mode: 'paused' }), underWay('latest', { started_at: '2026-12-15T10:00:00Z' })])
 
     const resume = wrapper.get('[data-testid="welcome-resume"]')
     const board = resume.get('[data-testid="welcome-resume-current"]')
@@ -60,6 +60,7 @@ describe('Welcome', () => {
     expect(board.get('a').attributes('href')).toBe('/terminal-session/t-latest')
     const others = resume.findAll('[data-testid="welcome-resume-other"]')
     expect(others.map(other => other.attributes('href'))).toEqual(['/terminal-session/t-older'])
+    expect(others[0].get('.labinux-poster-tag').text()).toBe('En pause')
   })
 
   it('has nothing to resume when no lab is under way', async () => {
