@@ -28,7 +28,7 @@
           :disabled="disabled"
           :aria-pressed="selectedSize?.key === size.key"
           :aria-disabled="!size.allowed || isExhausted(size)"
-          :title="getSizeUseCase(size.key) + ' — ' + getEffectiveCpuLabel(size) + ', ' + size.memory + (!size.allowed ? ' — ' + reasonText(size.reason) : '')"
+          :title="getSizeUseCase(size.key) + ', ' + getEffectiveCpuLabel(size) + ', ' + size.memory + (!size.allowed ? '. ' + reasonText(size.reason) : '')"
           @click="selectSize(size)"
         >
           {{ size.key.toUpperCase() }}
@@ -101,8 +101,8 @@ const { t } = useTranslations({
       seePlans: 'See the plans',
       remainingResources: 'You have {cpu} and {mem} of RAM remaining',
       remainingBadge: '{n} remaining',
-      budgetUnknown: 'Remaining capacity unavailable right now — you can still start a machine.',
-      budgetAllExhausted: 'No capacity left — stop a machine to free up resources.',
+      budgetUnknown: 'Remaining capacity unavailable right now. You can still start a machine.',
+      budgetAllExhausted: 'No capacity left: stop a machine to free up resources.',
       specsOnly: 'You can only read its specs.',
     }
   },
@@ -117,8 +117,8 @@ const { t } = useTranslations({
       seePlans: 'Voir les offres',
       remainingResources: 'Il vous reste {cpu} et {mem} de RAM',
       remainingBadge: '{n} restant(s)',
-      budgetUnknown: 'Capacit\u00e9 restante indisponible pour le moment \u2014 vous pouvez tout de m\u00eame démarrer une machine.',
-      budgetAllExhausted: 'Plus de capacit\u00e9 disponible \u2014 arrêtez une machine pour lib\u00e9rer des ressources.',
+      budgetUnknown: 'Capacit\u00e9 restante indisponible pour le moment. Vous pouvez tout de m\u00eame démarrer une machine.',
+      budgetAllExhausted: 'Plus de capacit\u00e9 disponible : arrêtez une machine pour lib\u00e9rer des ressources.',
       specsOnly: 'Vous pouvez seulement lire ses caract\u00e9ristiques.',
     }
   }

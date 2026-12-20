@@ -427,7 +427,7 @@ describe('TerminalUsagePanel — what uses the quota', () => {
       { name: 'db', state: 'stopped', counts_toward_quota: false },
     ])
     const badges = wrapper.findAll('[data-testid="quota-badge"]').map(b => b.text())
-    expect(badges).toEqual(['Uses quota', 'Paused — not using quota (disk kept)'])
+    expect(badges).toEqual(['Uses quota', 'Paused, not using quota (disk kept)'])
     expect(wrapper.find('[data-testid="quota-rule"]').text()).toMatch(/Only running machines use your quota/)
   })
 })

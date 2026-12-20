@@ -39,6 +39,8 @@ const run = (scenario_id: string, extra: object = {}) => ({
 })
 const underWay = (id: string, extra: object = {}) => run(id, { status: 'active', resumable: true, resume_mode: 'live', completed_at: undefined, ...extra })
 
+const challenge = (number: number) => ({ number, title_fr: `Défi ${number}`, title_en: '', hook_fr: '', hook_en: '', estimated_minutes: 10, og_image_url: '', publish_at: '2026-11-30T08:00:00Z', step_count: 3 })
+
 let i18n = createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
 
 async function openPage(labs: object[], runs: object[] = []) {
@@ -78,6 +80,13 @@ describe('Welcome', () => {
     expect(others[0].get('.labinux-poster-tag').text()).toBe('En pause')
     expect(board.classes()).toContain('labinux-billboard--compact')
     expect(others[0].classes()).toContain('labinux-poster--compact')
+  })
+
+  it('puts the lab under way beside the promise, before the classes', async () => {
+    const wrapper = await openPage([lab('latest')], [underWay('latest')])
+
+    const promise = wrapper.get('.labinux-promise')
+    expect(promise.element.nextElementSibling?.getAttribute('data-testid')).toBe('welcome-resume')
   })
 
   it('loads the labs again when the language changes, so their titles follow it', async () => {
@@ -175,14 +184,15 @@ describe('Welcome', () => {
     expect(posters.map(poster => poster.get('.labinux-poster-tag').text())).toEqual(['Débutant · 45 min', 'Débutant · 1 h 30', 'Avancé · 30 min', 'Lab'])
   })
 
-  it('names the subject on its own line of a poster, in the subject\'s colours, and keeps the whole tag', async () => {
-    const wrapper = await openPage([lab('ping', { subject: 'network', difficulty: 'beginner', estimated_time_minutes: 45 }), lab('plain', { difficulty: 'beginner', estimated_time_minutes: 90 })])
+  it('names a lab\'s tags under its title, first tag first, in the first tag\'s colours, and keeps the whole difficulty tag', async () => {
+    const tags = [{ key: 'network', name: 'Réseau', color: 'violet' }, { key: 'linux', name: 'Linux et shell', color: 'green' }]
+    const wrapper = await openPage([lab('ping', { tags, difficulty: 'beginner', estimated_time_minutes: 45 }), lab('plain', { difficulty: 'beginner', estimated_time_minutes: 90 })])
 
     const [poster, plain] = wrapper.findAll('[data-testid="welcome-discover-lab"]')
     expect(poster.get('.labinux-poster-tag').text()).toBe('Débutant · 45 min')
-    expect(poster.get('.labinux-poster-subject').text()).toBe('Réseau')
-    expect(plain.get('.labinux-poster-subject').text(), 'the line stays, so the posters keep one size').toBe('')
-    expect(poster.get('.labinux-poster-art').attributes('style')).toContain(`--poster-bg: ${labPalette({ id: 'ping', scenario: { subject: 'network' } }).bg}`)
+    expect(poster.get('.labinux-poster-tags').text()).toBe('Réseau · Linux et shell')
+    expect(plain.get('.labinux-poster-tags').text(), 'the line stays, so the posters keep one size').toBe('')
+    expect(poster.get('.labinux-poster-art').attributes('style')).toContain(`--poster-bg: ${labPalette({ id: 'ping', scenario: { tags } }).bg}`)
   })
 
   it.each([
@@ -307,16 +317,37 @@ describe('Welcome', () => {
     expect(teacher.store.ensureLoaded).not.toHaveBeenCalled()
   })
 
-  it('reminds of the challenges at the bottom, the newest one first', async () => {
-    const challenge = (number: number) => ({ number, title_fr: `Défi ${number}`, title_en: '', hook_fr: '', hook_en: '', estimated_minutes: 10, og_image_url: '', publish_at: '2026-11-30T08:00:00Z', step_count: 3 })
+  it('reminds of the challenges at the bottom, the newest one first, while a lab is under way', async () => {
     challenges.list.mockResolvedValue({ challenges: [challenge(7), challenge(6)], next_publish_at: null })
-    const wrapper = await openPage([lab('rogue')])
+    const wrapper = await openPage([lab('rogue')], [underWay('rogue')])
 
     const section = wrapper.get('[data-testid="welcome-challenges"]')
     expect(section.text()).toContain('Envie d\'un défi')
     expect(section.text()).toContain('Un nouveau défi sort chaque semaine.')
     expect(section.findAll('a').map(link => link.attributes('href'))).toEqual(['/challenges/7?start=1', '/challenges'])
     expect(wrapper.findAll('section').at(-1)!.attributes('data-testid')).toBe('welcome-challenges')
+  })
+
+  it('shows this week\'s challenge beside the promise when no lab is under way, and not again at the bottom', async () => {
+    challenges.list.mockResolvedValue({ challenges: [challenge(7), challenge(6)], next_publish_at: null })
+    const wrapper = await openPage([lab('rogue')])
+
+    const top = wrapper.get('.labinux-promise').element.nextElementSibling!
+    expect(top.getAttribute('data-testid')).toBe('welcome-challenges')
+    expect([...top.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual(['/challenges/7?start=1', '/challenges'])
+    expect(top.querySelector('.labinux-billboard--compact')).not.toBeNull()
+    expect(top.querySelector('.labinux-billboard-window'), 'no drawn terminal beside the promise').toBeNull()
+    expect(wrapper.findAll('[data-testid="welcome-challenges"]')).toHaveLength(1)
+  })
+
+  it('leaves the column beside the promise empty while the labs load, so nothing takes its place and then leaves it', async () => {
+    challenges.list.mockResolvedValue({ challenges: [challenge(7)], next_publish_at: null })
+    api.listScenarios.mockReturnValue(new Promise(() => {}))
+    api.getMyScenarioSessions.mockReturnValue(new Promise(() => {}))
+    const wrapper = mount(Welcome, { global: { plugins: [i18n], stubs: { ScenarioProvisioningOverlay: true, ClassesElsewhereNotice: true } } })
+    await flushPromises()
+
+    expect(wrapper.get('.labinux-promise').element.nextElementSibling).toBeNull()
   })
 
   it.each([

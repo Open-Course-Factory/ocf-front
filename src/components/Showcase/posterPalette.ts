@@ -28,25 +28,29 @@ export function posterPalette(seed: number | string): PosterPalette {
   return POSTER_PALETTES[((seedNumber(seed) % n) + n) % n]
 }
 
-/** The subjects a lab can be filed under (Scenario.Subject in ocf-core); '' is none. */
-export const LAB_SUBJECTS = ['linux', 'sysadmin', 'network', 'containers', 'programming', 'security'] as const
-export type LabSubject = typeof LAB_SUBJECTS[number]
+/** The colours a lab tag can take (LabTag.Color in ocf-core), each one of the poster colours. */
+export const TAG_COLORS = ['green', 'blue', 'violet', 'teal', 'yellow', 'rose', 'magenta', 'navy'] as const
+export type TagColor = typeof TAG_COLORS[number]
 
-// Taken from the poster colours, so a subject looks like the rest; neighbours differ.
-const SUBJECT_PALETTES: Record<LabSubject, PosterPalette> = {
-  linux: POSTER_PALETTES[3],
-  sysadmin: POSTER_PALETTES[2],
-  network: POSTER_PALETTES[1],
-  containers: POSTER_PALETTES[5],
-  programming: POSTER_PALETTES[4],
-  security: POSTER_PALETTES[0]
+const TAG_PALETTES: Record<TagColor, PosterPalette> = {
+  rose: POSTER_PALETTES[0],
+  violet: POSTER_PALETTES[1],
+  blue: POSTER_PALETTES[2],
+  green: POSTER_PALETTES[3],
+  yellow: POSTER_PALETTES[4],
+  teal: POSTER_PALETTES[5],
+  magenta: POSTER_PALETTES[6],
+  navy: POSTER_PALETTES[7]
 }
+
+/** A tag colour's palette; undefined for a colour this front does not know. */
+export const tagPalette = (color: string): PosterPalette | undefined =>
+  (TAG_COLORS as readonly string[]).includes(color) ? TAG_PALETTES[color as TagColor] : undefined
 
 /**
  * A lab's colours, the one rule for its poster, its row and its billboard: its
- * subject's, else those its id gives it.
+ * first tag's, else those its id gives it.
  */
-export function labPalette(lab: { id: string, scenario?: { subject?: string } | null }): PosterPalette {
-  const subject = lab.scenario?.subject
-  return (LAB_SUBJECTS as readonly string[]).includes(subject ?? '') ? SUBJECT_PALETTES[subject as LabSubject] : posterPalette(lab.id)
+export function labPalette(lab: { id: string, scenario?: { tags?: { color: string }[] } | null }): PosterPalette {
+  return tagPalette(lab.scenario?.tags?.[0]?.color ?? '') ?? posterPalette(lab.id)
 }

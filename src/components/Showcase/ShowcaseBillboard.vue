@@ -35,7 +35,7 @@
       <slot name="below" />
     </div>
     <!-- A terminal window, the frame of the landing's screenshots. -->
-    <div class="labinux-billboard-window-wrap" aria-hidden="true">
+    <div v-if="terminal" class="labinux-billboard-window-wrap" aria-hidden="true">
       <div class="labinux-billboard-window">
         <div class="labinux-billboard-window-bar">
           <span class="labinux-billboard-light" style="background: #f87171"></span>
@@ -64,9 +64,11 @@ withDefaults(defineProps<{
   headingTag?: 'h1' | 'h2'
   /** Compact: less tall, for a page where it is one section among others. */
   size?: 'regular' | 'compact'
-  /** The kicker's colours, given: a lab's, by its subject (labPalette). */
+  /** The kicker's colours, given: a lab's, by its first tag (labPalette). */
   kickerPalette?: PosterPalette
-}>(), { accent: '', hook: '', backdropUrl: null, tag: 'section', to: undefined, headingTag: 'h2', size: 'regular' })
+  /** The drawn terminal; off for a board that sits beside other content. */
+  terminal?: boolean
+}>(), { accent: '', hook: '', backdropUrl: null, tag: 'section', to: undefined, headingTag: 'h2', size: 'regular', terminal: true })
 </script>
 
 <style scoped>

@@ -12,14 +12,11 @@
 <template>
   <PageFrame class="labinux-welcome">
     <div class="labinux-welcome-body">
-      <ShowcasePromise :title="t('welcome.promise')" :accent="t('welcome.promiseAccent')" :sub="t('welcome.promiseSub')" />
-      <ClassesElsewhereNotice />
-
-      <div v-if="!classesSettled || (!labs.length && isLoading)" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
-      <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('welcome.retry')" @action="load" />
-      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t(freeAccount ? 'welcome.emptyFreeTitle' : 'welcome.emptyTitle')" :description="t(freeAccount ? 'welcome.emptyFree' : 'welcome.empty')" :action-text="t('welcome.seeMyLabs')" data-testid="welcome-empty" @action="router.push('/labs')" />
-
-      <template v-else>
+      <!-- The promise, and beside it on a wide page the lab under way, else this
+           week's challenge once the labs are known. The promise keeps its width
+           with or without them, so nothing moves when the labs come. -->
+      <div class="labinux-welcome-top">
+        <ShowcasePromise :title="t('welcome.promise')" :accent="t('welcome.promiseAccent')" :sub="t('welcome.promiseSub')" />
         <ShowcaseSection v-if="current" :title="t('welcome.resumeTitle')" data-testid="welcome-resume">
           <CurrentLabBillboard
             :lab="current"
@@ -33,7 +30,7 @@
             <template v-for="other in othersUnderWay" :key="other.id">
               <ShowcasePoster
                 v-if="isRebuildRun(other.run!)"
-                :seed="other.id" :palette="labPalette(other)" :subject="subjectWord(other.scenario?.subject)"
+                :seed="other.id" :palette="labPalette(other)" :tag-line="tagLine(other)"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
                 :description="labText(other, other.run?.locale ?? '').description"
@@ -46,7 +43,7 @@
               </ShowcasePoster>
               <ShowcasePoster
                 v-else
-                :seed="other.id" :palette="labPalette(other)" :subject="subjectWord(other.scenario?.subject)"
+                :seed="other.id" :palette="labPalette(other)" :tag-line="tagLine(other)"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
                 :description="labText(other, other.run?.locale ?? '').description"
@@ -58,7 +55,18 @@
             </template>
           </template>
         </ShowcaseSection>
+        <ShowcaseSection v-else-if="challengeOnTop" :title="t('welcome.challengesTitle')" :sub="t('welcome.challengesSub')" data-testid="welcome-challenges">
+          <ChallengeBillboard :challenge="newestChallenge!" tag="router-link" :to="`/challenges/${newestChallenge!.number}?start=1`" size="compact" :terminal="false" />
+          <router-link to="/challenges" class="labinux-welcome-more">{{ t('welcome.allChallenges') }} ›</router-link>
+        </ShowcaseSection>
+      </div>
+      <ClassesElsewhereNotice />
 
+      <div v-if="!classesSettled || (!labs.length && isLoading)" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
+      <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('welcome.retry')" @action="load" />
+      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t(freeAccount ? 'welcome.emptyFreeTitle' : 'welcome.emptyTitle')" :description="t(freeAccount ? 'welcome.emptyFree' : 'welcome.empty')" :action-text="t('welcome.seeMyLabs')" data-testid="welcome-empty" @action="router.push('/labs')" />
+
+      <template v-else>
         <ShowcaseSection v-if="learnedClasses.length || taughtClasses.length" :title="t('welcome.classesTitle')" data-testid="welcome-classes">
           <template #posters>
             <ShowcasePoster
@@ -99,7 +107,7 @@
             <ShowcasePoster
               v-for="fresh in toDiscover"
               :key="fresh.lab.id"
-              :seed="fresh.lab.id" :palette="labPalette(fresh.lab)" :subject="subjectWord(fresh.lab.scenario?.subject)"
+              :seed="fresh.lab.id" :palette="labPalette(fresh.lab)" :tag-line="tagLine(fresh.lab)"
               :tag="fresh.tag"
               :title="fresh.title"
               :description="fresh.description"
@@ -122,7 +130,7 @@
             <ShowcasePoster
               v-for="played in toReplay"
               :key="played.lab.id"
-              :seed="played.lab.id" :palette="labPalette(played.lab)" :subject="subjectWord(played.lab.scenario?.subject)"
+              :seed="played.lab.id" :palette="labPalette(played.lab)" :tag-line="tagLine(played.lab)"
               :tag="played.tag"
               :title="played.title"
               :description="played.description"
@@ -143,7 +151,7 @@
       </template>
 
       <!-- Last on the page, so it moves nothing when it comes, or when it does not. -->
-      <ShowcaseSection v-if="newestChallenge" :title="t('welcome.challengesTitle')" :sub="t('welcome.challengesSub')" data-testid="welcome-challenges">
+      <ShowcaseSection v-if="newestChallenge && !challengeOnTop" :title="t('welcome.challengesTitle')" :sub="t('welcome.challengesSub')" data-testid="welcome-challenges">
         <ChallengeBillboard :challenge="newestChallenge" tag="router-link" :to="`/challenges/${newestChallenge.number}?start=1`" />
         <router-link to="/challenges" class="labinux-welcome-more">{{ t('welcome.allChallenges') }} ›</router-link>
       </ShowcaseSection>
@@ -186,7 +194,6 @@ import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useLabDifficulty } from '../../composables/useLabDifficulty'
-import { useLabSubject } from '../../composables/useLabSubject'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
 import { examHandedIn, labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { useRunOutcome } from '../../composables/useRunOutcome'
@@ -350,7 +357,8 @@ const minutesOf = (lab: MyLab) => lab.scenario?.estimated_time_minutes || Number
 const beginnersThenShortest = (a: MyLab, b: MyLab) =>
   Number(a.scenario?.difficulty !== 'beginner') - Number(b.scenario?.difficulty !== 'beginner') || minutesOf(a) - minutesOf(b)
 const difficultyWord = useLabDifficulty()
-const subjectWord = useLabSubject()
+/** A lab's tags in words, first tag first: "Réseau · Linux et shell". */
+const tagLine = (lab: MyLab) => (lab.scenario?.tags ?? []).map(tag => tag.name).join(' · ')
 /** How hard and how long, "Débutant · 45 min"; else how many steps; else just "Lab". */
 function aboutTag(scenario: AvailableScenario): string {
   const about = [difficultyWord(scenario.difficulty), formatMinutes(scenario.estimated_time_minutes, locale.value)].filter(Boolean).join(' · ')
@@ -407,6 +415,9 @@ const newestChallenge = ref<PublicChallenge | null>(null)
 onMounted(async () => {
   newestChallenge.value = (await publicChallengeService.list().catch(() => null))?.challenges[0] ?? null
 })
+// Beside the promise once the labs are known and none is under way: shown while they
+// load, it would give way to the lab under way a moment later.
+const challengeOnTop = computed(() => !!newestChallenge.value && !current.value && (!isLoading.value || labs.value.length > 0))
 </script>
 
 <style scoped>
@@ -414,6 +425,19 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 40px;
+  container-type: inline-size;
+}
+
+.labinux-welcome-top {
+  display: grid;
+  gap: 40px;
+}
+
+@container (min-width: 900px) {
+  .labinux-welcome-top {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+  }
 }
 
 /* Outside the organization's programme: the trainee and the trainer both see it. */

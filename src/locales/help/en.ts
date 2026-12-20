@@ -100,11 +100,11 @@ export const helpEn = {
           seat: "If you use a seat assigned by your organisation or your class, the sizes your plan does not cover are simply not shown.",
           useCases: {
             title: "What each size is for",
-            xs: "XS — light practice, basic command line",
-            s: "S — standard exercises",
-            m: "M — a development environment",
-            l: "L — several services, Docker",
-            xl: "XL — heavy workloads, clusters"
+            xs: "XS: light practice, basic command line",
+            s: "S: standard exercises",
+            m: "M: a development environment",
+            l: "L: several services, Docker",
+            xl: "XL: heavy workloads, clusters"
           }
         },
         features: {
@@ -114,12 +114,12 @@ export const helpEn = {
         advanced: {
           title: "4. Advanced options (optional)",
           description: "The Advanced options are folded. A line under their title reminds you of the current choices, for example \"With internet · work erased at the end\". You can start a machine without ever opening them. Inside:",
-          name: "Machine name — how the machine appears in your list. Left empty, it becomes system-size-date, for example debian-m-260918.",
-          hostname: "Hostname — the name shown in the prompt (root{'@'}hostname). Lowercase letters, digits and hyphens.",
-          exerciseRef: "Exercise reference — a free tag such as \"Lab 3 - Docker basics\", kept with the session and visible in your command history exports.",
-          packages: "Startup packages — a comma-separated list installed when the terminal starts, on top of what the image already has. It needs internet access to be on.",
-          network: "Internet access — On or Off. It is On by default when your plan includes it; without it the terminal cannot download packages or clone repositories. When your plan does not include it the choice is locked on Off.",
-          persistence: "Save my work between sessions — shown only if your plan allows persistent sessions. Discard when done: the container is removed shortly after it stops. Keep my work: the disk is preserved so you can resume the session later."
+          name: "Machine name: how the machine appears in your list. Left empty, it becomes system-size-date, for example debian-m-260918.",
+          hostname: "Hostname: the name shown in the prompt (root{'@'}hostname). Lowercase letters, digits and hyphens.",
+          exerciseRef: "Exercise reference: a free tag such as \"Lab 3 - Docker basics\", kept with the session and visible in your command history exports.",
+          packages: "Startup packages: a comma-separated list installed when the terminal starts, on top of what the image already has. It needs internet access to be on.",
+          network: "Internet access: On or Off. It is On by default when your plan includes it; without it the terminal cannot download packages or clone repositories. When your plan does not include it the choice is locked on Off.",
+          persistence: "Save my work between sessions: shown only if your plan allows persistent sessions. Discard when done: the container is removed shortly after it stops. Keep my work: the disk is preserved so you can resume the session later."
         },
         create: {
           title: "5. Start the machine",
@@ -132,15 +132,15 @@ export const helpEn = {
           shot: "A running session: the recording banner, the header with the connection status, the internet indicator, the remaining time and the Destroy button, then the command history panel.",
           header: "The header shows the session name, the connection status (Connected, Connecting, Disconnected), a globe when internet access is on, a Ports chip on sessions with internet access (see the Public URL for a port page), and the time left.",
           banner: "The blue banner reminds you that commands are recorded; Learn more opens the privacy policy. Got it hides it for good.",
-          stop: "Stop — only on sessions created with Keep my work. It stops the container and keeps its disk; you resume it later from My machines.",
-          destroy: "Destroy — ends the session for good. The container, its disk and its command history are deleted after a confirmation.",
-          history: "Command history — the panel under the terminal lists what you typed, as it is recorded. It stays readable after the session ends."
+          stop: "Stop: only on sessions created with Keep my work. It stops the container and keeps its disk; you resume it later from My machines.",
+          destroy: "Destroy: ends the session for good. The container, its disk and its command history are deleted after a confirmation.",
+          history: "Command history: the panel under the terminal lists what you typed, as it is recorded. It stays readable after the session ends."
         },
         expiry: {
           title: "When time runs out",
           description: "The countdown in the header turns from blue to orange to red, and a notification warns you three times:",
-          tenMin: "10 minutes left — informational.",
-          fiveMin: "5 minutes left — save your work.",
+          tenMin: "10 minutes left: informational.",
+          fiveMin: "5 minutes left: save your work.",
           oneMin: "Less than a minute left.",
           ended: "When the session has expired, the terminal is replaced by a message and the command history stays available below it. Start a new machine from Machines › My machines."
         },
@@ -171,28 +171,28 @@ export const helpEn = {
           state: "Its state: Running, Paused or Ended. A paused machine also shows how long until it is deleted with its disk.",
           actions: {
             title: "The actions",
-            open: "Open — go back into the machine, with the command history. For an ended machine, See the commands shows what you typed in it.",
-            popup: "⋮ › Open in a new window — the terminal alone, in its own window. Running machines only.",
-            resume: "Resume — restart a paused machine, disk and history intact. It needs room in your budget: if your running machines already use it all, stop one first.",
-            stop: "⋮ › Pause — stop a machine and keep its disk. It only shows when the machine keeps your work. For a lab, ⋮ › Stop the lab deletes its machines after a confirmation; you can resume it at the same step later, except for a crash-trap lab or a preview.",
-            destroy: "⋮ › Delete — destroy the machine after a confirmation. The disk and the command history are lost.",
+            open: "Open: go back into the machine, with the command history. For an ended machine, See the commands shows what you typed in it.",
+            popup: "⋮ › Open in a new window: the terminal alone, in its own window. Running machines only.",
+            resume: "Resume: restart a paused machine, disk and history intact. It needs room in your budget: if your running machines already use it all, stop one first.",
+            stop: "⋮ › Pause: stop a machine and keep its disk. It only shows when the machine keeps your work. For a lab, ⋮ › Stop the lab deletes its machines after a confirmation; you can resume it at the same step later, except for a crash-trap lab or a preview.",
+            destroy: "⋮ › Delete: destroy the machine after a confirmation. The disk and the command history are lost.",
             more: "⋮ › Copy the link, Copy the code to embed it (to place the terminal in a page of yours) and Sync, for a running machine; Hide, for an ended one."
           }
         },
         lifecycle: {
           title: "Ephemeral or persistent",
           description: "The choice is made when you start the machine, in Advanced options › Save my work between sessions, and it decides what Stop means.",
-          ephemeral: "Ephemeral (Discard when done) — the default. The container is removed shortly after the session ends, whether you destroyed it or it expired. Nothing is kept except the command history.",
-          persistent: "Persistent (Keep my work) — needs a plan that allows it. Pausing keeps the disk and frees the machine's CPU and memory from your budget. Resume brings the same machine back with your files, as long as your budget has room for it. The row says how long until the machine is deleted if you do not resume it.",
+          ephemeral: "Ephemeral (Discard when done): the default. The container is removed shortly after the session ends, whether you destroyed it or it expired. Nothing is kept except the command history.",
+          persistent: "Persistent (Keep my work): needs a plan that allows it. Pausing keeps the disk and frees the machine's CPU and memory from your budget. Resume brings the same machine back with your files, as long as your budget has room for it. The row says how long until the machine is deleted if you do not resume it.",
           expired: "Both modes have a time limit, with warnings at 10, 5 and 1 minutes. When it is reached, an ephemeral machine is erased and only its command history remains; a persistent one is paused, its disk kept."
         },
         usage: {
           title: "The My usage panel",
           description: "On your subscription page, the My usage block shows what your plan gives you and what is left. The refresh icon reloads it.",
-          plan: "Plan — the name of the plan in effect and where it comes from: personal, or provided by your organisation.",
-          capacity: "Capacity — the total CPU and RAM of the plan, and the maximum duration of a session.",
-          remaining: "Remaining capacity — the same budget expressed in sessions, for example \"≈ 1 XL or 2 L or 4 M\". Every running session, whatever its size, is taken from this one shared budget; a stopped session takes nothing from it. If it reads No capacity left, stop or destroy a running session to free some.",
-          bars: "CPU and RAM bars — used versus total. Below, every machine with its size and a label: Uses quota for a running machine, Paused — not using quota (disk kept) for a stopped one.",
+          plan: "Plan: the name of the plan in effect and where it comes from: personal, or provided by your organisation.",
+          capacity: "Capacity: the total CPU and RAM of the plan, and the maximum duration of a session.",
+          remaining: "Remaining capacity: the same budget expressed in sessions, for example \"≈ 1 XL or 2 L or 4 M\". Every running session, whatever its size, is taken from this one shared budget; a stopped session takes nothing from it. If it reads No capacity left, stop or destroy a running session to free some.",
+          bars: "CPU and RAM bars: used versus total. Below, every machine with its size and a label: Uses quota for a running machine, Paused, not using quota (disk kept) for a stopped one.",
           composer: "The same information appears in short form on the My machines page: the vCPU and memory left at the top, and the ×n under each size. If capacity cannot be computed right now, the page says so rather than showing a wrong number; you can still start a machine."
         },
         history: {
@@ -223,7 +223,7 @@ export const helpEn = {
             description: "It is not included in your plan, or the environment needs a bigger size. Hover the pill or the chip for the reason. On a plan of your own, See the plans opens the plans with servers; on a seat provided by an organisation, ask the person who manages your class or organisation."
           },
           capacity: {
-            title: "\"Server at capacity\" or \"Tight capacity — launch not guaranteed\"",
+            title: "\"Server at capacity\" or \"Tight capacity: launch not guaranteed\"",
             description: "The terminal server itself is short of resources; it is not about your plan. The capacity badge at the top right of the composer turns orange or red. Try again in a few minutes or choose a smaller size."
           },
           offline: {
@@ -292,7 +292,7 @@ export const helpEn = {
           title: "SSH keys",
           description: "Settings › SSH keys stores private SSH keys under a name. They are not used to open terminal sessions on the platform. The page only exists when your administrator has enabled the feature.",
           shot: "The SSH keys settings page, empty, with the Add an SSH key button.",
-          add: "Add an SSH key — give it a name and paste the private key (the text starting with -----BEGIN OPENSSH PRIVATE KEY-----). It is encrypted before being stored; the platform never shows it again.",
+          add: "Add an SSH key: give it a name and paste the private key (the text starting with -----BEGIN OPENSSH PRIVATE KEY-----). It is encrypted before being stored; the platform never shows it again.",
           edit: "The pencil renames a key; you cannot change its content, add a new one instead.",
           delete: "The trash deletes a key after a confirmation."
         },
@@ -735,14 +735,14 @@ export const helpEn = {
             title: "Assigned license",
             description: "A seat bought by a trainer or an organisation was assigned to you. You can neither modify nor cancel it; the billing section and the Available plans menu are hidden. In the session composer, only the sizes this plan allows are shown."
           },
-          assignedNote: "With an assigned license you cannot downgrade to a lower plan, but you can subscribe to a higher personal plan — or activate Discovery if you never had a personal subscription."
+          assignedNote: "With an assigned license you cannot downgrade to a lower plan, but you can subscribe to a higher personal plan, or activate Discovery if you never had a personal subscription."
         },
 
         cancel: {
           title: "Cancelling and reactivating",
           description: "The Cancel button on the dashboard opens a confirmation with two options:",
-          atPeriodEnd: "At the end of the paid period — you keep access until the date shown, then the subscription stops. The card shows “Access until”.",
-          immediately: "Immediately — the subscription stops right away.",
+          atPeriodEnd: "At the end of the paid period: you keep access until the date shown, then the subscription stops. The card shows “Access until”.",
+          immediately: "Immediately: the subscription stops right away.",
           reactivate: "Until the end of the period is reached, the Reactivate button undoes the cancellation. After a cancellation, the dashboard also offers to reactivate the last subscription, or to activate the Discovery plan.",
           portal: "The Stripe portal (Manage subscription button) also lets you update your card and review payments; see the Billing page."
         },
@@ -829,7 +829,7 @@ export const helpEn = {
         overviewTitle: "Overview",
         overviewDescription: "Rights are read at three levels. On the platform everyone is a “member”; what makes the difference is your role in each organisation and each class.",
         platformLevel: "Platform",
-        platformLevelDesc: "Only two roles: member and administrator. Every real user — learners, instructors, organisation managers — is a member. The administrator is the platform operator.",
+        platformLevelDesc: "Only two roles: member and administrator. Every real user (learners, instructors, organisation managers) is a member. The administrator is the platform operator.",
         organizationLevel: "Organisation",
         organizationLevelDesc: "Member, instructor, manager or owner. The role decides who administers the organisation and who may create classes in it.",
         groupLevel: "Class",
@@ -1199,7 +1199,7 @@ export const helpEn = {
         intro: "Learner seats bought in packs, then assigned one by one to the people who need them. For trainers whose learners are not covered by an organization plan.",
         what: {
           title: "What a seat is",
-          description: "A seat gives one learner a plan of their own for a period — a number of days, or a month — so they can run terminals and labs within that plan's limits. Seats are bought in a batch; a batch is then assigned, added to, or cancelled.",
+          description: "A seat gives one learner a plan of their own for a period (a number of days, or a month) so they can run terminals and labs within that plan's limits. Seats are bought in a batch; a batch is then assigned, added to, or cancelled.",
           eligibility: "Buying seats requires a plan that allows it (Formateur). On another plan the page says \"Your plan does not allow buying seats for learners\"."
         },
         purchase: {
@@ -1353,52 +1353,52 @@ export const helpEn = {
         scenario: {
           title: "Create a lab",
           description: "Click Create a lab. Fill in the General and Content tabs, then save: the other tabs appear afterwards.",
-          general: "General — name, title, difficulty, estimated time, description, and Where to create: an organisation, one of your classes (the lab is then assigned to that class automatically), or the platform for administrators.",
-          content: "Content — Markdown texts: the introduction shown before the first step (the briefing), the completion text, the objectives and the prerequisites.",
-          setup: "Setup — the global setup script, run once when the learner's terminal is created, before step 1. Use it to install packages and lay out files.",
-          options: "Options — the machine size the lab runs at, the hostname and the OS type. It also holds the lab's settings: CTF flags, crash traps (every flag is deployed at start and a crash resets progress), and whether the learner may publish a port.",
-          languages: "Languages, in the Options tab — the languages you offer the lab in, and its default language. Ticking a second language turns on the translation editor: a language selector appears in the top bar and in each dialog, with a coverage indicator, and you translate titles and texts language by language. Scripts are shared by all languages.",
-          vocabulary: "Vocabulary — the names of the objects a script refers to (a file, a directory, a service), so that one script works in every language: translate the names here, not the scripts.",
-          messages: "Messages — the sentences the lab's checks print, to reread and translate in one place.",
+          general: "General: name, title, difficulty, estimated time, description, and Where to create: an organisation, one of your classes (the lab is then assigned to that class automatically), or the platform for administrators.",
+          content: "Content: Markdown texts: the introduction shown before the first step (the briefing), the completion text, the objectives and the prerequisites.",
+          setup: "Setup: the global setup script, run once when the learner's terminal is created, before step 1. Use it to install packages and lay out files.",
+          options: "Options: the machine size the lab runs at, the hostname and the OS type. It also holds the lab's settings: CTF flags, crash traps (every flag is deployed at start and a crash resets progress), and whether the learner may publish a port.",
+          languages: "Languages, in the Options tab: the languages you offer the lab in, and its default language. Ticking a second language turns on the translation editor: a language selector appears in the top bar and in each dialog, with a coverage indicator, and you translate titles and texts language by language. Scripts are shared by all languages.",
+          vocabulary: "Vocabulary: the names of the objects a script refers to (a file, a directory, a service), so that one script works in every language: translate the names here, not the scripts.",
+          messages: "Messages: the sentences the lab's checks print, to reread and translate in one place.",
           machines: {
             setup: "The setup script is not in this dialog. Write it in the editor, on the machine's tab: the template's script serves every lab that uses it, and What this lab adds to this machine serves only this one.",
-            options: "Options — the template of the main machine, which sets its distribution, its size and its hostname. It also holds the lab's settings: CTF flags, crash traps (every flag is deployed at start and a crash resets progress), whether the learner may publish a port, and whether they may cut cables."
+            options: "Options: the template of the main machine, which sets its distribution, its size and its hostname. It also holds the lab's settings: CTF flags, crash traps (every flag is deployed at start and a crash resets progress), whether the learner may publish a port, and whether they may cut cables."
           }
         },
         ai: {
           title: "Write a lab with your AI",
           description: "Labinux calls no AI itself: you work with the assistant of your choice (ChatGPT, Claude, Le Chat…), by copy and paste. Import › Create with AI opens a window in three steps:",
-          describe: "Describe — what the learner should practise, the content language, the level, a rough number of steps, the step types you want and where to create the lab. The language of the instructions given to your AI is chosen separately.",
-          prompt: "Copy the prompt — Labinux writes a complete prompt: your request, the expected JSON format, the rules for scripts, and the distributions, sizes and features actually available on the platform. Copy it into your assistant.",
-          answer: "Paste the answer — paste it as is, even wrapped in prose. Labinux counts the steps it recognises, then imports the lab the same way as a JSON file. If the import is refused, every problem is listed, with a ready-made fix-up prompt to copy back to your assistant.",
+          describe: "Describe: what the learner should practise, the content language, the level, a rough number of steps, the step types you want and where to create the lab. The language of the instructions given to your AI is chosen separately.",
+          prompt: "Copy the prompt: Labinux writes a complete prompt: your request, the expected JSON format, the rules for scripts, and the distributions, sizes and features actually available on the platform. Copy it into your assistant.",
+          answer: "Paste the answer: paste it as is, even wrapped in prose. Labinux counts the steps it recognises, then imports the lab the same way as a JSON file. If the import is refused, every problem is listed, with a ready-made fix-up prompt to copy back to your assistant.",
           improve: "Improve with AI, in the top bar, does the same on the open lab: describe the change you want, the prompt carries the lab's JSON export, and the answer updates it in place, after showing you the steps added and removed.",
           shotDescribe: "Create with AI, step 1: the request, the language, the level, the step types and the organisation to create the lab in.",
           shotPrompt: "Step 2: the prompt Labinux writes, to copy into the assistant of your choice."
         },
         steps: {
           title: "Add steps",
-          description: "Click Add a step under the list and pick a type, or hover between two steps and click the + to insert one there. The new step opens in the centre; it is written when you save it. To reuse steps from another lab — yours, your organisation's or the platform's — open the Step library tab on the right: preview a step, tick one or several, and insert them after the selected step or drag them into the list; the copy keeps their scripts. Four types exist; the type decides which tabs the step shows.",
-          terminal: "Terminal — the learner works in the machine and clicks Verify. Tabs: Instructions, Hints, Verification, Setup, Demonstration, Effects.",
-          info: "Info — text to read, nothing to do. Tabs: Instructions, Effects.",
-          flag: "Flag — the learner submits an answer. Tabs: Instructions, Hints, Setup, Effects, plus the flag path and level.",
-          quiz: "Quiz — questions. Tabs: Instructions, Hints, Questions, Effects.",
+          description: "Click Add a step under the list and pick a type, or hover between two steps and click the + to insert one there. The new step opens in the centre; it is written when you save it. To reuse steps from another lab (yours, your organisation's or the platform's), open the Step library tab on the right: preview a step, tick one or several, and insert them after the selected step or drag them into the list; the copy keeps their scripts. Four types exist; the type decides which tabs the step shows.",
+          terminal: "Terminal: the learner works in the machine and clicks Verify. Tabs: Instructions, Hints, Verification, Setup, Demonstration, Effects.",
+          info: "Info: text to read, nothing to do. Tabs: Instructions, Effects.",
+          flag: "Flag: the learner submits an answer. Tabs: Instructions, Hints, Setup, Effects, plus the flag path and level.",
+          quiz: "Quiz: questions. Tabs: Instructions, Hints, Questions, Effects.",
           libraryShot: "The step library: two GameShell steps ticked, ready to insert after step 1, and the preview of one of them."
         },
         stepDialog: {
           title: "Fill in a step",
-          content: "Instructions — the instructions, in Markdown, with what the learner will see rendered beside them; the title is edited at the top of the step. A command tagged with the KillerCoda exec marker — the command in backticks, immediately followed by the word exec in double braces — becomes click-to-paste in the player.",
-          hints: "Hints — the progressive hints, revealed level by level. Separate levels with ### Hint 1, ### Hint 2 headings (or ### Indice 1 in French); a hint text with no heading is a single level.",
-          verify: "Verify — a shell script run in the container when the learner clicks Verify. Exit code 0 validates the step; anything else keeps the learner on it. Print what you check: the output helps them. Insert a template adds a ready-made check (file present, package installed, service running, port listening…) to adapt. Test this check runs the script on your preview of the lab, without leaving the editor or moving the preview forward.",
+          content: "Instructions: the instructions, in Markdown, with what the learner will see rendered beside them; the title is edited at the top of the step. A command tagged with the KillerCoda exec marker (the command in backticks, immediately followed by the word exec in double braces) becomes click-to-paste in the player.",
+          hints: "Hints: the progressive hints, revealed level by level. Separate levels with ### Hint 1, ### Hint 2 headings (or ### Indice 1 in French); a hint text with no heading is a single level.",
+          verify: "Verify: a shell script run in the container when the learner clicks Verify. Exit code 0 validates the step; anything else keeps the learner on it. Print what you check: the output helps them. Insert a template adds a ready-made check (file present, package installed, service running, port listening…) to adapt. Test this check runs the script on your preview of the lab, without leaving the editor or moving the preview forward.",
           verifyShot: "The Verification tab of a terminal step, with the Insert a template menu open.",
-          background: "Setup — a script run in the container when the learner reaches the step, in the background: start a service, plant a file, break something on purpose. It runs again if the learner's machine is rebuilt: see Setup scripts that survive a rebuild, below.",
-          foreground: "Demonstration — commands typed into the learner's live shell when they reach the step, as if they had typed them. Keep it short; they see it happen.",
-          flag: "Flag steps — tick Has flag and give a Flag path: when the learner reaches the step, a FLAG token unique to their session, is written to that file in the container, and the step is validated when they submit it. Flag level is a free number kept with the step.",
-          questions: "Questions — for a quiz: add questions, pick a type (multiple choice, multi-answer, true/false, free text), mark the correct options, optionally give points and an explanation. Show feedback after submission switches the quiz from exam mode (score only) to learning mode (answers and explanations shown).",
-          effects: "Effects — an intro effect drawn in the terminal when the learner arrives on the step, and an outro effect once they validate it, each with a short text. Purely visual."
+          background: "Setup: a script run in the container when the learner reaches the step, in the background: start a service, plant a file, break something on purpose. It runs again if the learner's machine is rebuilt: see Setup scripts that survive a rebuild, below.",
+          foreground: "Demonstration: commands typed into the learner's live shell when they reach the step, as if they had typed them. Keep it short; they see it happen.",
+          flag: "Flag steps: tick Has flag and give a Flag path: when the learner reaches the step, a FLAG token unique to their session, is written to that file in the container, and the step is validated when they submit it. Flag level is a free number kept with the step.",
+          questions: "Questions: for a quiz: add questions, pick a type (multiple choice, multi-answer, true/false, free text), mark the correct options, optionally give points and an explanation. Show feedback after submission switches the quiz from exam mode (score only) to learning mode (answers and explanations shown).",
+          effects: "Effects: an intro effect drawn in the terminal when the learner arrives on the step, and an outro effect once they validate it, each with a short text. Purely visual."
         },
         setupScripts: {
           title: "Setup scripts that survive a rebuild",
-          description: "A step's Background script runs before the step starts. If the learner's machine has to be rebuilt — the container was lost, for instance — the lab setup runs again, then each step's Background script, steps 1 to N, in order. So each script must make sure everything its step needs is there, including what the learner built in earlier steps: create what's missing, never overwrite what exists. Running it twice must be harmless.",
+          description: "A step's Background script runs before the step starts. If the learner's machine has to be rebuilt (the container was lost, for instance), the lab setup runs again, then each step's Background script, steps 1 to N, in order. So each script must make sure everything its step needs is there, including what the learner built in earlier steps: create what's missing, never overwrite what exists. Running it twice must be harmless.",
           earlierFile: {
             title: "Recreate what an earlier step produced",
             description: "Step 1 had the learner write /srv/app/app.conf. Step 2 needs it: create it only if it is missing."
@@ -1413,7 +1413,7 @@ export const helpEn = {
           },
           brokenOnPurpose: {
             title: "Steps that break something on purpose",
-            description: "A step that breaks something for the learner to repair is replayed on a rebuild too, and breaks it again. If a later step relies on the repair, the setup script of the step right after the breaking one must redo it when the thing is still broken. Test the symptom, not your own fix: check that the service answers, not that your exact config line is there — the learner's valid repair may differ from yours."
+            description: "A step that breaks something for the learner to repair is replayed on a rebuild too, and breaks it again. If a later step relies on the repair, the setup script of the step right after the breaking one must redo it when the thing is still broken. Test the symptom, not your own fix: check that the service answers, not that your exact config line is there. The learner's valid repair may differ from yours."
           }
         },
         chaining: {
@@ -1428,8 +1428,8 @@ export const helpEn = {
         importExport: {
           title: "Import and export",
           description: "The editor's Import menu, like the Labs tab of an organisation or a class, accepts two formats:",
-          killercoda: "Import KillerCoda — a .zip or .tar.gz archive (10 MB max) laid out like a KillerCoda scenario: an index.json, one directory per step with its text and scripts, assets. Hints written with ### Hint n headings become hint levels; an optional extensions.json per step declares the step type and quiz questions.",
-          json: "Import JSON — a .json file (5 MB max) exported from Labinux with Export JSON. It must contain a title and steps. Importing a lab that already exists in the organisation updates it.",
+          killercoda: "Import KillerCoda: a .zip or .tar.gz archive (10 MB max) laid out like a KillerCoda scenario: an index.json, one directory per step with its text and scripts, assets. Hints written with ### Hint n headings become hint levels; an optional extensions.json per step declares the step type and quiz questions.",
+          json: "Import JSON: a .json file (5 MB max) exported from Labinux with Export JSON. It must contain a title and steps. Importing a lab that already exists in the organisation updates it.",
           export: "Export as JSON and Export as KillerCoda archive, in the editor's ⋮ menu and on the organisation's Labs tab, download the lab in either format: to back it up, move it to another organisation, or edit it in a text editor."
         },
         archive: {

@@ -30,6 +30,11 @@ describe('ShowcaseBillboard', () => {
     expect(board({ size: 'compact' }).classes()).toContain('labinux-billboard--compact')
   })
 
+  it('draws its terminal unless told not to, for a board that sits beside other content', () => {
+    expect(board().find('.labinux-billboard-window').exists()).toBe(true)
+    expect(board({ terminal: false }).find('.labinux-billboard-window').exists()).toBe(false)
+  })
+
   it('shows a picture behind it when given one, and the drawn terminal otherwise', () => {
     expect(board().classes()).not.toContain('labinux-billboard--backdrop')
 

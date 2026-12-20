@@ -114,7 +114,7 @@ export function useLabAvailability() {
         unavailableBudget: 'Your resource budget is fully used by your current sessions.',
         unavailableBudgetHint: 'Stop a running session to free capacity, or upgrade your plan.',
         unavailableSize: 'This lab\'s machines together need more than your plan allows.',
-        unavailableSizeHint: 'Upgrade your plan to run it — stopping a session will not free enough capacity.',
+        unavailableSizeHint: 'Upgrade your plan to run it: stopping a session will not free enough capacity.',
         seePlans: 'See the plans'
       }
     },
@@ -175,7 +175,7 @@ export function useLabAvailability() {
         unavailableBudget: 'Votre budget de ressources est entièrement utilisé par vos sessions en cours.',
         unavailableBudgetHint: 'Arrêtez une session en cours pour libérer de la capacité, ou passez à une offre supérieure.',
         unavailableSize: 'Les machines de ce lab demandent ensemble plus que ce que permet votre offre.',
-        unavailableSizeHint: 'Passez à une offre supérieure pour le lancer — arrêter une session ne libérera pas assez de capacité.',
+        unavailableSizeHint: 'Passez à une offre supérieure pour le lancer : arrêter une session ne libérera pas assez de capacité.',
         seePlans: 'Voir les offres'
       }
     }

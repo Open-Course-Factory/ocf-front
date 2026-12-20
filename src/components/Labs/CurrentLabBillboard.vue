@@ -17,6 +17,7 @@
     :hook="text.description"
     size="compact"
     :kicker-palette="labPalette(lab)"
+    :terminal="false"
   >
     <template v-if="steps" #meta>
       <ProgressBar class="labinux-current-lab-progress" :value="run?.completed_steps || 0" :max="steps" />

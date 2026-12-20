@@ -17,8 +17,8 @@ const bulletLabels = {
   sessionDurationMinutes: { en: 'Sessions up to {n} min', fr: 'Sessions jusqu\'à {n} min' },
   networkAccess: { en: 'Internet access', fr: 'Accès à Internet' },
   persistentMachine: {
-    en: 'Persistent machines — your work is kept between sessions ({n} GB)',
-    fr: 'Machines persistantes — votre travail est conservé entre les sessions ({n} Go)',
+    en: 'Persistent machines: your work is kept between sessions ({n} GB)',
+    fr: 'Machines persistantes : votre travail est conservé entre les sessions ({n} Go)',
   },
   commandHistory: { en: 'Command history: {n} days', fr: 'Historique des commandes : {n} jours' },
   sessionSupervision: { en: 'Session supervision (trainer)', fr: 'Supervision des sessions (formateur)' },

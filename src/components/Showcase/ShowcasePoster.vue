@@ -10,12 +10,12 @@
 -->
 
 <template>
-  <component :is="to ? 'router-link' : 'article'" :to="to" class="labinux-poster" :class="{ 'labinux-poster--link': to, 'labinux-poster--compact': size === 'compact', 'labinux-poster--subject': subject !== undefined }">
+  <component :is="to ? 'router-link' : 'article'" :to="to" class="labinux-poster" :class="{ 'labinux-poster--link': to, 'labinux-poster--compact': size === 'compact', 'labinux-poster--tag-line': tagLine !== undefined }">
     <span class="labinux-poster-art" :style="artStyle">
       <Terminal :size="16" class="labinux-poster-motif" aria-hidden="true" />
       <span class="labinux-poster-tag">{{ tag }}</span>
       <span class="labinux-poster-title">{{ title }}</span>
-      <span v-if="subject !== undefined" class="labinux-poster-subject">{{ subject }}</span>
+      <span v-if="tagLine !== undefined" ref="tagLineEl" class="labinux-poster-tags" :title="tagLineCut ? tagLine : undefined">{{ tagLine }}</span>
     </span>
     <!-- Two lines, always: the posters of a row keep one size, and the whole
          text opens over the poster's lower part, so nothing beside it moves. -->
@@ -45,10 +45,10 @@ import { posterPalette, type PosterPalette } from './posterPalette'
 const props = withDefaults(defineProps<{
   /** What picks its colours: a challenge's number, a class's id. */
   seed: number | string
-  /** Its colours, given: a lab's, by its subject (labPalette). */
+  /** Its colours, given: a lab's, by its first tag (labPalette). */
   palette?: PosterPalette
-  /** A lab's subject, on its own line under the title; '' keeps the line empty, so lab posters keep one size. */
-  subject?: string
+  /** A lab's tags, on their own line under the title; '' keeps the line empty, so lab posters keep one size. */
+  tagLine?: string
   tag: string
   title: string
   to?: string
@@ -57,7 +57,7 @@ const props = withDefaults(defineProps<{
   size?: 'regular' | 'compact'
   /** What it is about, in two lines; the rest opens in place on demand. */
   description?: string
-}>(), { palette: undefined, subject: undefined, to: undefined, cta: '', size: 'regular', description: '' })
+}>(), { palette: undefined, tagLine: undefined, to: undefined, cta: '', size: 'regular', description: '' })
 
 const { t } = useTranslations({
   en: { showcasePoster: { more: 'See more', less: 'See less' } },
@@ -74,6 +74,16 @@ async function measure() {
 }
 onMounted(measure)
 watch(() => props.description, () => { open.value = false; measure() })
+
+const tagLineEl = ref<HTMLElement | null>(null)
+const tagLineCut = ref(false)
+// The tooltip only when the line ends in an ellipsis.
+async function measureTagLine() {
+  await nextTick()
+  tagLineCut.value = !!tagLineEl.value && tagLineEl.value.scrollWidth > tagLineEl.value.clientWidth + 1
+}
+onMounted(measureTagLine)
+watch(() => props.tagLine, measureTagLine)
 
 const artStyle = computed(() => {
   const palette = props.palette ?? posterPalette(props.seed)
@@ -141,7 +151,7 @@ const artStyle = computed(() => {
   color: var(--poster-fg);
 }
 
-.labinux-poster-subject {
+.labinux-poster-tags {
   position: absolute;
   left: 16px;
   right: 16px;
@@ -155,12 +165,12 @@ const artStyle = computed(() => {
   opacity: 0.85;
 }
 
-/* The subject's line takes its own room under the title, so no title meets the tag. */
-.labinux-poster--subject .labinux-poster-art {
+/* The tags' line takes its own room under the title, so no title meets the tag. */
+.labinux-poster--tag-line .labinux-poster-art {
   height: 188px;
 }
 
-.labinux-poster--subject .labinux-poster-title {
+.labinux-poster--tag-line .labinux-poster-title {
   bottom: 32px;
 }
 
@@ -280,15 +290,15 @@ const artStyle = computed(() => {
   min-height: 36px;
   margin-top: auto;
 }
-.labinux-poster--compact.labinux-poster--subject .labinux-poster-art {
+.labinux-poster--compact.labinux-poster--tag-line .labinux-poster-art {
   height: 122px;
 }
 
-.labinux-poster--compact.labinux-poster--subject .labinux-poster-title {
+.labinux-poster--compact.labinux-poster--tag-line .labinux-poster-title {
   bottom: 28px;
 }
 
-.labinux-poster--compact .labinux-poster-subject {
+.labinux-poster--compact .labinux-poster-tags {
   left: 12px;
   right: 12px;
   bottom: 8px;
