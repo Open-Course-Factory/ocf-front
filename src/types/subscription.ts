@@ -260,4 +260,4 @@ export interface CheckoutSessionResponse {
 }
 
 /** What a plan allows of machines in the learner's browser (ocf-core models.LocalMachines*). */
-export type LocalMachinesSetting = 'off' | 'allowed' | 'by_account_default'
+export type LocalMachinesSetting = 'off' | 'allowed' | 'by_account_default' | 'browser_only'
