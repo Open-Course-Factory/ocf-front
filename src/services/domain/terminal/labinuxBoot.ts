@@ -14,7 +14,7 @@ export interface MachineLayers {
   templateLayer?: TemplateLayer
 }
 
-/** A layer's image: its URL, and its size, to fetch it whole at boot. */
+/** A layer's image: its URL, and its size, to fetch a small one whole at boot. */
 export interface LayerImage {
   url: string
   size: number
@@ -82,9 +82,18 @@ export function machineLayers(baseUrl: string, { layers: names = [], templateLay
   return [...layers, { url: template.url, size: template.size, optional: true }]
 }
 
+/**
+ * Up to this size a layer is fetched whole at boot, in one request; a bigger
+ * one (k3s) is read by range, as the machine asks for its blocks.
+ * ponytail: one threshold for every layer; per-layer hints if the k3s measure says so.
+ */
+export const LAYER_PREFETCH_MAX_BYTES = 8 * 1024 * 1024
+
 /** The disks of a machine's layers (machineLayers). */
 export function layerDisks(layers: readonly LayerImage[]): DiskSpec[] {
-  return layers.map(({ url, size, optional }) => ({ kind: 'http', url, readOnly: true, prefetch: size, optional }))
+  return layers.map(({ url, size, optional }) => ({
+    kind: 'http', url, readOnly: true, prefetch: size <= LAYER_PREFETCH_MAX_BYTES ? size : false, optional
+  }))
 }
 
 const hex = (digest: ArrayBuffer) => Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
