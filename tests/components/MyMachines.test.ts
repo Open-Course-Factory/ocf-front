@@ -292,15 +292,29 @@ describe('My machines', () => {
       expect(systems.findAll('.labinux-machine-tile-lock')).toHaveLength(2)
       expect(systems.findComponent({ name: 'RouterLink' }).props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
       const note = page.get('[data-testid="free-plan-note"]')
-      expect(note.text()).toContain('With the free plan, your labs run in your browser. The machines on this page need a paid plan.')
+      expect(note.text()).toContain('With the free plan, your labs run in your browser, and you can start the machines marked Available. The others need a paid plan.')
       expect(note.findComponent({ name: 'RouterLink' }).props('to')).toEqual({ name: 'Welcome' })
     })
 
-    it('leaves the budget line empty on a free plan, keeping its place so the header does not move', async () => {
+    it('leaves the budget line empty on a free plan when no machine can start, keeping its place', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+      const web = startOptions[0]
+      startOptions[0] = { ...web, allowed: false, reason: 'needs_paid_plan' }
+      const page = await mountPage()
+      startOptions[0] = web
+
+      expect(page.get('.labinux-my-machines-left').text()).toBe('')
+    })
+
+    it('starts on a free plan the ready-made machine ocf-core allows, and then shows the budget', async () => {
       useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
       const page = await mountPage()
 
-      expect(page.get('.labinux-my-machines-left').text()).toBe('')
+      expect(page.get('[data-testid="ready-machines"]').text()).toContain('Web server')
+      expect(tile(page, 'debian-web').text()).toContain('Available')
+      await tile(page, 'debian-web').trigger('click')
+      expect(startButton(page).attributes('disabled')).toBeUndefined()
+      expect(page.get('.labinux-my-machines-left').text()).toBe('You have 4 vCPU and 8 GiB of RAM remaining')
     })
 
     it('neither locks the blank systems nor shows the free plan note on a paid plan', async () => {
