@@ -174,6 +174,32 @@ describe('Welcome', () => {
     expect(poster.find('button').exists()).toBe(false)
   })
 
+  it('tells a free account the open labs appear here, without a trainer', async () => {
+    subscription.current = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+    const wrapper = await openPage([lab('admin-only', { admin_only: true })])
+
+    const empty = wrapper.get('[data-testid="welcome-empty"]').text()
+    expect(empty).toContain('Aucun lab pour l\'instant')
+    expect(empty).toContain('Les labs ouverts à tous apparaissent ici.')
+    expect(empty).not.toContain('formateur')
+  })
+
+  it.each([
+    ['a free account', { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }, true],
+    ['a paid plan', { subscription_type: 'personal', subscription_plan: { local_machines: 'allowed' } }, false],
+    ['a plan an organization gives', { subscription_type: 'assigned', subscription_plan: { local_machines: 'browser_only' } }, false]
+  ])('asks whether they train learners: %s', async (_who, current, shown) => {
+    subscription.current = current
+    const wrapper = await openPage([lab('rogue')])
+
+    const card = wrapper.find('[data-testid="welcome-trainers"]')
+    expect(card.exists()).toBe(shown)
+    if (shown) {
+      expect(card.text()).toContain('Vous formez des apprenants')
+      expect(card.get('a').attributes('href')).toBe('/account/plans?highlight=classes')
+    }
+  })
+
   it('says so when there is nothing to resume, to join or to discover', async () => {
     const wrapper = await openPage([lab('admin-only', { admin_only: true })])
 
@@ -204,6 +230,7 @@ describe('Welcome', () => {
 
     const section = wrapper.get('[data-testid="welcome-challenges"]')
     expect(section.text()).toContain('Envie d\'un défi')
+    expect(section.text()).toContain('Un nouveau défi sort chaque semaine.')
     expect(section.findAll('a').map(link => link.attributes('href'))).toEqual(['/challenges/7?start=1', '/challenges'])
     expect(wrapper.findAll('section').at(-1)!.attributes('data-testid')).toBe('welcome-challenges')
   })

@@ -16,7 +16,7 @@
 
       <div v-if="!classesSettled || (!labs.length && isLoading)" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
       <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('welcome.retry')" @action="load" />
-      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t('welcome.emptyTitle')" :description="t('welcome.empty')" :action-text="t('welcome.seeMyLabs')" data-testid="welcome-empty" @action="router.push('/labs')" />
+      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t(freeAccount ? 'welcome.emptyFreeTitle' : 'welcome.emptyTitle')" :description="t(freeAccount ? 'welcome.emptyFree' : 'welcome.empty')" :action-text="t('welcome.seeMyLabs')" data-testid="welcome-empty" @action="router.push('/labs')" />
 
       <template v-else>
         <ShowcaseSection v-if="current" :title="t('welcome.resumeTitle')" data-testid="welcome-resume">
@@ -151,7 +151,12 @@
       <!-- Last on the page, so it moves nothing when it comes, or when it does not. -->
       <ShowcaseSection v-if="newestChallenge" :title="t('welcome.challengesTitle')" :sub="t('welcome.challengesSub')" data-testid="welcome-challenges">
         <ChallengeBillboard :challenge="newestChallenge" tag="router-link" :to="`/challenges/${newestChallenge.number}?start=1`" />
-        <router-link to="/challenges" class="labinux-welcome-challenges-all">{{ t('welcome.allChallenges') }} ›</router-link>
+        <router-link to="/challenges" class="labinux-welcome-more">{{ t('welcome.allChallenges') }} ›</router-link>
+      </ShowcaseSection>
+
+      <!-- A free account may be a trainer trying Labinux: the plans with classes are one link away. -->
+      <ShowcaseSection v-if="freeAccount" :title="t('welcome.trainersTitle')" :sub="t('welcome.trainersSub')" data-testid="welcome-trainers">
+        <router-link to="/account/plans?highlight=classes" class="labinux-welcome-more">{{ t('welcome.trainersLink') }} ›</router-link>
       </ShowcaseSection>
     </div>
 
@@ -190,6 +195,8 @@ import { useRunOutcome } from '../../composables/useRunOutcome'
 import { isPausedRun, isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
 import { publicChallengeService, type PublicChallenge } from '../../services/domain/challenges/publicChallengeService'
+import { useSubscriptionsStore } from '../../stores/subscriptions'
+import { isAssignedSubscription, isBrowserOnlyPlan } from '../../utils/subscriptionHelpers'
 import { classLearnerCount } from '../../services/domain/scenario/teacherService'
 import { useTeacherGroupsStore } from '../../stores/teacherGroups'
 import { classConsoleSections } from '../../utils/classConsoleSections'
@@ -226,8 +233,13 @@ const { t, locale } = useTranslations({
       emptyTitle: 'Nothing new for now',
       empty: 'Your labs appear here as soon as your trainer gives you one, or a lab opens to all. The labs you already did are in My labs.',
       seeMyLabs: 'See my labs',
+      emptyFreeTitle: 'No lab yet',
+      emptyFree: 'The labs open to all appear here.',
+      trainersTitle: 'Do you train learners?',
+      trainersSub: 'Create a class, give it your labs and follow each learner live.',
+      trainersLink: 'See the plans for trainers',
       challengesTitle: 'Fancy a challenge?',
-      challengesSub: 'A new one comes out every week.',
+      challengesSub: 'A new challenge comes out every week.',
       allChallenges: 'All the challenges'
     }
   },
@@ -262,8 +274,13 @@ const { t, locale } = useTranslations({
       emptyTitle: 'Rien de nouveau pour le moment',
       empty: 'Vos labs apparaissent ici dès que votre formateur vous en donne un, ou qu\'un lab est ouvert à tous. Les labs que vous avez déjà faits sont dans Mes labs.',
       seeMyLabs: 'Voir mes labs',
+      emptyFreeTitle: 'Aucun lab pour l\'instant',
+      emptyFree: 'Les labs ouverts à tous apparaissent ici.',
+      trainersTitle: 'Vous formez des apprenants\u00a0?',
+      trainersSub: 'Créez une classe, donnez-lui vos labs et suivez chaque apprenant en direct.',
+      trainersLink: 'Voir les offres pour les formateurs',
       challengesTitle: 'Envie d\'un défi\u00a0?',
-      challengesSub: 'Un nouveau sort chaque semaine.',
+      challengesSub: 'Un nouveau défi sort chaque semaine.',
       allChallenges: 'Tous les défis'
     }
   }
@@ -356,6 +373,12 @@ const toReplay = computed(() => openLabs.value.filter(lab => lab.standing !== 'g
 
 const hasNothingToShow = computed(() => !current.value && !learnedClasses.value.length && !taughtClasses.value.length && !toDiscover.value.length && !toReplay.value.length)
 
+// --- A free account ---------------------------------------------------------------------
+
+const subscriptionsStore = useSubscriptionsStore()
+/** On the free plan, and its own: an organization's learner cannot buy a plan, and has a trainer. */
+const freeAccount = computed(() => isBrowserOnlyPlan(subscriptionsStore.currentSubscription) && !isAssignedSubscription(subscriptionsStore.currentSubscription))
+
 // --- The challenges ---------------------------------------------------------------------
 
 // A reminder that they exist: none, or none to be had, and the section is simply not there.
@@ -389,7 +412,7 @@ onMounted(async () => {
   color: var(--color-warning-text);
 }
 
-.labinux-welcome-challenges-all {
+.labinux-welcome-more {
   align-self: flex-start;
   font-weight: var(--font-weight-bold);
   color: var(--color-link);
