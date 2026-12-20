@@ -1,4 +1,5 @@
-<!-- One machine to choose from: a blank system or a ready-made one. -->
+<!-- One machine to choose from: a blank system or a ready-made one. Every
+     tile has the same lines, empty or not, so every tile has the same size. -->
 <template>
   <button type="button" class="labinux-machine-tile" :class="{ 'is-available': available, 'is-locked': refusal }" :aria-pressed="selected">
     <span class="labinux-machine-tile-icon" aria-hidden="true">
@@ -6,13 +7,17 @@
       <component :is="icon" v-else :size="24" />
     </span>
     <span class="labinux-machine-tile-text">
-      <strong>{{ title }}</strong>
-      <span v-if="description" class="labinux-machine-tile-desc">{{ description }}</span>
-      <span v-if="facts" class="labinux-machine-tile-facts">{{ facts }}</span>
-      <span v-if="refusal" class="labinux-machine-tile-reason">{{ refusal }}</span>
+      <strong :title="title">{{ title }}</strong>
+      <span class="labinux-machine-tile-desc" :title="description">{{ description }}</span>
+      <span class="labinux-machine-tile-facts" :title="facts">{{ facts }}</span>
+      <span class="labinux-machine-tile-status">
+        <span v-if="available" class="labinux-pill is-success">{{ t('machineTile.available') }}</span>
+        <template v-else-if="refusal">
+          <Lock class="labinux-machine-tile-lock" :size="16" aria-hidden="true" />
+          <span class="labinux-machine-tile-reason" :title="refusal">{{ refusal }}</span>
+        </template>
+      </span>
     </span>
-    <span v-if="available" class="labinux-pill is-success">{{ t('machineTile.available') }}</span>
-    <Lock v-else-if="refusal" class="labinux-machine-tile-lock" :size="16" aria-hidden="true" />
     <ChevronRight class="labinux-machine-tile-go" :size="18" aria-hidden="true" />
   </button>
 </template>
@@ -89,10 +94,6 @@ const { t } = useTranslations({
   color: var(--color-text-muted);
 }
 
-.labinux-machine-tile-reason {
-  margin-top: var(--spacing-xs);
-  color: var(--color-text-primary);
-}
 
 .labinux-machine-tile-icon {
   flex: none;
@@ -118,14 +119,24 @@ const { t } = useTranslations({
   line-height: 1.45;
 }
 
+/* One line each, cut short with an ellipsis, the tooltip holding the rest. */
+.labinux-machine-tile-text strong,
+.labinux-machine-tile-facts {
+  min-height: 1.45em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .labinux-machine-tile-text strong {
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
 
-/* Two lines at most: the panel gives the whole description. */
-.labinux-machine-tile-desc {
+/* Two lines, reserved even when empty: the panel gives the whole text. */
+.labinux-machine-tile-desc,
+.labinux-machine-tile-reason {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -133,13 +144,30 @@ const { t } = useTranslations({
   overflow: hidden;
 }
 
+.labinux-machine-tile-desc,
+.labinux-machine-tile-status {
+  min-height: calc(2 * 1.45em);
+}
+
 .labinux-machine-tile-facts {
   margin-top: var(--spacing-xs);
   color: var(--color-text-muted);
 }
 
+.labinux-machine-tile-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: var(--spacing-xs);
+}
+
+.labinux-machine-tile-reason {
+  color: var(--color-text-primary);
+}
+
 .labinux-machine-tile-lock {
   flex: none;
+  margin-top: 2px;
   color: var(--color-text-muted);
 }
 

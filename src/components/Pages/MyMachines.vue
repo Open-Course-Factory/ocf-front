@@ -44,12 +44,13 @@
           <p v-if="loadError" class="text-danger" role="alert">{{ loadError }}</p>
 
           <div v-if="!ready" class="labinux-my-machines-tiles" aria-busy="true">
-            <div v-for="i in 4" :key="i" class="labinux-my-machines-skeleton"></div>
+            <!-- Empty tiles: the same size as the machines that replace them. -->
+            <MachineTile v-for="i in 4" :key="i" title="" :selected="false" class="labinux-my-machines-skeleton" disabled tabindex="-1" aria-hidden="true" />
           </div>
           <template v-else>
             <div v-if="shownSystems.length" class="labinux-my-machines-group" data-testid="blank-systems">
               <h3>{{ t('myMachines.systems') }}</h3>
-              <div class="labinux-my-machines-tiles is-narrow">
+              <div class="labinux-my-machines-tiles">
                 <MachineTile
                   v-for="system in shownSystems"
                   :key="system.name"
@@ -575,18 +576,16 @@ watch(organizationId, () => {
 
 .labinux-my-machines-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  /* One width for systems and templates alike, wide enough for a name such
+     as "Ubuntu 24.04 LTS" or "Serveur Debian · S" on one line. */
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 10px;
 }
 
-.labinux-my-machines-tiles.is-narrow {
-  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
-}
-
 .labinux-my-machines-skeleton {
-  height: 68px;
-  border-radius: var(--border-radius-lg);
+  border-color: transparent;
   background: var(--color-bg-tertiary);
+  cursor: default;
 }
 
 .labinux-my-machines-setup-output {
