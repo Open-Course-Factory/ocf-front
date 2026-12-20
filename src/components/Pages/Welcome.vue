@@ -189,12 +189,15 @@ import Button from '../UI/Button.vue'
 import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
+import { useLabDifficulty } from '../../composables/useLabDifficulty'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
 import { examHandedIn, labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { useRunOutcome } from '../../composables/useRunOutcome'
 import { isPausedRun, isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
 import { publicChallengeService, type PublicChallenge } from '../../services/domain/challenges/publicChallengeService'
+import { formatMinutes } from '../../utils/formatters'
+import type { AvailableScenario } from '../../services/domain/scenario'
 import { useSubscriptionsStore } from '../../stores/subscriptions'
 import { isAssignedSubscription, isBrowserOnlyPlan } from '../../utils/subscriptionHelpers'
 import { classLearnerCount } from '../../services/domain/scenario/teacherService'
@@ -346,13 +349,25 @@ const { reasonOf, hintOf, actionOf } = useLabAvailability()
 const { finishedWords, unfinishedWords } = useRunOutcome()
 const openLabs = computed(() => (sections.value.find(section => section.kind === 'open')?.labs ?? []).map(({ lab }) => lab))
 
+// A lab without a duration goes last, not before the short ones.
+const minutesOf = (lab: MyLab) => lab.scenario?.estimated_time_minutes || Number.MAX_SAFE_INTEGER
+const beginnersThenShortest = (a: MyLab, b: MyLab) =>
+  Number(a.scenario?.difficulty !== 'beginner') - Number(b.scenario?.difficulty !== 'beginner') || minutesOf(a) - minutesOf(b)
+const difficultyWord = useLabDifficulty()
+/** How hard and how long, "Débutant · 45 min"; else how many steps; else just "Lab". */
+function aboutTag(scenario: AvailableScenario): string {
+  const about = [difficultyWord(scenario.difficulty), formatMinutes(scenario.estimated_time_minutes, locale.value)].filter(Boolean).join(' · ')
+  if (about) return about.charAt(0).toUpperCase() + about.slice(1)
+  return scenario.step_count ? t('welcome.steps', { n: scenario.step_count }, scenario.step_count) : t('welcome.labTag')
+}
+
 /** A lab as a poster: in the language it would start in, with why it cannot start and what to do about it. */
 function labPoster(lab: MyLab) {
   const startLocale = labLocale(lab.scenario, locale.value)
   const scenario = lab.scenario!
   return {
     lab,
-    tag: scenario.step_count ? t('welcome.steps', { n: scenario.step_count }, scenario.step_count) : t('welcome.labTag'),
+    tag: aboutTag(scenario),
     locale: startLocale,
     title: labText(lab, startLocale).title,
     refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : '',
@@ -361,8 +376,11 @@ function labPoster(lab: MyLab) {
   }
 }
 
-/** The labs open to all the person has never run. */
-const toDiscover = computed(() => openLabs.value.filter(lab => lab.standing === 'todo' && !lab.run).map(labPoster))
+/** The labs open to all the person has never run: the beginner ones first, then the shortest. */
+const toDiscover = computed(() => openLabs.value
+  .filter(lab => lab.standing === 'todo' && !lab.run)
+  .sort(beginnersThenShortest)
+  .map(labPoster))
 
 /** The labs open to all the person played and is not playing: finished, or given up. Same rule as a lab row's "Refaire le lab". */
 const toReplay = computed(() => openLabs.value.filter(lab => lab.standing !== 'going' && lab.run).map(lab => ({

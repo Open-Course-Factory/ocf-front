@@ -93,6 +93,7 @@ import ProgressBar from '../Common/ProgressBar.vue'
 import StateLabel from '../Common/StateLabel.vue'
 import Button from '../UI/Button.vue'
 import { useFormatters } from '../../composables/useFormatters'
+import { useLabDifficulty } from '../../composables/useLabDifficulty'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
 import { examHandedIn, labLocale, labText, publishedGrade, type MyLab } from '../../composables/useMyLabs'
 import { languageName } from '../../composables/useScenarioLexicon'
@@ -133,7 +134,6 @@ const { t } = useTranslations({
       steps: '1 step | {n} steps',
       machines: '{n} machines',
       about: 'about {time}',
-      difficulty: { beginner: 'beginner', intermediate: 'intermediate', advanced: 'advanced' },
       dueToday: 'Due today',
       dueTomorrow: 'Due tomorrow',
       dueOn: 'due on {date}',
@@ -167,7 +167,6 @@ const { t } = useTranslations({
       steps: '1 étape | {n} étapes',
       machines: '{n} machines',
       about: 'environ {time}',
-      difficulty: { beginner: 'débutant', intermediate: 'intermédiaire', advanced: 'avancé' },
       dueToday: 'À rendre aujourd\'hui',
       dueTomorrow: 'À rendre demain',
       dueOn: 'à rendre le {date}',
@@ -199,6 +198,7 @@ const { t } = useTranslations({
 const { formatDate } = useFormatters()
 const { reasonOf, hintOf, actionOf } = useLabAvailability()
 const { gradeWords, finishedWords, unfinishedWords } = useRunOutcome()
+const difficultyWord = useLabDifficulty()
 const { canExportScenario } = useScenarioEditorAccess()
 const runLabel = useScenarioRunLabel()
 const { locale: uiLocale } = useI18n()
@@ -265,12 +265,11 @@ function aboutWords(): string[] {
   const lab = scenario.value
   if (!lab) return []
   const time = formatMinutes(lab.estimated_time_minutes, uiLocale.value)
-  const known = ['beginner', 'intermediate', 'advanced'].includes(lab.difficulty ?? '')
   return [
     lab.step_count ? t('labRow.steps', { n: lab.step_count }, lab.step_count) : '',
     (lab.machine_count ?? 1) > 1 ? t('labRow.machines', { n: lab.machine_count }) : '',
     time && t('labRow.about', { time }),
-    known ? t(`labRow.difficulty.${lab.difficulty}`) : ''
+    difficultyWord(lab.difficulty)
   ]
 }
 
