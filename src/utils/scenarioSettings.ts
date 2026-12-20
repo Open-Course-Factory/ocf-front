@@ -7,7 +7,7 @@ import { LAB_MACHINE_FIELDS } from './machineTemplateDraft'
 // than the whole object, so a field added to the modal and not here is edited,
 // looks saved, and is silently dropped.
 export const SCENARIO_FIELDS = [
-  'name', 'title', 'difficulty', 'estimated_time_minutes', 'description', 'intro_text', 'finish_text',
+  'name', 'title', 'difficulty', 'subject', 'estimated_time_minutes', 'description', 'intro_text', 'finish_text',
   'objectives', 'prerequisites', 'setup_script', 'instance_type', 'hostname', 'os_type', 'source_type',
   'flags_enabled', 'crash_traps', 'port_exposure_allowed', 'machine', 'machine_display', 'machine_apps', 'machine_boot', 'machine_network', 'is_public', 'default_locale', 'locales', 'kind'
 ] as const
