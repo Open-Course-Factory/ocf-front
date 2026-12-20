@@ -82,7 +82,10 @@
               </div>
             </div>
             <div v-if="lockedTemplates.length" class="labinux-my-machines-group" data-testid="locked-machines">
-              <h3>{{ t('myMachines.locked') }}</h3>
+              <div class="labinux-my-machines-group-head">
+                <h3>{{ t('myMachines.locked') }}</h3>
+                <router-link v-if="offerPlans" :to="plansFor('servers')">{{ t('myMachines.seePlans') }}</router-link>
+              </div>
               <div class="labinux-my-machines-tiles">
                 <MachineTile
                   v-for="item in lockedTemplates"
@@ -177,11 +180,13 @@ import TerminalStarter from '../Terminal/TerminalStarter.vue'
 import SegmentedControl from '../UI/SegmentedControl.vue'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useTemplateStart } from '../../composables/useTemplateStart'
+import { plansFor } from '../../router/accountRoutes'
 import { useTranslations } from '../../composables/useTranslations'
 import { terminalService } from '../../services/domain/terminal'
 import { useMachineTemplateCategoriesStore } from '../../stores/machineTemplateCategories'
 import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { useOrganizationsStore } from '../../stores/organizations'
+import { useSubscriptionsStore } from '../../stores/subscriptions'
 import { useTerminalBackendsStore } from '../../stores/terminalBackends'
 import { useUserSettingsStore } from '../../stores/userSettings'
 import type { MachineTemplate, MachineTemplateStartOption } from '../../types/machineTemplate'
@@ -189,6 +194,7 @@ import type { CatalogFeature, Distribution, StartingMachine } from '../../types/
 import { distributionColor, distributionIcon } from '../../utils/distributionBrand'
 import { featureList } from '../../utils/featureList'
 import { formatMcpuAsVcpu } from '../../utils/formatters'
+import { isAssignedSubscription } from '../../utils/subscriptionHelpers'
 import { catalogueTemplates, categoryFilters, categoryLabel, groupByCategory } from '../../utils/machineTemplateCatalogue'
 import { distributionLabel, templateKindIcon } from '../../utils/machineTemplateRules'
 
@@ -206,6 +212,7 @@ const { t, te, locale } = useTranslations({
       systems: 'Blank systems',
       templates: 'Ready-made machines',
       locked: 'Not available to you',
+      seePlans: 'See the plans',
       uncategorised: 'Uncategorised',
       dedicated: 'Dedicated to this server',
       settings: 'Settings of the chosen machine',
@@ -247,6 +254,7 @@ const { t, te, locale } = useTranslations({
       systems: 'Systèmes vierges',
       templates: 'Machines prêtes à l\'emploi',
       locked: 'Indisponibles pour vous',
+      seePlans: 'Voir les offres',
       uncategorised: 'Sans catégorie',
       dedicated: 'Dédié à ce serveur',
       settings: 'Réglages de la machine choisie',
@@ -282,6 +290,7 @@ const templatesStore = useMachineTemplatesStore()
 const categoriesStore = useMachineTemplateCategoriesStore()
 const organizationsStore = useOrganizationsStore()
 const userSettingsStore = useUserSettingsStore()
+const subscriptionsStore = useSubscriptionsStore()
 const backendsStore = useTerminalBackendsStore()
 const { createReactiveFlag } = useFeatureFlags()
 const templatesOn = createReactiveFlag('machine_templates')
@@ -353,6 +362,12 @@ const shownTemplates = computed(() => foundGroups.value
 // What the member can start first, what ocf-core would refuse after: never mixed.
 const startableTemplates = computed(() => shownTemplates.value.filter(item => !refusalOf(item)))
 const lockedTemplates = computed(() => shownTemplates.value.filter(item => refusalOf(item)))
+
+// The refusals a larger plan lifts. A plan someone else provides is not the
+// member's to change: no plans for them.
+const PLAN_REFUSALS = ['size_over_plan', 'plan_disabled']
+const offerPlans = computed(() => !isAssignedSubscription(subscriptionsStore.currentSubscription) &&
+  lockedTemplates.value.some(item => PLAN_REFUSALS.includes(startOptions.value.get(item.id!)?.reason ?? '')))
 
 const systemOf = (item: MachineTemplate) => distributionLabel(allDistributions.value, item.compatible_instance_types?.[0]?.instance_type)
 const featureName = (key: string) => features.value.find(f => f.key === key)?.name || key
@@ -544,6 +559,15 @@ watch(organizationId, () => {
   color: var(--color-text-muted);
 }
 
+.labinux-my-machines-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-control);
+}
+
 .labinux-my-machines-group {
   display: flex;
   flex-direction: column;
@@ -626,8 +650,13 @@ watch(organizationId, () => {
     border-radius: var(--border-radius-lg);
   }
 
-  .labinux-my-machines-group h3 {
+  .labinux-my-machines-group > h3,
+  .labinux-my-machines-group-head {
     padding: 10px 14px;
+  }
+
+  .labinux-my-machines-group-head h3 {
+    padding: 0;
   }
 
   .labinux-my-machines-group .labinux-my-machines-tiles {
