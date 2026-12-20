@@ -101,6 +101,13 @@ describe('SubscriptionPlansCustomer — ?highlight', () => {
     expect(wrapper.get('.is-highlighted [data-testid="plan-highlight-reason"]').text()).toBe('To run your classes')
   })
 
+  it('marks the cheapest plan that lets its holder write labs, and says why', async () => {
+    routeQuery.highlight = 'authoring'
+    const wrapper = await mountPage([FREE, plan('Solo', 1200, { lab_authoring_enabled: true }), plan('Formateur', 2900, { lab_authoring_enabled: true }), plan('Cheap', 500)])
+    expect(highlighted(wrapper)).toEqual(['Solo'])
+    expect(wrapper.get('.is-highlighted [data-testid="plan-highlight-reason"]').text()).toBe('To write your labs')
+  })
+
   it('says why a server plan is marked', async () => {
     routeQuery.highlight = 'servers'
     const wrapper = await mountPage([FREE, plan('Solo', 1200)])

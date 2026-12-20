@@ -225,7 +225,7 @@ const { formatBillingInterval, derivePlanBullets } = usePlanFormatters()
 const { t, locale } = useTranslations({
   en: {
     plans: {
-      highlight: { servers: 'To run this lab', classes: 'To run your classes' },
+      highlight: { servers: 'To run this lab', classes: 'To run your classes', authoring: 'To write your labs' },
       pageTitle: 'Plans',
       pageDescription: 'All prices include VAT. You can change plans at any time.',
       viewLabel: 'Display',
@@ -310,7 +310,7 @@ const { t, locale } = useTranslations({
   },
   fr: {
     plans: {
-      highlight: { servers: 'Pour lancer ce lab', classes: 'Pour animer vos classes' },
+      highlight: { servers: 'Pour lancer ce lab', classes: 'Pour animer vos classes', authoring: 'Pour écrire vos labs' },
       pageTitle: 'Plans',
       pageDescription: 'Tous les prix sont TTC. Vous pouvez changer de plan à tout moment.',
       viewLabel: 'Affichage',
@@ -513,9 +513,11 @@ const route = useRoute()
 // servers: from a lab a free plan cannot run (useLabAvailability
 // paidPlanAction); browser_only is ocf-core's LocalMachinesBrowserOnly, the
 // one setting that never uses a server. classes: from what a trainer does.
+// authoring: from the lab editor, closed to a plan without lab writing.
 const HIGHLIGHTS: Record<string, { has: (plan: any) => boolean, reason: string }> = {
   servers: { has: plan => plan.local_machines !== 'browser_only', reason: 'plans.highlight.servers' },
   classes: { has: plan => plan.group_management_enabled === true, reason: 'plans.highlight.classes' },
+  authoring: { has: plan => plan.lab_authoring_enabled === true, reason: 'plans.highlight.authoring' },
 }
 const highlight = computed(() => HIGHLIGHTS[String(route.query.highlight)] ?? null)
 const highlightedPlanId = computed(() => {
