@@ -50,6 +50,15 @@ describe('useLabAvailability', () => {
     expect(actionOf(blocked('needs_paid_plan'))).toBeNull()
   })
 
+  it('offers neither plans nor an upgrade to a learner on their school\'s plan', () => {
+    i18n.global.locale.value = 'en'
+    const { actionOf, hintOf } = availability()
+    useSubscriptionsStore().currentSubscription = { subscription_type: 'organization' } as any
+    expect(actionOf(blocked('needs_paid_plan'))).toBeNull()
+    expect(hintOf(blocked('size_over_plan'))).toBe('')
+    expect(hintOf(blocked('plan'))).toBe('')
+  })
+
   it('offers no link for a lab refused for any other reason', () => {
     const { actionOf } = availability()
     expect(actionOf(blocked('offline'))).toBeNull()
