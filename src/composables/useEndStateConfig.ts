@@ -8,7 +8,7 @@
 
 import { inject, type Component } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
-import { Ban, CircleStop, Copy, DoorOpen, Hourglass, Laptop, MemoryStick, Power, Skull, TriangleAlert, Trophy, Unplug } from 'lucide-vue-next'
+import { Ban, CircleStop, Copy, DoorOpen, Hourglass, Laptop, MemoryStick, Power, Skull, SquareTerminal, TriangleAlert, Trophy, Unplug } from 'lucide-vue-next'
 import { useTranslations } from './useTranslations'
 import { BACK_LINK, type BackLink } from './useBackTarget'
 
@@ -50,6 +50,11 @@ const endStateTranslations = {
         body: 'Your terminal connection was lost, but your environment is still running. Reconnect to pick up where you left off.',
         primary: 'Reconnect',
         secondary: 'End Session'
+      },
+      shell_exited: {
+        title: 'The terminal closed',
+        body: 'You left the shell with exit.',
+        primary: 'Reopen the terminal'
       },
       run_over: {
         title: 'Run Over',
@@ -122,6 +127,11 @@ const endStateTranslations = {
         primary: 'Se reconnecter',
         secondary: 'Terminer la session'
       },
+      shell_exited: {
+        title: 'Le terminal s\'est fermé',
+        body: 'Vous avez quitté le shell avec exit.',
+        primary: 'Rouvrir le terminal'
+      },
       run_over: {
         title: 'Partie terminée',
         body: "Une erreur fatale a mis fin à cette partie. Cela fait partie du défi, ce n'est pas un bug. Cette machine est fermée et sa progression est perdue. Relancez le lab pour une nouvelle tentative avec de nouveaux flags.",
@@ -157,7 +167,7 @@ const endStateTranslations = {
   }
 }
 
-export type EndStateReason = 'completed' | 'abandoned' | 'expired' | 'stopped' | 'revoked' | 'setup_failed' | 'disconnected' | 'run_over'
+export type EndStateReason = 'completed' | 'abandoned' | 'expired' | 'stopped' | 'revoked' | 'setup_failed' | 'disconnected' | 'shell_exited' | 'run_over'
   | 'open_elsewhere' | 'machine_failed' | 'machine_too_slow' | 'machine_crashed' | 'machine_halted'
 
 // Action buttons trigger an in-place handler (emitted by the overlay) instead of
@@ -285,6 +295,16 @@ export function useEndStateConfig(back: BackLink | null = inject(BACK_LINK, null
       // environment, End Session stops it.
       primary: { kind: 'action', label: t('endState.disconnected.primary'), actionKey: 'reconnect' },
       secondary: { kind: 'action', label: t('endState.disconnected.secondary'), actionKey: 'endSession' }
+    }),
+    // The learner typed `exit` in the top shell: the machine still runs, and
+    // reopening gives a fresh shell on it. Never done for them: they may have
+    // meant it.
+    shell_exited: () => ({
+      icon: SquareTerminal,
+      tone: 'info',
+      title: t('endState.shell_exited.title'),
+      body: t('endState.shell_exited.body'),
+      primary: { kind: 'action', label: t('endState.shell_exited.primary'), actionKey: 'reconnect' }
     }),
     // A crash-trap run that ended in permadeath. Both buttons navigate: there
     // is deliberately no reconnect action, because ocf-core has already

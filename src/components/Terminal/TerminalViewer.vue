@@ -126,7 +126,12 @@
       ></div>
       <!-- What a page lays over the console alone (a challenge's boot). -->
       <slot name="overlay" />
-      <TerminalEndStateOverlay v-if="activeEndState" :reason="(effectiveEndReason as EndStateReason)" :config="activeEndState" @action="handleEndStateAction" />
+      <div v-if="rebooting" class="terminal-rebooting" role="status">
+        <span class="terminal-rebooting-ring" aria-hidden="true"><Power :size="28" /></span>
+        <h3>{{ t('terminal.rebootingTitle') }}</h3>
+        <p>{{ t('terminal.rebootingText') }}</p>
+      </div>
+      <TerminalEndStateOverlay v-else-if="activeEndState" :reason="(effectiveEndReason as EndStateReason)" :config="activeEndState" @action="handleEndStateAction" />
       <div v-else-if="error" class="terminal-error">
         <TriangleAlert :size="32" aria-hidden="true" />
         <h3>{{ t('terminal.connectionError') }}</h3>
@@ -255,7 +260,12 @@
         :controlled="supervisionChip.controlled"
       />
       <div class="terminal-container" ref="terminalRef"></div>
-      <TerminalEndStateOverlay v-if="activeEndState" :reason="(effectiveEndReason as EndStateReason)" :config="activeEndState" @action="handleEndStateAction" />
+      <div v-if="rebooting" class="terminal-rebooting" role="status">
+        <span class="terminal-rebooting-ring" aria-hidden="true"><Power :size="28" /></span>
+        <h3>{{ t('terminal.rebootingTitle') }}</h3>
+        <p>{{ t('terminal.rebootingText') }}</p>
+      </div>
+      <TerminalEndStateOverlay v-else-if="activeEndState" :reason="(effectiveEndReason as EndStateReason)" :config="activeEndState" @action="handleEndStateAction" />
       <div v-else-if="error" class="terminal-error">
         <TriangleAlert :size="32" aria-hidden="true" />
         <h3>{{ t('terminal.connectionError') }}</h3>
@@ -287,7 +297,7 @@
 </template>
 
 <script setup lang="ts">
-import { Circle, Loader2, Minimize2, RefreshCw, RotateCw, Square, SquareArrowOutUpRight, Terminal as TerminalIcon, Trash2, TriangleAlert } from 'lucide-vue-next'
+import { Circle, Loader2, Minimize2, Power, RefreshCw, RotateCw, Square, SquareArrowOutUpRight, Terminal as TerminalIcon, Trash2, TriangleAlert } from 'lucide-vue-next'
 import { ref, shallowRef, computed, inject, onMounted, onBeforeUnmount, nextTick, watch, type Component } from 'vue'
 import '@xterm/xterm/css/xterm.css'
 import { useRoute } from 'vue-router'
@@ -440,6 +450,8 @@ const { t } = useTranslations({
   en: {
     terminal: {
       reconnect: 'Reconnect',
+      rebootingTitle: 'The machine is restarting',
+      rebootingText: 'The terminal reconnects on its own as soon as the machine is back.',
       connected: 'Connected',
       disconnected: 'Disconnected',
       starting: 'Starting…',
@@ -481,6 +493,8 @@ const { t } = useTranslations({
   fr: {
     terminal: {
       reconnect: 'Reconnecter',
+      rebootingTitle: 'La machine redémarre',
+      rebootingText: 'Le terminal se reconnecte tout seul dès que la machine est revenue.',
       connected: 'Connecté',
       disconnected: 'Déconnecté',
       starting: 'Démarrage…',
@@ -546,9 +560,12 @@ const isMachineRunning = computed(() => isSessionActive(sessionInfo.value))
 // The reason actually rendered by the overlay: the runtime end-state takes
 // precedence over the prop-driven end reason.
 const effectiveEndReason = computed<EndStateReason | ''>(() => {
-  if (runtimeEndReason.value) return runtimeEndReason.value
-  if (props.endReason === 'completed' && continuedAfterCompletion.value && isMachineRunning.value) return ''
-  return props.endReason
+  const sessionEnd = props.endReason === 'completed' && continuedAfterCompletion.value && isMachineRunning.value
+    ? ''
+    : props.endReason
+  // A shell the learner left matters less than the session's own end.
+  if (runtimeEndReason.value === 'shell_exited') return sessionEnd || 'shell_exited'
+  return runtimeEndReason.value || sessionEnd
 })
 
 const sessionControls = useSessionControlTexts()
@@ -593,6 +610,25 @@ const SHELL_KILLED_CLOSE_CODE = 4137
 // platform stops the session. In the 4000-4999 band by allocation only — it
 // is not a shell exit status.
 const SESSION_STOPPED_CLOSE_CODE = 4300
+// `reboot` hangs up the learner's shell (128 + SIGHUP = 129, close code 4129)
+// and the machine comes back on its own: the terminal waits for it, trying to
+// reconnect every few seconds, and says so instead of showing an error.
+const SHELL_HUNG_UP_CLOSE_CODE = 4129
+const REBOOT_WAIT_MS = 120_000
+const REBOOT_RETRY_DELAY_MS = 3_000
+// Until the shell answers again: a console may open before the machine is up.
+const rebooting = ref(false)
+let rebootDeadline = 0
+// The learner left the shell with `exit`, and the machine still runs. Status 0
+// closes with 1000 (the browser runtime does so: localConsoleSocket
+// closeCodeFor); a bare `exit` after a failed command returns that command's
+// status N, which closes with 4000 + N. From 126 up the status means a command
+// that could not run or a signal, which the other branches read.
+const SHELL_EXITED_CLOSE_CODE = 1000
+const LAST_PLAIN_EXIT_CLOSE_CODE = 4125
+function isShellExit(code: number): boolean {
+  return code === SHELL_EXITED_CLOSE_CODE || (code > 4000 && code <= LAST_PLAIN_EXIT_CLOSE_CODE)
+}
 let autoRetriesLeft = AUTO_RETRY_ATTEMPTS
 let autoRetryTimeout: ReturnType<typeof setTimeout> | null = null
 
@@ -987,6 +1023,15 @@ async function connectToTerminal() {
       isWsOpen.value = false
       isConnecting.value = false
 
+      if (wasConnected && event.code === SHELL_HUNG_UP_CLOSE_CODE && !rebooting.value) {
+        rebooting.value = true
+        rebootDeadline = Date.now() + REBOOT_WAIT_MS
+      }
+      if (rebooting.value) {
+        waitForTheMachineToComeBack()
+        return
+      }
+
       // A SIGKILLed shell ends a crash-trap run: ocf-core abandons the scenario
       // session server-side and stops the terminal, so there is nothing left to
       // reconnect to and the generic "environment is still running" copy would
@@ -1010,6 +1055,10 @@ async function connectToTerminal() {
         showReconnectButton.value = false
         error.value = ''
         emit('session-stopped')
+      } else if (wasConnected && isShellExit(event.code)) {
+        runtimeEndReason.value = 'shell_exited'
+        showReconnectButton.value = false
+        error.value = ''
       // Handle container exec errors from tt-backend (custom close codes 4000-4999)
       } else if (event.code === 4127) {
         error.value = t('terminal.commandNotFound')
@@ -1083,6 +1132,8 @@ async function connectToTerminal() {
 
     socket.value.onerror = (err) => {
       if (opened !== socket.value) return
+      // A console tried while the machine restarts fails; its close retries.
+      if (rebooting.value) return
       console.error('WebSocket error:', err)
       isWsOpen.value = false
       isConnecting.value = false
@@ -1188,8 +1239,25 @@ function handleSessionExpired() {
 }
 
 // Cleanup
+// One more reconnect while the machine restarts; past the wait, the
+// ordinary "disconnected" end state offers Reconnect / End session.
+function waitForTheMachineToComeBack() {
+  error.value = ''
+  showReconnectButton.value = false
+  if (Date.now() > rebootDeadline) {
+    rebooting.value = false
+    runtimeEndReason.value = 'disconnected'
+    return
+  }
+  autoRetryTimeout = setTimeout(() => {
+    autoRetryTimeout = null
+    connectToTerminal()
+  }, REBOOT_RETRY_DELAY_MS)
+}
+
 function cleanup() {
   window.removeEventListener('resize', handleResize)
+  rebooting.value = false
   if (autoRetryTimeout) {
     clearTimeout(autoRetryTimeout)
     autoRetryTimeout = null
@@ -1300,11 +1368,17 @@ function pasteText(text: string) {
 
 function onShellAnswer() {
   shellAnswered = true
+  rebooting.value = false
   if (waitingCommand) pasteText(waitingCommand)
   waitingCommand = ''
 }
 
-watch(error, failure => { if (failure) waitingCommand = '' })
+watch(error, failure => {
+  if (!failure) return
+  waitingCommand = ''
+  // An error the restart wait cannot fix must show, not sit behind its notice.
+  rebooting.value = false
+})
 
 // Expose methods for parent component
 defineExpose({
@@ -1431,6 +1505,67 @@ defineExpose({
   color: var(--color-danger);
   z-index: 100;
   background: var(--color-bg-primary);
+}
+
+.terminal-rebooting {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+}
+
+.terminal-rebooting h3 {
+  margin: var(--spacing-md) 0 0;
+  color: var(--color-text-primary);
+}
+
+.terminal-rebooting p {
+  margin: var(--spacing-sm) 0 0;
+  font-size: var(--font-size-md);
+}
+
+/* The power icon inside a ring that sweeps round, with a slow pulse. */
+.terminal-rebooting-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  color: var(--color-primary);
+  animation: terminal-rebooting-pulse 1.6s ease-in-out infinite;
+}
+
+.terminal-rebooting-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--color-border-medium);
+  border-top-color: var(--color-primary);
+  animation: terminal-rebooting-sweep 1s linear infinite;
+}
+
+@keyframes terminal-rebooting-sweep {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes terminal-rebooting-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-rebooting-ring,
+  .terminal-rebooting-ring::before {
+    animation: none;
+  }
 }
 
 .terminal-error-actions {
