@@ -68,4 +68,18 @@ describe('useBackTarget', () => {
     expect(backLink()).toEqual({ to: '/labs?tab=done', label: 'Back to my labs' })
     expect(backLink({}, 'fr').label).toBe('Retour à mes labs')
   })
+
+  it.each([
+    ['/welcome', 'Back to home', "Retour à l'accueil"],
+    ['/my-machines', 'Back to my machines', 'Retour à mes machines'],
+    ['/terminal-sessions', 'Back to My Sessions', 'Retour aux sessions'],
+    ['/my-classes', 'Back to my classes', 'Retour à mes classes'],
+    ['/classes/g-1/results', 'Back to class', 'Retour à la classe'],
+    ['/lab-editor?scenarioId=abc', 'Back to the editor', "Retour à l'éditeur"],
+    ['/settings', 'Back', 'Retour']
+  ])('names the page the person came from, %s', (path, en, fr) => {
+    cameFrom(path)
+    expect(backLink()).toEqual({ to: path, label: en })
+    expect(backLink({}, 'fr').label).toBe(fr)
+  })
 })
