@@ -28,7 +28,9 @@
     </span>
     <span class="labinux-poster-foot">
       <slot name="foot" />
-      <slot name="cta"><span v-if="cta" class="labinux-poster-cta">{{ cta }} ›</span></slot>
+      <span v-if="$slots.cta || cta" class="labinux-poster-action">
+        <slot name="cta"><span class="labinux-poster-cta">{{ cta }} ›</span></slot>
+      </span>
     </span>
   </component>
 </template>
@@ -229,8 +231,11 @@ const artStyle = computed(() => {
   font-size: var(--font-size-lg);
 }
 
-/* Too narrow for a note and its call to action side by side: one under the other. */
+/* Too narrow for a note and its call to action side by side: one under the
+   other, the foot filling the poster and the action at its bottom, so the
+   actions of a row line up whatever the notes above them say. */
 .labinux-poster--compact .labinux-poster-foot {
+  flex: 1;
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
@@ -238,7 +243,13 @@ const artStyle = computed(() => {
   font-size: var(--font-size-sm);
 }
 
-.labinux-poster--compact .labinux-poster-cta {
-  align-self: flex-end;
+.labinux-poster--compact .labinux-poster-action {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  /* A small button's height (35.5 px), so a one-line action in another
+     poster sits on the same middle. */
+  min-height: 36px;
+  margin-top: auto;
 }
 </style>
