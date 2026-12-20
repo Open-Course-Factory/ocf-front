@@ -23,6 +23,8 @@ const bulletLabels = {
   commandHistory: { en: 'Command history: {n} days', fr: 'Historique des commandes : {n} jours' },
   sessionSupervision: { en: 'Session supervision (trainer)', fr: 'Supervision des sessions (formateur)' },
   machineTemplates: { en: 'Machine templates', fr: 'Templates de machines' },
+  groupManagement: { en: 'Class management', fr: 'Gestion de classes' },
+  labAuthoring: { en: 'Writing your own labs', fr: 'Écriture de vos propres labs' },
   portExposure: { en: 'Publish a port of your session at a public URL ({n} min per URL)', fr: 'Publication d’un port de votre session sur une URL publique ({n} min par URL)' },
 }
 
@@ -39,6 +41,8 @@ interface PlanBulletFields {
   port_exposure_enabled?: boolean
   port_exposure_ttl_minutes?: number
   machine_templates_enabled?: boolean
+  group_management_enabled?: boolean
+  lab_authoring_enabled?: boolean
 }
 
 /** "month" or "year" in the reader's language; a component has it from usePlanFormatters. */
@@ -64,8 +68,10 @@ export function usePlanFormatters() {
    *   4. persistent machines (iff data_persistence_enabled) — embeds the GB value
    *   5. command history      (iff command_history_retention_days > 0) — embeds days
    *   6. session supervision (iff session_supervision_enabled)
-   *   7. public port exposure (iff port_exposure_enabled)
-   *   8. machine templates   (iff machine_templates_enabled)
+   *   7. class management    (iff group_management_enabled)
+   *   8. public port exposure (iff port_exposure_enabled)
+   *   9. lab writing          (iff lab_authoring_enabled)
+   *  10. machine templates   (iff machine_templates_enabled)
    */
   function derivePlanBullets(plan: PlanBulletFields): string[] {
     const bullets: string[] = []
@@ -99,6 +105,9 @@ export function usePlanFormatters() {
     if (plan.session_supervision_enabled === true) {
       bullets.push(label(bulletLabels.sessionSupervision))
     }
+    if (plan.group_management_enabled === true) {
+      bullets.push(label(bulletLabels.groupManagement))
+    }
     if (plan.port_exposure_enabled === true) {
       bullets.push(label(bulletLabels.portExposure, plan.port_exposure_ttl_minutes || 60))
     }
@@ -107,9 +116,12 @@ export function usePlanFormatters() {
     return bullets
   }
 
-  /** What a plan gives lab authors: machine templates. Also on "My subscription". */
+  /** What a plan gives lab authors: writing labs, machine templates. Also on "My subscription". */
   function labBullets(plan: PlanBulletFields): string[] {
     const bullets: string[] = []
+    if (plan.lab_authoring_enabled === true) {
+      bullets.push(label(bulletLabels.labAuthoring))
+    }
     if (plan.machine_templates_enabled === true) {
       bullets.push(label(bulletLabels.machineTemplates))
     }
