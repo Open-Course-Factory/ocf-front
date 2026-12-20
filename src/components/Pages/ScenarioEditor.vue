@@ -349,6 +349,7 @@ import { useMachineTemplatesStore } from '../../stores/machineTemplates'
 import { stopHostedRuns } from '../../services/domain/terminal/localMachine'
 import { scenarioPayload, scenarioSettingsFrom } from '../../utils/scenarioSettings'
 import { scenarioSaveErrorKey } from '../../utils/scenarioSaveError'
+import { useLabAuthoringRefusal } from '../../composables/useLabAuthoringRefusal'
 import { browserLabRefusal } from '../../utils/browserLabRefusal'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
 import ScenarioEditorHeader from '../ScenarioEditor/ScenarioEditorHeader.vue'
@@ -377,6 +378,7 @@ const scenarioStepsStore = useScenarioStepsStore()
 const organizationsStore = useOrganizationsStore()
 const { isAdmin } = useAdminViewMode()
 const notification = useNotification()
+const { explainRefusedSave } = useLabAuthoringRefusal()
 const { budgetRefusalMessage } = useBudgetRejection()
 const { exportScenario } = useScenarioExport()
 // Who may export, archive or delete goes beyond who may edit: see the helpers.
@@ -782,7 +784,8 @@ const handleSaveStep = async (formData: any) => {
     await refreshAfterWrite(stepId)
   } catch (err: any) {
     console.error('Save step failed:', err)
-    stepSaveError.value = err.response?.data?.error_message || err.response?.data?.message || err.message || t('scenarioEditor.saveError')
+    stepSaveError.value = explainRefusedSave(err) ||
+      err.response?.data?.error_message || err.response?.data?.message || err.message || t('scenarioEditor.saveError')
   } finally {
     isSavingStep.value = false
   }
@@ -1043,7 +1046,8 @@ const handleSaveScenario = async () => {
   } catch (err: any) {
     const knownKey = scenarioSaveErrorKey(err)
     const refusal = browserLabRefusal(err)
-    modalError.value = (refusal && tNetwork(refusal.key, refusal.params ?? {})) ||
+    modalError.value = explainRefusedSave(err) ||
+                       (refusal && tNetwork(refusal.key, refusal.params ?? {})) ||
                        (knownKey && t(knownKey)) ||
                        err.response?.data?.error_message ||
                        err.response?.data?.message ||
