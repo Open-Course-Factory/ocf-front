@@ -44,6 +44,13 @@ describe('ShowcasePoster', () => {
     expect(poster({ size: 'compact' }).classes()).toContain('labinux-poster--compact')
   })
 
+  it('keeps its call to action apart, at the foot\'s end, so the actions of a row line up', () => {
+    const w = poster({ size: 'compact' }, { foot: '<span class="note">Terminé</span>', cta: '<button>Refaire le lab</button>' })
+
+    expect(w.get('.labinux-poster-foot > .labinux-poster-action:last-child button').text()).toBe('Refaire le lab')
+    expect(w.find('.labinux-poster-action .note').exists()).toBe(false)
+  })
+
   it('takes its colours from its seed', () => {
     expect(poster({ seed: 3 }).get('.labinux-poster-art').attributes('style')).toContain(posterPalette(3).bg)
   })
