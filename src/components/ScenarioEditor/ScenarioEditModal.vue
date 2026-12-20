@@ -112,11 +112,6 @@
         </div>
 
         <div class="form-group">
-          <label for="scenario-tags">{{ t('scenarioEditor.tags') }}</label>
-          <LabTagPicker input-id="scenario-tags" :model-value="model.tag_keys ?? []" :options="labTags" @update:model-value="model.tag_keys = $event" />
-        </div>
-
-        <div class="form-group">
           <label for="scenario-estimated-time">{{ t('scenarioEditor.estimatedTimeMinutes') }}</label>
           <input
             id="scenario-estimated-time"
@@ -128,6 +123,11 @@
             placeholder="30"
           />
         </div>
+      </div>
+
+      <div v-if="!isTranslating" class="form-group">
+        <label for="scenario-tags">{{ t('scenarioEditor.tags') }}</label>
+        <LabTagPicker input-id="scenario-tags" :model-value="model.tag_keys ?? []" :options="labTags" @update:model-value="model.tag_keys = $event" />
       </div>
 
         <TranslationPane
