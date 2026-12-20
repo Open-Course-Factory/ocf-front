@@ -12,7 +12,7 @@ const challenge = (publish_at: string) => ({ number: 3, title_fr: 'Le titre', ti
 function weekOf(publish_at: string) {
   vi.useFakeTimers({ now: Date.parse(publish_at) + 3600_000, toFake: ['Date'] })
   const i18n = createI18n({ legacy: false, locale: 'fr', fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
-  return mount(ChallengeBillboard, { props: { challenge: challenge(publish_at) }, global: { plugins: [i18n] } }).get('.ocf-challenge-billboard-week').text()
+  return mount(ChallengeBillboard, { props: { challenge: challenge(publish_at) }, global: { plugins: [i18n] } }).get('.labinux-challenge-billboard-week').text()
 }
 
 describe('ChallengeBillboard week', () => {
