@@ -90,6 +90,7 @@ describe('Mes labs', () => {
     expect(wrapper.findAll('[data-testid="scenario-card"]').map(row => row.attributes('data-scenario-id'))).toEqual(['two'])
     expect(wrapper.get('h2').text()).toBe('Classe b')
     expect(wrapper.get('[data-testid="all-my-labs"]').attributes('href')).toBe('/labs')
+    expect(wrapper.text()).toContain('Tous 1')
   })
 
   it('names the classes when there are several', async () => {
