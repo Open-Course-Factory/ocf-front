@@ -228,4 +228,12 @@ describe('TerminalViewer — the learner leaves the shell with exit', () => {
     expect(wrapper.find('.terminal-end-state').text()).not.toContain('The terminal closed')
     expect(wrapper.find('.end-state--expired').exists()).toBe(true)
   })
+  it('says the same when the last command before exit had failed', async () => {
+    // A bare `exit` returns the last command's status: after a failed one the
+    // console closes with 4000 + that status.
+    const wrapper = await closeSocketWith(4001, { hasScenario: true })
+
+    expect(wrapper.find('.terminal-end-state').text()).toContain('The terminal closed')
+    expect(wrapper.find('.terminal-error').exists()).toBe(false)
+  })
 })
