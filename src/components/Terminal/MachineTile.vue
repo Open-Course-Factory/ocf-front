@@ -1,6 +1,6 @@
 <!-- One machine to choose from: a blank system or a ready-made one. -->
 <template>
-  <button type="button" class="labinux-machine-tile" :aria-pressed="selected">
+  <button type="button" class="labinux-machine-tile" :class="{ 'is-available': available, 'is-locked': refusal }" :aria-pressed="selected">
     <span class="labinux-machine-tile-icon" aria-hidden="true">
       <i v-if="brand" :class="brand" :style="{ color }"></i>
       <component :is="icon" v-else :size="24" />
@@ -9,8 +9,10 @@
       <strong>{{ title }}</strong>
       <span v-if="description" class="labinux-machine-tile-desc">{{ description }}</span>
       <span v-if="facts" class="labinux-machine-tile-facts">{{ facts }}</span>
+      <span v-if="refusal" class="labinux-machine-tile-reason">{{ refusal }}</span>
     </span>
-    <Lock v-if="refusal" class="labinux-machine-tile-lock" :size="16" role="img" :aria-label="refusal" />
+    <span v-if="available" class="labinux-pill is-success">{{ t('machineTile.available') }}</span>
+    <Lock v-else-if="refusal" class="labinux-machine-tile-lock" :size="16" aria-hidden="true" />
     <ChevronRight class="labinux-machine-tile-go" :size="18" aria-hidden="true" />
   </button>
 </template>
@@ -18,6 +20,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { ChevronRight, Lock } from 'lucide-vue-next'
+import { useTranslations } from '../../composables/useTranslations'
 
 defineProps<{
   title: string
@@ -29,9 +32,16 @@ defineProps<{
   description?: string
   facts?: string
   selected: boolean
-  /** Why this machine cannot start; '' when it can. */
+  /** ocf-core would start it: the tile says so. */
+  available?: boolean
+  /** Why this machine cannot start, in words; '' when it can. */
   refusal?: string
 }>()
+
+const { t } = useTranslations({
+  en: { machineTile: { available: 'Available' } },
+  fr: { machineTile: { available: 'Disponible' } }
+})
 </script>
 
 <style scoped>
@@ -62,6 +72,26 @@ defineProps<{
 .labinux-machine-tile[aria-pressed="true"] {
   border-color: var(--color-primary);
   background: var(--color-primary-bg);
+}
+
+/* The accent sits inside the border, so the selected border still shows. */
+.labinux-machine-tile.is-available {
+  box-shadow: inset 4px 0 0 var(--color-success);
+}
+
+/* Muted by colours, not by opacity: the reason must stay readable. */
+.labinux-machine-tile.is-locked {
+  background: var(--color-bg-tertiary);
+}
+
+.labinux-machine-tile.is-locked .labinux-machine-tile-icon,
+.labinux-machine-tile.is-locked .labinux-machine-tile-text strong {
+  color: var(--color-text-muted);
+}
+
+.labinux-machine-tile-reason {
+  margin-top: var(--spacing-xs);
+  color: var(--color-text-primary);
 }
 
 .labinux-machine-tile-icon {
