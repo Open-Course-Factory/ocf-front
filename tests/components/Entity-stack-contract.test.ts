@@ -62,6 +62,7 @@ import { useLocalMachineRelayConnectionsStore } from '../../src/stores/localMach
 import { useLocalMachineRelayPoolsStore } from '../../src/stores/localMachineRelayPools'
 import { useLocalMachineRelaysStore } from '../../src/stores/localMachineRelays'
 import { useMachineTemplateCategoriesStore } from '../../src/stores/machineTemplateCategories'
+import { useLabTagsStore } from '../../src/stores/labTags'
 import { useFeaturesStore } from '../../src/stores/features'
 import { useProjectFilesStore } from '../../src/stores/projectFiles'
 import { useScenarioSessionsStore } from '../../src/stores/scenarioSessions'
@@ -86,6 +87,7 @@ const STORES: Record<string, () => any> = {
   'Admin/LocalMachineRelayPools.vue': useLocalMachineRelayPoolsStore,
   'Admin/LocalMachineRelays.vue': useLocalMachineRelaysStore,
   'Admin/MachineTemplateCategories.vue': useMachineTemplateCategoriesStore,
+  'Admin/LabTags.vue': useLabTagsStore,
   'Admin/PlatformSettings.vue': useFeaturesStore,
   'Admin/ProjectFiles.vue': useProjectFilesStore,
   'Admin/ScenarioSessions.vue': useScenarioSessionsStore,
