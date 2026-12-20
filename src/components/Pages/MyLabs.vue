@@ -202,7 +202,6 @@ const STANDINGS: LabStanding[] = ['todo', 'going', 'done']
 
 const searched = computed(() => search.value.trim().toLowerCase())
 const isFound = (lab: MyLab) => [lab.title, lab.scenario?.description ?? ''].some(words => words.toLowerCase().includes(searched.value))
-const found = computed(() => labs.value.filter(isFound))
 const standings = computed(() => [
   { value: 'all', label: t('myLabs.all'), count: found.value.length },
   ...STANDINGS.map(value => ({ value, label: t(`myLabs.${value}`), count: found.value.filter(lab => lab.standing === value).length }))
@@ -210,6 +209,9 @@ const standings = computed(() => [
 // ?class=<id>: the welcome page's class card opens that class's labs alone.
 const focusedClass = computed(() => (route.query.class as string) || '')
 const inFocus = (section: LabSection) => !focusedClass.value || (section.kind === 'class' && section.classId === focusedClass.value)
+const focusedLabIds = computed(() => new Set(sections.value.filter(inFocus).flatMap(section => section.labs.map(({ lab }) => lab.id))))
+// The counts of the filter chips count the labs shown: one class's alone when it is asked for.
+const found = computed(() => labs.value.filter(lab => isFound(lab) && (!focusedClass.value || focusedLabIds.value.has(lab.id))))
 const shown = computed(() => sections.value
   .filter(inFocus)
   .map(section => ({ ...section, all: section.labs, labs: section.labs.filter(({ lab }) => isFound(lab) && (standing.value === 'all' || lab.standing === standing.value)) }))
