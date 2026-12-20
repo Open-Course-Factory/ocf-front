@@ -296,12 +296,20 @@ describe('My machines', () => {
       expect(note.findComponent({ name: 'RouterLink' }).props('to')).toEqual({ name: 'Welcome' })
     })
 
+    it('leaves the budget line empty on a free plan, keeping its place so the header does not move', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+      const page = await mountPage()
+
+      expect(page.get('.labinux-my-machines-left').text()).toBe('')
+    })
+
     it('neither locks the blank systems nor shows the free plan note on a paid plan', async () => {
       useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'allowed' } }
       const page = await mountPage()
 
       expect(page.get('[data-testid="blank-systems"]').findAll('.labinux-machine-tile-lock')).toHaveLength(0)
       expect(page.find('[data-testid="free-plan-note"]').exists()).toBe(false)
+      expect(page.get('.labinux-my-machines-left').text()).toBe('You have 4 vCPU and 8 GiB of RAM remaining')
     })
 
     it('keeps the size a template asks for when it resolves on no server', async () => {
