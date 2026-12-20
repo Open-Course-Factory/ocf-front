@@ -283,11 +283,12 @@ describe('My machines', () => {
       expect(startButton(page).attributes('disabled')).toBeDefined()
     })
 
-    it('locks every blank system on a free plan, and says so once with a way to the labs and the plans', async () => {
+    it('locks every blank system on a free plan without a trial, and says so once with a way to the labs and the plans', async () => {
       useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
       const page = await mountPage()
 
-      const systems = page.get('[data-testid="blank-systems"]')
+      expect(page.find('[data-testid="blank-systems"]').exists()).toBe(false)
+      const systems = page.get('[data-testid="locked-systems"]')
       expect(systems.text()).toContain('Your free plan runs labs in your browser. This machine needs our servers.')
       expect(systems.findAll('.labinux-machine-tile-lock')).toHaveLength(2)
       expect(systems.findComponent({ name: 'RouterLink' }).props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
@@ -304,6 +305,16 @@ describe('My machines', () => {
       startOptions[0] = web
 
       expect(page.get('.labinux-my-machines-left').text()).toBe('')
+    })
+
+    it('lets a free plan start the blank systems of its trial, first, and locks only the others', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only', trial_distributions: ['debian'] } }
+      const page = await mountPage()
+
+      expect(offered(page)).toEqual(['debian-12', 'Web server', 'Scratch box', 'PostgreSQL', 'Legacy box', 'ubuntu-24.04'])
+      expect(tile(page, 'debian-12').find('.labinux-machine-tile-lock').exists()).toBe(false)
+      expect(tile(page, 'ubuntu-24.04').find('.labinux-machine-tile-lock').exists()).toBe(true)
+      expect(page.get('[data-testid="locked-systems"]').text()).toContain('Your free plan runs labs in your browser. This machine needs our servers.')
     })
 
     it('puts the blank systems after the ready-made machines on a free plan, and opens on one it can start', async () => {
