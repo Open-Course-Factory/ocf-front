@@ -10,11 +10,12 @@
 -->
 
 <template>
-  <component :is="to ? 'router-link' : 'article'" :to="to" class="labinux-poster" :class="{ 'labinux-poster--link': to, 'labinux-poster--compact': size === 'compact' }">
+  <component :is="to ? 'router-link' : 'article'" :to="to" class="labinux-poster" :class="{ 'labinux-poster--link': to, 'labinux-poster--compact': size === 'compact', 'labinux-poster--subject': subject !== undefined }">
     <span class="labinux-poster-art" :style="artStyle">
       <Terminal :size="16" class="labinux-poster-motif" aria-hidden="true" />
       <span class="labinux-poster-tag">{{ tag }}</span>
       <span class="labinux-poster-title">{{ title }}</span>
+      <span v-if="subject !== undefined" class="labinux-poster-subject">{{ subject }}</span>
     </span>
     <!-- Two lines, always: the posters of a row keep one size, and the whole
          text opens over the poster's lower part, so nothing beside it moves. -->
@@ -46,6 +47,8 @@ const props = withDefaults(defineProps<{
   seed: number | string
   /** Its colours, given: a lab's, by its subject (labPalette). */
   palette?: PosterPalette
+  /** A lab's subject, on its own line under the title; '' keeps the line empty, so lab posters keep one size. */
+  subject?: string
   tag: string
   title: string
   to?: string
@@ -54,7 +57,7 @@ const props = withDefaults(defineProps<{
   size?: 'regular' | 'compact'
   /** What it is about, in two lines; the rest opens in place on demand. */
   description?: string
-}>(), { palette: undefined, to: undefined, cta: '', size: 'regular', description: '' })
+}>(), { palette: undefined, subject: undefined, to: undefined, cta: '', size: 'regular', description: '' })
 
 const { t } = useTranslations({
   en: { showcasePoster: { more: 'See more', less: 'See less' } },
@@ -117,11 +120,6 @@ const artStyle = computed(() => {
   position: absolute;
   top: 12px;
   left: 12px;
-  /* One line: a long tag ends in an ellipsis rather than covering the title. */
-  max-width: calc(100% - 24px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   padding: 4px 10px;
   border-radius: var(--border-radius-pill);
   background: #ffffff;
@@ -141,6 +139,29 @@ const artStyle = computed(() => {
   text-wrap: balance;
   letter-spacing: -0.01em;
   color: var(--poster-fg);
+}
+
+.labinux-poster-subject {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--poster-fg);
+  opacity: 0.85;
+}
+
+/* The subject's line takes its own room under the title, so no title meets the tag. */
+.labinux-poster--subject .labinux-poster-art {
+  height: 188px;
+}
+
+.labinux-poster--subject .labinux-poster-title {
+  bottom: 32px;
 }
 
 .labinux-poster-foot {
@@ -228,7 +249,6 @@ const artStyle = computed(() => {
 .labinux-poster--compact .labinux-poster-tag {
   top: 8px;
   left: 8px;
-  max-width: calc(100% - 16px);
   padding: 2px 8px;
 }
 
@@ -259,5 +279,18 @@ const artStyle = computed(() => {
      poster sits on the same middle. */
   min-height: 36px;
   margin-top: auto;
+}
+.labinux-poster--compact.labinux-poster--subject .labinux-poster-art {
+  height: 122px;
+}
+
+.labinux-poster--compact.labinux-poster--subject .labinux-poster-title {
+  bottom: 28px;
+}
+
+.labinux-poster--compact .labinux-poster-subject {
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
 }
 </style>

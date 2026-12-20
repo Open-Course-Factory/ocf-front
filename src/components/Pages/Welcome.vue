@@ -33,7 +33,7 @@
             <template v-for="other in othersUnderWay" :key="other.id">
               <ShowcasePoster
                 v-if="isRebuildRun(other.run!)"
-                :seed="other.id" :palette="labPalette(other)"
+                :seed="other.id" :palette="labPalette(other)" :subject="subjectWord(other.scenario?.subject)"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
                 :description="labText(other, other.run?.locale ?? '').description"
@@ -46,7 +46,7 @@
               </ShowcasePoster>
               <ShowcasePoster
                 v-else
-                :seed="other.id" :palette="labPalette(other)"
+                :seed="other.id" :palette="labPalette(other)" :subject="subjectWord(other.scenario?.subject)"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
                 :description="labText(other, other.run?.locale ?? '').description"
@@ -99,7 +99,7 @@
             <ShowcasePoster
               v-for="fresh in toDiscover"
               :key="fresh.lab.id"
-              :seed="fresh.lab.id" :palette="labPalette(fresh.lab)"
+              :seed="fresh.lab.id" :palette="labPalette(fresh.lab)" :subject="subjectWord(fresh.lab.scenario?.subject)"
               :tag="fresh.tag"
               :title="fresh.title"
               :description="fresh.description"
@@ -122,7 +122,7 @@
             <ShowcasePoster
               v-for="played in toReplay"
               :key="played.lab.id"
-              :seed="played.lab.id" :palette="labPalette(played.lab)"
+              :seed="played.lab.id" :palette="labPalette(played.lab)" :subject="subjectWord(played.lab.scenario?.subject)"
               :tag="played.tag"
               :title="played.title"
               :description="played.description"
@@ -351,11 +351,10 @@ const beginnersThenShortest = (a: MyLab, b: MyLab) =>
   Number(a.scenario?.difficulty !== 'beginner') - Number(b.scenario?.difficulty !== 'beginner') || minutesOf(a) - minutesOf(b)
 const difficultyWord = useLabDifficulty()
 const subjectWord = useLabSubject()
-const capitalized = (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
-/** Its subject, how hard and how long, "Réseau · Débutant · 45 min"; else how many steps; else just "Lab". */
+/** How hard and how long, "Débutant · 45 min"; else how many steps; else just "Lab". */
 function aboutTag(scenario: AvailableScenario): string {
-  const about = [subjectWord(scenario.subject), difficultyWord(scenario.difficulty), formatMinutes(scenario.estimated_time_minutes, locale.value)].filter(Boolean).map(capitalized).join(' · ')
-  if (about) return about
+  const about = [difficultyWord(scenario.difficulty), formatMinutes(scenario.estimated_time_minutes, locale.value)].filter(Boolean).join(' · ')
+  if (about) return about.charAt(0).toUpperCase() + about.slice(1)
   return scenario.step_count ? t('welcome.steps', { n: scenario.step_count }, scenario.step_count) : t('welcome.labTag')
 }
 

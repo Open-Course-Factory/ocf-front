@@ -175,11 +175,13 @@ describe('Welcome', () => {
     expect(posters.map(poster => poster.get('.labinux-poster-tag').text())).toEqual(['Débutant · 45 min', 'Débutant · 1 h 30', 'Avancé · 30 min', 'Lab'])
   })
 
-  it('names the subject first on a poster, in the subject\'s colours', async () => {
-    const wrapper = await openPage([lab('ping', { subject: 'network', difficulty: 'beginner', estimated_time_minutes: 45 })])
+  it('names the subject on its own line of a poster, in the subject\'s colours, and keeps the whole tag', async () => {
+    const wrapper = await openPage([lab('ping', { subject: 'network', difficulty: 'beginner', estimated_time_minutes: 45 }), lab('plain', { difficulty: 'beginner', estimated_time_minutes: 90 })])
 
-    const poster = wrapper.get('[data-testid="welcome-discover-lab"]')
-    expect(poster.get('.labinux-poster-tag').text()).toBe('Réseau · Débutant · 45 min')
+    const [poster, plain] = wrapper.findAll('[data-testid="welcome-discover-lab"]')
+    expect(poster.get('.labinux-poster-tag').text()).toBe('Débutant · 45 min')
+    expect(poster.get('.labinux-poster-subject').text()).toBe('Réseau')
+    expect(plain.get('.labinux-poster-subject').text(), 'the line stays, so the posters keep one size').toBe('')
     expect(poster.get('.labinux-poster-art').attributes('style')).toContain(`--poster-bg: ${labPalette({ id: 'ping', scenario: { subject: 'network' } }).bg}`)
   })
 
