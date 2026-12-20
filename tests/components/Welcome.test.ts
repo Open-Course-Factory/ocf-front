@@ -28,6 +28,7 @@ vi.mock('../../src/services/domain/challenges/publicChallengeService', async (im
   publicChallengeService: challenges
 }))
 import Welcome from '../../src/components/Pages/Welcome.vue'
+import { plansFor } from '../../src/router/accountRoutes'
 
 const inClass = (group: string, course_name = '') => ({ assignments: [{ group_id: group, group_name: `Classe ${group}`, course_name }] })
 const lab = (id: string, extra: object = {}) => ({ id, name: id, title: id, description: `À propos de ${id}`, launchable: true, step_count: 12, ...extra })
@@ -43,7 +44,7 @@ async function openPage(labs: object[], runs: object[] = []) {
   const wrapper = mount(Welcome, {
     global: {
       plugins: [createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
-      stubs: { ScenarioProvisioningOverlay: true, ClassesElsewhereNotice: { template: '<p data-testid="classes-elsewhere" />' }, 'router-link': { props: ['to'], template: '<a :href="to"><slot /></a>' } }
+      stubs: { ScenarioProvisioningOverlay: true, ClassesElsewhereNotice: { template: '<p data-testid="classes-elsewhere" />' }, 'router-link': { props: ['to'], template: '<a :href="typeof to === \'string\' ? to : JSON.stringify(to)"><slot /></a>' } }
     }
   })
   await flushPromises()
@@ -237,7 +238,7 @@ describe('Welcome', () => {
     expect(card.exists()).toBe(shown)
     if (shown) {
       expect(card.text()).toContain('Vous formez des apprenants')
-      expect(card.get('a').attributes('href')).toBe('/account/plans?highlight=classes')
+      expect(card.get('a').attributes('href')).toBe(JSON.stringify(plansFor('classes')))
     }
   })
 
