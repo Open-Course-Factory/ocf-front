@@ -11,7 +11,7 @@ import { describe, it, expect } from 'vitest'
  * (utils/distributionBrand.ts, drawn by MachineTile's `brand`), GitLab on
  * Legal and Stripe in PlanConfigModal keep FontAwesome's.
  */
-const BRAND_MARKS = ['fa-ubuntu', 'fa-debian', 'fa-fedora', 'fa-redhat', 'fa-suse', 'fa-linux', 'fa-gitlab', 'fa-stripe-s']
+const BRAND_MARKS = ['fa-ubuntu', 'fa-debian', 'fa-fedora', 'fa-redhat', 'fa-centos', 'fa-suse', 'fa-arch-linux', 'fa-linux', 'fa-gitlab', 'fa-stripe-s']
 
 // A class name, not FontAwesome's own CSS variables (--fa-width).
 const FA_CLASS = /(?<![\w-])fa-[a-z][a-z-]*/g
