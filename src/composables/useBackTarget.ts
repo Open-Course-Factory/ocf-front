@@ -62,8 +62,12 @@ export function useBackTarget({ returnTo, supervisorGroup, sessionId, isLabRun }
 
   // vue-router keeps the previous page of this tab in the history state; it
   // survives a reload and is absent in a tab opened on this page directly.
-  const cameFrom = inAppPath(window.history.state?.back)
-  const cameFromName = cameFrom ? router.resolve(cameFrom).name : undefined
+  // Another lab page (a relaunch) and the login page are not where the person
+  // wants to go back to.
+  const previousPath = inAppPath(window.history.state?.back)
+  const previous = previousPath ? router.resolve(previousPath) : null
+  const cameFrom = previous && previous.meta.requiresAuth && previous.name !== 'TerminalSessionView' ? previousPath : null
+  const cameFromName = previous?.name
 
   const back = computed<{ to: RouteLocationRaw; labelKey: string }>(() => {
     // A supervisor's link names the class even when returnTo picks the class page.

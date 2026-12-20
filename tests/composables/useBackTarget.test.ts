@@ -90,4 +90,16 @@ describe('useBackTarget', () => {
   it('leads a machine session opened with no history to My Sessions', () => {
     expect(backLink()).toEqual({ to: { name: 'TerminalSessions' }, label: 'Back to My Sessions' })
   })
+
+  it.each(['/terminal-session/sess-0', '/login?redirect=/terminal-session/sess-1', 'https://evil.example/phish'])(
+    'treats an origin of %s as no history', (path) => {
+      cameFrom(path)
+      expect(backLink({ isLabRun: () => true }).to).toEqual({ name: 'MyLabs' })
+    })
+
+  it('keeps returnTo and a supervisor\'s class ahead of the history', () => {
+    cameFrom('/labs')
+    expect(backLink({ returnTo: ref('/lab-editor?scenarioId=abc') })).toEqual({ to: '/lab-editor?scenarioId=abc', label: 'Back' })
+    expect(backLink({ supervisorGroup: 'g-1' })).toEqual({ to: '/classes/g-1/live?focus=sess-1', label: 'Back to class' })
+  })
 })
