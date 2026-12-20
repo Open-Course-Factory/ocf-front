@@ -114,6 +114,12 @@
           </template>
         </ShowcaseSection>
       </template>
+
+      <!-- Last on the page, so it moves nothing when it comes, or when it does not. -->
+      <ShowcaseSection v-if="newestChallenge" :title="t('welcome.challengesTitle')" :sub="t('welcome.challengesSub')" data-testid="welcome-challenges">
+        <ChallengeBillboard :challenge="newestChallenge" tag="router-link" :to="`/challenges/${newestChallenge.number}?start=1`" />
+        <router-link to="/challenges" class="labinux-welcome-challenges-all">{{ t('welcome.allChallenges') }} ›</router-link>
+      </ShowcaseSection>
     </div>
 
     <!-- While the launch is asked; the run page shows the rest. -->
@@ -132,6 +138,7 @@
 import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import PageFrame from '../Common/PageFrame.vue'
 import ProgressBar from '../Common/ProgressBar.vue'
@@ -148,6 +155,7 @@ import { isBlocked, useLabAvailability } from '../../composables/useLabAvailabil
 import { labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { isPausedRun, isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
+import { publicChallengeService, type PublicChallenge } from '../../services/domain/challenges/publicChallengeService'
 import { classLearnerCount } from '../../services/domain/scenario/teacherService'
 import { useTeacherGroupsStore } from '../../stores/teacherGroups'
 import { classConsoleSections } from '../../utils/classConsoleSections'
@@ -181,7 +189,10 @@ const { t, locale } = useTranslations({
       start: 'Start',
       emptyTitle: 'Nothing new for now',
       empty: 'Your labs appear here as soon as your trainer gives you one, or a lab opens to all. The labs you already did are in My labs.',
-      seeMyLabs: 'See my labs'
+      seeMyLabs: 'See my labs',
+      challengesTitle: 'Fancy a challenge?',
+      challengesSub: 'A new one comes out every week.',
+      allChallenges: 'All the challenges'
     }
   },
   fr: {
@@ -212,7 +223,10 @@ const { t, locale } = useTranslations({
       start: 'Commencer',
       emptyTitle: 'Rien de nouveau pour le moment',
       empty: 'Vos labs apparaissent ici dès que votre formateur vous en donne un, ou qu\'un lab est ouvert à tous. Les labs que vous avez déjà faits sont dans Mes labs.',
-      seeMyLabs: 'Voir mes labs'
+      seeMyLabs: 'Voir mes labs',
+      challengesTitle: 'Envie d\'un défi\u00a0?',
+      challengesSub: 'Un nouveau sort chaque semaine.',
+      allChallenges: 'Tous les défis'
     }
   }
 })
@@ -290,6 +304,14 @@ const toDiscover = computed(() => (sections.value.find(section => section.kind =
   }))
 
 const hasNothingToShow = computed(() => !current.value && !learnedClasses.value.length && !taughtClasses.value.length && !toDiscover.value.length)
+
+// --- The challenges ---------------------------------------------------------------------
+
+// A reminder that they exist: none, or none to be had, and the section is simply not there.
+const newestChallenge = ref<PublicChallenge | null>(null)
+onMounted(async () => {
+  newestChallenge.value = (await publicChallengeService.list().catch(() => null))?.challenges[0] ?? null
+})
 </script>
 
 <style scoped>
@@ -314,6 +336,12 @@ const hasNothingToShow = computed(() => !current.value && !learnedClasses.value.
 
 .labinux-welcome-foot-note.is-warning {
   color: var(--color-warning-text);
+}
+
+.labinux-welcome-challenges-all {
+  align-self: flex-start;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-link);
 }
 
 .labinux-welcome-skeleton {

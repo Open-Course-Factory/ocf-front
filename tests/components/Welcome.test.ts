@@ -20,6 +20,11 @@ vi.mock('../../src/stores/teacherGroups', () => ({ useTeacherGroupsStore: () => 
 const flags = vi.hoisted(() => ({ off: [] as string[] }))
 vi.mock('../../src/composables/useFeatureFlags', () => ({ useFeatureFlags: () => ({ isEnabled: (name: string) => !flags.off.includes(name) }) }))
 
+const challenges = vi.hoisted(() => ({ list: vi.fn() }))
+vi.mock('../../src/services/domain/challenges/publicChallengeService', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../src/services/domain/challenges/publicChallengeService')>(),
+  publicChallengeService: challenges
+}))
 import Welcome from '../../src/components/Pages/Welcome.vue'
 
 const inClass = (group: string, course_name = '') => ({ assignments: [{ group_id: group, group_name: `Classe ${group}`, course_name }] })
@@ -48,6 +53,7 @@ describe('Welcome', () => {
     vi.clearAllMocks()
     teacher.store = reactive({ groupsInCurrentOrganization: [], ensureLoaded: vi.fn(async () => {}) })
     flags.off = []
+    challenges.list.mockResolvedValue({ challenges: [], next_publish_at: null })
   })
 
   it('offers to resume the lab started last, at its step', async () => {
@@ -140,6 +146,27 @@ describe('Welcome', () => {
     await openPage([lab('rogue')])
 
     expect(teacher.store.ensureLoaded).not.toHaveBeenCalled()
+  })
+
+  it('reminds of the challenges at the bottom, the newest one first', async () => {
+    const challenge = (number: number) => ({ number, title_fr: `Défi ${number}`, title_en: '', hook_fr: '', hook_en: '', estimated_minutes: 10, og_image_url: '', publish_at: '2026-11-30T08:00:00Z', step_count: 3 })
+    challenges.list.mockResolvedValue({ challenges: [challenge(7), challenge(6)], next_publish_at: null })
+    const wrapper = await openPage([lab('rogue')])
+
+    const section = wrapper.get('[data-testid="welcome-challenges"]')
+    expect(section.text()).toContain('Envie d\'un défi')
+    expect(section.findAll('a').map(link => link.attributes('href'))).toEqual(['/challenges/7?start=1', '/challenges'])
+    expect(wrapper.findAll('section').at(-1)!.attributes('data-testid')).toBe('welcome-challenges')
+  })
+
+  it.each([
+    ['there is no challenge', () => challenges.list.mockResolvedValue({ challenges: [], next_publish_at: null })],
+    ['the challenges cannot be loaded', () => challenges.list.mockRejectedValue(new Error('down'))]
+  ])('leaves the reminder out when %s', async (_case, arrange) => {
+    arrange()
+    const wrapper = await openPage([lab('rogue')])
+
+    expect(wrapper.find('[data-testid="welcome-challenges"]').exists()).toBe(false)
   })
 })
 
