@@ -14,8 +14,8 @@ const api = vi.hoisted(() => ({ listScenarios: vi.fn(), getMyScenarioSessions: v
 vi.mock('../../src/services/domain/scenario', () => ({ scenarioSessionService: api }))
 const organization = vi.hoisted(() => ({ personal: false }))
 vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' }, get isPersonalOrganizationContext() { return organization.personal } }) }))
-const subscription = vi.hoisted(() => ({ current: null as object | null }))
-vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ get currentSubscription() { return subscription.current } }) }))
+const subscription = vi.hoisted(() => ({ current: null as object | null, load: vi.fn(async () => undefined) }))
+vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ get currentSubscription() { return subscription.current }, getCurrentSubscription: subscription.load }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } }) }))
 const teacher = vi.hoisted(() => ({ store: null as any }))
 vi.mock('../../src/stores/teacherGroups', () => ({ useTeacherGroupsStore: () => teacher.store }))
@@ -213,6 +213,16 @@ describe('Welcome', () => {
     expect(empty).toContain('Aucun lab pour l\'instant')
     expect(empty).toContain('Les labs ouverts à tous apparaissent ici.')
     expect(empty).not.toContain('formateur')
+  })
+
+  it('asks for the plan when nothing has loaded it yet, and not again', async () => {
+    await openPage([lab('rogue')])
+    expect(subscription.load).toHaveBeenCalledTimes(1)
+
+    subscription.load.mockClear()
+    subscription.current = { subscription_type: 'personal' }
+    await openPage([lab('rogue')])
+    expect(subscription.load).not.toHaveBeenCalled()
   })
 
   it.each([
