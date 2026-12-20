@@ -4,12 +4,17 @@ import { useCurrentUserStore } from '../../../stores/currentUser';
 import { useImpersonationStore } from '../../../stores/impersonation';
 import router from '../../../router';
 import { guestRunExpired, guestTokenFor } from '../../auth/guestRun';
+import i18n from '../../../i18n';
 
 export const setupAxiosInterceptors = () => {
 
   // Intercepteur de requête - ajouter automatiquement le token
   axios.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
+      // ocf-core answers in the language chosen in the app, not the browser's
+      // (lab titles, core !902). Read on each request: a switch applies at once.
+      config.headers['Accept-Language'] = i18n.global.locale.value;
+
       // Ne pas ajouter de token aux requêtes d'authentification
       if (config.url?.includes('/auth/login')) {
         return config;
