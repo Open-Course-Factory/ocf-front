@@ -19,7 +19,7 @@ describe('MachineTile icon', () => {
 
     const mark = wrapper.find('.labinux-machine-tile-icon i')
     expect(mark.classes()).toEqual(['fab', 'fa-debian'])
-    expect(mark.attributes('style')).toContain('color: #A80030')
+    expect(mark.attributes('style')).toContain('--labinux-brand: #A80030')
     expect(wrapper.find('.labinux-machine-tile-icon svg').exists()).toBe(false)
   })
 })
