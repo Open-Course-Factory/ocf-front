@@ -3,7 +3,7 @@
   <fieldset class="labinux-feature-chips">
     <legend>{{ t('sessionFeatureChips.label') }}</legend>
     <label
-      v-for="feature in features"
+      v-for="feature in shownFeatures"
       :key="feature.key"
       class="feature-chip"
       :class="{ disabled: !feature.allowed }"
@@ -24,11 +24,12 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useSessionOptionReason } from '../../composables/useSessionOptionReason'
 import { useTranslations } from '../../composables/useTranslations'
 import type { SessionOptionFeature } from '../../types/terminal'
 
-defineProps<{
+const props = defineProps<{
   features: SessionOptionFeature[]
   enabled: Record<string, boolean>
   disabled?: boolean
@@ -40,6 +41,9 @@ const { t } = useTranslations({
   fr: { sessionFeatureChips: { label: 'Options supplémentaires' } }
 })
 const { reasonText } = useSessionOptionReason()
+
+// What the member can switch on first, the locked options after: never mixed.
+const shownFeatures = computed(() => [...props.features.filter(f => f.allowed), ...props.features.filter(f => !f.allowed)])
 </script>
 
 <style scoped>
