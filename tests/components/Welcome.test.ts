@@ -139,6 +139,19 @@ describe('Welcome', () => {
     expect(wrapper.find('[data-testid="welcome-replay"]').exists()).toBe(false)
   })
 
+  it('says how hard and how long each lab is, beginner labs first, then the shortest', async () => {
+    const wrapper = await openPage([
+      lab('hard', { difficulty: 'advanced', estimated_time_minutes: 30 }),
+      lab('long', { difficulty: 'beginner', estimated_time_minutes: 90 }),
+      lab('short', { difficulty: 'beginner', estimated_time_minutes: 45 }),
+      lab('unknown', { step_count: 0 })
+    ])
+
+    const posters = wrapper.findAll('[data-testid="welcome-discover-lab"]')
+    expect(posters.map(poster => poster.get('.labinux-poster-title').text())).toEqual(['short', 'long', 'hard', 'unknown'])
+    expect(posters.map(poster => poster.get('.labinux-poster-tag').text())).toEqual(['Débutant · 45 min', 'Débutant · 1 h 30', 'Avancé · 30 min', 'Lab'])
+  })
+
   it('launches a lab from its poster', async () => {
     api.launchScenario.mockResolvedValue({ scenario_session_id: 'new', terminal_session_id: 't-new', status: 'active' })
     const wrapper = await openPage([lab('fresh')])
