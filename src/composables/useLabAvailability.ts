@@ -48,6 +48,24 @@ export function useLabAvailability() {
   const { t } = useTranslations({
     en: {
       labAvailability: {
+        labels: {
+          budget_exhausted: 'Budget used up',
+          size_over_plan: 'Plan too small',
+          plan: 'Plan too small',
+          no_distribution: 'No machine',
+          server_not_allowed: 'Server not allowed',
+          memory: 'Not enough memory',
+          device: 'Computer needed',
+          browser: 'Browser not supported',
+          needs_container: 'Server needed',
+          servers_required: 'Servers only',
+          needs_paid_plan: 'Paid plan',
+          needs_paid_plan_or_device: 'Paid plan',
+          desktop_unavailable: 'No desktop',
+          exam_already_submitted: 'Exam handed in',
+          declared_image_unavailable: 'Image missing',
+          offline: 'Offline'
+        },
         unavailableNoDistribution: 'No compatible machine available for this lab.',
         unavailableOffline: 'The required server is currently offline.',
         unavailableExamSubmitted: 'You have already handed in this exam.',
@@ -81,6 +99,24 @@ export function useLabAvailability() {
     },
     fr: {
       labAvailability: {
+        labels: {
+          budget_exhausted: 'Budget épuisé',
+          size_over_plan: 'Offre trop petite',
+          plan: 'Offre trop petite',
+          no_distribution: 'Aucune machine',
+          server_not_allowed: 'Serveur non autorisé',
+          memory: 'Mémoire insuffisante',
+          device: 'Ordinateur requis',
+          browser: 'Navigateur non compatible',
+          needs_container: 'Serveur requis',
+          servers_required: 'Serveurs seulement',
+          needs_paid_plan: 'Offre payante',
+          needs_paid_plan_or_device: 'Offre payante',
+          desktop_unavailable: 'Bureau indisponible',
+          exam_already_submitted: 'Examen rendu',
+          declared_image_unavailable: 'Image manquante',
+          offline: 'Hors ligne'
+        },
         unavailableNoDistribution: 'Aucune machine compatible disponible pour ce lab.',
         unavailableOffline: 'Le serveur requis est actuellement hors ligne.',
         unavailableExamSubmitted: 'Vous avez déjà rendu cet examen.',
@@ -163,6 +199,18 @@ export function useLabAvailability() {
     }
   }
 
+  // The refusal in a few words, where the sentence has no room (a poster): the
+  // sentence goes in its tooltip. Unknown reasons read as offline, as in reasonOf.
+  const LABELLED = ['budget_exhausted', 'size_over_plan', 'plan', 'no_distribution', 'server_not_allowed', 'needs_container', 'servers_required',
+    'needs_paid_plan', 'needs_paid_plan_or_device', 'desktop_unavailable', 'exam_already_submitted', 'declared_image_unavailable']
+  const whyNoLocalMachine = (scenario: AvailableScenario) =>
+    scenario.local_machine_unavailable === 'memory' || scenario.local_machine_unavailable === 'device' ? scenario.local_machine_unavailable : 'browser'
+  function labelOf(scenario: AvailableScenario): string {
+    const reason = scenario.block_reason || 'offline'
+    if (reason === 'local_machine_unavailable') return t(`labAvailability.labels.${whyNoLocalMachine(scenario)}`)
+    return t(`labAvailability.labels.${LABELLED.includes(reason) ? reason : 'offline'}`)
+  }
+
   function hintOf(scenario: AvailableScenario): string {
     const reason = scenario.block_reason || 'offline'
     switch (reason) {
@@ -214,5 +262,5 @@ export function useLabAvailability() {
 
   const actionOf = (scenario: AvailableScenario) => paidPlanAction(scenario.block_reason)
 
-  return { reasonOf, hintOf, actionOf, paidPlanAction }
+  return { reasonOf, hintOf, labelOf, actionOf, paidPlanAction }
 }

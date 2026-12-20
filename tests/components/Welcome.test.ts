@@ -200,7 +200,11 @@ describe('Welcome', () => {
     const wrapper = await openPage(labs, runs)
 
     const poster = wrapper.get(`[data-testid="welcome-${section}-lab"]`)
-    expect(poster.text()).toContain('Ce lab a besoin d\'une machine sur nos serveurs.')
+    const refusal = poster.get('[data-testid="lab-refusal"]')
+    expect(refusal.text()).toBe('Offre payante')
+    expect(refusal.attributes('title')).toContain('Ce lab a besoin d\'une machine sur nos serveurs.')
+    expect(refusal.attributes('aria-label')).toBe(refusal.attributes('title'))
+    expect(poster.text()).not.toContain('Ce lab a besoin')
     expect(poster.get('[data-testid="welcome-poster-action"]').text()).toBe('Voir les offres')
   })
 
@@ -215,7 +219,8 @@ describe('Welcome', () => {
     const wrapper = await openPage([lab('big', { launchable: false, block_reason: 'size_over_plan' })])
 
     const poster = wrapper.get('[data-testid="welcome-discover-lab"]')
-    expect(poster.text()).toContain('Les machines de ce lab demandent ensemble plus que ce que permet votre offre.')
+    expect(poster.get('[data-testid="lab-refusal"]').text()).toBe('Offre trop petite')
+    expect(poster.get('[data-testid="lab-refusal"]').attributes('title')).toContain('Les machines de ce lab demandent ensemble plus que ce que permet votre offre.')
     expect(poster.find('button').exists()).toBe(false)
   })
 
