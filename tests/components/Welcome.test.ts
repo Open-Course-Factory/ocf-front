@@ -38,12 +38,15 @@ const run = (scenario_id: string, extra: object = {}) => ({
 })
 const underWay = (id: string, extra: object = {}) => run(id, { status: 'active', resumable: true, resume_mode: 'live', completed_at: undefined, ...extra })
 
+let i18n = createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
+
 async function openPage(labs: object[], runs: object[] = []) {
   api.listScenarios.mockResolvedValue(labs)
   api.getMyScenarioSessions.mockResolvedValue(runs)
+  i18n = createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
   const wrapper = mount(Welcome, {
     global: {
-      plugins: [createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
+      plugins: [i18n],
       stubs: { ScenarioProvisioningOverlay: true, ClassesElsewhereNotice: { template: '<p data-testid="classes-elsewhere" />' }, 'router-link': { props: ['to'], template: '<a :href="typeof to === \'string\' ? to : JSON.stringify(to)"><slot /></a>' } }
     }
   })
@@ -74,6 +77,16 @@ describe('Welcome', () => {
     expect(others[0].get('.labinux-poster-tag').text()).toBe('En pause')
     expect(board.classes()).toContain('labinux-billboard--compact')
     expect(others[0].classes()).toContain('labinux-poster--compact')
+  })
+
+  it('loads the labs again when the language changes, so their titles follow it', async () => {
+    const wrapper = await openPage([lab('fresh', { title: 'Le disque est plein' })])
+    api.listScenarios.mockResolvedValue([lab('fresh', { title: 'The disk is full' })])
+
+    i18n.global.locale.value = 'en'
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="welcome-discover-lab"] .labinux-poster-title').text()).toBe('The disk is full')
   })
 
   it('has nothing to resume when no lab is under way', async () => {
