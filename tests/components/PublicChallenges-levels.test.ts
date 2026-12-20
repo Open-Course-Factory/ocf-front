@@ -41,7 +41,7 @@ async function openList() {
 describe('PublicChallenges levels', () => {
   it('names the level choice the newest challenge\'s button leads to', async () => {
     const w = await openList()
-    expect(w.get('.ocf-challenges-go').text()).toBe('Choix du niveau')
+    expect(w.get('.labinux-challenges-go').text()).toBe('Choix du niveau')
   })
 
   it('shows the levels of a two-level challenge, and none on a one-level one', async () => {
@@ -54,7 +54,7 @@ describe('PublicChallenges levels', () => {
 
   it('sends trainers and training organisations to the features, not to the prices', async () => {
     const band = (await openList()).get('[data-testid="challenges-trainers"]')
-    expect(band.get('.ocf-challenges-trainers-cta').attributes('href')).toMatch(/\/produit$/)
+    expect(band.get('.labinux-challenges-trainers-cta').attributes('href')).toMatch(/\/produit$/)
     const orgs = band.get('[data-testid="challenges-trainers-orgs"]')
     expect(orgs.text()).toContain('organisme de formation')
     expect(orgs.get('a').attributes('href')).toMatch(/\/produit#organismes$/)
