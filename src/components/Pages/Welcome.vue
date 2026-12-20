@@ -33,7 +33,7 @@
             <template v-for="other in othersUnderWay" :key="other.id">
               <ShowcasePoster
                 v-if="isRebuildRun(other.run!)"
-                :seed="other.id" :palette="labPalette(other)" :subject="subjectWord(other.scenario?.subject)"
+                :seed="other.id" :palette="labPalette(other)" :tag-line="tagLine(other)"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
                 :description="labText(other, other.run?.locale ?? '').description"
@@ -46,7 +46,7 @@
               </ShowcasePoster>
               <ShowcasePoster
                 v-else
-                :seed="other.id" :palette="labPalette(other)" :subject="subjectWord(other.scenario?.subject)"
+                :seed="other.id" :palette="labPalette(other)" :tag-line="tagLine(other)"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
                 :description="labText(other, other.run?.locale ?? '').description"
@@ -99,7 +99,7 @@
             <ShowcasePoster
               v-for="fresh in toDiscover"
               :key="fresh.lab.id"
-              :seed="fresh.lab.id" :palette="labPalette(fresh.lab)" :subject="subjectWord(fresh.lab.scenario?.subject)"
+              :seed="fresh.lab.id" :palette="labPalette(fresh.lab)" :tag-line="tagLine(fresh.lab)"
               :tag="fresh.tag"
               :title="fresh.title"
               :description="fresh.description"
@@ -122,7 +122,7 @@
             <ShowcasePoster
               v-for="played in toReplay"
               :key="played.lab.id"
-              :seed="played.lab.id" :palette="labPalette(played.lab)" :subject="subjectWord(played.lab.scenario?.subject)"
+              :seed="played.lab.id" :palette="labPalette(played.lab)" :tag-line="tagLine(played.lab)"
               :tag="played.tag"
               :title="played.title"
               :description="played.description"
@@ -186,7 +186,6 @@ import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useLabDifficulty } from '../../composables/useLabDifficulty'
-import { useLabSubject } from '../../composables/useLabSubject'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
 import { examHandedIn, labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { useRunOutcome } from '../../composables/useRunOutcome'
@@ -350,7 +349,8 @@ const minutesOf = (lab: MyLab) => lab.scenario?.estimated_time_minutes || Number
 const beginnersThenShortest = (a: MyLab, b: MyLab) =>
   Number(a.scenario?.difficulty !== 'beginner') - Number(b.scenario?.difficulty !== 'beginner') || minutesOf(a) - minutesOf(b)
 const difficultyWord = useLabDifficulty()
-const subjectWord = useLabSubject()
+/** A lab's tags in words, first tag first: "Réseau · Linux et shell". */
+const tagLine = (lab: MyLab) => (lab.scenario?.tags ?? []).map(tag => tag.name).join(' · ')
 /** How hard and how long, "Débutant · 45 min"; else how many steps; else just "Lab". */
 function aboutTag(scenario: AvailableScenario): string {
   const about = [difficultyWord(scenario.difficulty), formatMinutes(scenario.estimated_time_minutes, locale.value)].filter(Boolean).join(' · ')

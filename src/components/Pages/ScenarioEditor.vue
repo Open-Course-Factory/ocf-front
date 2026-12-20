@@ -201,6 +201,7 @@
       :readonly="!editingScenario?.isNew && !canEditScenario"
       :machine-templates="machineTemplatesStore.canAuthorTemplates"
       :other-machine-displays="otherMachineDisplays"
+      :lab-tags="labTagsStore.tagsIn(appLocale)"
       :locale="editingLocale"
       :default-locale="scenarioDefaultLocale"
       :translation="editingScenarioTranslation"
@@ -363,13 +364,14 @@ import BaseModal from '../Modals/BaseModal.vue'
 import { scenarioTranslationService, scenarioSessionService, scenarioStepService } from '../../services/domain/scenario'
 import type { LocaleCoverage, StepTranslation, ScenarioTranslation } from '../../services/domain/scenario'
 import { terminalService } from '../../services/domain/terminal/terminalService'
+import { useLabTagsStore } from '../../stores/labTags'
 import type { Size } from '../../types/terminal'
 import { organizationName } from '../../utils/organizationName'
 
 const route = useRoute()
 const router = useRouter()
 
-const { t } = useScenarioEditorI18n()
+const { t, locale: appLocale } = useScenarioEditorI18n()
 const { t: tNetwork } = useLabNetworkI18n()
 
 const scenariosStore = useScenariosStore()
@@ -534,6 +536,7 @@ const loadTranslationCoverage = async () => {
 
 // Machine size catalog, for ScenarioEditModal's instance_type dropdown.
 const sizes = ref<Size[]>([])
+const labTagsStore = useLabTagsStore()
 
 onMounted(async () => {
   await Promise.all([
@@ -546,6 +549,8 @@ onMounted(async () => {
         console.warn('[ScenarioEditor] failed to load sizes catalog, falling back to text input', err)
         sizes.value = []
       }),
+    // Best-effort: without the tags, the editor offers none and keeps the lab's.
+    labTagsStore.loadTags().catch(err => console.warn('[ScenarioEditor] failed to load lab tags', err)),
   ])
 
   const scenarioIdFromUrl = route.query.scenarioId as string | undefined
@@ -939,7 +944,7 @@ const handleCreateNew = async () => {
     name: '',
     title: '',
     difficulty: 'beginner',
-    subject: '',
+    tag_keys: [],
     estimated_time_minutes: 0,
     description: '',
     intro_text: '',

@@ -64,7 +64,7 @@ withDefaults(defineProps<{
   headingTag?: 'h1' | 'h2'
   /** Compact: less tall, for a page where it is one section among others. */
   size?: 'regular' | 'compact'
-  /** The kicker's colours, given: a lab's, by its subject (labPalette). */
+  /** The kicker's colours, given: a lab's, by its first tag (labPalette). */
   kickerPalette?: PosterPalette
 }>(), { accent: '', hook: '', backdropUrl: null, tag: 'section', to: undefined, headingTag: 'h2', size: 'regular' })
 </script>

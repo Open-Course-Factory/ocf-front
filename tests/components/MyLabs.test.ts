@@ -44,6 +44,7 @@ async function openPage(labs: object[], runs: object[] = []) {
   await flushPromises()
   return wrapper
 }
+const network = [{ key: 'network', name: 'Réseau', color: 'violet' }]
 const textOf = (found: DOMWrapper<Element>) => found.text().replace(/\s+/g, ' ')
 
 describe('Mes labs', () => {
@@ -80,17 +81,17 @@ describe('Mes labs', () => {
     expect(wrapper.get('[data-scenario-id="shell"]').attributes('style')).toContain(`--row-accent: ${posterPalette('shell').bg}`)
   })
 
-  it('colours the billboard\'s kicker by the subject of the lab under way', async () => {
-    const wrapper = await openPage([lab('ping', { ...inClass('a', 'Réseaux'), subject: 'network' })], [underWay('ping')])
+  it('colours the billboard\'s kicker by the first tag of the lab under way', async () => {
+    const wrapper = await openPage([lab('ping', { ...inClass('a', 'Réseaux'), tags: network })], [underWay('ping')])
 
-    const network = labPalette({ id: 'ping', scenario: { subject: 'network' } })
-    expect(wrapper.get('[data-testid="current-lab"] .labinux-billboard-kicker').attributes('style')).toContain(`--kicker-bg: ${network.bg}`)
+    const palette = labPalette({ id: 'ping', scenario: { tags: network } })
+    expect(wrapper.get('[data-testid="current-lab"] .labinux-billboard-kicker').attributes('style')).toContain(`--kicker-bg: ${palette.bg}`)
   })
 
-  it('colours a lab by its subject when it has one', async () => {
-    const wrapper = await openPage([lab('ping', { ...inClass('a', 'Réseaux'), subject: 'network' })])
+  it('colours a lab by its first tag when it has one', async () => {
+    const wrapper = await openPage([lab('ping', { ...inClass('a', 'Réseaux'), tags: network })])
 
-    expect(wrapper.get('[data-scenario-id="ping"]').attributes('style')).toContain(`--row-accent: ${labPalette({ id: 'ping', scenario: { subject: 'network' } }).bg}`)
+    expect(wrapper.get('[data-scenario-id="ping"]').attributes('style')).toContain(`--row-accent: ${labPalette({ id: 'ping', scenario: { tags: network } }).bg}`)
   })
 
   it('shows the class\'s labs by course, and the open ones folded after them', async () => {
