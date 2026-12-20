@@ -333,12 +333,13 @@ describe('run to rebuild', () => {
     return wrapper
   }
 
-  it('says the environment is lost, the progress kept, and at which step', async () => {
+  it('marks the run to rebuild and names the step it resumes at', async () => {
     const wrapper = mountLauncher()
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="scenario-card"]').text())
-      .toContain('Environment lost, progress kept (step 4)')
+    const card = wrapper.find('[data-testid="scenario-card"]').text()
+    expect(card).toContain('To rebuild')
+    expect(card).toContain('Step 4')
   })
 
   it('offers Rebuild and resume and Start over, not a Resume into the gone terminal', async () => {
