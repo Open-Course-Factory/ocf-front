@@ -137,17 +137,17 @@ Lab fields:
 - "description" (string): one or two sentences for the catalogue card.
 - "difficulty": "beginner", "intermediate" or "advanced".
 - "estimated_time_minutes" (integer).
-- "instance_type" (string): the machine SIZE key, e.g. "S" or "M" — not an operating system.
+- "instance_type" (string): the machine SIZE key, e.g. "S" or "M", not an operating system.
 - "compatible_instance_types" (array of strings): the distribution names this lab is written for, most preferred first.
 - "os_type" (string): "deb" for Debian/Ubuntu, "alpine" for Alpine. Must match the distribution.
 - "hostname" (string): the terminal's host name, lowercase letters, digits and hyphens only.
 - "required_features" (array of strings): session features the lab cannot run without, e.g. ["network"] when a script installs packages or downloads anything. Without "network" the container has NO network at all.
-- "build_features" (array of strings): features held only while the container is being prepared, then removed — e.g. ["network"] to install packages in setup_script while the learner works offline.
+- "build_features" (array of strings): features held only while the container is being prepared, then removed, e.g. ["network"] to install packages in setup_script while the learner works offline.
 - "flags_enabled" (boolean): true when the lab has flag steps.
 - "crash_traps" (boolean): leave false.
 - "port_exposure_allowed" (boolean): true only if the learner must publish a web port.
-- "machine" (string): leave out — the lab runs in a container. "local" runs it in the learner's browser: a browser lab stays small, and the platform refuses a larger one and names its limits; the internet only through an internet switch, when the learner's plan allows it.
-- "session_user" (integer uid): leave out — the learner is then root. Set it (e.g. 1000) only when the lesson is about permissions, and create that user in setup_script.
+- "machine" (string): leave it out to run the lab in a container. "local" runs it in the learner's browser: a browser lab stays small, and the platform refuses a larger one and names its limits; the internet only through an internet switch, when the learner's plan allows it.
+- "session_user" (integer uid): leave it out to let the learner be root. Set it (e.g. 1000) only when the lesson is about permissions, and create that user in setup_script.
 - "intro_text" (markdown): shown before step 1.
 - "finish_text" (markdown): shown after the last step.
 - "setup_script" (bash): runs once as root when the container is created, before step 1.
@@ -168,11 +168,11 @@ Step fields:
 - "background_timeout_seconds" (integer): leave out unless a background script needs more than a minute.
 - "foreground_script": leave out. It is typed into the learner's live shell.
 ${multiMachine ? EN_STEP_MACHINE : ''}${effects ? `- "intro_effect", "outro_effect": leave out unless asked; otherwise one of ${BANNER_EFFECTS.join(', ')}. "intro_text", "outro_text": the banner's words (max 500 characters).
-` : ''}- "show_immediate_feedback" (boolean): quiz steps — true shows right/wrong after each answer and lets the learner retry (a learning quiz); false is exam mode: one attempt, no correction, only the score.
-- "quiz_scoring_mode": quiz steps — "all_or_nothing" (the default) counts a question only when it is exactly right; "partial" gives each right option ticked its share of the points and takes back "quiz_wrong_penalty" times that share for each wrong one, and the quiz total never goes below 0; "partial_question_floor" is the same except that no question scores below 0, so a wrong guess cannot pull the grade down.
+` : ''}- "show_immediate_feedback" (boolean, quiz steps only): true shows right/wrong after each answer and lets the learner retry (a learning quiz); false is exam mode: one attempt, no correction, only the score.
+- "quiz_scoring_mode" (quiz steps only): "all_or_nothing" (the default) counts a question only when it is exactly right; "partial" gives each right option ticked its share of the points and takes back "quiz_wrong_penalty" times that share for each wrong one, and the quiz total never goes below 0; "partial_question_floor" is the same except that no question scores below 0, so a wrong guess cannot pull the grade down.
 - "quiz_wrong_penalty" (number, 0 to 10, default 1): "partial" and "partial_question_floor" modes only. 0.25 is a usual exam penalty.
-- "show_terminal" (boolean): quiz and survey steps — true opens the step with the terminal docked beside the questions, for questions about what the terminal just showed. Leave out otherwise.
-- "ungraded" (boolean): any step — true leaves the step out of the grade, as a survey is. Leave out unless the grade must come from other steps only.
+- "show_terminal" (boolean, quiz and survey steps only): true opens the step with the terminal docked beside the questions, for questions about what the terminal just showed. Leave out otherwise.
+- "ungraded" (boolean, any step): true leaves the step out of the grade, as a survey is. Leave out unless the grade must come from other steps only.
 - "flag_path" (string): flag steps only. See the flag rules below.
 - "questions" (array): quiz steps only, at least one. See the quiz rules below.
 - "translations" (array): this step's text in other languages: [{"locale", "title", "text_content", "hint_content"${effects ? ', "intro_text", "outro_text"' : ''}}]. At most one entry per locale. Scripts are never translated.
@@ -193,9 +193,9 @@ ${multiMachine ? EN_MACHINES : EN_ONE_MACHINE}
 
 ### Flag steps (step_type "flag")
 - The platform generates a secret flag per learner and per step. The learner must find it in the container and paste it.
-- Either set "flag_path" to an absolute path under /tmp/, /home/, /var/ or /opt/: the platform writes the flag there (one line) when the step starts — the step's text then explains how to find or read it (e.g. it is in a file only a certain user can read).
+- Either set "flag_path" to an absolute path under /tmp/, /home/, /var/ or /opt/: the platform writes the flag there (one line) when the step starts. The step's text then explains how to find or read it (e.g. it is in a file only a certain user can read).
 - Or leave flag_path out and place it yourself in the step's background_script, which receives the flag in the environment variable OCF_FLAG_CURRENT. Read it, unset it immediately, then hide it: \`FLAG="$OCF_FLAG_CURRENT"; unset OCF_FLAG_CURRENT; echo "$FLAG" > /var/lib/app/secret.txt\`. Never leave it in a running process's environment.
-- A background script may instead decide the answer itself by printing a line "OCF_ANSWER: <answer>" — use that when the answer is something the learner must compute (e.g. "how many lines contain ERROR?" after generating a random log).
+- A background script may instead decide the answer itself by printing a line "OCF_ANSWER: <answer>". Use that when the answer is something the learner must compute (e.g. "how many lines contain ERROR?" after generating a random log).
 - Flag steps have no verify_script. Set "flags_enabled": true on the lab.
 
 ### Quiz steps (step_type "quiz")
@@ -259,7 +259,7 @@ Learners often do these labs with no trainer in the room. Everything they need m
   currentHeading: '## The current lab',
   answerHeading: '## Your answer',
   createAnswer: 'Before answering, check every verify script against the rules (exit 0 on success, checks results, idempotent) and every quiz answer against its options.',
-  improveAnswer: 'Return the FULL updated lab — every step, not only the changed ones.',
+  improveAnswer: 'Return the FULL updated lab: every step, not only the changed ones.',
   answerFormat: 'Answer with the JSON object only, in a single ```json code block, with no text before or after it.',
   fixIntro: 'The platform refused your JSON with these problems:',
   fixOutro: 'Fix every one of them and change nothing else. Answer with the full corrected JSON.'
@@ -276,17 +276,17 @@ Champs du lab :
 - "description" (chaîne) : une ou deux phrases pour la fiche du catalogue.
 - "difficulty" : "beginner", "intermediate" ou "advanced".
 - "estimated_time_minutes" (entier).
-- "instance_type" (chaîne) : la clé de TAILLE de la machine, par exemple "S" ou "M" — pas un système d'exploitation.
+- "instance_type" (chaîne) : la clé de TAILLE de la machine, par exemple "S" ou "M", pas un système d'exploitation.
 - "compatible_instance_types" (tableau de chaînes) : les noms des distributions pour lesquelles le lab est écrit, de la préférée à la moins préférée.
 - "os_type" (chaîne) : "deb" pour Debian/Ubuntu, "alpine" pour Alpine. Doit correspondre à la distribution.
 - "hostname" (chaîne) : le nom d'hôte du terminal, en minuscules, chiffres et tirets uniquement.
 - "required_features" (tableau de chaînes) : les fonctionnalités de session sans lesquelles le lab ne peut pas fonctionner, par exemple ["network"] dès qu'un script installe des paquets ou télécharge quoi que ce soit. Sans "network", le conteneur n'a AUCUN accès réseau.
-- "build_features" (tableau de chaînes) : des fonctionnalités accordées uniquement pendant la préparation du conteneur, puis retirées — par exemple ["network"] pour installer des paquets dans setup_script alors que l'apprenant travaille hors ligne.
+- "build_features" (tableau de chaînes) : des fonctionnalités accordées uniquement pendant la préparation du conteneur, puis retirées, par exemple ["network"] pour installer des paquets dans setup_script alors que l'apprenant travaille hors ligne.
 - "flags_enabled" (booléen) : true si le lab comporte des étapes à drapeau.
 - "crash_traps" (booléen) : laissez false.
 - "port_exposure_allowed" (booléen) : true uniquement si l'apprenant doit publier un port web.
-- "machine" (chaîne) : à omettre — le lab s'exécute alors dans un conteneur. "local" l'exécute dans le navigateur de l'apprenant : un lab dans le navigateur reste petit, et la plateforme refuse un lab plus grand en donnant ses limites ; internet seulement par un switch internet, si l'abonnement de l'apprenant le permet.
-- "session_user" (uid entier) : à omettre — l'apprenant est alors root. Ne le renseignez (par exemple 1000) que si la leçon porte sur les permissions, et créez cet utilisateur dans setup_script.
+- "machine" (chaîne) : à omettre pour exécuter le lab dans un conteneur. "local" l'exécute dans le navigateur de l'apprenant : un lab dans le navigateur reste petit, et la plateforme refuse un lab plus grand en donnant ses limites ; internet seulement par un switch internet, si l'abonnement de l'apprenant le permet.
+- "session_user" (uid entier) : à omettre pour que l'apprenant soit root. Ne le renseignez (par exemple 1000) que si la leçon porte sur les permissions, et créez cet utilisateur dans setup_script.
 - "intro_text" (markdown) : affiché avant l'étape 1.
 - "finish_text" (markdown) : affiché après la dernière étape.
 - "setup_script" (bash) : s'exécute une seule fois en root à la création du conteneur, avant l'étape 1.
@@ -307,11 +307,11 @@ Champs d'une étape :
 - "background_timeout_seconds" (entier) : à omettre, sauf si un script d'arrière-plan a besoin de plus d'une minute.
 - "foreground_script" : à omettre. Il est tapé dans le shell de l'apprenant.
 ${multiMachine ? FR_STEP_MACHINE : ''}${effects ? `- "intro_effect", "outro_effect" : à omettre sauf demande ; sinon l'une des valeurs ${BANNER_EFFECTS.join(', ')}. "intro_text", "outro_text" : le texte de la bannière (500 caractères au plus).
-` : ''}- "show_immediate_feedback" (booléen) : étapes quiz — true indique juste/faux après chaque réponse et permet de recommencer (un quiz d'apprentissage) ; false, c'est le mode examen : une seule tentative, pas de correction, seulement le score.
-- "quiz_scoring_mode" : étapes quiz — "all_or_nothing" (par défaut) ne compte une question que si elle est exactement juste ; "partial" donne à chaque bonne option cochée sa part des points, et retire "quiz_wrong_penalty" fois cette part pour chaque mauvaise, sans que le total du quiz descende sous 0 ; "partial_question_floor" fait de même, mais aucune question ne descend sous 0, une réponse au hasard ne fait donc pas baisser la note.
+` : ''}- "show_immediate_feedback" (booléen, étapes quiz seulement) : true indique juste/faux après chaque réponse et permet de recommencer (un quiz d'apprentissage) ; false, c'est le mode examen : une seule tentative, pas de correction, seulement le score.
+- "quiz_scoring_mode" (étapes quiz seulement) : "all_or_nothing" (par défaut) ne compte une question que si elle est exactement juste ; "partial" donne à chaque bonne option cochée sa part des points, et retire "quiz_wrong_penalty" fois cette part pour chaque mauvaise, sans que le total du quiz descende sous 0 ; "partial_question_floor" fait de même, mais aucune question ne descend sous 0, une réponse au hasard ne fait donc pas baisser la note.
 - "quiz_wrong_penalty" (nombre, de 0 à 10, 1 par défaut) : modes "partial" et "partial_question_floor" seulement. 0.25 est une pénalité d'examen courante.
-- "show_terminal" (booléen) : étapes quiz et questionnaire — true ouvre l'étape avec le terminal ancré à côté des questions, pour des questions sur ce que le terminal vient de montrer. À omettre sinon.
-- "ungraded" (booléen) : toute étape — true sort l'étape de la note, comme un questionnaire. À omettre, sauf si la note doit venir des autres étapes seulement.
+- "show_terminal" (booléen, étapes quiz et questionnaire seulement) : true ouvre l'étape avec le terminal ancré à côté des questions, pour des questions sur ce que le terminal vient de montrer. À omettre sinon.
+- "ungraded" (booléen, toute étape) : true sort l'étape de la note, comme un questionnaire. À omettre, sauf si la note doit venir des autres étapes seulement.
 - "flag_path" (chaîne) : étapes à drapeau uniquement. Voir les règles des drapeaux ci-dessous.
 - "questions" (tableau) : étapes quiz uniquement, au moins une. Voir les règles des quiz ci-dessous.
 - "translations" (tableau) : les textes de l'étape dans d'autres langues : [{"locale", "title", "text_content", "hint_content"${effects ? ', "intro_text", "outro_text"' : ''}}]. Une entrée au plus par langue. Les scripts ne se traduisent jamais.
@@ -332,9 +332,9 @@ ${multiMachine ? FR_MACHINES : FR_ONE_MACHINE}
 
 ### Étapes à drapeau (step_type "flag")
 - La plateforme génère un drapeau secret par apprenant et par étape. L'apprenant doit le trouver dans le conteneur et le coller.
-- Soit vous renseignez "flag_path" avec un chemin absolu sous /tmp/, /home/, /var/ ou /opt/ : la plateforme y écrit le drapeau (une ligne) au début de l'étape — le texte de l'étape explique alors comment le trouver ou le lire (par exemple, il se trouve dans un fichier que seul un certain utilisateur peut lire).
+- Soit vous renseignez "flag_path" avec un chemin absolu sous /tmp/, /home/, /var/ ou /opt/ : la plateforme y écrit le drapeau (une ligne) au début de l'étape. Le texte de l'étape explique alors comment le trouver ou le lire (par exemple, il se trouve dans un fichier que seul un certain utilisateur peut lire).
 - Soit vous omettez flag_path et le placez vous-même dans le background_script de l'étape, qui reçoit le drapeau dans la variable d'environnement OCF_FLAG_CURRENT. Lisez-la, supprimez-la aussitôt, puis cachez le drapeau : \`FLAG="$OCF_FLAG_CURRENT"; unset OCF_FLAG_CURRENT; echo "$FLAG" > /var/lib/app/secret.txt\`. Ne le laissez jamais dans l'environnement d'un processus en cours d'exécution.
-- Un script d'arrière-plan peut aussi fixer lui-même la réponse en affichant une ligne "OCF_ANSWER: <réponse>" — à utiliser quand la réponse est quelque chose que l'apprenant doit calculer (par exemple « combien de lignes contiennent ERROR ? » après avoir généré un journal aléatoire).
+- Un script d'arrière-plan peut aussi fixer lui-même la réponse en affichant une ligne "OCF_ANSWER: <réponse>". À utiliser quand la réponse est quelque chose que l'apprenant doit calculer (par exemple « combien de lignes contiennent ERROR ? » après avoir généré un journal aléatoire).
 - Les étapes à drapeau n'ont pas de verify_script. Mettez "flags_enabled": true sur le lab.
 
 ### Étapes quiz (step_type "quiz")
@@ -398,7 +398,7 @@ Les apprenants font souvent ces TP sans formateur dans la salle. Tout ce dont il
   currentHeading: '## Le lab actuel',
   answerHeading: '## Votre réponse',
   createAnswer: 'Avant de répondre, vérifiez chaque script de vérification au regard des règles (exit 0 en cas de réussite, contrôle des résultats, idempotence) et chaque réponse de quiz au regard de ses options.',
-  improveAnswer: 'Renvoyez le lab COMPLET mis à jour — toutes les étapes, pas seulement celles qui ont changé.',
+  improveAnswer: 'Renvoyez le lab COMPLET mis à jour : toutes les étapes, pas seulement celles qui ont changé.',
   answerFormat: 'Répondez uniquement avec l\'objet JSON, dans un seul bloc de code ```json, sans aucun texte avant ni après.',
   fixIntro: 'La plateforme a refusé votre JSON pour les raisons suivantes :',
   fixOutro: 'Corrigez chacun de ces problèmes sans rien modifier d\'autre. Répondez avec le JSON complet corrigé.'
@@ -547,7 +547,7 @@ function catalogSection(text: PromptText, catalog?: ScenarioAiCatalog | null): s
         d.min_size_key && text.minimumSize(d.min_size_key),
         d.supported_features?.length && `${text.featuresWord}: ${d.supported_features.join(', ')}`
       ].filter(Boolean).join('; ')
-      lines.push(`- "${d.name}"${d.description ? ` — ${d.description}` : ''}${extras ? ` (${extras})` : ''}`)
+      lines.push(`- "${d.name}"${d.description ? `: ${d.description}` : ''}${extras ? ` (${extras})` : ''}`)
     }
   } else {
     lines.push(text.noDistributions)
@@ -568,7 +568,7 @@ function catalogSection(text: PromptText, catalog?: ScenarioAiCatalog | null): s
         f.min_size_key && text.minimumSize(f.min_size_key),
         f.always_available && text.worksEverywhere
       ].filter(Boolean).join('; ')
-      const about = [f.name, f.description].filter(Boolean).join(' — ')
+      const about = [f.name, f.description].filter(Boolean).join(': ')
       lines.push(`- "${f.key}"${about ? ` ${about}` : ''}${extras ? ` (${extras})` : ''}`)
     }
   } else {

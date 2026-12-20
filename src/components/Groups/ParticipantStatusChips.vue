@@ -66,7 +66,7 @@ const internetOff = computed(() =>
 )
 
 function blockTitle(label: string, block: ParticipantBlock | null | undefined): string {
-  return block?.reason ? `${label} — ${t('participantChips.reason', { reason: block.reason })}` : label
+  return block?.reason ? `${label} (${t('participantChips.reason', { reason: block.reason })})` : label
 }
 </script>
 

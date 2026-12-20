@@ -278,7 +278,7 @@ describe('buildCreatePrompt', () => {
     }, 'en')
     expect(prompt).toContain('- "debian-12" (os_type "deb"; features: network, docker)')
     expect(prompt).toContain('- "M" Medium (2GB RAM)')
-    expect(prompt).toContain('- "network" Network Access — Provides outbound internet access')
+    expect(prompt).toContain('- "network" Network Access: Provides outbound internet access')
     expect(prompt).toContain('- "docker" Docker (minimum size "M")')
     expect(prompt).toContain('- "effects" Terminal Effects (works on every distribution)')
     expect(prompt).not.toContain('list is not available')

@@ -127,19 +127,19 @@ const { t } = useTranslations({
           },
           step3: {
             title: 'Read the two tabs',
-            steps: '<strong>Steps</strong> — every step of the lab with its type (terminal, flag, reading, quiz), its status, the attempts, hints and time it took, and for a quiz the questions with the learner\'s answer against the correct one.',
-            commands: '<strong>Commands</strong> — everything the learner typed in the terminal during that session, all at once or step by step ("Per step" shows the commands run while each step was active). Exportable as CSV.'
+            steps: '<strong>Steps</strong>: every step of the lab with its type (terminal, flag, reading, quiz), its status, the attempts, hints and time it took, and for a quiz the questions with the learner\'s answer against the correct one.',
+            commands: '<strong>Commands</strong>: everything the learner typed in the terminal during that session, all at once or step by step ("Per step" shows the commands run while each step was active). Exportable as CSV.'
           }
         },
         csv: {
           title: 'The CSV exports',
           analytics: '<strong>Results → Export as CSV</strong>: one line per lab with the class figures.',
-          results: '<strong>View the results → Export CSV / Export selected / Export this learner</strong>: one line per learner and per step — name, email, status, grade, step, title, type, status, attempts, hints, time, and the quiz questions with each answer marked correct or not. Ready for a spreadsheet or a gradebook.',
+          results: '<strong>View the results → Export CSV / Export selected / Export this learner</strong>: one line per learner and per step (name, email, status, grade, step, title, type, status, attempts, hints, time, and the quiz questions with each answer marked correct or not). Ready for a spreadsheet or a gradebook.',
           commands: '<strong>Commands</strong>: from a learner\'s session detail (that session), or from the page The commands typed, below (the whole class).'
         },
         replay: {
           title: 'The commands typed',
-          p1: 'At the bottom of the Results page, under "Following the class": every command typed in the terminals of the class, with the learner and the time. It is a forensic tool — for finding out what happened in one session, not for following the class day to day (the Live page is for that).',
+          p1: 'At the bottom of the Results page, under "Following the class": every command typed in the terminals of the class, with the learner and the time. It is a forensic tool, for finding out what happened in one session, not for following the class day to day (the Live page is for that).',
           search: 'A search box filters the commands; the table pages through them.',
           stopped: '"Include stopped sessions" widens the list to sessions that are over.',
           breakdown: 'Summary cards (total commands, active learners, sessions, average time) and a per-learner breakdown sit above the table.',
@@ -179,19 +179,19 @@ const { t } = useTranslations({
           },
           step3: {
             title: 'Lisez les deux onglets',
-            steps: '<strong>Étapes</strong> — chaque étape du lab avec son type (terminal, flag, lecture, quiz), son statut, les tentatives, les indices et le temps passé, et pour un quiz les questions avec la réponse de l\'apprenant face à la bonne.',
-            commands: '<strong>Commandes</strong> — tout ce que l\'apprenant a tapé dans le terminal pendant cette session, en bloc ou étape par étape (« Par étape » montre les commandes lancées pendant que chaque étape était active). Exportable en CSV.'
+            steps: '<strong>Étapes</strong>\u00a0: chaque étape du lab avec son type (terminal, flag, lecture, quiz), son statut, les tentatives, les indices et le temps passé, et pour un quiz les questions avec la réponse de l\'apprenant face à la bonne.',
+            commands: '<strong>Commandes</strong>\u00a0: tout ce que l\'apprenant a tapé dans le terminal pendant cette session, en bloc ou étape par étape (« Par étape » montre les commandes lancées pendant que chaque étape était active). Exportable en CSV.'
           }
         },
         csv: {
           title: 'Les exports CSV',
           analytics: '<strong>Bilan → Exporter en CSV</strong>\u00a0: une ligne par lab avec les chiffres de la classe.',
-          results: '<strong>Voir les résultats → Exporter CSV / Exporter la sélection / Exporter cet apprenant</strong> : une ligne par apprenant et par étape — nom, e-mail, statut, note, étape, titre, type, statut, tentatives, indices, temps, et les questions de quiz avec chaque réponse marquée juste ou fausse. Prêt pour un tableur ou un carnet de notes.',
+          results: '<strong>Voir les résultats → Exporter CSV / Exporter la sélection / Exporter cet apprenant</strong> : une ligne par apprenant et par étape (nom, e-mail, statut, note, étape, titre, type, statut, tentatives, indices, temps, et les questions de quiz avec chaque réponse marquée juste ou fausse). Prêt pour un tableur ou un carnet de notes.',
           commands: '<strong>Commandes</strong> : depuis le détail de session d\'un apprenant (cette session), ou depuis la page Les commandes tapées, ci-dessous (toute la classe).'
         },
         replay: {
           title: 'Les commandes tapées',
-          p1: 'En bas de la page Bilan, sous «\u00a0Le suivi de la classe\u00a0»\u00a0: toutes les commandes tapées dans les terminaux de la classe, avec l\'apprenant et l\'heure. C\'est un outil d\'enquête — pour comprendre ce qui s\'est passé dans une session, pas pour suivre la classe au quotidien (la page En direct est là pour ça).',
+          p1: 'En bas de la page Bilan, sous «\u00a0Le suivi de la classe\u00a0»\u00a0: toutes les commandes tapées dans les terminaux de la classe, avec l\'apprenant et l\'heure. C\'est un outil d\'enquête, pour comprendre ce qui s\'est passé dans une session, pas pour suivre la classe au quotidien (la page En direct est là pour ça).',
           search: 'Un champ de recherche filtre les commandes ; le tableau les parcourt page par page.',
           stopped: '« Inclure les sessions arrêtées » élargit la liste aux sessions terminées.',
           breakdown: 'Des cartes de synthèse (total des commandes, apprenants actifs, sessions, temps moyen) et une répartition par apprenant précèdent le tableau.',

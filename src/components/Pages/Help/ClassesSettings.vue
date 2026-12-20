@@ -136,9 +136,9 @@ const { t } = useTranslations({
           step2: {
             title: 'Say who leaves the organization with the class',
             description: 'For each member, choose between:',
-            continuing: '<strong>Continuing</strong> (the default) — the learner stays a member of the organization, ready to be put in next year\'s class.',
-            left: '<strong>Leaves</strong> — the learner is offboarded from the organization: they lose access today and their account is erased after the organization\'s retention delay (set by the organization owner in its settings; the platform default applies otherwise). The dialog states the delay.',
-            locked: 'A learner who is also in another open class of the organization cannot leave from here — the dialog says why. "All leave" and "Keep all" set everyone at once.'
+            continuing: '<strong>Continuing</strong> (the default): the learner stays a member of the organization, ready to be put in next year\'s class.',
+            left: '<strong>Leaves</strong>: the learner is offboarded from the organization. They lose access today and their account is erased after the organization\'s retention delay (set by the organization owner in its settings; the platform default applies otherwise). The dialog states the delay.',
+            locked: 'A learner who is also in another open class of the organization cannot leave from here. The dialog says why. "All leave" and "Keep all" set everyone at once.'
           },
           step3: {
             title: 'Confirm',
@@ -151,7 +151,7 @@ const { t } = useTranslations({
             groups: 'Labinux archives its groups with it.',
             continuing: 'Learners marked as continuing keep their account and their organization membership; they simply no longer have this class.',
             left: 'Learners marked as left cannot log in any more. Their account is erased at the end of the retention delay. Adding them again by email (CSV import or "Add member") before that reinstates them.',
-            restore: '"Restore the class", in the same section, reopens it with its groups. Restoring does not reinstate offboarded learners — the organization\'s Members tab does.'
+            restore: '"Restore the class", in the same section, reopens it with its groups. Restoring does not reinstate offboarded learners: the organization\'s Members tab does.'
           },
           autoExpire: 'Archiving from the Settings page is the only action that offboards learners. Removing a learner from the class, or letting Labinux archive it on its date, never touches their account or their organization membership.'
         },
@@ -196,9 +196,9 @@ const { t } = useTranslations({
           step2: {
             title: 'Dites qui quitte l\'organisation avec la classe',
             description: 'Pour chaque membre, choisissez entre :',
-            continuing: '<strong>Continue</strong> (par défaut) — l\'apprenant reste membre de l\'organisation, prêt à rejoindre la classe de l\'an prochain.',
-            left: '<strong>Part</strong> — l\'apprenant est désinscrit de l\'organisation : il perd l\'accès aujourd\'hui et son compte est effacé après le délai de conservation de l\'organisation (fixé par le propriétaire de l\'organisation dans ses paramètres ; à défaut, le délai par défaut de la plateforme). La boîte de dialogue indique le délai.',
-            locked: 'Un apprenant qui est aussi dans une autre classe ouverte de l\'organisation ne peut pas partir d\'ici — la boîte de dialogue dit pourquoi. « Tous partent » et « Tous continuent » règlent tout le monde d\'un coup.'
+            continuing: '<strong>Continue</strong> (par défaut) : l\'apprenant reste membre de l\'organisation, prêt à rejoindre la classe de l\'an prochain.',
+            left: '<strong>Part</strong> : l\'apprenant est désinscrit de l\'organisation. Il perd l\'accès aujourd\'hui et son compte est effacé après le délai de conservation de l\'organisation (fixé par le propriétaire de l\'organisation dans ses paramètres ; à défaut, le délai par défaut de la plateforme). La boîte de dialogue indique le délai.',
+            locked: 'Un apprenant qui est aussi dans une autre classe ouverte de l\'organisation ne peut pas partir d\'ici. La boîte de dialogue dit pourquoi. « Tous partent » et « Tous continuent » règlent tout le monde d\'un coup.'
           },
           step3: {
             title: 'Confirmez',
@@ -211,7 +211,7 @@ const { t } = useTranslations({
             groups: 'Labinux archive ses groupes avec elle.',
             continuing: 'Les apprenants marqués « Continue » gardent leur compte et leur appartenance à l\'organisation ; ils n\'ont simplement plus cette classe.',
             left: 'Les apprenants marqués « Part » ne peuvent plus se connecter. Leur compte est effacé à la fin du délai de conservation. Les ajouter de nouveau par e-mail (import CSV ou « Ajouter un membre ») avant cette date les réintègre.',
-            restore: '« Restaurer la classe », dans la même section, la rouvre avec ses groupes. Restaurer ne réintègre pas les apprenants désinscrits — c\'est l\'onglet Membres de l\'organisation qui le fait.'
+            restore: '« Restaurer la classe », dans la même section, la rouvre avec ses groupes. Restaurer ne réintègre pas les apprenants désinscrits : c\'est l\'onglet Membres de l\'organisation qui le fait.'
           },
           autoExpire: 'L\'archivage depuis la page Réglages est la seule action qui désinscrit des apprenants. Retirer un apprenant de la classe, ou laisser Labinux l\'archiver à sa date, ne touche jamais à son compte ni à son appartenance à l\'organisation.'
         },

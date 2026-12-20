@@ -11,9 +11,9 @@
         <section class="legal-section">
           <h2>{{ t('legal.siteInfo.title') }}</h2>
           <div class="info-block">
-            <p><strong>{{ t('legal.siteInfo.publisher') }}:</strong> {{ COMPANY.name }} — {{ COMPANY.legalForm }} {{ t('legal.siteInfo.withCapital') }} {{ COMPANY.capital }}</p>
+            <p><strong>{{ t('legal.siteInfo.publisher') }}:</strong> {{ COMPANY.name }}, {{ COMPANY.legalForm }} {{ t('legal.siteInfo.withCapital') }} {{ COMPANY.capital }}</p>
             <p><strong>{{ t('legal.siteInfo.registeredOffice') }}:</strong> {{ COMPANY.address }}</p>
-            <p><strong>{{ t('legal.siteInfo.siret') }}:</strong> {{ COMPANY.siret }} — {{ t('legal.siteInfo.rcs') }}: {{ COMPANY.rcs }}</p>
+            <p><strong>{{ t('legal.siteInfo.siret') }}:</strong> {{ COMPANY.siret }}, {{ t('legal.siteInfo.rcs') }}: {{ COMPANY.rcs }}</p>
             <p><strong>{{ t('legal.siteInfo.vat') }}:</strong> {{ COMPANY.vatNumber }}</p>
             <p><strong>{{ t('legal.siteInfo.website') }}:</strong> <a :href="COMPANY.website" target="_blank" rel="noopener noreferrer">{{ COMPANY.website }}</a></p>
             <p><strong>{{ t('legal.siteInfo.email') }}:</strong> <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a></p>

@@ -188,7 +188,7 @@ describe('usePlanFormatters — derivePlanBullets', () => {
       'Internet access',
       // What the customer buys is a machine that survives logging out; the quota
       // is in support of that, not the headline.
-      'Persistent machines — your work is kept between sessions (50 GB)',
+      'Persistent machines: your work is kept between sessions (50 GB)',
       'Command history: 30 days',
       'Session supervision (trainer)',
     ])
