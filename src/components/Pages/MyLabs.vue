@@ -11,7 +11,7 @@
 
 <template>
   <PageFrame class="labinux-my-labs">
-    <PageHeader :title="t('myLabs.title')">
+    <PageHeader :title="t('myLabs.title')" :promise="t('myLabs.promise')" :accent="t('myLabs.promiseAccent')">
       <!-- Whoever may author labs may bring one in. -->
       <ScenarioImportButton v-if="canAccessScenarioEditor && !learnsHere" @imported="handleImported" />
       <router-link v-if="focusedClass" to="/labs" data-testid="all-my-labs">{{ t('myLabs.allMyLabs') }}</router-link>
@@ -23,16 +23,16 @@
     <EmptyState v-else-if="!labs.length" :icon="FlaskConical" :title="t('myLabs.emptyTitle')" :description="t('myLabs.empty')" />
 
     <template v-else>
-      <section v-if="current" class="labinux-my-labs-current" :aria-label="t('myLabs.current')" data-testid="current-lab">
-        <div>
-          <small v-if="currentCourse">{{ currentCourse }}</small>
-          <h2>{{ current.title }}</h2>
-          <p>{{ currentWords }}</p>
-          <ProgressBar v-if="currentSteps" :value="current.run?.completed_steps || 0" :max="currentSteps" />
-        </div>
-        <Button v-if="current.run && isRebuildRun(current.run)" variant="primary" :loading="busyLabId === current.id" :disabled="!!busyLabId" @click="handleRebuild(current)">{{ t('myLabs.rebuild') }}</Button>
-        <Button v-else-if="current.run?.terminal_session_id" variant="primary" :to="`/terminal-session/${current.run.terminal_session_id}`">{{ t('myLabs.resume') }}</Button>
-      </section>
+      <CurrentLabBillboard
+        v-if="current"
+        :lab="current"
+        :course="currentCourse"
+        :busy="!!busyLabId"
+        :rebuilding="busyLabId === current.id"
+        :aria-label="t('myLabs.current')"
+        data-testid="current-lab"
+        @rebuild="handleRebuild(current)"
+      />
 
       <div class="labinux-my-labs-tools">
         <FilterChips v-model="standing" :options="standings" :label="t('myLabs.filter')" />
@@ -41,7 +41,7 @@
 
       <p v-if="!shown.length" class="labinux-my-labs-none">{{ t('myLabs.none') }}</p>
       <template v-for="(section, index) in shown" :key="section.key">
-        <h2 v-if="startsGroup(index)" class="labinux-my-labs-group">{{ groupTitle(section) }}</h2>
+        <h2 v-if="startsGroup(index)" class="labinux-section-title labinux-my-labs-group">{{ groupTitle(section) }}</h2>
         <FoldSection :title="titleOf(section)" :meta="metaOf(section)" :folded="isShut(section)" data-testid="lab-section" :data-section="section.kind" @toggle="toggleFold(section.key)">
           <template v-if="section.kind === 'admin'" #badge><AdminBadge icon-only /></template>
           <RowList>
@@ -89,12 +89,11 @@ import EmptyState from '../Common/EmptyState.vue'
 import FilterChips from '../Common/FilterChips.vue'
 import FoldSection from '../Common/FoldSection.vue'
 import PageHeader from '../Common/PageHeader.vue'
-import ProgressBar from '../Common/ProgressBar.vue'
 import RowList from '../Common/RowList.vue'
+import CurrentLabBillboard from '../Labs/CurrentLabBillboard.vue'
 import LabRow from '../Labs/LabRow.vue'
 import ScenarioImportButton from '../ScenarioEditor/ScenarioImportButton.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
-import Button from '../UI/Button.vue'
 import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLearnsHere } from '../../composables/useLearnsHere'
@@ -103,7 +102,6 @@ import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useNotification } from '../../composables/useNotification'
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess'
 import { useScenarioExport } from '../../composables/useScenarioExport'
-import { isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { isExamAlreadySubmitted } from '../../composables/useScenarioRunRecovery'
 import { useTranslations } from '../../composables/useTranslations'
 import { scenarioSessionService } from '../../services/domain/scenario'
@@ -112,13 +110,13 @@ const { t } = useTranslations({
   en: {
     myLabs: {
       title: 'My labs',
+      promise: 'All your labs,',
+      promiseAccent: 'in one place.',
       allMyLabs: 'All my labs',
       retry: 'Retry',
       emptyTitle: 'No lab yet',
       empty: 'Your labs appear here as soon as your trainer gives you one.',
       current: 'The lab you are on',
-      resume: 'Resume',
-      rebuild: 'Rebuild and resume',
       filter: 'Filter the labs',
       all: 'All',
       todo: 'To do',
@@ -145,13 +143,13 @@ const { t } = useTranslations({
   fr: {
     myLabs: {
       title: 'Mes labs',
+      promise: 'Tous vos labs,',
+      promiseAccent: 'au même endroit.',
       allMyLabs: 'Tous mes labs',
       retry: 'Réessayer',
       emptyTitle: 'Aucun lab pour le moment',
       empty: 'Vos labs apparaissent ici dès que votre formateur vous en donne un.',
       current: 'Le lab en cours',
-      resume: 'Reprendre',
-      rebuild: 'Reconstruire et reprendre',
       filter: 'Filtrer les labs',
       all: 'Tous',
       todo: 'À faire',
@@ -187,12 +185,6 @@ const { exportScenario } = useScenarioExport()
 
 const { scenarios, runs, isLoading, error, load, currentOrgId, inOrganization } = useLoadedLabs()
 const { labs, current, currentCourse, sections, severalClasses } = useMyLabs(scenarios, runs)
-
-// --- The lab they are on ----------------------------------------------------------------
-
-const runStanding = useRunStanding()
-const currentSteps = computed(() => current.value?.scenario?.step_count || current.value?.run?.total_steps || 0)
-const currentWords = computed(() => current.value?.run ? runStanding(current.value.run, currentSteps.value) : '')
 
 // --- What is shown ----------------------------------------------------------------------
 
@@ -287,44 +279,6 @@ function handleImported() {
 </script>
 
 <style scoped>
-.labinux-my-labs-current {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px var(--spacing-lg);
-  padding: 18px;
-  border: var(--border-width-thin) solid var(--color-border-light);
-  border-radius: var(--border-radius-lg);
-  background: var(--color-bg-primary);
-}
-
-.labinux-my-labs-current > div {
-  flex: 1 1 300px;
-  min-width: 0;
-}
-
-.labinux-my-labs-current small {
-  color: var(--color-text-muted);
-}
-
-.labinux-my-labs-current h2 {
-  margin: 0 0 4px;
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.labinux-my-labs-current p {
-  margin: 0 0 10px;
-  font-size: var(--font-size-control);
-  color: var(--color-text-secondary);
-}
-
-.labinux-my-labs-current .btn {
-  min-width: 150px;
-  min-height: 44px;
-}
-
 .labinux-my-labs-tools {
   display: flex;
   flex-wrap: wrap;
@@ -341,9 +295,6 @@ function handleImported() {
 
 .labinux-my-labs-group {
   margin: var(--spacing-sm) 0 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
 }
 
 .labinux-my-labs-none {

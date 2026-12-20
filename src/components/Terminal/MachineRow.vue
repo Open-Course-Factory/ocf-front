@@ -4,7 +4,7 @@
   with `menu`.
 -->
 <template>
-  <ListRow lead-on-top :title="title" :details="details" :data-testid="`machine-${sessionId}`" :menu-testid="`more-${sessionId}`">
+  <ListRow lead-on-top :accent="state === 'running' ? 'var(--gradient-brand)' : undefined" :title="title" :details="details" :data-testid="`machine-${sessionId}`" :menu-testid="`more-${sessionId}`">
     <template #lead><StateLabel :tone="TONES[state]" :over="state === 'ended'">{{ stateLabel }}</StateLabel></template>
     <template v-if="$slots.title" #title><slot name="title" /></template>
     <template #extra><slot name="extra" /></template>

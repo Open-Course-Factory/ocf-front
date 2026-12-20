@@ -3,7 +3,7 @@
      card, and its plan and settings are in Mon compte. -->
 <template>
   <PageFrame>
-    <PageHeader :title="t('organizationsPage.title')" :intro="t('organizationsPage.intro')">
+    <PageHeader :title="t('organizationsPage.title')" :promise="t('organizationsPage.promise')" :accent="t('organizationsPage.promiseAccent')" :intro="t('organizationsPage.intro')">
       <button v-if="planAllowsClassrooms !== false" type="button" class="labinux-btn is-primary" data-testid="org-create" @click="openCreate">
         {{ t('organizationsPage.create') }}
       </button>
@@ -62,6 +62,8 @@ const { t } = useTranslations({
   en: {
     organizationsPage: {
       title: 'Your organisations',
+      promise: 'Work',
+      promiseAccent: 'with your teams.',
       intro: 'The teams you belong to, with their members, their classes and their labs.',
       create: 'Create an organisation',
       empty: {
@@ -82,6 +84,8 @@ const { t } = useTranslations({
   fr: {
     organizationsPage: {
       title: 'Vos organisations',
+      promise: 'Travaillez',
+      promiseAccent: 'avec vos équipes.',
       intro: 'Les équipes dont vous faites partie, avec leurs membres, leurs classes et leurs labs.',
       create: 'Créer une organisation',
       empty: {
@@ -172,7 +176,7 @@ async function describeCreateFailure(err: any): Promise<string> {
 <style scoped>
 .labinux-orgs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 16px;
 }
 

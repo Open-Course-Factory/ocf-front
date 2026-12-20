@@ -37,13 +37,6 @@ withDefaults(defineProps<{ title: string, sub?: string }>(), { sub: '' })
   gap: 14px;
 }
 
-.labinux-section-title {
-  margin: 0;
-  font-size: var(--font-size-2xl);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--color-text-primary);
-}
 
 .labinux-section-sub {
   font-size: var(--font-size-base);

@@ -17,6 +17,7 @@
     :description="describe ? description : ''"
     :details="details"
     :menu-testid="`lab-menu-${lab.id}`"
+    :accent="posterPalette(lab.id).bg"
     data-testid="scenario-card"
     :data-scenario-name="scenario?.name || lab.title"
     :data-scenario-id="lab.id"
@@ -106,6 +107,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import type { MyScenarioSession } from '../../services/domain/scenario'
 import { computerGiBNeeded, LOCAL_MACHINE_PLAIN_MIB } from '../../services/domain/terminal/localMachineFit'
 import { formatMinutes } from '../../utils/formatters'
+import { posterPalette } from '../Showcase/posterPalette'
 
 const props = defineProps<{
   lab: MyLab
