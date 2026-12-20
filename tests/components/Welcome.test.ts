@@ -108,6 +108,33 @@ describe('Welcome', () => {
     expect(discovered.map(poster => poster.get('.labinux-poster-title').text())).toEqual(['fresh'])
   })
 
+  it('offers to play again the labs open to all that were finished or given up', async () => {
+    const wrapper = await openPage(
+      [lab('fresh'), lab('played'), lab('given-up'), lab('going')],
+      [run('played', { grade: 81.4 }), run('given-up', { status: 'abandoned', completed_at: undefined }), underWay('going')]
+    )
+
+    const replays = wrapper.get('[data-testid="welcome-replay"]').findAll('[data-testid="welcome-replay-lab"]')
+    expect(replays.map(poster => poster.get('.labinux-poster-title').text())).toEqual(['played', 'given-up'])
+    expect(replays[0].text()).toContain('Terminé le 10/12/2026 · note 81 %')
+    expect(replays[1].text()).toContain('vous avez abandonné votre dernier essai')
+  })
+
+  it('starts a lab again from its replay poster', async () => {
+    api.launchScenario.mockResolvedValue({ scenario_session_id: 'new', terminal_session_id: 't-new', status: 'active' })
+    const wrapper = await openPage([lab('played')], [run('played')])
+
+    await wrapper.get('[data-testid="welcome-replay-lab"] button').trigger('click')
+
+    expect(api.launchScenario).toHaveBeenCalledWith('played', expect.objectContaining({ organization_id: 'org-here' }))
+  })
+
+  it('has nothing to play again when no open lab was played', async () => {
+    const wrapper = await openPage([lab('fresh')])
+
+    expect(wrapper.find('[data-testid="welcome-replay"]').exists()).toBe(false)
+  })
+
   it('launches a lab from its poster', async () => {
     api.launchScenario.mockResolvedValue({ scenario_session_id: 'new', terminal_session_id: 't-new', status: 'active' })
     const wrapper = await openPage([lab('fresh')])
@@ -126,7 +153,7 @@ describe('Welcome', () => {
   })
 
   it('says so when there is nothing to resume, to join or to discover', async () => {
-    const wrapper = await openPage([lab('shell')], [run('shell')])
+    const wrapper = await openPage([lab('admin-only', { admin_only: true })])
 
     expect(wrapper.get('[data-testid="welcome-empty"]').text()).toContain('Rien de nouveau pour le moment')
 
