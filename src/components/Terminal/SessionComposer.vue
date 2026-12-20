@@ -63,8 +63,8 @@
       </p>
     </div>
 
-    <!-- Only for personal plans with locked items: a learner cannot upgrade. -->
-    <router-link v-if="hasLockedItems && !isAssignedSubscription" :to="plansFor('servers')" class="unlock-link">
+    <!-- Only for a plan of one's own: a learner cannot change theirs. -->
+    <router-link v-if="planLocksSomething && !isAssignedSubscription" :to="plansFor('servers')" class="unlock-link">
       <Zap :size="14" aria-hidden="true" />
       {{ t('sessionComposer.seePlans') }}
     </router-link>
@@ -75,7 +75,7 @@
 import { CircleHelp, Eye, Lock, TriangleAlert, Zap } from 'lucide-vue-next'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { useSessionOptionReason } from '../../composables/useSessionOptionReason'
+import { liftedByPlan, useSessionOptionReason } from '../../composables/useSessionOptionReason'
 import { plansFor } from '../../router/accountRoutes'
 import { terminalService } from '../../services/domain/terminal'
 import { capacityRank, formatMemoryMb, pickLargestSelectableSize } from '../../utils/quotaFormatters'
@@ -239,12 +239,10 @@ const remainingResourcesLabel = computed(() => {
   return t('sessionComposer.remainingResources', { cpu: cpuPart, mem: memPart })
 })
 
-const hasLockedItems = computed(() => {
-  if (!sessionOptions.value) return false
-  const hasLockedSizes = sessionOptions.value.allowed_sizes.some(s => !s.allowed && s.reason !== 'min_size')
-  const hasLockedFeatures = availableFeatures.value.some(f => !f.allowed)
-  return hasLockedSizes || hasLockedFeatures
-})
+// A larger plan would unlock a size or an option: the plans are worth a look.
+const planLocksSomething = computed(() =>
+  [...(sessionOptions.value?.allowed_sizes ?? []), ...availableFeatures.value].some(item => !item.allowed && liftedByPlan(item.reason))
+)
 
 // Methods
 // Order the defaulting walk prefers when nothing is remembered. Debian is the
