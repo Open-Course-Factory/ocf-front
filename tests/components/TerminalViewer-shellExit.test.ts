@@ -220,4 +220,12 @@ describe('TerminalViewer — the learner leaves the shell with exit', () => {
     expect(FakeWebSocket.instances.length).toBe(sockets)
     expect(wrapper.find('.terminal-end-state').exists()).toBe(true)
   }, 10000)
+  it('gives way to the end of the session', async () => {
+    const wrapper = await closeSocketWith(1000, { hasScenario: true })
+
+    await wrapper.setProps({ endReason: 'expired' })
+
+    expect(wrapper.find('.terminal-end-state').text()).not.toContain('The terminal closed')
+    expect(wrapper.find('.end-state--expired').exists()).toBe(true)
+  })
 })

@@ -560,9 +560,12 @@ const isMachineRunning = computed(() => isSessionActive(sessionInfo.value))
 // The reason actually rendered by the overlay: the runtime end-state takes
 // precedence over the prop-driven end reason.
 const effectiveEndReason = computed<EndStateReason | ''>(() => {
-  if (runtimeEndReason.value) return runtimeEndReason.value
-  if (props.endReason === 'completed' && continuedAfterCompletion.value && isMachineRunning.value) return ''
-  return props.endReason
+  const sessionEnd = props.endReason === 'completed' && continuedAfterCompletion.value && isMachineRunning.value
+    ? ''
+    : props.endReason
+  // A shell the learner left matters less than the session's own end.
+  if (runtimeEndReason.value === 'shell_exited') return sessionEnd || 'shell_exited'
+  return runtimeEndReason.value || sessionEnd
 })
 
 const sessionControls = useSessionControlTexts()
