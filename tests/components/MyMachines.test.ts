@@ -283,24 +283,58 @@ describe('My machines', () => {
       expect(startButton(page).attributes('disabled')).toBeDefined()
     })
 
-    it('locks every blank system on a free plan, and says so once with a way to the labs and the plans', async () => {
+    it('locks every blank system on a free plan without a trial, and says so once with a way to the labs and the plans', async () => {
       useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
       const page = await mountPage()
 
-      const systems = page.get('[data-testid="blank-systems"]')
+      expect(page.find('[data-testid="blank-systems"]').exists()).toBe(false)
+      const systems = page.get('[data-testid="locked-systems"]')
       expect(systems.text()).toContain('Your free plan runs labs in your browser. This machine needs our servers.')
       expect(systems.findAll('.labinux-machine-tile-lock')).toHaveLength(2)
       expect(systems.findComponent({ name: 'RouterLink' }).props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
       const note = page.get('[data-testid="free-plan-note"]')
-      expect(note.text()).toContain('With the free plan, your labs run in your browser. The machines on this page need a paid plan.')
+      expect(note.text()).toContain('With the free plan, your labs run in your browser, and you can start the machines marked Available. The others need a paid plan.')
       expect(note.findComponent({ name: 'RouterLink' }).props('to')).toEqual({ name: 'Welcome' })
     })
 
-    it('leaves the budget line empty on a free plan, keeping its place so the header does not move', async () => {
+    it('leaves the budget line empty on a free plan when no machine can start, keeping its place', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+      const web = startOptions[0]
+      startOptions[0] = { ...web, allowed: false, reason: 'needs_paid_plan' }
+      const page = await mountPage()
+      startOptions[0] = web
+
+      expect(page.get('.labinux-my-machines-left').text()).toBe('')
+    })
+
+    it('lets a free plan start the blank systems of its trial, first, and locks only the others', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only', trial_distributions: ['debian-12'] } }
+      const page = await mountPage()
+
+      expect(offered(page)).toEqual(['debian-12', 'Web server', 'Scratch box', 'PostgreSQL', 'Legacy box', 'ubuntu-24.04'])
+      expect(tile(page, 'debian-12').find('.labinux-machine-tile-lock').exists()).toBe(false)
+      expect(tile(page, 'ubuntu-24.04').find('.labinux-machine-tile-lock').exists()).toBe(true)
+      expect(page.get('[data-testid="locked-systems"]').text()).toContain('Your free plan runs labs in your browser. This machine needs our servers.')
+    })
+
+    it('puts the blank systems after the ready-made machines on a free plan, and opens on one it can start', async () => {
       useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
       const page = await mountPage()
 
-      expect(page.get('.labinux-my-machines-left').text()).toBe('')
+      expect(offered(page)).toEqual(['Web server', 'Scratch box', 'PostgreSQL', 'Legacy box', 'debian-12', 'ubuntu-24.04'])
+      expect(panel(page).text()).toContain('Web server')
+      expect(tile(page, 'debian-web').attributes('aria-pressed')).toBe('true')
+    })
+
+    it('starts on a free plan the ready-made machine ocf-core allows, and then shows the budget', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+      const page = await mountPage()
+
+      expect(page.get('[data-testid="ready-machines"]').text()).toContain('Web server')
+      expect(tile(page, 'debian-web').text()).toContain('Available')
+      await tile(page, 'debian-web').trigger('click')
+      expect(startButton(page).attributes('disabled')).toBeUndefined()
+      expect(page.get('.labinux-my-machines-left').text()).toBe('You have 4 vCPU and 8 GiB of RAM remaining')
     })
 
     it('neither locks the blank systems nor shows the free plan note on a paid plan', async () => {

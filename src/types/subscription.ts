@@ -45,6 +45,8 @@ export interface SubscriptionPlan extends BaseEntity {
   port_exposure_ttl_minutes?: number
   /** Machines in the learner's browser: off, allowed for Local scenarios, or also the default for By account ones. */
   local_machines?: LocalMachinesSetting
+  /** Distributions a browser-only plan may still run on our servers ("alpine"). */
+  trial_distributions?: string[]
   /** Whether the plan's holders may build machine templates (with the teacher role or above). */
   machine_templates_enabled?: boolean
   group_management_enabled?: boolean

@@ -80,6 +80,15 @@ describe('useLabAvailability', () => {
     expect(actionOf(blocked('servers_required'))).toBeNull()
   })
 
+  it('names every refusal in a few words, for a place too small for the sentence', () => {
+    i18n.global.locale.value = 'fr'
+    const { labelOf } = availability()
+    expect(labelOf(blocked('needs_paid_plan'))).toBe('Offre payante')
+    expect(labelOf(blocked('size_over_plan'))).toBe('Offre trop petite')
+    expect(labelOf({ launchable: false, block_reason: 'local_machine_unavailable', local_machine_unavailable: 'device' } as AvailableScenario)).toBe('Ordinateur requis')
+    expect(labelOf(blocked('something_new'))).toBe('Hors ligne')
+  })
+
   // The lab's settings keep it in the browser, though it can only run on a
   // server: the learner tells their trainer, or us when the lab is public.
   it.each([
@@ -93,6 +102,16 @@ describe('useLabAvailability', () => {
     assign()
     expect(reasonOf(blocked(reason))).toBe(sentence)
     expect(hintOf(blocked(reason))).toBe(TELL_TRAINER)
+  })
+
+  it.each([
+    ['exam_needs_server', 'Examen'],
+    ['lab_too_big_for_browser', 'Trop de machines'],
+    ['machine_needs_server', 'Machine virtuelle'],
+    ['needs_container', 'Serveur requis']
+  ])('names %s in a few words on a poster', (reason, label) => {
+    i18n.global.locale.value = 'fr'
+    expect(availability().labelOf(blocked(reason))).toBe(label)
   })
 
   it('says in French why an exam runs on our servers, without suspecting the learner', () => {

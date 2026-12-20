@@ -7,8 +7,8 @@
   <PageFrame ref="page" class="labinux-my-machines" :data-view="view">
     <PageHeader :title="t('myMachines.title')">
       <!-- Reserved: the line is always there, so the answer moves nothing.
-           Empty on a free plan, which starts nothing here. -->
-      <p class="labinux-my-machines-left">{{ freeAccount ? '' : starter?.remainingResourcesLabel }}</p>
+           Empty on a free plan that can start nothing here. -->
+      <p class="labinux-my-machines-left">{{ budgetMeansSomething ? starter?.remainingResourcesLabel : '' }}</p>
     </PageHeader>
 
     <SegmentedControl
@@ -53,68 +53,74 @@
             <MachineTile v-for="i in 4" :key="i" title="" :selected="false" class="labinux-my-machines-skeleton" disabled tabindex="-1" aria-hidden="true" />
           </div>
           <template v-else>
-            <div v-if="shownSystems.length" class="labinux-my-machines-group" data-testid="blank-systems">
-              <div class="labinux-my-machines-group-head">
-                <h3>{{ t('myMachines.systems') }}</h3>
-                <router-link v-if="freeAccount" :to="plansFor('servers')">{{ t('myMachines.seePlans') }}</router-link>
+            <!-- What can start first: on a free plan, the blank systems outside its
+                 trial come last, after the ready-made machines. -->
+            <template v-for="group in groupOrder" :key="group.id">
+              <div v-if="group.part === 'systems' && group.systems.length" class="labinux-my-machines-group" :data-testid="group.id">
+                <div class="labinux-my-machines-group-head">
+                  <h3>{{ group.title }}</h3>
+                  <router-link v-if="group.locked" :to="plansFor('servers')">{{ t('myMachines.seePlans') }}</router-link>
+                </div>
+                <p v-if="group.locked" class="labinux-my-machines-group-reason">
+                  <Lock :size="14" aria-hidden="true" />
+                  {{ reasonText('needs_paid_plan') }}
+                </p>
+                <div class="labinux-my-machines-tiles">
+                  <MachineTile
+                    v-for="system in group.systems"
+                    :key="system.name"
+                    :title="system.name"
+                    :description="systemLine(system)"
+                    compact
+                    :refusal="group.locked ? t('myMachines.needsServers') : ''"
+                    :brand="distributionIcon(system)"
+                    :color="distributionColor(system)"
+                    :selected="!template && starter?.selectedDistribution?.name === system.name"
+                    :data-testid="`machine-tile-${system.name}`"
+                    @click="pickSystem(system)"
+                  />
+                </div>
               </div>
-              <p v-if="freeAccount" class="labinux-my-machines-group-reason">
-                <Lock :size="14" aria-hidden="true" />
-                {{ reasonText('needs_paid_plan') }}
-              </p>
-              <div class="labinux-my-machines-tiles">
-                <MachineTile
-                  v-for="system in shownSystems"
-                  :key="system.name"
-                  :title="system.name"
-                  :description="systemLine(system)"
-                  compact
-                  :refusal="freeAccount ? t('myMachines.needsServers') : ''"
-                  :brand="distributionIcon(system)"
-                  :color="distributionColor(system)"
-                  :selected="!template && starter?.selectedDistribution?.name === system.name"
-                  :data-testid="`machine-tile-${system.name}`"
-                  @click="pickSystem(system)"
-                />
-              </div>
-            </div>
-            <div v-if="startableTemplates.length" class="labinux-my-machines-group" data-testid="ready-machines">
-              <h3>{{ t('myMachines.templates') }}</h3>
-              <div class="labinux-my-machines-tiles">
-                <MachineTile
-                  v-for="item in startableTemplates"
-                  :key="item.id"
-                  :title="item.title || item.name"
-                  :description="item.description"
-                  :facts="factsOf(item)"
-                  :icon="templateKindIcon(item.kind)"
-                  :selected="template?.id === item.id"
-                  :available="startOptions.get(item.id!)?.allowed"
-                  :data-testid="`machine-tile-${item.name}`"
-                  @click="pickTemplate(item)"
-                />
-              </div>
-            </div>
-            <div v-if="lockedTemplates.length" class="labinux-my-machines-group" data-testid="locked-machines">
-              <div class="labinux-my-machines-group-head">
-                <h3>{{ t('myMachines.locked') }}</h3>
-                <router-link v-if="offerPlans" :to="plansFor('servers')">{{ t('myMachines.seePlans') }}</router-link>
-              </div>
-              <div class="labinux-my-machines-tiles">
-                <MachineTile
-                  v-for="item in lockedTemplates"
-                  :key="item.id"
-                  :title="item.title || item.name"
-                  :description="item.description"
-                  :facts="factsOf(item)"
-                  :icon="templateKindIcon(item.kind)"
-                  :selected="template?.id === item.id"
-                  :refusal="tileRefusalOf(item)"
-                  :data-testid="`machine-tile-${item.name}`"
-                  @click="pickTemplate(item)"
-                />
-              </div>
-            </div>
+              <template v-if="group.part === 'templates'">
+                <div v-if="startableTemplates.length" class="labinux-my-machines-group" data-testid="ready-machines">
+                  <h3>{{ t('myMachines.templates') }}</h3>
+                  <div class="labinux-my-machines-tiles">
+                    <MachineTile
+                      v-for="item in startableTemplates"
+                      :key="item.id"
+                      :title="item.title || item.name"
+                      :description="item.description"
+                      :facts="factsOf(item)"
+                      :icon="templateKindIcon(item.kind)"
+                      :selected="template?.id === item.id"
+                      :available="startOptions.get(item.id!)?.allowed"
+                      :data-testid="`machine-tile-${item.name}`"
+                      @click="pickTemplate(item)"
+                    />
+                  </div>
+                </div>
+                <div v-if="lockedTemplates.length" class="labinux-my-machines-group" data-testid="locked-machines">
+                  <div class="labinux-my-machines-group-head">
+                    <h3>{{ t('myMachines.locked') }}</h3>
+                    <router-link v-if="offerPlans" :to="plansFor('servers')">{{ t('myMachines.seePlans') }}</router-link>
+                  </div>
+                  <div class="labinux-my-machines-tiles">
+                    <MachineTile
+                      v-for="item in lockedTemplates"
+                      :key="item.id"
+                      :title="item.title || item.name"
+                      :description="item.description"
+                      :facts="factsOf(item)"
+                      :icon="templateKindIcon(item.kind)"
+                      :selected="template?.id === item.id"
+                      :refusal="tileRefusalOf(item)"
+                      :data-testid="`machine-tile-${item.name}`"
+                      @click="pickTemplate(item)"
+                    />
+                  </div>
+                </div>
+              </template>
+            </template>
             <EmptyState
               v-if="!shownSystems.length && !shownTemplates.length"
               :icon="Server"
@@ -209,7 +215,7 @@ import type { CatalogFeature, Distribution, StartingMachine } from '../../types/
 import { distributionColor, distributionIcon } from '../../utils/distributionBrand'
 import { featureList } from '../../utils/featureList'
 import { formatMcpuAsVcpu } from '../../utils/formatters'
-import { isAssignedSubscription, isBrowserOnlyPlan } from '../../utils/subscriptionHelpers'
+import { isAssignedSubscription, isBrowserOnlyPlan, isTrialDistribution } from '../../utils/subscriptionHelpers'
 import { catalogueTemplates, categoryFilters, categoryLabel, groupByCategory } from '../../utils/machineTemplateCatalogue'
 import { distributionLabel, templateKindIcon } from '../../utils/machineTemplateRules'
 
@@ -227,6 +233,7 @@ const { t, te, locale } = useTranslations({
       systems: 'Blank systems',
       templates: 'Ready-made machines',
       locked: 'Not available to you',
+      lockedSystems: 'Blank systems not available to you',
       seePlans: 'See the plans',
       uncategorised: 'Uncategorised',
       dedicated: 'Dedicated to this server',
@@ -247,7 +254,7 @@ const { t, te, locale } = useTranslations({
         unknown_feature: 'One of its options no longer exists.'
       },
       needsServers: 'This machine needs our servers.',
-      freeNote: 'With the free plan, your labs run in your browser. The machines on this page need a paid plan.',
+      freeNote: 'With the free plan, your labs run in your browser, and you can start the machines marked Available. The others need a paid plan.',
       freeNoteLabs: 'See the labs',
       setupFailedTitle: 'The setup script failed',
       setupFailed: 'Exit code {code}: the machine may not be ready. Here is what the script printed.',
@@ -272,6 +279,7 @@ const { t, te, locale } = useTranslations({
       systems: 'Systèmes vierges',
       templates: 'Machines prêtes à l\'emploi',
       locked: 'Indisponibles pour vous',
+      lockedSystems: 'Systèmes vierges indisponibles pour vous',
       seePlans: 'Voir les offres',
       uncategorised: 'Sans catégorie',
       dedicated: 'Dédié à ce serveur',
@@ -291,7 +299,7 @@ const { t, te, locale } = useTranslations({
         unknown_feature: 'Une de ses options n\'existe plus.'
       },
       needsServers: 'Cette machine a besoin de nos serveurs.',
-      freeNote: 'Avec l\'offre gratuite, vos labs tournent dans votre navigateur. Les machines de cette page demandent une offre payante.',
+      freeNote: 'Avec l\'offre gratuite, vos labs tournent dans votre navigateur, et vous pouvez démarrer les machines marquées Disponible. Les autres demandent une offre payante.',
       freeNoteLabs: 'Voir les labs',
       setupFailedTitle: 'Le script de préparation a échoué',
       setupFailed: 'Code de sortie {code}\u00A0: la machine n\'est peut-être pas prête. Voici ce que le script a affiché.',
@@ -384,9 +392,27 @@ const shownTemplates = computed(() => foundGroups.value
 const startableTemplates = computed(() => shownTemplates.value.filter(item => !refusalOf(item)))
 const lockedTemplates = computed(() => shownTemplates.value.filter(item => refusalOf(item)))
 
-// The free plan runs nothing on our servers (ocf-core refuses every start with
-// needs_paid_plan): every blank system is locked, without asking for each.
+// The free plan starts no blank system on our servers (ocf-core refuses them
+// with needs_paid_plan): every one is locked, without asking for each. Its
+// ready-made machines follow ocf-core's verdict, which lets a server trial through.
 const freeAccount = computed(() => isBrowserOnlyPlan(subscriptionsStore.currentSubscription) && !isAssignedSubscription(subscriptionsStore.currentSubscription))
+// On a free plan the budget counts only when some ready-made machine can start.
+const budgetMeansSomething = computed(() => !freeAccount.value || [...startOptions.value.values()].some(option => option.allowed))
+
+// A free plan starts the blank systems of its trial only (ocf-core refuses the
+// others with needs_paid_plan): those first, the others locked and last.
+const groupOrder = computed(() => {
+  const systems = (id: string, title: string, list: Distribution[], locked: boolean) => ({ part: 'systems', id, title, systems: list, locked })
+  const templates = { part: 'templates', id: 'templates', title: '', systems: [] as Distribution[], locked: false }
+  if (!freeAccount.value) return [systems('blank-systems', t('myMachines.systems'), shownSystems.value, false), templates]
+  const plan = subscriptionsStore.currentSubscription?.subscription_plan
+  const inTrial = (system: Distribution) => isTrialDistribution(plan, system.name)
+  return [
+    systems('blank-systems', t('myMachines.systems'), shownSystems.value.filter(inTrial), false),
+    templates,
+    systems('locked-systems', t('myMachines.lockedSystems'), shownSystems.value.filter(system => !inTrial(system)), true)
+  ]
+})
 
 // A plan someone else provides is not the member's to change: no plans for them.
 const offerPlans = computed(() => !isAssignedSubscription(subscriptionsStore.currentSubscription) &&
@@ -450,6 +476,15 @@ function pickTemplate(item: MachineTemplate) {
   templateId.value = item.id!
   view.value = 'settings'
 }
+
+// A free plan opens on a ready-made machine it can start, not on a locked blank
+// system. Once: the member's own choice then stands.
+let preselected = false
+watch([freeAccount, startableTemplates], ([free, startable]) => {
+  if (preselected || !free || templateId.value || !startable.length) return
+  preselected = true
+  templateId.value = startable[0].id!
+})
 
 // --- Starting it ---
 

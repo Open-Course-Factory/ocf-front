@@ -44,11 +44,12 @@
                 :seed="other.id"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
+                :description="labText(other, other.run?.locale ?? '').description"
                 size="compact"
                 data-testid="welcome-resume-other"
               >
                 <template #cta>
-                  <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === other.id" :disabled="!!busyLabId" @click="handleRebuild(other)">{{ t('welcome.rebuild') }}</Button>
+                  <Button variant="outline-primary" size="sm" :loading="busyLabId === other.id" :disabled="!!busyLabId" @click="handleRebuild(other)">{{ t('welcome.rebuild') }}</Button>
                 </template>
               </ShowcasePoster>
               <ShowcasePoster
@@ -56,6 +57,7 @@
                 :seed="other.id"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
+                :description="labText(other, other.run?.locale ?? '').description"
                 :to="runPage(other)"
                 :cta="runPage(other) ? t('welcome.resume') : ''"
                 size="compact"
@@ -108,18 +110,16 @@
               :seed="fresh.lab.id"
               :tag="fresh.tag"
               :title="fresh.title"
+              :description="fresh.description"
               size="compact"
               data-testid="welcome-discover-lab"
             >
               <template #foot>
                 <span v-if="inOrganization" class="badge badge-soft-purple labinux-welcome-public" data-testid="welcome-public-lab">{{ t('welcome.publicLab') }}</span>
-                <span v-if="fresh.refusal" class="labinux-welcome-foot-note is-warning">
-                  {{ fresh.refusal }}
-                  <router-link v-if="fresh.action" :to="fresh.action.to" data-testid="welcome-poster-action">{{ fresh.action.label }}</router-link>
-                </span>
               </template>
-              <template v-if="!fresh.refusal" #cta>
-                <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === fresh.lab.id" :disabled="!!busyLabId" @click="handleLaunch(fresh.lab, fresh.locale, fresh.title)">{{ t('welcome.start') }}</Button>
+              <template #cta>
+                <LabRefusal v-if="fresh.refusal" :label="fresh.refusalLabel" :sentence="fresh.refusal" :action="fresh.action" />
+                <Button v-else variant="outline-primary" size="sm" :loading="busyLabId === fresh.lab.id" :disabled="!!busyLabId" @click="handleLaunch(fresh.lab, fresh.locale, fresh.title)">{{ t('welcome.start') }}</Button>
               </template>
             </ShowcasePoster>
           </template>
@@ -133,18 +133,17 @@
               :seed="played.lab.id"
               :tag="played.tag"
               :title="played.title"
+              :description="played.description"
               size="compact"
               data-testid="welcome-replay-lab"
             >
               <template #foot>
                 <span v-if="inOrganization" class="badge badge-soft-purple labinux-welcome-public" data-testid="welcome-public-lab">{{ t('welcome.publicLab') }}</span>
-                <span class="labinux-welcome-foot-note" :class="{ 'is-warning': played.refusal }">
-                  {{ played.refusal || played.outcome }}
-                  <router-link v-if="played.action" :to="played.action.to" data-testid="welcome-poster-action">{{ played.action.label }}</router-link>
-                </span>
+                <span class="labinux-welcome-foot-note">{{ played.outcome }}</span>
               </template>
-              <template v-if="!played.refusal && !played.examLocked" #cta>
-                <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === played.lab.id" :disabled="!!busyLabId" @click="handleLaunch(played.lab, played.locale, played.title)">{{ t('welcome.playAgain') }}</Button>
+              <template v-if="played.refusal || !played.examLocked" #cta>
+                <LabRefusal v-if="played.refusal" :label="played.refusalLabel" :sentence="played.refusal" :action="played.action" />
+                <Button v-else variant="outline-primary" size="sm" :loading="busyLabId === played.lab.id" :disabled="!!busyLabId" @click="handleLaunch(played.lab, played.locale, played.title)">{{ t('welcome.playAgain') }}</Button>
               </template>
             </ShowcasePoster>
           </template>
@@ -184,6 +183,7 @@ import ClassesElsewhereNotice from '../Common/ClassesElsewhereNotice.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import PageFrame from '../Common/PageFrame.vue'
 import ProgressBar from '../Common/ProgressBar.vue'
+import LabRefusal from '../Labs/LabRefusal.vue'
 import ShowcaseBillboard from '../Showcase/ShowcaseBillboard.vue'
 import ShowcasePoster from '../Showcase/ShowcasePoster.vue'
 import ShowcasePromise from '../Showcase/ShowcasePromise.vue'
@@ -351,7 +351,7 @@ const learnedClasses = computed(() => {
 
 // --- The labs to discover ---------------------------------------------------------------
 
-const { reasonOf, hintOf, actionOf } = useLabAvailability()
+const { reasonOf, hintOf, labelOf, actionOf } = useLabAvailability()
 
 const { finishedWords, unfinishedWords } = useRunOutcome()
 const openLabs = computed(() => (sections.value.find(section => section.kind === 'open')?.labs ?? []).map(({ lab }) => lab))
@@ -377,7 +377,9 @@ function labPoster(lab: MyLab) {
     tag: aboutTag(scenario),
     locale: startLocale,
     title: labText(lab, startLocale).title,
+    description: labText(lab, startLocale).description,
     refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : '',
+    refusalLabel: isBlocked(scenario) ? labelOf(scenario) : '',
     /** What to do about the refusal, as a lab row offers it: the plans, for a free plan. */
     action: isBlocked(scenario) ? actionOf(scenario) : null
   }
@@ -428,10 +430,6 @@ onMounted(async () => {
   max-width: 520px;
 }
 
-/* A button sits where the link of the other posters does. */
-.labinux-welcome-poster-action {
-  align-self: flex-end;
-}
 
 /* Outside the organization's programme: the trainee and the trainer both see it. */
 .labinux-welcome-public {
@@ -442,9 +440,6 @@ onMounted(async () => {
   color: var(--color-text-muted);
 }
 
-.labinux-welcome-foot-note.is-warning {
-  color: var(--color-warning-text);
-}
 
 .labinux-welcome-more {
   align-self: flex-start;
