@@ -25,9 +25,9 @@ export const accountRoutes: RouteRecordRaw[] = [
 /**
  * The plans page, opened on the cheapest plan that has what the person needs
  * (SubscriptionPlansCustomer, ?highlight): servers for a lab a free plan cannot
- * run, classes for what a trainer does.
+ * run, classes for what a trainer does, authoring for the lab editor.
  */
-export function plansFor(need: 'servers' | 'classes') {
+export function plansFor(need: 'servers' | 'classes' | 'authoring') {
   return { name: 'AccountPlans', query: { highlight: need } }
 }
 
