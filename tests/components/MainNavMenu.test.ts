@@ -82,6 +82,17 @@ beforeEach(() => {
   deniedReason.value = null
 })
 
+describe('the home entry', () => {
+  it('comes first, leads to the welcome page, and stays lit there', async () => {
+    const menu = await mountMenu({ at: '/welcome', locale: 'fr' })
+
+    const first = menu.get('.menu-top a')
+    expect(first.attributes('href')).toBe('/welcome')
+    expect(first.text()).toBe('Accueil')
+    expect(first.classes()).toContain('is-section-active')
+  })
+})
+
 describe('the course design entry', () => {
   // The server refuses every page of it to anyone else.
   it('is an administrator\'s alone, and says so', async () => {
@@ -138,13 +149,13 @@ describe('the classroom entries', () => {
   it.each([
     ['en', 'My classes', 'Your classes'],
     ['fr', 'Mes classes', 'Vos classes'],
-  ])('puts "My classes" above the categories, named in %s', async (locale, name, tooltip) => {
+  ])('puts "My classes" above the categories, under the home entry, named in %s', async (locale, name, tooltip) => {
     const menu = await mountMenu({ locale, collapsed: true })
 
     const myClasses = linkTo(menu, '/my-classes')
     expect(myClasses.text()).toBe(name)
     expect(myClasses.attributes('title')).toContain(tooltip)
-    expect(menu.findAll('a')[0].attributes('href')).toBe('/my-classes')
+    expect(menu.findAll('a').slice(0, 2).map(link => link.attributes('href'))).toEqual(['/welcome', '/my-classes'])
   })
 
   // The Groupes pages left with their category: the organisation's Classes
@@ -259,12 +270,12 @@ describe('a learner\'s menu', () => {
 
   // Their organisations stay reachable (decision on #457): a learner reads
   // who to contact and their classes in the organisation's space.
-  it('is their labs, their machines, their organisations and the help, each one click away', async () => {
+  it('is their home, their labs, their machines, their organisations and the help, each one click away', async () => {
     inTeam('member')
 
     const menu = await mountMenu({ locale: 'fr' })
 
-    expect(offered(menu)).toEqual(['/labs', '/my-machines', '/organizations', '/help'])
+    expect(offered(menu)).toEqual(['/welcome', '/labs', '/my-machines', '/organizations', '/help'])
     expect(linkTo(menu, '/labs').text()).toBe('Mes labs')
     // The page it opens is "Vos organisations": the menu names it in sentence case too.
     expect(linkTo(menu, '/organizations').text()).toBe('Mes organisations')
