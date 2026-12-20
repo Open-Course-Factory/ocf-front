@@ -141,10 +141,11 @@ describe('My machines', () => {
   })
 
   describe('what can be started', () => {
-    it('offers the blank systems first, then the organization\'s and the public templates', async () => {
+    it('offers the blank systems first, then the templates the member can start, then those they cannot', async () => {
       const page = await mountPage()
 
-      expect(offered(page)).toEqual(['debian-12', 'ubuntu-24.04', 'Web server', 'PostgreSQL', 'Scratch box', 'Legacy box'])
+      expect(offered(page)).toEqual(['debian-12', 'ubuntu-24.04', 'Web server', 'Scratch box', 'PostgreSQL', 'Legacy box'])
+      expect(page.get('[data-testid="locked-machines"]').text()).toContain('Not available to you')
       expect(page.text()).not.toContain('Other org')
       expect(tile(page, 'debian-web').text()).toContain('Web · Debian Bookworm · M')
     })
