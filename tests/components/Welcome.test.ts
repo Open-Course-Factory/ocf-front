@@ -113,5 +113,11 @@ describe('Welcome', () => {
     expect(poster.text()).toContain('Les machines de ce lab demandent ensemble plus que ce que permet votre offre.')
     expect(poster.find('button').exists()).toBe(false)
   })
+
+  it('says so when there is nothing to resume, to join or to discover', async () => {
+    const wrapper = await openPage([lab('shell')], [run('shell')])
+
+    expect(wrapper.get('[data-testid="welcome-empty"]').text()).toContain('Rien de nouveau pour le moment')
+  })
 })
 
