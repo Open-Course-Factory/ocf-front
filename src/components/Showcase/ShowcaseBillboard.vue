@@ -13,7 +13,7 @@
   <component
     :is="tag"
     class="labinux-billboard"
-    :class="{ 'labinux-billboard--backdrop': backdropUrl, 'labinux-billboard--compact': size === 'compact' }"
+    :class="{ 'labinux-billboard--backdrop': backdropUrl, 'labinux-billboard--compact': size === 'compact', 'labinux-billboard--side': size === 'compact' && !terminal }"
     :style="backdropUrl ? { '--billboard-backdrop': `url('${backdropUrl}')` } : undefined"
     :to="to"
   >
@@ -240,6 +240,24 @@ withDefaults(defineProps<{
   .labinux-billboard--compact .labinux-billboard-window-wrap {
     padding: 24px 28px 24px 0;
   }
+}
+
+/* Compact without its terminal: a board beside other content, about as tall as it. */
+.labinux-billboard--side .labinux-billboard-text {
+  gap: 10px;
+  padding: 22px 28px;
+}
+
+.labinux-billboard--side .labinux-billboard-title {
+  font-size: var(--font-size-3xl);
+}
+
+.labinux-billboard--side .labinux-billboard-hook {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--font-size-base);
 }
 
 .labinux-billboard--compact .labinux-billboard-console {
