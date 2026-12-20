@@ -80,6 +80,7 @@ import { useI18n } from 'vue-i18n'
 import PageFrame from '../Common/PageFrame.vue'
 import PageHeader from '../Common/PageHeader.vue'
 import EmptyState from '../Common/EmptyState.vue'
+import { plansFor } from '../../router/accountRoutes'
 import EntityModal from '../Modals/EntityModal.vue'
 import ClassConsoleRow from '../Groups/ClassConsoleRow.vue'
 import { useTranslations } from '../../composables/useTranslations'
@@ -143,7 +144,7 @@ const { t } = useTranslations({
       createError: "Labinux n'a pas pu créer la classe.",
       noClass: { title: "Vous n'avez pas encore de classe", body: 'Une classe réunit des apprenants. Vous leur donnez des labs, puis vous suivez leur travail en direct.', cta: 'Nouvelle classe' },
       noOrg: { title: "Pour ouvrir une classe, créez d'abord une organisation", body: "Une classe appartient toujours à une organisation : c'est elle qui a les membres, les labs et le plan.", cta: 'Créer une organisation' },
-      planBlocked: { title: 'Vous ne pouvez pas encore ouvrir de classe avec votre plan', body: 'Avec le plan Formateur, vous créez votre organisation et vous y ouvrez vos classes. Votre plan actuel couvre seulement vos propres machines.', cta: 'Voir le plan Formateur' }
+      planBlocked: { title: 'Vous ne pouvez pas encore ouvrir de classe avec votre offre', body: 'Avec l\'offre Formateur, vous créez votre organisation et vous y ouvrez vos classes. Votre offre actuelle couvre seulement vos propres machines.', cta: 'Voir l\'offre Formateur' }
     }
   }
 })
@@ -185,7 +186,7 @@ const emptyState = computed(() => {
 function followEmptyState() {
   if (emptyState.value === 'noClass') isCreateOpen.value = true
   else if (emptyState.value === 'noOrg') router.push('/organizations?create=1')
-  else router.push('/account/plans')
+  else router.push(plansFor('classes'))
 }
 
 // The form stays open on a refusal, with what was typed.
