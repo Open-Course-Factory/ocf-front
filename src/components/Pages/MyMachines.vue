@@ -53,68 +53,74 @@
             <MachineTile v-for="i in 4" :key="i" title="" :selected="false" class="labinux-my-machines-skeleton" disabled tabindex="-1" aria-hidden="true" />
           </div>
           <template v-else>
-            <div v-if="shownSystems.length" class="labinux-my-machines-group" data-testid="blank-systems">
-              <div class="labinux-my-machines-group-head">
-                <h3>{{ t('myMachines.systems') }}</h3>
-                <router-link v-if="freeAccount" :to="plansFor('servers')">{{ t('myMachines.seePlans') }}</router-link>
+            <!-- What can start first: on a free plan, which starts no blank system,
+                 the ready-made machines come before them. -->
+            <template v-for="part in groupOrder" :key="part">
+              <div v-if="part === 'systems' && shownSystems.length" class="labinux-my-machines-group" data-testid="blank-systems">
+                <div class="labinux-my-machines-group-head">
+                  <h3>{{ t('myMachines.systems') }}</h3>
+                  <router-link v-if="freeAccount" :to="plansFor('servers')">{{ t('myMachines.seePlans') }}</router-link>
+                </div>
+                <p v-if="freeAccount" class="labinux-my-machines-group-reason">
+                  <Lock :size="14" aria-hidden="true" />
+                  {{ reasonText('needs_paid_plan') }}
+                </p>
+                <div class="labinux-my-machines-tiles">
+                  <MachineTile
+                    v-for="system in shownSystems"
+                    :key="system.name"
+                    :title="system.name"
+                    :description="systemLine(system)"
+                    compact
+                    :refusal="freeAccount ? t('myMachines.needsServers') : ''"
+                    :brand="distributionIcon(system)"
+                    :color="distributionColor(system)"
+                    :selected="!template && starter?.selectedDistribution?.name === system.name"
+                    :data-testid="`machine-tile-${system.name}`"
+                    @click="pickSystem(system)"
+                  />
+                </div>
               </div>
-              <p v-if="freeAccount" class="labinux-my-machines-group-reason">
-                <Lock :size="14" aria-hidden="true" />
-                {{ reasonText('needs_paid_plan') }}
-              </p>
-              <div class="labinux-my-machines-tiles">
-                <MachineTile
-                  v-for="system in shownSystems"
-                  :key="system.name"
-                  :title="system.name"
-                  :description="systemLine(system)"
-                  compact
-                  :refusal="freeAccount ? t('myMachines.needsServers') : ''"
-                  :brand="distributionIcon(system)"
-                  :color="distributionColor(system)"
-                  :selected="!template && starter?.selectedDistribution?.name === system.name"
-                  :data-testid="`machine-tile-${system.name}`"
-                  @click="pickSystem(system)"
-                />
-              </div>
-            </div>
-            <div v-if="startableTemplates.length" class="labinux-my-machines-group" data-testid="ready-machines">
-              <h3>{{ t('myMachines.templates') }}</h3>
-              <div class="labinux-my-machines-tiles">
-                <MachineTile
-                  v-for="item in startableTemplates"
-                  :key="item.id"
-                  :title="item.title || item.name"
-                  :description="item.description"
-                  :facts="factsOf(item)"
-                  :icon="templateKindIcon(item.kind)"
-                  :selected="template?.id === item.id"
-                  :available="startOptions.get(item.id!)?.allowed"
-                  :data-testid="`machine-tile-${item.name}`"
-                  @click="pickTemplate(item)"
-                />
-              </div>
-            </div>
-            <div v-if="lockedTemplates.length" class="labinux-my-machines-group" data-testid="locked-machines">
-              <div class="labinux-my-machines-group-head">
-                <h3>{{ t('myMachines.locked') }}</h3>
-                <router-link v-if="offerPlans" :to="plansFor('servers')">{{ t('myMachines.seePlans') }}</router-link>
-              </div>
-              <div class="labinux-my-machines-tiles">
-                <MachineTile
-                  v-for="item in lockedTemplates"
-                  :key="item.id"
-                  :title="item.title || item.name"
-                  :description="item.description"
-                  :facts="factsOf(item)"
-                  :icon="templateKindIcon(item.kind)"
-                  :selected="template?.id === item.id"
-                  :refusal="tileRefusalOf(item)"
-                  :data-testid="`machine-tile-${item.name}`"
-                  @click="pickTemplate(item)"
-                />
-              </div>
-            </div>
+              <template v-if="part === 'templates'">
+                <div v-if="startableTemplates.length" class="labinux-my-machines-group" data-testid="ready-machines">
+                  <h3>{{ t('myMachines.templates') }}</h3>
+                  <div class="labinux-my-machines-tiles">
+                    <MachineTile
+                      v-for="item in startableTemplates"
+                      :key="item.id"
+                      :title="item.title || item.name"
+                      :description="item.description"
+                      :facts="factsOf(item)"
+                      :icon="templateKindIcon(item.kind)"
+                      :selected="template?.id === item.id"
+                      :available="startOptions.get(item.id!)?.allowed"
+                      :data-testid="`machine-tile-${item.name}`"
+                      @click="pickTemplate(item)"
+                    />
+                  </div>
+                </div>
+                <div v-if="lockedTemplates.length" class="labinux-my-machines-group" data-testid="locked-machines">
+                  <div class="labinux-my-machines-group-head">
+                    <h3>{{ t('myMachines.locked') }}</h3>
+                    <router-link v-if="offerPlans" :to="plansFor('servers')">{{ t('myMachines.seePlans') }}</router-link>
+                  </div>
+                  <div class="labinux-my-machines-tiles">
+                    <MachineTile
+                      v-for="item in lockedTemplates"
+                      :key="item.id"
+                      :title="item.title || item.name"
+                      :description="item.description"
+                      :facts="factsOf(item)"
+                      :icon="templateKindIcon(item.kind)"
+                      :selected="template?.id === item.id"
+                      :refusal="tileRefusalOf(item)"
+                      :data-testid="`machine-tile-${item.name}`"
+                      @click="pickTemplate(item)"
+                    />
+                  </div>
+                </div>
+              </template>
+            </template>
             <EmptyState
               v-if="!shownSystems.length && !shownTemplates.length"
               :icon="Server"
@@ -391,6 +397,8 @@ const freeAccount = computed(() => isBrowserOnlyPlan(subscriptionsStore.currentS
 // On a free plan the budget counts only when some ready-made machine can start.
 const budgetMeansSomething = computed(() => !freeAccount.value || [...startOptions.value.values()].some(option => option.allowed))
 
+const groupOrder = computed(() => freeAccount.value ? ['templates', 'systems'] : ['systems', 'templates'])
+
 // A plan someone else provides is not the member's to change: no plans for them.
 const offerPlans = computed(() => !isAssignedSubscription(subscriptionsStore.currentSubscription) &&
   lockedTemplates.value.some(item => liftedByPlan(startOptions.value.get(item.id!)?.reason)))
@@ -453,6 +461,15 @@ function pickTemplate(item: MachineTemplate) {
   templateId.value = item.id!
   view.value = 'settings'
 }
+
+// A free plan opens on a ready-made machine it can start, not on a locked blank
+// system. Once: the member's own choice then stands.
+let preselected = false
+watch([freeAccount, startableTemplates], ([free, startable]) => {
+  if (preselected || !free || templateId.value || !startable.length) return
+  preselected = true
+  templateId.value = startable[0].id!
+})
 
 // --- Starting it ---
 
