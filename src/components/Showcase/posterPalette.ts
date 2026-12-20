@@ -27,3 +27,26 @@ export function posterPalette(seed: number | string): PosterPalette {
   const n = POSTER_PALETTES.length
   return POSTER_PALETTES[((seedNumber(seed) % n) + n) % n]
 }
+
+/** The subjects a lab can be filed under (Scenario.Subject in ocf-core); '' is none. */
+export const LAB_SUBJECTS = ['linux', 'sysadmin', 'network', 'containers', 'programming', 'security'] as const
+export type LabSubject = typeof LAB_SUBJECTS[number]
+
+// Taken from the poster colours, so a subject looks like the rest; neighbours differ.
+const SUBJECT_PALETTES: Record<LabSubject, PosterPalette> = {
+  linux: POSTER_PALETTES[3],
+  sysadmin: POSTER_PALETTES[2],
+  network: POSTER_PALETTES[1],
+  containers: POSTER_PALETTES[5],
+  programming: POSTER_PALETTES[4],
+  security: POSTER_PALETTES[0]
+}
+
+/**
+ * A lab's colours, the one rule for its poster, its row and its billboard: its
+ * subject's, else those its id gives it.
+ */
+export function labPalette(lab: { id: string, scenario?: { subject?: string } | null }): PosterPalette {
+  const subject = lab.scenario?.subject
+  return (LAB_SUBJECTS as readonly string[]).includes(subject ?? '') ? SUBJECT_PALETTES[subject as LabSubject] : posterPalette(lab.id)
+}
