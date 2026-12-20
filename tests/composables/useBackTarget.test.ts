@@ -1,0 +1,71 @@
+/**
+ * The lab page's back link leads to the page the person came from in this
+ * tab, and names it.
+ */
+
+import { describe, it, expect, beforeEach } from 'vitest'
+import { defineComponent, h, ref } from 'vue'
+import { mount } from '@vue/test-utils'
+import { createI18n } from 'vue-i18n'
+import { createRouter, createMemoryHistory } from 'vue-router'
+import { useBackTarget, type BackTargetSources } from '../../src/composables/useBackTarget'
+
+const Page = { render: () => null }
+const auth = { requiresAuth: true }
+
+function makeRouter() {
+  return createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/login', name: 'Login', component: Page },
+      { path: '/welcome', name: 'Welcome', component: Page, meta: auth },
+      { path: '/labs', name: 'MyLabs', component: Page, meta: auth },
+      { path: '/my-machines', name: 'MyMachines', component: Page, meta: auth },
+      { path: '/terminal-sessions', name: 'TerminalSessions', component: Page, meta: auth },
+      { path: '/my-classes', name: 'MyClasses', component: Page, meta: auth },
+      { path: '/lab-editor', name: 'ScenarioEditor', component: Page, meta: auth },
+      { path: '/classes/:id/results', name: 'ClassResults', component: Page, meta: auth },
+      { path: '/settings', name: 'Settings', component: Page, meta: auth },
+      { path: '/terminal-session/:sessionId', name: 'TerminalSessionView', component: Page, meta: auth }
+    ]
+  })
+}
+
+function backLink(sources: Partial<BackTargetSources> = {}, locale = 'en') {
+  let result!: ReturnType<typeof useBackTarget>
+  const Host = defineComponent({
+    setup() {
+      result = useBackTarget({
+        returnTo: ref(null),
+        supervisorGroup: null,
+        sessionId: 'sess-1',
+        isLabRun: () => false,
+        ...sources
+      })
+      return () => h('div')
+    }
+  })
+  mount(Host, {
+    global: {
+      plugins: [
+        makeRouter(),
+        createI18n({ legacy: false, locale, fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
+      ]
+    }
+  })
+  return { to: result.backTarget.value, label: result.backLabel.value }
+}
+
+function cameFrom(path: string | null) {
+  window.history.replaceState(path ? { back: path } : null, '')
+}
+
+describe('useBackTarget', () => {
+  beforeEach(() => cameFrom(null))
+
+  it('leads back to My Labs and names it when the person came from there', () => {
+    cameFrom('/labs?tab=done')
+    expect(backLink()).toEqual({ to: '/labs?tab=done', label: 'Back to my labs' })
+    expect(backLink({}, 'fr').label).toBe('Retour à mes labs')
+  })
+})

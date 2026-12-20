@@ -1,0 +1,50 @@
+import { computed, type Ref } from 'vue'
+import { useRouter, type RouteLocationRaw } from 'vue-router'
+import { useTranslations } from './useTranslations'
+import { inAppPath } from '../utils/inAppPath'
+
+export interface BackTargetSources {
+  /** An in-app path the caller named in `?returnTo=` (the lab editor's preview). */
+  returnTo: Ref<string | null>
+  /** The class a supervisor opened this terminal from (`?group=`). */
+  supervisorGroup: string | null
+  sessionId: string
+  /** Read lazily: the page learns it shows a lab run after mounting. */
+  isLabRun: () => boolean
+}
+
+const backLabelKeys: Record<string, string> = {
+  MyLabs: 'backTarget.myLabs'
+}
+
+/**
+ * Where the lab page's "back" leads, and what it says. The top link and the
+ * end-of-session screen both read it, so they always agree.
+ */
+export function useBackTarget({ returnTo, supervisorGroup, sessionId }: BackTargetSources) {
+  const router = useRouter()
+  const { t } = useTranslations({
+    en: { backTarget: { back: 'Back', myLabs: 'Back to my labs', sessions: 'Back to My Sessions', class: 'Back to class' } },
+    fr: { backTarget: { back: 'Retour', myLabs: 'Retour à mes labs', sessions: 'Retour aux sessions', class: 'Retour à la classe' } }
+  })
+
+  // vue-router keeps the previous page of this tab in the history state; it
+  // survives a reload and is absent in a tab opened on this page directly.
+  const cameFrom = inAppPath(window.history.state?.back)
+  const cameFromName = cameFrom ? router.resolve(cameFrom).name : undefined
+
+  const backTarget = computed<RouteLocationRaw>(() => {
+    if (returnTo.value) return returnTo.value
+    if (supervisorGroup) return `/classes/${supervisorGroup}/live?focus=${sessionId}`
+    if (cameFrom) return cameFrom
+    return { name: 'TerminalSessions' }
+  })
+  const backLabel = computed(() => {
+    if (supervisorGroup) return t('backTarget.class')
+    if (returnTo.value) return t('backTarget.back')
+    if (cameFrom) return t(backLabelKeys[String(cameFromName)] ?? 'backTarget.back')
+    return t('backTarget.sessions')
+  })
+
+  return { backTarget, backLabel }
+}
