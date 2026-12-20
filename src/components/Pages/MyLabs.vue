@@ -78,7 +78,7 @@
 
 <script setup lang="ts">
 import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
-import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import PageFrame from '../Common/PageFrame.vue'
 import AdminBadge from '../Common/AdminBadge.vue'
@@ -93,36 +93,29 @@ import LabRow from '../Labs/LabRow.vue'
 import ScenarioImportButton from '../ScenarioEditor/ScenarioImportButton.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
 import Button from '../UI/Button.vue'
-import { useAdminViewMode } from '../../composables/useAdminViewMode'
 import { useFoldedCourses } from '../../composables/useFoldedCourses'
-import { withThisBrowser } from '../../composables/useLabAvailability'
+import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLearnsHere } from '../../composables/useLearnsHere'
-import { useLaunchPreparation } from '../../composables/useLabPreparation'
 import { useMyLabs, type LabSection, type LabStanding, type MyLab } from '../../composables/useMyLabs'
+import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useNotification } from '../../composables/useNotification'
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess'
 import { useScenarioExport } from '../../composables/useScenarioExport'
-import { isRebuildRun, resumeStep, useScenarioRunLabel } from '../../composables/useScenarioRunLabel'
-import { isExamAlreadySubmitted, useScenarioRunRecovery } from '../../composables/useScenarioRunRecovery'
+import { isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
+import { isExamAlreadySubmitted } from '../../composables/useScenarioRunRecovery'
 import { useTranslations } from '../../composables/useTranslations'
 import { scenarioSessionService } from '../../services/domain/scenario'
-import type { AvailableScenario, MyScenarioSession } from '../../services/domain/scenario'
-import { describeRun } from '../../services/domain/terminal/runDescriptor'
-import { useOrganizationsStore } from '../../stores/organizations'
-import { launchParts } from '../../utils/labPreparation'
 
 const { t } = useTranslations({
   en: {
     myLabs: {
       title: 'My labs',
-      loadError: 'Your labs could not be loaded.',
       retry: 'Retry',
       emptyTitle: 'No lab yet',
       empty: 'Your labs appear here as soon as your trainer gives you one.',
       current: 'The lab you are on',
       resume: 'Resume',
       rebuild: 'Rebuild and resume',
-      step: 'Step {n} of {total}',
       filter: 'Filter the labs',
       all: 'All',
       todo: 'To do',
@@ -149,14 +142,12 @@ const { t } = useTranslations({
   fr: {
     myLabs: {
       title: 'Mes labs',
-      loadError: 'Impossible de charger vos labs.',
       retry: 'Réessayer',
       emptyTitle: 'Aucun lab pour le moment',
       empty: 'Vos labs apparaissent ici dès que votre formateur vous en donne un.',
       current: 'Le lab en cours',
       resume: 'Reprendre',
       rebuild: 'Reconstruire et reprendre',
-      step: 'Étape {n} sur {total}',
       filter: 'Filtrer les labs',
       all: 'Tous',
       todo: 'À faire',
@@ -187,59 +178,17 @@ const { showConfirm, showError, showSuccess } = useNotification()
 const { canAccessScenarioEditor } = useScenarioEditorAccess()
 const { learnsHere } = useLearnsHere()
 const { exportScenario } = useScenarioExport()
-const { shouldFilterAsStandardUser } = useAdminViewMode()
-const organizationsStore = useOrganizationsStore()
-const currentOrgId = computed(() => organizationsStore.currentOrganization?.id || '')
 
 // --- The labs and the runs ------------------------------------------------------------
 
-const scenarios = ref<AvailableScenario[]>([])
-const runs = ref<MyScenarioSession[]>([])
-const isLoading = ref(true)
-const error = ref('')
-
-// Opening the page and choosing an organization may both load: only the answer
-// to the latest counts, or a slow earlier one would overwrite it.
-let generation = 0
-
-async function load() {
-  const asked = ++generation
-  isLoading.value = true
-  error.value = ''
-  try {
-    const [offered, made] = await Promise.all([
-      scenarioSessionService.listScenarios(currentOrgId.value || undefined),
-      // The labs stand without the runs made of them.
-      scenarioSessionService.getMyScenarioSessions().catch(() => [])
-    ])
-    if (asked !== generation) return
-    scenarios.value = offered.map(withThisBrowser)
-    runs.value = made
-  } catch (err: any) {
-    if (asked === generation) error.value = err.response?.data?.error_message || t('myLabs.loadError')
-  } finally {
-    if (asked === generation) isLoading.value = false
-  }
-}
-onMounted(load)
-// Another organization is another plan, and other classes.
-watch(currentOrgId, load)
-
-// In the user view, an administrator does not see the labs only the role shows.
-const visibleScenarios = computed(() => shouldFilterAsStandardUser.value ? scenarios.value.filter(scenario => !scenario.admin_only) : scenarios.value)
-const { labs, current, sections, severalClasses } = useMyLabs(visibleScenarios, runs)
+const { scenarios, runs, isLoading, error, load, currentOrgId } = useLoadedLabs()
+const { labs, current, currentCourse, sections, severalClasses } = useMyLabs(scenarios, runs)
 
 // --- The lab they are on ----------------------------------------------------------------
 
-const runLabel = useScenarioRunLabel()
+const runStanding = useRunStanding()
 const currentSteps = computed(() => current.value?.scenario?.step_count || current.value?.run?.total_steps || 0)
-const currentCourse = computed(() => sections.value.find(section => section.course && section.labs.some(({ lab }) => lab.id === current.value?.id))?.course ?? '')
-const currentWords = computed(() => {
-  const run = current.value?.run
-  if (!run) return ''
-  const step = resumeStep(run)
-  return runLabel(run) || (step !== null && currentSteps.value ? t('myLabs.step', { n: Math.min(step, currentSteps.value), total: currentSteps.value }) : '')
-})
+const currentWords = computed(() => current.value?.run ? runStanding(current.value.run, currentSteps.value) : '')
 
 // --- What is shown ----------------------------------------------------------------------
 
@@ -308,53 +257,7 @@ function groupTitle(section: LabSection): string {
 
 // --- Playing a lab ----------------------------------------------------------------------
 
-const { rebuild, launch, cancelLaunch, launchAskedAt, isAskingLaunch, startOver } = useScenarioRunRecovery()
-
-/** The lab being launched or recovered: from the first click, every other launch waits. */
-const busyLabId = ref('')
-async function whileBusy(lab: MyLab, action: () => Promise<unknown>) {
-  busyLabId.value = lab.id
-  try {
-    await action()
-  } finally {
-    busyLabId.value = ''
-  }
-}
-
-// What the launch being asked prepares, from its lab: the run page goes on from
-// it. None from an older ocf-core, which leaves the phases.
-const launched = shallowRef<{ scenario: AvailableScenario, title: string } | null>(null)
-const launchPreparation = useLaunchPreparation(computed(() => {
-  const asked = launched.value
-  if (launchAskedAt.value === null || !asked?.scenario.preparation) return null
-  const inPage = describeRun(null, { runtime: asked.scenario.machine }).console.kind !== 'proxied'
-  return {
-    labTitle: asked.title,
-    estimateSeconds: asked.scenario.preparation.usual_seconds ?? null,
-    parts: launchParts(asked.scenario.preparation, inPage),
-    startedAt: launchAskedAt.value
-  }
-}))
-
-async function start(lab: MyLab, locale: string, title: string) {
-  const { scenario, run } = lab
-  launched.value = scenario && { scenario, title }
-  const options = scenario
-    ? { organization_id: currentOrgId.value || undefined, locale: locale || undefined, local_machine_unavailable: scenario.local_machine_unavailable }
-    // Not offered here: it starts again where, and in the language, it was played.
-    : { organization_id: run?.organization_id, locale: run?.locale }
-  // Refused: the list may predate a run it did not show, or the run changed.
-  if (!await launch(lab.id, options)) await load()
-}
-
-const handleLaunch = (lab: MyLab, locale: string, title: string) => whileBusy(lab, () => start(lab, locale, title))
-
-const handleRebuild = (lab: MyLab) => whileBusy(lab, async () => {
-  if (!await rebuild(lab.run!.id)) await load()
-})
-
-const handleStartOver = (lab: MyLab, locale: string, title: string) =>
-  whileBusy(lab, () => startOver(lab.run!.id, () => start(lab, locale, title)))
+const { busyLabId, handleLaunch, handleRebuild, handleStartOver, isAskingLaunch, cancelLaunch, launchPreparation } = useLabLaunch(currentOrgId, load)
 
 async function handleAbandon(lab: MyLab) {
   if (!await showConfirm(t('myLabs.abandonConfirm'))) return

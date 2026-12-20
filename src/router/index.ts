@@ -217,6 +217,7 @@ const basicRoutes = [
       { path: 'terminal-creation', redirect: '/my-machines' },
       { path: 'machine-catalogue', redirect: '/my-machines' },
       { path: 'terminal-sessions', name: 'TerminalSessions', component: () => import('../components/Pages/MachineHistory.vue'), meta: { requiresAuth: true } },
+      { path: 'welcome', name: 'Welcome', component: () => import('../components/Pages/Welcome.vue'), meta: { requiresAuth: true } },
       { path: 'labs', name: 'MyLabs', component: () => import('../components/Pages/MyLabs.vue'), meta: { requiresAuth: true } },
       { path: 'terminal-session/:sessionId', name: 'TerminalSessionView', component: () => import('../components/Pages/TerminalSessionView.vue'), meta: { requiresAuth: true, collapseNav: true, labPage: true } },
       // The teaching console lists the classes the caller owns or manages

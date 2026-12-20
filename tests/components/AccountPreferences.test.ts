@@ -15,7 +15,7 @@ const store = reactive({
   settings: { preferred_language: 'fr', timezone: 'UTC', theme: 'light', default_landing_page: '/terminal-creation' } as Record<string, any>,
   availableLanguages: [{ value: 'en', label: 'English' }, { value: 'fr', label: 'Français' }],
   availableTimezones: COMMON_TIMEZONES,
-  availablePages: [{ value: '/my-machines', label: 'Mes machines' }, { value: '/my-classes', label: 'Mes classes' }],
+  availablePages: [{ value: '/welcome', label: 'Accueil' }, { value: '/my-machines', label: 'Mes machines' }, { value: '/my-classes', label: 'Mes classes' }],
   updateSettings: vi.fn(async () => undefined),
 })
 const setLocale = vi.fn()
@@ -111,6 +111,6 @@ describe('AccountPreferences', () => {
 
   it('shows the page that opens when the stored one is not on offer', async () => {
     const w = await mountPage()
-    expect((w.get('[data-testid="prefs-home"]').element as HTMLSelectElement).value).toBe('/my-machines')
+    expect((w.get('[data-testid="prefs-home"]').element as HTMLSelectElement).value).toBe('/welcome')
   })
 })

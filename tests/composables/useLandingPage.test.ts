@@ -117,8 +117,8 @@ describe('resolveLandingPage', () => {
     expect(await landingPageFor({ classes: oneClass })).toBe('/my-classes')
   })
 
-  it('sends a user who manages nothing to their machines', async () => {
-    expect(await landingPageFor({ classes: [] })).toBe('/my-machines')
+  it('sends a user who manages nothing to the welcome page', async () => {
+    expect(await landingPageFor({ classes: [] })).toBe('/welcome')
   })
 
   describe('organization scoping', () => {
@@ -127,7 +127,7 @@ describe('resolveLandingPage', () => {
       // show the empty state — the very page this check exists to avoid.
       const page = await landingPageFor({ classes: [classIn(OTHER_ORG.id)] })
 
-      expect(page).toBe('/my-machines')
+      expect(page).toBe('/welcome')
     })
 
     it('lands on the console when only one of the classes is in the active org', async () => {
@@ -153,13 +153,13 @@ describe('resolveLandingPage', () => {
       expect(loadOrganizations).not.toHaveBeenCalled()
     })
 
-    it('falls back to their machines when the organizations cannot be loaded', async () => {
+    it('falls back to the welcome page when the organizations cannot be loaded', async () => {
       currentOrganization = null
       organizationLoadFails = true
 
       const page = await landingPageFor({ classes: oneClass })
 
-      expect(page).toBe('/my-machines')
+      expect(page).toBe('/welcome')
     })
 
     it('does not probe the classes at all when there is no organization to scope to', async () => {
@@ -180,12 +180,12 @@ describe('resolveLandingPage', () => {
       expect(page).toBe('/my-classes')
     })
 
-    it('sends a teacher whose classes carry no organization to their machines', async () => {
+    it('sends a teacher whose classes carry no organization to the welcome page', async () => {
       const classWithoutOrg = { ...classIn(ACTIVE_ORG.id), organization_id: undefined }
 
       const page = await landingPageFor({ classes: [classWithoutOrg] })
 
-      expect(page).toBe('/my-machines')
+      expect(page).toBe('/welcome')
     })
   })
 
@@ -196,6 +196,10 @@ describe('resolveLandingPage', () => {
     })
 
     expect(page).toBe('/subscription-dashboard')
+  })
+
+  it('honours the welcome page when the user chose it', async () => {
+    expect(await landingPageFor({ settings: { default_landing_page: '/welcome' }, classes: oneClass })).toBe('/welcome')
   })
 
   it('does not even ask about classes when the user chose a page', async () => {
@@ -212,7 +216,7 @@ describe('resolveLandingPage', () => {
       classes: oneClass,
     })
 
-    expect(page).toBe('/my-machines')
+    expect(page).toBe('/welcome')
   })
 
   it('leaves the console out entirely when the class_groups flag is off', async () => {
@@ -220,12 +224,12 @@ describe('resolveLandingPage', () => {
 
     const page = await landingPageFor({ classes: oneClass })
 
-    expect(page).toBe('/my-machines')
+    expect(page).toBe('/welcome')
     expect(mockGet).not.toHaveBeenCalledWith('/teacher/groups')
   })
 
-  it('falls back to their machines when the class probe fails', async () => {
-    expect(await landingPageFor({ classesFail: true })).toBe('/my-machines')
+  it('falls back to the welcome page when the class probe fails', async () => {
+    expect(await landingPageFor({ classesFail: true })).toBe('/welcome')
   })
 
   it('probes the classes once, so the console it lands on reuses the answer', async () => {
@@ -260,9 +264,9 @@ describe('landingPageOutsideTheApp', () => {
     expect(await landingPageOutsideTheApp()).toBe('/my-classes')
   })
 
-  it('falls back to their machines when the settings cannot be loaded', async () => {
+  it('falls back to the welcome page when the settings cannot be loaded', async () => {
     mockGet.mockRejectedValue(new Error('settings down'))
 
-    expect(await landingPageOutsideTheApp()).toBe('/my-machines')
+    expect(await landingPageOutsideTheApp()).toBe('/welcome')
   })
 })

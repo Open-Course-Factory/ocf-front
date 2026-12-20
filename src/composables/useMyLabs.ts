@@ -38,6 +38,23 @@ export interface LabSection {
   labs: PlacedLab[]
 }
 
+/**
+ * The language a lab starts in: the one chosen, else the interface's when the
+ * lab offers it, else the lab's own, which comes first. The backend decides
+ * which languages are complete enough to launch.
+ */
+export function labLocale(scenario: AvailableScenario | null, uiLocale: string, chosen = ''): string {
+  const offered: string[] = scenario?.available_locales ?? []
+  if (offered.includes(chosen)) return chosen
+  return offered.includes(uiLocale) ? uiLocale : offered[0] ?? ''
+}
+
+/** A lab's title and description in the language it would start in. */
+export function labText(lab: MyLab, locale: string): { title: string, description: string } {
+  const text: { title?: string, description?: string } = lab.scenario?.localised_text?.[locale] ?? {}
+  return { title: text.title || lab.title, description: text.description || lab.scenario?.description || '' }
+}
+
 export const publishedGrade = (run: MyScenarioSession) => (run.grade_withheld ? null : run.grade ?? null)
 
 // The availability answer reports the run under way by the rule the launch
@@ -127,8 +144,11 @@ export function useMyLabs(scenarios: Ref<AvailableScenario[]>, runs: Ref<MyScena
     ].filter(section => section.labs.length > 0)
   })
 
+  /** The course of the lab to go back to, '' when it has none. */
+  const currentCourse = computed(() => sections.value.find(section => section.course && section.labs.some(({ lab }) => lab.id === current.value?.id))?.course ?? '')
+
   /** Class names are worth a heading only when there are several. */
   const severalClasses = computed(() => new Set(sections.value.filter(section => section.kind === 'class').map(section => section.classId)).size > 1)
 
-  return { labs, current, sections, severalClasses }
+  return { labs, current, currentCourse, sections, severalClasses }
 }

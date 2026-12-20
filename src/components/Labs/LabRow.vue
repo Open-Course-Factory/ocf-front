@@ -91,7 +91,7 @@ import StateLabel from '../Common/StateLabel.vue'
 import Button from '../UI/Button.vue'
 import { useFormatters } from '../../composables/useFormatters'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
-import { publishedGrade, type MyLab } from '../../composables/useMyLabs'
+import { labLocale, labText, publishedGrade, type MyLab } from '../../composables/useMyLabs'
 import { languageName } from '../../composables/useScenarioLexicon'
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess'
 import type { ScenarioExportFormat } from '../../composables/useScenarioExport'
@@ -221,17 +221,10 @@ const examLocked = computed(() => scenario.value?.exam_locked === true || props.
 
 // --- Its words, in the language it would start in -------------------------------------
 
-// The backend decides which languages are complete enough to launch. By default
-// the interface's, when the lab offers it, else the lab's own, which comes first.
 const chosenLocale = ref('')
-const locale = computed(() => {
-  const offered: string[] = scenario.value?.available_locales ?? []
-  if (offered.includes(chosenLocale.value)) return chosenLocale.value
-  return offered.includes(uiLocale.value) ? uiLocale.value : offered[0] ?? ''
-})
-const text = computed<{ title?: string, description?: string }>(() => scenario.value?.localised_text?.[locale.value] ?? {})
-const title = computed(() => text.value.title || props.lab.title)
-const description = computed(() => text.value.description || scenario.value?.description || '')
+const locale = computed(() => labLocale(scenario.value, uiLocale.value, chosenLocale.value))
+const title = computed(() => labText(props.lab, locale.value).title)
+const description = computed(() => labText(props.lab, locale.value).description)
 const asksLanguage = computed(() => !!scenario.value?.launchable && (scenario.value.available_locales?.length ?? 0) > 1)
 
 // --- Where they stand ------------------------------------------------------------------

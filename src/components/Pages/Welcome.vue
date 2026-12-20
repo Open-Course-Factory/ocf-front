@@ -1,0 +1,357 @@
+<!--
+/*
+ * Open Course Factory - Front
+ * Copyright (C) 2023-2026 Labinux
+ *
+ * The welcome page: what a person can do here, in the look of the challenges.
+ * The labs they started and have not finished, their classes, and the labs
+ * open to all they have never run. Same data as "Mes labs", laid out to invite.
+ */
+-->
+
+<template>
+  <PageFrame class="labinux-welcome">
+    <div class="labinux-welcome-body">
+      <ShowcasePromise :title="t('welcome.promise')" :accent="t('welcome.promiseAccent')" :sub="t('welcome.promiseSub')" />
+
+      <div v-if="!classesSettled || (!labs.length && isLoading)" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
+      <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('welcome.retry')" @action="load" />
+      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t('welcome.emptyTitle')" :description="t('welcome.empty')" :action-text="t('welcome.seeMyLabs')" data-testid="welcome-empty" @action="router.push('/labs')" />
+
+      <template v-else>
+        <ShowcaseSection v-if="current" :title="t('welcome.resumeTitle')" data-testid="welcome-resume">
+          <ShowcaseBillboard
+            :kicker="currentCourse || t('welcome.resumeKicker')"
+            :title="labText(current, current.run?.locale ?? '').title"
+            :accent="runStanding(current.run!, stepsOf(current))"
+            :hook="labText(current, current.run?.locale ?? '').description"
+            data-testid="welcome-resume-current"
+          >
+            <template v-if="stepsOf(current)" #meta>
+              <ProgressBar class="labinux-welcome-progress" :value="current.run?.completed_steps || 0" :max="stepsOf(current)" />
+            </template>
+            <template #actions>
+              <Button v-if="isRebuildRun(current.run!)" variant="primary" size="lg" :loading="busyLabId === current.id" :disabled="!!busyLabId" @click="handleRebuild(current)">{{ t('welcome.rebuild') }}</Button>
+              <Button v-else-if="current.run?.terminal_session_id" variant="primary" size="lg" :to="runPage(current)">{{ t('welcome.resume') }}</Button>
+            </template>
+          </ShowcaseBillboard>
+          <template v-if="othersUnderWay.length" #posters>
+            <template v-for="other in othersUnderWay" :key="other.id">
+              <ShowcasePoster
+                v-if="isRebuildRun(other.run!)"
+                :seed="other.id"
+                :tag="runState(other)"
+                :title="labText(other, other.run?.locale ?? '').title"
+                data-testid="welcome-resume-other"
+              >
+                <template #cta>
+                  <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === other.id" :disabled="!!busyLabId" @click="handleRebuild(other)">{{ t('welcome.rebuild') }}</Button>
+                </template>
+              </ShowcasePoster>
+              <ShowcasePoster
+                v-else
+                :seed="other.id"
+                :tag="runState(other)"
+                :title="labText(other, other.run?.locale ?? '').title"
+                :to="runPage(other)"
+                :cta="runPage(other) ? t('welcome.resume') : ''"
+                data-testid="welcome-resume-other"
+              />
+            </template>
+          </template>
+        </ShowcaseSection>
+
+        <ShowcaseSection v-if="learnedClasses.length || taughtClasses.length" :title="t('welcome.classesTitle')" data-testid="welcome-classes">
+          <template #posters>
+            <ShowcasePoster
+              v-for="learned in learnedClasses"
+              :key="learned.classId"
+              :seed="learned.classId || currentOrgId"
+              :tag="t('welcome.learner')"
+              :title="learned.className || t('welcome.organizationLabs')"
+              to="/labs"
+              :cta="t('welcome.seeLabs')"
+              data-testid="welcome-class"
+            >
+              <template #foot>
+                <span class="labinux-welcome-foot-note">{{ t('welcome.labsFinished', { done: learned.done, total: learned.total }, learned.done) }}</span>
+              </template>
+            </ShowcasePoster>
+            <ShowcasePoster
+              v-for="taught in taughtClasses"
+              :key="taught.summary.group_id"
+              :seed="taught.summary.group_id"
+              :tag="t('welcome.trainer')"
+              :title="taught.label"
+              :to="`/classes/${taught.summary.group_id}/live`"
+              :cta="t('welcome.openClass')"
+              data-testid="welcome-class"
+            >
+              <template #foot>
+                <span class="labinux-welcome-foot-note">{{ t('welcome.learners', { n: classLearnerCount(taught.summary) }, classLearnerCount(taught.summary)) }}</span>
+              </template>
+            </ShowcasePoster>
+          </template>
+        </ShowcaseSection>
+
+        <ShowcaseSection v-if="toDiscover.length" :title="t('welcome.discoverTitle')" :sub="t('welcome.discoverSub')" data-testid="welcome-discover">
+          <template #posters>
+            <ShowcasePoster
+              v-for="fresh in toDiscover"
+              :key="fresh.lab.id"
+              :seed="fresh.lab.id"
+              :tag="fresh.tag"
+              :title="fresh.title"
+              data-testid="welcome-discover-lab"
+            >
+              <template v-if="fresh.refusal" #foot>
+                <span class="labinux-welcome-foot-note is-warning">{{ fresh.refusal }}</span>
+              </template>
+              <template v-else #cta>
+                <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === fresh.lab.id" :disabled="!!busyLabId" @click="handleLaunch(fresh.lab, fresh.locale, fresh.title)">{{ t('welcome.start') }}</Button>
+              </template>
+            </ShowcasePoster>
+          </template>
+        </ShowcaseSection>
+      </template>
+
+      <!-- Last on the page, so it moves nothing when it comes, or when it does not. -->
+      <ShowcaseSection v-if="newestChallenge" :title="t('welcome.challengesTitle')" :sub="t('welcome.challengesSub')" data-testid="welcome-challenges">
+        <ChallengeBillboard :challenge="newestChallenge" tag="router-link" :to="`/challenges/${newestChallenge.number}?start=1`" />
+        <router-link to="/challenges" class="labinux-welcome-challenges-all">{{ t('welcome.allChallenges') }} ›</router-link>
+      </ShowcaseSection>
+    </div>
+
+    <!-- While the launch is asked; the run page shows the rest. -->
+    <ScenarioProvisioningOverlay
+      v-if="isAskingLaunch"
+      phase="terminal_creation"
+      :preparation="launchPreparation ?? undefined"
+      cancellable
+      fullscreen
+      @cancel="cancelLaunch"
+    />
+  </PageFrame>
+</template>
+
+<script setup lang="ts">
+import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
+import EmptyState from '../Common/EmptyState.vue'
+import PageFrame from '../Common/PageFrame.vue'
+import ProgressBar from '../Common/ProgressBar.vue'
+import ShowcaseBillboard from '../Showcase/ShowcaseBillboard.vue'
+import ShowcasePoster from '../Showcase/ShowcasePoster.vue'
+import ShowcasePromise from '../Showcase/ShowcasePromise.vue'
+import ShowcaseSection from '../Showcase/ShowcaseSection.vue'
+import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
+import Button from '../UI/Button.vue'
+import { useLabLaunch } from '../../composables/useLabLaunch'
+import { useLoadedLabs } from '../../composables/useLoadedLabs'
+import { useFeatureFlags } from '../../composables/useFeatureFlags'
+import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
+import { labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
+import { isPausedRun, isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
+import { useTranslations } from '../../composables/useTranslations'
+import { publicChallengeService, type PublicChallenge } from '../../services/domain/challenges/publicChallengeService'
+import { classLearnerCount } from '../../services/domain/scenario/teacherService'
+import { useTeacherGroupsStore } from '../../stores/teacherGroups'
+import { classConsoleSections } from '../../utils/classConsoleSections'
+
+const { t, locale } = useTranslations({
+  en: {
+    welcome: {
+      promise: 'Learn Linux on real machines,',
+      promiseAccent: 'at your own pace.',
+      promiseSub: 'Pick up your labs where you left them, find your classes, and discover new labs.',
+      retry: 'Retry',
+      resumeTitle: 'Pick up where you left off',
+      resumeKicker: 'Lab in progress',
+      resume: 'Resume',
+      rebuild: 'Rebuild and resume',
+      going: 'In progress',
+      paused: 'Paused',
+      lost: 'To rebuild',
+      classesTitle: 'My classes',
+      learner: 'Learner',
+      trainer: 'Trainer',
+      organizationLabs: 'Labs of your organization',
+      seeLabs: 'See the labs',
+      openClass: 'Open the class',
+      labsFinished: 'none of {total} labs finished | 1 of {total} labs finished | {done} of {total} labs finished',
+      learners: 'no learner | 1 learner | {n} learners',
+      discoverTitle: 'Discover new labs',
+      discoverSub: 'Open to all, and not started yet.',
+      steps: '1 step | {n} steps',
+      labTag: 'Lab',
+      start: 'Start',
+      emptyTitle: 'Nothing new for now',
+      empty: 'Your labs appear here as soon as your trainer gives you one, or a lab opens to all. The labs you already did are in My labs.',
+      seeMyLabs: 'See my labs',
+      challengesTitle: 'Fancy a challenge?',
+      challengesSub: 'A new one comes out every week.',
+      allChallenges: 'All the challenges'
+    }
+  },
+  fr: {
+    welcome: {
+      promise: 'Apprenez Linux sur de vraies machines,',
+      promiseAccent: 'à votre rythme.',
+      promiseSub: 'Reprenez vos labs là où vous les avez laissés, retrouvez vos classes et découvrez de nouveaux labs.',
+      retry: 'Réessayer',
+      resumeTitle: 'Reprendre là où vous en étiez',
+      resumeKicker: 'Lab en cours',
+      resume: 'Reprendre',
+      rebuild: 'Reconstruire et reprendre',
+      going: 'En cours',
+      paused: 'En pause',
+      lost: 'À reconstruire',
+      classesTitle: 'Mes classes',
+      learner: 'Apprenant',
+      trainer: 'Formateur',
+      organizationLabs: 'Labs de votre organisation',
+      seeLabs: 'Voir les labs',
+      openClass: 'Ouvrir la classe',
+      labsFinished: 'aucun lab terminé sur {total} | 1 lab terminé sur {total} | {done} labs terminés sur {total}',
+      learners: 'aucun apprenant | 1 apprenant | {n} apprenants',
+      discoverTitle: 'Découvrir de nouveaux labs',
+      discoverSub: 'Ouverts à tous, et pas encore commencés.',
+      steps: '1 étape | {n} étapes',
+      labTag: 'Lab',
+      start: 'Commencer',
+      emptyTitle: 'Rien de nouveau pour le moment',
+      empty: 'Vos labs apparaissent ici dès que votre formateur vous en donne un, ou qu\'un lab est ouvert à tous. Les labs que vous avez déjà faits sont dans Mes labs.',
+      seeMyLabs: 'Voir mes labs',
+      challengesTitle: 'Envie d\'un défi\u00a0?',
+      challengesSub: 'Un nouveau sort chaque semaine.',
+      allChallenges: 'Tous les défis'
+    }
+  }
+})
+
+const router = useRouter()
+const { scenarios, runs, isLoading, error, load, currentOrgId } = useLoadedLabs()
+const { labs, current, currentCourse, sections } = useMyLabs(scenarios, runs)
+const { busyLabId, handleLaunch, handleRebuild, isAskingLaunch, cancelLaunch, launchPreparation } = useLabLaunch(currentOrgId, load)
+const runStanding = useRunStanding()
+
+// --- The labs under way -----------------------------------------------------------------
+
+const stepsOf = (lab: MyLab) => lab.scenario?.step_count || lab.run?.total_steps || 0
+const runPage = (lab: MyLab) => lab.run?.terminal_session_id ? `/terminal-session/${lab.run.terminal_session_id}` : undefined
+/** A run's state in a word, as a lab row says it: the poster's tag is too small for the whole story. */
+const runState = (lab: MyLab) => t(isRebuildRun(lab.run!) ? 'welcome.lost' : isPausedRun(lab.run!) ? 'welcome.paused' : 'welcome.going')
+const othersUnderWay = computed(() => labs.value.filter(lab => lab.standing === 'going' && lab.id !== current.value?.id))
+
+// --- The classes ------------------------------------------------------------------------
+
+const teacherGroupsStore = useTeacherGroupsStore()
+// Classes switched off, nothing is taught: the landing decision (resolveLandingPage) reads the same flag.
+const classesOn = useFeatureFlags().isEnabled('class_groups')
+// The page waits for them, so the section does not push the others down when they come.
+const classesSettled = ref(!classesOn)
+// The cache the teaching console and the landing decision read: one request for all three.
+onMounted(async () => {
+  if (!classesOn) return
+  await teacherGroupsStore.ensureLoaded()
+  classesSettled.value = true
+})
+
+/** The live classes of the active organization the person teaches, named as the console names them. */
+const taughtClasses = computed(() => !classesOn ? [] :
+  classConsoleSections(teacherGroupsStore.groupsInCurrentOrganization, [{ id: currentOrgId.value, name: '' }], false, locale.value)[0]?.rows ?? [])
+
+/**
+ * The classes the person learns in, with how many of their labs they finished; not those they teach.
+ * The labs the organization gives outside any class count as one more, its own.
+ */
+const learnedClasses = computed(() => {
+  const taught = new Set(teacherGroupsStore.groupsInCurrentOrganization.map(group => group.group_id))
+  const byClass = new Map<string, { classId: string, className: string, labs: Map<string, MyLab> }>()
+  for (const section of sections.value) {
+    if (section.kind !== 'class' || taught.has(section.classId)) continue
+    const learned = byClass.get(section.classId) ?? { classId: section.classId, className: section.className, labs: new Map() }
+    for (const { lab } of section.labs) learned.labs.set(lab.id, lab)
+    byClass.set(section.classId, learned)
+  }
+  return [...byClass.values()].map(({ classId, className, labs: classLabs }) => ({
+    classId,
+    className,
+    total: classLabs.size,
+    done: [...classLabs.values()].filter(lab => lab.standing === 'done').length
+  }))
+})
+
+// --- The labs to discover ---------------------------------------------------------------
+
+const { reasonOf, hintOf } = useLabAvailability()
+
+/** The labs open to all the person has never run, in the language each would start in, with why one cannot start. */
+const toDiscover = computed(() => (sections.value.find(section => section.kind === 'open')?.labs ?? [])
+  .filter(({ lab }) => lab.standing === 'todo' && !lab.run)
+  .map(({ lab }) => {
+    const startLocale = labLocale(lab.scenario, locale.value)
+    const scenario = lab.scenario!
+    return {
+      lab,
+      tag: scenario.step_count ? t('welcome.steps', { n: scenario.step_count }, scenario.step_count) : t('welcome.labTag'),
+      locale: startLocale,
+      title: labText(lab, startLocale).title,
+      refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : ''
+    }
+  }))
+
+const hasNothingToShow = computed(() => !current.value && !learnedClasses.value.length && !taughtClasses.value.length && !toDiscover.value.length)
+
+// --- The challenges ---------------------------------------------------------------------
+
+// A reminder that they exist: none, or none to be had, and the section is simply not there.
+const newestChallenge = ref<PublicChallenge | null>(null)
+onMounted(async () => {
+  newestChallenge.value = (await publicChallengeService.list().catch(() => null))?.challenges[0] ?? null
+})
+</script>
+
+<style scoped>
+.labinux-welcome-body {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.labinux-welcome-progress {
+  max-width: 520px;
+}
+
+/* Alone in a poster's foot, a button sits where the link of the others does. */
+.labinux-welcome-poster-action {
+  margin-left: auto;
+}
+
+.labinux-welcome-foot-note {
+  color: var(--color-text-muted);
+}
+
+.labinux-welcome-foot-note.is-warning {
+  color: var(--color-warning-text);
+}
+
+.labinux-welcome-challenges-all {
+  align-self: flex-start;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-link);
+}
+
+.labinux-welcome-skeleton {
+  display: grid;
+  gap: 16px;
+}
+
+.labinux-welcome-skeleton span {
+  height: 220px;
+  border-radius: 24px;
+  background: var(--color-bg-tertiary);
+}
+</style>
