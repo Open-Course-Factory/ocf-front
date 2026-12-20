@@ -211,6 +211,10 @@ const { t } = useTranslations({
     background: transparent;
   }
 
+  .labinux-machine-tile.is-locked {
+    background: var(--color-bg-tertiary);
+  }
+
   .labinux-machine-tile-facts {
     display: none;
   }
