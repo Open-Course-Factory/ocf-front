@@ -246,10 +246,9 @@ describe('TerminalViewer — SIGKILLed shell (close code 4137)', () => {
   it('does NOT end the run on 4001 — that is the learner typing `exit 1`', async () => {
     const wrapper = await closeSocketWith(4001, { hasScenario: true, scenarioCrashTraps: true })
 
-    // 4001 stays an ordinary shell exit: it falls through to the generic exec
-    // error, so no end-state overlay is rendered at all — and certainly not
-    // the run-over one.
-    expect(wrapper.find('.end-state').exists()).toBe(false)
+    // 4001 stays an ordinary shell exit: the learner is offered to reopen
+    // the terminal, never told the run is over.
+    expect(wrapper.find('.end-state').attributes('data-reason')).toBe('shell_exited')
     expect(wrapper.html()).not.toContain('Relaunch the lab')
   })
 

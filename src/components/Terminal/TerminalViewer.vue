@@ -619,9 +619,16 @@ const REBOOT_RETRY_DELAY_MS = 3_000
 // Until the shell answers again: a console may open before the machine is up.
 const rebooting = ref(false)
 let rebootDeadline = 0
-// A shell that exits with status 0 closes its console with 1000: the browser
-// runtime does so (localConsoleSocket closeCodeFor). The machine still runs.
+// The learner left the shell with `exit`, and the machine still runs. Status 0
+// closes with 1000 (the browser runtime does so: localConsoleSocket
+// closeCodeFor); a bare `exit` after a failed command returns that command's
+// status N, which closes with 4000 + N. From 126 up the status means a command
+// that could not run or a signal, which the other branches read.
 const SHELL_EXITED_CLOSE_CODE = 1000
+const LAST_PLAIN_EXIT_CLOSE_CODE = 4125
+function isShellExit(code: number): boolean {
+  return code === SHELL_EXITED_CLOSE_CODE || (code > 4000 && code <= LAST_PLAIN_EXIT_CLOSE_CODE)
+}
 let autoRetriesLeft = AUTO_RETRY_ATTEMPTS
 let autoRetryTimeout: ReturnType<typeof setTimeout> | null = null
 
@@ -1048,6 +1055,10 @@ async function connectToTerminal() {
         showReconnectButton.value = false
         error.value = ''
         emit('session-stopped')
+      } else if (wasConnected && isShellExit(event.code)) {
+        runtimeEndReason.value = 'shell_exited'
+        showReconnectButton.value = false
+        error.value = ''
       // Handle container exec errors from tt-backend (custom close codes 4000-4999)
       } else if (event.code === 4127) {
         error.value = t('terminal.commandNotFound')
@@ -1078,10 +1089,6 @@ async function connectToTerminal() {
         // would only fail again. Said plainly, with the browser's reason.
         error.value = t('terminal.localMachineUnavailable', { reason: event.reason || String(event.code) })
         showReconnectButton.value = true
-      } else if (wasConnected && event.code === SHELL_EXITED_CLOSE_CODE) {
-        runtimeEndReason.value = 'shell_exited'
-        showReconnectButton.value = false
-        error.value = ''
       } else if (wasConnected) {
         // WebSocket closed while session was active = shell exited or connection
         // lost. The environment is usually still running, so surface the
