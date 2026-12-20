@@ -22,6 +22,7 @@ vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ 
 vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } }) }))
 
 import MyLabs from '../../src/components/Pages/MyLabs.vue'
+import { posterPalette } from '../../src/components/Showcase/posterPalette'
 
 const inClass = (group: string, course_name: string, deadline?: string) => ({ assignments: [{ group_id: group, group_name: `Classe ${group}`, course_name, deadline }] })
 const lab = (id: string, extra: object = {}) => ({ id, name: id, title: id, launchable: true, step_count: 12, estimated_time_minutes: 90, ...extra })
@@ -71,6 +72,12 @@ describe('Mes labs', () => {
     expect(current.classes()).toContain('labinux-billboard')
     expect(current.get('.labinux-billboard-kicker').text()).toBe('Linux')
     expect(textOf(current)).toContain('Un château à explorer.')
+  })
+
+  it('colours each lab as its poster on the welcome page', async () => {
+    const wrapper = await openPage([lab('shell', inClass('a', 'Linux'))])
+
+    expect(wrapper.get('[data-scenario-id="shell"]').attributes('style')).toContain(`--row-accent: ${posterPalette('shell').bg}`)
   })
 
   it('shows the class\'s labs by course, and the open ones folded after them', async () => {
