@@ -31,6 +31,14 @@ export function isAssignedSubscription(sub?: AssignableSubscriptionLike | null):
   return sub?.subscription_type === 'assigned' || sub?.subscription_type === 'organization' || !!sub?.subscription_batch_id
 }
 
+/**
+ * The free plan: its labs run in the browser only, never on our servers
+ * (ocf-core's LocalMachinesBrowserOnly, as SubscriptionPlansCustomer reads it).
+ */
+export function isBrowserOnlyPlan(sub?: { subscription_plan?: { local_machines?: string } | null } | null): boolean {
+  return sub?.subscription_plan?.local_machines === 'browser_only'
+}
+
 /** What Mon abonnement shows for a subscription. */
 export type SubscriptionState = 'none' | 'active' | 'trial' | 'cancel-pending' | 'past-due' | 'unpaid' | 'provided' | 'direct'
 
