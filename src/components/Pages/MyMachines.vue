@@ -75,6 +75,7 @@
                   :facts="factsOf(item)"
                   :icon="templateKindIcon(item.kind)"
                   :selected="template?.id === item.id"
+                  :available="startOptions.get(item.id!)?.allowed"
                   :data-testid="`machine-tile-${item.name}`"
                   @click="pickTemplate(item)"
                 />
