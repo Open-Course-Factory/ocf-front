@@ -12,6 +12,7 @@ export type {
   ScenarioInfo,
   MyScenarioSession,
   AvailableScenario,
+  LabTag,
   LabAssignment,
   LaunchScenarioResponse,
   ValidatedFlag
