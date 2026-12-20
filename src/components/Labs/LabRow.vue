@@ -28,6 +28,7 @@
     <template #badges>
       <span v-if="dueSoon" class="badge badge-soft-warning" data-testid="lab-due-soon">{{ dueSoon }}</span>
       <AdminBadge v-if="scenario?.admin_only" icon-only />
+      <span v-if="markPublic" class="badge badge-soft-purple" data-testid="lab-public-badge">{{ t('labRow.publicLab') }}</span>
     </template>
     <template #extra>
       <span v-if="lab.standing === 'going' && totalSteps" class="labinux-lab-progress"><ProgressBar :value="lab.run?.completed_steps || 0" :max="totalSteps" /></span>
@@ -112,6 +113,8 @@ const props = defineProps<{
   /** Say what it is about: for a lab nobody assigned, which they choose. */
   describe?: boolean
   focused?: boolean
+  /** Open to all, in an organization: outside its programme, and said so. */
+  markPublic?: boolean
   /** A launch or a recovery is under way somewhere: nothing else starts. */
   busy: boolean
   /** ... and it is this lab's. */
@@ -139,6 +142,7 @@ const { t } = useTranslations({
       dueOn: 'due on {date}',
       startedOn: 'started on {date}',
       launch: 'Start',
+      publicLab: 'Public lab',
       relaunch: 'Start again',
       resume: 'Resume',
       rebuild: 'Rebuild and resume',
@@ -172,6 +176,7 @@ const { t } = useTranslations({
       dueOn: 'à rendre le {date}',
       startedOn: 'commencé le {date}',
       launch: 'Commencer',
+      publicLab: 'Lab public',
       relaunch: 'Refaire le lab',
       resume: 'Reprendre',
       rebuild: 'Reconstruire et reprendre',

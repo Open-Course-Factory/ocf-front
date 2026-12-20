@@ -465,6 +465,12 @@ button.ocf-btn-outline:disabled {
   border: var(--border-width-thin) solid var(--color-border-light);
 }
 
+.badge-soft-purple {
+  background-color: var(--color-purple-bg);
+  color: var(--color-purple);
+  border: var(--border-width-thin) solid var(--color-purple-border);
+}
+
 .badge-soft-neutral {
   background-color: var(--color-bg-tertiary);
   color: var(--color-text-secondary);
