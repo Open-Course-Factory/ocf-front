@@ -280,9 +280,14 @@ function aboutWords(): string[] {
   ]
 }
 
+// The badge already says "To rebuild": with no step to name, the details line stays quiet.
+function goingWords(run: MyScenarioSession): string {
+  return rebuilds.value && resumeStep(run) === null ? '' : runLabel(run) || stepWords(run)
+}
+
 const details = computed(() => {
   const { run, standing } = props.lab
-  const words = standing === 'going' && run ? [runLabel(run) || stepWords(run), dueLater.value]
+  const words = standing === 'going' && run ? [goingWords(run), dueLater.value]
     : standing === 'done' ? (run?.status === 'completed' ? finishedWords(run, props.lab.bestGrade) : [t('labRow.examLocked')])
       : [...aboutWords(), dueLater.value, run ? unfinishedWords(run) : '']
   return words.filter(Boolean).join(' · ')

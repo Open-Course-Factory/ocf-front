@@ -342,6 +342,16 @@ describe('run to rebuild', () => {
     expect(card).toContain('Step 4')
   })
 
+  // The badge already says "To rebuild": the details line does not repeat it.
+  it('says "To rebuild" once when there is no step to name', async () => {
+    getMySessionsMock.mockResolvedValue([{ ...myRun('rebuild'), completed_steps: undefined }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+
+    const card = wrapper.find('[data-testid="scenario-card"]').text()
+    expect(card.match(/To rebuild|Needs rebuilding/g)).toEqual(['To rebuild'])
+  })
+
   it('offers Rebuild and resume and Start over, not a Resume into the gone terminal', async () => {
     const wrapper = mountLauncher()
     await flushPromises()
