@@ -5,7 +5,7 @@
 -->
 <template>
   <PageFrame ref="page" class="labinux-my-machines" :data-view="view">
-    <PageHeader :title="t('myMachines.title')">
+    <PageHeader :title="t('myMachines.title')" :promise="t('myMachines.promise')" :accent="t('myMachines.promiseAccent')">
       <!-- Reserved: the line is always there, so the answer moves nothing.
            Empty on a free plan that can start nothing here. -->
       <p class="labinux-my-machines-left">{{ budgetMeansSomething ? starter?.remainingResourcesLabel : '' }}</p>
@@ -29,7 +29,7 @@
     />
 
     <section class="labinux-my-machines-start" :aria-label="t('myMachines.startTitle')">
-      <h2>{{ t('myMachines.startTitle') }}</h2>
+      <h2 class="labinux-section-title">{{ t('myMachines.startTitle') }}</h2>
       <p v-if="freeAccount" class="labinux-my-machines-free" data-testid="free-plan-note">
         {{ t('myMachines.freeNote') }}
         <router-link :to="{ name: 'Welcome' }">{{ t('myMachines.freeNoteLabs') }}</router-link>
@@ -223,6 +223,8 @@ const { t, te, locale } = useTranslations({
   en: {
     myMachines: {
       title: 'My machines',
+      promise: 'Your Linux machines,',
+      promiseAccent: 'running and ready to start.',
       views: 'What to show',
       viewStart: 'Start',
       viewRunning: 'Running ({n})',
@@ -269,6 +271,8 @@ const { t, te, locale } = useTranslations({
   fr: {
     myMachines: {
       title: 'Mes machines',
+      promise: 'Vos machines Linux,',
+      promiseAccent: 'en cours et à démarrer.',
       views: 'Affichage',
       viewStart: 'Démarrer',
       viewRunning: 'En cours ({n})',
@@ -584,9 +588,6 @@ watch(organizationId, () => {
 
 .labinux-my-machines-start > h2 {
   margin: 0 0 14px;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
 }
 
 .labinux-my-machines-columns {
