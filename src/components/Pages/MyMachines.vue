@@ -384,9 +384,10 @@ function sizeLabel(item: MachineTemplate): string {
   return `${key} · ${mcpu ? `${formatMcpuAsVcpu(mcpu)} vCPU, ` : ''}${memory}`
 }
 
+// Size first: a line too long for the tile loses its end, the category.
 function factsOf(item: MachineTemplate): string {
   const category = item.category && categoryLabel(item.category, locale.value)
-  return [category, systemOf(item), sizeKeyOf(item).toUpperCase()].filter(Boolean).join(' · ')
+  return [sizeKeyOf(item).toUpperCase(), systemOf(item), category].filter(Boolean).join(' · ')
 }
 
 // Why ocf-core would refuse a start of the template; '' when it would not, or

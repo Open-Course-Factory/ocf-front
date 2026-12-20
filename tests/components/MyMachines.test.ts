@@ -148,7 +148,7 @@ describe('My machines', () => {
       expect(offered(page)).toEqual(['debian-12', 'ubuntu-24.04', 'Web server', 'Scratch box', 'PostgreSQL', 'Legacy box'])
       expect(page.get('[data-testid="locked-machines"]').text()).toContain('Not available to you')
       expect(page.text()).not.toContain('Other org')
-      expect(tile(page, 'debian-web').text()).toContain('Web · Debian Bookworm · M')
+      expect(tile(page, 'debian-web').text()).toContain('M · Debian Bookworm · Web')
     })
 
     it('does not offer a desktop machine while the platform shows no desktop', async () => {
