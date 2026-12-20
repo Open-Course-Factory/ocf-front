@@ -224,7 +224,7 @@ const { t, te, locale } = useTranslations({
     myMachines: {
       title: 'My machines',
       promise: 'Your Linux machines,',
-      promiseAccent: 'running and ready to start.',
+      promiseAccent: 'in one place.',
       views: 'What to show',
       viewStart: 'Start',
       viewRunning: 'Running ({n})',
@@ -272,7 +272,7 @@ const { t, te, locale } = useTranslations({
     myMachines: {
       title: 'Mes machines',
       promise: 'Vos machines Linux,',
-      promiseAccent: 'en cours et à démarrer.',
+      promiseAccent: 'au même endroit.',
       views: 'Affichage',
       viewStart: 'Démarrer',
       viewRunning: 'En cours ({n})',
