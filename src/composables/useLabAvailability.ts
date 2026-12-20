@@ -12,6 +12,7 @@ import { computerGiBNeeded, localMachineUnavailable } from '../services/domain/t
 import { useSubscriptionsStore } from '../stores/subscriptions'
 import { plansFor } from '../router/accountRoutes'
 import { isAssignedSubscription } from '../utils/subscriptionHelpers'
+import { SUPPORT_EMAIL } from '../config/contact'
 import type { AvailableScenario } from '../services/domain/scenario'
 
 // A lab whose machine would run in this browser, judged by this browser
@@ -35,6 +36,16 @@ export function withThisBrowser(scenario: AvailableScenario): AvailableScenario 
 export interface LabAction {
   label: string
   to: RouteLocationRaw
+}
+
+// ocf-core's reasons for a lab its own settings keep in the browser, though
+// it can only run on a server (machineBlockReason, scenarioLaunchController).
+// needs_container is what older cores send for all of them, and the reason
+// left for a lab that tests crashes on purpose.
+const NEEDS_SERVER_REASONS = ['exam_needs_server', 'lab_too_big_for_browser', 'machine_needs_server', 'needs_container']
+
+export function isNeedsServerReason(reason: string | undefined): boolean {
+  return !!reason && NEEDS_SERVER_REASONS.includes(reason)
 }
 
 // A lab already running is not unavailable: it waits for its learner.
@@ -64,7 +75,14 @@ export function useLabAvailability() {
         unavailableBrowserHint: 'Use Chrome or Edge 137 or later, or Firefox 153 or later.',
         unavailableDevice: 'This lab runs in your browser, and the browser on this phone or tablet cannot start its machine.',
         unavailableDeviceHint: 'Use a computer.',
-        unavailableNeedsContainer: 'This lab must run on a server, and it is set to run in the browser.',
+        needsServer: {
+          exam_needs_server: 'This lab contains an exam, and an exam cannot run in the browser: you could change its checks there.',
+          lab_too_big_for_browser: 'This lab has too many machines, switches or cables to run in the browser.',
+          machine_needs_server: 'One of this lab\'s machines is a virtual machine or has extra disks, and the browser cannot run it.',
+          needs_container: 'This lab needs a server and cannot run in the browser.',
+          tellTrainer: 'Tell your trainer: the lab must be set to run on our servers.',
+          tellUs: 'Tell us at {email}: the lab must be set to run on our servers.'
+        },
         unavailableServersRequired: 'Your organization runs its labs on the servers only, and this lab runs in the browser.',
         unavailablePaidPlan: 'Your free plan runs labs in your browser. This lab needs a machine on our servers.',
         unavailablePaidPlanHint: 'Switch to a paid plan to run it.',
@@ -97,7 +115,14 @@ export function useLabAvailability() {
         unavailableBrowserHint: 'Utilisez Chrome ou Edge 137 ou plus récent, ou Firefox 153 ou plus récent.',
         unavailableDevice: 'Ce lab tourne dans votre navigateur, et le navigateur de ce téléphone ou de cette tablette ne peut pas lancer sa machine.',
         unavailableDeviceHint: 'Utilisez un ordinateur.',
-        unavailableNeedsContainer: 'Ce lab doit tourner sur un serveur, et il est réglé pour tourner dans le navigateur.',
+        needsServer: {
+          exam_needs_server: 'Ce lab contient un examen, et un examen ne peut pas tourner dans le navigateur\u00a0: vous pourriez y modifier les vérifications.',
+          lab_too_big_for_browser: 'Ce lab a trop de machines, de switchs ou de câbles pour tourner dans le navigateur.',
+          machine_needs_server: 'Une machine de ce lab est une machine virtuelle ou a des disques supplémentaires, et le navigateur ne peut pas la faire tourner.',
+          needs_container: 'Ce lab a besoin d\'un serveur et ne peut pas tourner dans le navigateur.',
+          tellTrainer: 'Prévenez votre formateur\u00a0: il faut régler le lab pour qu\'il tourne sur nos serveurs.',
+          tellUs: 'Prévenez-nous à {email}\u00a0: il faut régler le lab pour qu\'il tourne sur nos serveurs.'
+        },
         unavailableServersRequired: 'Votre organisation fait tourner ses labs sur les serveurs seulement, et ce lab tourne dans le navigateur.',
         unavailablePaidPlan: 'Votre offre gratuite fait tourner les labs dans votre navigateur. Ce lab a besoin d\'une machine sur nos serveurs.',
         unavailablePaidPlanHint: 'Passez à une offre payante pour le lancer.',
@@ -115,8 +140,9 @@ export function useLabAvailability() {
   })
 
   // The backend emits block_reason 'no_distribution', 'offline', 'exam_already_submitted', 'declared_image_unavailable',
-  // 'server_not_allowed', 'budget_exhausted', 'size_over_plan', and on a free
-  // plan 'needs_paid_plan' and 'needs_paid_plan_or_device'
+  // 'server_not_allowed', 'budget_exhausted', 'size_over_plan', 'local_machine_unavailable',
+  // 'servers_required', 'desktop_unavailable', the NEEDS_SERVER_REASONS, and on a
+  // free plan 'needs_paid_plan' and 'needs_paid_plan_or_device'
   // (scenarioLaunchController). 'plan' is kept as a defensive fallback only —
   // without a budget branch, an out-of-budget student used to be told the server
   // was down.
@@ -127,6 +153,7 @@ export function useLabAvailability() {
   // used by your current sessions".
   function reasonOf(scenario: AvailableScenario): string {
     const reason = scenario.block_reason || 'offline'
+    if (isNeedsServerReason(reason)) return t(`labAvailability.needsServer.${reason}`)
     switch (reason) {
       case 'budget_exhausted':
         return t('labAvailability.unavailableBudget')
@@ -143,8 +170,6 @@ export function useLabAvailability() {
           return t('labAvailability.unavailableComputer', { gb: computerGiBNeeded(scenario.local_machine_memory_mib) })
         }
         return t(scenario.local_machine_unavailable === 'device' ? 'labAvailability.unavailableDevice' : 'labAvailability.unavailableBrowser')
-      case 'needs_container':
-        return t('labAvailability.unavailableNeedsContainer')
       case 'servers_required':
         return t('labAvailability.unavailableServersRequired')
       case 'needs_paid_plan':
@@ -163,8 +188,17 @@ export function useLabAvailability() {
     }
   }
 
+  // The lab's settings keep it in the browser: only whoever runs the lab can
+  // change them, its trainer, or us for a public lab.
+  function needsServerHint(): string {
+    return isAssigned.value
+      ? t('labAvailability.needsServer.tellTrainer')
+      : t('labAvailability.needsServer.tellUs', { email: SUPPORT_EMAIL })
+  }
+
   function hintOf(scenario: AvailableScenario): string {
     const reason = scenario.block_reason || 'offline'
+    if (isNeedsServerReason(reason)) return needsServerHint()
     switch (reason) {
       case 'budget_exhausted':
         // Org-managed subscribers can't upgrade — the stop-a-session half of
@@ -185,7 +219,6 @@ export function useLabAvailability() {
       case 'local_machine_unavailable':
         if (scenario.local_machine_unavailable === 'memory') return t('labAvailability.unavailableComputerHint')
         return t(scenario.local_machine_unavailable === 'device' ? 'labAvailability.unavailableDeviceHint' : 'labAvailability.unavailableBrowserHint')
-      case 'needs_container':
       case 'desktop_unavailable':
       case 'servers_required':
       case 'declared_image_unavailable':
