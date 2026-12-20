@@ -4,6 +4,7 @@ import { defineComponent } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import i18n from '../../src/i18n'
 import { useLabAvailability } from '../../src/composables/useLabAvailability'
+import { useSubscriptionsStore } from '../../src/stores/subscriptions'
 import type { AvailableScenario } from '../../src/services/domain/scenario'
 
 const appLocale = i18n.global.locale.value
@@ -41,5 +42,17 @@ describe('useLabAvailability', () => {
     const toServers = { label: 'See the plans', to: { name: 'AccountPlans', query: { highlight: 'servers' } } }
     expect(actionOf(blocked('needs_paid_plan'))).toEqual(toServers)
     expect(actionOf(blocked('needs_paid_plan_or_device'))).toEqual(toServers)
+  })
+
+  it('offers no plans to a learner whose plan comes from an organization, who cannot buy one', () => {
+    const { actionOf } = availability()
+    useSubscriptionsStore().currentSubscription = { subscription_type: 'assigned' } as any
+    expect(actionOf(blocked('needs_paid_plan'))).toBeNull()
+  })
+
+  it('offers no link for a lab refused for any other reason', () => {
+    const { actionOf } = availability()
+    expect(actionOf(blocked('offline'))).toBeNull()
+    expect(actionOf(blocked('servers_required'))).toBeNull()
   })
 })
