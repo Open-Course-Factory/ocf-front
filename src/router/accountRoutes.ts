@@ -23,6 +23,15 @@ export const accountRoutes: RouteRecordRaw[] = [
 ]
 
 /**
+ * The plans page, opened on the cheapest plan that has what the person needs
+ * (SubscriptionPlansCustomer, ?highlight): servers for a lab a free plan cannot
+ * run, classes for what a trainer does.
+ */
+export function plansFor(need: 'servers' | 'classes') {
+  return { name: 'AccountPlans', query: { highlight: need } }
+}
+
+/**
  * The paths these pages had before. Bookmarks, Stripe's return URLs of
  * checkouts already under way and dunning links still carry them, so they
  * redirect with their query; `:param` segments carry over by name.

@@ -10,6 +10,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import { useTranslations } from './useTranslations'
 import { computerGiBNeeded, localMachineUnavailable } from '../services/domain/terminal/localMachineFit'
 import { useSubscriptionsStore } from '../stores/subscriptions'
+import { plansFor } from '../router/accountRoutes'
 import { isAssignedSubscription } from '../utils/subscriptionHelpers'
 import type { AvailableScenario } from '../services/domain/scenario'
 
@@ -208,7 +209,7 @@ export function useLabAvailability() {
   function paidPlanAction(reason?: string): LabAction | null {
     if (isAssigned.value) return null
     if (reason !== 'needs_paid_plan' && reason !== 'needs_paid_plan_or_device') return null
-    return { label: t('labAvailability.seePlans'), to: { name: 'AccountPlans', query: { highlight: 'servers' } } }
+    return { label: t('labAvailability.seePlans'), to: plansFor('servers') }
   }
 
   const actionOf = (scenario: AvailableScenario) => paidPlanAction(scenario.block_reason)

@@ -21,7 +21,7 @@
       </ul>
       <p v-if="planAllowsClassrooms === false" class="labinux-panel-intro" data-testid="orgs-plan-required">
         {{ t('organizationsPage.empty.planRequired') }}
-        <router-link to="/account/plans">{{ t('organizationsPage.empty.seePlans') }}</router-link>
+        <router-link :to="plansFor('classes')">{{ t('organizationsPage.empty.seePlans') }}</router-link>
       </p>
     </section>
 
@@ -52,6 +52,7 @@ import { useOrganizationsStore } from '../../stores/organizations'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useUserMembershipsStore } from '../../stores/userMemberships'
 import { useClassroomEntitlement } from '../../composables/useClassroomEntitlement'
+import { plansFor } from '../../router/accountRoutes'
 import { useTranslations } from '../../composables/useTranslations'
 import type { CreateOrganizationRequest } from '../../types'
 
@@ -89,8 +90,8 @@ const { t } = useTranslations({
         invite: 'inviter des intervenants et des responsables ;',
         share: 'partager des classes et des labs ;',
         proofs: 'garder les preuves de formation au même endroit.',
-        planRequired: 'Pour créer une organisation, il faut le plan Formateur. Avec votre plan actuel, vous pouvez rejoindre une organisation qui vous invite.',
-        seePlans: 'Voir les plans'
+        planRequired: 'Pour créer une organisation, il faut l\'offre Formateur. Avec votre offre actuelle, vous pouvez rejoindre une organisation qui vous invite.',
+        seePlans: 'Voir les offres'
       },
       personal: "Votre espace personnel n'est pas une organisation : votre plan, vos factures et vos réglages sont dans",
       account: 'Mon compte',
