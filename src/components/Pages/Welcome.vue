@@ -402,6 +402,10 @@ const hasNothingToShow = computed(() => !current.value && !learnedClasses.value.
 const subscriptionsStore = useSubscriptionsStore()
 /** On the free plan, and its own: an organization's learner cannot buy a plan, and has a trainer. */
 const freeAccount = computed(() => isBrowserOnlyPlan(subscriptionsStore.currentSubscription) && !isAssignedSubscription(subscriptionsStore.currentSubscription))
+// Nothing on the way here loads the plan; a page that did keeps its answer. A failure leaves the card out.
+onMounted(() => {
+  if (!subscriptionsStore.currentSubscription) subscriptionsStore.getCurrentSubscription().catch(() => undefined)
+})
 
 // --- The challenges ---------------------------------------------------------------------
 
