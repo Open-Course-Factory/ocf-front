@@ -249,7 +249,7 @@ test('learner deletes a paused run\'s terminal, rebuilds it and resumes at the s
 
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
   const card = await findLab(page, FIXTURE_TITLE);
-  await expect(card).toContainText(/Environment lost|Environnement perdu/, { timeout: 15_000 });
+  await expect(card).toContainText(/To rebuild|À reconstruire/, { timeout: 15_000 });
   await card.getByTestId('scenario-rebuild-btn').click();
 
   // A new terminal, not the deleted one.
