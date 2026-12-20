@@ -1,16 +1,16 @@
 /** A distribution's logo and brand colour, for the cards that offer it. */
 
 // FontAwesome brand icons, matched on the distribution's name; a name without
-// its own icon falls back to its package family, then to the Linux penguin.
+// its own icon gets the Linux penguin in its brand colour. Never another
+// vendor's logo: Rocky Linux and AlmaLinux are not Red Hat.
 const NAME_ICONS: Record<string, string> = {
   ubuntu: 'fab fa-ubuntu',
   debian: 'fab fa-debian',
   fedora: 'fab fa-fedora',
   redhat: 'fab fa-redhat',
-  suse: 'fab fa-suse'
-}
-const OS_TYPE_ICONS: Record<string, string> = {
-  rpm: 'fab fa-redhat'
+  centos: 'fab fa-centos',
+  suse: 'fab fa-suse',
+  arch: 'fab fa-arch-linux'
 }
 const NAME_COLORS: Record<string, string> = {
   ubuntu: '#E95420',
@@ -20,7 +20,10 @@ const NAME_COLORS: Record<string, string> = {
   almalinux: '#0F4266',
   rocky: '#10B981',
   suse: '#73BA25',
-  alpine: '#0D597F'
+  alpine: '#0D597F',
+  arch: '#1793D1',
+  kali: '#367BF0',
+  nixos: '#5277C3'
 }
 
 function matchName(table: Record<string, string>, name: string): string | undefined {
@@ -28,8 +31,8 @@ function matchName(table: Record<string, string>, name: string): string | undefi
   return Object.entries(table).find(([key]) => lower.includes(key))?.[1]
 }
 
-export function distributionIcon(distribution: { name: string, os_type?: string }): string {
-  return matchName(NAME_ICONS, distribution.name) ?? OS_TYPE_ICONS[distribution.os_type ?? ''] ?? 'fab fa-linux'
+export function distributionIcon(distribution: { name: string }): string {
+  return matchName(NAME_ICONS, distribution.name) ?? 'fab fa-linux'
 }
 
 export function distributionColor(distribution: { name: string }): string | undefined {

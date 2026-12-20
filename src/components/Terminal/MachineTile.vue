@@ -1,16 +1,26 @@
-<!-- One machine to choose from: a blank system or a ready-made one. -->
+<!-- One machine to choose from: a blank system or a ready-made one. Every
+     tile of a kind has the same lines, empty or not, so the same size: a
+     ready-made machine four, a blank system (compact) its name and one line. -->
 <template>
-  <button type="button" class="labinux-machine-tile" :aria-pressed="selected">
+  <button type="button" class="labinux-machine-tile" :class="{ 'is-available': available, 'is-locked': refusal, 'is-compact': compact }" :aria-pressed="selected">
     <span class="labinux-machine-tile-icon" aria-hidden="true">
-      <i v-if="brand" :class="brand" :style="{ color }"></i>
+      <i v-if="brand" :class="brand" :style="color && { '--labinux-brand': color }"></i>
       <component :is="icon" v-else :size="24" />
     </span>
     <span class="labinux-machine-tile-text">
-      <strong>{{ title }}</strong>
-      <span v-if="description" class="labinux-machine-tile-desc">{{ description }}</span>
-      <span v-if="facts" class="labinux-machine-tile-facts">{{ facts }}</span>
+      <strong :title="title">{{ title }}</strong>
+      <span class="labinux-machine-tile-desc" :title="description">{{ description }}</span>
+      <template v-if="!compact">
+        <span class="labinux-machine-tile-facts" :title="facts">{{ facts }}</span>
+        <span class="labinux-machine-tile-status">
+          <span v-if="available" class="labinux-pill is-success">{{ t('machineTile.available') }}</span>
+          <template v-else-if="refusal">
+            <Lock class="labinux-machine-tile-lock" :size="16" aria-hidden="true" />
+            <span class="labinux-machine-tile-reason" :title="refusal">{{ refusal }}</span>
+          </template>
+        </span>
+      </template>
     </span>
-    <Lock v-if="refusal" class="labinux-machine-tile-lock" :size="16" role="img" :aria-label="refusal" />
     <ChevronRight class="labinux-machine-tile-go" :size="18" aria-hidden="true" />
   </button>
 </template>
@@ -18,6 +28,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { ChevronRight, Lock } from 'lucide-vue-next'
+import { useTranslations } from '../../composables/useTranslations'
 
 defineProps<{
   title: string
@@ -29,9 +40,18 @@ defineProps<{
   description?: string
   facts?: string
   selected: boolean
-  /** Why this machine cannot start; '' when it can. */
+  /** A blank system: its name and one line of description, nothing else. */
+  compact?: boolean
+  /** ocf-core would start it: the tile says so. */
+  available?: boolean
+  /** Why this machine cannot start, in words; '' when it can. */
   refusal?: string
 }>()
+
+const { t } = useTranslations({
+  en: { machineTile: { available: 'Available' } },
+  fr: { machineTile: { available: 'Disponible' } }
+})
 </script>
 
 <style scoped>
@@ -64,6 +84,22 @@ defineProps<{
   background: var(--color-primary-bg);
 }
 
+/* The accent sits inside the border, so the selected border still shows. */
+.labinux-machine-tile.is-available {
+  box-shadow: inset 4px 0 0 var(--color-success);
+}
+
+/* Muted by colours, not by opacity: the reason must stay readable. */
+.labinux-machine-tile.is-locked {
+  background: var(--color-bg-tertiary);
+}
+
+.labinux-machine-tile.is-locked .labinux-machine-tile-icon,
+.labinux-machine-tile.is-locked .labinux-machine-tile-text strong {
+  color: var(--color-text-muted);
+}
+
+
 .labinux-machine-tile-icon {
   flex: none;
   width: 32px;
@@ -71,6 +107,16 @@ defineProps<{
   line-height: 1.2;
   text-align: center;
   color: var(--color-link);
+}
+
+/* A brand colour as is on a light page, lightened on a dark one, where the
+   dark ones (Debian, Alpine, AlmaLinux) would vanish. */
+.labinux-machine-tile-icon i {
+  color: var(--labinux-brand, var(--color-link));
+}
+
+[data-theme="dark"] .labinux-machine-tile-icon i {
+  color: color-mix(in srgb, var(--labinux-brand, var(--color-link)) 55%, var(--color-text-primary));
 }
 
 /* The 24 px lucide icon in the 29 px line box of the brand mark. */
@@ -88,14 +134,24 @@ defineProps<{
   line-height: 1.45;
 }
 
+/* One line each, cut short with an ellipsis, the tooltip holding the rest. */
+.labinux-machine-tile-text strong,
+.labinux-machine-tile-facts {
+  min-height: 1.45em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .labinux-machine-tile-text strong {
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
 
-/* Two lines at most: the panel gives the whole description. */
-.labinux-machine-tile-desc {
+/* Two lines, reserved even when empty: the panel gives the whole text. */
+.labinux-machine-tile-desc,
+.labinux-machine-tile-reason {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -103,13 +159,37 @@ defineProps<{
   overflow: hidden;
 }
 
+.labinux-machine-tile-desc,
+.labinux-machine-tile-status {
+  min-height: calc(2 * 1.45em);
+}
+
+.labinux-machine-tile.is-compact .labinux-machine-tile-desc {
+  display: block;
+  min-height: 1.45em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .labinux-machine-tile-facts {
   margin-top: var(--spacing-xs);
   color: var(--color-text-muted);
 }
 
+.labinux-machine-tile-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: var(--spacing-xs);
+}
+
+.labinux-machine-tile-reason {
+  color: var(--color-text-primary);
+}
+
 .labinux-machine-tile-lock {
   flex: none;
+  margin-top: 2px;
   color: var(--color-text-muted);
 }
 
@@ -131,6 +211,11 @@ defineProps<{
 
   .labinux-machine-tile-facts {
     display: none;
+  }
+
+  /* Beside the name, wherever the row's chevron sits. */
+  .labinux-machine-tile-icon {
+    align-self: flex-start;
   }
 
   .labinux-machine-tile-go {

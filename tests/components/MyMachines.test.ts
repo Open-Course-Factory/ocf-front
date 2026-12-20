@@ -69,6 +69,8 @@ vi.mock('../../src/stores/userSettings', () => ({
 }))
 
 import MyMachines from '../../src/components/Pages/MyMachines.vue'
+import { useSubscriptionsStore } from '../../src/stores/subscriptions'
+import { useTerminalBackendsStore } from '../../src/stores/terminalBackends'
 
 const debian = { name: 'debian-12', prefix: 'deb', description: 'Debian Bookworm', is_global: true }
 const ubuntu = { name: 'ubuntu-24.04', prefix: 'ubu', description: 'Ubuntu Noble', is_global: true }
@@ -98,7 +100,7 @@ const TerminalStarterStub = defineComponent({
 async function mountPage() {
   const wrapper = mount(MyMachines, {
     global: { plugins: [createTestI18n()], stubs: { ...openMenus,
-      RouterLink: { props: ['to'], template: '<a><slot /></a>' },
+      RouterLink: { name: 'RouterLink', props: ['to'], template: '<a><slot /></a>' },
       TerminalStarter: TerminalStarterStub,
       BaseModal: {
         props: ['visible', 'confirmText'],
@@ -141,12 +143,13 @@ describe('My machines', () => {
   })
 
   describe('what can be started', () => {
-    it('offers the blank systems first, then the organization\'s and the public templates', async () => {
+    it('offers the blank systems first, then the templates the member can start, then those they cannot', async () => {
       const page = await mountPage()
 
-      expect(offered(page)).toEqual(['debian-12', 'ubuntu-24.04', 'Web server', 'PostgreSQL', 'Scratch box', 'Legacy box'])
+      expect(offered(page)).toEqual(['debian-12', 'ubuntu-24.04', 'Web server', 'Scratch box', 'PostgreSQL', 'Legacy box'])
+      expect(page.get('[data-testid="locked-machines"]').text()).toContain('Not available to you')
       expect(page.text()).not.toContain('Other org')
-      expect(tile(page, 'debian-web').text()).toContain('Web · Debian Bookworm · M')
+      expect(tile(page, 'debian-web').text()).toContain('M · Debian Bookworm · Web')
     })
 
     it('does not offer a desktop machine while the platform shows no desktop', async () => {
@@ -157,6 +160,16 @@ describe('My machines', () => {
 
       expect(offered(page)).toContain('Web server')
       expect(offered(page)).not.toContain('PostgreSQL')
+    })
+
+    it('says on its one line that a system is dedicated to the chosen server', async () => {
+      useTerminalBackendsStore().backends = [{ id: 'a' }, { id: 'b' }] as never
+      ubuntu.is_global = false
+      const page = await mountPage()
+      ubuntu.is_global = true
+
+      expect(tile(page, 'ubuntu-24.04').get('.labinux-machine-tile-desc').text()).toBe('Dedicated to this server · Ubuntu Noble')
+      expect(tile(page, 'debian-12').get('.labinux-machine-tile-desc').text()).toBe('Debian Bookworm')
     })
 
     it('filters by type of machine, each with how many it holds', async () => {
@@ -214,9 +227,47 @@ describe('My machines', () => {
       const page = await mountPage()
 
       await tile(page, 'pg').trigger('click')
-      expect(panel(page).text()).toContain('needs a larger size than your plan allows')
+      expect(panel(page).text()).toContain('Your plan does not include this machine\'s size.')
       expect(startButton(page).attributes('disabled')).toBeDefined()
-      expect(tile(page, 'pg').find('[role="img"]').attributes('aria-label')).toContain('larger size')
+    })
+
+    it('tags what ocf-core would start as available, and nothing it gave no verdict on', async () => {
+      const page = await mountPage()
+
+      expect(tile(page, 'debian-web').text()).toContain('Available')
+      expect(tile(page, 'scratch').text()).not.toContain('Available')
+      expect(tile(page, 'pg').text()).not.toContain('Available')
+    })
+
+    it('writes on the tile why a machine cannot start', async () => {
+      const page = await mountPage()
+
+      expect(tile(page, 'pg').text()).toContain('Your plan does not include this machine\'s size.')
+      expect(tile(page, 'legacy').text()).toContain('None of your servers has this machine\'s image.')
+    })
+
+    it('links to the plans with servers when a plan of their own keeps a machine locked', async () => {
+      const page = await mountPage()
+
+      const link = page.get('[data-testid="locked-machines"]').findComponent({ name: 'RouterLink' })
+      expect(link.text()).toBe('See the plans')
+      expect(link.props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
+    })
+
+    it('offers no plans to a member whose plan an organization provides', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'organization' }
+      const page = await mountPage()
+
+      expect(page.find('[data-testid="locked-machines"] a').exists()).toBe(false)
+    })
+
+    it('offers no plans when no plan would unlock the locked machines', async () => {
+      const pg = startOptions[2]
+      startOptions[2] = { ...pg, reason: 'offline' }
+      const page = await mountPage()
+      startOptions[2] = pg
+
+      expect(page.find('[data-testid="locked-machines"] a').exists()).toBe(false)
     })
 
     it('keeps the size a template asks for when it resolves on no server', async () => {
