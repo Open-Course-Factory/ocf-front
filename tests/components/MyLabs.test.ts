@@ -71,6 +71,7 @@ describe('Mes labs', () => {
 
     const current = wrapper.get('[data-testid="current-lab"]')
     expect(current.classes()).toContain('labinux-billboard')
+    expect(current.find('.labinux-billboard-window').exists(), 'no drawn terminal: the block stays compact').toBe(false)
     expect(current.get('.labinux-billboard-kicker').text()).toBe('Linux')
     expect(textOf(current)).toContain('Un château à explorer.')
   })
