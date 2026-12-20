@@ -69,6 +69,7 @@ vi.mock('../../src/stores/userSettings', () => ({
 }))
 
 import MyMachines from '../../src/components/Pages/MyMachines.vue'
+import { useSubscriptionsStore } from '../../src/stores/subscriptions'
 
 const debian = { name: 'debian-12', prefix: 'deb', description: 'Debian Bookworm', is_global: true }
 const ubuntu = { name: 'ubuntu-24.04', prefix: 'ubu', description: 'Ubuntu Noble', is_global: true }
@@ -98,7 +99,7 @@ const TerminalStarterStub = defineComponent({
 async function mountPage() {
   const wrapper = mount(MyMachines, {
     global: { plugins: [createTestI18n()], stubs: { ...openMenus,
-      RouterLink: { props: ['to'], template: '<a><slot /></a>' },
+      RouterLink: { name: 'RouterLink', props: ['to'], template: '<a><slot /></a>' },
       TerminalStarter: TerminalStarterStub,
       BaseModal: {
         props: ['visible', 'confirmText'],
@@ -232,6 +233,30 @@ describe('My machines', () => {
 
       expect(tile(page, 'pg').text()).toContain('This machine needs a larger size than your plan allows.')
       expect(tile(page, 'legacy').text()).toContain('The image this machine is built on is not on any server you can use.')
+    })
+
+    it('links to the plans with servers when a plan of their own keeps a machine locked', async () => {
+      const page = await mountPage()
+
+      const link = page.get('[data-testid="locked-machines"]').findComponent({ name: 'RouterLink' })
+      expect(link.text()).toBe('See the plans')
+      expect(link.props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
+    })
+
+    it('offers no plans to a member whose plan an organization provides', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'organization' }
+      const page = await mountPage()
+
+      expect(page.find('[data-testid="locked-machines"] a').exists()).toBe(false)
+    })
+
+    it('offers no plans when no plan would unlock the locked machines', async () => {
+      const pg = startOptions[2]
+      startOptions[2] = { ...pg, reason: 'offline' }
+      const page = await mountPage()
+      startOptions[2] = pg
+
+      expect(page.find('[data-testid="locked-machines"] a').exists()).toBe(false)
     })
 
     it('keeps the size a template asks for when it resolves on no server', async () => {
