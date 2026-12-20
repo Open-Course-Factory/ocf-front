@@ -22,7 +22,8 @@
           :class="{
             selected: selectedSize?.key === size.key,
             disabled: !size.allowed,
-            exhausted: isExhausted(size)
+            exhausted: isExhausted(size),
+            launchable: isLaunchable(size)
           }"
           :disabled="disabled"
           :aria-pressed="selectedSize?.key === size.key"
@@ -49,7 +50,7 @@
       <span v-if="selectedSizeBlockedReason" class="size-unavailable-hint" data-test="size-unavailable-hint">
         <Eye :size="14" aria-hidden="true" />
         {{ selectedSizeBlockedReason === 'plan' ? reasonText(selectedSize?.reason) : reasonText('budget_cpu_exceeded') }}
-        — {{ t('sessionComposer.specsOnly') }}
+        {{ t('sessionComposer.specsOnly') }}
       </span>
       <!-- No budget could be computed: say so instead of a misleading count. -->
       <p v-if="budgetUnknown" class="budget-summary">
@@ -62,10 +63,10 @@
       </p>
     </div>
 
-    <!-- Only for personal plans with locked items: a learner cannot upgrade. -->
-    <router-link v-if="hasLockedItems && !isAssignedSubscription" to="/account/plans" class="unlock-link">
+    <!-- Only for a plan of one's own: a learner cannot change theirs. -->
+    <router-link v-if="planLocksSomething && !isAssignedSubscription" :to="plansFor('servers')" class="unlock-link">
       <Zap :size="14" aria-hidden="true" />
-      {{ t('sessionComposer.unlockMore') }}
+      {{ t('sessionComposer.seePlans') }}
     </router-link>
   </div>
 </template>
@@ -74,7 +75,8 @@
 import { CircleHelp, Eye, Lock, TriangleAlert, Zap } from 'lucide-vue-next'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { useSessionOptionReason } from '../../composables/useSessionOptionReason'
+import { liftedByPlan, useSessionOptionReason } from '../../composables/useSessionOptionReason'
+import { plansFor } from '../../router/accountRoutes'
 import { terminalService } from '../../services/domain/terminal'
 import { capacityRank, formatMemoryMb, pickLargestSelectableSize } from '../../utils/quotaFormatters'
 import { formatMcpuAsVcpu, effectiveCpuMcpu } from '../../utils/formatters'
@@ -96,12 +98,12 @@ const { t } = useTranslations({
       useCaseM: 'Development environment',
       useCaseL: 'Multi-service, Docker',
       useCaseXL: 'Heavy workloads, clusters',
-      unlockMore: 'Unlock more power',
+      seePlans: 'See the plans',
       remainingResources: 'You have {cpu} and {mem} of RAM remaining',
       remainingBadge: '{n} remaining',
       budgetUnknown: 'Remaining capacity unavailable right now — you can still start a machine.',
       budgetAllExhausted: 'No capacity left — stop a machine to free up resources.',
-      specsOnly: 'viewing specs only',
+      specsOnly: 'You can only read its specs.',
     }
   },
   fr: {
@@ -112,12 +114,12 @@ const { t } = useTranslations({
       useCaseM: 'Environnement de d\u00e9veloppement',
       useCaseL: 'Multi-service, Docker',
       useCaseXL: 'Charges lourdes, clusters',
-      unlockMore: 'D\u00e9bloquer plus de puissance',
+      seePlans: 'Voir les offres',
       remainingResources: 'Il vous reste {cpu} et {mem} de RAM',
       remainingBadge: '{n} restant(s)',
       budgetUnknown: 'Capacit\u00e9 restante indisponible pour le moment \u2014 vous pouvez tout de m\u00eame démarrer une machine.',
       budgetAllExhausted: 'Plus de capacit\u00e9 disponible \u2014 arrêtez une machine pour lib\u00e9rer des ressources.',
-      specsOnly: 'aper\u00e7u des caract\u00e9ristiques uniquement',
+      specsOnly: 'Vous pouvez seulement lire ses caract\u00e9ristiques.',
     }
   }
 })
@@ -237,12 +239,10 @@ const remainingResourcesLabel = computed(() => {
   return t('sessionComposer.remainingResources', { cpu: cpuPart, mem: memPart })
 })
 
-const hasLockedItems = computed(() => {
-  if (!sessionOptions.value) return false
-  const hasLockedSizes = sessionOptions.value.allowed_sizes.some(s => !s.allowed && s.reason !== 'min_size')
-  const hasLockedFeatures = availableFeatures.value.some(f => !f.allowed)
-  return hasLockedSizes || hasLockedFeatures
-})
+// A larger plan would unlock a size or an option: the plans are worth a look.
+const planLocksSomething = computed(() =>
+  [...(sessionOptions.value?.allowed_sizes ?? []), ...availableFeatures.value].some(item => !item.allowed && liftedByPlan(item.reason))
+)
 
 // Methods
 // Order the defaulting walk prefers when nothing is remembered. Debian is the
@@ -606,6 +606,11 @@ watch(() => props.organizationId, () => {
 .size-pill:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* The same accent as a machine one can start (MachineTile). */
+.size-pill.launchable {
+  box-shadow: inset 0 -4px 0 var(--color-success);
 }
 
 /* Locked and exhausted sizes stay clickable, so their specs can be read, but
