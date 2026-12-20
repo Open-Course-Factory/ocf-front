@@ -28,6 +28,11 @@ describe('ShowcasePoster', () => {
     expect(w.get('.labinux-poster-foot button').text()).toBe('Commencer')
   })
 
+  it('comes in a compact size, and keeps its regular one otherwise', () => {
+    expect(poster({}).classes()).not.toContain('labinux-poster--compact')
+    expect(poster({ size: 'compact' }).classes()).toContain('labinux-poster--compact')
+  })
+
   it('takes its colours from its seed', () => {
     expect(poster({ seed: 3 }).get('.labinux-poster-art').attributes('style')).toContain(posterPalette(3).bg)
   })
