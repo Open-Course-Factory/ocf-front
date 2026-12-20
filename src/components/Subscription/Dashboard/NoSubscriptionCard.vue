@@ -29,8 +29,8 @@ const { t } = useTranslations({
   fr: {
     noSubscription: {
       title: "Vous n'avez pas d'abonnement",
-      choose: 'Choisissez un plan pour lancer des machines.',
-      seePlans: 'Voir les plans'
+      choose: 'Choisissez une offre pour lancer des machines.',
+      seePlans: 'Voir les offres'
     }
   }
 })

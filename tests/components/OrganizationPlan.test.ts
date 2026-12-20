@@ -68,10 +68,10 @@ describe('Plan et usage', () => {
   it("shows the owner's plan, and to the owner the way to manage it in Mon compte", async () => {
     const plan = (await mountPage()).get('[data-testid="org-plan"]')
 
-    expect(plan.get('h2').text()).toBe('Plan Formateur')
-    expect(plan.get('[data-testid="org-plan-pill"]').text()).toBe('Plan de Claire Martin')
-    expect(plan.text()).toContain("C'est le plan de Claire Martin, propriétaire de l'organisation.")
-    expect(plan.text()).toContain("C'est votre plan personnel : si vous en changez, toute l'organisation en change avec vous.")
+    expect(plan.get('h2').text()).toBe('Offre Formateur')
+    expect(plan.get('[data-testid="org-plan-pill"]').text()).toBe('Offre de Claire Martin')
+    expect(plan.text()).toContain("C'est l'offre de Claire Martin, propriétaire de l'organisation.")
+    expect(plan.text()).toContain("C'est votre offre personnelle : si vous en changez, toute l'organisation en change avec vous.")
     expect(plan.getComponent(RouterLinkStub).props('to')).toBe('/account/subscription')
     expect(plan.findAll('.labinux-checklist li').map(li => li.text())).toContain("Sessions jusqu'à 8 h")
   })
@@ -81,7 +81,7 @@ describe('Plan et usage', () => {
     space.isOwner.value = false
     const plan = (await mountPage()).get('[data-testid="org-plan"]')
 
-    expect(plan.text()).toContain("Pour changer ce plan, adressez-vous à Claire Martin, propriétaire de l'organisation.")
+    expect(plan.text()).toContain("Pour changer cette offre, adressez-vous à Claire Martin, propriétaire de l'organisation.")
     expect(plan.findComponent(RouterLinkStub).exists()).toBe(false)
   })
 
@@ -91,7 +91,7 @@ describe('Plan et usage', () => {
     me.userId = 'admin'
     const plan = (await mountPage()).get('[data-testid="org-plan"]')
 
-    expect(plan.text()).toContain("Pour changer ce plan, adressez-vous à Claire Martin, propriétaire de l'organisation.")
+    expect(plan.text()).toContain("Pour changer cette offre, adressez-vous à Claire Martin, propriétaire de l'organisation.")
     expect(plan.findComponent(RouterLinkStub).exists()).toBe(false)
     expect(get).not.toHaveBeenCalledWith('/organizations/org-1/features')
   })
@@ -101,7 +101,7 @@ describe('Plan et usage', () => {
     const w = await mountPage()
 
     expect(w.find('[data-testid="org-plan-stopped"]').exists()).toBe(false)
-    expect(w.get('[data-testid="org-plan-error"]').text()).toContain("Labinux n'a pas pu lire le plan de l'organisation.")
+    expect(w.get('[data-testid="org-plan-error"]').text()).toContain("Labinux n'a pas pu lire l'offre de l'organisation.")
   })
 
   it('shows a plan the organisation pays directly', async () => {
@@ -109,10 +109,10 @@ describe('Plan et usage', () => {
     api['/terminal-usage'] = { plan_name: 'École', is_fallback: false, users: [] }
     const plan = (await mountPage()).get('[data-testid="org-plan"]')
 
-    expect(plan.get('h2').text()).toBe('Plan École')
-    expect(plan.get('[data-testid="org-plan-pill"]').text()).toBe('Payé en direct')
-    expect(plan.text()).toContain("Payé directement à Labinux par Solution Exemple, jusqu'au 31/08/2027")
-    expect(plan.text()).toContain('Vous réglez ce plan directement auprès de Labinux. Pour le modifier, contactez-nous.')
+    expect(plan.get('h2').text()).toBe('Offre École')
+    expect(plan.get('[data-testid="org-plan-pill"]').text()).toBe('Payée en direct')
+    expect(plan.text()).toContain("Payée directement à Labinux par Solution Exemple, jusqu'au 31/08/2027")
+    expect(plan.text()).toContain('Vous réglez cette offre directement auprès de Labinux. Pour la modifier, contactez-nous.')
     expect(plan.findComponent(RouterLinkStub).exists()).toBe(false)
   })
 
@@ -121,8 +121,8 @@ describe('Plan et usage', () => {
     const w = await mountPage()
 
     expect(w.get('[data-testid="org-plan-stopped"]').text()).toContain('Les classes restent visibles')
-    expect(w.get('[data-testid="org-plan-pill"]').text()).toBe('Arrêté')
-    expect(w.get('[data-testid="org-machines"]').text()).toContain("Aucune : l'organisation n'a plus de plan.")
+    expect(w.get('[data-testid="org-plan-pill"]').text()).toBe('Arrêtée')
+    expect(w.get('[data-testid="org-machines"]').text()).toContain("Aucune : l'organisation n'a plus d'offre.")
   })
 
   it('lists the machines running now, with who runs them and when they stop', async () => {

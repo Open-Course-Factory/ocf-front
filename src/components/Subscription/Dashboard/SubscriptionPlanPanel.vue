@@ -120,20 +120,20 @@ const { t, locale } = useTranslations({
   },
   fr: {
     subscriptionPlanPanel: {
-      plan: 'Plan {name}',
-      changePlan: 'Changer de plan',
+      plan: 'Offre {name}',
+      changePlan: 'Changer d\'offre',
       managePayment: 'Gérer le paiement',
       moreActions: "Autres actions sur l'abonnement",
       stop: "Arrêter l'abonnement",
       free: 'Gratuit',
       states: {
-        active: 'Actif',
+        active: 'Active',
         trial: 'Essai gratuit',
         cancelPending: "S'arrête le {date}",
         pastDue: 'Paiement en retard',
-        unpaid: 'Impayé',
-        provided: 'Fourni par votre organisation',
-        direct: 'Payé en direct'
+        unpaid: 'Impayée',
+        provided: 'Fournie par votre organisation',
+        direct: 'Payée en direct'
       },
       price: {
         active: '{price} par {interval}, prochain prélèvement le {date}',
@@ -141,14 +141,14 @@ const { t, locale } = useTranslations({
         trial: "Gratuit jusqu'au {date}, puis {price} par {interval} si vous continuez",
         cancelPending: '{price} par {interval}, plus de prélèvement après le {date}',
         overdue: '{price} par {interval}, paiement à régulariser',
-        provided: 'Payé par {provider}',
-        providedByOrganization: 'Payé par votre organisation',
-        direct: 'Payé directement à Labinux',
-        directUntil: "Payé directement à Labinux, jusqu'au {date}"
+        provided: 'Payée par {provider}',
+        providedByOrganization: 'Payée par votre organisation',
+        direct: 'Payée directement à Labinux',
+        directUntil: "Payée directement à Labinux, jusqu'au {date}"
       },
-      providedBy: '{provider} vous fournit ce plan. Pour en changer, contactez son responsable.',
-      providedByOrganization: 'Votre organisation vous fournit ce plan. Pour en changer, contactez son responsable.',
-      direct: 'Vous réglez ce plan directement auprès de Labinux. Pour le modifier,',
+      providedBy: '{provider} vous fournit cette offre. Pour en changer, contactez son responsable.',
+      providedByOrganization: 'Votre organisation vous fournit cette offre. Pour en changer, contactez son responsable.',
+      direct: 'Vous réglez cette offre directement auprès de Labinux. Pour la modifier,',
       contactUs: 'contactez-nous.'
     }
   }

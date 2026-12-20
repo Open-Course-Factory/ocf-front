@@ -50,7 +50,7 @@ describe('AccountSubscription', () => {
     const w = await mountPage({ id: 's1', status: 'past_due', subscription_type: 'personal', subscription_plan: PLAN, current_period_end: '2027-01-01T00:00:00Z' })
 
     expect(w.find('[data-testid="no-subscription"]').exists()).toBe(false)
-    expect(w.get('[data-testid="subscription-plan"]').text()).toContain('Plan Solo')
+    expect(w.get('[data-testid="subscription-plan"]').text()).toContain('Offre Solo')
     expect(w.get('[data-testid="subscription-state"]').text()).toBe('Paiement en retard')
     const notice = w.get('[data-testid="subscription-notice"]')
     expect(notice.text()).toContain('Mettre à jour la carte')
@@ -71,14 +71,14 @@ describe('AccountSubscription', () => {
     expect(w.find('[data-testid="subscription-plan"]').exists()).toBe(false)
     expect(w.find('[data-testid="subscription-notice"]').exists()).toBe(false)
     const link = w.get('[data-testid="no-subscription-plans"]')
-    expect(link.text()).toBe('Voir les plans')
+    expect(link.text()).toBe('Voir les offres')
     expect(link.attributes('href') ?? w.getComponent<typeof RouterLinkStub>('[data-testid="no-subscription-plans"]').props('to')).toBe('/account/plans')
   })
 
   it('shows a plan from a batch of places as provided, with nothing to pay or change', async () => {
     const w = await mountPage({ id: 's1', status: 'active', subscription_type: 'assigned', subscription_batch_id: 'b1', batch_owner_name: 'Claire Martin', subscription_plan: PLAN })
 
-    expect(w.get('[data-testid="subscription-state"]').text()).toBe('Fourni par votre organisation')
+    expect(w.get('[data-testid="subscription-state"]').text()).toBe('Fournie par votre organisation')
     expect(w.get('[data-testid="subscription-provided"]').text()).toContain('Claire Martin')
     expect(w.find('[data-testid="subscription-change-plan"]').exists()).toBe(false)
     expect(w.find('[data-testid="subscription-manage"]').exists()).toBe(false)
@@ -88,8 +88,8 @@ describe('AccountSubscription', () => {
   it('shows a plan an admin assigned as paid directly to Labinux, never as free', async () => {
     const w = await mountPage({ id: 's1', status: 'active', subscription_type: 'assigned', paid_directly: true, subscription_plan: { ...PLAN, name: 'Formateur', price_amount: 0 }, current_period_end: '2027-01-31T00:00:00Z' })
 
-    expect(w.get('[data-testid="subscription-state"]').text()).toBe('Payé en direct')
-    expect(w.get('[data-testid="subscription-price"]').text()).toMatch(/^Payé directement à Labinux, jusqu'au .*2027/)
+    expect(w.get('[data-testid="subscription-state"]').text()).toBe('Payée en direct')
+    expect(w.get('[data-testid="subscription-price"]').text()).toMatch(/^Payée directement à Labinux, jusqu'au .*2027/)
     expect(w.get('[data-testid="subscription-direct"]').text()).toContain('directement auprès de Labinux')
     expect(w.get('[data-testid="subscription-direct-contact"]').attributes('href')).toMatch(/^mailto:/)
     expect(w.find('[data-testid="subscription-change-plan"]').exists()).toBe(false)
@@ -130,7 +130,7 @@ describe('AccountSubscription', () => {
 
     const notice = w.get('[data-testid="subscription-notice"]')
     expect(notice.classes()).toContain('is-warning')
-    expect(notice.text()).toContain('Vous payez le plan Formateur directement à Labinux.')
+    expect(notice.text()).toContain('Vous payez l\'offre Formateur directement à Labinux.')
     expect(notice.text()).toContain("Labinux débite encore votre carte pour l'abonnement Solo.")
     await w.get('[data-testid="subscription-notice-action"]').trigger('click')
     await w.get('[data-testid="cancel-confirm"]').trigger('click')
