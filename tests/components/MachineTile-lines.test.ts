@@ -22,4 +22,12 @@ describe('MachineTile lines', () => {
     const slots = (tile: typeof blank) => tile.findAll('.labinux-machine-tile-text > *').map(el => el.classes()[0] ?? el.element.tagName)
     expect(slots(blank)).toEqual(slots(locked))
   })
+
+  it('gives a blank system only its name and a one-line description, so all systems share a shorter size', () => {
+    const system = mountTile({ title: 'ubuntu-24.04', description: 'Ubuntu 24.04 LTS (noble)', compact: true })
+
+    expect(system.findAll('.labinux-machine-tile-text > *').map(el => el.classes()[0] ?? el.element.tagName))
+      .toEqual(['STRONG', 'labinux-machine-tile-desc'])
+    expect(system.get('.labinux-machine-tile-desc').attributes('title')).toBe('Ubuntu 24.04 LTS (noble)')
+  })
 })
