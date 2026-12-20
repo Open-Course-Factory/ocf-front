@@ -42,6 +42,15 @@ describe('useLaunchCheckReason', () => {
       'Le lab demande plus de disques supplémentaires qu\'il n\'en reste dans le quota de l\'organisation.')
   })
 
+  it.each([
+    ['exam_needs_server', 'This lab contains an exam, and an exam always runs on our servers so that the grade stays reliable. Set the lab to run on our servers.'],
+    ['lab_too_big_for_browser', 'This lab has too many machines, switches or cables to run in the browser. Set the lab to run on our servers.'],
+    ['machine_needs_server', 'One of this lab\'s machines is a virtual machine or has extra disks, and the browser cannot run it. Set the lab to run on our servers.'],
+    ['needs_container', 'This lab needs a server and cannot run in the browser. Set the lab to run on our servers.']
+  ])('says what %s means, and that the lab\'s settings must send it to the servers', (reason, sentence) => {
+    expect(withReason().reasonSentence(reason, 'scenario needs a container', tooBig)).toBe(sentence)
+  })
+
   it('falls back to ocf-core\'s own sentence for a refusal it does not know yet', () => {
     expect(withReason().reasonSentence('brand_new', 'Something new.', tooBig)).toBe('Something new.')
   })
