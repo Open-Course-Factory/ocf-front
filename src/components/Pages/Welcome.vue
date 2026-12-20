@@ -26,40 +26,44 @@
             data-testid="welcome-resume-current"
             @rebuild="handleRebuild(current)"
           />
-          <template v-if="othersUnderWay.length" #posters>
-            <template v-for="other in othersUnderWay" :key="other.id">
-              <ShowcasePoster
-                v-if="isRebuildRun(other.run!)"
-                :seed="other.id" :palette="labPalette(other)" :tag-line="tagLine(other)"
-                :tag="runState(other)"
-                :title="labText(other, other.run?.locale ?? '').title"
-                :description="labText(other, other.run?.locale ?? '').description"
-                size="compact"
-                data-testid="welcome-resume-other"
-              >
-                <template #cta>
-                  <Button variant="outline-primary" size="sm" :loading="busyLabId === other.id" :disabled="!!busyLabId" @click="handleRebuild(other)">{{ t('welcome.rebuild') }}</Button>
-                </template>
-              </ShowcasePoster>
-              <ShowcasePoster
-                v-else
-                :seed="other.id" :palette="labPalette(other)" :tag-line="tagLine(other)"
-                :tag="runState(other)"
-                :title="labText(other, other.run?.locale ?? '').title"
-                :description="labText(other, other.run?.locale ?? '').description"
-                :to="runPage(other)"
-                :cta="runPage(other) ? t('welcome.resume') : ''"
-                size="compact"
-                data-testid="welcome-resume-other"
-              />
-            </template>
-          </template>
         </ShowcaseSection>
         <ShowcaseSection v-else-if="challengeOnTop" :title="t('welcome.challengesTitle')" :sub="t('welcome.challengesSub')" data-testid="welcome-challenges">
           <ChallengeBillboard :challenge="newestChallenge!" tag="router-link" :to="`/challenges/${newestChallenge!.number}?start=1`" size="compact" :terminal="false" />
           <router-link to="/challenges" class="labinux-welcome-more">{{ t('welcome.allChallenges') }} ›</router-link>
         </ShowcaseSection>
       </div>
+      <!-- Under the band, not in its column: beside the promise they would make it
+           far taller than the promise. -->
+      <ShowcaseSection v-if="othersUnderWay.length" :title="t('welcome.othersTitle')" data-testid="welcome-others">
+        <template #posters>
+          <template v-for="other in othersUnderWay" :key="other.id">
+            <ShowcasePoster
+              v-if="isRebuildRun(other.run!)"
+              :seed="other.id" :palette="labPalette(other)" :tag-line="tagLine(other)"
+              :tag="runState(other)"
+              :title="labText(other, other.run?.locale ?? '').title"
+              :description="labText(other, other.run?.locale ?? '').description"
+              size="compact"
+              data-testid="welcome-resume-other"
+            >
+              <template #cta>
+                <Button variant="outline-primary" size="sm" :loading="busyLabId === other.id" :disabled="!!busyLabId" @click="handleRebuild(other)">{{ t('welcome.rebuild') }}</Button>
+              </template>
+            </ShowcasePoster>
+            <ShowcasePoster
+              v-else
+              :seed="other.id" :palette="labPalette(other)" :tag-line="tagLine(other)"
+              :tag="runState(other)"
+              :title="labText(other, other.run?.locale ?? '').title"
+              :description="labText(other, other.run?.locale ?? '').description"
+              :to="runPage(other)"
+              :cta="runPage(other) ? t('welcome.resume') : ''"
+              size="compact"
+              data-testid="welcome-resume-other"
+            />
+          </template>
+        </template>
+      </ShowcaseSection>
       <ClassesElsewhereNotice />
 
       <div v-if="!classesSettled || (!labs.length && isLoading)" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
@@ -217,6 +221,7 @@ const { t, locale } = useTranslations({
       promiseSub: 'Pick up your labs where you left them, find your classes, and discover new labs.',
       retry: 'Retry',
       resumeTitle: 'Pick up where you left off',
+      othersTitle: 'Your other labs in progress',
       resume: 'Resume',
       rebuild: 'Rebuild and resume',
       going: 'In progress',
@@ -258,6 +263,7 @@ const { t, locale } = useTranslations({
       promiseSub: 'Reprenez vos labs là où vous les avez laissés, retrouvez vos classes et découvrez de nouveaux labs.',
       retry: 'Réessayer',
       resumeTitle: 'Reprendre là où vous en étiez',
+      othersTitle: 'Vos autres labs en cours',
       resume: 'Reprendre',
       rebuild: 'Reconstruire et reprendre',
       going: 'En cours',
