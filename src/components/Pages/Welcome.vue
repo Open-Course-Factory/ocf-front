@@ -40,18 +40,18 @@
               <ShowcasePoster
                 v-if="isRebuildRun(other.run!)"
                 :seed="other.id"
-                :tag="runStanding(other.run!, stepsOf(other))"
+                :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
                 data-testid="welcome-resume-other"
               >
                 <template #cta>
-                  <Button variant="outline-primary" size="sm" :loading="busyLabId === other.id" :disabled="!!busyLabId" @click="handleRebuild(other)">{{ t('welcome.rebuild') }}</Button>
+                  <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === other.id" :disabled="!!busyLabId" @click="handleRebuild(other)">{{ t('welcome.rebuild') }}</Button>
                 </template>
               </ShowcasePoster>
               <ShowcasePoster
                 v-else
                 :seed="other.id"
-                :tag="runStanding(other.run!, stepsOf(other))"
+                :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
                 :to="runPage(other)"
                 :cta="runPage(other) ? t('welcome.resume') : ''"
@@ -108,7 +108,7 @@
                 <span class="labinux-welcome-foot-note is-warning">{{ fresh.refusal }}</span>
               </template>
               <template v-else #cta>
-                <Button variant="outline-primary" size="sm" :loading="busyLabId === fresh.lab.id" :disabled="!!busyLabId" @click="handleLaunch(fresh.lab, fresh.locale, fresh.title)">{{ t('welcome.start') }}</Button>
+                <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === fresh.lab.id" :disabled="!!busyLabId" @click="handleLaunch(fresh.lab, fresh.locale, fresh.title)">{{ t('welcome.start') }}</Button>
               </template>
             </ShowcasePoster>
           </template>
@@ -146,7 +146,7 @@ import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
 import { labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
-import { isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
+import { isPausedRun, isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
 import { classLearnerCount } from '../../services/domain/scenario/teacherService'
 import { useTeacherGroupsStore } from '../../stores/teacherGroups'
@@ -163,6 +163,9 @@ const { t, locale } = useTranslations({
       resumeKicker: 'Lab in progress',
       resume: 'Resume',
       rebuild: 'Rebuild and resume',
+      going: 'In progress',
+      paused: 'Paused',
+      lost: 'To rebuild',
       classesTitle: 'My classes',
       learner: 'Learner',
       trainer: 'Trainer',
@@ -191,6 +194,9 @@ const { t, locale } = useTranslations({
       resumeKicker: 'Lab en cours',
       resume: 'Reprendre',
       rebuild: 'Reconstruire et reprendre',
+      going: 'En cours',
+      paused: 'En pause',
+      lost: 'À reconstruire',
       classesTitle: 'Mes classes',
       learner: 'Apprenant',
       trainer: 'Formateur',
@@ -221,6 +227,8 @@ const runStanding = useRunStanding()
 
 const stepsOf = (lab: MyLab) => lab.scenario?.step_count || lab.run?.total_steps || 0
 const runPage = (lab: MyLab) => lab.run?.terminal_session_id ? `/terminal-session/${lab.run.terminal_session_id}` : undefined
+/** A run's state in a word, as a lab row says it: the poster's tag is too small for the whole story. */
+const runState = (lab: MyLab) => t(isRebuildRun(lab.run!) ? 'welcome.lost' : isPausedRun(lab.run!) ? 'welcome.paused' : 'welcome.going')
 const othersUnderWay = computed(() => labs.value.filter(lab => lab.standing === 'going' && lab.id !== current.value?.id))
 
 // --- The classes ------------------------------------------------------------------------
@@ -293,6 +301,11 @@ const hasNothingToShow = computed(() => !current.value && !learnedClasses.value.
 
 .labinux-welcome-progress {
   max-width: 520px;
+}
+
+/* Alone in a poster's foot, a button sits where the link of the others does. */
+.labinux-welcome-poster-action {
+  margin-left: auto;
 }
 
 .labinux-welcome-foot-note {
