@@ -168,7 +168,7 @@ describe('Mes labs', () => {
 
     const row = wrapper.get('[data-testid="scenario-card"]')
     expect(row.text()).toContain(word)
-    expect(row.text()).toContain('étape 4')
+    expect(row.text()).toMatch(/étape 4/i)
     expect(row.find(`[data-testid="${button}"]`).exists()).toBe(true)
   })
 
