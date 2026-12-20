@@ -22,11 +22,21 @@ function availability() {
 const blocked = (block_reason: string) => ({ launchable: false, block_reason } as AvailableScenario)
 
 describe('useLabAvailability', () => {
-  it('says a free plan does not include a lab that runs on our servers, not that a server is offline', () => {
+  it('says a free plan runs labs in the browser, not that a server is offline', () => {
     i18n.global.locale.value = 'en'
     const { reasonOf, hintOf } = availability()
-    expect(reasonOf(blocked('needs_paid_plan'))).toBe('This lab runs on our servers, which your plan does not include.')
+    expect(reasonOf(blocked('needs_paid_plan'))).toBe('Your free plan runs labs in your browser. This lab needs a machine on our servers.')
     expect(hintOf(blocked('needs_paid_plan'))).toBe('Switch to a paid plan to run it.')
+    i18n.global.locale.value = 'fr'
+    expect(reasonOf(blocked('needs_paid_plan'))).toBe('Votre offre gratuite fait tourner les labs dans votre navigateur. Ce lab a besoin d\'une machine sur nos serveurs.')
+  })
+
+  it('says "offre", never "plan", to a French reader', () => {
+    i18n.global.locale.value = 'fr'
+    const { reasonOf, hintOf } = availability()
+    for (const reason of ['plan', 'budget_exhausted', 'size_over_plan', 'needs_paid_plan', 'needs_paid_plan_or_device']) {
+      expect(`${reasonOf(blocked(reason))} ${hintOf(blocked(reason))}`).not.toMatch(/\bplan\b/)
+    }
   })
 
   it('says the browser cannot take a lab the free plan runs only there', () => {
