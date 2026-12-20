@@ -211,7 +211,7 @@ describe('Welcome', () => {
 
     const poster = wrapper.get(`[data-testid="welcome-${section}-lab"]`)
     // One line: the few words lead to the plans; the sentence is its tooltip and its name.
-    const refusal = poster.get('[data-testid="lab-refusal"]')
+    const refusal = poster.get('.labinux-poster-action [data-testid="lab-refusal"]')
     expect(refusal.element.tagName).toBe('A')
     expect(refusal.text()).toBe('Offre payante ›')
     expect(refusal.attributes('href')).toBe(JSON.stringify(plansFor('servers')))
