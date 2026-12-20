@@ -96,7 +96,7 @@ export const helpFr = {
           title: "2. Choisir une taille",
           description: "Pour un système vierge, vous choisissez la taille, de XS à XL. Le nombre de vCPU et la mémoire s'affichent sous les tailles. La taille conseillée pour ce système est déjà choisie si vous pouvez la démarrer, sinon c'est la plus grande que vous pouvez démarrer. Une machine prête à l'emploi a déjà sa taille.",
           budget: "En haut de la page, vous lisez les vCPU et la mémoire qu'il vous reste. Le nombre ×n sous chaque taille dit combien de machines de cette taille vous pouvez encore lancer. Votre offre vous donne un budget de CPU et de mémoire partagé, pas un nombre fixe de machines : une grosse machine consomme le budget de plusieurs petites.",
-          locked: "Un cadenas sur une taille signifie que votre offre ne l'inclut pas. Vous pouvez tout de même cliquer dessus pour lire ses caractéristiques, et le lien Débloquer plus de puissance mène à la page des offres.",
+          locked: "Un cadenas sur une taille signifie que votre offre ne l'inclut pas. Vous pouvez tout de même cliquer dessus pour lire ses caractéristiques, et le lien Voir les offres ouvre les offres avec serveurs.",
           seat: "Si vous utilisez un siège attribué par votre organisation ou votre classe, les tailles que votre offre ne couvre pas ne sont tout simplement pas affichées.",
           useCases: {
             title: "À quoi sert chaque taille",
@@ -220,7 +220,7 @@ export const helpFr = {
           },
           locked: {
             title: "Une taille ou une option affiche un cadenas",
-            description: "Elle n'est pas incluse dans votre offre, ou l'environnement demande une taille plus grande. Survolez la pastille ou la puce pour la raison. Sur une offre personnelle, Débloquer plus de puissance mène à la page des offres ; sur un siège fourni par une organisation, adressez-vous à la personne qui gère votre classe ou votre organisation."
+            description: "Elle n'est pas incluse dans votre offre, ou l'environnement demande une taille plus grande. Survolez la pastille ou la puce pour la raison. Sur une offre à votre nom, Voir les offres ouvre les offres avec serveurs ; sur un siège fourni par une organisation, adressez-vous à la personne qui gère votre classe ou votre organisation."
           },
           capacity: {
             title: "« Serveur à capacité maximale » ou « Capacité limitée — lancement non garanti »",
