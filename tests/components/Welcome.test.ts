@@ -27,6 +27,7 @@ vi.mock('../../src/services/domain/challenges/publicChallengeService', async (im
   ...await importOriginal<typeof import('../../src/services/domain/challenges/publicChallengeService')>(),
   publicChallengeService: challenges
 }))
+import { labPalette } from '../../src/components/Showcase/posterPalette'
 import Welcome from '../../src/components/Pages/Welcome.vue'
 import { plansFor } from '../../src/router/accountRoutes'
 
@@ -172,6 +173,16 @@ describe('Welcome', () => {
     const posters = wrapper.findAll('[data-testid="welcome-discover-lab"]')
     expect(posters.map(poster => poster.get('.labinux-poster-title').text())).toEqual(['short', 'long', 'hard', 'unknown'])
     expect(posters.map(poster => poster.get('.labinux-poster-tag').text())).toEqual(['Débutant · 45 min', 'Débutant · 1 h 30', 'Avancé · 30 min', 'Lab'])
+  })
+
+  it('names the subject on its own line of a poster, in the subject\'s colours, and keeps the whole tag', async () => {
+    const wrapper = await openPage([lab('ping', { subject: 'network', difficulty: 'beginner', estimated_time_minutes: 45 }), lab('plain', { difficulty: 'beginner', estimated_time_minutes: 90 })])
+
+    const [poster, plain] = wrapper.findAll('[data-testid="welcome-discover-lab"]')
+    expect(poster.get('.labinux-poster-tag').text()).toBe('Débutant · 45 min')
+    expect(poster.get('.labinux-poster-subject').text()).toBe('Réseau')
+    expect(plain.get('.labinux-poster-subject').text(), 'the line stays, so the posters keep one size').toBe('')
+    expect(poster.get('.labinux-poster-art').attributes('style')).toContain(`--poster-bg: ${labPalette({ id: 'ping', scenario: { subject: 'network' } }).bg}`)
   })
 
   it.each([

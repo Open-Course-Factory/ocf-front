@@ -33,7 +33,7 @@
             <template v-for="other in othersUnderWay" :key="other.id">
               <ShowcasePoster
                 v-if="isRebuildRun(other.run!)"
-                :seed="other.id"
+                :seed="other.id" :palette="labPalette(other)" :subject="subjectWord(other.scenario?.subject)"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
                 :description="labText(other, other.run?.locale ?? '').description"
@@ -46,7 +46,7 @@
               </ShowcasePoster>
               <ShowcasePoster
                 v-else
-                :seed="other.id"
+                :seed="other.id" :palette="labPalette(other)" :subject="subjectWord(other.scenario?.subject)"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
                 :description="labText(other, other.run?.locale ?? '').description"
@@ -99,7 +99,7 @@
             <ShowcasePoster
               v-for="fresh in toDiscover"
               :key="fresh.lab.id"
-              :seed="fresh.lab.id"
+              :seed="fresh.lab.id" :palette="labPalette(fresh.lab)" :subject="subjectWord(fresh.lab.scenario?.subject)"
               :tag="fresh.tag"
               :title="fresh.title"
               :description="fresh.description"
@@ -122,7 +122,7 @@
             <ShowcasePoster
               v-for="played in toReplay"
               :key="played.lab.id"
-              :seed="played.lab.id"
+              :seed="played.lab.id" :palette="labPalette(played.lab)" :subject="subjectWord(played.lab.scenario?.subject)"
               :tag="played.tag"
               :title="played.title"
               :description="played.description"
@@ -175,6 +175,7 @@ import ClassesElsewhereNotice from '../Common/ClassesElsewhereNotice.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import PageFrame from '../Common/PageFrame.vue'
 import LabRefusal from '../Labs/LabRefusal.vue'
+import { labPalette } from '../Showcase/posterPalette'
 import ShowcasePoster from '../Showcase/ShowcasePoster.vue'
 import ShowcasePromise from '../Showcase/ShowcasePromise.vue'
 import ShowcaseSection from '../Showcase/ShowcaseSection.vue'
@@ -185,6 +186,7 @@ import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { useLabDifficulty } from '../../composables/useLabDifficulty'
+import { useLabSubject } from '../../composables/useLabSubject'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
 import { examHandedIn, labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { useRunOutcome } from '../../composables/useRunOutcome'
@@ -348,6 +350,7 @@ const minutesOf = (lab: MyLab) => lab.scenario?.estimated_time_minutes || Number
 const beginnersThenShortest = (a: MyLab, b: MyLab) =>
   Number(a.scenario?.difficulty !== 'beginner') - Number(b.scenario?.difficulty !== 'beginner') || minutesOf(a) - minutesOf(b)
 const difficultyWord = useLabDifficulty()
+const subjectWord = useLabSubject()
 /** How hard and how long, "Débutant · 45 min"; else how many steps; else just "Lab". */
 function aboutTag(scenario: AvailableScenario): string {
   const about = [difficultyWord(scenario.difficulty), formatMinutes(scenario.estimated_time_minutes, locale.value)].filter(Boolean).join(' · ')

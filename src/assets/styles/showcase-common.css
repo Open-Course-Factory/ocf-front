@@ -1,12 +1,13 @@
 /* === The welcome page's look (src/components/Showcase/), shared with the
    pages a person uses every day: one definition each. === */
 
-/* A short label on the brand gradient: a billboard's kicker. */
+/* A short label on the brand gradient, or on the colours it is given
+   (--kicker-bg, --kicker-fg): a billboard's kicker. */
 .labinux-kicker {
   padding: 6px 12px;
   border-radius: var(--border-radius-pill);
-  background: var(--gradient-brand);
-  color: var(--color-on-brand);
+  background: var(--kicker-bg, var(--gradient-brand));
+  color: var(--kicker-fg, var(--color-on-brand));
   font-size: var(--font-size-sm);
   font-weight: 800;
   letter-spacing: 0.08em;

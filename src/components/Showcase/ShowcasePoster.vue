@@ -10,11 +10,12 @@
 -->
 
 <template>
-  <component :is="to ? 'router-link' : 'article'" :to="to" class="labinux-poster" :class="{ 'labinux-poster--link': to, 'labinux-poster--compact': size === 'compact' }">
+  <component :is="to ? 'router-link' : 'article'" :to="to" class="labinux-poster" :class="{ 'labinux-poster--link': to, 'labinux-poster--compact': size === 'compact', 'labinux-poster--subject': subject !== undefined }">
     <span class="labinux-poster-art" :style="artStyle">
       <Terminal :size="16" class="labinux-poster-motif" aria-hidden="true" />
       <span class="labinux-poster-tag">{{ tag }}</span>
       <span class="labinux-poster-title">{{ title }}</span>
+      <span v-if="subject !== undefined" class="labinux-poster-subject">{{ subject }}</span>
     </span>
     <!-- Two lines, always: the posters of a row keep one size, and the whole
          text opens over the poster's lower part, so nothing beside it moves. -->
@@ -39,11 +40,15 @@
 import { Terminal } from 'lucide-vue-next'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { posterPalette } from './posterPalette'
+import { posterPalette, type PosterPalette } from './posterPalette'
 
 const props = withDefaults(defineProps<{
-  /** What picks its colours: a challenge's number, a lab's id. */
+  /** What picks its colours: a challenge's number, a class's id. */
   seed: number | string
+  /** Its colours, given: a lab's, by its subject (labPalette). */
+  palette?: PosterPalette
+  /** A lab's subject, on its own line under the title; '' keeps the line empty, so lab posters keep one size. */
+  subject?: string
   tag: string
   title: string
   to?: string
@@ -52,7 +57,7 @@ const props = withDefaults(defineProps<{
   size?: 'regular' | 'compact'
   /** What it is about, in two lines; the rest opens in place on demand. */
   description?: string
-}>(), { to: undefined, cta: '', size: 'regular', description: '' })
+}>(), { palette: undefined, subject: undefined, to: undefined, cta: '', size: 'regular', description: '' })
 
 const { t } = useTranslations({
   en: { showcasePoster: { more: 'See more', less: 'See less' } },
@@ -71,7 +76,7 @@ onMounted(measure)
 watch(() => props.description, () => { open.value = false; measure() })
 
 const artStyle = computed(() => {
-  const palette = posterPalette(props.seed)
+  const palette = props.palette ?? posterPalette(props.seed)
   return { '--poster-bg': palette.bg, '--poster-motif': palette.motif, '--poster-fg': palette.fg }
 })
 </script>
@@ -134,6 +139,29 @@ const artStyle = computed(() => {
   text-wrap: balance;
   letter-spacing: -0.01em;
   color: var(--poster-fg);
+}
+
+.labinux-poster-subject {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--poster-fg);
+  opacity: 0.85;
+}
+
+/* The subject's line takes its own room under the title, so no title meets the tag. */
+.labinux-poster--subject .labinux-poster-art {
+  height: 188px;
+}
+
+.labinux-poster--subject .labinux-poster-title {
+  bottom: 32px;
 }
 
 .labinux-poster-foot {
@@ -251,5 +279,18 @@ const artStyle = computed(() => {
      poster sits on the same middle. */
   min-height: 36px;
   margin-top: auto;
+}
+.labinux-poster--compact.labinux-poster--subject .labinux-poster-art {
+  height: 122px;
+}
+
+.labinux-poster--compact.labinux-poster--subject .labinux-poster-title {
+  bottom: 28px;
+}
+
+.labinux-poster--compact .labinux-poster-subject {
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
 }
 </style>
