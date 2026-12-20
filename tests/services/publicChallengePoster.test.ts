@@ -3,7 +3,8 @@
  * "the challenge of the week" is one published in the last seven days.
  */
 import { describe, it, expect } from 'vitest'
-import { posterPalette, isThisWeeksChallenge } from '../../src/services/domain/challenges/publicChallengeService'
+import { isThisWeeksChallenge } from '../../src/services/domain/challenges/publicChallengeService'
+import { posterPalette } from '../../src/components/Showcase/posterPalette'
 
 describe('posterPalette', () => {
   it('gives a challenge the same colours every time, and its neighbour others', () => {
