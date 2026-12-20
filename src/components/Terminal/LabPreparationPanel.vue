@@ -118,10 +118,10 @@ const { t, locale } = useTranslations({
       system: 'Système',
       machine: 'Machine',
       retry: 'Réessayer',
-      whyTitle: 'Pourquoi attendre\u00A0?',
+      whyTitle: 'Pourquoi cette attente\u00A0?',
       why: {
-        one: 'La machine du lab est un vrai Linux, installé pour vous avant la première étape.',
-        many: 'Chaque machine est un vrai Linux, installé pour vous avant la première étape.'
+        one: 'Nous installons une vraie machine Linux, rien que pour vous.',
+        many: 'Nous installons de vraies machines Linux, rien que pour vous.'
       },
       usual: 'La préparation de ce lab dure en général environ {duration}.',
       longer: 'La préparation dure plus longtemps que d\'habitude, mais continue.',
