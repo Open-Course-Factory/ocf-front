@@ -63,4 +63,27 @@ describe('Welcome', () => {
 
     expect(wrapper.find('[data-testid="welcome-resume"]').exists()).toBe(false)
   })
+
+  it('lists the classes the person learns in, and the ones they teach', async () => {
+    teacher.store.groupsInCurrentOrganization = [
+      { group_id: 'taught', name: 'taught', display_name: 'BTS SIO', organization_id: 'org-here', caller_role: 'owner', is_active: true, is_expired: false, member_count: 4, learner_count: 3 },
+      { group_id: 'old', name: 'old', display_name: 'Ancienne', organization_id: 'org-here', caller_role: 'owner', is_active: false, archived_at: '2026-01-01T00:00:00Z', is_expired: false }
+    ]
+    const wrapper = await openPage([lab('one', inClass('a', 'Linux')), lab('two', inClass('a', 'Réseaux')), lab('three', inClass('b'))], [run('one')])
+
+    const classes = wrapper.get('[data-testid="welcome-classes"]').findAll('[data-testid="welcome-class"]')
+    expect(classes.map(card => [card.get('.labinux-poster-title').text(), card.attributes('href')])).toEqual([
+      ['Classe a', '/labs'],
+      ['Classe b', '/labs'],
+      ['BTS SIO', '/classes/taught/live']
+    ])
+    expect(classes[0].text()).toContain('1 lab terminé sur 2')
+  })
+
+  it('has no classes section for someone with no class', async () => {
+    const wrapper = await openPage([lab('rogue')])
+
+    expect(teacher.store.ensureLoaded).toHaveBeenCalled()
+    expect(wrapper.find('[data-testid="welcome-classes"]').exists()).toBe(false)
+  })
 })
