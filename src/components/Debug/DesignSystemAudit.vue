@@ -231,10 +231,6 @@
           <PageHeader :title="t('designSystem.cardTitle')" :intro="t('designSystem.cardBody')">
             <Button variant="primary">{{ t('designSystem.create') }}</Button>
           </PageHeader>
-          <h3 class="caption">PageHeader promise, accent (showcase-common.css: labinux-kicker)</h3>
-          <PageHeader :title="t('designSystem.cardTitle')" :promise="t('designSystem.promise')" :accent="t('designSystem.promiseAccent')" :intro="t('designSystem.cardBody')">
-            <Button variant="primary">{{ t('designSystem.create') }}</Button>
-          </PageHeader>
           <h3 class="caption">labinux-section-title</h3>
           <h2 class="labinux-section-title">{{ t('designSystem.cardTitle') }}</h2>
           <h3 class="caption">Common/FilterChips.vue</h3>
@@ -486,8 +482,6 @@ const { t } = useTranslations({
       cards: '6. Cards',
       cardTitle: 'Profile',
       cardBody: 'Sample content inside the container.',
-      promise: 'A short promise,',
-      promiseAccent: 'its end in the accent.',
       pageFrame: 'The root of every page: it sets the width, the margins and the room between the parts. A page never sets its own.',
       edit: 'Edit',
       delete: 'Delete',
@@ -540,8 +534,6 @@ const { t } = useTranslations({
       cards: '6. Cartes',
       cardTitle: 'Profil',
       cardBody: 'Exemple de contenu dans le conteneur.',
-      promise: 'Une courte promesse,',
-      promiseAccent: 'sa fin en couleur.',
       pageFrame: 'La racine de chaque page\u00a0: elle fixe la largeur, les marges et l\'espace entre les parties. Une page ne fixe jamais les siens.',
       edit: 'Modifier',
       delete: 'Supprimer',
