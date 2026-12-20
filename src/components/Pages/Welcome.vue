@@ -44,6 +44,7 @@
                 :seed="other.id"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
+                :description="labText(other, other.run?.locale ?? '').description"
                 size="compact"
                 data-testid="welcome-resume-other"
               >
@@ -56,6 +57,7 @@
                 :seed="other.id"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
+                :description="labText(other, other.run?.locale ?? '').description"
                 :to="runPage(other)"
                 :cta="runPage(other) ? t('welcome.resume') : ''"
                 size="compact"
@@ -108,6 +110,7 @@
               :seed="fresh.lab.id"
               :tag="fresh.tag"
               :title="fresh.title"
+              :description="fresh.description"
               size="compact"
               data-testid="welcome-discover-lab"
             >
@@ -130,6 +133,7 @@
               :seed="played.lab.id"
               :tag="played.tag"
               :title="played.title"
+              :description="played.description"
               size="compact"
               data-testid="welcome-replay-lab"
             >
@@ -373,6 +377,7 @@ function labPoster(lab: MyLab) {
     tag: aboutTag(scenario),
     locale: startLocale,
     title: labText(lab, startLocale).title,
+    description: labText(lab, startLocale).description,
     refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : '',
     refusalLabel: isBlocked(scenario) ? labelOf(scenario) : '',
     /** What to do about the refusal, as a lab row offers it: the plans, for a free plan. */

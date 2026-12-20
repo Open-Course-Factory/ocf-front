@@ -16,6 +16,16 @@
       <span class="labinux-poster-tag">{{ tag }}</span>
       <span class="labinux-poster-title">{{ title }}</span>
     </span>
+    <!-- Two lines, always: the posters of a row keep one size, and the whole
+         text opens over the poster's lower part, so nothing beside it moves. -->
+    <span v-if="description" class="labinux-poster-about">
+      <span ref="clamped" class="labinux-poster-description" :title="to ? description : undefined">{{ description }}</span>
+      <button v-if="overflows && !to" type="button" class="labinux-poster-more" :aria-expanded="open" data-testid="poster-more" @click="open = true">{{ t('showcasePoster.more') }}</button>
+    </span>
+    <span v-if="open" class="labinux-poster-full">
+      <span>{{ description }}</span>
+      <button type="button" class="labinux-poster-more" data-testid="poster-less" @click="open = false">{{ t('showcasePoster.less') }}</button>
+    </span>
     <span class="labinux-poster-foot">
       <slot name="foot" />
       <slot name="cta"><span v-if="cta" class="labinux-poster-cta">{{ cta }} ›</span></slot>
@@ -25,7 +35,8 @@
 
 <script setup lang="ts">
 import { Terminal } from 'lucide-vue-next'
-import { computed } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useTranslations } from '../../composables/useTranslations'
 import { posterPalette } from './posterPalette'
 
 const props = withDefaults(defineProps<{
@@ -37,7 +48,25 @@ const props = withDefaults(defineProps<{
   cta?: string
   /** Compact: about half the room, for a page that lists many. */
   size?: 'regular' | 'compact'
-}>(), { to: undefined, cta: '', size: 'regular' })
+  /** What it is about, in two lines; the rest opens in place on demand. */
+  description?: string
+}>(), { to: undefined, cta: '', size: 'regular', description: '' })
+
+const { t } = useTranslations({
+  en: { showcasePoster: { more: 'See more', less: 'See less' } },
+  fr: { showcasePoster: { more: 'Voir plus', less: 'Voir moins' } }
+})
+
+const clamped = ref<HTMLElement | null>(null)
+const overflows = ref(false)
+const open = ref(false)
+// Only the laid-out text knows whether its two lines hold all of it.
+async function measure() {
+  await nextTick()
+  overflows.value = !!clamped.value && clamped.value.scrollHeight > clamped.value.clientHeight + 1
+}
+onMounted(measure)
+watch(() => props.description, () => { open.value = false; measure() })
 
 const artStyle = computed(() => {
   const palette = posterPalette(props.seed)
@@ -47,6 +76,7 @@ const artStyle = computed(() => {
 
 <style scoped>
 .labinux-poster {
+  position: relative;
   flex: 0 0 280px;
   display: flex;
   flex-direction: column;
@@ -113,6 +143,52 @@ const artStyle = computed(() => {
   font-size: var(--font-size-control);
 }
 
+.labinux-poster-about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 16px 0;
+  /* Two lines and the "more" line, kept whether or not the text needs them. */
+  min-height: calc(2 * 1.45em + 1.6em + 10px);
+  font-size: var(--font-size-control);
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.labinux-poster-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.labinux-poster-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font-size: inherit;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The whole text, over the poster below its art: the poster keeps its size. */
+.labinux-poster-full {
+  position: absolute;
+  inset: 170px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 16px;
+  overflow-y: auto;
+  background: var(--color-bg-primary);
+  font-size: var(--font-size-control);
+  line-height: 1.45;
+  color: var(--color-text-primary);
+}
+
 .labinux-poster-cta { font-weight: var(--font-weight-bold); color: var(--color-link); white-space: nowrap; }
 
 .labinux-poster--compact {
@@ -121,6 +197,17 @@ const artStyle = computed(() => {
 
 .labinux-poster--compact .labinux-poster-art {
   height: 104px;
+}
+
+.labinux-poster--compact .labinux-poster-about {
+  padding: 8px 12px 0;
+  font-size: var(--font-size-sm);
+}
+
+.labinux-poster--compact .labinux-poster-full {
+  inset: 104px 0 0;
+  padding: 8px 12px;
+  font-size: var(--font-size-sm);
 }
 
 .labinux-poster--compact .labinux-poster-motif {
