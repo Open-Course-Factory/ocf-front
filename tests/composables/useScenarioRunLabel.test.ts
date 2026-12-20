@@ -152,17 +152,14 @@ describe('a run to rebuild', () => {
     expect(isEndedRun(run(rebuild))).toBe(false)
   })
 
-  // A status, not an instruction: the button beside it already says what to
-  // do, and "lost" alone reads as "my work is lost" — the progress is kept.
-  it('says the environment is lost, the progress kept, and at which step', () => {
-    expect(labelIn('en')(run({ ...rebuild, completed_steps: 3 })))
-      .toBe('Environment lost, progress kept (step 4)')
-    expect(labelIn('fr')(run({ ...rebuild, completed_steps: 3 })))
-      .toBe('Environnement perdu, progression conservée (étape 4)')
+  // Kept short: the "Rebuild and resume" button beside it already says what to do.
+  it('names the step the rebuilt run resumes at', () => {
+    expect(labelIn('en')(run({ ...rebuild, completed_steps: 3 }))).toBe('Step 4')
+    expect(labelIn('fr')(run({ ...rebuild, completed_steps: 3 }))).toBe('Étape 4')
   })
 
-  it('says the same without a step when there is none to name', () => {
-    expect(labelIn('en')(run(rebuild))).toBe('Environment lost, progress kept')
-    expect(labelIn('fr')(run(rebuild))).toBe('Environnement perdu, progression conservée')
+  it('says it needs rebuilding when there is no step to name', () => {
+    expect(labelIn('en')(run(rebuild))).toBe('Needs rebuilding')
+    expect(labelIn('fr')(run(rebuild))).toBe('À reconstruire')
   })
 })
