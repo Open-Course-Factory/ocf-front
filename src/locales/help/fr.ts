@@ -100,11 +100,11 @@ export const helpFr = {
           seat: "Si vous utilisez un siège attribué par votre organisation ou votre classe, les tailles que votre offre ne couvre pas ne sont tout simplement pas affichées.",
           useCases: {
             title: "À quoi sert chaque taille",
-            xs: "XS — entraînement léger, ligne de commande de base",
-            s: "S — exercices standard",
-            m: "M — un environnement de développement",
-            l: "L — plusieurs services, Docker",
-            xl: "XL — charges lourdes, clusters"
+            xs: "XS : entraînement léger, ligne de commande de base",
+            s: "S : exercices standard",
+            m: "M : un environnement de développement",
+            l: "L : plusieurs services, Docker",
+            xl: "XL : charges lourdes, clusters"
           }
         },
         features: {
@@ -114,12 +114,12 @@ export const helpFr = {
         advanced: {
           title: "4. Options avancées (facultatif)",
           description: "Les Options avancées sont repliées. Une ligne sous leur titre rappelle les choix en cours, par exemple « Avec internet · travail effacé à la fin ». Vous pouvez démarrer une machine sans jamais les ouvrir. À l'intérieur :",
-          name: "Nom de la machine — son nom dans votre liste. Laissé vide, il devient système-taille-date, par exemple debian-m-260918.",
-          hostname: "Nom d'hôte — le nom affiché dans le prompt (root{'@'}nomdhote). Minuscules, chiffres et tirets.",
-          exerciseRef: "Référence d'exercice — une étiquette libre comme « TP 3 - Bases Docker », conservée avec la session et visible dans vos exports d'historique.",
-          packages: "Paquets de démarrage — une liste séparée par des virgules, installée au démarrage du terminal en plus de ce que l'image contient déjà. Elle demande que l'accès internet soit activé.",
-          network: "Accès internet — Autoriser ou Sans internet. Activé par défaut quand votre offre l'inclut ; sans lui, le terminal ne peut ni installer de paquets ni cloner de dépôts. Quand votre offre ne l'inclut pas, le choix est verrouillé sur Sans internet.",
-          persistence: "Conserver mon travail entre les sessions — affiché seulement si votre offre autorise les sessions persistantes. Tout effacer à la fin : le conteneur est supprimé peu après l'arrêt. Conserver mon travail : le disque est gardé pour reprendre la session plus tard."
+          name: "Nom de la machine : son nom dans votre liste. Laissé vide, il devient système-taille-date, par exemple debian-m-260918.",
+          hostname: "Nom d'hôte : le nom affiché dans le prompt (root{'@'}nomdhote). Minuscules, chiffres et tirets.",
+          exerciseRef: "Référence d'exercice : une étiquette libre comme « TP 3 - Bases Docker », conservée avec la session et visible dans vos exports d'historique.",
+          packages: "Paquets de démarrage : une liste séparée par des virgules, installée au démarrage du terminal en plus de ce que l'image contient déjà. Elle demande que l'accès internet soit activé.",
+          network: "Accès internet : Autoriser ou Sans internet. Activé par défaut quand votre offre l'inclut ; sans lui, le terminal ne peut ni installer de paquets ni cloner de dépôts. Quand votre offre ne l'inclut pas, le choix est verrouillé sur Sans internet.",
+          persistence: "Conserver mon travail entre les sessions : affiché seulement si votre offre autorise les sessions persistantes. Tout effacer à la fin : le conteneur est supprimé peu après l'arrêt. Conserver mon travail : le disque est gardé pour reprendre la session plus tard."
         },
         create: {
           title: "5. Démarrer la machine",
@@ -132,15 +132,15 @@ export const helpFr = {
           shot: "Une session en cours : le bandeau d'enregistrement, l'en-tête avec l'état de connexion, l'indicateur internet, le temps restant et le bouton Détruire, puis le panneau Historique des commandes.",
           header: "L'en-tête affiche le nom de la session, l'état de connexion (Connecté, Connexion…, Déconnecté), un globe quand l'accès internet est activé, une puce Ports sur les sessions avec accès internet (voir la page URL publique pour un port), et le temps restant.",
           banner: "Le bandeau bleu rappelle que les commandes sont enregistrées ; En savoir plus ouvre la politique de confidentialité. Compris le masque définitivement.",
-          stop: "Arrêter — seulement sur les sessions créées avec Conserver mon travail. Le conteneur s'arrête et son disque est gardé ; vous reprenez plus tard depuis Mes machines.",
-          destroy: "Détruire — termine la session pour de bon. Le conteneur, son disque et son historique de commandes sont supprimés après confirmation.",
-          history: "Historique des commandes — le panneau sous le terminal liste ce que vous avez tapé, tel qu'enregistré. Il reste consultable après la fin de la session."
+          stop: "Arrêter : seulement sur les sessions créées avec Conserver mon travail. Le conteneur s'arrête et son disque est gardé ; vous reprenez plus tard depuis Mes machines.",
+          destroy: "Détruire : termine la session pour de bon. Le conteneur, son disque et son historique de commandes sont supprimés après confirmation.",
+          history: "Historique des commandes : le panneau sous le terminal liste ce que vous avez tapé, tel qu'enregistré. Il reste consultable après la fin de la session."
         },
         expiry: {
           title: "Quand le temps est écoulé",
           description: "Le compte à rebours de l'en-tête passe du bleu à l'orange puis au rouge, et une notification vous prévient trois fois :",
-          tenMin: "10 minutes restantes — pour information.",
-          fiveMin: "5 minutes restantes — sauvegardez votre travail.",
+          tenMin: "10 minutes restantes : pour information.",
+          fiveMin: "5 minutes restantes : sauvegardez votre travail.",
           oneMin: "Moins d'une minute.",
           ended: "Une fois la session expirée, le terminal est remplacé par un message et l'historique des commandes reste disponible en dessous. Démarrez une nouvelle machine depuis Machines › Mes machines."
         },
@@ -171,28 +171,28 @@ export const helpFr = {
           state: "Son état : En cours, En pause ou Terminée. Une machine en pause affiche aussi dans combien de temps elle sera supprimée avec son disque.",
           actions: {
             title: "Les actions",
-            open: "Ouvrir — revenir dans la machine, avec l'historique des commandes. Pour une machine terminée, Voir les commandes montre ce que vous y avez tapé.",
-            popup: "⋮ › Ouvrir dans une nouvelle fenêtre — le terminal seul, dans sa propre fenêtre. Machines en cours uniquement.",
-            resume: "Reprendre — redémarrer une machine en pause, avec son disque et son historique. Il faut assez de place dans votre budget : si vos machines en cours l'utilisent déjà entièrement, arrêtez-en une d'abord.",
-            stop: "⋮ › Mettre en pause — arrêter une machine en gardant son disque. L'action n'apparaît que si la machine conserve votre travail. Pour un lab, ⋮ › Arrêter le lab supprime ses machines après confirmation ; vous pourrez le reprendre plus tard à la même étape, sauf pour un lab à pièges ou un aperçu.",
-            destroy: "⋮ › Supprimer — détruire la machine après confirmation. Le disque et l'historique des commandes sont perdus.",
+            open: "Ouvrir : revenir dans la machine, avec l'historique des commandes. Pour une machine terminée, Voir les commandes montre ce que vous y avez tapé.",
+            popup: "⋮ › Ouvrir dans une nouvelle fenêtre : le terminal seul, dans sa propre fenêtre. Machines en cours uniquement.",
+            resume: "Reprendre : redémarrer une machine en pause, avec son disque et son historique. Il faut assez de place dans votre budget : si vos machines en cours l'utilisent déjà entièrement, arrêtez-en une d'abord.",
+            stop: "⋮ › Mettre en pause : arrêter une machine en gardant son disque. L'action n'apparaît que si la machine conserve votre travail. Pour un lab, ⋮ › Arrêter le lab supprime ses machines après confirmation ; vous pourrez le reprendre plus tard à la même étape, sauf pour un lab à pièges ou un aperçu.",
+            destroy: "⋮ › Supprimer : détruire la machine après confirmation. Le disque et l'historique des commandes sont perdus.",
             more: "⋮ › Copier le lien, Copier le code d'intégration (pour placer le terminal dans une page à vous) et Synchroniser, pour une machine en cours ; Masquer, pour une machine terminée."
           }
         },
         lifecycle: {
           title: "Éphémère ou persistante",
           description: "Le choix se fait au démarrage de la machine, dans Options avancées › Conserver mon travail entre les sessions, et il décide de ce que veut dire Arrêter.",
-          ephemeral: "Éphémère (Tout effacer à la fin) — le mode par défaut. Le conteneur est supprimé peu après la fin de la session, que vous l'ayez détruite ou qu'elle ait expiré. Rien n'est conservé, sauf l'historique des commandes.",
-          persistent: "Persistante (Conserver mon travail) — demande une offre qui l'autorise. La mise en pause garde le disque et libère le CPU et la mémoire de la machine dans votre budget. Reprendre ramène la même machine avec vos fichiers, si votre budget a de la place pour elle. La ligne dit dans combien de temps la machine sera supprimée si vous ne la reprenez pas.",
+          ephemeral: "Éphémère (Tout effacer à la fin) : le mode par défaut. Le conteneur est supprimé peu après la fin de la session, que vous l'ayez détruite ou qu'elle ait expiré. Rien n'est conservé, sauf l'historique des commandes.",
+          persistent: "Persistante (Conserver mon travail) : demande une offre qui l'autorise. La mise en pause garde le disque et libère le CPU et la mémoire de la machine dans votre budget. Reprendre ramène la même machine avec vos fichiers, si votre budget a de la place pour elle. La ligne dit dans combien de temps la machine sera supprimée si vous ne la reprenez pas.",
           expired: "Les deux modes ont une durée limite, avec des avertissements à 10, 5 et 1 minutes. Quand elle est atteinte, une machine éphémère est effacée et seul son historique de commandes reste ; une machine persistante est mise en pause, disque conservé."
         },
         usage: {
           title: "Le panneau Mon utilisation",
           description: "Sur la page de votre abonnement, le bloc Mon utilisation montre ce que votre offre vous donne et ce qu'il en reste. L'icône de rafraîchissement le recharge.",
-          plan: "Offre — le nom de l'offre en vigueur et sa provenance : personnelle, ou fournie par votre organisation.",
-          capacity: "Capacité — le total de CPU et de RAM de l'offre, et la durée maximale d'une session.",
-          remaining: "Capacité restante — le même budget exprimé en sessions, par exemple « ≈ 1 XL ou 2 L ou 4 M ». Chaque session en cours, quelle que soit sa taille, est prise sur ce budget unique ; une session arrêtée n'y prend rien. S'il affiche Plus de capacité, arrêtez ou détruisez une session en cours pour en libérer.",
-          bars: "Barres CPU et RAM — utilisé sur total. En dessous, chaque machine avec sa taille et une étiquette : Compte dans le quota pour une machine en cours, En pause — hors quota (disque conservé) pour une machine arrêtée.",
+          plan: "Offre : le nom de l'offre en vigueur et sa provenance : personnelle, ou fournie par votre organisation.",
+          capacity: "Capacité : le total de CPU et de RAM de l'offre, et la durée maximale d'une session.",
+          remaining: "Capacité restante : le même budget exprimé en sessions, par exemple « ≈ 1 XL ou 2 L ou 4 M ». Chaque session en cours, quelle que soit sa taille, est prise sur ce budget unique ; une session arrêtée n'y prend rien. S'il affiche Plus de capacité, arrêtez ou détruisez une session en cours pour en libérer.",
+          bars: "Barres CPU et RAM : utilisé sur total. En dessous, chaque machine avec sa taille et une étiquette : Compte dans le quota pour une machine en cours, En pause, hors quota (disque conservé) pour une machine arrêtée.",
           composer: "La même information apparaît en raccourci sur la page Mes machines : les vCPU et la mémoire restants en haut, et le nombre ×n sous chaque taille. Si la capacité ne peut pas être calculée à cet instant, la page le dit au lieu d'afficher un chiffre faux ; vous pouvez tout de même démarrer une machine."
         },
         history: {
@@ -223,7 +223,7 @@ export const helpFr = {
             description: "Elle n'est pas incluse dans votre offre, ou l'environnement demande une taille plus grande. Survolez la pastille ou la puce pour la raison. Sur une offre à votre nom, Voir les offres ouvre les offres avec serveurs ; sur un siège fourni par une organisation, adressez-vous à la personne qui gère votre classe ou votre organisation."
           },
           capacity: {
-            title: "« Serveur à capacité maximale » ou « Capacité limitée — lancement non garanti »",
+            title: "« Serveur à capacité maximale » ou « Capacité limitée : lancement non garanti »",
             description: "C'est le serveur de terminaux lui-même qui manque de ressources ; ce n'est pas votre offre. Le badge de capacité en haut à droite du composeur passe à l'orange ou au rouge. Réessayez dans quelques minutes ou choisissez une taille plus petite."
           },
           offline: {
@@ -292,7 +292,7 @@ export const helpFr = {
           title: "Les clés SSH",
           description: "Paramètres › Clés SSH stocke des clés SSH privées sous un nom. Elles ne servent pas à ouvrir des sessions terminal sur la plateforme. La page n'existe que si votre administrateur a activé la fonctionnalité.",
           shot: "La page Clés SSH des paramètres, vide, avec le bouton Ajouter une clé SSH.",
-          add: "Ajouter une clé SSH — donnez-lui un nom et collez la clé privée (le texte qui commence par -----BEGIN OPENSSH PRIVATE KEY-----). Elle est chiffrée avant d'être stockée ; la plateforme ne la réaffiche jamais.",
+          add: "Ajouter une clé SSH : donnez-lui un nom et collez la clé privée (le texte qui commence par -----BEGIN OPENSSH PRIVATE KEY-----). Elle est chiffrée avant d'être stockée ; la plateforme ne la réaffiche jamais.",
           edit: "Le crayon renomme une clé ; on ne peut pas modifier son contenu, ajoutez-en une nouvelle à la place.",
           delete: "La corbeille supprime une clé après confirmation."
         },
@@ -735,14 +735,14 @@ export const helpFr = {
             title: "Licence attribuée",
             description: "Un siège acheté par un formateur ou une organisation vous a été attribué. Vous ne pouvez ni le modifier ni le résilier ; la section facturation et le menu Plans disponibles sont masqués. Dans le compositeur de session, seules les tailles permises par ce plan apparaissent."
           },
-          assignedNote: "Avec une licence attribuée, vous ne pouvez pas rétrograder vers un plan inférieur, mais vous pouvez souscrire un abonnement personnel plus élevé — ou activer Découverte si vous n'avez jamais eu d'abonnement personnel."
+          assignedNote: "Avec une licence attribuée, vous ne pouvez pas rétrograder vers un plan inférieur, mais vous pouvez souscrire un abonnement personnel plus élevé, ou activer Découverte si vous n'avez jamais eu d'abonnement personnel."
         },
 
         cancel: {
           title: "Résilier et réactiver",
           description: "Le bouton Annuler du tableau de bord ouvre une confirmation avec deux options :",
-          atPeriodEnd: "À la fin de la période payée — vous gardez l'accès jusqu'à la date indiquée, puis l'abonnement s'arrête. La carte affiche « Accès jusqu'au ».",
-          immediately: "Immédiatement — l'abonnement s'arrête tout de suite.",
+          atPeriodEnd: "À la fin de la période payée : vous gardez l'accès jusqu'à la date indiquée, puis l'abonnement s'arrête. La carte affiche « Accès jusqu'au ».",
+          immediately: "Immédiatement : l'abonnement s'arrête tout de suite.",
           reactivate: "Tant que la fin de période n'est pas atteinte, le bouton Réactiver annule la résiliation. Après une résiliation, le tableau de bord propose aussi de réactiver le dernier abonnement, ou d'activer le plan Découverte.",
           portal: "Le portail Stripe (bouton Gérer l'abonnement) permet aussi de mettre à jour la carte bancaire et de consulter les paiements ; voir la page Facturation."
         },
@@ -1199,7 +1199,7 @@ export const helpFr = {
         intro: "Des sièges apprenant achetés par lots, puis attribués un par un aux personnes qui en ont besoin. Pour les formateurs dont les apprenants ne sont pas couverts par un forfait d'organisation.",
         what: {
           title: "Ce qu'est un siège",
-          description: "Un siège donne à un apprenant un forfait à lui pour une période — un nombre de jours, ou un mois — afin qu'il lance des terminaux et des labs dans les limites de ce forfait. Les sièges s'achètent par lot ; un lot s'attribue, s'agrandit ou s'annule ensuite.",
+          description: "Un siège donne à un apprenant un forfait à lui pour une période (un nombre de jours, ou un mois) afin qu'il lance des terminaux et des labs dans les limites de ce forfait. Les sièges s'achètent par lot ; un lot s'attribue, s'agrandit ou s'annule ensuite.",
           eligibility: "Acheter des sièges demande un forfait qui le permet (Formateur). Avec un autre forfait, la page indique « Votre plan ne permet pas d'acheter des sièges pour des apprenants »."
         },
         purchase: {
@@ -1353,52 +1353,52 @@ export const helpFr = {
         scenario: {
           title: "Créer un lab",
           description: "Cliquez sur Créer un lab. Remplissez les onglets Général et Contenu, puis enregistrez : les autres onglets apparaissent ensuite.",
-          general: "Général — nom, titre, difficulté, durée estimée, description, et Emplacement de création : une organisation, une de vos classes (le lab lui est alors attribué automatiquement), ou la plateforme pour les administrateurs.",
-          content: "Contenu — des textes en Markdown : l'introduction affichée avant la première étape (le briefing), le texte de fin, les objectifs et les prérequis.",
-          setup: "Installation — le script d'installation global, exécuté une fois à la création du terminal de l'apprenant, avant l'étape 1. Servez-vous-en pour installer des paquets et disposer des fichiers.",
-          options: "Options — la taille de machine sur laquelle le lab tourne, le nom d'hôte et le type d'OS. On y trouve aussi les réglages du lab : les drapeaux CTF, les pièges de crash (tous les flags sont déployés au départ et un plantage remet la progression à zéro), et le droit pour l'apprenant de publier un port.",
-          languages: "Langues, dans l'onglet Options — les langues dans lesquelles vous proposez le lab, et sa langue par défaut. Cocher une seconde langue active l'éditeur de traduction : un sélecteur de langue apparaît dans la barre du haut et dans chaque fenêtre, avec un indicateur de couverture, et vous traduisez titres et textes langue par langue. Les scripts sont communs à toutes les langues.",
-          vocabulary: "Vocabulaire — les noms des objets auxquels un script fait référence (un fichier, un répertoire, un service), pour qu'un seul script fonctionne dans toutes les langues : traduisez les noms ici, pas les scripts.",
-          messages: "Messages — les phrases qu'affichent les vérifications du lab, à relire et à traduire au même endroit.",
+          general: "Général : nom, titre, difficulté, durée estimée, description, et Emplacement de création : une organisation, une de vos classes (le lab lui est alors attribué automatiquement), ou la plateforme pour les administrateurs.",
+          content: "Contenu : des textes en Markdown : l'introduction affichée avant la première étape (le briefing), le texte de fin, les objectifs et les prérequis.",
+          setup: "Installation : le script d'installation global, exécuté une fois à la création du terminal de l'apprenant, avant l'étape 1. Servez-vous-en pour installer des paquets et disposer des fichiers.",
+          options: "Options : la taille de machine sur laquelle le lab tourne, le nom d'hôte et le type d'OS. On y trouve aussi les réglages du lab : les drapeaux CTF, les pièges de crash (tous les flags sont déployés au départ et un plantage remet la progression à zéro), et le droit pour l'apprenant de publier un port.",
+          languages: "Langues, dans l'onglet Options : les langues dans lesquelles vous proposez le lab, et sa langue par défaut. Cocher une seconde langue active l'éditeur de traduction : un sélecteur de langue apparaît dans la barre du haut et dans chaque fenêtre, avec un indicateur de couverture, et vous traduisez titres et textes langue par langue. Les scripts sont communs à toutes les langues.",
+          vocabulary: "Vocabulaire : les noms des objets auxquels un script fait référence (un fichier, un répertoire, un service), pour qu'un seul script fonctionne dans toutes les langues : traduisez les noms ici, pas les scripts.",
+          messages: "Messages : les phrases qu'affichent les vérifications du lab, à relire et à traduire au même endroit.",
           machines: {
             setup: "Le script d'installation n'est pas dans cette fenêtre. Écrivez-le dans l'éditeur, sur l'onglet de la machine : le script du template sert à tous les labs qui l'utilisent, et Ce que ce lab ajoute à cette machine ne sert qu'à celui-ci.",
-            options: "Options — le template de la machine principale, qui fixe sa distribution, sa taille et son nom d'hôte. On y trouve aussi les réglages du lab : les drapeaux CTF, les pièges de crash (tous les flags sont déployés au départ et un plantage remet la progression à zéro), le droit pour l'apprenant de publier un port, et celui de couper des câbles."
+            options: "Options : le template de la machine principale, qui fixe sa distribution, sa taille et son nom d'hôte. On y trouve aussi les réglages du lab : les drapeaux CTF, les pièges de crash (tous les flags sont déployés au départ et un plantage remet la progression à zéro), le droit pour l'apprenant de publier un port, et celui de couper des câbles."
           }
         },
         ai: {
           title: "Écrire un lab avec votre IA",
           description: "Labinux n'appelle aucune IA : vous travaillez avec l'assistant de votre choix (ChatGPT, Claude, Le Chat…), par copier-coller. Importer › Créer avec l'IA ouvre une fenêtre en trois temps :",
-          describe: "Décrire — ce que l'apprenant doit pratiquer, la langue du contenu, le niveau, un nombre d'étapes approximatif, les types d'étapes voulus et l'endroit où créer le lab. La langue des instructions données à votre IA se choisit à part.",
-          prompt: "Copier le prompt — Labinux écrit un prompt complet : votre demande, le format JSON attendu, les règles des scripts, et les distributions, tailles et fonctionnalités réellement disponibles sur la plateforme. Copiez-le dans votre assistant.",
-          answer: "Coller la réponse — collez-la telle quelle, même entourée de texte. Labinux compte les étapes reconnues, puis importe le lab par la même voie qu'un fichier JSON. Si l'import est refusé, chaque problème est listé, avec un prompt de correction prêt à copier pour votre assistant.",
+          describe: "Décrire : ce que l'apprenant doit pratiquer, la langue du contenu, le niveau, un nombre d'étapes approximatif, les types d'étapes voulus et l'endroit où créer le lab. La langue des instructions données à votre IA se choisit à part.",
+          prompt: "Copier le prompt : Labinux écrit un prompt complet : votre demande, le format JSON attendu, les règles des scripts, et les distributions, tailles et fonctionnalités réellement disponibles sur la plateforme. Copiez-le dans votre assistant.",
+          answer: "Coller la réponse : collez-la telle quelle, même entourée de texte. Labinux compte les étapes reconnues, puis importe le lab par la même voie qu'un fichier JSON. Si l'import est refusé, chaque problème est listé, avec un prompt de correction prêt à copier pour votre assistant.",
           improve: "Améliorer avec l'IA, dans la barre du haut, fait de même sur le lab ouvert : décrivez le changement voulu, le prompt emporte l'export JSON du lab, et la réponse le met à jour sur place, après vous avoir montré les étapes ajoutées et retirées.",
           shotDescribe: "Créer avec l'IA, étape 1 : la demande, la langue, le niveau, les types d'étapes et l'organisation où créer le lab.",
           shotPrompt: "Étape 2 : le prompt écrit par Labinux, à copier dans l'assistant de votre choix."
         },
         steps: {
           title: "Ajouter des étapes",
-          description: "Cliquez sur Ajouter une étape sous la liste et choisissez un type, ou survolez l'espace entre deux étapes et cliquez sur le + pour en insérer une. La nouvelle étape s'ouvre au centre ; elle est écrite quand vous l'enregistrez. Pour reprendre des étapes d'un autre lab — le vôtre, celui de votre organisation ou de la plateforme —, ouvrez l'onglet Bibliothèque d'étapes à droite : prévisualisez une étape, cochez-en une ou plusieurs, puis insérez-les après l'étape sélectionnée ou glissez-les dans la liste ; la copie garde leurs scripts. Il existe quatre types ; le type décide des onglets que l'étape affiche.",
-          terminal: "Terminal — l'apprenant travaille dans la machine et clique sur Vérifier. Onglets : Consigne, Indices, Vérification, Préparation, Démonstration, Effets.",
-          info: "Info — du texte à lire, rien à faire. Onglets : Consigne, Effets.",
-          flag: "Flag — l'apprenant soumet une réponse. Onglets : Consigne, Indices, Préparation, Effets, plus le chemin et le niveau du flag.",
-          quiz: "Quiz — des questions. Onglets : Consigne, Indices, Questions, Effets.",
+          description: "Cliquez sur Ajouter une étape sous la liste et choisissez un type, ou survolez l'espace entre deux étapes et cliquez sur le + pour en insérer une. La nouvelle étape s'ouvre au centre ; elle est écrite quand vous l'enregistrez. Pour reprendre des étapes d'un autre lab (le vôtre, celui de votre organisation ou de la plateforme), ouvrez l'onglet Bibliothèque d'étapes à droite : prévisualisez une étape, cochez-en une ou plusieurs, puis insérez-les après l'étape sélectionnée ou glissez-les dans la liste ; la copie garde leurs scripts. Il existe quatre types ; le type décide des onglets que l'étape affiche.",
+          terminal: "Terminal : l'apprenant travaille dans la machine et clique sur Vérifier. Onglets : Consigne, Indices, Vérification, Préparation, Démonstration, Effets.",
+          info: "Info : du texte à lire, rien à faire. Onglets : Consigne, Effets.",
+          flag: "Flag : l'apprenant soumet une réponse. Onglets : Consigne, Indices, Préparation, Effets, plus le chemin et le niveau du flag.",
+          quiz: "Quiz : des questions. Onglets : Consigne, Indices, Questions, Effets.",
           libraryShot: "La bibliothèque d'étapes : deux étapes de GameShell cochées, prêtes à être insérées après l'étape 1, et l'aperçu de l'une d'elles."
         },
         stepDialog: {
           title: "Remplir une étape",
-          content: "Consigne — les consignes, en Markdown, avec à côté leur rendu tel que l'apprenant le verra ; le titre se modifie en haut de l'étape. Une commande marquée avec le marqueur exec de KillerCoda — la commande entre accents graves, immédiatement suivie du mot exec entre doubles accolades — devient cliquable dans le lecteur.",
-          hints: "Indices — les indices progressifs, révélés niveau par niveau. Séparez les niveaux par des titres ### Indice 1, ### Indice 2 (ou ### Hint 1 en anglais) ; un texte d'indice sans titre est un niveau unique.",
-          verify: "Vérification — un script shell exécuté dans le conteneur quand l'apprenant clique sur Vérifier. Le code de sortie 0 valide l'étape ; tout autre code le laisse dessus. Affichez ce que vous vérifiez : la sortie l'aide. Insérer un modèle ajoute une vérification toute faite (fichier présent, paquet installé, service démarré, port en écoute…), à adapter. Tester cette vérification exécute le script sur votre aperçu du lab, sans quitter l'éditeur ni faire avancer l'aperçu.",
+          content: "Consigne : les consignes, en Markdown, avec à côté leur rendu tel que l'apprenant le verra ; le titre se modifie en haut de l'étape. Une commande marquée avec le marqueur exec de KillerCoda (la commande entre accents graves, immédiatement suivie du mot exec entre doubles accolades) devient cliquable dans le lecteur.",
+          hints: "Indices : les indices progressifs, révélés niveau par niveau. Séparez les niveaux par des titres ### Indice 1, ### Indice 2 (ou ### Hint 1 en anglais) ; un texte d'indice sans titre est un niveau unique.",
+          verify: "Vérification : un script shell exécuté dans le conteneur quand l'apprenant clique sur Vérifier. Le code de sortie 0 valide l'étape ; tout autre code le laisse dessus. Affichez ce que vous vérifiez : la sortie l'aide. Insérer un modèle ajoute une vérification toute faite (fichier présent, paquet installé, service démarré, port en écoute…), à adapter. Tester cette vérification exécute le script sur votre aperçu du lab, sans quitter l'éditeur ni faire avancer l'aperçu.",
           verifyShot: "L'onglet Vérification d'une étape terminal, avec le menu Insérer un modèle ouvert.",
-          background: "Préparation — un script exécuté dans le conteneur quand l'apprenant arrive sur l'étape, en arrière-plan : démarrer un service, déposer un fichier, casser quelque chose exprès. Il est relancé si la machine de l'apprenant est reconstruite : voir Des scripts de préparation qui résistent à une reconstruction, plus bas.",
-          foreground: "Démonstration — des commandes tapées dans le shell de l'apprenant quand il arrive sur l'étape, comme s'il les avait tapées. Restez court : il les voit défiler.",
-          flag: "Étapes Flag — cochez A un drapeau et donnez un Chemin du drapeau : quand l'apprenant arrive sur l'étape, un jeton FLAG unique à sa session est écrit dans ce fichier du conteneur, et l'étape est validée quand il le soumet. Le niveau du drapeau est un nombre libre conservé avec l'étape.",
-          questions: "Questions — pour un quiz : ajoutez des questions, choisissez un type (choix multiple, réponses multiples, vrai/faux, texte libre), marquez les bonnes options, donnez éventuellement des points et une explication. Afficher le retour après envoi fait passer le quiz du mode examen (score seul) au mode apprentissage (réponses et explications affichées).",
-          effects: "Effets — un effet d'intro dessiné dans le terminal quand l'apprenant arrive sur l'étape, et un effet de sortie une fois qu'il la valide, chacun avec un court texte. Purement visuel."
+          background: "Préparation : un script exécuté dans le conteneur quand l'apprenant arrive sur l'étape, en arrière-plan : démarrer un service, déposer un fichier, casser quelque chose exprès. Il est relancé si la machine de l'apprenant est reconstruite : voir Des scripts de préparation qui résistent à une reconstruction, plus bas.",
+          foreground: "Démonstration : des commandes tapées dans le shell de l'apprenant quand il arrive sur l'étape, comme s'il les avait tapées. Restez court : il les voit défiler.",
+          flag: "Étapes Flag : cochez A un drapeau et donnez un Chemin du drapeau : quand l'apprenant arrive sur l'étape, un jeton FLAG unique à sa session est écrit dans ce fichier du conteneur, et l'étape est validée quand il le soumet. Le niveau du drapeau est un nombre libre conservé avec l'étape.",
+          questions: "Questions : pour un quiz : ajoutez des questions, choisissez un type (choix multiple, réponses multiples, vrai/faux, texte libre), marquez les bonnes options, donnez éventuellement des points et une explication. Afficher le retour après envoi fait passer le quiz du mode examen (score seul) au mode apprentissage (réponses et explications affichées).",
+          effects: "Effets : un effet d'intro dessiné dans le terminal quand l'apprenant arrive sur l'étape, et un effet de sortie une fois qu'il la valide, chacun avec un court texte. Purement visuel."
         },
         setupScripts: {
           title: "Des scripts de préparation qui résistent à une reconstruction",
-          description: "Le script d'arrière-plan d'une étape s'exécute avant qu'elle commence. Si la machine de l'apprenant doit être reconstruite — conteneur perdu, par exemple —, la préparation du lab est relancée, puis le script d'arrière-plan de chaque étape, de 1 à N, dans l'ordre. Chaque script doit donc garantir que tout ce dont son étape a besoin est en place, y compris ce que l'apprenant a construit aux étapes précédentes : créez ce qui manque, n'écrasez jamais l'existant. Le lancer deux fois ne doit rien casser.",
+          description: "Le script d'arrière-plan d'une étape s'exécute avant qu'elle commence. Si la machine de l'apprenant doit être reconstruite (conteneur perdu, par exemple), la préparation du lab est relancée, puis le script d'arrière-plan de chaque étape, de 1 à N, dans l'ordre. Chaque script doit donc garantir que tout ce dont son étape a besoin est en place, y compris ce que l'apprenant a construit aux étapes précédentes : créez ce qui manque, n'écrasez jamais l'existant. Le lancer deux fois ne doit rien casser.",
           earlierFile: {
             title: "Recréer ce qu'une étape précédente a produit",
             description: "À l'étape 1, l'apprenant a écrit /srv/app/app.conf. L'étape 2 en a besoin : ne le créez que s'il manque."
@@ -1413,7 +1413,7 @@ export const helpFr = {
           },
           brokenOnPurpose: {
             title: "Les étapes qui cassent quelque chose exprès",
-            description: "Une étape qui casse quelque chose pour que l'apprenant le répare est elle aussi rejouée lors d'une reconstruction : elle recasse ce qu'il avait réparé. Si une étape ultérieure compte sur cette réparation, le script de préparation de l'étape qui suit celle qui casse doit la refaire quand c'est encore cassé. Testez le symptôme, pas votre propre correctif : vérifiez que le service répond, pas que votre ligne de configuration exacte est présente — la réparation de l'apprenant peut être juste tout en différant de la vôtre."
+            description: "Une étape qui casse quelque chose pour que l'apprenant le répare est elle aussi rejouée lors d'une reconstruction : elle recasse ce qu'il avait réparé. Si une étape ultérieure compte sur cette réparation, le script de préparation de l'étape qui suit celle qui casse doit la refaire quand c'est encore cassé. Testez le symptôme, pas votre propre correctif : vérifiez que le service répond, pas que votre ligne de configuration exacte est présente. La réparation de l'apprenant peut être juste tout en différant de la vôtre."
           }
         },
         chaining: {
@@ -1428,8 +1428,8 @@ export const helpFr = {
         importExport: {
           title: "Importer et exporter",
           description: "Le menu Importer de l'éditeur, comme l'onglet Labs d'une organisation ou d'une classe, accepte deux formats :",
-          killercoda: "Importer KillerCoda — une archive .zip ou .tar.gz (10 Mo max) organisée comme un scénario KillerCoda : un index.json, un répertoire par étape avec son texte et ses scripts, des ressources. Les indices écrits avec des titres ### Indice n deviennent des niveaux d'indice ; un extensions.json facultatif par étape déclare le type d'étape et les questions de quiz.",
-          json: "Importer JSON — un fichier .json (5 Mo max) exporté de Labinux avec Exporter en JSON. Il doit contenir un titre et des étapes. Importer un lab qui existe déjà dans l'organisation le met à jour.",
+          killercoda: "Importer KillerCoda : une archive .zip ou .tar.gz (10 Mo max) organisée comme un scénario KillerCoda : un index.json, un répertoire par étape avec son texte et ses scripts, des ressources. Les indices écrits avec des titres ### Indice n deviennent des niveaux d'indice ; un extensions.json facultatif par étape déclare le type d'étape et les questions de quiz.",
+          json: "Importer JSON : un fichier .json (5 Mo max) exporté de Labinux avec Exporter en JSON. Il doit contenir un titre et des étapes. Importer un lab qui existe déjà dans l'organisation le met à jour.",
           export: "Exporter en JSON et Exporter Archive KillerCoda, dans le menu ⋮ de l'éditeur et sur l'onglet Labs de l'organisation, téléchargent le lab dans l'un ou l'autre format : pour le sauvegarder, le déplacer vers une autre organisation, ou le modifier dans un éditeur de texte."
         },
         archive: {

@@ -57,7 +57,7 @@ const { t } = useTranslations({
     adminSetPassword: {
       title: 'Set password',
       cancel: 'Cancel',
-      warning: 'Set a new password for {name} directly. No email is sent — share it with them yourself.',
+      warning: 'Set a new password for {name} directly. No email is sent: share it with them yourself.',
       error: 'Failed to set password'
     }
   },
@@ -65,7 +65,7 @@ const { t } = useTranslations({
     adminSetPassword: {
       title: 'Définir le mot de passe',
       cancel: 'Annuler',
-      warning: 'Définissez directement un nouveau mot de passe pour {name}. Aucun email n’est envoyé — transmettez-le vous-même.',
+      warning: 'Définissez directement un nouveau mot de passe pour {name}. Aucun email n’est envoyé : transmettez-le vous-même.',
       error: 'Échec de la définition du mot de passe'
     }
   }

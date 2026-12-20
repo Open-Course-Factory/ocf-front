@@ -93,7 +93,7 @@ const { t } = useTranslations({
       displayName: 'Display name',
       username: 'Username',
       email: 'Email',
-      passwordNote: 'Share it with the user yourself — it is not emailed to them.',
+      passwordNote: 'Share it with the user yourself: it is not emailed to them.',
       emailVerifiedCheckbox: 'Email already verified (I confirmed this address myself)',
       error: 'Failed to create user'
     }
@@ -108,7 +108,7 @@ const { t } = useTranslations({
       displayName: 'Nom affiché',
       username: 'Nom d’utilisateur',
       email: 'Email',
-      passwordNote: 'Transmettez-le vous-même à l’utilisateur — il ne lui est pas envoyé par email.',
+      passwordNote: 'Transmettez-le vous-même à l’utilisateur : il ne lui est pas envoyé par email.',
       emailVerifiedCheckbox: 'Email déjà validé (j’ai vérifié cette adresse moi-même)',
       error: 'Échec de la création de l’utilisateur'
     }

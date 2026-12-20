@@ -25,7 +25,7 @@ const LEVEL_STEPS = ['start', 'ready', 'finish'] as const
 const { t, locale } = useTranslations({
   en: {
     challengeStats: {
-      title: 'Challenges — statistics',
+      title: 'Challenge statistics',
       subtitle: 'Every public challenge since it came out: visits, starts and finishes by device, and what visitors did around them.',
       loadError: 'Could not read the challenge statistics',
       empty: 'No challenge published yet',
@@ -51,7 +51,7 @@ const { t, locale } = useTranslations({
   },
   fr: {
     challengeStats: {
-      title: 'Défis — statistiques',
+      title: 'Statistiques des défis',
       subtitle: 'Chaque défi public depuis sa sortie : visites, lancements et réussites par appareil, et ce que les visiteurs ont fait autour.',
       loadError: 'Impossible de lire les statistiques des défis',
       empty: 'Aucun défi publié pour le moment',

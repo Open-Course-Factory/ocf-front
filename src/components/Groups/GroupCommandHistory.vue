@@ -71,8 +71,8 @@ const { t, locale } = useTranslations({
       // Toolbar
       includeStopped: 'Include stopped sessions',
       exportCsv: 'Export CSV',
-      exportCapNote: 'Limited to {limit} rows — contact support for larger exports.',
-      exportTruncatedWarning: 'Your group has {total} commands. Only the first {limit} are in this export — contact support for the full export.',
+      exportCapNote: 'Limited to {limit} rows. Contact support for larger exports.',
+      exportTruncatedWarning: 'Your group has {total} commands. Only the first {limit} are in this export. Contact support for the full export.',
       refresh: 'Refresh',
 
       // Table headers
@@ -127,8 +127,8 @@ const { t, locale } = useTranslations({
       // Toolbar
       includeStopped: 'Inclure les sessions arrêtées',
       exportCsv: 'Exporter CSV',
-      exportCapNote: 'Limité à {limit} lignes — contactez le support pour des exports plus volumineux.',
-      exportTruncatedWarning: 'Votre groupe contient {total} commandes. Seules les {limit} premières sont incluses dans cet export — contactez le support pour l\'export complet.',
+      exportCapNote: 'Limité à {limit} lignes. Contactez le support pour des exports plus volumineux.',
+      exportTruncatedWarning: 'Votre groupe contient {total} commandes. Seules les {limit} premières sont incluses dans cet export. Contactez le support pour l\'export complet.',
       refresh: 'Actualiser',
 
       // Table headers

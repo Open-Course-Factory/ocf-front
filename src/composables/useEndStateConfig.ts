@@ -58,7 +58,7 @@ const endStateTranslations = {
       },
       run_over: {
         title: 'Run Over',
-        body: 'A fatal mistake ended this run — that is part of the challenge, not a bug. This machine is closed and its progress is gone. Relaunch the lab for a fresh attempt with new flags.',
+        body: 'A fatal mistake ended this run. That is part of the challenge, not a bug. This machine is closed and its progress is gone. Relaunch the lab for a fresh attempt with new flags.',
         primary: 'Relaunch the lab'
       },
       open_elsewhere: {
@@ -134,7 +134,7 @@ const endStateTranslations = {
       },
       run_over: {
         title: 'Partie terminée',
-        body: "Une erreur fatale a mis fin à cette partie — cela fait partie du défi, ce n'est pas un bug. Cette machine est fermée et sa progression est perdue. Relancez le lab pour une nouvelle tentative avec de nouveaux flags.",
+        body: "Une erreur fatale a mis fin à cette partie. Cela fait partie du défi, ce n'est pas un bug. Cette machine est fermée et sa progression est perdue. Relancez le lab pour une nouvelle tentative avec de nouveaux flags.",
         primary: 'Relancer le lab'
       },
       open_elsewhere: {

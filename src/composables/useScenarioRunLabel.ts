@@ -41,19 +41,19 @@ export function useScenarioRunLabel() {
     en: {
       scenarioRun: {
         paused: 'Paused',
-        pausedAtStep: 'Paused — resume at step {step}',
+        pausedAtStep: 'Paused, resume at step {step}',
         ended: 'Previous run ended',
-        rebuild: 'Environment lost — progress kept',
-        rebuildAtStep: 'Environment lost — progress kept (step {step})'
+        rebuild: 'Environment lost, progress kept',
+        rebuildAtStep: 'Environment lost, progress kept (step {step})'
       }
     },
     fr: {
       scenarioRun: {
         paused: 'En pause',
-        pausedAtStep: 'En pause — reprendre à l\'étape {step}',
+        pausedAtStep: 'En pause, reprendre à l\'étape {step}',
         ended: 'Session précédente terminée',
-        rebuild: 'Environnement perdu — progression conservée',
-        rebuildAtStep: 'Environnement perdu — progression conservée (étape {step})'
+        rebuild: 'Environnement perdu, progression conservée',
+        rebuildAtStep: 'Environnement perdu, progression conservée (étape {step})'
       }
     }
   })

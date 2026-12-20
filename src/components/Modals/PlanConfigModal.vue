@@ -577,7 +577,7 @@ const { t } = useTranslations({
       sessionSupervisionHint: 'Gates the live class wall and take-hand for trainers.',
       portExposureEnabled: 'Public port exposure',
       portExposureHint: 'Lets learners publish a port of their session at a public URL.',
-      portExposureTtl: 'Lifetime of an exposed URL (minutes) — to check one’s own work, not to share links',
+      portExposureTtl: 'Lifetime of an exposed URL (minutes), to check one’s own work, not to share links',
       localMachines: 'Machines in the learner\'s browser',
       localMachinesOff: 'Off: every lab runs in a container',
       localMachinesAllowed: 'Allowed for labs set to run in the browser',
@@ -621,7 +621,7 @@ const { t } = useTranslations({
         section: 'Seat pricing',
         bulkPurchasable: 'Sellable as seats',
         bulkPurchasableHint:
-          'Lets a trainer buy licences of this plan for learners. Independent of catalog visibility — a learner seat is normally left out of the catalog yet sellable.',
+          'Lets a trainer buy licences of this plan for learners. Independent of catalog visibility: a learner seat is normally left out of the catalog yet sellable.',
         useTiered: 'Volume pricing (graduated brackets)',
         useTieredHint:
           'Brackets stack: 20 units under 1-10 @ 9.00 then 11+ @ 7.00 cost 10x9.00 + 10x7.00, not 20x7.00.',
@@ -640,23 +640,23 @@ const { t } = useTranslations({
         previewError: 'Could not compute the preview.',
         previewEmpty: 'Add a bracket to see what it produces.',
         firstDiscountAt:
-          'No discount applies below {n} units — every smaller order pays the first bracket price. Check that against the order sizes you actually expect.'
+          'No discount applies below {n} units: every smaller order pays the first bracket price. Check that against the order sizes you actually expect.'
       },
       sizeCapacity: {
         section: 'Size capacity',
-        subtitle: 'Learners can use this capacity freely — mix any way they want',
+        subtitle: 'Learners can use this capacity freely and mix it any way they want',
         rowSize: 'Size',
         rowCount: 'Count',
         addRow: 'Add row',
         removeRow: 'Remove',
         computedBudget: 'Computed budget',
-        computedBudgetHint: 'Total capacity learners get — they split it however they want, not a fixed bundle.',
+        computedBudgetHint: 'Total capacity learners get. They split it however they want, not a fixed bundle.',
         cpuValue: '{n} vCPU',
         ramValue: '{n} GiB',
         noBreakdownHint: "This plan's current capacity is {cpu} vCPU / {ram} MiB (no size breakdown stored). Add rows to redefine the capacity."
       },
       validation: {
-        budgetPositive: 'CPU and RAM capacity must both be greater than zero — add at least one size row',
+        budgetPositive: 'CPU and RAM capacity must both be greater than zero: add at least one size row',
         countPositive: 'Count must be at least 1'
       }
     }
@@ -671,7 +671,7 @@ const { t } = useTranslations({
       sessionSupervisionHint: 'Active le mur de classe en direct et la reprise en main pour les formateurs.',
       portExposureEnabled: 'Exposition publique de ports',
       portExposureHint: 'Permet aux apprenants de publier un port de leur session sur une URL publique.',
-      portExposureTtl: 'Durée de vie d’une URL exposée (minutes) — pour vérifier son travail, pas pour partager des liens',
+      portExposureTtl: 'Durée de vie d’une URL exposée (minutes), pour vérifier son travail, pas pour partager des liens',
       localMachines: 'Machines dans le navigateur de l\'apprenant',
       localMachinesOff: 'Désactivé : chaque lab s\'exécute dans un conteneur',
       localMachinesAllowed: 'Autorisé pour les labs réglés pour le navigateur',
@@ -715,7 +715,7 @@ const { t } = useTranslations({
         section: 'Tarification des sièges',
         bulkPurchasable: 'Vendable en sièges',
         bulkPurchasableHint:
-          "Permet à un formateur d'acheter des licences de ce plan pour ses apprenants. Indépendant de la visibilité au catalogue — un siège apprenant est normalement absent du catalogue tout en restant vendable.",
+          "Permet à un formateur d'acheter des licences de ce plan pour ses apprenants. Indépendant de la visibilité au catalogue : un siège apprenant est normalement absent du catalogue tout en restant vendable.",
         useTiered: 'Tarification dégressive (paliers cumulés)',
         useTieredHint:
           'Les paliers se cumulent : 20 unités avec 1-10 à 9,00 puis 11+ à 7,00 coûtent 10x9,00 + 10x7,00, et non 20x7,00.',
@@ -734,23 +734,23 @@ const { t } = useTranslations({
         previewError: 'Impossible de calculer l\'aperçu.',
         previewEmpty: 'Ajoutez un palier pour voir ce qu\'il produit.',
         firstDiscountAt:
-          'Aucune remise en dessous de {n} unités — toute commande plus petite paie le prix du premier palier. À confronter aux tailles de commande que vous attendez réellement.'
+          'Aucune remise en dessous de {n} unités : toute commande plus petite paie le prix du premier palier. À confronter aux tailles de commande que vous attendez réellement.'
       },
       sizeCapacity: {
         section: 'Capacite par taille',
-        subtitle: 'Les apprenants pourront utiliser cette capacite librement — la repartir comme ils veulent',
+        subtitle: 'Les apprenants pourront utiliser cette capacite librement et la repartir comme ils veulent',
         rowSize: 'Taille',
         rowCount: 'Nombre',
         addRow: 'Ajouter une ligne',
         removeRow: 'Supprimer',
         computedBudget: 'Budget calcule',
-        computedBudgetHint: 'Capacite totale dont disposent les apprenants — ils la repartissent librement, ce n est pas un assortiment fige.',
+        computedBudgetHint: 'Capacite totale dont disposent les apprenants. Ils la repartissent librement, ce n est pas un assortiment fige.',
         cpuValue: '{n} vCPU',
         ramValue: '{n} Gio',
         noBreakdownHint: "La capacite actuelle de ce forfait est {cpu} vCPU / {ram} MiB (pas de repartition en tailles enregistree). Ajoutez des lignes pour redefinir la capacite."
       },
       validation: {
-        budgetPositive: 'La capacite CPU et RAM doit etre superieure a zero — ajoutez au moins une ligne de taille',
+        budgetPositive: 'La capacite CPU et RAM doit etre superieure a zero : ajoutez au moins une ligne de taille',
         countPositive: "Le nombre doit etre d'au moins 1"
       }
     }

@@ -122,7 +122,7 @@ describe('ScenarioImportModal — the JSON file is read before it is sent', () =
   it('json: shows the title and step count of the file', async () => {
     const wrapper = mountModal('json')
     await pickFile(wrapper, validFile('json'))
-    expect(wrapper.find('.preview-info').text()).toContain('Lab: Lab — 2 step(s)')
+    expect(wrapper.find('.preview-info').text()).toContain('Lab: Lab, 2 step(s)')
   })
 
   it.each([

@@ -189,8 +189,8 @@ const { t } = useTranslations({
       retry: 'Retry',
       fetchError: 'Could not load terminal usage data.',
       autoRefreshInfo: 'Auto-refreshes every {seconds} seconds.',
-      perMemberLimit: 'Plan {plan} — per-member limit: {cpu} vCPU · {mem}',
-      budgetUnknown: 'Plan {plan} — per-member capacity unavailable right now; members can still start sessions.',
+      perMemberLimit: 'Plan {plan}, per-member limit: {cpu} vCPU · {mem}',
+      budgetUnknown: 'Plan {plan}: per-member capacity unavailable right now; members can still start sessions.',
     }
   },
   fr: {
@@ -203,8 +203,8 @@ const { t } = useTranslations({
       retry: 'Réessayer',
       fetchError: 'Impossible de charger les données d\'utilisation des terminaux.',
       autoRefreshInfo: 'Actualisation automatique toutes les {seconds} secondes.',
-      perMemberLimit: 'Forfait {plan} — limite par membre : {cpu} vCPU · {mem}',
-      budgetUnknown: 'Forfait {plan} — capacité par membre indisponible pour le moment ; les membres peuvent tout de même lancer des sessions.',
+      perMemberLimit: 'Forfait {plan}, limite par membre : {cpu} vCPU · {mem}',
+      budgetUnknown: 'Forfait {plan} : capacité par membre indisponible pour le moment ; les membres peuvent tout de même lancer des sessions.',
     }
   }
 })
