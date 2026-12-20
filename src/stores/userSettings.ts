@@ -71,6 +71,7 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
                     defaultLandingPageHelp: "Page to show after login"
                 },
                 pages: {
+                    welcome: "Home",
                     courses: "Courses",
                     subscriptionDashboard: "Subscription dashboard",
                     myMachines: "My machines",
@@ -175,6 +176,7 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
                     defaultLandingPageHelp: "Page à afficher après connexion"
                 },
                 pages: {
+                    welcome: "Accueil",
                     courses: "Cours",
                     subscriptionDashboard: "Tableau de bord d'abonnement",
                     myMachines: "Mes machines",
@@ -279,6 +281,7 @@ export const useUserSettingsStore = defineStore(USER_SETTINGS_STORE_ID, () => {
     // gating the corresponding category in MainNavMenu, and adminOnly its role, so the picker never
     // offers a page the navigation has hidden.
     const allPages = [
+        { value: '/welcome', labelKey: 'userSettings.pages.welcome' },
         { value: '/courses', labelKey: 'userSettings.pages.courses', featureFlag: 'course_conception', adminOnly: true },
         { value: '/subscription-dashboard', labelKey: 'userSettings.pages.subscriptionDashboard' },
         { value: '/my-machines', labelKey: 'userSettings.pages.myMachines', featureFlag: 'terminal_management' },

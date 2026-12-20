@@ -8,7 +8,7 @@ import { useTeacherGroupsStore } from '../stores/teacherGroups'
 import { useOrganizationsStore } from '../stores/organizations'
 
 // Where a user with no classes and no preference lands.
-export const DEFAULT_LANDING_PAGE = '/my-machines'
+export const DEFAULT_LANDING_PAGE = '/welcome'
 
 // Where a teacher lands instead: the console is their home (issue #309).
 export const TEACHER_LANDING_PAGE = '/my-classes'
@@ -22,7 +22,7 @@ export const TEACHER_LANDING_PAGE = '/my-classes'
  *   1. an explicit `default_landing_page` the user chose, if it is still on
  *      offer (a page whose feature flag is now off must not be honoured);
  *   2. the teaching console, for a user who teaches in the ACTIVE organization;
- *   3. the user's machines.
+ *   3. the welcome page.
  *
  * The teacher check reads the same `GET /teacher/groups` the console renders,
  * through the store cache — so landing on the console costs one request, not
