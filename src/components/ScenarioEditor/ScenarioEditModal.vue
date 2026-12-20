@@ -112,6 +112,14 @@
         </div>
 
         <div class="form-group">
+          <label for="scenario-subject">{{ t('scenarioEditor.subject') }}</label>
+          <select id="scenario-subject" v-model="model.subject" class="form-control">
+            <option value="">{{ t('scenarioEditor.subjectNone') }}</option>
+            <option v-for="subject in LAB_SUBJECTS" :key="subject" :value="subject">{{ subjectWord(subject) }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
           <label for="scenario-estimated-time">{{ t('scenarioEditor.estimatedTimeMinutes') }}</label>
           <input
             id="scenario-estimated-time"
@@ -575,6 +583,8 @@ import TabStrip from '../Common/TabStrip.vue'
 import TranslationPane from './TranslationPane.vue'
 import LexiconEditor from './LexiconEditor.vue'
 import MessageEditor from './MessageEditor.vue'
+import { LAB_SUBJECTS } from '../Showcase/posterPalette'
+import { useLabSubject } from '../../composables/useLabSubject'
 import { useScenarioLexicon, languageName, type ScenarioLexicon } from '../../composables/useScenarioLexicon'
 import { MACHINE_SETTING_KEYS, useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
@@ -706,6 +716,7 @@ function handleSaveTranslation() {
 }
 
 const { t } = useScenarioEditorI18n()
+const subjectWord = useLabSubject()
 
 // Local proxy that mutates the parent's editingScenario (objects are
 // reference-semantic in Vue — mutating fields is observed by reactivity).

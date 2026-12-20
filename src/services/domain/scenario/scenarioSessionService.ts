@@ -425,6 +425,8 @@ export interface ScenarioInfo {
   intro_text?: string
   finish_text?: string
   difficulty?: string
+  /** Mirrors Scenario.Subject: one of LAB_SUBJECTS (Showcase/posterPalette), '' for none. */
+  subject?: string
   estimated_time_minutes?: number
   flags_enabled?: boolean
   // Mirrors Scenario.CrashTraps in ocf-core, which is what EndCrashTrapRun

@@ -17,6 +17,14 @@ function editing(changes: Record<string, unknown> = {}) {
 }
 
 describe('scenarioPayload', () => {
+  it('opens with the lab\'s subject, none when it has none, and saves the one chosen', () => {
+    expect(scenarioSettingsFrom(lab).subject).toBe('')
+    expect(scenarioSettingsFrom({ ...lab, subject: 'network' }).subject).toBe('network')
+    for (const mode of [{ templatesOn: true, canAuthorTemplates: true }, { templatesOn: false, canAuthorTemplates: false }]) {
+      expect(scenarioPayload(editing({ subject: 'security' }), lab, mode).subject).toBe('security')
+    }
+  })
+
   it('sends whether learners may rewire the lab only when the author changed it', () => {
     const modes = [{ templatesOn: true, canAuthorTemplates: true }, { templatesOn: false, canAuthorTemplates: false }]
     for (const mode of modes) {

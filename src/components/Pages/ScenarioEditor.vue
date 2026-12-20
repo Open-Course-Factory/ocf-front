@@ -942,6 +942,7 @@ const handleCreateNew = async () => {
     name: '',
     title: '',
     difficulty: 'beginner',
+    subject: '',
     estimated_time_minutes: 0,
     description: '',
     intro_text: '',

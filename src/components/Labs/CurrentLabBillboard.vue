@@ -16,6 +16,7 @@
     :accent="run ? runStanding(run, steps) : ''"
     :hook="text.description"
     size="compact"
+    :kicker-palette="labPalette(lab)"
   >
     <template v-if="steps" #meta>
       <ProgressBar class="labinux-current-lab-progress" :value="run?.completed_steps || 0" :max="steps" />
@@ -31,6 +32,7 @@
 import { computed } from 'vue'
 import ProgressBar from '../Common/ProgressBar.vue'
 import ShowcaseBillboard from '../Showcase/ShowcaseBillboard.vue'
+import { labPalette } from '../Showcase/posterPalette'
 import Button from '../UI/Button.vue'
 import { labText, type MyLab } from '../../composables/useMyLabs'
 import { isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
