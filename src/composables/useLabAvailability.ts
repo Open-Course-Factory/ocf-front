@@ -203,8 +203,10 @@ export function useLabAvailability() {
 
   // A free plan refused the lab for want of servers: the plans page opens on
   // one that has them (SubscriptionPlansCustomer, highlight=servers). The
-  // refused launch passes ocf-core's reason, a lab row its block_reason.
+  // refused launch passes ocf-core's reason, a lab row its block_reason. A plan
+  // an organization gives cannot be swapped by its holder.
   function paidPlanAction(reason?: string): LabAction | null {
+    if (isAssigned.value) return null
     if (reason !== 'needs_paid_plan' && reason !== 'needs_paid_plan_or_device') return null
     return { label: t('labAvailability.seePlans'), to: { name: 'AccountPlans', query: { highlight: 'servers' } } }
   }
