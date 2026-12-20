@@ -1,6 +1,6 @@
 /**
- * A lab's subject: the author files it under one, or none, beside its
- * difficulty, and the lab's colours follow it.
+ * A lab's tags: the author picks them in order beside its difficulty, from the
+ * platform's list, and the lab's colours follow the first.
  */
 import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -20,19 +20,19 @@ function mountModal(scenario: Record<string, unknown>) {
       visible: true, readonly: false, editingScenario, title: 'Scenario settings',
       orgScopes: [], groupScopes: [], platformScopeAvailable: false, availableCreateScopes: [],
       scopeHint: '', currentScenarioOrgLabel: null,
+      labTags: [{ key: 'linux', name: 'Linux and shell', color: 'green' }, { key: 'network', name: 'Networking', color: 'violet' }],
     },
     global: { plugins: [createTestI18n()] },
   })
   return { wrapper, editingScenario }
 }
 
-describe('ScenarioEditModal — subject', () => {
-  it('offers no subject and the six subjects, shows the lab\'s, and edits it', async () => {
-    const { wrapper, editingScenario } = mountModal({ subject: 'network' })
-    const select = wrapper.get('#scenario-subject')
-    expect(select.findAll('option').map(o => o.text())).toEqual(['None', 'Linux and shell', 'System administration', 'Networking', 'Containers', 'Programming', 'Security'])
-    expect((select.element as HTMLSelectElement).value).toBe('network')
-    await select.setValue('')
-    expect(editingScenario.subject).toBe('')
+describe('ScenarioEditModal — tags', () => {
+  it('shows the lab\'s tags in order from the platform\'s list, and edits them', async () => {
+    const { wrapper, editingScenario } = mountModal({ tag_keys: ['network'] })
+    const picker = wrapper.get('.labinux-lab-tags')
+    expect(picker.findAll('.labinux-lab-tag-name').map(name => name.text())).toEqual(['Networking'])
+    await picker.get('[data-testid="lab-tag-add"]').setValue('linux')
+    expect(editingScenario.tag_keys).toEqual(['network', 'linux'])
   })
 })

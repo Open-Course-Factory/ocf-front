@@ -417,6 +417,13 @@ export interface LabAssignment {
   deadline?: string
 }
 
+/** A lab tag as a lab carries it: its name in the app's language, its colour one of TAG_COLORS. */
+export interface LabTag {
+  key: string
+  name: string
+  color: string
+}
+
 export interface ScenarioInfo {
   id: string
   name: string
@@ -425,8 +432,8 @@ export interface ScenarioInfo {
   intro_text?: string
   finish_text?: string
   difficulty?: string
-  /** Mirrors Scenario.Subject: one of LAB_SUBJECTS (Showcase/posterPalette), '' for none. */
-  subject?: string
+  /** Its tags, in order: the first gives the lab its colours (labPalette). */
+  tags?: LabTag[]
   estimated_time_minutes?: number
   flags_enabled?: boolean
   // Mirrors Scenario.CrashTraps in ocf-core, which is what EndCrashTrapRun

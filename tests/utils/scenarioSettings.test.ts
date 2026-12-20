@@ -17,11 +17,11 @@ function editing(changes: Record<string, unknown> = {}) {
 }
 
 describe('scenarioPayload', () => {
-  it('opens with the lab\'s subject, none when it has none, and saves the one chosen', () => {
-    expect(scenarioSettingsFrom(lab).subject).toBe('')
-    expect(scenarioSettingsFrom({ ...lab, subject: 'network' }).subject).toBe('network')
+  it('opens with the keys of the lab\'s tags in order, none when it has none, and saves the ones chosen in order', () => {
+    expect(scenarioSettingsFrom(lab).tag_keys).toEqual([])
+    expect(scenarioSettingsFrom({ ...lab, tags: [{ key: 'network', name: 'Réseau', color: 'violet' }, { key: 'linux', name: 'Linux', color: 'green' }] }).tag_keys).toEqual(['network', 'linux'])
     for (const mode of [{ templatesOn: true, canAuthorTemplates: true }, { templatesOn: false, canAuthorTemplates: false }]) {
-      expect(scenarioPayload(editing({ subject: 'security' }), lab, mode).subject).toBe('security')
+      expect(scenarioPayload(editing({ tag_keys: ['security', 'network'] }), lab, mode).tag_keys).toEqual(['security', 'network'])
     }
   })
 
