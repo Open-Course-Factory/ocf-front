@@ -96,7 +96,7 @@ export const helpEn = {
           title: "2. Choose a size",
           description: "For a blank system, you choose the size, from XS to XL. Its vCPU and memory show under the sizes. The size recommended for the system is already selected when you can start it, otherwise the largest one you can start is. A ready-made machine comes with its size.",
           budget: "At the top of the page, you read the vCPU and memory you have left. The ×n under each size is how many machines of that size you can still launch. Your plan gives you a shared budget of CPU and memory, not a fixed number of machines: a big machine uses the budget of several small ones.",
-          locked: "A padlock on a size means your plan does not include it. You can still click it to read its specs, and the Unlock more power link takes you to the plans page.",
+          locked: "A padlock on a size means your plan does not include it. You can still click it to read its specs, and the See the plans link opens the plans with servers.",
           seat: "If you use a seat assigned by your organisation or your class, the sizes your plan does not cover are simply not shown.",
           useCases: {
             title: "What each size is for",
@@ -220,7 +220,7 @@ export const helpEn = {
           },
           locked: {
             title: "A size or an option shows a padlock",
-            description: "It is not included in your plan, or the environment needs a bigger size. Hover the pill or the chip for the reason. On a personal plan, Unlock more power leads to the plans page; on a seat provided by an organisation, ask the person who manages your class or organisation."
+            description: "It is not included in your plan, or the environment needs a bigger size. Hover the pill or the chip for the reason. On a plan of your own, See the plans opens the plans with servers; on a seat provided by an organisation, ask the person who manages your class or organisation."
           },
           capacity: {
             title: "\"Server at capacity\" or \"Tight capacity — launch not guaranteed\"",
