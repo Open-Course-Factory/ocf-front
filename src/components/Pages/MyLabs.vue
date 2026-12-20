@@ -14,6 +14,7 @@
     <PageHeader :title="t('myLabs.title')">
       <!-- Whoever may author labs may bring one in. -->
       <ScenarioImportButton v-if="canAccessScenarioEditor && !learnsHere" @imported="handleImported" />
+      <router-link v-if="focusedClass" to="/labs" data-testid="all-my-labs">{{ t('myLabs.allMyLabs') }}</router-link>
     </PageHeader>
     <ClassesElsewhereNotice />
 
@@ -111,6 +112,7 @@ const { t } = useTranslations({
   en: {
     myLabs: {
       title: 'My labs',
+      allMyLabs: 'All my labs',
       retry: 'Retry',
       emptyTitle: 'No lab yet',
       empty: 'Your labs appear here as soon as your trainer gives you one.',
@@ -143,6 +145,7 @@ const { t } = useTranslations({
   fr: {
     myLabs: {
       title: 'Mes labs',
+      allMyLabs: 'Tous mes labs',
       retry: 'Réessayer',
       emptyTitle: 'Aucun lab pour le moment',
       empty: 'Vos labs apparaissent ici dès que votre formateur vous en donne un.',
@@ -204,7 +207,11 @@ const standings = computed(() => [
   { value: 'all', label: t('myLabs.all'), count: found.value.length },
   ...STANDINGS.map(value => ({ value, label: t(`myLabs.${value}`), count: found.value.filter(lab => lab.standing === value).length }))
 ])
+// ?class=<id>: the welcome page's class card opens that class's labs alone.
+const focusedClass = computed(() => (route.query.class as string) || '')
+const inFocus = (section: LabSection) => !focusedClass.value || (section.kind === 'class' && section.classId === focusedClass.value)
 const shown = computed(() => sections.value
+  .filter(inFocus)
   .map(section => ({ ...section, all: section.labs, labs: section.labs.filter(({ lab }) => isFound(lab) && (standing.value === 'all' || lab.standing === standing.value)) }))
   .filter(section => section.labs.length > 0)
 )
@@ -248,6 +255,7 @@ function metaOf(section: LabSection & { all: LabSection['labs'] }): string {
 const groupOf = (section: LabSection) => section.kind === 'class' ? section.classId : 'rest'
 /** The classes are named when there are several: a trainer's, mostly. */
 function startsGroup(index: number): boolean {
+  if (focusedClass.value) return index === 0
   if (!severalClasses.value) return false
   return index === 0 || groupOf(shown.value[index]) !== groupOf(shown.value[index - 1])
 }

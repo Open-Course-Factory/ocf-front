@@ -8,7 +8,8 @@ import { mount, flushPromises, type DOMWrapper } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { openMenus } from '../helpers/openMenus'
 
-vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), useRoute: () => ({ query: {} }) }))
+const route = vi.hoisted(() => ({ query: {} as Record<string, string> }))
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), useRoute: () => route }))
 const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showConfirm: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('../../src/composables/useNotification', () => ({ useNotification: () => dialogs }))
 const api = vi.hoisted(() => ({ listScenarios: vi.fn(), getMyScenarioSessions: vi.fn(), launchScenario: vi.fn(), abandonSession: vi.fn(), resumeSession: vi.fn() }))
@@ -47,6 +48,7 @@ const textOf = (found: DOMWrapper<Element>) => found.text().replace(/\s+/g, ' ')
 describe('Mes labs', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    route.query = {}
     localStorage.clear()
     dialogs.showConfirm.mockResolvedValue(true)
     api.abandonSession.mockResolvedValue(undefined)
@@ -79,6 +81,15 @@ describe('Mes labs', () => {
 
     expect(wrapper.get('[data-scenario-id="rogue"] [data-testid="lab-public-badge"]').text()).toBe('Lab public')
     expect(wrapper.find('[data-scenario-id="shell"] [data-testid="lab-public-badge"]').exists()).toBe(false)
+  })
+
+  it('shows one class\'s labs alone when asked for it, named, with the way back to all', async () => {
+    route.query = { class: 'b' }
+    const wrapper = await openPage([lab('one', inClass('a', 'Linux')), lab('two', inClass('b', 'Réseaux')), lab('rogue')])
+
+    expect(wrapper.findAll('[data-testid="scenario-card"]').map(row => row.attributes('data-scenario-id'))).toEqual(['two'])
+    expect(wrapper.get('h2').text()).toBe('Classe b')
+    expect(wrapper.get('[data-testid="all-my-labs"]').attributes('href')).toBe('/labs')
   })
 
   it('names the classes when there are several', async () => {
