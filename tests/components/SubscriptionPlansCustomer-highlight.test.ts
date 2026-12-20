@@ -116,3 +116,14 @@ describe('SubscriptionPlansCustomer — ?highlight', () => {
     expect(head.get('[data-testid="plan-highlight-reason"]').text()).toBe('To run this lab')
   })
 })
+
+describe('SubscriptionPlansCustomer — what the free plan does not have', () => {
+  it('compares classes and lab writing, so the free plan says it has neither', async () => {
+    delete routeQuery.highlight
+    const wrapper = await mountPage([FREE, plan('Formateur', 2900, { group_management_enabled: true, lab_authoring_enabled: true })])
+    await wrapper.findAll('.ocf-segmented-option')[1].trigger('click')
+    const cells = (key: string) => wrapper.get(`[data-test="compare-row-${key}"]`).findAll('td').map(td => td.text())
+    expect(cells('classes')).toEqual(['No', 'Yes', 'Set with you'])
+    expect(cells('lab-authoring')).toEqual(['No', 'Yes', 'Set with you'])
+  })
+})

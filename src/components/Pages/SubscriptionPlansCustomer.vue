@@ -263,6 +263,8 @@ const { t, locale } = useTranslations({
         storage: 'Kept data',
         internet: 'Internet access',
         supervision: 'Session supervision',
+        classes: 'Class management',
+        labAuthoring: 'Writing your own labs',
         ports: 'Ports open to the public',
         history: 'Command history',
         yes: 'Yes',
@@ -346,6 +348,8 @@ const { t, locale } = useTranslations({
         storage: 'Données conservées',
         internet: 'Accès à internet',
         supervision: 'Suivi des sessions',
+        classes: 'Gestion de classes',
+        labAuthoring: 'Écriture de vos propres labs',
         ports: 'Ports ouverts au public',
         history: 'Historique des commandes',
         yes: 'Oui',
@@ -495,6 +499,8 @@ const compareRows = computed(() => [
   { key: 'storage', label: t('plans.compare.storage'), value: (plan: any) => plan.data_persistence_enabled ? t('plans.compare.gb', { gb: plan.data_persistence_gb }) : t('plans.compare.no') },
   { key: 'internet', label: t('plans.compare.internet'), value: (plan: any) => yesNo(plan.network_access_enabled) },
   { key: 'supervision', label: t('plans.compare.supervision'), value: (plan: any) => yesNo(plan.session_supervision_enabled) },
+  { key: 'classes', label: t('plans.compare.classes'), value: (plan: any) => yesNo(plan.group_management_enabled) },
+  { key: 'lab-authoring', label: t('plans.compare.labAuthoring'), value: (plan: any) => yesNo(plan.lab_authoring_enabled) },
   { key: 'port-exposure', label: t('plans.compare.ports'), value: (plan: any) => yesNo(plan.port_exposure_enabled) },
   { key: 'history', label: t('plans.compare.history'), value: (plan: any) => (plan.command_history_retention_days ?? 0) > 0 ? t('plans.compare.days', { days: plan.command_history_retention_days }) : t('plans.compare.no') }
 ])
