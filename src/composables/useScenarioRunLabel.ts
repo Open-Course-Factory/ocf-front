@@ -43,8 +43,8 @@ export function useScenarioRunLabel() {
         paused: 'Paused',
         pausedAtStep: 'Paused, resume at step {step}',
         ended: 'Previous run ended',
-        rebuild: 'Environment lost, progress kept',
-        rebuildAtStep: 'Environment lost, progress kept (step {step})'
+        rebuild: 'Needs rebuilding',
+        rebuildAtStep: 'Step {step}'
       }
     },
     fr: {
@@ -52,8 +52,8 @@ export function useScenarioRunLabel() {
         paused: 'En pause',
         pausedAtStep: 'En pause, reprendre à l\'étape {step}',
         ended: 'Session précédente terminée',
-        rebuild: 'Environnement perdu, progression conservée',
-        rebuildAtStep: 'Environnement perdu, progression conservée (étape {step})'
+        rebuild: 'À reconstruire',
+        rebuildAtStep: 'Étape {step}'
       }
     }
   })
