@@ -1,7 +1,8 @@
 <!-- One machine to choose from: a blank system or a ready-made one. Every
-     tile has the same lines, empty or not, so every tile has the same size. -->
+     tile of a kind has the same lines, empty or not, so the same size: a
+     ready-made machine four, a blank system (compact) its name and one line. -->
 <template>
-  <button type="button" class="labinux-machine-tile" :class="{ 'is-available': available, 'is-locked': refusal }" :aria-pressed="selected">
+  <button type="button" class="labinux-machine-tile" :class="{ 'is-available': available, 'is-locked': refusal, 'is-compact': compact }" :aria-pressed="selected">
     <span class="labinux-machine-tile-icon" aria-hidden="true">
       <i v-if="brand" :class="brand" :style="color && { '--labinux-brand': color }"></i>
       <component :is="icon" v-else :size="24" />
@@ -9,14 +10,16 @@
     <span class="labinux-machine-tile-text">
       <strong :title="title">{{ title }}</strong>
       <span class="labinux-machine-tile-desc" :title="description">{{ description }}</span>
-      <span class="labinux-machine-tile-facts" :title="facts">{{ facts }}</span>
-      <span class="labinux-machine-tile-status">
-        <span v-if="available" class="labinux-pill is-success">{{ t('machineTile.available') }}</span>
-        <template v-else-if="refusal">
-          <Lock class="labinux-machine-tile-lock" :size="16" aria-hidden="true" />
-          <span class="labinux-machine-tile-reason" :title="refusal">{{ refusal }}</span>
-        </template>
-      </span>
+      <template v-if="!compact">
+        <span class="labinux-machine-tile-facts" :title="facts">{{ facts }}</span>
+        <span class="labinux-machine-tile-status">
+          <span v-if="available" class="labinux-pill is-success">{{ t('machineTile.available') }}</span>
+          <template v-else-if="refusal">
+            <Lock class="labinux-machine-tile-lock" :size="16" aria-hidden="true" />
+            <span class="labinux-machine-tile-reason" :title="refusal">{{ refusal }}</span>
+          </template>
+        </span>
+      </template>
     </span>
     <ChevronRight class="labinux-machine-tile-go" :size="18" aria-hidden="true" />
   </button>
@@ -37,6 +40,8 @@ defineProps<{
   description?: string
   facts?: string
   selected: boolean
+  /** A blank system: its name and one line of description, nothing else. */
+  compact?: boolean
   /** ocf-core would start it: the tile says so. */
   available?: boolean
   /** Why this machine cannot start, in words; '' when it can. */
@@ -157,6 +162,13 @@ const { t } = useTranslations({
 .labinux-machine-tile-desc,
 .labinux-machine-tile-status {
   min-height: calc(2 * 1.45em);
+}
+
+.labinux-machine-tile.is-compact .labinux-machine-tile-desc {
+  display: block;
+  min-height: 1.45em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .labinux-machine-tile-facts {
