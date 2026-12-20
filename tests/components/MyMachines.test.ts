@@ -216,7 +216,7 @@ describe('My machines', () => {
       const page = await mountPage()
 
       await tile(page, 'pg').trigger('click')
-      expect(panel(page).text()).toContain('needs a larger size than your plan allows')
+      expect(panel(page).text()).toContain('Your plan does not include this machine\'s size.')
       expect(startButton(page).attributes('disabled')).toBeDefined()
     })
 
@@ -231,8 +231,8 @@ describe('My machines', () => {
     it('writes on the tile why a machine cannot start', async () => {
       const page = await mountPage()
 
-      expect(tile(page, 'pg').text()).toContain('This machine needs a larger size than your plan allows.')
-      expect(tile(page, 'legacy').text()).toContain('The image this machine is built on is not on any server you can use.')
+      expect(tile(page, 'pg').text()).toContain('Your plan does not include this machine\'s size.')
+      expect(tile(page, 'legacy').text()).toContain('None of your servers has this machine\'s image.')
     })
 
     it('links to the plans with servers when a plan of their own keeps a machine locked', async () => {
