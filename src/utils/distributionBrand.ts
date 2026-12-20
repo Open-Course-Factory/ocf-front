@@ -17,7 +17,7 @@ const NAME_COLORS: Record<string, string> = {
   debian: '#A80030',
   fedora: '#51A2DA',
   redhat: '#EE0000',
-  almalinux: '#0F4266',
+  alma: '#0F4266',
   rocky: '#10B981',
   suse: '#73BA25',
   alpine: '#0D597F',

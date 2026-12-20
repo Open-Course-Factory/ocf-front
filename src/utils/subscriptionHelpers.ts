@@ -40,16 +40,12 @@ export function isBrowserOnlyPlan(sub?: { subscription_plan?: { local_machines?:
 }
 
 /**
- * A distribution the plan lets run on our servers despite being browser-only
- * (its trial_distributions, ocf-core's rule): "alpine" covers "alpine" and
- * "alpine-3.22". Empty or missing: none.
+ * A distribution the plan lets run on our servers despite being browser-only:
+ * its name is in trial_distributions, exactly as ocf-core stores and matches it
+ * ("alpine"). Empty or missing: none.
  */
 export function isTrialDistribution(plan: { trial_distributions?: string[] | null } | null | undefined, name: string): boolean {
-  const lower = name.toLowerCase()
-  return (plan?.trial_distributions ?? []).some(entry => {
-    const key = entry.toLowerCase()
-    return lower === key || lower.startsWith(`${key}-`)
-  })
+  return (plan?.trial_distributions ?? []).includes(name)
 }
 
 /** What Mon abonnement shows for a subscription. */

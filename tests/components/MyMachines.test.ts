@@ -308,7 +308,7 @@ describe('My machines', () => {
     })
 
     it('lets a free plan start the blank systems of its trial, first, and locks only the others', async () => {
-      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only', trial_distributions: ['debian'] } }
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only', trial_distributions: ['debian-12'] } }
       const page = await mountPage()
 
       expect(offered(page)).toEqual(['debian-12', 'Web server', 'Scratch box', 'PostgreSQL', 'Legacy box', 'ubuntu-24.04'])
