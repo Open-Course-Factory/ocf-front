@@ -77,10 +77,10 @@ const { t } = useTranslations({
   en: {
     pausedBanner: {
       title: 'Session paused',
-      body: "The container's disk is preserved, and a paused machine uses none of your quota. Resume to pick up where you left off — resuming needs free quota.",
+      body: "The container's disk is preserved, and a paused machine uses none of your quota. Resume to pick up where you left off. Resuming needs free quota.",
       resume: 'Resume session',
       scenarioTitle: 'Lab paused',
-      scenarioBody: 'Your progress and your machine are kept, and a paused machine uses none of your quota. Resume to continue the lab at the step you were on — resuming needs free quota.',
+      scenarioBody: 'Your progress and your machine are kept, and a paused machine uses none of your quota. Resume to continue the lab at the step you were on. Resuming needs free quota.',
       resumeScenario: 'Resume the lab',
       resuming: 'Resuming…',
       deleteButton: 'Delete permanently',
@@ -92,10 +92,10 @@ const { t } = useTranslations({
   fr: {
     pausedBanner: {
       title: 'Session en pause',
-      body: 'Le disque du conteneur est conservé, et une machine en pause n\'utilise rien de votre quota. Reprenez où vous en étiez — la reprise demande du quota libre.',
+      body: 'Le disque du conteneur est conservé, et une machine en pause n\'utilise rien de votre quota. Reprenez où vous en étiez. La reprise demande du quota libre.',
       resume: 'Reprendre la session',
       scenarioTitle: 'Lab en pause',
-      scenarioBody: 'Votre progression et votre machine sont conservées, et une machine en pause n\'utilise rien de votre quota. Reprenez pour continuer le lab à l\'étape où vous en étiez — la reprise demande du quota libre.',
+      scenarioBody: 'Votre progression et votre machine sont conservées, et une machine en pause n\'utilise rien de votre quota. Reprenez pour continuer le lab à l\'étape où vous en étiez. La reprise demande du quota libre.',
       resumeScenario: 'Reprendre le lab',
       resuming: 'Reprise…',
       deleteButton: 'Supprimer définitivement',

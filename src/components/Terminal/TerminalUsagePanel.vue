@@ -102,12 +102,12 @@ const { t, locale } = useTranslations({
       unlimited: 'Unlimited',
       fetchError: 'Could not load usage data.',
       remainingCapacity: 'Remaining capacity',
-      budgetUnknown: 'capacity unavailable right now — you can still start sessions',
-      remainingExhausted: 'No capacity left — stop a running machine to start or resume another',
-      quotaRule: 'Only running machines use your quota (their CPU and RAM). Paused machines keep their disk but use none of it — resuming one needs free quota.',
+      budgetUnknown: 'capacity unavailable right now, you can still start sessions',
+      remainingExhausted: 'No capacity left: stop a running machine to start or resume another',
+      quotaRule: 'Only running machines use your quota (their CPU and RAM). Paused machines keep their disk but use none of it. Resuming one needs free quota.',
       quota: {
         counts: 'Uses quota',
-        free: 'Paused — not using quota (disk kept)',
+        free: 'Paused, not using quota (disk kept)',
       },
       or: 'OR',
       budget: {
@@ -127,12 +127,12 @@ const { t, locale } = useTranslations({
       unlimited: 'Illimité',
       fetchError: 'Impossible de charger les données d\'utilisation.',
       remainingCapacity: 'Capacité restante',
-      budgetUnknown: 'capacité indisponible pour le moment — vous pouvez tout de même lancer des sessions',
-      remainingExhausted: 'Plus de capacité — arrêtez une machine en cours pour en lancer ou en reprendre une autre',
-      quotaRule: 'Seules les machines en cours utilisent votre quota (leur CPU et leur RAM). Les machines en pause gardent leur disque mais n\'en utilisent rien — en reprendre une demande du quota libre.',
+      budgetUnknown: 'capacité indisponible pour le moment, vous pouvez tout de même lancer des sessions',
+      remainingExhausted: 'Plus de capacité : arrêtez une machine en cours pour en lancer ou en reprendre une autre',
+      quotaRule: 'Seules les machines en cours utilisent votre quota (leur CPU et leur RAM). Les machines en pause gardent leur disque mais n\'en utilisent rien. En reprendre une demande du quota libre.',
       quota: {
         counts: 'Compte dans le quota',
-        free: 'En pause — hors quota (disque conservé)',
+        free: 'En pause, hors quota (disque conservé)',
       },
       or: 'OU',
       budget: {

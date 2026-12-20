@@ -11,7 +11,7 @@
         <section class="legal-section">
           <h2>{{ t('privacy.dataController.title') }}</h2>
           <div class="info-block">
-            <p><strong>{{ t('privacy.dataController.publisher') }}:</strong> {{ COMPANY.name }} — {{ COMPANY.legalForm }}, {{ COMPANY.address }}</p>
+            <p><strong>{{ t('privacy.dataController.publisher') }}:</strong> {{ COMPANY.name }}, {{ COMPANY.legalForm }}, {{ COMPANY.address }}</p>
             <p><strong>{{ t('privacy.dataController.website') }}:</strong> <a :href="COMPANY.website" target="_blank" rel="noopener noreferrer">{{ COMPANY.website }}</a></p>
             <p><strong>{{ t('privacy.dataController.email') }}:</strong> <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a></p>
             <p><strong>{{ t('privacy.dataController.director') }}:</strong> {{ COMPANY.publicationDirector }}</p>
@@ -156,7 +156,7 @@
           <div class="info-block">
             <p>{{ t('privacy.contact.exerciseRights') }}: <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a></p>
             <p><strong>{{ t('privacy.contact.controller') }}:</strong> {{ COMPANY.name }}, {{ COMPANY.publicationDirector }}</p>
-            <p><strong>{{ t('privacy.contact.authority') }}:</strong> CNIL — <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">www.cnil.fr</a></p>
+            <p><strong>{{ t('privacy.contact.authority') }}:</strong> CNIL, <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">www.cnil.fr</a></p>
           </div>
         </section>
       </div>
@@ -211,7 +211,7 @@ const { t } = useTranslations({
 
       legalBasis: {
         title: 'Legal Basis (RGPD Art. 6)',
-        contract: 'Contract (Art. 6.1.b): account data and billing — necessary for providing the service',
+        contract: 'Contract (Art. 6.1.b): account data and billing, necessary for providing the service',
         legitimateInterest: 'Legitimate interest (Art. 6.1.f): command history, lab progress and live supervision (pedagogical follow-up and platform security), anonymized usage metrics and security logs',
         consent: 'Consent (Art. 6.1.a): the challenges\' mailing list, confirmed from the link in the email we send you'
       },
@@ -328,7 +328,7 @@ const { t } = useTranslations({
 
       legalBasis: {
         title: 'Base légale (RGPD Art. 6)',
-        contract: 'Contrat (Art. 6.1.b) : données de compte et facturation — nécessaires à la fourniture du service',
+        contract: 'Contrat (Art. 6.1.b) : données de compte et facturation, nécessaires à la fourniture du service',
         legitimateInterest: 'Intérêt légitime (Art. 6.1.f) : historique des commandes, progression dans les labs et supervision en direct (suivi pédagogique et sécurité de la plateforme), métriques d\'utilisation anonymisées et journaux de sécurité',
         consent: 'Consentement (Art. 6.1.a) : la liste de diffusion des défis, que vous confirmez par le lien de l\'e-mail que nous vous envoyons'
       },

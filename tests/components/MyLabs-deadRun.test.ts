@@ -338,7 +338,7 @@ describe('run to rebuild', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="scenario-card"]').text())
-      .toContain('Environment lost — progress kept (step 4)')
+      .toContain('Environment lost, progress kept (step 4)')
   })
 
   it('offers Rebuild and resume and Start over, not a Resume into the gone terminal', async () => {

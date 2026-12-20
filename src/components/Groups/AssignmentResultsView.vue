@@ -4,7 +4,7 @@
       <button @click="$emit('close')" class="btn btn-sm btn-outline">
         <ArrowLeft :size="16" aria-hidden="true" /> {{ t('groupScenarios.back') }}
       </button>
-      <h4>{{ t('groupScenarios.studentResults') }} — {{ assignment.scenario?.title }}</h4>
+      <h4>{{ t('groupScenarios.studentResults') }}: {{ assignment.scenario?.title }}</h4>
       <button @click="$emit('export-all')" class="btn btn-sm btn-outline" :disabled="results.length === 0">
         <Download :size="16" aria-hidden="true" /> {{ t('groupScenarios.exportCsv') }}
       </button>

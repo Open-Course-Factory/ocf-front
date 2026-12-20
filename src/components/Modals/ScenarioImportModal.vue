@@ -182,7 +182,7 @@ const { t } = useTranslations({
       close: 'Close',
       importing: 'Importing...',
       success: 'Lab imported successfully!',
-      preview: 'Lab: {title} — {steps} step(s)',
+      preview: 'Lab: {title}, {steps} step(s)',
       invalidJson: 'Invalid JSON file. Could not parse the content.',
       missingFields: 'Invalid lab file. Missing required fields: title and steps.',
       importError: 'An error occurred during import. Please try again.'
@@ -211,7 +211,7 @@ const { t } = useTranslations({
       close: 'Fermer',
       importing: 'Import en cours…',
       success: 'Lab importé avec succès !',
-      preview: 'Lab : {title} — {steps} étape(s)',
+      preview: 'Lab : {title}, {steps} étape(s)',
       invalidJson: 'Fichier JSON invalide. Impossible de lire le contenu.',
       missingFields: 'Fichier de lab invalide. Champs requis manquants : titre et étapes.',
       importError: 'Une erreur est survenue lors de l\'importation. Veuillez réessayer.'
