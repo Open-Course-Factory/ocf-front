@@ -172,7 +172,7 @@ import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
-import { labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
+import { examHandedIn, labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { useRunOutcome } from '../../composables/useRunOutcome'
 import { isPausedRun, isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
@@ -336,7 +336,7 @@ const toDiscover = computed(() => openLabs.value.filter(lab => lab.standing === 
 const toReplay = computed(() => openLabs.value.filter(lab => lab.standing !== 'going' && lab.run).map(lab => ({
   ...labPoster(lab),
   outcome: lab.run!.status === 'completed' ? finishedWords(lab.run!, lab.bestGrade).filter(Boolean).join(' · ') : unfinishedWords(lab.run!),
-  examLocked: lab.scenario?.exam_locked === true || lab.run!.exam_locked === true
+  examLocked: examHandedIn(lab)
 })))
 
 const hasNothingToShow = computed(() => !current.value && !learnedClasses.value.length && !taughtClasses.value.length && !toDiscover.value.length && !toReplay.value.length)
