@@ -1,7 +1,7 @@
 /** How the labs offered and the runs made become one list, laid out by class and course. */
 import { describe, it, expect } from 'vitest'
 import { ref } from 'vue'
-import { useMyLabs } from '../../src/composables/useMyLabs'
+import { examHandedIn, useMyLabs } from '../../src/composables/useMyLabs'
 import type { AvailableScenario, MyScenarioSession } from '../../src/services/domain/scenario'
 
 const lab = (id: string, extra: Partial<AvailableScenario> = {}): AvailableScenario => ({ id, name: id, title: id, launchable: true, ...extra })
@@ -82,3 +82,14 @@ describe('useMyLabs', () => {
     expect(mine([lab('a')], [run('a')]).current.value).toBeNull()
   })
 })
+
+describe('examHandedIn', () => {
+  const labOf = (scenarios: AvailableScenario[], runs: object[]) => useMyLabs(ref(scenarios), ref(runs as MyScenarioSession[])).labs.value[0]
+
+  it('says an exam was handed in when the lab says so, or its run does', () => {
+    expect(examHandedIn(labOf([lab('exam', { exam_locked: true })], []))).toBe(true)
+    expect(examHandedIn(labOf([], [run('gone', { exam_locked: true })]))).toBe(true)
+    expect(examHandedIn(labOf([lab('shell')], [run('shell')]))).toBe(false)
+  })
+})
+
