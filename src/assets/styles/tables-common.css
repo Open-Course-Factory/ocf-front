@@ -79,7 +79,10 @@
   overflow: hidden;
 }
 
+/* Relative: an absolutely placed child (a screen-reader-only label) stays
+   inside the scroll, instead of widening the whole page on a small screen. */
 .labinux-table-scroll {
+  position: relative;
   overflow-x: auto;
 }
 
