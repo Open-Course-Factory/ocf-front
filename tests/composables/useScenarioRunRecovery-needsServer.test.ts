@@ -32,18 +32,25 @@ describe('useScenarioRunRecovery, a launch refused because the lab needs a serve
     setActivePinia(createPinia())
   })
 
-  it('says the lab contains an exam, and sends the learner of a class to their trainer', async () => {
+  const TELL_TRAINER = 'Tell your trainer: the lab must be set to run on our servers.'
+
+  it.each([
+    ['exam_needs_server', 'This lab contains an exam, and an exam cannot run in the browser: you could change its checks there.'],
+    ['lab_too_big_for_browser', 'This lab has too many machines, switches or cables to run in the browser.'],
+    ['machine_needs_server', 'One of this lab\'s machines is a virtual machine or has extra disks, and the browser cannot run it.'],
+    ['needs_container', 'This lab needs a server and cannot run in the browser.']
+  ])('says what %s means, and sends the learner of a class to their trainer', async (reason, sentence) => {
     useSubscriptionsStore().currentSubscription = { subscription_type: 'assigned' } as any
-    launchScenario.mockRejectedValue(refusal(422, { reason: 'exam_needs_server', error_message: 'scenario needs a container' }))
+    launchScenario.mockRejectedValue(refusal(422, { reason, error_message: 'scenario needs a container' }))
     expect(await use().launch('lab-1', {})).toBe(false)
     await flushPromises()
-    expect(showError).toHaveBeenCalledWith('This lab contains an exam, and an exam cannot run in the browser: you could change its checks there. Tell your trainer: the lab must be set to run on our servers.')
+    expect(showError).toHaveBeenCalledWith(`${sentence} ${TELL_TRAINER}`)
   })
 
   it('sends the learner of a public lab to us', async () => {
     launchScenario.mockRejectedValue(refusal(422, { reason: 'machine_needs_server', error_message: 'machine needs a server' }))
     await use().launch('lab-1', {})
     await flushPromises()
-    expect(showError).toHaveBeenCalledWith(`One of this lab's machines is a virtual machine or has extra disks, and the browser cannot run it. Tell us at ${SUPPORT_EMAIL}: the lab must be set to run on our servers.`)
+    expect(showError).toHaveBeenCalledWith(`One of this lab's machines is a virtual machine or has extra disks, and the browser cannot run it. Write to us at ${SUPPORT_EMAIL}: the lab must be set to run on our servers.`)
   })
 })
