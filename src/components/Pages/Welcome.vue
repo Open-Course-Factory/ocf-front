@@ -16,6 +16,7 @@
 
       <div v-if="!labs.length && isLoading" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
       <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('welcome.retry')" @action="load" />
+      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t('welcome.emptyTitle')" :description="t('welcome.empty')" data-testid="welcome-empty" />
 
       <template v-else>
         <ShowcaseSection v-if="current" :title="t('welcome.resumeTitle')" data-testid="welcome-resume">
@@ -128,7 +129,7 @@
 </template>
 
 <script setup lang="ts">
-import { TriangleAlert } from 'lucide-vue-next'
+import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
 import { computed, onMounted } from 'vue'
 import EmptyState from '../Common/EmptyState.vue'
 import PageFrame from '../Common/PageFrame.vue'
@@ -171,7 +172,9 @@ const { t, locale } = useTranslations({
       discoverSub: 'Open to all, and not started yet.',
       steps: '1 step | {n} steps',
       labTag: 'Lab',
-      start: 'Start'
+      start: 'Start',
+      emptyTitle: 'Nothing new for now',
+      empty: 'Your labs appear here as soon as your trainer gives you one, or a lab opens to all. The labs you finished are in My labs.'
     }
   },
   fr: {
@@ -195,7 +198,9 @@ const { t, locale } = useTranslations({
       discoverSub: 'Ouverts à tous, et pas encore commencés.',
       steps: '1 étape | {n} étapes',
       labTag: 'Lab',
-      start: 'Commencer'
+      start: 'Commencer',
+      emptyTitle: 'Rien de nouveau pour le moment',
+      empty: 'Vos labs apparaissent ici dès que votre formateur vous en donne un, ou qu\'un lab est ouvert à tous. Vos labs terminés sont dans Mes labs.'
     }
   }
 })
@@ -257,6 +262,8 @@ const toDiscover = computed(() => (sections.value.find(section => section.kind =
       refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : ''
     }
   }))
+
+const hasNothingToShow = computed(() => !current.value && !learnedClasses.value.length && !taughtClasses.value.length && !toDiscover.value.length)
 </script>
 
 <style scoped>
