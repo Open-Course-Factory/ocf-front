@@ -1,7 +1,7 @@
 /* === The welcome page's look (src/components/Showcase/), shared with the
    pages a person uses every day: one definition each. === */
 
-/* A short label on the brand gradient: a billboard's kicker, a page's name. */
+/* A short label on the brand gradient: a billboard's kicker. */
 .labinux-kicker {
   padding: 6px 12px;
   border-radius: var(--border-radius-pill);
