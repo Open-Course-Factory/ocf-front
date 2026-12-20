@@ -101,7 +101,7 @@ import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useNotification } from '../../composables/useNotification'
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess'
 import { useScenarioExport } from '../../composables/useScenarioExport'
-import { isRebuildRun, resumeStep, useScenarioRunLabel } from '../../composables/useScenarioRunLabel'
+import { isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { isExamAlreadySubmitted } from '../../composables/useScenarioRunRecovery'
 import { useTranslations } from '../../composables/useTranslations'
 import { scenarioSessionService } from '../../services/domain/scenario'
@@ -116,7 +116,6 @@ const { t } = useTranslations({
       current: 'The lab you are on',
       resume: 'Resume',
       rebuild: 'Rebuild and resume',
-      step: 'Step {n} of {total}',
       filter: 'Filter the labs',
       all: 'All',
       todo: 'To do',
@@ -149,7 +148,6 @@ const { t } = useTranslations({
       current: 'Le lab en cours',
       resume: 'Reprendre',
       rebuild: 'Reconstruire et reprendre',
-      step: 'Étape {n} sur {total}',
       filter: 'Filtrer les labs',
       all: 'Tous',
       todo: 'À faire',
@@ -184,19 +182,13 @@ const { exportScenario } = useScenarioExport()
 // --- The labs and the runs ------------------------------------------------------------
 
 const { scenarios, runs, isLoading, error, load, currentOrgId } = useLoadedLabs()
-const { labs, current, sections, severalClasses } = useMyLabs(scenarios, runs)
+const { labs, current, currentCourse, sections, severalClasses } = useMyLabs(scenarios, runs)
 
 // --- The lab they are on ----------------------------------------------------------------
 
-const runLabel = useScenarioRunLabel()
+const runStanding = useRunStanding()
 const currentSteps = computed(() => current.value?.scenario?.step_count || current.value?.run?.total_steps || 0)
-const currentCourse = computed(() => sections.value.find(section => section.course && section.labs.some(({ lab }) => lab.id === current.value?.id))?.course ?? '')
-const currentWords = computed(() => {
-  const run = current.value?.run
-  if (!run) return ''
-  const step = resumeStep(run)
-  return runLabel(run) || (step !== null && currentSteps.value ? t('myLabs.step', { n: Math.min(step, currentSteps.value), total: currentSteps.value }) : '')
-})
+const currentWords = computed(() => current.value?.run ? runStanding(current.value.run, currentSteps.value) : '')
 
 // --- What is shown ----------------------------------------------------------------------
 
