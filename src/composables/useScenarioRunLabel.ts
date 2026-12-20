@@ -72,3 +72,16 @@ export function useScenarioRunLabel() {
     return ''
   }
 }
+
+/** Where a run under way stands, in words: paused or lost, else the step it resumes at. */
+export function useRunStanding() {
+  const runLabel = useScenarioRunLabel()
+  const { t } = useTranslations({
+    en: { runStanding: { step: 'Step {n} of {total}' } },
+    fr: { runStanding: { step: 'Étape {n} sur {total}' } }
+  })
+  return (run: Run, totalSteps: number): string => {
+    const step = resumeStep(run)
+    return runLabel(run) || (step !== null && totalSteps ? t('runStanding.step', { n: Math.min(step, totalSteps), total: totalSteps }) : '')
+  }
+}
