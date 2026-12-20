@@ -69,6 +69,8 @@ describe('Welcome', () => {
     const others = resume.findAll('[data-testid="welcome-resume-other"]')
     expect(others.map(other => other.attributes('href'))).toEqual(['/terminal-session/t-older'])
     expect(others[0].get('.labinux-poster-tag').text()).toBe('En pause')
+    expect(board.classes()).toContain('labinux-billboard--compact')
+    expect(others[0].classes()).toContain('labinux-poster--compact')
   })
 
   it('has nothing to resume when no lab is under way', async () => {
