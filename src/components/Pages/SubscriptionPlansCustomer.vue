@@ -3,7 +3,7 @@
      or switch. -->
 <template>
   <PageFrame>
-    <PageHeader :title="t('plans.pageTitle')" :intro="t('plans.pageDescription')">
+    <PageHeader :title="t('plans.pageTitle')" :promise="t('plans.promise')" :accent="t('plans.promiseAccent')" :intro="t('plans.pageDescription')">
       <SegmentedControl
         v-if="!isAssignedUser && filteredPlans.length > 0"
         v-model="viewMode"
@@ -227,6 +227,8 @@ const { t, locale } = useTranslations({
     plans: {
       highlight: { servers: 'To run this lab', classes: 'To run your classes', authoring: 'To write your labs' },
       pageTitle: 'Plans',
+      promise: 'Pick the plan',
+      promiseAccent: 'that suits you.',
       pageDescription: 'All prices include VAT. You can change plans at any time.',
       viewLabel: 'Display',
       cards: 'Cards',
@@ -312,6 +314,8 @@ const { t, locale } = useTranslations({
     plans: {
       highlight: { servers: 'Pour lancer ce lab', classes: 'Pour animer vos classes', authoring: 'Pour écrire vos labs' },
       pageTitle: 'Plans',
+      promise: 'Choisissez le plan',
+      promiseAccent: 'qui vous convient.',
       pageDescription: 'Tous les prix sont TTC. Vous pouvez changer de plan à tout moment.',
       viewLabel: 'Affichage',
       cards: 'Cartes',
