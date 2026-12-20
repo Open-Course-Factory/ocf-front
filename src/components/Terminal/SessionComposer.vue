@@ -22,7 +22,8 @@
           :class="{
             selected: selectedSize?.key === size.key,
             disabled: !size.allowed,
-            exhausted: isExhausted(size)
+            exhausted: isExhausted(size),
+            launchable: isLaunchable(size)
           }"
           :disabled="disabled"
           :aria-pressed="selectedSize?.key === size.key"
@@ -607,6 +608,11 @@ watch(() => props.organizationId, () => {
 .size-pill:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* The same accent as a machine one can start (MachineTile). */
+.size-pill.launchable {
+  box-shadow: inset 0 -4px 0 var(--color-success);
 }
 
 /* Locked and exhausted sizes stay clickable, so their specs can be read, but
