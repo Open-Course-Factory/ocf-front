@@ -262,7 +262,7 @@ describe('MyLabs — where a By account lab runs', () => {
     listScenariosMock.mockResolvedValue([{ id: 'sc-x', name: 'x', title: 'Exam', launchable: false, block_reason: 'needs_container' }])
     const wrapper = mountLauncher()
     await flushPromises()
-    expect(wrapper.get('[data-testid="scenario-unavailable-notice"]').text()).toContain('This lab must run on a server, and it is set to run in the browser.')
+    expect(wrapper.get('[data-testid="scenario-unavailable-notice"]').text()).toContain('This lab needs a server and cannot run in the browser.')
   })
 
   it('explains that a lab already runs in the browser', async () => {
