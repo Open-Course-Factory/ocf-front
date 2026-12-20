@@ -12,9 +12,10 @@ vi.mock('vue-router', () => ({ useRouter: () => router, useRoute: () => ({ query
 vi.mock('../../src/composables/useNotification', () => ({ useNotification: () => ({ showError: vi.fn(), showConfirm: vi.fn(), showSuccess: vi.fn() }) }))
 const api = vi.hoisted(() => ({ listScenarios: vi.fn(), getMyScenarioSessions: vi.fn(), launchScenario: vi.fn(), resumeSession: vi.fn() }))
 vi.mock('../../src/services/domain/scenario', () => ({ scenarioSessionService: api }))
-vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' } }) }))
-const subscription = vi.hoisted(() => ({ current: null as object | null }))
-vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ get currentSubscription() { return subscription.current } }) }))
+const organization = vi.hoisted(() => ({ personal: false }))
+vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' }, get isPersonalOrganizationContext() { return organization.personal } }) }))
+const subscription = vi.hoisted(() => ({ current: null as object | null, load: vi.fn(async () => undefined) }))
+vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ get currentSubscription() { return subscription.current }, getCurrentSubscription: subscription.load }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } }) }))
 const teacher = vi.hoisted(() => ({ store: null as any }))
 vi.mock('../../src/stores/teacherGroups', () => ({ useTeacherGroupsStore: () => teacher.store }))
@@ -27,6 +28,7 @@ vi.mock('../../src/services/domain/challenges/publicChallengeService', async (im
   publicChallengeService: challenges
 }))
 import Welcome from '../../src/components/Pages/Welcome.vue'
+import { plansFor } from '../../src/router/accountRoutes'
 
 const inClass = (group: string, course_name = '') => ({ assignments: [{ group_id: group, group_name: `Classe ${group}`, course_name }] })
 const lab = (id: string, extra: object = {}) => ({ id, name: id, title: id, description: `À propos de ${id}`, launchable: true, step_count: 12, ...extra })
@@ -42,7 +44,7 @@ async function openPage(labs: object[], runs: object[] = []) {
   const wrapper = mount(Welcome, {
     global: {
       plugins: [createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
-      stubs: { ScenarioProvisioningOverlay: true, 'router-link': { props: ['to'], template: '<a :href="to"><slot /></a>' } }
+      stubs: { ScenarioProvisioningOverlay: true, ClassesElsewhereNotice: { template: '<p data-testid="classes-elsewhere" />' }, 'router-link': { props: ['to'], template: '<a :href="typeof to === \'string\' ? to : JSON.stringify(to)"><slot /></a>' } }
     }
   })
   await flushPromises()
@@ -55,6 +57,7 @@ describe('Welcome', () => {
     teacher.store = reactive({ groupsInCurrentOrganization: [], ensureLoaded: vi.fn(async () => {}) })
     flags.off = []
     subscription.current = null
+    organization.personal = false
     challenges.list.mockResolvedValue({ challenges: [], next_publish_at: null })
   })
 
@@ -88,11 +91,17 @@ describe('Welcome', () => {
 
     const classes = wrapper.get('[data-testid="welcome-classes"]').findAll('[data-testid="welcome-class"]')
     expect(classes.map(card => [card.get('.labinux-poster-title').text(), card.attributes('href')])).toEqual([
-      ['Classe a', '/labs'],
-      ['Classe b', '/labs'],
+      ['Classe a', '/labs?class=a'],
+      ['Classe b', '/labs?class=b'],
       ['BTS SIO', '/classes/taught/live']
     ])
     expect(classes[0].text()).toContain('1 lab terminé sur 2')
+  })
+
+  it('says when the person\'s classes are in another organization', async () => {
+    const wrapper = await openPage([lab('rogue')])
+
+    expect(wrapper.find('[data-testid="classes-elsewhere"]').exists()).toBe(true)
   })
 
   it('has no classes section for someone with no class', async () => {
@@ -139,6 +148,29 @@ describe('Welcome', () => {
     expect(wrapper.find('[data-testid="welcome-replay"]').exists()).toBe(false)
   })
 
+  it('says how hard and how long each lab is, beginner labs first, then the shortest', async () => {
+    const wrapper = await openPage([
+      lab('hard', { difficulty: 'advanced', estimated_time_minutes: 30 }),
+      lab('long', { difficulty: 'beginner', estimated_time_minutes: 90 }),
+      lab('short', { difficulty: 'beginner', estimated_time_minutes: 45 }),
+      lab('unknown', { step_count: 0 })
+    ])
+
+    const posters = wrapper.findAll('[data-testid="welcome-discover-lab"]')
+    expect(posters.map(poster => poster.get('.labinux-poster-title').text())).toEqual(['short', 'long', 'hard', 'unknown'])
+    expect(posters.map(poster => poster.get('.labinux-poster-tag').text())).toEqual(['Débutant · 45 min', 'Débutant · 1 h 30', 'Avancé · 30 min', 'Lab'])
+  })
+
+  it.each([
+    ['in an organization', false, ['Lab public', 'Lab public']],
+    ['in a personal space', true, []]
+  ])('tags the labs open to all as public %s', async (_where, personal, tags) => {
+    organization.personal = personal
+    const wrapper = await openPage([lab('fresh'), lab('played')], [run('played')])
+
+    expect(wrapper.findAll('[data-testid="welcome-public-lab"]').map(tag => tag.text())).toEqual(tags)
+  })
+
   it('launches a lab from its poster', async () => {
     api.launchScenario.mockResolvedValue({ scenario_session_id: 'new', terminal_session_id: 't-new', status: 'active' })
     const wrapper = await openPage([lab('fresh')])
@@ -155,7 +187,7 @@ describe('Welcome', () => {
     const wrapper = await openPage(labs, runs)
 
     const poster = wrapper.get(`[data-testid="welcome-${section}-lab"]`)
-    expect(poster.text()).toContain('Ce lab tourne sur nos serveurs, que votre offre n\'inclut pas.')
+    expect(poster.text()).toContain('Ce lab a besoin d\'une machine sur nos serveurs.')
     expect(poster.get('[data-testid="welcome-poster-action"]').text()).toBe('Voir les offres')
   })
 
@@ -172,6 +204,42 @@ describe('Welcome', () => {
     const poster = wrapper.get('[data-testid="welcome-discover-lab"]')
     expect(poster.text()).toContain('Les machines de ce lab demandent ensemble plus que ce que permet votre offre.')
     expect(poster.find('button').exists()).toBe(false)
+  })
+
+  it('tells a free account the open labs appear here, without a trainer', async () => {
+    subscription.current = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+    const wrapper = await openPage([lab('admin-only', { admin_only: true })])
+
+    const empty = wrapper.get('[data-testid="welcome-empty"]').text()
+    expect(empty).toContain('Aucun lab pour l\'instant')
+    expect(empty).toContain('Les labs ouverts à tous apparaissent ici.')
+    expect(empty).not.toContain('formateur')
+  })
+
+  it('asks for the plan when nothing has loaded it yet, and not again', async () => {
+    await openPage([lab('rogue')])
+    expect(subscription.load).toHaveBeenCalledTimes(1)
+
+    subscription.load.mockClear()
+    subscription.current = { subscription_type: 'personal' }
+    await openPage([lab('rogue')])
+    expect(subscription.load).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['a free account', { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }, true],
+    ['a paid plan', { subscription_type: 'personal', subscription_plan: { local_machines: 'allowed' } }, false],
+    ['a plan an organization gives', { subscription_type: 'assigned', subscription_plan: { local_machines: 'browser_only' } }, false]
+  ])('asks whether they train learners: %s', async (_who, current, shown) => {
+    subscription.current = current
+    const wrapper = await openPage([lab('rogue')])
+
+    const card = wrapper.find('[data-testid="welcome-trainers"]')
+    expect(card.exists()).toBe(shown)
+    if (shown) {
+      expect(card.text()).toContain('Vous formez des apprenants')
+      expect(card.get('a').attributes('href')).toBe(JSON.stringify(plansFor('classes')))
+    }
   })
 
   it('says so when there is nothing to resume, to join or to discover', async () => {
@@ -204,6 +272,7 @@ describe('Welcome', () => {
 
     const section = wrapper.get('[data-testid="welcome-challenges"]')
     expect(section.text()).toContain('Envie d\'un défi')
+    expect(section.text()).toContain('Un nouveau défi sort chaque semaine.')
     expect(section.findAll('a').map(link => link.attributes('href'))).toEqual(['/challenges/7?start=1', '/challenges'])
     expect(wrapper.findAll('section').at(-1)!.attributes('data-testid')).toBe('welcome-challenges')
   })

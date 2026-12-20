@@ -1,7 +1,9 @@
 /**
- * A lab a free plan cannot run links here with ?highlight=servers
- * (useLabAvailability paidPlanAction): the page marks the cheapest plan
- * the person could take that runs labs on our servers.
+ * Links that send a person here to take a plan say what for: ?highlight=servers
+ * from a lab a free plan cannot run (useLabAvailability paidPlanAction),
+ * ?highlight=classes from what a trainer does. The page marks the cheapest
+ * plan the person could take that has it, and says why, on its card and in
+ * the comparison table.
  */
 
 import { describe, it, expect, vi } from 'vitest'
@@ -73,7 +75,7 @@ async function mountPage(plans: any[]) {
 const highlighted = (wrapper: any) =>
   wrapper.findAll('[data-testid="plan-card"]').filter((card: any) => card.classes('is-highlighted')).map((card: any) => card.attributes('data-plan'))
 
-describe('SubscriptionPlansCustomer — ?highlight=servers', () => {
+describe('SubscriptionPlansCustomer — ?highlight', () => {
   it('marks the cheapest plan the person could take that runs labs on our servers', async () => {
     routeQuery.highlight = 'servers'
     const wrapper = await mountPage([
@@ -90,5 +92,45 @@ describe('SubscriptionPlansCustomer — ?highlight=servers', () => {
     delete routeQuery.highlight
     const wrapper = await mountPage([FREE, plan('Solo', 1200)])
     expect(highlighted(wrapper)).toEqual([])
+  })
+
+  it('marks the cheapest plan with classes, and says why on its card', async () => {
+    routeQuery.highlight = 'classes'
+    const wrapper = await mountPage([FREE, plan('Solo', 1200), plan('Formateur', 2900, { group_management_enabled: true }), plan('Ecole', 9900, { group_management_enabled: true })])
+    expect(highlighted(wrapper)).toEqual(['Formateur'])
+    expect(wrapper.get('.is-highlighted [data-testid="plan-highlight-reason"]').text()).toBe('To run your classes')
+  })
+
+  it('marks the cheapest plan that lets its holder write labs, and says why', async () => {
+    routeQuery.highlight = 'authoring'
+    const wrapper = await mountPage([FREE, plan('Solo', 1200, { lab_authoring_enabled: true }), plan('Formateur', 2900, { lab_authoring_enabled: true }), plan('Cheap', 500)])
+    expect(highlighted(wrapper)).toEqual(['Solo'])
+    expect(wrapper.get('.is-highlighted [data-testid="plan-highlight-reason"]').text()).toBe('To write your labs')
+  })
+
+  it('says why a server plan is marked', async () => {
+    routeQuery.highlight = 'servers'
+    const wrapper = await mountPage([FREE, plan('Solo', 1200)])
+    expect(wrapper.get('.is-highlighted [data-testid="plan-highlight-reason"]').text()).toBe('To run this lab')
+  })
+
+  it('marks the same plan, with its reason, in the comparison table', async () => {
+    routeQuery.highlight = 'servers'
+    const wrapper = await mountPage([FREE, plan('Solo', 1200)])
+    await wrapper.findAll('.ocf-segmented-option')[1].trigger('click')
+    const head = wrapper.get('th.is-highlighted')
+    expect(head.text()).toContain('Solo')
+    expect(head.get('[data-testid="plan-highlight-reason"]').text()).toBe('To run this lab')
+  })
+})
+
+describe('SubscriptionPlansCustomer — what the free plan does not have', () => {
+  it('compares classes and lab writing, so the free plan says it has neither', async () => {
+    delete routeQuery.highlight
+    const wrapper = await mountPage([FREE, plan('Formateur', 2900, { group_management_enabled: true, lab_authoring_enabled: true })])
+    await wrapper.findAll('.ocf-segmented-option')[1].trigger('click')
+    const cells = (key: string) => wrapper.get(`[data-test="compare-row-${key}"]`).findAll('td').map(td => td.text())
+    expect(cells('classes')).toEqual(['No', 'Yes', 'Set with you'])
+    expect(cells('lab-authoring')).toEqual(['No', 'Yes', 'Set with you'])
   })
 })

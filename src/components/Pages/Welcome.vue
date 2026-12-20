@@ -13,10 +13,11 @@
   <PageFrame class="labinux-welcome">
     <div class="labinux-welcome-body">
       <ShowcasePromise :title="t('welcome.promise')" :accent="t('welcome.promiseAccent')" :sub="t('welcome.promiseSub')" />
+      <ClassesElsewhereNotice />
 
       <div v-if="!classesSettled || (!labs.length && isLoading)" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
       <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('welcome.retry')" @action="load" />
-      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t('welcome.emptyTitle')" :description="t('welcome.empty')" :action-text="t('welcome.seeMyLabs')" data-testid="welcome-empty" @action="router.push('/labs')" />
+      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t(freeAccount ? 'welcome.emptyFreeTitle' : 'welcome.emptyTitle')" :description="t(freeAccount ? 'welcome.emptyFree' : 'welcome.empty')" :action-text="t('welcome.seeMyLabs')" data-testid="welcome-empty" @action="router.push('/labs')" />
 
       <template v-else>
         <ShowcaseSection v-if="current" :title="t('welcome.resumeTitle')" data-testid="welcome-resume">
@@ -72,7 +73,7 @@
               :seed="learned.classId || currentOrgId"
               :tag="t('welcome.learner')"
               :title="learned.className || t('welcome.organizationLabs')"
-              to="/labs"
+              :to="learned.classId ? `/labs?class=${learned.classId}` : '/labs'"
               :cta="t('welcome.seeLabs')"
               size="compact"
               data-testid="welcome-class"
@@ -110,13 +111,14 @@
               size="compact"
               data-testid="welcome-discover-lab"
             >
-              <template v-if="fresh.refusal" #foot>
-                <span class="labinux-welcome-foot-note is-warning">
+              <template #foot>
+                <span v-if="inOrganization" class="badge badge-soft-purple labinux-welcome-public" data-testid="welcome-public-lab">{{ t('welcome.publicLab') }}</span>
+                <span v-if="fresh.refusal" class="labinux-welcome-foot-note is-warning">
                   {{ fresh.refusal }}
                   <router-link v-if="fresh.action" :to="fresh.action.to" data-testid="welcome-poster-action">{{ fresh.action.label }}</router-link>
                 </span>
               </template>
-              <template v-else #cta>
+              <template v-if="!fresh.refusal" #cta>
                 <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === fresh.lab.id" :disabled="!!busyLabId" @click="handleLaunch(fresh.lab, fresh.locale, fresh.title)">{{ t('welcome.start') }}</Button>
               </template>
             </ShowcasePoster>
@@ -135,6 +137,7 @@
               data-testid="welcome-replay-lab"
             >
               <template #foot>
+                <span v-if="inOrganization" class="badge badge-soft-purple labinux-welcome-public" data-testid="welcome-public-lab">{{ t('welcome.publicLab') }}</span>
                 <span class="labinux-welcome-foot-note" :class="{ 'is-warning': played.refusal }">
                   {{ played.refusal || played.outcome }}
                   <router-link v-if="played.action" :to="played.action.to" data-testid="welcome-poster-action">{{ played.action.label }}</router-link>
@@ -151,7 +154,12 @@
       <!-- Last on the page, so it moves nothing when it comes, or when it does not. -->
       <ShowcaseSection v-if="newestChallenge" :title="t('welcome.challengesTitle')" :sub="t('welcome.challengesSub')" data-testid="welcome-challenges">
         <ChallengeBillboard :challenge="newestChallenge" tag="router-link" :to="`/challenges/${newestChallenge.number}?start=1`" />
-        <router-link to="/challenges" class="labinux-welcome-challenges-all">{{ t('welcome.allChallenges') }} ›</router-link>
+        <router-link to="/challenges" class="labinux-welcome-more">{{ t('welcome.allChallenges') }} ›</router-link>
+      </ShowcaseSection>
+
+      <!-- A free account may be a trainer trying Labinux: the plans with classes are one link away. -->
+      <ShowcaseSection v-if="freeAccount" :title="t('welcome.trainersTitle')" :sub="t('welcome.trainersSub')" data-testid="welcome-trainers">
+        <router-link :to="plansFor('classes')" class="labinux-welcome-more">{{ t('welcome.trainersLink') }} ›</router-link>
       </ShowcaseSection>
     </div>
 
@@ -172,6 +180,7 @@ import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
+import ClassesElsewhereNotice from '../Common/ClassesElsewhereNotice.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import PageFrame from '../Common/PageFrame.vue'
 import ProgressBar from '../Common/ProgressBar.vue'
@@ -184,12 +193,18 @@ import Button from '../UI/Button.vue'
 import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
+import { useLabDifficulty } from '../../composables/useLabDifficulty'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
 import { examHandedIn, labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { useRunOutcome } from '../../composables/useRunOutcome'
 import { isPausedRun, isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
 import { publicChallengeService, type PublicChallenge } from '../../services/domain/challenges/publicChallengeService'
+import { formatMinutes } from '../../utils/formatters'
+import type { AvailableScenario } from '../../services/domain/scenario'
+import { plansFor } from '../../router/accountRoutes'
+import { useSubscriptionsStore } from '../../stores/subscriptions'
+import { isAssignedSubscription, isBrowserOnlyPlan } from '../../utils/subscriptionHelpers'
 import { classLearnerCount } from '../../services/domain/scenario/teacherService'
 import { useTeacherGroupsStore } from '../../stores/teacherGroups'
 import { classConsoleSections } from '../../utils/classConsoleSections'
@@ -221,13 +236,19 @@ const { t, locale } = useTranslations({
       steps: '1 step | {n} steps',
       labTag: 'Lab',
       start: 'Start',
+      publicLab: 'Public lab',
       replayTitle: 'Play again',
       playAgain: 'Start again',
       emptyTitle: 'Nothing new for now',
       empty: 'Your labs appear here as soon as your trainer gives you one, or a lab opens to all. The labs you already did are in My labs.',
       seeMyLabs: 'See my labs',
+      emptyFreeTitle: 'No lab yet',
+      emptyFree: 'The labs open to all appear here.',
+      trainersTitle: 'Do you train learners?',
+      trainersSub: 'Create a class, give it your labs and follow each learner live.',
+      trainersLink: 'See the plans for trainers',
       challengesTitle: 'Fancy a challenge?',
-      challengesSub: 'A new one comes out every week.',
+      challengesSub: 'A new challenge comes out every week.',
       allChallenges: 'All the challenges'
     }
   },
@@ -257,20 +278,26 @@ const { t, locale } = useTranslations({
       steps: '1 étape | {n} étapes',
       labTag: 'Lab',
       start: 'Commencer',
+      publicLab: 'Lab public',
       replayTitle: 'Rejouer',
       playAgain: 'Refaire le lab',
       emptyTitle: 'Rien de nouveau pour le moment',
       empty: 'Vos labs apparaissent ici dès que votre formateur vous en donne un, ou qu\'un lab est ouvert à tous. Les labs que vous avez déjà faits sont dans Mes labs.',
       seeMyLabs: 'Voir mes labs',
+      emptyFreeTitle: 'Aucun lab pour l\'instant',
+      emptyFree: 'Les labs ouverts à tous apparaissent ici.',
+      trainersTitle: 'Vous formez des apprenants\u00a0?',
+      trainersSub: 'Créez une classe, donnez-lui vos labs et suivez chaque apprenant en direct.',
+      trainersLink: 'Voir les offres pour les formateurs',
       challengesTitle: 'Envie d\'un défi\u00a0?',
-      challengesSub: 'Un nouveau sort chaque semaine.',
+      challengesSub: 'Un nouveau défi sort chaque semaine.',
       allChallenges: 'Tous les défis'
     }
   }
 })
 
 const router = useRouter()
-const { scenarios, runs, isLoading, error, load, currentOrgId } = useLoadedLabs()
+const { scenarios, runs, isLoading, error, load, currentOrgId, inOrganization } = useLoadedLabs()
 const { labs, current, currentCourse, sections } = useMyLabs(scenarios, runs)
 const { busyLabId, handleLaunch, handleRebuild, isAskingLaunch, cancelLaunch, launchPreparation } = useLabLaunch(currentOrgId, load)
 const runStanding = useRunStanding()
@@ -329,13 +356,25 @@ const { reasonOf, hintOf, actionOf } = useLabAvailability()
 const { finishedWords, unfinishedWords } = useRunOutcome()
 const openLabs = computed(() => (sections.value.find(section => section.kind === 'open')?.labs ?? []).map(({ lab }) => lab))
 
+// A lab without a duration goes last, not before the short ones.
+const minutesOf = (lab: MyLab) => lab.scenario?.estimated_time_minutes || Number.MAX_SAFE_INTEGER
+const beginnersThenShortest = (a: MyLab, b: MyLab) =>
+  Number(a.scenario?.difficulty !== 'beginner') - Number(b.scenario?.difficulty !== 'beginner') || minutesOf(a) - minutesOf(b)
+const difficultyWord = useLabDifficulty()
+/** How hard and how long, "Débutant · 45 min"; else how many steps; else just "Lab". */
+function aboutTag(scenario: AvailableScenario): string {
+  const about = [difficultyWord(scenario.difficulty), formatMinutes(scenario.estimated_time_minutes, locale.value)].filter(Boolean).join(' · ')
+  if (about) return about.charAt(0).toUpperCase() + about.slice(1)
+  return scenario.step_count ? t('welcome.steps', { n: scenario.step_count }, scenario.step_count) : t('welcome.labTag')
+}
+
 /** A lab as a poster: in the language it would start in, with why it cannot start and what to do about it. */
 function labPoster(lab: MyLab) {
   const startLocale = labLocale(lab.scenario, locale.value)
   const scenario = lab.scenario!
   return {
     lab,
-    tag: scenario.step_count ? t('welcome.steps', { n: scenario.step_count }, scenario.step_count) : t('welcome.labTag'),
+    tag: aboutTag(scenario),
     locale: startLocale,
     title: labText(lab, startLocale).title,
     refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : '',
@@ -344,8 +383,11 @@ function labPoster(lab: MyLab) {
   }
 }
 
-/** The labs open to all the person has never run. */
-const toDiscover = computed(() => openLabs.value.filter(lab => lab.standing === 'todo' && !lab.run).map(labPoster))
+/** The labs open to all the person has never run: the beginner ones first, then the shortest. */
+const toDiscover = computed(() => openLabs.value
+  .filter(lab => lab.standing === 'todo' && !lab.run)
+  .sort(beginnersThenShortest)
+  .map(labPoster))
 
 /** The labs open to all the person played and is not playing: finished, or given up. Same rule as a lab row's "Refaire le lab". */
 const toReplay = computed(() => openLabs.value.filter(lab => lab.standing !== 'going' && lab.run).map(lab => ({
@@ -355,6 +397,16 @@ const toReplay = computed(() => openLabs.value.filter(lab => lab.standing !== 'g
 })))
 
 const hasNothingToShow = computed(() => !current.value && !learnedClasses.value.length && !taughtClasses.value.length && !toDiscover.value.length && !toReplay.value.length)
+
+// --- A free account ---------------------------------------------------------------------
+
+const subscriptionsStore = useSubscriptionsStore()
+/** On the free plan, and its own: an organization's learner cannot buy a plan, and has a trainer. */
+const freeAccount = computed(() => isBrowserOnlyPlan(subscriptionsStore.currentSubscription) && !isAssignedSubscription(subscriptionsStore.currentSubscription))
+// Nothing on the way here loads the plan; a page that did keeps its answer. A failure leaves the card out.
+onMounted(() => {
+  if (!subscriptionsStore.currentSubscription) subscriptionsStore.getCurrentSubscription().catch(() => undefined)
+})
 
 // --- The challenges ---------------------------------------------------------------------
 
@@ -381,6 +433,11 @@ onMounted(async () => {
   align-self: flex-end;
 }
 
+/* Outside the organization's programme: the trainee and the trainer both see it. */
+.labinux-welcome-public {
+  align-self: flex-start;
+}
+
 .labinux-welcome-foot-note {
   color: var(--color-text-muted);
 }
@@ -389,7 +446,7 @@ onMounted(async () => {
   color: var(--color-warning-text);
 }
 
-.labinux-welcome-challenges-all {
+.labinux-welcome-more {
   align-self: flex-start;
   font-weight: var(--font-weight-bold);
   color: var(--color-link);

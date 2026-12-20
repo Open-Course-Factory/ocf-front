@@ -47,9 +47,9 @@ export interface SubscriptionPlan extends BaseEntity {
   local_machines?: LocalMachinesSetting
   /** Whether the plan's holders may build machine templates (with the teacher role or above). */
   machine_templates_enabled?: boolean
-  /** Whether the plan's holders may write labs (with the teacher role or above), ocf-core #710. */
-  lab_authoring_enabled?: boolean
   group_management_enabled?: boolean
+  /** Whether the plan's holders may write labs (ocf-core LabAuthoringEnabled). */
+  lab_authoring_enabled?: boolean
   allowed_backends: string[]
   default_backend: string
   command_history_retention_days: number // 0 = no recording, >0 = days to retain

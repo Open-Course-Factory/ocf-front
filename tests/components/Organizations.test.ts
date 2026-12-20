@@ -81,12 +81,17 @@ describe('Vos organisations', () => {
     expect(w.find('[data-testid="orgs-plan-required"]').exists()).toBe(false)
   })
 
-  it('says creating one takes the Formateur plan when the plan refuses it, and offers no button', async () => {
+  it('says creating one takes the Formateur plan when the plan refuses it, links to it, and offers no button', async () => {
     businessOrganizations.value = []
     canCreateOrganization.value = false
     const w = await mountPage()
 
-    expect(w.get('[data-testid="orgs-plan-required"]').text()).toContain('il faut le plan Formateur')
+    const required = w.get('[data-testid="orgs-plan-required"]')
+    expect(required.text()).toContain('il faut l\'offre Formateur')
+    expect(required.text()).not.toMatch(/\bplan\b/)
+    const link = required.getComponent(RouterLinkStub)
+    expect(link.text()).toBe('Voir les offres')
+    expect(link.props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'classes' } })
     expect(w.find('[data-testid="org-create"]').exists()).toBe(false)
   })
 

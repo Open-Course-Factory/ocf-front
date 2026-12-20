@@ -23,6 +23,8 @@ export function useLoadedLabs() {
   const { shouldFilterAsStandardUser } = useAdminViewMode()
   const organizationsStore = useOrganizationsStore()
   const currentOrgId = computed(() => organizationsStore.currentOrganization?.id || '')
+  /** Working in an organization, not in one's personal space: its labs are a programme, the others are public. */
+  const inOrganization = computed(() => !!organizationsStore.currentOrganization && !organizationsStore.isPersonalOrganizationContext)
 
   const offered = ref<AvailableScenario[]>([])
   const runs = ref<MyScenarioSession[]>([])
@@ -58,5 +60,5 @@ export function useLoadedLabs() {
   // In the user view, an administrator does not see the labs only the role shows.
   const scenarios = computed(() => shouldFilterAsStandardUser.value ? offered.value.filter(scenario => !scenario.admin_only) : offered.value)
 
-  return { scenarios, runs, isLoading, error, load, currentOrgId }
+  return { scenarios, runs, isLoading, error, load, currentOrgId, inOrganization }
 }

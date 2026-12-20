@@ -18,18 +18,25 @@ interface AssignableSubscriptionLike {
 }
 
 /**
- * Single source of truth for "is this an assigned (organization-managed)
- * subscription?".
+ * Single source of truth for "does someone else provide this plan?": its
+ * holder cannot buy, change or upgrade it, so no plan page, upgrade link or
+ * purchase applies to them.
  *
- * A subscription is assigned when either it is explicitly stamped
- * `subscription_type === 'assigned'` OR it carries a `subscription_batch_id`
- * (assigned via a bulk-license batch, even if `subscription_type` was never
- * stamped). Both halves matter: a batch-assigned learner without an explicit
- * type must still be treated as managed-by-org, or they see a self-service
- * purchase page they cannot use (issue #266).
+ * Three cases: a subscription stamped `subscription_type === 'assigned'`, one
+ * carrying a `subscription_batch_id` (assigned via a bulk-license batch, even
+ * if its type was never stamped, issue #266), and an organization's plan held
+ * by its members (`'organization'`, ocf-core OrganizationPlanToUserDTO).
  */
 export function isAssignedSubscription(sub?: AssignableSubscriptionLike | null): boolean {
-  return sub?.subscription_type === 'assigned' || !!sub?.subscription_batch_id
+  return sub?.subscription_type === 'assigned' || sub?.subscription_type === 'organization' || !!sub?.subscription_batch_id
+}
+
+/**
+ * The free plan: its labs run in the browser only, never on our servers
+ * (ocf-core's LocalMachinesBrowserOnly, as SubscriptionPlansCustomer reads it).
+ */
+export function isBrowserOnlyPlan(sub?: { subscription_plan?: { local_machines?: string } | null } | null): boolean {
+  return sub?.subscription_plan?.local_machines === 'browser_only'
 }
 
 /** What Mon abonnement shows for a subscription. */
@@ -52,7 +59,7 @@ interface SubscriptionStateLike extends AssignableSubscriptionLike {
 export function subscriptionState(sub?: SubscriptionStateLike | null): SubscriptionState {
   if (!sub) return 'none'
   if (sub.paid_directly) return 'direct'
-  if (isAssignedSubscription(sub) || sub.subscription_type === 'organization') return 'provided'
+  if (isAssignedSubscription(sub)) return 'provided'
   switch (sub.status) {
     case 'past_due': return 'past-due'
     case 'unpaid':

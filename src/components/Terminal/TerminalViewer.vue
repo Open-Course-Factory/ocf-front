@@ -560,9 +560,12 @@ const isMachineRunning = computed(() => isSessionActive(sessionInfo.value))
 // The reason actually rendered by the overlay: the runtime end-state takes
 // precedence over the prop-driven end reason.
 const effectiveEndReason = computed<EndStateReason | ''>(() => {
-  if (runtimeEndReason.value) return runtimeEndReason.value
-  if (props.endReason === 'completed' && continuedAfterCompletion.value && isMachineRunning.value) return ''
-  return props.endReason
+  const sessionEnd = props.endReason === 'completed' && continuedAfterCompletion.value && isMachineRunning.value
+    ? ''
+    : props.endReason
+  // A shell the learner left matters less than the session's own end.
+  if (runtimeEndReason.value === 'shell_exited') return sessionEnd || 'shell_exited'
+  return runtimeEndReason.value || sessionEnd
 })
 
 const sessionControls = useSessionControlTexts()
@@ -616,6 +619,16 @@ const REBOOT_RETRY_DELAY_MS = 3_000
 // Until the shell answers again: a console may open before the machine is up.
 const rebooting = ref(false)
 let rebootDeadline = 0
+// The learner left the shell with `exit`, and the machine still runs. Status 0
+// closes with 1000 (the browser runtime does so: localConsoleSocket
+// closeCodeFor); a bare `exit` after a failed command returns that command's
+// status N, which closes with 4000 + N. From 126 up the status means a command
+// that could not run or a signal, which the other branches read.
+const SHELL_EXITED_CLOSE_CODE = 1000
+const LAST_PLAIN_EXIT_CLOSE_CODE = 4125
+function isShellExit(code: number): boolean {
+  return code === SHELL_EXITED_CLOSE_CODE || (code > 4000 && code <= LAST_PLAIN_EXIT_CLOSE_CODE)
+}
 let autoRetriesLeft = AUTO_RETRY_ATTEMPTS
 let autoRetryTimeout: ReturnType<typeof setTimeout> | null = null
 
@@ -1043,6 +1056,10 @@ async function connectToTerminal() {
         showReconnectButton.value = false
         error.value = ''
         emit('session-stopped')
+      } else if (wasConnected && isShellExit(event.code)) {
+        runtimeEndReason.value = 'shell_exited'
+        showReconnectButton.value = false
+        error.value = ''
       // Handle container exec errors from tt-backend (custom close codes 4000-4999)
       } else if (event.code === 4127) {
         error.value = t('terminal.commandNotFound')

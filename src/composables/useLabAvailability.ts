@@ -10,6 +10,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import { useTranslations } from './useTranslations'
 import { computerGiBNeeded, localMachineUnavailable } from '../services/domain/terminal/localMachineFit'
 import { useSubscriptionsStore } from '../stores/subscriptions'
+import { plansFor } from '../router/accountRoutes'
 import { isAssignedSubscription } from '../utils/subscriptionHelpers'
 import { SUPPORT_EMAIL } from '../config/contact'
 import type { AvailableScenario } from '../services/domain/scenario'
@@ -83,7 +84,7 @@ export function useLabAvailability() {
           tellUs: 'Write to us at {email}: the lab must be set to run on our servers.'
         },
         unavailableServersRequired: 'Your organization runs its labs on the servers only, and this lab runs in the browser.',
-        unavailablePaidPlan: 'This lab runs on our servers, which your plan does not include.',
+        unavailablePaidPlan: 'Your free plan runs labs in your browser. This lab needs a machine on our servers.',
         unavailablePaidPlanHint: 'Switch to a paid plan to run it.',
         unavailablePaidPlanOrDevice: 'This lab runs in your browser, which cannot start its machine.',
         unavailablePaidPlanOrDeviceHint: 'Open it on a computer with Chrome or Firefox, or switch to a paid plan to run it on our servers.',
@@ -102,8 +103,8 @@ export function useLabAvailability() {
         unavailableOffline: 'Le serveur requis est actuellement hors ligne.',
         unavailableExamSubmitted: 'Vous avez déjà rendu cet examen.',
         unavailableImage: 'L\'image de machine dont ce lab a besoin n\'est pas disponible.',
-        unavailablePlan: 'La taille de machine requise n\'est pas incluse dans votre plan actuel.',
-        unavailablePlanHint: 'Mettez à niveau votre plan pour accéder aux machines plus puissantes.',
+        unavailablePlan: 'La taille de machine requise n\'est pas incluse dans votre offre actuelle.',
+        unavailablePlanHint: 'Passez à une offre supérieure pour accéder à des machines plus puissantes.',
         unavailableOfflineHint: 'Les machines requises sont peut-être temporairement hors ligne. Réessayez plus tard.',
         unavailableNoDistributionHint: 'Contactez votre administrateur pour configurer des machines compatibles.',
         unavailableServerNotAllowed: 'Le serveur choisi pour ce lab ne vous est pas accessible.',
@@ -123,14 +124,14 @@ export function useLabAvailability() {
           tellUs: 'Écrivez-nous à {email}\u00a0: il faut régler le lab pour qu\'il tourne sur nos serveurs.'
         },
         unavailableServersRequired: 'Votre organisation fait tourner ses labs sur les serveurs seulement, et ce lab tourne dans le navigateur.',
-        unavailablePaidPlan: 'Ce lab tourne sur nos serveurs, que votre offre n\'inclut pas.',
+        unavailablePaidPlan: 'Votre offre gratuite fait tourner les labs dans votre navigateur. Ce lab a besoin d\'une machine sur nos serveurs.',
         unavailablePaidPlanHint: 'Passez à une offre payante pour le lancer.',
         unavailablePaidPlanOrDevice: 'Ce lab tourne dans votre navigateur, qui ne peut pas lancer sa machine.',
         unavailablePaidPlanOrDeviceHint: 'Ouvrez-le sur un ordinateur avec Chrome ou Firefox, ou passez à une offre payante pour le lancer sur nos serveurs.',
         unavailableDesktop: 'Ce lab a besoin de son bureau Linux, qui ne peut pas s\'ouvrir pour vous\u00a0: le lab tournerait sur un serveur, ou les bureaux sont désactivés sur cette plateforme.',
         unavailableAskTrainer: 'Demandez à votre formateur.',
         unavailableBudget: 'Votre budget de ressources est entièrement utilisé par vos sessions en cours.',
-        unavailableBudgetHint: 'Arrêtez une session en cours pour libérer de la capacité, ou mettez à niveau votre plan.',
+        unavailableBudgetHint: 'Arrêtez une session en cours pour libérer de la capacité, ou passez à une offre supérieure.',
         unavailableSize: 'Les machines de ce lab demandent ensemble plus que ce que permet votre offre.',
         unavailableSizeHint: 'Passez à une offre supérieure pour le lancer — arrêter une session ne libérera pas assez de capacité.',
         seePlans: 'Voir les offres'
@@ -241,7 +242,7 @@ export function useLabAvailability() {
   function paidPlanAction(reason?: string): LabAction | null {
     if (isAssigned.value) return null
     if (reason !== 'needs_paid_plan' && reason !== 'needs_paid_plan_or_device') return null
-    return { label: t('labAvailability.seePlans'), to: { name: 'AccountPlans', query: { highlight: 'servers' } } }
+    return { label: t('labAvailability.seePlans'), to: plansFor('servers') }
   }
 
   const actionOf = (scenario: AvailableScenario) => paidPlanAction(scenario.block_reason)
