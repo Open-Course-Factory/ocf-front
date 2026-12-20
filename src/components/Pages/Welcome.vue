@@ -21,22 +21,14 @@
 
       <template v-else>
         <ShowcaseSection v-if="current" :title="t('welcome.resumeTitle')" data-testid="welcome-resume">
-          <ShowcaseBillboard
-            :kicker="currentCourse || t('welcome.resumeKicker')"
-            :title="labText(current, current.run?.locale ?? '').title"
-            :accent="runStanding(current.run!, stepsOf(current))"
-            :hook="labText(current, current.run?.locale ?? '').description"
-            size="compact"
+          <CurrentLabBillboard
+            :lab="current"
+            :course="currentCourse"
+            :busy="!!busyLabId"
+            :rebuilding="busyLabId === current.id"
             data-testid="welcome-resume-current"
-          >
-            <template v-if="stepsOf(current)" #meta>
-              <ProgressBar class="labinux-welcome-progress" :value="current.run?.completed_steps || 0" :max="stepsOf(current)" />
-            </template>
-            <template #actions>
-              <Button v-if="isRebuildRun(current.run!)" variant="primary" size="lg" :loading="busyLabId === current.id" :disabled="!!busyLabId" @click="handleRebuild(current)">{{ t('welcome.rebuild') }}</Button>
-              <Button v-else-if="current.run?.terminal_session_id" variant="primary" size="lg" :to="runPage(current)">{{ t('welcome.resume') }}</Button>
-            </template>
-          </ShowcaseBillboard>
+            @rebuild="handleRebuild(current)"
+          />
           <template v-if="othersUnderWay.length" #posters>
             <template v-for="other in othersUnderWay" :key="other.id">
               <ShowcasePoster
@@ -182,12 +174,11 @@ import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
 import ClassesElsewhereNotice from '../Common/ClassesElsewhereNotice.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import PageFrame from '../Common/PageFrame.vue'
-import ProgressBar from '../Common/ProgressBar.vue'
 import LabRefusal from '../Labs/LabRefusal.vue'
-import ShowcaseBillboard from '../Showcase/ShowcaseBillboard.vue'
 import ShowcasePoster from '../Showcase/ShowcasePoster.vue'
 import ShowcasePromise from '../Showcase/ShowcasePromise.vue'
 import ShowcaseSection from '../Showcase/ShowcaseSection.vue'
+import CurrentLabBillboard from '../Labs/CurrentLabBillboard.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
 import Button from '../UI/Button.vue'
 import { useLabLaunch } from '../../composables/useLabLaunch'
@@ -197,7 +188,7 @@ import { useLabDifficulty } from '../../composables/useLabDifficulty'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
 import { examHandedIn, labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { useRunOutcome } from '../../composables/useRunOutcome'
-import { isPausedRun, isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
+import { isPausedRun, isRebuildRun } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
 import { publicChallengeService, type PublicChallenge } from '../../services/domain/challenges/publicChallengeService'
 import { formatMinutes } from '../../utils/formatters'
@@ -217,7 +208,6 @@ const { t, locale } = useTranslations({
       promiseSub: 'Pick up your labs where you left them, find your classes, and discover new labs.',
       retry: 'Retry',
       resumeTitle: 'Pick up where you left off',
-      resumeKicker: 'Lab in progress',
       resume: 'Resume',
       rebuild: 'Rebuild and resume',
       going: 'In progress',
@@ -259,7 +249,6 @@ const { t, locale } = useTranslations({
       promiseSub: 'Reprenez vos labs là où vous les avez laissés, retrouvez vos classes et découvrez de nouveaux labs.',
       retry: 'Réessayer',
       resumeTitle: 'Reprendre là où vous en étiez',
-      resumeKicker: 'Lab en cours',
       resume: 'Reprendre',
       rebuild: 'Reconstruire et reprendre',
       going: 'En cours',
@@ -300,11 +289,9 @@ const router = useRouter()
 const { scenarios, runs, isLoading, error, load, currentOrgId, inOrganization } = useLoadedLabs()
 const { labs, current, currentCourse, sections } = useMyLabs(scenarios, runs)
 const { busyLabId, handleLaunch, handleRebuild, isAskingLaunch, cancelLaunch, launchPreparation } = useLabLaunch(currentOrgId, load)
-const runStanding = useRunStanding()
 
 // --- The labs under way -----------------------------------------------------------------
 
-const stepsOf = (lab: MyLab) => lab.scenario?.step_count || lab.run?.total_steps || 0
 const runPage = (lab: MyLab) => lab.run?.terminal_session_id ? `/terminal-session/${lab.run.terminal_session_id}` : undefined
 /** A run's state in a word, as a lab row says it: the poster's tag is too small for the whole story. */
 const runState = (lab: MyLab) => t(isRebuildRun(lab.run!) ? 'welcome.lost' : isPausedRun(lab.run!) ? 'welcome.paused' : 'welcome.going')
@@ -425,11 +412,6 @@ onMounted(async () => {
   flex-direction: column;
   gap: 40px;
 }
-
-.labinux-welcome-progress {
-  max-width: 520px;
-}
-
 
 /* Outside the organization's programme: the trainee and the trainer both see it. */
 .labinux-welcome-public {
