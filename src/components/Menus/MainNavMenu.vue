@@ -3,6 +3,18 @@
     <nav class="menu-nav">
       <div class="menu-top">
         <ul>
+          <li class="ocf-nav-direct-entry">
+            <router-link
+              to="/welcome"
+              class="category-header ocf-nav-direct-link"
+              :class="{ 'is-section-active': isOnWelcome }"
+              :title="isMenuCollapsed ? tNav('nav.home') : ''"
+              @click="handleMenuItemClick()"
+            >
+              <House class="nav-lucide" :size="20" :stroke-width="2" aria-hidden="true" />
+              <span class="menu-text category-title">{{ tNav('nav.home') }}</span>
+            </router-link>
+          </li>
           <!-- Never disabled: in a personal context the console IS the path to
                creating a team org, so locking the door here would orphan it. -->
           <li v-if="showMyClasses" class="ocf-nav-direct-entry my-classes-entry">
@@ -131,7 +143,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { Archive, Book, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, Tags, Users, Wrench } from 'lucide-vue-next'
+import { Archive, Book, House, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, Tags, Users, Wrench } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -169,6 +181,7 @@ const { t: tNav } = useTranslations({
       featureAvailableInOrg: "Disponible dans {orgName} — changez d'organisation pour y accéder",
       featureNotInCurrentOrg: "Non disponible dans cette organisation — changez d'organisation pour y accéder",
       help: 'Aide',
+      home: 'Accueil',
     }
   },
   en: {
@@ -176,6 +189,7 @@ const { t: tNav } = useTranslations({
       featureAvailableInOrg: 'Available in {orgName} — switch organization to access',
       featureNotInCurrentOrg: 'Not available in current organization — switch organization to access',
       help: 'Help',
+      home: 'Home',
     }
   }
 })
@@ -602,6 +616,7 @@ const showMyClasses = computed(() =>
 // meta rather than the menu matching URL prefixes, so moving or adding a class
 // page cannot silently unlight the entry.
 const isInMyClassesSection = computed(() => route.meta.navParent === 'my-classes')
+const isOnWelcome = computed(() => route.path === '/welcome')
 const isInHelp = computed(() => route.path.startsWith('/help'))
 
 const pageAlone = (category: MenuCategory) => !category.disabled && category.items.length === 1 && !category.items[0].disabled
