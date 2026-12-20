@@ -21,7 +21,7 @@ import { isQuotaFullRejection, useBudgetRejection } from './useBudgetRejection'
 import { isSessionBlockRejection, useSessionBlockRejection } from './useSessionBlockRejection'
 import { scenarioSessionService } from '../services/domain/scenario'
 import { runPageRoute } from '../utils/runPageRoute'
-import { useLabAvailability } from './useLabAvailability'
+import { isNeedsServerReason, useLabAvailability } from './useLabAvailability'
 
 // The backend's 409 on launching, relaunching or abandoning a run of an exam
 // the learner already handed in.
@@ -37,7 +37,7 @@ export function useScenarioRunRecovery() {
   const { isDunningRejection, getDunningCopy } = useDunningRejection()
   const { getResumeQuotaFullMessage, budgetRefusalMessage } = useBudgetRejection()
   const { getSessionBlockMessage } = useSessionBlockRejection()
-  const { paidPlanAction } = useLabAvailability()
+  const { paidPlanAction, needsServerRefusal } = useLabAvailability()
   const { t } = useTranslations({
     en: {
       runRecovery: {
@@ -114,6 +114,8 @@ export function useScenarioRunRecovery() {
     if (data.reason === 'local_machine_unavailable') return t('runRecovery.localMachineUnavailable')
     // One machine in the browser at a time: ocf-core's 409.
     if (data.reason === 'local_machine_busy') return t('runRecovery.localMachineBusy')
+    // The lab's settings keep it in the browser: ocf-core's 422.
+    if (isNeedsServerReason(data.reason)) return needsServerRefusal(data.reason)
     const labKey = labLaunchRefusalKey(err)
     if (labKey) {
       return t(labKey, { why: data.error_message ?? '', requested: data.disk_requested_gb, used: data.disk_used_gb, quota: data.disk_quota_gb })
