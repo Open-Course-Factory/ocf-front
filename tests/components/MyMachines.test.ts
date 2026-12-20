@@ -70,6 +70,7 @@ vi.mock('../../src/stores/userSettings', () => ({
 
 import MyMachines from '../../src/components/Pages/MyMachines.vue'
 import { useSubscriptionsStore } from '../../src/stores/subscriptions'
+import { useTerminalBackendsStore } from '../../src/stores/terminalBackends'
 
 const debian = { name: 'debian-12', prefix: 'deb', description: 'Debian Bookworm', is_global: true }
 const ubuntu = { name: 'ubuntu-24.04', prefix: 'ubu', description: 'Ubuntu Noble', is_global: true }
@@ -159,6 +160,16 @@ describe('My machines', () => {
 
       expect(offered(page)).toContain('Web server')
       expect(offered(page)).not.toContain('PostgreSQL')
+    })
+
+    it('says on its one line that a system is dedicated to the chosen server', async () => {
+      useTerminalBackendsStore().backends = [{ id: 'a' }, { id: 'b' }] as never
+      ubuntu.is_global = false
+      const page = await mountPage()
+      ubuntu.is_global = true
+
+      expect(tile(page, 'ubuntu-24.04').get('.labinux-machine-tile-desc').text()).toBe('Dedicated to this server · Ubuntu Noble')
+      expect(tile(page, 'debian-12').get('.labinux-machine-tile-desc').text()).toBe('Debian Bookworm')
     })
 
     it('filters by type of machine, each with how many it holds', async () => {

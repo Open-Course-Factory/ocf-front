@@ -55,8 +55,8 @@
                   v-for="system in shownSystems"
                   :key="system.name"
                   :title="system.name"
-                  :description="system.description"
-                  :facts="!system.is_global && backendsStore.hasMultipleBackends ? t('myMachines.dedicated') : ''"
+                  :description="systemLine(system)"
+                  compact
                   :brand="distributionIcon(system)"
                   :color="distributionColor(system)"
                   :selected="!template && starter?.selectedDistribution?.name === system.name"
@@ -370,6 +370,11 @@ const lockedTemplates = computed(() => shownTemplates.value.filter(item => refus
 const offerPlans = computed(() => !isAssignedSubscription(subscriptionsStore.currentSubscription) &&
   lockedTemplates.value.some(item => liftedByPlan(startOptions.value.get(item.id!)?.reason)))
 
+// A system's one line: its description, led by its server when only that one offers it.
+const systemLine = (system: Distribution) => [
+  !system.is_global && backendsStore.hasMultipleBackends && t('myMachines.dedicated'),
+  system.description
+].filter(Boolean).join(' · ')
 const systemOf = (item: MachineTemplate) => distributionLabel(allDistributions.value, item.compatible_instance_types?.[0]?.instance_type)
 const featureName = (key: string) => features.value.find(f => f.key === key)?.name || key
 
