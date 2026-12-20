@@ -20,7 +20,7 @@
     <span class="labinux-billboard-disc" aria-hidden="true"></span>
     <div class="labinux-billboard-text">
       <div class="labinux-billboard-kicker-row">
-        <span class="labinux-kicker labinux-billboard-kicker">{{ kicker }}</span>
+        <span class="labinux-kicker labinux-billboard-kicker" :style="kickerPalette ? { '--kicker-bg': kickerPalette.bg, '--kicker-fg': kickerPalette.fg } : undefined">{{ kicker }}</span>
         <slot name="kicker" />
       </div>
       <component :is="headingTag" class="labinux-billboard-title">
@@ -50,6 +50,8 @@
 </template>
 
 <script setup lang="ts">
+import type { PosterPalette } from './posterPalette'
+
 withDefaults(defineProps<{
   kicker: string
   title: string
@@ -62,6 +64,8 @@ withDefaults(defineProps<{
   headingTag?: 'h1' | 'h2'
   /** Compact: less tall, for a page where it is one section among others. */
   size?: 'regular' | 'compact'
+  /** The kicker's colours, given: a lab's, by its subject (labPalette). */
+  kickerPalette?: PosterPalette
 }>(), { accent: '', hook: '', backdropUrl: null, tag: 'section', to: undefined, headingTag: 'h2', size: 'regular' })
 </script>
 

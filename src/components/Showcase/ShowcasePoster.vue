@@ -39,11 +39,13 @@
 import { Terminal } from 'lucide-vue-next'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { posterPalette } from './posterPalette'
+import { posterPalette, type PosterPalette } from './posterPalette'
 
 const props = withDefaults(defineProps<{
-  /** What picks its colours: a challenge's number, a lab's id. */
+  /** What picks its colours: a challenge's number, a class's id. */
   seed: number | string
+  /** Its colours, given: a lab's, by its subject (labPalette). */
+  palette?: PosterPalette
   tag: string
   title: string
   to?: string
@@ -52,7 +54,7 @@ const props = withDefaults(defineProps<{
   size?: 'regular' | 'compact'
   /** What it is about, in two lines; the rest opens in place on demand. */
   description?: string
-}>(), { to: undefined, cta: '', size: 'regular', description: '' })
+}>(), { palette: undefined, to: undefined, cta: '', size: 'regular', description: '' })
 
 const { t } = useTranslations({
   en: { showcasePoster: { more: 'See more', less: 'See less' } },
@@ -71,7 +73,7 @@ onMounted(measure)
 watch(() => props.description, () => { open.value = false; measure() })
 
 const artStyle = computed(() => {
-  const palette = posterPalette(props.seed)
+  const palette = props.palette ?? posterPalette(props.seed)
   return { '--poster-bg': palette.bg, '--poster-motif': palette.motif, '--poster-fg': palette.fg }
 })
 </script>
@@ -115,6 +117,11 @@ const artStyle = computed(() => {
   position: absolute;
   top: 12px;
   left: 12px;
+  /* One line: a long tag ends in an ellipsis rather than covering the title. */
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 4px 10px;
   border-radius: var(--border-radius-pill);
   background: #ffffff;
@@ -221,6 +228,7 @@ const artStyle = computed(() => {
 .labinux-poster--compact .labinux-poster-tag {
   top: 8px;
   left: 8px;
+  max-width: calc(100% - 16px);
   padding: 2px 8px;
 }
 
