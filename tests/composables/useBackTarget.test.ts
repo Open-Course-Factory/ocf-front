@@ -82,4 +82,12 @@ describe('useBackTarget', () => {
     expect(backLink()).toEqual({ to: path, label: en })
     expect(backLink({}, 'fr').label).toBe(fr)
   })
+
+  it('leads a lab run opened with no history to My Labs', () => {
+    expect(backLink({ isLabRun: () => true })).toEqual({ to: { name: 'MyLabs' }, label: 'Back to my labs' })
+  })
+
+  it('leads a machine session opened with no history to My Sessions', () => {
+    expect(backLink()).toEqual({ to: { name: 'TerminalSessions' }, label: 'Back to My Sessions' })
+  })
 })

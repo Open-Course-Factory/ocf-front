@@ -25,11 +25,13 @@ const backLabelKeys: Record<string, string> = {
   ...Object.fromEntries(Object.values(CLASS_PAGE_NAMES).map(name => [name, 'backTarget.class']))
 }
 
+const labelKeyOf = (routeName: unknown) => backLabelKeys[String(routeName)] ?? 'backTarget.back'
+
 /**
  * Where the lab page's "back" leads, and what it says. The top link and the
  * end-of-session screen both read it, so they always agree.
  */
-export function useBackTarget({ returnTo, supervisorGroup, sessionId }: BackTargetSources) {
+export function useBackTarget({ returnTo, supervisorGroup, sessionId, isLabRun }: BackTargetSources) {
   const router = useRouter()
   const { t } = useTranslations({
     en: {
@@ -63,18 +65,17 @@ export function useBackTarget({ returnTo, supervisorGroup, sessionId }: BackTarg
   const cameFrom = inAppPath(window.history.state?.back)
   const cameFromName = cameFrom ? router.resolve(cameFrom).name : undefined
 
-  const backTarget = computed<RouteLocationRaw>(() => {
-    if (returnTo.value) return returnTo.value
-    if (supervisorGroup) return `/classes/${supervisorGroup}/live?focus=${sessionId}`
-    if (cameFrom) return cameFrom
-    return { name: 'TerminalSessions' }
-  })
-  const backLabel = computed(() => {
-    if (supervisorGroup) return t('backTarget.class')
-    if (returnTo.value) return t('backTarget.back')
-    if (cameFrom) return t(backLabelKeys[String(cameFromName)] ?? 'backTarget.back')
-    return t('backTarget.sessions')
+  const back = computed<{ to: RouteLocationRaw; labelKey: string }>(() => {
+    // A supervisor's link names the class even when returnTo picks the class page.
+    if (returnTo.value) return { to: returnTo.value, labelKey: supervisorGroup ? 'backTarget.class' : 'backTarget.back' }
+    if (supervisorGroup) return { to: `/classes/${supervisorGroup}/live?focus=${sessionId}`, labelKey: 'backTarget.class' }
+    if (cameFrom) return { to: cameFrom, labelKey: labelKeyOf(cameFromName) }
+    const fallback = isLabRun() ? 'MyLabs' : 'TerminalSessions'
+    return { to: { name: fallback }, labelKey: labelKeyOf(fallback) }
   })
 
-  return { backTarget, backLabel }
+  return {
+    backTarget: computed(() => back.value.to),
+    backLabel: computed(() => t(back.value.labelKey))
+  }
 }
