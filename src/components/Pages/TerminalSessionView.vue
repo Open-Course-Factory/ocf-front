@@ -525,7 +525,8 @@ const labRun = useLabRun({
     giveBack: () => { terminalService.deleteSession(sessionId).catch(() => {}) }
   }
 })
-const { backTarget, backLabel } = useBackTarget({ returnTo, supervisorGroup, sessionId, isLabRun: () => !!labRun.id })
+const backLink = useBackTarget({ returnTo, supervisorGroup, sessionId, isLabRun: () => !!labRun.id })
+const { target: backTarget, label: backLabel } = backLink
 // Supervisor mode reads the class, never the learner's own session list.
 const {
   learnerName: supervisedLearnerName,
@@ -762,7 +763,7 @@ const terminalEndReason = computed<'completed' | 'abandoned' | 'expired' | 'stop
 })
 
 // End banner config (shared composable)
-const { getEndStateConfig } = useEndStateConfig()
+const { getEndStateConfig } = useEndStateConfig(backLink)
 
 // Refused resume: same handling as "My sessions".
 const { handleResumeRejection } = useResumeRejection()
@@ -826,7 +827,7 @@ async function cancelLaunch() {
   // Best effort: the run may have ended by itself.
   await scenarioSessionService.abandonSession(labRun.id!).catch(() => {})
   stopMachineOf(sessionId)
-  router.push(returnTo.value ?? { name: 'MyLabs' })
+  router.push(backTarget.value)
 }
 
 // A browser run that could not start here goes on on the servers, in the same attempt.
