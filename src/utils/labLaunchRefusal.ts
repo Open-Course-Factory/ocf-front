@@ -4,8 +4,10 @@
  * those). Reasons from scenarioLaunchController: multi_machine_labs_off and
  * too_many_machines (403, more than the platform's 16 machines), a lab already starting for the learner (429), and
  * a lab that cannot start (422, no reason: tt-backend refused its machines, or
- * the browser cannot run it), whose error_message names the problem: the
- * message shows it as {why}. A lab whose extra disks the organization has no
+ * an older core's browser lab that needs a server), whose error_message names
+ * the problem: the message shows it as {why}. A browser lab that needs a
+ * server with its reason (isNeedsServerReason) reads as on its card, in
+ * useLabAvailability. A lab whose extra disks the organization has no
  * room left for (403 disk_quota_exceeded) comes with its numbers, which the
  * message shows as {requested}, {used} and {quota}. A lab that needs its
  * desktop is refused (422 desktop_unavailable) where none can be shown, and
