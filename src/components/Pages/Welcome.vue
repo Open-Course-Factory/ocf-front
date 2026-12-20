@@ -13,6 +13,7 @@
   <PageFrame class="labinux-welcome">
     <div class="labinux-welcome-body">
       <ShowcasePromise :title="t('welcome.promise')" :accent="t('welcome.promiseAccent')" :sub="t('welcome.promiseSub')" />
+      <ClassesElsewhereNotice />
 
       <div v-if="!classesSettled || (!labs.length && isLoading)" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
       <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('welcome.retry')" @action="load" />
@@ -72,7 +73,7 @@
               :seed="learned.classId || currentOrgId"
               :tag="t('welcome.learner')"
               :title="learned.className || t('welcome.organizationLabs')"
-              to="/labs"
+              :to="learned.classId ? `/labs?class=${learned.classId}` : '/labs'"
               :cta="t('welcome.seeLabs')"
               size="compact"
               data-testid="welcome-class"
@@ -179,6 +180,7 @@ import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import ChallengeBillboard from '../Challenges/ChallengeBillboard.vue'
+import ClassesElsewhereNotice from '../Common/ClassesElsewhereNotice.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import PageFrame from '../Common/PageFrame.vue'
 import ProgressBar from '../Common/ProgressBar.vue'

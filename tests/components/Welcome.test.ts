@@ -43,7 +43,7 @@ async function openPage(labs: object[], runs: object[] = []) {
   const wrapper = mount(Welcome, {
     global: {
       plugins: [createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
-      stubs: { ScenarioProvisioningOverlay: true, 'router-link': { props: ['to'], template: '<a :href="to"><slot /></a>' } }
+      stubs: { ScenarioProvisioningOverlay: true, ClassesElsewhereNotice: { template: '<p data-testid="classes-elsewhere" />' }, 'router-link': { props: ['to'], template: '<a :href="to"><slot /></a>' } }
     }
   })
   await flushPromises()
@@ -90,11 +90,17 @@ describe('Welcome', () => {
 
     const classes = wrapper.get('[data-testid="welcome-classes"]').findAll('[data-testid="welcome-class"]')
     expect(classes.map(card => [card.get('.labinux-poster-title').text(), card.attributes('href')])).toEqual([
-      ['Classe a', '/labs'],
-      ['Classe b', '/labs'],
+      ['Classe a', '/labs?class=a'],
+      ['Classe b', '/labs?class=b'],
       ['BTS SIO', '/classes/taught/live']
     ])
     expect(classes[0].text()).toContain('1 lab terminé sur 2')
+  })
+
+  it('says when the person\'s classes are in another organization', async () => {
+    const wrapper = await openPage([lab('rogue')])
+
+    expect(wrapper.find('[data-testid="classes-elsewhere"]').exists()).toBe(true)
   })
 
   it('has no classes section for someone with no class', async () => {
