@@ -4,8 +4,7 @@ import {
   isSessionActive,
   canConnectToTerminal,
   preConnectError,
-  sessionHasNetwork,
-  sessionCanExposePorts
+  sessionHasNetwork
 } from '../../src/utils/sessionState'
 
 describe('getEffectiveSessionState', () => {
@@ -328,21 +327,5 @@ describe('sessionHasNetwork — internet cut by a trainer (#384)', () => {
 
   it('reads true when the cut is lifted', () => {
     expect(sessionHasNetwork({ composed_features: '{"network":true}', network_disabled: false })).toBe(true)
-  })
-})
-
-describe('sessionCanExposePorts', () => {
-  it('lets a session with internet expose a port', () => {
-    expect(sessionCanExposePorts({ composed_features: '{"network":true}' })).toBe(true)
-  })
-
-  it('lets an inbound session expose a port: it takes connections in, with no internet', () => {
-    expect(sessionCanExposePorts({ composed_features: '{"inbound":true}' })).toBe(true)
-  })
-
-  it('refuses a session with no network card, or whose internet was cut', () => {
-    expect(sessionCanExposePorts({ composed_features: '{}' })).toBe(false)
-    expect(sessionCanExposePorts({ composed_features: '{"network":true}', network_disabled: true })).toBe(false)
-    expect(sessionCanExposePorts(null)).toBe(false)
   })
 })

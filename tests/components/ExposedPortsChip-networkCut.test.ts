@@ -53,7 +53,7 @@ describe('ExposedPortsChip — internet cut by the training team', () => {
   })
 
   it('says the training team turned internet off, not to start another session', async () => {
-    const wrapper = await mountChip({ canExpose: false, networkCut: true })
+    const wrapper = await mountChip({ hasNetwork: false, networkCut: true })
 
     const notice = wrapper.find('.ports-locked')
     expect(notice.exists()).toBe(true)
@@ -65,7 +65,7 @@ describe('ExposedPortsChip — internet cut by the training team', () => {
   })
 
   it('says it in French', async () => {
-    const wrapper = await mountChip({ canExpose: false, networkCut: true }, 'fr')
+    const wrapper = await mountChip({ hasNetwork: false, networkCut: true }, 'fr')
 
     const text = wrapper.find('.ports-locked').text()
     expect(text).toMatch(/équipe pédagogique/i)
@@ -74,7 +74,7 @@ describe('ExposedPortsChip — internet cut by the training team', () => {
   })
 
   it('keeps the start-with-internet hint for a session started without internet', async () => {
-    const wrapper = await mountChip({ canExpose: false, networkCut: false })
+    const wrapper = await mountChip({ hasNetwork: false, networkCut: false })
 
     expect(wrapper.find('.ports-locked').text()).toMatch(/Start a session with internet access/i)
   })
@@ -87,7 +87,7 @@ describe('ExposedPortsChip — expiry clock', () => {
     // 11:30 UTC is 00:30 in Auckland (UTC+13).
     getExposedPorts.mockResolvedValue([{ id: 'ep-1', port: 8080, slug: 's', url: 'https://s.example', created_at: '2026-03-15T11:00:00Z', expires_at: '2026-03-15T11:30:00Z' }])
 
-    const wrapper = await mountChip({ canExpose: true }, 'fr')
+    const wrapper = await mountChip({ hasNetwork: true }, 'fr')
 
     expect(wrapper.find('.exposed-port-expiry').attributes('title')).toContain('00:30')
   })

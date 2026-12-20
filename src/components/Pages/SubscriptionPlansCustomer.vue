@@ -40,7 +40,7 @@
             v-for="plan in filteredPlans"
             :key="plan.id"
             class="labinux-plan-card"
-            :class="{ 'is-current': isCurrentPlan(plan) }"
+            :class="{ 'is-current': isCurrentPlan(plan), 'is-highlighted': plan.id === highlightedPlanId }"
             :aria-labelledby="`plan-${plan.id}`"
             data-testid="plan-card"
             :data-plan="plan.name"
@@ -195,7 +195,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useSubscriptionPlansStore } from '../../stores/subscriptionPlans'
 import { useSubscriptionsStore } from '../../stores/subscriptions'
 import { useCurrentUserStore } from '../../stores/currentUser'
@@ -498,12 +498,27 @@ const compareRows = computed(() => [
 // Methods
 const route = useRoute()
 
+// ?highlight=servers, from a lab a free plan cannot run (useLabAvailability
+// paidPlanAction): the cheapest plan the person could take whose labs may run
+// on our servers. browser_only is ocf-core's LocalMachinesBrowserOnly, the
+// one setting that never uses a server.
+const highlightedPlanId = computed(() => {
+  if (route.query.highlight !== 'servers') return null
+  const withServers = filteredPlans.value.filter((p: any) => p.is_active && !isCurrentPlan(p) && p.local_machines !== 'browser_only')
+  withServers.sort((a: any, b: any) => a.price_amount - b.price_amount)
+  return withServers[0]?.id ?? null
+})
+
 onMounted(async () => {
   await loadPlans()
   await checkCurrentSubscription()
   // A link back to a plan (a canceled checkout, a resumed subscription) opens it.
   const asked = filteredPlans.value.find((p: any) => p.id === route.query.planId)
   if (asked && !isCurrentPlan(asked)) await selectPlan(asked)
+  if (highlightedPlanId.value) {
+    await nextTick()
+    document.getElementById(`plan-${highlightedPlanId.value}`)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  }
 })
 
 async function loadPlans() {
@@ -826,6 +841,11 @@ async function confirmCheckout() {
 
 .labinux-plan-card.is-current {
   border: 2px solid var(--color-primary);
+}
+
+.labinux-plan-card.is-highlighted {
+  border: 2px solid var(--color-primary);
+  box-shadow: var(--shadow-focus-primary);
 }
 
 .labinux-plan-card-head {

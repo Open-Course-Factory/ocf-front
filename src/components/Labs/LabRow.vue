@@ -40,7 +40,10 @@
         <p v-if="scenario.local_machine_memory_mib && !scenario.local_machine_unavailable && oneCpuOnly()" class="labinux-lab-note" data-testid="scenario-one-cpu-badge" :title="t('labRow.oneCpuTitle')">{{ t('labRow.oneCpu') }}</p>
         <p v-if="!isBlocked(scenario) && scenario.machine_reason === 'quota'" class="labinux-lab-note" data-testid="scenario-quota-hint">{{ t('labRow.quotaFallback') }}</p>
       </template>
-      <p v-if="scenario && blocked" class="labinux-lab-note is-warning" data-testid="scenario-unavailable-notice">{{ reasonOf(scenario) }} {{ hintOf(scenario) }}</p>
+      <p v-if="scenario && blocked" class="labinux-lab-note is-warning" data-testid="scenario-unavailable-notice">
+        {{ reasonOf(scenario) }} {{ hintOf(scenario) }}
+        <router-link v-if="action" :to="action.to" data-testid="scenario-unavailable-action">{{ action.label }}</router-link>
+      </p>
 
       <!-- The world is built in this language: chosen before starting, and gone after. -->
       <label v-if="asksLanguage" class="labinux-lab-language" :title="t('labRow.languageHint')">
@@ -91,8 +94,9 @@ import StateLabel from '../Common/StateLabel.vue'
 import Button from '../UI/Button.vue'
 import { useFormatters } from '../../composables/useFormatters'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
-import { labLocale, labText, publishedGrade, type MyLab } from '../../composables/useMyLabs'
+import { examHandedIn, labLocale, labText, publishedGrade, type MyLab } from '../../composables/useMyLabs'
 import { languageName } from '../../composables/useScenarioLexicon'
+import { useRunOutcome } from '../../composables/useRunOutcome'
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess'
 import type { ScenarioExportFormat } from '../../composables/useScenarioExport'
 import { isPausedRun, isRebuildRun, resumeStep, useScenarioRunLabel } from '../../composables/useScenarioRunLabel'
@@ -133,13 +137,6 @@ const { t } = useTranslations({
       dueToday: 'Due today',
       dueTomorrow: 'Due tomorrow',
       dueOn: 'due on {date}',
-      finishedOn: 'Finished on {date}',
-      handedIn: 'Handed in on {date}',
-      gradeComes: 'your trainer will publish your grade',
-      grade: 'grade {grade}%',
-      bestGrade: 'best grade {grade}%',
-      stopped: 'your last attempt was cut short',
-      givenUp: 'you gave up your last attempt',
       startedOn: 'started on {date}',
       launch: 'Start',
       relaunch: 'Start again',
@@ -174,13 +171,6 @@ const { t } = useTranslations({
       dueToday: 'À rendre aujourd\'hui',
       dueTomorrow: 'À rendre demain',
       dueOn: 'à rendre le {date}',
-      finishedOn: 'Terminé le {date}',
-      handedIn: 'Rendu le {date}',
-      gradeComes: 'votre formateur publiera votre note',
-      grade: 'note {grade} %',
-      bestGrade: 'meilleure note {grade} %',
-      stopped: 'votre dernier essai a été interrompu',
-      givenUp: 'vous avez abandonné votre dernier essai',
       startedOn: 'commencé le {date}',
       launch: 'Commencer',
       relaunch: 'Refaire le lab',
@@ -207,7 +197,8 @@ const { t } = useTranslations({
 })
 
 const { formatDate } = useFormatters()
-const { reasonOf, hintOf } = useLabAvailability()
+const { reasonOf, hintOf, actionOf } = useLabAvailability()
+const { gradeWords, finishedWords, unfinishedWords } = useRunOutcome()
 const { canExportScenario } = useScenarioEditorAccess()
 const runLabel = useScenarioRunLabel()
 const { locale: uiLocale } = useI18n()
@@ -217,7 +208,8 @@ const oneCpuOnly = () => !globalThis.crossOriginIsolated
 
 const scenario = computed(() => props.lab.scenario)
 const blocked = computed(() => props.lab.standing !== 'going' && !!scenario.value && isBlocked(scenario.value) && !(props.lab.standing === 'done' && examLocked.value))
-const examLocked = computed(() => scenario.value?.exam_locked === true || props.lab.run?.exam_locked === true)
+const examLocked = computed(() => examHandedIn(props.lab))
+const action = computed(() => scenario.value ? actionOf(scenario.value) : null)
 
 // --- Its words, in the language it would start in -------------------------------------
 
@@ -269,18 +261,6 @@ function stepWords(run: MyScenarioSession): string {
   return step === null || !totalSteps.value ? '' : t('labRow.step', { n: Math.min(step, totalSteps.value), total: totalSteps.value })
 }
 
-function finishedWords(run: MyScenarioSession): string[] {
-  const date = formatDate(run.completed_at, '')
-  if (run.grade_withheld) return [date && t('labRow.handedIn', { date }), t('labRow.gradeComes')]
-  const grade = publishedGrade(run)
-  const best = props.lab.bestGrade
-  return [
-    date && t('labRow.finishedOn', { date }),
-    grade === null ? '' : t('labRow.grade', { grade: Math.round(grade) }),
-    best !== null && Math.round(best) > Math.round(grade ?? -1) ? t('labRow.bestGrade', { grade: Math.round(best) }) : ''
-  ]
-}
-
 function aboutWords(): string[] {
   const lab = scenario.value
   if (!lab) return []
@@ -294,14 +274,10 @@ function aboutWords(): string[] {
   ]
 }
 
-function unfinishedWords(run: MyScenarioSession): string {
-  return t(run.status === 'abandoned' ? 'labRow.givenUp' : 'labRow.stopped')
-}
-
 const details = computed(() => {
   const { run, standing } = props.lab
   const words = standing === 'going' && run ? [runLabel(run) || stepWords(run), dueLater.value]
-    : standing === 'done' ? (run?.status === 'completed' ? finishedWords(run) : [t('labRow.examLocked')])
+    : standing === 'done' ? (run?.status === 'completed' ? finishedWords(run, props.lab.bestGrade) : [t('labRow.examLocked')])
       : [...aboutWords(), dueLater.value, run ? unfinishedWords(run) : '']
   return words.filter(Boolean).join(' · ')
 })
@@ -314,7 +290,7 @@ function earlierWords(attempt: MyScenarioSession): string {
   return [
     t('labRow.startedOn', { date: formatDate(attempt.started_at, '') }),
     attempt.status === 'completed' ? t('labRow.states.done') : stepWords(attempt),
-    grade === null ? '' : t('labRow.grade', { grade: Math.round(grade) })
+    grade === null ? '' : gradeWords(grade)
   ].filter(Boolean).join(' · ')
 }
 </script>

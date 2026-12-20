@@ -6,9 +6,11 @@
  * Used by TerminalViewer (overlay) and TerminalSessionView (banner).
  */
 
-import type { Component } from 'vue'
+import { inject, type Component } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
 import { Ban, CircleStop, Copy, DoorOpen, Hourglass, Laptop, MemoryStick, Power, Skull, TriangleAlert, Trophy, Unplug } from 'lucide-vue-next'
 import { useTranslations } from './useTranslations'
+import { BACK_LINK, type BackLink } from './useBackTarget'
 
 const endStateTranslations = {
   en: {
@@ -31,8 +33,7 @@ const endStateTranslations = {
       },
       stopped: {
         title: 'Session Stopped',
-        body: 'This terminal session has been stopped. You can start a new one from your sessions page.',
-        primary: 'Back to Sessions'
+        body: 'This terminal session has been stopped. You can start a new one from your sessions page.'
       },
       revoked: {
         title: 'Session ended',
@@ -103,8 +104,7 @@ const endStateTranslations = {
       },
       stopped: {
         title: 'Session arrêtée',
-        body: 'Cette session terminal a été arrêtée. Vous pouvez en démarrer une nouvelle depuis votre page de sessions.',
-        primary: 'Retour aux sessions'
+        body: 'Cette session terminal a été arrêtée. Vous pouvez en démarrer une nouvelle depuis votre page de sessions.'
       },
       revoked: {
         title: 'Session interrompue',
@@ -169,7 +169,7 @@ export type EndStateActionKey = 'reconnect' | 'endSession' | 'continue' | 'retry
 // consumer to handle in place. This makes invalid combinations (both a route
 // and an action, or neither) unrepresentable.
 export type EndStateButton =
-  | { kind: 'route'; label: string; route: { name: string } }
+  | { kind: 'route'; label: string; route: RouteLocationRaw }
   | { kind: 'action'; label: string; actionKey: EndStateActionKey }
 
 export interface EndStateConfig {
@@ -191,8 +191,23 @@ export interface EndStateOptions {
   canContinueOnServers?: boolean
 }
 
-export function useEndStateConfig() {
+/**
+ * `back` is where the page's own back link leads; the lab page passes it, and
+ * the end screens inside it find it injected. Without one, "back" is My Sessions.
+ */
+export function useEndStateConfig(back: BackLink | null = inject(BACK_LINK, null)) {
   const { t } = useTranslations(endStateTranslations)
+
+  const backButton = (): EndStateButton => back
+    ? { kind: 'route', label: back.label.value, route: back.target.value }
+    : { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
+
+  // The route name a button leads to; the back link's target may be a bare path.
+  function pageOf(button?: EndStateButton): string | undefined {
+    if (button?.kind !== 'route') return undefined
+    if (back && button.route === back.target.value) return back.pageName.value
+    return typeof button.route === 'object' && 'name' in button.route ? String(button.route.name) : undefined
+  }
 
   const onServers = (): EndStateButton => ({ kind: 'action', label: t('endState.continueOnServers'), actionKey: 'continueOnServers' })
 
@@ -209,7 +224,7 @@ export function useEndStateConfig() {
         : { kind: 'route', label: t('endState.completed.primary'), route: { name: 'MyLabs' } },
       secondary: canContinue
         ? { kind: 'route', label: t('endState.completed.primary'), route: { name: 'MyLabs' } }
-        : { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
+        : backButton()
     }),
     abandoned: () => ({
       icon: DoorOpen,
@@ -217,7 +232,7 @@ export function useEndStateConfig() {
       title: t('endState.abandoned.title'),
       body: t('endState.abandoned.body'),
       primary: { kind: 'route', label: t('endState.abandoned.primary'), route: { name: 'MyLabs' } },
-      secondary: { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
+      secondary: backButton()
     }),
     expired: ({ hasScenario }) => ({
       icon: Hourglass,
@@ -230,7 +245,7 @@ export function useEndStateConfig() {
         route: { name: hasScenario ? 'MyLabs' : 'TerminalSessions' }
       },
       secondary: hasScenario
-        ? { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
+        ? backButton()
         : undefined
     }),
     stopped: ({ hasScenario }) => ({
@@ -238,13 +253,11 @@ export function useEndStateConfig() {
       tone: 'info',
       title: t('endState.stopped.title'),
       body: hasScenario ? t('endState.stoppedScenario') : t('endState.stopped.body'),
-      primary: {
-        kind: 'route',
-        label: hasScenario ? t('endState.backToScenarios') : t('endState.stopped.primary'),
-        route: { name: hasScenario ? 'MyLabs' : 'TerminalSessions' }
-      },
+      primary: hasScenario
+        ? { kind: 'route', label: t('endState.backToScenarios'), route: { name: 'MyLabs' } }
+        : backButton(),
       secondary: hasScenario
-        ? { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
+        ? backButton()
         : undefined
     }),
     revoked: () => ({
@@ -253,7 +266,7 @@ export function useEndStateConfig() {
       title: t('endState.revoked.title'),
       body: t('endState.revoked.body'),
       primary: { kind: 'route', label: t('endState.revoked.primary'), route: { name: 'AccountPlans' } },
-      secondary: { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
+      secondary: backButton()
     }),
     setup_failed: () => ({
       icon: TriangleAlert,
@@ -261,7 +274,7 @@ export function useEndStateConfig() {
       title: t('endState.setup_failed.title'),
       body: t('endState.setup_failed.body'),
       primary: { kind: 'route', label: t('endState.setup_failed.primary'), route: { name: 'MyLabs' } },
-      secondary: { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
+      secondary: backButton()
     }),
     disconnected: () => ({
       icon: Unplug,
@@ -284,7 +297,7 @@ export function useEndStateConfig() {
       title: t('endState.run_over.title'),
       body: t('endState.run_over.body'),
       primary: { kind: 'route', label: t('endState.run_over.primary'), route: { name: 'MyLabs' } },
-      secondary: { kind: 'route', label: t('endState.backToSessions'), route: { name: 'TerminalSessions' } }
+      secondary: backButton()
     }),
     // A run's machine in the browser serves one tab: this one stands aside.
     open_elsewhere: () => ({
@@ -332,7 +345,9 @@ export function useEndStateConfig() {
   }
 
   function getEndStateConfig(reason: EndStateReason, options: EndStateOptions = {}): EndStateConfig {
-    return configs[reason](options)
+    const config = configs[reason](options)
+    // Coming from My Labs, "back" and "View my labs" are the same button.
+    return pageOf(config.primary) && pageOf(config.primary) === pageOf(config.secondary) ? { ...config, secondary: undefined } : config
   }
 
   return { getEndStateConfig }

@@ -13,6 +13,7 @@ const replace = vi.fn()
 vi.mock('vue-router', async importOriginal => ({ ...await importOriginal<object>(), useRouter: () => ({ replace, push: vi.fn() }) }))
 const showError = vi.fn()
 vi.mock('../../src/composables/useNotification', () => ({ useNotification: () => ({ showError, showConfirm: vi.fn() }) }))
+vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ currentSubscription: null }) }))
 const continueOnServers = vi.fn()
 vi.mock('../../src/services/domain/scenario', () => ({ scenarioSessionService: { continueOnServers: (...a: unknown[]) => continueOnServers(...a) } }))
 

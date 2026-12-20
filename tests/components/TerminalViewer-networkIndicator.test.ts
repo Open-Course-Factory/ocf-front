@@ -156,7 +156,7 @@ describe('TerminalViewer — internet-access indicator', () => {
 describe('TerminalViewer — internet cut by a trainer (#384)', () => {
   const ExposedPortsChipStub = {
     name: 'ExposedPortsChip',
-    props: ['sessionId', 'isActive', 'canExpose', 'networkCut'],
+    props: ['sessionId', 'isActive', 'hasNetwork', 'networkCut'],
     template: '<div class="exposed-ports-chip-stub" />'
   }
 
@@ -183,7 +183,7 @@ describe('TerminalViewer — internet cut by a trainer (#384)', () => {
     expect(wrapper.find('.network-indicator').classes()).toContain('network-off')
     const chip = wrapper.findComponent({ name: 'ExposedPortsChip' })
     expect(chip.exists()).toBe(true)
-    expect(chip.props('canExpose')).toBe(false)
+    expect(chip.props('hasNetwork')).toBe(false)
     expect(chip.props('networkCut'), 'the chip is told the training team cut it').toBe(true)
   })
 
@@ -196,6 +196,6 @@ describe('TerminalViewer — internet cut by a trainer (#384)', () => {
   it('offers port exposure again once internet is restored', () => {
     const wrapper = mountWithPorts({ session_id: 'sess-test', composed_features: '{"network":true}', network_disabled: false })
 
-    expect(wrapper.findComponent({ name: 'ExposedPortsChip' }).props('canExpose')).toBe(true)
+    expect(wrapper.findComponent({ name: 'ExposedPortsChip' }).props('hasNetwork')).toBe(true)
   })
 })

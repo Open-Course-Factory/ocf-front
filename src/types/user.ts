@@ -96,8 +96,4 @@ export interface UserEffectiveFeatures {
   can_author_machine_templates?: boolean
   /** ocf-core: the user authors machine templates in at least one of their organizations. */
   authors_machine_templates_somewhere?: boolean
-  /** ocf-core #710: the user writes labs (role and plan) in the organization in context. */
-  can_author_labs?: boolean
-  /** ocf-core #710: the user writes labs in at least one of their organizations. */
-  authors_labs_somewhere?: boolean
 }

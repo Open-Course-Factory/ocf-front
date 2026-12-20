@@ -105,10 +105,36 @@
               data-testid="welcome-discover-lab"
             >
               <template v-if="fresh.refusal" #foot>
-                <span class="labinux-welcome-foot-note is-warning">{{ fresh.refusal }}</span>
+                <span class="labinux-welcome-foot-note is-warning">
+                  {{ fresh.refusal }}
+                  <router-link v-if="fresh.action" :to="fresh.action.to" data-testid="welcome-poster-action">{{ fresh.action.label }}</router-link>
+                </span>
               </template>
               <template v-else #cta>
                 <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === fresh.lab.id" :disabled="!!busyLabId" @click="handleLaunch(fresh.lab, fresh.locale, fresh.title)">{{ t('welcome.start') }}</Button>
+              </template>
+            </ShowcasePoster>
+          </template>
+        </ShowcaseSection>
+
+        <ShowcaseSection v-if="toReplay.length" :title="t('welcome.replayTitle')" data-testid="welcome-replay">
+          <template #posters>
+            <ShowcasePoster
+              v-for="played in toReplay"
+              :key="played.lab.id"
+              :seed="played.lab.id"
+              :tag="played.tag"
+              :title="played.title"
+              data-testid="welcome-replay-lab"
+            >
+              <template #foot>
+                <span class="labinux-welcome-foot-note" :class="{ 'is-warning': played.refusal }">
+                  {{ played.refusal || played.outcome }}
+                  <router-link v-if="played.action" :to="played.action.to" data-testid="welcome-poster-action">{{ played.action.label }}</router-link>
+                </span>
+              </template>
+              <template v-if="!played.refusal && !played.examLocked" #cta>
+                <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === played.lab.id" :disabled="!!busyLabId" @click="handleLaunch(played.lab, played.locale, played.title)">{{ t('welcome.playAgain') }}</Button>
               </template>
             </ShowcasePoster>
           </template>
@@ -152,7 +178,8 @@ import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
-import { labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
+import { examHandedIn, labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
+import { useRunOutcome } from '../../composables/useRunOutcome'
 import { isPausedRun, isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
 import { publicChallengeService, type PublicChallenge } from '../../services/domain/challenges/publicChallengeService'
@@ -187,6 +214,8 @@ const { t, locale } = useTranslations({
       steps: '1 step | {n} steps',
       labTag: 'Lab',
       start: 'Start',
+      replayTitle: 'Play again',
+      playAgain: 'Start again',
       emptyTitle: 'Nothing new for now',
       empty: 'Your labs appear here as soon as your trainer gives you one, or a lab opens to all. The labs you already did are in My labs.',
       seeMyLabs: 'See my labs',
@@ -221,6 +250,8 @@ const { t, locale } = useTranslations({
       steps: '1 étape | {n} étapes',
       labTag: 'Lab',
       start: 'Commencer',
+      replayTitle: 'Rejouer',
+      playAgain: 'Refaire le lab',
       emptyTitle: 'Rien de nouveau pour le moment',
       empty: 'Vos labs apparaissent ici dès que votre formateur vous en donne un, ou qu\'un lab est ouvert à tous. Les labs que vous avez déjà faits sont dans Mes labs.',
       seeMyLabs: 'Voir mes labs',
@@ -286,24 +317,37 @@ const learnedClasses = computed(() => {
 
 // --- The labs to discover ---------------------------------------------------------------
 
-const { reasonOf, hintOf } = useLabAvailability()
+const { reasonOf, hintOf, actionOf } = useLabAvailability()
 
-/** The labs open to all the person has never run, in the language each would start in, with why one cannot start. */
-const toDiscover = computed(() => (sections.value.find(section => section.kind === 'open')?.labs ?? [])
-  .filter(({ lab }) => lab.standing === 'todo' && !lab.run)
-  .map(({ lab }) => {
-    const startLocale = labLocale(lab.scenario, locale.value)
-    const scenario = lab.scenario!
-    return {
-      lab,
-      tag: scenario.step_count ? t('welcome.steps', { n: scenario.step_count }, scenario.step_count) : t('welcome.labTag'),
-      locale: startLocale,
-      title: labText(lab, startLocale).title,
-      refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : ''
-    }
-  }))
+const { finishedWords, unfinishedWords } = useRunOutcome()
+const openLabs = computed(() => (sections.value.find(section => section.kind === 'open')?.labs ?? []).map(({ lab }) => lab))
 
-const hasNothingToShow = computed(() => !current.value && !learnedClasses.value.length && !taughtClasses.value.length && !toDiscover.value.length)
+/** A lab as a poster: in the language it would start in, with why it cannot start and what to do about it. */
+function labPoster(lab: MyLab) {
+  const startLocale = labLocale(lab.scenario, locale.value)
+  const scenario = lab.scenario!
+  return {
+    lab,
+    tag: scenario.step_count ? t('welcome.steps', { n: scenario.step_count }, scenario.step_count) : t('welcome.labTag'),
+    locale: startLocale,
+    title: labText(lab, startLocale).title,
+    refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : '',
+    /** What to do about the refusal, as a lab row offers it: the plans, for a free plan. */
+    action: isBlocked(scenario) ? actionOf(scenario) : null
+  }
+}
+
+/** The labs open to all the person has never run. */
+const toDiscover = computed(() => openLabs.value.filter(lab => lab.standing === 'todo' && !lab.run).map(labPoster))
+
+/** The labs open to all the person played and is not playing: finished, or given up. Same rule as a lab row's "Refaire le lab". */
+const toReplay = computed(() => openLabs.value.filter(lab => lab.standing !== 'going' && lab.run).map(lab => ({
+  ...labPoster(lab),
+  outcome: lab.run!.status === 'completed' ? finishedWords(lab.run!, lab.bestGrade).filter(Boolean).join(' · ') : unfinishedWords(lab.run!),
+  examLocked: examHandedIn(lab)
+})))
+
+const hasNothingToShow = computed(() => !current.value && !learnedClasses.value.length && !taughtClasses.value.length && !toDiscover.value.length && !toReplay.value.length)
 
 // --- The challenges ---------------------------------------------------------------------
 

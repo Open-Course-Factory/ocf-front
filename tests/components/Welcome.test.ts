@@ -13,7 +13,8 @@ vi.mock('../../src/composables/useNotification', () => ({ useNotification: () =>
 const api = vi.hoisted(() => ({ listScenarios: vi.fn(), getMyScenarioSessions: vi.fn(), launchScenario: vi.fn(), resumeSession: vi.fn() }))
 vi.mock('../../src/services/domain/scenario', () => ({ scenarioSessionService: api }))
 vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' } }) }))
-vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ currentSubscription: null }) }))
+const subscription = vi.hoisted(() => ({ current: null as object | null }))
+vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ get currentSubscription() { return subscription.current } }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } }) }))
 const teacher = vi.hoisted(() => ({ store: null as any }))
 vi.mock('../../src/stores/teacherGroups', () => ({ useTeacherGroupsStore: () => teacher.store }))
@@ -53,6 +54,7 @@ describe('Welcome', () => {
     vi.clearAllMocks()
     teacher.store = reactive({ groupsInCurrentOrganization: [], ensureLoaded: vi.fn(async () => {}) })
     flags.off = []
+    subscription.current = null
     challenges.list.mockResolvedValue({ challenges: [], next_publish_at: null })
   })
 
@@ -108,6 +110,33 @@ describe('Welcome', () => {
     expect(discovered.map(poster => poster.get('.labinux-poster-title').text())).toEqual(['fresh'])
   })
 
+  it('offers to play again the labs open to all that were finished or given up', async () => {
+    const wrapper = await openPage(
+      [lab('fresh'), lab('played'), lab('given-up'), lab('going')],
+      [run('played', { grade: 81.4 }), run('given-up', { status: 'abandoned', completed_at: undefined }), underWay('going')]
+    )
+
+    const replays = wrapper.get('[data-testid="welcome-replay"]').findAll('[data-testid="welcome-replay-lab"]')
+    expect(replays.map(poster => poster.get('.labinux-poster-title').text())).toEqual(['played', 'given-up'])
+    expect(replays[0].text()).toContain('Terminé le 10/12/2026 · note 81 %')
+    expect(replays[1].text()).toContain('vous avez abandonné votre dernier essai')
+  })
+
+  it('starts a lab again from its replay poster', async () => {
+    api.launchScenario.mockResolvedValue({ scenario_session_id: 'new', terminal_session_id: 't-new', status: 'active' })
+    const wrapper = await openPage([lab('played')], [run('played')])
+
+    await wrapper.get('[data-testid="welcome-replay-lab"] button').trigger('click')
+
+    expect(api.launchScenario).toHaveBeenCalledWith('played', expect.objectContaining({ organization_id: 'org-here' }))
+  })
+
+  it('has nothing to play again when no open lab was played', async () => {
+    const wrapper = await openPage([lab('fresh')])
+
+    expect(wrapper.find('[data-testid="welcome-replay"]').exists()).toBe(false)
+  })
+
   it('launches a lab from its poster', async () => {
     api.launchScenario.mockResolvedValue({ scenario_session_id: 'new', terminal_session_id: 't-new', status: 'active' })
     const wrapper = await openPage([lab('fresh')])
@@ -115,6 +144,24 @@ describe('Welcome', () => {
     await wrapper.get('[data-testid="welcome-discover-lab"] button').trigger('click')
 
     expect(api.launchScenario).toHaveBeenCalledWith('fresh', expect.objectContaining({ organization_id: 'org-here' }))
+  })
+
+  it.each([
+    ['discover', [lab('servers', { launchable: false, block_reason: 'needs_paid_plan' })], []],
+    ['replay', [lab('servers', { launchable: false, block_reason: 'needs_paid_plan' })], [run('servers')]]
+  ])('links a lab a free plan cannot run to the plans, on the %s poster', async (section, labs, runs) => {
+    const wrapper = await openPage(labs, runs)
+
+    const poster = wrapper.get(`[data-testid="welcome-${section}-lab"]`)
+    expect(poster.text()).toContain('Ce lab tourne sur nos serveurs, que votre offre n\'inclut pas.')
+    expect(poster.get('[data-testid="welcome-poster-action"]').text()).toBe('Voir les offres')
+  })
+
+  it('offers no plans to a learner whose plan comes from an organization', async () => {
+    subscription.current = { subscription_type: 'assigned' }
+    const wrapper = await openPage([lab('servers', { launchable: false, block_reason: 'needs_paid_plan' })])
+
+    expect(wrapper.get('[data-testid="welcome-discover-lab"]').find('[data-testid="welcome-poster-action"]').exists()).toBe(false)
   })
 
   it('says why a lab cannot start, and offers no launch', async () => {
@@ -126,7 +173,7 @@ describe('Welcome', () => {
   })
 
   it('says so when there is nothing to resume, to join or to discover', async () => {
-    const wrapper = await openPage([lab('shell')], [run('shell')])
+    const wrapper = await openPage([lab('admin-only', { admin_only: true })])
 
     expect(wrapper.get('[data-testid="welcome-empty"]').text()).toContain('Rien de nouveau pour le moment')
 

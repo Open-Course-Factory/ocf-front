@@ -275,3 +275,36 @@ describe('MyLabs — where a By account lab runs', () => {
     expect(showErrorSpy).toHaveBeenCalledWith('A lab is already running in your browser. Finish it before you launch another one.')
   })
 })
+
+describe('MyLabs — a lab a free plan cannot run', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    setJspi(true)
+    setDeviceMemory(undefined)
+    getMySessionsMock.mockResolvedValue([])
+  })
+
+  it('links its card to the plans, opened on one with servers', async () => {
+    listScenariosMock.mockResolvedValue([{ id: 'sc-p', name: 'p', title: 'Server lab', launchable: false, block_reason: 'needs_paid_plan' }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+    const link = wrapper.findComponent('[data-testid="scenario-unavailable-action"]')
+    expect(link.text()).toBe('See the plans')
+    expect(link.props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
+  })
+
+  it('offers the plans when ocf-core refuses the launch for want of servers', async () => {
+    launchScenarioMock.mockRejectedValue({ response: { status: 422, data: { reason: 'needs_paid_plan', error_message: 'x' } } })
+    listScenariosMock.mockResolvedValue([SMALL])
+    const wrapper = mountLauncher()
+    await flushPromises()
+    await wrapper.find('[data-testid="scenario-launch-btn"]').trigger('click')
+    await flushPromises()
+    expect(showConfirmSpy).toHaveBeenCalledWith(
+      'This lab runs on our servers, which your plan does not include. Switch to a paid plan to run it.',
+      expect.any(String),
+      expect.objectContaining({ confirmButtonText: 'See the plans' })
+    )
+    expect(mockRouterPush).toHaveBeenCalledWith({ name: 'AccountPlans', query: { highlight: 'servers' } })
+  })
+})

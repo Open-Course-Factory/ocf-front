@@ -36,11 +36,6 @@ vi.mock('../../src/composables/useScenarioEditorAccess', () => ({
   useScenarioEditorAccess: () => ({ canAccessScenarioEditor: canAccess }),
 }))
 vi.mock('../../src/stores/userMemberships', () => ({ useUserMembershipsStore: () => memberships }))
-// The plan verdict is part of canAccessScenarioEditor, mocked above: the guard
-// only has to wait for it.
-vi.mock('../../src/stores/permissions', () => ({
-  usePermissionsStore: () => ({ ensureEffectiveFeaturesLoaded: () => Promise.resolve(null) }),
-}))
 // The page itself is not under test; the router only needs something to load.
 vi.mock('../../src/components/Pages/ScenarioEditor.vue', () => ({ default: {} }))
 

@@ -18,7 +18,7 @@ vi.mock('axios', () => ({
     interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } }
   }
 }))
-const router = { push: vi.fn(), replace: vi.fn() }
+const router = { push: vi.fn(), replace: vi.fn(), resolve: () => ({ name: 'ClassScenarios', meta: { requiresAuth: true } }) }
 vi.mock('vue-router', () => ({
   useRoute: () => ({ params: { sessionId: 'term-a' }, query: fake.query }),
   useRouter: () => router,
@@ -212,6 +212,18 @@ describe('TerminalSessionView — a run being prepared', () => {
     await flushPromises()
     expect(service.abandonSession).toHaveBeenCalledWith('run-1')
     expect(router.push).toHaveBeenCalledWith({ name: 'MyLabs' })
+  })
+
+  it('cancels a launch back to the page the person came from', async () => {
+    window.history.replaceState({ back: '/classes/g-1/labs' }, '')
+    try {
+      await open(building('setup'))
+      await wrapper.get('[data-testid="provisioning-cancel"]').trigger('click')
+      await flushPromises()
+      expect(router.push).toHaveBeenCalledWith('/classes/g-1/labs')
+    } finally {
+      window.history.replaceState(null, '')
+    }
   })
 
   it('offers no Cancel on a rebuild, which would lose the learner\'s progress', async () => {

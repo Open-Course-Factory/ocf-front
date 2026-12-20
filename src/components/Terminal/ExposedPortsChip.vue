@@ -27,8 +27,9 @@
  The backend owns the rule: the list endpoint runs the same plan/scenario gate
  as create, so a 403 (platform flag, plan or scenario disallows) or 404
  (feature not configured by the operator) on load keeps the chip hidden. A session
- with neither internet nor the inbound card has no address to route to, so the
- chip stays visible but disabled with the reason (sessionCanExposePorts).
+ without the network feature has no address to route to, so the chip stays
+ visible but disabled with the reason — the same predicate as the globe next
+ to it (sessionHasNetwork), not a second one.
 -->
 
 <template>
@@ -36,8 +37,8 @@
     <button
       type="button"
       class="ports-chip"
-      :class="{ 'ports-chip-active': exposedPorts.length > 0, 'ports-chip-off': !canExpose }"
-      :title="canExpose ? t('exposedPorts.chipTitle') : noNetworkText"
+      :class="{ 'ports-chip-active': exposedPorts.length > 0, 'ports-chip-off': !hasNetwork }"
+      :title="hasNetwork ? t('exposedPorts.chipTitle') : noNetworkText"
       :aria-expanded="open"
       data-testid="exposed-ports-chip"
       @click.stop="toggle"
@@ -56,7 +57,7 @@
           <span class="ports-popover-hint">{{ t('exposedPorts.hint') }}</span>
         </div>
 
-        <p v-if="!canExpose" class="ports-locked">
+        <p v-if="!hasNetwork" class="ports-locked">
           <Lock :size="16" aria-hidden="true" /> {{ noNetworkText }}
         </p>
 
@@ -86,7 +87,7 @@
           <p v-if="isLoading" class="ports-empty">
             <Loader2 :size="16" class="ocf-spin" aria-hidden="true" /> {{ t('exposedPorts.loading') }}
           </p>
-          <p v-else-if="exposedPorts.length === 0 && canExpose" class="ports-empty">
+          <p v-else-if="exposedPorts.length === 0 && hasNetwork" class="ports-empty">
             {{ t('exposedPorts.empty') }}
           </p>
           <div v-for="ep in exposedPorts" :key="ep.id" class="exposed-port-entry">
@@ -137,8 +138,7 @@ import { useNotification } from '../../composables/useNotification'
 interface Props {
   sessionId?: string
   isActive?: boolean
-  /** A public URL can reach the session (sessionCanExposePorts). */
-  canExpose?: boolean
+  hasNetwork?: boolean
   /** The session had internet and the training team cut it (#384). */
   networkCut?: boolean
 }
@@ -146,7 +146,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   sessionId: undefined,
   isActive: false,
-  canExpose: false,
+  hasNetwork: false,
   networkCut: false
 })
 

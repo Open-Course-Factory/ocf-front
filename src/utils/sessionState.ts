@@ -116,31 +116,18 @@ export function canConnectToTerminal(
  * Legacy sessions created before the composed-feature model have no
  * `composed_features` and therefore display as off (acceptable by design).
  */
-export function sessionHasNetwork(session: ComposedSession | null | undefined): boolean {
+export function sessionHasNetwork(
+  session: { composed_features?: string | null; network_disabled?: boolean } | null | undefined
+): boolean {
+  const raw = session?.composed_features
+  if (!raw) return false
   // A trainer cut the session's internet (#384): the feature is there, off.
   if (session?.network_disabled === true) return false
-  return composedFeatures(session).network === true
-}
-
-/**
- * Whether a public URL can reach a port of the session: it has internet, or
- * the inbound card of a server trial, which takes connections in and opens
- * none.
- */
-export function sessionCanExposePorts(session: ComposedSession | null | undefined): boolean {
-  return sessionHasNetwork(session) || composedFeatures(session).inbound === true
-}
-
-type ComposedSession = { composed_features?: string | null; network_disabled?: boolean }
-
-// The session's enabled features; malformed or missing JSON enables none.
-function composedFeatures(session: ComposedSession | null | undefined): Record<string, unknown> {
-  const raw = session?.composed_features
-  if (!raw) return {}
   try {
-    return JSON.parse(raw) ?? {}
+    const parsed = JSON.parse(raw)
+    return parsed?.network === true
   } catch {
-    return {}
+    return false
   }
 }
 

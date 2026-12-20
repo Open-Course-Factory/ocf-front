@@ -12,7 +12,6 @@
  */
 
 import { labLaunchRefusalKey } from '../utils/labLaunchRefusal'
-import { isNeedsServerReason, useLabAvailability } from './useLabAvailability'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslations } from './useTranslations'
@@ -22,6 +21,7 @@ import { isQuotaFullRejection, useBudgetRejection } from './useBudgetRejection'
 import { isSessionBlockRejection, useSessionBlockRejection } from './useSessionBlockRejection'
 import { scenarioSessionService } from '../services/domain/scenario'
 import { runPageRoute } from '../utils/runPageRoute'
+import { isNeedsServerReason, useLabAvailability } from './useLabAvailability'
 
 // The backend's 409 on launching, relaunching or abandoning a run of an exam
 // the learner already handed in.
@@ -37,7 +37,7 @@ export function useScenarioRunRecovery() {
   const { isDunningRejection, getDunningCopy } = useDunningRejection()
   const { getResumeQuotaFullMessage, budgetRefusalMessage } = useBudgetRejection()
   const { getSessionBlockMessage } = useSessionBlockRejection()
-  const { needsServerRefusal } = useLabAvailability()
+  const { paidPlanAction, needsServerRefusal } = useLabAvailability()
   const { t } = useTranslations({
     en: {
       runRecovery: {
@@ -58,6 +58,8 @@ export function useScenarioRunRecovery() {
         serversRequired: 'Your organization runs its labs on the servers only, and this lab runs in the browser. Ask your trainer.',
         needsPaidPlan: 'This lab runs on our servers, which your plan does not include. Switch to a paid plan to run it.',
         needsPaidPlanOrDevice: 'This lab runs in your browser, which cannot start its machine. Open it on a computer with Chrome or Firefox, or switch to a paid plan to run it on our servers.',
+        needsPaidPlanTitle: 'A plan with servers',
+        close: 'Close',
         tooManyMachines: 'This lab has more than 16 machines, the most a lab may have. Ask your trainer.',
         labStarting: 'A lab is already starting for you. Wait a moment, then try again.',
         cannotStart: 'This lab cannot start: {why}. Ask your trainer.',
@@ -86,6 +88,8 @@ export function useScenarioRunRecovery() {
         serversRequired: 'Votre organisation fait tourner ses labs sur les serveurs seulement, et ce lab tourne dans le navigateur. Demandez à votre formateur.',
         needsPaidPlan: 'Ce lab tourne sur nos serveurs, que votre offre n\'inclut pas. Passez à une offre payante pour le lancer.',
         needsPaidPlanOrDevice: 'Ce lab tourne dans votre navigateur, qui ne peut pas lancer sa machine. Ouvrez-le sur un ordinateur avec Chrome ou Firefox, ou passez à une offre payante pour le lancer sur nos serveurs.',
+        needsPaidPlanTitle: 'Une offre avec serveurs',
+        close: 'Fermer',
         tooManyMachines: 'Ce lab a plus de 16 machines, le maximum pour un lab. Demandez à votre formateur.',
         labStarting: 'Un lab est déjà en train de démarrer pour vous. Patientez un instant, puis réessayez.',
         cannotStart: 'Ce lab ne peut pas démarrer : {why}. Demandez à votre formateur.',
@@ -149,6 +153,15 @@ export function useScenarioRunRecovery() {
     }
     if (action === 'resume' && isQuotaFullRejection(err)) {
       showError(`${await getResumeQuotaFullMessage()} ${t('runRecovery.progressKept')}`)
+      return
+    }
+    const offer = paidPlanAction(err?.response?.data?.reason)
+    if (offer) {
+      const confirmed = await showConfirm(refusalMessage(err, action), t('runRecovery.needsPaidPlanTitle'), {
+        confirmButtonText: offer.label,
+        cancelButtonText: t('runRecovery.close')
+      })
+      if (confirmed) Promise.resolve(router.push(offer.to)).catch(() => {})
       return
     }
     showError(refusalMessage(err, action))

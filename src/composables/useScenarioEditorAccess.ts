@@ -50,7 +50,6 @@ import { useCurrentUserStore } from '../stores/currentUser'
 import { useOrganizationsStore } from '../stores/organizations'
 import { useUserMembershipsStore } from '../stores/userMemberships'
 import { useAdminViewMode } from './useAdminViewMode'
-import { usePermissionsStore } from '../stores/permissions'
 
 export interface ScenarioEditorAccess {
   canAccessScenarioEditor: ComputedRef<boolean>
@@ -64,17 +63,9 @@ export function useScenarioEditorAccess(): ScenarioEditorAccess {
   const membershipsStore = useUserMembershipsStore()
   const { shouldShowAllData } = useAdminViewMode()
 
-  const permissionsStore = usePermissionsStore()
-
   const canAccessScenarioEditor = computed<boolean>(() => {
     // 1. Platform admin (unless toggled to "view as standard user")
     if (shouldShowAllData.value) return true
-
-    // Writing labs is for paying plans (ocf-core #710): ocf-core's verdict
-    // over all the user's organizations. A free account owns its personal
-    // organization, so the role rules below alone would let it in. Missing
-    // reads as no.
-    if (permissionsStore.effectiveFeatures?.authors_labs_somewhere !== true) return false
 
     // 2. Org owner (`owner_user_id === currentUser.userId`) — kept for
     //    legacy fixtures and demo orgs that only set ownership without
