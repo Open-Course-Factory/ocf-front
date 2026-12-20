@@ -84,11 +84,11 @@ const { t } = useTranslations({
   },
   fr: {
     checkoutReturn: {
-      activating: { title: 'Paiement reçu', text: "Nous activons votre plan. Cela prend en général moins d'une minute." },
-      activated: { title: 'Votre plan {plan} est actif', text: 'Merci. Vous pouvez vous en servir dès maintenant.' },
-      slow: { title: 'Paiement reçu, activation en cours', text: "Stripe a bien reçu votre paiement, mais l'activation prend plus longtemps que d'habitude. Vous n'avez rien à refaire : votre plan apparaîtra dans Mon abonnement d'ici quelques minutes." },
-      canceled: { title: 'Paiement annulé', text: "Vous n'avez rien payé et votre plan n'a pas changé. Vous pouvez reprendre quand vous voulez." },
-      plan: 'Plan',
+      activating: { title: 'Paiement reçu', text: "Nous activons votre offre. Cela prend en général moins d'une minute." },
+      activated: { title: 'Votre offre {plan} est active', text: 'Merci. Vous pouvez vous en servir dès maintenant.' },
+      slow: { title: 'Paiement reçu, activation en cours', text: "Stripe a bien reçu votre paiement, mais l'activation prend plus longtemps que d'habitude. Vous n'avez rien à refaire : votre offre apparaîtra dans Mon abonnement d'ici quelques minutes." },
+      canceled: { title: 'Paiement annulé', text: "Vous n'avez rien payé et votre offre n'a pas changé. Vous pouvez reprendre quand vous voulez." },
+      plan: 'Offre',
       amount: 'Montant',
       amountValue: '{price} TTC par {interval}',
       nextPayment: 'Prochain prélèvement',
@@ -100,7 +100,7 @@ const { t } = useTranslations({
         terminal: 'Prochaine étape : lancez votre première machine',
         terminalCta: 'Lancer une machine'
       },
-      backToPlans: 'Revenir aux plans',
+      backToPlans: 'Revenir aux offres',
       checkAgain: 'Vérifier à nouveau',
       mySubscription: 'Mon abonnement',
       support: 'Écrire au support'

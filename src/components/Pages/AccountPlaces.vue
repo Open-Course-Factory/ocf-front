@@ -150,7 +150,7 @@ const { t } = useTranslations({
       loadingBatches: 'Chargement de vos achats…',
       noBatches: "Vous n'avez pas encore acheté de places",
       noBatchesDescription: 'Achetez des places pour donner à vos apprenants l\'accès aux labs.',
-      ineligible: "Votre plan ne permet pas d'acheter des places pour des apprenants.",
+      ineligible: "Votre offre ne permet pas d'acheter des places pour des apprenants.",
       tableLabel: 'Vos achats de places',
       columns: { purchase: 'Achat', assigned: 'Places attribuées', period: 'Période', state: 'État', actions: 'Actions' },
       name: '{name}, {n} places',
