@@ -50,6 +50,7 @@
               :lab="lab"
               :deadline="deadline"
               :describe="section.kind !== 'class'"
+              :mark-public="inOrganization && section.kind === 'open'"
               :focused="lab.id === focusedId"
               :busy="!!busyLabId"
               :launching="busyLabId === lab.id"
@@ -181,7 +182,7 @@ const { exportScenario } = useScenarioExport()
 
 // --- The labs and the runs ------------------------------------------------------------
 
-const { scenarios, runs, isLoading, error, load, currentOrgId } = useLoadedLabs()
+const { scenarios, runs, isLoading, error, load, currentOrgId, inOrganization } = useLoadedLabs()
 const { labs, current, currentCourse, sections, severalClasses } = useMyLabs(scenarios, runs)
 
 // --- The lab they are on ----------------------------------------------------------------

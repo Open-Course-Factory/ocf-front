@@ -110,13 +110,14 @@
               size="compact"
               data-testid="welcome-discover-lab"
             >
-              <template v-if="fresh.refusal" #foot>
-                <span class="labinux-welcome-foot-note is-warning">
+              <template #foot>
+                <span v-if="inOrganization" class="badge badge-soft-purple labinux-welcome-public" data-testid="welcome-public-lab">{{ t('welcome.publicLab') }}</span>
+                <span v-if="fresh.refusal" class="labinux-welcome-foot-note is-warning">
                   {{ fresh.refusal }}
                   <router-link v-if="fresh.action" :to="fresh.action.to" data-testid="welcome-poster-action">{{ fresh.action.label }}</router-link>
                 </span>
               </template>
-              <template v-else #cta>
+              <template v-if="!fresh.refusal" #cta>
                 <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === fresh.lab.id" :disabled="!!busyLabId" @click="handleLaunch(fresh.lab, fresh.locale, fresh.title)">{{ t('welcome.start') }}</Button>
               </template>
             </ShowcasePoster>
@@ -135,6 +136,7 @@
               data-testid="welcome-replay-lab"
             >
               <template #foot>
+                <span v-if="inOrganization" class="badge badge-soft-purple labinux-welcome-public" data-testid="welcome-public-lab">{{ t('welcome.publicLab') }}</span>
                 <span class="labinux-welcome-foot-note" :class="{ 'is-warning': played.refusal }">
                   {{ played.refusal || played.outcome }}
                   <router-link v-if="played.action" :to="played.action.to" data-testid="welcome-poster-action">{{ played.action.label }}</router-link>
@@ -231,6 +233,7 @@ const { t, locale } = useTranslations({
       steps: '1 step | {n} steps',
       labTag: 'Lab',
       start: 'Start',
+      publicLab: 'Public lab',
       replayTitle: 'Play again',
       playAgain: 'Start again',
       emptyTitle: 'Nothing new for now',
@@ -272,6 +275,7 @@ const { t, locale } = useTranslations({
       steps: '1 étape | {n} étapes',
       labTag: 'Lab',
       start: 'Commencer',
+      publicLab: 'Lab public',
       replayTitle: 'Rejouer',
       playAgain: 'Refaire le lab',
       emptyTitle: 'Rien de nouveau pour le moment',
@@ -290,7 +294,7 @@ const { t, locale } = useTranslations({
 })
 
 const router = useRouter()
-const { scenarios, runs, isLoading, error, load, currentOrgId } = useLoadedLabs()
+const { scenarios, runs, isLoading, error, load, currentOrgId, inOrganization } = useLoadedLabs()
 const { labs, current, currentCourse, sections } = useMyLabs(scenarios, runs)
 const { busyLabId, handleLaunch, handleRebuild, isAskingLaunch, cancelLaunch, launchPreparation } = useLabLaunch(currentOrgId, load)
 const runStanding = useRunStanding()
@@ -420,6 +424,11 @@ onMounted(async () => {
 /* A button sits where the link of the other posters does. */
 .labinux-welcome-poster-action {
   align-self: flex-end;
+}
+
+/* Outside the organization's programme: the trainee and the trainer both see it. */
+.labinux-welcome-public {
+  align-self: flex-start;
 }
 
 .labinux-welcome-foot-note {

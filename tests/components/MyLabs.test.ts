@@ -13,7 +13,7 @@ const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showConfirm: vi.fn(), sh
 vi.mock('../../src/composables/useNotification', () => ({ useNotification: () => dialogs }))
 const api = vi.hoisted(() => ({ listScenarios: vi.fn(), getMyScenarioSessions: vi.fn(), launchScenario: vi.fn(), abandonSession: vi.fn(), resumeSession: vi.fn() }))
 vi.mock('../../src/services/domain/scenario', () => ({ scenarioSessionService: api }))
-vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' } }) }))
+vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' }, isPersonalOrganizationContext: false }) }))
 vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ currentSubscription: null }) }))
 vi.mock('../../src/composables/useScenarioEditorAccess', () => ({ useScenarioEditorAccess: () => ({ canAccessScenarioEditor: false, canExportScenario: () => false }) }))
 vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({ default: { template: '<button />' } }))
@@ -71,6 +71,14 @@ describe('Mes labs', () => {
     expect(sections[1].text()).toContain('1 lab, aucun terminé')
     expect(sections.map(section => section.findAll('[data-testid="scenario-card"]').length)).toEqual([1, 1, 0])
     expect(wrapper.text(), 'one class needs no name').not.toContain('Classe a')
+  })
+
+  it('tags a lab open to all as public, beside the class\'s labs', async () => {
+    const wrapper = await openPage([lab('shell', inClass('a', 'Linux')), lab('rogue')])
+    await wrapper.findAll('[data-testid="fold-section"]')[1].trigger('click')
+
+    expect(wrapper.get('[data-scenario-id="rogue"] [data-testid="lab-public-badge"]').text()).toBe('Lab public')
+    expect(wrapper.find('[data-scenario-id="shell"] [data-testid="lab-public-badge"]').exists()).toBe(false)
   })
 
   it('names the classes when there are several', async () => {
