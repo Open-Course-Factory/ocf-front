@@ -21,7 +21,7 @@ function use() {
 const blocked = (block_reason: string) => ({ id: 'lab-1', launchable: false, block_reason }) as AvailableScenario
 
 const TELL_TRAINER = 'Tell your trainer: the lab must be set to run on our servers.'
-const TELL_US = `Tell us at ${SUPPORT_EMAIL}: the lab must be set to run on our servers.`
+const TELL_US = `Write to us at ${SUPPORT_EMAIL}: the lab must be set to run on our servers.`
 
 describe('useLabAvailability, a lab that must run on a server', () => {
   beforeEach(() => setActivePinia(createPinia()))

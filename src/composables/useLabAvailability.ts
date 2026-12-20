@@ -73,7 +73,7 @@ export function useLabAvailability() {
           machine_needs_server: 'One of this lab\'s machines is a virtual machine or has extra disks, and the browser cannot run it.',
           needs_container: 'This lab needs a server and cannot run in the browser.',
           tellTrainer: 'Tell your trainer: the lab must be set to run on our servers.',
-          tellUs: 'Tell us at {email}: the lab must be set to run on our servers.'
+          tellUs: 'Write to us at {email}: the lab must be set to run on our servers.'
         },
         unavailableServersRequired: 'Your organization runs its labs on the servers only, and this lab runs in the browser.',
         unavailableDesktop: 'This lab needs its Linux desktop, which cannot open for you: the lab would run on a server, or desktops are switched off on this platform.',
@@ -108,7 +108,7 @@ export function useLabAvailability() {
           machine_needs_server: 'Une machine de ce lab est une machine virtuelle ou a des disques supplémentaires, et le navigateur ne peut pas la faire tourner.',
           needs_container: 'Ce lab a besoin d\'un serveur et ne peut pas tourner dans le navigateur.',
           tellTrainer: 'Prévenez votre formateur\u00a0: il faut régler le lab pour qu\'il tourne sur nos serveurs.',
-          tellUs: 'Prévenez-nous à {email}\u00a0: il faut régler le lab pour qu\'il tourne sur nos serveurs.'
+          tellUs: 'Écrivez-nous à {email}\u00a0: il faut régler le lab pour qu\'il tourne sur nos serveurs.'
         },
         unavailableServersRequired: 'Votre organisation fait tourner ses labs sur les serveurs seulement, et ce lab tourne dans le navigateur.',
         unavailableDesktop: 'Ce lab a besoin de son bureau Linux, qui ne peut pas s\'ouvrir pour vous\u00a0: le lab tournerait sur un serveur, ou les bureaux sont désactivés sur cette plateforme.',
