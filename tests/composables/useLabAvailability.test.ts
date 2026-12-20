@@ -74,4 +74,13 @@ describe('useLabAvailability', () => {
     expect(actionOf(blocked('offline'))).toBeNull()
     expect(actionOf(blocked('servers_required'))).toBeNull()
   })
+
+  it('names every refusal in a few words, for a place too small for the sentence', () => {
+    i18n.global.locale.value = 'fr'
+    const { labelOf } = availability()
+    expect(labelOf(blocked('needs_paid_plan'))).toBe('Offre payante')
+    expect(labelOf(blocked('size_over_plan'))).toBe('Offre trop petite')
+    expect(labelOf({ launchable: false, block_reason: 'local_machine_unavailable', local_machine_unavailable: 'device' } as AvailableScenario)).toBe('Ordinateur requis')
+    expect(labelOf(blocked('something_new'))).toBe('Hors ligne')
+  })
 })

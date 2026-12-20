@@ -113,10 +113,7 @@
             >
               <template #foot>
                 <span v-if="inOrganization" class="badge badge-soft-purple labinux-welcome-public" data-testid="welcome-public-lab">{{ t('welcome.publicLab') }}</span>
-                <span v-if="fresh.refusal" class="labinux-welcome-foot-note is-warning">
-                  {{ fresh.refusal }}
-                  <router-link v-if="fresh.action" :to="fresh.action.to" data-testid="welcome-poster-action">{{ fresh.action.label }}</router-link>
-                </span>
+                <LabRefusal v-if="fresh.refusal" :label="fresh.refusalLabel" :sentence="fresh.refusal" :action="fresh.action" />
               </template>
               <template v-if="!fresh.refusal" #cta>
                 <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === fresh.lab.id" :disabled="!!busyLabId" @click="handleLaunch(fresh.lab, fresh.locale, fresh.title)">{{ t('welcome.start') }}</Button>
@@ -138,10 +135,8 @@
             >
               <template #foot>
                 <span v-if="inOrganization" class="badge badge-soft-purple labinux-welcome-public" data-testid="welcome-public-lab">{{ t('welcome.publicLab') }}</span>
-                <span class="labinux-welcome-foot-note" :class="{ 'is-warning': played.refusal }">
-                  {{ played.refusal || played.outcome }}
-                  <router-link v-if="played.action" :to="played.action.to" data-testid="welcome-poster-action">{{ played.action.label }}</router-link>
-                </span>
+                <span class="labinux-welcome-foot-note">{{ played.outcome }}</span>
+                <LabRefusal v-if="played.refusal" :label="played.refusalLabel" :sentence="played.refusal" :action="played.action" />
               </template>
               <template v-if="!played.refusal && !played.examLocked" #cta>
                 <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === played.lab.id" :disabled="!!busyLabId" @click="handleLaunch(played.lab, played.locale, played.title)">{{ t('welcome.playAgain') }}</Button>
@@ -184,6 +179,7 @@ import ClassesElsewhereNotice from '../Common/ClassesElsewhereNotice.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import PageFrame from '../Common/PageFrame.vue'
 import ProgressBar from '../Common/ProgressBar.vue'
+import LabRefusal from '../Labs/LabRefusal.vue'
 import ShowcaseBillboard from '../Showcase/ShowcaseBillboard.vue'
 import ShowcasePoster from '../Showcase/ShowcasePoster.vue'
 import ShowcasePromise from '../Showcase/ShowcasePromise.vue'
@@ -351,7 +347,7 @@ const learnedClasses = computed(() => {
 
 // --- The labs to discover ---------------------------------------------------------------
 
-const { reasonOf, hintOf, actionOf } = useLabAvailability()
+const { reasonOf, hintOf, labelOf, actionOf } = useLabAvailability()
 
 const { finishedWords, unfinishedWords } = useRunOutcome()
 const openLabs = computed(() => (sections.value.find(section => section.kind === 'open')?.labs ?? []).map(({ lab }) => lab))
@@ -378,6 +374,7 @@ function labPoster(lab: MyLab) {
     locale: startLocale,
     title: labText(lab, startLocale).title,
     refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : '',
+    refusalLabel: isBlocked(scenario) ? labelOf(scenario) : '',
     /** What to do about the refusal, as a lab row offers it: the plans, for a free plan. */
     action: isBlocked(scenario) ? actionOf(scenario) : null
   }
@@ -442,9 +439,6 @@ onMounted(async () => {
   color: var(--color-text-muted);
 }
 
-.labinux-welcome-foot-note.is-warning {
-  color: var(--color-warning-text);
-}
 
 .labinux-welcome-more {
   align-self: flex-start;
