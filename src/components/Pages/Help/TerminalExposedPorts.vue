@@ -80,7 +80,7 @@ const { t } = useTranslations({
     exposedPortsHelp: {
       back: 'Back to Help Center',
       title: 'Show your work at a public URL',
-      intro: 'A program listening on a port inside your session — a web page, an API, a dashboard — can be published at a public URL for a while, so that you, your trainer or anyone with the link can open it in a browser.',
+      intro: 'A program listening on a port inside your session (a web page, an API, a dashboard) can be published at a public URL for a while, so that you, your trainer or anyone with the link can open it in a browser.',
       requirements: {
         title: 'What you need',
         network: 'A running session started with Internet access on (Advanced options). Without a network interface the Ports chip is locked and says: start a session with internet access to expose a port.',
@@ -117,7 +117,7 @@ const { t } = useTranslations({
     exposedPortsHelp: {
       back: 'Retour au Centre d\'Aide',
       title: 'Montrer votre travail sur une URL publique',
-      intro: 'Un programme qui écoute sur un port dans votre session — une page web, une API, un tableau de bord — peut être publié un moment sur une URL publique, pour que vous, votre formateur ou toute personne qui a le lien puisse l\'ouvrir dans un navigateur.',
+      intro: 'Un programme qui écoute sur un port dans votre session (une page web, une API, un tableau de bord) peut être publié un moment sur une URL publique, pour que vous, votre formateur ou toute personne qui a le lien puisse l\'ouvrir dans un navigateur.',
       requirements: {
         title: 'Ce qu\'il vous faut',
         network: 'Une session en cours démarrée avec l\'accès internet activé (Options avancées). Sans interface réseau, la puce Ports est verrouillée et l\'indique : démarrez une session avec accès internet pour exposer un port.',

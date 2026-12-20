@@ -426,7 +426,7 @@
               {{ t('scenarioEditor.instanceTypeUnknown', { key: model.instance_type }) }}
             </option>
             <option v-for="s in sizes" :key="s.key" :value="s.key">
-              {{ s.key }} — {{ s.name }} ({{ formatMcpuAsVcpu(effectiveCpuMcpu(s)) }} vCPU, {{ s.memory }} RAM)
+              {{ s.key }}: {{ s.name }} ({{ formatMcpuAsVcpu(effectiveCpuMcpu(s)) }} vCPU, {{ s.memory }} RAM)
             </option>
           </select>
           <input

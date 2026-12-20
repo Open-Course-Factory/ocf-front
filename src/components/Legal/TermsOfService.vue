@@ -199,7 +199,7 @@
         <p class="contact-info">
           <strong>{{ company.name }}</strong>, {{ company.legalForm }} {{ t('tos.contact.capital') }} {{ company.capital }}<br />
           {{ company.address }}<br />
-          {{ t('tos.contact.siret') }} {{ company.siret }} — {{ t('tos.contact.rcs') }} {{ company.rcs }} — {{ t('tos.contact.vat') }} {{ company.vatNumber }}<br />
+          {{ t('tos.contact.siret') }} {{ company.siret }}, {{ t('tos.contact.rcs') }} {{ company.rcs }}, {{ t('tos.contact.vat') }} {{ company.vatNumber }}<br />
           {{ contactEmail }}
         </p>
       </section>
@@ -356,7 +356,7 @@ const { t, locale } = useTranslations({
         title: '9. Right of Withdrawal',
         right: 'If you are a consumer resident in the European Union, you have fourteen (14) days from the conclusion of the contract to withdraw from a subscription, without giving any reason and without penalty.',
         immediateStart: 'Because the service is supplied digitally and immediately, you are asked at checkout to expressly request that it start during the withdrawal period, and to acknowledge that once the service has been fully performed you lose the right to withdraw. Where it has only been partly performed, you owe an amount proportionate to what was supplied before you withdrew.',
-        howTo: 'To withdraw, tell us in an unambiguous statement — an email to the address in the contact section is enough. No particular form is required.',
+        howTo: 'To withdraw, tell us in an unambiguous statement: an email to the address in the contact section is enough. No particular form is required.',
         refund: 'We refund the sums due within fourteen (14) days of being informed, using the same payment method you used, at no cost to you.',
         professionalTitle: 'Business customers:',
         professional: 'The right of withdrawal is a consumer protection and does not apply to purchases made for professional purposes.'
@@ -595,7 +595,7 @@ const { t, locale } = useTranslations({
         title: '9. Droit de Rétractation',
         right: 'Si vous êtes un consommateur résidant dans l\'Union Européenne, vous disposez de quatorze (14) jours à compter de la conclusion du contrat pour vous rétracter d\'un abonnement, sans avoir à motiver votre décision et sans pénalité.',
         immediateStart: 'Le service étant fourni sous forme numérique et de manière immédiate, il vous est demandé lors du paiement de demander expressément que son exécution commence pendant le délai de rétractation, et de reconnaître que vous perdez ce droit une fois le service pleinement exécuté. S\'il n\'a été que partiellement exécuté, vous restez redevable d\'un montant proportionnel à ce qui vous a été fourni avant votre rétractation.',
-        howTo: 'Pour vous rétracter, il suffit de nous adresser une déclaration dénuée d\'ambiguïté — un courriel à l\'adresse figurant dans la section Contact suffit. Aucune forme particulière n\'est exigée.',
+        howTo: 'Pour vous rétracter, il suffit de nous adresser une déclaration dénuée d\'ambiguïté : un courriel à l\'adresse figurant dans la section Contact suffit. Aucune forme particulière n\'est exigée.',
         refund: 'Nous vous remboursons les sommes dues dans les quatorze (14) jours suivant la réception de votre décision, par le même moyen de paiement que celui utilisé, sans frais pour vous.',
         professionalTitle: 'Clients professionnels :',
         professional: 'Le droit de rétractation est une protection du consommateur : il ne s\'applique pas aux achats effectués à des fins professionnelles.'
@@ -709,7 +709,7 @@ const company = COMPANY;
 
 const mediator = CONSUMER_MEDIATOR;
 const mediatorContact = computed(() =>
-  [mediator.name, mediator.address, mediator.website].filter(Boolean).join(' — ')
+  [mediator.name, mediator.address, mediator.website].filter(Boolean).join(', ')
 );
 </script>
 

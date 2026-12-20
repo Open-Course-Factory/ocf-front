@@ -128,14 +128,14 @@ const { t } = useTranslations({
         what: {
           title: 'A group of learners, a trainer, labs',
           p1: 'A class is a group inside a team organization. It has:',
-          owner: '<strong>an owner</strong> — the trainer who created it. Only the owner (or a platform administrator) can delete it or hand over the owner role;',
-          managers: '<strong>managers</strong>, optionally — colleagues or assistants who see the same five pages as the owner and can add learners, assign labs and supervise;',
-          members: '<strong>members</strong> — the learners. They are the ones a lab is started for, the ones counted as "connected", the ones whose results you read.',
+          owner: '<strong>an owner</strong>: the trainer who created it. Only the owner (or a platform administrator) can delete it or hand over the owner role;',
+          managers: '<strong>managers</strong>, optionally: colleagues or assistants who see the same five pages as the owner and can add learners, assign labs and supervise;',
+          members: '<strong>members</strong>: the learners. They are the ones a lab is started for, the ones counted as "connected", the ones whose results you read.',
           p2: 'Labs are assigned to the class as a whole. Each learner works in their own terminal; you follow all of them from one screen.'
         },
         where: {
           title: 'Classes live in a team organization',
-          p1: 'Your personal space carries your plan, not your classes. To open a class you need a team organization — create one from Organizations — and a plan that covers teaching (Formateur, or a School / training-organization plan). On a plan that does not, "My classes" offers the upgrade instead of a creation form.',
+          p1: 'Your personal space carries your plan, not your classes. To open a class you need a team organization (create one from Organizations) and a plan that covers teaching (Formateur, or a School / training-organization plan). On a plan that does not, "My classes" offers the upgrade instead of a creation form.',
           p2: '"My classes" shows the classes and the groups you run in all your organisations, one section per organisation.'
         },
         console: {
@@ -170,11 +170,11 @@ const { t } = useTranslations({
         pages: {
           title: 'The pages of a class',
           p1: 'Opening a class shows its name, "x/y connected", and its pages:',
-          live: '<strong>Live</strong> — the learners, those to help first, with their screens.',
-          members: '<strong>Learners</strong> — the roster: add, remove, change roles, regenerate passwords.',
-          scenarios: '<strong>Prepare</strong> — the labs, by course: add, hide, start for all.',
-          analytics: '<strong>Results</strong> — how far the class got on each lab, the grades, the participation sheet, the commands typed.',
-          settings: '<strong>Settings</strong>, at the top right — name, size, sub-groups, archiving.',
+          live: '<strong>Live</strong>: the learners, those to help first, with their screens.',
+          members: '<strong>Learners</strong>: the roster (add, remove, change roles, regenerate passwords).',
+          scenarios: '<strong>Prepare</strong>: the labs, by course (add, hide, start for all).',
+          analytics: '<strong>Results</strong>: how far the class got on each lab, the grades, the participation sheet, the commands typed.',
+          settings: '<strong>Settings</strong>, at the top right: name, size, sub-groups, archiving.',
           p2: 'Learners who open the class only see the Learners page. The others are for the owner and the managers.'
         },
         next: {
@@ -193,14 +193,14 @@ const { t } = useTranslations({
         what: {
           title: 'Des apprenants, un formateur, des labs',
           p1: 'Une classe est un groupe au sein d\'une organisation d\'équipe. Elle a :',
-          owner: '<strong>un propriétaire</strong> — le formateur qui l\'a créée. Lui seul (ou un administrateur de la plateforme) peut la supprimer ou céder le rôle de propriétaire ;',
-          managers: '<strong>des gestionnaires</strong>, éventuellement — collègues ou assistants qui voient les mêmes cinq pages que le propriétaire et peuvent ajouter des apprenants, assigner des labs et superviser ;',
-          members: '<strong>des membres</strong> — les apprenants. Ce sont eux pour qui un lab est lancé, eux qui sont comptés comme « connectés », eux dont vous lisez les résultats.',
+          owner: '<strong>un propriétaire</strong>\u00a0: le formateur qui l\'a créée. Lui seul (ou un administrateur de la plateforme) peut la supprimer ou céder le rôle de propriétaire ;',
+          managers: '<strong>des gestionnaires</strong>, éventuellement\u00a0: collègues ou assistants qui voient les mêmes cinq pages que le propriétaire et peuvent ajouter des apprenants, assigner des labs et superviser ;',
+          members: '<strong>des membres</strong>\u00a0: les apprenants. Ce sont eux pour qui un lab est lancé, eux qui sont comptés comme « connectés », eux dont vous lisez les résultats.',
           p2: 'Les labs sont assignés à la classe entière. Chaque apprenant travaille dans son propre terminal ; vous les suivez tous depuis un seul écran.'
         },
         where: {
           title: 'Les classes vivent dans une organisation d\'équipe',
-          p1: 'Votre espace personnel porte votre forfait, pas vos classes. Pour ouvrir une classe, il vous faut une organisation d\'équipe — créez-la depuis Organisations — et un forfait qui couvre l\'enseignement (Formateur, ou un forfait École / Organisme de formation). Avec un forfait qui ne le couvre pas, « Mes classes » propose la mise à niveau à la place du formulaire de création.',
+          p1: 'Votre espace personnel porte votre forfait, pas vos classes. Pour ouvrir une classe, il vous faut une organisation d\'équipe (créez-la depuis Organisations) et un forfait qui couvre l\'enseignement (Formateur, ou un forfait École / Organisme de formation). Avec un forfait qui ne le couvre pas, « Mes classes » propose la mise à niveau à la place du formulaire de création.',
           p2: '« Mes classes » montre les classes et les groupes que vous animez dans toutes vos organisations, une section par organisation.'
         },
         console: {
@@ -235,11 +235,11 @@ const { t } = useTranslations({
         pages: {
           title: 'Les pages d\'une classe',
           p1: 'Ouvrir une classe affiche son nom, «\u00a0x/y connectés\u00a0», et ses pages\u00a0:',
-          live: '<strong>En direct</strong> — les apprenants, ceux à aider en premier, avec leur écran.',
-          members: '<strong>Apprenants</strong> — l\'effectif : ajouter, retirer, changer les rôles, régénérer des mots de passe.',
-          scenarios: '<strong>Préparer</strong> — les labs, par cours\u00a0: ajouter, masquer, démarrer pour tous.',
-          analytics: '<strong>Bilan</strong> — où la classe en est de chaque lab, les notes, la feuille de participation, les commandes tapées.',
-          settings: '<strong>Réglages</strong>, en haut à droite — nom, taille, sous-groupes, archivage.',
+          live: '<strong>En direct</strong>\u00a0: les apprenants, ceux à aider en premier, avec leur écran.',
+          members: '<strong>Apprenants</strong>\u00a0: l\'effectif (ajouter, retirer, changer les rôles, régénérer des mots de passe).',
+          scenarios: '<strong>Préparer</strong>\u00a0: les labs, par cours (ajouter, masquer, démarrer pour tous).',
+          analytics: '<strong>Bilan</strong>\u00a0: où la classe en est de chaque lab, les notes, la feuille de participation, les commandes tapées.',
+          settings: '<strong>Réglages</strong>, en haut à droite\u00a0: nom, taille, sous-groupes, archivage.',
           p2: 'Un apprenant qui ouvre la classe ne voit que la page Apprenants. Les autres sont réservées au propriétaire et aux gestionnaires.'
         },
         next: {

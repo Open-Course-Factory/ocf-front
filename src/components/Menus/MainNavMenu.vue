@@ -178,16 +178,16 @@ import { isAssignedSubscription } from '../../utils/subscriptionHelpers';
 const { t: tNav } = useTranslations({
   fr: {
     nav: {
-      featureAvailableInOrg: "Disponible dans {orgName} — changez d'organisation pour y accéder",
-      featureNotInCurrentOrg: "Non disponible dans cette organisation — changez d'organisation pour y accéder",
+      featureAvailableInOrg: "Disponible dans {orgName}. Changez d'organisation pour y accéder",
+      featureNotInCurrentOrg: "Non disponible dans cette organisation. Changez d'organisation pour y accéder",
       help: 'Aide',
       home: 'Accueil',
     }
   },
   en: {
     nav: {
-      featureAvailableInOrg: 'Available in {orgName} — switch organization to access',
-      featureNotInCurrentOrg: 'Not available in current organization — switch organization to access',
+      featureAvailableInOrg: 'Available in {orgName}. Switch organization to access',
+      featureNotInCurrentOrg: 'Not available in current organization. Switch organization to access',
       help: 'Help',
       home: 'Home',
     }

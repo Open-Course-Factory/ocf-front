@@ -179,7 +179,7 @@ const { t } = useTranslations({
             title: 'Choose the role and confirm',
             description: '"Member" for a learner, "Manager" for a colleague who will co-teach the class.'
           },
-          limits: 'A class at its maximum members refuses the addition ("Group is at maximum capacity" — raise the limit in Settings). An archived class refuses new members too: restore it first.'
+          limits: 'A class at its maximum members refuses the addition ("Group is at maximum capacity"; raise the limit in Settings). An archived class refuses new members too: restore it first.'
         },
         csv: {
           title: 'Importing a whole class by CSV',
@@ -208,14 +208,14 @@ const { t } = useTranslations({
           title: 'Regenerating passwords',
           p1: 'For learners who lost theirs, or when you did not keep the credentials file:',
           s1: 'On the Learners page, tick the learners concerned ("Select all" ticks everyone but the owner).',
-          s2: 'Click "Regenerate passwords (n)" and confirm — their current passwords stop working immediately.',
+          s2: 'Click "Regenerate passwords (n)" and confirm. Their current passwords stop working immediately.',
           s3: 'The new credentials are shown once; download the CSV or copy them before closing.'
         },
         roles: {
           title: 'Roles in a class',
-          member: '<strong>Member</strong> — a learner. Sees the Learners page of the class, receives the sessions started for the class, appears in the live view and the results.',
-          manager: '<strong>Manager</strong> — a co-trainer. Sees all five pages, adds and removes learners, assigns and starts labs, supervises terminals. Not counted as a learner.',
-          owner: '<strong>Owner</strong> — the creator. Everything a manager can do, plus deleting the class and handing over the owner role.',
+          member: '<strong>Member</strong>: a learner. Sees the Learners page of the class, receives the sessions started for the class, appears in the live view and the results.',
+          manager: '<strong>Manager</strong>: a co-trainer. Sees all five pages, adds and removes learners, assigns and starts labs, supervises terminals. Not counted as a learner.',
+          owner: '<strong>Owner</strong>: the creator. Everything a manager can do, plus deleting the class and handing over the owner role.',
           subgroups: 'Members of a sub-group are listed in the parent class too, with the sub-group\'s name as a badge.'
         },
         next: {
@@ -255,7 +255,7 @@ const { t } = useTranslations({
             title: 'Choisissez le rôle et validez',
             description: '« Membre » pour un apprenant, « Gestionnaire » pour un collègue qui co-animera la classe.'
           },
-          limits: 'Une classe qui a atteint ses membres maximum refuse l\'ajout (« Le groupe a atteint sa capacité maximale » — relevez la limite dans les Réglages). Une classe archivée refuse aussi les nouveaux membres : restaurez-la d\'abord.'
+          limits: 'Une classe qui a atteint ses membres maximum refuse l\'ajout (« Le groupe a atteint sa capacité maximale » ; relevez la limite dans les Réglages). Une classe archivée refuse aussi les nouveaux membres : restaurez-la d\'abord.'
         },
         csv: {
           title: 'Importer une classe entière par CSV',
@@ -284,14 +284,14 @@ const { t } = useTranslations({
           title: 'Régénérer des mots de passe',
           p1: 'Pour les apprenants qui ont perdu le leur, ou si vous n\'avez pas gardé le fichier d\'identifiants :',
           s1: 'Sur la page Apprenants, cochez les apprenants concernés (« Tout sélectionner » coche tout le monde sauf le propriétaire).',
-          s2: 'Cliquez sur « Régénérer les mots de passe (n) » et confirmez — leurs mots de passe actuels cessent de fonctionner immédiatement.',
+          s2: 'Cliquez sur « Régénérer les mots de passe (n) » et confirmez. Leurs mots de passe actuels cessent de fonctionner immédiatement.',
           s3: 'Les nouveaux identifiants s\'affichent une seule fois ; téléchargez le CSV ou copiez-les avant de fermer.'
         },
         roles: {
           title: 'Les rôles dans une classe',
-          member: '<strong>Membre</strong> — un apprenant. Voit la page Apprenants de la classe, reçoit les sessions lancées pour la classe, apparaît dans le direct et les résultats.',
-          manager: '<strong>Gestionnaire</strong> — un co-formateur. Voit les cinq pages, ajoute et retire des apprenants, assigne et lance des labs, supervise les terminaux. N\'est pas compté comme apprenant.',
-          owner: '<strong>Propriétaire</strong> — le créateur. Tout ce que peut un gestionnaire, plus la suppression de la classe et la cession du rôle de propriétaire.',
+          member: '<strong>Membre</strong> : un apprenant. Voit la page Apprenants de la classe, reçoit les sessions lancées pour la classe, apparaît dans le direct et les résultats.',
+          manager: '<strong>Gestionnaire</strong> : un co-formateur. Voit les cinq pages, ajoute et retire des apprenants, assigne et lance des labs, supervise les terminaux. N\'est pas compté comme apprenant.',
+          owner: '<strong>Propriétaire</strong> : le créateur. Tout ce que peut un gestionnaire, plus la suppression de la classe et la cession du rôle de propriétaire.',
           subgroups: 'Les membres d\'un sous-groupe apparaissent aussi dans la classe parente, avec le nom du sous-groupe en badge.'
         },
         next: {

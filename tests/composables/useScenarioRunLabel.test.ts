@@ -106,8 +106,8 @@ describe('useScenarioRunLabel', () => {
   const paused = { resumable: true, resume_mode: 'paused' }
 
   it('names the step a paused run resumes at', () => {
-    expect(labelIn('en')(run({ ...paused, completed_steps: 3 }))).toBe('Paused — resume at step 4')
-    expect(labelIn('fr')(run({ ...paused, completed_steps: 3 }))).toBe('En pause — reprendre à l\'étape 4')
+    expect(labelIn('en')(run({ ...paused, completed_steps: 3 }))).toBe('Paused, resume at step 4')
+    expect(labelIn('fr')(run({ ...paused, completed_steps: 3 }))).toBe('En pause, reprendre à l\'étape 4')
   })
 
   it('says only "Paused" when there is no step to name', () => {
@@ -156,13 +156,13 @@ describe('a run to rebuild', () => {
   // do, and "lost" alone reads as "my work is lost" — the progress is kept.
   it('says the environment is lost, the progress kept, and at which step', () => {
     expect(labelIn('en')(run({ ...rebuild, completed_steps: 3 })))
-      .toBe('Environment lost — progress kept (step 4)')
+      .toBe('Environment lost, progress kept (step 4)')
     expect(labelIn('fr')(run({ ...rebuild, completed_steps: 3 })))
-      .toBe('Environnement perdu — progression conservée (étape 4)')
+      .toBe('Environnement perdu, progression conservée (étape 4)')
   })
 
   it('says the same without a step when there is none to name', () => {
-    expect(labelIn('en')(run(rebuild))).toBe('Environment lost — progress kept')
-    expect(labelIn('fr')(run(rebuild))).toBe('Environnement perdu — progression conservée')
+    expect(labelIn('en')(run(rebuild))).toBe('Environment lost, progress kept')
+    expect(labelIn('fr')(run(rebuild))).toBe('Environnement perdu, progression conservée')
   })
 })
