@@ -48,6 +48,7 @@
             <div>
               <div class="labinux-plan-card-head">
                 <h2 :id="`plan-${plan.id}`">{{ plan.name }}</h2>
+                <span v-if="highlight && plan.id === highlightedPlanId" class="labinux-pill is-tag is-info" data-testid="plan-highlight-reason">{{ t(highlight.reason) }}</span>
                 <span v-if="!plan.is_active" class="labinux-pill is-tag">{{ t('plans.comingSoon') }}</span>
                 <AdminBadge v-if="!plan.is_active && isAdmin" icon-only />
                 <span class="labinux-pill is-tag is-info" :class="{ 'is-hidden': !isCurrentPlan(plan) }">{{ t('plans.current') }}</span>
@@ -105,8 +106,9 @@
           <thead>
             <tr>
               <th scope="col"><span class="ocf-sr-only">{{ t('plans.compare.included') }}</span></th>
-              <th v-for="plan in filteredPlans" :key="plan.id" scope="col" :class="{ 'is-current': isCurrentPlan(plan) }">
+              <th v-for="plan in filteredPlans" :key="plan.id" scope="col" :class="{ 'is-current': isCurrentPlan(plan), 'is-highlighted': plan.id === highlightedPlanId }">
                 <span class="labinux-plans-table-name">{{ plan.name }}</span>
+                <span v-if="highlight && plan.id === highlightedPlanId" class="labinux-pill is-tag is-info" data-testid="plan-highlight-reason">{{ t(highlight.reason) }}</span>
                 <span class="labinux-plans-table-price">{{ plan.price_amount > 0 ? `${formatPrice(plan.price_amount, plan.currency)} ${t('plans.per', { interval: formatBillingInterval(plan.billing_interval) })}` : t('plans.free') }}</span>
               </th>
               <th scope="col">
@@ -118,7 +120,7 @@
           <tbody>
             <tr v-for="row in compareRows" :key="row.key" :data-test="`compare-row-${row.key}`">
               <th scope="row">{{ row.label }}</th>
-              <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'is-current': isCurrentPlan(plan) }">{{ row.value(plan) }}</td>
+              <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'is-current': isCurrentPlan(plan), 'is-highlighted': plan.id === highlightedPlanId }">{{ row.value(plan) }}</td>
               <td>{{ t('plans.contract.fixed') }}</td>
             </tr>
           </tbody>
@@ -223,6 +225,7 @@ const { formatBillingInterval, derivePlanBullets } = usePlanFormatters()
 const { t, locale } = useTranslations({
   en: {
     plans: {
+      highlight: { servers: 'To run this lab', classes: 'To run your classes' },
       pageTitle: 'Plans',
       pageDescription: 'All prices include VAT. You can change plans at any time.',
       viewLabel: 'Display',
@@ -305,6 +308,7 @@ const { t, locale } = useTranslations({
   },
   fr: {
     plans: {
+      highlight: { servers: 'Pour lancer ce lab', classes: 'Pour animer vos classes' },
       pageTitle: 'Plans',
       pageDescription: 'Tous les prix sont TTC. Vous pouvez changer de plan à tout moment.',
       viewLabel: 'Affichage',
@@ -498,15 +502,22 @@ const compareRows = computed(() => [
 // Methods
 const route = useRoute()
 
-// ?highlight=servers, from a lab a free plan cannot run (useLabAvailability
-// paidPlanAction): the cheapest plan the person could take whose labs may run
-// on our servers. browser_only is ocf-core's LocalMachinesBrowserOnly, the
-// one setting that never uses a server.
+// ?highlight=<need>, from a link that sends the person here for one thing:
+// the cheapest plan they could take that has it, marked with why.
+// servers: from a lab a free plan cannot run (useLabAvailability
+// paidPlanAction); browser_only is ocf-core's LocalMachinesBrowserOnly, the
+// one setting that never uses a server. classes: from what a trainer does.
+const HIGHLIGHTS: Record<string, { has: (plan: any) => boolean, reason: string }> = {
+  servers: { has: plan => plan.local_machines !== 'browser_only', reason: 'plans.highlight.servers' },
+  classes: { has: plan => plan.group_management_enabled === true, reason: 'plans.highlight.classes' },
+}
+const highlight = computed(() => HIGHLIGHTS[String(route.query.highlight)] ?? null)
 const highlightedPlanId = computed(() => {
-  if (route.query.highlight !== 'servers') return null
-  const withServers = filteredPlans.value.filter((p: any) => p.is_active && !isCurrentPlan(p) && p.local_machines !== 'browser_only')
-  withServers.sort((a: any, b: any) => a.price_amount - b.price_amount)
-  return withServers[0]?.id ?? null
+  const need = highlight.value
+  if (!need) return null
+  const fitting = filteredPlans.value.filter((p: any) => p.is_active && !isCurrentPlan(p) && need.has(p))
+  fitting.sort((a: any, b: any) => a.price_amount - b.price_amount)
+  return fitting[0]?.id ?? null
 })
 
 onMounted(async () => {
@@ -987,6 +998,11 @@ async function confirmCheckout() {
 
 .labinux-plans-table .is-current {
   background: var(--color-primary-bg);
+}
+
+/* The marked plan's column, edged on both sides. */
+.labinux-plans-table .is-highlighted {
+  box-shadow: inset 2px 0 0 var(--color-primary), inset -2px 0 0 var(--color-primary);
 }
 
 .labinux-plans-table-name {
