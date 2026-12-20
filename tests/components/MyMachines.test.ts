@@ -217,7 +217,21 @@ describe('My machines', () => {
       await tile(page, 'pg').trigger('click')
       expect(panel(page).text()).toContain('needs a larger size than your plan allows')
       expect(startButton(page).attributes('disabled')).toBeDefined()
-      expect(tile(page, 'pg').find('[role="img"]').attributes('aria-label')).toContain('larger size')
+    })
+
+    it('tags what ocf-core would start as available, and nothing it gave no verdict on', async () => {
+      const page = await mountPage()
+
+      expect(tile(page, 'debian-web').text()).toContain('Available')
+      expect(tile(page, 'scratch').text()).not.toContain('Available')
+      expect(tile(page, 'pg').text()).not.toContain('Available')
+    })
+
+    it('writes on the tile why a machine cannot start', async () => {
+      const page = await mountPage()
+
+      expect(tile(page, 'pg').text()).toContain('This machine needs a larger size than your plan allows.')
+      expect(tile(page, 'legacy').text()).toContain('The image this machine is built on is not on any server you can use.')
     })
 
     it('keeps the size a template asks for when it resolves on no server', async () => {
