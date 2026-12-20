@@ -866,9 +866,22 @@ async function confirmCheckout() {
   border: 2px solid var(--color-primary);
 }
 
+/* The plan a page sent the person here for, lit like the welcome page's billboard. */
 .labinux-plan-card.is-highlighted {
+  position: relative;
   border: 2px solid var(--color-primary);
-  box-shadow: var(--shadow-focus-primary);
+  box-shadow: var(--shadow-billboard);
+}
+
+.labinux-plan-card.is-highlighted::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 4px;
+  border-radius: 0 0 var(--border-radius-full) var(--border-radius-full);
+  background: var(--gradient-brand);
 }
 
 .labinux-plan-card-head {
