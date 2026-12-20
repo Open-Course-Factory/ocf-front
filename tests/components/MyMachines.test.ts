@@ -376,6 +376,18 @@ describe('My machines', () => {
       expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-42' } })
     })
 
+    it('marks a running machine with the brand stripe, and not one still in preparation', async () => {
+      vi.useFakeTimers()
+      boots = [{ ...readyBoot, status: 'running_setup', elapsed_seconds: 72 }, readyBoot]
+      const page = await mountPage()
+
+      await startMachine(page, 'debian-web')
+      expect(page.get('[data-testid="machine-sess-42"]').attributes('style')).toBeUndefined()
+
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(page.get('[data-testid="machine-sess-42"]').attributes('style')).toContain('--row-accent: var(--gradient-brand)')
+    })
+
     it('says how long it has been prepared while its setup runs, then opens it', async () => {
       vi.useFakeTimers()
       boots = [{ ...readyBoot, status: 'running_setup', elapsed_seconds: 72 }, readyBoot]
