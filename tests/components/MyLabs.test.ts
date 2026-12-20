@@ -64,6 +64,15 @@ describe('Mes labs', () => {
     expect(current.get('a').attributes('href')).toBe('/terminal-session/t-GameShell')
   })
 
+  it('shows the lab under way on the welcome page\'s billboard, with what it is about', async () => {
+    const wrapper = await openPage([lab('GameShell', { ...inClass('a', 'Linux'), description: 'Un château à explorer.' })], [underWay('GameShell')])
+
+    const current = wrapper.get('[data-testid="current-lab"]')
+    expect(current.classes()).toContain('labinux-billboard')
+    expect(current.get('.labinux-billboard-kicker').text()).toBe('Linux')
+    expect(textOf(current)).toContain('Un château à explorer.')
+  })
+
   it('shows the class\'s labs by course, and the open ones folded after them', async () => {
     const wrapper = await openPage([lab('routing', inClass('a', 'Réseaux')), lab('shell', inClass('a', 'Linux')), lab('rogue')], [run('shell')])
 
