@@ -80,6 +80,13 @@ describe('Welcome', () => {
     expect(others[0].classes()).toContain('labinux-poster--compact')
   })
 
+  it('puts the lab under way beside the promise, before the classes', async () => {
+    const wrapper = await openPage([lab('latest')], [underWay('latest')])
+
+    const promise = wrapper.get('.labinux-promise')
+    expect(promise.element.nextElementSibling?.getAttribute('data-testid')).toBe('welcome-resume')
+  })
+
   it('loads the labs again when the language changes, so their titles follow it', async () => {
     const wrapper = await openPage([lab('fresh', { title: 'Le disque est plein' })])
     api.listScenarios.mockResolvedValue([lab('fresh', { title: 'The disk is full' })])

@@ -12,14 +12,10 @@
 <template>
   <PageFrame class="labinux-welcome">
     <div class="labinux-welcome-body">
-      <ShowcasePromise :title="t('welcome.promise')" :accent="t('welcome.promiseAccent')" :sub="t('welcome.promiseSub')" />
-      <ClassesElsewhereNotice />
-
-      <div v-if="!classesSettled || (!labs.length && isLoading)" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
-      <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('welcome.retry')" @action="load" />
-      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t(freeAccount ? 'welcome.emptyFreeTitle' : 'welcome.emptyTitle')" :description="t(freeAccount ? 'welcome.emptyFree' : 'welcome.empty')" :action-text="t('welcome.seeMyLabs')" data-testid="welcome-empty" @action="router.push('/labs')" />
-
-      <template v-else>
+      <!-- The promise, and beside it on a wide page the lab under way. The promise
+           keeps its width with or without it, so nothing moves when the labs come. -->
+      <div class="labinux-welcome-top">
+        <ShowcasePromise :title="t('welcome.promise')" :accent="t('welcome.promiseAccent')" :sub="t('welcome.promiseSub')" />
         <ShowcaseSection v-if="current" :title="t('welcome.resumeTitle')" data-testid="welcome-resume">
           <CurrentLabBillboard
             :lab="current"
@@ -58,7 +54,14 @@
             </template>
           </template>
         </ShowcaseSection>
+      </div>
+      <ClassesElsewhereNotice />
 
+      <div v-if="!classesSettled || (!labs.length && isLoading)" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
+      <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('welcome.retry')" @action="load" />
+      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t(freeAccount ? 'welcome.emptyFreeTitle' : 'welcome.emptyTitle')" :description="t(freeAccount ? 'welcome.emptyFree' : 'welcome.empty')" :action-text="t('welcome.seeMyLabs')" data-testid="welcome-empty" @action="router.push('/labs')" />
+
+      <template v-else>
         <ShowcaseSection v-if="learnedClasses.length || taughtClasses.length" :title="t('welcome.classesTitle')" data-testid="welcome-classes">
           <template #posters>
             <ShowcasePoster
@@ -414,6 +417,19 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 40px;
+  container-type: inline-size;
+}
+
+.labinux-welcome-top {
+  display: grid;
+  gap: 40px;
+}
+
+@container (min-width: 900px) {
+  .labinux-welcome-top {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+  }
 }
 
 /* Outside the organization's programme: the trainee and the trainer both see it. */
