@@ -1,8 +1,19 @@
-import { computed, type Ref } from 'vue'
+import { computed, provide, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { useTranslations } from './useTranslations'
 import { inAppPath } from '../utils/inAppPath'
 import { CLASS_PAGE_NAMES } from '../router/classPages'
+
+/** Where "back" leads from the lab page, and what it says. */
+export interface BackLink {
+  target: ComputedRef<RouteLocationRaw>
+  label: ComputedRef<string>
+  /** The route name of the target, when known: tells two links to the same page apart. */
+  pageName: ComputedRef<string | undefined>
+}
+
+/** Provided by the lab page, so the end screens inside it lead to the same page. */
+export const BACK_LINK: InjectionKey<BackLink> = Symbol('backLink')
 
 export interface BackTargetSources {
   /** An in-app path the caller named in `?returnTo=` (the lab editor's preview). */
@@ -25,7 +36,7 @@ const backLabelKeys: Record<string, string> = {
   ...Object.fromEntries(Object.values(CLASS_PAGE_NAMES).map(name => [name, 'backTarget.class']))
 }
 
-const labelKeyOf = (routeName: unknown) => backLabelKeys[String(routeName)] ?? 'backTarget.back'
+const labelKeyOf = (routeName?: string) => (routeName && backLabelKeys[routeName]) || 'backTarget.back'
 
 /**
  * Where the lab page's "back" leads, and what it says. The top link and the
@@ -67,19 +78,22 @@ export function useBackTarget({ returnTo, supervisorGroup, sessionId, isLabRun }
   const previousPath = inAppPath(window.history.state?.back)
   const previous = previousPath ? router.resolve(previousPath) : null
   const cameFrom = previous && previous.meta.requiresAuth && previous.name !== 'TerminalSessionView' ? previousPath : null
-  const cameFromName = previous?.name
+  const cameFromName = previous?.name ? String(previous.name) : undefined
 
-  const back = computed<{ to: RouteLocationRaw; labelKey: string }>(() => {
-    // A supervisor's link names the class even when returnTo picks the class page.
-    if (returnTo.value) return { to: returnTo.value, labelKey: supervisorGroup ? 'backTarget.class' : 'backTarget.back' }
-    if (supervisorGroup) return { to: `/classes/${supervisorGroup}/live?focus=${sessionId}`, labelKey: 'backTarget.class' }
-    if (cameFrom) return { to: cameFrom, labelKey: labelKeyOf(cameFromName) }
+  const back = computed<{ to: RouteLocationRaw; pageName?: string }>(() => {
+    if (returnTo.value) return { to: returnTo.value }
+    if (supervisorGroup) return { to: `/classes/${supervisorGroup}/live?focus=${sessionId}`, pageName: CLASS_PAGE_NAMES.live }
+    if (cameFrom) return { to: cameFrom, pageName: cameFromName }
     const fallback = isLabRun() ? 'MyLabs' : 'TerminalSessions'
-    return { to: { name: fallback }, labelKey: labelKeyOf(fallback) }
+    return { to: { name: fallback }, pageName: fallback }
   })
 
-  return {
-    backTarget: computed(() => back.value.to),
-    backLabel: computed(() => t(back.value.labelKey))
+  const backLink: BackLink = {
+    target: computed(() => back.value.to),
+    // A supervisor's link names the class even when returnTo picks the class page.
+    label: computed(() => t(supervisorGroup ? 'backTarget.class' : labelKeyOf(back.value.pageName))),
+    pageName: computed(() => back.value.pageName)
   }
+  provide(BACK_LINK, backLink)
+  return backLink
 }

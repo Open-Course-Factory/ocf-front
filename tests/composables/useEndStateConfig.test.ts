@@ -15,13 +15,14 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { computed, defineComponent, h, provide } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import {
   useEndStateConfig,
   type EndStateReason
 } from '../../src/composables/useEndStateConfig'
+import { BACK_LINK, type BackLink } from '../../src/composables/useBackTarget'
 
 function createTestI18n(locale: 'en' | 'fr' = 'en') {
   return createI18n({
@@ -207,5 +208,39 @@ describe('useEndStateConfig — completed (continue on a live machine)', () => {
 
     expect(config.primary).toEqual({ kind: 'route', label: 'View My Labs', route: { name: 'MyLabs' } })
     expect(config.secondary).toEqual({ kind: 'route', label: 'Back to Sessions', route: { name: 'TerminalSessions' } })
+  })
+})
+
+describe('useEndStateConfig — the page\'s back link', () => {
+  const backLink = (target: string, label: string, pageName: string): BackLink =>
+    ({ target: computed(() => target), label: computed(() => label), pageName: computed(() => pageName) })
+
+  function configInside(reason: EndStateReason, back: BackLink, options?: { hasScenario?: boolean }) {
+    let captured!: ReturnType<ReturnType<typeof useEndStateConfig>['getEndStateConfig']>
+    const EndScreen = defineComponent({
+      setup() {
+        captured = useEndStateConfig().getEndStateConfig(reason, options)
+        return () => h('div')
+      }
+    })
+    const Page = defineComponent({
+      setup() {
+        provide(BACK_LINK, back)
+        return () => h(EndScreen)
+      }
+    })
+    mount(Page, { global: { plugins: [createTestI18n()] } })
+    return captured
+  }
+
+  it('leads an end screen inside the lab page where the page\'s back link leads', () => {
+    const config = configInside('revoked', backLink('/my-machines', 'Back to my machines', 'MyMachines'))
+    expect(config.secondary).toEqual({ kind: 'route', label: 'Back to my machines', route: '/my-machines' })
+  })
+
+  it('shows one button when "back" is the page the primary button already opens', () => {
+    const config = configInside('abandoned', backLink('/labs?tab=done', 'Back to my labs', 'MyLabs'))
+    expect(config.primary).toEqual({ kind: 'route', label: 'View My Labs', route: { name: 'MyLabs' } })
+    expect(config.secondary).toBeUndefined()
   })
 })

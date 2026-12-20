@@ -53,7 +53,7 @@ function backLink(sources: Partial<BackTargetSources> = {}, locale = 'en') {
       ]
     }
   })
-  return { to: result.backTarget.value, label: result.backLabel.value }
+  return { to: result.target.value, label: result.label.value }
 }
 
 function cameFrom(path: string | null) {
