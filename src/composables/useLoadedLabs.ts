@@ -4,8 +4,8 @@
  *
  * The labs a person may play in the active organization, and the runs they
  * made: the two requests behind "Mes labs" and the welcome page. Loaded on
- * mount, and again when the organization changes: another organization is
- * another plan, and other classes.
+ * mount, and again when the organization changes (another organization is
+ * another plan, and other classes) or the interface's language does.
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useAdminViewMode } from './useAdminViewMode'
@@ -16,7 +16,7 @@ import type { AvailableScenario, MyScenarioSession } from '../services/domain/sc
 import { useOrganizationsStore } from '../stores/organizations'
 
 export function useLoadedLabs() {
-  const { t } = useTranslations({
+  const { t, locale } = useTranslations({
     en: { loadedLabs: { loadError: 'Your labs could not be loaded.' } },
     fr: { loadedLabs: { loadError: 'Impossible de charger vos labs.' } }
   })
@@ -55,7 +55,8 @@ export function useLoadedLabs() {
     }
   }
   onMounted(load)
-  watch(currentOrgId, load)
+  // The labs come back in the interface's language: a new one asks for them again.
+  watch([currentOrgId, locale], load)
 
   // In the user view, an administrator does not see the labs only the role shows.
   const scenarios = computed(() => shouldFilterAsStandardUser.value ? offered.value.filter(scenario => !scenario.admin_only) : offered.value)
