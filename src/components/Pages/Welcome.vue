@@ -14,9 +14,9 @@
     <div class="labinux-welcome-body">
       <ShowcasePromise :title="t('welcome.promise')" :accent="t('welcome.promiseAccent')" :sub="t('welcome.promiseSub')" />
 
-      <div v-if="!labs.length && isLoading" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
+      <div v-if="!classesSettled || (!labs.length && isLoading)" class="labinux-welcome-skeleton" aria-busy="true"><span></span><span></span></div>
       <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('welcome.retry')" @action="load" />
-      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t('welcome.emptyTitle')" :description="t('welcome.empty')" data-testid="welcome-empty" />
+      <EmptyState v-else-if="hasNothingToShow" :icon="FlaskConical" :title="t('welcome.emptyTitle')" :description="t('welcome.empty')" :action-text="t('welcome.seeMyLabs')" data-testid="welcome-empty" @action="router.push('/labs')" />
 
       <template v-else>
         <ShowcaseSection v-if="current" :title="t('welcome.resumeTitle')" data-testid="welcome-resume">
@@ -66,9 +66,9 @@
             <ShowcasePoster
               v-for="learned in learnedClasses"
               :key="learned.classId"
-              :seed="learned.classId"
+              :seed="learned.classId || currentOrgId"
               :tag="t('welcome.learner')"
-              :title="learned.className"
+              :title="learned.className || t('welcome.organizationLabs')"
               to="/labs"
               :cta="t('welcome.seeLabs')"
               data-testid="welcome-class"
@@ -130,7 +130,8 @@
 
 <script setup lang="ts">
 import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import EmptyState from '../Common/EmptyState.vue'
 import PageFrame from '../Common/PageFrame.vue'
 import ProgressBar from '../Common/ProgressBar.vue'
@@ -142,6 +143,7 @@ import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay
 import Button from '../UI/Button.vue'
 import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
+import { useFeatureFlags } from '../../composables/useFeatureFlags'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
 import { labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
@@ -164,6 +166,7 @@ const { t, locale } = useTranslations({
       classesTitle: 'My classes',
       learner: 'Learner',
       trainer: 'Trainer',
+      organizationLabs: 'Labs of your organization',
       seeLabs: 'See the labs',
       openClass: 'Open the class',
       labsFinished: 'none of {total} labs finished | 1 of {total} labs finished | {done} of {total} labs finished',
@@ -174,7 +177,8 @@ const { t, locale } = useTranslations({
       labTag: 'Lab',
       start: 'Start',
       emptyTitle: 'Nothing new for now',
-      empty: 'Your labs appear here as soon as your trainer gives you one, or a lab opens to all. The labs you finished are in My labs.'
+      empty: 'Your labs appear here as soon as your trainer gives you one, or a lab opens to all. The labs you already did are in My labs.',
+      seeMyLabs: 'See my labs'
     }
   },
   fr: {
@@ -190,6 +194,7 @@ const { t, locale } = useTranslations({
       classesTitle: 'Mes classes',
       learner: 'Apprenant',
       trainer: 'Formateur',
+      organizationLabs: 'Labs de votre organisation',
       seeLabs: 'Voir les labs',
       openClass: 'Ouvrir la classe',
       labsFinished: 'aucun lab terminé sur {total} | 1 lab terminé sur {total} | {done} labs terminés sur {total}',
@@ -200,11 +205,13 @@ const { t, locale } = useTranslations({
       labTag: 'Lab',
       start: 'Commencer',
       emptyTitle: 'Rien de nouveau pour le moment',
-      empty: 'Vos labs apparaissent ici dès que votre formateur vous en donne un, ou qu\'un lab est ouvert à tous. Vos labs terminés sont dans Mes labs.'
+      empty: 'Vos labs apparaissent ici dès que votre formateur vous en donne un, ou qu\'un lab est ouvert à tous. Les labs que vous avez déjà faits sont dans Mes labs.',
+      seeMyLabs: 'Voir mes labs'
     }
   }
 })
 
+const router = useRouter()
 const { scenarios, runs, isLoading, error, load, currentOrgId } = useLoadedLabs()
 const { labs, current, currentCourse, sections } = useMyLabs(scenarios, runs)
 const { busyLabId, handleLaunch, handleRebuild, isAskingLaunch, cancelLaunch, launchPreparation } = useLabLaunch(currentOrgId, load)
@@ -219,19 +226,30 @@ const othersUnderWay = computed(() => labs.value.filter(lab => lab.standing === 
 // --- The classes ------------------------------------------------------------------------
 
 const teacherGroupsStore = useTeacherGroupsStore()
+// Classes switched off, nothing is taught: the landing decision (resolveLandingPage) reads the same flag.
+const classesOn = useFeatureFlags().isEnabled('class_groups')
+// The page waits for them, so the section does not push the others down when they come.
+const classesSettled = ref(!classesOn)
 // The cache the teaching console and the landing decision read: one request for all three.
-onMounted(() => teacherGroupsStore.ensureLoaded())
+onMounted(async () => {
+  if (!classesOn) return
+  await teacherGroupsStore.ensureLoaded()
+  classesSettled.value = true
+})
 
 /** The live classes of the active organization the person teaches, named as the console names them. */
-const taughtClasses = computed(() =>
+const taughtClasses = computed(() => !classesOn ? [] :
   classConsoleSections(teacherGroupsStore.groupsInCurrentOrganization, [{ id: currentOrgId.value, name: '' }], false, locale.value)[0]?.rows ?? [])
 
-/** The classes the person learns in, with how many of their labs they finished; not those they teach. */
+/**
+ * The classes the person learns in, with how many of their labs they finished; not those they teach.
+ * The labs the organization gives outside any class count as one more, its own.
+ */
 const learnedClasses = computed(() => {
   const taught = new Set(teacherGroupsStore.groupsInCurrentOrganization.map(group => group.group_id))
   const byClass = new Map<string, { classId: string, className: string, labs: Map<string, MyLab> }>()
   for (const section of sections.value) {
-    if (section.kind !== 'class' || !section.classId || taught.has(section.classId)) continue
+    if (section.kind !== 'class' || taught.has(section.classId)) continue
     const learned = byClass.get(section.classId) ?? { classId: section.classId, className: section.className, labs: new Map() }
     for (const { lab } of section.labs) learned.labs.set(lab.id, lab)
     byClass.set(section.classId, learned)

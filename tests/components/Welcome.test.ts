@@ -7,7 +7,8 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { reactive } from 'vue'
 
-vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), useRoute: () => ({ query: {} }) }))
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }))
+vi.mock('vue-router', () => ({ useRouter: () => router, useRoute: () => ({ query: {} }) }))
 vi.mock('../../src/composables/useNotification', () => ({ useNotification: () => ({ showError: vi.fn(), showConfirm: vi.fn(), showSuccess: vi.fn() }) }))
 const api = vi.hoisted(() => ({ listScenarios: vi.fn(), getMyScenarioSessions: vi.fn(), launchScenario: vi.fn(), resumeSession: vi.fn() }))
 vi.mock('../../src/services/domain/scenario', () => ({ scenarioSessionService: api }))
@@ -16,6 +17,8 @@ vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => 
 vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } }) }))
 const teacher = vi.hoisted(() => ({ store: null as any }))
 vi.mock('../../src/stores/teacherGroups', () => ({ useTeacherGroupsStore: () => teacher.store }))
+const flags = vi.hoisted(() => ({ off: [] as string[] }))
+vi.mock('../../src/composables/useFeatureFlags', () => ({ useFeatureFlags: () => ({ isEnabled: (name: string) => !flags.off.includes(name) }) }))
 
 import Welcome from '../../src/components/Pages/Welcome.vue'
 
@@ -44,6 +47,7 @@ describe('Welcome', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     teacher.store = reactive({ groupsInCurrentOrganization: [], ensureLoaded: vi.fn(async () => {}) })
+    flags.off = []
   })
 
   it('offers to resume the lab started last, at its step', async () => {
@@ -118,6 +122,23 @@ describe('Welcome', () => {
     const wrapper = await openPage([lab('shell')], [run('shell')])
 
     expect(wrapper.get('[data-testid="welcome-empty"]').text()).toContain('Rien de nouveau pour le moment')
+
+    await wrapper.get('[data-testid="welcome-empty"] button').trigger('click')
+    expect(router.push).toHaveBeenCalledWith('/labs')
+  })
+
+  it('shows the labs the organization gives outside any class beside the classes', async () => {
+    const wrapper = await openPage([lab('org-wide', { assignments: [{ course_name: '' }] })])
+
+    const classes = wrapper.get('[data-testid="welcome-classes"]').findAll('[data-testid="welcome-class"]')
+    expect(classes.map(card => card.get('.labinux-poster-title').text())).toEqual(['Labs de votre organisation'])
+  })
+
+  it('does not ask for the classes taught when classes are switched off', async () => {
+    flags.off = ['class_groups']
+    await openPage([lab('rogue')])
+
+    expect(teacher.store.ensureLoaded).not.toHaveBeenCalled()
   })
 })
 
