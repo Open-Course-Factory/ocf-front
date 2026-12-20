@@ -236,4 +236,10 @@ describe('TerminalViewer — the learner leaves the shell with exit', () => {
     expect(wrapper.find('.terminal-end-state').text()).toContain('The terminal closed')
     expect(wrapper.find('.terminal-error').exists()).toBe(false)
   })
+  it('keeps the stopped screen when the platform stops the session', async () => {
+    const wrapper = await closeSocketWith(4300, { hasScenario: true })
+
+    expect(wrapper.find('.end-state--stopped').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('The terminal closed')
+  })
 })
