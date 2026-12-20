@@ -12,7 +12,8 @@ vi.mock('vue-router', () => ({ useRouter: () => router, useRoute: () => ({ query
 vi.mock('../../src/composables/useNotification', () => ({ useNotification: () => ({ showError: vi.fn(), showConfirm: vi.fn(), showSuccess: vi.fn() }) }))
 const api = vi.hoisted(() => ({ listScenarios: vi.fn(), getMyScenarioSessions: vi.fn(), launchScenario: vi.fn(), resumeSession: vi.fn() }))
 vi.mock('../../src/services/domain/scenario', () => ({ scenarioSessionService: api }))
-vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' } }) }))
+const organization = vi.hoisted(() => ({ personal: false }))
+vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' }, get isPersonalOrganizationContext() { return organization.personal } }) }))
 const subscription = vi.hoisted(() => ({ current: null as object | null }))
 vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ get currentSubscription() { return subscription.current } }) }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } }) }))
@@ -55,6 +56,7 @@ describe('Welcome', () => {
     teacher.store = reactive({ groupsInCurrentOrganization: [], ensureLoaded: vi.fn(async () => {}) })
     flags.off = []
     subscription.current = null
+    organization.personal = false
     challenges.list.mockResolvedValue({ challenges: [], next_publish_at: null })
   })
 
@@ -150,6 +152,16 @@ describe('Welcome', () => {
     const posters = wrapper.findAll('[data-testid="welcome-discover-lab"]')
     expect(posters.map(poster => poster.get('.labinux-poster-title').text())).toEqual(['short', 'long', 'hard', 'unknown'])
     expect(posters.map(poster => poster.get('.labinux-poster-tag').text())).toEqual(['Débutant · 45 min', 'Débutant · 1 h 30', 'Avancé · 30 min', 'Lab'])
+  })
+
+  it.each([
+    ['in an organization', false, ['Lab public', 'Lab public']],
+    ['in a personal space', true, []]
+  ])('tags the labs open to all as public %s', async (_where, personal, tags) => {
+    organization.personal = personal
+    const wrapper = await openPage([lab('fresh'), lab('played')], [run('played')])
+
+    expect(wrapper.findAll('[data-testid="welcome-public-lab"]').map(tag => tag.text())).toEqual(tags)
   })
 
   it('launches a lab from its poster', async () => {
