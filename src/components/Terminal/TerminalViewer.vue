@@ -616,6 +616,9 @@ const REBOOT_RETRY_DELAY_MS = 3_000
 // Until the shell answers again: a console may open before the machine is up.
 const rebooting = ref(false)
 let rebootDeadline = 0
+// A shell that exits with status 0 closes its console with 1000: the browser
+// runtime does so (localConsoleSocket closeCodeFor). The machine still runs.
+const SHELL_EXITED_CLOSE_CODE = 1000
 let autoRetriesLeft = AUTO_RETRY_ATTEMPTS
 let autoRetryTimeout: ReturnType<typeof setTimeout> | null = null
 
@@ -1072,6 +1075,10 @@ async function connectToTerminal() {
         // would only fail again. Said plainly, with the browser's reason.
         error.value = t('terminal.localMachineUnavailable', { reason: event.reason || String(event.code) })
         showReconnectButton.value = true
+      } else if (wasConnected && event.code === SHELL_EXITED_CLOSE_CODE) {
+        runtimeEndReason.value = 'shell_exited'
+        showReconnectButton.value = false
+        error.value = ''
       } else if (wasConnected) {
         // WebSocket closed while session was active = shell exited or connection
         // lost. The environment is usually still running, so surface the
