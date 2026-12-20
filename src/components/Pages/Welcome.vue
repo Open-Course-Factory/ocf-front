@@ -12,8 +12,9 @@
 <template>
   <PageFrame class="labinux-welcome">
     <div class="labinux-welcome-body">
-      <!-- The promise, and beside it on a wide page the lab under way. The promise
-           keeps its width with or without it, so nothing moves when the labs come. -->
+      <!-- The promise, and beside it on a wide page the lab under way, else this
+           week's challenge once the labs are known. The promise keeps its width
+           with or without them, so nothing moves when the labs come. -->
       <div class="labinux-welcome-top">
         <ShowcasePromise :title="t('welcome.promise')" :accent="t('welcome.promiseAccent')" :sub="t('welcome.promiseSub')" />
         <ShowcaseSection v-if="current" :title="t('welcome.resumeTitle')" data-testid="welcome-resume">
@@ -53,6 +54,10 @@
               />
             </template>
           </template>
+        </ShowcaseSection>
+        <ShowcaseSection v-else-if="challengeOnTop" :title="t('welcome.challengesTitle')" :sub="t('welcome.challengesSub')" data-testid="welcome-challenges">
+          <ChallengeBillboard :challenge="newestChallenge!" tag="router-link" :to="`/challenges/${newestChallenge!.number}?start=1`" size="compact" :terminal="false" />
+          <router-link to="/challenges" class="labinux-welcome-more">{{ t('welcome.allChallenges') }} ›</router-link>
         </ShowcaseSection>
       </div>
       <ClassesElsewhereNotice />
@@ -146,7 +151,7 @@
       </template>
 
       <!-- Last on the page, so it moves nothing when it comes, or when it does not. -->
-      <ShowcaseSection v-if="newestChallenge" :title="t('welcome.challengesTitle')" :sub="t('welcome.challengesSub')" data-testid="welcome-challenges">
+      <ShowcaseSection v-if="newestChallenge && !challengeOnTop" :title="t('welcome.challengesTitle')" :sub="t('welcome.challengesSub')" data-testid="welcome-challenges">
         <ChallengeBillboard :challenge="newestChallenge" tag="router-link" :to="`/challenges/${newestChallenge.number}?start=1`" />
         <router-link to="/challenges" class="labinux-welcome-more">{{ t('welcome.allChallenges') }} ›</router-link>
       </ShowcaseSection>
@@ -410,6 +415,9 @@ const newestChallenge = ref<PublicChallenge | null>(null)
 onMounted(async () => {
   newestChallenge.value = (await publicChallengeService.list().catch(() => null))?.challenges[0] ?? null
 })
+// Beside the promise once the labs are known and none is under way: shown while they
+// load, it would give way to the lab under way a moment later.
+const challengeOnTop = computed(() => !!newestChallenge.value && !current.value && (!isLoading.value || labs.value.length > 0))
 </script>
 
 <style scoped>
