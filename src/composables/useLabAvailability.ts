@@ -295,5 +295,10 @@ export function useLabAvailability() {
 
   const actionOf = (scenario: AvailableScenario) => paidPlanAction(scenario.block_reason)
 
-  return { reasonOf, hintOf, labelOf, actionOf, paidPlanAction }
+  // A launch refused for one of the NEEDS_SERVER_REASONS, in the card's words.
+  function needsServerRefusal(reason: string): string {
+    return `${t(`labAvailability.needsServer.${reason}`)} ${needsServerHint()}`
+  }
+
+  return { reasonOf, hintOf, labelOf, actionOf, paidPlanAction, needsServerRefusal }
 }

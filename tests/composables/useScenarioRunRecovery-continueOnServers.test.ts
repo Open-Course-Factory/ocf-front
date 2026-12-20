@@ -6,10 +6,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
 const replace = vi.fn()
-vi.mock('vue-router', () => ({ useRouter: () => ({ replace, push: vi.fn() }) }))
+vi.mock('vue-router', async importOriginal => ({ ...await importOriginal<object>(), useRouter: () => ({ replace, push: vi.fn() }) }))
 const showError = vi.fn()
 vi.mock('../../src/composables/useNotification', () => ({ useNotification: () => ({ showError, showConfirm: vi.fn() }) }))
 vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ currentSubscription: null }) }))
@@ -26,7 +27,10 @@ function use() {
 const refusal = (status: number, data: Record<string, unknown>) => Object.assign(new Error(`HTTP ${status}`), { response: { status, data } })
 
 describe('useScenarioRunRecovery, continuing a browser run on the servers', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    setActivePinia(createPinia())
+  })
 
   it('opens the run\'s new terminal on the servers', async () => {
     continueOnServers.mockResolvedValue({ terminal_session_id: 'sess-srv', scenario_session_id: 'run-1', machine: 'incus', status: 'provisioning' })
