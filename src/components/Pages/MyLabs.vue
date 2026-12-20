@@ -11,7 +11,7 @@
 
 <template>
   <PageFrame class="labinux-my-labs">
-    <PageHeader :title="t('myLabs.title')">
+    <PageHeader :title="t('myLabs.title')" :promise="t('myLabs.promise')" :accent="t('myLabs.promiseAccent')">
       <!-- Whoever may author labs may bring one in. -->
       <ScenarioImportButton v-if="canAccessScenarioEditor && !learnsHere" @imported="handleImported" />
       <router-link v-if="focusedClass" to="/labs" data-testid="all-my-labs">{{ t('myLabs.allMyLabs') }}</router-link>
@@ -41,7 +41,7 @@
 
       <p v-if="!shown.length" class="labinux-my-labs-none">{{ t('myLabs.none') }}</p>
       <template v-for="(section, index) in shown" :key="section.key">
-        <h2 v-if="startsGroup(index)" class="labinux-my-labs-group">{{ groupTitle(section) }}</h2>
+        <h2 v-if="startsGroup(index)" class="labinux-section-title labinux-my-labs-group">{{ groupTitle(section) }}</h2>
         <FoldSection :title="titleOf(section)" :meta="metaOf(section)" :folded="isShut(section)" data-testid="lab-section" :data-section="section.kind" @toggle="toggleFold(section.key)">
           <template v-if="section.kind === 'admin'" #badge><AdminBadge icon-only /></template>
           <RowList>
@@ -112,6 +112,8 @@ const { t } = useTranslations({
   en: {
     myLabs: {
       title: 'My labs',
+      promise: 'All your labs,',
+      promiseAccent: 'in one place.',
       allMyLabs: 'All my labs',
       retry: 'Retry',
       emptyTitle: 'No lab yet',
@@ -145,6 +147,8 @@ const { t } = useTranslations({
   fr: {
     myLabs: {
       title: 'Mes labs',
+      promise: 'Tous vos labs,',
+      promiseAccent: 'au même endroit.',
       allMyLabs: 'Tous mes labs',
       retry: 'Réessayer',
       emptyTitle: 'Aucun lab pour le moment',
@@ -341,9 +345,6 @@ function handleImported() {
 
 .labinux-my-labs-group {
   margin: var(--spacing-sm) 0 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
 }
 
 .labinux-my-labs-none {

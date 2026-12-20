@@ -4,7 +4,7 @@
      page. The page polls every 30 s, so it has no refresh button. -->
 <template>
   <PageFrame class="labinux-my-classes">
-    <PageHeader :title="t('myClasses.title')" :intro="t('myClasses.intro')">
+    <PageHeader :title="t('myClasses.title')" :promise="t('myClasses.promise')" :accent="t('myClasses.promiseAccent')" :intro="t('myClasses.intro')">
       <button v-if="creatableOrganizations.length" type="button" class="labinux-btn is-primary" data-testid="create-class" @click="isCreateOpen = true">
         {{ t('myClasses.newClass') }}
       </button>
@@ -102,6 +102,8 @@ const { t } = useTranslations({
   en: {
     myClasses: {
       title: 'My classes',
+      promise: 'Follow your classes',
+      promiseAccent: 'live.',
       intro: 'The classes and the groups you run, in all your organisations. The page updates itself.',
       newClass: 'New class',
       create: 'Create the class',
@@ -126,6 +128,8 @@ const { t } = useTranslations({
   fr: {
     myClasses: {
       title: 'Mes classes',
+      promise: 'Suivez vos classes',
+      promiseAccent: 'en direct.',
       intro: 'Les classes et les groupes que vous animez, dans toutes vos organisations. La page se met à jour toute seule.',
       newClass: 'Nouvelle classe',
       create: 'Créer la classe',
