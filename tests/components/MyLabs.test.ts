@@ -22,7 +22,7 @@ vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ 
 vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } }) }))
 
 import MyLabs from '../../src/components/Pages/MyLabs.vue'
-import { posterPalette } from '../../src/components/Showcase/posterPalette'
+import { labPalette, posterPalette } from '../../src/components/Showcase/posterPalette'
 
 const inClass = (group: string, course_name: string, deadline?: string) => ({ assignments: [{ group_id: group, group_name: `Classe ${group}`, course_name, deadline }] })
 const lab = (id: string, extra: object = {}) => ({ id, name: id, title: id, launchable: true, step_count: 12, estimated_time_minutes: 90, ...extra })
@@ -78,6 +78,19 @@ describe('Mes labs', () => {
     const wrapper = await openPage([lab('shell', inClass('a', 'Linux'))])
 
     expect(wrapper.get('[data-scenario-id="shell"]').attributes('style')).toContain(`--row-accent: ${posterPalette('shell').bg}`)
+  })
+
+  it('colours the billboard\'s kicker by the subject of the lab under way', async () => {
+    const wrapper = await openPage([lab('ping', { ...inClass('a', 'Réseaux'), subject: 'network' })], [underWay('ping')])
+
+    const network = labPalette({ id: 'ping', scenario: { subject: 'network' } })
+    expect(wrapper.get('[data-testid="current-lab"] .labinux-billboard-kicker').attributes('style')).toContain(`--kicker-bg: ${network.bg}`)
+  })
+
+  it('colours a lab by its subject when it has one', async () => {
+    const wrapper = await openPage([lab('ping', { ...inClass('a', 'Réseaux'), subject: 'network' })])
+
+    expect(wrapper.get('[data-scenario-id="ping"]').attributes('style')).toContain(`--row-accent: ${labPalette({ id: 'ping', scenario: { subject: 'network' } }).bg}`)
   })
 
   it('shows the class\'s labs by course, and the open ones folded after them', async () => {
