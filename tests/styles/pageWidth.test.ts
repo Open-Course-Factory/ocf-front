@@ -29,7 +29,7 @@ describe('the width of a page', () => {
     expect(own).toEqual([...OWN_WIDTH].sort())
   })
 
-  it.each(['Pages/MyLabs', 'Pages/MyMachines', 'Pages/MachineHistory', 'Pages/MachineTemplates', 'Pages/MachineTemplateEditor', 'Pages/MyClasses', 'Class/ClassLayout', 'Debug/DesignSystemAudit'])('%s is in the frame, and leaves its margins to it', page => {
+  it.each(['Pages/MyLabs', 'Pages/Welcome', 'Pages/MyMachines', 'Pages/MachineHistory', 'Pages/MachineTemplates', 'Pages/MachineTemplateEditor', 'Pages/MyClasses', 'Class/ClassLayout', 'Debug/DesignSystemAudit'])('%s is in the frame, and leaves its margins to it', page => {
     const source = read(`src/components/${page}.vue`)
     const frame = /\n<template>\s*(?:<!--[\s\S]*?-->\s*)*<PageFrame [^>]*class="([\w-]+)"/.exec(source)
 
