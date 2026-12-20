@@ -1,10 +1,11 @@
 <!--
   One item of a RowList: what leads it (a state, an icon), its name, what tells
   it apart, and its actions: one Button in `action`, always as wide and in the
-  same place, and every other one as an .ocf-dropdown-item in `menu`.
+  same place, and every other one as an .ocf-dropdown-item in `menu`. An accent
+  (a colour or a gradient) draws a thin stripe at its start, in its padding.
 -->
 <template>
-  <div class="labinux-list-row" :class="{ 'is-lead-on-top': leadOnTop }">
+  <div class="labinux-list-row" :class="{ 'is-lead-on-top': leadOnTop, 'has-accent': accent }" :style="accent ? { '--row-accent': accent } : undefined">
     <span v-if="$slots.lead" class="labinux-list-row-lead"><slot name="lead" /></span>
     <div class="labinux-list-row-text">
       <slot name="title"><strong>{{ title }}</strong> <slot name="badges" /></slot>
@@ -33,6 +34,7 @@ defineProps<{
   /** On a small screen, what leads the row has a line of its own: for a word, not an icon. */
   leadOnTop?: boolean
   menuTestid?: string
+  accent?: string
 }>()
 
 const { t } = useTranslations({
@@ -50,6 +52,22 @@ const { t } = useTranslations({
   gap: var(--spacing-sm) var(--spacing-md);
   min-height: 68px;
   padding: 12px var(--spacing-md);
+}
+
+.labinux-list-row.has-accent {
+  position: relative;
+}
+
+/* Absolute, so the row keeps its size with or without it. */
+.labinux-list-row.has-accent::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 var(--border-radius-full) var(--border-radius-full) 0;
+  background: var(--row-accent);
 }
 
 .labinux-list-row + .labinux-list-row {
