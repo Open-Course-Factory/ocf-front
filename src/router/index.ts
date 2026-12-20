@@ -582,11 +582,16 @@ router.beforeEach(async (to, from) => {
   // the `requiredPermissions` branch above so the `TerminalSessions` toast
   // handler picks up `error=insufficient_permissions`.
   if (to.meta.requiresScenarioManager) {
-    // Decide on the server's answer, not on a page still loading. A request
-    // that failed is no answer either: let the page through rather than lock a
-    // teacher out — ocf-core refuses whatever the user may not do.
+    // Decide on the server's answers, not on a page still loading. Memberships
+    // that failed to load let the page through rather than lock a teacher out;
+    // the plan verdict (ocf-core #710, writing labs is for paying plans) fails
+    // closed, as the menu does.
     const memberships = useUserMembershipsStore()
-    await memberships.ensureLoaded()
+    const { usePermissionsStore } = await import('../stores/permissions');
+    await Promise.all([
+      memberships.ensureLoaded(),
+      usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null)
+    ]);
     const { canAccessScenarioEditor } = useScenarioEditorAccess()
     if (memberships.isLoaded && !canAccessScenarioEditor.value) {
       console.warn(`❌ Access denied to ${to.path}: not a scenario manager`);

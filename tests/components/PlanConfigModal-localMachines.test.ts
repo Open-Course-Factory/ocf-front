@@ -151,6 +151,29 @@ describe('PlanConfigModal — machine templates', () => {
   })
 })
 
+describe('PlanConfigModal — lab writing (ocf-core #710)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it('leaves lab writing off for a new plan', async () => {
+    const wrapper = await mountModal()
+    const toggle = wrapper.find('[data-test="plan-lab-authoring-toggle"]')
+    expect(toggle.exists()).toBe(true)
+    expect((toggle.element as HTMLInputElement).checked).toBe(false)
+  })
+
+  it('reflects a loaded plan and carries the toggle into the save payload', async () => {
+    const wrapper = await mountModal({ id: 'plan-1', name: 'Solo', max_cpu: 1000, max_memory_mb: 512, features: [], lab_authoring_enabled: true })
+    const toggle = wrapper.find('[data-test="plan-lab-authoring-toggle"]')
+    expect((toggle.element as HTMLInputElement).checked).toBe(true)
+
+    await toggle.setValue(false)
+    await wrapper.find('[data-test="plan-save-button"]').trigger('click')
+    expect((wrapper.emitted('save')![0][0] as any).lab_authoring_enabled).toBe(false)
+  })
+})
+
 describe('PlanConfigModal — machines per lab', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
