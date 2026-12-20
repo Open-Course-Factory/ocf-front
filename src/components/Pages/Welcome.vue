@@ -436,7 +436,8 @@ const challengeOnTop = computed(() => !!newestChallenge.value && !current.value 
 @container (min-width: 900px) {
   .labinux-welcome-top {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: start;
+    /* One band: the shorter of the two sits in the middle of the taller. */
+    align-items: center;
   }
 }
 
