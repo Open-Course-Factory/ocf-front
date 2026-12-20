@@ -42,7 +42,7 @@ import Generations from '../components/Pages/Generations.vue';
 import Themes from '../components/Pages/Themes.vue';
 import { classPageForRetiredTab, CLASS_PAGE_NAMES, pageForAnalyticsLink } from './classPages';
 import { labPathRedirects } from './labPathRedirects';
-import { accountRedirects, accountRoutes } from './accountRoutes';
+import { accountRedirects, accountRoutes, plansFor } from './accountRoutes';
 import { organizationRoutes } from './organizationRoutes';
 
 const basicRoutes = [
@@ -578,17 +578,30 @@ router.beforeEach(async (to, from) => {
   }
 
   // Scenario editor manager check (#213) — gates routes that declare
-  // `requiresScenarioManager: true`. Mirrors the redirect target used by
-  // the `requiredPermissions` branch above so the `TerminalSessions` toast
-  // handler picks up `error=insufficient_permissions`.
+  // `requiresScenarioManager: true`. A plan that writes no labs anywhere
+  // (ocf-core #710) opens the plans on one that does, and says so; any other
+  // refusal goes where the `requiredPermissions` branch above sends it.
   if (to.meta.requiresScenarioManager) {
-    // Decide on the server's answer, not on a page still loading. A request
-    // that failed is no answer either: let the page through rather than lock a
-    // teacher out — ocf-core refuses whatever the user may not do.
+    // Decide on the server's answers, not on a page still loading. Memberships
+    // that failed to load let the page through rather than lock a teacher out;
+    // the plan verdict (ocf-core #710, writing labs is for paying plans) fails
+    // closed, as the menu does.
     const memberships = useUserMembershipsStore()
-    await memberships.ensureLoaded()
+    const { usePermissionsStore } = await import('../stores/permissions');
+    await Promise.all([
+      memberships.ensureLoaded(),
+      usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null)
+    ]);
     const { canAccessScenarioEditor } = useScenarioEditorAccess()
     if (memberships.isLoaded && !canAccessScenarioEditor.value) {
+      if (usePermissionsStore().effectiveFeatures?.authors_labs_somewhere !== true) {
+        const [{ useToast }, { useLabAuthoringRefusal }] = await Promise.all([
+          import('../composables/useToast'),
+          import('../composables/useLabAuthoringRefusal')
+        ]);
+        useToast().show(useLabAuthoringRefusal().message(), 'info', 8000);
+        return plansFor('authoring');
+      }
       console.warn(`❌ Access denied to ${to.path}: not a scenario manager`);
       return {
         name: 'TerminalSessions',
