@@ -244,3 +244,13 @@ describe('useEndStateConfig — the page\'s back link', () => {
     expect(config.secondary).toBeUndefined()
   })
 })
+
+describe('useEndStateConfig — a stopped machine session', () => {
+  // Its button leads wherever the page's back link leads, so the text names no page.
+  it.each([
+    ['en', 'This terminal session is stopped. You can start a new one at any time.'],
+    ['fr', 'Cette session terminal est arrêtée. Vous pouvez en démarrer une nouvelle à tout moment.']
+  ] as const)('says what happened without naming a page (%s)', (locale, body) => {
+    expect(getConfig('stopped', locale).body).toBe(body)
+  })
+})

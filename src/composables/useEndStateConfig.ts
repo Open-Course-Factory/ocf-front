@@ -33,7 +33,7 @@ const endStateTranslations = {
       },
       stopped: {
         title: 'Session Stopped',
-        body: 'This terminal session has been stopped. You can start a new one from your sessions page.'
+        body: 'This terminal session is stopped. You can start a new one at any time.'
       },
       revoked: {
         title: 'Session ended',
@@ -104,7 +104,7 @@ const endStateTranslations = {
       },
       stopped: {
         title: 'Session arrêtée',
-        body: 'Cette session terminal a été arrêtée. Vous pouvez en démarrer une nouvelle depuis votre page de sessions.'
+        body: 'Cette session terminal est arrêtée. Vous pouvez en démarrer une nouvelle à tout moment.'
       },
       revoked: {
         title: 'Session interrompue',

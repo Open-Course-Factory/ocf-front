@@ -75,7 +75,7 @@ export function useLabAvailability() {
         unavailableDevice: 'This lab runs in your browser, and the browser on this phone or tablet cannot start its machine.',
         unavailableDeviceHint: 'Use a computer.',
         needsServer: {
-          exam_needs_server: 'This lab contains an exam, and an exam cannot run in the browser: you could change its checks there.',
+          exam_needs_server: 'This lab contains an exam, and an exam always runs on our servers so that the grade stays reliable.',
           lab_too_big_for_browser: 'This lab has too many machines, switches or cables to run in the browser.',
           machine_needs_server: 'One of this lab\'s machines is a virtual machine or has extra disks, and the browser cannot run it.',
           needs_container: 'This lab needs a server and cannot run in the browser.',
@@ -115,7 +115,7 @@ export function useLabAvailability() {
         unavailableDevice: 'Ce lab tourne dans votre navigateur, et le navigateur de ce téléphone ou de cette tablette ne peut pas lancer sa machine.',
         unavailableDeviceHint: 'Utilisez un ordinateur.',
         needsServer: {
-          exam_needs_server: 'Ce lab contient un examen, et un examen ne peut pas tourner dans le navigateur\u00a0: vous pourriez y modifier les vérifications.',
+          exam_needs_server: 'Ce lab contient un examen, et un examen tourne toujours sur nos serveurs pour que la note reste fiable.',
           lab_too_big_for_browser: 'Ce lab a trop de machines, de switchs ou de câbles pour tourner dans le navigateur.',
           machine_needs_server: 'Une machine de ce lab est une machine virtuelle ou a des disques supplémentaires, et le navigateur ne peut pas la faire tourner.',
           needs_container: 'Ce lab a besoin d\'un serveur et ne peut pas tourner dans le navigateur.',

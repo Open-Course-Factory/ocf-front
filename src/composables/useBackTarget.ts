@@ -78,7 +78,9 @@ export function useBackTarget({ returnTo, supervisorGroup, sessionId, isLabRun }
   const previousPath = inAppPath(window.history.state?.back)
   const previous = previousPath ? router.resolve(previousPath) : null
   const cameFrom = previous && previous.meta.requiresAuth && previous.name !== 'TerminalSessionView' ? previousPath : null
-  const cameFromName = previous?.name ? String(previous.name) : undefined
+  // My Labs filtered to one class (`?class=`, from a class card) reads as that class.
+  const isClassLabs = previous?.name === 'MyLabs' && !!previous.query.class
+  const cameFromName = isClassLabs ? CLASS_PAGE_NAMES.scenarios : previous?.name?.toString()
 
   const back = computed<{ to: RouteLocationRaw; pageName?: string }>(() => {
     if (returnTo.value) return { to: returnTo.value }
