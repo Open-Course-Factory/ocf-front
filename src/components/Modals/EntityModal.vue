@@ -77,6 +77,8 @@
         <div v-else class="labinux-field">
           <label :for="name" class="labinux-field-label">
             {{ field.label }}<span v-if="field.required" class="labinux-required">&nbsp;*</span>
+            <!-- A field whose value is a colour (swatchOf) shows the colour chosen. -->
+            <span v-if="field.swatchOf?.(data[name])" class="labinux-field-swatch" :style="{ background: field.swatchOf(data[name]) }" :data-testid="`swatch-${name}`" aria-hidden="true"></span>
           </label>
 
           <textarea

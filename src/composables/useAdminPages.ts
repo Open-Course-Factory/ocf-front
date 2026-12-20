@@ -7,7 +7,7 @@ import { computed } from 'vue'
 import {
   Activity, Boxes, BrushCleaning, Building2, CalendarDays, ChartColumn, CirclePlay, Cpu, CreditCard, FileCode, Flag,
   FlaskConical, FolderTree, HeartPulse, Layers, Lightbulb, ListOrdered, Mail, MailCheck, MessageSquareMore, Network,
-  Palette, Receipt, ScrollText, Server, ShieldUser, SlidersHorizontal, Tags, Trophy, UserCog, Users, Waypoints
+  Palette, Receipt, ScrollText, Server, ShieldUser, SlidersHorizontal, Tag, Tags, Trophy, UserCog, Users, Waypoints
 } from 'lucide-vue-next'
 import { useTranslations } from './useTranslations'
 import type { MenuCategory } from './useMenuCategories'
@@ -38,6 +38,7 @@ const SECTIONS = [
   // The labs keep the code's word for them as their key (`scenarios`), like the main menu.
   ['scenarios', FlaskConical, [
     ['/admin/labs', 'labs', FlaskConical],
+    ['/admin/lab-tags', 'labTags', Tag],
     ['/admin/lab-health', 'labHealth', HeartPulse],
     ['/admin/lab-steps', 'labSteps', ListOrdered],
     ['/admin/lab-step-hints', 'labHints', Lightbulb],
@@ -94,6 +95,7 @@ export function useAdminPages() {
           relays: { name: 'Relays', about: 'Manage the relays of the local machines.' },
           relayConnections: { name: 'Relay connections', about: 'Follow the connections the relays open.' },
           labs: { name: 'Labs', about: 'Manage every lab of the platform.' },
+          labTags: { name: 'Lab tags', about: 'Choose the tags authors give their labs, and their colours.' },
           labHealth: { name: 'Lab health', about: 'Spot the labs that cannot start.' },
           labSteps: { name: 'Steps', about: 'Edit the steps of the labs.' },
           labHints: { name: 'Hints', about: 'Edit the hints of the steps.' },
@@ -137,6 +139,7 @@ export function useAdminPages() {
           relays: { name: 'Relais', about: 'Gérer les relais des machines locales.' },
           relayConnections: { name: 'Connexions des relais', about: 'Suivre les connexions ouvertes par les relais.' },
           labs: { name: 'Labs', about: 'Gérer tous les labs de la plateforme.' },
+          labTags: { name: 'Tags des labs', about: 'Choisir les tags que les auteurs donnent à leurs labs, et leurs couleurs.' },
           labHealth: { name: 'Santé des labs', about: 'Repérer les labs qui ne peuvent pas démarrer.' },
           labSteps: { name: 'Étapes', about: 'Modifier les étapes des labs.' },
           labHints: { name: 'Indices', about: 'Modifier les indices des étapes.' },

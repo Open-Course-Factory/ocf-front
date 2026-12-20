@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useBaseStore } from './baseStore'
 import { useStoreTranslations } from '../composables/useTranslations'
 import { field, buildFieldList } from '../utils/fieldBuilder'
-import { TAG_COLORS } from '../components/Showcase/posterPalette'
+import { TAG_COLORS, tagPalette } from '../components/Showcase/posterPalette'
 import type { LabTag } from '../services/domain/scenario'
 
 const ENDPOINT = '/lab-tags'
@@ -60,7 +60,7 @@ export const useLabTagsStore = defineStore('lab-tags', () => {
     field('key', t('labTags.key')).input().visible().creatable().required(),
     field('name_fr', t('labTags.name_fr')).input().visible().creatable().updatable().required(),
     field('name_en', t('labTags.name_en')).input().visible().creatable().updatable(),
-    field('color', t('labTags.color')).select().withOptions(colorOptions.value)
+    field('color', t('labTags.color')).select().withOptions(colorOptions.value).custom('swatchOf', (color: string) => tagPalette(color)?.bg)
       .withDisplayFormatter(color => t(`labTags.colors.${color}`)).visible().creatable().updatable().required(),
     field('position', t('labTags.position')).number().visible().creatable().updatable()
   ]))
