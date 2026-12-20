@@ -61,7 +61,7 @@ const { t } = useTranslations({
       groups: { subscription: 'Abonnement', billing: 'Facturation', profile: 'Profil' },
       items: {
         subscription: 'Mon abonnement',
-        plans: 'Plans',
+        plans: 'Offres',
         places: 'Places pour vos apprenants',
         paymentMethods: 'Moyens de paiement',
         billingAddresses: 'Adresses de facturation',
