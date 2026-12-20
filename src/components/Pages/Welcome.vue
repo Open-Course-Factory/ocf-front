@@ -59,6 +59,39 @@
             </template>
           </template>
         </ShowcaseSection>
+
+        <ShowcaseSection v-if="learnedClasses.length || taughtClasses.length" :title="t('welcome.classesTitle')" data-testid="welcome-classes">
+          <template #posters>
+            <ShowcasePoster
+              v-for="learned in learnedClasses"
+              :key="learned.classId"
+              :seed="learned.classId"
+              :tag="t('welcome.learner')"
+              :title="learned.className"
+              to="/labs"
+              :cta="t('welcome.seeLabs')"
+              data-testid="welcome-class"
+            >
+              <template #foot>
+                <span class="labinux-welcome-foot-note">{{ t('welcome.labsFinished', { done: learned.done, total: learned.total }, learned.done) }}</span>
+              </template>
+            </ShowcasePoster>
+            <ShowcasePoster
+              v-for="taught in taughtClasses"
+              :key="taught.summary.group_id"
+              :seed="taught.summary.group_id"
+              :tag="t('welcome.trainer')"
+              :title="taught.label"
+              :to="`/classes/${taught.summary.group_id}/live`"
+              :cta="t('welcome.openClass')"
+              data-testid="welcome-class"
+            >
+              <template #foot>
+                <span class="labinux-welcome-foot-note">{{ t('welcome.learners', { n: classLearnerCount(taught.summary) }, classLearnerCount(taught.summary)) }}</span>
+              </template>
+            </ShowcasePoster>
+          </template>
+        </ShowcaseSection>
       </template>
     </div>
 
@@ -76,7 +109,7 @@
 
 <script setup lang="ts">
 import { TriangleAlert } from 'lucide-vue-next'
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import EmptyState from '../Common/EmptyState.vue'
 import PageFrame from '../Common/PageFrame.vue'
 import ProgressBar from '../Common/ProgressBar.vue'
@@ -91,8 +124,11 @@ import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
+import { classLearnerCount } from '../../services/domain/scenario/teacherService'
+import { useTeacherGroupsStore } from '../../stores/teacherGroups'
+import { classConsoleSections } from '../../utils/classConsoleSections'
 
-const { t } = useTranslations({
+const { t, locale } = useTranslations({
   en: {
     welcome: {
       promise: 'Learn Linux on real machines,',
@@ -102,7 +138,14 @@ const { t } = useTranslations({
       resumeTitle: 'Pick up where you left off',
       resumeKicker: 'Lab in progress',
       resume: 'Resume',
-      rebuild: 'Rebuild and resume'
+      rebuild: 'Rebuild and resume',
+      classesTitle: 'My classes',
+      learner: 'Learner',
+      trainer: 'Trainer',
+      seeLabs: 'See the labs',
+      openClass: 'Open the class',
+      labsFinished: 'none of {total} labs finished | 1 of {total} labs finished | {done} of {total} labs finished',
+      learners: 'no learner | 1 learner | {n} learners'
     }
   },
   fr: {
@@ -114,13 +157,20 @@ const { t } = useTranslations({
       resumeTitle: 'Reprendre là où vous en étiez',
       resumeKicker: 'Lab en cours',
       resume: 'Reprendre',
-      rebuild: 'Reconstruire et reprendre'
+      rebuild: 'Reconstruire et reprendre',
+      classesTitle: 'Mes classes',
+      learner: 'Apprenant',
+      trainer: 'Formateur',
+      seeLabs: 'Voir les labs',
+      openClass: 'Ouvrir la classe',
+      labsFinished: 'aucun lab terminé sur {total} | 1 lab terminé sur {total} | {done} labs terminés sur {total}',
+      learners: 'aucun apprenant | 1 apprenant | {n} apprenants'
     }
   }
 })
 
 const { scenarios, runs, isLoading, error, load, currentOrgId } = useLoadedLabs()
-const { labs, current, currentCourse } = useMyLabs(scenarios, runs)
+const { labs, current, currentCourse, sections } = useMyLabs(scenarios, runs)
 const { busyLabId, handleRebuild, isAskingLaunch, cancelLaunch, launchPreparation } = useLabLaunch(currentOrgId, load)
 const runStanding = useRunStanding()
 
@@ -129,6 +179,34 @@ const runStanding = useRunStanding()
 const stepsOf = (lab: MyLab) => lab.scenario?.step_count || lab.run?.total_steps || 0
 const runPage = (lab: MyLab) => lab.run?.terminal_session_id ? `/terminal-session/${lab.run.terminal_session_id}` : undefined
 const othersUnderWay = computed(() => labs.value.filter(lab => lab.standing === 'going' && lab.id !== current.value?.id))
+
+// --- The classes ------------------------------------------------------------------------
+
+const teacherGroupsStore = useTeacherGroupsStore()
+// The cache the teaching console and the landing decision read: one request for all three.
+onMounted(() => teacherGroupsStore.ensureLoaded())
+
+/** The live classes of the active organization the person teaches, named as the console names them. */
+const taughtClasses = computed(() =>
+  classConsoleSections(teacherGroupsStore.groupsInCurrentOrganization, [{ id: currentOrgId.value, name: '' }], false, locale.value)[0]?.rows ?? [])
+
+/** The classes the person learns in, with how many of their labs they finished; not those they teach. */
+const learnedClasses = computed(() => {
+  const taught = new Set(teacherGroupsStore.groupsInCurrentOrganization.map(group => group.group_id))
+  const byClass = new Map<string, { classId: string, className: string, labs: Map<string, MyLab> }>()
+  for (const section of sections.value) {
+    if (section.kind !== 'class' || !section.classId || taught.has(section.classId)) continue
+    const learned = byClass.get(section.classId) ?? { classId: section.classId, className: section.className, labs: new Map() }
+    for (const { lab } of section.labs) learned.labs.set(lab.id, lab)
+    byClass.set(section.classId, learned)
+  }
+  return [...byClass.values()].map(({ classId, className, labs: classLabs }) => ({
+    classId,
+    className,
+    total: classLabs.size,
+    done: [...classLabs.values()].filter(lab => lab.standing === 'done').length
+  }))
+})
 </script>
 
 <style scoped>
@@ -140,6 +218,10 @@ const othersUnderWay = computed(() => labs.value.filter(lab => lab.standing === 
 
 .labinux-welcome-progress {
   max-width: 520px;
+}
+
+.labinux-welcome-foot-note {
+  color: var(--color-text-muted);
 }
 
 .labinux-welcome-skeleton {
