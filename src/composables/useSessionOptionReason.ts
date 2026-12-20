@@ -5,37 +5,35 @@ export function useSessionOptionReason() {
   const { t } = useTranslations({
     en: {
       sessionOptionReason: {
-        requiresUpgrade: 'Requires plan upgrade',
-        belowMinSize: 'Below minimum for this environment',
-        notInPlan: 'Not available in your plan',
-        notSupported: 'Not supported by this environment',
-        sizeTooSmall: 'Requires a larger size',
-        planRestriction: 'Restricted by your plan',
-        budgetExhausted: 'No capacity left for this size right now — pick a smaller size or stop a machine',
-        unavailable: 'Unavailable'
+        sizeNotInPlan: 'Your plan does not include this size.',
+        belowMinSize: 'This system needs a larger size.',
+        optionNotInPlan: 'Your plan does not include this option.',
+        notSupported: 'This system does not offer this option.',
+        sizeTooSmall: 'This option needs a larger size.',
+        planRestriction: 'Your plan does not allow it.',
+        budgetExhausted: 'No room is left for this size: choose a smaller one or stop a machine.',
+        unavailable: 'Not available for now.'
       }
     },
     fr: {
       sessionOptionReason: {
-        requiresUpgrade: 'Nécessite un plan supérieur',
-        belowMinSize: 'En dessous du minimum pour cet environnement',
-        notInPlan: 'Non disponible dans votre plan',
-        notSupported: 'Non supporté par cet environnement',
-        sizeTooSmall: 'Nécessite une taille supérieure',
-        planRestriction: 'Restreint par votre forfait',
-        budgetExhausted: 'Plus de capacité pour cette taille — choisissez une taille plus petite ou arrêtez une machine',
-        unavailable: 'Indisponible'
+        sizeNotInPlan: 'Votre offre ne comprend pas cette taille.',
+        belowMinSize: 'Ce système demande une taille plus grande.',
+        optionNotInPlan: 'Votre offre ne comprend pas cette option.',
+        notSupported: 'Ce système ne propose pas cette option.',
+        sizeTooSmall: 'Cette option demande une taille plus grande.',
+        planRestriction: 'Votre offre ne le permet pas.',
+        budgetExhausted: 'Il ne reste plus de place pour cette taille\u00A0: choisissez-en une plus petite ou arrêtez une machine.',
+        unavailable: 'Pas disponible pour le moment.'
       }
     }
   })
 
-  // CPU and memory shortages read the same: the user only needs to know that
-  // the size does not fit right now.
   const KEYS: Record<string, string> = {
-    plan_limit: 'requiresUpgrade',
+    plan_limit: 'sizeNotInPlan',
     min_size: 'belowMinSize',
-    plan: 'notInPlan',
-    plan_disabled: 'notInPlan',
+    plan: 'optionNotInPlan',
+    plan_disabled: 'optionNotInPlan',
     plan_restriction: 'planRestriction',
     not_supported: 'notSupported',
     size_too_small: 'sizeTooSmall',
