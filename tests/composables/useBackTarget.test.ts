@@ -69,6 +69,12 @@ describe('useBackTarget', () => {
     expect(backLink({}, 'fr').label).toBe('Retour à mes labs')
   })
 
+  it('names My Labs filtered to a class as the class', () => {
+    cameFrom('/labs?class=g-1')
+    expect(backLink()).toEqual({ to: '/labs?class=g-1', label: 'Back to class' })
+    expect(backLink({}, 'fr').label).toBe('Retour à la classe')
+  })
+
   it.each([
     ['/welcome', 'Back to home', "Retour à l'accueil"],
     ['/my-machines', 'Back to my machines', 'Retour à mes machines'],
