@@ -25,6 +25,7 @@
             :title="labText(current, current.run?.locale ?? '').title"
             :accent="runStanding(current.run!, stepsOf(current))"
             :hook="labText(current, current.run?.locale ?? '').description"
+            size="compact"
             data-testid="welcome-resume-current"
           >
             <template v-if="stepsOf(current)" #meta>
@@ -42,6 +43,7 @@
                 :seed="other.id"
                 :tag="runState(other)"
                 :title="labText(other, other.run?.locale ?? '').title"
+                size="compact"
                 data-testid="welcome-resume-other"
               >
                 <template #cta>
@@ -55,6 +57,7 @@
                 :title="labText(other, other.run?.locale ?? '').title"
                 :to="runPage(other)"
                 :cta="runPage(other) ? t('welcome.resume') : ''"
+                size="compact"
                 data-testid="welcome-resume-other"
               />
             </template>
@@ -71,6 +74,7 @@
               :title="learned.className || t('welcome.organizationLabs')"
               to="/labs"
               :cta="t('welcome.seeLabs')"
+              size="compact"
               data-testid="welcome-class"
             >
               <template #foot>
@@ -85,6 +89,7 @@
               :title="taught.label"
               :to="`/classes/${taught.summary.group_id}/live`"
               :cta="t('welcome.openClass')"
+              size="compact"
               data-testid="welcome-class"
             >
               <template #foot>
@@ -102,6 +107,7 @@
               :seed="fresh.lab.id"
               :tag="fresh.tag"
               :title="fresh.title"
+              size="compact"
               data-testid="welcome-discover-lab"
             >
               <template v-if="fresh.refusal" #foot>
@@ -125,6 +131,7 @@
               :seed="played.lab.id"
               :tag="played.tag"
               :title="played.title"
+              size="compact"
               data-testid="welcome-replay-lab"
             >
               <template #foot>
@@ -369,9 +376,9 @@ onMounted(async () => {
   max-width: 520px;
 }
 
-/* Alone in a poster's foot, a button sits where the link of the others does. */
+/* A button sits where the link of the other posters does. */
 .labinux-welcome-poster-action {
-  margin-left: auto;
+  align-self: flex-end;
 }
 
 .labinux-welcome-foot-note {

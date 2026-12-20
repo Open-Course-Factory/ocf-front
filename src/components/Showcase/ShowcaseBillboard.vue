@@ -13,7 +13,7 @@
   <component
     :is="tag"
     class="labinux-billboard"
-    :class="{ 'labinux-billboard--backdrop': backdropUrl }"
+    :class="{ 'labinux-billboard--backdrop': backdropUrl, 'labinux-billboard--compact': size === 'compact' }"
     :style="backdropUrl ? { '--billboard-backdrop': `url('${backdropUrl}')` } : undefined"
     :to="to"
   >
@@ -60,7 +60,9 @@ withDefaults(defineProps<{
   tag?: string
   to?: string
   headingTag?: 'h1' | 'h2'
-}>(), { accent: '', hook: '', backdropUrl: null, tag: 'section', to: undefined, headingTag: 'h2' })
+  /** Compact: less tall, for a page where it is one section among others. */
+  size?: 'regular' | 'compact'
+}>(), { accent: '', hook: '', backdropUrl: null, tag: 'section', to: undefined, headingTag: 'h2', size: 'regular' })
 </script>
 
 <style scoped>
@@ -224,6 +226,29 @@ withDefaults(defineProps<{
 .labinux-billboard-user { color: #4ade80; }
 .labinux-billboard-path { color: #60a5fa; }
 .labinux-billboard-cursor { background: #d4d4d4; color: #1e1e1e; }
+
+.labinux-billboard--compact .labinux-billboard-text {
+  gap: 12px;
+}
+
+.labinux-billboard--compact .labinux-billboard-title {
+  font-size: var(--font-size-4xl);
+}
+
+/* A phone keeps its own sides, below. */
+@media (min-width: 601px) {
+  .labinux-billboard--compact .labinux-billboard-text {
+    padding: 28px 36px 26px;
+  }
+
+  .labinux-billboard--compact .labinux-billboard-window-wrap {
+    padding: 24px 28px 24px 0;
+  }
+}
+
+.labinux-billboard--compact .labinux-billboard-console {
+  min-height: 120px;
+}
 
 /* A phone: the text and the window share the card's 20 px sides. */
 @media (max-width: 600px) {

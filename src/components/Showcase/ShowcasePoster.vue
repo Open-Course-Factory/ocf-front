@@ -10,7 +10,7 @@
 -->
 
 <template>
-  <component :is="to ? 'router-link' : 'article'" :to="to" class="labinux-poster" :class="{ 'labinux-poster--link': to }">
+  <component :is="to ? 'router-link' : 'article'" :to="to" class="labinux-poster" :class="{ 'labinux-poster--link': to, 'labinux-poster--compact': size === 'compact' }">
     <span class="labinux-poster-art" :style="artStyle">
       <Terminal :size="16" class="labinux-poster-motif" aria-hidden="true" />
       <span class="labinux-poster-tag">{{ tag }}</span>
@@ -35,7 +35,9 @@ const props = withDefaults(defineProps<{
   title: string
   to?: string
   cta?: string
-}>(), { to: undefined, cta: '' })
+  /** Compact: about half the room, for a page that lists many. */
+  size?: 'regular' | 'compact'
+}>(), { to: undefined, cta: '', size: 'regular' })
 
 const artStyle = computed(() => {
   const palette = posterPalette(props.seed)
@@ -112,4 +114,44 @@ const artStyle = computed(() => {
 }
 
 .labinux-poster-cta { font-weight: var(--font-weight-bold); color: var(--color-link); white-space: nowrap; }
+
+.labinux-poster--compact {
+  flex-basis: 200px;
+}
+
+.labinux-poster--compact .labinux-poster-art {
+  height: 104px;
+}
+
+.labinux-poster--compact .labinux-poster-motif {
+  right: -14px;
+  top: -6px;
+  font-size: 96px;
+}
+
+.labinux-poster--compact .labinux-poster-tag {
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+}
+
+.labinux-poster--compact .labinux-poster-title {
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  font-size: var(--font-size-lg);
+}
+
+/* Too narrow for a note and its call to action side by side: one under the other. */
+.labinux-poster--compact .labinux-poster-foot {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  font-size: var(--font-size-sm);
+}
+
+.labinux-poster--compact .labinux-poster-cta {
+  align-self: flex-end;
+}
 </style>
