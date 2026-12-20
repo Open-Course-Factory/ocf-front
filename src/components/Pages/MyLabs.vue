@@ -111,7 +111,7 @@ import { describeRun } from '../../services/domain/terminal/runDescriptor'
 import { useOrganizationsStore } from '../../stores/organizations'
 import { launchParts } from '../../utils/labPreparation'
 
-const { t } = useTranslations({
+const { t, locale } = useTranslations({
   en: {
     myLabs: {
       title: 'My labs',
@@ -222,8 +222,9 @@ async function load() {
   }
 }
 onMounted(load)
-// Another organization is another plan, and other classes.
-watch(currentOrgId, load)
+// Another organization is another plan, and other classes; another language
+// other titles (ocf-core answers in the app's Accept-Language).
+watch([currentOrgId, locale], load)
 
 // In the user view, an administrator does not see the labs only the role shows.
 const visibleScenarios = computed(() => shouldFilterAsStandardUser.value ? scenarios.value.filter(scenario => !scenario.admin_only) : scenarios.value)
