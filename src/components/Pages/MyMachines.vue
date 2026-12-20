@@ -96,7 +96,7 @@
                   :facts="factsOf(item)"
                   :icon="templateKindIcon(item.kind)"
                   :selected="template?.id === item.id"
-                  :refusal="refusalOf(item)"
+                  :refusal="tileRefusalOf(item)"
                   :data-testid="`machine-tile-${item.name}`"
                   @click="pickTemplate(item)"
                 />
@@ -180,7 +180,7 @@ import TemplateSettings from '../Terminal/TemplateSettings.vue'
 import TerminalStarter from '../Terminal/TerminalStarter.vue'
 import SegmentedControl from '../UI/SegmentedControl.vue'
 import { useFeatureFlags } from '../../composables/useFeatureFlags'
-import { liftedByPlan } from '../../composables/useSessionOptionReason'
+import { liftedByPlan, useSessionOptionReason } from '../../composables/useSessionOptionReason'
 import { useTemplateStart } from '../../composables/useTemplateStart'
 import { plansFor } from '../../router/accountRoutes'
 import { useTranslations } from '../../composables/useTranslations'
@@ -231,9 +231,9 @@ const { t, te, locale } = useTranslations({
         plan_disabled: 'Your plan does not include one of its options.',
         not_supported: 'Its system does not offer one of its options.',
         size_too_small: 'One of its options needs a larger size.',
-        unknown_feature: 'One of its options no longer exists.',
-        other: 'This machine cannot start for now.'
+        unknown_feature: 'One of its options no longer exists.'
       },
+      needsServers: 'This machine needs our servers.',
       setupFailedTitle: 'The setup script failed',
       setupFailed: 'Exit code {code}: the machine may not be ready. Here is what the script printed.',
       close: 'Close',
@@ -273,9 +273,9 @@ const { t, te, locale } = useTranslations({
         plan_disabled: 'Votre offre ne comprend pas une de ses options.',
         not_supported: 'Son système ne propose pas une de ses options.',
         size_too_small: 'Une de ses options demande une taille plus grande.',
-        unknown_feature: 'Une de ses options n\'existe plus.',
-        other: 'Cette machine ne peut pas démarrer pour l\'instant.'
+        unknown_feature: 'Une de ses options n\'existe plus.'
       },
+      needsServers: 'Cette machine a besoin de nos serveurs.',
       setupFailedTitle: 'Le script de préparation a échoué',
       setupFailed: 'Code de sortie {code}\u00A0: la machine n\'est peut-être pas prête. Voici ce que le script a affiché.',
       close: 'Fermer',
@@ -289,6 +289,7 @@ const { t, te, locale } = useTranslations({
 })
 
 const router = useRouter()
+const { reasonText } = useSessionOptionReason()
 const templatesStore = useMachineTemplatesStore()
 const categoriesStore = useMachineTemplateCategoriesStore()
 const organizationsStore = useOrganizationsStore()
@@ -397,12 +398,19 @@ function factsOf(item: MachineTemplate): string {
 }
 
 // Why ocf-core would refuse a start of the template; '' when it would not, or
-// when its verdict is unknown (the start then answers for itself).
+// when its verdict is unknown (the start then answers for itself). A reason
+// this page has no words of its own for is the session options' (needs_paid_plan).
 function refusalOf(item: MachineTemplate): string {
   const option = startOptions.value.get(item.id!)
   if (!option || option.allowed) return ''
   const key = `myMachines.refusal.${option.reason}`
-  return te(key) ? t(key) : t('myMachines.refusal.other')
+  return te(key) ? t(key) : reasonText(option.reason)
+}
+
+// The same on a tile, where the free plan's sentence keeps its second half:
+// the line above the list says the first.
+function tileRefusalOf(item: MachineTemplate): string {
+  return startOptions.value.get(item.id!)?.reason === 'needs_paid_plan' ? t('myMachines.needsServers') : refusalOf(item)
 }
 
 // --- The machine chosen ---
