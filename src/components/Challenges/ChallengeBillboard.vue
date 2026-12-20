@@ -21,6 +21,8 @@
     :tag="tag"
     :to="to"
     :heading-tag="headingTag"
+    :size="size"
+    :terminal="terminal"
   >
     <template v-if="ofTheWeek" #kicker>
       <span class="labinux-challenge-billboard-week">{{ t('challengeBillboard.week', { from: weekFrom, to: weekTo }) }}</span>
@@ -53,7 +55,10 @@ const props = withDefaults(defineProps<{
   to?: string
   /** The intro is the page's h1; on the home page the promise is. */
   headingTag?: 'h1' | 'h2'
-}>(), { availability: null, tag: 'section', to: undefined, headingTag: 'h2' })
+  size?: 'regular' | 'compact'
+  /** The drawn terminal; off beside other content. */
+  terminal?: boolean
+}>(), { availability: null, tag: 'section', to: undefined, headingTag: 'h2', size: 'regular', terminal: true })
 
 // The challenge's theme picture, once it has loaded: a challenge without one
 // answers 404 and keeps the plain billboard.

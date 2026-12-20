@@ -39,6 +39,8 @@ const run = (scenario_id: string, extra: object = {}) => ({
 })
 const underWay = (id: string, extra: object = {}) => run(id, { status: 'active', resumable: true, resume_mode: 'live', completed_at: undefined, ...extra })
 
+const challenge = (number: number) => ({ number, title_fr: `Défi ${number}`, title_en: '', hook_fr: '', hook_en: '', estimated_minutes: 10, og_image_url: '', publish_at: '2026-11-30T08:00:00Z', step_count: 3 })
+
 let i18n = createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
 
 async function openPage(labs: object[], runs: object[] = []) {
@@ -315,16 +317,37 @@ describe('Welcome', () => {
     expect(teacher.store.ensureLoaded).not.toHaveBeenCalled()
   })
 
-  it('reminds of the challenges at the bottom, the newest one first', async () => {
-    const challenge = (number: number) => ({ number, title_fr: `Défi ${number}`, title_en: '', hook_fr: '', hook_en: '', estimated_minutes: 10, og_image_url: '', publish_at: '2026-11-30T08:00:00Z', step_count: 3 })
+  it('reminds of the challenges at the bottom, the newest one first, while a lab is under way', async () => {
     challenges.list.mockResolvedValue({ challenges: [challenge(7), challenge(6)], next_publish_at: null })
-    const wrapper = await openPage([lab('rogue')])
+    const wrapper = await openPage([lab('rogue')], [underWay('rogue')])
 
     const section = wrapper.get('[data-testid="welcome-challenges"]')
     expect(section.text()).toContain('Envie d\'un défi')
     expect(section.text()).toContain('Un nouveau défi sort chaque semaine.')
     expect(section.findAll('a').map(link => link.attributes('href'))).toEqual(['/challenges/7?start=1', '/challenges'])
     expect(wrapper.findAll('section').at(-1)!.attributes('data-testid')).toBe('welcome-challenges')
+  })
+
+  it('shows this week\'s challenge beside the promise when no lab is under way, and not again at the bottom', async () => {
+    challenges.list.mockResolvedValue({ challenges: [challenge(7), challenge(6)], next_publish_at: null })
+    const wrapper = await openPage([lab('rogue')])
+
+    const top = wrapper.get('.labinux-promise').element.nextElementSibling!
+    expect(top.getAttribute('data-testid')).toBe('welcome-challenges')
+    expect([...top.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual(['/challenges/7?start=1', '/challenges'])
+    expect(top.querySelector('.labinux-billboard--compact')).not.toBeNull()
+    expect(top.querySelector('.labinux-billboard-window'), 'no drawn terminal beside the promise').toBeNull()
+    expect(wrapper.findAll('[data-testid="welcome-challenges"]')).toHaveLength(1)
+  })
+
+  it('leaves the column beside the promise empty while the labs load, so nothing takes its place and then leaves it', async () => {
+    challenges.list.mockResolvedValue({ challenges: [challenge(7)], next_publish_at: null })
+    api.listScenarios.mockReturnValue(new Promise(() => {}))
+    api.getMyScenarioSessions.mockReturnValue(new Promise(() => {}))
+    const wrapper = mount(Welcome, { global: { plugins: [i18n], stubs: { ScenarioProvisioningOverlay: true, ClassesElsewhereNotice: true } } })
+    await flushPromises()
+
+    expect(wrapper.get('.labinux-promise').element.nextElementSibling).toBeNull()
   })
 
   it.each([
