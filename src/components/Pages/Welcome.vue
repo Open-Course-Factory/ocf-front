@@ -105,7 +105,10 @@
               data-testid="welcome-discover-lab"
             >
               <template v-if="fresh.refusal" #foot>
-                <span class="labinux-welcome-foot-note is-warning">{{ fresh.refusal }}</span>
+                <span class="labinux-welcome-foot-note is-warning">
+                  {{ fresh.refusal }}
+                  <router-link v-if="fresh.action" :to="fresh.action.to" data-testid="welcome-poster-action">{{ fresh.action.label }}</router-link>
+                </span>
               </template>
               <template v-else #cta>
                 <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === fresh.lab.id" :disabled="!!busyLabId" @click="handleLaunch(fresh.lab, fresh.locale, fresh.title)">{{ t('welcome.start') }}</Button>
@@ -125,7 +128,10 @@
               data-testid="welcome-replay-lab"
             >
               <template #foot>
-                <span class="labinux-welcome-foot-note" :class="{ 'is-warning': played.refusal }">{{ played.refusal || played.outcome }}</span>
+                <span class="labinux-welcome-foot-note" :class="{ 'is-warning': played.refusal }">
+                  {{ played.refusal || played.outcome }}
+                  <router-link v-if="played.action" :to="played.action.to" data-testid="welcome-poster-action">{{ played.action.label }}</router-link>
+                </span>
               </template>
               <template v-if="!played.refusal && !played.examLocked" #cta>
                 <Button class="labinux-welcome-poster-action" variant="outline-primary" size="sm" :loading="busyLabId === played.lab.id" :disabled="!!busyLabId" @click="handleLaunch(played.lab, played.locale, played.title)">{{ t('welcome.playAgain') }}</Button>
@@ -311,12 +317,12 @@ const learnedClasses = computed(() => {
 
 // --- The labs to discover ---------------------------------------------------------------
 
-const { reasonOf, hintOf } = useLabAvailability()
+const { reasonOf, hintOf, actionOf } = useLabAvailability()
 
 const { finishedWords, unfinishedWords } = useRunOutcome()
 const openLabs = computed(() => (sections.value.find(section => section.kind === 'open')?.labs ?? []).map(({ lab }) => lab))
 
-/** A lab as a poster: in the language it would start in, with why it cannot start. */
+/** A lab as a poster: in the language it would start in, with why it cannot start and what to do about it. */
 function labPoster(lab: MyLab) {
   const startLocale = labLocale(lab.scenario, locale.value)
   const scenario = lab.scenario!
@@ -325,7 +331,9 @@ function labPoster(lab: MyLab) {
     tag: scenario.step_count ? t('welcome.steps', { n: scenario.step_count }, scenario.step_count) : t('welcome.labTag'),
     locale: startLocale,
     title: labText(lab, startLocale).title,
-    refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : ''
+    refusal: isBlocked(scenario) ? `${reasonOf(scenario)} ${hintOf(scenario)}`.trim() : '',
+    /** What to do about the refusal, as a lab row offers it: the plans, for a free plan. */
+    action: isBlocked(scenario) ? actionOf(scenario) : null
   }
 }
 
