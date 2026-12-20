@@ -34,4 +34,12 @@ describe('useLabAvailability', () => {
     expect(reasonOf(blocked('needs_paid_plan_or_device'))).toBe('This lab runs in your browser, which cannot start its machine.')
     expect(hintOf(blocked('needs_paid_plan_or_device'))).toContain('switch to a paid plan')
   })
+
+  it('links a lab a free plan cannot run to the plans, opened on one with servers', () => {
+    i18n.global.locale.value = 'en'
+    const { actionOf } = availability()
+    const toServers = { label: 'See the plans', to: { name: 'AccountPlans', query: { highlight: 'servers' } } }
+    expect(actionOf(blocked('needs_paid_plan'))).toEqual(toServers)
+    expect(actionOf(blocked('needs_paid_plan_or_device'))).toEqual(toServers)
+  })
 })
