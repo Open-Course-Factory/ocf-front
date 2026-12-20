@@ -208,5 +208,10 @@ export function useLabAvailability() {
     }
   }
 
-  return { reasonOf, hintOf }
+  // A launch refused for one of the NEEDS_SERVER_REASONS, in the card's words.
+  function needsServerRefusal(reason: string): string {
+    return `${t(`labAvailability.needsServer.${reason}`)} ${needsServerHint()}`
+  }
+
+  return { reasonOf, hintOf, needsServerRefusal }
 }
