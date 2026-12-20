@@ -64,11 +64,27 @@
                 />
               </div>
             </div>
-            <div v-if="shownTemplates.length" class="labinux-my-machines-group" data-testid="ready-machines">
+            <div v-if="startableTemplates.length" class="labinux-my-machines-group" data-testid="ready-machines">
               <h3>{{ t('myMachines.templates') }}</h3>
               <div class="labinux-my-machines-tiles">
                 <MachineTile
-                  v-for="item in shownTemplates"
+                  v-for="item in startableTemplates"
+                  :key="item.id"
+                  :title="item.title || item.name"
+                  :description="item.description"
+                  :facts="factsOf(item)"
+                  :icon="templateKindIcon(item.kind)"
+                  :selected="template?.id === item.id"
+                  :data-testid="`machine-tile-${item.name}`"
+                  @click="pickTemplate(item)"
+                />
+              </div>
+            </div>
+            <div v-if="lockedTemplates.length" class="labinux-my-machines-group" data-testid="locked-machines">
+              <h3>{{ t('myMachines.locked') }}</h3>
+              <div class="labinux-my-machines-tiles">
+                <MachineTile
+                  v-for="item in lockedTemplates"
                   :key="item.id"
                   :title="item.title || item.name"
                   :description="item.description"
@@ -188,6 +204,7 @@ const { t, te, locale } = useTranslations({
       all: 'All',
       systems: 'Blank systems',
       templates: 'Ready-made machines',
+      locked: 'Not available to you',
       uncategorised: 'Uncategorised',
       dedicated: 'Dedicated to this server',
       settings: 'Settings of the chosen machine',
@@ -228,6 +245,7 @@ const { t, te, locale } = useTranslations({
       all: 'Tous',
       systems: 'Systèmes vierges',
       templates: 'Machines prêtes à l\'emploi',
+      locked: 'Indisponibles pour vous',
       uncategorised: 'Sans catégorie',
       dedicated: 'Dédié à ce serveur',
       settings: 'Réglages de la machine choisie',
@@ -331,6 +349,9 @@ const shownSystems = computed(() => [ALL, SYSTEMS].includes(type.value) ? foundS
 const shownTemplates = computed(() => foundGroups.value
   .filter(group => type.value === ALL || group.id === type.value)
   .flatMap(group => group.templates))
+// What the member can start first, what ocf-core would refuse after: never mixed.
+const startableTemplates = computed(() => shownTemplates.value.filter(item => !refusalOf(item)))
+const lockedTemplates = computed(() => shownTemplates.value.filter(item => refusalOf(item)))
 
 const systemOf = (item: MachineTemplate) => distributionLabel(allDistributions.value, item.compatible_instance_types?.[0]?.instance_type)
 const featureName = (key: string) => features.value.find(f => f.key === key)?.name || key
