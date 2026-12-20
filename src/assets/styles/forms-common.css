@@ -616,3 +616,14 @@ label.labinux-check {
   color: var(--color-text-secondary);
   font-size: var(--font-size-control);
 }
+
+/* The colour a select field holds, beside its label (EntityModal, field.swatchOf). */
+.labinux-field-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: var(--spacing-xs);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-full);
+  vertical-align: middle;
+}
