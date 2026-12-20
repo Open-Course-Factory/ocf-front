@@ -21,6 +21,7 @@
 @import './help-article.css';
 @import './supervision-buttons.css';
 @import './scroll-fade.css';
+@import './showcase-common.css';
 
 /* === THIRD-PARTY THEMES ===
  * Element Plus reads its palette from its own variables: they follow the

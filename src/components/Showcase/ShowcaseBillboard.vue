@@ -20,7 +20,7 @@
     <span class="labinux-billboard-disc" aria-hidden="true"></span>
     <div class="labinux-billboard-text">
       <div class="labinux-billboard-kicker-row">
-        <span class="labinux-billboard-kicker">{{ kicker }}</span>
+        <span class="labinux-kicker labinux-billboard-kicker">{{ kicker }}</span>
         <slot name="kicker" />
       </div>
       <component :is="headingTag" class="labinux-billboard-title">
@@ -132,16 +132,6 @@ withDefaults(defineProps<{
   gap: 10px;
 }
 
-.labinux-billboard-kicker {
-  padding: 6px 12px;
-  border-radius: var(--border-radius-pill);
-  background: var(--gradient-brand);
-  color: var(--color-on-brand);
-  font-size: var(--font-size-sm);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 
 .labinux-billboard-title {
   margin: 0;
