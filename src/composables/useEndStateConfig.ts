@@ -6,7 +6,7 @@
  * Used by TerminalViewer (overlay) and TerminalSessionView (banner).
  */
 
-import { hasInjectionContext, inject, type Component } from 'vue'
+import { inject, type Component } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { Ban, CircleStop, Copy, DoorOpen, Hourglass, Laptop, MemoryStick, Power, Skull, TriangleAlert, Trophy, Unplug } from 'lucide-vue-next'
 import { useTranslations } from './useTranslations'
@@ -195,7 +195,7 @@ export interface EndStateOptions {
  * `back` is where the page's own back link leads; the lab page passes it, and
  * the end screens inside it find it injected. Without one, "back" is My Sessions.
  */
-export function useEndStateConfig(back: BackLink | null = hasInjectionContext() ? inject(BACK_LINK, null) : null) {
+export function useEndStateConfig(back: BackLink | null = inject(BACK_LINK, null)) {
   const { t } = useTranslations(endStateTranslations)
 
   const backButton = (): EndStateButton => back
