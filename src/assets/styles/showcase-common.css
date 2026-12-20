@@ -1,0 +1,23 @@
+/* === The welcome page's look (src/components/Showcase/), shared with the
+   pages a person uses every day: one definition each. === */
+
+/* A short label on the brand gradient: a billboard's kicker, a page's name. */
+.labinux-kicker {
+  padding: 6px 12px;
+  border-radius: var(--border-radius-pill);
+  background: var(--gradient-brand);
+  color: var(--color-on-brand);
+  font-size: var(--font-size-sm);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The title of one of a page's main parts. */
+.labinux-section-title {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
