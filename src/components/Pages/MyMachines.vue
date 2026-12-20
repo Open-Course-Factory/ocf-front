@@ -7,8 +7,8 @@
   <PageFrame ref="page" class="labinux-my-machines" :data-view="view">
     <PageHeader :title="t('myMachines.title')">
       <!-- Reserved: the line is always there, so the answer moves nothing.
-           Empty on a free plan, which starts nothing here. -->
-      <p class="labinux-my-machines-left">{{ freeAccount ? '' : starter?.remainingResourcesLabel }}</p>
+           Empty on a free plan that can start nothing here. -->
+      <p class="labinux-my-machines-left">{{ budgetMeansSomething ? starter?.remainingResourcesLabel : '' }}</p>
     </PageHeader>
 
     <SegmentedControl
@@ -247,7 +247,7 @@ const { t, te, locale } = useTranslations({
         unknown_feature: 'One of its options no longer exists.'
       },
       needsServers: 'This machine needs our servers.',
-      freeNote: 'With the free plan, your labs run in your browser. The machines on this page need a paid plan.',
+      freeNote: 'With the free plan, your labs run in your browser, and you can start the machines marked Available. The others need a paid plan.',
       freeNoteLabs: 'See the labs',
       setupFailedTitle: 'The setup script failed',
       setupFailed: 'Exit code {code}: the machine may not be ready. Here is what the script printed.',
@@ -291,7 +291,7 @@ const { t, te, locale } = useTranslations({
         unknown_feature: 'Une de ses options n\'existe plus.'
       },
       needsServers: 'Cette machine a besoin de nos serveurs.',
-      freeNote: 'Avec l\'offre gratuite, vos labs tournent dans votre navigateur. Les machines de cette page demandent une offre payante.',
+      freeNote: 'Avec l\'offre gratuite, vos labs tournent dans votre navigateur, et vous pouvez démarrer les machines marquées Disponible. Les autres demandent une offre payante.',
       freeNoteLabs: 'Voir les labs',
       setupFailedTitle: 'Le script de préparation a échoué',
       setupFailed: 'Code de sortie {code}\u00A0: la machine n\'est peut-être pas prête. Voici ce que le script a affiché.',
@@ -384,9 +384,12 @@ const shownTemplates = computed(() => foundGroups.value
 const startableTemplates = computed(() => shownTemplates.value.filter(item => !refusalOf(item)))
 const lockedTemplates = computed(() => shownTemplates.value.filter(item => refusalOf(item)))
 
-// The free plan runs nothing on our servers (ocf-core refuses every start with
-// needs_paid_plan): every blank system is locked, without asking for each.
+// The free plan starts no blank system on our servers (ocf-core refuses them
+// with needs_paid_plan): every one is locked, without asking for each. Its
+// ready-made machines follow ocf-core's verdict, which lets a server trial through.
 const freeAccount = computed(() => isBrowserOnlyPlan(subscriptionsStore.currentSubscription) && !isAssignedSubscription(subscriptionsStore.currentSubscription))
+// On a free plan the budget counts only when some ready-made machine can start.
+const budgetMeansSomething = computed(() => !freeAccount.value || [...startOptions.value.values()].some(option => option.allowed))
 
 // A plan someone else provides is not the member's to change: no plans for them.
 const offerPlans = computed(() => !isAssignedSubscription(subscriptionsStore.currentSubscription) &&
