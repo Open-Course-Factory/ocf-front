@@ -6,6 +6,7 @@
  * run the ones that run in it.
  */
 import { computed } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
 import { useTranslations } from './useTranslations'
 import { computerGiBNeeded, localMachineUnavailable } from '../services/domain/terminal/localMachineFit'
 import { useSubscriptionsStore } from '../stores/subscriptions'
@@ -27,6 +28,12 @@ export function withThisBrowser(scenario: AvailableScenario): AvailableScenario 
     return { ...scenario, machine: 'incus', machine_reason: undefined, local_machine_memory_mib: undefined, local_machine_unavailable: unavailable }
   }
   return { ...scenario, launchable: false, block_reason: 'local_machine_unavailable', local_machine_unavailable: unavailable }
+}
+
+/** What a person can do about a lab they cannot launch: a link to follow. */
+export interface LabAction {
+  label: string
+  to: RouteLocationRaw
 }
 
 // A lab already running is not unavailable: it waits for its learner.
@@ -67,7 +74,8 @@ export function useLabAvailability() {
         unavailableBudget: 'Your resource budget is fully used by your current sessions.',
         unavailableBudgetHint: 'Stop a running session to free capacity, or upgrade your plan.',
         unavailableSize: 'This lab\'s machines together need more than your plan allows.',
-        unavailableSizeHint: 'Upgrade your plan to run it — stopping a session will not free enough capacity.'
+        unavailableSizeHint: 'Upgrade your plan to run it — stopping a session will not free enough capacity.',
+        seePlans: 'See the plans'
       }
     },
     fr: {
@@ -99,7 +107,8 @@ export function useLabAvailability() {
         unavailableBudget: 'Votre budget de ressources est entièrement utilisé par vos sessions en cours.',
         unavailableBudgetHint: 'Arrêtez une session en cours pour libérer de la capacité, ou mettez à niveau votre plan.',
         unavailableSize: 'Les machines de ce lab demandent ensemble plus que ce que permet votre offre.',
-        unavailableSizeHint: 'Passez à une offre supérieure pour le lancer — arrêter une session ne libérera pas assez de capacité.'
+        unavailableSizeHint: 'Passez à une offre supérieure pour le lancer — arrêter une session ne libérera pas assez de capacité.',
+        seePlans: 'Voir les offres'
       }
     }
   })
@@ -192,5 +201,15 @@ export function useLabAvailability() {
     }
   }
 
-  return { reasonOf, hintOf }
+  // A free plan refused the lab for want of servers: the plans page opens on
+  // one that has them (SubscriptionPlansCustomer, highlight=servers). The
+  // refused launch passes ocf-core's reason, a lab row its block_reason.
+  function paidPlanAction(reason?: string): LabAction | null {
+    if (reason !== 'needs_paid_plan' && reason !== 'needs_paid_plan_or_device') return null
+    return { label: t('labAvailability.seePlans'), to: { name: 'AccountPlans', query: { highlight: 'servers' } } }
+  }
+
+  const actionOf = (scenario: AvailableScenario) => paidPlanAction(scenario.block_reason)
+
+  return { reasonOf, hintOf, actionOf, paidPlanAction }
 }
