@@ -55,6 +55,12 @@ export function labText(lab: MyLab, locale: string): { title: string, descriptio
   return { title: text.title || lab.title, description: text.description || lab.scenario?.description || '' }
 }
 
+/**
+ * The person already handed this exam in: nothing more to start. ocf-core says it
+ * on the lab offered, and on the run for a lab no longer offered here.
+ */
+export const examHandedIn = (lab: MyLab) => lab.scenario?.exam_locked === true || lab.run?.exam_locked === true
+
 export const publishedGrade = (run: MyScenarioSession) => (run.grade_withheld ? null : run.grade ?? null)
 
 // The availability answer reports the run under way by the rule the launch

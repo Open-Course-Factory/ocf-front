@@ -94,7 +94,7 @@ import StateLabel from '../Common/StateLabel.vue'
 import Button from '../UI/Button.vue'
 import { useFormatters } from '../../composables/useFormatters'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
-import { labLocale, labText, publishedGrade, type MyLab } from '../../composables/useMyLabs'
+import { examHandedIn, labLocale, labText, publishedGrade, type MyLab } from '../../composables/useMyLabs'
 import { languageName } from '../../composables/useScenarioLexicon'
 import { useRunOutcome } from '../../composables/useRunOutcome'
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess'
@@ -208,7 +208,7 @@ const oneCpuOnly = () => !globalThis.crossOriginIsolated
 
 const scenario = computed(() => props.lab.scenario)
 const blocked = computed(() => props.lab.standing !== 'going' && !!scenario.value && isBlocked(scenario.value) && !(props.lab.standing === 'done' && examLocked.value))
-const examLocked = computed(() => scenario.value?.exam_locked === true || props.lab.run?.exam_locked === true)
+const examLocked = computed(() => examHandedIn(props.lab))
 const action = computed(() => scenario.value ? actionOf(scenario.value) : null)
 
 // --- Its words, in the language it would start in -------------------------------------
