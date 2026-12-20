@@ -40,7 +40,10 @@
         <p v-if="scenario.local_machine_memory_mib && !scenario.local_machine_unavailable && oneCpuOnly()" class="labinux-lab-note" data-testid="scenario-one-cpu-badge" :title="t('labRow.oneCpuTitle')">{{ t('labRow.oneCpu') }}</p>
         <p v-if="!isBlocked(scenario) && scenario.machine_reason === 'quota'" class="labinux-lab-note" data-testid="scenario-quota-hint">{{ t('labRow.quotaFallback') }}</p>
       </template>
-      <p v-if="scenario && blocked" class="labinux-lab-note is-warning" data-testid="scenario-unavailable-notice">{{ reasonOf(scenario) }} {{ hintOf(scenario) }}</p>
+      <p v-if="scenario && blocked" class="labinux-lab-note is-warning" data-testid="scenario-unavailable-notice">
+        {{ reasonOf(scenario) }} {{ hintOf(scenario) }}
+        <router-link v-if="action" :to="action.to" data-testid="scenario-unavailable-action">{{ action.label }}</router-link>
+      </p>
 
       <!-- The world is built in this language: chosen before starting, and gone after. -->
       <label v-if="asksLanguage" class="labinux-lab-language" :title="t('labRow.languageHint')">
@@ -207,7 +210,7 @@ const { t } = useTranslations({
 })
 
 const { formatDate } = useFormatters()
-const { reasonOf, hintOf } = useLabAvailability()
+const { reasonOf, hintOf, actionOf } = useLabAvailability()
 const { canExportScenario } = useScenarioEditorAccess()
 const runLabel = useScenarioRunLabel()
 const { locale: uiLocale } = useI18n()
@@ -218,6 +221,7 @@ const oneCpuOnly = () => !globalThis.crossOriginIsolated
 const scenario = computed(() => props.lab.scenario)
 const blocked = computed(() => props.lab.standing !== 'going' && !!scenario.value && isBlocked(scenario.value) && !(props.lab.standing === 'done' && examLocked.value))
 const examLocked = computed(() => scenario.value?.exam_locked === true || props.lab.run?.exam_locked === true)
+const action = computed(() => scenario.value ? actionOf(scenario.value) : null)
 
 // --- Its words, in the language it would start in -------------------------------------
 
