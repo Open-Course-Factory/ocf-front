@@ -20,6 +20,9 @@ const user = vi.hoisted(() => ({
 }))
 const canAccess = vi.hoisted(() => ({ value: false }))
 const memberships = vi.hoisted(() => ({ isLoaded: true, ensureLoaded: vi.fn() }))
+const permissions = vi.hoisted(() => ({ effectiveFeatures: { authors_labs_somewhere: true } as Record<string, boolean> | null }))
+const toastShow = vi.hoisted(() => vi.fn())
+vi.mock('../../src/composables/useToast', () => ({ useToast: () => ({ show: toastShow }) }))
 
 vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => user }))
 vi.mock('../../src/services/features', () => ({
@@ -39,7 +42,7 @@ vi.mock('../../src/stores/userMemberships', () => ({ useUserMembershipsStore: ()
 // The plan verdict is part of canAccessScenarioEditor, mocked above: the guard
 // only has to wait for it.
 vi.mock('../../src/stores/permissions', () => ({
-  usePermissionsStore: () => ({ ensureEffectiveFeaturesLoaded: () => Promise.resolve(null) }),
+  usePermissionsStore: () => ({ get effectiveFeatures() { return permissions.effectiveFeatures }, ensureEffectiveFeaturesLoaded: () => Promise.resolve(null) }),
 }))
 // The page itself is not under test; the router only needs something to load.
 vi.mock('../../src/components/Pages/ScenarioEditor.vue', () => ({ default: {} }))
@@ -56,6 +59,8 @@ describe('Router guard — scenario editor manager check (#213)', () => {
     canAccess.value = false
     memberships.isLoaded = true
     memberships.ensureLoaded.mockReset()
+    permissions.effectiveFeatures = { authors_labs_somewhere: true }
+    toastShow.mockReset()
     // Start away from TerminalSessions, so landing there proves a redirect.
     await router.replace('/organizations').catch(() => undefined)
   })
@@ -67,6 +72,14 @@ describe('Router guard — scenario editor manager check (#213)', () => {
   it('redirects to TerminalSessions with insufficient_permissions when canAccessScenarioEditor is false', async () => {
     expect(await landOn('/lab-editor')).toBe('TerminalSessions')
     expect(router.currentRoute.value.query).toEqual({ error: 'insufficient_permissions' })
+  })
+
+  it('sends someone whose plan writes no labs to the plans, on the one that does, and says why', async () => {
+    permissions.effectiveFeatures = { authors_labs_somewhere: false }
+
+    expect(await landOn('/lab-editor')).toBe('AccountPlans')
+    expect(router.currentRoute.value.query).toEqual({ highlight: 'authoring' })
+    expect(toastShow).toHaveBeenCalledWith('Writing labs is available with a paid plan.', 'info', 8000)
   })
 
   it('allows navigation when canAccessScenarioEditor is true', async () => {
