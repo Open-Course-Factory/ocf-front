@@ -11,7 +11,7 @@
 
 <template>
   <PageFrame class="labinux-my-labs">
-    <PageHeader :title="t('myLabs.title')" :promise="t('myLabs.promise')" :accent="t('myLabs.promiseAccent')">
+    <PageHeader :title="t('myLabs.title')">
       <!-- Whoever may author labs may bring one in. -->
       <ScenarioImportButton v-if="canAccessScenarioEditor && !learnsHere" @imported="handleImported" />
       <router-link v-if="focusedClass" to="/labs" data-testid="all-my-labs">{{ t('myLabs.allMyLabs') }}</router-link>
@@ -110,8 +110,6 @@ const { t } = useTranslations({
   en: {
     myLabs: {
       title: 'My labs',
-      promise: 'All your labs,',
-      promiseAccent: 'in one place.',
       allMyLabs: 'All my labs',
       retry: 'Retry',
       emptyTitle: 'No lab yet',
@@ -143,8 +141,6 @@ const { t } = useTranslations({
   fr: {
     myLabs: {
       title: 'Mes labs',
-      promise: 'Tous vos labs,',
-      promiseAccent: 'au même endroit.',
       allMyLabs: 'Tous mes labs',
       retry: 'Réessayer',
       emptyTitle: 'Aucun lab pour le moment',

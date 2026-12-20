@@ -5,7 +5,7 @@
 -->
 <template>
   <PageFrame class="labinux-history">
-    <PageHeader :title="t('machineHistory.title')" :promise="t('machineHistory.promise')" :accent="t('machineHistory.promiseAccent')">
+    <PageHeader :title="t('machineHistory.title')">
       <Button to="/my-machines" variant="primary"><Plus :size="18" aria-hidden="true" /> {{ t('machineHistory.start') }}</Button>
     </PageHeader>
 
@@ -232,8 +232,6 @@ const { t } = useTranslations({
   en: {
     machineHistory: {
       title: 'History',
-      promise: 'All your machines,',
-      promiseAccent: 'running or ended.',
       start: 'Start a machine',
       search: 'Search by name',
       whose: 'Whose machines',
@@ -290,8 +288,6 @@ const { t } = useTranslations({
   fr: {
     machineHistory: {
       title: 'Historique',
-      promise: 'Toutes vos machines,',
-      promiseAccent: 'en cours ou terminées.',
       start: 'Démarrer une machine',
       search: 'Rechercher par nom',
       whose: 'Machines à afficher',

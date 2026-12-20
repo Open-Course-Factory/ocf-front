@@ -5,7 +5,7 @@
 -->
 <template>
   <PageFrame ref="page" class="labinux-my-machines" :data-view="view">
-    <PageHeader :title="t('myMachines.title')" :promise="t('myMachines.promise')" :accent="t('myMachines.promiseAccent')">
+    <PageHeader :title="t('myMachines.title')">
       <!-- Reserved: the line is always there, so the answer moves nothing.
            Empty on a free plan that can start nothing here. -->
       <p class="labinux-my-machines-left">{{ budgetMeansSomething ? starter?.remainingResourcesLabel : '' }}</p>
@@ -223,8 +223,6 @@ const { t, te, locale } = useTranslations({
   en: {
     myMachines: {
       title: 'My machines',
-      promise: 'Your Linux machines,',
-      promiseAccent: 'in one place.',
       views: 'What to show',
       viewStart: 'Start',
       viewRunning: 'Running ({n})',
@@ -271,8 +269,6 @@ const { t, te, locale } = useTranslations({
   fr: {
     myMachines: {
       title: 'Mes machines',
-      promise: 'Vos machines Linux,',
-      promiseAccent: 'au même endroit.',
       views: 'Affichage',
       viewStart: 'Démarrer',
       viewRunning: 'En cours ({n})',
