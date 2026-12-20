@@ -313,10 +313,10 @@ const { t, locale } = useTranslations({
   fr: {
     plans: {
       highlight: { servers: 'Pour lancer ce lab', classes: 'Pour animer vos classes', authoring: 'Pour écrire vos labs' },
-      pageTitle: 'Plans',
-      promise: 'Un plan pour chaque besoin,',
+      pageTitle: 'Offres',
+      promise: 'Une offre pour chaque besoin,',
       promiseAccent: 'de la découverte à l\'école.',
-      pageDescription: 'Tous les prix sont TTC. Vous pouvez changer de plan à tout moment.',
+      pageDescription: 'Tous les prix sont TTC. Vous pouvez changer d\'offre à tout moment.',
       viewLabel: 'Affichage',
       cards: 'Cartes',
       compareView: 'Comparer',
