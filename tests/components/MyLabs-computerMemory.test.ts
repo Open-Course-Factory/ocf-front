@@ -275,3 +275,21 @@ describe('MyLabs — where a By account lab runs', () => {
     expect(showErrorSpy).toHaveBeenCalledWith('A lab is already running in your browser. Finish it before you launch another one.')
   })
 })
+
+describe('MyLabs — a lab a free plan cannot run', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    setJspi(true)
+    setDeviceMemory(undefined)
+    getMySessionsMock.mockResolvedValue([])
+  })
+
+  it('links its card to the plans, opened on one with servers', async () => {
+    listScenariosMock.mockResolvedValue([{ id: 'sc-p', name: 'p', title: 'Server lab', launchable: false, block_reason: 'needs_paid_plan' }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+    const link = wrapper.findComponent('[data-testid="scenario-unavailable-action"]')
+    expect(link.text()).toBe('See the plans')
+    expect(link.props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
+  })
+})
