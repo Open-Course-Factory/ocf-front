@@ -1094,10 +1094,11 @@ watch(reviewingStep, async (step) => {
   if (reviewingStep.value === step) reviewedHints.value = hints
 })
 
-// Load collapse state from localStorage
+// The fold saved on a lab's page. A panel that cannot fold has no button to
+// undo it, so it would stay blank (a public challenge's).
 const COLLAPSE_KEY = 'scenario_panel_collapsed'
 const savedCollapsed = localStorage.getItem(COLLAPSE_KEY)
-if (savedCollapsed !== null) {
+if (props.collapsible && savedCollapsed !== null) {
   isCollapsed.value = savedCollapsed === 'true'
 }
 
