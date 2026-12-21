@@ -61,13 +61,22 @@ function hasJspi(): boolean {
 }
 
 /**
- * Why this browser cannot run a machine of memoryMiB, or undefined when it
- * can. Without memoryMiB, only the browser and the device are judged.
+ * The machine gets one CPU only: its other CPUs are threads sharing memory,
+ * which only a cross-origin isolated page has (nginx.conf: COOP/COEP); Safari
+ * cannot isolate it.
  */
-export function localMachineUnavailable(memoryMiB?: number): LocalMachineUnavailable | undefined {
+export const oneCpuOnly = () => !globalThis.crossOriginIsolated
+
+/**
+ * Why this browser cannot run a machine of memoryMiB that needs minCpus, or
+ * undefined when it can. Without memoryMiB, only the browser and the device
+ * are judged; without minCpus, one CPU is enough.
+ */
+export function localMachineUnavailable(memoryMiB?: number, minCpus?: number): LocalMachineUnavailable | undefined {
   // A phone whose browser has JSPI runs the machine; one without (every iOS
   // browser) is told to use a computer rather than another browser.
   if (!hasJspi()) return deviceClass() === 'desktop' ? 'browser' : 'device'
+  if (minCpus && minCpus > 1 && oneCpuOnly()) return 'browser'
   if (computerTooSmall(memoryMiB)) return 'memory'
   return undefined
 }

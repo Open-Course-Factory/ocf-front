@@ -386,6 +386,8 @@ export interface AvailableScenario extends ScenarioInfo {
   // The memory of the machine a run would get in the learner's browser;
   // absent when it would run in a container.
   local_machine_memory_mib?: number
+  // The CPUs that machine needs at least (k3s: 2); absent when one is enough.
+  local_machine_min_cpus?: number
   // Shown while the launch is asked; absent from an older ocf-core.
   preparation?: LaunchPreparation
   // Set by the launcher, not ocf-core: why this browser cannot run that

@@ -22,6 +22,14 @@ describe('labinuxBoot', () => {
     expect(machineLayers(BASE, { layers: [] }, LAYERS)).toEqual([])
   })
 
+  it('stacks any layer the page was built with, k3s over network, fetching small ones whole and reading big ones by range', () => {
+    const images = { ...LAYERS, k3s: { url: 'https://img.example/debian-layer-k3s-eeeeeeeeeeeeeeee.erofs', size: 64 * 1024 * 1024 } }
+    expect(layerDisks(machineLayers(BASE, { layers: ['network', 'k3s'] }, images))).toEqual([
+      { kind: 'http', url: LAYERS.network.url, readOnly: true, prefetch: 2101248, optional: undefined },
+      { kind: 'http', url: images.k3s.url, readOnly: true, prefetch: false, optional: undefined }
+    ])
+  })
+
   it('boots the base alone when this page has no image for a layer: what needs it says so', () => {
     expect(machineLayers(BASE, { layers: ['network', 'desktop'], templateLayer: template(['aaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbb']) }, LAYERS)).toEqual([])
     expect(machineLayers(BASE, { layers: ['network'] }, {})).toEqual([])
