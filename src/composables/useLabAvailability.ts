@@ -24,7 +24,7 @@ import type { AvailableScenario } from '../services/domain/scenario'
 // without machine_setting is taken for Local, the safe side.
 export function withThisBrowser(scenario: AvailableScenario): AvailableScenario {
   if (!scenario.launchable || scenario.machine !== 'local') return scenario
-  const unavailable = localMachineUnavailable(scenario.local_machine_memory_mib)
+  const unavailable = localMachineUnavailable(scenario.local_machine_memory_mib, scenario.local_machine_min_cpus)
   if (!unavailable) return scenario
   if (scenario.machine_setting === 'by_account') {
     return { ...scenario, machine: 'incus', machine_reason: undefined, local_machine_memory_mib: undefined, local_machine_unavailable: unavailable }
