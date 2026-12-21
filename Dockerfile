@@ -19,7 +19,7 @@ ARG VITE_LOCAL_MACHINE_DISTRO_URL="https://ocf-local-machine-prod.s3.fr-par.scw.
 # for this page's unkernel version (local-machine-image LAYERS.md). A layer
 # fits one base only: its .json manifest names the base's sha256, which must
 # be the one above.
-ARG VITE_LABINUX_LAYERS='{"network":{"url":"https://ocf-local-machine-prod.s3.fr-par.scw.cloud/local-machine/debian-layer-network-8c7ddc76cd9bb21e.erofs","size":2105344}}'
+ARG VITE_LABINUX_LAYERS='{"network":{"url":"https://ocf-local-machine-prod.s3.fr-par.scw.cloud/local-machine/debian-layer-network-8c7ddc76cd9bb21e.erofs","size":2105344},"k3s":{"url":"https://ocf-local-machine-prod.s3.fr-par.scw.cloud/local-machine/debian-layer-k3s-0e42d121565ea55c.erofs","size":138870784}}'
 ARG VITE_LABINUX_LAYER_INIT_URL="https://ocf-local-machine-prod.s3.fr-par.scw.cloud/local-machine/kwlayer-init-0.3.0-261208-e33fa0c-e71d540d90f29020.cpio"
 # Where the layers prepared from machine templates are (ocf-core gives each
 # one's URL in the run; its build service writes there): the desktop page may
