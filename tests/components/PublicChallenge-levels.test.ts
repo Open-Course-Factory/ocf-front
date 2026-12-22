@@ -80,7 +80,14 @@ beforeEach(() => {
 
 afterEach(() => {
   for (const name of ['promising', 'Suspending']) delete wasm[name]
+  delete (navigator as unknown as Record<string, unknown>).deviceMemory
 })
+
+// A computer Chrome says has 4 GiB, and a level whose machines take 6 GiB of it.
+function onA4GiBComputer() {
+  Object.defineProperty(navigator, 'deviceMemory', { value: 4, configurable: true })
+}
+const BIG = 6144
 
 describe('PublicChallenge levels', () => {
   it('offers both levels with their steps and minutes, discovery chosen', async () => {
@@ -187,5 +194,15 @@ describe('PublicChallenge levels', () => {
     expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr', 'discovery')
     // One level: the running header looks as it always did.
     expect(w.find('[data-testid="challenge-level-badge"]').exists()).toBe(false)
+  })
+
+  it('refuses a computer too small for the level before any start', async () => {
+    onA4GiBComputer()
+    challenge.value = { ...TWO_LEVELS, levels: [{ level: 'discovery', step_count: 3, estimated_minutes: 10, machine_count: 3, memory_mib: BIG }, TWO_LEVELS.levels[1]] }
+    query.start = '1'
+    query.level = 'discovery'
+    const w = await openPage()
+    expect(w.get('[data-testid="challenge-refused"]').text()).toContain('mémoire')
+    expect(start).not.toHaveBeenCalled()
   })
 })

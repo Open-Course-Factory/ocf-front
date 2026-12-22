@@ -56,17 +56,19 @@
     <!-- Phones, tablets, Safari, a computer too small: the lab cannot run here.
          The challenge, so the visitor knows what they will come back to, the
          link to come back with, and the mailing list. -->
-    <div v-else-if="state === 'refused' && challenge" class="ocf-challenge-refused" data-testid="challenge-refused">
+    <div v-else-if="shownRefusal && challenge" class="ocf-challenge-refused" data-testid="challenge-refused">
       <section class="ocf-challenge-refused-billboard">
         <span class="ocf-challenge-refused-disc" aria-hidden="true"></span>
         <span class="ocf-challenge-refused-kicker">{{ t('challengePage.kicker', { number: challenge.number }) }}</span>
         <h1 class="ocf-challenge-refused-title">{{ headline }}<br><span class="ocf-challenge-refused-accent">{{ t('challengePage.minutes', { minutes: challenge.estimated_minutes }) }}</span></h1>
         <p class="ocf-challenge-refused-hook">{{ hook }}</p>
+        <!-- Another level may fit this computer. -->
+        <ChallengeLevelPicker v-if="levelTooBig && levels.length > 1" v-model="level" :levels="levels" />
       </section>
       <section class="ocf-challenge-refused-why">
-        <span class="ocf-challenge-refused-tile"><component :is="refusal === 'memory' ? MemoryStick : refusal === 'browser' ? Globe : Monitor" :size="22" aria-hidden="true" /></span>
-        <span class="ocf-challenge-refused-why-title">{{ t(`challengePage.refused.${refusal}.title`) }}</span>
-        <span class="ocf-challenge-refused-why-text">{{ t(`challengePage.refused.${refusal}.text`) }}</span>
+        <span class="ocf-challenge-refused-tile"><component :is="shownRefusal === 'memory' ? MemoryStick : shownRefusal === 'browser' ? Globe : Monitor" :size="22" aria-hidden="true" /></span>
+        <span class="ocf-challenge-refused-why-title">{{ t(`challengePage.refused.${shownRefusal}.title`) }}</span>
+        <span class="ocf-challenge-refused-why-text">{{ t(`challengePage.refused.${shownRefusal}.text`) }}</span>
         <div class="ocf-challenge-refused-actions">
           <button type="button" class="ocf-challenge-refused-copy" data-testid="challenge-refused-copy" @click="copyLink"><component :is="copied ? Check : Link" :size="16" aria-hidden="true" />{{ copied ? t('challengePage.copied') : t('challengePage.copyLink') }}</button>
           <a class="ocf-challenge-refused-mail" :href="mailtoUrl" @click="sendChallengeEvent(number, 'share', 'email')"><Mail :size="16" aria-hidden="true" />{{ t('challengePage.mailFriends') }}</a>
@@ -162,7 +164,7 @@ import {
 } from '../../services/domain/challenges/publicChallengeService'
 import { scenarioSessionService, type ScenarioSessionInfo } from '../../services/domain/scenario'
 import { saveGuestRun, clearGuestRun, loadGuestRun, guestRunExpired, type GuestRun } from '../../services/auth/guestRun'
-import { deviceClass, localMachineUnavailable, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
+import { computerTooSmall, deviceClass, localMachineUnavailable, type LocalMachineUnavailable } from '../../services/domain/terminal/localMachineFit'
 import { recordChallengeView, sendChallengeEvent } from '../../services/domain/challenges/challengeEvents'
 import { warmUpLocalMachine } from '../../services/domain/terminal/localMachine'
 import { localeAskedByLink } from '../../services/core/storage'
@@ -332,6 +334,13 @@ const levels = computed(() => challenge.value ? challengeLevels(challenge.value)
 const levelInfo = computed(() => challenge.value ? challengeLevel(challenge.value, level.value) : null)
 // The shared result's own level, whichever the visitor picks after.
 const sharedLevel = computed(() => challenge.value ? challengeLevel(challenge.value, challenge.value.shared_result?.level) : null)
+// ocf-core says how much memory a level's machines take: a computer too small
+// for the chosen level is refused before its start, and may pick another. The
+// player checks again once the run says: the only check with an ocf-core that
+// does not say.
+const levelTooBig = computed(() => state.value === 'intro' && computerTooSmall(levelInfo.value?.memory_mib))
+const shownRefusal = computed(() => levelTooBig.value ? 'memory' : state.value === 'refused' ? refusal.value : null)
+watch(levelTooBig, tooBig => { if (tooBig) sendChallengeEvent(number, 'refused', 'memory') })
 // The level named on the run and its result: only when there was a choice.
 const shownLevel = computed(() => levels.value.length > 1 ? level.value : undefined)
 
@@ -384,6 +393,7 @@ const askedAt = ref(0)
 const { asked, title: preparationTitle, note: preparationNote } = useChallengeLaunch(() => title.value, () => (starting.value ? askedAt.value : null))
 
 async function startRun() {
+  if (levelTooBig.value) return
   askedAt.value = Date.now()
   starting.value = true
   sessionStorage.removeItem(RESULT_KEY)

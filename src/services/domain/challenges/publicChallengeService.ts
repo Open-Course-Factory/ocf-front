@@ -92,6 +92,9 @@ export interface ChallengeLevelInfo {
   level: ChallengeLevel
   step_count: number
   estimated_minutes: number
+  /** The machines a run of the level starts in the browser, and their memory together: absent from an older ocf-core. */
+  machine_count?: number
+  memory_mib?: number
 }
 
 /** The levels a challenge offers: discovery always, expert when it has one. */
