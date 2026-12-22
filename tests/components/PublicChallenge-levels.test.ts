@@ -205,4 +205,33 @@ describe('PublicChallenge levels', () => {
     expect(w.get('[data-testid="challenge-refused"]').text()).toContain('mémoire')
     expect(start).not.toHaveBeenCalled()
   })
+
+  it('starts a level this computer has the memory for', async () => {
+    onA4GiBComputer()
+    challenge.value = { ...TWO_LEVELS, levels: [{ ...TWO_LEVELS.levels[0], machine_count: 1, memory_mib: 1024 }, TWO_LEVELS.levels[1]] }
+    const w = await openPage()
+    expect(w.find('[data-testid="challenge-refused"]').exists()).toBe(false)
+    await w.get('[data-testid="challenge-start"]').trigger('click')
+    expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr', 'discovery')
+  })
+
+  it('refuses the level picked when it is too big, and lets the visitor pick the other back', async () => {
+    onA4GiBComputer()
+    challenge.value = { ...TWO_LEVELS, levels: [{ ...TWO_LEVELS.levels[0], memory_mib: 1024 }, { ...TWO_LEVELS.levels[1], machine_count: 3, memory_mib: BIG }] }
+    const w = await openPage()
+    await w.findAll('[data-testid="challenge-level"] input')[1].setValue(true)
+    expect(w.get('[data-testid="challenge-refused"]').text()).toContain('mémoire')
+    await w.findAll('[data-testid="challenge-refused"] [data-testid="challenge-level"] input')[0].setValue(true)
+    expect(w.find('[data-testid="challenge-refused"]').exists()).toBe(false)
+    await w.get('[data-testid="challenge-start"]').trigger('click')
+    expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr', 'discovery')
+  })
+
+  it('leaves the memory to the run when ocf-core does not say how much a level takes', async () => {
+    onA4GiBComputer()
+    const w = await openPage()
+    expect(w.find('[data-testid="challenge-refused"]').exists()).toBe(false)
+    await w.get('[data-testid="challenge-start"]').trigger('click')
+    expect(start).toHaveBeenCalled()
+  })
 })
