@@ -44,7 +44,9 @@
             :session-info="{ ...sessionInfo, session_id: machine.terminal_session_id }"
             :console-route="describeRun(machine.terminal_session_id, { console: machine.console }).console"
             :desktop="desktops.has(machine.name)"
-            :show-history="capabilities.command_history"
+            :show-history="!bareConsole && capabilities.command_history"
+            :can-pop-out="!bareConsole"
+            :show-session-line="!bareConsole"
             :title="machine.name"
             :window-label="labMachineWindowLabel(machine.name, labTitle ?? '')"
             :is-active="true"
@@ -95,6 +97,8 @@ const props = defineProps<{
   capabilities: RunCapabilities
   /** The equipment and the drawing are shown elsewhere (the instructions' window). */
   mapAway?: boolean
+  /** The consoles alone, without what needs an account (RunWorkspace's bareConsole). */
+  bareConsole?: boolean
 }>()
 
 const { t } = useLabNetworkI18n()

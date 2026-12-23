@@ -53,7 +53,7 @@
         v-if="terminal"
         :is="run.lab ? LabRunWorkspace : PassThrough"
         :ref="(el: unknown) => labWorkspaceRef = run.lab ? el as LabWorkspaceConsoles : null"
-        v-bind="run.lab ? { lab: run.lab, scenarioSessionId: run.id, pageTerminalId: terminal.session_id, sessionInfo: terminal, stepMachine, consoleHeld: run.consoleHeld, covered: consoleOverlaid, labTitle: scenario?.title, capabilities: run.descriptor.capabilities, mapAway: isAway } : {}"
+        v-bind="run.lab ? { lab: run.lab, scenarioSessionId: run.id, pageTerminalId: terminal.session_id, sessionInfo: terminal, stepMachine, consoleHeld: run.consoleHeld, covered: consoleOverlaid, labTitle: scenario?.title, capabilities: run.descriptor.capabilities, mapAway: isAway, bareConsole } : {}"
       >
         <TerminalSessionPanel
           ref="consoleRef"

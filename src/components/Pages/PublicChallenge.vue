@@ -60,7 +60,7 @@
       <section class="ocf-challenge-refused-billboard">
         <span class="ocf-challenge-refused-disc" aria-hidden="true"></span>
         <span class="ocf-challenge-refused-kicker">{{ t('challengePage.kicker', { number: challenge.number }) }}</span>
-        <h1 class="ocf-challenge-refused-title">{{ headline }}<br><span class="ocf-challenge-refused-accent">{{ t('challengePage.minutes', { minutes: challenge.estimated_minutes }) }}</span></h1>
+        <h1 class="ocf-challenge-refused-title">{{ headline }}<br><span class="ocf-challenge-refused-accent">{{ t('challengePage.minutes', { minutes: levelInfo?.estimated_minutes ?? challenge.estimated_minutes }) }}</span></h1>
         <p class="ocf-challenge-refused-hook">{{ hook }}</p>
         <!-- Another level may fit this computer. -->
         <ChallengeLevelPicker v-if="levelTooBig && levels.length > 1" v-model="level" :levels="levels" />
@@ -68,7 +68,7 @@
       <section class="ocf-challenge-refused-why">
         <span class="ocf-challenge-refused-tile"><component :is="shownRefusal === 'memory' ? MemoryStick : shownRefusal === 'browser' ? Globe : Monitor" :size="22" aria-hidden="true" /></span>
         <span class="ocf-challenge-refused-why-title">{{ t(`challengePage.refused.${shownRefusal}.title`) }}</span>
-        <span class="ocf-challenge-refused-why-text">{{ t(`challengePage.refused.${shownRefusal}.text`) }}</span>
+        <span class="ocf-challenge-refused-why-text">{{ otherLevelFits ? t('challengePage.refused.memory.otherLevel') : t(`challengePage.refused.${shownRefusal}.text`) }}</span>
         <div class="ocf-challenge-refused-actions">
           <button type="button" class="ocf-challenge-refused-copy" data-testid="challenge-refused-copy" @click="copyLink"><component :is="copied ? Check : Link" :size="16" aria-hidden="true" />{{ copied ? t('challengePage.copied') : t('challengePage.copyLink') }}</button>
           <a class="ocf-challenge-refused-mail" :href="mailtoUrl" @click="sendChallengeEvent(number, 'share', 'email')"><Mail :size="16" aria-hidden="true" />{{ t('challengePage.mailFriends') }}</a>
@@ -227,7 +227,7 @@ const { t, locale } = useTranslations({
       refused: {
         device: { title: 'This challenge is played on a computer', text: 'The Linux machine starts in your browser, and the browser on this phone or tablet cannot run it. Open this link on a computer, with Chrome or Firefox.' },
         browser: { title: 'This browser can\'t start the machine', text: 'This browser can\'t run the Linux machine yet. Open this link with Chrome or Firefox.' },
-        memory: { title: 'This challenge needs more memory', text: 'The Linux machine needs more memory than this device has. Open this link on another computer.' }
+        memory: { title: 'This challenge needs more memory', text: 'The Linux machine needs more memory than this device has. Open this link on another computer.', otherLevel: 'This level needs more memory than this device has. Choose the other level, or open this link on another computer.' }
       },
       others: 'See the other challenges',
       copyLink: 'Copy the link',
@@ -280,7 +280,7 @@ const { t, locale } = useTranslations({
       refused: {
         device: { title: 'Ce défi se joue sur ordinateur', text: 'La machine Linux démarre dans votre navigateur, et le navigateur de ce téléphone ou de cette tablette ne peut pas la lancer. Ouvrez ce lien sur un ordinateur, avec Chrome ou Firefox.' },
         browser: { title: 'Ce navigateur ne peut pas lancer la machine', text: 'Ce navigateur ne fait pas encore tourner la machine Linux. Ouvrez ce lien avec Chrome ou Firefox.' },
-        memory: { title: 'Il manque de la mémoire pour ce défi', text: 'La machine Linux a besoin de plus de mémoire que cet appareil n\'en offre. Ouvrez ce lien sur un autre ordinateur.' }
+        memory: { title: 'Il manque de la mémoire pour ce défi', text: 'La machine Linux a besoin de plus de mémoire que cet appareil n\'en offre. Ouvrez ce lien sur un autre ordinateur.', otherLevel: 'Ce niveau a besoin de plus de mémoire que cet appareil n\'en offre. Choisissez l\'autre niveau, ou ouvrez ce lien sur un autre ordinateur.' }
       },
       others: 'Voir les autres défis',
       copyLink: 'Copier le lien',
@@ -340,7 +340,9 @@ const sharedLevel = computed(() => challenge.value ? challengeLevel(challenge.va
 // does not say.
 const levelTooBig = computed(() => state.value === 'intro' && computerTooSmall(levelInfo.value?.memory_mib))
 const shownRefusal = computed(() => levelTooBig.value ? 'memory' : state.value === 'refused' ? refusal.value : null)
-watch(levelTooBig, tooBig => { if (tooBig) sendChallengeEvent(number, 'refused', 'memory') })
+const otherLevelFits = computed(() => levelTooBig.value && levels.value.some(l => !computerTooSmall(l.memory_mib)))
+// One refusal per visit, however often the visitor looks at the level again.
+watch(levelTooBig, () => sendChallengeEvent(number, 'refused', 'memory'), { once: true })
 // The level named on the run and its result: only when there was a choice.
 const shownLevel = computed(() => levels.value.length > 1 ? level.value : undefined)
 

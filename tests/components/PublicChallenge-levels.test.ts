@@ -41,6 +41,7 @@ vi.mock('../../src/services/domain/terminal/localMachine', async (importOriginal
 vi.mock('../../src/services/domain/challenges/challengeEvents', () => ({ recordChallengeView: vi.fn(), sendChallengeEvent: vi.fn() }))
 
 import PublicChallenge from '../../src/components/Pages/PublicChallenge.vue'
+import { sendChallengeEvent } from '../../src/services/domain/challenges/challengeEvents'
 
 const DESKTOP_CHROME = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36'
 const wasm = WebAssembly as unknown as Record<string, unknown>
@@ -225,6 +226,21 @@ describe('PublicChallenge levels', () => {
     expect(w.find('[data-testid="challenge-refused"]').exists()).toBe(false)
     await w.get('[data-testid="challenge-start"]').trigger('click')
     expect(start).toHaveBeenCalledWith(4, 'desktop', 'fr', 'discovery')
+  })
+
+  it('says a level too big in its own words, and counts the refusal once', async () => {
+    onA4GiBComputer()
+    challenge.value = { ...TWO_LEVELS, levels: [{ ...TWO_LEVELS.levels[0], memory_mib: 1024 }, { ...TWO_LEVELS.levels[1], machine_count: 3, memory_mib: BIG }] }
+    vi.mocked(sendChallengeEvent).mockClear()
+    const w = await openPage()
+    const pick = (page: string, level: number) => w.findAll(`${page} [data-testid="challenge-level"] input`)[level].setValue(true)
+    await pick('', 1)
+    const refused = w.get('[data-testid="challenge-refused"]').text()
+    expect(w.get('.ocf-challenge-refused-accent').text()).toBe('20 minutes.')
+    expect(refused).toContain('Choisissez l\'autre niveau')
+    await pick('[data-testid="challenge-refused"]', 0)
+    await pick('', 1)
+    expect(vi.mocked(sendChallengeEvent).mock.calls.filter(([, event]) => event === 'refused')).toHaveLength(1)
   })
 
   it('leaves the memory to the run when ocf-core does not say how much a level takes', async () => {

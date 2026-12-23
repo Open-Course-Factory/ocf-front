@@ -42,7 +42,7 @@ const CanvasStub = defineComponent({
 const pasted: { terminal: string, text: string }[] = []
 const PanelStub = defineComponent({
   name: 'TerminalSessionPanel',
-  props: { sessionInfo: Object, holdConsole: Boolean, showStopButton: Boolean, windowLabel: String, consoleRoute: Object, showHistory: Boolean, desktop: Boolean },
+  props: { sessionInfo: Object, holdConsole: Boolean, showStopButton: Boolean, windowLabel: String, consoleRoute: Object, showHistory: Boolean, canPopOut: Boolean, showSessionLine: Boolean, desktop: Boolean },
   setup: (props, { expose }) => {
     expose({ pasteText: (text: string) => pasted.push({ terminal: props.sessionInfo!.session_id, text }) })
     return () => h('div', {
@@ -59,7 +59,7 @@ const SERVER_CAPABILITIES: RunCapabilities = {
   packet_capture: false, persistence: false, needs_device_fit: false
 }
 
-function mountWorkspace(props: Partial<{ lab: RunLab, stepMachine: string, labTitle: string, capabilities: RunCapabilities, covered: boolean }> = {}) {
+function mountWorkspace(props: Partial<{ lab: RunLab, stepMachine: string, labTitle: string, capabilities: RunCapabilities, covered: boolean, bareConsole: boolean }> = {}) {
   return mount(LabRunWorkspace, {
     props: {
       lab, scenarioSessionId: 'run-1', pageTerminalId: 'term-router', capabilities: SERVER_CAPABILITIES,
@@ -106,6 +106,16 @@ describe('LabRunWorkspace', () => {
     const wrapper = mountWorkspace({ labTitle: 'Two networks' })
     await wrapper.setProps({ stepMachine: 'web' })
     expect(wrapper.getComponent(PanelStub).props('windowLabel')).toBe('web · Two networks')
+  })
+
+  // A visitor has no account: nothing on any console may need one.
+  it('keeps what needs an account off every machine\'s console when the page\'s is bare', async () => {
+    const wrapper = mountWorkspace({ bareConsole: true })
+    await wrapper.setProps({ stepMachine: 'web' })
+    const panel = wrapper.getComponent(PanelStub)
+    expect(panel.props('canPopOut')).toBe(false)
+    expect(panel.props('showSessionLine')).toBe(false)
+    expect(panel.props('showHistory')).toBe(false)
   })
 
   it('names a machine\'s popped-out window after the machine before the lab\'s title is known', async () => {
