@@ -124,6 +124,12 @@ describe('LabPreparationPanel', () => {
     expect(w.emitted('retry')).toHaveLength(1)
   })
 
+  // Retry alone loops when the browser lacks memory: another computer is the way out.
+  it('points to a computer with more memory when a lab that runs in the browser failed', () => {
+    const w = mountPanel(routing({ parts: [{ kind: 'system', state: 'ready' }, brokenRouter] }))
+    expect(why(w)).toBe('Cliquez sur "Réessayer" pour relancer la préparation de tout le lab. Si l\'erreur revient, ouvrez le lab sur un ordinateur qui a plus de mémoire.')
+  })
+
   it('announces the line whose state changed, not the ticking clock', async () => {
     const w = mountPanel(routing())
     await w.setProps({ preparation: routing({ elapsedSeconds: 19 }) })
