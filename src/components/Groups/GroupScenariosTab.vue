@@ -31,11 +31,13 @@ import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
 import { downloadJSON, downloadBlob } from '../../utils/download'
 import { useTerminalBackendsStore } from '../../stores/terminalBackends'
+import { useLearningPathsStore } from '../../stores/learningPaths'
 import ScenarioImportModal from '../Modals/ScenarioImportModal.vue'
 import RemoveAssignmentConfirmModal from './modals/RemoveAssignmentConfirmModal.vue'
 import ResetAssignmentModal from './modals/ResetAssignmentModal.vue'
 import ScenarioAssignmentResultModal from './modals/ScenarioAssignmentResultModal.vue'
 import AssignScenarioModal from './modals/AssignScenarioModal.vue'
+import ClassPathModal, { type ClassPathDates } from './modals/ClassPathModal.vue'
 import BulkStartScenarioModal from './modals/BulkStartScenarioModal.vue'
 import PrepareClassLabModal from './modals/PrepareClassLabModal.vue'
 import AssignmentRow from './AssignmentRow.vue'
@@ -58,6 +60,12 @@ const { t } = useTranslations({
       labs: 'The labs',
       labsByPath: 'The labs, by learning path',
       addLab: 'Add a lab',
+      addPath: 'Add a learning path',
+      pathDates: 'Dates',
+      pathDetach: 'Take off the class',
+      detachConfirm: 'Take the learning path "{title}" off the class? Its labs stay in the class, outside any learning path.',
+      labInOtherPath: 'The lab "{lab}" is already in the learning path "{path}" of this class.',
+      pathError: 'The learning path could not be saved for the class.',
       importLab: 'Import a lab',
       noLabTitle: 'No lab in this class yet',
       noLabText: 'Add a lab: the learners find it in their list at once.',
@@ -89,6 +97,12 @@ const { t } = useTranslations({
       labs: 'Les labs',
       labsByPath: 'Les labs, par parcours',
       addLab: 'Ajouter un lab',
+      addPath: 'Ajouter un parcours',
+      pathDates: 'Dates',
+      pathDetach: 'Retirer de la classe',
+      detachConfirm: 'Retirer le parcours "{title}" de la classe\u00a0? Ses labs restent dans la classe, hors parcours.',
+      labInOtherPath: 'Le lab "{lab}" est déjà dans le parcours "{path}" de cette classe.',
+      pathError: 'Impossible d\'enregistrer le parcours pour la classe.',
       importLab: 'Importer un lab',
       noLabTitle: 'Cette classe n\'a pas encore de lab',
       noLabText: 'Ajoutez un lab\u00a0: les apprenants le trouvent aussitôt dans leur liste.',
@@ -117,7 +131,7 @@ const { t } = useTranslations({
   }
 })
 
-const { showError: notifyError, showSuccess: notifySuccess } = useNotification()
+const { showError: notifyError, showSuccess: notifySuccess, showConfirm } = useNotification()
 const backendsStore = useTerminalBackendsStore()
 
 // ScenarioResultItem, SessionStepDetail and SessionDetailResponse are imported
@@ -315,6 +329,64 @@ async function setSectionVisible(labs: ScenarioAssignment[], visible: boolean) {
   sectionBusy.value = false
 }
 
+// --- Giving the class a path, its dates, taking it off -----------------------------
+
+const pathsStore = useLearningPathsStore()
+/** The path whose dates change; null to give one; undefined while closed. */
+const pathInForm = ref<{ id: string, title: string, start_date?: string, deadline?: string } | null | undefined>(undefined)
+const offeredPaths = computed(() => {
+  const inClass = new Set(sections.value.map(section => section.key))
+  return pathsStore.orderedPaths.filter(path => !inClass.has(path.id))
+})
+
+async function openAddPath() {
+  await pathsStore.loadPaths().catch(() => {})
+  pathInForm.value = null
+}
+
+// A path's labs share its dates: its first lab tells them.
+function openPathDates(section: PathSection) {
+  const { start_date, deadline } = section.labs[0]
+  pathInForm.value = { id: section.key, title: section.title, start_date, deadline }
+}
+
+// ocf-core refuses a path whose lab another path of the class holds, naming both.
+function pathRefusal(err: any): string {
+  const data = err.response?.data ?? {}
+  if (data.reason === 'lab_in_other_path') return t('groupScenarios.labInOtherPath', { lab: data.scenario_title, path: data.learning_path_title })
+  return data.error_message || data.error || t('groupScenarios.pathError')
+}
+
+async function savePath(pathId: string, dates: ClassPathDates) {
+  const editing = pathInForm.value
+  try {
+    if (editing) {
+      await teacherService.setClassPathDates(props.groupId, pathId, dates)
+    } else {
+      await teacherService.assignPathToGroup(props.groupId, {
+        learning_path_id: pathId,
+        ...(dates.start_date && { start_date: dates.start_date }),
+        ...(dates.deadline && { deadline: dates.deadline })
+      })
+    }
+    pathInForm.value = undefined
+    await loadAssignments()
+    loadProgress()
+  } catch (err: any) {
+    notifyError(pathRefusal(err))
+  }
+}
+
+async function detachPath(section: PathSection) {
+  if (!await showConfirm(t('groupScenarios.detachConfirm', { title: section.title }))) return
+  try {
+    await teacherService.detachPathFromGroup(props.groupId, section.key)
+    await loadAssignments()
+  } catch (err: any) {
+    notifyError(pathRefusal(err))
+  }
+}
+
 // Reset sessions
 function handleReset(assignment: ScenarioAssignment) {
   assignmentToReset.value = assignment
@@ -394,6 +466,7 @@ onMounted(() => {
           <button type="button" class="ocf-dropdown-item" data-testid="import-archive" @click="importFormat = 'archive'">{{ t('groupScenarios.importKillercoda') }}</button>
           <button type="button" class="ocf-dropdown-item" data-testid="import-json" @click="importFormat = 'json'">{{ t('groupScenarios.importJson') }}</button>
         </DropdownMenu>
+        <Button variant="outline-primary" data-testid="add-path" @click="openAddPath">{{ t('groupScenarios.addPath') }}</Button>
         <Button variant="primary" data-testid="add-lab" @click="openAssignModal">{{ t('groupScenarios.addLab') }}</Button>
       </template>
     </div>
@@ -417,6 +490,10 @@ onMounted(() => {
     >
       <template v-if="canEditGroup" #actions>
         <Button variant="ghost" :disabled="sectionBusy" data-testid="toggle-section" @click="setSectionVisible(section.labs, section.visible === 0)">{{ section.visible ? t('groupScenarios.hideAll') : t('groupScenarios.showAll') }}</Button>
+        <template v-if="section.key">
+          <Button variant="ghost" data-testid="path-dates" @click="openPathDates(section)">{{ t('groupScenarios.pathDates') }}</Button>
+          <Button variant="ghost" data-testid="path-detach" @click="detachPath(section)">{{ t('groupScenarios.pathDetach') }}</Button>
+        </template>
       </template>
       <RowList>
         <AssignmentRow
@@ -438,6 +515,14 @@ onMounted(() => {
         />
       </RowList>
     </FoldSection>
+
+    <ClassPathModal
+      :visible="pathInForm !== undefined"
+      :path="pathInForm"
+      :paths="offeredPaths"
+      @save="savePath"
+      @close="pathInForm = undefined"
+    />
 
     <!-- Assign Scenario Modal -->
     <AssignScenarioModal

@@ -502,6 +502,24 @@ export const teacherService = {
     return response.data?.retake_allowed_at ?? null
   },
 
+  // --- A class's learning paths: every lab of the path at once ---
+
+  // Assigns every lab of the path to the class, with these dates; a lab the
+  // class has already gets the path on its assignment.
+  async assignPathToGroup(groupId: string, data: { learning_path_id: string, start_date?: string, deadline?: string }): Promise<void> {
+    await axios.post(`/teacher/groups/${groupId}/learning-paths`, data)
+  },
+
+  // The dates of every lab of the path in the class; null for none.
+  async setClassPathDates(groupId: string, pathId: string, dates: { start_date: string | null, deadline: string | null }): Promise<void> {
+    await axios.patch(`/teacher/groups/${groupId}/learning-paths/${pathId}`, dates)
+  },
+
+  // Takes the path off the class: its labs stay assigned, outside any path.
+  async detachPathFromGroup(groupId: string, pathId: string): Promise<void> {
+    await axios.delete(`/teacher/groups/${groupId}/learning-paths/${pathId}`)
+  },
+
   async removeAssignment(assignmentId: string): Promise<void> {
     await axios.delete(`/scenario-assignments/${assignmentId}`)
   },
