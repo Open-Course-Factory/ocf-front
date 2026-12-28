@@ -17,6 +17,7 @@
     :entity-store="pathsStore"
     entity-name="learning-paths"
     :title="path ? t('pathForm.editTitle', { name: path.title }) : t('pathForm.addTitle')"
+    :save-text="path ? t('pathForm.save') : undefined"
     :fixed-values="fixedValues"
     @submit="data => emit('submit', data)"
     @modify="data => emit('modify', withChangedLabs(data, path!))"
@@ -46,8 +47,8 @@ defineProps<{
 const emit = defineEmits<{ submit: [data: Record<string, any>], modify: [data: Record<string, any>], close: [] }>()
 
 const { t } = useTranslations({
-  en: { pathForm: { addTitle: 'New learning path', editTitle: 'Edit the learning path {name}' } },
-  fr: { pathForm: { addTitle: 'Nouveau parcours', editTitle: 'Modifier le parcours {name}' } }
+  en: { pathForm: { addTitle: 'New learning path', editTitle: 'Edit the learning path "{name}"', save: 'Save' } },
+  fr: { pathForm: { addTitle: 'Nouveau parcours', editTitle: 'Modifier le parcours "{name}"', save: 'Enregistrer' } }
 })
 
 const pathsStore = useLearningPathsStore()

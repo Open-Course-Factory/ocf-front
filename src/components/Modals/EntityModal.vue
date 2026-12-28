@@ -41,15 +41,19 @@
   >
     <form class="labinux-form" novalidate @submit.prevent="handleEvent(entity ? 'modify' : 'submit')">
       <template v-for="[name, field] of formFields" :key="name">
-        <label v-if="field.type == 'checkbox'" class="labinux-check">
-          <input
-            :id="name"
-            v-model="data[name]"
-            type="checkbox"
-            :aria-invalid="errors[name] ? 'true' : undefined"
-          />
-          {{ field.label }}<span v-if="field.required" class="labinux-required">&nbsp;*</span>
-        </label>
+        <template v-if="field.type == 'checkbox'">
+          <label class="labinux-check">
+            <input
+              :id="name"
+              v-model="data[name]"
+              type="checkbox"
+              :aria-invalid="errors[name] ? 'true' : undefined"
+              :aria-describedby="field.hint ? `${name}-help` : undefined"
+            />
+            {{ field.label }}<span v-if="field.required" class="labinux-required">&nbsp;*</span>
+          </label>
+          <span v-if="field.hint" :id="`${name}-help`" class="labinux-field-help">{{ field.hint }}</span>
+        </template>
 
         <!-- Checkbox group: several values, stored as a JSON array -->
         <fieldset v-else-if="field.type == 'checkbox-group'" :id="name" class="labinux-check-group">

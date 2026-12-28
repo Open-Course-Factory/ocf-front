@@ -133,4 +133,16 @@ describe('ManagePaths', () => {
 
     expect(showError).toHaveBeenCalledWith('One of the labs cannot go on this learning path any more. Remove it, then save again.')
   })
+  it('words the edit form for a path being edited', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(rowOf(wrapper, 'Mine').text()).toContain('2 labs · set order')
+
+    await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-edit"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('.base-modal-title, h2, h3').text()).toBe('Edit the learning path "Mine"')
+    expect(wrapper.get('[data-testid="entity-modal-save"]').text()).toBe('Save')
+    expect(wrapper.text()).toContain('A learner opens a lab once they have finished the one before, passed or not.')
+  })
 })

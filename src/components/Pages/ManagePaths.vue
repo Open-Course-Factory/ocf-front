@@ -88,7 +88,7 @@ const { t } = useTranslations({
       deleteError: 'The learning path could not be deleted.',
       copyOf: '{title} (copy)',
       shared: 'shared with the trainers',
-      locked: 'labs in a set order'
+      locked: 'set order'
     }
   },
   fr: {
@@ -109,7 +109,7 @@ const { t } = useTranslations({
       deleteError: 'Impossible de supprimer le parcours.',
       copyOf: '{title} (copie)',
       shared: 'partagé avec les formateurs',
-      locked: 'labs dans un ordre imposé'
+      locked: 'ordre imposé'
     }
   }
 })
