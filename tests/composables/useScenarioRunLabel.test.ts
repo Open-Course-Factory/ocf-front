@@ -25,7 +25,8 @@ import {
   isRebuildRun,
   isEndedRun,
   resumeStep,
-  useScenarioRunLabel
+  useScenarioRunLabel,
+  useRelaunchWords
 } from '../../src/composables/useScenarioRunLabel'
 
 type Label = ReturnType<typeof useScenarioRunLabel>
@@ -152,14 +153,45 @@ describe('a run to rebuild', () => {
     expect(isEndedRun(run(rebuild))).toBe(false)
   })
 
-  // Kept short: the "Rebuild and resume" button beside it already says what to do.
+  // Kept short: the "Resume at step N" button beside it already says what to do.
   it('names the step the rebuilt run resumes at', () => {
     expect(labelIn('en')(run({ ...rebuild, completed_steps: 3 }))).toBe('Step 4')
     expect(labelIn('fr')(run({ ...rebuild, completed_steps: 3 }))).toBe('Étape 4')
   })
 
-  it('says it needs rebuilding when there is no step to name', () => {
-    expect(labelIn('en')(run(rebuild))).toBe('Needs rebuilding')
-    expect(labelIn('fr')(run(rebuild))).toBe('À reconstruire')
+  it('says it is to restart when there is no step to name', () => {
+    expect(labelIn('en')(run(rebuild))).toBe('To restart')
+    expect(labelIn('fr')(run(rebuild))).toBe('À relancer')
+  })
+})
+
+/**
+ * The words of a run to restart, shared by every card that offers it: a learner
+ * wants to know their progress is safe and what to click, not that the platform
+ * rebuilds an environment.
+ */
+describe('useRelaunchWords', () => {
+  const rebuild = { resumable: true, resume_mode: 'rebuild' }
+  function wordsIn(locale: 'en' | 'fr'): ReturnType<typeof useRelaunchWords> {
+    let words!: ReturnType<typeof useRelaunchWords>
+    mount(defineComponent({ setup() { words = useRelaunchWords(); return () => h('div') } }), {
+      global: { plugins: [createI18n({ legacy: false, locale, fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })] }
+    })
+    return words
+  }
+
+  it('names the step the button resumes at', () => {
+    expect(wordsIn('fr').button(run({ ...rebuild, completed_steps: 2 }))).toBe("Reprendre à l'étape 3")
+    expect(wordsIn('en').button(run({ ...rebuild, completed_steps: 2 }))).toBe('Resume at step 3')
+  })
+
+  it('says where the learner left off when there is no step to name', () => {
+    expect(wordsIn('fr').button(run(rebuild))).toBe("Reprendre où j'en étais")
+    expect(wordsIn('en').button(run(rebuild))).toBe('Resume where I left off')
+  })
+
+  it('tells the learner their validated steps are kept', () => {
+    expect(wordsIn('fr').note).toBe('Votre machine redémarre à neuf, vos étapes validées sont gardées.')
+    expect(wordsIn('en').note).toBe('Your machine starts afresh, your validated steps are kept.')
   })
 })

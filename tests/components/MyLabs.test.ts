@@ -162,7 +162,7 @@ describe('Mes labs', () => {
 
   it.each([
     ['paused', 'En pause', 'scenario-resume-btn'],
-    ['rebuild', 'À reconstruire', 'scenario-rebuild-btn']
+    ['rebuild', 'À relancer', 'scenario-rebuild-btn']
   ])('says a run is %s, and how to go on', async (resume_mode, word, button) => {
     const wrapper = await openPage([lab('shell')], [underWay('shell', { resume_mode })])
 

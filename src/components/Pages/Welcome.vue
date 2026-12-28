@@ -47,7 +47,7 @@
               data-testid="welcome-resume-other"
             >
               <template #cta>
-                <Button variant="outline-primary" size="sm" :loading="busyLabId === other.id" :disabled="!!busyLabId" @click="handleRebuild(other)">{{ t('welcome.rebuild') }}</Button>
+                <Button variant="outline-primary" size="sm" :loading="busyLabId === other.id" :disabled="!!busyLabId" @click="handleRebuild(other)">{{ relaunch.button(other.run!) }}</Button>
               </template>
             </ShowcasePoster>
             <ShowcasePoster
@@ -201,7 +201,7 @@ import { useLabDifficulty } from '../../composables/useLabDifficulty'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
 import { examHandedIn, labLocale, labText, useMyLabs, type MyLab } from '../../composables/useMyLabs'
 import { useRunOutcome } from '../../composables/useRunOutcome'
-import { isPausedRun, isRebuildRun } from '../../composables/useScenarioRunLabel'
+import { isPausedRun, isRebuildRun, useRelaunchWords } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
 import { publicChallengeService, type PublicChallenge } from '../../services/domain/challenges/publicChallengeService'
 import { formatMinutes } from '../../utils/formatters'
@@ -223,10 +223,9 @@ const { t, locale } = useTranslations({
       resumeTitle: 'Pick up where you left off',
       othersTitle: 'Your other labs in progress',
       resume: 'Resume',
-      rebuild: 'Rebuild and resume',
       going: 'In progress',
       paused: 'Paused',
-      lost: 'To rebuild',
+      lost: 'To restart',
       classesTitle: 'My classes',
       learner: 'Learner',
       trainer: 'Trainer',
@@ -265,10 +264,9 @@ const { t, locale } = useTranslations({
       resumeTitle: 'Reprendre là où vous en étiez',
       othersTitle: 'Vos autres labs en cours',
       resume: 'Reprendre',
-      rebuild: 'Reconstruire et reprendre',
       going: 'En cours',
       paused: 'En pause',
-      lost: 'À reconstruire',
+      lost: 'À relancer',
       classesTitle: 'Mes classes',
       learner: 'Apprenant',
       trainer: 'Formateur',
@@ -303,6 +301,7 @@ const { t, locale } = useTranslations({
 const router = useRouter()
 const { scenarios, runs, isLoading, error, load, currentOrgId, inOrganization } = useLoadedLabs()
 const { labs, current, currentCourse, sections } = useMyLabs(scenarios, runs)
+const relaunch = useRelaunchWords()
 const { busyLabId, handleLaunch, handleRebuild, isAskingLaunch, cancelLaunch, launchPreparation } = useLabLaunch(currentOrgId, load)
 
 // --- The labs under way -----------------------------------------------------------------

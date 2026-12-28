@@ -43,7 +43,7 @@ export function useScenarioRunLabel() {
         paused: 'Paused',
         pausedAtStep: 'Paused, resume at step {step}',
         ended: 'Previous run ended',
-        rebuild: 'Needs rebuilding',
+        rebuild: 'To restart',
         rebuildAtStep: 'Step {step}'
       }
     },
@@ -52,7 +52,7 @@ export function useScenarioRunLabel() {
         paused: 'En pause',
         pausedAtStep: 'En pause, reprendre à l\'étape {step}',
         ended: 'Session précédente terminée',
-        rebuild: 'À reconstruire',
+        rebuild: 'À relancer',
         rebuildAtStep: 'Étape {step}'
       }
     }
@@ -83,5 +83,34 @@ export function useRunStanding() {
   return (run: Run, totalSteps: number): string => {
     const step = resumeStep(run)
     return runLabel(run) || (step !== null && totalSteps ? t('runStanding.step', { n: Math.min(step, totalSteps), total: totalSteps }) : '')
+  }
+}
+
+// The words of a run whose machines are gone, for every card that offers to
+// resume it: what to click and that the progress is safe, not how the
+// platform gets the machine back.
+export function useRelaunchWords() {
+  const { t } = useTranslations({
+    en: {
+      relaunch: {
+        resumeAtStep: 'Resume at step {step}',
+        resumeWhereLeft: 'Resume where I left off',
+        note: 'Your machine starts afresh, your validated steps are kept.'
+      }
+    },
+    fr: {
+      relaunch: {
+        resumeAtStep: 'Reprendre à l\'étape {step}',
+        resumeWhereLeft: 'Reprendre où j\'en étais',
+        note: 'Votre machine redémarre à neuf, vos étapes validées sont gardées.'
+      }
+    }
+  })
+  return {
+    get note() { return t('relaunch.note') },
+    button(run: Run): string {
+      const step = resumeStep(run)
+      return step === null ? t('relaunch.resumeWhereLeft') : t('relaunch.resumeAtStep', { step })
+    }
   }
 }

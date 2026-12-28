@@ -64,7 +64,7 @@
     </template>
 
     <template #action>
-      <Button v-if="rebuilds" variant="primary" :loading="launching" :disabled="busy" data-testid="scenario-rebuild-btn" :title="t('labRow.rebuildTitle')" @click="emit('rebuild')">{{ t('labRow.rebuild') }}</Button>
+      <Button v-if="rebuilds" variant="primary" :loading="launching" :disabled="busy" data-testid="scenario-rebuild-btn" :title="relaunch.note" @click="emit('rebuild')">{{ relaunch.button(lab.run!) }}</Button>
       <Button v-else-if="lab.standing === 'going' && runPage" variant="primary" :to="runPage" data-testid="scenario-resume-btn">{{ t('labRow.resume') }}</Button>
       <Button v-else-if="lab.standing === 'done' && runPage" variant="outline-primary" :to="runPage" data-testid="scenario-review-btn">{{ t('labRow.review') }}</Button>
       <Button v-else-if="startsAgain" variant="outline-primary" :loading="launching" :disabled="busy || !scenario?.launchable" data-testid="scenario-relaunch-btn" @click="emit('launch', locale, title)">{{ t('labRow.relaunch') }}</Button>
@@ -102,7 +102,7 @@ import { languageName } from '../../composables/useScenarioLexicon'
 import { useRunOutcome } from '../../composables/useRunOutcome'
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess'
 import type { ScenarioExportFormat } from '../../composables/useScenarioExport'
-import { isPausedRun, isRebuildRun, resumeStep, useScenarioRunLabel } from '../../composables/useScenarioRunLabel'
+import { isPausedRun, isRebuildRun, resumeStep, useRelaunchWords, useScenarioRunLabel } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
 import type { MyScenarioSession } from '../../services/domain/scenario'
 import { computerGiBNeeded, LOCAL_MACHINE_PLAIN_MIB } from '../../services/domain/terminal/localMachineFit'
@@ -134,7 +134,7 @@ const emit = defineEmits<{
 const { t } = useTranslations({
   en: {
     labRow: {
-      states: { todo: 'To do', active: 'In progress', provisioning: 'Being prepared', paused: 'Paused', lost: 'To rebuild', done: 'Finished' },
+      states: { todo: 'To do', active: 'In progress', provisioning: 'Being prepared', paused: 'Paused', lost: 'To restart', done: 'Finished' },
       step: 'Step {n} of {total}',
       steps: '1 step | {n} steps',
       machines: '{n} machines',
@@ -147,8 +147,6 @@ const { t } = useTranslations({
       publicLab: 'Public lab',
       relaunch: 'Start again',
       resume: 'Resume',
-      rebuild: 'Rebuild and resume',
-      rebuildTitle: 'Rebuild the environment and resume',
       review: 'Review',
       startOver: 'Start over',
       abandon: 'Give up',
@@ -168,7 +166,7 @@ const { t } = useTranslations({
   },
   fr: {
     labRow: {
-      states: { todo: 'À faire', active: 'En cours', provisioning: 'En préparation', paused: 'En pause', lost: 'À reconstruire', done: 'Terminé' },
+      states: { todo: 'À faire', active: 'En cours', provisioning: 'En préparation', paused: 'En pause', lost: 'À relancer', done: 'Terminé' },
       step: 'Étape {n} sur {total}',
       steps: '1 étape | {n} étapes',
       machines: '{n} machines',
@@ -181,8 +179,6 @@ const { t } = useTranslations({
       publicLab: 'Lab public',
       relaunch: 'Refaire le lab',
       resume: 'Reprendre',
-      rebuild: 'Reconstruire et reprendre',
-      rebuildTitle: 'Reconstruire l\'environnement et reprendre',
       review: 'Revoir',
       startOver: 'Recommencer',
       abandon: 'Abandonner',
@@ -245,6 +241,7 @@ const state = computed<keyof typeof LOOKS>(() => {
 })
 const look = computed(() => LOOKS[state.value])
 const rebuilds = computed(() => state.value === 'lost')
+const relaunch = useRelaunchWords()
 const runPage = computed(() => props.lab.run?.terminal_session_id ? `/terminal-session/${props.lab.run.terminal_session_id}` : undefined)
 /** Played before, and not under way. */
 const startsAgain = computed(() => props.lab.standing !== 'going' && !!props.lab.run && !!scenario.value && !examLocked.value)
@@ -280,9 +277,9 @@ function aboutWords(): string[] {
   ]
 }
 
-// The badge already says "To rebuild": with no step to name, the details line stays quiet.
+// A run to restart says its progress is safe: the button already names the step.
 function goingWords(run: MyScenarioSession): string {
-  return rebuilds.value && resumeStep(run) === null ? '' : runLabel(run) || stepWords(run)
+  return rebuilds.value ? relaunch.note : runLabel(run) || stepWords(run)
 }
 
 const details = computed(() => {

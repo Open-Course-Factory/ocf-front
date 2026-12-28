@@ -13,7 +13,7 @@
   <ShowcaseBillboard
     :kicker="course || t('currentLab.kicker')"
     :title="text.title"
-    :accent="run ? runStanding(run, steps) : ''"
+    :accent="run ? (isRebuildRun(run) ? t('currentLab.toRestart') : runStanding(run, steps)) : ''"
     :hook="text.description"
     size="compact"
     :kicker-palette="labPalette(lab)"
@@ -23,7 +23,7 @@
       <ProgressBar class="labinux-current-lab-progress" :value="run?.completed_steps || 0" :max="steps" />
     </template>
     <template #actions>
-      <Button v-if="run && isRebuildRun(run)" variant="primary" size="lg" :loading="rebuilding" :disabled="busy" @click="emit('rebuild')">{{ t('currentLab.rebuild') }}</Button>
+      <Button v-if="run && isRebuildRun(run)" variant="primary" size="lg" :loading="rebuilding" :disabled="busy" @click="emit('rebuild')">{{ relaunch.button(run) }}</Button>
       <Button v-else-if="run?.terminal_session_id" variant="primary" size="lg" :to="`/terminal-session/${run.terminal_session_id}`">{{ t('currentLab.resume') }}</Button>
     </template>
   </ShowcaseBillboard>
@@ -36,7 +36,7 @@ import ShowcaseBillboard from '../Showcase/ShowcaseBillboard.vue'
 import { labPalette } from '../Showcase/posterPalette'
 import Button from '../UI/Button.vue'
 import { labText, type MyLab } from '../../composables/useMyLabs'
-import { isRebuildRun, useRunStanding } from '../../composables/useScenarioRunLabel'
+import { isRebuildRun, useRelaunchWords, useRunStanding } from '../../composables/useScenarioRunLabel'
 import { useTranslations } from '../../composables/useTranslations'
 
 const props = defineProps<{
@@ -51,11 +51,12 @@ const props = defineProps<{
 const emit = defineEmits<{ rebuild: [] }>()
 
 const { t } = useTranslations({
-  en: { currentLab: { kicker: 'Lab in progress', resume: 'Resume', rebuild: 'Rebuild and resume' } },
-  fr: { currentLab: { kicker: 'Lab en cours', resume: 'Reprendre', rebuild: 'Reconstruire et reprendre' } }
+  en: { currentLab: { kicker: 'Lab in progress', resume: 'Resume', toRestart: 'To restart' } },
+  fr: { currentLab: { kicker: 'Lab en cours', resume: 'Reprendre', toRestart: 'À relancer' } }
 })
 
 const runStanding = useRunStanding()
+const relaunch = useRelaunchWords()
 const run = computed(() => props.lab.run)
 const steps = computed(() => props.lab.scenario?.step_count || props.lab.run?.total_steps || 0)
 const text = computed(() => labText(props.lab, props.lab.run?.locale ?? ''))
