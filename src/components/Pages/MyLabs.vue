@@ -18,7 +18,7 @@
     </PageHeader>
     <ClassesElsewhereNotice />
 
-    <div v-if="!labs.length && isLoading" class="labinux-my-labs-skeleton" aria-busy="true"><span v-for="n in 4" :key="n"></span></div>
+    <div v-if="!labs.length && isLoading" class="labinux-row-skeleton" aria-busy="true"><span v-for="n in 4" :key="n"></span></div>
     <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('myLabs.retry')" @action="load" />
     <EmptyState v-else-if="!labs.length" :icon="FlaskConical" :title="t('myLabs.emptyTitle')" :description="t('myLabs.empty')" />
 
@@ -297,16 +297,5 @@ function handleImported() {
   margin: 0;
   padding: var(--spacing-md);
   color: var(--color-text-muted);
-}
-
-.labinux-my-labs-skeleton {
-  display: grid;
-  gap: 12px;
-}
-
-.labinux-my-labs-skeleton span {
-  height: 68px;
-  border-radius: var(--border-radius-lg);
-  background: var(--color-bg-tertiary);
 }
 </style>

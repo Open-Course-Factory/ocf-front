@@ -659,6 +659,19 @@ button.ocf-btn-outline:disabled {
   animation: spin 1s linear infinite;
 }
 
+/* Rows to come in a list of rows (ListRow, RowList): as tall, so nothing
+   moves when they arrive. */
+.labinux-row-skeleton {
+  display: grid;
+  gap: 12px;
+}
+
+.labinux-row-skeleton span {
+  height: 68px;
+  border-radius: var(--border-radius-lg);
+  background: var(--color-bg-tertiary);
+}
+
 /* === EMPTY STATES === */
 /* Note: Core empty state styles are in cards-common.css */
 
