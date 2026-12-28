@@ -26,7 +26,7 @@
       <CurrentLabBillboard
         v-if="current"
         :lab="current"
-        :course="currentCourse"
+        :path="currentPath"
         :busy="!!busyLabId"
         :rebuilding="busyLabId === current.id"
         :aria-label="t('myLabs.current')"
@@ -46,10 +46,12 @@
           <template v-if="section.kind === 'admin'" #badge><AdminBadge icon-only /></template>
           <RowList>
             <LabRow
-              v-for="{ lab, deadline } in section.labs"
+              v-for="{ lab, deadline, position } in section.labs"
               :key="lab.id"
               :lab="lab"
               :deadline="deadline"
+              :position="position"
+              :locked-behind="lab.scenario?.path_lock?.previous_scenario_title"
               :describe="section.kind !== 'class'"
               :mark-public="inOrganization && section.kind === 'open'"
               :focused="lab.id === focusedId"
@@ -124,7 +126,7 @@ const { t } = useTranslations({
       none: 'No lab matches.',
       labs: '1 lab | {n} labs',
       finished: 'none finished | 1 finished | {n} finished',
-      noCourse: 'Other labs of the class',
+      outsidePaths: 'Labs of the class outside any learning path',
       classLabs: 'Labs of the class',
       organizationLabs: 'Labs of your organization',
       organization: 'Your organization',
@@ -155,7 +157,7 @@ const { t } = useTranslations({
       none: 'Aucun lab ne correspond.',
       labs: '1 lab | {n} labs',
       finished: 'aucun terminé | 1 terminé | {n} terminés',
-      noCourse: 'Autres labs de la classe',
+      outsidePaths: 'Labs de la classe hors parcours',
       classLabs: 'Labs de la classe',
       organizationLabs: 'Labs de votre organisation',
       organization: 'Votre organisation',
@@ -180,7 +182,7 @@ const { exportScenario } = useScenarioExport()
 // --- The labs and the runs ------------------------------------------------------------
 
 const { scenarios, runs, isLoading, error, load, currentOrgId, inOrganization } = useLoadedLabs()
-const { labs, current, currentCourse, sections, severalClasses } = useMyLabs(scenarios, runs)
+const { labs, current, currentPath, sections, severalClasses } = useMyLabs(scenarios, runs)
 
 // --- What is shown ----------------------------------------------------------------------
 
@@ -227,13 +229,13 @@ function isShut(section: LabSection): boolean {
 
 // --- Its headings -----------------------------------------------------------------------
 
-const hasNamedCourse = (section: LabSection) => sections.value.some(other => other.kind === 'class' && other.classId === section.classId && other.course)
+const hasPath = (section: LabSection) => sections.value.some(other => other.kind === 'class' && other.classId === section.classId && other.path)
 
 function titleOf(section: LabSection): string {
   if (section.kind !== 'class') return t(`myLabs.${section.kind}`)
-  if (section.course) return section.course
+  if (section.path) return section.path
   if (!section.classId) return t('myLabs.organizationLabs')
-  return t(hasNamedCourse(section) ? 'myLabs.noCourse' : 'myLabs.classLabs')
+  return t(hasPath(section) ? 'myLabs.outsidePaths' : 'myLabs.classLabs')
 }
 
 function metaOf(section: LabSection & { all: LabSection['labs'] }): string {

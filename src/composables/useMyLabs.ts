@@ -3,8 +3,8 @@
  * Copyright (C) 2023-2026 Labinux
  *
  * A person's labs as one list: what ocf-core offers them (each lab with its
- * class, course and due date) joined with the runs they made of each, then laid
- * out by class and course. Pure functions: the page loads and acts.
+ * class, learning path and due date) joined with the runs they made of each,
+ * then laid out by class and path. Pure functions: the page loads and acts.
  */
 import { computed, type Ref } from 'vue'
 import type { AvailableScenario, LabAssignment, MyScenarioSession } from '../services/domain/scenario'
@@ -26,6 +26,8 @@ export interface MyLab {
 export interface PlacedLab {
   lab: MyLab
   deadline?: string
+  /** Its place on the class's learning path, from 1; none for a lab on its own. */
+  position?: number
 }
 
 export interface LabSection {
@@ -33,7 +35,8 @@ export interface LabSection {
   classId: string
   /** The class it belongs to; '' for the organization's own labs and for the other sections. */
   className: string
-  course: string
+  /** The learning path's title; '' for the labs the class gives on their own. */
+  path: string
   kind: 'class' | 'open' | 'admin' | 'past'
   labs: PlacedLab[]
 }
@@ -102,6 +105,8 @@ function placesOf(scenario: AvailableScenario): LabAssignment[] {
   return inClasses.length ? inClasses : places.slice(0, 1)
 }
 
+// A lab its path no longer holds has place 0: it goes after the others.
+const byPlace = (a: PlacedLab, b: PlacedLab) => (a.position || Infinity) - (b.position || Infinity)
 const byDeadlineThenTitle = (a: PlacedLab, b: PlacedLab) =>
   (Date.parse(a.deadline ?? '') || Infinity) - (Date.parse(b.deadline ?? '') || Infinity) || a.lab.title.localeCompare(b.lab.title)
 const namedFirst = (a: string, b: string) => Number(!a) - Number(!b) || a.localeCompare(b)
@@ -130,18 +135,18 @@ export function useMyLabs(scenarios: Ref<AvailableScenario[]>, runs: Ref<MyScena
     const classSections = new Map<string, LabSection>()
     for (const lab of offered.value) {
       for (const place of placesOf(lab.scenario!)) {
-        const key = `${place.group_id ?? ''}/${place.course_name}`
-        const section = classSections.get(key) ?? { key, classId: place.group_id ?? '', className: place.group_name ?? '', course: place.course_name, kind: 'class' as const, labs: [] }
-        section.labs.push({ lab, deadline: place.deadline })
+        const key = `${place.group_id ?? ''}/${place.learning_path_id ?? ''}`
+        const section = classSections.get(key) ?? { key, classId: place.group_id ?? '', className: place.group_name ?? '', path: place.learning_path_title ?? '', kind: 'class' as const, labs: [] }
+        section.labs.push({ lab, deadline: place.deadline, position: place.path_position })
         classSections.set(key, section)
       }
     }
-    const inClasses = [...classSections.values()].sort((a, b) => namedFirst(a.className, b.className) || namedFirst(a.course, b.course))
-    for (const section of inClasses) section.labs.sort(byDeadlineThenTitle)
+    const inClasses = [...classSections.values()].sort((a, b) => namedFirst(a.className, b.className) || namedFirst(a.path, b.path))
+    for (const section of inClasses) section.labs.sort(section.path ? byPlace : byDeadlineThenTitle)
 
     const unplaced = offered.value.filter(lab => !lab.scenario!.assignments?.length)
     const rest = (kind: 'open' | 'admin' | 'past', found: MyLab[]): LabSection =>
-      ({ key: kind, classId: '', className: '', course: '', kind, labs: found.map(lab => ({ lab })) })
+      ({ key: kind, classId: '', className: '', path: '', kind, labs: found.map(lab => ({ lab })) })
     return [
       ...inClasses,
       rest('open', unplaced.filter(lab => !lab.scenario!.admin_only)),
@@ -150,11 +155,11 @@ export function useMyLabs(scenarios: Ref<AvailableScenario[]>, runs: Ref<MyScena
     ].filter(section => section.labs.length > 0)
   })
 
-  /** The course of the lab to go back to, '' when it has none. */
-  const currentCourse = computed(() => sections.value.find(section => section.course && section.labs.some(({ lab }) => lab.id === current.value?.id))?.course ?? '')
+  /** The learning path of the lab to go back to, '' when it has none. */
+  const currentPath = computed(() => sections.value.find(section => section.path && section.labs.some(({ lab }) => lab.id === current.value?.id))?.path ?? '')
 
   /** Class names are worth a heading only when there are several. */
   const severalClasses = computed(() => new Set(sections.value.filter(section => section.kind === 'class').map(section => section.classId)).size > 1)
 
-  return { labs, current, currentCourse, sections, severalClasses }
+  return { labs, current, currentPath, sections, severalClasses }
 }

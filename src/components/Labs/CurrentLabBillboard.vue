@@ -11,7 +11,7 @@
 
 <template>
   <ShowcaseBillboard
-    :kicker="course || t('currentLab.kicker')"
+    :kicker="path || t('currentLab.kicker')"
     :title="text.title"
     :accent="run ? (isRebuildRun(run) ? t('currentLab.toRestart') : runStanding(run, steps)) : ''"
     :hook="text.description"
@@ -41,8 +41,8 @@ import { useTranslations } from '../../composables/useTranslations'
 
 const props = defineProps<{
   lab: MyLab
-  /** The course the lab belongs to, said in the kicker. */
-  course?: string
+  /** The learning path the lab belongs to, said in the kicker. */
+  path?: string
   /** A launch or a rebuild is under way, on this lab or another. */
   busy?: boolean
   /** This lab is the one being rebuilt. */
