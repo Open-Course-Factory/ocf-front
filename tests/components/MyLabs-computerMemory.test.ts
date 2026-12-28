@@ -220,6 +220,16 @@ describe('MyLabs — a browser that cannot run the machine', () => {
     expect(launchScenarioMock).toHaveBeenCalledWith('sc-big', expect.objectContaining({ local_machine_unavailable: 'browser' }))
   })
 
+  it('refuses a By account lab ocf-core keeps in the browser, and offers the paid plans', async () => {
+    listScenariosMock.mockResolvedValue([{ ...BIG, machine_setting: 'by_account', browser_fallback: 'none' }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="scenario-launch-btn"]').exists()).toBe(false)
+    const notice = wrapper.get('[data-testid="scenario-unavailable-notice"]')
+    expect(notice.text()).toContain('This browser cannot start this lab\'s machine.')
+    expect(notice.text()).toContain('or switch to a paid plan to run it on our servers.')
+  })
+
   it('explains ocf-core\'s refusal of a Local lab the card let through', async () => {
     setJspi(true)
     launchScenarioMock.mockRejectedValue({ response: { status: 422, data: { reason: 'local_machine_unavailable', error_message: 'x' } } })

@@ -16,20 +16,32 @@ import { SUPPORT_EMAIL } from '../config/contact'
 import type { AvailableScenario } from '../services/domain/scenario'
 
 // A lab whose machine would run in this browser, judged by this browser
-// (plan rule 7: never a silent fallback). A Local lab it cannot run is
-// unavailable here, and its card says why. A By account lab goes to a
-// container instead: the launch tells ocf-core why (local_machine_unavailable),
-// and the card loses what it says of a machine in the browser. Same rule as
-// ocf-core's RunMachine with local_machine_unavailable (runMachine.go); a card
-// without machine_setting is taken for Local, the safe side.
+// (plan rule 7: never a silent fallback). Where the run goes when this browser
+// cannot take it is ocf-core's call, sent as browser_fallback (ocf-core#708,
+// next to ScenarioMachine in runMachine.go): to a container, and the card
+// loses what it says of a machine in the browser, or nowhere, and the card
+// gives the reason the launch would get.
 export function withThisBrowser(scenario: AvailableScenario): AvailableScenario {
   if (!scenario.launchable || scenario.machine !== 'local') return scenario
   const unavailable = localMachineUnavailable(scenario.local_machine_memory_mib)
   if (!unavailable) return scenario
-  if (scenario.machine_setting === 'by_account') {
+  if (browserFallback(scenario) === 'server') {
     return { ...scenario, machine: 'incus', machine_reason: undefined, local_machine_memory_mib: undefined, local_machine_unavailable: unavailable }
   }
-  return { ...scenario, launchable: false, block_reason: 'local_machine_unavailable', local_machine_unavailable: unavailable }
+  return { ...scenario, launchable: false, block_reason: refusalWithoutBrowser(scenario), local_machine_unavailable: unavailable }
+}
+
+// An older core sends no browser_fallback: a By account lab then always went
+// to a container, and a card without machine_setting is taken for Local, the
+// safe side.
+function browserFallback(scenario: AvailableScenario): 'server' | 'none' {
+  return scenario.browser_fallback ?? (scenario.machine_setting === 'by_account' ? 'server' : 'none')
+}
+
+// What ocf-core answers the launch (RunMachine): a By account lab with nowhere
+// to go is one the plan keeps in the browser, so a paid plan would run it.
+function refusalWithoutBrowser(scenario: AvailableScenario): string {
+  return scenario.machine_setting === 'by_account' ? 'needs_paid_plan_or_device' : 'local_machine_unavailable'
 }
 
 /** What a person can do about a lab they cannot launch: a link to follow. */
