@@ -87,7 +87,7 @@ describe('MyPaths', () => {
     expect(rows.map(row => row.attributes('data-scenario-id'))).toEqual(['a', 'b', 'c'])
     expect(rows[1].find('[data-testid="scenario-launch-btn"]').exists()).toBe(true)
     expect(rows[2].find('[data-testid="scenario-launch-btn"]').exists()).toBe(false)
-    expect(rows[2].get('[data-testid="lab-path-locked"]').text()).toContain('Permissions')
+    expect(rows[2].get('[data-testid="lab-path-locked"]').text()).toBe('Finish the lab "Permissions" first.')
   })
   it('opens every lab of a path not followed, and follows it on Follow', async () => {
     serve([])
