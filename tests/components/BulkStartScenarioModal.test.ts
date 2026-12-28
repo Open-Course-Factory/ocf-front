@@ -13,6 +13,7 @@ import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 
 import BulkStartScenarioModal from '../../src/components/Groups/modals/BulkStartScenarioModal.vue'
+import ScenarioAssignmentResultModal from '../../src/components/Groups/modals/ScenarioAssignmentResultModal.vue'
 import { useTerminalBackendsStore } from '../../src/stores/terminalBackends'
 
 function createTestI18n() {
@@ -97,5 +98,13 @@ describe('BulkStartScenarioModal', () => {
 
   it('says nothing of the order when no learner is held', () => {
     expect(mountModal({ learnerCount: 28, lockedLearners: [] }).find('[data-testid="bulk-start-locked"]').exists()).toBe(false)
+  })
+  it('is titled as what is about to happen, even beside the result dialog that shares its words', () => {
+    const i18n = createTestI18n()
+    mount(ScenarioAssignmentResultModal, { props: { visible: false, message: '' }, global: { plugins: [i18n] } })
+    const wrapper = mount(BulkStartScenarioModal, { props: { visible: true, assignment }, global: { plugins: [i18n], stubs: { BackendSelector: true } } })
+
+    expect(wrapper.get('.base-modal-title').text()).toBe('Start the lab for the class')
+    expect(wrapper.text()).toContain('Every learner of the class gets a session')
   })
 })
