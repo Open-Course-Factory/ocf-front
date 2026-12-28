@@ -159,10 +159,11 @@ describe('Bilan', () => {
     const wrapper = await openPage([lab('shell', 'Linux')])
 
     const rows = wrapper.findAll('[data-testid="path-completion-row"]').map(row => row.findAll('td').map(cell => cell.text()).join(' | '))
-    expect(rows).toEqual(['Alex Martin | 0 sur 2 labs terminés', 'Lou Petit | 2 sur 2 labs terminés'])
+    expect(rows).toEqual(['Alex Martin | 0 sur 2', 'Lou Petit | 2 sur 2'])
   })
   it('keeps a lab taken off its learning path under the path, with its results, saying so', async () => {
-    const wrapper = await openPage([lab('shell', 'Linux'), lab('old', 'Linux', { is_active: false, removed_from_path: true, path_position: 0 })], [did('old', 4, 4)])
+    const wrapper = await openPage([lab('shell', 'Linux'), lab('old', 'Linux', { is_active: false, removed_from_path: true, path_position: 0 })], [did('shell', 6, 6), did('old', 4, 4)])
+    expect(textOf(wrapper.get('[data-testid="results-path"]')), 'the path counts only its labs').toContain('1 lab · terminés à 50 %')
 
     const rows = wrapper.findAll('[data-testid="results-lab"]')
     expect(rows.map(row => row.get('strong').text())).toEqual(['shell', 'old'])

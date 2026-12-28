@@ -31,7 +31,7 @@
           <tbody>
             <tr v-for="learner in path.learners" :key="learner.id" data-testid="path-completion-row">
               <td>{{ learner.name }}</td>
-              <td>{{ t('pathCompletion.count', { done: learner.done, total: path.labCount }, path.labCount) }}</td>
+              <td>{{ t('pathCompletion.count', { done: learner.done, total: path.labCount }) }}</td>
             </tr>
           </tbody>
         </table>
@@ -57,7 +57,7 @@ const { t } = useTranslations({
       learners: '1 learner | {n} learners',
       learner: 'Learner',
       done: 'Labs finished',
-      count: '{done} of {total} lab finished | {done} of {total} labs finished'
+      count: '{done} of {total}'
     }
   },
   fr: {
@@ -66,7 +66,7 @@ const { t } = useTranslations({
       learners: '1 apprenant | {n} apprenants',
       learner: 'Apprenant',
       done: 'Labs terminés',
-      count: '{done} sur {total} lab terminé | {done} sur {total} labs terminés'
+      count: '{done} sur {total}'
     }
   }
 })

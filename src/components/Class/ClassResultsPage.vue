@@ -247,7 +247,9 @@ function labWords(lab: ScenarioAssignment): string {
   return words.filter(Boolean).join(' · ')
 }
 
-function sectionWords(labs: ScenarioAssignment[]): string {
+function sectionWords(shown: ScenarioAssignment[]): string {
+  // A lab taken off its path keeps its line, but is not one of the path's labs.
+  const labs = shown.filter(lab => !lab.removed_from_path)
   const expected = labs.length * learnerCount.value
   const grades = labs.flatMap(lab => progress.value.get(lab.scenario_id)?.avg_grade ?? [])
   return [
