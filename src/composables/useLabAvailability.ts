@@ -229,7 +229,7 @@ export function useLabAvailability() {
   }
 
   // The refusal in a few words, where the sentence has no room (a poster): the
-  // sentence goes in its tooltip. Unknown reasons read as offline, as
+  // sentence opens on a tap (LabRefusal). Unknown reasons read as offline, as
   // in reasonOf. A lab this browser cannot run on a free plan is named by what
   // it lacks, as when the plan is not the matter: another computer runs it.
   const LABELLED = ['budget_exhausted', 'size_over_plan', 'plan', 'no_distribution', 'server_not_allowed', ...NEEDS_SERVER_REASONS, 'servers_required',
