@@ -33,8 +33,8 @@ describe('useSessionOptionReason', () => {
   })
 
   it('tells a free account that its labs run in the browser and this machine needs our servers', () => {
-    expect(reasonsIn('fr', ['needs_paid_plan'])).toEqual(['Votre offre gratuite fait tourner les labs dans votre navigateur. Cette machine a besoin de nos serveurs.'])
-    expect(reasonsIn('en', ['needs_paid_plan'])).toEqual(['Your free plan runs labs in your browser. This machine needs our servers.'])
+    expect(reasonsIn('fr', ['needs_paid_plan'])).toEqual(['Cette machine demande une offre payante.'])
+    expect(reasonsIn('en', ['needs_paid_plan'])).toEqual(['This machine needs a paid plan.'])
     expect(liftedByPlan('needs_paid_plan')).toBe(true)
   })
 

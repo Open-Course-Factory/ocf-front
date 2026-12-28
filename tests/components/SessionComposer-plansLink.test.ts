@@ -48,7 +48,7 @@ describe('SessionComposer plans link', () => {
 
     expect(wrapper.text()).not.toContain('No capacity left')
     expect((wrapper.vm as unknown as { lockedMessage: string }).lockedMessage)
-      .toBe('Your free plan runs labs in your browser. This machine needs our servers.')
+      .toBe('This machine needs a paid plan.')
   })
 
   it('offers no plans to a member whose plan someone else provides', async () => {

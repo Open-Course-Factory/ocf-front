@@ -279,7 +279,7 @@ describe('My machines', () => {
       expect(page.get('[data-testid="locked-machines"]').text()).toContain('Web server')
       expect(tile(page, 'debian-web').text()).toContain('This machine needs our servers.')
       await tile(page, 'debian-web').trigger('click')
-      expect(panel(page).text()).toContain('Your free plan runs labs in your browser. This machine needs our servers.')
+      expect(panel(page).text()).toContain('This machine needs a paid plan.')
       expect(startButton(page).attributes('disabled')).toBeDefined()
     })
 
@@ -289,7 +289,7 @@ describe('My machines', () => {
 
       expect(page.find('[data-testid="blank-systems"]').exists()).toBe(false)
       const systems = page.get('[data-testid="locked-systems"]')
-      expect(systems.text()).toContain('Your free plan runs labs in your browser. This machine needs our servers.')
+      expect(systems.text()).toContain('This machine needs a paid plan.')
       expect(systems.findAll('.labinux-machine-tile-lock')).toHaveLength(2)
       expect(systems.findComponent({ name: 'RouterLink' }).props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
       const note = page.get('[data-testid="free-plan-note"]')
@@ -314,7 +314,7 @@ describe('My machines', () => {
       expect(offered(page)).toEqual(['debian-12', 'Web server', 'Scratch box', 'PostgreSQL', 'Legacy box', 'ubuntu-24.04'])
       expect(tile(page, 'debian-12').find('.labinux-machine-tile-lock').exists()).toBe(false)
       expect(tile(page, 'ubuntu-24.04').find('.labinux-machine-tile-lock').exists()).toBe(true)
-      expect(page.get('[data-testid="locked-systems"]').text()).toContain('Your free plan runs labs in your browser. This machine needs our servers.')
+      expect(page.get('[data-testid="locked-systems"]').text()).toContain('This machine needs a paid plan.')
     })
 
     it('puts the blank systems after the ready-made machines on a free plan, and opens on one it can start', async () => {
