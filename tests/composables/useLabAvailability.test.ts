@@ -31,6 +31,12 @@ describe('useLabAvailability', () => {
     expect(reasonOf(blocked('needs_paid_plan'))).toBe('Avec l\'offre gratuite, vos labs tournent dans votre navigateur. Ce lab a besoin d\'une machine sur nos serveurs.')
   })
 
+  it('says in two sentences that only a larger plan runs a lab too big for it', () => {
+    i18n.global.locale.value = 'fr'
+    expect(availability().hintOf(blocked('size_over_plan')))
+      .toBe('Passez à une offre supérieure pour le lancer. Arrêter une session ne libérera pas assez de capacité.')
+  })
+
   it('says "offre", never "plan", to a French reader', () => {
     i18n.global.locale.value = 'fr'
     const { reasonOf, hintOf } = availability()
