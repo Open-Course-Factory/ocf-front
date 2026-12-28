@@ -362,10 +362,25 @@ describe('the learning paths entry', () => {
 })
 
 describe('the manage learning paths entry', () => {
-  it('shows to whoever runs classes in the organization, and only to them', async () => {
-    expect(linkTo(await mountMenu(), '/manage-paths').exists()).toBe(true)
+  const entry = (menu: Menu) => menu.find('[data-testid="manage-paths-entry"]')
 
+  it('leads a trainer to their organization\'s paths, beside their classes', async () => {
+    const menu = await mountMenu()
+    expect(entry(menu).find('a').attributes('href')).toBe('/manage-paths')
+    expect(entry(menu).find('.admin-badge').exists()).toBe(false)
+    expect((entry(menu).element.previousElementSibling as HTMLElement).classList).toContain('my-classes-entry')
+  })
+
+  it('leads an administrator who does not teach here to the platform\'s paths, with the admin badge', async () => {
     canRunClassrooms.value = false
-    expect(linkTo(await mountMenu(), '/manage-paths').exists()).toBe(false)
+    useCurrentUserStore().userRoles = ['administrator']
+    const menu = await mountMenu()
+    expect(entry(menu).find('a').attributes('href')).toBe('/admin/learning-paths')
+    expect(entry(menu).find('.admin-badge').exists()).toBe(true)
+  })
+
+  it('is not offered to a learner', async () => {
+    canRunClassrooms.value = false
+    expect(entry(await mountMenu()).exists()).toBe(false)
   })
 })

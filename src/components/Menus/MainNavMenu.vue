@@ -29,6 +29,20 @@
               <span class="menu-text category-title">{{ t('navigation.myClasses') }}</span>
             </router-link>
           </li>
+          <!-- Beside the classes: a trainer gives a class its paths. -->
+          <li v-if="managePage && !learnsHere" class="ocf-nav-direct-entry" data-testid="manage-paths-entry">
+            <router-link
+              :to="managePage"
+              class="category-header ocf-nav-direct-link"
+              :class="{ 'is-section-active': route.path === managePage }"
+              :title="isMenuCollapsed ? tNav('nav.managePathsTitle') : ''"
+              @click="handleMenuItemClick()"
+            >
+              <ListOrdered class="nav-lucide" :size="20" :stroke-width="2" aria-hidden="true" />
+              <span class="menu-text category-title">{{ tNav('nav.managePaths') }}</span>
+              <AdminBadge v-if="managePathsAdminOnly && !isMenuCollapsed" icon-only />
+            </router-link>
+          </li>
           <template v-for="category in filteredTopCategories" :key="category.key">
           <!-- One page to offer: nothing to unfold. -->
           <li v-if="pageAlone(category)" class="ocf-nav-direct-entry" :data-category="category.key">
@@ -172,7 +186,8 @@ import { useLearnsHere } from '../../composables/useLearnsHere';
 import { useMachineTemplatesStore } from '../../stores/machineTemplates';
 import { useMenuCategories } from '../../composables/useMenuCategories';
 import { useTranslations } from '../../composables/useTranslations';
-import { useClassroomEntitlement } from '../../composables/useClassroomEntitlement';
+import { useManagePathsPage } from '../../composables/useManagePathsPage';
+import AdminBadge from '../Common/AdminBadge.vue';
 import { isAssignedSubscription } from '../../utils/subscriptionHelpers';
 
 // Translations for nav-specific messages (gray-out tooltips)
@@ -258,11 +273,9 @@ const { canAccessScenarioEditor } = useScenarioEditorAccess();
 
 // A learner's menu is their labs, their machines, the help.
 const { learnsHere } = useLearnsHere()
-const TRAINER_PAGES = new Set(['/lab-editor', '/manage-paths', '/terminal-sessions', '/machine-templates'])
+const TRAINER_PAGES = new Set(['/lab-editor', '/terminal-sessions', '/machine-templates'])
 
-// Writing learning paths goes with running classes in the organization (ocf-core:
-// CanTeachInOrg and CanRunClassrooms on the path's organization).
-const { canRunClassrooms } = useClassroomEntitlement()
+const { managePage, adminOnly: managePathsAdminOnly } = useManagePathsPage()
 
 // Create reactive computed values for each flag we need to check
 const courseConceptionEnabled = createReactiveFlag('course_conception')
@@ -433,13 +446,7 @@ const menuCategories = computed((): MenuCategory[] => [
         icon: Network,
         featureFlag: 'scenario_conception',
         requiresScenarioManager: true
-      },
-      ...(canRunClassrooms.value ? [{
-        route: '/manage-paths',
-        label: tNav('nav.managePaths'),
-        title: tNav('nav.managePathsTitle'),
-        icon: ListOrdered
-      }] : [])
+      }
     ]
   },
   {

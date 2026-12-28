@@ -13,7 +13,11 @@
 <template>
   <PageFrame class="labinux-my-paths">
     <PageHeader :title="t('myPaths.title')" :intro="t('myPaths.intro')">
-      <router-link v-if="managePage" :to="managePage" data-testid="manage-paths-link">{{ t('myPaths.manage') }}</router-link>
+      <!-- Once there are paths: the empty page offers the same way itself. -->
+      <span v-if="managePage && paths.length" class="labinux-my-paths-manage">
+        <router-link :to="managePage" data-testid="manage-paths-link">{{ t('myPaths.manage') }}</router-link>
+        <AdminBadge v-if="adminOnly" icon-only data-testid="manage-paths-admin-badge" />
+      </span>
     </PageHeader>
 
     <!-- Until both the paths and their labs are in: rows appearing late would push the page. -->
@@ -80,6 +84,7 @@
 import { Route, TriangleAlert } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import AdminBadge from '../Common/AdminBadge.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import FoldSection from '../Common/FoldSection.vue'
 import PageFrame from '../Common/PageFrame.vue'
@@ -90,8 +95,7 @@ import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay
 import Button from '../UI/Button.vue'
 import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useLabLaunch } from '../../composables/useLabLaunch'
-import { useAdminViewMode } from '../../composables/useAdminViewMode'
-import { useClassroomEntitlement } from '../../composables/useClassroomEntitlement'
+import { useManagePathsPage } from '../../composables/useManagePathsPage'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useMyLabs } from '../../composables/useMyLabs'
 import { useNotification } from '../../composables/useNotification'
@@ -135,12 +139,7 @@ const { t } = useTranslations({
 
 const { showError } = useNotification()
 const router = useRouter()
-
-// Where this person writes paths: their organization's as a trainer, the
-// platform's as an administrator; '' for a learner.
-const { canRunClassrooms } = useClassroomEntitlement()
-const { isAdmin } = useAdminViewMode()
-const managePage = computed(() => canRunClassrooms.value ? '/manage-paths' : isAdmin.value ? '/admin/learning-paths' : '')
+const { managePage, adminOnly } = useManagePathsPage()
 const pathsStore = useLearningPathsStore()
 const followsStore = useLearningPathFollowsStore()
 const { scenarios, runs, isLoading: labsLoading, error: labsError, load: loadLabs, currentOrgId } = useLoadedLabs()
@@ -199,6 +198,12 @@ const { busyLabId, handleLaunch, handleRebuild, handleStartOver, isAskingLaunch,
 </script>
 
 <style scoped>
+.labinux-my-paths-manage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
 .labinux-my-paths-about {
   margin: 0;
   padding: 0 var(--spacing-md) var(--spacing-sm);

@@ -10,7 +10,7 @@ import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
   useRoute: () => ({ query: {} }),
 }))
 const { showError, launchScenarioMock } = vi.hoisted(() => ({ showError: vi.fn(), launchScenarioMock: vi.fn() }))
@@ -34,7 +34,7 @@ vi.mock('../../src/composables/useScenarioEditorAccess', async () => {
   const { ref } = await import('vue')
   return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false), canExportScenario: () => false }) }
 })
-const { isAdmin, canRunClassrooms } = vi.hoisted(() => ({ isAdmin: { value: false }, canRunClassrooms: { value: false } }))
+const { isAdmin, canRunClassrooms, push } = vi.hoisted(() => ({ isAdmin: { value: false }, canRunClassrooms: { value: false }, push: vi.fn() }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({
   useAdminViewMode: () => ({ isAdmin, shouldFilterAsStandardUser: { value: false } })
 }))
@@ -137,18 +137,28 @@ describe('MyPaths', () => {
 
     expect(showError).toHaveBeenCalledWith('This lab opens once you have finished the lab "Permissions", the one before it in your learning path. To do the labs in any order, stop following this learning path.')
   })
-  it('shows a trainer, then an administrator, where they write paths, even with no path to show', async () => {
-    api.get.mockImplementation(() => Promise.resolve({ data: { data: [], totalPages: 1 } }))
+  it('shows a trainer, then an administrator, where they write paths', async () => {
+    serve([])
     expect((await mountLoaded()).find('[data-testid="manage-paths-link"]').exists()).toBe(false)
 
     canRunClassrooms.value = true
-    const forTrainer = await mountLoaded()
-    expect(forTrainer.get('[data-testid="manage-paths-link"]').attributes('href')).toBe('/manage-paths')
-    expect(forTrainer.get('.empty-state-page').text()).toContain('Manage learning paths')
+    expect((await mountLoaded()).get('[data-testid="manage-paths-link"]').attributes('href')).toBe('/manage-paths')
 
     canRunClassrooms.value = false
     isAdmin.value = true
-    expect((await mountLoaded()).get('[data-testid="manage-paths-link"]').attributes('href')).toBe('/admin/learning-paths')
+    const forAdmin = await mountLoaded()
+    expect(forAdmin.get('[data-testid="manage-paths-link"]').attributes('href')).toBe('/admin/learning-paths')
+    expect(forAdmin.find('[data-testid="manage-paths-admin-badge"]').exists()).toBe(true)
+  })
+
+  it('offers the way to write a first path once, in the empty page', async () => {
+    canRunClassrooms.value = true
+    api.get.mockImplementation(() => Promise.resolve({ data: { data: [], totalPages: 1 } }))
+    const wrapper = await mountLoaded()
+
+    expect(wrapper.find('[data-testid="manage-paths-link"]').exists()).toBe(false)
+    await wrapper.get('.empty-state-page button').trigger('click')
+    expect(push).toHaveBeenCalledWith('/manage-paths')
   })
 })
 
