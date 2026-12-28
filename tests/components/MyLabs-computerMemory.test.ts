@@ -301,7 +301,7 @@ describe('MyLabs — a lab a free plan cannot run', () => {
     await wrapper.find('[data-testid="scenario-launch-btn"]').trigger('click')
     await flushPromises()
     expect(showConfirmSpy).toHaveBeenCalledWith(
-      'Your free plan runs labs in your browser. This lab needs a machine on our servers. Switch to a paid plan to run it.',
+      'With the free plan, your labs run in your browser. This lab needs a machine on our servers. Switch to a paid plan to run it.',
       expect.any(String),
       expect.objectContaining({ confirmButtonText: 'See the plans' })
     )
