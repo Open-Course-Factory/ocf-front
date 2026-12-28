@@ -224,7 +224,11 @@ const whyNotSaved = (err: any, failure: string) =>
   refusesALab(err) ? t('managePaths.labRefused') : err.response?.data?.error_message || t(failure)
 
 const create = (data: Record<string, any>) => whileSaving(() => pathsStore.createEntity('/learning-paths', data), 'managePaths.saveError')
-const save = (data: Record<string, any>) => whileSaving(() => pathsStore.updateEntity('/learning-paths', editing.value!.id, data), 'managePaths.saveError')
+// ocf-core answers an edit without the path: the list is read again, as Entity.vue does.
+const save = (data: Record<string, any>) => whileSaving(async () => {
+  await pathsStore.updateEntity('/learning-paths', editing.value!.id, data)
+  await pathsStore.loadPaths()
+}, 'managePaths.saveError')
 
 // --- Duplicate and delete -----------------------------------------------------
 

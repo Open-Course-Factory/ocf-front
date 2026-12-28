@@ -188,4 +188,18 @@ describe('ManagePaths', () => {
     await flushPromises()
     expect(wrapper.get('.base-modal-title').text()).toBe('New learning path')
   })
+  it('reads the list again after an edit, which ocf-core answers without a body', async () => {
+    api.patch.mockResolvedValue({ data: '' })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-edit"]').trigger('click')
+    await flushPromises()
+    api.get.mockResolvedValue({ data: { data: [path('p1', 'Mine, renamed'), PATHS[1]], totalPages: 1 } })
+    await wrapper.get('input#title').setValue('Mine, renamed')
+    await wrapper.get('[data-testid="entity-modal-save"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-testid="managed-path"]').map(row => row.find('strong').text())).toEqual(['Mine, renamed', 'Shared by a colleague'])
+  })
 })
