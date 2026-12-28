@@ -308,6 +308,8 @@ const props = defineProps<{
   saveText?: string;
   /** Values the page already knows (the organisation a class goes in): their fields are not shown, and they go out with the form. */
   fixedValues?: Record<string, unknown>;
+  /** What a creation form opens on instead of the fields' defaults (a copy of another entity). */
+  initialValues?: Record<string, unknown>;
 }>();
 const emit = defineEmits<{
   (e: 'submit', data: Record<string, string>): void;
@@ -467,6 +469,8 @@ watch(() => props.visible, (newVal) => {
     prepareNeededField();
     if (props.entity) {
       populateDataFromEntity();
+    } else if (props.initialValues) {
+      Object.assign(data, props.initialValues);
     }
   }
 });

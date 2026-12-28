@@ -12,12 +12,12 @@
 <template>
   <PageFrame class="labinux-manage-paths">
     <PageHeader :title="t('managePaths.title')" :intro="t('managePaths.intro')">
-      <Button variant="primary" data-testid="managed-path-new" @click="openNew">{{ t('managePaths.new') }}</Button>
+      <Button variant="primary" data-testid="managed-path-new" @click="openNew()">{{ t('managePaths.new') }}</Button>
     </PageHeader>
 
     <div v-if="isLoading" class="labinux-row-skeleton" aria-busy="true"><span v-for="n in 4" :key="n"></span></div>
     <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('managePaths.retry')" @action="load" />
-    <EmptyState v-else-if="!paths.length" :icon="Route" :title="t('managePaths.emptyTitle')" :description="t('managePaths.empty')" :action-text="t('managePaths.new')" @action="openNew" />
+    <EmptyState v-else-if="!paths.length" :icon="Route" :title="t('managePaths.emptyTitle')" :description="t('managePaths.empty')" :action-text="t('managePaths.new')" @action="openNew()" />
     <RowList v-else>
       <ListRow
         v-for="path in paths"
@@ -43,6 +43,7 @@
       :path="editing"
       :labs="labs"
       :fixed-values="fixedValues"
+      :draft="draft"
       @submit="create"
       @modify="save"
       @close="showForm = false"
@@ -166,11 +167,13 @@ watch(organizationId, load)
 
 const showForm = ref(false)
 const editing = ref<LearningPath | null>(null)
+const draft = ref<Record<string, unknown>>()
 // A trainer writes their organization's paths, never public ones.
 const fixedValues = computed(() => editing.value ? { is_public: false } : { is_public: false, organization_id: organizationId.value })
 
-function openNew() {
+function openNew(copied?: Record<string, unknown>) {
   editing.value = null
+  draft.value = copied
   showForm.value = true
 }
 
@@ -200,29 +203,19 @@ const save = (data: Record<string, any>) => whileSaving(() => pathsStore.updateE
 
 // --- Duplicate and delete -----------------------------------------------------
 
-const busy = ref(false)
-
-// The copy is the caller's own, unshared: its form opens on it, to change what
-// made them copy it (the order, the lock).
-async function duplicate(path: LearningPath) {
-  busy.value = true
-  try {
-    const copy = await pathsStore.createEntity('/learning-paths', {
-      title: t('managePaths.copyOf', { title: path.title }),
-      description: path.description,
-      scenario_ids: path.scenario_ids ?? [],
-      locked_order: path.locked_order,
-      shared_in_org: false,
-      is_public: false,
-      organization_id: organizationId.value
-    })
-    openEdit(copy)
-  } catch (err: any) {
-    showError(whyNotSaved(err, 'managePaths.saveError'))
-  } finally {
-    busy.value = false
-  }
+// A copy is the caller's own, unshared, and nothing until they add it: the new
+// path form opens on it, to change what made them copy it (the order, the lock).
+function duplicate(path: LearningPath) {
+  openNew({
+    title: t('managePaths.copyOf', { title: path.title }),
+    description: path.description,
+    scenario_ids: [...(path.scenario_ids ?? [])],
+    locked_order: path.locked_order,
+    shared_in_org: false
+  })
 }
+
+const busy = ref(false)
 
 async function remove(path: LearningPath) {
   if (!await showConfirm(t('managePaths.deleteConfirm', { title: path.title }))) return

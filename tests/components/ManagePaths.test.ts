@@ -95,7 +95,7 @@ describe('ManagePaths', () => {
     }))
   })
 
-  it('duplicates a colleague\'s path as the trainer\'s own unshared copy, and opens it to edit', async () => {
+  it('duplicates a colleague\'s path into a new path form, saved only on Add', async () => {
     api.post.mockImplementation((_url: string, body: any) => Promise.resolve({ data: { id: 'p9', created_by_id: 'me', ...body } }))
     const wrapper = mountPage()
     await flushPromises()
@@ -103,10 +103,29 @@ describe('ManagePaths', () => {
     await rowOf(wrapper, 'Shared by a colleague').get('[data-testid="managed-path-duplicate"]').trigger('click')
     await flushPromises()
 
+    expect(api.post).not.toHaveBeenCalled()
+    expect(wrapper.get('.base-modal-title').text()).toBe('New learning path')
+    expect((wrapper.get('input#title').element as HTMLInputElement).value).toBe('Shared by a colleague (copy)')
+    expect(wrapper.findAll('[data-testid="path-lab"]')).toHaveLength(2)
+
+    await wrapper.get('[data-testid="entity-modal-save"]').trigger('click')
+    await flushPromises()
     expect(api.post).toHaveBeenCalledWith('/learning-paths', expect.objectContaining({
       title: 'Shared by a colleague (copy)', scenario_ids: ['a', 'b'], locked_order: true, shared_in_org: false, organization_id: 'org-1'
     }))
-    expect((wrapper.get('input#title').element as HTMLInputElement).value).toBe('Shared by a colleague (copy)')
+  })
+
+  it('leaves nothing behind when the trainer cancels a duplicate', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await rowOf(wrapper, 'Shared by a colleague').get('[data-testid="managed-path-duplicate"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="entity-modal-cancel"]').trigger('click')
+    await flushPromises()
+
+    expect(api.post).not.toHaveBeenCalled()
+    expect(wrapper.findAll('[data-testid="managed-path"]')).toHaveLength(2)
   })
 
   it('deletes a path once the trainer confirms', async () => {

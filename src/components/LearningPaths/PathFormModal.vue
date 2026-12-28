@@ -19,6 +19,7 @@
     :title="path ? t('pathForm.editTitle', { name: path.title }) : t('pathForm.addTitle')"
     :save-text="path ? t('pathForm.save') : undefined"
     :fixed-values="fixedValues"
+    :initial-values="draft"
     @submit="data => emit('submit', data)"
     @modify="data => emit('modify', withChangedLabs(data, path!))"
     @close="emit('close')"
@@ -43,6 +44,8 @@ defineProps<{
   labs: { id: string, title: string }[]
   /** Values the page decides (a trainer's organization): not shown, sent with the form. */
   fixedValues?: Record<string, unknown>
+  /** What a new path's form opens on: a copy of another path. */
+  draft?: Record<string, unknown>
 }>()
 const emit = defineEmits<{ submit: [data: Record<string, any>], modify: [data: Record<string, any>], close: [] }>()
 
