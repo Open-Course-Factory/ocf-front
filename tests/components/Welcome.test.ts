@@ -232,7 +232,7 @@ describe('Welcome', () => {
     const wrapper = await openPage([lab('big', { launchable: false, block_reason: 'size_over_plan' })])
 
     const poster = wrapper.get('[data-testid="welcome-discover-lab"]')
-    expect(poster.get('[data-testid="lab-refusal"]').text()).toBe('Offre trop petite')
+    expect(poster.get('[data-testid="lab-refusal"]').text()).toBe('Dépasse votre offre')
     expect(poster.get('[data-testid="lab-refusal"]').attributes('title')).toContain('Les machines de ce lab demandent ensemble plus que ce que permet votre offre.')
     expect(poster.find('button').exists()).toBe(false)
   })

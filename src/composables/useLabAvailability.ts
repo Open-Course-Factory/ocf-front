@@ -101,15 +101,15 @@ export function useLabAvailability() {
       labAvailability: {
         labels: {
           budget_exhausted: 'Budget épuisé',
-          size_over_plan: 'Offre trop petite',
-          plan: 'Offre trop petite',
+          size_over_plan: 'Dépasse votre offre',
+          plan: 'Dépasse votre offre',
           no_distribution: 'Aucune machine',
           server_not_allowed: 'Serveur non autorisé',
           memory: 'Mémoire insuffisante',
           device: 'Ordinateur requis',
           browser: 'Navigateur non compatible',
           needs_container: 'Serveur requis',
-          servers_required: 'Serveurs seulement',
+          servers_required: 'Sur serveur uniquement',
           needs_paid_plan: 'Offre payante',
           needs_paid_plan_or_device: 'Offre payante',
           desktop_unavailable: 'Bureau indisponible',

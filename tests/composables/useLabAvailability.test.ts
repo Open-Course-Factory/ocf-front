@@ -79,7 +79,8 @@ describe('useLabAvailability', () => {
     i18n.global.locale.value = 'fr'
     const { labelOf } = availability()
     expect(labelOf(blocked('needs_paid_plan'))).toBe('Offre payante')
-    expect(labelOf(blocked('size_over_plan'))).toBe('Offre trop petite')
+    expect(labelOf(blocked('size_over_plan'))).toBe('Dépasse votre offre')
+    expect(labelOf(blocked('servers_required'))).toBe('Sur serveur uniquement')
     expect(labelOf({ launchable: false, block_reason: 'local_machine_unavailable', local_machine_unavailable: 'device' } as AvailableScenario)).toBe('Ordinateur requis')
     expect(labelOf(blocked('something_new'))).toBe('Hors ligne')
   })
