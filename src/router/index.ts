@@ -596,12 +596,17 @@ router.beforeEach(async (to, from) => {
     const { canAccessScenarioEditor } = useScenarioEditorAccess()
     if (memberships.isLoaded && features && !canAccessScenarioEditor.value) {
       if (features.authors_labs_somewhere !== true) {
-        const [{ useToast }, { useLabAuthoringRefusal }] = await Promise.all([
+        const [{ useToast }, { useLabAuthoringRefusal }, { useSubscriptionsStore }] = await Promise.all([
           import('../composables/useToast'),
-          import('../composables/useLabAuthoringRefusal')
+          import('../composables/useLabAuthoringRefusal'),
+          import('../stores/subscriptions')
         ]);
-        useToast().show(useLabAuthoringRefusal().message(), 'info', 8000);
-        return plansFor('authoring');
+        // Whether an organization provides the plan, read on a reload too.
+        const subscriptions = useSubscriptionsStore()
+        if (!subscriptions.currentSubscription) await subscriptions.getCurrentSubscription().catch(() => null)
+        const refusal = useLabAuthoringRefusal()
+        useToast().show(refusal.message(), 'info', 8000);
+        return refusal.providedPlan() ? { name: 'TerminalSessions' } : plansFor('authoring');
       }
       console.warn(`❌ Access denied to ${to.path}: not a scenario manager`);
       return {
