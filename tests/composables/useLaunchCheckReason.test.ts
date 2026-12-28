@@ -51,6 +51,13 @@ describe('useLaunchCheckReason', () => {
     expect(withReason().reasonSentence(reason, 'scenario needs a container', tooBig)).toBe(sentence)
   })
 
+  it.each([
+    ['needs_paid_plan', 'With the learner\'s plan, labs run in their browser only, and this lab runs on our servers.'],
+    ['needs_paid_plan_or_device', 'With the learner\'s plan, labs run in their browser only, and their browser cannot start this lab\'s machine. They can open it on another computer, with enough memory and a recent browser.']
+  ])('says what %s means for a learner on a free plan', (reason, sentence) => {
+    expect(withReason().reasonSentence(reason, 'needs a paid plan', tooBig)).toBe(sentence)
+  })
+
   it('falls back to ocf-core\'s own sentence for a refusal it does not know yet', () => {
     expect(withReason().reasonSentence('brand_new', 'Something new.', tooBig)).toBe('Something new.')
   })
