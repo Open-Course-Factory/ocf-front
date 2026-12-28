@@ -24,7 +24,7 @@
     :data-standing="lab.standing"
   >
     <template #lead>
-      <span v-if="position" class="badge badge-soft-neutral labinux-lab-position" data-testid="lab-position" :title="t('labRow.position', { n: position })">{{ position }}</span>
+      <span v-if="position" class="badge badge-soft-neutral badge-rank labinux-lab-position" data-testid="lab-position" :title="t('labRow.position', { n: position })">{{ position }}</span>
       <StateLabel v-bind="look" :data-testid="lab.run && isPausedRun(lab.run) ? 'scenario-paused-badge' : 'lab-state'">{{ t(`labRow.states.${state}`) }}</StateLabel>
     </template>
     <template #badges>
@@ -322,9 +322,7 @@ function earlierWords(attempt: MyScenarioSession): string {
 }
 
 .labinux-lab-position {
-  min-width: 2.25em;
   margin-right: var(--spacing-sm);
-  text-align: center;
 }
 
 .labinux-lab.is-focused {
