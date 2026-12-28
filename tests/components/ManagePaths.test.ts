@@ -218,4 +218,17 @@ describe('ManagePaths', () => {
     await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-delete"]').trigger('click')
     expect(showConfirm).toHaveBeenCalledWith('Delete the learning path "Mine"?')
   })
+  it('names no lab when ocf-core does not let the trainer see the one it refuses', async () => {
+    api.patch.mockRejectedValue({ response: { status: 400, data: { error: { code: 'ENT004', details: { field: 'scenario_ids', scenario_id: 'x', reason: 'refused' } } } } })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-edit"]').trigger('click')
+    await flushPromises()
+    await wrapper.findAll('[data-testid="path-lab-up"]')[1].trigger('click')
+    await wrapper.get('[data-testid="entity-modal-save"]').trigger('click')
+    await flushPromises()
+
+    expect(showError).toHaveBeenCalledWith('You can no longer put one of the labs in the list on this learning path. Remove it, then save.')
+  })
 })
