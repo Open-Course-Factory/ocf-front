@@ -123,11 +123,18 @@ const artStyle = computed(() => {
   font-weight: var(--font-weight-bold);
 }
 
+/* The title grows upward from the bottom: clamped, so a long one never
+   reaches the tag in the top corner. */
 .labinux-poster-title {
   position: absolute;
   left: 16px;
   right: 16px;
   bottom: 14px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
   font-size: 22px;
   line-height: 1.15;
   font-weight: 800;
@@ -251,5 +258,12 @@ const artStyle = computed(() => {
      poster sits on the same middle. */
   min-height: 36px;
   margin-top: auto;
+}
+
+/* A compact poster is narrow: its button takes the whole width, so a long
+   label wraps inside the poster instead of spilling out of it. */
+.labinux-poster--compact .labinux-poster-action :slotted(.btn) {
+  flex: 1;
+  white-space: normal;
 }
 </style>
