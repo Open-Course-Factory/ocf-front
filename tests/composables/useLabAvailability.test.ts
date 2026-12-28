@@ -93,6 +93,15 @@ describe('useLabAvailability', () => {
     expect(labelOf(blocked('something_new'))).toBe('Hors ligne')
   })
 
+  // Another computer or browser runs it: the few words say so, not "pay".
+  it('names a lab this browser cannot run on a free plan by what it needs', () => {
+    i18n.global.locale.value = 'fr'
+    const { labelOf } = availability()
+    expect(labelOf(blocked('needs_paid_plan_or_device'))).toBe('Navigateur non compatible')
+    expect(labelOf({ launchable: false, block_reason: 'needs_paid_plan_or_device', local_machine_unavailable: 'device' } as AvailableScenario)).toBe('Ordinateur requis')
+    expect(labelOf({ launchable: false, block_reason: 'needs_paid_plan_or_device', local_machine_unavailable: 'memory' } as AvailableScenario)).toBe('Mémoire insuffisante')
+  })
+
   // The lab's settings keep it in the browser, though it can only run on a
   // server: the learner tells their trainer, or us when the lab is public.
   it.each([
