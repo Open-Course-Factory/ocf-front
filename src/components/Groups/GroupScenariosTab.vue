@@ -25,7 +25,7 @@
 import { FlaskConical, Loader2 } from 'lucide-vue-next'
 import { computed, ref, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { courseOf, useAssignmentCourses } from '../../composables/useAssignmentCourses'
+import { useAssignmentPaths, type PathSection } from '../../composables/useAssignmentPaths'
 import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
@@ -39,7 +39,6 @@ import AssignScenarioModal from './modals/AssignScenarioModal.vue'
 import BulkStartScenarioModal from './modals/BulkStartScenarioModal.vue'
 import PrepareClassLabModal from './modals/PrepareClassLabModal.vue'
 import AssignmentRow from './AssignmentRow.vue'
-import CourseModal from './modals/CourseModal.vue'
 import DropdownMenu from '../Common/DropdownMenu.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import FoldSection from '../Common/FoldSection.vue'
@@ -57,22 +56,17 @@ const { t } = useTranslations({
   en: {
     groupScenarios: {
       labs: 'The labs',
-      labsByCourse: 'The labs, by course',
+      labsByPath: 'The labs, by learning path',
       addLab: 'Add a lab',
-      newCourse: 'New course',
       importLab: 'Import a lab',
       noLabTitle: 'No lab in this class yet',
       noLabText: 'Add a lab: the learners find it in their list at once.',
-      noCourse: 'No course',
-      labDeleted: 'Deleted lab',
-      courseLabs: '1 lab | {n} labs',
-      courseVisible: 'none visible to the learners | 1 visible to the learners | {n} visible to the learners',
+      outsidePaths: 'Labs outside any learning path',
+      sectionLabs: '1 lab | {n} labs',
+      pathLabs: '1 lab of {total} | {n} labs of {total}',
+      sectionVisible: 'none visible to the learners | 1 visible to the learners | {n} visible to the learners',
       hideAll: 'Hide all',
       showAll: 'Show all',
-      renameCourse: 'Rename',
-      renameCourseTitle: 'Rename the course "{course}"',
-      courseOfLab: 'Course of "{lab}"',
-      courseError: 'The course could not be saved for every lab',
       bulkStartResult: 'Started {started} sessions, skipped {skipped}',
       bulkStartLocal: '{n} learners start this lab themselves: it runs in their browser, which must be open.',
       loadError: 'Failed to load lab assignments',
@@ -93,22 +87,17 @@ const { t } = useTranslations({
   fr: {
     groupScenarios: {
       labs: 'Les labs',
-      labsByCourse: 'Les labs, par cours',
+      labsByPath: 'Les labs, par parcours',
       addLab: 'Ajouter un lab',
-      newCourse: 'Nouveau cours',
       importLab: 'Importer un lab',
       noLabTitle: 'Cette classe n\'a pas encore de lab',
       noLabText: 'Ajoutez un lab\u00a0: les apprenants le trouvent aussitôt dans leur liste.',
-      noCourse: 'Sans cours',
-      labDeleted: 'Lab supprimé',
-      courseLabs: '1 lab | {n} labs',
-      courseVisible: 'aucun visible par les apprenants | 1 visible par les apprenants | {n} visibles par les apprenants',
+      outsidePaths: 'Labs hors parcours',
+      sectionLabs: '1 lab | {n} labs',
+      pathLabs: '1 lab sur {total} | {n} labs sur {total}',
+      sectionVisible: 'aucun visible par les apprenants | 1 visible par les apprenants | {n} visibles par les apprenants',
       hideAll: 'Tout masquer',
       showAll: 'Tout montrer',
-      renameCourse: 'Renommer',
-      renameCourseTitle: 'Renommer le cours «\u00a0{course}\u00a0»',
-      courseOfLab: 'Cours de «\u00a0{lab}\u00a0»',
-      courseError: 'Le cours n\'a pas pu être enregistré pour tous les labs',
       bulkStartResult: '{started} sessions démarrées, {skipped} ignorées',
       bulkStartLocal: '{n} apprenants lancent ce lab eux-mêmes : il s\'exécute dans leur navigateur, qui doit être ouvert.',
       loadError: 'Échec du chargement des assignations',
@@ -195,7 +184,7 @@ async function loadScenarios() {
 }
 
 // Assign scenario
-async function handleAssign(payload: { scenarioId: string; startDate: string; deadline: string; backend: string; courseName: string }) {
+async function handleAssign(payload: { scenarioId: string; startDate: string; deadline: string; backend: string }) {
   if (!payload.scenarioId) return
   try {
     await teacherService.assignScenarioToGroup(
@@ -204,8 +193,7 @@ async function handleAssign(payload: { scenarioId: string; startDate: string; de
       {
         start_date: payload.startDate || undefined,
         deadline: payload.deadline || undefined,
-        backend: payload.backend,
-        course_name: payload.courseName
+        backend: payload.backend
       }
     )
     showAssignModal.value = false
@@ -300,51 +288,31 @@ async function handleToggleVisibility(assignment: ScenarioAssignment) {
   }
 }
 
-// --- The courses: the labs sharing a name -----------------------------------------
+// --- The learning paths: the labs a path brought, in its order ---------------------
 
-const titleOf = (assignment: ScenarioAssignment) => assignment.scenario?.title ?? t('groupScenarios.labDeleted')
-const { courseNames, courses: labsByCourse } = useAssignmentCourses(assignments)
-const courses = computed(() => labsByCourse.value.map(course => ({ ...course, visible: course.labs.filter(lab => lab.is_active).length })))
-const courseLabChoices = computed(() =>
-  assignments.value.map(assignment => ({ id: assignment.id, title: titleOf(assignment), course: courseOf(assignment) }))
-)
+const { sections: pathSectionsOf, hasPaths } = useAssignmentPaths(assignments)
+const sections = computed(() => pathSectionsOf.value.map(section => ({ ...section, visible: section.labs.filter(lab => lab.is_active).length })))
+
+const sectionTitle = (section: PathSection) => section.key ? section.title : t(hasPaths.value ? 'groupScenarios.outsidePaths' : 'groupScenarios.labs')
+function sectionMeta(section: PathSection & { visible: number }): string {
+  const n = section.labs.length
+  const labs = section.key ? t('groupScenarios.pathLabs', { n, total: section.labCount }, n) : t('groupScenarios.sectionLabs', { n }, n)
+  return `${labs}, ${t('groupScenarios.sectionVisible', { n: section.visible }, section.visible)}`
+}
 
 const { isFolded, toggleFold } = useFoldedCourses(props.groupId)
 
-/** The course being named, and its labs; a new one has none yet: they are picked. */
-const namedCourse = ref<{ title: string, current: string, labs: ScenarioAssignment[], optional?: boolean } | null>(null)
-const courseBusy = ref(false)
+const sectionBusy = ref(false)
 
 /** One request per lab; whatever was refused, the list then shows what was saved. */
-async function changeLabs(labs: ScenarioAssignment[], change: (lab: ScenarioAssignment) => Promise<void>, failure: string) {
-  courseBusy.value = true
-  const results = await Promise.allSettled(labs.map(change))
-  if (results.some(result => result.status === 'rejected')) notifyError(failure)
-  courseBusy.value = false
-}
-
-async function saveCourse(name: string, pickedIds: string[]) {
-  const { labs } = namedCourse.value!
-  namedCourse.value = null
-  await changeLabs(
-    labs.length ? labs : assignments.value.filter(assignment => pickedIds.includes(assignment.id)),
-    async lab => {
-      await teacherService.setAssignmentCourse(lab.id, name)
-      lab.course_name = name
-    },
-    t('groupScenarios.courseError')
-  )
-}
-
-function setCourseVisible(labs: ScenarioAssignment[], visible: boolean) {
-  return changeLabs(
-    labs.filter(lab => lab.is_active !== visible),
-    async lab => {
-      await teacherService.setAssignmentActive(lab.id, visible)
-      lab.is_active = visible
-    },
-    t('groupScenarios.visibilityError')
-  )
+async function setSectionVisible(labs: ScenarioAssignment[], visible: boolean) {
+  sectionBusy.value = true
+  const results = await Promise.allSettled(labs.filter(lab => lab.is_active !== visible).map(async lab => {
+    await teacherService.setAssignmentActive(lab.id, visible)
+    lab.is_active = visible
+  }))
+  if (results.some(result => result.status === 'rejected')) notifyError(t('groupScenarios.visibilityError'))
+  sectionBusy.value = false
 }
 
 // Reset sessions
@@ -419,9 +387,8 @@ onMounted(() => {
 <template>
   <div class="labinux-class-labs">
     <div class="labinux-class-labs-head">
-      <h2>{{ courseNames.length ? t('groupScenarios.labsByCourse') : t('groupScenarios.labs') }}</h2>
+      <h2>{{ hasPaths ? t('groupScenarios.labsByPath') : t('groupScenarios.labs') }}</h2>
       <template v-if="canEditGroup">
-        <Button v-if="assignments.length" variant="ghost" :disabled="courseBusy" data-testid="new-course" @click="namedCourse = { title: t('groupScenarios.newCourse'), current: '', labs: [] }">{{ t('groupScenarios.newCourse') }}</Button>
         <DropdownMenu data-testid="import-lab">
           <template #trigger><Button variant="ghost" aria-haspopup="menu">{{ t('groupScenarios.importLab') }}</Button></template>
           <button type="button" class="ocf-dropdown-item" data-testid="import-archive" @click="importFormat = 'archive'">{{ t('groupScenarios.importKillercoda') }}</button>
@@ -438,33 +405,32 @@ onMounted(() => {
     <EmptyState v-else-if="assignments.length === 0" :icon="FlaskConical" :title="t('groupScenarios.noLabTitle')" :description="t('groupScenarios.noLabText')" />
 
     <FoldSection
-      v-for="course in courses"
+      v-for="section in sections"
       v-else
-      :key="course.name"
-      :title="course.name || t(courseNames.length ? 'groupScenarios.noCourse' : 'groupScenarios.labs')"
-      :meta="`${t('groupScenarios.courseLabs', { n: course.labs.length }, course.labs.length)}, ${t('groupScenarios.courseVisible', { n: course.visible }, course.visible)}`"
-      :folded="isFolded(course.name)"
-      :untitled="!courseNames.length"
-      data-testid="course"
-      @toggle="toggleFold(course.name)"
+      :key="section.key"
+      :title="sectionTitle(section)"
+      :meta="sectionMeta(section)"
+      :folded="isFolded(section.key)"
+      :untitled="!hasPaths"
+      data-testid="lab-section"
+      @toggle="toggleFold(section.key)"
     >
       <template v-if="canEditGroup" #actions>
-        <Button variant="ghost" :disabled="courseBusy" data-testid="toggle-course" @click="setCourseVisible(course.labs, course.visible === 0)">{{ course.visible ? t('groupScenarios.hideAll') : t('groupScenarios.showAll') }}</Button>
-        <Button v-if="course.name" variant="ghost" :disabled="courseBusy" data-testid="rename-course" @click="namedCourse = { title: t('groupScenarios.renameCourseTitle', { course: course.name }), current: course.name, labs: course.labs }">{{ t('groupScenarios.renameCourse') }}</Button>
+        <Button variant="ghost" :disabled="sectionBusy" data-testid="toggle-section" @click="setSectionVisible(section.labs, section.visible === 0)">{{ section.visible ? t('groupScenarios.hideAll') : t('groupScenarios.showAll') }}</Button>
       </template>
       <RowList>
         <AssignmentRow
-          v-for="assignment in course.labs"
+          v-for="assignment in section.labs"
           :key="assignment.id"
           :assignment="assignment"
+          :position="section.key ? assignment.path_position : undefined"
           :progress="progressByScenario.get(assignment.scenario_id) ?? null"
           :can-edit-group="canEditGroup"
           :bulk-starting="bulkStartingId === assignment.id"
-          :toggling-visibility="courseBusy || togglingVisibilityId === assignment.id"
+          :toggling-visibility="sectionBusy || togglingVisibilityId === assignment.id"
           @toggle-visibility="handleToggleVisibility(assignment)"
           @bulk-start="handleBulkStart(assignment)"
           @prepare-lab="assignmentToPrepare = assignment"
-          @change-course="namedCourse = { title: t('groupScenarios.courseOfLab', { lab: titleOf(assignment) }), current: courseOf(assignment), labs: [assignment], optional: true }"
           @reset="handleReset(assignment)"
           @remove="handleRemove(assignment)"
           @export-json="handleExportJSON(assignment)"
@@ -473,23 +439,11 @@ onMounted(() => {
       </RowList>
     </FoldSection>
 
-    <CourseModal
-      :visible="!!namedCourse"
-      :title="namedCourse?.title ?? ''"
-      :current="namedCourse?.current ?? ''"
-      :courses="courseNames"
-      :optional="namedCourse?.optional"
-      :labs="namedCourse && !namedCourse.labs.length ? courseLabChoices : undefined"
-      @save="saveCourse"
-      @close="namedCourse = null"
-    />
-
     <!-- Assign Scenario Modal -->
     <AssignScenarioModal
       :visible="showAssignModal"
       :scenarios="availableScenarios"
       :backends="organizationId ? backendsStore.backends : undefined"
-      :courses="courseNames"
       @assign="handleAssign"
       @close="showAssignModal = false"
     />

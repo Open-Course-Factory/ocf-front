@@ -23,7 +23,8 @@ export interface LiveLab {
   id: string
   scenarioId: string
   title: string
-  course?: string
+  /** The learning path it belongs to, by its title; absent for a lab on its own. */
+  path?: string
   deadline?: string
   totalSteps: number
   /** The step (1-based) the class is held before; absent when all are open. */
@@ -104,7 +105,7 @@ export function useClassLive(learners: Ref<LearnerLiveProgress[]>, chosenLabId: 
     id: lab.assignment_id,
     scenarioId: lab.scenario_id,
     title: lab.scenario_title,
-    course: lab.course_name,
+    path: lab.learning_path_title,
     deadline: lab.deadline,
     totalSteps: lab.total_steps,
     stepGate: lab.step_gate,

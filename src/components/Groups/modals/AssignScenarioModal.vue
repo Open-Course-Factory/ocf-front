@@ -60,11 +60,6 @@
         class="form-control"
       />
     </div>
-    <div v-if="courses" class="form-group">
-      <label for="assign-course">{{ t('groupScenarios.course') }}</label>
-      <input id="assign-course" v-model="courseName" class="form-control" maxlength="100" list="assign-courses" autocomplete="off" />
-      <datalist id="assign-courses"><option v-for="course in courses" :key="course" :value="course"></option></datalist>
-    </div>
     <!-- Which server the class's runs are built on; "" = automatic placement. -->
     <BackendSelector
       v-if="backends && backends.length > 1"
@@ -90,13 +85,11 @@ const props = defineProps<{
   groups?: Array<{ id: string; name: string }>
   // The organization's servers; the choice is offered when there are several.
   backends?: Backend[]
-  // The class's courses, offered while typing the lab's; without it none is asked.
-  courses?: string[]
 }>()
 
 const emit = defineEmits<{
   close: []
-  assign: [payload: { scenarioId: string; startDate: string; deadline: string; groupId?: string; backend: string; courseName: string }]
+  assign: [payload: { scenarioId: string; startDate: string; deadline: string; groupId?: string; backend: string }]
 }>()
 
 const { t } = useTranslations({
@@ -111,7 +104,6 @@ const { t } = useTranslations({
       publicScenarios: 'Public labs',
       startDate: 'Start Date',
       deadline: 'Deadline',
-      course: 'Course (optional)',
       confirm: 'Assign',
       cancel: 'Cancel',
       difficultyBeginner: 'Beginner',
@@ -130,7 +122,6 @@ const { t } = useTranslations({
       publicScenarios: 'Labs publics',
       startDate: 'Date de début',
       deadline: 'Date limite',
-      course: 'Cours (facultatif)',
       confirm: 'Assigner',
       cancel: 'Annuler',
       difficultyBeginner: 'Débutant',
@@ -145,7 +136,6 @@ const selectedGroupId = ref('')
 const startDate = ref('')
 const deadline = ref('')
 const backend = ref('')
-const courseName = ref('')
 const search = ref('')
 
 function translateDifficulty(difficulty: string): string {
@@ -177,8 +167,7 @@ function onConfirm() {
     startDate: startDate.value,
     deadline: deadline.value,
     groupId: props.groups ? selectedGroupId.value : undefined,
-    backend: backend.value,
-    courseName: courseName.value.trim()
+    backend: backend.value
   })
 }
 
@@ -190,7 +179,6 @@ watch(() => props.visible, (visible) => {
     startDate.value = ''
     deadline.value = ''
     backend.value = ''
-    courseName.value = ''
     search.value = ''
   }
 })

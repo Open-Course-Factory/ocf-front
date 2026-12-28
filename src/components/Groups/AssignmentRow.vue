@@ -3,21 +3,20 @@
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
  *
- * A lab of a class, in the list of its course: whether the learners see it, its
+ * A lab of a class, in its learning path or on its own: whether the learners see it, its
  * dates, how far the class has got, and what the trainer can do with it.
  */
 -->
 
 <template>
   <ListRow lead-on-top class="labinux-assignment-row" :title="title" :details="details" menu-testid="assignment-menu">
-    <template #lead><StateLabel :tone="assignment.is_active ? 'success' : 'muted'" :over="!assignment.is_active" data-testid="assignment-visibility">{{ assignment.is_active ? t('assignmentRow.visible') : t('assignmentRow.hidden') }}</StateLabel></template>
+    <template #lead><span v-if="position" class="badge badge-soft-neutral badge-rank labinux-assignment-position"><span aria-hidden="true" data-testid="assignment-position">{{ position }}</span><span class="ocf-sr-only">{{ t('assignmentRow.position', { n: position }) }}</span></span><StateLabel :tone="assignment.is_active ? 'success' : 'muted'" :over="!assignment.is_active" data-testid="assignment-visibility">{{ assignment.is_active ? t('assignmentRow.visible') : t('assignmentRow.hidden') }}</StateLabel></template>
     <template v-if="canEditGroup" #action>
       <Button variant="ghost" :disabled="togglingVisibility" :title="assignment.is_active ? t('assignmentRow.hideHint') : t('assignmentRow.showHint')" data-testid="toggle-visibility" @click="emit('toggle-visibility')">{{ assignment.is_active ? t('assignmentRow.hide') : t('assignmentRow.show') }}</Button>
       <Button variant="outline-primary" :loading="bulkStarting" data-testid="bulk-start" @click="emit('bulk-start')">{{ t('assignmentRow.start') }}</Button>
     </template>
     <template v-if="canEditGroup" #menu>
       <button type="button" class="ocf-dropdown-item" data-testid="prepare-lab" @click="emit('prepare-lab')">{{ t('assignmentRow.prepare') }}</button>
-      <button type="button" class="ocf-dropdown-item" data-testid="change-course" @click="emit('change-course')">{{ t('assignmentRow.changeCourse') }}</button>
       <button type="button" class="ocf-dropdown-item" data-testid="reset" @click="emit('reset')">{{ t('assignmentRow.reset') }}</button>
       <button type="button" class="ocf-dropdown-item" data-testid="export-json" @click="emit('export-json')">{{ t('assignmentRow.exportJson') }}</button>
       <button type="button" class="ocf-dropdown-item" data-testid="export-archive" @click="emit('export-archive')">{{ t('assignmentRow.exportKillercoda') }}</button>
@@ -41,12 +40,13 @@ const props = defineProps<{
   canEditGroup: boolean
   bulkStarting: boolean
   togglingVisibility?: boolean
+  /** Its place on the class's learning path, from 1; none for a lab on its own. */
+  position?: number
 }>()
 
 const emit = defineEmits<{
   'bulk-start': []
   'prepare-lab': []
-  'change-course': []
   reset: []
   remove: []
   'export-json': []
@@ -58,6 +58,7 @@ const { t } = useTranslations({
   en: {
     assignmentRow: {
       labDeleted: 'Deleted lab',
+      position: 'Lab {n} of the learning path',
       visible: 'Visible',
       hidden: 'Hidden',
       hide: 'Hide',
@@ -66,7 +67,6 @@ const { t } = useTranslations({
       showHint: 'Learners will see this lab again (within its start date and deadline).',
       start: 'Start for all',
       prepare: 'Prepare the machines',
-      changeCourse: 'Change course',
       reset: 'Reset the sessions',
       exportJson: 'Export as JSON',
       exportKillercoda: 'Export for KillerCoda',
@@ -82,6 +82,7 @@ const { t } = useTranslations({
   fr: {
     assignmentRow: {
       labDeleted: 'Lab supprimé',
+      position: 'Lab {n} du parcours',
       visible: 'Visible',
       hidden: 'Masqué',
       hide: 'Masquer',
@@ -90,7 +91,6 @@ const { t } = useTranslations({
       showHint: 'Les apprenants verront de nouveau ce lab (dans la limite de ses dates de début et de fin).',
       start: 'Démarrer pour tous',
       prepare: 'Préparer les machines',
-      changeCourse: 'Changer de cours',
       reset: 'Remettre à zéro',
       exportJson: 'Exporter en JSON',
       exportKillercoda: 'Exporter pour KillerCoda',
@@ -126,6 +126,10 @@ const details = computed(() => {
 </script>
 
 <style scoped>
+.labinux-assignment-position {
+  margin-right: var(--spacing-sm);
+}
+
 .labinux-assignment-row .labinux-state {
   width: 104px;
 }
