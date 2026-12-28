@@ -74,7 +74,6 @@ export function useLabAvailability() {
           needs_container: 'Server needed',
           servers_required: 'Servers only',
           needs_paid_plan: 'Paid plan',
-          needs_paid_plan_or_device: 'Paid plan',
           desktop_unavailable: 'No desktop',
           exam_already_submitted: 'Exam handed in',
           declared_image_unavailable: 'Image missing',
@@ -135,7 +134,6 @@ export function useLabAvailability() {
           needs_container: 'Serveur requis',
           servers_required: 'Sur serveur uniquement',
           needs_paid_plan: 'Offre payante',
-          needs_paid_plan_or_device: 'Offre payante',
           desktop_unavailable: 'Bureau indisponible',
           exam_already_submitted: 'Examen rendu',
           declared_image_unavailable: 'Image manquante',
@@ -231,14 +229,19 @@ export function useLabAvailability() {
   }
 
   // The refusal in a few words, where the sentence has no room (a poster): the
-  // sentence goes in its tooltip. Unknown reasons read as offline, as in reasonOf.
+  // sentence goes in its tooltip. Unknown reasons read as offline, as
+  // in reasonOf. A lab this browser cannot run on a free plan is named by what
+  // it lacks, as when the plan is not the matter: another computer runs it.
   const LABELLED = ['budget_exhausted', 'size_over_plan', 'plan', 'no_distribution', 'server_not_allowed', ...NEEDS_SERVER_REASONS, 'servers_required',
-    'needs_paid_plan', 'needs_paid_plan_or_device', 'desktop_unavailable', 'exam_already_submitted', 'declared_image_unavailable']
-  const whyNoLocalMachine = (scenario: AvailableScenario) =>
-    scenario.local_machine_unavailable === 'memory' || scenario.local_machine_unavailable === 'device' ? scenario.local_machine_unavailable : 'browser'
+    'needs_paid_plan', 'desktop_unavailable', 'exam_already_submitted', 'declared_image_unavailable']
+  // A blocked card has not been through withThisBrowser: this browser is asked here.
+  function whyNoLocalMachine(scenario: AvailableScenario) {
+    const why = scenario.local_machine_unavailable ?? localMachineUnavailable(scenario.local_machine_memory_mib)
+    return why === 'memory' || why === 'device' ? why : 'browser'
+  }
   function labelOf(scenario: AvailableScenario): string {
     const reason = scenario.block_reason || 'offline'
-    if (reason === 'local_machine_unavailable') return t(`labAvailability.labels.${whyNoLocalMachine(scenario)}`)
+    if (reason === 'local_machine_unavailable' || reason === 'needs_paid_plan_or_device') return t(`labAvailability.labels.${whyNoLocalMachine(scenario)}`)
     return t(`labAvailability.labels.${LABELLED.includes(reason) ? reason : 'offline'}`)
   }
 
