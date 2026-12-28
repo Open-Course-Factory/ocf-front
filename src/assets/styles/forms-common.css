@@ -471,6 +471,13 @@ label.labinux-check {
   box-shadow: var(--shadow-menu);
 }
 
+/* A list that pushes what follows instead of covering it: inside a scrolling
+   form (a modal), where a covering list is cut off at the form's edge. */
+.labinux-listbox.is-in-flow {
+  position: static;
+  margin-top: 4px;
+}
+
 .labinux-option {
   display: flex;
   flex-direction: column;

@@ -35,7 +35,9 @@
       @keydown.esc="isOpen = false"
     />
     <!-- Nothing to show before a search that has found nothing yet. -->
-    <div v-if="isOpen && (searching || options.length || query)" :id="listboxId" role="listbox" class="labinux-listbox">
+    <!-- In the flow, not over what follows: inside a form's scroll, a list laid
+         over the content is cut off at the form's edge. -->
+    <div v-if="isOpen && (searching || options.length || query)" :id="listboxId" ref="listbox" role="listbox" class="labinux-listbox is-in-flow">
       <div v-if="searching" class="labinux-option is-note">{{ searchingText }}</div>
       <template v-else>
         <div
@@ -54,7 +56,7 @@
 </template>
 
 <script setup lang="ts" generic="Option">
-import { ref, useId } from 'vue'
+import { nextTick, ref, useId, watch } from 'vue'
 
 defineOptions({ inheritAttrs: false })
 
@@ -78,6 +80,14 @@ const emit = defineEmits<{ 'update:query': [query: string], pick: [option: Optio
 const listboxId = useId()
 const isOpen = ref(false)
 const active = ref(0)
+
+// Opened at the bottom of a scrolled form, the list scrolls into sight.
+const listbox = ref<HTMLElement>()
+watch(isOpen, async opened => {
+  if (!opened) return
+  await nextTick()
+  listbox.value?.scrollIntoView?.({ block: 'nearest' })
+})
 
 function open() {
   isOpen.value = true

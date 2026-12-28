@@ -2,8 +2,8 @@
  * The form's one search field that offers a list to pick from: typing narrows
  * the list (the caller filters it), the arrows and Enter or a click pick.
  */
-import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import SearchSelect from '../../src/components/Common/SearchSelect.vue'
 
 const OPTIONS = [{ id: 'a', name: 'Files' }, { id: 'b', name: 'Processes' }]
@@ -44,5 +44,15 @@ describe('SearchSelect', () => {
     expect(wrapper.get('[role="listbox"]').text()).toBe('No match')
     await wrapper.setProps({ searching: true, searchingText: 'Searching…' })
     expect(wrapper.get('[role="listbox"]').text()).toBe('Searching…')
+  })
+  it('opens its list in the page\'s flow and brings it into view, so a form\'s scroll never hides the options', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const wrapper = mountSelect()
+    await wrapper.get('input').trigger('focus')
+    await flushPromises()
+
+    expect(wrapper.get('[role="listbox"]').classes()).toContain('is-in-flow')
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
   })
 })
