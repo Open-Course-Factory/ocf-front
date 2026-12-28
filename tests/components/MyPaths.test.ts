@@ -56,6 +56,7 @@ vi.mock('element-plus', () => ({ ElNotification: vi.fn() }))
 import MyPaths from '../../src/components/Pages/MyPaths.vue'
 
 const lab = (id: string, title: string) => ({ id, name: id, title, launchable: true })
+const lockedBehind = (offered: object, previous: string) => ({ ...offered, path_lock: { learning_path_id: 'p1', previous_scenario_id: 'x', previous_scenario_title: previous, source: 'follow' } })
 const completed = (scenario_id: string) => ({ id: `run-${scenario_id}`, scenario_id, scenario_title: scenario_id, status: 'completed', terminal_session_id: `t-${scenario_id}`, started_at: '2026-12-01T10:00:00Z' })
 
 function serve(follows: any[]) {
@@ -82,8 +83,9 @@ describe('MyPaths', () => {
     getMySessionsMock.mockResolvedValue([completed('a')])
   })
 
-  it('keeps a lab of a followed locked path closed, naming the lab to finish first', async () => {
+  it('keeps a lab closed when ocf-core says a path holds it, naming the lab to finish first', async () => {
     serve([{ id: 'f1', user_id: 'u1', learning_path_id: 'p1', created_at: '' }])
+    listScenariosMock.mockResolvedValue([lab('a', 'Files'), lab('b', 'Permissions'), lockedBehind(lab('c', 'Processes'), 'Permissions')])
     const wrapper = mountPage()
     await flushPromises()
 
@@ -94,7 +96,15 @@ describe('MyPaths', () => {
     expect(rows[2].find('[data-testid="scenario-launch-btn"]').exists()).toBe(false)
     expect(rows[2].get('[data-testid="lab-path-locked"]').text()).toBe('Finish the lab "Permissions" first.')
   })
-  it('opens every lab of a path not followed, and follows it on Follow', async () => {
+  it('opens a lab ocf-core opens, even on a followed locked path whose lab before it is not finished', async () => {
+    serve([{ id: 'f1', user_id: 'u1', learning_path_id: 'p1', created_at: '' }])
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="lab-path-locked"]').exists()).toBe(false)
+  })
+
+  it('follows a path on Follow, and reads the labs again for the locks the follow sets', async () => {
     serve([])
     const wrapper = mountPage()
     await flushPromises()
@@ -103,6 +113,7 @@ describe('MyPaths', () => {
     const follow = wrapper.get('[data-testid="learning-path-follow"]')
     expect(follow.text()).toBe('Follow')
 
+    listScenariosMock.mockResolvedValue([lab('a', 'Files'), lab('b', 'Permissions'), lockedBehind(lab('c', 'Processes'), 'Permissions')])
     await follow.trigger('click')
     await flushPromises()
 

@@ -408,8 +408,8 @@ export interface AvailableScenario extends ScenarioInfo {
   // The open assignments that bring the lab to the caller, one per class; none
   // for a lab only the public catalogue offers.
   assignments?: LabAssignment[]
-  /** The lab a class's learning path holds this learner behind (PathLockOf); absent when nothing does. */
-  path_lock?: { learning_path_id: string, previous_scenario_id: string, previous_scenario_title: string }
+  /** The lab a learning path holds this learner behind (PathLockOf: a class's or a followed one); absent when nothing does. */
+  path_lock?: { learning_path_id: string, previous_scenario_id: string, previous_scenario_title: string, source: 'class' | 'follow' }
   [key: string]: any
 }
 

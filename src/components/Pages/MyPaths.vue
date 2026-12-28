@@ -166,16 +166,16 @@ const load = () => Promise.all([loadPaths(), loadLabs()])
 
 const labsById = computed(() => new Map(labs.value.map(lab => [lab.id, lab])))
 const completed = computed(() => completedLabIds(runs.value))
-const titleOf = (id: string) => labsById.value.get(id)?.title ?? ''
 
 const paths = computed(() => pathsStore.orderedPaths.map(path => {
   const followed = followsStore.isFollowing(path.id)
-  const progress = pathProgress(path, completed.value, followed)
+  const progress = pathProgress(path, completed.value)
   // ponytail: a lab on the path that the lab list does not hold is left out of
   // the rows, though counted in the progress; a lab read per id would show it.
-  const rows = progress.labs.flatMap(({ id, lockedBehind }, rank) => {
+  // The lock is ocf-core's (PathLockOf, on each lab offered): the launch reads the same.
+  const rows = progress.labs.flatMap(({ id }, rank) => {
     const lab = labsById.value.get(id)
-    return lab ? [{ lab, lockedBehind: lockedBehind ? titleOf(lockedBehind) : undefined, position: rank + 1 }] : []
+    return lab ? [{ lab, lockedBehind: lab.scenario?.path_lock?.previous_scenario_title, position: rank + 1 }] : []
   })
   return { ...path, followed, progress, rows }
 }))
@@ -187,6 +187,8 @@ async function toggleFollow(pathId: string) {
   followingId.value = pathId
   try {
     await (followsStore.isFollowing(pathId) ? followsStore.unfollow(pathId) : followsStore.follow(pathId))
+    // A follow sets or lifts locks, which ocf-core says on the labs.
+    await loadLabs()
   } catch {
     showError(t('myPaths.followError'))
   } finally {
