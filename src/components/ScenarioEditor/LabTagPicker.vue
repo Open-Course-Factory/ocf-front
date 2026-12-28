@@ -14,6 +14,7 @@
   <div class="labinux-lab-tags">
     <ul v-if="modelValue.length" class="labinux-lab-tags-list">
       <li v-for="(key, index) in modelValue" :key="key" class="labinux-lab-tag" data-testid="lab-tag">
+        <span v-if="numbered" class="labinux-lab-tag-position" data-testid="lab-tag-position">{{ index + 1 }}</span>
         <span class="labinux-lab-tag-swatch" :style="{ background: swatchOf(key) }" aria-hidden="true"></span>
         <span class="labinux-lab-tag-name">{{ nameOf(key) }}</span>
         <button v-if="index > 0" type="button" class="btn-icon" :aria-label="t('labTagPicker.earlier', { name: nameOf(key) })" :title="t('labTagPicker.earlier', { name: nameOf(key) })" data-testid="lab-tag-earlier" @click="moveEarlier(index)">
@@ -48,6 +49,8 @@ const props = withDefaults(defineProps<{
   /** The first option and the line under the list, for a pick that is not of tags. */
   addLabel?: string
   hint?: string
+  /** Show each one's place: where the order is what the pick is about. */
+  numbered?: boolean
 }>(), { inputId: undefined, addLabel: undefined, hint: undefined })
 const emit = defineEmits<{ 'update:modelValue': [keys: string[]] }>()
 
@@ -111,6 +114,11 @@ function remove(index: number) {
   width: 10px;
   height: 10px;
   border-radius: var(--border-radius-full);
+}
+
+.labinux-lab-tag-position {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
 }
 
 .labinux-lab-tags-hint {

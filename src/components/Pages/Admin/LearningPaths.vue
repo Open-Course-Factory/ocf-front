@@ -53,6 +53,7 @@ function withChangedLabs(data: Record<string, any>, editing: LearningPath) {
               :options="labOptions"
               :add-label="t('adminLearningPaths.add')"
               :hint="t('adminLearningPaths.hint')"
+              numbered
               @update:model-value="update"
             />
           </template>

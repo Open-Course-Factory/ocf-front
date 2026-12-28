@@ -47,7 +47,7 @@ describe('Admin learning paths page', () => {
 
   it('shows the path\'s labs by title, in order, and sends the order the administrator sets', async () => {
     const wrapper = await openEditForm()
-    expect(wrapper.findAll('[data-testid="lab-tag"]').map(tag => tag.text())).toEqual(['Files', 'Permissions'])
+    expect(wrapper.findAll('[data-testid="lab-tag"] .labinux-lab-tag-name').map(tag => tag.text())).toEqual(['Files', 'Permissions'])
 
     await wrapper.get('[data-testid="lab-tag-earlier"]').trigger('click')
     await wrapper.get('[data-testid="entity-modal-save"]').trigger('click')
@@ -59,5 +59,9 @@ describe('Admin learning paths page', () => {
     await wrapper.get('[data-testid="entity-modal-save"]').trigger('click')
     expect(onModify.mock.calls[0][0]).not.toHaveProperty('scenario_ids')
     expect(onModify.mock.calls[0][0].title).toBe('Débuter sous Linux')
+  })
+  it('numbers the labs by their place on the path', async () => {
+    const wrapper = await openEditForm()
+    expect(wrapper.findAll('[data-testid="lab-tag-position"]').map(n => n.text())).toEqual(['1', '2'])
   })
 })
