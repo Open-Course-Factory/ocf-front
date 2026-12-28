@@ -23,7 +23,8 @@ export interface LearningPath {
 
 /**
  * The learning paths a person may read: ocf-core answers with those only, none
- * on a plan without paths. Platform administrators write them (admin page).
+ * on a plan without paths. Platform administrators write them (admin page),
+ * and trainers their organization's (ManagePaths.vue).
  */
 export const useLearningPathsStore = defineStore('learning-paths', () => {
   const base = useBaseStore()
@@ -35,6 +36,7 @@ export const useLearningPathsStore = defineStore('learning-paths', () => {
         title: 'Title',
         description: 'Description',
         is_public: 'Public',
+        shared_in_org: 'Shared with the organization\'s trainers',
         locked_order: 'Labs in a set order',
         scenario_ids: 'Labs',
         labCount: 'no lab | 1 lab | {n} labs'
@@ -46,6 +48,7 @@ export const useLearningPathsStore = defineStore('learning-paths', () => {
         title: 'Titre',
         description: 'Description',
         is_public: 'Public',
+        shared_in_org: 'Partagé avec les formateurs de l\'organisation',
         locked_order: 'Labs dans un ordre imposé',
         scenario_ids: 'Labs',
         labCount: 'aucun lab | 1 lab | {n} labs'
@@ -60,8 +63,9 @@ export const useLearningPathsStore = defineStore('learning-paths', () => {
     field('title', t('learningPaths.title')).input().visible().creatable().updatable().required(),
     field('description', t('learningPaths.description')).textarea().hidden().creatable().updatable(),
     field('is_public', t('learningPaths.is_public')).checkbox().visible().creatable().updatable(),
+    field('shared_in_org', t('learningPaths.shared_in_org')).checkbox().hidden().creatable().updatable(),
     field('locked_order', t('learningPaths.locked_order')).checkbox().visible().creatable().updatable(),
-    // Drawn by the page (Admin/LearningPaths.vue): an ordered pick of labs.
+    // Drawn by the form (LearningPaths/PathFormModal.vue): an ordered pick of labs.
     field('scenario_ids', t('learningPaths.scenario_ids')).type('ordered-ids').withDefault([])
       .withDisplayFormatter(labCount).visible().creatable().updatable()
   ]))
