@@ -219,6 +219,7 @@ const basicRoutes = [
       { path: 'terminal-sessions', name: 'TerminalSessions', component: () => import('../components/Pages/MachineHistory.vue'), meta: { requiresAuth: true } },
       { path: 'welcome', name: 'Welcome', component: () => import('../components/Pages/Welcome.vue'), meta: { requiresAuth: true } },
       { path: 'labs', name: 'MyLabs', component: () => import('../components/Pages/MyLabs.vue'), meta: { requiresAuth: true } },
+      { path: 'paths', name: 'MyPaths', component: () => import('../components/Pages/MyPaths.vue'), meta: { requiresAuth: true } },
       { path: 'terminal-session/:sessionId', name: 'TerminalSessionView', component: () => import('../components/Pages/TerminalSessionView.vue'), meta: { requiresAuth: true, collapseNav: true, labPage: true } },
       // The teaching console lists the classes the caller owns or manages
       // across every organization, so it carries no org-scoped classroom

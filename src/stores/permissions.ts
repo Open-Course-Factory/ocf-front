@@ -197,7 +197,7 @@ export const usePermissionsStore = defineStore('permissions', () => {
 
   const hasFeature = (featureName: string): boolean => {
     if (!effectiveFeatures.value) return false
-    return effectiveFeatures.value.effective_features.features?.includes(featureName) ?? false
+    return effectiveFeatures.value.effective_features?.features?.includes(featureName) ?? false
   }
 
   // ==========================================

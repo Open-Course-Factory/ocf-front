@@ -341,3 +341,13 @@ describe('the help entry', () => {
     expect(linkTo(elsewhere, '/help').classes()).not.toContain('is-section-active')
   })
 })
+
+describe('the learning paths entry', () => {
+  it('shows when the plan follows learning paths, and only then', async () => {
+    usePermissionsStore().effectiveFeatures = { effective_features: { features: ['learning_paths'] } } as never
+    expect(linkTo(await mountMenu(), '/paths').exists()).toBe(true)
+
+    usePermissionsStore().effectiveFeatures = { effective_features: { features: [] } } as never
+    expect(linkTo(await mountMenu(), '/paths').exists()).toBe(false)
+  })
+})

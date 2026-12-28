@@ -42,6 +42,7 @@
         <p v-if="scenario.local_machine_memory_mib && !scenario.local_machine_unavailable && oneCpuOnly()" class="labinux-lab-note" data-testid="scenario-one-cpu-badge" :title="t('labRow.oneCpuTitle')">{{ t('labRow.oneCpu') }}</p>
         <p v-if="!isBlocked(scenario) && scenario.machine_reason === 'quota'" class="labinux-lab-note" data-testid="scenario-quota-hint">{{ t('labRow.quotaFallback') }}</p>
       </template>
+      <p v-if="lockedBehind" class="labinux-lab-note is-warning" data-testid="lab-path-locked"><Lock :size="14" aria-hidden="true" /> {{ t('labRow.pathLocked', { lab: lockedBehind }) }}</p>
       <p v-if="scenario && blocked" class="labinux-lab-note is-warning" data-testid="scenario-unavailable-notice">
         {{ reasonOf(scenario) }} {{ hintOf(scenario) }}
         <router-link v-if="action" :to="action.to" data-testid="scenario-unavailable-action">{{ action.label }}</router-link>
@@ -67,15 +68,15 @@
       <Button v-if="rebuilds" variant="primary" :loading="launching" :disabled="busy" data-testid="scenario-rebuild-btn" :title="relaunch.note" @click="emit('rebuild')">{{ relaunch.button(lab.run!) }}</Button>
       <Button v-else-if="lab.standing === 'going' && runPage" variant="primary" :to="runPage" data-testid="scenario-resume-btn">{{ t('labRow.resume') }}</Button>
       <Button v-else-if="lab.standing === 'done' && runPage" variant="outline-primary" :to="runPage" data-testid="scenario-review-btn">{{ t('labRow.review') }}</Button>
-      <Button v-else-if="startsAgain" variant="outline-primary" :loading="launching" :disabled="busy || !scenario?.launchable" data-testid="scenario-relaunch-btn" @click="emit('launch', locale, title)">{{ t('labRow.relaunch') }}</Button>
-      <Button v-else-if="scenario?.launchable && !lab.run && !examLocked" variant="outline-primary" :loading="launching" :disabled="busy" data-testid="scenario-launch-btn" @click="emit('launch', locale, title)">{{ t('labRow.launch') }}</Button>
+      <Button v-else-if="startsAgain" variant="outline-primary" :loading="launching" :disabled="busy || !scenario?.launchable || !!lockedBehind" data-testid="scenario-relaunch-btn" @click="emit('launch', locale, title)">{{ t('labRow.relaunch') }}</Button>
+      <Button v-else-if="scenario?.launchable && !lab.run && !examLocked && !lockedBehind" variant="outline-primary" :loading="launching" :disabled="busy" data-testid="scenario-launch-btn" @click="emit('launch', locale, title)">{{ t('labRow.launch') }}</Button>
     </template>
     <template v-if="hasMenu" #menu>
       <button v-if="lab.earlier.length" type="button" class="ocf-dropdown-item" data-testid="show-attempts" @click="showsEarlier = !showsEarlier">{{ showsEarlier ? t('labRow.hideEarlier') : t('labRow.earlier', { n: lab.earlier.length }, lab.earlier.length) }}</button>
       <button v-if="examLocked" type="button" class="ocf-dropdown-item" disabled data-testid="exam-locked-note">{{ t('labRow.examLocked') }}</button>
       <template v-else>
         <button v-if="lab.standing === 'going'" type="button" class="ocf-dropdown-item" :disabled="busy" data-testid="scenario-start-over-btn" @click="emit('start-over', locale, title)">{{ t('labRow.startOver') }}</button>
-        <button v-else-if="startsAgain && runPage" type="button" class="ocf-dropdown-item" :disabled="busy || !scenario?.launchable" data-testid="scenario-relaunch-btn" @click="emit('launch', locale, title)">{{ t('labRow.relaunch') }}</button>
+        <button v-else-if="startsAgain && runPage" type="button" class="ocf-dropdown-item" :disabled="busy || !scenario?.launchable || !!lockedBehind" data-testid="scenario-relaunch-btn" @click="emit('launch', locale, title)">{{ t('labRow.relaunch') }}</button>
       </template>
       <template v-if="scenario && canExportScenario(scenario)">
         <button type="button" class="ocf-dropdown-item" data-testid="scenario-export-killercoda" @click="emit('export', 'killercoda')">{{ t('labRow.exportKillercoda') }}</button>
@@ -87,6 +88,7 @@
 </template>
 
 <script setup lang="ts">
+import { Lock } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AdminBadge from '../Common/AdminBadge.vue'
@@ -121,6 +123,8 @@ const props = defineProps<{
   busy: boolean
   /** ... and it is this lab's. */
   launching: boolean
+  /** A learning path keeps it closed until this lab, named, is finished. */
+  lockedBehind?: string
 }>()
 
 const emit = defineEmits<{
@@ -134,7 +138,7 @@ const emit = defineEmits<{
 const { t } = useTranslations({
   en: {
     labRow: {
-      states: { todo: 'To do', active: 'In progress', provisioning: 'Being prepared', paused: 'Paused', lost: 'To restart', done: 'Finished' },
+      states: { todo: 'To do', locked: 'Locked', active: 'In progress', provisioning: 'Being prepared', paused: 'Paused', lost: 'To restart', done: 'Finished' },
       step: 'Step {n} of {total}',
       steps: '1 step | {n} steps',
       machines: '{n} machines',
@@ -146,6 +150,7 @@ const { t } = useTranslations({
       launch: 'Start',
       publicLab: 'Public lab',
       relaunch: 'Start again',
+      pathLocked: 'Opens once you have finished "{lab}".',
       resume: 'Resume',
       review: 'Review',
       startOver: 'Start over',
@@ -166,7 +171,7 @@ const { t } = useTranslations({
   },
   fr: {
     labRow: {
-      states: { todo: 'À faire', active: 'En cours', provisioning: 'En préparation', paused: 'En pause', lost: 'À relancer', done: 'Terminé' },
+      states: { todo: 'À faire', locked: 'Verrouillé', active: 'En cours', provisioning: 'En préparation', paused: 'En pause', lost: 'À relancer', done: 'Terminé' },
       step: 'Étape {n} sur {total}',
       steps: '1 étape | {n} étapes',
       machines: '{n} machines',
@@ -178,6 +183,7 @@ const { t } = useTranslations({
       launch: 'Commencer',
       publicLab: 'Lab public',
       relaunch: 'Refaire le lab',
+      pathLocked: 'S\'ouvre une fois le lab "{lab}" terminé.',
       resume: 'Reprendre',
       review: 'Revoir',
       startOver: 'Recommencer',
@@ -226,6 +232,7 @@ const asksLanguage = computed(() => !!scenario.value?.launchable && (scenario.va
 
 const LOOKS = {
   todo: { tone: 'muted' },
+  locked: { tone: 'warning' },
   active: { tone: 'success' },
   provisioning: { tone: 'warning' },
   paused: { tone: 'muted' },
@@ -234,6 +241,7 @@ const LOOKS = {
 } as const
 const state = computed<keyof typeof LOOKS>(() => {
   const run = props.lab.run
+  if (props.lab.standing === 'todo' && props.lockedBehind) return 'locked'
   if (props.lab.standing !== 'going' || !run) return props.lab.standing === 'done' ? 'done' : 'todo'
   if (isPausedRun(run)) return 'paused'
   if (isRebuildRun(run)) return 'lost'
