@@ -18,7 +18,7 @@
     entity-name="learning-paths"
     :title="path ? t('pathForm.editTitle', { name: path.title }) : t('pathForm.addTitle')"
     :save-text="path ? t('pathForm.save') : undefined"
-    :fixed-values="fixedValues"
+    :fixed-values="formFixedValues"
     :initial-values="draft"
     @submit="data => emit('submit', data)"
     @modify="data => emit('modify', withChangedLabs(data, path!))"
@@ -31,12 +31,13 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import EntityModal from '../Modals/EntityModal.vue'
 import PathLabsPicker from './PathLabsPicker.vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { useLearningPathsStore, type LearningPath } from '../../stores/learningPaths'
 
-defineProps<{
+const props = defineProps<{
   visible: boolean
   /** The path being edited; none for a new one. */
   path?: LearningPath | null
@@ -55,6 +56,11 @@ const { t } = useTranslations({
 })
 
 const pathsStore = useLearningPathsStore()
+
+// A path with no organization (the platform's) has no trainers to share it with.
+const formFixedValues = computed(() => props.path?.organization_id ?? props.fixedValues?.organization_id
+  ? props.fixedValues
+  : { ...props.fixedValues, shared_in_org: false })
 
 const idsOf = (ids: unknown) => (Array.isArray(ids) ? ids.join() : '')
 function withChangedLabs(data: Record<string, any>, editing: LearningPath) {

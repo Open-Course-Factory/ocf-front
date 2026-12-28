@@ -60,4 +60,9 @@ describe('Admin learning paths page', () => {
     expect(onModify.mock.calls[0][0]).not.toHaveProperty('scenario_ids')
     expect(onModify.mock.calls[0][0].title).toBe('Débuter sous Linux')
   })
+  it('leaves out sharing with an organization\'s trainers on a path that has no organization', async () => {
+    const wrapper = await openEditForm()
+    expect(wrapper.find('input#shared_in_org').exists()).toBe(false)
+    expect(wrapper.find('input#locked_order').exists()).toBe(true)
+  })
 })
