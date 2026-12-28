@@ -112,4 +112,13 @@ describe('MyPaths', () => {
     await flushPromises()
     expect(wrapper.find('.labinux-row-skeleton').exists()).toBe(false)
   })
+  it('numbers the labs of a path by their place on it', async () => {
+    serve([])
+    const wrapper = mountPage()
+    await flushPromises()
+
+    const rows = wrapper.findAll('[data-testid="scenario-card"]')
+    expect(rows.map(row => row.get('[data-testid="lab-position"]').text())).toEqual(['1', '2', '3'])
+    expect(rows[0].get('strong').text()).toContain('Files')
+  })
 })

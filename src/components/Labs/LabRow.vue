@@ -24,6 +24,7 @@
     :data-standing="lab.standing"
   >
     <template #lead>
+      <span v-if="position" class="badge badge-soft-neutral labinux-lab-position" data-testid="lab-position" :title="t('labRow.position', { n: position })">{{ position }}</span>
       <StateLabel v-bind="look" :data-testid="lab.run && isPausedRun(lab.run) ? 'scenario-paused-badge' : 'lab-state'">{{ t(`labRow.states.${state}`) }}</StateLabel>
     </template>
     <template #badges>
@@ -125,6 +126,8 @@ const props = defineProps<{
   launching: boolean
   /** A learning path keeps it closed until this lab, named, is finished. */
   lockedBehind?: string
+  /** Its place on a learning path, from 1. */
+  position?: number
 }>()
 
 const emit = defineEmits<{
@@ -150,6 +153,7 @@ const { t } = useTranslations({
       launch: 'Start',
       publicLab: 'Public lab',
       relaunch: 'Start again',
+      position: 'Lab {n} of the learning path',
       pathLocked: 'Opens once you have finished "{lab}".',
       resume: 'Resume',
       review: 'Review',
@@ -183,6 +187,7 @@ const { t } = useTranslations({
       launch: 'Commencer',
       publicLab: 'Lab public',
       relaunch: 'Refaire le lab',
+      position: 'Lab {n} du parcours',
       pathLocked: 'S\'ouvre une fois le lab "{lab}" terminé.',
       resume: 'Reprendre',
       review: 'Revoir',
@@ -314,6 +319,12 @@ function earlierWords(attempt: MyScenarioSession): string {
 <style scoped>
 .labinux-lab .labinux-state {
   width: 116px;
+}
+
+.labinux-lab-position {
+  min-width: 2.25em;
+  margin-right: var(--spacing-sm);
+  text-align: center;
 }
 
 .labinux-lab.is-focused {

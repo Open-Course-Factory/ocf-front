@@ -41,9 +41,10 @@
       <p v-if="path.description" class="labinux-my-paths-about">{{ path.description }}</p>
       <RowList>
         <LabRow
-          v-for="{ lab, lockedBehind } in path.rows"
+          v-for="{ lab, lockedBehind, position } in path.rows"
           :key="lab.id"
           :lab="lab"
+          :position="position"
           :locked-behind="lockedBehind"
           describe
           :busy="!!busyLabId"
@@ -152,9 +153,9 @@ const paths = computed(() => pathsStore.orderedPaths.map(path => {
   const progress = pathProgress(path, completed.value, followed)
   // ponytail: a lab on the path that the lab list does not hold is left out of
   // the rows, though counted in the progress; a lab read per id would show it.
-  const rows = progress.labs.flatMap(({ id, lockedBehind }) => {
+  const rows = progress.labs.flatMap(({ id, lockedBehind }, rank) => {
     const lab = labsById.value.get(id)
-    return lab ? [{ lab, lockedBehind: lockedBehind ? titleOf(lockedBehind) : undefined }] : []
+    return lab ? [{ lab, lockedBehind: lockedBehind ? titleOf(lockedBehind) : undefined, position: rank + 1 }] : []
   })
   return { ...path, followed, progress, rows }
 }))
