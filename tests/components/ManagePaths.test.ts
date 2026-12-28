@@ -10,7 +10,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
-const { api, showConfirm, canManage } = vi.hoisted(() => ({
+const { api, showConfirm, showError, canManage } = vi.hoisted(() => ({
   api: {
     get: vi.fn(),
     post: vi.fn(),
@@ -20,12 +20,13 @@ const { api, showConfirm, canManage } = vi.hoisted(() => ({
     interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } }
   },
   showConfirm: vi.fn(),
+  showError: vi.fn(),
   canManage: { value: false }
 }))
 vi.mock('axios', () => ({ default: api }))
 vi.mock('element-plus', () => ({ ElNotification: vi.fn() }))
 vi.mock('../../src/composables/useNotification', () => ({
-  useNotification: () => ({ showConfirm, showError: vi.fn(), showSuccess: vi.fn() })
+  useNotification: () => ({ showConfirm, showError, showSuccess: vi.fn() })
 }))
 vi.mock('../../src/stores/organizations', () => ({
   useOrganizationsStore: () => ({ currentOrganization: { id: 'org-1', name: 'Org one' } })
@@ -117,5 +118,18 @@ describe('ManagePaths', () => {
 
     expect(api.delete).toHaveBeenCalledWith('/learning-paths/p1')
     expect(wrapper.text()).not.toContain('Mine')
+  })
+  it('says which part of the form to change when ocf-core refuses a lab on the path', async () => {
+    api.patch.mockRejectedValue({ response: { status: 400, data: { error: { code: 'ENT004', message: 'Validation failed', details: { field: 'scenario_ids', reason: 'scenario_ids: the lab x is not one you may put on this path' } } } } })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-edit"]').trigger('click')
+    await flushPromises()
+    await wrapper.findAll('[data-testid="path-lab-up"]')[1].trigger('click')
+    await wrapper.get('[data-testid="entity-modal-save"]').trigger('click')
+    await flushPromises()
+
+    expect(showError).toHaveBeenCalledWith('One of the labs cannot go on this learning path any more. Remove it, then save again.')
   })
 })

@@ -83,6 +83,7 @@ const { t } = useTranslations({
       empty: 'Create a first path with the labs of your organization.',
       loadError: 'The learning paths could not be loaded.',
       saveError: 'The learning path could not be saved.',
+      labRefused: 'One of the labs cannot go on this learning path any more. Remove it, then save again.',
       deleteConfirm: 'Delete the learning path "{title}"? Learners who follow it lose it.',
       deleteError: 'The learning path could not be deleted.',
       copyOf: '{title} (copy)',
@@ -103,6 +104,7 @@ const { t } = useTranslations({
       empty: 'Créez un premier parcours avec les labs de votre organisation.',
       loadError: 'Impossible de charger les parcours.',
       saveError: 'Impossible d\'enregistrer le parcours.',
+      labRefused: 'Un des labs ne peut plus aller dans ce parcours. Retirez-le, puis enregistrez de nouveau.',
       deleteConfirm: 'Supprimer le parcours "{title}"\u00a0? Les apprenants qui le suivent le perdent.',
       deleteError: 'Impossible de supprimer le parcours.',
       copyOf: '{title} (copie)',
@@ -177,14 +179,21 @@ function openEdit(path: LearningPath) {
   showForm.value = true
 }
 
+// ocf-core refuses a lab the trainer may no longer put on the path (one
+// archived or taken back since) as a validation error on scenario_ids.
+const refusesALab = (err: any) => err.response?.data?.error?.code === 'ENT004' && err.response.data.error.details?.field === 'scenario_ids'
+
 async function whileSaving(action: () => Promise<unknown>, failure: string) {
   try {
     await action()
     showForm.value = false
   } catch (err: any) {
-    showError(err.response?.data?.error_message || t(failure))
+    showError(whyNotSaved(err, failure))
   }
 }
+
+const whyNotSaved = (err: any, failure: string) =>
+  refusesALab(err) ? t('managePaths.labRefused') : err.response?.data?.error_message || t(failure)
 
 const create = (data: Record<string, any>) => whileSaving(() => pathsStore.createEntity('/learning-paths', data), 'managePaths.saveError')
 const save = (data: Record<string, any>) => whileSaving(() => pathsStore.updateEntity('/learning-paths', editing.value!.id, data), 'managePaths.saveError')
@@ -209,7 +218,7 @@ async function duplicate(path: LearningPath) {
     })
     openEdit(copy)
   } catch (err: any) {
-    showError(err.response?.data?.error_message || t('managePaths.saveError'))
+    showError(whyNotSaved(err, 'managePaths.saveError'))
   } finally {
     busy.value = false
   }
