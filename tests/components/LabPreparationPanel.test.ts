@@ -94,12 +94,17 @@ describe('LabPreparationPanel', () => {
 
   it('gives the reason for the wait and the usual time', () => {
     expect(why(mountPanel(routing(), 'en'))).toBe(
-      'Why the wait? Each machine is a real Linux system, installed for you before the first step. This lab usually takes about 30 s to prepare.')
+      'Why the wait? We are preparing real Linux machines, just for you. This lab usually takes about 30 s to prepare.')
+  })
+
+  it('says in plain French why the learner waits', () => {
+    expect(why(mountPanel(routing()))).toBe(
+      'Pourquoi cette attente ? Nous préparons de vraies machines Linux, rien que pour vous. La préparation de ce lab dure en général environ 30 s.')
   })
 
   it('speaks of one machine on a single-machine lab', () => {
     const parts: LabPreparationPart[] = [{ kind: 'machine', name: 'debian', state: 'starting' }]
-    expect(why(mountPanel(routing({ parts })))).toContain('La machine du lab est un vrai Linux,')
+    expect(why(mountPanel(routing({ parts })))).toContain('Nous préparons une vraie machine Linux, rien que pour vous.')
   })
 
   it('gives no time for a lab prepared for the first time', () => {
@@ -117,6 +122,12 @@ describe('LabPreparationPanel', () => {
     expect(retries).toHaveLength(1)
     await retries[0].trigger('click')
     expect(w.emitted('retry')).toHaveLength(1)
+  })
+
+  // Retry alone loops when the browser lacks memory: another computer is the way out.
+  it('points to a computer with more memory when a lab that runs in the browser failed', () => {
+    const w = mountPanel(routing({ parts: [{ kind: 'system', state: 'ready' }, brokenRouter] }))
+    expect(why(w)).toBe('Cliquez sur "Réessayer" pour relancer la préparation de tout le lab. Si l\'erreur revient, ouvrez le lab sur un ordinateur qui a plus de mémoire.')
   })
 
   it('announces the line whose state changed, not the ticking clock', async () => {

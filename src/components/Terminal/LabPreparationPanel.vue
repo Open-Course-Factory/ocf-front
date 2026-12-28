@@ -81,13 +81,14 @@ const { t, locale } = useTranslations({
       retry: 'Retry',
       whyTitle: 'Why the wait?',
       why: {
-        one: 'The lab\'s machine is a real Linux system, installed for you before the first step.',
-        many: 'Each machine is a real Linux system, installed for you before the first step.'
+        one: 'We are preparing a real Linux machine, just for you.',
+        many: 'We are preparing real Linux machines, just for you.'
       },
       usual: 'This lab usually takes about {duration} to prepare.',
       longer: 'The preparation is taking longer than usual, but is still going.',
       ready: 'The lab is ready.',
       failed: 'Click "Retry" to prepare the whole lab again.',
+      moreMemory: 'If the error comes back, open the lab on a computer with more memory.',
       announce: '{name}: {state}.',
       networkState: {
         one: { starting: 'Creating the switch {switches}', ready: 'Switch {switches} created' },
@@ -118,15 +119,16 @@ const { t, locale } = useTranslations({
       system: 'Système',
       machine: 'Machine',
       retry: 'Réessayer',
-      whyTitle: 'Pourquoi attendre\u00A0?',
+      whyTitle: 'Pourquoi cette attente\u00A0?',
       why: {
-        one: 'La machine du lab est un vrai Linux, installé pour vous avant la première étape.',
-        many: 'Chaque machine est un vrai Linux, installé pour vous avant la première étape.'
+        one: 'Nous préparons une vraie machine Linux, rien que pour vous.',
+        many: 'Nous préparons de vraies machines Linux, rien que pour vous.'
       },
       usual: 'La préparation de ce lab dure en général environ {duration}.',
       longer: 'La préparation dure plus longtemps que d\'habitude, mais continue.',
       ready: 'Le lab est prêt.',
       failed: 'Cliquez sur "Réessayer" pour relancer la préparation de tout le lab.',
+      moreMemory: 'Si l\'erreur revient, ouvrez le lab sur un ordinateur qui a plus de mémoire.',
       announce: '{name}\u00A0: {state}.',
       networkState: {
         one: { starting: 'Création du switch {switches}', ready: 'Switch {switches} créé' },
@@ -192,7 +194,14 @@ const rows = computed(() => props.preparation.parts.map(part => ({
 
 const firstFailed = computed(() => rows.value.find(row => row.tone === 'failed'))
 
+// A lab whose Linux loads into the browser (a system part) failed: Retry alone
+// fails the same way on a computer short of memory, so the learner is told of
+// the other way out. preparationParts never marks the system part failed: a
+// machine carries the failure.
+const browserFailed = computed(() => outcome.value === 'failed' && props.preparation.parts.some(p => p.kind === 'system'))
+
 const why = computed(() => {
+  if (browserFailed.value) return `${t('labPreparation.failed')} ${t('labPreparation.moreMemory')}`
   if (outcome.value !== 'preparing') return t(`labPreparation.${outcome.value}`)
   const machines = props.preparation.parts.filter(p => p.kind === 'machine').length
   const reason = t(`labPreparation.why.${machines === 1 ? 'one' : 'many'}`)
