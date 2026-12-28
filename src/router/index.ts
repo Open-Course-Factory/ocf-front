@@ -582,18 +582,20 @@ router.beforeEach(async (to, from) => {
   // refusal goes where the `requiredPermissions` branch above sends it.
   if (to.meta.requiresScenarioManager) {
     // Decide on the server's answers, not on a page still loading. Memberships
-    // that failed to load let the page through rather than lock a teacher out;
-    // the plan verdict (ocf-core #710, writing labs is for paying plans) fails
-    // closed, as the menu does.
+    // or a plan verdict (ocf-core #710, writing labs is for paying plans) that
+    // failed to load let the page through rather than lock a teacher out or
+    // send a paying one to the plans: ocf-core still refuses a save the plan
+    // does not allow (plan_lacks_lab_authoring), and the editor says so.
     const memberships = useUserMembershipsStore()
     const { usePermissionsStore } = await import('../stores/permissions');
     await Promise.all([
       memberships.ensureLoaded(),
       usePermissionsStore().ensureEffectiveFeaturesLoaded().catch(() => null)
     ]);
+    const features = usePermissionsStore().effectiveFeatures
     const { canAccessScenarioEditor } = useScenarioEditorAccess()
-    if (memberships.isLoaded && !canAccessScenarioEditor.value) {
-      if (usePermissionsStore().effectiveFeatures?.authors_labs_somewhere !== true) {
+    if (memberships.isLoaded && features && !canAccessScenarioEditor.value) {
+      if (features.authors_labs_somewhere !== true) {
         const [{ useToast }, { useLabAuthoringRefusal }] = await Promise.all([
           import('../composables/useToast'),
           import('../composables/useLabAuthoringRefusal')

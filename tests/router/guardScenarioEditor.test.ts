@@ -82,6 +82,15 @@ describe('Router guard — scenario editor manager check (#213)', () => {
     expect(toastShow).toHaveBeenCalledWith('To write your own labs, switch to a paid plan.', 'info', 8000)
   })
 
+  // The verdict that did not load says nothing about the plan: a paying trainer
+  // is not sent to pay, and ocf-core still refuses a save the plan does not allow.
+  it('lets the page through, with no word of plans, when the plan verdict could not be loaded', async () => {
+    permissions.effectiveFeatures = null
+
+    expect(await landOn('/lab-editor')).toBe('ScenarioEditor')
+    expect(toastShow).not.toHaveBeenCalled()
+  })
+
   it('allows navigation when canAccessScenarioEditor is true', async () => {
     canAccess.value = true
 
