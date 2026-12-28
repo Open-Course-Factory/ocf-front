@@ -13,7 +13,7 @@
   <ShowcaseBillboard
     :kicker="course || t('currentLab.kicker')"
     :title="text.title"
-    :accent="run ? runStanding(run, steps) : ''"
+    :accent="run ? (isRebuildRun(run) ? t('currentLab.toRestart') : runStanding(run, steps)) : ''"
     :hook="text.description"
     size="compact"
     :kicker-palette="labPalette(lab)"
@@ -51,8 +51,8 @@ const props = defineProps<{
 const emit = defineEmits<{ rebuild: [] }>()
 
 const { t } = useTranslations({
-  en: { currentLab: { kicker: 'Lab in progress', resume: 'Resume' } },
-  fr: { currentLab: { kicker: 'Lab en cours', resume: 'Reprendre' } }
+  en: { currentLab: { kicker: 'Lab in progress', resume: 'Resume', toRestart: 'To restart' } },
+  fr: { currentLab: { kicker: 'Lab en cours', resume: 'Reprendre', toRestart: 'À relancer' } }
 })
 
 const runStanding = useRunStanding()

@@ -86,6 +86,15 @@ describe('Welcome', () => {
     expect(others[0].classes()).toContain('labinux-poster--compact')
   })
 
+  it('says the lab started last is to restart when its machine is gone', async () => {
+    const wrapper = await openPage([lab('latest')], [underWay('latest', { resume_mode: 'rebuild', completed_steps: 4 })])
+
+    const board = wrapper.get('[data-testid="welcome-resume-current"]')
+    expect(board.text()).toContain('À relancer')
+    expect(board.text()).not.toContain('Étape 5 sur')
+    expect(board.get('button').text()).toBe("Reprendre à l'étape 5")
+  })
+
   it('puts the lab under way beside the promise, before the classes', async () => {
     const wrapper = await openPage([lab('latest')], [underWay('latest')])
 
