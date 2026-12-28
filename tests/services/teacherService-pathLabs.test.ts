@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, vi } from 'vitest'
 
-const LABS = [{ id: 'pub', title: 'A public lab', is_public: true }, { id: 'own', title: 'Own lab', is_public: false }]
+const LABS = [{ id: 'pub', title: 'A public lab' }, { id: 'own', title: 'Own lab' }]
 const get = vi.hoisted(() => vi.fn())
 vi.mock('axios', () => ({ default: { get } }))
 

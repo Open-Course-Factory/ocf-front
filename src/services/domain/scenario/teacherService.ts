@@ -786,9 +786,8 @@ export const teacherService = {
 
   // The labs a trainer may put on a path of their organization, by title:
   // ocf-core's AssignablePathLabs, which the path's save checks too.
-  async listPathLabs(orgId: string): Promise<{ id: string, title: string, is_public: boolean }[]> {
+  async listPathLabs(orgId: string): Promise<{ id: string, title: string }[]> {
     const response = await axios.get(`/organizations/${orgId}/learning-path-labs`)
-    // null when there is none, as ocf-core writes an empty list
-    return response.data ?? []
+    return response.data
   }
 }
