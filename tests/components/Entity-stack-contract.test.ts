@@ -63,6 +63,7 @@ import { useLocalMachineRelayPoolsStore } from '../../src/stores/localMachineRel
 import { useLocalMachineRelaysStore } from '../../src/stores/localMachineRelays'
 import { useMachineTemplateCategoriesStore } from '../../src/stores/machineTemplateCategories'
 import { useLabTagsStore } from '../../src/stores/labTags'
+import { useLearningPathsStore } from '../../src/stores/learningPaths'
 import { useFeaturesStore } from '../../src/stores/features'
 import { useProjectFilesStore } from '../../src/stores/projectFiles'
 import { useScenarioSessionsStore } from '../../src/stores/scenarioSessions'
@@ -88,6 +89,7 @@ const STORES: Record<string, () => any> = {
   'Admin/LocalMachineRelays.vue': useLocalMachineRelaysStore,
   'Admin/MachineTemplateCategories.vue': useMachineTemplateCategoriesStore,
   'Admin/LabTags.vue': useLabTagsStore,
+  'Admin/LearningPaths.vue': useLearningPathsStore,
   'Admin/PlatformSettings.vue': useFeaturesStore,
   'Admin/ProjectFiles.vue': useProjectFilesStore,
   'Admin/ScenarioSessions.vue': useScenarioSessionsStore,
@@ -97,7 +99,8 @@ const STORES: Record<string, () => any> = {
 }
 
 /** A field the creation form deliberately leaves to a dedicated control. */
-const NOT_IN_FORM_TYPES = ['subentity']
+// An ordered pick of ids has no control in the form: its page draws one in the field's slot.
+const NOT_IN_FORM_TYPES = ['subentity', 'ordered-ids']
 
 function boot(page: string) {
   setActivePinia(createPinia())

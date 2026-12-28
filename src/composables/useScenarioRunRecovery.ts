@@ -60,6 +60,7 @@ export function useScenarioRunRecovery() {
         needsPaidPlanOrDevice: 'This browser cannot start this lab\'s machine. Open it on a computer with more memory and Chrome, Edge or Firefox, or switch to a paid plan to run it on our servers.',
         needsPaidPlanTitle: 'A plan with servers',
         close: 'Close',
+        pathLocked: 'This lab opens once you have finished the lab "{lab}", the one before it in your learning path. To do the labs in any order, stop following this learning path.',
         tooManyMachines: 'This lab has more than 16 machines, the most a lab may have. Ask your trainer.',
         labStarting: 'A lab is already starting for you. Wait a moment, then try again.',
         cannotStart: 'This lab cannot start: {why}. Ask your trainer.',
@@ -90,6 +91,7 @@ export function useScenarioRunRecovery() {
         needsPaidPlanOrDevice: 'Ce navigateur ne peut pas lancer la machine de ce lab. Ouvrez-le sur un ordinateur avec plus de mémoire et Chrome, Edge ou Firefox, ou passez à une offre payante pour le lancer sur nos serveurs.',
         needsPaidPlanTitle: 'Une offre avec serveurs',
         close: 'Fermer',
+        pathLocked: 'Ce lab s\'ouvre quand vous avez terminé le lab "{lab}", celui qui le précède dans votre parcours. Pour faire les labs dans l\'ordre de votre choix, arrêtez de suivre ce parcours.',
         tooManyMachines: 'Ce lab a plus de 16 machines, le maximum pour un lab. Demandez à votre formateur.',
         labStarting: 'Un lab est déjà en train de démarrer pour vous. Patientez un instant, puis réessayez.',
         cannotStart: 'Ce lab ne peut pas démarrer : {why}. Demandez à votre formateur.',
@@ -118,7 +120,7 @@ export function useScenarioRunRecovery() {
     if (isNeedsServerReason(data.reason)) return needsServerRefusal(data.reason)
     const labKey = labLaunchRefusalKey(err)
     if (labKey) {
-      return t(labKey, { why: data.error_message ?? '', requested: data.disk_requested_gb, used: data.disk_used_gb, quota: data.disk_quota_gb })
+      return t(labKey, { why: data.error_message ?? '', requested: data.disk_requested_gb, used: data.disk_used_gb, quota: data.disk_quota_gb, lab: data.previous_scenario_title })
     }
     if (action === 'launch') {
       if (data.reason === 'session_exists') return t('runRecovery.alreadyRunning')

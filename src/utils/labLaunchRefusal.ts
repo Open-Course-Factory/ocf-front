@@ -13,7 +13,9 @@
  * desktop is refused (422 desktop_unavailable) where none can be shown, and
  * a browser lab in an organization that requires servers (422 servers_required).
  * On a free plan, a lab that runs on a server (422 needs_paid_plan), or one
- * whose browser cannot take it (422 needs_paid_plan_or_device).
+ * whose browser cannot take it (422 needs_paid_plan_or_device). A lab a
+ * locked learning path keeps closed (403 path_locked) names the lab to
+ * complete first, which the message shows as {lab}.
  */
 export function labLaunchRefusalKey(err: any): string {
   const status = err?.response?.status
@@ -21,6 +23,7 @@ export function labLaunchRefusalKey(err: any): string {
   if (status === 403 && reason === 'multi_machine_labs_off') return 'runRecovery.multiMachineLabsOff'
   if (status === 403 && reason === 'too_many_machines') return 'runRecovery.tooManyMachines'
   if (status === 403 && reason === 'disk_quota_exceeded') return 'runRecovery.diskQuotaExceeded'
+  if (status === 403 && reason === 'path_locked') return 'runRecovery.pathLocked'
   if (status === 429) return 'runRecovery.labStarting'
   if (status === 422 && reason === 'desktop_unavailable') return 'runRecovery.desktopUnavailable'
   if (status === 422 && reason === 'servers_required') return 'runRecovery.serversRequired'

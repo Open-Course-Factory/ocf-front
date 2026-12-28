@@ -143,7 +143,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { Archive, Book, House, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Server, Shield, Tags, Users, Wrench } from 'lucide-vue-next'
+import { Archive, Book, House, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Route, Server, Shield, Tags, Users, Wrench } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -182,6 +182,8 @@ const { t: tNav } = useTranslations({
       featureNotInCurrentOrg: "Non disponible dans cette organisation. Changez d'organisation pour y accéder",
       help: 'Aide',
       home: 'Accueil',
+      paths: 'Parcours',
+      pathsTitle: 'Des suites de labs à faire dans l\'ordre',
     }
   },
   en: {
@@ -190,6 +192,8 @@ const { t: tNav } = useTranslations({
       featureNotInCurrentOrg: 'Not available in current organization. Switch organization to access',
       help: 'Help',
       home: 'Home',
+      paths: 'Learning paths',
+      pathsTitle: 'Series of labs to play in order',
     }
   }
 })
@@ -406,6 +410,13 @@ const menuCategories = computed((): MenuCategory[] => [
         title: t('navigation.myLabsTitle'),
         icon: List
       },
+      // A hint only: GET /learning-paths is what says which paths they may read.
+      ...(permissionsStoreInstance.hasFeature('learning_paths') || currentUserStore.userRoles?.includes('administrator') ? [{
+        route: '/paths',
+        label: tNav('nav.paths'),
+        title: tNav('nav.pathsTitle'),
+        icon: Route
+      }] : []),
       {
         route: '/lab-editor',
         label: t('navigation.scenarioEditor'),
@@ -651,6 +662,9 @@ const {
 )
 
 onMounted(async () => {
+  // The plan's features decide the learning paths and templates entries; no
+  // page may have asked for them yet.
+  permissionsStoreInstance.ensureEffectiveFeaturesLoaded().catch(() => {})
   // Wait for feature flags to be initialized from backend
   await waitForInitialization();
   featureFlagsReady.value = true;
