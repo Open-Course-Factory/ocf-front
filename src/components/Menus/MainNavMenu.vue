@@ -143,7 +143,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { Archive, Book, House, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Route, Server, Shield, Tags, Users, Wrench } from 'lucide-vue-next'
+import { Archive, Book, House, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListOrdered, ListTree, Network, Route, Server, Shield, Tags, Users, Wrench } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -172,6 +172,7 @@ import { useLearnsHere } from '../../composables/useLearnsHere';
 import { useMachineTemplatesStore } from '../../stores/machineTemplates';
 import { useMenuCategories } from '../../composables/useMenuCategories';
 import { useTranslations } from '../../composables/useTranslations';
+import { useClassroomEntitlement } from '../../composables/useClassroomEntitlement';
 import { isAssignedSubscription } from '../../utils/subscriptionHelpers';
 
 // Translations for nav-specific messages (gray-out tooltips)
@@ -183,6 +184,8 @@ const { t: tNav } = useTranslations({
       help: 'Aide',
       home: 'Accueil',
       paths: 'Parcours',
+      managePaths: 'Gérer les parcours',
+      managePathsTitle: 'Créer les parcours de votre organisation',
       pathsTitle: 'Des suites de labs à faire dans l\'ordre',
     }
   },
@@ -193,6 +196,8 @@ const { t: tNav } = useTranslations({
       help: 'Help',
       home: 'Home',
       paths: 'Learning paths',
+      managePaths: 'Manage learning paths',
+      managePathsTitle: 'Create your organization\'s learning paths',
       pathsTitle: 'Series of labs to play in order',
     }
   }
@@ -253,7 +258,11 @@ const { canAccessScenarioEditor } = useScenarioEditorAccess();
 
 // A learner's menu is their labs, their machines, the help.
 const { learnsHere } = useLearnsHere()
-const TRAINER_PAGES = new Set(['/lab-editor', '/terminal-sessions', '/machine-templates'])
+const TRAINER_PAGES = new Set(['/lab-editor', '/manage-paths', '/terminal-sessions', '/machine-templates'])
+
+// Writing learning paths goes with running classes in the organization (ocf-core:
+// CanTeachInOrg and CanRunClassrooms on the path's organization).
+const { canRunClassrooms } = useClassroomEntitlement()
 
 // Create reactive computed values for each flag we need to check
 const courseConceptionEnabled = createReactiveFlag('course_conception')
@@ -424,7 +433,13 @@ const menuCategories = computed((): MenuCategory[] => [
         icon: Network,
         featureFlag: 'scenario_conception',
         requiresScenarioManager: true
-      }
+      },
+      ...(canRunClassrooms.value ? [{
+        route: '/manage-paths',
+        label: tNav('nav.managePaths'),
+        title: tNav('nav.managePathsTitle'),
+        icon: ListOrdered
+      }] : [])
     ]
   },
   {

@@ -1,0 +1,121 @@
+/**
+ * A trainer's learning paths: the paths of the organization they work in,
+ * which they create, edit, duplicate and delete. They edit and delete their
+ * own, or any as a manager of the organization; another trainer's shared
+ * path they can only duplicate.
+ */
+import { openMenus } from '../helpers/openMenus'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createTestI18n } from '../helpers/entityModalHelper'
+
+const { api, showConfirm, canManage } = vi.hoisted(() => ({
+  api: {
+    get: vi.fn(),
+    post: vi.fn(),
+    patch: vi.fn(),
+    delete: vi.fn(() => Promise.resolve({ data: {} })),
+    defaults: { baseURL: '', headers: { common: {} } },
+    interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } }
+  },
+  showConfirm: vi.fn(),
+  canManage: { value: false }
+}))
+vi.mock('axios', () => ({ default: api }))
+vi.mock('element-plus', () => ({ ElNotification: vi.fn() }))
+vi.mock('../../src/composables/useNotification', () => ({
+  useNotification: () => ({ showConfirm, showError: vi.fn(), showSuccess: vi.fn() })
+}))
+vi.mock('../../src/stores/organizations', () => ({
+  useOrganizationsStore: () => ({ currentOrganization: { id: 'org-1', name: 'Org one' } })
+}))
+vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => ({ userId: 'me' }) }))
+vi.mock('../../src/stores/permissions', () => ({ usePermissionsStore: () => ({ canManageOrganization: () => canManage.value }) }))
+vi.mock('../../src/stores/userMemberships', () => ({ useUserMembershipsStore: () => ({ ensureLoaded: vi.fn(async () => {}) }) }))
+vi.mock('../../src/services/domain/scenario/teacherService', () => ({
+  teacherService: { listPathLabs: vi.fn(async () => [{ id: 'a', title: 'Files' }, { id: 'b', title: 'Permissions' }]) }
+}))
+
+import ManagePaths from '../../src/components/Pages/ManagePaths.vue'
+
+const path = (id: string, title: string, extra: Record<string, unknown> = {}) =>
+  ({ id, title, description: '', organization_id: 'org-1', created_by_id: 'me', is_public: false, shared_in_org: false, locked_order: true, scenario_ids: ['a', 'b'], ...extra })
+const PATHS = [
+  path('p1', 'Mine'),
+  path('p2', 'Shared by a colleague', { created_by_id: 'colleague', shared_in_org: true }),
+  path('p3', 'Public one', { organization_id: undefined, is_public: true }),
+  path('p4', 'Another organization', { organization_id: 'org-2' })
+]
+
+function mountPage() {
+  return mount(ManagePaths, {
+    global: { plugins: [createTestI18n()], stubs: { ...openMenus, teleport: true, 'router-link': { props: ['to'], template: '<a><slot /></a>' } } }
+  })
+}
+const rowOf = (wrapper: ReturnType<typeof mountPage>, title: string) =>
+  wrapper.findAll('[data-testid="managed-path"]').find(row => row.text().includes(title))!
+
+describe('ManagePaths', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    setActivePinia(createPinia())
+    canManage.value = false
+    api.get.mockResolvedValue({ data: { data: PATHS, totalPages: 1 } })
+  })
+
+  it('lists the paths of the organization only, and lets its author alone edit and delete one', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+
+    const titles = wrapper.findAll('[data-testid="managed-path"]').map(row => row.find('strong').text())
+    expect(titles).toEqual(['Mine', 'Shared by a colleague'])
+    expect(rowOf(wrapper, 'Mine').find('[data-testid="managed-path-edit"]').exists()).toBe(true)
+    expect(rowOf(wrapper, 'Mine').find('[data-testid="managed-path-delete"]').exists()).toBe(true)
+    expect(rowOf(wrapper, 'Shared by a colleague').find('[data-testid="managed-path-edit"]').exists()).toBe(false)
+    expect(rowOf(wrapper, 'Shared by a colleague').find('[data-testid="managed-path-delete"]').exists()).toBe(false)
+    expect(rowOf(wrapper, 'Shared by a colleague').find('[data-testid="managed-path-duplicate"]').exists()).toBe(true)
+  })
+  it('creates a path in the organization, never a public one', async () => {
+    api.post.mockImplementation((_url: string, body: any) => Promise.resolve({ data: { id: 'p9', ...body } }))
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="managed-path-new"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('input#title').setValue('A new path')
+    await wrapper.get('[data-testid="path-lab-add"]').setValue('b')
+    await wrapper.get('[data-testid="entity-modal-save"]').trigger('click')
+    await flushPromises()
+
+    expect(api.post).toHaveBeenCalledWith('/learning-paths', expect.objectContaining({
+      title: 'A new path', scenario_ids: ['b'], organization_id: 'org-1', is_public: false
+    }))
+  })
+
+  it('duplicates a colleague\'s path as the trainer\'s own unshared copy, and opens it to edit', async () => {
+    api.post.mockImplementation((_url: string, body: any) => Promise.resolve({ data: { id: 'p9', created_by_id: 'me', ...body } }))
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await rowOf(wrapper, 'Shared by a colleague').get('[data-testid="managed-path-duplicate"]').trigger('click')
+    await flushPromises()
+
+    expect(api.post).toHaveBeenCalledWith('/learning-paths', expect.objectContaining({
+      title: 'Shared by a colleague (copy)', scenario_ids: ['a', 'b'], locked_order: true, shared_in_org: false, organization_id: 'org-1'
+    }))
+    expect((wrapper.get('input#title').element as HTMLInputElement).value).toBe('Shared by a colleague (copy)')
+  })
+
+  it('deletes a path once the trainer confirms', async () => {
+    showConfirm.mockResolvedValue(true)
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-delete"]').trigger('click')
+    await flushPromises()
+
+    expect(api.delete).toHaveBeenCalledWith('/learning-paths/p1')
+    expect(wrapper.text()).not.toContain('Mine')
+  })
+})

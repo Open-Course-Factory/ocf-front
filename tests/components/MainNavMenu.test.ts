@@ -360,3 +360,12 @@ describe('the learning paths entry', () => {
     expect(linkTo(await mountMenu(), '/paths').exists()).toBe(true)
   })
 })
+
+describe('the manage learning paths entry', () => {
+  it('shows to whoever runs classes in the organization, and only to them', async () => {
+    expect(linkTo(await mountMenu(), '/manage-paths').exists()).toBe(true)
+
+    canRunClassrooms.value = false
+    expect(linkTo(await mountMenu(), '/manage-paths').exists()).toBe(false)
+  })
+})

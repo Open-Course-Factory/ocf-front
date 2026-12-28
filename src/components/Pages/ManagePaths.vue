@@ -1,0 +1,229 @@
+<!--
+/*
+ * Open Course Factory - Front
+ * Copyright (C) 2023-2026 Labinux
+ *
+ * A trainer's learning paths: those of the organization they work in, which
+ * they create, edit, duplicate and delete. Learners follow them on the
+ * "Parcours" page (MyPaths.vue); administrators write the public ones.
+ */
+-->
+
+<template>
+  <PageFrame class="labinux-manage-paths">
+    <PageHeader :title="t('managePaths.title')" :intro="t('managePaths.intro')">
+      <Button variant="primary" data-testid="managed-path-new" @click="openNew">{{ t('managePaths.new') }}</Button>
+    </PageHeader>
+
+    <div v-if="isLoading" class="labinux-row-skeleton" aria-busy="true"><span v-for="n in 4" :key="n"></span></div>
+    <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('managePaths.retry')" @action="load" />
+    <EmptyState v-else-if="!paths.length" :icon="Route" :title="t('managePaths.emptyTitle')" :description="t('managePaths.empty')" :action-text="t('managePaths.new')" @action="openNew" />
+    <RowList v-else>
+      <ListRow
+        v-for="path in paths"
+        :key="path.id"
+        :title="path.title"
+        :description="path.description"
+        :details="detailsOf(path)"
+        :menu-testid="`managed-path-menu-${path.id}`"
+        data-testid="managed-path"
+      >
+        <template #action>
+          <Button v-if="canWrite(path)" variant="outline-primary" data-testid="managed-path-edit" @click="openEdit(path)">{{ t('managePaths.edit') }}</Button>
+        </template>
+        <template #menu>
+          <button type="button" class="ocf-dropdown-item" :disabled="busy" data-testid="managed-path-duplicate" @click="duplicate(path)">{{ t('managePaths.duplicate') }}</button>
+          <button v-if="canWrite(path)" type="button" class="ocf-dropdown-item ocf-dropdown-item--danger" :disabled="busy" data-testid="managed-path-delete" @click="remove(path)">{{ t('managePaths.delete') }}</button>
+        </template>
+      </ListRow>
+    </RowList>
+
+    <PathFormModal
+      :visible="showForm"
+      :path="editing"
+      :labs="labs"
+      :fixed-values="fixedValues"
+      @submit="create"
+      @modify="save"
+      @close="showForm = false"
+    />
+  </PageFrame>
+</template>
+
+<script setup lang="ts">
+import { Route, TriangleAlert } from 'lucide-vue-next'
+import { computed, onMounted, ref, watch } from 'vue'
+import EmptyState from '../Common/EmptyState.vue'
+import ListRow from '../Common/ListRow.vue'
+import PageFrame from '../Common/PageFrame.vue'
+import PageHeader from '../Common/PageHeader.vue'
+import RowList from '../Common/RowList.vue'
+import PathFormModal from '../LearningPaths/PathFormModal.vue'
+import Button from '../UI/Button.vue'
+import { useNotification } from '../../composables/useNotification'
+import { useTranslations } from '../../composables/useTranslations'
+import { teacherService } from '../../services/domain/scenario/teacherService'
+import { useCurrentUserStore } from '../../stores/currentUser'
+import { useLearningPathsStore, type LearningPath } from '../../stores/learningPaths'
+import { useOrganizationsStore } from '../../stores/organizations'
+import { usePermissionsStore } from '../../stores/permissions'
+import { useUserMembershipsStore } from '../../stores/userMemberships'
+
+const { t } = useTranslations({
+  en: {
+    managePaths: {
+      title: 'Manage learning paths',
+      intro: 'Put labs in the order your learners play them, then give the path to a class.',
+      new: 'New learning path',
+      edit: 'Edit',
+      duplicate: 'Duplicate',
+      delete: 'Delete',
+      retry: 'Retry',
+      emptyTitle: 'No learning path yet',
+      empty: 'Create a first path with the labs of your organization.',
+      loadError: 'The learning paths could not be loaded.',
+      saveError: 'The learning path could not be saved.',
+      deleteConfirm: 'Delete the learning path "{title}"? Learners who follow it lose it.',
+      deleteError: 'The learning path could not be deleted.',
+      copyOf: '{title} (copy)',
+      shared: 'shared with the trainers',
+      locked: 'labs in a set order'
+    }
+  },
+  fr: {
+    managePaths: {
+      title: 'Gérer les parcours',
+      intro: 'Rangez les labs dans l\'ordre où vos apprenants les font, puis donnez le parcours à une classe.',
+      new: 'Nouveau parcours',
+      edit: 'Modifier',
+      duplicate: 'Dupliquer',
+      delete: 'Supprimer',
+      retry: 'Réessayer',
+      emptyTitle: 'Aucun parcours pour le moment',
+      empty: 'Créez un premier parcours avec les labs de votre organisation.',
+      loadError: 'Impossible de charger les parcours.',
+      saveError: 'Impossible d\'enregistrer le parcours.',
+      deleteConfirm: 'Supprimer le parcours "{title}"\u00a0? Les apprenants qui le suivent le perdent.',
+      deleteError: 'Impossible de supprimer le parcours.',
+      copyOf: '{title} (copie)',
+      shared: 'partagé avec les formateurs',
+      locked: 'labs dans un ordre imposé'
+    }
+  }
+})
+
+const { showConfirm, showError } = useNotification()
+const pathsStore = useLearningPathsStore()
+const organizationsStore = useOrganizationsStore()
+const currentUserStore = useCurrentUserStore()
+const permissionsStore = usePermissionsStore()
+
+const organizationId = computed(() => organizationsStore.currentOrganization?.id ?? '')
+const paths = computed(() => pathsStore.orderedPaths.filter(path => path.organization_id === organizationId.value))
+
+// ocf-core lets a path's author edit and delete it, and any manager of its
+// organization (learningPathHooks); the front only hides what would be refused.
+const canWrite = (path: LearningPath) =>
+  path.created_by_id === currentUserStore.userId || permissionsStore.canManageOrganization(organizationId.value)
+
+const detailsOf = (path: LearningPath) => [
+  pathsStore.labCount(path.scenario_ids),
+  path.locked_order ? t('managePaths.locked') : '',
+  path.shared_in_org ? t('managePaths.shared') : ''
+].filter(Boolean).join(' · ')
+
+const labs = ref<{ id: string, title: string }[]>([])
+const isLoading = ref(true)
+const error = ref('')
+async function load() {
+  error.value = ''
+  // A personal space holds no class, so no path to write (the menu does not offer the page there).
+  if (!organizationId.value) {
+    isLoading.value = false
+    return
+  }
+  isLoading.value = true
+  try {
+    const [, found] = await Promise.all([
+      pathsStore.loadPaths(),
+      teacherService.listPathLabs(organizationId.value),
+      useUserMembershipsStore().ensureLoaded()
+    ])
+    labs.value = found
+  } catch (err: any) {
+    error.value = err.response?.data?.error_message || t('managePaths.loadError')
+  } finally {
+    isLoading.value = false
+  }
+}
+onMounted(load)
+// Another organization is other paths, and other labs to put on them.
+watch(organizationId, load)
+
+// --- The form -------------------------------------------------------------------
+
+const showForm = ref(false)
+const editing = ref<LearningPath | null>(null)
+// A trainer writes their organization's paths, never public ones.
+const fixedValues = computed(() => editing.value ? { is_public: false } : { is_public: false, organization_id: organizationId.value })
+
+function openNew() {
+  editing.value = null
+  showForm.value = true
+}
+
+function openEdit(path: LearningPath) {
+  editing.value = path
+  showForm.value = true
+}
+
+async function whileSaving(action: () => Promise<unknown>, failure: string) {
+  try {
+    await action()
+    showForm.value = false
+  } catch (err: any) {
+    showError(err.response?.data?.error_message || t(failure))
+  }
+}
+
+const create = (data: Record<string, any>) => whileSaving(() => pathsStore.createEntity('/learning-paths', data), 'managePaths.saveError')
+const save = (data: Record<string, any>) => whileSaving(() => pathsStore.updateEntity('/learning-paths', editing.value!.id, data), 'managePaths.saveError')
+
+// --- Duplicate and delete -----------------------------------------------------
+
+const busy = ref(false)
+
+// The copy is the caller's own, unshared: its form opens on it, to change what
+// made them copy it (the order, the lock).
+async function duplicate(path: LearningPath) {
+  busy.value = true
+  try {
+    const copy = await pathsStore.createEntity('/learning-paths', {
+      title: t('managePaths.copyOf', { title: path.title }),
+      description: path.description,
+      scenario_ids: path.scenario_ids ?? [],
+      locked_order: path.locked_order,
+      shared_in_org: false,
+      is_public: false,
+      organization_id: organizationId.value
+    })
+    openEdit(copy)
+  } catch (err: any) {
+    showError(err.response?.data?.error_message || t('managePaths.saveError'))
+  } finally {
+    busy.value = false
+  }
+}
+
+async function remove(path: LearningPath) {
+  if (!await showConfirm(t('managePaths.deleteConfirm', { title: path.title }))) return
+  busy.value = true
+  try {
+    await pathsStore.deleteEntity('/learning-paths', path.id)
+  } catch (err: any) {
+    showError(err.response?.data?.error_message || t('managePaths.deleteError'))
+  } finally {
+    busy.value = false
+  }
+}
+</script>
