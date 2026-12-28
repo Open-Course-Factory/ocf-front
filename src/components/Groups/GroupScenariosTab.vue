@@ -29,6 +29,8 @@ import { useAssignmentPaths, type PathSection } from '../../composables/useAssig
 import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
+import { userService } from '../../services/domain/user/userService'
+import { nameOfUser } from '../../utils/userName'
 import { downloadJSON, downloadBlob } from '../../utils/download'
 import { useTerminalBackendsStore } from '../../stores/terminalBackends'
 import { useLearningPathsStore } from '../../stores/learningPaths'
@@ -156,6 +158,8 @@ const showResetModal = ref(false)
 const assignmentToReset = ref<ScenarioAssignment | null>(null)
 const showBulkStartModal = ref(false)
 const assignmentToBulkStart = ref<ScenarioAssignment | null>(null)
+/** For the lab being started for the class: its learners, and those its path still holds. */
+const bulkStartLearners = ref<{ count: number, locked: { name: string, previous: string }[] }>({ count: 0, locked: [] })
 const assignmentToPrepare = ref<ScenarioAssignment | null>(null)
 
 // Import modal state
@@ -218,9 +222,29 @@ async function handleAssign(payload: { scenarioId: string; startDate: string; de
   }
 }
 
+// The learners a locked path still holds on this lab, named in one request:
+// the trainer's start ignores the order, and says so first.
+async function loadLockedLearners(assignment: ScenarioAssignment) {
+  bulkStartLearners.value = { count: 0, locked: [] }
+  if (!assignment.learning_path_id) return
+  try {
+    const checks = await teacherService.getClassLaunchCheck(props.groupId, assignment.scenario_id)
+    const held = checks.filter(check => check.path_lock)
+    const users = held.length ? await userService.getUsersByIds(held.map(check => check.user_id)) : []
+    const names = new Map(users.map(user => [user.id, nameOfUser(user)]))
+    bulkStartLearners.value = {
+      count: checks.length,
+      locked: held.map(check => ({ name: names.get(check.user_id) ?? check.user_id, previous: check.path_lock!.previous_scenario_title }))
+    }
+  } catch {
+    // Without the check the start still goes: only the warning is left out.
+  }
+}
+
 // Open the bulk start confirmation; the backend choice is the only input
 async function handleBulkStart(assignment: ScenarioAssignment) {
   assignmentToBulkStart.value = assignment
+  const lockedLoaded = loadLockedLearners(assignment)
   // The server choice lists the organization's servers. A class outside any
   // organization has no list to choose from (the unscoped one is admin-only),
   // and a failed load must not keep the dialog shut: the start still works.
@@ -232,6 +256,7 @@ async function handleBulkStart(assignment: ScenarioAssignment) {
   // Start where the assignment says; "" is automatic. Sending nothing would
   // land there too, but the teacher sees which server it is.
   backendsStore.selectBackend(assignment.backend ?? '')
+  await lockedLoaded
   showBulkStartModal.value = true
 }
 
@@ -537,6 +562,8 @@ onMounted(() => {
     <BulkStartScenarioModal
       :visible="showBulkStartModal"
       :assignment="assignmentToBulkStart"
+      :locked-learners="bulkStartLearners.locked"
+      :learner-count="bulkStartLearners.count"
       @confirm="confirmBulkStart"
       @close="showBulkStartModal = false"
     />

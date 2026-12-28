@@ -484,6 +484,8 @@ export interface LaunchCheckResult {
   needs?: { machines: number, cpu: number, memory_mb: number }
   /** Absent when the learner has no plan. */
   plan?: { name: string, max_cpu: number, max_memory_mb: number }
+  /** The lab a locked learning path holds the learner behind; absent when none does. A trainer's start ignores it. */
+  path_lock?: { learning_path_id: string, previous_scenario_id: string, previous_scenario_title: string }
 }
 
 export interface LaunchScenarioResponse {

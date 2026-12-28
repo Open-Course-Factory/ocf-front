@@ -10,16 +10,16 @@ import { createPinia, setActivePinia } from 'pinia'
 
 const api = vi.hoisted(() => ({
   getGroupAssignments: vi.fn(), setAssignmentActive: vi.fn(), getAssignmentsProgress: vi.fn(), listGroupAvailableScenarios: vi.fn(),
-  assignPathToGroup: vi.fn(), setClassPathDates: vi.fn(), detachPathFromGroup: vi.fn()
+  assignPathToGroup: vi.fn(), setClassPathDates: vi.fn(), detachPathFromGroup: vi.fn(), getClassLaunchCheck: vi.fn()
 }))
 vi.mock('../../src/services/domain/scenario', () => ({ teacherService: api }))
 const { showError, showConfirm } = vi.hoisted(() => ({ showError: vi.fn(), showConfirm: vi.fn() }))
 vi.mock('../../src/composables/useNotification', () => ({
   useNotification: () => ({ showError, showSuccess: vi.fn(), showConfirm, showInfo: vi.fn(), showWarning: vi.fn() })
 }))
-const get = vi.hoisted(() => vi.fn())
+const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('axios', () => ({
-  default: { get, defaults: { baseURL: '', headers: { common: {} } }, interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } } }
+  default: { get, post, defaults: { baseURL: '', headers: { common: {} } }, interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } } }
 }))
 vi.mock('element-plus', () => ({ ElNotification: vi.fn() }))
 
@@ -41,7 +41,8 @@ async function openTab(labs: object[]) {
     props: { groupId: 'g1', canEditGroup: true, organizationId: 'org-1' },
     global: {
       plugins: [createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
-      stubs: { teleport: true, ScenarioImportModal: true, AssignScenarioModal: true, BulkStartScenarioModal: true, ScenarioAssignmentResultModal: true, RemoveAssignmentConfirmModal: true, ResetAssignmentModal: true, PrepareClassLabModal: true }
+      stubs: { teleport: true, ScenarioImportModal: true, AssignScenarioModal: true,
+        BulkStartScenarioModal: { props: ['lockedLearners', 'learnerCount'], template: '<div data-testid="bulk-stub">{{ learnerCount }}|{{ (lockedLearners ?? []).map(l => l.name + \':\' + l.previous).join(\',\') }}</div>' }, ScenarioAssignmentResultModal: true, RemoveAssignmentConfirmModal: true, ResetAssignmentModal: true, PrepareClassLabModal: true }
     }
   })
   await flushPromises()
@@ -118,5 +119,20 @@ describe('the learning paths of a class', () => {
 
     expect(showConfirm.mock.calls[0][0]).toContain('Ses labs restent dans la classe')
     expect(api.detachPathFromGroup).toHaveBeenCalledWith('g1', 'p-lin')
+  })
+  it('tells, before a start for the class, which learners the path still holds', async () => {
+    api.getClassLaunchCheck.mockResolvedValue([
+      { user_id: 'u1', scenario_id: 's-shell', can_launch: true, fits_now: true, path_lock: { learning_path_id: 'p-lin', previous_scenario_id: 's-files', previous_scenario_title: 'Files' } },
+      { user_id: 'u2', scenario_id: 's-shell', can_launch: true, fits_now: true }
+    ])
+    post.mockResolvedValue({ data: [{ id: 'u1', email: 'alex@example.com', display_name: 'Alex Martin' }] })
+    const wrapper = await openTab([onPath('shell')])
+
+    await wrapper.get('[data-testid="bulk-start"]').trigger('click')
+    await flushPromises()
+
+    expect(api.getClassLaunchCheck).toHaveBeenCalledWith('g1', 's-shell')
+    expect(post).toHaveBeenCalledWith('/users/batch', { user_ids: ['u1'] })
+    expect(wrapper.get('[data-testid="bulk-stub"]').text()).toBe('2|Alex Martin:Files')
   })
 })

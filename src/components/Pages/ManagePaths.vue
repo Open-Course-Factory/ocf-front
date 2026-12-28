@@ -67,6 +67,7 @@ import { useNotification } from '../../composables/useNotification'
 import { useTranslations } from '../../composables/useTranslations'
 import { teacherService } from '../../services/domain/scenario/teacherService'
 import { userService } from '../../services/domain/user/userService'
+import { nameOfUser } from '../../utils/userName'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useLearningPathsStore, type LearningPath } from '../../stores/learningPaths'
 import { useOrganizationsStore } from '../../stores/organizations'
@@ -143,7 +144,7 @@ async function loadAuthorNames() {
   if (!ids.length) return
   try {
     const users = await userService.getUsersByIds(ids)
-    authorNames.value = new Map(users.map(user => [user.id, user.display_name || user.username || user.name || user.email]))
+    authorNames.value = new Map(users.map(user => [user.id, nameOfUser(user)]))
   } catch {
     // Without the names, the rows still read: only "by …" is left out.
   }

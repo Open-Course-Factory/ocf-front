@@ -81,4 +81,21 @@ describe('BulkStartScenarioModal', () => {
     expect(wrapper.emitted('close')).toHaveLength(1)
     expect(wrapper.emitted('confirm')).toBeFalsy()
   })
+
+  it('counts the learners a locked path still holds, names them on demand, and says the start ignores the order', async () => {
+    const wrapper = mountModal({ learnerCount: 28, lockedLearners: [{ name: 'Alex Martin', previous: 'Files' }, { name: 'Sam Durand', previous: 'Files' }, { name: 'Lou Petit', previous: 'Files' }] })
+
+    expect(wrapper.get('[data-testid="bulk-start-locked"]').text()).toContain('3 learners of 28 have not finished the lab before this one')
+    expect(wrapper.text()).toContain('Starting it for them ignores the order of the learning path.')
+    expect(wrapper.find('[data-testid="bulk-start-locked-names"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="bulk-start-locked-show"]').trigger('click')
+    expect(wrapper.findAll('[data-testid="bulk-start-locked-names"] li').map(item => item.text())).toEqual([
+      'Alex Martin: Files to finish first', 'Sam Durand: Files to finish first', 'Lou Petit: Files to finish first'
+    ])
+  })
+
+  it('says nothing of the order when no learner is held', () => {
+    expect(mountModal({ learnerCount: 28, lockedLearners: [] }).find('[data-testid="bulk-start-locked"]').exists()).toBe(false)
+  })
 })
