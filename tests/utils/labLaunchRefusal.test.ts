@@ -31,6 +31,10 @@ describe('labLaunchRefusalKey', () => {
     expect(labLaunchRefusalKey(refusal(422, { reason: 'needs_paid_plan_or_device' }))).toBe('runRecovery.needsPaidPlanOrDevice')
   })
 
+  it('names a lab a locked learning path keeps closed until the lab before it is completed', () => {
+    expect(labLaunchRefusalKey(refusal(403, { reason: 'path_locked', previous_scenario_title: 'Les fichiers' }))).toBe('runRecovery.pathLocked')
+  })
+
   it('leaves every other refusal to the existing messages', () => {
     expect(labLaunchRefusalKey(refusal(422, { reason: 'local_machine_unavailable' }))).toBe('')
     expect(labLaunchRefusalKey(refusal(403, { reason: 'not_in_plan' }))).toBe('')
