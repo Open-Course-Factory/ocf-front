@@ -789,5 +789,12 @@ export const teacherService = {
   async listPathLabs(orgId: string): Promise<{ id: string, title: string }[]> {
     const response = await axios.get(`/organizations/${orgId}/learning-path-labs`)
     return response.data
+  },
+
+  // The labs an administrator may put on a platform path, by title: the rule
+  // a public path's save checks (AssignablePathLabs).
+  async listPlatformPathLabs(): Promise<{ id: string, title: string }[]> {
+    const response = await axios.get('/learning-path-labs')
+    return response.data
   }
 }

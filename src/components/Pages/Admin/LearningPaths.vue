@@ -5,14 +5,13 @@ import { onMounted, ref } from 'vue'
 import Entity from '../Entity.vue'
 import PathFormModal from '../../LearningPaths/PathFormModal.vue'
 import { useLearningPathsStore } from '../../../stores/learningPaths'
-import { useScenariosStore } from '../../../stores/scenarios'
+import { teacherService } from '../../../services/domain/scenario/teacherService'
 
 const entityStore = useLearningPathsStore()
-const scenariosStore = useScenariosStore()
 
 const labs = ref<{ id: string, title: string }[]>([])
 onMounted(async () => {
-  labs.value = await scenariosStore.loadActiveEntities()
+  labs.value = await teacherService.listPlatformPathLabs()
 })
 </script>
 

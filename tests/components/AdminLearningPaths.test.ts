@@ -42,7 +42,7 @@ describe('Admin learning paths page', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     onModify.mockReset()
-    get.mockReset().mockResolvedValue({ data: { data: [{ id: 'a', title: 'Files' }, { id: 'b', title: 'Permissions' }, { id: 'c', title: 'Processes' }], totalPages: 1 } })
+    get.mockReset().mockResolvedValue({ data: [{ id: 'a', title: 'Files' }, { id: 'b', title: 'Permissions' }, { id: 'c', title: 'Processes' }] })
   })
 
   it('shows the path\'s labs by title, in order, and sends the order the administrator sets', async () => {
@@ -64,5 +64,9 @@ describe('Admin learning paths page', () => {
     const wrapper = await openEditForm()
     expect(wrapper.find('input#shared_in_org').exists()).toBe(false)
     expect(wrapper.find('input#locked_order').exists()).toBe(true)
+  })
+  it('offers the labs ocf-core lets a platform path hold, the list its save checks', async () => {
+    await openEditForm()
+    expect(get).toHaveBeenCalledWith('/learning-path-labs')
   })
 })
