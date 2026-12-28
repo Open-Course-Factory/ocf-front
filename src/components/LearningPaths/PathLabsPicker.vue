@@ -5,9 +5,8 @@
  *
  * The labs of a learning path, in the order learners play them: numbered,
  * each one moved up or down or removed, and a search for the labs left to
- * add. The admin page and the trainers' page draw it in the path form. The
- * search is the form's combobox (EntityModal's searchable select, its
- * .labinux-listbox and .labinux-option).
+ * add (SearchSelect). The admin page and the trainers' page draw it in the
+ * path form.
  */
 -->
 
@@ -30,49 +29,26 @@
     </ol>
     <p class="ocf-sr-only" aria-live="polite">{{ announcement }}</p>
 
-    <div class="labinux-path-labs-add">
-      <input
-        :id="inputId"
-        v-model="query"
-        type="text"
-        role="combobox"
-        autocomplete="off"
-        aria-autocomplete="list"
-        :aria-expanded="isOpen ? 'true' : 'false'"
-        :aria-controls="listboxId"
-        :aria-activedescendant="isOpen && matches.length ? `${listboxId}-${active}` : undefined"
-        class="labinux-input"
-        :placeholder="offered.length ? t('pathLabsPicker.add') : t('pathLabsPicker.allAdded')"
-        :disabled="!offered.length"
-        data-testid="path-lab-search"
-        @focus="open"
-        @input="open"
-        @blur="isOpen = false"
-        @keydown.down.prevent="highlight(1)"
-        @keydown.up.prevent="highlight(-1)"
-        @keydown.enter.prevent="matches[active] && add(matches[active].id)"
-        @keydown.esc="isOpen = false"
-      />
-      <div v-if="isOpen" :id="listboxId" role="listbox" class="labinux-listbox">
-        <div
-          v-for="(lab, index) in matches"
-          :id="`${listboxId}-${index}`"
-          :key="lab.id"
-          role="option"
-          :aria-selected="index === active"
-          class="labinux-option"
-          @mousedown.prevent="add(lab.id)"
-        >{{ lab.title }}</div>
-        <div v-if="!matches.length" class="labinux-option is-note">{{ t('pathLabsPicker.noMatch') }}</div>
-      </div>
-    </div>
+    <SearchSelect
+      v-model:query="query"
+      :input-id="inputId"
+      :options="matches"
+      :option-key="lab => lab.id"
+      :option-label="lab => lab.title"
+      :placeholder="offered.length ? t('pathLabsPicker.add') : t('pathLabsPicker.allAdded')"
+      :disabled="!offered.length"
+      :no-match-text="t('pathLabsPicker.noMatch')"
+      data-testid="path-lab-search"
+      @pick="lab => add(lab.id)"
+    />
     <small class="labinux-path-labs-hint">{{ t('pathLabsPicker.hint') }}</small>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ArrowDown, ArrowUp, X } from 'lucide-vue-next'
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import SearchSelect from '../Common/SearchSelect.vue'
 import { useTranslations } from '../../composables/useTranslations'
 
 const props = withDefaults(defineProps<{
@@ -118,32 +94,17 @@ const byId = computed(() => new Map(props.labs.map(lab => [lab.id, lab.title])))
 const titleOf = (id: string) => byId.value.get(id) ?? id
 const offered = computed(() => props.labs.filter(lab => !props.modelValue.includes(lab.id)))
 
-// --- Adding: type to narrow, arrows and Enter, or a click -----------------------
+// --- Adding: the typed text narrows the labs left -----------------------------
 
-const listboxId = useId()
 const query = ref('')
-const isOpen = ref(false)
-const active = ref(0)
 const matches = computed(() => {
   const words = query.value.trim().toLowerCase()
   return offered.value.filter(lab => lab.title.toLowerCase().includes(words))
 })
 
-function open() {
-  isOpen.value = true
-  active.value = 0
-}
-
-function highlight(step: number) {
-  if (!matches.value.length) return
-  isOpen.value = true
-  active.value = (active.value + step + matches.value.length) % matches.value.length
-}
-
 function add(id: string) {
   emit('update:modelValue', [...props.modelValue, id])
   query.value = ''
-  active.value = 0
 }
 
 // --- Moving: the focus stays on the moved lab, and its place is said --------------
@@ -210,10 +171,6 @@ function remove(index: number) {
 .labinux-path-lab-title {
   flex: 1;
   min-width: 0;
-}
-
-.labinux-path-labs-add {
-  position: relative;
 }
 
 .labinux-path-labs-hint {

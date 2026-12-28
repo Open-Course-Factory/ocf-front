@@ -147,37 +147,22 @@
             v-bind="describedBy(name, field)"
           />
 
-          <template v-else-if="field.type == 'searchable-select'">
-            <input
-              :id="name"
-              v-model="searchQueries[name]"
-              type="text"
-              role="combobox"
-              autocomplete="off"
-              :aria-expanded="isListboxOpen(name) ? 'true' : 'false'"
-              :aria-controls="`${name}-listbox`"
-              class="labinux-input"
-              :placeholder="field.placeholder || t('entityModal.searchPlaceholder')"
-              v-bind="describedBy(name, field)"
-              @input="onSearchInput(name, field)"
-              @focus="onSearchableFocus(name)"
-              @blur="onSearchableBlur(name)"
-            />
-            <div v-if="isListboxOpen(name)" :id="`${name}-listbox`" role="listbox" class="labinux-listbox">
-              <div v-if="isSearching[name]" class="labinux-option is-note">{{ t('entityModal.searching') }}</div>
-              <div
-                v-for="(item, idx) in searchResults[name]"
-                v-else
-                :key="item[field.itemValue || 'value'] || item.value || item.id || idx"
-                role="option"
-                :aria-selected="data[name] === (item[field.itemValue || 'value'] || item.value || item.id)"
-                class="labinux-option"
-                @mousedown.prevent="selectSearchableItem(name, item, field)"
-              >
-                {{ item[field.itemText || 'label'] || item.label || item.text || item.display_name }}
-              </div>
-            </div>
-          </template>
+          <SearchSelect
+            v-else-if="field.type == 'searchable-select'"
+            :input-id="name"
+            :query="searchQueries[name] ?? ''"
+            :options="searchResults[name] ?? []"
+            :option-key="item => String(valueOf(field, item))"
+            :option-label="item => labelOf(field, item)"
+            :placeholder="field.placeholder || t('entityModal.searchPlaceholder')"
+            :searching="isSearching[name]"
+            :searching-text="t('entityModal.searching')"
+            :no-match-text="t('entityModal.noResults')"
+            v-bind="describedBy(name, field)"
+            @update:query="text => { searchQueries[name] = text; onSearchInput(name, field) }"
+            @focus="onSearchableFocus(name)"
+            @pick="item => selectSearchableItem(name, item, field)"
+          />
 
           <!-- Multi-select: the parent entity a foreign key points to -->
           <select
@@ -236,6 +221,7 @@ import { Store } from 'pinia';
 import { useTranslations } from '../../composables/useTranslations';
 import { Loader2 } from 'lucide-vue-next';
 import BaseModal from './BaseModal.vue';
+import SearchSelect from '../Common/SearchSelect.vue';
 
 const { t } = useTranslations({
   en: {
@@ -290,7 +276,6 @@ const searchQueries = reactive<Record<string, string>>({});
 const searchResults = reactive<Record<string, any[]>>({});
 const searchableOptions = reactive<Record<string, any[]>>({});
 const isSearching = reactive<Record<string, boolean>>({});
-const showDropdown = reactive<Record<string, boolean>>({});
 const selectedItemText = reactive<Record<string, string>>({});
 
 // State for checkbox-group fields
@@ -331,10 +316,6 @@ function describedBy(name: string, field: any): { 'aria-invalid'?: 'true'; 'aria
     'aria-invalid': errors[name] ? 'true' : undefined,
     'aria-describedby': errors[name] || field.hint ? `${name}-help` : undefined
   };
-}
-
-function isListboxOpen(name: string): boolean {
-  return !!showDropdown[name] && (searchResults[name]?.length > 0 || !!isSearching[name]);
 }
 
 const hasRequiredFields = computed(() => {
@@ -538,7 +519,6 @@ function prepareNeededField() {
         searchResults[key] = [];
         searchableOptions[key] = [];
         isSearching[key] = false;
-        showDropdown[key] = false;
         selectedItemText[key] = '';
         // Load options if optionsLoader is provided
         if (value.optionsLoader) {
@@ -637,33 +617,25 @@ async function onSearchInput(fieldName: string, fieldConfig: any) {
   }
 }
 
+// What an option of a searchable select stands for, and what it reads.
+const valueOf = (fieldConfig: any, item: any) => item[fieldConfig.itemValue || 'value'] || item.value || item.id;
+const labelOf = (fieldConfig: any, item: any): string =>
+  item[fieldConfig.itemText || 'label'] || item.label || item.text || item.display_name || '';
+
 // Select an item from searchable-select dropdown
 function selectSearchableItem(fieldName: string, item: any, fieldConfig: any) {
-  const itemValue = fieldConfig.itemValue || 'value';
-  const itemText = fieldConfig.itemText || 'label';
-
-  data[fieldName] = item[itemValue] || item.value || item.id;
-  selectedItemText[fieldName] = item[itemText] || item.label || item.text || item.display_name || '';
+  data[fieldName] = valueOf(fieldConfig, item);
+  selectedItemText[fieldName] = labelOf(fieldConfig, item);
   searchQueries[fieldName] = selectedItemText[fieldName];
-  showDropdown[fieldName] = false;
 }
 
 // Handle focus on searchable-select field
 function onSearchableFocus(fieldName: string) {
-  showDropdown[fieldName] = true;
   // Show all options if no search query
   const fieldConfig = props.entityStore.fieldList.get(fieldName);
   if (!searchQueries[fieldName] && fieldConfig) {
     searchResults[fieldName] = searchableOptions[fieldName] || [];
   }
-}
-
-// Handle blur on searchable-select field
-function onSearchableBlur(fieldName: string) {
-  // Delay hiding dropdown to allow click events to fire
-  setTimeout(() => {
-    showDropdown[fieldName] = false;
-  }, 200);
 }
 
 // Check if a value is selected in a checkbox-group
@@ -686,11 +658,7 @@ function toggleCheckboxGroupItem(fieldName: string, value: string) {
 function getItemDisplayText(fieldName: string, fieldConfig: any, value: any): string {
   if (!value) return '';
 
-  const options = searchableOptions[fieldName] || [];
-  const itemValue = fieldConfig.itemValue || 'value';
-  const itemText = fieldConfig.itemText || 'label';
-
-  const item = options.find((opt: any) => (opt[itemValue] || opt.value || opt.id) === value);
-  return item ? (item[itemText] || item.label || item.text || item.display_name || '') : '';
+  const item = (searchableOptions[fieldName] || []).find((opt: any) => valueOf(fieldConfig, opt) === value);
+  return item ? labelOf(fieldConfig, item) : '';
 }
 </script>
