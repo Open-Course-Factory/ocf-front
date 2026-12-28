@@ -24,6 +24,8 @@ export interface ScenarioAssignment {
   learning_path_title?: string
   path_position?: number
   path_lab_count?: number
+  // Taken off its learning path: kept, inactive, for its results.
+  removed_from_path?: boolean
   // When the teacher published the class's results (RFC3339), null while
   // learners' grades are withheld.
   results_published_at?: string | null

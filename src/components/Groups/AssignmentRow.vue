@@ -59,6 +59,7 @@ const { t } = useTranslations({
     assignmentRow: {
       labDeleted: 'Deleted lab',
       position: 'Lab {n} of the learning path',
+      removedFromPath: 'taken off the learning path',
       visible: 'Visible',
       hidden: 'Hidden',
       hide: 'Hide',
@@ -83,6 +84,7 @@ const { t } = useTranslations({
     assignmentRow: {
       labDeleted: 'Lab supprimé',
       position: 'Lab {n} du parcours',
+      removedFromPath: 'retiré du parcours',
       visible: 'Visible',
       hidden: 'Masqué',
       hide: 'Masquer',
@@ -119,6 +121,10 @@ const details = computed(() => {
   } else {
     parts.push(t('assignmentRow.done', { done: props.progress.completed_count, total: props.progress.total_count }))
     if (props.progress.avg_grade != null) parts.push(t('assignmentRow.average', { grade: Math.round(props.progress.avg_grade) }))
+  }
+  // Taken off its path, it stays hidden here with its results (ocf-core never deletes it).
+  if (props.assignment.removed_from_path) {
+    parts.push(t('assignmentRow.removedFromPath'))
   }
   const line = parts.join(' · ')
   return line.charAt(0).toUpperCase() + line.slice(1)

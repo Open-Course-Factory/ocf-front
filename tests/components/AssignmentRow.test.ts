@@ -23,6 +23,11 @@ describe('AssignmentRow', () => {
     expect(mountRow({ progress: { ...progress, total_count: 0 } }).text()).toContain('personne ne l\'a commencé')
   })
 
+  it('says a lab was taken off its learning path', () => {
+    expect(mountRow({ assignment: { ...assignment, is_active: false, removed_from_path: true } }).text()).toContain('retiré du parcours')
+    expect(mountRow().text()).not.toContain('retiré du parcours')
+  })
+
   it('gives the dates that still matter', () => {
     const dated = (start_date: string) => mountRow({ assignment: { ...assignment, start_date, deadline: '2099-06-30T00:00:00Z' } }).text()
 

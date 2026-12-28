@@ -93,6 +93,7 @@ const { t } = useTranslations({
       title: 'The results',
       titleByPath: 'The results, by learning path',
       outsidePaths: 'Labs outside any learning path',
+      removedFromPath: 'taken off the learning path',
       export: 'Export as CSV',
       loadError: 'The results could not be loaded.',
       retry: 'Retry',
@@ -128,6 +129,7 @@ const { t } = useTranslations({
       title: 'Les résultats',
       titleByPath: 'Les résultats, par parcours',
       outsidePaths: 'Labs hors parcours',
+      removedFromPath: 'retiré du parcours',
       export: 'Exporter en CSV',
       loadError: 'Impossible de charger les résultats.',
       retry: 'Réessayer',
@@ -239,6 +241,7 @@ function labWords(lab: ScenarioAssignment): string {
         grade != null ? t('classResults.average', { grade: Math.round(grade) }) : '',
         seconds ? t('classResults.time', { time: formatMinutes(Math.max(1, seconds / 60), locale.value) }) : ''
       ]
+  if (lab.removed_from_path) words.push(t('classResults.removedFromPath'))
   if (lab.results_published_at) words.push(t('classResults.published', { date: formatDate(lab.results_published_at) }))
   else if (gradesWait(lab)) words.push(t('classResults.withheld'))
   return words.filter(Boolean).join(' · ')

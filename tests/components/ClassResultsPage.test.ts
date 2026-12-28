@@ -161,4 +161,11 @@ describe('Bilan', () => {
     const rows = wrapper.findAll('[data-testid="path-completion-row"]').map(row => row.findAll('td').map(cell => cell.text()).join(' | '))
     expect(rows).toEqual(['Alex Martin | 0 sur 2 labs terminés', 'Lou Petit | 2 sur 2 labs terminés'])
   })
+  it('keeps a lab taken off its learning path under the path, with its results, saying so', async () => {
+    const wrapper = await openPage([lab('shell', 'Linux'), lab('old', 'Linux', { is_active: false, removed_from_path: true, path_position: 0 })], [did('old', 4, 4)])
+
+    const rows = wrapper.findAll('[data-testid="results-lab"]')
+    expect(rows.map(row => row.get('strong').text())).toEqual(['shell', 'old'])
+    expect(textOf(rows[1].get('small'))).toBe('Terminé par 4 apprenants sur 12 · retiré du parcours')
+  })
 })
