@@ -94,17 +94,17 @@ describe('LabPreparationPanel', () => {
 
   it('gives the reason for the wait and the usual time', () => {
     expect(why(mountPanel(routing(), 'en'))).toBe(
-      'Why the wait? Each machine is a real Linux system, installed for you before the first step. This lab usually takes about 30 s to prepare.')
+      'Why the wait? We are preparing real Linux machines, just for you. This lab usually takes about 30 s to prepare.')
   })
 
   it('says in plain French why the learner waits', () => {
     expect(why(mountPanel(routing()))).toBe(
-      'Pourquoi cette attente ? Nous installons de vraies machines Linux, rien que pour vous. La préparation de ce lab dure en général environ 30 s.')
+      'Pourquoi cette attente ? Nous préparons de vraies machines Linux, rien que pour vous. La préparation de ce lab dure en général environ 30 s.')
   })
 
   it('speaks of one machine on a single-machine lab', () => {
     const parts: LabPreparationPart[] = [{ kind: 'machine', name: 'debian', state: 'starting' }]
-    expect(why(mountPanel(routing({ parts })))).toContain('Nous installons une vraie machine Linux, rien que pour vous.')
+    expect(why(mountPanel(routing({ parts })))).toContain('Nous préparons une vraie machine Linux, rien que pour vous.')
   })
 
   it('gives no time for a lab prepared for the first time', () => {

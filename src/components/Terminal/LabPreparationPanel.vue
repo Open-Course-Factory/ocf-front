@@ -81,8 +81,8 @@ const { t, locale } = useTranslations({
       retry: 'Retry',
       whyTitle: 'Why the wait?',
       why: {
-        one: 'The lab\'s machine is a real Linux system, installed for you before the first step.',
-        many: 'Each machine is a real Linux system, installed for you before the first step.'
+        one: 'We are preparing a real Linux machine, just for you.',
+        many: 'We are preparing real Linux machines, just for you.'
       },
       usual: 'This lab usually takes about {duration} to prepare.',
       longer: 'The preparation is taking longer than usual, but is still going.',
@@ -120,8 +120,8 @@ const { t, locale } = useTranslations({
       retry: 'Réessayer',
       whyTitle: 'Pourquoi cette attente\u00A0?',
       why: {
-        one: 'Nous installons une vraie machine Linux, rien que pour vous.',
-        many: 'Nous installons de vraies machines Linux, rien que pour vous.'
+        one: 'Nous préparons une vraie machine Linux, rien que pour vous.',
+        many: 'Nous préparons de vraies machines Linux, rien que pour vous.'
       },
       usual: 'La préparation de ce lab dure en général environ {duration}.',
       longer: 'La préparation dure plus longtemps que d\'habitude, mais continue.',
