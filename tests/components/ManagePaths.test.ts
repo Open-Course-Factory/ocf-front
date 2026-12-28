@@ -139,7 +139,7 @@ describe('ManagePaths', () => {
     expect(wrapper.text()).not.toContain('Mine')
   })
   it('says which part of the form to change when ocf-core refuses a lab on the path', async () => {
-    api.patch.mockRejectedValue({ response: { status: 400, data: { error: { code: 'ENT004', message: 'Validation failed', details: { field: 'scenario_ids', reason: 'scenario_ids: the lab x is not one you may put on this path' } } } } })
+    api.patch.mockRejectedValue({ response: { status: 400, data: { error: { code: 'ENT004', message: 'Validation failed', details: { field: 'scenario_ids', scenario_id: 'b', scenario_title: 'Permissions', reason: 'scenario_ids: the lab b is not one you may put on this path' } } } } })
     const wrapper = mountPage()
     await flushPromises()
 
@@ -149,7 +149,7 @@ describe('ManagePaths', () => {
     await wrapper.get('[data-testid="entity-modal-save"]').trigger('click')
     await flushPromises()
 
-    expect(showError).toHaveBeenCalledWith('One of the labs cannot go on this learning path any more. Remove it, then save again.')
+    expect(showError).toHaveBeenCalledWith('You can no longer put the lab "Permissions" on this learning path. Remove it, then save.')
   })
   it('words the edit form for a path being edited', async () => {
     const wrapper = mountPage()
@@ -209,5 +209,13 @@ describe('ManagePaths', () => {
     expect(rowOf(wrapper, 'Theirs, as manager').find('[data-testid="managed-path-edit"]').exists()).toBe(true)
     expect(rowOf(wrapper, 'Mine, read only').find('[data-testid="managed-path-edit"]').exists()).toBe(false)
     expect(rowOf(wrapper, 'Mine, read only').find('[data-testid="managed-path-delete"]').exists()).toBe(false)
+  })
+  it('asks to confirm a deletion without speaking of followers, which an organization\'s path has none of', async () => {
+    showConfirm.mockResolvedValue(false)
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-delete"]').trigger('click')
+    expect(showConfirm).toHaveBeenCalledWith('Delete the learning path "Mine"?')
   })
 })

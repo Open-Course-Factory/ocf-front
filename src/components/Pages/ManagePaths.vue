@@ -86,8 +86,9 @@ const { t } = useTranslations({
       by: 'by {name}',
       loadError: 'The learning paths could not be loaded.',
       saveError: 'The learning path could not be saved.',
-      labRefused: 'One of the labs cannot go on this learning path any more. Remove it, then save again.',
-      deleteConfirm: 'Delete the learning path "{title}"? Learners who follow it lose it.',
+      labRefused: 'You can no longer put the lab "{title}" on this learning path. Remove it, then save.',
+      aLabRefused: 'You can no longer put one of the labs in the list on this learning path. Remove it, then save.',
+      deleteConfirm: 'Delete the learning path "{title}"?',
       deleteError: 'The learning path could not be deleted.',
       copyOf: '{title} (copy)',
       shared: 'shared with the trainers',
@@ -108,8 +109,9 @@ const { t } = useTranslations({
       by: 'par {name}',
       loadError: 'Impossible de charger les parcours.',
       saveError: 'Impossible d\'enregistrer le parcours.',
-      labRefused: 'Un des labs ne peut plus aller dans ce parcours. Retirez-le, puis enregistrez de nouveau.',
-      deleteConfirm: 'Supprimer le parcours "{title}"\u00a0? Les apprenants qui le suivent le perdent.',
+      labRefused: 'Vous ne pouvez plus mettre le lab "{title}" dans ce parcours. Retirez-le, puis enregistrez.',
+      aLabRefused: 'Vous ne pouvez plus mettre l\'un des labs de la liste dans ce parcours. Retirez-le, puis enregistrez.',
+      deleteConfirm: 'Supprimer le parcours "{title}"\u00a0?',
       deleteError: 'Impossible de supprimer le parcours.',
       copyOf: '{title} (copie)',
       shared: 'partagé avec les formateurs',
@@ -200,8 +202,14 @@ function openEdit(path: LearningPath) {
 }
 
 // ocf-core refuses a lab the trainer may no longer put on the path (one
-// archived or taken back since) as a validation error on scenario_ids.
-const refusesALab = (err: any) => err.response?.data?.error?.code === 'ENT004' && err.response.data.error.details?.field === 'scenario_ids'
+// archived or taken back since) as a validation error on scenario_ids, naming
+// the lab: the trainer cannot see it in their picker any more.
+function refusedLab(err: any): string {
+  const refusal = err.response?.data?.error
+  if (refusal?.code !== 'ENT004' || refusal.details?.field !== 'scenario_ids') return ''
+  const title = refusal.details.scenario_title
+  return title ? t('managePaths.labRefused', { title }) : t('managePaths.aLabRefused')
+}
 
 async function whileSaving(action: () => Promise<unknown>, failure: string) {
   try {
@@ -213,7 +221,7 @@ async function whileSaving(action: () => Promise<unknown>, failure: string) {
 }
 
 const whyNotSaved = (err: any, failure: string) =>
-  refusesALab(err) ? t('managePaths.labRefused') : err.response?.data?.error_message || t(failure)
+  refusedLab(err) || err.response?.data?.error_message || t(failure)
 
 const create = (data: Record<string, any>) => whileSaving(() => pathsStore.createEntity('/learning-paths', data), 'managePaths.saveError')
 // ocf-core answers an edit without the path: the list is read again, as Entity.vue does.
