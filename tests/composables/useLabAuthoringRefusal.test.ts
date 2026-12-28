@@ -25,9 +25,9 @@ describe('useLabAuthoringRefusal', () => {
   it('explains a save the plan refuses, and offers the plans with lab writing', async () => {
     const { explainRefusedSave } = useLabAuthoringRefusal()
 
-    expect(explainRefusedSave(refused({ reason: 'plan_lacks_lab_authoring' }))).toBe('Écrire des labs est disponible avec une offre payante.')
+    expect(explainRefusedSave(refused({ reason: 'plan_lacks_lab_authoring' }))).toBe('Pour écrire vos propres labs, passez à une offre payante.')
     const [message, , , options] = toastShow.mock.calls[0]
-    expect(message).toBe('Écrire des labs est disponible avec une offre payante.')
+    expect(message).toBe('Pour écrire vos propres labs, passez à une offre payante.')
     expect(options.action.label).toBe('Voir les offres')
     await options.action.callback()
     expect(push).toHaveBeenCalledWith({ name: 'AccountPlans', query: { highlight: 'authoring' } })
