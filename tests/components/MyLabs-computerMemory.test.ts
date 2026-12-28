@@ -230,6 +230,17 @@ describe('MyLabs — a browser that cannot run the machine', () => {
     expect(notice.text()).toContain('or switch to a paid plan to run it on our servers.')
   })
 
+  it('launches on a server a lab ocf-core sends there, whatever its own setting says', async () => {
+    launchScenarioMock.mockResolvedValue({ scenario_session_id: 'run-1', terminal_session_id: 'sess-1', status: 'active', machine: 'incus' })
+    listScenariosMock.mockResolvedValue([{ ...BIG, browser_fallback: 'server' }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="scenario-unavailable-notice"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="scenario-launch-btn"]').trigger('click')
+    await flushPromises()
+    expect(launchScenarioMock).toHaveBeenCalledWith('sc-big', expect.objectContaining({ local_machine_unavailable: 'browser' }))
+  })
+
   it('explains ocf-core\'s refusal of a Local lab the card let through', async () => {
     setJspi(true)
     launchScenarioMock.mockRejectedValue({ response: { status: 422, data: { reason: 'local_machine_unavailable', error_message: 'x' } } })
