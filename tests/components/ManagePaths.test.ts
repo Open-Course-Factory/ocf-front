@@ -63,6 +63,9 @@ describe('ManagePaths', () => {
     setActivePinia(createPinia())
     canManage.value = false
     api.get.mockResolvedValue({ data: { data: PATHS, totalPages: 1 } })
+    api.post.mockImplementation((url: string, body: any) => Promise.resolve({ data: url === '/users/batch'
+      ? [{ id: 'colleague', email: 'colleague@example.com', display_name: 'Alex Martin' }]
+      : { id: 'p9', created_by_id: 'me', ...body } }))
   })
 
   it('lists the paths of the organization only, and lets its author alone edit and delete one', async () => {
@@ -103,7 +106,7 @@ describe('ManagePaths', () => {
     await rowOf(wrapper, 'Shared by a colleague').get('[data-testid="managed-path-duplicate"]').trigger('click')
     await flushPromises()
 
-    expect(api.post).not.toHaveBeenCalled()
+    expect(api.post).not.toHaveBeenCalledWith('/learning-paths', expect.anything())
     expect(wrapper.get('.base-modal-title').text()).toBe('New learning path')
     expect((wrapper.get('input#title').element as HTMLInputElement).value).toBe('Shared by a colleague (copy)')
     expect(wrapper.findAll('[data-testid="path-lab"]')).toHaveLength(2)
@@ -124,7 +127,7 @@ describe('ManagePaths', () => {
     await wrapper.get('[data-testid="entity-modal-cancel"]').trigger('click')
     await flushPromises()
 
-    expect(api.post).not.toHaveBeenCalled()
+    expect(api.post).not.toHaveBeenCalledWith('/learning-paths', expect.anything())
     expect(wrapper.findAll('[data-testid="managed-path"]')).toHaveLength(2)
   })
 
@@ -163,5 +166,26 @@ describe('ManagePaths', () => {
     expect(wrapper.get('.base-modal-title, h2, h3').text()).toBe('Edit the learning path "Mine"')
     expect(wrapper.get('[data-testid="entity-modal-save"]').text()).toBe('Save')
     expect(wrapper.text()).toContain('A learner opens a lab once they have finished the one before, passed or not.')
+  })
+  it('names the author of a colleague\'s path, and offers to duplicate it where the trainer would edit their own', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+
+    const colleague = rowOf(wrapper, 'Shared by a colleague')
+    expect(colleague.text()).toContain('by Alex Martin')
+    expect(colleague.get('.labinux-list-row-actions [data-testid="managed-path-copy"]').text()).toBe('Duplicate')
+    expect(api.post).toHaveBeenCalledWith('/users/batch', { user_ids: ['colleague'] })
+    expect(rowOf(wrapper, 'Mine').text()).not.toContain('by ')
+  })
+
+  it('invites a trainer with no path to create the first one, straight into the form', async () => {
+    api.get.mockResolvedValue({ data: { data: [], totalPages: 1 } })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.get('.empty-state-page').text()).toContain('Create your first learning path')
+    await wrapper.get('.empty-state-page button').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.base-modal-title').text()).toBe('New learning path')
   })
 })

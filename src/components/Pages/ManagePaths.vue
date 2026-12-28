@@ -30,6 +30,8 @@
       >
         <template #action>
           <Button v-if="canWrite(path)" variant="outline-primary" data-testid="managed-path-edit" @click="openEdit(path)">{{ t('managePaths.edit') }}</Button>
+          <!-- A colleague's path: copying it is what this trainer can do with it. -->
+          <Button v-else variant="outline-primary" data-testid="managed-path-copy" @click="duplicate(path)">{{ t('managePaths.duplicate') }}</Button>
         </template>
         <template #menu>
           <button type="button" class="ocf-dropdown-item" :disabled="busy" data-testid="managed-path-duplicate" @click="duplicate(path)">{{ t('managePaths.duplicate') }}</button>
@@ -64,6 +66,7 @@ import Button from '../UI/Button.vue'
 import { useNotification } from '../../composables/useNotification'
 import { useTranslations } from '../../composables/useTranslations'
 import { teacherService } from '../../services/domain/scenario/teacherService'
+import { userService } from '../../services/domain/user/userService'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useLearningPathsStore, type LearningPath } from '../../stores/learningPaths'
 import { useOrganizationsStore } from '../../stores/organizations'
@@ -80,8 +83,9 @@ const { t } = useTranslations({
       duplicate: 'Duplicate',
       delete: 'Delete',
       retry: 'Retry',
-      emptyTitle: 'No learning path yet',
-      empty: 'Create a first path with the labs of your organization.',
+      emptyTitle: 'Create your first learning path',
+      empty: 'A learning path puts your organization\'s labs in the order your learners play them.',
+      by: 'by {name}',
       loadError: 'The learning paths could not be loaded.',
       saveError: 'The learning path could not be saved.',
       labRefused: 'One of the labs cannot go on this learning path any more. Remove it, then save again.',
@@ -101,8 +105,9 @@ const { t } = useTranslations({
       duplicate: 'Dupliquer',
       delete: 'Supprimer',
       retry: 'Réessayer',
-      emptyTitle: 'Aucun parcours pour le moment',
-      empty: 'Créez un premier parcours avec les labs de votre organisation.',
+      emptyTitle: 'Créez votre premier parcours',
+      empty: 'Un parcours range les labs de votre organisation dans l\'ordre où vos apprenants les font.',
+      by: 'par {name}',
       loadError: 'Impossible de charger les parcours.',
       saveError: 'Impossible d\'enregistrer le parcours.',
       labRefused: 'Un des labs ne peut plus aller dans ce parcours. Retirez-le, puis enregistrez de nouveau.',
@@ -131,9 +136,28 @@ const canWrite = (path: LearningPath) =>
 
 const detailsOf = (path: LearningPath) => [
   pathsStore.labCount(path.scenario_ids),
+  authorOf(path),
   path.locked_order ? t('managePaths.locked') : '',
   path.shared_in_org ? t('managePaths.shared') : ''
 ].filter(Boolean).join(' · ')
+
+// The colleagues whose paths the trainer reads, named in one request.
+const authorNames = ref(new Map<string, string>())
+async function loadAuthorNames() {
+  const ids = [...new Set(paths.value.map(path => path.created_by_id ?? '').filter(id => id && id !== currentUserStore.userId))]
+  if (!ids.length) return
+  try {
+    const users = await userService.getUsersByIds(ids)
+    authorNames.value = new Map(users.map(user => [user.id, user.display_name || user.username || user.name || user.email]))
+  } catch {
+    // Without the names, the rows still read: only "by …" is left out.
+  }
+}
+
+const authorOf = (path: LearningPath) => {
+  const name = authorNames.value.get(path.created_by_id ?? '')
+  return name ? t('managePaths.by', { name }) : ''
+}
 
 const labs = ref<{ id: string, title: string }[]>([])
 const isLoading = ref(true)
@@ -153,6 +177,7 @@ async function load() {
       useUserMembershipsStore().ensureLoaded()
     ])
     labs.value = found
+    await loadAuthorNames()
   } catch (err: any) {
     error.value = err.response?.data?.error_message || t('managePaths.loadError')
   } finally {
