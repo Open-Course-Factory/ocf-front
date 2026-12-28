@@ -148,7 +148,7 @@ describe('MyPaths', () => {
     await flushPromises()
 
     expect(showError).not.toHaveBeenCalled()
-    expect(showInfo).toHaveBeenCalledWith('This lab opens once you have finished the lab "Permissions", the one before it in your learning path. To do the labs in any order, stop following this learning path.')
+    expect(showInfo).toHaveBeenCalledWith('This lab opens once you have finished the lab "Permissions", the one before it in your learning path. To do the labs in any order, click Stop following.', 'Lab locked')
   })
   it('shows a trainer, then an administrator, where they write paths', async () => {
     serve([])
@@ -172,6 +172,16 @@ describe('MyPaths', () => {
     expect(wrapper.find('[data-testid="manage-paths-link"]').exists()).toBe(false)
     await wrapper.get('.empty-state-page button').trigger('click')
     expect(push).toHaveBeenCalledWith('/manage-paths')
+  })
+
+  it('tells a learner what a path is, that stopping keeps their finished labs, and when none is there yet', async () => {
+    serve([{ id: 'f1', user_id: 'u1', learning_path_id: 'p1', created_at: '' }])
+    const wrapper = await mountLoaded()
+    expect(wrapper.text()).toContain('Follow a learning path to see how far you got.')
+    expect(wrapper.get('[data-testid="learning-path-unfollow-note"]').text()).toBe('Your finished labs stay finished.')
+
+    api.get.mockImplementation(() => Promise.resolve({ data: { data: [], totalPages: 1 } }))
+    expect((await mountLoaded()).get('.empty-state-page').text()).toContain('No learning path is available to you yet.')
   })
 })
 

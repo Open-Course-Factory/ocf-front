@@ -61,7 +61,8 @@ export function useScenarioRunRecovery() {
         needsPaidPlanTitle: 'A plan with servers',
         close: 'Close',
         pathLockedClass: 'This lab opens once you have finished the lab "{lab}", the one before it in this learning path.',
-        pathLocked: 'This lab opens once you have finished the lab "{lab}", the one before it in your learning path. To do the labs in any order, stop following this learning path.',
+        pathLocked: 'This lab opens once you have finished the lab "{lab}", the one before it in your learning path. To do the labs in any order, click Stop following.',
+        pathLockedTitle: 'Lab locked',
         tooManyMachines: 'This lab has more than 16 machines, the most a lab may have. Ask your trainer.',
         labStarting: 'A lab is already starting for you. Wait a moment, then try again.',
         cannotStart: 'This lab cannot start: {why}. Ask your trainer.',
@@ -93,7 +94,8 @@ export function useScenarioRunRecovery() {
         needsPaidPlanTitle: 'Une offre avec serveurs',
         close: 'Fermer',
         pathLockedClass: 'Ce lab s\'ouvre quand vous avez terminé le lab "{lab}", celui qui le précède dans ce parcours.',
-        pathLocked: 'Ce lab s\'ouvre quand vous avez terminé le lab "{lab}", celui qui le précède dans votre parcours. Pour faire les labs dans l\'ordre de votre choix, arrêtez de suivre ce parcours.',
+        pathLocked: 'Ce lab s\'ouvre quand vous avez terminé le lab "{lab}", celui qui le précède dans votre parcours. Pour faire les labs dans l\'ordre de votre choix, cliquez sur Ne plus suivre.',
+        pathLockedTitle: 'Lab verrouillé',
         tooManyMachines: 'Ce lab a plus de 16 machines, le maximum pour un lab. Demandez à votre formateur.',
         labStarting: 'Un lab est déjà en train de démarrer pour vous. Patientez un instant, puis réessayez.',
         cannotStart: 'Ce lab ne peut pas démarrer : {why}. Demandez à votre formateur.',
@@ -170,7 +172,7 @@ export function useScenarioRunRecovery() {
     }
     // An order to keep is not a failure: said, not shown as an error.
     if (err?.response?.data?.reason === 'path_locked') {
-      showInfo(refusalMessage(err, action))
+      showInfo(refusalMessage(err, action), t('runRecovery.pathLockedTitle'))
       return
     }
     showError(refusalMessage(err, action))

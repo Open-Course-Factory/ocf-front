@@ -27,7 +27,7 @@
       v-else-if="!paths.length"
       :icon="Route"
       :title="t('myPaths.emptyTitle')"
-      :description="t('myPaths.empty')"
+      description=""
       :action-text="managePage ? t('myPaths.manage') : undefined"
       @action="router.push(managePage)"
     />
@@ -50,6 +50,7 @@
           data-testid="learning-path-follow"
           @click="toggleFollow(path.id)"
         >{{ path.followed ? t('myPaths.unfollow') : t('myPaths.follow') }}</Button>
+        <small v-if="path.followed" class="labinux-my-paths-unfollow-note" data-testid="learning-path-unfollow-note">{{ t('myPaths.unfollowNote') }}</small>
       </template>
       <p v-if="path.description" class="labinux-my-paths-about">{{ path.description }}</p>
       <RowList>
@@ -108,10 +109,10 @@ const { t } = useTranslations({
   en: {
     myPaths: {
       title: 'Learning paths',
-      intro: 'A learning path is a series of labs to play in order.',
+      intro: 'A learning path is a series of labs, hands-on exercises in a real terminal. Follow a learning path to see how far you got. If the path sets the order, each lab opens once the one before is finished. You can stop following it at any time: your finished labs stay finished.',
       retry: 'Retry',
-      emptyTitle: 'No learning path yet',
-      empty: 'The learning paths your plan offers appear here.',
+      emptyTitle: 'No learning path is available to you yet.',
+      unfollowNote: 'Your finished labs stay finished.',
       loadError: 'The learning paths could not be loaded.',
       followError: 'The learning path could not be changed. Try again.',
       progress: '{done} of {total} lab finished | {done} of {total} labs finished',
@@ -123,10 +124,10 @@ const { t } = useTranslations({
   fr: {
     myPaths: {
       title: 'Parcours',
-      intro: 'Un parcours est une suite de labs à faire dans l\'ordre.',
+      intro: 'Un parcours est une suite de labs, des exercices pratiques dans un vrai terminal. Suivez un parcours pour voir votre avancement. Si le parcours impose l\'ordre, chaque lab s\'ouvre une fois le précédent terminé. Vous pouvez arrêter de le suivre à tout moment\u00a0: vos labs terminés restent terminés.',
       retry: 'Réessayer',
-      emptyTitle: 'Aucun parcours pour le moment',
-      empty: 'Les parcours de votre offre apparaissent ici.',
+      emptyTitle: 'Aucun parcours n\'est encore disponible pour vous.',
+      unfollowNote: 'Vos labs terminés restent terminés.',
       loadError: 'Impossible de charger les parcours.',
       followError: 'Impossible de modifier le parcours. Réessayez.',
       progress: '{done} sur {total} lab terminé | {done} sur {total} labs terminés',
@@ -200,6 +201,10 @@ const { busyLabId, handleLaunch, handleRebuild, handleStartOver, isAskingLaunch,
 </script>
 
 <style scoped>
+.labinux-my-paths-unfollow-note {
+  color: var(--color-text-muted);
+}
+
 .labinux-my-paths-manage {
   display: inline-flex;
   align-items: center;
