@@ -24,7 +24,7 @@
     :data-standing="lab.standing"
   >
     <template #lead>
-      <span v-if="position" class="badge badge-soft-neutral badge-rank labinux-lab-position" data-testid="lab-position" :title="t('labRow.position', { n: position })">{{ position }}</span>
+      <span v-if="position" class="badge badge-soft-neutral badge-rank labinux-lab-position"><span aria-hidden="true" data-testid="lab-position">{{ position }}</span><span class="ocf-sr-only">{{ t('labRow.position', { n: position }) }}</span></span>
       <StateLabel v-bind="look" :data-testid="lab.run && isPausedRun(lab.run) ? 'scenario-paused-badge' : 'lab-state'">{{ t(`labRow.states.${state}`) }}</StateLabel>
     </template>
     <template #badges>

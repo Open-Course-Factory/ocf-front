@@ -125,6 +125,7 @@ describe('MyPaths', () => {
     const rows = wrapper.findAll('[data-testid="scenario-card"]')
     expect(rows.map(row => row.get('[data-testid="lab-position"]').text())).toEqual(['1', '2', '3'])
     expect(rows[0].get('strong').text()).toContain('Files')
+    expect(rows[2].get('.labinux-lab-position .ocf-sr-only').text()).toBe('Lab 3 of the learning path')
   })
   it('names the lab to finish first, and the way out, when a followed path refuses a launch', async () => {
     serve([])
