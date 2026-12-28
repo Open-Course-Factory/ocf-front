@@ -22,6 +22,8 @@ const canAccess = vi.hoisted(() => ({ value: false }))
 const memberships = vi.hoisted(() => ({ isLoaded: true, ensureLoaded: vi.fn() }))
 const permissions = vi.hoisted(() => ({ effectiveFeatures: { authors_labs_somewhere: true } as Record<string, boolean> | null }))
 const toastShow = vi.hoisted(() => vi.fn())
+const subscriptions = vi.hoisted(() => ({ currentSubscription: null as Record<string, unknown> | null, getCurrentSubscription: vi.fn() }))
+vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => subscriptions }))
 vi.mock('../../src/composables/useToast', () => ({ useToast: () => ({ show: toastShow }) }))
 
 vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => user }))
@@ -61,6 +63,8 @@ describe('Router guard — scenario editor manager check (#213)', () => {
     memberships.ensureLoaded.mockReset()
     permissions.effectiveFeatures = { authors_labs_somewhere: true }
     toastShow.mockReset()
+    subscriptions.currentSubscription = null
+    subscriptions.getCurrentSubscription.mockReset().mockResolvedValue(undefined)
     // Start away from TerminalSessions, so landing there proves a redirect.
     await router.replace('/organizations').catch(() => undefined)
   })
@@ -89,6 +93,17 @@ describe('Router guard — scenario editor manager check (#213)', () => {
 
     expect(await landOn('/lab-editor')).toBe('ScenarioEditor')
     expect(toastShow).not.toHaveBeenCalled()
+  })
+
+  it('sends whoever holds an organization\'s plan, loaded on the way, to their organization rather than to the plans', async () => {
+    permissions.effectiveFeatures = { authors_labs_somewhere: false }
+    subscriptions.getCurrentSubscription.mockImplementation(async () => {
+      subscriptions.currentSubscription = { subscription_type: 'assigned' }
+    })
+
+    expect(await landOn('/lab-editor')).toBe('TerminalSessions')
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(toastShow).toHaveBeenCalledWith('To write your own labs, ask your organization for a plan that includes it.', 'info', 8000)
   })
 
   it('allows navigation when canAccessScenarioEditor is true', async () => {

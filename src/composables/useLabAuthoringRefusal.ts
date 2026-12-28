@@ -6,6 +6,8 @@
 import { useStoreTranslations } from './useTranslations'
 import { useToast } from './useToast'
 import { plansFor } from '../router/accountRoutes'
+import { useSubscriptionsStore } from '../stores/subscriptions'
+import { isAssignedSubscription } from '../utils/subscriptionHelpers'
 
 /**
  * A lab write ocf-core refuses because the plan does not include writing labs
@@ -18,13 +20,28 @@ function isLabAuthoringRefusal(err: any): boolean {
     (data?.reason === 'plan_lacks_lab_authoring' || data?.error?.details?.reason === 'plan_lacks_lab_authoring')
 }
 
-/** What the person is told when their plan does not let them write labs: the editor guard and a refused save. */
+/**
+ * What the person is told when their plan does not let them write labs: the
+ * editor guard and a refused save. Whoever holds a plan an organization
+ * provides cannot buy another, so they are sent to their organization, not to
+ * the plans.
+ */
 export function useLabAuthoringRefusal() {
   const { t } = useStoreTranslations({
-    en: { labAuthoringRefusal: { message: 'To write your own labs, switch to a paid plan.', seePlans: 'See the plans' } },
-    fr: { labAuthoringRefusal: { message: 'Pour écrire vos propres labs, passez à une offre payante.', seePlans: 'Voir les offres' } }
+    en: { labAuthoringRefusal: {
+      message: 'To write your own labs, switch to a paid plan.',
+      askOrganization: 'To write your own labs, ask your organization for a plan that includes it.',
+      seePlans: 'See the plans'
+    } },
+    fr: { labAuthoringRefusal: {
+      message: 'Pour écrire vos propres labs, passez à une offre payante.',
+      askOrganization: 'Pour écrire vos propres labs, demandez à votre organisation une offre qui le permet.',
+      seePlans: 'Voir les offres'
+    } }
   })
-  const message = () => t('labAuthoringRefusal.message')
+  const subscriptions = useSubscriptionsStore()
+  const providedPlan = () => isAssignedSubscription(subscriptions.currentSubscription)
+  const message = () => t(providedPlan() ? 'labAuthoringRefusal.askOrganization' : 'labAuthoringRefusal.message')
 
   /**
    * The editor's words for a save the plan refused, with a toast that opens the
@@ -33,7 +50,7 @@ export function useLabAuthoringRefusal() {
    */
   function explainRefusedSave(err: unknown): string {
     if (!isLabAuthoringRefusal(err)) return ''
-    useToast().show(message(), 'info', 8000, {
+    useToast().show(message(), 'info', 8000, providedPlan() ? undefined : {
       action: {
         label: t('labAuthoringRefusal.seePlans'),
         callback: async () => { await (await import('../router')).default.push(plansFor('authoring')) }
@@ -42,5 +59,5 @@ export function useLabAuthoringRefusal() {
     return message()
   }
 
-  return { message, explainRefusedSave }
+  return { message, providedPlan, explainRefusedSave }
 }
