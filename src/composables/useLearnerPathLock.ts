@@ -17,8 +17,11 @@ export function useLearnerPathLock(scenarioId: Ref<string>, userId: Ref<string>)
   let asked = 0
   watch([scenarioId, userId], ([lab, learner]) => {
     const pick = ++asked
-    previousLab.value = ''
-    if (!lab || !learner) return
+    // The last answer stays until the next arrives: the notice does not blink.
+    if (!lab || !learner) {
+      previousLab.value = ''
+      return
+    }
     scenarioSessionService.getLaunchCheck(lab, learner).then(
       check => { if (pick === asked) previousLab.value = check.path_lock?.previous_scenario_title ?? '' },
       // Without the check, the start still goes: only the notice is left out.

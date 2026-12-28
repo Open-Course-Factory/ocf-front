@@ -34,4 +34,19 @@ describe('useLearnerPathLock', () => {
     await flushPromises()
     expect(getLaunchCheck).not.toHaveBeenCalled()
   })
+  it('keeps the last answer while the next one is on its way, so nothing jumps', async () => {
+    let answer: (value: object) => void = () => {}
+    getLaunchCheck.mockResolvedValueOnce({ path_lock: { previous_scenario_title: 'Files' } })
+    const picked = ref('s2')
+    const { previousLab } = useLearnerPathLock(picked, ref('u1'))
+    await flushPromises()
+
+    getLaunchCheck.mockReturnValueOnce(new Promise(resolve => { answer = resolve }))
+    picked.value = 's3'
+    await flushPromises()
+    expect(previousLab.value).toBe('Files')
+    answer({})
+    await flushPromises()
+    expect(previousLab.value).toBe('')
+  })
 })
