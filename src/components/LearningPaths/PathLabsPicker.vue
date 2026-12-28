@@ -4,21 +4,23 @@
  * Copyright (C) 2023-2026 Labinux
  *
  * The labs of a learning path, in the order learners play them: numbered,
- * each one moved up or down or removed, and the labs left to add below. The
- * admin page and the trainers' page draw it in the path form.
+ * each one moved up or down or removed, and a search for the labs left to
+ * add. The admin page and the trainers' page draw it in the path form. The
+ * search is the form's combobox (EntityModal's searchable select, its
+ * .labinux-listbox and .labinux-option).
  */
 -->
 
 <template>
   <div class="labinux-path-labs">
-    <ol v-if="modelValue.length" class="labinux-path-labs-list">
+    <ol v-if="modelValue.length" ref="list" class="labinux-path-labs-list" :aria-label="t('pathLabsPicker.list')">
       <li v-for="(id, index) in modelValue" :key="id" class="labinux-path-lab" data-testid="path-lab">
         <span class="badge badge-soft-neutral badge-rank">{{ index + 1 }}</span>
         <span class="labinux-path-lab-title">{{ titleOf(id) }}</span>
-        <button type="button" class="btn-icon" :disabled="index === 0" :aria-label="t('pathLabsPicker.up', { title: titleOf(id) })" :title="t('pathLabsPicker.up', { title: titleOf(id) })" data-testid="path-lab-up" @click="swap(index, index - 1)">
+        <button type="button" class="btn-icon" :disabled="index === 0" :aria-label="t('pathLabsPicker.up', { title: titleOf(id) })" :title="t('pathLabsPicker.up', { title: titleOf(id) })" data-testid="path-lab-up" @click="move(index, -1)">
           <ArrowUp :size="16" aria-hidden="true" />
         </button>
-        <button type="button" class="btn-icon" :disabled="index === modelValue.length - 1" :aria-label="t('pathLabsPicker.down', { title: titleOf(id) })" :title="t('pathLabsPicker.down', { title: titleOf(id) })" data-testid="path-lab-down" @click="swap(index, index + 1)">
+        <button type="button" class="btn-icon" :disabled="index === modelValue.length - 1" :aria-label="t('pathLabsPicker.down', { title: titleOf(id) })" :title="t('pathLabsPicker.down', { title: titleOf(id) })" data-testid="path-lab-down" @click="move(index, 1)">
           <ArrowDown :size="16" aria-hidden="true" />
         </button>
         <button type="button" class="btn-icon" :aria-label="t('pathLabsPicker.remove', { title: titleOf(id) })" :title="t('pathLabsPicker.remove', { title: titleOf(id) })" data-testid="path-lab-remove" @click="remove(index)">
@@ -26,17 +28,51 @@
         </button>
       </li>
     </ol>
-    <select v-if="offered.length" :id="inputId" class="labinux-input" value="" data-testid="path-lab-add" @change="add">
-      <option value="">{{ t('pathLabsPicker.add') }}</option>
-      <option v-for="lab in offered" :key="lab.id" :value="lab.id">{{ lab.title }}</option>
-    </select>
+    <p class="ocf-sr-only" aria-live="polite">{{ announcement }}</p>
+
+    <div class="labinux-path-labs-add">
+      <input
+        :id="inputId"
+        v-model="query"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        :aria-expanded="isOpen ? 'true' : 'false'"
+        :aria-controls="listboxId"
+        :aria-activedescendant="isOpen && matches.length ? `${listboxId}-${active}` : undefined"
+        class="labinux-input"
+        :placeholder="offered.length ? t('pathLabsPicker.add') : t('pathLabsPicker.allAdded')"
+        :disabled="!offered.length"
+        data-testid="path-lab-search"
+        @focus="open"
+        @input="open"
+        @blur="isOpen = false"
+        @keydown.down.prevent="highlight(1)"
+        @keydown.up.prevent="highlight(-1)"
+        @keydown.enter.prevent="matches[active] && add(matches[active].id)"
+        @keydown.esc="isOpen = false"
+      />
+      <div v-if="isOpen" :id="listboxId" role="listbox" class="labinux-listbox">
+        <div
+          v-for="(lab, index) in matches"
+          :id="`${listboxId}-${index}`"
+          :key="lab.id"
+          role="option"
+          :aria-selected="index === active"
+          class="labinux-option"
+          @mousedown.prevent="add(lab.id)"
+        >{{ lab.title }}</div>
+        <div v-if="!matches.length" class="labinux-option is-note">{{ t('pathLabsPicker.noMatch') }}</div>
+      </div>
+    </div>
     <small class="labinux-path-labs-hint">{{ t('pathLabsPicker.hint') }}</small>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ArrowDown, ArrowUp, X } from 'lucide-vue-next'
-import { computed } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 
 const props = withDefaults(defineProps<{
@@ -49,8 +85,32 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ 'update:modelValue': [ids: string[]] }>()
 
 const { t } = useTranslations({
-  en: { pathLabsPicker: { add: 'Add a lab…', hint: 'Learners play the labs in this order.', up: 'Move {title} up', down: 'Move {title} down', remove: 'Remove {title}' } },
-  fr: { pathLabsPicker: { add: 'Ajouter un lab…', hint: 'Les labs se font dans cet ordre.', up: 'Monter {title}', down: 'Descendre {title}', remove: 'Retirer {title}' } }
+  en: {
+    pathLabsPicker: {
+      list: 'The labs of the path, in order',
+      add: 'Search for a lab to add…',
+      allAdded: 'Every lab is on the path',
+      noMatch: 'No lab matches.',
+      hint: 'Your learners see the labs in this order.',
+      position: '{title}: position {n} of {total}',
+      up: 'Move {title} up',
+      down: 'Move {title} down',
+      remove: 'Remove {title}'
+    }
+  },
+  fr: {
+    pathLabsPicker: {
+      list: 'Les labs du parcours, dans l\'ordre',
+      add: 'Rechercher un lab à ajouter…',
+      allAdded: 'Tous les labs sont dans le parcours',
+      noMatch: 'Aucun lab ne correspond.',
+      hint: 'Vos apprenants voient les labs dans cet ordre.',
+      position: '{title}\u00a0: position {n} sur {total}',
+      up: 'Monter {title}',
+      down: 'Descendre {title}',
+      remove: 'Retirer {title}'
+    }
+  }
 })
 
 const byId = computed(() => new Map(props.labs.map(lab => [lab.id, lab.title])))
@@ -58,17 +118,61 @@ const byId = computed(() => new Map(props.labs.map(lab => [lab.id, lab.title])))
 const titleOf = (id: string) => byId.value.get(id) ?? id
 const offered = computed(() => props.labs.filter(lab => !props.modelValue.includes(lab.id)))
 
-function add(event: Event) {
-  const select = event.target as HTMLSelectElement
-  if (select.value) emit('update:modelValue', [...props.modelValue, select.value])
-  select.value = ''
+// --- Adding: type to narrow, arrows and Enter, or a click -----------------------
+
+const listboxId = useId()
+const query = ref('')
+const isOpen = ref(false)
+const active = ref(0)
+const matches = computed(() => {
+  const words = query.value.trim().toLowerCase()
+  return offered.value.filter(lab => lab.title.toLowerCase().includes(words))
+})
+
+function open() {
+  isOpen.value = true
+  active.value = 0
 }
 
-function swap(index: number, other: number) {
+function highlight(step: number) {
+  if (!matches.value.length) return
+  isOpen.value = true
+  active.value = (active.value + step + matches.value.length) % matches.value.length
+}
+
+function add(id: string) {
+  emit('update:modelValue', [...props.modelValue, id])
+  query.value = ''
+  active.value = 0
+}
+
+// --- Moving: the focus stays on the moved lab, and its place is said --------------
+
+const list = ref<HTMLOListElement>()
+const announcement = ref('')
+let moved: { id: string, step: number } | null = null
+
+function move(index: number, step: number) {
   const ids = [...props.modelValue]
-  ;[ids[index], ids[other]] = [ids[other], ids[index]]
+  ;[ids[index], ids[index + step]] = [ids[index + step], ids[index]]
+  moved = { id: ids[index + step], step }
   emit('update:modelValue', ids)
 }
+
+// Once the form hands the new order back: the same arrow on the moved row, or
+// the other one when the lab reached an end and this one is disabled.
+watch(() => props.modelValue, async ids => {
+  if (!moved) return
+  const { id, step } = moved
+  moved = null
+  const index = ids.indexOf(id)
+  announcement.value = t('pathLabsPicker.position', { title: titleOf(id), n: index + 1, total: ids.length })
+  await nextTick()
+  const row = list.value?.children[index]
+  const same = row?.querySelector<HTMLButtonElement>(`[data-testid="path-lab-${step < 0 ? 'up' : 'down'}"]`)
+  const other = row?.querySelector<HTMLButtonElement>(`[data-testid="path-lab-${step < 0 ? 'down' : 'up'}"]`)
+  ;(same?.disabled ? other : same)?.focus()
+})
 
 function remove(index: number) {
   emit('update:modelValue', props.modelValue.filter((_, at) => at !== index))
@@ -106,6 +210,10 @@ function remove(index: number) {
 .labinux-path-lab-title {
   flex: 1;
   min-width: 0;
+}
+
+.labinux-path-labs-add {
+  position: relative;
 }
 
 .labinux-path-labs-hint {

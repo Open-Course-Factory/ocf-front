@@ -85,7 +85,8 @@ describe('ManagePaths', () => {
     await wrapper.get('[data-testid="managed-path-new"]').trigger('click')
     await flushPromises()
     await wrapper.get('input#title').setValue('A new path')
-    await wrapper.get('[data-testid="path-lab-add"]').setValue('b')
+    await wrapper.get('[data-testid="path-lab-search"]').setValue('Permissions')
+    await wrapper.get('[data-testid="path-lab-search"]').trigger('keydown', { key: 'Enter' })
     await wrapper.get('[data-testid="entity-modal-save"]').trigger('click')
     await flushPromises()
 
