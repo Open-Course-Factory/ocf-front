@@ -14,8 +14,10 @@
   <PageFrame class="labinux-my-paths">
     <PageHeader :title="t('myPaths.title')" :intro="t('myPaths.intro')" />
 
-    <EmptyState v-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('myPaths.retry')" @action="load" />
-    <EmptyState v-else-if="!paths.length && !isLoading" :icon="Route" :title="t('myPaths.emptyTitle')" :description="t('myPaths.empty')" />
+    <!-- Until both the paths and their labs are in: rows appearing late would push the page. -->
+    <div v-if="isLoading && (!paths.length || !labs.length)" class="labinux-row-skeleton" aria-busy="true"><span v-for="n in 4" :key="n"></span></div>
+    <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('myPaths.retry')" @action="load" />
+    <EmptyState v-else-if="!paths.length" :icon="Route" :title="t('myPaths.emptyTitle')" :description="t('myPaths.empty')" />
 
     <FoldSection
       v-for="path in paths"

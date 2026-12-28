@@ -104,4 +104,12 @@ describe('MyPaths', () => {
     expect(wrapper.get('[data-testid="learning-path-follow"]').text()).toBe('Stop following')
     expect(wrapper.find('[data-testid="lab-path-locked"]').exists()).toBe(true)
   })
+  it('holds the place of the paths while they load', async () => {
+    serve([])
+    const wrapper = mountPage()
+    expect(wrapper.find('.labinux-row-skeleton[aria-busy="true"]').exists()).toBe(true)
+
+    await flushPromises()
+    expect(wrapper.find('.labinux-row-skeleton').exists()).toBe(false)
+  })
 })
