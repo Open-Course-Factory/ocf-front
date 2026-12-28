@@ -10,7 +10,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createTestI18n } from '../helpers/entityModalHelper'
 
-const { api, showConfirm, showError, canManage } = vi.hoisted(() => ({
+const { api, showConfirm, showError } = vi.hoisted(() => ({
   api: {
     get: vi.fn(),
     post: vi.fn(),
@@ -20,8 +20,7 @@ const { api, showConfirm, showError, canManage } = vi.hoisted(() => ({
     interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } }
   },
   showConfirm: vi.fn(),
-  showError: vi.fn(),
-  canManage: { value: false }
+  showError: vi.fn()
 }))
 vi.mock('axios', () => ({ default: api }))
 vi.mock('element-plus', () => ({ ElNotification: vi.fn() }))
@@ -32,8 +31,6 @@ vi.mock('../../src/stores/organizations', () => ({
   useOrganizationsStore: () => ({ currentOrganization: { id: 'org-1', name: 'Org one' } })
 }))
 vi.mock('../../src/stores/currentUser', () => ({ useCurrentUserStore: () => ({ userId: 'me' }) }))
-vi.mock('../../src/stores/permissions', () => ({ usePermissionsStore: () => ({ canManageOrganization: () => canManage.value }) }))
-vi.mock('../../src/stores/userMemberships', () => ({ useUserMembershipsStore: () => ({ ensureLoaded: vi.fn(async () => {}) }) }))
 vi.mock('../../src/services/domain/scenario/teacherService', () => ({
   teacherService: { listPathLabs: vi.fn(async () => [{ id: 'a', title: 'Files' }, { id: 'b', title: 'Permissions' }]) }
 }))
@@ -41,10 +38,10 @@ vi.mock('../../src/services/domain/scenario/teacherService', () => ({
 import ManagePaths from '../../src/components/Pages/ManagePaths.vue'
 
 const path = (id: string, title: string, extra: Record<string, unknown> = {}) =>
-  ({ id, title, description: '', organization_id: 'org-1', created_by_id: 'me', is_public: false, shared_in_org: false, locked_order: true, scenario_ids: ['a', 'b'], ...extra })
+  ({ id, title, description: '', organization_id: 'org-1', created_by_id: 'me', is_public: false, shared_in_org: false, locked_order: true, scenario_ids: ['a', 'b'], permissions: { update: true, delete: true }, ...extra })
 const PATHS = [
   path('p1', 'Mine'),
-  path('p2', 'Shared by a colleague', { created_by_id: 'colleague', shared_in_org: true }),
+  path('p2', 'Shared by a colleague', { created_by_id: 'colleague', shared_in_org: true, permissions: { update: false, delete: false } }),
   path('p3', 'Public one', { organization_id: undefined, is_public: true }),
   path('p4', 'Another organization', { organization_id: 'org-2' })
 ]
@@ -61,14 +58,13 @@ describe('ManagePaths', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     setActivePinia(createPinia())
-    canManage.value = false
     api.get.mockResolvedValue({ data: { data: PATHS, totalPages: 1 } })
     api.post.mockImplementation((url: string, body: any) => Promise.resolve({ data: url === '/users/batch'
       ? [{ id: 'colleague', email: 'colleague@example.com', display_name: 'Alex Martin' }]
       : { id: 'p9', created_by_id: 'me', ...body } }))
   })
 
-  it('lists the paths of the organization only, and lets its author alone edit and delete one', async () => {
+  it('lists the paths of the organization only, and offers to edit and delete those ocf-core lets the trainer change', async () => {
     const wrapper = mountPage()
     await flushPromises()
 
@@ -201,5 +197,17 @@ describe('ManagePaths', () => {
     await flushPromises()
 
     expect(wrapper.findAll('[data-testid="managed-path"]').map(row => row.find('strong').text())).toEqual(['Mine, renamed', 'Shared by a colleague'])
+  })
+  it('follows ocf-core\'s answer on each path, not who wrote it', async () => {
+    api.get.mockResolvedValue({ data: { data: [
+      path('p5', 'Theirs, as manager', { created_by_id: 'colleague', permissions: { update: true, delete: true } }),
+      path('p6', 'Mine, read only', { permissions: { update: false, delete: false } })
+    ], totalPages: 1 } })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(rowOf(wrapper, 'Theirs, as manager').find('[data-testid="managed-path-edit"]').exists()).toBe(true)
+    expect(rowOf(wrapper, 'Mine, read only').find('[data-testid="managed-path-edit"]').exists()).toBe(false)
+    expect(rowOf(wrapper, 'Mine, read only').find('[data-testid="managed-path-delete"]').exists()).toBe(false)
   })
 })

@@ -29,13 +29,13 @@
         data-testid="managed-path"
       >
         <template #action>
-          <Button v-if="canWrite(path)" variant="outline-primary" data-testid="managed-path-edit" @click="openEdit(path)">{{ t('managePaths.edit') }}</Button>
+          <Button v-if="path.permissions?.update" variant="outline-primary" data-testid="managed-path-edit" @click="openEdit(path)">{{ t('managePaths.edit') }}</Button>
           <!-- A colleague's path: copying it is what this trainer can do with it. -->
           <Button v-else variant="outline-primary" data-testid="managed-path-copy" @click="duplicate(path)">{{ t('managePaths.duplicate') }}</Button>
         </template>
         <template #menu>
           <button type="button" class="ocf-dropdown-item" :disabled="busy" data-testid="managed-path-duplicate" @click="duplicate(path)">{{ t('managePaths.duplicate') }}</button>
-          <button v-if="canWrite(path)" type="button" class="ocf-dropdown-item ocf-dropdown-item--danger" :disabled="busy" data-testid="managed-path-delete" @click="remove(path)">{{ t('managePaths.delete') }}</button>
+          <button v-if="path.permissions?.delete" type="button" class="ocf-dropdown-item ocf-dropdown-item--danger" :disabled="busy" data-testid="managed-path-delete" @click="remove(path)">{{ t('managePaths.delete') }}</button>
         </template>
       </ListRow>
     </RowList>
@@ -70,8 +70,6 @@ import { userService } from '../../services/domain/user/userService'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useLearningPathsStore, type LearningPath } from '../../stores/learningPaths'
 import { useOrganizationsStore } from '../../stores/organizations'
-import { usePermissionsStore } from '../../stores/permissions'
-import { useUserMembershipsStore } from '../../stores/userMemberships'
 
 const { t } = useTranslations({
   en: {
@@ -124,15 +122,10 @@ const { showConfirm, showError } = useNotification()
 const pathsStore = useLearningPathsStore()
 const organizationsStore = useOrganizationsStore()
 const currentUserStore = useCurrentUserStore()
-const permissionsStore = usePermissionsStore()
 
 const organizationId = computed(() => organizationsStore.currentOrganization?.id ?? '')
 const paths = computed(() => pathsStore.orderedPaths.filter(path => path.organization_id === organizationId.value))
 
-// ocf-core lets a path's author edit and delete it, and any manager of its
-// organization (learningPathHooks); the front only hides what would be refused.
-const canWrite = (path: LearningPath) =>
-  path.created_by_id === currentUserStore.userId || permissionsStore.canManageOrganization(organizationId.value)
 
 const detailsOf = (path: LearningPath) => [
   pathsStore.labCount(path.scenario_ids),
@@ -173,8 +166,7 @@ async function load() {
   try {
     const [, found] = await Promise.all([
       pathsStore.loadPaths(),
-      teacherService.listPathLabs(organizationId.value),
-      useUserMembershipsStore().ensureLoaded()
+      teacherService.listPathLabs(organizationId.value)
     ])
     labs.value = found
     await loadAuthorNames()

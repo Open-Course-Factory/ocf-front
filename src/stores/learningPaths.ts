@@ -19,6 +19,8 @@ export interface LearningPath {
   locked_order: boolean
   /** Its labs in order; ocf-core leaves out those that no longer resolve for the reader, and sends null for none. */
   scenario_ids: string[] | null
+  /** What the reader may do with it, as ocf-core's write rules say (access.RowPermissions). */
+  permissions?: { update: boolean, delete: boolean }
 }
 
 /**
