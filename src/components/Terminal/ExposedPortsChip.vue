@@ -27,9 +27,8 @@
  The backend owns the rule: the list endpoint runs the same plan/scenario gate
  as create, so a 403 (platform flag, plan or scenario disallows) or 404
  (feature not configured by the operator) on load keeps the chip hidden. A session
- without the network feature has no address to route to, so the chip stays
- visible but disabled with the reason — the same predicate as the globe next
- to it (sessionHasNetwork), not a second one.
+ with neither internet nor the inbound card has no address to route to, so the
+ chip stays visible but disabled with the reason (sessionCanExposePorts).
 -->
 
 <template>
@@ -37,8 +36,8 @@
     <button
       type="button"
       class="ports-chip"
-      :class="{ 'ports-chip-active': exposedPorts.length > 0, 'ports-chip-off': !hasNetwork }"
-      :title="hasNetwork ? t('exposedPorts.chipTitle') : noNetworkText"
+      :class="{ 'ports-chip-active': exposedPorts.length > 0, 'ports-chip-off': !canExpose }"
+      :title="canExpose ? t('exposedPorts.chipTitle') : noNetworkText"
       :aria-expanded="open"
       data-testid="exposed-ports-chip"
       @click.stop="toggle"
@@ -57,7 +56,7 @@
           <span class="ports-popover-hint">{{ t('exposedPorts.hint') }}</span>
         </div>
 
-        <p v-if="!hasNetwork" class="ports-locked">
+        <p v-if="!canExpose" class="ports-locked">
           <Lock :size="16" aria-hidden="true" /> {{ noNetworkText }}
         </p>
 
@@ -87,7 +86,7 @@
           <p v-if="isLoading" class="ports-empty">
             <Loader2 :size="16" class="ocf-spin" aria-hidden="true" /> {{ t('exposedPorts.loading') }}
           </p>
-          <p v-else-if="exposedPorts.length === 0 && hasNetwork" class="ports-empty">
+          <p v-else-if="exposedPorts.length === 0 && canExpose" class="ports-empty">
             {{ t('exposedPorts.empty') }}
           </p>
           <div v-for="ep in exposedPorts" :key="ep.id" class="exposed-port-entry">
@@ -138,7 +137,8 @@ import { useNotification } from '../../composables/useNotification'
 interface Props {
   sessionId?: string
   isActive?: boolean
-  hasNetwork?: boolean
+  /** A public URL can reach the session (sessionCanExposePorts). */
+  canExpose?: boolean
   /** The session had internet and the training team cut it (#384). */
   networkCut?: boolean
 }
@@ -146,7 +146,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   sessionId: undefined,
   isActive: false,
-  hasNetwork: false,
+  canExpose: false,
   networkCut: false
 })
 
@@ -156,7 +156,7 @@ const { t, locale } = useTranslations({
       chip: 'Ports',
       chipTitle: 'Publish a port of this session at a public URL',
       title: 'Exposed ports',
-      hint: 'A public URL to a port of this session, to look at your work. It dies after a short while or with the session.',
+      hint: 'A public URL to a port of this session, to look at your work. This URL expires after a while, or when the session stops.',
       expiresAt: 'Expires at {time}',
       needsNetwork: 'Start a session with internet access to expose a port.',
       networkCut: 'The training team cut internet for this session: no port can be exposed until it is restored.',
@@ -181,7 +181,7 @@ const { t, locale } = useTranslations({
       chip: 'Ports',
       chipTitle: 'Publier un port de cette session sur une URL publique',
       title: 'Ports exposés',
-      hint: 'Une URL publique vers un port de cette session, pour voir votre travail. Elle meurt au bout d’un moment ou avec la session.',
+      hint: 'Une URL publique vers un port de cette session, pour voir votre travail. Cette URL expire au bout d\'un moment, ou quand la session s\'arrête.',
       expiresAt: 'Expire à {time}',
       needsNetwork: 'Démarrez une session avec accès internet pour exposer un port.',
       networkCut: 'L’équipe pédagogique a coupé internet pour cette session : aucun port ne peut être exposé avant son rétablissement.',
@@ -194,7 +194,7 @@ const { t, locale } = useTranslations({
       stop: 'Arrêter d’exposer ce port',
       createSuccess: 'Port exposé',
       deleteSuccess: 'Le port n’est plus exposé',
-      errorPlanDisabled: 'Votre forfait ou ce lab ne permet pas d’exposer des ports publiquement.',
+      errorPlanDisabled: 'Votre offre ou ce lab ne permet pas d\'exposer des ports publiquement.',
       errorNotConfigured: 'L’exposition de ports n’est pas encore configurée sur ce serveur.',
       genericCreateError: 'Échec de l’exposition du port',
       genericDeleteError: 'Échec de l’arrêt de l’exposition du port',

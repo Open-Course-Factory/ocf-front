@@ -121,7 +121,7 @@ const { t } = useTranslations({
       requirements: {
         title: 'Ce qu\'il vous faut',
         network: 'Une session en cours démarrée avec l\'accès internet activé (Options avancées). Sans interface réseau, la puce Ports est verrouillée et l\'indique : démarrez une session avec accès internet pour exposer un port.',
-        plan: 'Une offre qui inclut l\'exposition de ports. Sinon, la puce répond « Votre forfait ou ce lab ne permet pas d\'exposer des ports publiquement ».',
+        plan: 'Une offre qui inclut l\'exposition de ports. Sinon, la puce répond "Votre offre ou ce lab ne permet pas d\'exposer des ports publiquement".',
         scenario: 'Dans un lab, la puce n\'apparaît que si le lab autorise l\'exposition publique de ports (une option que le formateur règle dans l\'Éditeur de labs).'
       },
       expose: {
