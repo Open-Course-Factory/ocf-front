@@ -329,39 +329,26 @@ import { ArrowLeft, BookOpen, Circle, CircleCheck, CirclePause, CirclePlay, Circ
 import { formatDayAtTime } from '../../utils/formatters'
 import { getEffectiveSessionState } from '../../utils/sessionState'
 import { inAppPath } from '../../utils/inAppPath'
+import { useBackTarget } from '../../composables/useBackTarget'
 
 const route = useRoute()
 const router = useRouter()
 
-// Where "back" leads. A caller that navigated here in the same tab (the
-// scenario editor's preview) names its own page in `returnTo`; only an
-// in-app path is honoured.
+// A caller that navigated here in the same tab (the lab editor's preview)
+// names its own page in `returnTo`; only an in-app path is honoured.
 const returnTo = computed(() => inAppPath(route.query.returnTo))
 // Supervisor mode: a class manager opened a learner's terminal from the class.
 const supervisorGroup = typeof route.query.group === 'string' && route.query.group ? route.query.group : null
-// A named page wins over the class.
-const backTarget = computed(() => {
-  if (returnTo.value) return returnTo.value
-  if (supervisorGroup) return `/classes/${supervisorGroup}/live?focus=${sessionId}`
-  return { name: 'TerminalSessions' }
-})
-const backLabel = computed(() => {
-  if (supervisorGroup) return t('sessionView.backToClass')
-  return t(returnTo.value ? 'sessionView.back' : 'sessionView.backToSessions')
-})
 const { showSuccess, showWarning, showError: showErrorNotification, showInfo } = useNotification()
 
 const { t, locale } = useTranslations({
   en: {
     sessionView: {
       loading: 'Loading session...',
-      backToSessions: 'Back to My Sessions',
-      backToClass: 'Back to class',
       stepCompleted: 'Done:',
       stepActive: 'In progress:',
       stepLocked: 'Not started:',
       supervisedNotRunning: 'This terminal is not running.',
-      back: 'Back',
       abandonScenario: 'Abandon the attempt',
       abandonHint: 'This attempt will end and cannot be resumed. You can start a new attempt later.',
       dueAt: 'Due {date}',
@@ -415,13 +402,10 @@ const { t, locale } = useTranslations({
   fr: {
     sessionView: {
       loading: 'Chargement de la session...',
-      backToSessions: 'Retour aux sessions',
-      backToClass: 'Retour à la classe',
       stepCompleted: 'Terminée :',
       stepActive: 'En cours :',
       stepLocked: 'Pas commencée :',
       supervisedNotRunning: 'Ce terminal n\'est pas démarré.',
-      back: 'Retour',
       abandonScenario: 'Abandonner la tentative',
       abandonHint: 'Cette tentative prendra fin et ne pourra pas être reprise. Vous pourrez commencer une nouvelle tentative plus tard.',
       dueAt: 'À rendre le {date}',
@@ -541,6 +525,8 @@ const labRun = useLabRun({
     giveBack: () => { terminalService.deleteSession(sessionId).catch(() => {}) }
   }
 })
+const backLink = useBackTarget({ returnTo, supervisorGroup, sessionId, isLabRun: () => !!labRun.id })
+const { target: backTarget, label: backLabel } = backLink
 // Supervisor mode reads the class, never the learner's own session list.
 const {
   learnerName: supervisedLearnerName,
@@ -777,7 +763,7 @@ const terminalEndReason = computed<'completed' | 'abandoned' | 'expired' | 'stop
 })
 
 // End banner config (shared composable)
-const { getEndStateConfig } = useEndStateConfig()
+const { getEndStateConfig } = useEndStateConfig(backLink)
 
 // Refused resume: same handling as "My sessions".
 const { handleResumeRejection } = useResumeRejection()
@@ -841,7 +827,7 @@ async function cancelLaunch() {
   // Best effort: the run may have ended by itself.
   await scenarioSessionService.abandonSession(labRun.id!).catch(() => {})
   stopMachineOf(sessionId)
-  router.push(returnTo.value ?? { name: 'MyLabs' })
+  router.push(backTarget.value)
 }
 
 // A browser run that could not start here goes on on the servers, in the same attempt.
