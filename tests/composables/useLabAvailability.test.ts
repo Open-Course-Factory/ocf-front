@@ -48,7 +48,10 @@ describe('useLabAvailability', () => {
     i18n.global.locale.value = 'en'
     const { reasonOf, hintOf } = availability()
     expect(reasonOf(blocked('needs_paid_plan_or_device'))).toBe('This lab runs in your browser, which cannot start its machine.')
-    expect(hintOf(blocked('needs_paid_plan_or_device'))).toContain('switch to a paid plan')
+    // Another computer runs it: one with enough memory as well as a recent browser,
+    // so a learner already on Firefox is not sent back to Firefox.
+    expect(hintOf(blocked('needs_paid_plan_or_device'))).toBe(
+      'Open it on a computer with enough memory and a recent browser (Chrome, Edge or Firefox), or switch to a paid plan to run it on our servers.')
   })
 
   it('links a lab a free plan cannot run to the plans, opened on one with servers', () => {
