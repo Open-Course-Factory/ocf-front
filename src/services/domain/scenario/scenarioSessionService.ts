@@ -398,6 +398,9 @@ export interface AvailableScenario extends ScenarioInfo {
   // The scenario's own setting (Scenario.Machine): a By account lab that this
   // browser cannot run goes to a container, a Local one cannot start.
   machine_setting?: 'incus' | 'local' | 'by_account'
+  // Where a run goes when the browser cannot take its machine: a container
+  // ('server') or nowhere ('none'). Absent from older cores.
+  browser_fallback?: 'server' | 'none'
   step_count?: number
   machine_count?: number
   /** Visible only because the caller administers the platform. */
