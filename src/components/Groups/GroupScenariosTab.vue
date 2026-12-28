@@ -335,7 +335,8 @@ const sections = computed(() => pathSectionsOf.value.map(section => ({ ...sectio
 
 const sectionTitle = (section: PathSection) => section.key ? section.title : t(hasPaths.value ? 'groupScenarios.outsidePaths' : 'groupScenarios.labs')
 function sectionMeta(section: PathSection & { visible: number }): string {
-  const n = section.labs.length
+  // A lab taken off the path (place 0) stays listed, but is not one of its labs.
+  const n = section.key ? section.labs.filter(lab => lab.path_position).length : section.labs.length
   const labs = section.key ? t('groupScenarios.pathLabs', { n, total: section.labCount }, n) : t('groupScenarios.sectionLabs', { n }, n)
   return `${labs}, ${t('groupScenarios.sectionVisible', { n: section.visible }, section.visible)}`
 }

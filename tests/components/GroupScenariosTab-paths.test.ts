@@ -89,4 +89,8 @@ describe('the labs of a class, by learning path', () => {
     await flushPromises()
     expect(api.setAssignmentActive.mock.calls.slice(1)).toEqual([['routing', true], ['firewall', true]])
   })
+  it('counts on the path only the labs still on it', async () => {
+    const wrapper = await openTab([lab('shell', ['Linux', 1]), { ...lab('old', ['Linux', 0], false), removed_from_path: true }])
+    expect(wrapper.get('[data-testid="lab-section"]').text()).toContain('1 lab sur 3, 1 visible par les apprenants')
+  })
 })
