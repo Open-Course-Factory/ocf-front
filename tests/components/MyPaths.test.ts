@@ -13,8 +13,9 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn() }),
   useRoute: () => ({ query: {} }),
 }))
+const { showError, launchScenarioMock } = vi.hoisted(() => ({ showError: vi.fn(), launchScenarioMock: vi.fn() }))
 vi.mock('../../src/composables/useNotification', () => ({
-  useNotification: () => ({ showError: vi.fn(), showConfirm: vi.fn(), showSuccess: vi.fn() })
+  useNotification: () => ({ showError, showConfirm: vi.fn(), showSuccess: vi.fn() })
 }))
 
 const listScenariosMock = vi.fn()
@@ -23,7 +24,7 @@ vi.mock('../../src/services/domain/scenario', () => ({
   scenarioSessionService: {
     listScenarios: (...args: any[]) => listScenariosMock(...args),
     getMyScenarioSessions: (...args: any[]) => getMySessionsMock(...args),
-    launchScenario: vi.fn(),
+    launchScenario: (...args: any[]) => launchScenarioMock(...args),
   },
 }))
 vi.mock('../../src/stores/organizations', () => ({
@@ -120,5 +121,16 @@ describe('MyPaths', () => {
     const rows = wrapper.findAll('[data-testid="scenario-card"]')
     expect(rows.map(row => row.get('[data-testid="lab-position"]').text())).toEqual(['1', '2', '3'])
     expect(rows[0].get('strong').text()).toContain('Files')
+  })
+  it('names the lab to finish first, and the way out, when a followed path refuses a launch', async () => {
+    serve([])
+    launchScenarioMock.mockRejectedValue({ response: { status: 403, data: { reason: 'path_locked', previous_scenario_title: 'Permissions' } } })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper.get('[data-scenario-id="c"] [data-testid="scenario-launch-btn"]').trigger('click')
+    await flushPromises()
+
+    expect(showError).toHaveBeenCalledWith('This lab opens once you have finished the lab "Permissions", the one before it in your learning path. To do the labs in any order, stop following this learning path.')
   })
 })
