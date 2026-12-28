@@ -15,13 +15,15 @@
     <!-- How many first, the names on demand: a class of 30 reads the count. -->
     <div v-if="lockedLearners?.length" class="labinux-bulk-start-locked" data-testid="bulk-start-locked">
       <p>
-        {{ t('bulkStartModal.lockedCount', { n: lockedLearners.length, total: learnerCount ?? lockedLearners.length }, lockedLearners.length) }}
+        {{ learnerCount
+          ? t('bulkStartModal.lockedCount', { n: lockedLearners.length, total: learnerCount }, lockedLearners.length)
+          : t('bulkStartModal.lockedAlone', { n: lockedLearners.length }, lockedLearners.length) }}
         {{ t('bulkStartModal.lockedIgnored') }}
       </p>
-      <Button variant="ghost" size="sm" :aria-expanded="showsNames" data-testid="bulk-start-locked-show" @click="showsNames = !showsNames">
+      <Button variant="ghost" size="sm" :aria-expanded="showsNames" :aria-controls="namesId" data-testid="bulk-start-locked-show" @click="showsNames = !showsNames">
         {{ showsNames ? t('bulkStartModal.hideNames') : t('bulkStartModal.showNames') }}
       </Button>
-      <ul v-if="showsNames" data-testid="bulk-start-locked-names">
+      <ul v-if="showsNames" :id="namesId" data-testid="bulk-start-locked-names">
         <li v-for="learner in lockedLearners" :key="learner.name">{{ t('bulkStartModal.lockedLearner', { name: learner.name, lab: learner.previous }) }}</li>
       </ul>
     </div>
@@ -37,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, useId, watch } from 'vue'
 import { useTranslations } from '../../../composables/useTranslations'
 import Button from '../../UI/Button.vue'
 import { useTerminalBackendsStore } from '../../../stores/terminalBackends'
@@ -50,7 +52,7 @@ const props = defineProps<{
   assignment: ScenarioAssignment | null
   /** The learners a locked learning path still holds, and the lab each has to finish first. */
   lockedLearners?: { name: string, previous: string }[]
-  /** The class's learners, for "3 of 28". */
+  /** The class's learners, for "3 of 28"; unknown, the count stands alone. */
   learnerCount?: number
 }>()
 
@@ -72,7 +74,8 @@ const { t } = useTranslations({
       lockedIgnored: 'Starting it for these learners ignores the order of the learning path.',
       showNames: 'See who',
       hideNames: 'Hide the names',
-      lockedLearner: '{name}: {lab} to finish first'
+      lockedAlone: '{n} learner has not finished the lab before this one in the learning path. | {n} learners have not finished the lab before this one in the learning path.',
+      lockedLearner: '{name} must finish "{lab}" first.'
     }
   },
   fr: {
@@ -85,12 +88,14 @@ const { t } = useTranslations({
       lockedIgnored: 'Le démarrer pour ces apprenants ignore l\'ordre du parcours.',
       showNames: 'Voir qui',
       hideNames: 'Masquer les noms',
-      lockedLearner: '{name}\u00a0: {lab} à terminer d\'abord'
+      lockedAlone: '{n} apprenant n\'a pas terminé le lab qui précède celui-ci dans le parcours. | {n} apprenants n\'ont pas terminé le lab qui précède celui-ci dans le parcours.',
+      lockedLearner: '{name} doit d\'abord terminer "{lab}".'
     }
   }
 })
 
 const showsNames = ref(false)
+const namesId = useId()
 watch(() => props.visible, () => { showsNames.value = false })
 </script>
 

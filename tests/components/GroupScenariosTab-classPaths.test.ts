@@ -133,7 +133,7 @@ describe('the learning paths of a class', () => {
 
     expect(api.getClassLaunchCheck).toHaveBeenCalledWith('g1', 's-shell')
     expect(post).toHaveBeenCalledWith('/users/batch', { user_ids: ['u1'] })
-    expect(wrapper.get('[data-testid="bulk-stub"]').text()).toBe('2|Alex Martin:Files')
+    expect(wrapper.get('[data-testid="bulk-stub"]').text(), 'the class size is unknown here').toBe('|Alex Martin:Files')
   })
   it('refuses a deadline before the start, and says why', async () => {
     const wrapper = await openTab([onPath('shell')])

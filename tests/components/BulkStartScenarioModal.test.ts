@@ -90,10 +90,18 @@ describe('BulkStartScenarioModal', () => {
     expect(wrapper.text()).toContain('Starting it for these learners ignores the order of the learning path.')
     expect(wrapper.find('[data-testid="bulk-start-locked-names"]').exists()).toBe(false)
 
-    await wrapper.get('[data-testid="bulk-start-locked-show"]').trigger('click')
-    expect(wrapper.findAll('[data-testid="bulk-start-locked-names"] li').map(item => item.text())).toEqual([
-      'Alex Martin: Files to finish first', 'Sam Durand: Files to finish first', 'Lou Petit: Files to finish first'
+    const toggle = wrapper.get('[data-testid="bulk-start-locked-show"]')
+    await toggle.trigger('click')
+    const names = wrapper.get('[data-testid="bulk-start-locked-names"]')
+    expect(toggle.attributes('aria-controls')).toBe(names.attributes('id'))
+    expect(names.findAll('li').map(item => item.text())).toEqual([
+      'Alex Martin must finish "Files" first.', 'Sam Durand must finish "Files" first.', 'Lou Petit must finish "Files" first.'
     ])
+  })
+
+  it('counts the held learners alone when the class\'s size is not known', () => {
+    expect(mountModal({ lockedLearners: [{ name: 'Alex Martin', previous: 'Files' }] }).get('[data-testid="bulk-start-locked"]').text())
+      .toContain('1 learner has not finished the lab before this one')
   })
 
   it('says nothing of the order when no learner is held', () => {

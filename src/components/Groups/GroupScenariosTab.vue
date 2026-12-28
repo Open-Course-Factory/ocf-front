@@ -35,6 +35,7 @@ import { nameOfUser } from '../../utils/userName'
 import { downloadJSON, downloadBlob } from '../../utils/download'
 import { useTerminalBackendsStore } from '../../stores/terminalBackends'
 import { useLearningPathsStore } from '../../stores/learningPaths'
+import { useTeacherGroupsStore } from '../../stores/teacherGroups'
 import ScenarioImportModal from '../Modals/ScenarioImportModal.vue'
 import RemoveAssignmentConfirmModal from './modals/RemoveAssignmentConfirmModal.vue'
 import ResetAssignmentModal from './modals/ResetAssignmentModal.vue'
@@ -159,8 +160,10 @@ const showResetModal = ref(false)
 const assignmentToReset = ref<ScenarioAssignment | null>(null)
 const showBulkStartModal = ref(false)
 const assignmentToBulkStart = ref<ScenarioAssignment | null>(null)
-/** For the lab being started for the class: its learners, and those its path still holds. */
-const bulkStartLearners = ref<{ count: number, locked: { name: string, previous: string }[] }>({ count: 0, locked: [] })
+/** For the lab being started for the class: the learners its path still holds. */
+const lockedLearners = ref<{ name: string, previous: string }[]>([])
+// The class's learners, its staff aside: the launch check also checks the staff.
+const teacherGroups = useTeacherGroupsStore()
 const assignmentToPrepare = ref<ScenarioAssignment | null>(null)
 
 // Import modal state
@@ -226,17 +229,14 @@ async function handleAssign(payload: { scenarioId: string; startDate: string; de
 // The learners a locked path still holds on this lab, named in one request:
 // the trainer's start ignores the order, and says so first.
 async function loadLockedLearners(assignment: ScenarioAssignment) {
-  bulkStartLearners.value = { count: 0, locked: [] }
+  lockedLearners.value = []
   if (!assignment.learning_path_id) return
   try {
     const checks = await teacherService.getClassLaunchCheck(props.groupId, assignment.scenario_id)
     const held = checks.filter(check => check.path_lock)
     const users = held.length ? await userService.getUsersByIds(held.map(check => check.user_id)) : []
     const names = new Map(users.map(user => [user.id, nameOfUser(user)]))
-    bulkStartLearners.value = {
-      count: checks.length,
-      locked: held.map(check => ({ name: names.get(check.user_id) ?? check.user_id, previous: check.path_lock!.previous_scenario_title }))
-    }
+    lockedLearners.value = held.map(check => ({ name: names.get(check.user_id) ?? check.user_id, previous: check.path_lock!.previous_scenario_title }))
   } catch {
     // Without the check the start still goes: only the warning is left out.
   }
@@ -566,8 +566,8 @@ onMounted(() => {
     <BulkStartScenarioModal
       :visible="showBulkStartModal"
       :assignment="assignmentToBulkStart"
-      :locked-learners="bulkStartLearners.locked"
-      :learner-count="bulkStartLearners.count"
+      :locked-learners="lockedLearners"
+      :learner-count="teacherGroups.learnerCountOf(groupId)"
       @confirm="confirmBulkStart"
       @close="showBulkStartModal = false"
     />
