@@ -42,7 +42,7 @@ export interface LabAction {
 // it can only run on a server (machineBlockReason, scenarioLaunchController).
 // needs_container is what older cores send for all of them, and the reason
 // left for a lab that tests crashes on purpose.
-const NEEDS_SERVER_REASONS = ['exam_needs_server', 'lab_too_big_for_browser', 'machine_needs_server', 'needs_container']
+export const NEEDS_SERVER_REASONS = ['exam_needs_server', 'lab_too_big_for_browser', 'machine_needs_server', 'needs_container']
 
 export function isNeedsServerReason(reason: string | undefined): boolean {
   return !!reason && NEEDS_SERVER_REASONS.includes(reason)

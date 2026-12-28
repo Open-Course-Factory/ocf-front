@@ -12,6 +12,7 @@
 import { formatMcpuAsVcpu } from '../utils/formatters'
 import { formatMemoryMb } from '../utils/quotaFormatters'
 import { useTranslations } from './useTranslations'
+import { NEEDS_SERVER_REASONS } from './useLabAvailability'
 import type { LaunchCheckResult } from '../services/domain/scenario/scenarioSessionService'
 
 export type { LaunchCheckResult }
@@ -19,7 +20,7 @@ export type { LaunchCheckResult }
 const REASONS = [
   'scenario_archived', 'no_access', 'session_blocked', 'no_plan', 'subscription_past_due',
   'exam_already_submitted', 'server_conflict', 'local_machine_unavailable',
-  'exam_needs_server', 'lab_too_big_for_browser', 'machine_needs_server', 'needs_container',
+  ...NEEDS_SERVER_REASONS, 'needs_paid_plan', 'needs_paid_plan_or_device',
   'desktop_unavailable', 'servers_required', 'server_not_allowed', 'no_distribution', 'declared_image_unavailable',
   'multi_machine_labs_off', 'too_many_machines', 'not_in_plan', 'session_exists', 'budget_exhausted',
   'disk_quota_exceeded'
@@ -42,6 +43,8 @@ export function useLaunchCheckReason() {
           lab_too_big_for_browser: 'This lab has too many machines, switches or cables to run in the browser. Set the lab to run on our servers.',
           machine_needs_server: 'One of this lab\'s machines is a virtual machine or has extra disks, and the browser cannot run it. Set the lab to run on our servers.',
           needs_container: 'This lab needs a server and cannot run in the browser. Set the lab to run on our servers.',
+          needs_paid_plan: 'With the learner\'s plan, labs run in their browser only, and this lab runs on our servers.',
+          needs_paid_plan_or_device: 'With the learner\'s plan, labs run in their browser only, and their browser cannot start this lab\'s machine. They can open it on another computer, with enough memory and a recent browser.',
           desktop_unavailable: 'This lab needs its desktop, which cannot open for this learner: the lab would run on a server, or desktops are off on this platform.',
           servers_required: 'The organization runs its labs on the servers only, and this lab would run in the learner\'s browser.',
           server_not_allowed: 'The learner\'s plan or organization does not allow the server this lab runs on.',
@@ -76,6 +79,8 @@ export function useLaunchCheckReason() {
           lab_too_big_for_browser: 'Ce lab a trop de machines, de switchs ou de câbles pour tourner dans le navigateur. Réglez le lab pour qu\'il tourne sur nos serveurs.',
           machine_needs_server: 'Une machine de ce lab est une machine virtuelle ou a des disques supplémentaires, et le navigateur ne peut pas la faire tourner. Réglez le lab pour qu\'il tourne sur nos serveurs.',
           needs_container: 'Ce lab a besoin d\'un serveur et ne peut pas tourner dans le navigateur. Réglez le lab pour qu\'il tourne sur nos serveurs.',
+          needs_paid_plan: 'Avec l\'offre de l\'apprenant, les labs tournent dans son navigateur uniquement, et ce lab tourne sur nos serveurs.',
+          needs_paid_plan_or_device: 'Avec l\'offre de l\'apprenant, les labs tournent dans son navigateur uniquement, et ce navigateur ne peut pas lancer la machine de ce lab. L\'apprenant peut l\'ouvrir sur un autre ordinateur, avec assez de mémoire et un navigateur récent.',
           desktop_unavailable: 'Ce lab a besoin de son bureau, qui ne peut pas s\'ouvrir pour cet apprenant\u00a0: le lab tournerait sur un serveur, ou les bureaux sont désactivés sur cette plateforme.',
           servers_required: 'L\'organisation fait tourner ses labs sur les serveurs seulement, et ce lab tournerait dans le navigateur de l\'apprenant.',
           server_not_allowed: 'L\'offre ou l\'organisation de l\'apprenant n\'autorise pas le serveur de ce lab.',
