@@ -350,4 +350,13 @@ describe('the learning paths entry', () => {
     usePermissionsStore().effectiveFeatures = { effective_features: { features: [] } } as never
     expect(linkTo(await mountMenu(), '/paths').exists()).toBe(false)
   })
+
+  it('asks for the plan\'s features itself, which no page may have loaded yet', async () => {
+    const permissionsStore = usePermissionsStore()
+    permissionsStore.ensureEffectiveFeaturesLoaded = vi.fn(async () => {
+      permissionsStore.effectiveFeatures = { effective_features: { features: ['learning_paths'] } } as never
+      return permissionsStore.effectiveFeatures
+    })
+    expect(linkTo(await mountMenu(), '/paths').exists()).toBe(true)
+  })
 })

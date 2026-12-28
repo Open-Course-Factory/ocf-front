@@ -662,6 +662,9 @@ const {
 )
 
 onMounted(async () => {
+  // The plan's features decide the learning paths and templates entries; no
+  // page may have asked for them yet.
+  permissionsStoreInstance.ensureEffectiveFeaturesLoaded().catch(() => {})
   // Wait for feature flags to be initialized from backend
   await waitForInitialization();
   featureFlagsReady.value = true;
