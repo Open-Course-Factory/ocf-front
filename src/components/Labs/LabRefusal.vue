@@ -12,14 +12,14 @@
       <Lock :size="14" aria-hidden="true" />{{ label }}
     </button>
     <span v-if="open" class="labinux-lab-refusal-full" data-testid="lab-refusal-full">
-      <!-- The way out first: a long sentence scrolls, the link stays in sight. -->
+      <!-- The way out first: a long sentence scrolls under it, the link stays in sight. -->
       <span class="labinux-lab-refusal-head">
         <router-link v-if="action" :to="action.to" class="labinux-lab-refusal-link">{{ action.label }} ›</router-link>
         <button type="button" class="labinux-lab-refusal-close" :aria-label="t('labRefusal.close')" :title="t('labRefusal.close')" data-testid="lab-refusal-close" @click="open = false">
           <X :size="16" aria-hidden="true" />
         </button>
       </span>
-      <span>{{ sentence }}</span>
+      <span class="labinux-lab-refusal-sentence">{{ sentence }}</span>
     </span>
   </span>
 </template>
@@ -71,7 +71,7 @@ const open = ref(false)
   align-items: flex-start;
   gap: 6px;
   padding: 10px 12px;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--color-bg-primary);
   font-size: var(--font-size-sm);
   line-height: 1.45;
@@ -85,6 +85,12 @@ const open = ref(false)
   align-items: center;
   align-self: stretch;
   gap: 8px;
+}
+
+.labinux-lab-refusal-sentence {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .labinux-lab-refusal-link {
