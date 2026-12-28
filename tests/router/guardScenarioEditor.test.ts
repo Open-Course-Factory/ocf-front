@@ -79,7 +79,7 @@ describe('Router guard — scenario editor manager check (#213)', () => {
 
     expect(await landOn('/lab-editor')).toBe('AccountPlans')
     expect(router.currentRoute.value.query).toEqual({ highlight: 'authoring' })
-    expect(toastShow).toHaveBeenCalledWith('Writing labs is available with a paid plan.', 'info', 8000)
+    expect(toastShow).toHaveBeenCalledWith('To write your own labs, switch to a paid plan.', 'info', 8000)
   })
 
   it('allows navigation when canAccessScenarioEditor is true', async () => {

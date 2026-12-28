@@ -21,8 +21,8 @@ function isLabAuthoringRefusal(err: any): boolean {
 /** What the person is told when their plan does not let them write labs: the editor guard and a refused save. */
 export function useLabAuthoringRefusal() {
   const { t } = useStoreTranslations({
-    en: { labAuthoringRefusal: { message: 'Writing labs is available with a paid plan.', seePlans: 'See the plans' } },
-    fr: { labAuthoringRefusal: { message: 'Écrire des labs est disponible avec une offre payante.', seePlans: 'Voir les offres' } }
+    en: { labAuthoringRefusal: { message: 'To write your own labs, switch to a paid plan.', seePlans: 'See the plans' } },
+    fr: { labAuthoringRefusal: { message: 'Pour écrire vos propres labs, passez à une offre payante.', seePlans: 'Voir les offres' } }
   })
   const message = () => t('labAuthoringRefusal.message')
 
