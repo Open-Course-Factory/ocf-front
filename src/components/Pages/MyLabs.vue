@@ -44,6 +44,7 @@
         <h2 v-if="startsGroup(index)" class="labinux-section-title labinux-my-labs-group">{{ groupTitle(section) }}</h2>
         <FoldSection :title="titleOf(section)" :meta="metaOf(section)" :folded="isShut(section)" data-testid="lab-section" :data-section="section.kind" @toggle="toggleFold(section.key)">
           <template v-if="section.kind === 'admin'" #badge><AdminBadge icon-only /></template>
+          <p v-if="section.kind === 'class' && section.path" class="labinux-my-labs-intro" data-testid="lab-section-intro">{{ pathIntro(section) }}</p>
           <RowList>
             <LabRow
               v-for="{ lab, deadline, position } in section.labs"
@@ -126,7 +127,9 @@ const { t } = useTranslations({
       none: 'No lab matches.',
       labs: '1 lab | {n} labs',
       finished: 'none finished | 1 finished | {n} finished',
-      outsidePaths: 'Labs of the class outside any learning path',
+      outsidePaths: 'Other labs of the class',
+      classPath: 'Your class\'s learning path.',
+      lockedClassPath: 'Your class\'s learning path: play the labs in order.',
       classLabs: 'Labs of the class',
       organizationLabs: 'Labs of your organization',
       organization: 'Your organization',
@@ -157,7 +160,9 @@ const { t } = useTranslations({
       none: 'Aucun lab ne correspond.',
       labs: '1 lab | {n} labs',
       finished: 'aucun terminé | 1 terminé | {n} terminés',
-      outsidePaths: 'Labs de la classe hors parcours',
+      outsidePaths: 'Autres labs de la classe',
+      classPath: 'Parcours de votre classe.',
+      lockedClassPath: 'Parcours de votre classe\u00a0: faites les labs dans l\'ordre.',
       classLabs: 'Labs de la classe',
       organizationLabs: 'Labs de votre organisation',
       organization: 'Votre organisation',
@@ -189,12 +194,14 @@ const { labs, current, currentPath, sections, severalClasses } = useMyLabs(scena
 const search = ref('')
 const standing = ref('all')
 const STANDINGS: LabStanding[] = ['todo', 'going', 'done']
+// A lab a path keeps closed is not one to do yet: it shows under "Tous" only.
+const filterStanding = (lab: MyLab) => lab.standing === 'todo' && lab.scenario?.path_lock ? 'locked' : lab.standing
 
 const searched = computed(() => search.value.trim().toLowerCase())
 const isFound = (lab: MyLab) => [lab.title, lab.scenario?.description ?? ''].some(words => words.toLowerCase().includes(searched.value))
 const standings = computed(() => [
   { value: 'all', label: t('myLabs.all'), count: found.value.length },
-  ...STANDINGS.map(value => ({ value, label: t(`myLabs.${value}`), count: found.value.filter(lab => lab.standing === value).length }))
+  ...STANDINGS.map(value => ({ value, label: t(`myLabs.${value}`), count: found.value.filter(lab => filterStanding(lab) === value).length }))
 ])
 // ?class=<id>: the welcome page's class card opens that class's labs alone.
 const focusedClass = computed(() => (route.query.class as string) || '')
@@ -204,7 +211,7 @@ const focusedLabIds = computed(() => new Set(sections.value.filter(inFocus).flat
 const found = computed(() => labs.value.filter(lab => isFound(lab) && (!focusedClass.value || focusedLabIds.value.has(lab.id))))
 const shown = computed(() => sections.value
   .filter(inFocus)
-  .map(section => ({ ...section, all: section.labs, labs: section.labs.filter(({ lab }) => isFound(lab) && (standing.value === 'all' || lab.standing === standing.value)) }))
+  .map(section => ({ ...section, all: section.labs, labs: section.labs.filter(({ lab }) => isFound(lab) && (standing.value === 'all' || filterStanding(lab) === standing.value)) }))
   .filter(section => section.labs.length > 0)
 )
 
@@ -230,6 +237,10 @@ function isShut(section: LabSection): boolean {
 // --- Its headings -----------------------------------------------------------------------
 
 const hasPath = (section: LabSection) => sections.value.some(other => other.kind === 'class' && other.classId === section.classId && other.path)
+
+// ocf-core says a lab is held on each lab: a path holding one keeps its order.
+const pathIntro = (section: LabSection) =>
+  t(section.labs.some(({ lab }) => lab.scenario?.path_lock) ? 'myLabs.lockedClassPath' : 'myLabs.classPath')
 
 function titleOf(section: LabSection): string {
   if (section.kind !== 'class') return t(`myLabs.${section.kind}`)
@@ -293,6 +304,12 @@ function handleImported() {
 
 .labinux-my-labs-group {
   margin: var(--spacing-sm) 0 0;
+}
+
+.labinux-my-labs-intro {
+  margin: 0;
+  padding: 0 var(--spacing-md) var(--spacing-sm);
+  color: var(--color-text-secondary);
 }
 
 .labinux-my-labs-none {

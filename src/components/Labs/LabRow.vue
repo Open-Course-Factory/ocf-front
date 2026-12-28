@@ -71,6 +71,8 @@
       <Button v-else-if="lab.standing === 'done' && runPage" variant="outline-primary" :to="runPage" data-testid="scenario-review-btn">{{ t('labRow.review') }}</Button>
       <Button v-else-if="startsAgain" variant="outline-primary" :loading="launching" :disabled="busy || !scenario?.launchable || !!lockedBehind" data-testid="scenario-relaunch-btn" @click="emit('launch', locale, title)">{{ t('labRow.relaunch') }}</Button>
       <Button v-else-if="scenario?.launchable && !lab.run && !examLocked && !lockedBehind" variant="outline-primary" :loading="launching" :disabled="busy" data-testid="scenario-launch-btn" @click="emit('launch', locale, title)">{{ t('labRow.launch') }}</Button>
+      <!-- In the place of Start, so the rows of a path line up. -->
+      <Button v-else-if="lockedBehind" variant="outline-primary" disabled data-testid="scenario-locked-btn">{{ t('labRow.states.locked') }}</Button>
     </template>
     <template v-if="hasMenu" #menu>
       <button v-if="lab.earlier.length" type="button" class="ocf-dropdown-item" data-testid="show-attempts" @click="showsEarlier = !showsEarlier">{{ showsEarlier ? t('labRow.hideEarlier') : t('labRow.earlier', { n: lab.earlier.length }, lab.earlier.length) }}</button>

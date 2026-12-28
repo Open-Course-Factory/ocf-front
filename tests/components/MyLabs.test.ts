@@ -120,6 +120,16 @@ describe('Mes labs', () => {
     expect(rows.map(row => row.get('[data-testid="lab-position"]').text())).toEqual(['1', '2'])
     expect(rows[1].get('[data-testid="lab-path-locked"]').text()).toBe('Terminez d\'abord le lab "first".')
     expect(rows[1].find('[data-testid="scenario-launch-btn"]').exists()).toBe(false)
+    expect(rows[1].get('[data-testid="scenario-locked-btn"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-testid="lab-section-intro"]').text()).toBe('Parcours de votre classe\u00a0: faites les labs dans l\'ordre.')
+    expect(wrapper.findAll('button[aria-pressed]').map(chip => chip.text().replace(/\s+/g, ' '))).toContain('À faire 1')
+  })
+
+  it('calls a class path without a lock simply the class\'s path, and names the other labs of the class', async () => {
+    const wrapper = await openPage([lab('first', inClass('a', 'Linux')), lab('loose', inClass('a', ''))])
+
+    expect(wrapper.get('[data-testid="lab-section-intro"]').text()).toBe('Parcours de votre classe.')
+    expect(wrapper.findAll('[data-testid="lab-section"] h3').map(title => title.text())).toEqual(['Linux', 'Autres labs de la classe'])
   })
 
   it('tags a lab open to all as public, beside the class\'s labs', async () => {
