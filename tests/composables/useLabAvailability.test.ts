@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import i18n from '../../src/i18n'
 import { useLabAvailability } from '../../src/composables/useLabAvailability'
 import { useSubscriptionsStore } from '../../src/stores/subscriptions'
+import { SUPPORT_EMAIL } from '../../src/config/contact'
 import type { AvailableScenario } from '../../src/services/domain/scenario'
 
 const appLocale = i18n.global.locale.value
@@ -20,6 +21,10 @@ function availability() {
 }
 
 const blocked = (block_reason: string) => ({ launchable: false, block_reason } as AvailableScenario)
+const assign = () => { useSubscriptionsStore().currentSubscription = { subscription_type: 'assigned' } as any }
+
+const TELL_TRAINER = 'Tell your trainer: the lab must be set to run on our servers.'
+const TELL_US = `Write to us at ${SUPPORT_EMAIL}: the lab must be set to run on our servers.`
 
 describe('useLabAvailability', () => {
   it('says a free plan runs labs in the browser, not that a server is offline', () => {
@@ -48,8 +53,11 @@ describe('useLabAvailability', () => {
   it('says the browser cannot take a lab the free plan runs only there', () => {
     i18n.global.locale.value = 'en'
     const { reasonOf, hintOf } = availability()
-    expect(reasonOf(blocked('needs_paid_plan_or_device'))).toBe('This lab runs in your browser, which cannot start its machine.')
-    expect(hintOf(blocked('needs_paid_plan_or_device'))).toContain('switch to a paid plan')
+    expect(reasonOf(blocked('needs_paid_plan_or_device'))).toBe('This browser cannot start this lab\'s machine.')
+    // Another computer runs it: one with more memory as well as a recent browser,
+    // so a learner already on Firefox is not sent back to Firefox.
+    expect(hintOf(blocked('needs_paid_plan_or_device'))).toBe(
+      'Open it on a computer with more memory and Chrome, Edge or Firefox, or switch to a paid plan to run it on our servers.')
   })
 
   it('links a lab a free plan cannot run to the plans, opened on one with servers', () => {
@@ -90,4 +98,50 @@ describe('useLabAvailability', () => {
     expect(labelOf({ launchable: false, block_reason: 'local_machine_unavailable', local_machine_unavailable: 'device' } as AvailableScenario)).toBe('Ordinateur requis')
     expect(labelOf(blocked('something_new'))).toBe('Hors ligne')
   })
+
+  // Another computer or browser runs it: the few words say so, not "pay".
+  it('names a lab this browser cannot run on a free plan by what it needs', () => {
+    i18n.global.locale.value = 'fr'
+    const { labelOf } = availability()
+    expect(labelOf(blocked('needs_paid_plan_or_device'))).toBe('Navigateur non compatible')
+    expect(labelOf({ launchable: false, block_reason: 'needs_paid_plan_or_device', local_machine_unavailable: 'device' } as AvailableScenario)).toBe('Ordinateur requis')
+    expect(labelOf({ launchable: false, block_reason: 'needs_paid_plan_or_device', local_machine_unavailable: 'memory' } as AvailableScenario)).toBe('Mémoire insuffisante')
+  })
+
+  // The lab's settings keep it in the browser, though it can only run on a
+  // server: the learner tells their trainer, or us when the lab is public.
+  it.each([
+    ['exam_needs_server', 'This lab contains an exam, and an exam always runs on our servers so that the grade stays reliable.'],
+    ['lab_too_big_for_browser', 'This lab has too many machines, switches or cables to run in the browser.'],
+    ['machine_needs_server', 'One of this lab\'s machines is a virtual machine or has extra disks, and the browser cannot run it.'],
+    ['needs_container', 'This lab needs a server and cannot run in the browser.']
+  ])('says what %s means, and sends the learner of a class to their trainer', (reason, sentence) => {
+    i18n.global.locale.value = 'en'
+    const { reasonOf, hintOf } = availability()
+    assign()
+    expect(reasonOf(blocked(reason))).toBe(sentence)
+    expect(hintOf(blocked(reason))).toBe(TELL_TRAINER)
+  })
+
+  it.each([
+    ['exam_needs_server', 'Examen'],
+    ['lab_too_big_for_browser', 'Trop de machines'],
+    ['machine_needs_server', 'Machine virtuelle'],
+    ['needs_container', 'Serveur requis']
+  ])('names %s in a few words on a poster', (reason, label) => {
+    i18n.global.locale.value = 'fr'
+    expect(availability().labelOf(blocked(reason))).toBe(label)
+  })
+
+  it('says in French why an exam runs on our servers, without suspecting the learner', () => {
+    i18n.global.locale.value = 'fr'
+    expect(availability().reasonOf(blocked('exam_needs_server')))
+      .toBe('Ce lab contient un examen, et un examen tourne toujours sur nos serveurs pour que la note reste fiable.')
+  })
+
+  it.each(['exam_needs_server', 'lab_too_big_for_browser', 'machine_needs_server', 'needs_container'])(
+    'sends the learner of a public lab (%s) to us', reason => {
+      i18n.global.locale.value = 'en'
+      expect(availability().hintOf(blocked(reason))).toBe(TELL_US)
+    })
 })

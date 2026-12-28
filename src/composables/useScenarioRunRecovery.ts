@@ -21,7 +21,7 @@ import { isQuotaFullRejection, useBudgetRejection } from './useBudgetRejection'
 import { isSessionBlockRejection, useSessionBlockRejection } from './useSessionBlockRejection'
 import { scenarioSessionService } from '../services/domain/scenario'
 import { runPageRoute } from '../utils/runPageRoute'
-import { useLabAvailability } from './useLabAvailability'
+import { isNeedsServerReason, useLabAvailability } from './useLabAvailability'
 
 // The backend's 409 on launching, relaunching or abandoning a run of an exam
 // the learner already handed in.
@@ -37,7 +37,7 @@ export function useScenarioRunRecovery() {
   const { isDunningRejection, getDunningCopy } = useDunningRejection()
   const { getResumeQuotaFullMessage, budgetRefusalMessage } = useBudgetRejection()
   const { getSessionBlockMessage } = useSessionBlockRejection()
-  const { paidPlanAction } = useLabAvailability()
+  const { paidPlanAction, needsServerRefusal } = useLabAvailability()
   const { t } = useTranslations({
     en: {
       runRecovery: {
@@ -57,7 +57,7 @@ export function useScenarioRunRecovery() {
         desktopUnavailable: 'This lab needs its Linux desktop, which cannot open for you: the lab would run on a server, or desktops are switched off on this platform. Ask your trainer.',
         serversRequired: 'Your organization runs its labs on the servers only, and this lab runs in the browser. Ask your trainer.',
         needsPaidPlan: 'With the free plan, your labs run in your browser. This lab needs a machine on our servers. Switch to a paid plan to run it.',
-        needsPaidPlanOrDevice: 'This lab runs in your browser, which cannot start its machine. Open it on a computer with Chrome or Firefox, or switch to a paid plan to run it on our servers.',
+        needsPaidPlanOrDevice: 'This browser cannot start this lab\'s machine. Open it on a computer with more memory and Chrome, Edge or Firefox, or switch to a paid plan to run it on our servers.',
         needsPaidPlanTitle: 'A plan with servers',
         close: 'Close',
         tooManyMachines: 'This lab has more than 16 machines, the most a lab may have. Ask your trainer.',
@@ -87,7 +87,7 @@ export function useScenarioRunRecovery() {
         desktopUnavailable: 'Ce lab a besoin de son bureau Linux, qui ne peut pas s\'ouvrir pour vous\u00a0: le lab tournerait sur un serveur, ou les bureaux sont désactivés sur cette plateforme. Demandez à votre formateur.',
         serversRequired: 'Votre organisation fait tourner ses labs sur les serveurs seulement, et ce lab tourne dans le navigateur. Demandez à votre formateur.',
         needsPaidPlan: 'Avec l\'offre gratuite, vos labs tournent dans votre navigateur. Ce lab a besoin d\'une machine sur nos serveurs. Passez à une offre payante pour le lancer.',
-        needsPaidPlanOrDevice: 'Ce lab tourne dans votre navigateur, qui ne peut pas lancer sa machine. Ouvrez-le sur un ordinateur avec Chrome ou Firefox, ou passez à une offre payante pour le lancer sur nos serveurs.',
+        needsPaidPlanOrDevice: 'Ce navigateur ne peut pas lancer la machine de ce lab. Ouvrez-le sur un ordinateur avec plus de mémoire et Chrome, Edge ou Firefox, ou passez à une offre payante pour le lancer sur nos serveurs.',
         needsPaidPlanTitle: 'Une offre avec serveurs',
         close: 'Fermer',
         tooManyMachines: 'Ce lab a plus de 16 machines, le maximum pour un lab. Demandez à votre formateur.',
@@ -114,6 +114,8 @@ export function useScenarioRunRecovery() {
     if (data.reason === 'local_machine_unavailable') return t('runRecovery.localMachineUnavailable')
     // One machine in the browser at a time: ocf-core's 409.
     if (data.reason === 'local_machine_busy') return t('runRecovery.localMachineBusy')
+    // The lab's settings keep it in the browser: ocf-core's 422.
+    if (isNeedsServerReason(data.reason)) return needsServerRefusal(data.reason)
     const labKey = labLaunchRefusalKey(err)
     if (labKey) {
       return t(labKey, { why: data.error_message ?? '', requested: data.disk_requested_gb, used: data.disk_used_gb, quota: data.disk_quota_gb })

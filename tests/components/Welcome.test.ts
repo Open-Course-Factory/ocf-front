@@ -231,26 +231,36 @@ describe('Welcome', () => {
   it.each([
     ['discover', [lab('servers', { launchable: false, block_reason: 'needs_paid_plan' })], []],
     ['replay', [lab('servers', { launchable: false, block_reason: 'needs_paid_plan' })], [run('servers')]]
-  ])('links a lab a free plan cannot run to the plans, on the %s poster', async (section, labs, runs) => {
+  ])('opens why a free plan cannot run a lab, with the way to the plans, on the %s poster', async (section, labs, runs) => {
     const wrapper = await openPage(labs, runs)
 
     const poster = wrapper.get(`[data-testid="welcome-${section}-lab"]`)
-    // One line: the few words lead to the plans; the sentence is its tooltip and its name.
+    // The few words fit the poster; a tap, not a hover, opens the sentence, so a phone reads it too.
     const refusal = poster.get('.labinux-poster-action [data-testid="lab-refusal"]')
-    expect(refusal.element.tagName).toBe('A')
-    expect(refusal.text()).toBe('Offre payante ›')
-    expect(refusal.attributes('href')).toBe(JSON.stringify(plansFor('servers')))
-    expect(refusal.attributes('title')).toContain('Ce lab a besoin d\'une machine sur nos serveurs.')
-    expect(refusal.attributes('aria-label')).toContain('Ce lab a besoin d\'une machine sur nos serveurs.')
-    expect(refusal.attributes('aria-label')).toContain('Voir les offres')
+    expect(refusal.element.tagName).toBe('BUTTON')
+    expect(refusal.text()).toBe('Offre payante')
+    expect(refusal.attributes('aria-expanded')).toBe('false')
     expect(poster.text()).not.toContain('Ce lab a besoin')
+
+    await refusal.trigger('click')
+
+    const full = poster.get('[data-testid="lab-refusal-full"]')
+    expect(full.text()).toContain('Ce lab a besoin d\'une machine sur nos serveurs.')
+    expect(full.get('a').text()).toBe('Voir les offres ›')
+    expect(full.get('a').attributes('href')).toBe(JSON.stringify(plansFor('servers')))
+    expect(refusal.attributes('aria-expanded')).toBe('true')
+
+    await full.get('[data-testid="lab-refusal-close"]').trigger('click')
+    expect(poster.find('[data-testid="lab-refusal-full"]').exists()).toBe(false)
   })
 
   it('offers no plans to a learner whose plan comes from an organization', async () => {
     subscription.current = { subscription_type: 'assigned' }
     const wrapper = await openPage([lab('servers', { launchable: false, block_reason: 'needs_paid_plan' })])
 
-    expect(wrapper.get('[data-testid="welcome-discover-lab"] [data-testid="lab-refusal"]').element.tagName).toBe('SPAN')
+    const poster = wrapper.get('[data-testid="welcome-discover-lab"]')
+    await poster.get('[data-testid="lab-refusal"]').trigger('click')
+    expect(poster.get('[data-testid="lab-refusal-full"]').find('a').exists()).toBe(false)
   })
 
   it('says why a lab cannot start, and offers no launch', async () => {
@@ -258,8 +268,9 @@ describe('Welcome', () => {
 
     const poster = wrapper.get('[data-testid="welcome-discover-lab"]')
     expect(poster.get('[data-testid="lab-refusal"]').text()).toBe('Dépasse votre offre')
-    expect(poster.get('[data-testid="lab-refusal"]').attributes('title')).toContain('Les machines de ce lab demandent ensemble plus que ce que permet votre offre.')
-    expect(poster.find('button').exists()).toBe(false)
+    expect(poster.find('.labinux-poster-action button:not([data-testid="lab-refusal"])').exists()).toBe(false)
+    await poster.get('[data-testid="lab-refusal"]').trigger('click')
+    expect(poster.get('[data-testid="lab-refusal-full"]').text()).toContain('Les machines de ce lab demandent ensemble plus que ce que permet votre offre.')
   })
 
   it('tells a free account the open labs appear here, without a trainer', async () => {
