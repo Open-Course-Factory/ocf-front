@@ -92,3 +92,13 @@ describe('ExposedPortsChip — expiry clock', () => {
     expect(wrapper.find('.exposed-port-expiry').attributes('title')).toContain('00:30')
   })
 })
+
+describe('ExposedPortsChip — what a public URL is', () => {
+  it('says in plain French that the URL expires', async () => {
+    getExposedPorts.mockResolvedValue([])
+    const wrapper = await mountChip({ canExpose: true }, 'fr')
+
+    expect(wrapper.find('.ports-popover-hint').text()).toBe(
+      'Une URL publique vers un port de cette session, pour voir votre travail. Cette URL expire au bout d\'un moment, ou quand la session s\'arrête.')
+  })
+})
