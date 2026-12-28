@@ -34,8 +34,8 @@ export const useLearningPathsStore = defineStore('learning-paths', () => {
         pageTitle: 'Learning paths',
         title: 'Title',
         description: 'Description',
-        is_public: 'Public: open to every plan with learning paths',
-        locked_order: 'Labs open in order: each once the one before is finished',
+        is_public: 'Public',
+        locked_order: 'Labs in a set order',
         scenario_ids: 'Labs',
         labCount: 'no lab | 1 lab | {n} labs'
       }
@@ -45,8 +45,8 @@ export const useLearningPathsStore = defineStore('learning-paths', () => {
         pageTitle: 'Parcours',
         title: 'Titre',
         description: 'Description',
-        is_public: 'Public\u00a0: ouvert à toutes les offres avec parcours',
-        locked_order: 'Labs ouverts dans l\'ordre\u00a0: chacun une fois le précédent terminé',
+        is_public: 'Public',
+        locked_order: 'Labs dans un ordre imposé',
         scenario_ids: 'Labs',
         labCount: 'aucun lab | 1 lab | {n} labs'
       }
