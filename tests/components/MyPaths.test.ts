@@ -13,9 +13,9 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push }),
   useRoute: () => ({ query: {} }),
 }))
-const { showError, launchScenarioMock } = vi.hoisted(() => ({ showError: vi.fn(), launchScenarioMock: vi.fn() }))
+const { showError, showInfo, launchScenarioMock } = vi.hoisted(() => ({ showError: vi.fn(), showInfo: vi.fn(), launchScenarioMock: vi.fn() }))
 vi.mock('../../src/composables/useNotification', () => ({
-  useNotification: () => ({ showError, showConfirm: vi.fn(), showSuccess: vi.fn() })
+  useNotification: () => ({ showError, showInfo, showConfirm: vi.fn(), showSuccess: vi.fn() })
 }))
 
 const listScenariosMock = vi.fn()
@@ -135,7 +135,8 @@ describe('MyPaths', () => {
     await wrapper.get('[data-scenario-id="c"] [data-testid="scenario-launch-btn"]').trigger('click')
     await flushPromises()
 
-    expect(showError).toHaveBeenCalledWith('This lab opens once you have finished the lab "Permissions", the one before it in your learning path. To do the labs in any order, stop following this learning path.')
+    expect(showError).not.toHaveBeenCalled()
+    expect(showInfo).toHaveBeenCalledWith('This lab opens once you have finished the lab "Permissions", the one before it in your learning path. To do the labs in any order, stop following this learning path.')
   })
   it('shows a trainer, then an administrator, where they write paths', async () => {
     serve([])

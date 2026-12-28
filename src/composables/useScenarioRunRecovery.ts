@@ -33,7 +33,7 @@ type LaunchOptions = Parameters<typeof scenarioSessionService.launchScenario>[1]
 
 export function useScenarioRunRecovery() {
   const router = useRouter()
-  const { showError, showConfirm } = useNotification()
+  const { showError, showInfo, showConfirm } = useNotification()
   const { isDunningRejection, getDunningCopy } = useDunningRejection()
   const { getResumeQuotaFullMessage, budgetRefusalMessage } = useBudgetRejection()
   const { getSessionBlockMessage } = useSessionBlockRejection()
@@ -60,6 +60,7 @@ export function useScenarioRunRecovery() {
         needsPaidPlanOrDevice: 'This browser cannot start this lab\'s machine. Open it on a computer with more memory and Chrome, Edge or Firefox, or switch to a paid plan to run it on our servers.',
         needsPaidPlanTitle: 'A plan with servers',
         close: 'Close',
+        pathLockedClass: 'This lab opens once you have finished the lab "{lab}", the one before it in this learning path.',
         pathLocked: 'This lab opens once you have finished the lab "{lab}", the one before it in your learning path. To do the labs in any order, stop following this learning path.',
         tooManyMachines: 'This lab has more than 16 machines, the most a lab may have. Ask your trainer.',
         labStarting: 'A lab is already starting for you. Wait a moment, then try again.',
@@ -91,6 +92,7 @@ export function useScenarioRunRecovery() {
         needsPaidPlanOrDevice: 'Ce navigateur ne peut pas lancer la machine de ce lab. Ouvrez-le sur un ordinateur avec plus de mémoire et Chrome, Edge ou Firefox, ou passez à une offre payante pour le lancer sur nos serveurs.',
         needsPaidPlanTitle: 'Une offre avec serveurs',
         close: 'Fermer',
+        pathLockedClass: 'Ce lab s\'ouvre quand vous avez terminé le lab "{lab}", celui qui le précède dans ce parcours.',
         pathLocked: 'Ce lab s\'ouvre quand vous avez terminé le lab "{lab}", celui qui le précède dans votre parcours. Pour faire les labs dans l\'ordre de votre choix, arrêtez de suivre ce parcours.',
         tooManyMachines: 'Ce lab a plus de 16 machines, le maximum pour un lab. Demandez à votre formateur.',
         labStarting: 'Un lab est déjà en train de démarrer pour vous. Patientez un instant, puis réessayez.',
@@ -164,6 +166,11 @@ export function useScenarioRunRecovery() {
         cancelButtonText: t('runRecovery.close')
       })
       if (confirmed) Promise.resolve(router.push(offer.to)).catch(() => {})
+      return
+    }
+    // An order to keep is not a failure: said, not shown as an error.
+    if (err?.response?.data?.reason === 'path_locked') {
+      showInfo(refusalMessage(err, action))
       return
     }
     showError(refusalMessage(err, action))

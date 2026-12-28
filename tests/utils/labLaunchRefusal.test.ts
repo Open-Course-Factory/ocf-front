@@ -35,6 +35,11 @@ describe('labLaunchRefusalKey', () => {
     expect(labLaunchRefusalKey(refusal(403, { reason: 'path_locked', previous_scenario_title: 'Les fichiers' }))).toBe('runRecovery.pathLocked')
   })
 
+  it('names the lab to finish first without the way out when the class, not a follow, sets the order', () => {
+    expect(labLaunchRefusalKey(refusal(403, { reason: 'path_locked', source: 'follow' }))).toBe('runRecovery.pathLocked')
+    expect(labLaunchRefusalKey(refusal(403, { reason: 'path_locked', source: 'class' }))).toBe('runRecovery.pathLockedClass')
+  })
+
   it('leaves every other refusal to the existing messages', () => {
     expect(labLaunchRefusalKey(refusal(422, { reason: 'local_machine_unavailable' }))).toBe('')
     expect(labLaunchRefusalKey(refusal(403, { reason: 'not_in_plan' }))).toBe('')
