@@ -27,7 +27,7 @@ describe('a start a free plan cannot make', () => {
     mockConfirm.mockResolvedValue(true)
     await reject(needsPaidPlan)
 
-    expect(mockConfirm.mock.calls[0][0]).toBe('Your free plan runs labs in your browser. This machine needs our servers.')
+    expect(mockConfirm.mock.calls[0][0]).toBe('This machine needs a paid plan.')
     expect(mockConfirm.mock.calls[0][2].confirmButtonText).toBe('See the plans')
     expect(mockPush).toHaveBeenCalledWith({ name: 'AccountPlans', query: { highlight: 'servers' } })
   })
