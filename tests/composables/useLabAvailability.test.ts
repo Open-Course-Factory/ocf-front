@@ -25,10 +25,10 @@ describe('useLabAvailability', () => {
   it('says a free plan runs labs in the browser, not that a server is offline', () => {
     i18n.global.locale.value = 'en'
     const { reasonOf, hintOf } = availability()
-    expect(reasonOf(blocked('needs_paid_plan'))).toBe('Your free plan runs labs in your browser. This lab needs a machine on our servers.')
+    expect(reasonOf(blocked('needs_paid_plan'))).toBe('With the free plan, your labs run in your browser. This lab needs a machine on our servers.')
     expect(hintOf(blocked('needs_paid_plan'))).toBe('Switch to a paid plan to run it.')
     i18n.global.locale.value = 'fr'
-    expect(reasonOf(blocked('needs_paid_plan'))).toBe('Votre offre gratuite fait tourner les labs dans votre navigateur. Ce lab a besoin d\'une machine sur nos serveurs.')
+    expect(reasonOf(blocked('needs_paid_plan'))).toBe('Avec l\'offre gratuite, vos labs tournent dans votre navigateur. Ce lab a besoin d\'une machine sur nos serveurs.')
   })
 
   it('says "offre", never "plan", to a French reader', () => {
