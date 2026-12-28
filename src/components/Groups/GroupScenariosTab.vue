@@ -30,6 +30,7 @@ import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
 import { userService } from '../../services/domain/user/userService'
+import { refusalOf } from '../../utils/refusalReason'
 import { nameOfUser } from '../../utils/userName'
 import { downloadJSON, downloadBlob } from '../../utils/download'
 import { useTerminalBackendsStore } from '../../stores/terminalBackends'
@@ -377,9 +378,9 @@ function openPathDates(section: PathSection) {
 
 // ocf-core refuses a path whose lab another path of the class holds, naming both.
 function pathRefusal(err: any): string {
-  const data = err.response?.data ?? {}
-  if (data.reason === 'lab_in_other_path') return t('groupScenarios.labInOtherPath', { lab: data.scenario_title, path: data.learning_path_title })
-  return data.error_message || data.error || t('groupScenarios.pathError')
+  const { reason, details } = refusalOf(err)
+  if (reason === 'lab_in_other_path') return t('groupScenarios.labInOtherPath', { lab: details.scenario_title, path: details.learning_path_title })
+  return err.response?.data?.error_message || t('groupScenarios.pathError')
 }
 
 async function savePath(pathId: string, dates: ClassPathDates) {

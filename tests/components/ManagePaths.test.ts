@@ -234,7 +234,7 @@ describe('ManagePaths', () => {
 
   it('names the classes that run a path, and why a path in use cannot be deleted', async () => {
     api.get.mockResolvedValue({ data: { data: [path('p1', 'Mine', { classes: [{ id: 'g1', name: 'B3 Dev' }, { id: 'g2', name: 'M2 Cyber' }] })], totalPages: 1 } })
-    api.delete.mockRejectedValue({ response: { status: 409, data: { reason: 'path_in_use', classes_count: 2 } } })
+    api.delete.mockRejectedValue({ response: { status: 409, data: { error_code: 409, error_message: 'in use', details: { reason: 'path_in_use', classes: ['B3 Dev', 'M2 Cyber'], archived_count: 1 } } } })
     showConfirm.mockResolvedValue(true)
     const wrapper = mountPage()
     await flushPromises()
@@ -242,6 +242,6 @@ describe('ManagePaths', () => {
     expect(rowOf(wrapper, 'Mine').text()).toContain('in 2 classes: B3 Dev, M2 Cyber')
     await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-delete"]').trigger('click')
     await flushPromises()
-    expect(showError).toHaveBeenCalledWith('This learning path is still in 2 classes. Take it off them first.')
+    expect(showError).toHaveBeenCalledWith('This learning path is still in 3 classes, 1 of them archived: B3 Dev, M2 Cyber. Take it off them first.')
   })
 })

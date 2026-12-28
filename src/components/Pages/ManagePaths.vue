@@ -67,6 +67,7 @@ import { useNotification } from '../../composables/useNotification'
 import { useTranslations } from '../../composables/useTranslations'
 import { teacherService } from '../../services/domain/scenario/teacherService'
 import { userService } from '../../services/domain/user/userService'
+import { refusalOf } from '../../utils/refusalReason'
 import { nameOfUser } from '../../utils/userName'
 import { useCurrentUserStore } from '../../stores/currentUser'
 import { useLearningPathsStore, type LearningPath } from '../../stores/learningPaths'
@@ -86,7 +87,8 @@ const { t } = useTranslations({
       empty: 'A learning path puts your organization\'s labs in the order your learners play them.',
       by: 'by {name}',
       classes: 'in 1 class: {names} | in {n} classes: {names}',
-      inUse: 'This learning path is still in 1 class. Take it off the class first. | This learning path is still in {n} classes. Take it off them first.',
+      inUse: 'This learning path is still in the class {names}. Take it off the class first. | This learning path is still in {n} classes: {names}. Take it off them first.',
+      inUseArchived: 'This learning path is still in {n} classes, {archived} of them archived: {names}. Take it off them first.',
       loadError: 'The learning paths could not be loaded.',
       saveError: 'The learning path could not be saved.',
       labRefused: 'You can no longer put the lab "{title}" on this learning path. Remove it, then save.',
@@ -111,7 +113,8 @@ const { t } = useTranslations({
       empty: 'Un parcours range les labs de votre organisation dans l\'ordre où vos apprenants les font.',
       by: 'par {name}',
       classes: 'dans 1 classe\u00a0: {names} | dans {n} classes\u00a0: {names}',
-      inUse: 'Ce parcours est encore dans 1 classe. Retirez-le d\'abord de cette classe. | Ce parcours est encore dans {n} classes. Retirez-le d\'abord de ces classes.',
+      inUse: 'Ce parcours est encore dans la classe {names}. Retirez-le d\'abord de cette classe. | Ce parcours est encore dans {n} classes\u00a0: {names}. Retirez-le d\'abord de ces classes.',
+      inUseArchived: 'Ce parcours est encore dans {n} classes, dont {archived} archivées\u00a0: {names}. Retirez-le d\'abord de ces classes.',
       loadError: 'Impossible de charger les parcours.',
       saveError: 'Impossible d\'enregistrer le parcours.',
       labRefused: 'Vous ne pouvez plus mettre le lab "{title}" dans ce parcours. Retirez-le, puis enregistrez.',
@@ -257,11 +260,16 @@ function duplicate(path: LearningPath) {
 
 const busy = ref(false)
 
-// ocf-core keeps a path while it is in a class, and says in how many.
+// ocf-core keeps a path while it is in a class: it names the classes, and
+// counts the archived ones, which the trainer no longer sees.
 function whyNotDeleted(err: any): string {
-  const data = err.response?.data ?? {}
-  if (data.reason === 'path_in_use') return t('managePaths.inUse', { n: data.classes_count }, data.classes_count)
-  return data.error_message || t('managePaths.deleteError')
+  const { reason, details } = refusalOf(err)
+  if (reason !== 'path_in_use') return err.response?.data?.error_message || t('managePaths.deleteError')
+  const names: string[] = details.classes ?? []
+  const archived: number = details.archived_count ?? 0
+  const n = names.length + archived
+  const words = { n, archived, names: names.join(', ') }
+  return archived ? t('managePaths.inUseArchived', words) : t('managePaths.inUse', words, n)
 }
 
 async function remove(path: LearningPath) {
