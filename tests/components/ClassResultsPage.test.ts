@@ -1,6 +1,6 @@
 /**
- * "Bilan", in French: how far the class got on each lab, under the courses the
- * trainer filed them in, and the grades of an exam, which learners see only once
+ * "Bilan", in French: how far the class got on each lab, under the learning paths
+ * of the class, how far each learner got on them, and the grades of an exam, which learners see only once
  * published.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
@@ -11,7 +11,7 @@ import { openMenus } from '../helpers/openMenus'
 
 const api = vi.hoisted(() => ({
   getGroupAssignments: vi.fn(), getAssignmentsProgress: vi.fn(), getScenarioAnalytics: vi.fn(), getScenarioResults: vi.fn(),
-  publishResults: vi.fn(), unpublishResults: vi.fn(), allowRetake: vi.fn()
+  publishResults: vi.fn(), unpublishResults: vi.fn(), allowRetake: vi.fn(), getGroupLiveProgress: vi.fn()
 }))
 vi.mock('../../src/services/domain/scenario', () => ({ teacherService: api }))
 const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showConfirm: vi.fn(), showSuccess: vi.fn() }))
@@ -49,6 +49,7 @@ describe('Bilan', () => {
     learners.count = 12
     dialogs.showConfirm.mockResolvedValue(true)
     api.getScenarioAnalytics.mockResolvedValue({ total_sessions: 0, completed_count: 0, completion_rate: 0 })
+    api.getGroupLiveProgress.mockResolvedValue([])
   })
 
   it('says how far the class got, lab by lab and path by path', async () => {
@@ -148,5 +149,16 @@ describe('Bilan', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('Impossible de charger les résultats.')
+  })
+  it('says how far each learner got on each learning path, the furthest behind first', async () => {
+    const onPath = (status: string, position: number) => ({ assignment_id: `a${position}`, scenario_id: `s${position}`, scenario_title: 'x', status, learning_path_id: 'p-lin', learning_path_title: 'Linux', path_position: position, path_lab_count: 2 })
+    api.getGroupLiveProgress.mockResolvedValue([
+      { user_id: 'u1', user_name: 'Lou Petit', connected: false, assignments: [onPath('completed', 1), onPath('completed', 2)] },
+      { user_id: 'u2', user_name: 'Alex Martin', connected: false, assignments: [onPath('in_progress', 1), onPath('not_started', 2)] }
+    ])
+    const wrapper = await openPage([lab('shell', 'Linux')])
+
+    const rows = wrapper.findAll('[data-testid="path-completion-row"]').map(row => row.findAll('td').map(cell => cell.text()).join(' | '))
+    expect(rows).toEqual(['Alex Martin | 0 sur 2 labs terminés', 'Lou Petit | 2 sur 2 labs terminés'])
   })
 })

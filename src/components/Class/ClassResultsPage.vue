@@ -44,6 +44,8 @@
       </RowList>
     </FoldSection>
 
+    <PathCompletion :group-id="groupId" :learners="liveLearners" />
+
     <section class="labinux-results-records" :aria-label="t('classResults.records')">
       <h2>{{ t('classResults.records') }}</h2>
       <RowList>
@@ -71,6 +73,7 @@ import { useFormatters } from '../../composables/useFormatters'
 import { useNotification } from '../../composables/useNotification'
 import { useTranslations } from '../../composables/useTranslations'
 import { teacherService } from '../../services/domain/scenario'
+import type { LearnerLiveProgress } from '../../services/domain/scenario/teacherService'
 import { useTeacherGroupsStore } from '../../stores/teacherGroups'
 import type { AssignmentProgress, ScenarioAssignment } from '../../types/groupScenarios'
 import { sanitizeCSVField } from '../../utils/csv'
@@ -81,6 +84,7 @@ import FoldSection from '../Common/FoldSection.vue'
 import ListRow from '../Common/ListRow.vue'
 import RowList from '../Common/RowList.vue'
 import LabResultsDialog from '../Groups/LabResultsDialog.vue'
+import PathCompletion from './PathCompletion.vue'
 import Button from '../UI/Button.vue'
 
 const { t } = useTranslations({
@@ -176,9 +180,16 @@ async function loadProgress() {
   progress.value = new Map((await teacherService.getAssignmentsProgress(groupId.value)).map(row => [row.scenario_id, row]))
 }
 
+// Who finished what on the class's paths; the page stands without it.
+const liveLearners = ref<LearnerLiveProgress[]>([])
+async function loadLiveLearners() {
+  liveLearners.value = await teacherService.getGroupLiveProgress(groupId.value).catch(() => [])
+}
+
 async function load() {
   isLoading.value = true
   error.value = ''
+  loadLiveLearners()
   try {
     const [labs] = await Promise.all([teacherService.getGroupAssignments(groupId.value), loadProgress()])
     assignments.value = labs
