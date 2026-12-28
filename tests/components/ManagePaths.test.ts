@@ -231,4 +231,17 @@ describe('ManagePaths', () => {
 
     expect(showError).toHaveBeenCalledWith('You can no longer put one of the labs in the list on this learning path. Remove it, then save.')
   })
+
+  it('names the classes that run a path, and why a path in use cannot be deleted', async () => {
+    api.get.mockResolvedValue({ data: { data: [path('p1', 'Mine', { classes: [{ id: 'g1', name: 'B3 Dev' }, { id: 'g2', name: 'M2 Cyber' }] })], totalPages: 1 } })
+    api.delete.mockRejectedValue({ response: { status: 409, data: { reason: 'path_in_use', classes_count: 2 } } })
+    showConfirm.mockResolvedValue(true)
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(rowOf(wrapper, 'Mine').text()).toContain('in 2 classes: B3 Dev, M2 Cyber')
+    await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-delete"]').trigger('click')
+    await flushPromises()
+    expect(showError).toHaveBeenCalledWith('This learning path is still in 2 classes. Take it off them first.')
+  })
 })

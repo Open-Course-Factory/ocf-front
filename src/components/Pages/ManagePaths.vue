@@ -85,6 +85,8 @@ const { t } = useTranslations({
       emptyTitle: 'Create your first learning path',
       empty: 'A learning path puts your organization\'s labs in the order your learners play them.',
       by: 'by {name}',
+      classes: 'in 1 class: {names} | in {n} classes: {names}',
+      inUse: 'This learning path is still in 1 class. Take it off the class first. | This learning path is still in {n} classes. Take it off them first.',
       loadError: 'The learning paths could not be loaded.',
       saveError: 'The learning path could not be saved.',
       labRefused: 'You can no longer put the lab "{title}" on this learning path. Remove it, then save.',
@@ -108,6 +110,8 @@ const { t } = useTranslations({
       emptyTitle: 'Créez votre premier parcours',
       empty: 'Un parcours range les labs de votre organisation dans l\'ordre où vos apprenants les font.',
       by: 'par {name}',
+      classes: 'dans 1 classe\u00a0: {names} | dans {n} classes\u00a0: {names}',
+      inUse: 'Ce parcours est encore dans 1 classe. Retirez-le d\'abord de cette classe. | Ce parcours est encore dans {n} classes. Retirez-le d\'abord de ces classes.',
       loadError: 'Impossible de charger les parcours.',
       saveError: 'Impossible d\'enregistrer le parcours.',
       labRefused: 'Vous ne pouvez plus mettre le lab "{title}" dans ce parcours. Retirez-le, puis enregistrez.',
@@ -133,6 +137,7 @@ const paths = computed(() => pathsStore.orderedPaths.filter(path => path.organiz
 const detailsOf = (path: LearningPath) => [
   pathsStore.labCount(path.scenario_ids),
   authorOf(path),
+  classesOf(path),
   path.locked_order ? t('managePaths.locked') : '',
   path.shared_in_org ? t('managePaths.shared') : ''
 ].filter(Boolean).join(' · ')
@@ -148,6 +153,11 @@ async function loadAuthorNames() {
   } catch {
     // Without the names, the rows still read: only "by …" is left out.
   }
+}
+
+const classesOf = (path: LearningPath) => {
+  const n = path.classes?.length ?? 0
+  return n ? t('managePaths.classes', { n, names: path.classes!.map(group => group.name).join(', ') }, n) : ''
 }
 
 const authorOf = (path: LearningPath) => {
@@ -247,13 +257,20 @@ function duplicate(path: LearningPath) {
 
 const busy = ref(false)
 
+// ocf-core keeps a path while it is in a class, and says in how many.
+function whyNotDeleted(err: any): string {
+  const data = err.response?.data ?? {}
+  if (data.reason === 'path_in_use') return t('managePaths.inUse', { n: data.classes_count }, data.classes_count)
+  return data.error_message || t('managePaths.deleteError')
+}
+
 async function remove(path: LearningPath) {
   if (!await showConfirm(t('managePaths.deleteConfirm', { title: path.title }))) return
   busy.value = true
   try {
     await pathsStore.deleteEntity('/learning-paths', path.id)
   } catch (err: any) {
-    showError(err.response?.data?.error_message || t('managePaths.deleteError'))
+    showError(whyNotDeleted(err))
   } finally {
     busy.value = false
   }
