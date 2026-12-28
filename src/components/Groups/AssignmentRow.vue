@@ -10,8 +10,9 @@
 
 <template>
   <ListRow lead-on-top class="labinux-assignment-row" :title="title" :details="details" menu-testid="assignment-menu">
-    <template #lead><span v-if="position" class="badge badge-soft-neutral badge-rank labinux-assignment-position"><span aria-hidden="true" data-testid="assignment-position">{{ position }}</span><span class="ocf-sr-only">{{ t('assignmentRow.position', { n: position }) }}</span></span><StateLabel :tone="assignment.is_active ? 'success' : 'muted'" :over="!assignment.is_active" data-testid="assignment-visibility">{{ assignment.is_active ? t('assignmentRow.visible') : t('assignmentRow.hidden') }}</StateLabel></template>
-    <template v-if="canEditGroup" #action>
+    <template #lead><span v-if="position" class="badge badge-soft-neutral badge-rank labinux-assignment-position"><span aria-hidden="true" data-testid="assignment-position">{{ position }}</span><span class="ocf-sr-only">{{ t('assignmentRow.position', { n: position }) }}</span></span><span v-else-if="onPath" class="badge badge-rank labinux-assignment-position is-empty" aria-hidden="true"></span><StateLabel :tone="assignment.is_active ? 'success' : 'muted'" :over="!assignment.is_active" data-testid="assignment-visibility">{{ assignment.is_active ? t('assignmentRow.visible') : t('assignmentRow.hidden') }}</StateLabel></template>
+    <!-- Taken off its path, a lab is kept for its results only: nothing to show or start. -->
+    <template v-if="canEditGroup && !assignment.removed_from_path" #action>
       <Button variant="ghost" :disabled="togglingVisibility" :title="assignment.is_active ? t('assignmentRow.hideHint') : t('assignmentRow.showHint')" data-testid="toggle-visibility" @click="emit('toggle-visibility')">{{ assignment.is_active ? t('assignmentRow.hide') : t('assignmentRow.show') }}</Button>
       <Button variant="outline-primary" :loading="bulkStarting" data-testid="bulk-start" @click="emit('bulk-start')">{{ t('assignmentRow.start') }}</Button>
     </template>
@@ -42,6 +43,8 @@ const props = defineProps<{
   togglingVisibility?: boolean
   /** Its place on the class's learning path, from 1; none for a lab on its own. */
   position?: number
+  /** In a path's list: a lab with no place keeps the place's room, so the titles line up. */
+  onPath?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -134,6 +137,10 @@ const details = computed(() => {
 <style scoped>
 .labinux-assignment-position {
   margin-right: var(--spacing-sm);
+}
+
+.labinux-assignment-position.is-empty {
+  visibility: hidden;
 }
 
 .labinux-assignment-row .labinux-state {

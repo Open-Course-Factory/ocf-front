@@ -23,6 +23,18 @@ describe('AssignmentRow', () => {
     expect(mountRow({ progress: { ...progress, total_count: 0 } }).text()).toContain('personne ne l\'a commencé')
   })
 
+  it('offers neither showing nor starting a lab taken off its learning path', () => {
+    const row = mountRow({ assignment: { ...assignment, is_active: false, removed_from_path: true } })
+    expect(row.find('[data-testid="toggle-visibility"]').exists()).toBe(false)
+    expect(row.find('[data-testid="bulk-start"]').exists()).toBe(false)
+  })
+
+  it('keeps the place of the position on a path\'s lab that has none, so the titles line up', () => {
+    const row = mountRow({ assignment: { ...assignment, removed_from_path: true }, onPath: true })
+    expect(row.find('.labinux-assignment-position.is-empty').exists()).toBe(true)
+    expect(mountRow().find('.labinux-assignment-position').exists()).toBe(false)
+  })
+
   it('says a lab was taken off its learning path', () => {
     expect(mountRow({ assignment: { ...assignment, is_active: false, removed_from_path: true } }).text()).toContain('retiré du parcours')
     expect(mountRow().text()).not.toContain('retiré du parcours')

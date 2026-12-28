@@ -93,4 +93,10 @@ describe('the labs of a class, by learning path', () => {
     const wrapper = await openTab([lab('shell', ['Linux', 1]), { ...lab('old', ['Linux', 0], false), removed_from_path: true }])
     expect(wrapper.get('[data-testid="lab-section"]').text()).toContain('1 lab sur 3, 1 visible par les apprenants')
   })
+  it('never shows again a lab taken off the path when showing the whole path', async () => {
+    const wrapper = await openTab([lab('shell', ['Linux', 1], false), { ...lab('old', ['Linux', 0], false), removed_from_path: true }])
+    await wrapper.get('[data-testid="toggle-section"]').trigger('click')
+    await flushPromises()
+    expect(api.setAssignmentActive.mock.calls).toEqual([['shell', true]])
+  })
 })

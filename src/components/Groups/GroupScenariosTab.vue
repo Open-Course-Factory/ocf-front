@@ -348,7 +348,8 @@ const sectionBusy = ref(false)
 /** One request per lab; whatever was refused, the list then shows what was saved. */
 async function setSectionVisible(labs: ScenarioAssignment[], visible: boolean) {
   sectionBusy.value = true
-  const results = await Promise.allSettled(labs.filter(lab => lab.is_active !== visible).map(async lab => {
+  // A lab taken off its path stays hidden: only its results are kept.
+  const results = await Promise.allSettled(labs.filter(lab => !lab.removed_from_path && lab.is_active !== visible).map(async lab => {
     await teacherService.setAssignmentActive(lab.id, visible)
     lab.is_active = visible
   }))
@@ -528,6 +529,7 @@ onMounted(() => {
           :key="assignment.id"
           :assignment="assignment"
           :position="section.key ? assignment.path_position : undefined"
+          :on-path="!!section.key"
           :progress="progressByScenario.get(assignment.scenario_id) ?? null"
           :can-edit-group="canEditGroup"
           :bulk-starting="bulkStartingId === assignment.id"
