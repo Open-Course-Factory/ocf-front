@@ -292,7 +292,7 @@ describe('paused run', () => {
  * ocf-core keeps a normal run open when its container disappears (TTL, a
  * deleted terminal, a non-persistent plan) and reports it as
  * `resume_mode: 'rebuild'`. Launching again is refused with session_exists,
- * so the card must offer the two ways forward: Rebuild and resume — POST
+ * so the card must offer the two ways forward: Resume at step N — POST
  * /scenario-sessions/:id/resume builds a new machine at the learner's step —
  * and Start over, which abandons the run and launches a fresh one. Paused runs
  * get Start over too: their Resume is kept.
@@ -333,33 +333,30 @@ describe('run to rebuild', () => {
     return wrapper
   }
 
-  it('marks the run to rebuild and names the step it resumes at', async () => {
+  it('marks the run to restart and says its validated steps are kept', async () => {
     const wrapper = mountLauncher()
     await flushPromises()
 
     const card = wrapper.find('[data-testid="scenario-card"]').text()
-    expect(card).toContain('To rebuild')
-    expect(card).toContain('Step 4')
+    expect(card).toContain('To restart')
+    expect(card).toContain('Your machine starts afresh, your validated steps are kept.')
   })
 
-  // The badge already says "To rebuild": the details line does not repeat it.
-  it('says "To rebuild" once when there is no step to name', async () => {
+  it('says where the learner left off when there is no step to name', async () => {
     getMySessionsMock.mockResolvedValue([{ ...myRun('rebuild'), completed_steps: undefined }])
     const wrapper = mountLauncher()
     await flushPromises()
 
-    const card = wrapper.find('[data-testid="scenario-card"]').text()
-    expect(card.match(/To rebuild|Needs rebuilding/g)).toEqual(['To rebuild'])
+    expect(wrapper.find('[data-testid="scenario-rebuild-btn"]').text()).toBe('Resume where I left off')
   })
 
-  it('offers Rebuild and resume and Start over, not a Resume into the gone terminal', async () => {
+  it('offers to resume at the step and Start over, not a Resume into the gone terminal', async () => {
     const wrapper = mountLauncher()
     await flushPromises()
 
     const rebuild = wrapper.find('[data-testid="scenario-rebuild-btn"]')
     expect(rebuild.exists()).toBe(true)
-    // One spelling everywhere, the session view's banner included.
-    expect(rebuild.text()).toBe('Rebuild and resume')
+    expect(rebuild.text()).toBe('Resume at step 4')
     expect(wrapper.find('[data-testid="scenario-start-over-btn"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="scenario-resume-btn"]').exists()).toBe(false)
   })
@@ -368,7 +365,7 @@ describe('run to rebuild', () => {
     const wrapper = mountLauncher('fr')
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="scenario-rebuild-btn"]').text()).toBe('Reconstruire et reprendre')
+    expect(wrapper.find('[data-testid="scenario-rebuild-btn"]').text()).toBe("Reprendre à l'étape 4")
   })
 
   it('opens the new terminal as soon as the resume answers, without waiting for the replay', async () => {

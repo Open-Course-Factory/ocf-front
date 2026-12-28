@@ -110,8 +110,8 @@ const { t } = useTranslations({
     provisioning: {
       title: 'Setting up your environment...',
       detail: 'Creating terminal and preparing lab. This may take a few minutes.',
-      rebuildTitle: 'Rebuilding your environment...',
-      rebuildDetail: 'Preparing a fresh machine at your step. This may take a few minutes.',
+      rebuildTitle: 'Restarting your machine...',
+      rebuildDetail: 'Your machine starts afresh at the step you had reached. This may take a few minutes.',
       cancel: 'Cancel',
       cancelling: 'Cancelling...'
     }
@@ -120,8 +120,8 @@ const { t } = useTranslations({
     provisioning: {
       title: 'Préparation de votre environnement...',
       detail: 'Création du terminal et préparation du lab. Cela peut prendre quelques minutes.',
-      rebuildTitle: 'Reconstruction de votre environnement...',
-      rebuildDetail: 'Préparation d\'une nouvelle machine à votre étape. Cela peut prendre quelques minutes.',
+      rebuildTitle: 'Relance de votre machine...',
+      rebuildDetail: 'Votre machine redémarre à neuf à l\'étape où vous en étiez. Cela peut prendre quelques minutes.',
       cancel: 'Annuler',
       cancelling: 'Annulation...'
     }

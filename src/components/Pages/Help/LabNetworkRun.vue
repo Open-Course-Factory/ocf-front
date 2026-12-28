@@ -98,7 +98,7 @@ const { t } = useTranslations({
       stop: {
         title: 'Stop and resume the lab',
         together: 'The machines go together: you cannot stop only one of them. For a lab with three machines, the button [[Stop the machines (3), keep my progress]] stops all three.',
-        resume: 'The steps you have completed are kept. To go on later, open the lab again and click [[Rebuild and resume]]: its machines are rebuilt at the step you had reached.',
+        resume: 'The steps you have completed are kept. To go on later, open the lab again and click [[Resume at step N]]: its machines start afresh at the step you had reached.',
         ends: 'In a few labs, stopping ends the attempt. The button then says [[Stop the lab (3 machines)]], and you cannot resume.',
         lost: 'What you did on the machines is lost when they stop: files you created, software you installed. Copy what you want to keep first.'
       },
@@ -141,7 +141,7 @@ const { t } = useTranslations({
       stop: {
         title: 'Arrêter et reprendre le lab',
         together: 'Les machines fonctionnent ensemble\u00a0: vous ne pouvez pas en arrêter une seule. Dans un lab à trois machines, le bouton [[Arrêter les machines (3), garder ma progression]] arrête les trois.',
-        resume: 'Les étapes que vous avez validées sont conservées. Pour continuer plus tard, rouvrez le lab et cliquez sur [[Reconstruire et reprendre]]\u00a0: ses machines sont recréées à l\'étape où vous en étiez.',
+        resume: 'Les étapes que vous avez validées sont conservées. Pour continuer plus tard, rouvrez le lab et cliquez sur [[Reprendre à l\'étape N]]\u00a0: ses machines redémarrent à neuf à l\'étape où vous en étiez.',
         ends: 'Dans quelques labs, l\'arrêt met fin à la tentative. Le bouton indique alors [[Arrêter le lab (3 machines)]], et vous ne pourrez pas reprendre.',
         lost: 'Ce que vous avez fait sur les machines est perdu quand elles s\'arrêtent\u00a0: les fichiers créés, les logiciels installés. Copiez d\'abord ce que vous voulez garder.'
       },

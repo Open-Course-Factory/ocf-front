@@ -217,7 +217,7 @@ test('learner pauses a scenario run and resumes it at the same step', async ({ p
 });
 
 // ---------------------------------------------------------------------------
-// Rebuild and resume. The learner deletes the paused terminal: the container
+// Resume at step N. The learner deletes the paused terminal: the container
 // is gone, but the run is not over. The card offers Rebuild & resume, which
 // builds a NEW terminal at step 2 — the scenario setup and the background of
 // every step up to 2 replayed, the flag re-planted from the stored value — so
@@ -249,7 +249,7 @@ test('learner deletes a paused run\'s terminal, rebuilds it and resumes at the s
 
   await navigateViaMenuCategory(page, 'scenarios', '/labs');
   const card = await findLab(page, FIXTURE_TITLE);
-  await expect(card).toContainText(/To rebuild|À reconstruire/, { timeout: 15_000 });
+  await expect(card).toContainText(/To restart|À relancer/, { timeout: 15_000 });
   await card.getByTestId('scenario-rebuild-btn').click();
 
   // A new terminal, not the deleted one.

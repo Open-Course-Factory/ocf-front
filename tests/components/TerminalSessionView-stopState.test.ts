@@ -760,9 +760,9 @@ describe('TerminalSessionView — rebuild banner copy', () => {
     await flushPromises()
 
     const banner = wrapper.find('.ocf-console-overlay')
-    expect(banner.text()).toMatch(/progress is kept/i)
+    expect(banner.text()).toMatch(/validated steps are kept/i)
     expect(banner.text()).toMatch(/files you created yourself are not restored/i)
-    expect(wrapper.find('[data-testid="rebuild-session-cta"]').text()).toBe('Rebuild and resume')
+    expect(wrapper.find('[data-testid="rebuild-session-cta"]').text()).toBe('Resume where I left off')
     wrapper.unmount()
   })
 
@@ -771,9 +771,9 @@ describe('TerminalSessionView — rebuild banner copy', () => {
     await flushPromises()
 
     const banner = wrapper.find('.ocf-console-overlay')
-    expect(banner.text()).toMatch(/progression est conservée/i)
+    expect(banner.text()).toMatch(/étapes validées sont gardées/i)
     expect(banner.text()).toMatch(/les fichiers que vous aviez créés ne sont pas restaurés/i)
-    expect(wrapper.find('[data-testid="rebuild-session-cta"]').text()).toBe('Reconstruire et reprendre')
+    expect(wrapper.find('[data-testid="rebuild-session-cta"]').text()).toBe("Reprendre où j'en étais")
     wrapper.unmount()
   })
 })
@@ -854,8 +854,8 @@ describe('TerminalSessionView — a run being rebuilt', () => {
     await flushPromises()
 
     const overlay = wrapper.find('.ocf-console-overlay')
-    expect(overlay.find('h3').text()).toMatch(/rebuilding your environment/i)
-    expect(overlay.find('.provisioning-detail').text()).toMatch(/fresh machine/i)
+    expect(overlay.find('h3').text()).toMatch(/restarting your machine/i)
+    expect(overlay.find('.provisioning-detail').text()).toMatch(/starts afresh/i)
     expect(overlay.text()).not.toMatch(/Setting up your environment|Creating terminal and preparing lab/)
     wrapper.unmount()
   })
@@ -865,8 +865,8 @@ describe('TerminalSessionView — a run being rebuilt', () => {
     await flushPromises()
 
     const overlay = wrapper.find('.ocf-console-overlay')
-    expect(overlay.find('h3').text()).toMatch(/reconstruction de votre environnement/i)
-    expect(overlay.find('.provisioning-detail').text()).toMatch(/nouvelle machine/i)
+    expect(overlay.find('h3').text()).toMatch(/relance de votre machine/i)
+    expect(overlay.find('.provisioning-detail').text()).toMatch(/redémarre à neuf/i)
     expect(overlay.text()).not.toMatch(/Préparation de votre environnement|Création du terminal/)
     wrapper.unmount()
   })
@@ -936,7 +936,7 @@ describe('TerminalSessionView — a run being rebuilt', () => {
     expect(cta.element.closest('.ocf-console-overlay')).not.toBeNull()
     expect(mockShowError).toHaveBeenCalledTimes(1)
     const message = String(mockShowError.mock.calls[0][0])
-    expect(message).toMatch(/could not be rebuilt/i)
+    expect(message).toMatch(/could not restart/i)
     expect(message).toMatch(/progress is kept/i)
 
     // And the rebuild can be tried again from there.

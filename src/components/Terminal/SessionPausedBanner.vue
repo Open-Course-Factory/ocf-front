@@ -84,9 +84,9 @@ const { t } = useTranslations({
       resumeScenario: 'Resume the lab',
       resuming: 'Resuming…',
       deleteButton: 'Delete permanently',
-      rebuildTitle: 'Environment lost',
-      rebuildBody: 'This lab\'s machine no longer exists, but your progress is kept. Rebuilding prepares a fresh machine at the step you were on; files you created yourself are not restored.',
-      rebuild: 'Rebuild and resume'
+      rebuildTitle: 'Machine to restart',
+      rebuildBody: 'This lab\'s machine no longer exists. Your validated steps are kept: the machine starts afresh at the step you had reached. Files you created yourself are not restored.',
+      rebuild: 'Resume where I left off'
     }
   },
   fr: {
@@ -99,9 +99,9 @@ const { t } = useTranslations({
       resumeScenario: 'Reprendre le lab',
       resuming: 'Reprise…',
       deleteButton: 'Supprimer définitivement',
-      rebuildTitle: 'Environnement perdu',
-      rebuildBody: 'La machine de ce lab n\'existe plus, mais votre progression est conservée. La reconstruction prépare une nouvelle machine à l\'étape où vous en étiez ; les fichiers que vous aviez créés ne sont pas restaurés.',
-      rebuild: 'Reconstruire et reprendre'
+      rebuildTitle: 'Machine à relancer',
+      rebuildBody: 'La machine de ce lab n\'existe plus. Vos étapes validées sont gardées\u00a0: la machine redémarre à neuf à l\'étape où vous en étiez. Les fichiers que vous aviez créés ne sont pas restaurés.',
+      rebuild: 'Reprendre où j\'en étais'
     }
   }
 })
