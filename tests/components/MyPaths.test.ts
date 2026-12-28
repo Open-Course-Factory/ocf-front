@@ -34,9 +34,11 @@ vi.mock('../../src/composables/useScenarioEditorAccess', async () => {
   const { ref } = await import('vue')
   return { useScenarioEditorAccess: () => ({ canAccessScenarioEditor: ref(false), canExportScenario: () => false }) }
 })
+const { isAdmin, canRunClassrooms } = vi.hoisted(() => ({ isAdmin: { value: false }, canRunClassrooms: { value: false } }))
 vi.mock('../../src/composables/useAdminViewMode', () => ({
-  useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } })
+  useAdminViewMode: () => ({ isAdmin, shouldFilterAsStandardUser: { value: false } })
 }))
+vi.mock('../../src/composables/useClassroomEntitlement', () => ({ useClassroomEntitlement: () => ({ canRunClassrooms }) }))
 
 const PATH = { id: 'p1', title: 'Débuter sous Linux', description: 'Les bases du shell.', is_public: true, shared_in_org: false, locked_order: true, scenario_ids: ['a', 'b', 'c'] }
 const { api } = vi.hoisted(() => ({
@@ -64,7 +66,7 @@ function mountPage() {
   return mount(MyPaths, {
     global: {
       plugins: [createI18n({ legacy: false, locale: 'en', fallbackLocale: 'en', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
-      stubs: { ...openMenus, AdminBadge: true, ScenarioProvisioningOverlay: true, 'router-link': { props: ['to'], template: '<a><slot /></a>' } }
+      stubs: { ...openMenus, AdminBadge: true, ScenarioProvisioningOverlay: true, 'router-link': { props: ['to'], template: '<a :href="to"><slot /></a>' } }
     }
   })
 }
@@ -74,6 +76,8 @@ describe('MyPaths', () => {
     vi.clearAllMocks()
     setActivePinia(createPinia())
     localStorage.clear()
+    isAdmin.value = false
+    canRunClassrooms.value = false
     listScenariosMock.mockResolvedValue([lab('a', 'Files'), lab('b', 'Permissions'), lab('c', 'Processes')])
     getMySessionsMock.mockResolvedValue([completed('a')])
   })
@@ -133,4 +137,23 @@ describe('MyPaths', () => {
 
     expect(showError).toHaveBeenCalledWith('This lab opens once you have finished the lab "Permissions", the one before it in your learning path. To do the labs in any order, stop following this learning path.')
   })
+  it('shows a trainer, then an administrator, where they write paths, even with no path to show', async () => {
+    api.get.mockImplementation(() => Promise.resolve({ data: { data: [], totalPages: 1 } }))
+    expect((await mountLoaded()).find('[data-testid="manage-paths-link"]').exists()).toBe(false)
+
+    canRunClassrooms.value = true
+    const forTrainer = await mountLoaded()
+    expect(forTrainer.get('[data-testid="manage-paths-link"]').attributes('href')).toBe('/manage-paths')
+    expect(forTrainer.get('.empty-state-page').text()).toContain('Manage learning paths')
+
+    canRunClassrooms.value = false
+    isAdmin.value = true
+    expect((await mountLoaded()).get('[data-testid="manage-paths-link"]').attributes('href')).toBe('/admin/learning-paths')
+  })
 })
+
+async function mountLoaded() {
+  const wrapper = mountPage()
+  await flushPromises()
+  return wrapper
+}

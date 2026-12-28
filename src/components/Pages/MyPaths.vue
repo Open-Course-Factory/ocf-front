@@ -12,12 +12,21 @@
 
 <template>
   <PageFrame class="labinux-my-paths">
-    <PageHeader :title="t('myPaths.title')" :intro="t('myPaths.intro')" />
+    <PageHeader :title="t('myPaths.title')" :intro="t('myPaths.intro')">
+      <router-link v-if="managePage" :to="managePage" data-testid="manage-paths-link">{{ t('myPaths.manage') }}</router-link>
+    </PageHeader>
 
     <!-- Until both the paths and their labs are in: rows appearing late would push the page. -->
     <div v-if="isLoading && (!paths.length || !labs.length)" class="labinux-row-skeleton" aria-busy="true"><span v-for="n in 4" :key="n"></span></div>
     <EmptyState v-else-if="error" :icon="TriangleAlert" :title="error" description="" :action-text="t('myPaths.retry')" @action="load" />
-    <EmptyState v-else-if="!paths.length" :icon="Route" :title="t('myPaths.emptyTitle')" :description="t('myPaths.empty')" />
+    <EmptyState
+      v-else-if="!paths.length"
+      :icon="Route"
+      :title="t('myPaths.emptyTitle')"
+      :description="t('myPaths.empty')"
+      :action-text="managePage ? t('myPaths.manage') : undefined"
+      @action="router.push(managePage)"
+    />
 
     <FoldSection
       v-for="path in paths"
@@ -70,6 +79,7 @@
 <script setup lang="ts">
 import { Route, TriangleAlert } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import EmptyState from '../Common/EmptyState.vue'
 import FoldSection from '../Common/FoldSection.vue'
 import PageFrame from '../Common/PageFrame.vue'
@@ -80,6 +90,8 @@ import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay
 import Button from '../UI/Button.vue'
 import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useLabLaunch } from '../../composables/useLabLaunch'
+import { useAdminViewMode } from '../../composables/useAdminViewMode'
+import { useClassroomEntitlement } from '../../composables/useClassroomEntitlement'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
 import { useMyLabs } from '../../composables/useMyLabs'
 import { useNotification } from '../../composables/useNotification'
@@ -99,6 +111,7 @@ const { t } = useTranslations({
       loadError: 'The learning paths could not be loaded.',
       followError: 'The learning path could not be changed. Try again.',
       progress: '{done} of {total} lab finished | {done} of {total} labs finished',
+      manage: 'Manage learning paths',
       follow: 'Follow',
       unfollow: 'Stop following'
     }
@@ -113,6 +126,7 @@ const { t } = useTranslations({
       loadError: 'Impossible de charger les parcours.',
       followError: 'Impossible de modifier le parcours. Réessayez.',
       progress: '{done} sur {total} lab terminé | {done} sur {total} labs terminés',
+      manage: 'Gérer les parcours',
       follow: 'Suivre',
       unfollow: 'Ne plus suivre'
     }
@@ -120,6 +134,13 @@ const { t } = useTranslations({
 })
 
 const { showError } = useNotification()
+const router = useRouter()
+
+// Where this person writes paths: their organization's as a trainer, the
+// platform's as an administrator; '' for a learner.
+const { canRunClassrooms } = useClassroomEntitlement()
+const { isAdmin } = useAdminViewMode()
+const managePage = computed(() => canRunClassrooms.value ? '/manage-paths' : isAdmin.value ? '/admin/learning-paths' : '')
 const pathsStore = useLearningPathsStore()
 const followsStore = useLearningPathFollowsStore()
 const { scenarios, runs, isLoading: labsLoading, error: labsError, load: loadLabs, currentOrgId } = useLoadedLabs()
