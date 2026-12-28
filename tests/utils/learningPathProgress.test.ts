@@ -42,3 +42,9 @@ describe('pathProgress', () => {
     expect(progress.labs.map(lab => lab.lockedBehind)).toEqual([null, null, 'b', null])
   })
 })
+
+describe('pathProgress on a path without labs', () => {
+  it('reads null, as ocf-core sends it, as no lab', () => {
+    expect(pathProgress({ scenario_ids: null, locked_order: true }, new Set(), true)).toEqual({ labs: [], done: 0, total: 0 })
+  })
+})

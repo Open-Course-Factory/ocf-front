@@ -17,8 +17,8 @@ export interface LearningPath {
   shared_in_org: boolean
   /** Its followers open a lab only once they have completed the one before. */
   locked_order: boolean
-  /** Its labs in order; ocf-core leaves out those that no longer resolve for the reader. */
-  scenario_ids: string[]
+  /** Its labs in order; ocf-core leaves out those that no longer resolve for the reader, and sends null for none. */
+  scenario_ids: string[] | null
 }
 
 /**
@@ -53,7 +53,7 @@ export const useLearningPathsStore = defineStore('learning-paths', () => {
     }
   })
 
-  const labCount = (ids: string[] = []) => t('learningPaths.labCount', { n: ids.length }, ids.length)
+  const labCount = (ids: string[] | null) => t('learningPaths.labCount', { n: ids?.length ?? 0 }, ids?.length ?? 0)
 
   const fieldList = computed(() => buildFieldList([
     field('id').hidden().readonly(),

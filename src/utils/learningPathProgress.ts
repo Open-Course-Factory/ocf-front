@@ -30,10 +30,11 @@ export function completedLabIds(runs: MyScenarioSession[]): Set<string> {
  * closed while the lab just before it is not completed: scenarioHooks.PathLockOf
  * in ocf-core, which refuses the launch by the same rule.
  */
-export function pathProgress(path: { scenario_ids: string[], locked_order: boolean }, completed: Set<string>, followed: boolean): PathProgress {
+export function pathProgress(path: { scenario_ids: string[] | null, locked_order: boolean }, completed: Set<string>, followed: boolean): PathProgress {
   const locks = followed && path.locked_order
-  const labs = path.scenario_ids.map((id, rank) => {
-    const previous = path.scenario_ids[rank - 1]
+  const ids = path.scenario_ids ?? []
+  const labs = ids.map((id, rank) => {
+    const previous = ids[rank - 1]
     return { id, completed: completed.has(id), lockedBehind: locks && previous && !completed.has(previous) ? previous : null }
   })
   return { labs, done: labs.filter(lab => lab.completed).length, total: labs.length }

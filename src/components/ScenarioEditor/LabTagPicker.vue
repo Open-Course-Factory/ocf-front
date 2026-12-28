@@ -5,7 +5,8 @@
  *
  * A lab's tags, in order: the author picks them from the platform's list,
  * moves one earlier or removes it. The first gives the lab its colours
- * (labPalette), so its swatch is shown beside each tag.
+ * (labPalette), so its swatch is shown beside each tag. A learning path
+ * picks its labs in order with it too, with its own words.
  */
 -->
 
@@ -24,10 +25,10 @@
       </li>
     </ul>
     <select v-if="offered.length" :id="inputId" class="form-control" value="" data-testid="lab-tag-add" @change="add">
-      <option value="">{{ t('labTagPicker.add') }}</option>
+      <option value="">{{ addLabel ?? t('labTagPicker.add') }}</option>
       <option v-for="tag in offered" :key="tag.key" :value="tag.key">{{ tag.name }}</option>
     </select>
-    <small class="labinux-lab-tags-hint">{{ t('labTagPicker.hint') }}</small>
+    <small class="labinux-lab-tags-hint">{{ hint ?? t('labTagPicker.hint') }}</small>
   </div>
 </template>
 
@@ -44,7 +45,10 @@ const props = withDefaults(defineProps<{
   /** The platform's tags, named in the app's language. */
   options: LabTag[]
   inputId?: string
-}>(), { inputId: undefined })
+  /** The first option and the line under the list, for a pick that is not of tags. */
+  addLabel?: string
+  hint?: string
+}>(), { inputId: undefined, addLabel: undefined, hint: undefined })
 const emit = defineEmits<{ 'update:modelValue': [keys: string[]] }>()
 
 const { t } = useTranslations({

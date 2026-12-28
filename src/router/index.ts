@@ -421,6 +421,12 @@ const basicRoutes = [
         meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
+        path: 'admin/learning-paths',
+        name: 'AdminLearningPaths',
+        component: () => import('../components/Pages/Admin/LearningPaths.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true }
+      },
+      {
         path: 'admin/lab-step-hints',
         name: 'AdminScenarioStepHints',
         component: () => import('../components/Pages/Admin/ScenarioStepHints.vue'),
