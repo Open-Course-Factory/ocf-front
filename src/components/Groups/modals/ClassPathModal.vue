@@ -18,7 +18,7 @@
     show-default-footer
     :confirm-text="path ? t('classPath.save') : t('classPath.add')"
     :cancel-text="t('classPath.cancel')"
-    :confirm-disabled="!path && !chosenId"
+    :confirm-disabled="(!path && !chosenId) || datesInverted"
     confirm-test-id="class-path-save"
     @confirm="save"
     @close="emit('close')"
@@ -34,19 +34,20 @@
       </div>
       <div class="labinux-field">
         <label for="class-path-start" class="labinux-field-label">{{ t('classPath.start') }}</label>
-        <input id="class-path-start" v-model="start" type="date" class="labinux-input" />
+        <input id="class-path-start" v-model="start" type="date" class="labinux-input" aria-describedby="class-path-dates-help" />
       </div>
       <div class="labinux-field">
         <label for="class-path-deadline" class="labinux-field-label">{{ t('classPath.deadline') }}</label>
-        <input id="class-path-deadline" v-model="deadline" type="date" class="labinux-input" />
-        <span class="labinux-field-help">{{ t('classPath.datesHelp') }}</span>
+        <input id="class-path-deadline" v-model="deadline" type="date" class="labinux-input" :aria-invalid="datesInverted ? 'true' : undefined" aria-describedby="class-path-dates-help class-path-dates-error" />
+        <span id="class-path-dates-help" class="labinux-field-help">{{ t('classPath.datesHelp') }}</span>
+        <span id="class-path-dates-error" class="labinux-field-help is-error" data-testid="class-path-dates-error">{{ datesInverted ? t('classPath.inverted') : '' }}</span>
       </div>
     </form>
   </BaseModal>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import BaseModal from '../../Modals/BaseModal.vue'
 import { useTranslations } from '../../../composables/useTranslations'
 
@@ -73,7 +74,8 @@ const { t } = useTranslations({
       choose: 'Choose a learning path',
       none: 'Every learning path you can give is already in this class.',
       start: 'Opens on',
-      deadline: 'To finish by',
+      deadline: 'Due on',
+      inverted: 'The due date comes before the opening date.',
       datesHelp: 'Every lab of the path takes these dates.',
       add: 'Add',
       save: 'Save',
@@ -88,7 +90,8 @@ const { t } = useTranslations({
       choose: 'Choisir un parcours',
       none: 'Tous les parcours que vous pouvez donner sont déjà dans cette classe.',
       start: 'Ouvre le',
-      deadline: 'À terminer le',
+      deadline: 'À rendre le',
+      inverted: 'La date à rendre vient avant la date d\'ouverture.',
       datesHelp: 'Tous les labs du parcours prennent ces dates.',
       add: 'Ajouter',
       save: 'Enregistrer',
@@ -100,6 +103,8 @@ const { t } = useTranslations({
 const chosenId = ref('')
 const start = ref('')
 const deadline = ref('')
+// Two "YYYY-MM-DD" days compare as text.
+const datesInverted = computed(() => !!start.value && !!deadline.value && deadline.value < start.value)
 
 // A date input reads "YYYY-MM-DD" on the trainer's clock; sv-SE writes a day that way.
 const dayOf = (iso?: string) => iso ? new Date(iso).toLocaleDateString('sv-SE') : ''
@@ -115,6 +120,7 @@ watch(() => props.visible, visible => {
 })
 
 function save() {
+  if (datesInverted.value) return
   const pathId = props.path?.id ?? chosenId.value
   if (pathId) emit('save', pathId, { start_date: startOf(start.value), deadline: endOf(deadline.value) })
 }

@@ -135,4 +135,17 @@ describe('the learning paths of a class', () => {
     expect(post).toHaveBeenCalledWith('/users/batch', { user_ids: ['u1'] })
     expect(wrapper.get('[data-testid="bulk-stub"]').text()).toBe('2|Alex Martin:Files')
   })
+  it('refuses a deadline before the start, and says why', async () => {
+    const wrapper = await openTab([onPath('shell')])
+    await wrapper.get('[data-testid="path-dates"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="path-dates"]').text()).toBe('Dates du parcours')
+
+    await wrapper.get('#class-path-start').setValue('2027-02-10')
+    await wrapper.get('#class-path-deadline').setValue('2027-02-01')
+    expect(wrapper.get('[data-testid="class-path-dates-error"]').text()).toBe('La date à rendre vient avant la date d\'ouverture.')
+    expect(wrapper.get('[data-testid="class-path-save"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('#class-path-deadline').attributes('aria-describedby')).toContain('class-path-dates-help')
+    expect(wrapper.text()).toContain('À rendre le')
+  })
 })

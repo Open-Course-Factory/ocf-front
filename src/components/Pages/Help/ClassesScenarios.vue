@@ -148,7 +148,7 @@ const { t } = useTranslations({
           title: 'Giving the class a learning path',
           p1: 'A learning path is a series of labs to play in order, which you write in Manage learning paths. The class page shows the labs by path, numbered in their order; the labs you add on their own come last.',
           add: '<strong>Add a learning path</strong>: choose the path, and the dates of its labs. Every lab of the path comes with them.',
-          dates: '<strong>Dates</strong>, beside a path: change the dates of all its labs at once.',
+          dates: '<strong>Path dates</strong>, beside a path: change the dates of all its labs at once.',
           detach: '<strong>Take off the class</strong>: the labs stay in the class, outside any path.',
           hide: '<strong>Hide all</strong> or <strong>Show all</strong>: for every lab of the path at once.',
           fold: 'Click the name of a path to fold it. This browser remembers the folded ones.'
@@ -217,7 +217,7 @@ const { t } = useTranslations({
           title: 'Donner un parcours à la classe',
           p1: 'Un parcours est une suite de labs à faire dans l\'ordre, que vous écrivez dans Gérer les parcours. La page de la classe montre les labs par parcours, numérotés dans leur ordre\u00a0; les labs ajoutés seuls viennent à la fin.',
           add: '<strong>Ajouter un parcours</strong>\u00a0: choisissez le parcours et les dates de ses labs. Tous les labs du parcours arrivent avec ces dates.',
-          dates: '<strong>Dates</strong>, à côté d\'un parcours\u00a0: changez les dates de tous ses labs en une fois.',
+          dates: '<strong>Dates du parcours</strong>, à côté d\'un parcours\u00a0: changez les dates de tous ses labs en une fois.',
           detach: '<strong>Retirer de la classe</strong>\u00a0: les labs restent dans la classe, hors parcours.',
           hide: '<strong>Tout masquer</strong> ou <strong>Tout montrer</strong>\u00a0: pour tous les labs du parcours en une fois.',
           fold: 'Cliquez sur le nom d\'un parcours pour le replier. Ce navigateur retient ceux que vous avez repliés.'
