@@ -87,7 +87,7 @@ describe('BulkStartScenarioModal', () => {
     const wrapper = mountModal({ learnerCount: 28, lockedLearners: [{ name: 'Alex Martin', previous: 'Files' }, { name: 'Sam Durand', previous: 'Files' }, { name: 'Lou Petit', previous: 'Files' }] })
 
     expect(wrapper.get('[data-testid="bulk-start-locked"]').text()).toContain('3 learners of 28 have not finished the lab before this one')
-    expect(wrapper.text()).toContain('Starting it for them ignores the order of the learning path.')
+    expect(wrapper.text()).toContain('Starting it for these learners ignores the order of the learning path.')
     expect(wrapper.find('[data-testid="bulk-start-locked-names"]').exists()).toBe(false)
 
     await wrapper.get('[data-testid="bulk-start-locked-show"]').trigger('click')

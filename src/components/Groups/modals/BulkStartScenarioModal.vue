@@ -69,7 +69,7 @@ const { t } = useTranslations({
       bulkStart: 'Start for All',
       cancel: 'Cancel',
       lockedCount: '{n} learner of {total} has not finished the lab before this one in the learning path. | {n} learners of {total} have not finished the lab before this one in the learning path.',
-      lockedIgnored: 'Starting it for them ignores the order of the learning path.',
+      lockedIgnored: 'Starting it for these learners ignores the order of the learning path.',
       showNames: 'See who',
       hideNames: 'Hide the names',
       lockedLearner: '{name}: {lab} to finish first'
@@ -82,7 +82,7 @@ const { t } = useTranslations({
       bulkStart: 'Démarrer pour tous',
       cancel: 'Annuler',
       lockedCount: '{n} apprenant sur {total} n\'a pas terminé le lab qui précède celui-ci dans le parcours. | {n} apprenants sur {total} n\'ont pas terminé le lab qui précède celui-ci dans le parcours.',
-      lockedIgnored: 'Le démarrer pour eux ignore l\'ordre du parcours.',
+      lockedIgnored: 'Le démarrer pour ces apprenants ignore l\'ordre du parcours.',
       showNames: 'Voir qui',
       hideNames: 'Masquer les noms',
       lockedLearner: '{name}\u00a0: {lab} à terminer d\'abord'
