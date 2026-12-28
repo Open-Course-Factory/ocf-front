@@ -784,18 +784,11 @@ export const teacherService = {
     return response.data?.data || response.data || []
   },
 
-  // The labs a trainer may put on a path of their organization: its own labs
-  // and the public catalogue, the set ocf-core checks a path's labs against.
-  // ponytail: two lists joined here, the public ones being the labs offered
-  // with no assignment; one ocf-core list of exactly that set would replace it.
-  async listPathLabs(orgId: string): Promise<{ id: string, title: string }[]> {
-    const [own, offered] = await Promise.all([
-      axios.get(`/organizations/${orgId}/scenarios`),
-      axios.get('/scenario-sessions/available', { params: { organization_id: orgId } })
-    ])
-    const ownLabs: any[] = (own.data?.data || own.data || []).filter((lab: any) => !lab.archived_at)
-    const publicLabs: any[] = (offered.data?.data || offered.data || []).filter((lab: any) => !lab.assignments?.length)
-    const byId = new Map([...publicLabs, ...ownLabs].map(lab => [lab.id, { id: lab.id, title: lab.title }]))
-    return [...byId.values()].sort((a, b) => a.title.localeCompare(b.title))
+  // The labs a trainer may put on a path of their organization, by title:
+  // ocf-core's AssignablePathLabs, which the path's save checks too.
+  async listPathLabs(orgId: string): Promise<{ id: string, title: string, is_public: boolean }[]> {
+    const response = await axios.get(`/organizations/${orgId}/learning-path-labs`)
+    // null when there is none, as ocf-core writes an empty list
+    return response.data ?? []
   }
 }
