@@ -81,8 +81,17 @@
             <span v-if="field.swatchOf?.(data[name])" class="labinux-field-swatch" :style="{ background: field.swatchOf(data[name]) }" :data-testid="`swatch-${name}`" aria-hidden="true"></span>
           </label>
 
+          <!-- A control the form has none for, drawn by the page in the slot named after the field. -->
+          <slot
+            v-if="$slots[`field-${name}`]"
+            :name="`field-${name}`"
+            :value="data[name]"
+            :update="(value: unknown) => data[name] = value"
+            :input-id="name"
+          />
+
           <textarea
-            v-if="field.type == 'textarea' || field.type == 'advanced-textarea'"
+            v-else-if="field.type == 'textarea' || field.type == 'advanced-textarea'"
             :id="name"
             v-model="data[name]"
             :rows="field.type == 'advanced-textarea' ? 5 : 3"
