@@ -69,6 +69,8 @@ vi.mock('../../src/stores/userSettings', () => ({
 }))
 
 import MyMachines from '../../src/components/Pages/MyMachines.vue'
+import { useSubscriptionsStore } from '../../src/stores/subscriptions'
+import { useTerminalBackendsStore } from '../../src/stores/terminalBackends'
 
 const debian = { name: 'debian-12', prefix: 'deb', description: 'Debian Bookworm', is_global: true }
 const ubuntu = { name: 'ubuntu-24.04', prefix: 'ubu', description: 'Ubuntu Noble', is_global: true }
@@ -98,7 +100,7 @@ const TerminalStarterStub = defineComponent({
 async function mountPage() {
   const wrapper = mount(MyMachines, {
     global: { plugins: [createTestI18n()], stubs: { ...openMenus,
-      RouterLink: { props: ['to'], template: '<a><slot /></a>' },
+      RouterLink: { name: 'RouterLink', props: ['to'], template: '<a><slot /></a>' },
       TerminalStarter: TerminalStarterStub,
       BaseModal: {
         props: ['visible', 'confirmText'],
@@ -141,12 +143,13 @@ describe('My machines', () => {
   })
 
   describe('what can be started', () => {
-    it('offers the blank systems first, then the organization\'s and the public templates', async () => {
+    it('offers the blank systems first, then the templates the member can start, then those they cannot', async () => {
       const page = await mountPage()
 
-      expect(offered(page)).toEqual(['debian-12', 'ubuntu-24.04', 'Web server', 'PostgreSQL', 'Scratch box', 'Legacy box'])
+      expect(offered(page)).toEqual(['debian-12', 'ubuntu-24.04', 'Web server', 'Scratch box', 'PostgreSQL', 'Legacy box'])
+      expect(page.get('[data-testid="locked-machines"]').text()).toContain('Not available to you')
       expect(page.text()).not.toContain('Other org')
-      expect(tile(page, 'debian-web').text()).toContain('Web · Debian Bookworm · M')
+      expect(tile(page, 'debian-web').text()).toContain('M · Debian Bookworm · Web')
     })
 
     it('does not offer a desktop machine while the platform shows no desktop', async () => {
@@ -157,6 +160,16 @@ describe('My machines', () => {
 
       expect(offered(page)).toContain('Web server')
       expect(offered(page)).not.toContain('PostgreSQL')
+    })
+
+    it('says on its one line that a system is dedicated to the chosen server', async () => {
+      useTerminalBackendsStore().backends = [{ id: 'a' }, { id: 'b' }] as never
+      ubuntu.is_global = false
+      const page = await mountPage()
+      ubuntu.is_global = true
+
+      expect(tile(page, 'ubuntu-24.04').get('.labinux-machine-tile-desc').text()).toBe('Dedicated to this server · Ubuntu Noble')
+      expect(tile(page, 'debian-12').get('.labinux-machine-tile-desc').text()).toBe('Debian Bookworm')
     })
 
     it('filters by type of machine, each with how many it holds', async () => {
@@ -214,9 +227,123 @@ describe('My machines', () => {
       const page = await mountPage()
 
       await tile(page, 'pg').trigger('click')
-      expect(panel(page).text()).toContain('needs a larger size than your plan allows')
+      expect(panel(page).text()).toContain('Your plan does not include this machine\'s size.')
       expect(startButton(page).attributes('disabled')).toBeDefined()
-      expect(tile(page, 'pg').find('[role="img"]').attributes('aria-label')).toContain('larger size')
+    })
+
+    it('tags what ocf-core would start as available, and nothing it gave no verdict on', async () => {
+      const page = await mountPage()
+
+      expect(tile(page, 'debian-web').text()).toContain('Available')
+      expect(tile(page, 'scratch').text()).not.toContain('Available')
+      expect(tile(page, 'pg').text()).not.toContain('Available')
+    })
+
+    it('writes on the tile why a machine cannot start', async () => {
+      const page = await mountPage()
+
+      expect(tile(page, 'pg').text()).toContain('Your plan does not include this machine\'s size.')
+      expect(tile(page, 'legacy').text()).toContain('None of your servers has this machine\'s image.')
+    })
+
+    it('links to the plans with servers when a plan of their own keeps a machine locked', async () => {
+      const page = await mountPage()
+
+      const link = page.get('[data-testid="locked-machines"]').findComponent({ name: 'RouterLink' })
+      expect(link.text()).toBe('See the plans')
+      expect(link.props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
+    })
+
+    it('offers no plans to a member whose plan an organization provides', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'organization' }
+      const page = await mountPage()
+
+      expect(page.find('[data-testid="locked-machines"] a').exists()).toBe(false)
+    })
+
+    it('offers no plans when no plan would unlock the locked machines', async () => {
+      const pg = startOptions[2]
+      startOptions[2] = { ...pg, reason: 'offline' }
+      const page = await mountPage()
+      startOptions[2] = pg
+
+      expect(page.find('[data-testid="locked-machines"] a').exists()).toBe(false)
+    })
+
+    it('locks a machine that needs our servers on a free plan, and says why in full beside the list', async () => {
+      const web = startOptions[0]
+      startOptions[0] = { ...web, allowed: false, reason: 'needs_paid_plan' }
+      const page = await mountPage()
+      startOptions[0] = web
+
+      expect(page.get('[data-testid="locked-machines"]').text()).toContain('Web server')
+      expect(tile(page, 'debian-web').text()).toContain('This machine needs our servers.')
+      await tile(page, 'debian-web').trigger('click')
+      expect(panel(page).text()).toContain('This machine needs a paid plan.')
+      expect(startButton(page).attributes('disabled')).toBeDefined()
+    })
+
+    it('locks every blank system on a free plan without a trial, and says so once with a way to the labs and the plans', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+      const page = await mountPage()
+
+      expect(page.find('[data-testid="blank-systems"]').exists()).toBe(false)
+      const systems = page.get('[data-testid="locked-systems"]')
+      expect(systems.text()).toContain('This machine needs a paid plan.')
+      expect(systems.findAll('.labinux-machine-tile-lock')).toHaveLength(2)
+      expect(systems.findComponent({ name: 'RouterLink' }).props('to')).toEqual({ name: 'AccountPlans', query: { highlight: 'servers' } })
+      const note = page.get('[data-testid="free-plan-note"]')
+      expect(note.text()).toContain('With the free plan, your labs run in your browser, and you can start the machines marked Available. The others need a paid plan.')
+      expect(note.findComponent({ name: 'RouterLink' }).props('to')).toEqual({ name: 'Welcome' })
+    })
+
+    it('leaves the budget line empty on a free plan when no machine can start, keeping its place', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+      const web = startOptions[0]
+      startOptions[0] = { ...web, allowed: false, reason: 'needs_paid_plan' }
+      const page = await mountPage()
+      startOptions[0] = web
+
+      expect(page.get('.labinux-my-machines-left').text()).toBe('')
+    })
+
+    it('lets a free plan start the blank systems of its trial, first, and locks only the others', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only', trial_distributions: ['debian-12'] } }
+      const page = await mountPage()
+
+      expect(offered(page)).toEqual(['debian-12', 'Web server', 'Scratch box', 'PostgreSQL', 'Legacy box', 'ubuntu-24.04'])
+      expect(tile(page, 'debian-12').find('.labinux-machine-tile-lock').exists()).toBe(false)
+      expect(tile(page, 'ubuntu-24.04').find('.labinux-machine-tile-lock').exists()).toBe(true)
+      expect(page.get('[data-testid="locked-systems"]').text()).toContain('This machine needs a paid plan.')
+    })
+
+    it('puts the blank systems after the ready-made machines on a free plan, and opens on one it can start', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+      const page = await mountPage()
+
+      expect(offered(page)).toEqual(['Web server', 'Scratch box', 'PostgreSQL', 'Legacy box', 'debian-12', 'ubuntu-24.04'])
+      expect(panel(page).text()).toContain('Web server')
+      expect(tile(page, 'debian-web').attributes('aria-pressed')).toBe('true')
+    })
+
+    it('starts on a free plan the ready-made machine ocf-core allows, and then shows the budget', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'browser_only' } }
+      const page = await mountPage()
+
+      expect(page.get('[data-testid="ready-machines"]').text()).toContain('Web server')
+      expect(tile(page, 'debian-web').text()).toContain('Available')
+      await tile(page, 'debian-web').trigger('click')
+      expect(startButton(page).attributes('disabled')).toBeUndefined()
+      expect(page.get('.labinux-my-machines-left').text()).toBe('You have 4 vCPU and 8 GiB of RAM remaining')
+    })
+
+    it('neither locks the blank systems nor shows the free plan note on a paid plan', async () => {
+      useSubscriptionsStore().currentSubscription = { subscription_type: 'personal', subscription_plan: { local_machines: 'allowed' } }
+      const page = await mountPage()
+
+      expect(page.get('[data-testid="blank-systems"]').findAll('.labinux-machine-tile-lock')).toHaveLength(0)
+      expect(page.find('[data-testid="free-plan-note"]').exists()).toBe(false)
+      expect(page.get('.labinux-my-machines-left').text()).toBe('You have 4 vCPU and 8 GiB of RAM remaining')
     })
 
     it('keeps the size a template asks for when it resolves on no server', async () => {
@@ -247,6 +374,18 @@ describe('My machines', () => {
       expect(page.get('[data-testid="machine-sess-42"]').text()).toContain('debian-12 · M')
       expect(mockRefreshBudget).toHaveBeenCalled()
       expect(mockPush).toHaveBeenCalledWith({ name: 'TerminalSessionView', params: { sessionId: 'sess-42' } })
+    })
+
+    it('marks a running machine with the brand stripe, and not one still in preparation', async () => {
+      vi.useFakeTimers()
+      boots = [{ ...readyBoot, status: 'running_setup', elapsed_seconds: 72 }, readyBoot]
+      const page = await mountPage()
+
+      await startMachine(page, 'debian-web')
+      expect(page.get('[data-testid="machine-sess-42"]').attributes('style')).toBeUndefined()
+
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(page.get('[data-testid="machine-sess-42"]').attributes('style')).toContain('--row-accent: var(--gradient-brand)')
     })
 
     it('says how long it has been prepared while its setup runs, then opens it', async () => {

@@ -116,6 +116,6 @@ describe('StepLibrary', () => {
     await wrapper.get('[data-testid="step-library-scenario-platform"]').trigger('click')
     await wrapper.get('[data-testid="step-library-pick-p1"]').setValue(true)
     expect(notice.classes()).not.toContain('is-hidden')
-    expect(notice.text()).toContain('test from the copied step')
+    expect(notice.text()).toContain('Test from the copied step')
   })
 })

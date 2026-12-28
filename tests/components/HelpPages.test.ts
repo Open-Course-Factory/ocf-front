@@ -100,7 +100,7 @@ describe('creating labs', () => {
     const page = await mountCreation()
 
     expect(page.text()).toContain('À gauche, le plan')
-    expect(page.text()).toContain('Installation — le script')
+    expect(page.text()).toContain('Installation : le script')
     expect(pictures(page)).toEqual(['scenario-editor.png', 'scenario-step-library.png', 'scenario-verify-checks.png'])
   })
 
@@ -108,7 +108,7 @@ describe('creating labs', () => {
     const page = await mountCreation()
 
     expect(page.text()).toContain('À gauche, les équipements')
-    expect(page.text()).not.toContain('Installation — le script')
+    expect(page.text()).not.toContain('Installation : le script')
     expect(pictures(page)).toEqual(['scenario-editor-machines.png', 'scenario-step-library-machines.png', 'scenario-verify-checks-machines.png'])
   })
 })

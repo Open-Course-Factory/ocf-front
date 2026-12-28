@@ -333,12 +333,23 @@ describe('run to rebuild', () => {
     return wrapper
   }
 
-  it('says the environment is lost, the progress kept, and at which step', async () => {
+  it('marks the run to rebuild and names the step it resumes at', async () => {
     const wrapper = mountLauncher()
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="scenario-card"]').text())
-      .toContain('Environment lost — progress kept (step 4)')
+    const card = wrapper.find('[data-testid="scenario-card"]').text()
+    expect(card).toContain('To rebuild')
+    expect(card).toContain('Step 4')
+  })
+
+  // The badge already says "To rebuild": the details line does not repeat it.
+  it('says "To rebuild" once when there is no step to name', async () => {
+    getMySessionsMock.mockResolvedValue([{ ...myRun('rebuild'), completed_steps: undefined }])
+    const wrapper = mountLauncher()
+    await flushPromises()
+
+    const card = wrapper.find('[data-testid="scenario-card"]').text()
+    expect(card.match(/To rebuild|Needs rebuilding/g)).toEqual(['To rebuild'])
   })
 
   it('offers Rebuild and resume and Start over, not a Resume into the gone terminal', async () => {

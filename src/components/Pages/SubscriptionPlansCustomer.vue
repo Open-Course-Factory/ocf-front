@@ -40,7 +40,7 @@
             v-for="plan in filteredPlans"
             :key="plan.id"
             class="labinux-plan-card"
-            :class="{ 'is-current': isCurrentPlan(plan) }"
+            :class="{ 'is-current': isCurrentPlan(plan), 'is-highlighted': plan.id === highlightedPlanId }"
             :aria-labelledby="`plan-${plan.id}`"
             data-testid="plan-card"
             :data-plan="plan.name"
@@ -48,6 +48,7 @@
             <div>
               <div class="labinux-plan-card-head">
                 <h2 :id="`plan-${plan.id}`">{{ plan.name }}</h2>
+                <span v-if="highlight && plan.id === highlightedPlanId" class="labinux-pill is-tag is-info" data-testid="plan-highlight-reason">{{ t(highlight.reason) }}</span>
                 <span v-if="!plan.is_active" class="labinux-pill is-tag">{{ t('plans.comingSoon') }}</span>
                 <AdminBadge v-if="!plan.is_active && isAdmin" icon-only />
                 <span class="labinux-pill is-tag is-info" :class="{ 'is-hidden': !isCurrentPlan(plan) }">{{ t('plans.current') }}</span>
@@ -105,8 +106,9 @@
           <thead>
             <tr>
               <th scope="col"><span class="ocf-sr-only">{{ t('plans.compare.included') }}</span></th>
-              <th v-for="plan in filteredPlans" :key="plan.id" scope="col" :class="{ 'is-current': isCurrentPlan(plan) }">
+              <th v-for="plan in filteredPlans" :key="plan.id" scope="col" :class="{ 'is-current': isCurrentPlan(plan), 'is-highlighted': plan.id === highlightedPlanId }">
                 <span class="labinux-plans-table-name">{{ plan.name }}</span>
+                <span v-if="highlight && plan.id === highlightedPlanId" class="labinux-pill is-tag is-info" data-testid="plan-highlight-reason">{{ t(highlight.reason) }}</span>
                 <span class="labinux-plans-table-price">{{ plan.price_amount > 0 ? `${formatPrice(plan.price_amount, plan.currency)} ${t('plans.per', { interval: formatBillingInterval(plan.billing_interval) })}` : t('plans.free') }}</span>
               </th>
               <th scope="col">
@@ -118,7 +120,7 @@
           <tbody>
             <tr v-for="row in compareRows" :key="row.key" :data-test="`compare-row-${row.key}`">
               <th scope="row">{{ row.label }}</th>
-              <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'is-current': isCurrentPlan(plan) }">{{ row.value(plan) }}</td>
+              <td v-for="plan in filteredPlans" :key="plan.id" :class="{ 'is-current': isCurrentPlan(plan), 'is-highlighted': plan.id === highlightedPlanId }">{{ row.value(plan) }}</td>
               <td>{{ t('plans.contract.fixed') }}</td>
             </tr>
           </tbody>
@@ -195,7 +197,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useSubscriptionPlansStore } from '../../stores/subscriptionPlans'
 import { useSubscriptionsStore } from '../../stores/subscriptions'
 import { useCurrentUserStore } from '../../stores/currentUser'
@@ -223,6 +225,7 @@ const { formatBillingInterval, derivePlanBullets } = usePlanFormatters()
 const { t, locale } = useTranslations({
   en: {
     plans: {
+      highlight: { servers: 'To run this lab', classes: 'To run your classes', authoring: 'To write your labs' },
       pageTitle: 'Plans',
       pageDescription: 'All prices include VAT. You can change plans at any time.',
       viewLabel: 'Display',
@@ -260,6 +263,8 @@ const { t, locale } = useTranslations({
         storage: 'Kept data',
         internet: 'Internet access',
         supervision: 'Session supervision',
+        classes: 'Class management',
+        labAuthoring: 'Writing your own labs',
         ports: 'Ports open to the public',
         history: 'Command history',
         yes: 'Yes',
@@ -305,20 +310,21 @@ const { t, locale } = useTranslations({
   },
   fr: {
     plans: {
-      pageTitle: 'Plans',
-      pageDescription: 'Tous les prix sont TTC. Vous pouvez changer de plan à tout moment.',
+      highlight: { servers: 'Pour lancer ce lab', classes: 'Pour animer vos classes', authoring: 'Pour écrire vos labs' },
+      pageTitle: 'Offres',
+      pageDescription: 'Tous les prix sont TTC. Vous pouvez changer d\'offre à tout moment.',
       viewLabel: 'Affichage',
       cards: 'Cartes',
       compareView: 'Comparer',
-      loading: 'Chargement des plans…',
+      loading: 'Chargement des offres…',
       retry: 'Réessayer',
       comingSoon: 'Bientôt disponible',
-      current: 'Votre plan',
-      currentPlan: 'Votre plan actuel',
+      current: 'Votre offre',
+      currentPlan: 'Votre offre actuelle',
       switchTo: 'Passer à {plan}',
       free: 'Gratuit',
       per: 'par {interval}',
-      planName: 'Plan {plan}',
+      planName: 'Offre {plan}',
       contactUs: 'Nous contacter',
       contract: {
         name: 'Équipe ou École',
@@ -331,10 +337,10 @@ const { t, locale } = useTranslations({
       },
       trainer: {
         question: 'Vous formez une classe ?',
-        text: 'Avec le plan Formateur, vous achetez des places pour vos apprenants, au jour. Le prix par apprenant baisse avec le nombre.',
+        text: 'Avec l\'offre Formateur, vous achetez des places pour vos apprenants, au jour. Le prix par apprenant baisse avec le nombre.',
         buy: 'Acheter des places'
       },
-      comparePlans: 'Comparer les plans',
+      comparePlans: 'Comparer les offres',
       compare: {
         included: 'Ce qui est compris',
         machines: 'Machines en même temps',
@@ -342,6 +348,8 @@ const { t, locale } = useTranslations({
         storage: 'Données conservées',
         internet: 'Accès à internet',
         supervision: 'Suivi des sessions',
+        classes: 'Gestion de classes',
+        labAuthoring: 'Écriture de vos propres labs',
         ports: 'Ports ouverts au public',
         history: 'Historique des commandes',
         yes: 'Oui',
@@ -349,30 +357,30 @@ const { t, locale } = useTranslations({
         gb: '{gb} Go',
         days: '{days} jours'
       },
-      noPlansTitle: 'Aucun plan disponible',
+      noPlansTitle: 'Aucune offre disponible',
       noPlansDescription: 'Revenez plus tard ou écrivez au support.',
-      changePlan: 'Changer de plan',
+      changePlan: 'Changer d\'offre',
       cannotDowngradeTitle: 'Impossible de rétrograder',
       startPersonalSub: 'Démarrer un abonnement personnel',
-      switchToFreePlan: 'Passer au plan gratuit',
-      switchToFreeConfirm: 'Pour passer au plan gratuit, nous devons annuler votre abonnement actuel.\n\nVotre abonnement actuel sera annulé immédiatement et vous serez basculé sur le plan gratuit.\n\nVoulez-vous continuer ?',
-      switchedToFreeSuccess: 'Passage au plan gratuit réussi !',
-      freeActivationError: "Un problème est survenu lors de l'activation du plan gratuit. Veuillez réessayer ou contacter le support.",
+      switchToFreePlan: 'Passer à l\'offre gratuite',
+      switchToFreeConfirm: 'Pour passer à l\'offre gratuite, nous devons annuler votre abonnement actuel.\n\nVotre abonnement actuel sera annulé immédiatement et vous serez basculé sur l\'offre gratuite.\n\nVoulez-vous continuer ?',
+      switchedToFreeSuccess: 'Passage à l\'offre gratuite réussi !',
+      freeActivationError: "Un problème est survenu lors de l'activation de l'offre gratuite. Veuillez réessayer ou contacter le support.",
       activationErrorTitle: "Erreur d'activation",
       subscriptionErrorTitle: "Erreur d'abonnement",
-      settleFirst: 'Votre dernier paiement est en retard. Mettez à jour votre carte depuis Mon abonnement, puis changez de plan.',
-      managedByOrg: 'Votre plan est géré par votre organisation.',
-      yourCurrentPlan: 'Votre plan actuel : {plan}',
-      emailNotVerified: 'Veuillez vérifier votre adresse e-mail avant de souscrire à un plan payant.',
-      verifyEmailToSubscribe: 'Vérifiez votre adresse e-mail pour souscrire à un plan payant.',
+      settleFirst: 'Votre dernier paiement est en retard. Mettez à jour votre carte depuis Mon abonnement, puis changez d\'offre.',
+      managedByOrg: 'Votre offre est gérée par votre organisation.',
+      yourCurrentPlan: 'Votre offre actuelle : {plan}',
+      emailNotVerified: 'Veuillez vérifier votre adresse e-mail avant de souscrire à une offre payante.',
+      verifyEmailToSubscribe: 'Vérifiez votre adresse e-mail pour souscrire à une offre payante.',
       verifyEmailCta: 'Vérifier mon e-mail',
       checkout: {
-        switchTo: 'Passer au plan {plan}',
+        switchTo: 'Passer à l\'offre {plan}',
         priceTtc: '{price} TTC par {interval}',
-        replacesFreePlan: 'Ce plan remplace votre plan {plan}. Le paiement se fait ensuite sur la page sécurisée de Stripe.',
+        replacesFreePlan: 'Cette offre remplace votre offre {plan}. Le paiement se fait ensuite sur la page sécurisée de Stripe.',
         toStripe: 'Le paiement se fait sur la page sécurisée de Stripe.',
         couponCode: 'Code promo, si vous en avez un',
-        withdrawalWaiver: 'Je veux utiliser le plan tout de suite et je renonce donc à mon droit de rétractation de 14 jours.',
+        withdrawalWaiver: 'Je veux utiliser l\'offre tout de suite et je renonce donc à mon droit de rétractation de 14 jours.',
         termsLink: 'Lire les conditions',
         cancel: 'Annuler',
         toPayment: 'Continuer vers le paiement',
@@ -491,6 +499,8 @@ const compareRows = computed(() => [
   { key: 'storage', label: t('plans.compare.storage'), value: (plan: any) => plan.data_persistence_enabled ? t('plans.compare.gb', { gb: plan.data_persistence_gb }) : t('plans.compare.no') },
   { key: 'internet', label: t('plans.compare.internet'), value: (plan: any) => yesNo(plan.network_access_enabled) },
   { key: 'supervision', label: t('plans.compare.supervision'), value: (plan: any) => yesNo(plan.session_supervision_enabled) },
+  { key: 'classes', label: t('plans.compare.classes'), value: (plan: any) => yesNo(plan.group_management_enabled) },
+  { key: 'lab-authoring', label: t('plans.compare.labAuthoring'), value: (plan: any) => yesNo(plan.lab_authoring_enabled) },
   { key: 'port-exposure', label: t('plans.compare.ports'), value: (plan: any) => yesNo(plan.port_exposure_enabled) },
   { key: 'history', label: t('plans.compare.history'), value: (plan: any) => (plan.command_history_retention_days ?? 0) > 0 ? t('plans.compare.days', { days: plan.command_history_retention_days }) : t('plans.compare.no') }
 ])
@@ -498,12 +508,36 @@ const compareRows = computed(() => [
 // Methods
 const route = useRoute()
 
+// ?highlight=<need>, from a link that sends the person here for one thing:
+// the cheapest plan they could take that has it, marked with why.
+// servers: from a lab a free plan cannot run (useLabAvailability
+// paidPlanAction); browser_only is ocf-core's LocalMachinesBrowserOnly, the
+// one setting that never uses a server. classes: from what a trainer does.
+// authoring: from the lab editor, closed to a plan without lab writing.
+const HIGHLIGHTS: Record<string, { has: (plan: any) => boolean, reason: string }> = {
+  servers: { has: plan => plan.local_machines !== 'browser_only', reason: 'plans.highlight.servers' },
+  classes: { has: plan => plan.group_management_enabled === true, reason: 'plans.highlight.classes' },
+  authoring: { has: plan => plan.lab_authoring_enabled === true, reason: 'plans.highlight.authoring' },
+}
+const highlight = computed(() => HIGHLIGHTS[String(route.query.highlight)] ?? null)
+const highlightedPlanId = computed(() => {
+  const need = highlight.value
+  if (!need) return null
+  const fitting = filteredPlans.value.filter((p: any) => p.is_active && !isCurrentPlan(p) && need.has(p))
+  fitting.sort((a: any, b: any) => a.price_amount - b.price_amount)
+  return fitting[0]?.id ?? null
+})
+
 onMounted(async () => {
   await loadPlans()
   await checkCurrentSubscription()
   // A link back to a plan (a canceled checkout, a resumed subscription) opens it.
   const asked = filteredPlans.value.find((p: any) => p.id === route.query.planId)
   if (asked && !isCurrentPlan(asked)) await selectPlan(asked)
+  if (highlightedPlanId.value) {
+    await nextTick()
+    document.getElementById(`plan-${highlightedPlanId.value}`)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  }
 })
 
 async function loadPlans() {
@@ -828,6 +862,24 @@ async function confirmCheckout() {
   border: 2px solid var(--color-primary);
 }
 
+/* The plan a page sent the person here for, lit like the welcome page's billboard. */
+.labinux-plan-card.is-highlighted {
+  position: relative;
+  border: 2px solid var(--color-primary);
+  box-shadow: var(--shadow-billboard);
+}
+
+.labinux-plan-card.is-highlighted::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 4px;
+  border-radius: 0 0 var(--border-radius-full) var(--border-radius-full);
+  background: var(--gradient-brand);
+}
+
 .labinux-plan-card-head {
   display: flex;
   align-items: center;
@@ -967,6 +1019,11 @@ async function confirmCheckout() {
 
 .labinux-plans-table .is-current {
   background: var(--color-primary-bg);
+}
+
+/* The marked plan's column, edged on both sides. */
+.labinux-plans-table .is-highlighted {
+  box-shadow: inset 2px 0 0 var(--color-primary), inset -2px 0 0 var(--color-primary);
 }
 
 .labinux-plans-table-name {

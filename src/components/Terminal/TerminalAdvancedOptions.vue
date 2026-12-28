@@ -345,14 +345,14 @@ const { t } = useTranslations({
       networkOff: 'No internet',
       networkOn: 'Allow internet',
       networkOffHint: 'The machine has no internet access. You cannot download packages or clone external repositories.',
-      networkOnHint: 'The machine can reach the internet — download packages, clone repositories, and fetch external resources.',
+      networkOnHint: 'The machine can reach the internet to download packages, clone repositories, and fetch external resources.',
       networkPlanDisabledHint: "Internet access isn't included in your plan.",
       persistenceLabel: 'Save my work between sessions',
       persistenceEphemeral: 'Discard when done',
       persistencePersistent: 'Keep my work',
       persistenceEphemeralHint: 'The machine is removed shortly after stop. No saved state.',
       persistencePersistentHint: 'The machine\'s disk is preserved for resumption (subject to your plan limits).',
-      crashTrapsForcesEphemeral: 'This lab forces ephemeral sessions — your work is reset between attempts.'
+      crashTrapsForcesEphemeral: 'This lab forces ephemeral sessions: your work is reset between attempts.'
     }
   },
   fr: {
@@ -383,14 +383,14 @@ const { t } = useTranslations({
       networkOff: 'Sans internet',
       networkOn: 'Autoriser internet',
       networkOffHint: 'La machine n\'a pas d\'accès internet. Vous ne pouvez ni installer de paquets ni cloner de dépôts externes.',
-      networkOnHint: 'La machine peut accéder à internet — installer des paquets, cloner des dépôts et récupérer des ressources externes.',
+      networkOnHint: 'La machine peut accéder à internet pour installer des paquets, cloner des dépôts et récupérer des ressources externes.',
       networkPlanDisabledHint: 'L\'accès internet n\'est pas inclus dans votre offre.',
       persistenceLabel: 'Conserver mon travail entre les sessions',
       persistenceEphemeral: 'Tout effacer à la fin',
       persistencePersistent: 'Conserver mon travail',
       persistenceEphemeralHint: 'La machine est supprimée peu après l\'arrêt. Aucun état conservé.',
       persistencePersistentHint: 'Le disque de la machine est conservé pour reprise (selon les limites de votre plan).',
-      crashTrapsForcesEphemeral: 'Ce lab impose des sessions éphémères — votre travail est réinitialisé entre les tentatives.'
+      crashTrapsForcesEphemeral: 'Ce lab impose des sessions éphémères : votre travail est réinitialisé entre les tentatives.'
     }
   }
 })

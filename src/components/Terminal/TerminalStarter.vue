@@ -14,7 +14,7 @@
     :loading="isStarting || !!composerRef?.loadingOptions"
     :disabled="!isFormValid || busy"
     :remaining="composerRef?.selectedSize?.remaining_count"
-    :message="capacityMessage"
+    :message="composerRef?.lockedMessage || capacityMessage"
     @start="startNewSession"
     @back="emit('back')"
   >

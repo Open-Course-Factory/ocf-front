@@ -41,19 +41,19 @@ export function useScenarioRunLabel() {
     en: {
       scenarioRun: {
         paused: 'Paused',
-        pausedAtStep: 'Paused — resume at step {step}',
+        pausedAtStep: 'Paused, resume at step {step}',
         ended: 'Previous run ended',
-        rebuild: 'Environment lost — progress kept',
-        rebuildAtStep: 'Environment lost — progress kept (step {step})'
+        rebuild: 'Needs rebuilding',
+        rebuildAtStep: 'Step {step}'
       }
     },
     fr: {
       scenarioRun: {
         paused: 'En pause',
-        pausedAtStep: 'En pause — reprendre à l\'étape {step}',
+        pausedAtStep: 'En pause, reprendre à l\'étape {step}',
         ended: 'Session précédente terminée',
-        rebuild: 'Environnement perdu — progression conservée',
-        rebuildAtStep: 'Environnement perdu — progression conservée (étape {step})'
+        rebuild: 'À reconstruire',
+        rebuildAtStep: 'Étape {step}'
       }
     }
   })
@@ -70,5 +70,18 @@ export function useScenarioRunLabel() {
     }
     if (isEndedRun(run)) return t('scenarioRun.ended')
     return ''
+  }
+}
+
+/** Where a run under way stands, in words: paused or lost, else the step it resumes at. */
+export function useRunStanding() {
+  const runLabel = useScenarioRunLabel()
+  const { t } = useTranslations({
+    en: { runStanding: { step: 'Step {n} of {total}' } },
+    fr: { runStanding: { step: 'Étape {n} sur {total}' } }
+  })
+  return (run: Run, totalSteps: number): string => {
+    const step = resumeStep(run)
+    return runLabel(run) || (step !== null && totalSteps ? t('runStanding.step', { n: Math.min(step, totalSteps), total: totalSteps }) : '')
   }
 }

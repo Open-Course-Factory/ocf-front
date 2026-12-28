@@ -46,12 +46,12 @@ import { useTranslations } from '../../composables/useTranslations'
 const { t } = useTranslations({
   en: {
     nodeLibrary: {
-      itemAriaLabel: '{label} — {description}. Press Enter or Space to add to canvas, or drag.'
+      itemAriaLabel: '{label}: {description}. Press Enter or Space to add to canvas, or drag.'
     }
   },
   fr: {
     nodeLibrary: {
-      itemAriaLabel: '{label} — {description}. Appuyez sur Entrée ou Espace pour ajouter au canevas, ou glissez.'
+      itemAriaLabel: '{label} : {description}. Appuyez sur Entrée ou Espace pour ajouter au canevas, ou glissez.'
     }
   }
 })

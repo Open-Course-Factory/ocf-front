@@ -10,6 +10,8 @@
  * message shows as {requested}, {used} and {quota}. A lab that needs its
  * desktop is refused (422 desktop_unavailable) where none can be shown, and
  * a browser lab in an organization that requires servers (422 servers_required).
+ * On a free plan, a lab that runs on a server (422 needs_paid_plan), or one
+ * whose browser cannot take it (422 needs_paid_plan_or_device).
  */
 export function labLaunchRefusalKey(err: any): string {
   const status = err?.response?.status
@@ -20,6 +22,8 @@ export function labLaunchRefusalKey(err: any): string {
   if (status === 429) return 'runRecovery.labStarting'
   if (status === 422 && reason === 'desktop_unavailable') return 'runRecovery.desktopUnavailable'
   if (status === 422 && reason === 'servers_required') return 'runRecovery.serversRequired'
+  if (status === 422 && reason === 'needs_paid_plan') return 'runRecovery.needsPaidPlan'
+  if (status === 422 && reason === 'needs_paid_plan_or_device') return 'runRecovery.needsPaidPlanOrDevice'
   if (status === 422 && !reason) return 'runRecovery.cannotStart'
   return ''
 }

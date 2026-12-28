@@ -188,7 +188,7 @@ describe('usePlanFormatters — derivePlanBullets', () => {
       'Internet access',
       // What the customer buys is a machine that survives logging out; the quota
       // is in support of that, not the headline.
-      'Persistent machines — your work is kept between sessions (50 GB)',
+      'Persistent machines: your work is kept between sessions (50 GB)',
       'Command history: 30 days',
       'Session supervision (trainer)',
     ])
@@ -212,5 +212,13 @@ describe('usePlanFormatters — derivePlanBullets', () => {
     expect(list).toContain('Templates de machines')
     expect(has(list, /machines? par lab/)).toBe(false)
     expect(bullets({ ...S_BUDGET, machine_templates_enabled: false })).toHaveLength(1)
+  })
+
+  it('says a plan has classes and lets its holder write labs, so the free plan shows it has neither', () => {
+    expect(bullets({ ...S_BUDGET, group_management_enabled: true, lab_authoring_enabled: true } as any, 'fr'))
+      .toEqual(expect.arrayContaining(['Gestion de classes', 'Écriture de vos propres labs']))
+    expect(bullets({ ...S_BUDGET, group_management_enabled: true, lab_authoring_enabled: true } as any))
+      .toEqual(expect.arrayContaining(['Class management', 'Writing your own labs']))
+    expect(bullets({ ...S_BUDGET, group_management_enabled: false, lab_authoring_enabled: false } as any)).toHaveLength(1)
   })
 })

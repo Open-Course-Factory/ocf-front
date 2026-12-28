@@ -17,6 +17,14 @@ function editing(changes: Record<string, unknown> = {}) {
 }
 
 describe('scenarioPayload', () => {
+  it('opens with the keys of the lab\'s tags in order, none when it has none, and saves the ones chosen in order', () => {
+    expect(scenarioSettingsFrom(lab).tag_keys).toEqual([])
+    expect(scenarioSettingsFrom({ ...lab, tags: [{ key: 'network', name: 'Réseau', color: 'violet' }, { key: 'linux', name: 'Linux', color: 'green' }] }).tag_keys).toEqual(['network', 'linux'])
+    for (const mode of [{ templatesOn: true, canAuthorTemplates: true }, { templatesOn: false, canAuthorTemplates: false }]) {
+      expect(scenarioPayload(editing({ tag_keys: ['security', 'network'] }), lab, mode).tag_keys).toEqual(['security', 'network'])
+    }
+  })
+
   it('sends whether learners may rewire the lab only when the author changed it', () => {
     const modes = [{ templatesOn: true, canAuthorTemplates: true }, { templatesOn: false, canAuthorTemplates: false }]
     for (const mode of modes) {

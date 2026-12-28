@@ -45,9 +45,13 @@ export interface SubscriptionPlan extends BaseEntity {
   port_exposure_ttl_minutes?: number
   /** Machines in the learner's browser: off, allowed for Local scenarios, or also the default for By account ones. */
   local_machines?: LocalMachinesSetting
+  /** Distributions a browser-only plan may still run on our servers ("alpine"). */
+  trial_distributions?: string[]
   /** Whether the plan's holders may build machine templates (with the teacher role or above). */
   machine_templates_enabled?: boolean
   group_management_enabled?: boolean
+  /** Whether the plan's holders may write labs (ocf-core LabAuthoringEnabled). */
+  lab_authoring_enabled?: boolean
   allowed_backends: string[]
   default_backend: string
   command_history_retention_days: number // 0 = no recording, >0 = days to retain
@@ -260,4 +264,4 @@ export interface CheckoutSessionResponse {
 }
 
 /** What a plan allows of machines in the learner's browser (ocf-core models.LocalMachines*). */
-export type LocalMachinesSetting = 'off' | 'allowed' | 'by_account_default'
+export type LocalMachinesSetting = 'off' | 'allowed' | 'by_account_default' | 'browser_only'

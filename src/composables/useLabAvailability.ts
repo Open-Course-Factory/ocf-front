@@ -6,9 +6,11 @@
  * run the ones that run in it.
  */
 import { computed } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
 import { useTranslations } from './useTranslations'
 import { computerGiBNeeded, localMachineUnavailable } from '../services/domain/terminal/localMachineFit'
 import { useSubscriptionsStore } from '../stores/subscriptions'
+import { plansFor } from '../router/accountRoutes'
 import { isAssignedSubscription } from '../utils/subscriptionHelpers'
 import type { AvailableScenario } from '../services/domain/scenario'
 
@@ -29,6 +31,12 @@ export function withThisBrowser(scenario: AvailableScenario): AvailableScenario 
   return { ...scenario, launchable: false, block_reason: 'local_machine_unavailable', local_machine_unavailable: unavailable }
 }
 
+/** What a person can do about a lab they cannot launch: a link to follow. */
+export interface LabAction {
+  label: string
+  to: RouteLocationRaw
+}
+
 // A lab already running is not unavailable: it waits for its learner.
 export function isBlocked(scenario: AvailableScenario): boolean {
   return !scenario.launchable && scenario.block_reason !== 'session_exists'
@@ -40,6 +48,24 @@ export function useLabAvailability() {
   const { t } = useTranslations({
     en: {
       labAvailability: {
+        labels: {
+          budget_exhausted: 'Budget used up',
+          size_over_plan: 'Plan too small',
+          plan: 'Plan too small',
+          no_distribution: 'No machine',
+          server_not_allowed: 'Server not allowed',
+          memory: 'Not enough memory',
+          device: 'Computer needed',
+          browser: 'Browser not supported',
+          needs_container: 'Server needed',
+          servers_required: 'Servers only',
+          needs_paid_plan: 'Paid plan',
+          needs_paid_plan_or_device: 'Paid plan',
+          desktop_unavailable: 'No desktop',
+          exam_already_submitted: 'Exam handed in',
+          declared_image_unavailable: 'Image missing',
+          offline: 'Offline'
+        },
         unavailableNoDistribution: 'No compatible machine available for this lab.',
         unavailableOffline: 'The required server is currently offline.',
         unavailableExamSubmitted: 'You have already handed in this exam.',
@@ -58,22 +84,45 @@ export function useLabAvailability() {
         unavailableDeviceHint: 'Use a computer.',
         unavailableNeedsContainer: 'This lab must run on a server, and it is set to run in the browser.',
         unavailableServersRequired: 'Your organization runs its labs on the servers only, and this lab runs in the browser.',
+        unavailablePaidPlan: 'With the free plan, your labs run in your browser. This lab needs a machine on our servers.',
+        unavailablePaidPlanHint: 'Switch to a paid plan to run it.',
+        unavailablePaidPlanOrDevice: 'This lab runs in your browser, which cannot start its machine.',
+        unavailablePaidPlanOrDeviceHint: 'Open it on a computer with Chrome or Firefox, or switch to a paid plan to run it on our servers.',
         unavailableDesktop: 'This lab needs its Linux desktop, which cannot open for you: the lab would run on a server, or desktops are switched off on this platform.',
         unavailableAskTrainer: 'Ask your trainer.',
         unavailableBudget: 'Your resource budget is fully used by your current sessions.',
         unavailableBudgetHint: 'Stop a running session to free capacity, or upgrade your plan.',
         unavailableSize: 'This lab\'s machines together need more than your plan allows.',
-        unavailableSizeHint: 'Upgrade your plan to run it — stopping a session will not free enough capacity.'
+        unavailableSizeHint: 'Upgrade your plan to run it. Stopping a session will not free enough capacity.',
+        seePlans: 'See the plans'
       }
     },
     fr: {
       labAvailability: {
+        labels: {
+          budget_exhausted: 'Budget épuisé',
+          size_over_plan: 'Dépasse votre offre',
+          plan: 'Dépasse votre offre',
+          no_distribution: 'Aucune machine',
+          server_not_allowed: 'Serveur non autorisé',
+          memory: 'Mémoire insuffisante',
+          device: 'Ordinateur requis',
+          browser: 'Navigateur non compatible',
+          needs_container: 'Serveur requis',
+          servers_required: 'Sur serveur uniquement',
+          needs_paid_plan: 'Offre payante',
+          needs_paid_plan_or_device: 'Offre payante',
+          desktop_unavailable: 'Bureau indisponible',
+          exam_already_submitted: 'Examen rendu',
+          declared_image_unavailable: 'Image manquante',
+          offline: 'Hors ligne'
+        },
         unavailableNoDistribution: 'Aucune machine compatible disponible pour ce lab.',
         unavailableOffline: 'Le serveur requis est actuellement hors ligne.',
         unavailableExamSubmitted: 'Vous avez déjà rendu cet examen.',
         unavailableImage: 'L\'image de machine dont ce lab a besoin n\'est pas disponible.',
-        unavailablePlan: 'La taille de machine requise n\'est pas incluse dans votre plan actuel.',
-        unavailablePlanHint: 'Mettez à niveau votre plan pour accéder aux machines plus puissantes.',
+        unavailablePlan: 'La taille de machine requise n\'est pas incluse dans votre offre actuelle.',
+        unavailablePlanHint: 'Passez à une offre supérieure pour accéder à des machines plus puissantes.',
         unavailableOfflineHint: 'Les machines requises sont peut-être temporairement hors ligne. Réessayez plus tard.',
         unavailableNoDistributionHint: 'Contactez votre administrateur pour configurer des machines compatibles.',
         unavailableServerNotAllowed: 'Le serveur choisi pour ce lab ne vous est pas accessible.',
@@ -86,18 +135,24 @@ export function useLabAvailability() {
         unavailableDeviceHint: 'Utilisez un ordinateur.',
         unavailableNeedsContainer: 'Ce lab doit tourner sur un serveur, et il est réglé pour tourner dans le navigateur.',
         unavailableServersRequired: 'Votre organisation fait tourner ses labs sur les serveurs seulement, et ce lab tourne dans le navigateur.',
+        unavailablePaidPlan: 'Avec l\'offre gratuite, vos labs tournent dans votre navigateur. Ce lab a besoin d\'une machine sur nos serveurs.',
+        unavailablePaidPlanHint: 'Passez à une offre payante pour le lancer.',
+        unavailablePaidPlanOrDevice: 'Ce lab tourne dans votre navigateur, qui ne peut pas lancer sa machine.',
+        unavailablePaidPlanOrDeviceHint: 'Ouvrez-le sur un ordinateur avec Chrome ou Firefox, ou passez à une offre payante pour le lancer sur nos serveurs.',
         unavailableDesktop: 'Ce lab a besoin de son bureau Linux, qui ne peut pas s\'ouvrir pour vous\u00a0: le lab tournerait sur un serveur, ou les bureaux sont désactivés sur cette plateforme.',
         unavailableAskTrainer: 'Demandez à votre formateur.',
         unavailableBudget: 'Votre budget de ressources est entièrement utilisé par vos sessions en cours.',
-        unavailableBudgetHint: 'Arrêtez une session en cours pour libérer de la capacité, ou mettez à niveau votre plan.',
+        unavailableBudgetHint: 'Arrêtez une session en cours pour libérer de la capacité, ou passez à une offre supérieure.',
         unavailableSize: 'Les machines de ce lab demandent ensemble plus que ce que permet votre offre.',
-        unavailableSizeHint: 'Passez à une offre supérieure pour le lancer — arrêter une session ne libérera pas assez de capacité.'
+        unavailableSizeHint: 'Passez à une offre supérieure pour le lancer. Arrêter une session ne libérera pas assez de capacité.',
+        seePlans: 'Voir les offres'
       }
     }
   })
 
   // The backend emits block_reason 'no_distribution', 'offline', 'exam_already_submitted', 'declared_image_unavailable',
-  // 'server_not_allowed', 'budget_exhausted' and 'size_over_plan'
+  // 'server_not_allowed', 'budget_exhausted', 'size_over_plan', and on a free
+  // plan 'needs_paid_plan' and 'needs_paid_plan_or_device'
   // (scenarioLaunchController). 'plan' is kept as a defensive fallback only —
   // without a budget branch, an out-of-budget student used to be told the server
   // was down.
@@ -128,6 +183,10 @@ export function useLabAvailability() {
         return t('labAvailability.unavailableNeedsContainer')
       case 'servers_required':
         return t('labAvailability.unavailableServersRequired')
+      case 'needs_paid_plan':
+        return t('labAvailability.unavailablePaidPlan')
+      case 'needs_paid_plan_or_device':
+        return t('labAvailability.unavailablePaidPlanOrDevice')
       case 'desktop_unavailable':
         return t('labAvailability.unavailableDesktop')
       case 'exam_already_submitted':
@@ -138,6 +197,18 @@ export function useLabAvailability() {
       default:
         return t('labAvailability.unavailableOffline')
     }
+  }
+
+  // The refusal in a few words, where the sentence has no room (a poster): the
+  // sentence goes in its tooltip. Unknown reasons read as offline, as in reasonOf.
+  const LABELLED = ['budget_exhausted', 'size_over_plan', 'plan', 'no_distribution', 'server_not_allowed', 'needs_container', 'servers_required',
+    'needs_paid_plan', 'needs_paid_plan_or_device', 'desktop_unavailable', 'exam_already_submitted', 'declared_image_unavailable']
+  const whyNoLocalMachine = (scenario: AvailableScenario) =>
+    scenario.local_machine_unavailable === 'memory' || scenario.local_machine_unavailable === 'device' ? scenario.local_machine_unavailable : 'browser'
+  function labelOf(scenario: AvailableScenario): string {
+    const reason = scenario.block_reason || 'offline'
+    if (reason === 'local_machine_unavailable') return t(`labAvailability.labels.${whyNoLocalMachine(scenario)}`)
+    return t(`labAvailability.labels.${LABELLED.includes(reason) ? reason : 'offline'}`)
   }
 
   function hintOf(scenario: AvailableScenario): string {
@@ -167,6 +238,10 @@ export function useLabAvailability() {
       case 'servers_required':
       case 'declared_image_unavailable':
         return t('labAvailability.unavailableAskTrainer')
+      case 'needs_paid_plan':
+        return t('labAvailability.unavailablePaidPlanHint')
+      case 'needs_paid_plan_or_device':
+        return t('labAvailability.unavailablePaidPlanOrDeviceHint')
       case 'exam_already_submitted':
         return ''
       case 'offline':
@@ -175,5 +250,17 @@ export function useLabAvailability() {
     }
   }
 
-  return { reasonOf, hintOf }
+  // A free plan refused the lab for want of servers: the plans page opens on
+  // one that has them (SubscriptionPlansCustomer, highlight=servers). The
+  // refused launch passes ocf-core's reason, a lab row its block_reason. A plan
+  // an organization gives cannot be swapped by its holder.
+  function paidPlanAction(reason?: string): LabAction | null {
+    if (isAssigned.value) return null
+    if (reason !== 'needs_paid_plan' && reason !== 'needs_paid_plan_or_device') return null
+    return { label: t('labAvailability.seePlans'), to: plansFor('servers') }
+  }
+
+  const actionOf = (scenario: AvailableScenario) => paidPlanAction(scenario.block_reason)
+
+  return { reasonOf, hintOf, labelOf, actionOf, paidPlanAction }
 }

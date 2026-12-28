@@ -6,7 +6,7 @@
 <template>
   <section class="labinux-running" :aria-label="t('runningMachines.title')">
     <div class="labinux-running-head">
-      <h2>{{ t('runningMachines.title') }}</h2>
+      <h2 class="labinux-section-title">{{ t('runningMachines.title') }}</h2>
       <router-link :to="{ name: 'TerminalSessions' }">{{ t('runningMachines.history') }}</router-link>
     </div>
 
@@ -180,12 +180,6 @@ defineExpose({ reload, count: computed(() => machines.value.length) })
   gap: var(--spacing-md);
 }
 
-.labinux-running-head h2 {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
 
 .labinux-running-head a {
   font-size: var(--font-size-control);

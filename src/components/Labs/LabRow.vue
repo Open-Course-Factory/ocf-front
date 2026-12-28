@@ -17,6 +17,7 @@
     :description="describe ? description : ''"
     :details="details"
     :menu-testid="`lab-menu-${lab.id}`"
+    :accent="labPalette(lab).bg"
     data-testid="scenario-card"
     :data-scenario-name="scenario?.name || lab.title"
     :data-scenario-id="lab.id"
@@ -28,6 +29,7 @@
     <template #badges>
       <span v-if="dueSoon" class="badge badge-soft-warning" data-testid="lab-due-soon">{{ dueSoon }}</span>
       <AdminBadge v-if="scenario?.admin_only" icon-only />
+      <span v-if="markPublic" class="badge badge-soft-purple" data-testid="lab-public-badge">{{ t('labRow.publicLab') }}</span>
     </template>
     <template #extra>
       <span v-if="lab.standing === 'going' && totalSteps" class="labinux-lab-progress"><ProgressBar :value="lab.run?.completed_steps || 0" :max="totalSteps" /></span>
@@ -40,7 +42,10 @@
         <p v-if="scenario.local_machine_memory_mib && !scenario.local_machine_unavailable && oneCpuOnly()" class="labinux-lab-note" data-testid="scenario-one-cpu-badge" :title="t('labRow.oneCpuTitle')">{{ t('labRow.oneCpu') }}</p>
         <p v-if="!isBlocked(scenario) && scenario.machine_reason === 'quota'" class="labinux-lab-note" data-testid="scenario-quota-hint">{{ t('labRow.quotaFallback') }}</p>
       </template>
-      <p v-if="scenario && blocked" class="labinux-lab-note is-warning" data-testid="scenario-unavailable-notice">{{ reasonOf(scenario) }} {{ hintOf(scenario) }}</p>
+      <p v-if="scenario && blocked" class="labinux-lab-note is-warning" data-testid="scenario-unavailable-notice">
+        {{ reasonOf(scenario) }} {{ hintOf(scenario) }}
+        <router-link v-if="action" :to="action.to" data-testid="scenario-unavailable-action">{{ action.label }}</router-link>
+      </p>
 
       <!-- The world is built in this language: chosen before starting, and gone after. -->
       <label v-if="asksLanguage" class="labinux-lab-language" :title="t('labRow.languageHint')">
@@ -90,9 +95,11 @@ import ProgressBar from '../Common/ProgressBar.vue'
 import StateLabel from '../Common/StateLabel.vue'
 import Button from '../UI/Button.vue'
 import { useFormatters } from '../../composables/useFormatters'
+import { useLabDifficulty } from '../../composables/useLabDifficulty'
 import { isBlocked, useLabAvailability } from '../../composables/useLabAvailability'
-import { publishedGrade, type MyLab } from '../../composables/useMyLabs'
+import { examHandedIn, labLocale, labText, publishedGrade, type MyLab } from '../../composables/useMyLabs'
 import { languageName } from '../../composables/useScenarioLexicon'
+import { useRunOutcome } from '../../composables/useRunOutcome'
 import { useScenarioEditorAccess } from '../../composables/useScenarioEditorAccess'
 import type { ScenarioExportFormat } from '../../composables/useScenarioExport'
 import { isPausedRun, isRebuildRun, resumeStep, useScenarioRunLabel } from '../../composables/useScenarioRunLabel'
@@ -100,6 +107,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import type { MyScenarioSession } from '../../services/domain/scenario'
 import { computerGiBNeeded, LOCAL_MACHINE_PLAIN_MIB } from '../../services/domain/terminal/localMachineFit'
 import { formatMinutes } from '../../utils/formatters'
+import { labPalette } from '../Showcase/posterPalette'
 
 const props = defineProps<{
   lab: MyLab
@@ -107,6 +115,8 @@ const props = defineProps<{
   /** Say what it is about: for a lab nobody assigned, which they choose. */
   describe?: boolean
   focused?: boolean
+  /** Open to all, in an organization: outside its programme, and said so. */
+  markPublic?: boolean
   /** A launch or a recovery is under way somewhere: nothing else starts. */
   busy: boolean
   /** ... and it is this lab's. */
@@ -129,19 +139,12 @@ const { t } = useTranslations({
       steps: '1 step | {n} steps',
       machines: '{n} machines',
       about: 'about {time}',
-      difficulty: { beginner: 'beginner', intermediate: 'intermediate', advanced: 'advanced' },
       dueToday: 'Due today',
       dueTomorrow: 'Due tomorrow',
       dueOn: 'due on {date}',
-      finishedOn: 'Finished on {date}',
-      handedIn: 'Handed in on {date}',
-      gradeComes: 'your trainer will publish your grade',
-      grade: 'grade {grade}%',
-      bestGrade: 'best grade {grade}%',
-      stopped: 'your last attempt was cut short',
-      givenUp: 'you gave up your last attempt',
       startedOn: 'started on {date}',
       launch: 'Start',
+      publicLab: 'Public lab',
       relaunch: 'Start again',
       resume: 'Resume',
       rebuild: 'Rebuild and resume',
@@ -170,19 +173,12 @@ const { t } = useTranslations({
       steps: '1 étape | {n} étapes',
       machines: '{n} machines',
       about: 'environ {time}',
-      difficulty: { beginner: 'débutant', intermediate: 'intermédiaire', advanced: 'avancé' },
       dueToday: 'À rendre aujourd\'hui',
       dueTomorrow: 'À rendre demain',
       dueOn: 'à rendre le {date}',
-      finishedOn: 'Terminé le {date}',
-      handedIn: 'Rendu le {date}',
-      gradeComes: 'votre formateur publiera votre note',
-      grade: 'note {grade} %',
-      bestGrade: 'meilleure note {grade} %',
-      stopped: 'votre dernier essai a été interrompu',
-      givenUp: 'vous avez abandonné votre dernier essai',
       startedOn: 'commencé le {date}',
       launch: 'Commencer',
+      publicLab: 'Lab public',
       relaunch: 'Refaire le lab',
       resume: 'Reprendre',
       rebuild: 'Reconstruire et reprendre',
@@ -207,7 +203,9 @@ const { t } = useTranslations({
 })
 
 const { formatDate } = useFormatters()
-const { reasonOf, hintOf } = useLabAvailability()
+const { reasonOf, hintOf, actionOf } = useLabAvailability()
+const { gradeWords, finishedWords, unfinishedWords } = useRunOutcome()
+const difficultyWord = useLabDifficulty()
 const { canExportScenario } = useScenarioEditorAccess()
 const runLabel = useScenarioRunLabel()
 const { locale: uiLocale } = useI18n()
@@ -217,21 +215,15 @@ const oneCpuOnly = () => !globalThis.crossOriginIsolated
 
 const scenario = computed(() => props.lab.scenario)
 const blocked = computed(() => props.lab.standing !== 'going' && !!scenario.value && isBlocked(scenario.value) && !(props.lab.standing === 'done' && examLocked.value))
-const examLocked = computed(() => scenario.value?.exam_locked === true || props.lab.run?.exam_locked === true)
+const examLocked = computed(() => examHandedIn(props.lab))
+const action = computed(() => scenario.value ? actionOf(scenario.value) : null)
 
 // --- Its words, in the language it would start in -------------------------------------
 
-// The backend decides which languages are complete enough to launch. By default
-// the interface's, when the lab offers it, else the lab's own, which comes first.
 const chosenLocale = ref('')
-const locale = computed(() => {
-  const offered: string[] = scenario.value?.available_locales ?? []
-  if (offered.includes(chosenLocale.value)) return chosenLocale.value
-  return offered.includes(uiLocale.value) ? uiLocale.value : offered[0] ?? ''
-})
-const text = computed<{ title?: string, description?: string }>(() => scenario.value?.localised_text?.[locale.value] ?? {})
-const title = computed(() => text.value.title || props.lab.title)
-const description = computed(() => text.value.description || scenario.value?.description || '')
+const locale = computed(() => labLocale(scenario.value, uiLocale.value, chosenLocale.value))
+const title = computed(() => labText(props.lab, locale.value).title)
+const description = computed(() => labText(props.lab, locale.value).description)
 const asksLanguage = computed(() => !!scenario.value?.launchable && (scenario.value.available_locales?.length ?? 0) > 1)
 
 // --- Where they stand ------------------------------------------------------------------
@@ -276,39 +268,27 @@ function stepWords(run: MyScenarioSession): string {
   return step === null || !totalSteps.value ? '' : t('labRow.step', { n: Math.min(step, totalSteps.value), total: totalSteps.value })
 }
 
-function finishedWords(run: MyScenarioSession): string[] {
-  const date = formatDate(run.completed_at, '')
-  if (run.grade_withheld) return [date && t('labRow.handedIn', { date }), t('labRow.gradeComes')]
-  const grade = publishedGrade(run)
-  const best = props.lab.bestGrade
-  return [
-    date && t('labRow.finishedOn', { date }),
-    grade === null ? '' : t('labRow.grade', { grade: Math.round(grade) }),
-    best !== null && Math.round(best) > Math.round(grade ?? -1) ? t('labRow.bestGrade', { grade: Math.round(best) }) : ''
-  ]
-}
-
 function aboutWords(): string[] {
   const lab = scenario.value
   if (!lab) return []
   const time = formatMinutes(lab.estimated_time_minutes, uiLocale.value)
-  const known = ['beginner', 'intermediate', 'advanced'].includes(lab.difficulty ?? '')
   return [
     lab.step_count ? t('labRow.steps', { n: lab.step_count }, lab.step_count) : '',
     (lab.machine_count ?? 1) > 1 ? t('labRow.machines', { n: lab.machine_count }) : '',
     time && t('labRow.about', { time }),
-    known ? t(`labRow.difficulty.${lab.difficulty}`) : ''
+    difficultyWord(lab.difficulty)
   ]
 }
 
-function unfinishedWords(run: MyScenarioSession): string {
-  return t(run.status === 'abandoned' ? 'labRow.givenUp' : 'labRow.stopped')
+// The badge already says "To rebuild": with no step to name, the details line stays quiet.
+function goingWords(run: MyScenarioSession): string {
+  return rebuilds.value && resumeStep(run) === null ? '' : runLabel(run) || stepWords(run)
 }
 
 const details = computed(() => {
   const { run, standing } = props.lab
-  const words = standing === 'going' && run ? [runLabel(run) || stepWords(run), dueLater.value]
-    : standing === 'done' ? (run?.status === 'completed' ? finishedWords(run) : [t('labRow.examLocked')])
+  const words = standing === 'going' && run ? [goingWords(run), dueLater.value]
+    : standing === 'done' ? (run?.status === 'completed' ? finishedWords(run, props.lab.bestGrade) : [t('labRow.examLocked')])
       : [...aboutWords(), dueLater.value, run ? unfinishedWords(run) : '']
   return words.filter(Boolean).join(' · ')
 })
@@ -321,7 +301,7 @@ function earlierWords(attempt: MyScenarioSession): string {
   return [
     t('labRow.startedOn', { date: formatDate(attempt.started_at, '') }),
     attempt.status === 'completed' ? t('labRow.states.done') : stepWords(attempt),
-    grade === null ? '' : t('labRow.grade', { grade: Math.round(grade) })
+    grade === null ? '' : gradeWords(grade)
   ].filter(Boolean).join(' · ')
 }
 </script>

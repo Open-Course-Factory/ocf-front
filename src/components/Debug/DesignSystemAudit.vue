@@ -231,11 +231,13 @@
           <PageHeader :title="t('designSystem.cardTitle')" :intro="t('designSystem.cardBody')">
             <Button variant="primary">{{ t('designSystem.create') }}</Button>
           </PageHeader>
+          <h3 class="caption">labinux-section-title</h3>
+          <h2 class="labinux-section-title">{{ t('designSystem.cardTitle') }}</h2>
           <h3 class="caption">Common/FilterChips.vue</h3>
           <FilterChips v-model="filter" :options="filters" :label="t('designSystem.choice')" show-label />
           <h3 class="caption">Common/RowList.vue, Common/ListRow.vue</h3>
           <RowList :more-label="t('designSystem.more')">
-            <ListRow :title="t('designSystem.cardTitle')" :description="t('designSystem.cardBody')" details="Debian · S">
+            <ListRow :title="t('designSystem.cardTitle')" :description="t('designSystem.cardBody')" details="Debian · S" accent="var(--gradient-brand)">
               <template #lead><Server :size="24" aria-hidden="true" /></template>
               <template #badges><span class="badge badge-success">badge-success</span></template>
               <template #action><Button variant="outline-primary">{{ t('designSystem.edit') }}</Button></template>
@@ -263,7 +265,7 @@
           </RowList>
           <h3 class="caption">Terminal/MachineTile.vue</h3>
           <div class="dsa-row">
-            <MachineTile title="Debian" description="Trixie" brand="fab fa-debian" selected />
+            <MachineTile title="Debian" description="Trixie" brand="fab fa-debian" selected available />
             <MachineTile title="Ubuntu" description="22.04 LTS" brand="fab fa-ubuntu" :selected="false" :refusal="t('designSystem.disabled')" />
           </div>
           <h3 class="caption">Terminal/MachineSettingsPanel.vue</h3>
@@ -572,7 +574,7 @@ const tokenGroups = [
 
 const buttonVariants = ['primary', 'secondary', 'danger', 'warning', 'info', 'outline-primary', 'outline-secondary', 'ghost'] as const
 const rawButtonClasses = ['btn-primary', 'btn-secondary', 'btn-danger', 'btn-success', 'btn-outline-primary', 'btn-outline-danger']
-const badgeClasses = ['badge-primary', 'badge-secondary', 'badge-success', 'badge-warning', 'badge-danger', 'badge-soft-success', 'badge-soft-warning', 'badge-soft-danger', 'badge-soft-info', 'badge-soft-neutral']
+const badgeClasses = ['badge-primary', 'badge-secondary', 'badge-success', 'badge-warning', 'badge-danger', 'badge-soft-success', 'badge-soft-warning', 'badge-soft-danger', 'badge-soft-info', 'badge-soft-purple', 'badge-soft-neutral']
 
 const foldedDemo = ref(false)
 const machineStates = ['running', 'stopped', 'preparing', 'ended'] as const

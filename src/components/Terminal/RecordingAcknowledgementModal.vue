@@ -42,7 +42,7 @@ const { t } = useTranslations({
   en: {
     recordingAcknowledgement: {
       title: 'Command Recording',
-      message: 'Your terminal commands are recorded for security and learning purposes. Administrators and instructors can view your command history. You can export or delete your history at any time.\n\nAvoid typing passwords or tokens directly in the terminal — they may be captured in your command history.',
+      message: 'Your terminal commands are recorded for security and learning purposes. Administrators and instructors can view your command history. You can export or delete your history at any time.\n\nAvoid typing passwords or tokens directly in the terminal: they may be captured in your command history.',
       understood: 'I understand',
       privacyPolicyLink: 'Learn more about how your data is handled'
     }
@@ -50,7 +50,7 @@ const { t } = useTranslations({
   fr: {
     recordingAcknowledgement: {
       title: 'Enregistrement des commandes',
-      message: 'Vos commandes terminal sont enregistrées à des fins de sécurité et d\'apprentissage. Les administrateurs et encadrants peuvent consulter votre historique de commandes. Vous pouvez exporter ou supprimer votre historique à tout moment.\n\nÉvitez de saisir des mots de passe ou des jetons directement dans le terminal — ils pourraient être capturés dans votre historique de commandes.',
+      message: 'Vos commandes terminal sont enregistrées à des fins de sécurité et d\'apprentissage. Les administrateurs et encadrants peuvent consulter votre historique de commandes. Vous pouvez exporter ou supprimer votre historique à tout moment.\n\nÉvitez de saisir des mots de passe ou des jetons directement dans le terminal : ils pourraient être capturés dans votre historique de commandes.',
       understood: 'J\'ai compris',
       privacyPolicyLink: 'En savoir plus sur le traitement de vos données'
     }

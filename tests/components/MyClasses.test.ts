@@ -28,6 +28,7 @@ vi.mock('../../src/composables/useVisiblePolling', () => ({ useVisiblePolling: v
 
 import axios from 'axios'
 import MyClasses from '../../src/components/Pages/MyClasses.vue'
+import EmptyState from '../../src/components/Common/EmptyState.vue'
 
 const ORG_A = { id: 'org-a', display_name: 'Solution Exemple', organization_type: 'team', current_user_role: 'owner' }
 const ORG_B = { id: 'org-b', display_name: 'École Exemple', organization_type: 'team', current_user_role: 'manager' }
@@ -124,7 +125,10 @@ describe('Mes classes', () => {
     planAllowsClassrooms.value = false
     const w = await mountPage([])
 
-    expect(w.text()).toContain('Vous ne pouvez pas encore ouvrir de classe avec votre plan')
+    expect(w.text()).toContain('Vous ne pouvez pas encore ouvrir de classe avec votre offre')
+    expect(w.text()).not.toMatch(/\bplan\b/)
+    await w.getComponent(EmptyState).get('button').trigger('click')
+    expect(push).toHaveBeenCalledWith({ name: 'AccountPlans', query: { highlight: 'classes' } })
   })
 
   it('says it could not load the classes, and tries again on request', async () => {

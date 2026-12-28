@@ -155,15 +155,15 @@ const { t } = useTranslations({
           title: 'Each assigned lab',
           p1: 'A row says whether the learners see the lab, its dates, and how many of those who started it have finished. The other actions are in the menu at the end of the row:',
           visible: '<strong>Hide</strong> or <strong>Show</strong>: a hidden lab leaves the learners\' list. Their progress is kept.',
-          bulkStart: '<strong>Start for all</strong> — opens a session for every learner at once (below).',
-          reset: '<strong>Reset the sessions</strong> — abandons every active session on this lab. Learners start over from the first step. Their earlier attempts stay in the results.',
-          export: '<strong>Export as JSON / for KillerCoda</strong> — the lab itself, to reuse it elsewhere.',
-          remove: '<strong>Remove from the class</strong> — unassigns the lab. It leaves the learners\' catalogue and every session still open on it is abandoned; the results stay readable.'
+          bulkStart: '<strong>Start for all</strong>: opens a session for every learner at once (below).',
+          reset: '<strong>Reset the sessions</strong>: abandons every active session on this lab. Learners start over from the first step. Their earlier attempts stay in the results.',
+          export: '<strong>Export as JSON / for KillerCoda</strong>: the lab itself, to reuse it elsewhere.',
+          remove: '<strong>Remove from the class</strong>: unassigns the lab. It leaves the learners\' catalogue and every session still open on it is abandoned; the results stay readable.'
         },
         bulk: {
           title: 'Starting a lab for the whole class',
           p1: '"Start for all" saves each learner the launch step: every environment is built at once and the learner finds a session ready when they open Labinux. On a platform with several terminal backends you choose which one hosts the class.',
-          learnersOnly: 'Sessions are started for the learners only — not for the owner nor the managers.',
+          learnersOnly: 'Sessions are started for the learners only, not for the owner nor the managers.',
           replaces: 'A learner who still holds a session on this lab gets a fresh one: the old session is closed first.',
           duration: 'Each session lasts four hours by default.',
           result: 'The result lists how many sessions were started, and names any learner for whom it failed (no terminal key, quota, environment error).',
@@ -223,15 +223,15 @@ const { t } = useTranslations({
           title: 'Chaque lab assigné',
           p1: 'Une ligne dit si les apprenants voient le lab, donne ses dates, et combien de ceux qui l\'ont commencé l\'ont terminé. Les autres actions sont dans le menu, au bout de la ligne\u00a0:',
           visible: '<strong>Masquer</strong> ou <strong>Montrer</strong>\u00a0: un lab masqué quitte la liste des apprenants. Leur progression est conservée.',
-          bulkStart: '<strong>Démarrer pour tous</strong> — ouvre une session pour chaque apprenant en une fois (ci-dessous).',
-          reset: '<strong>Remettre à zéro</strong> — abandonne toutes les sessions actives sur ce lab. Les apprenants repartent de la première étape. Leurs tentatives précédentes restent dans les résultats.',
-          export: '<strong>Exporter en JSON / pour KillerCoda</strong> — le lab lui-même, pour le réutiliser ailleurs.',
-          remove: '<strong>Retirer de la classe</strong> — désassigne le lab. Il quitte le catalogue des apprenants et toute session encore ouverte dessus est abandonnée ; les résultats restent lisibles.'
+          bulkStart: '<strong>Démarrer pour tous</strong>\u00a0: ouvre une session pour chaque apprenant en une fois (ci-dessous).',
+          reset: '<strong>Remettre à zéro</strong>\u00a0: abandonne toutes les sessions actives sur ce lab. Les apprenants repartent de la première étape. Leurs tentatives précédentes restent dans les résultats.',
+          export: '<strong>Exporter en JSON / pour KillerCoda</strong>\u00a0: le lab lui-même, pour le réutiliser ailleurs.',
+          remove: '<strong>Retirer de la classe</strong>\u00a0: désassigne le lab. Il quitte le catalogue des apprenants et toute session encore ouverte dessus est abandonnée ; les résultats restent lisibles.'
         },
         bulk: {
           title: 'Lancer un lab pour toute la classe',
           p1: '« Démarrer pour tous » épargne à chaque apprenant l\'étape de lancement : tous les environnements sont construits d\'un coup et l\'apprenant trouve une session prête en ouvrant Labinux. Sur une plateforme à plusieurs serveurs de terminaux, vous choisissez lequel héberge la classe.',
-          learnersOnly: 'Les sessions sont lancées pour les apprenants seulement — ni pour le propriétaire, ni pour les gestionnaires.',
+          learnersOnly: 'Les sessions sont lancées pour les apprenants seulement, ni pour le propriétaire, ni pour les gestionnaires.',
           replaces: 'Un apprenant qui a encore une session sur ce lab en reçoit une neuve : l\'ancienne est fermée d\'abord.',
           duration: 'Chaque session dure quatre heures par défaut.',
           result: 'Le résultat indique combien de sessions ont été lancées, et nomme les apprenants pour qui cela a échoué (pas de clé de terminal, quota, erreur d\'environnement).',

@@ -65,7 +65,7 @@ describe('CheckoutReturn', () => {
     const w = mountPage()
     await tick()
     expect(w.get('h1').text()).toBe('Paiement reçu')
-    expect(w.text()).toContain('Nous activons votre plan')
+    expect(w.text()).toContain('Nous activons votre offre')
 
     await tick(3000)
     expect(h.getCurrentSubscription.mock.calls.length).toBeGreaterThan(1)
@@ -80,7 +80,7 @@ describe('CheckoutReturn', () => {
     await tick(5000)
 
     expect(h.getCurrentSubscription.mock.calls.length).toBe(calls)
-    expect(w.get('h1').text()).toBe('Votre plan Solo est actif')
+    expect(w.get('h1').text()).toBe('Votre offre Solo est active')
     const details = w.get('[data-test="subscription-details"]').text()
     expect(details).toContain('12,00')
     expect(details).toContain('18/01/2027')
@@ -97,7 +97,7 @@ describe('CheckoutReturn', () => {
 
     h.sub.current = { ...SOLO, subscription_plan_id: 'plan-solo' }
     await tick(1000)
-    expect(w.get('h1').text()).toBe('Votre plan Solo est actif')
+    expect(w.get('h1').text()).toBe('Votre offre Solo est active')
   })
 
   it('settles on a reassuring slow state, not an error, and checks again on demand', async () => {

@@ -8,12 +8,13 @@ import { mount, flushPromises, type DOMWrapper } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { openMenus } from '../helpers/openMenus'
 
-vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), useRoute: () => ({ query: {} }) }))
+const route = vi.hoisted(() => ({ query: {} as Record<string, string> }))
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), useRoute: () => route }))
 const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showConfirm: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('../../src/composables/useNotification', () => ({ useNotification: () => dialogs }))
 const api = vi.hoisted(() => ({ listScenarios: vi.fn(), getMyScenarioSessions: vi.fn(), launchScenario: vi.fn(), abandonSession: vi.fn(), resumeSession: vi.fn() }))
 vi.mock('../../src/services/domain/scenario', () => ({ scenarioSessionService: api }))
-vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' } }) }))
+vi.mock('../../src/stores/organizations', () => ({ useOrganizationsStore: () => ({ currentOrganization: { id: 'org-here' }, isPersonalOrganizationContext: false }) }))
 vi.mock('../../src/stores/subscriptions', () => ({ useSubscriptionsStore: () => ({ currentSubscription: null }) }))
 vi.mock('../../src/composables/useScenarioEditorAccess', () => ({ useScenarioEditorAccess: () => ({ canAccessScenarioEditor: false, canExportScenario: () => false }) }))
 vi.mock('../../src/components/ScenarioEditor/ScenarioImportButton.vue', () => ({ default: { template: '<button />' } }))
@@ -21,6 +22,7 @@ vi.mock('../../src/composables/useLearnsHere', () => ({ useLearnsHere: () => ({ 
 vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () => ({ isAdmin: { value: false }, shouldFilterAsStandardUser: { value: false } }) }))
 
 import MyLabs from '../../src/components/Pages/MyLabs.vue'
+import { labPalette, posterPalette } from '../../src/components/Showcase/posterPalette'
 
 const inClass = (group: string, course_name: string, deadline?: string) => ({ assignments: [{ group_id: group, group_name: `Classe ${group}`, course_name, deadline }] })
 const lab = (id: string, extra: object = {}) => ({ id, name: id, title: id, launchable: true, step_count: 12, estimated_time_minutes: 90, ...extra })
@@ -42,11 +44,13 @@ async function openPage(labs: object[], runs: object[] = []) {
   await flushPromises()
   return wrapper
 }
+const network = [{ key: 'network', name: 'Réseau', color: 'violet' }]
 const textOf = (found: DOMWrapper<Element>) => found.text().replace(/\s+/g, ' ')
 
 describe('Mes labs', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    route.query = {}
     localStorage.clear()
     dialogs.showConfirm.mockResolvedValue(true)
     api.abandonSession.mockResolvedValue(undefined)
@@ -62,6 +66,35 @@ describe('Mes labs', () => {
     expect(current.get('a').attributes('href')).toBe('/terminal-session/t-GameShell')
   })
 
+  it('shows the lab under way on the welcome page\'s billboard, with what it is about', async () => {
+    const wrapper = await openPage([lab('GameShell', { ...inClass('a', 'Linux'), description: 'Un château à explorer.' })], [underWay('GameShell')])
+
+    const current = wrapper.get('[data-testid="current-lab"]')
+    expect(current.classes()).toContain('labinux-billboard')
+    expect(current.find('.labinux-billboard-window').exists(), 'no drawn terminal: the block stays compact').toBe(false)
+    expect(current.get('.labinux-billboard-kicker').text()).toBe('Linux')
+    expect(textOf(current)).toContain('Un château à explorer.')
+  })
+
+  it('colours each lab as its poster on the welcome page', async () => {
+    const wrapper = await openPage([lab('shell', inClass('a', 'Linux'))])
+
+    expect(wrapper.get('[data-scenario-id="shell"]').attributes('style')).toContain(`--row-accent: ${posterPalette('shell').bg}`)
+  })
+
+  it('colours the billboard\'s kicker by the first tag of the lab under way', async () => {
+    const wrapper = await openPage([lab('ping', { ...inClass('a', 'Réseaux'), tags: network })], [underWay('ping')])
+
+    const palette = labPalette({ id: 'ping', scenario: { tags: network } })
+    expect(wrapper.get('[data-testid="current-lab"] .labinux-billboard-kicker').attributes('style')).toContain(`--kicker-bg: ${palette.bg}`)
+  })
+
+  it('colours a lab by its first tag when it has one', async () => {
+    const wrapper = await openPage([lab('ping', { ...inClass('a', 'Réseaux'), tags: network })])
+
+    expect(wrapper.get('[data-scenario-id="ping"]').attributes('style')).toContain(`--row-accent: ${labPalette({ id: 'ping', scenario: { tags: network } }).bg}`)
+  })
+
   it('shows the class\'s labs by course, and the open ones folded after them', async () => {
     const wrapper = await openPage([lab('routing', inClass('a', 'Réseaux')), lab('shell', inClass('a', 'Linux')), lab('rogue')], [run('shell')])
 
@@ -71,6 +104,24 @@ describe('Mes labs', () => {
     expect(sections[1].text()).toContain('1 lab, aucun terminé')
     expect(sections.map(section => section.findAll('[data-testid="scenario-card"]').length)).toEqual([1, 1, 0])
     expect(wrapper.text(), 'one class needs no name').not.toContain('Classe a')
+  })
+
+  it('tags a lab open to all as public, beside the class\'s labs', async () => {
+    const wrapper = await openPage([lab('shell', inClass('a', 'Linux')), lab('rogue')])
+    await wrapper.findAll('[data-testid="fold-section"]')[1].trigger('click')
+
+    expect(wrapper.get('[data-scenario-id="rogue"] [data-testid="lab-public-badge"]').text()).toBe('Lab public')
+    expect(wrapper.find('[data-scenario-id="shell"] [data-testid="lab-public-badge"]').exists()).toBe(false)
+  })
+
+  it('shows one class\'s labs alone when asked for it, named, with the way back to all', async () => {
+    route.query = { class: 'b' }
+    const wrapper = await openPage([lab('one', inClass('a', 'Linux')), lab('two', inClass('b', 'Réseaux')), lab('rogue')])
+
+    expect(wrapper.findAll('[data-testid="scenario-card"]').map(row => row.attributes('data-scenario-id'))).toEqual(['two'])
+    expect(wrapper.get('h2').text()).toBe('Classe b')
+    expect(wrapper.get('[data-testid="all-my-labs"]').attributes('href')).toBe('/labs')
+    expect(wrapper.text()).toContain('Tous 1')
   })
 
   it('names the classes when there are several', async () => {
@@ -117,7 +168,7 @@ describe('Mes labs', () => {
 
     const row = wrapper.get('[data-testid="scenario-card"]')
     expect(row.text()).toContain(word)
-    expect(row.text()).toContain('étape 4')
+    expect(row.text()).toMatch(/étape 4/i)
     expect(row.find(`[data-testid="${button}"]`).exists()).toBe(true)
   })
 

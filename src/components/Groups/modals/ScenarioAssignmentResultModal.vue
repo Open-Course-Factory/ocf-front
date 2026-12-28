@@ -24,7 +24,7 @@
             ({{ user.user_email }})
           </span>
           <span v-if="user.reason === 'user_blocked'" class="no-key-reason">
-            — {{ t('groupScenarios.accountBlocked') }}
+            ({{ t('groupScenarios.accountBlocked') }})
           </span>
         </li>
       </ul>

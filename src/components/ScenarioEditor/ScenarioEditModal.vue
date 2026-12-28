@@ -125,6 +125,11 @@
         </div>
       </div>
 
+      <div v-if="!isTranslating" class="form-group">
+        <label for="scenario-tags">{{ t('scenarioEditor.tags') }}</label>
+        <LabTagPicker input-id="scenario-tags" :model-value="model.tag_keys ?? []" :options="labTags" @update:model-value="model.tag_keys = $event" />
+      </div>
+
         <TranslationPane
             v-if="isTranslating"
             field-id="scenario-description-translation"
@@ -421,7 +426,7 @@
               {{ t('scenarioEditor.instanceTypeUnknown', { key: model.instance_type }) }}
             </option>
             <option v-for="s in sizes" :key="s.key" :value="s.key">
-              {{ s.key }} — {{ s.name }} ({{ formatMcpuAsVcpu(effectiveCpuMcpu(s)) }} vCPU, {{ s.memory }} RAM)
+              {{ s.key }}: {{ s.name }} ({{ formatMcpuAsVcpu(effectiveCpuMcpu(s)) }} vCPU, {{ s.memory }} RAM)
             </option>
           </select>
           <input
@@ -575,6 +580,7 @@ import TabStrip from '../Common/TabStrip.vue'
 import TranslationPane from './TranslationPane.vue'
 import LexiconEditor from './LexiconEditor.vue'
 import MessageEditor from './MessageEditor.vue'
+import LabTagPicker from './LabTagPicker.vue'
 import { useScenarioLexicon, languageName, type ScenarioLexicon } from '../../composables/useScenarioLexicon'
 import { MACHINE_SETTING_KEYS, useScenarioEditorI18n } from '../../composables/useScenarioEditorI18n'
 import { useLabNetworkI18n } from '../../composables/useLabNetworkI18n'
@@ -588,6 +594,7 @@ import MachineTemplatePicker from '../MachineTemplates/MachineTemplatePicker.vue
 import { useMachineTemplateI18n } from '../../composables/useMachineTemplateI18n'
 import type { MachineDisplay, MachineTemplate } from '../../types/machineTemplate'
 import type { Size } from '../../types/terminal'
+import type { LabTag } from '../../services/domain/scenario'
 import { formatMcpuAsVcpu, effectiveCpuMcpu } from '../../utils/formatters'
 
 interface ScopeOption {
@@ -627,6 +634,8 @@ interface Props {
   machineTemplates?: boolean
   /** What the lab's machines beside the main one show; undefined for one whose template is not known yet. */
   otherMachineDisplays?: (MachineDisplay | undefined)[]
+  /** The platform's lab tags, named in the app's language, to pick the lab's from. */
+  labTags?: LabTag[]
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -641,7 +650,8 @@ const props = withDefaults(defineProps<Props>(), {
   defaultLocaleLabel: '',
   readonly: false,
   machineTemplates: false,
-  otherMachineDisplays: () => []
+  otherMachineDisplays: () => [],
+  labTags: () => []
 })
 
 const emit = defineEmits<{
