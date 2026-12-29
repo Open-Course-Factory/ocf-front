@@ -27,7 +27,9 @@ import GroupScenariosTab from '../../src/components/Groups/GroupScenariosTab.vue
 
 const PATHS = [
   { id: 'p-lin', title: 'Linux', description: '', is_public: false, shared_in_org: true, locked_order: true, scenario_ids: ['s-shell'] },
-  { id: 'p-net', title: 'Réseaux', description: '', is_public: false, shared_in_org: true, locked_order: false, scenario_ids: ['s-routing'] }
+  { id: 'p-net', title: 'Réseaux', description: '', organization_id: 'org-1', is_public: false, shared_in_org: true, locked_order: false, scenario_ids: ['s-routing'] },
+  { id: 'p-pub', title: 'Débuter', description: '', is_public: true, shared_in_org: false, locked_order: true, scenario_ids: ['s-a'] },
+  { id: 'p-else', title: 'Ailleurs', description: '', organization_id: 'org-2', is_public: false, shared_in_org: true, locked_order: false, scenario_ids: ['s-b'] }
 ]
 const onPath = (id: string, extra: object = {}) => ({
   id, scenario_id: `s-${id}`, group_id: 'g1', scope: 'group', is_active: true, scenario: { id: `s-${id}`, name: id, title: id, difficulty: 'beginner' },
@@ -65,7 +67,7 @@ describe('the learning paths of a class', () => {
     await wrapper.get('[data-testid="add-path"]').trigger('click')
     await flushPromises()
     const choices = wrapper.findAll('#class-path-choice option').map(option => option.text())
-    expect(choices).toEqual(['Choisir un parcours', 'Réseaux'])
+    expect(choices, 'the class\'s organization\'s paths and the platform\'s only').toEqual(['Choisir un parcours', 'Débuter', 'Réseaux'])
     await wrapper.get('#class-path-choice').setValue('p-net')
     await wrapper.get('#class-path-start').setValue('2027-02-01')
     await wrapper.get('#class-path-deadline').setValue('2027-02-26')

@@ -366,9 +366,12 @@ async function setSectionVisible(labs: ScenarioAssignment[], visible: boolean) {
 const pathsStore = useLearningPathsStore()
 /** The path whose dates change; null to give one; undefined while closed. */
 const pathInForm = ref<{ id: string, title: string, start_date?: string, deadline?: string } | null | undefined>(undefined)
+// The class's organization's paths and the platform's, as ocf-core takes them
+// (pathBelongsWithClass, classLearningPathController.go), not already in the class.
 const offeredPaths = computed(() => {
   const inClass = new Set(sections.value.map(section => section.key))
-  return pathsStore.orderedPaths.filter(path => !inClass.has(path.id))
+  return pathsStore.orderedPaths.filter(path =>
+    !inClass.has(path.id) && (!path.organization_id || path.organization_id === props.organizationId))
 })
 
 async function openAddPath() {
