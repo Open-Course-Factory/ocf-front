@@ -44,7 +44,7 @@
         <h2 v-if="startsGroup(index)" class="labinux-section-title labinux-my-labs-group">{{ groupTitle(section) }}</h2>
         <FoldSection :title="titleOf(section)" :meta="metaOf(section)" :folded="isShut(section)" data-testid="lab-section" :data-section="section.kind" @toggle="toggleFold(section.key)">
           <template v-if="section.kind === 'admin'" #badge><AdminBadge icon-only /></template>
-          <p v-if="section.kind === 'class' && section.path" class="labinux-my-labs-intro" data-testid="lab-section-intro">{{ pathIntro(section) }}</p>
+          <p v-if="section.kind === 'class' && section.path" class="labinux-my-labs-intro" data-testid="lab-section-intro">{{ pathIntro(section.all) }}</p>
           <RowList>
             <LabRow
               v-for="{ lab, deadline, position } in section.labs"
@@ -247,8 +247,9 @@ function isShut(section: LabSection): boolean {
 const hasPath = (section: LabSection) => sections.value.some(other => other.kind === 'class' && other.classId === section.classId && other.path)
 
 // ocf-core says a lab is held on each lab: a path holding one keeps its order.
-const pathIntro = (section: LabSection) =>
-  t(section.labs.some(({ lab }) => lab.scenario?.path_lock) ? 'myLabs.lockedClassPath' : 'myLabs.classPath')
+// Read on all the path's labs, not only those a filter shows.
+const pathIntro = (labs: LabSection['labs']) =>
+  t(labs.some(({ lab }) => lab.scenario?.path_lock) ? 'myLabs.lockedClassPath' : 'myLabs.classPath')
 
 function titleOf(section: LabSection): string {
   if (section.kind !== 'class') return t(`myLabs.${section.kind}`)

@@ -162,7 +162,7 @@ const showBulkStartModal = ref(false)
 const assignmentToBulkStart = ref<ScenarioAssignment | null>(null)
 /** For the lab being started for the class: the learners its path still holds. */
 const lockedLearners = ref<{ id: string, name: string, previous: string }[]>([])
-// The class's learners, its staff aside: the launch check also checks the staff.
+// How many learners the class has, its staff aside, for "3 sur 28".
 const teacherGroups = useTeacherGroupsStore()
 const assignmentToPrepare = ref<ScenarioAssignment | null>(null)
 

@@ -261,7 +261,7 @@ function duplicate(path: LearningPath) {
 const busy = ref(false)
 
 // ocf-core keeps a path while it is in a class: it names the classes, and
-// counts the archived ones, which the trainer no longer sees.
+// says how many of them are archived.
 function whyNotDeleted(err: any): string {
   const { reason, details } = refusalOf(err)
   if (reason !== 'path_in_use') return err.response?.data?.error_message || t('managePaths.deleteError')

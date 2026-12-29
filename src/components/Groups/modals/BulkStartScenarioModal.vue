@@ -24,7 +24,7 @@
         {{ showsNames ? t('bulkStartModal.hideNames') : t('bulkStartModal.showNames') }}
       </Button>
       <ul v-if="showsNames" :id="namesId" data-testid="bulk-start-locked-names">
-        <li v-for="learner in lockedLearners" :key="learner.name">{{ t('bulkStartModal.lockedLearner', { name: learner.name, lab: learner.previous }) }}</li>
+        <li v-for="learner in lockedLearners" :key="learner.id">{{ t('bulkStartModal.lockedLearner', { name: learner.name, lab: learner.previous }) }}</li>
       </ul>
     </div>
     <!-- The distribution is the scenario's own; only the host is the teacher's call. -->
@@ -51,7 +51,7 @@ const props = defineProps<{
   visible: boolean
   assignment: ScenarioAssignment | null
   /** The learners a locked learning path still holds, and the lab each has to finish first. */
-  lockedLearners?: { name: string, previous: string }[]
+  lockedLearners?: { id: string, name: string, previous: string }[]
   /** The class's learners, for "3 of 28"; unknown, the count stands alone. */
   learnerCount?: number
 }>()
@@ -71,7 +71,7 @@ const { t } = useTranslations({
       bulkStart: 'Start for All',
       cancel: 'Cancel',
       lockedCount: '{n} learner of {total} has not finished the lab before this one in the learning path. | {n} learners of {total} have not finished the lab before this one in the learning path.',
-      lockedIgnored: 'Starting it for these learners ignores the order of the learning path.',
+      lockedIgnored: 'If you start it, the order of the learning path does not apply.',
       showNames: 'See who',
       hideNames: 'Hide the names',
       lockedAlone: '{n} learner has not finished the lab before this one in the learning path. | {n} learners have not finished the lab before this one in the learning path.',
@@ -85,7 +85,7 @@ const { t } = useTranslations({
       bulkStart: 'Démarrer pour tous',
       cancel: 'Annuler',
       lockedCount: '{n} apprenant sur {total} n\'a pas terminé le lab qui précède celui-ci dans le parcours. | {n} apprenants sur {total} n\'ont pas terminé le lab qui précède celui-ci dans le parcours.',
-      lockedIgnored: 'Le démarrer pour ces apprenants ignore l\'ordre du parcours.',
+      lockedIgnored: 'Si vous le démarrez, l\'ordre du parcours ne s\'applique pas.',
       showNames: 'Voir qui',
       hideNames: 'Masquer les noms',
       lockedAlone: '{n} apprenant n\'a pas terminé le lab qui précède celui-ci dans le parcours. | {n} apprenants n\'ont pas terminé le lab qui précède celui-ci dans le parcours.',
