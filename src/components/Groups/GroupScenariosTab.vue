@@ -161,7 +161,7 @@ const assignmentToReset = ref<ScenarioAssignment | null>(null)
 const showBulkStartModal = ref(false)
 const assignmentToBulkStart = ref<ScenarioAssignment | null>(null)
 /** For the lab being started for the class: the learners its path still holds. */
-const lockedLearners = ref<{ name: string, previous: string }[]>([])
+const lockedLearners = ref<{ id: string, name: string, previous: string }[]>([])
 // The class's learners, its staff aside: the launch check also checks the staff.
 const teacherGroups = useTeacherGroupsStore()
 const assignmentToPrepare = ref<ScenarioAssignment | null>(null)
@@ -228,24 +228,28 @@ async function handleAssign(payload: { scenarioId: string; startDate: string; de
 
 // The learners a locked path still holds on this lab, named in one request:
 // the trainer's start ignores the order, and says so first.
-async function loadLockedLearners(assignment: ScenarioAssignment) {
-  lockedLearners.value = []
-  if (!assignment.learning_path_id) return
+async function heldLearners(assignment: ScenarioAssignment): Promise<{ id: string, name: string, previous: string }[]> {
+  if (!assignment.learning_path_id) return []
   try {
     const checks = await teacherService.getClassLaunchCheck(props.groupId, assignment.scenario_id)
     const held = checks.filter(check => check.path_lock)
     const users = held.length ? await userService.getUsersByIds(held.map(check => check.user_id)) : []
     const names = new Map(users.map(user => [user.id, nameOfUser(user)]))
-    lockedLearners.value = held.map(check => ({ name: names.get(check.user_id) ?? check.user_id, previous: check.path_lock!.previous_scenario_title }))
+    return held.map(check => ({ id: check.user_id, name: names.get(check.user_id) ?? check.user_id, previous: check.path_lock!.previous_scenario_title }))
   } catch {
     // Without the check the start still goes: only the warning is left out.
+    return []
   }
 }
 
+// Each click asks again; only the latest click's answer opens the dialog.
+let bulkStartAsked = 0
+
 // Open the bulk start confirmation; the backend choice is the only input
 async function handleBulkStart(assignment: ScenarioAssignment) {
-  assignmentToBulkStart.value = assignment
-  const lockedLoaded = loadLockedLearners(assignment)
+  const ask = ++bulkStartAsked
+  bulkStartingId.value = assignment.id
+  const held = heldLearners(assignment)
   // The server choice lists the organization's servers. A class outside any
   // organization has no list to choose from (the unscoped one is admin-only),
   // and a failed load must not keep the dialog shut: the start still works.
@@ -257,7 +261,11 @@ async function handleBulkStart(assignment: ScenarioAssignment) {
   // Start where the assignment says; "" is automatic. Sending nothing would
   // land there too, but the teacher sees which server it is.
   backendsStore.selectBackend(assignment.backend ?? '')
-  await lockedLoaded
+  const locked = await held
+  if (ask !== bulkStartAsked) return
+  bulkStartingId.value = null
+  lockedLearners.value = locked
+  assignmentToBulkStart.value = assignment
   showBulkStartModal.value = true
 }
 

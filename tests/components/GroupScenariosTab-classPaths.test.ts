@@ -150,4 +150,23 @@ describe('the learning paths of a class', () => {
     expect(wrapper.get('#class-path-deadline').attributes('aria-describedby')).toContain('class-path-dates-help')
     expect(wrapper.text()).toContain('À rendre le')
   })
+  it('shows the start as loading while the class is checked, and keeps only the last click\'s answer', async () => {
+    let answerFirst: (rows: object[]) => void = () => {}
+    api.getClassLaunchCheck.mockReturnValueOnce(new Promise(resolve => { answerFirst = resolve }))
+    api.getClassLaunchCheck.mockResolvedValueOnce([])
+    post.mockResolvedValue({ data: [{ id: 'u1', email: 'alex@example.com', display_name: 'Alex Martin' }] })
+    const wrapper = await openTab([onPath('shell'), onPath('perms', { path_position: 2 })])
+    const starts = wrapper.findAll('[data-testid="bulk-start"]')
+
+    await starts[0].trigger('click')
+    await flushPromises()
+    expect(starts[0].classes()).toContain('btn-loading')
+
+    await starts[1].trigger('click')
+    await flushPromises()
+    answerFirst([{ user_id: 'u1', scenario_id: 's-shell', can_launch: true, path_lock: { learning_path_id: 'p-lin', previous_scenario_id: 'x', previous_scenario_title: 'Files' } }])
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="bulk-stub"]').text()).toBe('|')
+  })
 })
