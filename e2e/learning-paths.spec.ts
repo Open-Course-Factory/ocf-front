@@ -375,7 +375,7 @@ test.describe('a class path', () => {
 
     const locked = page.getByTestId('bulk-start-locked');
     await expect(locked).toContainText('1 apprenant sur 1 n\'a pas terminé le lab qui précède celui-ci dans le parcours.');
-    await expect(locked).toContainText('ignore l\'ordre du parcours');
+    await expect(locked).toContainText('Si vous le démarrez, l\'ordre du parcours ne s\'applique pas.');
     await page.getByRole('button', { name: 'Annuler' }).click();
   });
 });
