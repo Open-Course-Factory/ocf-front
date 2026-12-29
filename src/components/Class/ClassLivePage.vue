@@ -359,7 +359,9 @@ function closeSteps() {
 
         <div v-if="selected" class="labinux-class-live-panel">
           <Button v-if="oneAtATime" variant="ghost" data-testid="back-to-class" @click="pickedId = null">{{ t('classLive.back') }}</Button>
+          <!-- One panel per learner: nothing picked or answered for one shows for the next. -->
           <LearnerPanel
+            :key="selected.userId"
             :group-id="groupId"
             :organization-id="group?.organization_id"
             :viewer="viewer"
