@@ -244,4 +244,13 @@ describe('ManagePaths', () => {
     await flushPromises()
     expect(showError).toHaveBeenCalledWith('This learning path is still in 3 classes, 1 of them archived: B3 Dev, M2 Cyber. Take it off them first.')
   })
+  it('warns, before saving a path classes use, which classes the edit reaches', async () => {
+    api.get.mockResolvedValue({ data: { data: [path('p1', 'Mine', { classes: [{ id: 'g1', name: 'BTS SIO 1' }, { id: 'g2', name: 'Licence pro ASUR' }] })], totalPages: 1 } })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-edit"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="path-form-classes"]').text()).toBe('2 classes use this learning path: BTS SIO 1, Licence pro ASUR. Your changes apply from their next launches.')
+  })
 })

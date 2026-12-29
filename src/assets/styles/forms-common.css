@@ -406,6 +406,11 @@ textarea.labinux-input {
   color: var(--color-danger-text);
 }
 
+/* What the field's change reaches, said before saving. */
+.labinux-field-help.is-warning {
+  color: var(--color-warning-text);
+}
+
 /* A shown value nobody can change here. */
 .labinux-readonly {
   display: flex;
