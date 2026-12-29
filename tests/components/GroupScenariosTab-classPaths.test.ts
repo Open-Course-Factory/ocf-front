@@ -81,7 +81,7 @@ describe('the learning paths of a class', () => {
   })
 
   it('says which lab another path of the class already holds', async () => {
-    api.assignPathToGroup.mockRejectedValue({ response: { status: 409, data: { reason: 'lab_in_other_path', scenario_title: 'routing', learning_path_title: 'Linux', error: 'the lab "routing" is already in the path "Linux" of this class' } } })
+    api.assignPathToGroup.mockRejectedValue({ response: { status: 409, data: { error: { code: 'ENT012', message: 'the lab "routing" is already in the path "Linux" of this class', details: { reason: 'lab_in_other_path', scenario_title: 'routing', learning_path_title: 'Linux' } } } } })
     const wrapper = await openTab([onPath('shell')])
     await wrapper.get('[data-testid="add-path"]').trigger('click')
     await flushPromises()

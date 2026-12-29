@@ -234,7 +234,7 @@ describe('ManagePaths', () => {
 
   it('names the classes that run a path, and why a path in use cannot be deleted', async () => {
     api.get.mockResolvedValue({ data: { data: [path('p1', 'Mine', { classes: [{ id: 'g1', name: 'B3 Dev' }, { id: 'g2', name: 'M2 Cyber' }] })], totalPages: 1 } })
-    api.delete.mockRejectedValue({ response: { status: 409, data: { error_code: 409, error_message: 'in use', details: { reason: 'path_in_use', classes: ['B3 Dev', 'M2 Cyber'], archived_count: 1 } } } })
+    api.delete.mockRejectedValue({ response: { status: 409, data: { error_code: 409, error_message: 'in use', error: { code: 'ENT012', message: 'in use', details: { reason: 'path_in_use', classes: ['B3 Dev', 'M2 Cyber'], archived_count: 1 } } } } })
     showConfirm.mockResolvedValue(true)
     const wrapper = mountPage()
     await flushPromises()
