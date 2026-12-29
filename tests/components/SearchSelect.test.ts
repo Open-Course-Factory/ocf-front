@@ -55,4 +55,15 @@ describe('SearchSelect', () => {
     expect(wrapper.get('[role="listbox"]').classes()).toContain('is-in-flow')
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
   })
+  it('picks on Enter only while its list is open, and closes the list once it picks', async () => {
+    const wrapper = mountSelect()
+    const input = wrapper.get('input')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('pick')).toBeUndefined()
+
+    await input.trigger('focus')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('pick')).toEqual([[OPTIONS[0]]])
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+  })
 })

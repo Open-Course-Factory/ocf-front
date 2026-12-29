@@ -31,7 +31,7 @@
       @blur="isOpen = false"
       @keydown.down.prevent="highlight(1)"
       @keydown.up.prevent="highlight(-1)"
-      @keydown.enter.prevent="options[active] !== undefined && pick(options[active])"
+      @keydown.enter.prevent="isOpen && options[active] !== undefined && pick(options[active])"
       @keydown.esc="isOpen = false"
     />
     <!-- Nothing to show before a search that has found nothing yet. -->
@@ -110,6 +110,7 @@ function highlight(step: number) {
 function pick(option: Option) {
   emit('pick', option)
   active.value = 0
+  isOpen.value = false
 }
 </script>
 
