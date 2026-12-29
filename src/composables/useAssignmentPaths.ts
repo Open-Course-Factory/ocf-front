@@ -16,6 +16,14 @@ export interface PathSection {
   labs: ScenarioAssignment[]
 }
 
+/**
+ * The one answer to "is this lab still on its learning path": it has a place
+ * on it (ocf-core's path_position, 0 once the path no longer holds it) and was
+ * not taken off. The class page, Bilan and the completion table count by it.
+ */
+export const isOnPath = (lab: { learning_path_id?: string, path_position?: number, removed_from_path?: boolean }) =>
+  !!lab.learning_path_id && !!lab.path_position && !lab.removed_from_path
+
 // A lab its path no longer holds has place 0: it goes after the others.
 const placeOf = (assignment: ScenarioAssignment) => assignment.path_position || Infinity
 

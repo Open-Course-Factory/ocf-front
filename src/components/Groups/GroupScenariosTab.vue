@@ -25,7 +25,7 @@
 import { FlaskConical, Loader2 } from 'lucide-vue-next'
 import { computed, ref, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { useAssignmentPaths, type PathSection } from '../../composables/useAssignmentPaths'
+import { isOnPath, useAssignmentPaths, type PathSection } from '../../composables/useAssignmentPaths'
 import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
@@ -336,7 +336,7 @@ const sections = computed(() => pathSectionsOf.value.map(section => ({ ...sectio
 const sectionTitle = (section: PathSection) => section.key ? section.title : t(hasPaths.value ? 'groupScenarios.outsidePaths' : 'groupScenarios.labs')
 function sectionMeta(section: PathSection & { visible: number }): string {
   // A lab taken off the path stays listed, but is not one of its labs: it is counted apart.
-  const removed = section.labs.filter(lab => lab.removed_from_path).length
+  const removed = section.key ? section.labs.filter(lab => !isOnPath(lab)).length : 0
   const n = section.labs.length - removed
   return [
     t('groupScenarios.sectionLabs', { n }, n),

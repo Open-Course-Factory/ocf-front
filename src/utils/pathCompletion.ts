@@ -8,6 +8,7 @@
  * whom the trainer helps first. The next lab is completion only, in the
  * path's order: whether a lock holds it is ocf-core's to say.
  */
+import { isOnPath } from '../composables/useAssignmentPaths'
 import type { LearnerAssignmentProgress, LearnerLiveProgress } from '../services/domain/scenario/teacherService'
 
 export interface PathCompletion {
@@ -23,8 +24,8 @@ export function pathCompletion(learners: LearnerLiveProgress[]): PathCompletion[
   const paths = new Map<string, PathCompletion>()
   for (const learner of learners) {
     const byPath = new Map<string, LearnerAssignmentProgress[]>()
-    // A lab the path no longer holds (place 0) is not one of its N.
-    for (const lab of learner.assignments.filter(lab => lab.learning_path_id && lab.path_position)) {
+    // A lab the path no longer holds is not one of its N.
+    for (const lab of learner.assignments.filter(isOnPath)) {
       byPath.set(lab.learning_path_id!, [...(byPath.get(lab.learning_path_id!) ?? []), lab])
     }
     for (const [id, labs] of byPath) {

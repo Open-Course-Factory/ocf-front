@@ -66,7 +66,7 @@
 import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useAssignmentPaths } from '../../composables/useAssignmentPaths'
+import { isOnPath, useAssignmentPaths } from '../../composables/useAssignmentPaths'
 import { useClassContext } from '../../composables/useClassContext'
 import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useFormatters } from '../../composables/useFormatters'
@@ -252,7 +252,7 @@ function labWords(lab: ScenarioAssignment): string {
 
 function sectionWords(shown: ScenarioAssignment[]): string {
   // A lab taken off its path keeps its line, but is not one of the path's labs.
-  const labs = shown.filter(lab => !lab.removed_from_path)
+  const labs = shown.filter(lab => !lab.learning_path_id || isOnPath(lab))
   const expected = labs.length * learnerCount.value
   const grades = labs.flatMap(lab => progress.value.get(lab.scenario_id)?.avg_grade ?? [])
   return [
