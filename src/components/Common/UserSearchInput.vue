@@ -33,6 +33,8 @@ defineProps<{ placeholder?: string }>()
 const userId = defineModel<string>({ required: true })
 /** The typed text: the security page reads it to look up a raw UUID. */
 const query = defineModel<string>('query', { default: '' })
+/** The picked user's email, cleared with the id: member boxes add by email (ocf-core #722). */
+const email = defineModel<string>('email', { default: '' })
 
 const { t } = useTranslations({
   en: {
@@ -59,6 +61,7 @@ let hideTimer: ReturnType<typeof setTimeout> | undefined
 function onInput(event: Event) {
   // A pick never outlives the text that showed it.
   userId.value = ''
+  email.value = ''
   results.value = []
   clearTimeout(searchTimer)
   // From the event: a parent-bound query only catches up after this handler.
@@ -82,6 +85,7 @@ function onInput(event: Event) {
 function pick(user: User) {
   query.value = `${user.display_name || user.name}${user.email ? ` (${user.email})` : ''}`
   userId.value = user.id
+  email.value = user.email ?? ''
   isOpen.value = false
 }
 

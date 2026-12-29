@@ -142,6 +142,19 @@ describe('UserSearchInput', () => {
     expect(lastEmitted(wrapper)).toBe('')
   })
 
+  it('emits the picked user\'s email, and an empty one once the query is edited', async () => {
+    const wrapper = mountInput()
+    await type(wrapper, 'ali')
+    await settle()
+    await wrapper.find('.search-result').trigger('click')
+    const emails = () => (wrapper.emitted('update:email') ?? []).map(e => e[0])
+    expect(emails().at(-1)).toBe('alice@example.com')
+
+    await type(wrapper, 'bob')
+
+    expect(emails().at(-1)).toBe('')
+  })
+
   it('closes the dropdown on blur', async () => {
     const wrapper = mountInput()
     await type(wrapper, 'ali')
