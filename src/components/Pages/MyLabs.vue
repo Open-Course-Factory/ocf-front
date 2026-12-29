@@ -97,7 +97,7 @@ import CurrentLabBillboard from '../Labs/CurrentLabBillboard.vue'
 import LabRow from '../Labs/LabRow.vue'
 import ScenarioImportButton from '../ScenarioEditor/ScenarioImportButton.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
-import { useFoldedCourses } from '../../composables/useFoldedCourses'
+import { useFoldedSections } from '../../composables/useFoldedSections'
 import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLearnsHere } from '../../composables/useLearnsHere'
 import { useMyLabs, type LabSection, type LabStanding, type MyLab } from '../../composables/useMyLabs'
@@ -232,7 +232,7 @@ watch(scenarios, async () => {
   document.querySelector(`[data-scenario-id="${CSS.escape(focusedId.value)}"]`)?.scrollIntoView?.({ block: 'center' })
 })
 
-const { isFolded, toggleFold } = useFoldedCourses('mine')
+const { isFolded, toggleFold } = useFoldedSections('mine')
 const hasClassLabs = computed(() => sections.value[0]?.kind === 'class')
 /** Beside a class's labs, the others wait folded. */
 const startsFolded = (section: LabSection) => section.kind !== 'class' && (section.kind !== 'open' || hasClassLabs.value)

@@ -68,7 +68,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isOnPath, useAssignmentPaths } from '../../composables/useAssignmentPaths'
 import { useClassContext } from '../../composables/useClassContext'
-import { useFoldedCourses } from '../../composables/useFoldedCourses'
+import { useFoldedSections } from '../../composables/useFoldedSections'
 import { useFormatters } from '../../composables/useFormatters'
 import { useNotification } from '../../composables/useNotification'
 import { useTranslations } from '../../composables/useTranslations'
@@ -217,7 +217,7 @@ async function loadAverageTimes(labs: ScenarioAssignment[]) {
 }
 
 const { sections, hasPaths } = useAssignmentPaths(assignments)
-const { isFolded, toggleFold } = useFoldedCourses(groupId.value)
+const { isFolded, toggleFold } = useFoldedSections(groupId.value)
 
 const titleOf = (lab: ScenarioAssignment) => lab.scenario?.title ?? t('classResults.labDeleted')
 const finishedBy = (lab: ScenarioAssignment) => progress.value.get(lab.scenario_id)?.completed_count ?? 0

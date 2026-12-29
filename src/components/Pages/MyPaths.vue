@@ -94,7 +94,7 @@ import RowList from '../Common/RowList.vue'
 import LabRow from '../Labs/LabRow.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
 import Button from '../UI/Button.vue'
-import { useFoldedCourses } from '../../composables/useFoldedCourses'
+import { useFoldedSections } from '../../composables/useFoldedSections'
 import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useManagePathsPage } from '../../composables/useManagePathsPage'
 import { useLoadedLabs } from '../../composables/useLoadedLabs'
@@ -181,7 +181,7 @@ const paths = computed(() => pathsStore.orderedPaths.map(path => {
   return { ...path, followed, progress, rows }
 }))
 
-const { isFolded, toggleFold } = useFoldedCourses('paths')
+const { isFolded, toggleFold } = useFoldedSections('paths')
 
 const followingId = ref('')
 async function toggleFollow(pathId: string) {

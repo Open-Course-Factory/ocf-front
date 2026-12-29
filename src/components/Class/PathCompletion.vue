@@ -45,7 +45,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import FoldSection from '../Common/FoldSection.vue'
-import { useFoldedCourses } from '../../composables/useFoldedCourses'
+import { useFoldedSections } from '../../composables/useFoldedSections'
 import { useTranslations } from '../../composables/useTranslations'
 import type { LearnerLiveProgress } from '../../services/domain/scenario/teacherService'
 import { pathCompletion } from '../../utils/pathCompletion'
@@ -76,7 +76,7 @@ const { t } = useTranslations({
 })
 
 const paths = computed(() => pathCompletion(props.learners))
-const { isFolded, toggleFold } = useFoldedCourses(`${props.groupId}-completion`)
+const { isFolded, toggleFold } = useFoldedSections(`${props.groupId}-completion`)
 </script>
 
 <style scoped>

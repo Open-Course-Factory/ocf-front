@@ -26,7 +26,7 @@ import { FlaskConical, Loader2 } from 'lucide-vue-next'
 import { computed, ref, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
 import { isOnPath, useAssignmentPaths, type PathSection } from '../../composables/useAssignmentPaths'
-import { useFoldedCourses } from '../../composables/useFoldedCourses'
+import { useFoldedSections } from '../../composables/useFoldedSections'
 import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
 import { userService } from '../../services/domain/user/userService'
@@ -353,7 +353,7 @@ function sectionMeta(section: PathSection & { visible: number }): string {
   ].filter(Boolean).join(', ')
 }
 
-const { isFolded, toggleFold } = useFoldedCourses(props.groupId)
+const { isFolded, toggleFold } = useFoldedSections(props.groupId)
 
 const sectionBusy = ref(false)
 

@@ -14,7 +14,7 @@
   <div class="labinux-path-labs">
     <ol v-if="modelValue.length" ref="list" class="labinux-path-labs-list" :aria-label="t('pathLabsPicker.list')">
       <li v-for="(id, index) in modelValue" :key="id" class="labinux-path-lab" data-testid="path-lab">
-        <span class="badge badge-soft-neutral badge-rank">{{ index + 1 }}</span>
+        <span class="badge badge-soft-neutral labinux-badge-rank">{{ index + 1 }}</span>
         <span class="labinux-path-lab-title">{{ titleOf(id) }}</span>
         <button type="button" class="btn-icon" :disabled="index === 0" :aria-label="t('pathLabsPicker.up', { title: titleOf(id) })" :title="t('pathLabsPicker.up', { title: titleOf(id) })" data-testid="path-lab-up" @click="move(index, -1)">
           <ArrowUp :size="16" aria-hidden="true" />
