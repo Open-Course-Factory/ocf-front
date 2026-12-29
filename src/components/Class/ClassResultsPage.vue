@@ -66,9 +66,9 @@
 import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useAssignmentPaths } from '../../composables/useAssignmentPaths'
+import { isOnPath, useAssignmentPaths } from '../../composables/useAssignmentPaths'
 import { useClassContext } from '../../composables/useClassContext'
-import { useFoldedCourses } from '../../composables/useFoldedCourses'
+import { useFoldedSections } from '../../composables/useFoldedSections'
 import { useFormatters } from '../../composables/useFormatters'
 import { useNotification } from '../../composables/useNotification'
 import { useTranslations } from '../../composables/useTranslations'
@@ -103,7 +103,8 @@ const { t } = useTranslations({
       labs: '1 lab | {n} labs',
       finishedShare: '{share}% finished',
       average: 'average grade {grade}%',
-      finishedBy: 'Finished by none of the {total} learners | Finished by {done} learner of {total} | Finished by {done} learners of {total}',
+      finishedBy: 'Nobody has finished it | Finished by {done} learner of {total} | Finished by {done} learners of {total}',
+      startedOnly: '1 started it | {n} started it',
       started: '1 other started it | {n} others started it',
       notStarted: 'Nobody has started it',
       time: '{time} on average',
@@ -121,7 +122,7 @@ const { t } = useTranslations({
       commands: 'The commands typed',
       commandsAbout: 'To find out what happened in a machine',
       open: 'Open',
-      csv: { path: 'Learning path', lab: 'Lab', learners: 'Learners', started: 'Started by', finished: 'Finished by', grade: 'Average grade', minutes: 'Average time (min)' }
+      csv: { path: 'Learning path', position: 'Place in the path', removed: 'Taken off the path', yes: 'yes', lab: 'Lab', learners: 'Learners', started: 'Started by', finished: 'Finished by', grade: 'Average grade', minutes: 'Average time (min)' }
     }
   },
   fr: {
@@ -139,7 +140,8 @@ const { t } = useTranslations({
       labs: '1 lab | {n} labs',
       finishedShare: 'terminés à {share} %',
       average: 'note moyenne {grade} %',
-      finishedBy: 'Terminé par aucun apprenant sur {total} | Terminé par {done} apprenant sur {total} | Terminé par {done} apprenants sur {total}',
+      finishedBy: 'Aucun apprenant ne l\'a terminé | Terminé par {done} apprenant sur {total} | Terminé par {done} apprenants sur {total}',
+      startedOnly: '1 l\'a commencé | {n} l\'ont commencé',
       started: '1 autre l\'a commencé | {n} autres l\'ont commencé',
       notStarted: 'Personne ne l\'a commencé',
       time: '{time} en moyenne',
@@ -157,7 +159,7 @@ const { t } = useTranslations({
       commands: 'Les commandes tapées',
       commandsAbout: 'Pour comprendre ce qui s\'est passé dans une machine',
       open: 'Ouvrir',
-      csv: { path: 'Parcours', lab: 'Lab', learners: 'Apprenants', started: 'Commencé par', finished: 'Terminé par', grade: 'Note moyenne', minutes: 'Temps moyen (min)' }
+      csv: { path: 'Parcours', position: 'Place dans le parcours', removed: 'Retiré du parcours', yes: 'oui', lab: 'Lab', learners: 'Apprenants', started: 'Commencé par', finished: 'Terminé par', grade: 'Note moyenne', minutes: 'Temps moyen (min)' }
     }
   }
 })
@@ -215,7 +217,7 @@ async function loadAverageTimes(labs: ScenarioAssignment[]) {
 }
 
 const { sections, hasPaths } = useAssignmentPaths(assignments)
-const { isFolded, toggleFold } = useFoldedCourses(groupId.value)
+const { isFolded, toggleFold } = useFoldedSections(groupId.value)
 
 const titleOf = (lab: ScenarioAssignment) => lab.scenario?.title ?? t('classResults.labDeleted')
 const finishedBy = (lab: ScenarioAssignment) => progress.value.get(lab.scenario_id)?.completed_count ?? 0
@@ -237,7 +239,8 @@ function labWords(lab: ScenarioAssignment): string {
     ? [t('classResults.notStarted')]
     : [
         t('classResults.finishedBy', { done, total: learnerCount.value }, done),
-        others > 0 ? t('classResults.started', { n: others }, others) : '',
+        // "others" only beside a number that finished it: beside nobody, they are all who started.
+        others > 0 ? t(done ? 'classResults.started' : 'classResults.startedOnly', { n: others }, others) : '',
         grade != null ? t('classResults.average', { grade: Math.round(grade) }) : '',
         seconds ? t('classResults.time', { time: formatMinutes(Math.max(1, seconds / 60), locale.value) }) : ''
       ]
@@ -249,7 +252,7 @@ function labWords(lab: ScenarioAssignment): string {
 
 function sectionWords(shown: ScenarioAssignment[]): string {
   // A lab taken off its path keeps its line, but is not one of the path's labs.
-  const labs = shown.filter(lab => !lab.removed_from_path)
+  const labs = shown.filter(lab => !lab.learning_path_id || isOnPath(lab))
   const expected = labs.length * learnerCount.value
   const grades = labs.flatMap(lab => progress.value.get(lab.scenario_id)?.avg_grade ?? [])
   return [
@@ -260,11 +263,11 @@ function sectionWords(shown: ScenarioAssignment[]): string {
 }
 
 function exportCsv() {
-  const columns = ['path', 'lab', 'learners', 'started', 'finished', 'grade', 'minutes']
+  const columns = ['path', 'position', 'lab', 'removed', 'learners', 'started', 'finished', 'grade', 'minutes']
   const lines = sections.value.flatMap(section => section.labs.map(lab => {
     const grade = progress.value.get(lab.scenario_id)?.avg_grade
     const seconds = averageSeconds.value.get(lab.scenario_id)
-    return [sanitizeCSVField(section.title), sanitizeCSVField(titleOf(lab)), learnerCount.value, startedBy(lab), finishedBy(lab), grade != null ? Math.round(grade) : '', seconds ? Math.round(seconds / 60) : '']
+    return [sanitizeCSVField(section.title), lab.path_position || '', sanitizeCSVField(titleOf(lab)), lab.removed_from_path ? sanitizeCSVField(t('classResults.csv.yes')) : '', learnerCount.value, startedBy(lab), finishedBy(lab), grade != null ? Math.round(grade) : '', seconds ? Math.round(seconds / 60) : '']
   }))
   downloadCsv([columns.map(column => sanitizeCSVField(t(`classResults.csv.${column}`))), ...lines].map(line => line.join(',')).join('\n'), `class-results-${groupId.value}.csv`)
 }

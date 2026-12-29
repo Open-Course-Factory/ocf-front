@@ -84,10 +84,10 @@ describe('BulkStartScenarioModal', () => {
   })
 
   it('counts the learners a locked path still holds, names them on demand, and says the start ignores the order', async () => {
-    const wrapper = mountModal({ learnerCount: 28, lockedLearners: [{ name: 'Alex Martin', previous: 'Files' }, { name: 'Sam Durand', previous: 'Files' }, { name: 'Lou Petit', previous: 'Files' }] })
+    const wrapper = mountModal({ learnerCount: 28, lockedLearners: [{ id: 'u1', name: 'Alex Martin', previous: 'Files' }, { id: 'u2', name: 'Sam Durand', previous: 'Files' }, { id: 'u3', name: 'Lou Petit', previous: 'Files' }] })
 
     expect(wrapper.get('[data-testid="bulk-start-locked"]').text()).toContain('3 learners of 28 have not finished the lab before this one')
-    expect(wrapper.text()).toContain('Starting it for these learners ignores the order of the learning path.')
+    expect(wrapper.text()).toContain('If you start it, the order of the learning path does not apply.')
     expect(wrapper.find('[data-testid="bulk-start-locked-names"]').exists()).toBe(false)
 
     const toggle = wrapper.get('[data-testid="bulk-start-locked-show"]')
@@ -100,7 +100,7 @@ describe('BulkStartScenarioModal', () => {
   })
 
   it('counts the held learners alone when the class\'s size is not known', () => {
-    expect(mountModal({ lockedLearners: [{ name: 'Alex Martin', previous: 'Files' }] }).get('[data-testid="bulk-start-locked"]').text())
+    expect(mountModal({ lockedLearners: [{ id: 'u1', name: 'Alex Martin', previous: 'Files' }] }).get('[data-testid="bulk-start-locked"]').text())
       .toContain('1 learner has not finished the lab before this one')
   })
 
@@ -114,5 +114,9 @@ describe('BulkStartScenarioModal', () => {
 
     expect(wrapper.get('.base-modal-title').text()).toBe('Start the lab for the class')
     expect(wrapper.text()).toContain('Every learner of the class gets a session')
+  })
+  it('says the order could not be checked when the class check failed', () => {
+    expect(mountModal({ lockCheckFailed: true }).get('[data-testid="bulk-start-locked"]').text())
+      .toBe('The order of the learning path could not be checked: some learners may not have finished the lab before this one.')
   })
 })

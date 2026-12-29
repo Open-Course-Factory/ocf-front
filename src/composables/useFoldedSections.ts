@@ -2,8 +2,8 @@
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
  *
- * Which courses the reader folded on a page (a class's labs, their own), kept
- * in this browser.
+ * Which sections the reader folded on a page (a class's learning paths, their
+ * own labs), kept in this browser.
  */
 import { ref } from 'vue'
 
@@ -16,14 +16,15 @@ function readFolded(key: string): string[] {
   }
 }
 
-export function useFoldedCourses(page: string) {
+export function useFoldedSections(page: string) {
+  // The key predates learning paths: kept, so what readers folded stays folded.
   const key = `labinux-folded-courses-${page}`
   const folded = ref(readFolded(key))
 
-  const isFolded = (course: string) => folded.value.includes(course)
+  const isFolded = (section: string) => folded.value.includes(section)
 
-  function toggleFold(course: string) {
-    folded.value = isFolded(course) ? folded.value.filter(name => name !== course) : [...folded.value, course]
+  function toggleFold(section: string) {
+    folded.value = isFolded(section) ? folded.value.filter(name => name !== section) : [...folded.value, section]
     try {
       localStorage.setItem(key, JSON.stringify(folded.value))
     } catch {

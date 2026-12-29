@@ -21,8 +21,13 @@ describe('pathCompletion', () => {
     ])
 
     expect(paths).toEqual([{ id: 'p-Linux', title: 'Linux', labCount: 3, learners: [
-      { id: 'Alex', name: 'Alex', done: 0 }, { id: 'Sam', name: 'Sam', done: 1 }, { id: 'Lou', name: 'Lou', done: 2 }
+      { id: 'Alex', name: 'Alex', done: 0, next: 'a' }, { id: 'Sam', name: 'Sam', done: 1, next: 'b' }, { id: 'Lou', name: 'Lou', done: 2, next: '' }
     ] }])
+  })
+
+  it('takes the next lab in the path\'s order, whatever order the labs come in', () => {
+    const [path] = pathCompletion([learner('Lou', [entry('c', 'not_started', ['Linux', 3]), entry('b', 'not_started', ['Linux', 2]), entry('a', 'completed', ['Linux', 1])])])
+    expect(path.learners[0].next).toBe('b')
   })
 
   it('leaves out a lab its path no longer holds', () => {

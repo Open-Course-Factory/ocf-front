@@ -478,7 +478,7 @@ button.ocf-btn-outline:disabled {
 }
 
 /* A place in an order (a lab on a learning path): as wide for 1 as for 12. */
-.badge-rank {
+.labinux-badge-rank {
   min-width: 2.25em;
   text-align: center;
 }

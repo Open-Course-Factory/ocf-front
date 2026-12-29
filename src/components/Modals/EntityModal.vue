@@ -222,6 +222,7 @@ import { useTranslations } from '../../composables/useTranslations';
 import { Loader2 } from 'lucide-vue-next';
 import BaseModal from './BaseModal.vue';
 import SearchSelect from '../Common/SearchSelect.vue';
+import { dayOf, endOfDay } from '../../utils/days';
 
 const { t } = useTranslations({
   en: {
@@ -407,9 +408,8 @@ function formatFields() {
     } else if (fieldType === 'datetime') {
       data[key] = new Date(data[key]).toISOString();
     } else if (fieldType === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(data[key])) {
-      // ocf-core decodes times as RFC3339 and answers 500 to a bare day (#464).
       // A picked day means "through that day", on the visitor's clock.
-      data[key] = new Date(`${data[key]}T23:59:59`).toISOString();
+      data[key] = endOfDay(data[key]);
     }
   });
 }
@@ -483,8 +483,7 @@ function populateDataFromEntity() {
       } else if (value.type === 'datetime') {
         data[key] = props.entity[key] ? toLocalInput(props.entity[key]) : '';
       } else if (value.type === 'date') {
-        // A date input takes "YYYY-MM-DD"; sv-SE writes the day in that shape.
-        data[key] = props.entity[key] ? new Date(props.entity[key]).toLocaleDateString('sv-SE') : '';
+        data[key] = dayOf(props.entity[key]);
       } else if (value.type === 'checkbox-group') {
         const raw = props.entity[key];
         if (Array.isArray(raw)) {

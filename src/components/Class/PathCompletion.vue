@@ -26,12 +26,14 @@
             <tr>
               <th scope="col">{{ t('pathCompletion.learner') }}</th>
               <th scope="col">{{ t('pathCompletion.done') }}</th>
+              <th scope="col">{{ t('pathCompletion.next') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="learner in path.learners" :key="learner.id" data-testid="path-completion-row">
               <td>{{ learner.name }}</td>
               <td>{{ t('pathCompletion.count', { done: learner.done, total: path.labCount }) }}</td>
+              <td>{{ learner.next || '—' }}</td>
             </tr>
           </tbody>
         </table>
@@ -43,7 +45,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import FoldSection from '../Common/FoldSection.vue'
-import { useFoldedCourses } from '../../composables/useFoldedCourses'
+import { useFoldedSections } from '../../composables/useFoldedSections'
 import { useTranslations } from '../../composables/useTranslations'
 import type { LearnerLiveProgress } from '../../services/domain/scenario/teacherService'
 import { pathCompletion } from '../../utils/pathCompletion'
@@ -57,6 +59,7 @@ const { t } = useTranslations({
       learners: '1 learner | {n} learners',
       learner: 'Learner',
       done: 'Labs finished',
+      next: 'Next lab',
       count: '{done} of {total}'
     }
   },
@@ -66,13 +69,14 @@ const { t } = useTranslations({
       learners: '1 apprenant | {n} apprenants',
       learner: 'Apprenant',
       done: 'Labs terminés',
+      next: 'Prochain lab',
       count: '{done} sur {total}'
     }
   }
 })
 
 const paths = computed(() => pathCompletion(props.learners))
-const { isFolded, toggleFold } = useFoldedCourses(`${props.groupId}-completion`)
+const { isFolded, toggleFold } = useFoldedSections(`${props.groupId}-completion`)
 </script>
 
 <style scoped>

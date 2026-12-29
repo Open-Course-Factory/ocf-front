@@ -44,6 +44,7 @@ import { useClassGroupsStore } from '../../stores/classGroups'
 import { useTranslations } from '../../composables/useTranslations'
 import { useToast } from '../../composables/useToast'
 import { extractErrorMessage, intlLocale } from '../../utils/formatters'
+import { dayOf, endOfDay } from '../../utils/days'
 import type { ClassGroup } from '../../types'
 
 const props = defineProps<{ group: ClassGroup }>()
@@ -96,7 +97,7 @@ const expiry = ref('')
 
 function reset(group: ClassGroup) {
   courseDays.value = [...(group.course_days ?? [])]
-  expiry.value = group.expires_at ? new Date(group.expires_at).toLocaleDateString('sv-SE') : ''
+  expiry.value = dayOf(group.expires_at)
 }
 reset(props.group)
 watch(() => props.group, reset)
@@ -110,7 +111,6 @@ function dayLabel(day: string) {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString(intlLocale(locale.value), { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' })
 }
 
-const endOfDay = (day: string) => new Date(`${day}T23:59:59`).toISOString()
 
 function addDay() {
   if (!courseDays.value.includes(dayToAdd.value)) courseDays.value.push(dayToAdd.value)

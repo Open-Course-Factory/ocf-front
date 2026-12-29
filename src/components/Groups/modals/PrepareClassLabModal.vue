@@ -63,6 +63,7 @@ const { t } = useTranslations({
       noLearners: 'This class has no learners.',
       summary: '{ready} of {total} ready',
       canLaunch: 'Can launch',
+      held: '"{lab}" is not finished yet. If you prepare the machine, the order of the learning path does not apply.',
       notNow: 'Not right now',
       cannotLaunch: 'Cannot launch',
       status: {
@@ -100,6 +101,7 @@ const { t } = useTranslations({
       noLearners: 'Cette classe n\'a pas d\'apprenants.',
       summary: '{ready} sur {total} prêtes',
       canLaunch: 'Peut lancer',
+      held: 'Le lab "{lab}" n\'est pas encore terminé. Si vous préparez sa machine, l\'ordre du parcours ne s\'applique pas.',
       notNow: 'Pas pour l\'instant',
       cannotLaunch: 'Ne peut pas lancer',
       status: {
@@ -167,7 +169,9 @@ const rows = computed(() => prepared.value
 function checkVerdict(check: LaunchCheckResult) {
   if (!check.can_launch) return { label: t('prepareClass.cannotLaunch'), badge: 'badge-danger', why: reasonSentence(check.reason, check.message, check) }
   if (check.fits_now === false) return { label: t('prepareClass.notNow'), badge: 'badge-warning', why: reasonSentence(check.now_reason, check.now_message, check) }
-  return { label: t('prepareClass.canLaunch'), badge: 'badge-success', why: '' }
+  // A learning path holds the learner: the trainer's start goes through, and says it skips the order.
+  const held = check.path_lock?.previous_scenario_title
+  return { label: t('prepareClass.canLaunch'), badge: 'badge-success', why: held ? t('prepareClass.held', { lab: held }) : '' }
 }
 
 // Why a preparation was refused or failed, in the trainer's words; a run the

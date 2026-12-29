@@ -28,7 +28,7 @@ const members = [
   { id: 'm2', group_id: 'g1', user_id: 'u2', role: 'member', is_active: true, user: { display_name: 'Bob' } }
 ]
 const checks = [
-  { user_id: 'u1', scenario_id: 'lab-1', can_launch: true, fits_now: true },
+  { user_id: 'u1', scenario_id: 'lab-1', can_launch: true, fits_now: true, path_lock: { learning_path_id: 'p', previous_scenario_id: 'x', previous_scenario_title: 'Files', source: 'class' } },
   { user_id: 'u2', scenario_id: 'lab-1', can_launch: false, reason: 'no_plan', fits_now: false, now_reason: 'no_plan' }
 ]
 const base = '/teacher/groups/g1/scenarios/lab-1'
@@ -61,6 +61,7 @@ describe('PrepareClassLabModal', () => {
     expect(list).toContain('Bob')
     expect(list).toContain('The learner has no plan in the organization where the lab would run.')
     expect(list).not.toContain('Grace Trainer')
+    expect(list).toContain('"Files" is not finished yet. If you prepare the machine, the order of the learning path does not apply.')
   })
 
   it('prepares the class and follows each learner', async () => {

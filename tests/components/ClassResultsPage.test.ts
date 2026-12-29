@@ -124,14 +124,24 @@ describe('Bilan', () => {
     expect(wrapper.find('[data-testid="retake-allow"]').exists()).toBe(false)
   })
 
-  it('exports a line per lab, with its learning path', async () => {
-    const wrapper = await openPage([lab('shell', 'Linux')], [did('shell', 11, 1, { avg_grade: 81 })])
+  it('exports a line per lab, as the page shows it: its learning path, its place, and whether it was taken off', async () => {
+    const wrapper = await openPage([lab('shell', 'Linux'), lab('old', 'Linux', { is_active: false, removed_from_path: true, path_position: 0 })], [did('shell', 11, 1, { avg_grade: 81 })])
 
     await wrapper.get('[data-testid="export-results"]').trigger('click')
 
-    const [header, line] = downloadCsv.mock.calls[0][0].replace(/"/g, '').split('\n')
-    expect(header).toBe('Parcours,Lab,Apprenants,Commencé par,Terminé par,Note moyenne,Temps moyen (min)')
-    expect(line).toBe('Linux,shell,12,11,1,81,')
+    const [header, line, removed] = downloadCsv.mock.calls[0][0].replace(/"/g, '').split('\n')
+    expect(header).toBe('Parcours,Place dans le parcours,Lab,Retiré du parcours,Apprenants,Commencé par,Terminé par,Note moyenne,Temps moyen (min)')
+    expect(line).toBe('Linux,1,shell,,12,11,1,81,')
+    expect(removed).toBe('Linux,,old,oui,12,0,0,,')
+  })
+
+  it('says how many finished and started a lab in sentences that read alike', async () => {
+    const wrapper = await openPage([lab('a'), lab('b')], [did('a', 30, 0), did('b', 30, 24)])
+
+    expect(wrapper.findAll('[data-testid="results-lab"]').map(row => textOf(row.get('small')))).toEqual([
+      'Aucun apprenant ne l\'a terminé · 30 l\'ont commencé',
+      'Terminé par 24 apprenants sur 12 · 6 autres l\'ont commencé'
+    ])
   })
 
   it('leads to the participation sheet and the commands, even without a lab', async () => {
@@ -159,7 +169,7 @@ describe('Bilan', () => {
     const wrapper = await openPage([lab('shell', 'Linux')])
 
     const rows = wrapper.findAll('[data-testid="path-completion-row"]').map(row => row.findAll('td').map(cell => cell.text()).join(' | '))
-    expect(rows).toEqual(['Alex Martin | 0 sur 2', 'Lou Petit | 2 sur 2'])
+    expect(rows).toEqual(['Alex Martin | 0 sur 2 | x', 'Lou Petit | 2 sur 2 | —'])
   })
   it('keeps a lab taken off its learning path under the path, with its results, saying so', async () => {
     const wrapper = await openPage([lab('shell', 'Linux'), lab('old', 'Linux', { is_active: false, removed_from_path: true, path_position: 0 })], [did('shell', 6, 6), did('old', 4, 4)])

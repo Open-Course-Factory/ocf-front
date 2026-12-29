@@ -417,8 +417,6 @@ export interface LabAssignment {
   /** Absent for an assignment to the whole organization. */
   group_id?: string
   group_name?: string
-  /** "" files the lab under no course; replaced by its learning path. */
-  course_name: string
   deadline?: string
   /** Its place in the class's learning path (dto.PathPlace); absent for a lab on its own. */
   learning_path_id?: string

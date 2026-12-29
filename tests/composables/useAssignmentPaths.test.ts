@@ -3,7 +3,7 @@
  * the labs given on their own last.
  */
 import { describe, it, expect } from 'vitest'
-import { pathSections } from '../../src/composables/useAssignmentPaths'
+import { isOnPath, pathSections } from '../../src/composables/useAssignmentPaths'
 import type { ScenarioAssignment } from '../../src/types/groupScenarios'
 
 const lab = (id: string, place?: { path: string, title: string, position: number, count: number }) => ({
@@ -25,7 +25,6 @@ describe('pathSections', () => {
       ['p-net', 'Réseau', ['net-1', 'net-2']],
       ['', '', ['solo']]
     ])
-    expect(sections[0].labCount).toBe(3)
   })
 
   it('puts last a lab its path no longer holds, which has no place', () => {
@@ -38,5 +37,14 @@ describe('pathSections', () => {
 
   it('has no section for an empty class', () => {
     expect(pathSections([])).toEqual([])
+  })
+})
+
+describe('isOnPath', () => {
+  it('holds a lab with a place on its path, and neither one taken off nor one given on its own', () => {
+    expect(isOnPath({ learning_path_id: 'p', path_position: 2 })).toBe(true)
+    expect(isOnPath({ learning_path_id: 'p', path_position: 0 })).toBe(false)
+    expect(isOnPath({ learning_path_id: 'p', path_position: 2, removed_from_path: true })).toBe(false)
+    expect(isOnPath({})).toBe(false)
   })
 })

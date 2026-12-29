@@ -44,7 +44,7 @@
         <h2 v-if="startsGroup(index)" class="labinux-section-title labinux-my-labs-group">{{ groupTitle(section) }}</h2>
         <FoldSection :title="titleOf(section)" :meta="metaOf(section)" :folded="isShut(section)" data-testid="lab-section" :data-section="section.kind" @toggle="toggleFold(section.key)">
           <template v-if="section.kind === 'admin'" #badge><AdminBadge icon-only /></template>
-          <p v-if="section.kind === 'class' && section.path" class="labinux-my-labs-intro" data-testid="lab-section-intro">{{ pathIntro(section) }}</p>
+          <p v-if="section.kind === 'class' && section.path" class="labinux-my-labs-intro" data-testid="lab-section-intro">{{ pathIntro(section.all) }}</p>
           <RowList>
             <LabRow
               v-for="{ lab, deadline, position } in section.labs"
@@ -97,7 +97,7 @@ import CurrentLabBillboard from '../Labs/CurrentLabBillboard.vue'
 import LabRow from '../Labs/LabRow.vue'
 import ScenarioImportButton from '../ScenarioEditor/ScenarioImportButton.vue'
 import ScenarioProvisioningOverlay from '../Terminal/ScenarioProvisioningOverlay.vue'
-import { useFoldedCourses } from '../../composables/useFoldedCourses'
+import { useFoldedSections } from '../../composables/useFoldedSections'
 import { useLabLaunch } from '../../composables/useLabLaunch'
 import { useLearnsHere } from '../../composables/useLearnsHere'
 import { useMyLabs, type LabSection, type LabStanding, type MyLab } from '../../composables/useMyLabs'
@@ -123,6 +123,7 @@ const { t } = useTranslations({
       todo: 'To do',
       going: 'In progress',
       done: 'Finished',
+      locked: 'Locked',
       search: 'Search for a lab',
       none: 'No lab matches.',
       labs: '1 lab | {n} labs',
@@ -156,6 +157,7 @@ const { t } = useTranslations({
       todo: 'À faire',
       going: 'En cours',
       done: 'Terminés',
+      locked: 'Verrouillés',
       search: 'Rechercher un lab',
       none: 'Aucun lab ne correspond.',
       labs: '1 lab | {n} labs',
@@ -194,14 +196,17 @@ const { labs, current, currentPath, sections, severalClasses } = useMyLabs(scena
 const search = ref('')
 const standing = ref('all')
 const STANDINGS: LabStanding[] = ['todo', 'going', 'done']
-// A lab a path keeps closed is not one to do yet: it shows under "Tous" only.
+// A lab a path keeps closed is not one to do yet: it has its own chip.
 const filterStanding = (lab: MyLab) => lab.standing === 'todo' && lab.scenario?.path_lock ? 'locked' : lab.standing
+const lockedCount = computed(() => found.value.filter(lab => filterStanding(lab) === 'locked').length)
 
 const searched = computed(() => search.value.trim().toLowerCase())
 const isFound = (lab: MyLab) => [lab.title, lab.scenario?.description ?? ''].some(words => words.toLowerCase().includes(searched.value))
 const standings = computed(() => [
   { value: 'all', label: t('myLabs.all'), count: found.value.length },
-  ...STANDINGS.map(value => ({ value, label: t(`myLabs.${value}`), count: found.value.filter(lab => filterStanding(lab) === value).length }))
+  ...STANDINGS.map(value => ({ value, label: t(`myLabs.${value}`), count: found.value.filter(lab => filterStanding(lab) === value).length })),
+  // Only once a path holds one: otherwise the chip would always say 0.
+  ...(lockedCount.value ? [{ value: 'locked', label: t('myLabs.locked'), count: lockedCount.value }] : [])
 ])
 // ?class=<id>: the welcome page's class card opens that class's labs alone.
 const focusedClass = computed(() => (route.query.class as string) || '')
@@ -217,6 +222,9 @@ const shown = computed(() => sections.value
 
 // ?scenario=<id>: the editor's Play, for a lab it may not preview, brings the
 // author to it here: launching stays this page's own flow.
+// Its chip gone once nothing is held, the filter goes back to all.
+watch(lockedCount, n => { if (!n && standing.value === 'locked') standing.value = 'all' })
+
 const focusedId = computed(() => (route.query.scenario as string) || '')
 watch(scenarios, async () => {
   if (!focusedId.value) return
@@ -224,7 +232,7 @@ watch(scenarios, async () => {
   document.querySelector(`[data-scenario-id="${CSS.escape(focusedId.value)}"]`)?.scrollIntoView?.({ block: 'center' })
 })
 
-const { isFolded, toggleFold } = useFoldedCourses('mine')
+const { isFolded, toggleFold } = useFoldedSections('mine')
 const hasClassLabs = computed(() => sections.value[0]?.kind === 'class')
 /** Beside a class's labs, the others wait folded. */
 const startsFolded = (section: LabSection) => section.kind !== 'class' && (section.kind !== 'open' || hasClassLabs.value)
@@ -239,8 +247,9 @@ function isShut(section: LabSection): boolean {
 const hasPath = (section: LabSection) => sections.value.some(other => other.kind === 'class' && other.classId === section.classId && other.path)
 
 // ocf-core says a lab is held on each lab: a path holding one keeps its order.
-const pathIntro = (section: LabSection) =>
-  t(section.labs.some(({ lab }) => lab.scenario?.path_lock) ? 'myLabs.lockedClassPath' : 'myLabs.classPath')
+// Read on all the path's labs, not only those a filter shows.
+const pathIntro = (labs: LabSection['labs']) =>
+  t(labs.some(({ lab }) => lab.scenario?.path_lock) ? 'myLabs.lockedClassPath' : 'myLabs.classPath')
 
 function titleOf(section: LabSection): string {
   if (section.kind !== 'class') return t(`myLabs.${section.kind}`)

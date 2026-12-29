@@ -27,7 +27,9 @@ import GroupScenariosTab from '../../src/components/Groups/GroupScenariosTab.vue
 
 const PATHS = [
   { id: 'p-lin', title: 'Linux', description: '', is_public: false, shared_in_org: true, locked_order: true, scenario_ids: ['s-shell'] },
-  { id: 'p-net', title: 'Réseaux', description: '', is_public: false, shared_in_org: true, locked_order: false, scenario_ids: ['s-routing'] }
+  { id: 'p-net', title: 'Réseaux', description: '', organization_id: 'org-1', is_public: false, shared_in_org: true, locked_order: false, scenario_ids: ['s-routing'] },
+  { id: 'p-pub', title: 'Débuter', description: '', is_public: true, shared_in_org: false, locked_order: true, scenario_ids: ['s-a'] },
+  { id: 'p-else', title: 'Ailleurs', description: '', organization_id: 'org-2', is_public: false, shared_in_org: true, locked_order: false, scenario_ids: ['s-b'] }
 ]
 const onPath = (id: string, extra: object = {}) => ({
   id, scenario_id: `s-${id}`, group_id: 'g1', scope: 'group', is_active: true, scenario: { id: `s-${id}`, name: id, title: id, difficulty: 'beginner' },
@@ -42,7 +44,7 @@ async function openTab(labs: object[]) {
     global: {
       plugins: [createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
       stubs: { teleport: true, ScenarioImportModal: true, AssignScenarioModal: true,
-        BulkStartScenarioModal: { props: ['lockedLearners', 'learnerCount'], template: '<div data-testid="bulk-stub">{{ learnerCount }}|{{ (lockedLearners ?? []).map(l => l.name + \':\' + l.previous).join(\',\') }}</div>' }, ScenarioAssignmentResultModal: true, RemoveAssignmentConfirmModal: true, ResetAssignmentModal: true, PrepareClassLabModal: true }
+        BulkStartScenarioModal: { props: ['lockedLearners', 'learnerCount', 'lockCheckFailed'], template: '<div data-testid="bulk-stub">{{ learnerCount }}|{{ (lockedLearners ?? []).map(l => l.name + \':\' + l.previous).join(\',\') }}{{ lockCheckFailed ? \'|failed\' : \'\' }}</div>' }, ScenarioAssignmentResultModal: true, RemoveAssignmentConfirmModal: true, ResetAssignmentModal: true, PrepareClassLabModal: true }
     }
   })
   await flushPromises()
@@ -65,7 +67,7 @@ describe('the learning paths of a class', () => {
     await wrapper.get('[data-testid="add-path"]').trigger('click')
     await flushPromises()
     const choices = wrapper.findAll('#class-path-choice option').map(option => option.text())
-    expect(choices).toEqual(['Choisir un parcours', 'Réseaux'])
+    expect(choices, 'the class\'s organization\'s paths and the platform\'s only').toEqual(['Choisir un parcours', 'Débuter', 'Réseaux'])
     await wrapper.get('#class-path-choice').setValue('p-net')
     await wrapper.get('#class-path-start').setValue('2027-02-01')
     await wrapper.get('#class-path-deadline').setValue('2027-02-26')
@@ -147,5 +149,33 @@ describe('the learning paths of a class', () => {
     expect(wrapper.get('[data-testid="class-path-save"]').attributes('disabled')).toBeDefined()
     expect(wrapper.get('#class-path-deadline').attributes('aria-describedby')).toContain('class-path-dates-help')
     expect(wrapper.text()).toContain('À rendre le')
+  })
+  it('shows the start as loading while the class is checked, and keeps only the last click\'s answer', async () => {
+    let answerFirst: (rows: object[]) => void = () => {}
+    api.getClassLaunchCheck.mockReturnValueOnce(new Promise(resolve => { answerFirst = resolve }))
+    api.getClassLaunchCheck.mockResolvedValueOnce([])
+    post.mockResolvedValue({ data: [{ id: 'u1', email: 'alex@example.com', display_name: 'Alex Martin' }] })
+    const wrapper = await openTab([onPath('shell'), onPath('perms', { path_position: 2 })])
+    const starts = wrapper.findAll('[data-testid="bulk-start"]')
+
+    await starts[0].trigger('click')
+    await flushPromises()
+    expect(starts[0].classes()).toContain('btn-loading')
+
+    await starts[1].trigger('click')
+    await flushPromises()
+    answerFirst([{ user_id: 'u1', scenario_id: 's-shell', can_launch: true, path_lock: { learning_path_id: 'p-lin', previous_scenario_id: 'x', previous_scenario_title: 'Files' } }])
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="bulk-stub"]').text()).toBe('|')
+  })
+  it('says the order could not be checked when the class check fails, and still lets the start go', async () => {
+    api.getClassLaunchCheck.mockRejectedValue({ response: { status: 503 } })
+    const wrapper = await openTab([onPath('shell')])
+
+    await wrapper.get('[data-testid="bulk-start"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="bulk-stub"]').text()).toBe('||failed')
   })
 })

@@ -473,9 +473,10 @@ export const useBaseStore = () => {
 
             const response = await axios.patch(`${endpoint}/${entityId}`, processedData)
 
-            // Update in local entities
+            // Update in local entities. An entity edit answers 204, without a
+            // body: the row stays as it was until the list is read again.
             const index = entities.findIndex((e: any) => e.id === entityId)
-            if (index !== -1) {
+            if (index !== -1 && response.data && typeof response.data === 'object') {
                 entities[index] = response.data
             }
 

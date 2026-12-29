@@ -25,8 +25,8 @@
 import { FlaskConical, Loader2 } from 'lucide-vue-next'
 import { computed, ref, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { useAssignmentPaths, type PathSection } from '../../composables/useAssignmentPaths'
-import { useFoldedCourses } from '../../composables/useFoldedCourses'
+import { isOnPath, useAssignmentPaths, type PathSection } from '../../composables/useAssignmentPaths'
+import { useFoldedSections } from '../../composables/useFoldedSections'
 import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
 import { userService } from '../../services/domain/user/userService'
@@ -75,7 +75,7 @@ const { t } = useTranslations({
       noLabText: 'Add a lab: the learners find it in their list at once.',
       outsidePaths: 'Labs outside any learning path',
       sectionLabs: '1 lab | {n} labs',
-      pathLabs: '1 lab of {total} | {n} labs of {total}',
+      removedLabs: '1 taken off the learning path | {n} taken off the learning path',
       sectionVisible: 'none visible to the learners | 1 visible to the learners | {n} visible to the learners',
       hideAll: 'Hide all',
       showAll: 'Show all',
@@ -112,7 +112,7 @@ const { t } = useTranslations({
       noLabText: 'Ajoutez un lab\u00a0: les apprenants le trouvent aussitôt dans leur liste.',
       outsidePaths: 'Labs hors parcours',
       sectionLabs: '1 lab | {n} labs',
-      pathLabs: '1 lab sur {total} | {n} labs sur {total}',
+      removedLabs: '1 retiré du parcours | {n} retirés du parcours',
       sectionVisible: 'aucun visible par les apprenants | 1 visible par les apprenants | {n} visibles par les apprenants',
       hideAll: 'Tout masquer',
       showAll: 'Tout montrer',
@@ -161,8 +161,9 @@ const assignmentToReset = ref<ScenarioAssignment | null>(null)
 const showBulkStartModal = ref(false)
 const assignmentToBulkStart = ref<ScenarioAssignment | null>(null)
 /** For the lab being started for the class: the learners its path still holds. */
-const lockedLearners = ref<{ name: string, previous: string }[]>([])
-// The class's learners, its staff aside: the launch check also checks the staff.
+const lockedLearners = ref<{ id: string, name: string, previous: string }[]>([])
+const lockCheckFailed = ref(false)
+// How many learners the class has, its staff aside, for "3 sur 28".
 const teacherGroups = useTeacherGroupsStore()
 const assignmentToPrepare = ref<ScenarioAssignment | null>(null)
 
@@ -228,24 +229,29 @@ async function handleAssign(payload: { scenarioId: string; startDate: string; de
 
 // The learners a locked path still holds on this lab, named in one request:
 // the trainer's start ignores the order, and says so first.
-async function loadLockedLearners(assignment: ScenarioAssignment) {
-  lockedLearners.value = []
-  if (!assignment.learning_path_id) return
+/** The learners the path holds on this lab; null when the check failed and nobody knows. */
+async function heldLearners(assignment: ScenarioAssignment): Promise<{ id: string, name: string, previous: string }[] | null> {
+  if (!assignment.learning_path_id) return []
   try {
     const checks = await teacherService.getClassLaunchCheck(props.groupId, assignment.scenario_id)
     const held = checks.filter(check => check.path_lock)
     const users = held.length ? await userService.getUsersByIds(held.map(check => check.user_id)) : []
     const names = new Map(users.map(user => [user.id, nameOfUser(user)]))
-    lockedLearners.value = held.map(check => ({ name: names.get(check.user_id) ?? check.user_id, previous: check.path_lock!.previous_scenario_title }))
+    return held.map(check => ({ id: check.user_id, name: names.get(check.user_id) ?? check.user_id, previous: check.path_lock!.previous_scenario_title }))
   } catch {
-    // Without the check the start still goes: only the warning is left out.
+    // Without the check the start still goes; the dialog says the order is unknown.
+    return null
   }
 }
 
+// Each click asks again; only the latest click's answer opens the dialog.
+let bulkStartAsked = 0
+
 // Open the bulk start confirmation; the backend choice is the only input
 async function handleBulkStart(assignment: ScenarioAssignment) {
-  assignmentToBulkStart.value = assignment
-  const lockedLoaded = loadLockedLearners(assignment)
+  const ask = ++bulkStartAsked
+  bulkStartingId.value = assignment.id
+  const held = heldLearners(assignment)
   // The server choice lists the organization's servers. A class outside any
   // organization has no list to choose from (the unscoped one is admin-only),
   // and a failed load must not keep the dialog shut: the start still works.
@@ -257,7 +263,12 @@ async function handleBulkStart(assignment: ScenarioAssignment) {
   // Start where the assignment says; "" is automatic. Sending nothing would
   // land there too, but the teacher sees which server it is.
   backendsStore.selectBackend(assignment.backend ?? '')
-  await lockedLoaded
+  const locked = await held
+  if (ask !== bulkStartAsked) return
+  bulkStartingId.value = null
+  lockedLearners.value = locked ?? []
+  lockCheckFailed.value = locked === null
+  assignmentToBulkStart.value = assignment
   showBulkStartModal.value = true
 }
 
@@ -335,13 +346,17 @@ const sections = computed(() => pathSectionsOf.value.map(section => ({ ...sectio
 
 const sectionTitle = (section: PathSection) => section.key ? section.title : t(hasPaths.value ? 'groupScenarios.outsidePaths' : 'groupScenarios.labs')
 function sectionMeta(section: PathSection & { visible: number }): string {
-  // A lab taken off the path (place 0) stays listed, but is not one of its labs.
-  const n = section.key ? section.labs.filter(lab => lab.path_position).length : section.labs.length
-  const labs = section.key ? t('groupScenarios.pathLabs', { n, total: section.labCount }, n) : t('groupScenarios.sectionLabs', { n }, n)
-  return `${labs}, ${t('groupScenarios.sectionVisible', { n: section.visible }, section.visible)}`
+  // A lab taken off the path stays listed, but is not one of its labs: it is counted apart.
+  const removed = section.key ? section.labs.filter(lab => !isOnPath(lab)).length : 0
+  const n = section.labs.length - removed
+  return [
+    t('groupScenarios.sectionLabs', { n }, n),
+    removed ? t('groupScenarios.removedLabs', { n: removed }, removed) : '',
+    t('groupScenarios.sectionVisible', { n: section.visible }, section.visible)
+  ].filter(Boolean).join(', ')
 }
 
-const { isFolded, toggleFold } = useFoldedCourses(props.groupId)
+const { isFolded, toggleFold } = useFoldedSections(props.groupId)
 
 const sectionBusy = ref(false)
 
@@ -362,9 +377,12 @@ async function setSectionVisible(labs: ScenarioAssignment[], visible: boolean) {
 const pathsStore = useLearningPathsStore()
 /** The path whose dates change; null to give one; undefined while closed. */
 const pathInForm = ref<{ id: string, title: string, start_date?: string, deadline?: string } | null | undefined>(undefined)
+// The class's organization's paths and the platform's, as ocf-core takes them
+// (pathBelongsWithClass, classLearningPathController.go), not already in the class.
 const offeredPaths = computed(() => {
   const inClass = new Set(sections.value.map(section => section.key))
-  return pathsStore.orderedPaths.filter(path => !inClass.has(path.id))
+  return pathsStore.orderedPaths.filter(path =>
+    !inClass.has(path.id) && (!path.organization_id || path.organization_id === props.organizationId))
 })
 
 async function openAddPath() {
@@ -567,6 +585,7 @@ onMounted(() => {
       :visible="showBulkStartModal"
       :assignment="assignmentToBulkStart"
       :locked-learners="lockedLearners"
+      :lock-check-failed="lockCheckFailed"
       :learner-count="teacherGroups.learnerCountOf(groupId)"
       @confirm="confirmBulkStart"
       @close="showBulkStartModal = false"

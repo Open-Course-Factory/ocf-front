@@ -11,13 +11,13 @@ vi.mock('../../src/services/domain/scenario/scenarioSessionService', () => ({ sc
 
 import { useLearnerPathLock } from '../../src/composables/useLearnerPathLock'
 
+const heldBehind = (title: string) => ({ user_id: 'u1', scenario_id: 's', can_launch: true, path_lock: { learning_path_id: 'p', previous_scenario_id: 'x', previous_scenario_title: title, source: 'class' } })
+
 describe('useLearnerPathLock', () => {
   beforeEach(() => getLaunchCheck.mockReset())
 
   it('names the lab the learner has to finish first, for the lab picked, and follows the pick', async () => {
-    getLaunchCheck.mockImplementation(async (scenarioId: string) => scenarioId === 's2'
-      ? { user_id: 'u1', scenario_id: 's2', can_launch: true, path_lock: { learning_path_id: 'p', previous_scenario_id: 's1', previous_scenario_title: 'Files', source: 'class' } }
-      : { user_id: 'u1', scenario_id: scenarioId, can_launch: true })
+    getLaunchCheck.mockImplementation(async (scenarioId: string) => scenarioId === 's2' ? heldBehind('Files') : { can_launch: true })
     const picked = ref('s2')
     const { previousLab } = useLearnerPathLock(picked, ref('u1'))
     await flushPromises()
@@ -34,18 +34,28 @@ describe('useLearnerPathLock', () => {
     await flushPromises()
     expect(getLaunchCheck).not.toHaveBeenCalled()
   })
-  it('keeps the last answer while the next one is on its way, so nothing jumps', async () => {
-    let answer: (value: object) => void = () => {}
-    getLaunchCheck.mockResolvedValueOnce({ path_lock: { previous_scenario_title: 'Files' } })
+
+  it('says nothing for the next learner while their check is on its way, nor the last learner\'s answer once it comes', async () => {
+    let answerFirst: (value: object) => void = () => {}
+    getLaunchCheck.mockReturnValueOnce(new Promise(resolve => { answerFirst = resolve }))
+    getLaunchCheck.mockReturnValueOnce(new Promise(() => {}))
+    const learner = ref('u1')
+    const { previousLab } = useLearnerPathLock(ref('s2'), learner)
+
+    learner.value = 'u2'
+    await flushPromises()
+    answerFirst(heldBehind('Files'))
+    await flushPromises()
+    expect(previousLab.value).toBe('')
+  })
+
+  it('says nothing when the check fails: the start still goes', async () => {
+    getLaunchCheck.mockResolvedValueOnce(heldBehind('Files'))
+    getLaunchCheck.mockImplementationOnce(() => ({ then: (_ok: unknown, fail: (err: Error) => void) => fail(new Error('down')) }))
     const picked = ref('s2')
     const { previousLab } = useLearnerPathLock(picked, ref('u1'))
     await flushPromises()
-
-    getLaunchCheck.mockReturnValueOnce(new Promise(resolve => { answer = resolve }))
     picked.value = 's3'
-    await flushPromises()
-    expect(previousLab.value).toBe('Files')
-    answer({})
     await flushPromises()
     expect(previousLab.value).toBe('')
   })

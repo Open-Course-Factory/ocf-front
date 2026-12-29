@@ -122,13 +122,17 @@ describe('Mes labs', () => {
     expect(rows[1].find('[data-testid="scenario-launch-btn"]').exists()).toBe(false)
     expect(rows[1].get('[data-testid="scenario-locked-btn"]').attributes('disabled')).toBeDefined()
     expect(wrapper.get('[data-testid="lab-section-intro"]').text()).toBe('Parcours de votre classe\u00a0: faites les labs dans l\'ordre.')
-    expect(wrapper.findAll('button[aria-pressed]').map(chip => chip.text().replace(/\s+/g, ' '))).toContain('À faire 1')
+    const chips = wrapper.findAll('button[aria-pressed]')
+    expect(chips.map(chip => chip.text().replace(/\s+/g, ' '))).toEqual(['Tous 2', 'À faire 1', 'En cours 0', 'Terminés 0', 'Verrouillés 1'])
+    await chips[4].trigger('click')
+    expect(wrapper.findAll('[data-testid="scenario-card"]').map(row => row.attributes('data-scenario-id'))).toEqual(['second'])
   })
 
   it('calls a class path without a lock simply the class\'s path, and names the other labs of the class', async () => {
     const wrapper = await openPage([lab('first', inClass('a', 'Linux')), lab('loose', inClass('a', ''))])
 
     expect(wrapper.get('[data-testid="lab-section-intro"]').text()).toBe('Parcours de votre classe.')
+    expect(wrapper.text(), 'no chip for locked labs when none is').not.toContain('Verrouillés')
     expect(wrapper.findAll('[data-testid="lab-section"] h3').map(title => title.text())).toEqual(['Linux', 'Autres labs de la classe'])
   })
 

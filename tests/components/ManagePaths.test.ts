@@ -242,6 +242,30 @@ describe('ManagePaths', () => {
     expect(rowOf(wrapper, 'Mine').text()).toContain('in 2 classes: B3 Dev, M2 Cyber')
     await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-delete"]').trigger('click')
     await flushPromises()
-    expect(showError).toHaveBeenCalledWith('This learning path is still in 3 classes, 1 of them archived: B3 Dev, M2 Cyber. Take it off them first.')
+    expect(showError).toHaveBeenCalledWith('This learning path is still in 2 classes, 1 of them archived: B3 Dev, M2 Cyber. Take it off them first.')
+  })
+  it('warns, before saving a path classes use, which classes the edit reaches', async () => {
+    api.get.mockResolvedValue({ data: { data: [path('p1', 'Mine', { classes: [{ id: 'g1', name: 'BTS SIO 1' }, { id: 'g2', name: 'Licence pro ASUR' }] })], totalPages: 1 } })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-edit"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="path-form-classes"]').text()).toBe('2 classes use this learning path: BTS SIO 1, Licence pro ASUR. Your changes apply from their next launches.')
+  })
+  it('keeps every other path in the list when an edit answers without a body', async () => {
+    api.get.mockResolvedValue({ data: { data: [path('p0', 'A first one'), path('p1', 'Mine')], totalPages: 1 } })
+    api.patch.mockResolvedValue({ data: '' })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    api.get.mockReturnValue(new Promise(() => {}))
+    await rowOf(wrapper, 'Mine').get('[data-testid="managed-path-edit"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('input#title').setValue('Mine, renamed')
+    await wrapper.get('[data-testid="entity-modal-save"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-testid="managed-path"]').map(row => row.find('strong').text())).toEqual(['A first one', 'Mine'])
   })
 })

@@ -25,6 +25,10 @@
     @close="emit('close')"
   >
     <template #field-scenario_ids="{ value, update, inputId }">
+      <!-- An edit reaches every class running the path: said before saving. -->
+      <p v-if="path?.classes?.length" class="labinux-field-help is-warning" role="note" data-testid="path-form-classes">
+        {{ t('pathForm.classes', { n: path.classes.length, names: path.classes.map(group => group.name).join(', ') }, path.classes.length) }}
+      </p>
       <PathLabsPicker :input-id="inputId" :model-value="value || []" :labs="labs" @update:model-value="update" />
     </template>
   </EntityModal>
@@ -51,8 +55,10 @@ const props = defineProps<{
 const emit = defineEmits<{ submit: [data: Record<string, any>], modify: [data: Record<string, any>], close: [] }>()
 
 const { t } = useTranslations({
-  en: { pathForm: { addTitle: 'New learning path', editTitle: 'Edit the learning path "{name}"', save: 'Save' } },
-  fr: { pathForm: { addTitle: 'Nouveau parcours', editTitle: 'Modifier le parcours "{name}"', save: 'Enregistrer' } }
+  en: { pathForm: { addTitle: 'New learning path', editTitle: 'Edit the learning path "{name}"', save: 'Save',
+    classes: '1 class uses this learning path: {names}. Your changes apply from its next launches. | {n} classes use this learning path: {names}. Your changes apply from their next launches.' } },
+  fr: { pathForm: { addTitle: 'Nouveau parcours', editTitle: 'Modifier le parcours "{name}"', save: 'Enregistrer',
+    classes: 'Ce parcours est utilisé par 1 classe\u00a0: {names}. Vos changements s\'appliquent à ses prochains lancements. | Ce parcours est utilisé par {n} classes\u00a0: {names}. Vos changements s\'appliquent à leurs prochains lancements.' } }
 })
 
 const pathsStore = useLearningPathsStore()
