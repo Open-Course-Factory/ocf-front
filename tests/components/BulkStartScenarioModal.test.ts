@@ -115,4 +115,8 @@ describe('BulkStartScenarioModal', () => {
     expect(wrapper.get('.base-modal-title').text()).toBe('Start the lab for the class')
     expect(wrapper.text()).toContain('Every learner of the class gets a session')
   })
+  it('says the order could not be checked when the class check failed', () => {
+    expect(mountModal({ lockCheckFailed: true }).get('[data-testid="bulk-start-locked"]').text())
+      .toBe('The order of the learning path could not be checked: some learners may not have finished the lab before this one.')
+  })
 })

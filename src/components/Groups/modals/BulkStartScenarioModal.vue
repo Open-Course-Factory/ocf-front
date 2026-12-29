@@ -13,7 +13,11 @@
       {{ t('bulkStartModal.bulkStartDescription') }}
     </p>
     <!-- How many first, the names on demand: a class of 30 reads the count. -->
-    <div v-if="lockedLearners?.length" class="labinux-bulk-start-locked" data-testid="bulk-start-locked">
+    <!-- The check failed: the order is unknown, and said so where the count goes. -->
+    <div v-if="lockCheckFailed" class="labinux-bulk-start-locked" data-testid="bulk-start-locked">
+      <p>{{ t('bulkStartModal.lockUnknown') }}</p>
+    </div>
+    <div v-else-if="lockedLearners?.length" class="labinux-bulk-start-locked" data-testid="bulk-start-locked">
       <p>
         {{ learnerCount
           ? t('bulkStartModal.lockedCount', { n: lockedLearners.length, total: learnerCount }, lockedLearners.length)
@@ -54,6 +58,8 @@ const props = defineProps<{
   lockedLearners?: { id: string, name: string, previous: string }[]
   /** The class's learners, for "3 of 28"; unknown, the count stands alone. */
   learnerCount?: number
+  /** The class's launch check failed: nobody knows who the path holds. */
+  lockCheckFailed?: boolean
 }>()
 
 defineEmits<{
@@ -72,6 +78,7 @@ const { t } = useTranslations({
       cancel: 'Cancel',
       lockedCount: '{n} learner of {total} has not finished the lab before this one in the learning path. | {n} learners of {total} have not finished the lab before this one in the learning path.',
       lockedIgnored: 'If you start it, the order of the learning path does not apply.',
+      lockUnknown: 'The order of the learning path could not be checked: some learners may not have finished the lab before this one.',
       showNames: 'See who',
       hideNames: 'Hide the names',
       lockedAlone: '{n} learner has not finished the lab before this one in the learning path. | {n} learners have not finished the lab before this one in the learning path.',
@@ -86,6 +93,7 @@ const { t } = useTranslations({
       cancel: 'Annuler',
       lockedCount: '{n} apprenant sur {total} n\'a pas terminé le lab qui précède celui-ci dans le parcours. | {n} apprenants sur {total} n\'ont pas terminé le lab qui précède celui-ci dans le parcours.',
       lockedIgnored: 'Si vous le démarrez, l\'ordre du parcours ne s\'applique pas.',
+      lockUnknown: 'L\'ordre du parcours n\'a pas pu être vérifié\u00a0: certains apprenants n\'ont peut-être pas terminé le lab précédent.',
       showNames: 'Voir qui',
       hideNames: 'Masquer les noms',
       lockedAlone: '{n} apprenant n\'a pas terminé le lab qui précède celui-ci dans le parcours. | {n} apprenants n\'ont pas terminé le lab qui précède celui-ci dans le parcours.',

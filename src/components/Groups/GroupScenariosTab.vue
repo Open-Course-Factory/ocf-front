@@ -162,6 +162,7 @@ const showBulkStartModal = ref(false)
 const assignmentToBulkStart = ref<ScenarioAssignment | null>(null)
 /** For the lab being started for the class: the learners its path still holds. */
 const lockedLearners = ref<{ id: string, name: string, previous: string }[]>([])
+const lockCheckFailed = ref(false)
 // How many learners the class has, its staff aside, for "3 sur 28".
 const teacherGroups = useTeacherGroupsStore()
 const assignmentToPrepare = ref<ScenarioAssignment | null>(null)
@@ -228,7 +229,8 @@ async function handleAssign(payload: { scenarioId: string; startDate: string; de
 
 // The learners a locked path still holds on this lab, named in one request:
 // the trainer's start ignores the order, and says so first.
-async function heldLearners(assignment: ScenarioAssignment): Promise<{ id: string, name: string, previous: string }[]> {
+/** The learners the path holds on this lab; null when the check failed and nobody knows. */
+async function heldLearners(assignment: ScenarioAssignment): Promise<{ id: string, name: string, previous: string }[] | null> {
   if (!assignment.learning_path_id) return []
   try {
     const checks = await teacherService.getClassLaunchCheck(props.groupId, assignment.scenario_id)
@@ -237,8 +239,8 @@ async function heldLearners(assignment: ScenarioAssignment): Promise<{ id: strin
     const names = new Map(users.map(user => [user.id, nameOfUser(user)]))
     return held.map(check => ({ id: check.user_id, name: names.get(check.user_id) ?? check.user_id, previous: check.path_lock!.previous_scenario_title }))
   } catch {
-    // Without the check the start still goes: only the warning is left out.
-    return []
+    // Without the check the start still goes; the dialog says the order is unknown.
+    return null
   }
 }
 
@@ -264,7 +266,8 @@ async function handleBulkStart(assignment: ScenarioAssignment) {
   const locked = await held
   if (ask !== bulkStartAsked) return
   bulkStartingId.value = null
-  lockedLearners.value = locked
+  lockedLearners.value = locked ?? []
+  lockCheckFailed.value = locked === null
   assignmentToBulkStart.value = assignment
   showBulkStartModal.value = true
 }
@@ -582,6 +585,7 @@ onMounted(() => {
       :visible="showBulkStartModal"
       :assignment="assignmentToBulkStart"
       :locked-learners="lockedLearners"
+      :lock-check-failed="lockCheckFailed"
       :learner-count="teacherGroups.learnerCountOf(groupId)"
       @confirm="confirmBulkStart"
       @close="showBulkStartModal = false"

@@ -44,7 +44,7 @@ async function openTab(labs: object[]) {
     global: {
       plugins: [createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })],
       stubs: { teleport: true, ScenarioImportModal: true, AssignScenarioModal: true,
-        BulkStartScenarioModal: { props: ['lockedLearners', 'learnerCount'], template: '<div data-testid="bulk-stub">{{ learnerCount }}|{{ (lockedLearners ?? []).map(l => l.name + \':\' + l.previous).join(\',\') }}</div>' }, ScenarioAssignmentResultModal: true, RemoveAssignmentConfirmModal: true, ResetAssignmentModal: true, PrepareClassLabModal: true }
+        BulkStartScenarioModal: { props: ['lockedLearners', 'learnerCount', 'lockCheckFailed'], template: '<div data-testid="bulk-stub">{{ learnerCount }}|{{ (lockedLearners ?? []).map(l => l.name + \':\' + l.previous).join(\',\') }}{{ lockCheckFailed ? \'|failed\' : \'\' }}</div>' }, ScenarioAssignmentResultModal: true, RemoveAssignmentConfirmModal: true, ResetAssignmentModal: true, PrepareClassLabModal: true }
     }
   })
   await flushPromises()
@@ -168,5 +168,14 @@ describe('the learning paths of a class', () => {
     await flushPromises()
 
     expect(wrapper.get('[data-testid="bulk-stub"]').text()).toBe('|')
+  })
+  it('says the order could not be checked when the class check fails, and still lets the start go', async () => {
+    api.getClassLaunchCheck.mockRejectedValue({ response: { status: 503 } })
+    const wrapper = await openTab([onPath('shell')])
+
+    await wrapper.get('[data-testid="bulk-start"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="bulk-stub"]').text()).toBe('||failed')
   })
 })
