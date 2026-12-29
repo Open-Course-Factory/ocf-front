@@ -25,7 +25,6 @@ describe('pathSections', () => {
       ['p-net', 'Réseau', ['net-1', 'net-2']],
       ['', '', ['solo']]
     ])
-    expect(sections[0].labCount).toBe(3)
   })
 
   it('puts last a lab its path no longer holds, which has no place', () => {

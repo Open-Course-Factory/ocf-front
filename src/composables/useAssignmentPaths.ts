@@ -13,8 +13,6 @@ export interface PathSection {
   /** The path's id; '' for the labs given on their own. */
   key: string
   title: string
-  /** The labs on the path, for "X sur N": a lab of it may be hidden from this list. */
-  labCount: number
   labs: ScenarioAssignment[]
 }
 
@@ -25,7 +23,7 @@ export function pathSections(assignments: ScenarioAssignment[]): PathSection[] {
   const byPath = new Map<string, PathSection>()
   for (const assignment of assignments) {
     const key = assignment.learning_path_id ?? ''
-    const section = byPath.get(key) ?? { key, title: assignment.learning_path_title ?? '', labCount: assignment.path_lab_count ?? 0, labs: [] }
+    const section = byPath.get(key) ?? { key, title: assignment.learning_path_title ?? '', labs: [] }
     section.labs.push(assignment)
     byPath.set(key, section)
   }

@@ -53,8 +53,8 @@ describe('the labs of a class, by learning path', () => {
     const sections = wrapper.findAll('[data-testid="lab-section"]')
     expect(sections[1].findAll('[data-testid="assignment-position"]').map(n => n.text())).toEqual(['1', '2'])
     expect(sections[2].find('[data-testid="assignment-position"]').exists()).toBe(false)
-    expect(sections[0].text()).toContain('1 lab sur 3, aucun visible par les apprenants')
-    expect(sections[1].text()).toContain('2 labs sur 3, 2 visibles par les apprenants')
+    expect(sections[0].text()).toContain('1 lab, aucun visible par les apprenants')
+    expect(sections[1].text()).toContain('2 labs, 2 visibles par les apprenants')
   })
 
   it('shows the labs with no heading when no path brings any', async () => {
@@ -91,7 +91,7 @@ describe('the labs of a class, by learning path', () => {
   })
   it('counts on the path only the labs still on it', async () => {
     const wrapper = await openTab([lab('shell', ['Linux', 1]), { ...lab('old', ['Linux', 0], false), removed_from_path: true }])
-    expect(wrapper.get('[data-testid="lab-section"]').text()).toContain('1 lab sur 3, 1 visible par les apprenants')
+    expect(wrapper.get('[data-testid="lab-section"]').text()).toContain('1 lab, 1 retiré du parcours, 1 visible par les apprenants')
   })
   it('never shows again a lab taken off the path when showing the whole path', async () => {
     const wrapper = await openTab([lab('shell', ['Linux', 1], false), { ...lab('old', ['Linux', 0], false), removed_from_path: true }])

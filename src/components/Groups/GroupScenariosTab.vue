@@ -75,7 +75,7 @@ const { t } = useTranslations({
       noLabText: 'Add a lab: the learners find it in their list at once.',
       outsidePaths: 'Labs outside any learning path',
       sectionLabs: '1 lab | {n} labs',
-      pathLabs: '1 lab of {total} | {n} labs of {total}',
+      removedLabs: '1 taken off the learning path | {n} taken off the learning path',
       sectionVisible: 'none visible to the learners | 1 visible to the learners | {n} visible to the learners',
       hideAll: 'Hide all',
       showAll: 'Show all',
@@ -112,7 +112,7 @@ const { t } = useTranslations({
       noLabText: 'Ajoutez un lab\u00a0: les apprenants le trouvent aussitôt dans leur liste.',
       outsidePaths: 'Labs hors parcours',
       sectionLabs: '1 lab | {n} labs',
-      pathLabs: '1 lab sur {total} | {n} labs sur {total}',
+      removedLabs: '1 retiré du parcours | {n} retirés du parcours',
       sectionVisible: 'aucun visible par les apprenants | 1 visible par les apprenants | {n} visibles par les apprenants',
       hideAll: 'Tout masquer',
       showAll: 'Tout montrer',
@@ -335,10 +335,14 @@ const sections = computed(() => pathSectionsOf.value.map(section => ({ ...sectio
 
 const sectionTitle = (section: PathSection) => section.key ? section.title : t(hasPaths.value ? 'groupScenarios.outsidePaths' : 'groupScenarios.labs')
 function sectionMeta(section: PathSection & { visible: number }): string {
-  // A lab taken off the path (place 0) stays listed, but is not one of its labs.
-  const n = section.key ? section.labs.filter(lab => lab.path_position).length : section.labs.length
-  const labs = section.key ? t('groupScenarios.pathLabs', { n, total: section.labCount }, n) : t('groupScenarios.sectionLabs', { n }, n)
-  return `${labs}, ${t('groupScenarios.sectionVisible', { n: section.visible }, section.visible)}`
+  // A lab taken off the path stays listed, but is not one of its labs: it is counted apart.
+  const removed = section.labs.filter(lab => lab.removed_from_path).length
+  const n = section.labs.length - removed
+  return [
+    t('groupScenarios.sectionLabs', { n }, n),
+    removed ? t('groupScenarios.removedLabs', { n: removed }, removed) : '',
+    t('groupScenarios.sectionVisible', { n: section.visible }, section.visible)
+  ].filter(Boolean).join(', ')
 }
 
 const { isFolded, toggleFold } = useFoldedCourses(props.groupId)
