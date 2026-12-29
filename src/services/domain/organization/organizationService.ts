@@ -102,17 +102,6 @@ export const organizationService = {
   },
 
   /**
-   * Add member to organization
-   */
-  async addMember(organizationId: string, userId: string, role: MemberRole = 'member'): Promise<OrganizationMember> {
-    const response = await axios.post(`${BASE_URL}/${organizationId}/members`, {
-      user_id: userId,
-      role
-    })
-    return response.data.data || response.data
-  },
-
-  /**
    * Update member role
    */
   async updateMemberRole(organizationId: string, userId: string, role: MemberRole): Promise<OrganizationMember> {
