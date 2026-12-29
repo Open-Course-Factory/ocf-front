@@ -9,6 +9,7 @@ import {
   formatDuration,
   truncate,
   extractErrorMessage,
+  isUnknownMemberEmail,
   formatMcpuAsVcpu,
   parseVcpuToMcpu,
   effectiveCpuMcpu,
@@ -471,5 +472,18 @@ describe('formatDayAtTime', () => {
     const { formatDayAtTime } = await import('../../src/utils/formatters')
     expect(formatDayAtTime(undefined, 'fr')).toBe('')
     expect(formatDayAtTime('not a date', 'fr')).toBe('')
+  })
+})
+
+describe('isUnknownMemberEmail', () => {
+  const refusal = (status: number, code: string, field: string) =>
+    ({ response: { status, data: { error: { code, message: 'Validation failed', details: { field } } } } })
+
+  it('recognises the refusal of an email no account has', () => {
+    expect(isUnknownMemberEmail(refusal(400, 'ENT004', 'user_email'))).toBe(true)
+  })
+
+  it('leaves a validation refusal on another field alone', () => {
+    expect(isUnknownMemberEmail(refusal(400, 'ENT004', 'role'))).toBe(false)
   })
 })

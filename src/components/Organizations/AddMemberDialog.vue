@@ -34,7 +34,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import { useToast } from '../../composables/useToast'
 import { useOrganizationRoleLabel } from '../../composables/useOrganizationRoleLabel'
 import { rolesToAdd } from '../../utils/roles'
-import { extractErrorMessage, memberToAdd } from '../../utils/formatters'
+import { extractErrorMessage, isUnknownMemberEmail, memberToAdd } from '../../utils/formatters'
 
 const props = defineProps<{ visible: boolean, organizationId: string, actor: { isOwner: boolean, role: string | null } }>()
 const emit = defineEmits<{ close: [], added: [] }>()
@@ -51,7 +51,8 @@ const { t } = useTranslations({
       cancel: 'Cancel',
       add: 'Add',
       added: 'The member is added.',
-      error: 'Labinux could not add the member.'
+      error: 'Labinux could not add the member.',
+      noUserFound: 'No user found'
     }
   },
   fr: {
@@ -65,7 +66,8 @@ const { t } = useTranslations({
       cancel: 'Annuler',
       add: 'Ajouter',
       added: 'Le membre est ajouté.',
-      error: "Labinux n'a pas pu ajouter le membre."
+      error: "Labinux n'a pas pu ajouter le membre.",
+      noUserFound: 'Aucun utilisateur trouvé'
     }
   }
 })
@@ -97,7 +99,7 @@ async function add() {
     toast.success(t('addMember.added'))
     emit('added')
   } catch (err) {
-    error.value = extractErrorMessage(err, t('addMember.error'))
+    error.value = isUnknownMemberEmail(err) ? t('addMember.noUserFound') : extractErrorMessage(err, t('addMember.error'))
   } finally {
     isAdding.value = false
   }

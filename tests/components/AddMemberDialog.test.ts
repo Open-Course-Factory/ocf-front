@@ -68,15 +68,32 @@ describe('the add member dialog', () => {
     expect(w.emitted('added')).toHaveLength(1)
   })
 
-  it('adds an account with no email by its id', async () => {
+  async function pickAndAdd(query: string) {
     mountDialog()
-    await type('bo')
+    await type(query)
     inDialog('.search-result').click()
     await flushPromises()
     inDialog('[data-testid="add-member-confirm"]').click()
     await flushPromises()
+    return inDialog('[role="alert"]')?.textContent
+  }
+
+  it('adds an account with no email by its id', async () => {
+    await pickAndAdd('bo')
 
     expect(post).toHaveBeenCalledWith('/organization-members', { organization_id: 'org-1', user_id: 'bob-id', role: 'member' })
+  })
+
+  it('says no user was found when the server knows no account with that email', async () => {
+    post.mockRejectedValue({ isAxiosError: true, response: { status: 400, data: { error: { code: 'ENT004', message: 'Validation failed', details: { field: 'user_email', reason: 'no account has this email' } } } } })
+
+    expect(await pickAndAdd('ali')).toBe('Aucun utilisateur trouvé')
+  })
+
+  it('shows the server\'s refusal as written', async () => {
+    post.mockRejectedValue({ isAxiosError: true, response: { status: 403, data: { error: { code: 'ENT006', message: 'Add this person by their email address.' } } } })
+
+    expect(await pickAndAdd('ali')).toBe('Add this person by their email address.')
   })
 
   it('does not add a user picked before the dialog was cancelled', async () => {

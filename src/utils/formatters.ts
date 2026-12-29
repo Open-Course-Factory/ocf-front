@@ -387,6 +387,15 @@ export function extractErrorMessage(
 }
 
 /**
+ * ocf-core's refusal to add a member by an email no account has (#722). Its
+ * message is a generic "Validation failed", so the box says it in its own words.
+ */
+export function isUnknownMemberEmail(error: any): boolean {
+  const body = error?.response?.data?.error
+  return error?.response?.status === 400 && body?.code === 'ENT004' && body?.details?.field === 'user_email'
+}
+
+/**
  * Format a duration in minutes for a reader.
  *
  * The estimate is stored as a number precisely so that the words around it can
