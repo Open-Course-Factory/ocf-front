@@ -24,7 +24,7 @@ import axios from 'axios'
 import { useTeacherGroupsStore } from '../stores/teacherGroups'
 import { usePermissionsStore } from '../stores/permissions'
 import { withAsync } from '../utils/asyncWrapper'
-import { memberToAdd } from '../utils/formatters'
+import { isUnknownMemberEmail, memberToAdd } from '../utils/formatters'
 import { useTranslations } from './useTranslations'
 import { fetchEveryPage } from '../services/core/http/fetchEveryPage'
 
@@ -80,7 +80,8 @@ export function useGroupMembers({ groupId, currentUserId, canManageMembers }: Us
         cannotRemoveSelf: 'Cannot remove yourself from the group',
         noUserPicked: 'Pick a user from the search results',
         roleRequired: 'Role is required',
-        userAlreadyMember: 'This user is already a member of the group'
+        userAlreadyMember: 'This user is already a member of the group',
+        noUserFound: 'No user found'
       }
     },
     fr: {
@@ -96,7 +97,8 @@ export function useGroupMembers({ groupId, currentUserId, canManageMembers }: Us
         cannotRemoveSelf: 'Impossible de vous retirer du groupe',
         noUserPicked: 'Choisissez un utilisateur dans les résultats de la recherche',
         roleRequired: 'Le rôle est requis',
-        userAlreadyMember: 'Cet utilisateur est déjà membre du groupe'
+        userAlreadyMember: 'Cet utilisateur est déjà membre du groupe',
+        noUserFound: 'Aucun utilisateur trouvé'
       }
     }
   })
@@ -208,7 +210,12 @@ export function useGroupMembers({ groupId, currentUserId, canManageMembers }: Us
 
         return response.data
       },
-      'groupMembers.addError'
+      'groupMembers.addError',
+      {
+        onError: (err) => {
+          if (isUnknownMemberEmail(err)) error.value = t('groupMembers.noUserFound')
+        }
+      }
     )
   }
 

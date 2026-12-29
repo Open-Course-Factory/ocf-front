@@ -340,6 +340,17 @@ describe('useGroupMembers', () => {
     })
   })
 
+  describe('addMember refused', () => {
+    it('says no user was found when the server knows no account with that email', async () => {
+      vi.mocked(axios.post).mockRejectedValue({ isAxiosError: true, response: { status: 400, data: { error: { code: 'ENT004', message: 'Validation failed', details: { field: 'user_email', reason: 'no account has this email' } } } } })
+      composable.newMemberData.value = { user_id: 'alice-id', user_email: 'alice@example.com', role: 'member' }
+
+      await expect(composable.addMember()).rejects.toBeTruthy()
+
+      expect(composable.error.value).toBe('groupMembers.noUserFound')
+    })
+  })
+
   describe('sortedMembers respects filter', () => {
     it('sorts only filtered results', () => {
       const owner = createMember({
