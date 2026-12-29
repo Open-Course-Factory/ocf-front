@@ -1324,6 +1324,15 @@ export const helpEn = {
           resume: "[[Resume]] reopens the player of an active run.",
           review: "[[Review]] opens a finished run read-only: the terminal is gone, but the steps and your command history are still there."
         },
+        paths: {
+          title: "Following a learning path",
+          description: "A learning path is a series of labs to play in a given order. The Learning paths page shows the ones offered to you, with how far you got.",
+          follow: "[[Follow]] adds the path to what you follow: the page shows how many of its labs you have finished.",
+          lock: "If the path sets the order, each lab opens once the one before is finished. \"Finished\" means you went to the end of the lab, even without passing it.",
+          unfollow: "[[Stop following]] ends the follow: your finished labs stay finished, and the order no longer applies.",
+          shared: "A lab finished once counts in every learning path that holds it.",
+          classPath: "A class's learning path comes from your trainer: you cannot stop following it."
+        },
         nextSteps: {
           terminals: "how the terminal under a lab works",
           managing: "where a lab session appears among your other sessions",
