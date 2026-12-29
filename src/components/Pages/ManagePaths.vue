@@ -88,7 +88,7 @@ const { t } = useTranslations({
       by: 'by {name}',
       classes: 'in 1 class: {names} | in {n} classes: {names}',
       inUse: 'This learning path is still in the class {names}. Take it off the class first. | This learning path is still in {n} classes: {names}. Take it off them first.',
-      inUseArchived: 'This learning path is still in {n} classes, {archived} of them archived: {names}. Take it off them first.',
+      inUseArchived: 'This learning path is still in {n} classes, 1 of them archived: {names}. Take it off them first. | This learning path is still in {n} classes, {archived} of them archived: {names}. Take it off them first.',
       loadError: 'The learning paths could not be loaded.',
       saveError: 'The learning path could not be saved.',
       labRefused: 'You can no longer put the lab "{title}" on this learning path. Remove it, then save.',
@@ -114,7 +114,7 @@ const { t } = useTranslations({
       by: 'par {name}',
       classes: 'dans 1 classe\u00a0: {names} | dans {n} classes\u00a0: {names}',
       inUse: 'Ce parcours est encore dans la classe {names}. Retirez-le d\'abord de cette classe. | Ce parcours est encore dans {n} classes\u00a0: {names}. Retirez-le d\'abord de ces classes.',
-      inUseArchived: 'Ce parcours est encore dans {n} classes, dont {archived} archivées\u00a0: {names}. Retirez-le d\'abord de ces classes.',
+      inUseArchived: 'Ce parcours est encore dans {n} classes, dont 1 archivée\u00a0: {names}. Retirez-le d\'abord de ces classes. | Ce parcours est encore dans {n} classes, dont {archived} archivées\u00a0: {names}. Retirez-le d\'abord de ces classes.',
       loadError: 'Impossible de charger les parcours.',
       saveError: 'Impossible d\'enregistrer le parcours.',
       labRefused: 'Vous ne pouvez plus mettre le lab "{title}" dans ce parcours. Retirez-le, puis enregistrez.',
@@ -267,9 +267,10 @@ function whyNotDeleted(err: any): string {
   if (reason !== 'path_in_use') return err.response?.data?.error_message || t('managePaths.deleteError')
   const names: string[] = details.classes ?? []
   const archived: number = details.archived_count ?? 0
-  const n = names.length + archived
+  // ocf-core names every class, the archived ones included.
+  const n = names.length
   const words = { n, archived, names: names.join(', ') }
-  return archived ? t('managePaths.inUseArchived', words) : t('managePaths.inUse', words, n)
+  return archived ? t('managePaths.inUseArchived', words, archived) : t('managePaths.inUse', words, n)
 }
 
 async function remove(path: LearningPath) {
