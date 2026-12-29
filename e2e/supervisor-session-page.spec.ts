@@ -83,7 +83,7 @@ test.beforeAll(async () => {
   const admin = await adminSession();
   if (admin) restorePlan = await ensureOrgSupervisionPlan(admin, orgId);
 
-  grantedMembership = await ensureOrgMembership(trainer, orgId, learnerId);
+  grantedMembership = await ensureOrgMembership(trainer, orgId, learner);
 
   const scenario = await importScenario(trainer, orgId, {
     title: FIXTURE_TITLE,

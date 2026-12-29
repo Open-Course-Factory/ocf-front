@@ -194,11 +194,15 @@ export async function getMyScenarioSessions(session: ApiSession): Promise<any[]>
   return Array.isArray(body) ? body : body.data || [];
 }
 
-export async function getUserId(session: ApiSession): Promise<string> {
+async function getMe(session: ApiSession): Promise<{ id: string, email: string }> {
   const response = await session.api.get(`${API_BASE}/users/me`, { headers: authHeaders(session) });
   if (!response.ok()) throw new Error(`GET /users/me failed: ${response.status()}`);
   const body = await response.json();
-  return body.id || body.user_id;
+  return { id: body.id || body.user_id, email: body.email };
+}
+
+export async function getUserId(session: ApiSession): Promise<string> {
+  return (await getMe(session)).id;
 }
 
 /**
@@ -212,8 +216,9 @@ export async function getUserId(session: ApiSession): Promise<string> {
 export async function ensureOrgMembership(
   session: ApiSession,
   orgId: string,
-  userId: string
+  member: ApiSession
 ): Promise<string | null> {
+  const { id: userId, email } = await getMe(member);
   const existing = await session.api.get(`${API_BASE}/organizations/${orgId}/members`, {
     headers: authHeaders(session),
   });
@@ -223,7 +228,10 @@ export async function ensureOrgMembership(
   }
   const response = await session.api.post(`${API_BASE}/organization-members`, {
     headers: authHeaders(session),
-    data: { organization_id: orgId, user_id: userId, role: 'member' },
+    // By email: a bare user_id is refused for someone the org does not know (ocf-core #722).
+    // The id is for the core still in production, which ignores the email.
+    // ponytail: drop user_id once ocf-core !932 is live.
+    data: { organization_id: orgId, user_email: email, user_id: userId, role: 'member' },
   });
   if (!response.ok()) {
     throw new Error(`POST /organization-members failed: ${response.status()} ${await response.text()}`);

@@ -71,7 +71,9 @@ test.beforeAll(async ({ browser }) => {
 
   const added = await manager.api.post(`${API_BASE}/organization-members`, {
     headers: { Authorization: `Bearer ${manager.token}` },
-    data: { organization_id: orgId, user_id: await getUserId(teacher), role: 'teacher' },
+    // By email (ocf-core #722); the id is for the core still in production, which ignores the email.
+    // ponytail: drop user_id once ocf-core !932 is live.
+    data: { organization_id: orgId, user_email: TEACHER.email, user_id: await getUserId(teacher), role: 'teacher' },
   });
   expect(added.ok(), `adding the teacher failed: ${added.status()} ${await added.text()}`).toBeTruthy();
   membershipId = (await added.json()).id;

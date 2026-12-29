@@ -117,7 +117,7 @@ test.beforeAll(async () => {
   learnerCount = group.learner_count;
 
   for (const who of [learner, secondLearner]) {
-    const membershipId = await ensureOrgMembership(trainer, orgId, await getUserId(who));
+    const membershipId = await ensureOrgMembership(trainer, orgId, who);
     if (membershipId) grantedMemberships.push(membershipId);
   }
 

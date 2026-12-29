@@ -15,7 +15,6 @@ import {
   cleanupScenarioSession,
   ensureOrgMembership,
   removeOrgMembership,
-  getUserId,
   type ApiSession,
 } from './helpers/scenarioApi';
 import { readFlagFileFromTerminal, typeInTerminal, waitForLiveTerminal } from './helpers/xterm';
@@ -85,7 +84,7 @@ test.beforeAll(async () => {
   // Being in the class does not make the learner a member of its org, and an
   // org scenario launches only for org members. Granted here, removed after —
   // a membership the learner already had is left alone.
-  grantedMembership = await ensureOrgMembership(trainer, orgId, await getUserId(learner));
+  grantedMembership = await ensureOrgMembership(trainer, orgId, learner);
 
   const scenario = await importScenario(trainer, orgId, {
     title: FIXTURE_TITLE,

@@ -97,7 +97,9 @@ test.beforeAll(async () => {
   }))).id;
   await ok(await trainer.api.post(`${API}/group-members`, {
     headers: as(trainer),
-    data: { group_id: classId, user_id: learnerId, role: 'member' },
+    // By email (ocf-core #722); the id is for the core still in production, which ignores the email.
+    // ponytail: drop user_id once ocf-core !932 is live.
+    data: { group_id: classId, user_email: LEARNER_EMAIL, user_id: learnerId, role: 'member' },
   }));
 
   labId = (await importScenario(trainer, orgId, {
