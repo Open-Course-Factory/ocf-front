@@ -355,7 +355,7 @@ describe('GroupMembersManager', () => {
       await settle()
 
       expect(postedMembers()).toHaveLength(1)
-      expect(postedMembers()[0][1]).toMatchObject({ user_id: 'alice-id' })
+      expect(postedMembers()[0][1]).toMatchObject({ user_email: 'alice@example.com' })
     })
 
     it('does not add a user picked before the dialog was cancelled', async () => {
@@ -392,7 +392,7 @@ describe('GroupMembersManager', () => {
       await settle()
 
       expect(postedMembers()).toEqual([])
-      expect(wrapper.find('.base-modal-stub .alert-danger').text()).toBe('User ID is required')
+      expect(wrapper.find('.base-modal-stub .alert-danger').text()).toBe('Pick a user from the search results')
     })
 
     // RED ON PURPOSE (defect): the modal shows a spinner instead of its content

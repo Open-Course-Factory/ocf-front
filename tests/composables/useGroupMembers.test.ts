@@ -32,6 +32,10 @@ vi.mock('../../src/services/core/error', () => ({
   handleStoreError: (err: any, fallbackKey: string) => fallbackKey
 }))
 
+vi.mock('../../src/stores/teacherGroups', () => ({
+  useTeacherGroupsStore: () => ({ markStale: vi.fn() })
+}))
+
 import axios from 'axios'
 import { useGroupMembers, fetchGroupMembers, type GroupMember } from '../../src/composables/useGroupMembers'
 
@@ -298,6 +302,41 @@ describe('useGroupMembers', () => {
 
     it('defaults user_id to empty string', () => {
       expect(composable.newMemberData.value.user_id).toBe('')
+    })
+  })
+
+  describe('addMember', () => {
+    // ocf-core #722: the email decides who is added; a bare id is refused for a stranger.
+    it('posts the picked user by email, with their id for an older server', async () => {
+      vi.mocked(axios.post).mockResolvedValue({ data: {} })
+      vi.mocked(axios.get).mockResolvedValue({ data: [] })
+      composable.newMemberData.value = { user_id: 'alice-id', user_email: 'alice@example.com', role: 'manager' }
+
+      await composable.addMember()
+
+      expect(axios.post).toHaveBeenCalledWith('/group-members', {
+        group_id: 'group-1',
+        user_email: 'alice@example.com',
+        user_id: 'alice-id',
+        role: 'manager',
+        invited_by: 'current-user'
+      })
+    })
+
+    // An admin's substring search can return an account with no email.
+    it('posts an account with no email by its id', async () => {
+      vi.mocked(axios.post).mockResolvedValue({ data: {} })
+      vi.mocked(axios.get).mockResolvedValue({ data: [] })
+      composable.newMemberData.value = { user_id: 'bob-id', user_email: '', role: 'member' }
+
+      await composable.addMember()
+
+      expect(axios.post).toHaveBeenCalledWith('/group-members', {
+        group_id: 'group-1',
+        user_id: 'bob-id',
+        role: 'member',
+        invited_by: 'current-user'
+      })
     })
   })
 

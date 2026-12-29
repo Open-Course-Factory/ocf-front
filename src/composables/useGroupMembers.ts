@@ -24,6 +24,7 @@ import axios from 'axios'
 import { useTeacherGroupsStore } from '../stores/teacherGroups'
 import { usePermissionsStore } from '../stores/permissions'
 import { withAsync } from '../utils/asyncWrapper'
+import { memberToAdd } from '../utils/formatters'
 import { useTranslations } from './useTranslations'
 import { fetchEveryPage } from '../services/core/http/fetchEveryPage'
 
@@ -42,6 +43,7 @@ export interface GroupMember {
 
 export interface NewMemberData {
   user_id: string
+  user_email: string
   role: 'owner' | 'manager' | 'member'
 }
 
@@ -76,7 +78,7 @@ export function useGroupMembers({ groupId, currentUserId, canManageMembers }: Us
         removeSuccess: 'Member removed successfully',
         cannotRemoveOwner: 'Cannot remove the group owner',
         cannotRemoveSelf: 'Cannot remove yourself from the group',
-        userIdRequired: 'User ID is required',
+        noUserPicked: 'Pick a user from the search results',
         roleRequired: 'Role is required',
         userAlreadyMember: 'This user is already a member of the group'
       }
@@ -92,7 +94,7 @@ export function useGroupMembers({ groupId, currentUserId, canManageMembers }: Us
         removeSuccess: 'Membre supprimé avec succès',
         cannotRemoveOwner: 'Impossible de retirer le propriétaire du groupe',
         cannotRemoveSelf: 'Impossible de vous retirer du groupe',
-        userIdRequired: 'L\'ID utilisateur est requis',
+        noUserPicked: 'Choisissez un utilisateur dans les résultats de la recherche',
         roleRequired: 'Le rôle est requis',
         userAlreadyMember: 'Cet utilisateur est déjà membre du groupe'
       }
@@ -104,6 +106,7 @@ export function useGroupMembers({ groupId, currentUserId, canManageMembers }: Us
   const memberSearchQuery = ref('')
   const newMemberData = ref<NewMemberData>({
     user_id: '',
+    user_email: '',
     role: 'member'
   })
   const isLoading = ref(false)
@@ -160,7 +163,7 @@ export function useGroupMembers({ groupId, currentUserId, canManageMembers }: Us
 
     // Validation
     if (!newMemberData.value.user_id) {
-      error.value = t('groupMembers.userIdRequired')
+      error.value = t('groupMembers.noUserPicked')
       return
     }
 
@@ -181,7 +184,7 @@ export function useGroupMembers({ groupId, currentUserId, canManageMembers }: Us
       async () => {
         const newMember = {
           group_id: groupId.value,
-          user_id: newMemberData.value.user_id,
+          ...memberToAdd(newMemberData.value.user_id, newMemberData.value.user_email),
           role: newMemberData.value.role,
           invited_by: currentUserId.value
         }
@@ -196,6 +199,7 @@ export function useGroupMembers({ groupId, currentUserId, canManageMembers }: Us
         // Reset form
         newMemberData.value = {
           user_id: '',
+          user_email: '',
           role: 'member'
         }
 

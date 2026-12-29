@@ -259,6 +259,7 @@ const error = ref('')
 const userSearchQuery = ref('')
 watch(showAddMemberModal, () => {
   groupMembersComposable.newMemberData.value.user_id = ''
+  groupMembersComposable.newMemberData.value.user_email = ''
   userSearchQuery.value = ''
 })
 
@@ -745,6 +746,7 @@ async function confirmRemoveMember() {
           <label>{{ t('groupMembers.selectUser') }}</label>
           <UserSearchInput
             v-model="groupMembersComposable.newMemberData.value.user_id"
+            v-model:email="groupMembersComposable.newMemberData.value.user_email"
             v-model:query="userSearchQuery"
             :placeholder="t('groupMembers.userEmailPlaceholder')"
           />
