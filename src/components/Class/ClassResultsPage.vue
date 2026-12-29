@@ -3,7 +3,7 @@
  * Open Course Factory - Front
  * Copyright (C) 2023-2026 Labinux
  *
- * "Bilan": what the class did, lab by lab, under the same courses as the page
+ * "Bilan": what the class did, lab by lab, under the same learning paths as the page
  * that prepares them; the grades to publish; and the two records kept of the
  * class, its participation and its commands.
  */
@@ -12,7 +12,7 @@
 <template>
   <div class="labinux-results">
     <div class="labinux-results-head">
-      <h2>{{ courseNames.length ? t('classResults.titleByCourse') : t('classResults.title') }}</h2>
+      <h2>{{ hasPaths ? t('classResults.titleByPath') : t('classResults.title') }}</h2>
       <Button v-if="assignments.length" variant="outline-primary" data-testid="export-results" @click="exportCsv">{{ t('classResults.export') }}</Button>
     </div>
 
@@ -21,18 +21,18 @@
     <EmptyState v-else-if="!assignments.length" :icon="FlaskConical" :title="t('classResults.emptyTitle')" :description="t('classResults.empty')" />
 
     <FoldSection
-      v-for="course in courses"
+      v-for="section in sections"
       v-else
-      :key="course.name"
-      :title="course.name || t(courseNames.length ? 'classResults.noCourse' : 'classResults.title')"
-      :meta="courseWords(course.labs)"
-      :folded="isFolded(course.name)"
-      :untitled="!courseNames.length"
-      data-testid="results-course"
-      @toggle="toggleFold(course.name)"
+      :key="section.key"
+      :title="section.key ? section.title : t(hasPaths ? 'classResults.outsidePaths' : 'classResults.title')"
+      :meta="sectionWords(section.labs)"
+      :folded="isFolded(section.key)"
+      :untitled="!hasPaths"
+      data-testid="results-path"
+      @toggle="toggleFold(section.key)"
     >
       <RowList>
-        <ListRow v-for="lab in course.labs" :key="lab.id" class="labinux-results-lab" :title="titleOf(lab)" :details="labWords(lab)" data-testid="results-lab">
+        <ListRow v-for="lab in section.labs" :key="lab.id" class="labinux-results-lab" :title="titleOf(lab)" :details="labWords(lab)" data-testid="results-lab">
           <template #action>
             <Button v-if="gradesWait(lab)" variant="primary" :loading="publishingId === lab.id" data-testid="results-publish" @click="publish(lab)">{{ t('classResults.publish') }}</Button>
             <Button variant="outline-primary" data-testid="view-results" @click="opened = lab">{{ t('classResults.view') }}</Button>
@@ -43,6 +43,8 @@
         </ListRow>
       </RowList>
     </FoldSection>
+
+    <PathCompletion :group-id="groupId" :learners="liveLearners" />
 
     <section class="labinux-results-records" :aria-label="t('classResults.records')">
       <h2>{{ t('classResults.records') }}</h2>
@@ -64,13 +66,14 @@
 import { FlaskConical, TriangleAlert } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useAssignmentCourses } from '../../composables/useAssignmentCourses'
+import { useAssignmentPaths } from '../../composables/useAssignmentPaths'
 import { useClassContext } from '../../composables/useClassContext'
 import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useFormatters } from '../../composables/useFormatters'
 import { useNotification } from '../../composables/useNotification'
 import { useTranslations } from '../../composables/useTranslations'
 import { teacherService } from '../../services/domain/scenario'
+import type { LearnerLiveProgress } from '../../services/domain/scenario/teacherService'
 import { useTeacherGroupsStore } from '../../stores/teacherGroups'
 import type { AssignmentProgress, ScenarioAssignment } from '../../types/groupScenarios'
 import { sanitizeCSVField } from '../../utils/csv'
@@ -81,14 +84,16 @@ import FoldSection from '../Common/FoldSection.vue'
 import ListRow from '../Common/ListRow.vue'
 import RowList from '../Common/RowList.vue'
 import LabResultsDialog from '../Groups/LabResultsDialog.vue'
+import PathCompletion from './PathCompletion.vue'
 import Button from '../UI/Button.vue'
 
 const { t } = useTranslations({
   en: {
     classResults: {
       title: 'The results',
-      titleByCourse: 'The results, by course',
-      noCourse: 'No course',
+      titleByPath: 'The results, by learning path',
+      outsidePaths: 'Labs outside any learning path',
+      removedFromPath: 'taken off the learning path',
       export: 'Export as CSV',
       loadError: 'The results could not be loaded.',
       retry: 'Retry',
@@ -116,14 +121,15 @@ const { t } = useTranslations({
       commands: 'The commands typed',
       commandsAbout: 'To find out what happened in a machine',
       open: 'Open',
-      csv: { course: 'Course', lab: 'Lab', learners: 'Learners', started: 'Started by', finished: 'Finished by', grade: 'Average grade', minutes: 'Average time (min)' }
+      csv: { path: 'Learning path', lab: 'Lab', learners: 'Learners', started: 'Started by', finished: 'Finished by', grade: 'Average grade', minutes: 'Average time (min)' }
     }
   },
   fr: {
     classResults: {
       title: 'Les résultats',
-      titleByCourse: 'Les résultats, par cours',
-      noCourse: 'Sans cours',
+      titleByPath: 'Les résultats, par parcours',
+      outsidePaths: 'Labs hors parcours',
+      removedFromPath: 'retiré du parcours',
       export: 'Exporter en CSV',
       loadError: 'Impossible de charger les résultats.',
       retry: 'Réessayer',
@@ -151,7 +157,7 @@ const { t } = useTranslations({
       commands: 'Les commandes tapées',
       commandsAbout: 'Pour comprendre ce qui s\'est passé dans une machine',
       open: 'Ouvrir',
-      csv: { course: 'Cours', lab: 'Lab', learners: 'Apprenants', started: 'Commencé par', finished: 'Terminé par', grade: 'Note moyenne', minutes: 'Temps moyen (min)' }
+      csv: { path: 'Parcours', lab: 'Lab', learners: 'Apprenants', started: 'Commencé par', finished: 'Terminé par', grade: 'Note moyenne', minutes: 'Temps moyen (min)' }
     }
   }
 })
@@ -176,9 +182,16 @@ async function loadProgress() {
   progress.value = new Map((await teacherService.getAssignmentsProgress(groupId.value)).map(row => [row.scenario_id, row]))
 }
 
+// Who finished what on the class's paths; the page stands without it.
+const liveLearners = ref<LearnerLiveProgress[]>([])
+async function loadLiveLearners() {
+  liveLearners.value = await teacherService.getGroupLiveProgress(groupId.value).catch(() => [])
+}
+
 async function load() {
   isLoading.value = true
   error.value = ''
+  loadLiveLearners()
   try {
     const [labs] = await Promise.all([teacherService.getGroupAssignments(groupId.value), loadProgress()])
     assignments.value = labs
@@ -201,7 +214,7 @@ async function loadAverageTimes(labs: ScenarioAssignment[]) {
   ))
 }
 
-const { courseNames, courses } = useAssignmentCourses(assignments)
+const { sections, hasPaths } = useAssignmentPaths(assignments)
 const { isFolded, toggleFold } = useFoldedCourses(groupId.value)
 
 const titleOf = (lab: ScenarioAssignment) => lab.scenario?.title ?? t('classResults.labDeleted')
@@ -228,12 +241,15 @@ function labWords(lab: ScenarioAssignment): string {
         grade != null ? t('classResults.average', { grade: Math.round(grade) }) : '',
         seconds ? t('classResults.time', { time: formatMinutes(Math.max(1, seconds / 60), locale.value) }) : ''
       ]
+  if (lab.removed_from_path) words.push(t('classResults.removedFromPath'))
   if (lab.results_published_at) words.push(t('classResults.published', { date: formatDate(lab.results_published_at) }))
   else if (gradesWait(lab)) words.push(t('classResults.withheld'))
   return words.filter(Boolean).join(' · ')
 }
 
-function courseWords(labs: ScenarioAssignment[]): string {
+function sectionWords(shown: ScenarioAssignment[]): string {
+  // A lab taken off its path keeps its line, but is not one of the path's labs.
+  const labs = shown.filter(lab => !lab.removed_from_path)
   const expected = labs.length * learnerCount.value
   const grades = labs.flatMap(lab => progress.value.get(lab.scenario_id)?.avg_grade ?? [])
   return [
@@ -244,11 +260,11 @@ function courseWords(labs: ScenarioAssignment[]): string {
 }
 
 function exportCsv() {
-  const columns = ['course', 'lab', 'learners', 'started', 'finished', 'grade', 'minutes']
-  const lines = courses.value.flatMap(course => course.labs.map(lab => {
+  const columns = ['path', 'lab', 'learners', 'started', 'finished', 'grade', 'minutes']
+  const lines = sections.value.flatMap(section => section.labs.map(lab => {
     const grade = progress.value.get(lab.scenario_id)?.avg_grade
     const seconds = averageSeconds.value.get(lab.scenario_id)
-    return [sanitizeCSVField(course.name), sanitizeCSVField(titleOf(lab)), learnerCount.value, startedBy(lab), finishedBy(lab), grade != null ? Math.round(grade) : '', seconds ? Math.round(seconds / 60) : '']
+    return [sanitizeCSVField(section.title), sanitizeCSVField(titleOf(lab)), learnerCount.value, startedBy(lab), finishedBy(lab), grade != null ? Math.round(grade) : '', seconds ? Math.round(seconds / 60) : '']
   }))
   downloadCsv([columns.map(column => sanitizeCSVField(t(`classResults.csv.${column}`))), ...lines].map(line => line.join(',')).join('\n'), `class-results-${groupId.value}.csv`)
 }

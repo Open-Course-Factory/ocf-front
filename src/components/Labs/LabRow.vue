@@ -24,7 +24,7 @@
     :data-standing="lab.standing"
   >
     <template #lead>
-      <span v-if="position" class="badge badge-soft-neutral labinux-lab-position" data-testid="lab-position" :title="t('labRow.position', { n: position })">{{ position }}</span>
+      <span v-if="position" class="badge badge-soft-neutral badge-rank labinux-lab-position"><span aria-hidden="true" data-testid="lab-position">{{ position }}</span><span class="ocf-sr-only">{{ t('labRow.position', { n: position }) }}</span></span>
       <StateLabel v-bind="look" :data-testid="lab.run && isPausedRun(lab.run) ? 'scenario-paused-badge' : 'lab-state'">{{ t(`labRow.states.${state}`) }}</StateLabel>
     </template>
     <template #badges>
@@ -71,6 +71,8 @@
       <Button v-else-if="lab.standing === 'done' && runPage" variant="outline-primary" :to="runPage" data-testid="scenario-review-btn">{{ t('labRow.review') }}</Button>
       <Button v-else-if="startsAgain" variant="outline-primary" :loading="launching" :disabled="busy || !scenario?.launchable || !!lockedBehind" data-testid="scenario-relaunch-btn" @click="emit('launch', locale, title)">{{ t('labRow.relaunch') }}</Button>
       <Button v-else-if="scenario?.launchable && !lab.run && !examLocked && !lockedBehind" variant="outline-primary" :loading="launching" :disabled="busy" data-testid="scenario-launch-btn" @click="emit('launch', locale, title)">{{ t('labRow.launch') }}</Button>
+      <!-- In the place of Start, so the rows of a path line up. -->
+      <Button v-else-if="lockedBehind" variant="outline-primary" disabled data-testid="scenario-locked-btn">{{ t('labRow.states.locked') }}</Button>
     </template>
     <template v-if="hasMenu" #menu>
       <button v-if="lab.earlier.length" type="button" class="ocf-dropdown-item" data-testid="show-attempts" @click="showsEarlier = !showsEarlier">{{ showsEarlier ? t('labRow.hideEarlier') : t('labRow.earlier', { n: lab.earlier.length }, lab.earlier.length) }}</button>
@@ -322,9 +324,7 @@ function earlierWords(attempt: MyScenarioSession): string {
 }
 
 .labinux-lab-position {
-  min-width: 2.25em;
   margin-right: var(--spacing-sm);
-  text-align: center;
 }
 
 .labinux-lab.is-focused {

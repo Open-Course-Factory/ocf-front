@@ -1,6 +1,6 @@
 /**
- * "Bilan", in French: how far the class got on each lab, under the courses the
- * trainer filed them in, and the grades of an exam, which learners see only once
+ * "Bilan", in French: how far the class got on each lab, under the learning paths
+ * of the class, how far each learner got on them, and the grades of an exam, which learners see only once
  * published.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
@@ -11,7 +11,7 @@ import { openMenus } from '../helpers/openMenus'
 
 const api = vi.hoisted(() => ({
   getGroupAssignments: vi.fn(), getAssignmentsProgress: vi.fn(), getScenarioAnalytics: vi.fn(), getScenarioResults: vi.fn(),
-  publishResults: vi.fn(), unpublishResults: vi.fn(), allowRetake: vi.fn()
+  publishResults: vi.fn(), unpublishResults: vi.fn(), allowRetake: vi.fn(), getGroupLiveProgress: vi.fn()
 }))
 vi.mock('../../src/services/domain/scenario', () => ({ teacherService: api }))
 const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showConfirm: vi.fn(), showSuccess: vi.fn() }))
@@ -24,7 +24,8 @@ vi.mock('../../src/utils/download', () => ({ downloadCsv }))
 
 import ClassResultsPage from '../../src/components/Class/ClassResultsPage.vue'
 
-const lab = (id: string, course_name = '', extra: object = {}) => ({ id, scenario_id: `s-${id}`, group_id: 'g-1', scope: 'group', is_active: true, course_name, results_published_at: null, scenario: { id: `s-${id}`, name: id, title: id, difficulty: 'beginner' }, ...extra })
+const lab = (id: string, path = '', extra: object = {}) => ({ id, scenario_id: `s-${id}`, group_id: 'g-1', scope: 'group', is_active: true, results_published_at: null, scenario: { id: `s-${id}`, name: id, title: id, difficulty: 'beginner' },
+  ...(path && { learning_path_id: `p-${path}`, learning_path_title: path, path_position: 1, path_lab_count: 2 }), ...extra })
 const did = (id: string, total_count: number, completed_count: number, extra: object = {}) => ({ scenario_id: `s-${id}`, total_count, completed_count, avg_grade: null, ...extra })
 
 async function openPage(labs: object[], progress: object[] = []) {
@@ -48,13 +49,14 @@ describe('Bilan', () => {
     learners.count = 12
     dialogs.showConfirm.mockResolvedValue(true)
     api.getScenarioAnalytics.mockResolvedValue({ total_sessions: 0, completed_count: 0, completion_rate: 0 })
+    api.getGroupLiveProgress.mockResolvedValue([])
   })
 
-  it('says how far the class got, lab by lab and course by course', async () => {
+  it('says how far the class got, lab by lab and path by path', async () => {
     api.getScenarioAnalytics.mockImplementation(async (_group: string, id: string) => ({ total_sessions: 1, completed_count: 1, completion_rate: 100, avg_completion_time_seconds: id === 's-routing' ? 4200 : undefined }))
-    const wrapper = await openPage([lab('shell', 'Linux'), lab('perms', 'Linux'), lab('routing', 'Réseaux')], [did('shell', 11, 1, { avg_grade: 81 }), did('routing', 9, 9, { avg_grade: 78.2 })])
+    const wrapper = await openPage([lab('shell', 'Linux'), lab('perms', 'Linux', { path_position: 2 }), lab('routing', 'Réseaux')], [did('shell', 11, 1, { avg_grade: 81 }), did('routing', 9, 9, { avg_grade: 78.2 })])
 
-    const [linux, networks] = wrapper.findAll('[data-testid="results-course"]')
+    const [linux, networks] = wrapper.findAll('[data-testid="results-path"]')
     expect(textOf(linux)).toContain('2 labs · terminés à 4 % · note moyenne 81 %')
     expect(wrapper.findAll('[data-testid="results-lab"]').map(row => textOf(row.get('small')))).toEqual([
       'Terminé par 1 apprenant sur 12 · 10 autres l\'ont commencé · note moyenne 81 %',
@@ -122,13 +124,13 @@ describe('Bilan', () => {
     expect(wrapper.find('[data-testid="retake-allow"]').exists()).toBe(false)
   })
 
-  it('exports a line per lab, with its course', async () => {
+  it('exports a line per lab, with its learning path', async () => {
     const wrapper = await openPage([lab('shell', 'Linux')], [did('shell', 11, 1, { avg_grade: 81 })])
 
     await wrapper.get('[data-testid="export-results"]').trigger('click')
 
     const [header, line] = downloadCsv.mock.calls[0][0].replace(/"/g, '').split('\n')
-    expect(header).toBe('Cours,Lab,Apprenants,Commencé par,Terminé par,Note moyenne,Temps moyen (min)')
+    expect(header).toBe('Parcours,Lab,Apprenants,Commencé par,Terminé par,Note moyenne,Temps moyen (min)')
     expect(line).toBe('Linux,shell,12,11,1,81,')
   })
 
@@ -147,5 +149,24 @@ describe('Bilan', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('Impossible de charger les résultats.')
+  })
+  it('says how far each learner got on each learning path, the furthest behind first', async () => {
+    const onPath = (status: string, position: number) => ({ assignment_id: `a${position}`, scenario_id: `s${position}`, scenario_title: 'x', status, learning_path_id: 'p-lin', learning_path_title: 'Linux', path_position: position, path_lab_count: 2 })
+    api.getGroupLiveProgress.mockResolvedValue([
+      { user_id: 'u1', user_name: 'Lou Petit', connected: false, assignments: [onPath('completed', 1), onPath('completed', 2)] },
+      { user_id: 'u2', user_name: 'Alex Martin', connected: false, assignments: [onPath('in_progress', 1), onPath('not_started', 2)] }
+    ])
+    const wrapper = await openPage([lab('shell', 'Linux')])
+
+    const rows = wrapper.findAll('[data-testid="path-completion-row"]').map(row => row.findAll('td').map(cell => cell.text()).join(' | '))
+    expect(rows).toEqual(['Alex Martin | 0 sur 2', 'Lou Petit | 2 sur 2'])
+  })
+  it('keeps a lab taken off its learning path under the path, with its results, saying so', async () => {
+    const wrapper = await openPage([lab('shell', 'Linux'), lab('old', 'Linux', { is_active: false, removed_from_path: true, path_position: 0 })], [did('shell', 6, 6), did('old', 4, 4)])
+    expect(textOf(wrapper.get('[data-testid="results-path"]')), 'the path counts only its labs').toContain('1 lab · terminés à 50 %')
+
+    const rows = wrapper.findAll('[data-testid="results-lab"]')
+    expect(rows.map(row => row.get('strong').text())).toEqual(['shell', 'old'])
+    expect(textOf(rows[1].get('small'))).toBe('Terminé par 4 apprenants sur 12 · retiré du parcours')
   })
 })

@@ -477,6 +477,12 @@ button.ocf-btn-outline:disabled {
   border: var(--border-width-thin) solid var(--color-border-medium);
 }
 
+/* A place in an order (a lab on a learning path): as wide for 1 as for 12. */
+.badge-rank {
+  min-width: 2.25em;
+  text-align: center;
+}
+
 /* === LISTS === */
 
 .list-unstyled {

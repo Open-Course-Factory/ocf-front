@@ -5,8 +5,7 @@
  *
  * A lab's tags, in order: the author picks them from the platform's list,
  * moves one earlier or removes it. The first gives the lab its colours
- * (labPalette), so its swatch is shown beside each tag. A learning path
- * picks its labs in order with it too, with its own words.
+ * (labPalette), so its swatch is shown beside each tag.
  */
 -->
 
@@ -14,7 +13,6 @@
   <div class="labinux-lab-tags">
     <ul v-if="modelValue.length" class="labinux-lab-tags-list">
       <li v-for="(key, index) in modelValue" :key="key" class="labinux-lab-tag" data-testid="lab-tag">
-        <span v-if="numbered" class="labinux-lab-tag-position" data-testid="lab-tag-position">{{ index + 1 }}</span>
         <span class="labinux-lab-tag-swatch" :style="{ background: swatchOf(key) }" aria-hidden="true"></span>
         <span class="labinux-lab-tag-name">{{ nameOf(key) }}</span>
         <button v-if="index > 0" type="button" class="btn-icon" :aria-label="t('labTagPicker.earlier', { name: nameOf(key) })" :title="t('labTagPicker.earlier', { name: nameOf(key) })" data-testid="lab-tag-earlier" @click="moveEarlier(index)">
@@ -26,10 +24,10 @@
       </li>
     </ul>
     <select v-if="offered.length" :id="inputId" class="form-control" value="" data-testid="lab-tag-add" @change="add">
-      <option value="">{{ addLabel ?? t('labTagPicker.add') }}</option>
+      <option value="">{{ t('labTagPicker.add') }}</option>
       <option v-for="tag in offered" :key="tag.key" :value="tag.key">{{ tag.name }}</option>
     </select>
-    <small class="labinux-lab-tags-hint">{{ hint ?? t('labTagPicker.hint') }}</small>
+    <small class="labinux-lab-tags-hint">{{ t('labTagPicker.hint') }}</small>
   </div>
 </template>
 
@@ -46,12 +44,7 @@ const props = withDefaults(defineProps<{
   /** The platform's tags, named in the app's language. */
   options: LabTag[]
   inputId?: string
-  /** The first option and the line under the list, for a pick that is not of tags. */
-  addLabel?: string
-  hint?: string
-  /** Show each one's place: where the order is what the pick is about. */
-  numbered?: boolean
-}>(), { inputId: undefined, addLabel: undefined, hint: undefined })
+}>(), { inputId: undefined })
 const emit = defineEmits<{ 'update:modelValue': [keys: string[]] }>()
 
 const { t } = useTranslations({
@@ -114,11 +107,6 @@ function remove(index: number) {
   width: 10px;
   height: 10px;
   border-radius: var(--border-radius-full);
-}
-
-.labinux-lab-tag-position {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
 }
 
 .labinux-lab-tags-hint {

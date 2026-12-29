@@ -52,6 +52,8 @@
         <option v-for="lab in startable" :key="lab.scenario_id" :value="lab.scenario_id">{{ lab.scenario_title }}</option>
       </select>
       <Button variant="primary" :loading="booting" data-testid="start-machine" @click="startMachine">{{ t('learnerPanel.start') }}</Button>
+      <!-- Always there, so the panel does not move when the answer comes. -->
+      <p class="labinux-learner-panel-locked" role="status" data-testid="start-path-locked">{{ previousLab ? t('learnerPanel.pathLocked', { name: row.name, lab: previousLab }) : '' }}</p>
     </div>
 
     <ParticipantActionsMenu
@@ -79,6 +81,7 @@ import { computed, ref, watch } from 'vue'
 import { useTranslations } from '../../../composables/useTranslations'
 import { useNotification } from '../../../composables/useNotification'
 import { useLearnerWords } from '../../../composables/useLearnerWords'
+import { useLearnerPathLock } from '../../../composables/useLearnerPathLock'
 import type { useParticipantControls } from '../../../composables/useParticipantControls'
 import type { LiveRow } from '../../../composables/useClassLive'
 import { teacherService } from '../../../services/domain/scenario'
@@ -136,6 +139,7 @@ const { t } = useTranslations({
       offNoMachine: 'This lab has no machine to look at.',
       offPlan: 'The organisation\'s plan does not include seeing the screens.',
       start: 'Start their machine',
+      pathLocked: 'This lab is still locked for {name}, who has not finished "{lab}". Starting it ignores the order of the learning path.',
       labToStart: 'Lab to start',
       started: 'The machine is starting.',
       startLocal: 'This lab runs in the learner\'s browser: only they can start it.',
@@ -171,6 +175,7 @@ const { t } = useTranslations({
       offNoMachine: 'Ce lab n\'a pas de machine à regarder.',
       offPlan: 'Le forfait de l\'organisation ne permet pas de voir les écrans.',
       start: 'Démarrer sa machine',
+      pathLocked: 'Ce lab est encore verrouillé pour {name}, qui n\'a pas terminé "{lab}". Le démarrer ignore l\'ordre du parcours.',
       labToStart: 'Lab à démarrer',
       started: 'La machine démarre.',
       startLocal: 'Ce lab tourne dans le navigateur de l\'apprenant : lui seul peut le démarrer.',
@@ -254,6 +259,8 @@ async function validateStep() {
 /** Never over a lab they left open: it picks up where it was. */
 const startable = computed(() => offTheLab.value && !leftOpen.value ? props.row.unopened : [])
 const labToStart = ref('')
+// Asked once a lab is picked to start, before the trainer confirms.
+const { previousLab } = useLearnerPathLock(labToStart, computed(() => props.row.userId))
 watch(startable, labs => {
   if (!labs.some(lab => lab.scenario_id === labToStart.value)) labToStart.value = labs[0]?.scenario_id ?? ''
 }, { immediate: true })
@@ -408,5 +415,15 @@ async function startMachine() {
 .labinux-learner-panel-start > * {
   flex: 1 1 180px;
   min-height: 44px;
+}
+
+.labinux-learner-panel-start > .labinux-learner-panel-locked {
+  flex-basis: 100%;
+  /* Room for the notice's three lines in a narrow panel, whether it says something or not. */
+  min-height: calc(3 * 1.5 * var(--font-size-sm));
+  line-height: 1.5;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-warning-text);
 }
 </style>

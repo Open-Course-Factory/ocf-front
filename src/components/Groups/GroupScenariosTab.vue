@@ -25,21 +25,26 @@
 import { FlaskConical, Loader2 } from 'lucide-vue-next'
 import { computed, ref, onMounted } from 'vue'
 import { useTranslations } from '../../composables/useTranslations'
-import { courseOf, useAssignmentCourses } from '../../composables/useAssignmentCourses'
+import { useAssignmentPaths, type PathSection } from '../../composables/useAssignmentPaths'
 import { useFoldedCourses } from '../../composables/useFoldedCourses'
 import { useNotification } from '../../composables/useNotification'
 import { teacherService } from '../../services/domain/scenario'
+import { userService } from '../../services/domain/user/userService'
+import { refusalOf } from '../../utils/refusalReason'
+import { nameOfUser } from '../../utils/userName'
 import { downloadJSON, downloadBlob } from '../../utils/download'
 import { useTerminalBackendsStore } from '../../stores/terminalBackends'
+import { useLearningPathsStore } from '../../stores/learningPaths'
+import { useTeacherGroupsStore } from '../../stores/teacherGroups'
 import ScenarioImportModal from '../Modals/ScenarioImportModal.vue'
 import RemoveAssignmentConfirmModal from './modals/RemoveAssignmentConfirmModal.vue'
 import ResetAssignmentModal from './modals/ResetAssignmentModal.vue'
 import ScenarioAssignmentResultModal from './modals/ScenarioAssignmentResultModal.vue'
 import AssignScenarioModal from './modals/AssignScenarioModal.vue'
+import ClassPathModal, { type ClassPathDates } from './modals/ClassPathModal.vue'
 import BulkStartScenarioModal from './modals/BulkStartScenarioModal.vue'
 import PrepareClassLabModal from './modals/PrepareClassLabModal.vue'
 import AssignmentRow from './AssignmentRow.vue'
-import CourseModal from './modals/CourseModal.vue'
 import DropdownMenu from '../Common/DropdownMenu.vue'
 import EmptyState from '../Common/EmptyState.vue'
 import FoldSection from '../Common/FoldSection.vue'
@@ -57,22 +62,23 @@ const { t } = useTranslations({
   en: {
     groupScenarios: {
       labs: 'The labs',
-      labsByCourse: 'The labs, by course',
+      labsByPath: 'The labs, by learning path',
       addLab: 'Add a lab',
-      newCourse: 'New course',
+      addPath: 'Add a learning path',
+      pathDates: 'Path dates',
+      pathDetach: 'Take off the class',
+      detachConfirm: 'Take the learning path "{title}" off the class? Its labs stay in the class, outside any learning path.',
+      labInOtherPath: 'The lab "{lab}" is already in the learning path "{path}" of this class.',
+      pathError: 'The learning path could not be saved for the class.',
       importLab: 'Import a lab',
       noLabTitle: 'No lab in this class yet',
       noLabText: 'Add a lab: the learners find it in their list at once.',
-      noCourse: 'No course',
-      labDeleted: 'Deleted lab',
-      courseLabs: '1 lab | {n} labs',
-      courseVisible: 'none visible to the learners | 1 visible to the learners | {n} visible to the learners',
+      outsidePaths: 'Labs outside any learning path',
+      sectionLabs: '1 lab | {n} labs',
+      pathLabs: '1 lab of {total} | {n} labs of {total}',
+      sectionVisible: 'none visible to the learners | 1 visible to the learners | {n} visible to the learners',
       hideAll: 'Hide all',
       showAll: 'Show all',
-      renameCourse: 'Rename',
-      renameCourseTitle: 'Rename the course "{course}"',
-      courseOfLab: 'Course of "{lab}"',
-      courseError: 'The course could not be saved for every lab',
       bulkStartResult: 'Started {started} sessions, skipped {skipped}',
       bulkStartLocal: '{n} learners start this lab themselves: it runs in their browser, which must be open.',
       loadError: 'Failed to load lab assignments',
@@ -93,22 +99,23 @@ const { t } = useTranslations({
   fr: {
     groupScenarios: {
       labs: 'Les labs',
-      labsByCourse: 'Les labs, par cours',
+      labsByPath: 'Les labs, par parcours',
       addLab: 'Ajouter un lab',
-      newCourse: 'Nouveau cours',
+      addPath: 'Ajouter un parcours',
+      pathDates: 'Dates du parcours',
+      pathDetach: 'Retirer de la classe',
+      detachConfirm: 'Retirer le parcours "{title}" de la classe\u00a0? Ses labs restent dans la classe, hors parcours.',
+      labInOtherPath: 'Le lab "{lab}" est déjà dans le parcours "{path}" de cette classe.',
+      pathError: 'Impossible d\'enregistrer le parcours pour la classe.',
       importLab: 'Importer un lab',
       noLabTitle: 'Cette classe n\'a pas encore de lab',
       noLabText: 'Ajoutez un lab\u00a0: les apprenants le trouvent aussitôt dans leur liste.',
-      noCourse: 'Sans cours',
-      labDeleted: 'Lab supprimé',
-      courseLabs: '1 lab | {n} labs',
-      courseVisible: 'aucun visible par les apprenants | 1 visible par les apprenants | {n} visibles par les apprenants',
+      outsidePaths: 'Labs hors parcours',
+      sectionLabs: '1 lab | {n} labs',
+      pathLabs: '1 lab sur {total} | {n} labs sur {total}',
+      sectionVisible: 'aucun visible par les apprenants | 1 visible par les apprenants | {n} visibles par les apprenants',
       hideAll: 'Tout masquer',
       showAll: 'Tout montrer',
-      renameCourse: 'Renommer',
-      renameCourseTitle: 'Renommer le cours «\u00a0{course}\u00a0»',
-      courseOfLab: 'Cours de «\u00a0{lab}\u00a0»',
-      courseError: 'Le cours n\'a pas pu être enregistré pour tous les labs',
       bulkStartResult: '{started} sessions démarrées, {skipped} ignorées',
       bulkStartLocal: '{n} apprenants lancent ce lab eux-mêmes : il s\'exécute dans leur navigateur, qui doit être ouvert.',
       loadError: 'Échec du chargement des assignations',
@@ -128,7 +135,7 @@ const { t } = useTranslations({
   }
 })
 
-const { showError: notifyError, showSuccess: notifySuccess } = useNotification()
+const { showError: notifyError, showSuccess: notifySuccess, showConfirm } = useNotification()
 const backendsStore = useTerminalBackendsStore()
 
 // ScenarioResultItem, SessionStepDetail and SessionDetailResponse are imported
@@ -153,6 +160,10 @@ const showResetModal = ref(false)
 const assignmentToReset = ref<ScenarioAssignment | null>(null)
 const showBulkStartModal = ref(false)
 const assignmentToBulkStart = ref<ScenarioAssignment | null>(null)
+/** For the lab being started for the class: the learners its path still holds. */
+const lockedLearners = ref<{ name: string, previous: string }[]>([])
+// The class's learners, its staff aside: the launch check also checks the staff.
+const teacherGroups = useTeacherGroupsStore()
 const assignmentToPrepare = ref<ScenarioAssignment | null>(null)
 
 // Import modal state
@@ -195,7 +206,7 @@ async function loadScenarios() {
 }
 
 // Assign scenario
-async function handleAssign(payload: { scenarioId: string; startDate: string; deadline: string; backend: string; courseName: string }) {
+async function handleAssign(payload: { scenarioId: string; startDate: string; deadline: string; backend: string }) {
   if (!payload.scenarioId) return
   try {
     await teacherService.assignScenarioToGroup(
@@ -204,8 +215,7 @@ async function handleAssign(payload: { scenarioId: string; startDate: string; de
       {
         start_date: payload.startDate || undefined,
         deadline: payload.deadline || undefined,
-        backend: payload.backend,
-        course_name: payload.courseName
+        backend: payload.backend
       }
     )
     showAssignModal.value = false
@@ -216,9 +226,26 @@ async function handleAssign(payload: { scenarioId: string; startDate: string; de
   }
 }
 
+// The learners a locked path still holds on this lab, named in one request:
+// the trainer's start ignores the order, and says so first.
+async function loadLockedLearners(assignment: ScenarioAssignment) {
+  lockedLearners.value = []
+  if (!assignment.learning_path_id) return
+  try {
+    const checks = await teacherService.getClassLaunchCheck(props.groupId, assignment.scenario_id)
+    const held = checks.filter(check => check.path_lock)
+    const users = held.length ? await userService.getUsersByIds(held.map(check => check.user_id)) : []
+    const names = new Map(users.map(user => [user.id, nameOfUser(user)]))
+    lockedLearners.value = held.map(check => ({ name: names.get(check.user_id) ?? check.user_id, previous: check.path_lock!.previous_scenario_title }))
+  } catch {
+    // Without the check the start still goes: only the warning is left out.
+  }
+}
+
 // Open the bulk start confirmation; the backend choice is the only input
 async function handleBulkStart(assignment: ScenarioAssignment) {
   assignmentToBulkStart.value = assignment
+  const lockedLoaded = loadLockedLearners(assignment)
   // The server choice lists the organization's servers. A class outside any
   // organization has no list to choose from (the unscoped one is admin-only),
   // and a failed load must not keep the dialog shut: the start still works.
@@ -230,6 +257,7 @@ async function handleBulkStart(assignment: ScenarioAssignment) {
   // Start where the assignment says; "" is automatic. Sending nothing would
   // land there too, but the teacher sees which server it is.
   backendsStore.selectBackend(assignment.backend ?? '')
+  await lockedLoaded
   showBulkStartModal.value = true
 }
 
@@ -300,51 +328,91 @@ async function handleToggleVisibility(assignment: ScenarioAssignment) {
   }
 }
 
-// --- The courses: the labs sharing a name -----------------------------------------
+// --- The learning paths: the labs a path brought, in its order ---------------------
 
-const titleOf = (assignment: ScenarioAssignment) => assignment.scenario?.title ?? t('groupScenarios.labDeleted')
-const { courseNames, courses: labsByCourse } = useAssignmentCourses(assignments)
-const courses = computed(() => labsByCourse.value.map(course => ({ ...course, visible: course.labs.filter(lab => lab.is_active).length })))
-const courseLabChoices = computed(() =>
-  assignments.value.map(assignment => ({ id: assignment.id, title: titleOf(assignment), course: courseOf(assignment) }))
-)
+const { sections: pathSectionsOf, hasPaths } = useAssignmentPaths(assignments)
+const sections = computed(() => pathSectionsOf.value.map(section => ({ ...section, visible: section.labs.filter(lab => lab.is_active).length })))
+
+const sectionTitle = (section: PathSection) => section.key ? section.title : t(hasPaths.value ? 'groupScenarios.outsidePaths' : 'groupScenarios.labs')
+function sectionMeta(section: PathSection & { visible: number }): string {
+  // A lab taken off the path (place 0) stays listed, but is not one of its labs.
+  const n = section.key ? section.labs.filter(lab => lab.path_position).length : section.labs.length
+  const labs = section.key ? t('groupScenarios.pathLabs', { n, total: section.labCount }, n) : t('groupScenarios.sectionLabs', { n }, n)
+  return `${labs}, ${t('groupScenarios.sectionVisible', { n: section.visible }, section.visible)}`
+}
 
 const { isFolded, toggleFold } = useFoldedCourses(props.groupId)
 
-/** The course being named, and its labs; a new one has none yet: they are picked. */
-const namedCourse = ref<{ title: string, current: string, labs: ScenarioAssignment[], optional?: boolean } | null>(null)
-const courseBusy = ref(false)
+const sectionBusy = ref(false)
 
 /** One request per lab; whatever was refused, the list then shows what was saved. */
-async function changeLabs(labs: ScenarioAssignment[], change: (lab: ScenarioAssignment) => Promise<void>, failure: string) {
-  courseBusy.value = true
-  const results = await Promise.allSettled(labs.map(change))
-  if (results.some(result => result.status === 'rejected')) notifyError(failure)
-  courseBusy.value = false
+async function setSectionVisible(labs: ScenarioAssignment[], visible: boolean) {
+  sectionBusy.value = true
+  // A lab taken off its path stays hidden: only its results are kept.
+  const results = await Promise.allSettled(labs.filter(lab => !lab.removed_from_path && lab.is_active !== visible).map(async lab => {
+    await teacherService.setAssignmentActive(lab.id, visible)
+    lab.is_active = visible
+  }))
+  if (results.some(result => result.status === 'rejected')) notifyError(t('groupScenarios.visibilityError'))
+  sectionBusy.value = false
 }
 
-async function saveCourse(name: string, pickedIds: string[]) {
-  const { labs } = namedCourse.value!
-  namedCourse.value = null
-  await changeLabs(
-    labs.length ? labs : assignments.value.filter(assignment => pickedIds.includes(assignment.id)),
-    async lab => {
-      await teacherService.setAssignmentCourse(lab.id, name)
-      lab.course_name = name
-    },
-    t('groupScenarios.courseError')
-  )
+// --- Giving the class a path, its dates, taking it off -----------------------------
+
+const pathsStore = useLearningPathsStore()
+/** The path whose dates change; null to give one; undefined while closed. */
+const pathInForm = ref<{ id: string, title: string, start_date?: string, deadline?: string } | null | undefined>(undefined)
+const offeredPaths = computed(() => {
+  const inClass = new Set(sections.value.map(section => section.key))
+  return pathsStore.orderedPaths.filter(path => !inClass.has(path.id))
+})
+
+async function openAddPath() {
+  await pathsStore.loadPaths().catch(() => {})
+  pathInForm.value = null
 }
 
-function setCourseVisible(labs: ScenarioAssignment[], visible: boolean) {
-  return changeLabs(
-    labs.filter(lab => lab.is_active !== visible),
-    async lab => {
-      await teacherService.setAssignmentActive(lab.id, visible)
-      lab.is_active = visible
-    },
-    t('groupScenarios.visibilityError')
-  )
+// A path's labs share its dates: its first lab tells them.
+function openPathDates(section: PathSection) {
+  const { start_date, deadline } = section.labs[0]
+  pathInForm.value = { id: section.key, title: section.title, start_date, deadline }
+}
+
+// ocf-core refuses a path whose lab another path of the class holds, naming both.
+function pathRefusal(err: any): string {
+  const { reason, details } = refusalOf(err)
+  if (reason === 'lab_in_other_path') return t('groupScenarios.labInOtherPath', { lab: details.scenario_title, path: details.learning_path_title })
+  return err.response?.data?.error_message || t('groupScenarios.pathError')
+}
+
+async function savePath(pathId: string, dates: ClassPathDates) {
+  const editing = pathInForm.value
+  try {
+    if (editing) {
+      await teacherService.setClassPathDates(props.groupId, pathId, dates)
+    } else {
+      await teacherService.assignPathToGroup(props.groupId, {
+        learning_path_id: pathId,
+        ...(dates.start_date && { start_date: dates.start_date }),
+        ...(dates.deadline && { deadline: dates.deadline })
+      })
+    }
+    pathInForm.value = undefined
+    await loadAssignments()
+    loadProgress()
+  } catch (err: any) {
+    notifyError(pathRefusal(err))
+  }
+}
+
+async function detachPath(section: PathSection) {
+  if (!await showConfirm(t('groupScenarios.detachConfirm', { title: section.title }))) return
+  try {
+    await teacherService.detachPathFromGroup(props.groupId, section.key)
+    await loadAssignments()
+  } catch (err: any) {
+    notifyError(pathRefusal(err))
+  }
 }
 
 // Reset sessions
@@ -419,14 +487,14 @@ onMounted(() => {
 <template>
   <div class="labinux-class-labs">
     <div class="labinux-class-labs-head">
-      <h2>{{ courseNames.length ? t('groupScenarios.labsByCourse') : t('groupScenarios.labs') }}</h2>
+      <h2>{{ hasPaths ? t('groupScenarios.labsByPath') : t('groupScenarios.labs') }}</h2>
       <template v-if="canEditGroup">
-        <Button v-if="assignments.length" variant="ghost" :disabled="courseBusy" data-testid="new-course" @click="namedCourse = { title: t('groupScenarios.newCourse'), current: '', labs: [] }">{{ t('groupScenarios.newCourse') }}</Button>
         <DropdownMenu data-testid="import-lab">
           <template #trigger><Button variant="ghost" aria-haspopup="menu">{{ t('groupScenarios.importLab') }}</Button></template>
           <button type="button" class="ocf-dropdown-item" data-testid="import-archive" @click="importFormat = 'archive'">{{ t('groupScenarios.importKillercoda') }}</button>
           <button type="button" class="ocf-dropdown-item" data-testid="import-json" @click="importFormat = 'json'">{{ t('groupScenarios.importJson') }}</button>
         </DropdownMenu>
+        <Button variant="outline-primary" data-testid="add-path" @click="openAddPath">{{ t('groupScenarios.addPath') }}</Button>
         <Button variant="primary" data-testid="add-lab" @click="openAssignModal">{{ t('groupScenarios.addLab') }}</Button>
       </template>
     </div>
@@ -438,33 +506,37 @@ onMounted(() => {
     <EmptyState v-else-if="assignments.length === 0" :icon="FlaskConical" :title="t('groupScenarios.noLabTitle')" :description="t('groupScenarios.noLabText')" />
 
     <FoldSection
-      v-for="course in courses"
+      v-for="section in sections"
       v-else
-      :key="course.name"
-      :title="course.name || t(courseNames.length ? 'groupScenarios.noCourse' : 'groupScenarios.labs')"
-      :meta="`${t('groupScenarios.courseLabs', { n: course.labs.length }, course.labs.length)}, ${t('groupScenarios.courseVisible', { n: course.visible }, course.visible)}`"
-      :folded="isFolded(course.name)"
-      :untitled="!courseNames.length"
-      data-testid="course"
-      @toggle="toggleFold(course.name)"
+      :key="section.key"
+      :title="sectionTitle(section)"
+      :meta="sectionMeta(section)"
+      :folded="isFolded(section.key)"
+      :untitled="!hasPaths"
+      data-testid="lab-section"
+      @toggle="toggleFold(section.key)"
     >
       <template v-if="canEditGroup" #actions>
-        <Button variant="ghost" :disabled="courseBusy" data-testid="toggle-course" @click="setCourseVisible(course.labs, course.visible === 0)">{{ course.visible ? t('groupScenarios.hideAll') : t('groupScenarios.showAll') }}</Button>
-        <Button v-if="course.name" variant="ghost" :disabled="courseBusy" data-testid="rename-course" @click="namedCourse = { title: t('groupScenarios.renameCourseTitle', { course: course.name }), current: course.name, labs: course.labs }">{{ t('groupScenarios.renameCourse') }}</Button>
+        <Button variant="ghost" :disabled="sectionBusy" data-testid="toggle-section" @click="setSectionVisible(section.labs, section.visible === 0)">{{ section.visible ? t('groupScenarios.hideAll') : t('groupScenarios.showAll') }}</Button>
+        <template v-if="section.key">
+          <Button variant="ghost" data-testid="path-dates" @click="openPathDates(section)">{{ t('groupScenarios.pathDates') }}</Button>
+          <Button variant="ghost" data-testid="path-detach" @click="detachPath(section)">{{ t('groupScenarios.pathDetach') }}</Button>
+        </template>
       </template>
       <RowList>
         <AssignmentRow
-          v-for="assignment in course.labs"
+          v-for="assignment in section.labs"
           :key="assignment.id"
           :assignment="assignment"
+          :position="section.key ? assignment.path_position : undefined"
+          :on-path="!!section.key"
           :progress="progressByScenario.get(assignment.scenario_id) ?? null"
           :can-edit-group="canEditGroup"
           :bulk-starting="bulkStartingId === assignment.id"
-          :toggling-visibility="courseBusy || togglingVisibilityId === assignment.id"
+          :toggling-visibility="sectionBusy || togglingVisibilityId === assignment.id"
           @toggle-visibility="handleToggleVisibility(assignment)"
           @bulk-start="handleBulkStart(assignment)"
           @prepare-lab="assignmentToPrepare = assignment"
-          @change-course="namedCourse = { title: t('groupScenarios.courseOfLab', { lab: titleOf(assignment) }), current: courseOf(assignment), labs: [assignment], optional: true }"
           @reset="handleReset(assignment)"
           @remove="handleRemove(assignment)"
           @export-json="handleExportJSON(assignment)"
@@ -473,15 +545,12 @@ onMounted(() => {
       </RowList>
     </FoldSection>
 
-    <CourseModal
-      :visible="!!namedCourse"
-      :title="namedCourse?.title ?? ''"
-      :current="namedCourse?.current ?? ''"
-      :courses="courseNames"
-      :optional="namedCourse?.optional"
-      :labs="namedCourse && !namedCourse.labs.length ? courseLabChoices : undefined"
-      @save="saveCourse"
-      @close="namedCourse = null"
+    <ClassPathModal
+      :visible="pathInForm !== undefined"
+      :path="pathInForm"
+      :paths="offeredPaths"
+      @save="savePath"
+      @close="pathInForm = undefined"
     />
 
     <!-- Assign Scenario Modal -->
@@ -489,7 +558,6 @@ onMounted(() => {
       :visible="showAssignModal"
       :scenarios="availableScenarios"
       :backends="organizationId ? backendsStore.backends : undefined"
-      :courses="courseNames"
       @assign="handleAssign"
       @close="showAssignModal = false"
     />
@@ -498,6 +566,8 @@ onMounted(() => {
     <BulkStartScenarioModal
       :visible="showBulkStartModal"
       :assignment="assignmentToBulkStart"
+      :locked-learners="lockedLearners"
+      :learner-count="teacherGroups.learnerCountOf(groupId)"
       @confirm="confirmBulkStart"
       @close="showBulkStartModal = false"
     />

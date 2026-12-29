@@ -24,7 +24,10 @@ vi.mock('../../src/composables/useAdminViewMode', () => ({ useAdminViewMode: () 
 import MyLabs from '../../src/components/Pages/MyLabs.vue'
 import { labPalette, posterPalette } from '../../src/components/Showcase/posterPalette'
 
-const inClass = (group: string, course_name: string, deadline?: string) => ({ assignments: [{ group_id: group, group_name: `Classe ${group}`, course_name, deadline }] })
+const inClass = (group: string, path: string, deadline?: string, position = 1) => ({ assignments: [{
+  group_id: group, group_name: `Classe ${group}`, course_name: '', deadline,
+  ...(path && { learning_path_id: `p-${path}`, learning_path_title: path, path_position: position, path_lab_count: 2 })
+}] })
 const lab = (id: string, extra: object = {}) => ({ id, name: id, title: id, launchable: true, step_count: 12, estimated_time_minutes: 90, ...extra })
 const run = (scenario_id: string, extra: object = {}) => ({
   id: `run-${scenario_id}`, scenario_id, scenario_title: scenario_id, status: 'completed', completed_at: '2026-12-10T10:00:00Z', started_at: '2026-12-09T10:00:00Z',
@@ -95,7 +98,7 @@ describe('Mes labs', () => {
     expect(wrapper.get('[data-scenario-id="ping"]').attributes('style')).toContain(`--row-accent: ${labPalette({ id: 'ping', scenario: { tags: network } }).bg}`)
   })
 
-  it('shows the class\'s labs by course, and the open ones folded after them', async () => {
+  it('shows the class\'s labs by learning path, and the open ones folded after them', async () => {
     const wrapper = await openPage([lab('routing', inClass('a', 'Réseaux')), lab('shell', inClass('a', 'Linux')), lab('rogue')], [run('shell')])
 
     const sections = wrapper.findAll('[data-testid="lab-section"]')
@@ -104,6 +107,29 @@ describe('Mes labs', () => {
     expect(sections[1].text()).toContain('1 lab, aucun terminé')
     expect(sections.map(section => section.findAll('[data-testid="scenario-card"]').length)).toEqual([1, 1, 0])
     expect(wrapper.text(), 'one class needs no name').not.toContain('Classe a')
+  })
+
+  it('numbers a class path\'s labs in its order, and names the lab to finish before a locked one', async () => {
+    const wrapper = await openPage([
+      lab('second', { ...inClass('a', 'Linux', undefined, 2), path_lock: { learning_path_id: 'p-Linux', previous_scenario_id: 'first', previous_scenario_title: 'first' } }),
+      lab('first', inClass('a', 'Linux', undefined, 1))
+    ])
+
+    const rows = wrapper.findAll('[data-testid="scenario-card"]')
+    expect(rows.map(row => row.attributes('data-scenario-id'))).toEqual(['first', 'second'])
+    expect(rows.map(row => row.get('[data-testid="lab-position"]').text())).toEqual(['1', '2'])
+    expect(rows[1].get('[data-testid="lab-path-locked"]').text()).toBe('Terminez d\'abord le lab "first".')
+    expect(rows[1].find('[data-testid="scenario-launch-btn"]').exists()).toBe(false)
+    expect(rows[1].get('[data-testid="scenario-locked-btn"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-testid="lab-section-intro"]').text()).toBe('Parcours de votre classe\u00a0: faites les labs dans l\'ordre.')
+    expect(wrapper.findAll('button[aria-pressed]').map(chip => chip.text().replace(/\s+/g, ' '))).toContain('À faire 1')
+  })
+
+  it('calls a class path without a lock simply the class\'s path, and names the other labs of the class', async () => {
+    const wrapper = await openPage([lab('first', inClass('a', 'Linux')), lab('loose', inClass('a', ''))])
+
+    expect(wrapper.get('[data-testid="lab-section-intro"]').text()).toBe('Parcours de votre classe.')
+    expect(wrapper.findAll('[data-testid="lab-section"] h3').map(title => title.text())).toEqual(['Linux', 'Autres labs de la classe'])
   })
 
   it('tags a lab open to all as public, beside the class\'s labs', async () => {

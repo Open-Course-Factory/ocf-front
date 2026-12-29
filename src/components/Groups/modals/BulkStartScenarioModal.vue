@@ -1,17 +1,32 @@
 <template>
   <BaseModal
     :visible="visible"
-    :title="t('groupScenarios.bulkStartTitle')"
+    :title="t('bulkStartModal.bulkStartTitle')"
     size="medium"
     :show-default-footer="true"
-    :confirm-text="t('groupScenarios.bulkStart')"
-    :cancel-text="t('groupScenarios.cancel')"
+    :confirm-text="t('bulkStartModal.bulkStart')"
+    :cancel-text="t('bulkStartModal.cancel')"
     @confirm="$emit('confirm')"
     @close="$emit('close')"
   >
     <p class="instance-type-description">
-      {{ t('groupScenarios.bulkStartDescription') }}
+      {{ t('bulkStartModal.bulkStartDescription') }}
     </p>
+    <!-- How many first, the names on demand: a class of 30 reads the count. -->
+    <div v-if="lockedLearners?.length" class="labinux-bulk-start-locked" data-testid="bulk-start-locked">
+      <p>
+        {{ learnerCount
+          ? t('bulkStartModal.lockedCount', { n: lockedLearners.length, total: learnerCount }, lockedLearners.length)
+          : t('bulkStartModal.lockedAlone', { n: lockedLearners.length }, lockedLearners.length) }}
+        {{ t('bulkStartModal.lockedIgnored') }}
+      </p>
+      <Button variant="ghost" size="sm" :aria-expanded="showsNames" :aria-controls="namesId" data-testid="bulk-start-locked-show" @click="showsNames = !showsNames">
+        {{ showsNames ? t('bulkStartModal.hideNames') : t('bulkStartModal.showNames') }}
+      </Button>
+      <ul v-if="showsNames" :id="namesId" data-testid="bulk-start-locked-names">
+        <li v-for="learner in lockedLearners" :key="learner.name">{{ t('bulkStartModal.lockedLearner', { name: learner.name, lab: learner.previous }) }}</li>
+      </ul>
+    </div>
     <!-- The distribution is the scenario's own; only the host is the teacher's call. -->
     <BackendSelector
       v-if="backendsStore.backends.length > 0"
@@ -24,15 +39,21 @@
 </template>
 
 <script setup lang="ts">
+import { ref, useId, watch } from 'vue'
 import { useTranslations } from '../../../composables/useTranslations'
+import Button from '../../UI/Button.vue'
 import { useTerminalBackendsStore } from '../../../stores/terminalBackends'
 import BaseModal from '../../Modals/BaseModal.vue'
 import BackendSelector from '../../Terminal/BackendSelector.vue'
 import type { ScenarioAssignment } from '../../../types/groupScenarios'
 
-defineProps<{
+const props = defineProps<{
   visible: boolean
   assignment: ScenarioAssignment | null
+  /** The learners a locked learning path still holds, and the lab each has to finish first. */
+  lockedLearners?: { name: string, previous: string }[]
+  /** The class's learners, for "3 of 28"; unknown, the count stands alone. */
+  learnerCount?: number
 }>()
 
 defineEmits<{
@@ -44,25 +65,55 @@ const backendsStore = useTerminalBackendsStore()
 
 const { t } = useTranslations({
   en: {
-    groupScenarios: {
-      bulkStartTitle: 'Start for all learners',
-      bulkStartDescription: 'A session is started for every learner in this group, on the distribution the lab declares.',
+    bulkStartModal: {
+      bulkStartTitle: 'Start the lab for the class',
+      bulkStartDescription: 'Every learner of the class gets a session, on the distribution the lab declares.',
       bulkStart: 'Start for All',
-      cancel: 'Cancel'
+      cancel: 'Cancel',
+      lockedCount: '{n} learner of {total} has not finished the lab before this one in the learning path. | {n} learners of {total} have not finished the lab before this one in the learning path.',
+      lockedIgnored: 'Starting it for these learners ignores the order of the learning path.',
+      showNames: 'See who',
+      hideNames: 'Hide the names',
+      lockedAlone: '{n} learner has not finished the lab before this one in the learning path. | {n} learners have not finished the lab before this one in the learning path.',
+      lockedLearner: '{name} must finish "{lab}" first.'
     }
   },
   fr: {
-    groupScenarios: {
-      bulkStartTitle: 'Démarrer pour tous les apprenants',
-      bulkStartDescription: 'Une session est démarrée pour chaque apprenant de ce groupe, sur la distribution déclarée par le lab.',
+    bulkStartModal: {
+      bulkStartTitle: 'Démarrer le lab pour la classe',
+      bulkStartDescription: 'Chaque apprenant de la classe reçoit une session, sur la distribution déclarée par le lab.',
       bulkStart: 'Démarrer pour tous',
-      cancel: 'Annuler'
+      cancel: 'Annuler',
+      lockedCount: '{n} apprenant sur {total} n\'a pas terminé le lab qui précède celui-ci dans le parcours. | {n} apprenants sur {total} n\'ont pas terminé le lab qui précède celui-ci dans le parcours.',
+      lockedIgnored: 'Le démarrer pour ces apprenants ignore l\'ordre du parcours.',
+      showNames: 'Voir qui',
+      hideNames: 'Masquer les noms',
+      lockedAlone: '{n} apprenant n\'a pas terminé le lab qui précède celui-ci dans le parcours. | {n} apprenants n\'ont pas terminé le lab qui précède celui-ci dans le parcours.',
+      lockedLearner: '{name} doit d\'abord terminer "{lab}".'
     }
   }
 })
+
+const showsNames = ref(false)
+const namesId = useId()
+watch(() => props.visible, () => { showsNames.value = false })
 </script>
 
 <style scoped>
+.labinux-bulk-start-locked {
+  margin-bottom: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--border-radius-md);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: var(--font-size-sm);
+}
+
+.labinux-bulk-start-locked p,
+.labinux-bulk-start-locked ul {
+  margin: 0 0 var(--spacing-xs);
+}
+
 .instance-type-description {
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);

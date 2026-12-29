@@ -10,8 +10,8 @@
 
 <template>
   <div class="labinux-lab-track">
-    <button v-if="pickable" type="button" class="labinux-lab-track-title is-link" @click="emit('pick')">{{ track.lab.title }}<small v-if="track.lab.course">{{ track.lab.course }}</small></button>
-    <strong v-else class="labinux-lab-track-title">{{ track.lab.title }}<small v-if="track.lab.course">{{ track.lab.course }}</small></strong>
+    <button v-if="pickable" type="button" class="labinux-lab-track-title is-link" @click="emit('pick')">{{ track.lab.title }}<small v-if="track.lab.path">{{ track.lab.path }}</small></button>
+    <strong v-else class="labinux-lab-track-title">{{ track.lab.title }}<small v-if="track.lab.path">{{ track.lab.path }}</small></strong>
     <div class="labinux-lab-track-line" role="img" :aria-label="spoken">
       <span class="labinux-lab-track-rail"></span>
       <span v-if="track.lab.stepGate" class="labinux-lab-track-gate" :style="{ left: gateAt }"></span>

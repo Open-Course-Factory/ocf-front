@@ -20,7 +20,7 @@
         <ShowcaseSection v-if="current" :title="t('welcome.resumeTitle')" data-testid="welcome-resume">
           <CurrentLabBillboard
             :lab="current"
-            :course="currentCourse"
+            :path="currentPath"
             :busy="!!busyLabId"
             :rebuilding="busyLabId === current.id"
             data-testid="welcome-resume-current"
@@ -300,7 +300,7 @@ const { t, locale } = useTranslations({
 
 const router = useRouter()
 const { scenarios, runs, isLoading, error, load, currentOrgId, inOrganization } = useLoadedLabs()
-const { labs, current, currentCourse, sections } = useMyLabs(scenarios, runs)
+const { labs, current, currentPath, sections } = useMyLabs(scenarios, runs)
 const relaunch = useRelaunchWords()
 const { busyLabId, handleLaunch, handleRebuild, isAskingLaunch, cancelLaunch, launchPreparation } = useLabLaunch(currentOrgId, load)
 

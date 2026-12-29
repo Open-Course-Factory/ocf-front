@@ -1,18 +1,21 @@
-/** How the labs offered and the runs made become one list, laid out by class and course. */
+/** How the labs offered and the runs made become one list, laid out by class and learning path. */
 import { describe, it, expect } from 'vitest'
 import { ref } from 'vue'
 import { examHandedIn, useMyLabs } from '../../src/composables/useMyLabs'
 import type { AvailableScenario, MyScenarioSession } from '../../src/services/domain/scenario'
 
 const lab = (id: string, extra: Partial<AvailableScenario> = {}): AvailableScenario => ({ id, name: id, title: id, launchable: true, ...extra })
-const place = (group: string, course_name = '', deadline?: string) => ({ group_id: group || undefined, group_name: group && `Class ${group}`, course_name, deadline })
+const place = (group: string, path = '', deadline?: string, position = 1) => ({
+  group_id: group || undefined, group_name: group && `Class ${group}`, course_name: '', deadline,
+  ...(path && { learning_path_id: `p-${path}`, learning_path_title: path, path_position: position, path_lab_count: 3 })
+})
 const run = (scenario_id: string, extra: Partial<MyScenarioSession> = {}) => ({
   id: `${scenario_id}-run`, scenario_id, scenario_title: scenario_id, status: 'completed', started_at: '2026-12-01T10:00:00Z', completed_steps: 2, total_steps: 4, ...extra
 }) as MyScenarioSession
 
 const mine = (labs: AvailableScenario[], runs: MyScenarioSession[] = []) => useMyLabs(ref(labs), ref(runs))
 const standing = (view: ReturnType<typeof mine>) => Object.fromEntries(view.labs.value.map(found => [found.id, found.standing]))
-const layout = (view: ReturnType<typeof mine>) => view.sections.value.map(section => [section.kind, section.className, section.course, ...section.labs.map(({ lab: found }) => found.id)])
+const layout = (view: ReturnType<typeof mine>) => view.sections.value.map(section => [section.kind, section.className, section.path, ...section.labs.map(({ lab: found }) => found.id)])
 
 describe('useMyLabs', () => {
   it('says of each lab whether it is to do, under way or finished', () => {
@@ -47,20 +50,21 @@ describe('useMyLabs', () => {
     expect(standing(view)).toEqual({ tried: 'todo', trying: 'going' })
   })
 
-  it('lays the labs out by class and course, then the open ones, then those played elsewhere', () => {
+  it('lays the labs out by class and learning path, in its order, then the open ones, then those played elsewhere', () => {
     const view = mine([
       lab('open'), lab('admin', { admin_only: true }),
-      lab('loose', { assignments: [place('a')] }),
-      lab('later', { assignments: [place('a', 'Networks', '2026-12-30T00:00:00Z')] }),
-      lab('sooner', { assignments: [place('a', 'Networks', '2026-12-20T00:00:00Z')] }),
-      lab('undated', { assignments: [place('a', 'Networks')] }),
+      lab('loose', { assignments: [place('a', '', '2026-12-30T00:00:00Z')] }),
+      lab('sooner', { assignments: [place('a', '', '2026-12-20T00:00:00Z')] }),
+      lab('third', { assignments: [place('a', 'Networks', undefined, 3)] }),
+      lab('first', { assignments: [place('a', 'Networks', '2026-12-30T00:00:00Z', 1)] }),
+      lab('gone-from-path', { assignments: [place('a', 'Networks', undefined, 0)] }),
       lab('linux', { assignments: [place('a', 'Linux')] })
     ], [run('gone')])
 
     expect(layout(view)).toEqual([
       ['class', 'Class a', 'Linux', 'linux'],
-      ['class', 'Class a', 'Networks', 'sooner', 'later', 'undated'],
-      ['class', 'Class a', '', 'loose'],
+      ['class', 'Class a', 'Networks', 'first', 'third', 'gone-from-path'],
+      ['class', 'Class a', '', 'sooner', 'loose'],
       ['open', '', '', 'open'], ['admin', '', '', 'admin'], ['past', '', '', 'gone']
     ])
     expect(view.severalClasses.value).toBe(false)

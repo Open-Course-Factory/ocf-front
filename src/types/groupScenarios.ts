@@ -17,8 +17,15 @@ export interface ScenarioAssignment {
   is_active: boolean
   // The server the class's runs are built on; "" = automatic placement.
   backend?: string
-  // The course the trainer filed it under; "" or absent = none.
-  course_name?: string
+  // Its place in the class's learning path (ocf-core dto.PathPlace); absent
+  // for a lab given on its own. path_position counts from 1, 0 for a lab the
+  // path no longer holds; path_lab_count is the path's number of labs.
+  learning_path_id?: string
+  learning_path_title?: string
+  path_position?: number
+  path_lab_count?: number
+  // Taken off its learning path: kept, inactive, for its results.
+  removed_from_path?: boolean
   // When the teacher published the class's results (RFC3339), null while
   // learners' grades are withheld.
   results_published_at?: string | null

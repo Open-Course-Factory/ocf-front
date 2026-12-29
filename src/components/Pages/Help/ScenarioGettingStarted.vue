@@ -103,6 +103,14 @@
         <li v-for="key in ['resume', 'review']" :key="key"><HelpMarkedText :text="t(`${k}.history.${key}`)" /></li>
       </ul>
     </section>
+
+    <section class="help-section">
+      <h2>{{ t(`${k}.paths.title`) }}</h2>
+      <p>{{ t(`${k}.paths.description`) }}</p>
+      <ul>
+        <li v-for="key in ['follow', 'lock', 'unfollow', 'shared', 'classPath']" :key="key"><HelpMarkedText :text="t(`${k}.paths.${key}`)" /></li>
+      </ul>
+    </section>
   </HelpArticle>
 </template>
 

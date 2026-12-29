@@ -42,14 +42,14 @@ describe('Admin learning paths page', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     onModify.mockReset()
-    get.mockReset().mockResolvedValue({ data: { data: [{ id: 'a', title: 'Files' }, { id: 'b', title: 'Permissions' }, { id: 'c', title: 'Processes' }], totalPages: 1 } })
+    get.mockReset().mockResolvedValue({ data: [{ id: 'a', title: 'Files' }, { id: 'b', title: 'Permissions' }, { id: 'c', title: 'Processes' }] })
   })
 
   it('shows the path\'s labs by title, in order, and sends the order the administrator sets', async () => {
     const wrapper = await openEditForm()
-    expect(wrapper.findAll('[data-testid="lab-tag"] .labinux-lab-tag-name').map(tag => tag.text())).toEqual(['Files', 'Permissions'])
+    expect(wrapper.findAll('[data-testid="path-lab"]').map(lab => lab.text())).toEqual(['1Files', '2Permissions'])
 
-    await wrapper.get('[data-testid="lab-tag-earlier"]').trigger('click')
+    await wrapper.findAll('[data-testid="path-lab-up"]')[1].trigger('click')
     await wrapper.get('[data-testid="entity-modal-save"]').trigger('click')
     expect(onModify.mock.calls[0][0].scenario_ids).toEqual(['b', 'a'])
   })
@@ -60,8 +60,13 @@ describe('Admin learning paths page', () => {
     expect(onModify.mock.calls[0][0]).not.toHaveProperty('scenario_ids')
     expect(onModify.mock.calls[0][0].title).toBe('Débuter sous Linux')
   })
-  it('numbers the labs by their place on the path', async () => {
+  it('leaves out sharing with an organization\'s trainers on a path that has no organization', async () => {
     const wrapper = await openEditForm()
-    expect(wrapper.findAll('[data-testid="lab-tag-position"]').map(n => n.text())).toEqual(['1', '2'])
+    expect(wrapper.find('input#shared_in_org').exists()).toBe(false)
+    expect(wrapper.find('input#locked_order').exists()).toBe(true)
+  })
+  it('offers the labs ocf-core lets a platform path hold, the list its save checks', async () => {
+    await openEditForm()
+    expect(get).toHaveBeenCalledWith('/learning-path-labs')
   })
 })

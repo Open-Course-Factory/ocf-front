@@ -408,6 +408,8 @@ export interface AvailableScenario extends ScenarioInfo {
   // The open assignments that bring the lab to the caller, one per class; none
   // for a lab only the public catalogue offers.
   assignments?: LabAssignment[]
+  /** The lab a learning path holds this learner behind (PathLockOf: a class's or a followed one); absent when nothing does. */
+  path_lock?: { learning_path_id: string, previous_scenario_id: string, previous_scenario_title: string, source: 'class' | 'follow' }
   [key: string]: any
 }
 
@@ -415,9 +417,15 @@ export interface LabAssignment {
   /** Absent for an assignment to the whole organization. */
   group_id?: string
   group_name?: string
-  /** "" files the lab under no course. */
+  /** "" files the lab under no course; replaced by its learning path. */
   course_name: string
   deadline?: string
+  /** Its place in the class's learning path (dto.PathPlace); absent for a lab on its own. */
+  learning_path_id?: string
+  learning_path_title?: string
+  /** From 1; 0 for a lab the path no longer holds. */
+  path_position?: number
+  path_lab_count?: number
 }
 
 /** A lab tag as a lab carries it: its name in the app's language, its colour one of TAG_COLORS. */
@@ -476,6 +484,8 @@ export interface LaunchCheckResult {
   needs?: { machines: number, cpu: number, memory_mb: number }
   /** Absent when the learner has no plan. */
   plan?: { name: string, max_cpu: number, max_memory_mb: number }
+  /** The lab a locked learning path holds the learner behind; absent when none does. A trainer's start ignores it. */
+  path_lock?: { learning_path_id: string, previous_scenario_id: string, previous_scenario_title: string }
 }
 
 export interface LaunchScenarioResponse {

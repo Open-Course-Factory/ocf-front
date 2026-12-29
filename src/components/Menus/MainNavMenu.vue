@@ -29,6 +29,20 @@
               <span class="menu-text category-title">{{ t('navigation.myClasses') }}</span>
             </router-link>
           </li>
+          <!-- Beside the classes: a trainer gives a class its paths. -->
+          <li v-if="managePage && !learnsHere" class="ocf-nav-direct-entry" data-testid="manage-paths-entry">
+            <router-link
+              :to="managePage"
+              class="category-header ocf-nav-direct-link"
+              :class="{ 'is-section-active': route.path === managePage }"
+              :title="isMenuCollapsed ? tNav('nav.managePathsTitle') : ''"
+              @click="handleMenuItemClick()"
+            >
+              <ListOrdered class="nav-lucide" :size="20" :stroke-width="2" aria-hidden="true" />
+              <span class="menu-text category-title">{{ tNav('nav.managePaths') }}</span>
+              <AdminBadge v-if="managePathsAdminOnly && !isMenuCollapsed" icon-only />
+            </router-link>
+          </li>
           <template v-for="category in filteredTopCategories" :key="category.key">
           <!-- One page to offer: nothing to unfold. -->
           <li v-if="pageAlone(category)" class="ocf-nav-direct-entry" :data-category="category.key">
@@ -143,7 +157,7 @@
 <script setup lang="ts">
 import NavCategory from './NavCategory.vue'
 import type { Component } from 'vue'
-import { Archive, Book, House, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListTree, Network, Route, Server, Shield, Tags, Users, Wrench } from 'lucide-vue-next'
+import { Archive, Book, House, BookOpen, Building2, CalendarDays, ChevronUp, CircleHelp, CreditCard, FileText, FlaskConical, Gauge, History, IdCard, KeyRound, Layers, LayoutGrid, List, ListOrdered, ListTree, Network, Route, Server, Shield, Tags, Users, Wrench } from 'lucide-vue-next'
 import NavMenuItem from './NavMenuItem.vue'
 import { useCoursesStore } from '../../stores/courses.ts';
 import { useCurrentUserStore } from '../../stores/currentUser.ts';
@@ -172,6 +186,8 @@ import { useLearnsHere } from '../../composables/useLearnsHere';
 import { useMachineTemplatesStore } from '../../stores/machineTemplates';
 import { useMenuCategories } from '../../composables/useMenuCategories';
 import { useTranslations } from '../../composables/useTranslations';
+import { useManagePathsPage } from '../../composables/useManagePathsPage';
+import AdminBadge from '../Common/AdminBadge.vue';
 import { isAssignedSubscription } from '../../utils/subscriptionHelpers';
 
 // Translations for nav-specific messages (gray-out tooltips)
@@ -183,6 +199,8 @@ const { t: tNav } = useTranslations({
       help: 'Aide',
       home: 'Accueil',
       paths: 'Parcours',
+      managePaths: 'Gérer les parcours',
+      managePathsTitle: 'Créer les parcours de votre organisation',
       pathsTitle: 'Des suites de labs à faire dans l\'ordre',
     }
   },
@@ -193,6 +211,8 @@ const { t: tNav } = useTranslations({
       help: 'Help',
       home: 'Home',
       paths: 'Learning paths',
+      managePaths: 'Manage learning paths',
+      managePathsTitle: 'Create your organization\'s learning paths',
       pathsTitle: 'Series of labs to play in order',
     }
   }
@@ -254,6 +274,8 @@ const { canAccessScenarioEditor } = useScenarioEditorAccess();
 // A learner's menu is their labs, their machines, the help.
 const { learnsHere } = useLearnsHere()
 const TRAINER_PAGES = new Set(['/lab-editor', '/terminal-sessions', '/machine-templates'])
+
+const { managePage, adminOnly: managePathsAdminOnly } = useManagePathsPage()
 
 // Create reactive computed values for each flag we need to check
 const courseConceptionEnabled = createReactiveFlag('course_conception')

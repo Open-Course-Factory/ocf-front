@@ -18,33 +18,14 @@ describe('completedLabIds', () => {
 })
 
 describe('pathProgress', () => {
-  const path = { scenario_ids: ['a', 'b', 'c', 'd'], locked_order: true }
-
   it('counts the labs completed on the path', () => {
-    const progress = pathProgress(path, new Set(['a', 'c', 'elsewhere']), false)
+    const progress = pathProgress({ scenario_ids: ['a', 'b', 'c', 'd'] }, new Set(['a', 'c', 'elsewhere']))
     expect(progress.done).toBe(2)
     expect(progress.total).toBe(4)
     expect(progress.labs.map(lab => lab.completed)).toEqual([true, false, true, false])
   })
 
-  it('locks nothing on a path the learner does not follow', () => {
-    const progress = pathProgress(path, new Set(), false)
-    expect(progress.labs.every(lab => lab.lockedBehind === null)).toBe(true)
-  })
-
-  it('locks nothing on a followed path whose order is free', () => {
-    const progress = pathProgress({ ...path, locked_order: false }, new Set(), true)
-    expect(progress.labs.every(lab => lab.lockedBehind === null)).toBe(true)
-  })
-
-  it('keeps a lab of a followed locked path closed until the lab just before it is completed', () => {
-    const progress = pathProgress(path, new Set(['a', 'c']), true)
-    expect(progress.labs.map(lab => lab.lockedBehind)).toEqual([null, null, 'b', null])
-  })
-})
-
-describe('pathProgress on a path without labs', () => {
   it('reads null, as ocf-core sends it, as no lab', () => {
-    expect(pathProgress({ scenario_ids: null, locked_order: true }, new Set(), true)).toEqual({ labs: [], done: 0, total: 0 })
+    expect(pathProgress({ scenario_ids: null }, new Set())).toEqual({ labs: [], done: 0, total: 0 })
   })
 })

@@ -122,7 +122,6 @@ describe('AssignScenarioModal', () => {
       startDate: '2026-06-01',
       deadline: '2026-06-30',
       backend: '', // automatic placement
-      courseName: '',
     })
   })
 

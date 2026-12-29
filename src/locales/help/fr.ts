@@ -1324,6 +1324,15 @@ export const helpFr = {
           resume: "[[Reprendre]] rouvre le lecteur d'une exécution active.",
           review: "[[Revoir]] ouvre une exécution terminée en lecture seule : le terminal n'est plus là, mais les étapes et votre historique de commandes y sont toujours."
         },
+        paths: {
+          title: "Suivre un parcours",
+          description: "Un parcours est une suite de labs à faire dans un ordre donné. La page Parcours montre ceux qui vous sont proposés, avec votre avancement.",
+          follow: "[[Suivre]] ajoute le parcours à votre suivi : la page montre combien de ses labs vous avez terminés.",
+          lock: "Si le parcours impose l'ordre, chaque lab s'ouvre une fois le précédent terminé. \"Terminé\" veut dire que vous avez fini le lab, même sans le réussir.",
+          unfollow: "[[Ne plus suivre]] arrête le suivi : vos labs terminés restent terminés, et l'ordre ne s'applique plus.",
+          shared: "Un lab terminé une fois compte dans tous les parcours qui le contiennent.",
+          classPath: "Le parcours d'une classe vient de votre formateur : vous ne pouvez pas arrêter de le suivre."
+        },
         nextSteps: {
           terminals: "comment fonctionne le terminal sous un lab",
           managing: "où une session de lab apparaît parmi vos autres sessions",

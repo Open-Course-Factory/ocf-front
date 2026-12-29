@@ -284,7 +284,11 @@ export interface LearnerAssignmentProgress {
   assignment_id: string
   scenario_id: string
   scenario_title: string
-  course_name?: string
+  // Its place in the class's learning path (dto.PathPlace); absent for a lab on its own.
+  learning_path_id?: string
+  learning_path_title?: string
+  path_position?: number
+  path_lab_count?: number
   deadline?: string
   // The attempt this row describes; absent when not started.
   session_id?: string
@@ -467,15 +471,14 @@ export const teacherService = {
 
   // backend names the server the class's runs are built on; omitted or "",
   // ocf-core places each run on the least loaded allowed server.
-  async assignScenarioToGroup(groupId: string, scenarioId: string, data?: { start_date?: string; deadline?: string; backend?: string; course_name?: string }): Promise<any> {
+  async assignScenarioToGroup(groupId: string, scenarioId: string, data?: { start_date?: string; deadline?: string; backend?: string }): Promise<any> {
     const response = await axios.post('/scenario-assignments', {
       scenario_id: scenarioId,
       group_id: groupId,
       scope: 'group',
       start_date: data?.start_date || undefined,
       deadline: data?.deadline || undefined,
-      backend: data?.backend || undefined,
-      course_name: data?.course_name || undefined
+      backend: data?.backend || undefined
     })
     return response.data
   },
@@ -499,13 +502,26 @@ export const teacherService = {
     return response.data?.retake_allowed_at ?? null
   },
 
-  async removeAssignment(assignmentId: string): Promise<void> {
-    await axios.delete(`/scenario-assignments/${assignmentId}`)
+  // --- A class's learning paths: every lab of the path at once ---
+
+  // Assigns every lab of the path to the class, with these dates; a lab the
+  // class has already gets the path on its assignment.
+  async assignPathToGroup(groupId: string, data: { learning_path_id: string, start_date?: string, deadline?: string }): Promise<void> {
+    await axios.post(`/teacher/groups/${groupId}/learning-paths`, data)
   },
 
-  // Labs of a class sharing a course name make the course; "" files it under none.
-  async setAssignmentCourse(assignmentId: string, courseName: string): Promise<void> {
-    await axios.patch(`/scenario-assignments/${assignmentId}`, { course_name: courseName })
+  // The dates of every lab of the path in the class; null for none.
+  async setClassPathDates(groupId: string, pathId: string, dates: { start_date: string | null, deadline: string | null }): Promise<void> {
+    await axios.patch(`/teacher/groups/${groupId}/learning-paths/${pathId}`, dates)
+  },
+
+  // Takes the path off the class: its labs stay assigned, outside any path.
+  async detachPathFromGroup(groupId: string, pathId: string): Promise<void> {
+    await axios.delete(`/teacher/groups/${groupId}/learning-paths/${pathId}`)
+  },
+
+  async removeAssignment(assignmentId: string): Promise<void> {
+    await axios.delete(`/scenario-assignments/${assignmentId}`)
   },
 
   // Show or hide an assigned scenario for learners. An inactive assignment is
@@ -782,5 +798,19 @@ export const teacherService = {
   async listGroupAvailableScenarios(groupId: string): Promise<any[]> {
     const response = await axios.get(`/groups/${groupId}/scenarios`)
     return response.data?.data || response.data || []
+  },
+
+  // The labs a trainer may put on a path of their organization, by title:
+  // ocf-core's AssignablePathLabs, which the path's save checks too.
+  async listPathLabs(orgId: string): Promise<{ id: string, title: string }[]> {
+    const response = await axios.get(`/organizations/${orgId}/learning-path-labs`)
+    return response.data
+  },
+
+  // The labs an administrator may put on a platform path, by title: the rule
+  // a public path's save checks (AssignablePathLabs).
+  async listPlatformPathLabs(): Promise<{ id: string, title: string }[]> {
+    const response = await axios.get('/learning-path-labs')
+    return response.data
   }
 }

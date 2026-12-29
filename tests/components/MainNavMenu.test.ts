@@ -360,3 +360,27 @@ describe('the learning paths entry', () => {
     expect(linkTo(await mountMenu(), '/paths').exists()).toBe(true)
   })
 })
+
+describe('the manage learning paths entry', () => {
+  const entry = (menu: Menu) => menu.find('[data-testid="manage-paths-entry"]')
+
+  it('leads a trainer to their organization\'s paths, beside their classes', async () => {
+    const menu = await mountMenu()
+    expect(entry(menu).find('a').attributes('href')).toBe('/manage-paths')
+    expect(entry(menu).find('.admin-badge').exists()).toBe(false)
+    expect((entry(menu).element.previousElementSibling as HTMLElement).classList).toContain('my-classes-entry')
+  })
+
+  it('leads an administrator who does not teach here to the platform\'s paths, with the admin badge', async () => {
+    canRunClassrooms.value = false
+    useCurrentUserStore().userRoles = ['administrator']
+    const menu = await mountMenu()
+    expect(entry(menu).find('a').attributes('href')).toBe('/admin/learning-paths')
+    expect(entry(menu).find('.admin-badge').exists()).toBe(true)
+  })
+
+  it('is not offered to a learner', async () => {
+    canRunClassrooms.value = false
+    expect(entry(await mountMenu()).exists()).toBe(false)
+  })
+})

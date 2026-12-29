@@ -13,6 +13,7 @@ import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 
 import BulkStartScenarioModal from '../../src/components/Groups/modals/BulkStartScenarioModal.vue'
+import ScenarioAssignmentResultModal from '../../src/components/Groups/modals/ScenarioAssignmentResultModal.vue'
 import { useTerminalBackendsStore } from '../../src/stores/terminalBackends'
 
 function createTestI18n() {
@@ -80,5 +81,38 @@ describe('BulkStartScenarioModal', () => {
     await wrapper.find('.base-modal-footer .btn-secondary').trigger('click')
     expect(wrapper.emitted('close')).toHaveLength(1)
     expect(wrapper.emitted('confirm')).toBeFalsy()
+  })
+
+  it('counts the learners a locked path still holds, names them on demand, and says the start ignores the order', async () => {
+    const wrapper = mountModal({ learnerCount: 28, lockedLearners: [{ name: 'Alex Martin', previous: 'Files' }, { name: 'Sam Durand', previous: 'Files' }, { name: 'Lou Petit', previous: 'Files' }] })
+
+    expect(wrapper.get('[data-testid="bulk-start-locked"]').text()).toContain('3 learners of 28 have not finished the lab before this one')
+    expect(wrapper.text()).toContain('Starting it for these learners ignores the order of the learning path.')
+    expect(wrapper.find('[data-testid="bulk-start-locked-names"]').exists()).toBe(false)
+
+    const toggle = wrapper.get('[data-testid="bulk-start-locked-show"]')
+    await toggle.trigger('click')
+    const names = wrapper.get('[data-testid="bulk-start-locked-names"]')
+    expect(toggle.attributes('aria-controls')).toBe(names.attributes('id'))
+    expect(names.findAll('li').map(item => item.text())).toEqual([
+      'Alex Martin must finish "Files" first.', 'Sam Durand must finish "Files" first.', 'Lou Petit must finish "Files" first.'
+    ])
+  })
+
+  it('counts the held learners alone when the class\'s size is not known', () => {
+    expect(mountModal({ lockedLearners: [{ name: 'Alex Martin', previous: 'Files' }] }).get('[data-testid="bulk-start-locked"]').text())
+      .toContain('1 learner has not finished the lab before this one')
+  })
+
+  it('says nothing of the order when no learner is held', () => {
+    expect(mountModal({ learnerCount: 28, lockedLearners: [] }).find('[data-testid="bulk-start-locked"]').exists()).toBe(false)
+  })
+  it('is titled as what is about to happen, even beside the result dialog that shares its words', () => {
+    const i18n = createTestI18n()
+    mount(ScenarioAssignmentResultModal, { props: { visible: false, message: '' }, global: { plugins: [i18n] } })
+    const wrapper = mount(BulkStartScenarioModal, { props: { visible: true, assignment }, global: { plugins: [i18n], stubs: { BackendSelector: true } } })
+
+    expect(wrapper.get('.base-modal-title').text()).toBe('Start the lab for the class')
+    expect(wrapper.text()).toContain('Every learner of the class gets a session')
   })
 })

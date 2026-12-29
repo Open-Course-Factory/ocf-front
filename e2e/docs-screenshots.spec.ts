@@ -103,15 +103,6 @@ const SCREENS: Screen[] = [
     name: 'class-scenarios',
     path: (f) => `/classes/${f.classId}/labs`,
     as: 'trainer',
-    // One of the labs under a course; the next language finds it there.
-    prepare: async (page) => {
-      if (await page.getByTestId('rename-course').count()) return;
-      await page.getByTestId('new-course').click();
-      await page.locator('#labinux-course-name').fill('Linux');
-      await page.locator('.labinux-course-lab').first().click();
-      await page.getByTestId('save-course').click();
-      await page.getByTestId('rename-course').waitFor();
-    },
   },
   { name: 'class-results', path: (f) => `/classes/${f.classId}/results`, as: 'trainer', settle: 1_500, fullPage: true },
   { name: 'class-settings', path: (f) => `/classes/${f.classId}/settings`, as: 'trainer' },

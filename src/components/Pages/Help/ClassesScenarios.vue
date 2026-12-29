@@ -59,14 +59,15 @@
     </section>
 
     <section class="help-section">
-      <h2>{{ t('helpClasses.scenarios.course.title') }}</h2>
-      <p>{{ t('helpClasses.scenarios.course.p1') }}</p>
+      <h2>{{ t('helpClasses.scenarios.path.title') }}</h2>
+      <p>{{ t('helpClasses.scenarios.path.p1') }}</p>
       <ul>
-        <li v-html="t('helpClasses.scenarios.course.create')"></li>
-        <li v-html="t('helpClasses.scenarios.course.move')"></li>
-        <li v-html="t('helpClasses.scenarios.course.hide')"></li>
+        <li v-html="t('helpClasses.scenarios.path.add')"></li>
+        <li v-html="t('helpClasses.scenarios.path.dates')"></li>
+        <li v-html="t('helpClasses.scenarios.path.detach')"></li>
+        <li v-html="t('helpClasses.scenarios.path.hide')"></li>
       </ul>
-      <p>{{ t('helpClasses.scenarios.course.fold') }}</p>
+      <p>{{ t('helpClasses.scenarios.path.fold') }}</p>
     </section>
 
     <section class="help-section">
@@ -129,7 +130,7 @@ const { t } = useTranslations({
         assign: {
           title: 'Assigning a lab',
           p1: 'The Prepare page lists what is assigned; the "Add a lab" button adds one.',
-          caption: 'The labs of a class, by course: whether learners see them, their dates, and how many learners finished.',
+          caption: 'The labs of a class, by learning path: whether learners see them, their dates, and how many learners finished.',
           step1: {
             title: 'Pick the lab',
             description: 'The list has three sections: the <strong>organization library</strong> (labs created in your organization), the <strong>group labs</strong> (imported directly into this class) and the <strong>public labs</strong> of the platform. A search box filters by title.'
@@ -143,13 +144,14 @@ const { t } = useTranslations({
             description: 'The lab appears in the list as "Visible" and, from now on, in the catalogue of every learner of the class.'
           }
         },
-        course: {
-          title: 'Filing the labs by course',
-          p1: 'A class that follows several courses can file each lab under its course. The course is a name you choose: the labs that share it are shown together.',
-          create: '<strong>New course</strong>: give it a name, then tick its labs.',
-          move: '<strong>Change course</strong>, in the menu of a lab: choose another course, or leave the name empty to put it in none.',
-          hide: '<strong>Hide all</strong> or <strong>Show all</strong>: for every lab of the course at once.',
-          fold: 'Click the name of a course to fold it. This browser remembers the folded ones.'
+        path: {
+          title: 'Giving the class a learning path',
+          p1: 'A learning path is a series of labs to play in order, which you write in Manage learning paths. The class page shows the labs by path, numbered in their order; the labs you add on their own come last.',
+          add: '<strong>Add a learning path</strong>: choose the path, and the dates of its labs. Every lab of the path comes with them.',
+          dates: '<strong>Path dates</strong>, beside a path: change the dates of all its labs at once.',
+          detach: '<strong>Take off the class</strong>: the labs stay in the class, outside any path.',
+          hide: '<strong>Hide all</strong> or <strong>Show all</strong>: for every lab of the path at once.',
+          fold: 'Click the name of a path to fold it. This browser remembers the folded ones.'
         },
         card: {
           title: 'Each assigned lab',
@@ -171,8 +173,8 @@ const { t } = useTranslations({
         },
         learner: {
           title: 'What the learner sees',
-          p1: 'On their side, the learner opens My labs. The class\'s labs come first, filed by course like on your page, with their due dates; the labs open to all come after:',
-          caption: 'A learner\'s My labs page: the lab under way, then the class\'s labs by course.',
+          p1: 'On their side, the learner opens My labs. The class\'s labs come first, by learning path like on your page, with their due dates; the labs open to all come after:',
+          caption: 'A learner\'s My labs page: the lab under way, then the class\'s labs by learning path.',
           window: 'An assigned lab is visible from its start date to its deadline. Outside that window it leaves the catalogue.',
           context: 'The learner has to be working in the class\'s organization: a lab assigned in "Université Labinux" is not listed while they are in their personal space.',
           resume: '"Start" builds the environment; "Resume" reopens a session already started. A lab started for the class by the trainer is already in "Resume" state.'
@@ -197,7 +199,7 @@ const { t } = useTranslations({
         assign: {
           title: 'Assigner un lab',
           p1: 'La page Préparer liste ce qui est assigné\u00a0; le bouton «\u00a0Ajouter un lab\u00a0» en ajoute un.',
-          caption: 'Les labs d\'une classe, par cours\u00a0: si les apprenants les voient, leurs dates, et combien d\'apprenants les ont terminés.',
+          caption: 'Les labs d\'une classe, par parcours\u00a0: si les apprenants les voient, leurs dates, et combien d\'apprenants les ont terminés.',
           step1: {
             title: 'Choisissez le lab',
             description: 'La liste a trois sections : la <strong>bibliothèque de l\'organisation</strong> (labs créés dans votre organisation), les <strong>labs du groupe</strong> (importés directement dans cette classe) et les <strong>labs publics</strong> de la plateforme. Un champ de recherche filtre par titre.'
@@ -211,13 +213,14 @@ const { t } = useTranslations({
             description: 'Le lab apparaît dans la liste, marqué «\u00a0Visible\u00a0», et, désormais, dans le catalogue de chaque apprenant de la classe.'
           }
         },
-        course: {
-          title: 'Ranger les labs par cours',
-          p1: 'Une classe qui suit plusieurs cours peut ranger chaque lab dans le sien. Le cours est un nom que vous choisissez\u00a0: les labs qui portent le même nom sont affichés ensemble.',
-          create: '<strong>Nouveau cours</strong>\u00a0: donnez-lui un nom, puis cochez ses labs.',
-          move: '<strong>Changer de cours</strong>, dans le menu d\'un lab\u00a0: choisissez un autre cours, ou laissez le nom vide pour ne le ranger dans aucun.',
-          hide: '<strong>Tout masquer</strong> ou <strong>Tout montrer</strong>\u00a0: pour tous les labs du cours en une fois.',
-          fold: 'Cliquez sur le nom d\'un cours pour le replier. Ce navigateur retient ceux que vous avez repliés.'
+        path: {
+          title: 'Donner un parcours à la classe',
+          p1: 'Un parcours est une suite de labs à faire dans l\'ordre, que vous écrivez dans Gérer les parcours. La page de la classe montre les labs par parcours, numérotés dans leur ordre\u00a0; les labs ajoutés seuls viennent à la fin.',
+          add: '<strong>Ajouter un parcours</strong>\u00a0: choisissez le parcours et les dates de ses labs. Tous les labs du parcours arrivent avec ces dates.',
+          dates: '<strong>Dates du parcours</strong>, à côté d\'un parcours\u00a0: changez les dates de tous ses labs en une fois.',
+          detach: '<strong>Retirer de la classe</strong>\u00a0: les labs restent dans la classe, hors parcours.',
+          hide: '<strong>Tout masquer</strong> ou <strong>Tout montrer</strong>\u00a0: pour tous les labs du parcours en une fois.',
+          fold: 'Cliquez sur le nom d\'un parcours pour le replier. Ce navigateur retient ceux que vous avez repliés.'
         },
         card: {
           title: 'Chaque lab assigné',
@@ -239,8 +242,8 @@ const { t } = useTranslations({
         },
         learner: {
           title: 'Ce que voit l\'apprenant',
-          p1: 'De son côté, l\'apprenant ouvre Mes labs. Les labs de la classe viennent en premier, rangés par cours comme sur votre page, avec leurs dates\u00a0; les labs ouverts à tous viennent ensuite\u00a0:',
-          caption: 'La page Mes labs d\'un apprenant\u00a0: le lab en cours, puis les labs de la classe par cours.',
+          p1: 'De son côté, l\'apprenant ouvre Mes labs. Les labs de la classe viennent en premier, rangés par parcours comme sur votre page, avec leurs dates\u00a0; les labs ouverts à tous viennent ensuite\u00a0:',
+          caption: 'La page Mes labs d\'un apprenant\u00a0: le lab en cours, puis les labs de la classe par parcours.',
           window: 'Un lab assigné est visible de sa date de début à sa date limite. Hors de cette fenêtre, il quitte le catalogue.',
           context: 'L\'apprenant doit travailler dans l\'organisation de la classe : un lab assigné dans « Université Labinux » n\'est pas listé tant qu\'il est dans son espace personnel.',
           resume: '« Commencer » construit l\'environnement ; « Reprendre » rouvre une session déjà commencée. Un lab lancé pour la classe par le formateur est déjà en état « Reprendre ».'
