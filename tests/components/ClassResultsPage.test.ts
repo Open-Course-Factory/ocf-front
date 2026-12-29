@@ -169,7 +169,7 @@ describe('Bilan', () => {
     const wrapper = await openPage([lab('shell', 'Linux')])
 
     const rows = wrapper.findAll('[data-testid="path-completion-row"]').map(row => row.findAll('td').map(cell => cell.text()).join(' | '))
-    expect(rows).toEqual(['Alex Martin | 0 sur 2', 'Lou Petit | 2 sur 2'])
+    expect(rows).toEqual(['Alex Martin | 0 sur 2 | x', 'Lou Petit | 2 sur 2 | —'])
   })
   it('keeps a lab taken off its learning path under the path, with its results, saying so', async () => {
     const wrapper = await openPage([lab('shell', 'Linux'), lab('old', 'Linux', { is_active: false, removed_from_path: true, path_position: 0 })], [did('shell', 6, 6), did('old', 4, 4)])
