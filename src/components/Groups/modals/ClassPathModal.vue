@@ -49,6 +49,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import BaseModal from '../../Modals/BaseModal.vue'
+import { dayOf, endOfDay, startOfDay } from '../../../utils/days'
 import { useTranslations } from '../../../composables/useTranslations'
 
 export interface ClassPathDates {
@@ -106,11 +107,8 @@ const deadline = ref('')
 // Two "YYYY-MM-DD" days compare as text.
 const datesInverted = computed(() => !!start.value && !!deadline.value && deadline.value < start.value)
 
-// A date input reads "YYYY-MM-DD" on the trainer's clock; sv-SE writes a day that way.
-const dayOf = (iso?: string) => iso ? new Date(iso).toLocaleDateString('sv-SE') : ''
-// ocf-core reads RFC3339: a bare day made it answer 500 (#464).
-const startOf = (day: string) => day ? new Date(`${day}T00:00:00`).toISOString() : null
-const endOf = (day: string) => day ? new Date(`${day}T23:59:59`).toISOString() : null
+const startOf = (day: string) => day ? startOfDay(day) : null
+const endOf = (day: string) => day ? endOfDay(day) : null
 
 watch(() => props.visible, visible => {
   if (!visible) return
