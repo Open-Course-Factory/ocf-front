@@ -16,6 +16,8 @@ vi.mock('../../src/composables/useToast', () => ({ useToast: () => ({ success: v
 import AddMemberDialog from '../../src/components/Organizations/AddMemberDialog.vue'
 
 const alice = { id: 'alice-id', name: 'alice', display_name: 'Alice', email: 'alice@example.com' }
+// An admin's substring search can return an account with no email.
+const bob = { id: 'bob-id', name: 'bob', display_name: 'Bob' }
 
 function mountDialog(actor = { isOwner: false, role: 'manager' }) {
   const i18n = createI18n({ legacy: false, locale: 'fr', messages: { en: {}, fr: {} }, missingWarn: false, fallbackWarn: false })
@@ -37,7 +39,7 @@ describe('the add member dialog', () => {
     vi.clearAllMocks()
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     post.mockResolvedValue({})
-    searchUsers.mockImplementation(async (q: string) => (q.startsWith('al') ? [alice] : []))
+    searchUsers.mockImplementation(async (q: string) => (q.startsWith('al') ? [alice] : q.startsWith('bo') ? [bob] : []))
   })
   afterEach(() => {
     vi.useRealTimers()
@@ -62,8 +64,19 @@ describe('the add member dialog', () => {
     inDialog('[data-testid="add-member-confirm"]').click()
     await flushPromises()
 
-    expect(post).toHaveBeenCalledWith('/organization-members', { organization_id: 'org-1', user_id: 'alice-id', role: 'teacher' })
+    expect(post).toHaveBeenCalledWith('/organization-members', { organization_id: 'org-1', user_email: 'alice@example.com', user_id: 'alice-id', role: 'teacher' })
     expect(w.emitted('added')).toHaveLength(1)
+  })
+
+  it('adds an account with no email by its id', async () => {
+    mountDialog()
+    await type('bo')
+    inDialog('.search-result').click()
+    await flushPromises()
+    inDialog('[data-testid="add-member-confirm"]').click()
+    await flushPromises()
+
+    expect(post).toHaveBeenCalledWith('/organization-members', { organization_id: 'org-1', user_id: 'bob-id', role: 'member' })
   })
 
   it('does not add a user picked before the dialog was cancelled', async () => {

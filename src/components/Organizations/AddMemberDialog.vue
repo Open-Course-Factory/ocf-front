@@ -5,7 +5,7 @@
     <div class="labinux-form">
       <div class="labinux-field">
         <label for="add-member-email" class="labinux-field-label">{{ t('addMember.email') }}</label>
-        <UserSearchInput id="add-member-email" v-model="userId" :placeholder="t('addMember.emailPlaceholder')" />
+        <UserSearchInput id="add-member-email" v-model="userId" v-model:email="email" :placeholder="t('addMember.emailPlaceholder')" />
         <span class="labinux-field-help">{{ t('addMember.emailHelp') }}</span>
       </div>
       <div class="labinux-field">
@@ -34,7 +34,7 @@ import { useTranslations } from '../../composables/useTranslations'
 import { useToast } from '../../composables/useToast'
 import { useOrganizationRoleLabel } from '../../composables/useOrganizationRoleLabel'
 import { rolesToAdd } from '../../utils/roles'
-import { extractErrorMessage } from '../../utils/formatters'
+import { extractErrorMessage, memberToAdd } from '../../utils/formatters'
 
 const props = defineProps<{ visible: boolean, organizationId: string, actor: { isOwner: boolean, role: string | null } }>()
 const emit = defineEmits<{ close: [], added: [] }>()
@@ -75,6 +75,7 @@ const toast = useToast()
 const roles = computed(() => rolesToAdd(props.actor))
 
 const userId = ref('')
+const email = ref('')
 const role = ref('member')
 const isAdding = ref(false)
 const error = ref('')
@@ -83,6 +84,7 @@ const error = ref('')
 watch(() => props.visible, open => {
   if (!open) return
   userId.value = ''
+  email.value = ''
   role.value = 'member'
   error.value = ''
 })
@@ -91,7 +93,7 @@ async function add() {
   isAdding.value = true
   error.value = ''
   try {
-    await axios.post('/organization-members', { organization_id: props.organizationId, user_id: userId.value, role: role.value })
+    await axios.post('/organization-members', { organization_id: props.organizationId, ...memberToAdd(userId.value, email.value), role: role.value })
     toast.success(t('addMember.added'))
     emit('added')
   } catch (err) {

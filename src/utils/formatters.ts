@@ -422,3 +422,13 @@ export function formatMinutes(minutes: number | null | undefined, locale: string
   if (!rest) return french ? `${hours} h` : `${hours}h`
   return french ? `${hours} h ${rest}` : `${hours}h ${rest}min`
 }
+
+/**
+ * Who a member box adds (ocf-core #722). The email decides on a core that
+ * reads it; the id is for the core still in production, which ignores the
+ * email, and for an account with no email, which only an admin can pick.
+ * ponytail: drop user_id next to an email once ocf-core !932 is live.
+ */
+export function memberToAdd(userId: string, email: string): { user_id: string, user_email?: string } {
+  return email ? { user_email: email, user_id: userId } : { user_id: userId }
+}
