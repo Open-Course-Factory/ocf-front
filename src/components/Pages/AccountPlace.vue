@@ -270,8 +270,8 @@ async function act(action: () => Promise<unknown>, success: string, failure: str
   }
 }
 
-async function handleLicenseAssigned(userId: string) {
-  if (await act(() => batchStore.assignLicense(batchId, userId), 'batchDetails.assignSuccess', 'batchDetails.assignError')) {
+async function handleLicenseAssigned(userId: string, email: string) {
+  if (await act(() => batchStore.assignLicense(batchId, userId, email), 'batchDetails.assignSuccess', 'batchDetails.assignError')) {
     showAssignModal.value = false
   }
 }

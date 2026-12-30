@@ -40,6 +40,7 @@ export interface PricingPreviewParams {
 
 export interface AssignLicenseInput {
   user_id: string
+  user_email?: string
 }
 
 export interface UpdateQuantityInput {
@@ -143,7 +144,7 @@ export const bulkLicenseService = {
   /**
    * Assign a license to a user
    * @param batchId Batch ID
-   * @param input User ID to assign to
+   * @param input The person, by email, and their id (see memberToAdd)
    * @returns Updated license (user subscription)
    */
   async assignLicense(batchId: string, input: AssignLicenseInput): Promise<UserSubscription> {

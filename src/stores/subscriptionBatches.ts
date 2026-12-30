@@ -26,6 +26,7 @@ import { createAsyncWrapper } from '../utils/asyncWrapper'
 import { useStoreTranslations } from '../composables/useTranslations'
 import { field, buildFieldList } from '../utils/fieldBuilder'
 import { bulkLicenseService } from '../services/domain/subscription'
+import { memberToAdd } from '../utils/formatters'
 import type {
   SubscriptionBatch,
   UserSubscription,
@@ -272,11 +273,11 @@ export const useSubscriptionBatchesStore = defineStore('subscriptionBatches', ()
   }
 
   /**
-   * Assign a license to a user
+   * Assign a license to a user, named by email (ocf-core #730)
    */
-  const assignLicense = async (batchId: string, userId: string) => {
+  const assignLicense = async (batchId: string, userId: string, email: string) => {
     return await baseAsync(async () => {
-      const data = await bulkLicenseService.assignLicense(batchId, { user_id: userId })
+      const data = await bulkLicenseService.assignLicense(batchId, memberToAdd(userId, email))
       // Update the license in the current batch licenses
       const index = currentBatchLicenses.value.findIndex((l) => l.id === data.id)
       if (index !== -1) {

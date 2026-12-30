@@ -48,7 +48,7 @@
           v-for="user in searchResults"
           :key="user.id"
           :class="['user-result', { selected: selectedUserId === user.id }]"
-          @click="selectUser(user.id)"
+          @click="selectUser(user)"
         >
           <div class="user-avatar">
             <User :size="16" aria-hidden="true" />
@@ -92,7 +92,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: []
-  assigned: [userId: string]
+  assigned: [userId: string, email: string]
 }>()
 
 const { t } = useTranslations({
@@ -129,6 +129,7 @@ const { t } = useTranslations({
 const searchQuery = ref('')
 const searchResults = ref<UserEntity[]>([])
 const selectedUserId = ref('')
+const selectedEmail = ref('')
 const isSearching = ref(false)
 const isAssigning = ref(false)
 const error = ref('')
@@ -163,14 +164,15 @@ const handleSearch = () => {
   }, 300)
 }
 
-const selectUser = (userId: string) => {
-  selectedUserId.value = userId
+const selectUser = (user: UserEntity) => {
+  selectedUserId.value = user.id
+  selectedEmail.value = user.email ?? ''
 }
 
 const handleAssign = () => {
   if (!selectedUserId.value) return
   isAssigning.value = true
-  emit('assigned', selectedUserId.value)
+  emit('assigned', selectedUserId.value, selectedEmail.value)
 }
 
 const handleClose = () => {
@@ -182,6 +184,7 @@ const resetForm = () => {
   searchQuery.value = ''
   searchResults.value = []
   selectedUserId.value = ''
+  selectedEmail.value = ''
   error.value = ''
   isAssigning.value = false
 }
